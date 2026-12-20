@@ -1668,7 +1668,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.waitForTimeout(300);
         const wrong = await why(0);
         /* slot 0's Power Strike names EVERY discipline that casts it (action-facts.js weaponsFor, d190f3abc: its first discipline alone
-           said Shield): shield, sword and club since the spell rule (no dual axes). hunt-screen-pure HS-20 reads Turning Cut's label too. */
+           said Shield): shield, sword and club since the spell rule (no dual axes). hunt-screen-pure HS-20 reads Turning Blow's label too. */
         if (wrong.text !== 'Requires Shield, sword, club, hammer or bare hands' || !wrong.off || !wrong.glyph) fails.push('HS-20 the wrong-weapon slot reads ' + JSON.stringify(wrong));
         await sweep('the healer bar');
         /* A SLOT THIS PARTY CAN'T FIRE (lane/a-silent-triggers): wanting more hurt heroes than the party holds never holds. Not struck: it says

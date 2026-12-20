@@ -37,7 +37,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const LOAD_MS = 15000;
 const wait = (page, fn, arg, ms = LOAD_MS) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
-/* A new hero's Cellar: a sword, no skill over 1, Turning Cut (Melee 5) on slot 2. */
+/* A new hero's Cellar: a sword, no skill over 1, Turning Blow (Melee 5) on slot 2. */
 function cellarHero() {
   const e = clone(FIXTURE);
   Object.assign(e.hunt_settings, { role: 'melee_dps', discipline: 'sword', stance: 'offensive' });

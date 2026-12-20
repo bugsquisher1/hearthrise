@@ -247,9 +247,9 @@ Heavy pieces: Helm, Platebody, Platelegs, Boots, Gauntlets, Belt. Medium: Hood, 
 |---|---|
 | Every weapon | Mend |
 | Shield | Challenge, Frost Slam, Shelter, Flame Strike, Power Strike |
-| Sword | Flame Strike, Power Strike, Turning Cut. Parry in wave 3 |
-| Dual Axe | Rend, Turning Cut. Gash in wave 3 |
-| Club | Power Strike, Quarry Blow (Stagger in wave 3), Turning Cut |
+| Sword | Flame Strike, Power Strike, Turning Blow. Parry in wave 3 |
+| Dual Axe | Rend, Turning Blow. Gash in wave 3 |
+| Club | Power Strike, Quarry Blow (Stagger in wave 3), Turning Blow |
 | Ranged | Hunter's Mark, Precision Shot, Raking Shot, Flame Volley |
 | Destruction | Frost Lance, Fireball, Hoarfrost, Arcane Barrier |
 | Restoration | Greater Mend, Circle of Renewal, Spring Tide, Protective Ward, Green Sickness, Undertow (cut in 0.3) |
@@ -328,7 +328,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 3 | Grave Guard's Mail | Body | Krell's Hold, Grave Guard | Shelter: when a hero's shield breaks, Challenge is ready again | Yes |
 | 4 | Charred Saber | Sword | Pyre Field, Charred Pikeman | Flame Strike on a kill: casts again on the nearest monster at no cost | Yes |
 | 5 | Pikeman's Gauntlets | Gloves | Muster Barrows, Barrow Pikeman | Flame Strike: Power Strike is ready again | Yes (sample) |
-| 6 | Barrow Knight's Blade | Sword | Muster Barrows, Barrow Knight | Turning Cut: each kill takes 1 s off its cooldown (up to 4 s a cast) | Yes (sample) |
+| 6 | Barrow Knight's Blade | Sword | Muster Barrows, Barrow Knight | Turning Blow: each kill takes 1 s off its cooldown (up to 4 s a cast) | Yes (sample) |
 | 7 | Floodwater Hatchets | Axes | Catacombs, Flooded Wing | Rend: also applies Poison (20% of Rend's damage over 6 s) | Later |
 | 8 | Stable Troll's Maul | Hammer | Carter's Rest, Stable Troll | Stagger: a shield of 10% max health for each wind-up it ends | Later |
 | 9 | Lurcher's Collar | Necklace | Pyre Field, Lurcher | Hunter's Mark: when the target dies, the mark moves to the nearest monster | Yes |
@@ -428,9 +428,9 @@ Each border has a town (pick 1 borrowed move), a hybrid crossroads (pick 1 of 3)
 | Destruction · Shield | Hoarfrost or Challenge | Cold Shoulder, Frost Shelter, Rime Plate | Winter Guard: Chilled enemies deal 6% less to allies within 3 tiles · −3% damage dealt |
 | Shield · Restoration | Greater Mend or Shelter | Healing Shelter, Guarded Mend, Taunting Guard | Shield Priest: Challenge heals you 3% max health · −3% healing on others |
 | Restoration · Sword | Circle of Renewal or Flame Strike | Mending Strike, Mana Strike, Second Strike | Mending Blade: 10% of melee damage heals the lowest ally · −3% spell healing |
-| Sword · Club | Flame Strike or Stagger | Tempered Strikes, Cutting Weight, Iron Rhythm | Smith's Arm: Stagger ends a wind-up, next Power Strike +40% · Power Strike +2 s cooldown |
+| Sword · Club | Flame Strike or Stagger | Tempered Strikes, Swinging Weight, Iron Rhythm | Smith's Arm: Stagger ends a wind-up, next Power Strike +40% · Power Strike +2 s cooldown |
 | Destruction · Restoration | Frost Lance or Greater Mend | Cold Mercy, Sick Fire, Still Water | Hedge Healer: a wand uses a borrowed Greater Mend at full power · −3% spell damage |
-| Sword · Shield | Turning Cut or Challenge | Guard Cut, Pressing Guard, Second Front | Off Tank: sword alone, taunted enemy deals 6% less to you · −3% damage dealt |
+| Sword · Shield | Turning Blow or Challenge | Guard Cut, Pressing Guard, Second Front | Off Tank: sword alone, taunted enemy deals 6% less to you · −3% damage dealt |
 | Hearth · Shield (later) | Challenge or Coal Hands | Held and Broken, Stone at Hand, Two Walls | Hearth Guard: wraps use a borrowed Challenge at full hold · −20% aura |
 | Hearth · Restoration (later) | Protective Ward or Warm Stone | Warm Mending, Weak Twice, Spring Fire | Wound Dresser: wraps use a borrowed Greater Mend at full power · −20% aura |
 
@@ -452,7 +452,7 @@ The options at each move's two crossroads. The suggested one is marked (S). Shie
 | Green Sickness | Lingering Sickness (S), Single Dose, Draining Sickness | Weakening Sickness (S), Wide Sickness, Fast Sickness |
 | Protective Ward | Tank Ward (S), Twin Ward, Lasting Ward | Quick Ward (S), Mending Ward, Deep Ward |
 | Stagger (wave 3) | Long Stagger (S), Shaken, Wide Stagger | Heavy Stagger (S), Laid Open, Sure Blow |
-| Turning Cut | Wide Turn (S), Close Turn, Heavy Turn | Mending Turn (S), Guarded Turn, Reaping Turn |
+| Turning Blow | Wide Turn (S), Close Turn, Heavy Turn | Mending Turn (S), Guarded Turn, Rolling Turn |
 | Rend | Deep Cuts (S), Spread, Quick Rend | Deep Wounds (S), Fast Bleed, Fresh Cuts |
 | Parry (wave 3) | Riposte (S), Answering, Long Parry | Drafted later |
 | Flame Strike | Searing Strike (S), Finishing Strike, Opening Strike | Drafted later |

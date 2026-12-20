@@ -57,7 +57,7 @@ export const BAR_TEXT = Object.freeze({
   target_enemy: 'Hits the target',
   target_prefers: 'Hits the target · First target: {roles}',
   target_area: 'Hits monsters around the target',
-  /* a line says how long it is, a ring how far it reaches and how many it can hit (the area abilities: Raking Shot, Turning Cut) */
+  /* a line says how long it is, a ring how far it reaches and how many it can hit (the area abilities: Raking Shot, Turning Blow) */
   target_line: 'Hits every monster on a {len}-tile line',
   target_ring: 'Hits adjacent monsters',
   target_ring_max: 'Hits up to {max} adjacent monsters',
@@ -118,7 +118,7 @@ export const BAR_TEXT = Object.freeze({
   cooldown: '{secs} s cooldown',
   requires_any: 'Weapon: any',
   requires: 'Weapon: {weapons}',
-  /* {weapons} for a move every melee weapon holds (Power Strike), and one every melee weapon but the tank's holds (Turning Cut,
+  /* {weapons} for a move every melee weapon holds (Power Strike), and one every melee weapon but the tank's holds (Turning Blow,
      Tyler 2026-11-16: "all melee that doesn't have a shield on") */
   weapons_melee: 'Melee weapon',
   weapons_melee_no_shield: 'Melee weapon (no shield)',

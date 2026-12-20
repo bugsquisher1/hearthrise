@@ -208,7 +208,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     lacks: Object.freeze({ healer: 'Tip: Bring a healer', tank: 'Tip: Bring a tank', both: 'Tip: Bring a tank and a healer' }),
     /* What answers each later part of the fight, as a tip. */
     answer: Object.freeze({
-      adds: 'Tip: Turning Cut, Fireball or Target on Lowest HP clears adds',
+      adds: 'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds',
       /* The add wave of a boss whose adds shield him (isGuarded): the one answer the table says decides it (warnGuard above, re-measured 2026-11-14). */
       guarded: 'Tip: Kill his adds first, heal whoever they attack',
       enrage: 'Tip: Eat earlier and heal sooner below 25% HP',

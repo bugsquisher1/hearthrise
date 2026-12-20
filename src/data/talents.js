@@ -195,7 +195,7 @@ const way = (n, tip, effects) => ({ n, tip, effects });
 const MOVE_NAMES = fz({
   mend: 'Mend', challenge: 'Challenge', frost_slam: 'Frost Slam', shelter: 'Shelter', greater_mend: 'Greater Mend',
   circle_of_renewal: 'Circle of Renewal', spring_tide: 'Spring Tide', green_sickness: 'Green Sickness', protective_ward: 'Protective Ward',
-  power_strike: 'Power Strike', flame_strike: 'Flame Strike', turning_cut: 'Turning Cut', rend: 'Rend', precision_shot: 'Precision Shot',
+  power_strike: 'Power Strike', flame_strike: 'Flame Strike', turning_cut: 'Turning Blow', rend: 'Rend', precision_shot: 'Precision Shot',
   hunters_mark: 'Hunter\'s Mark', raking_shot: 'Raking Shot', flame_volley: 'Flame Volley', frost_lance: 'Frost Lance', fireball: 'Fireball',
   hoarfrost: 'Hoarfrost', arcane_barrier: 'Arcane Barrier', parry: 'Parry', stagger: 'Stagger', gash: 'Gash',
 });
@@ -348,7 +348,7 @@ const SWORD_NODES = [
       opt('cheap_strike', 'Cheap Strike', '−40% mana · −20% damage', [mod('power_strike', { manaPm: -400, outPm: -200 })]),
       opt('guard_strike', 'Guard Strike', '−20% damage · −4% damage taken for 3 s',
         [mod('power_strike', { outPm: -200 }), step('defense', 11, 'guard_strike', 'cast:power_strike:3000')], 'solo')],
-    way('Keen Edge', 'Power Strike +5% damage', [mod('power_strike', { outPm: 50 })]),
+    way('Full Weight', 'Power Strike +5% damage', [mod('power_strike', { outPm: 50 })]),
     [opt('driving_strike', 'Driving Strike', 'Hits again for 25% 2 s later', [react('power_strike_echo', 'hit', 'echo', { of: 'power_strike', pm: 250, ms: 2000 })], true),
       opt('breaking_strike', 'Breaking Strike', 'Armor Break 6 s · −10% damage',
         [react('power_strike_break', 'hit', 'status', { of: 'power_strike', status: 'armor_break' }), mod('power_strike', { outPm: -100 })], 'party'),
@@ -392,20 +392,20 @@ const SWORD_NODES = [
     effects: [react('parry_weaken', 'hit_taken', 'status', { status: 'weakened', ms: 4000, melee: true }), step('offense', -8, 'vow.parrying_stance')] }),
 ];
 
-/* ── CLUB (17 section 5: Turning Cut lives here; Stagger joins in wave 3). The club lane runs full: no cooldown cuts ── */
+/* ── CLUB (17 section 5: Turning Blow lives here; Stagger joins in wave 3). The club lane runs full: no cooldown cuts ── */
 const CL = 'club';
 const CLUB_NODES = [
   ...road(CL, 'turning_cut', 'hearth',
     [opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · −25% damage', [mod('turning_cut', { r: 1, outPm: -250 })], true),
       opt('close_turn', 'Close Turn', '+40% damage · 3 targets max', [mod('turning_cut', { outPm: 400, maxHits: -5 })]),
       opt('heavy_turn', 'Heavy Turn', '+30% damage · +2 s cooldown', [mod('turning_cut', { outPm: 300, cdMs: 2000 })])],
-    way('Long Arm', 'Turning Cut +1 max target', [mod('turning_cut', { maxHits: 1 })]),
+    way('Long Arm', 'Turning Blow +1 max target', [mod('turning_cut', { maxHits: 1 })]),
     [opt('mending_turn', 'Mending Turn', 'Hits: heal yourself 1% max health', [react('turning_cut_mend', 'hit', 'heal', { of: 'turning_cut', pm: 10, to: 'self' })], 'solo'),
-      /* Reaping Turn's "below 30% health" has no seam: its job (finishing a pack) is now the overkill carried */
-      opt('reaping_turn', 'Reaping Turn', 'Kills carry 50% of the overkill to the nearest enemy',
+      /* Rolling Turn's "below 30% health" has no seam: its job (finishing a pack) is now the overkill carried */
+      opt('reaping_turn', 'Rolling Turn', 'Kills carry 50% of the overkill to the nearest enemy',
         [react('turning_cut_reap', 'kill', 'carry', { of: 'turning_cut', pm: 500, r: 2, capPm: 200 })], 'party'),
-      opt('guarded_turn', 'Guarded Turn', 'After Turning Cut: −3% damage taken for 4 s', [step('defense', 8, 'guarded_turn', 'cast:turning_cut:4000')])],
-    way('Loose Grip', 'Turning Cut −2 mana', [mod('turning_cut', { mana: -2 })])),
+      opt('guarded_turn', 'Guarded Turn', 'After Turning Blow: −3% damage taken for 4 s', [step('defense', 8, 'guarded_turn', 'cast:turning_cut:4000')])],
+    way('Loose Grip', 'Turning Blow −2 mana', [mod('turning_cut', { mana: -2 })])),
   /* STAGGER (wave 3, lane/roads-wave3; 17 section 5, 23 section 8: Quarry Blow's road reworked). "A wind-up it ends" and its push have no
      seam: each pick is what the blow that ends it leaves behind. Long Stagger's Chill holds the next swing back, Shaken's Weakened takes
      the sting out of it, Hushing Blow's Silenced stops the next spell starting. The club lane runs full: no cooldown cuts */
@@ -421,14 +421,14 @@ const CLUB_NODES = [
       opt('sure_blow', 'Sure Blow', 'Stagger hits: +2% mana', [react('stagger_mana', 'hit', 'mana', { of: 'stagger', pm: 20 })])],
     way('Split Plate', 'Stagger: Armor Break 4 s', [react('stagger_break', 'hit', 'status', { of: 'stagger', status: 'armor_break', ms: 4000 })])),
   /* THE VOWS (17 section 7): Crushing Blows' "Brutes", Aftershock's Stagger and Braced's "all on cooldown" have no seam. Crushing Blows breaks
-     armor on any hit now, Quake takes Aftershock's place on Turning Cut, Braced is the lone club, Heavy Hand takes Lingering Blows' place */
+     armor on any hit now, Quake takes Aftershock's place on Turning Blow, Braced is the lone club, Heavy Hand takes Lingering Blows' place */
   node({ id: 'vow.crushing_blows', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Crushing Blows', tip: 'Hits: Armor Break 6 s · once per 6 s a target · −3% damage dealt',
     effects: [react('crush_break', 'hit', 'status', { status: 'armor_break', clockMs: 6000, per: 'target' }), step('offense', -8, 'vow.crushing_blows')] }),
-  node({ id: 'vow.quake', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Quake', tip: 'Turning Cut: Chill 2 s · −3% damage dealt',
+  node({ id: 'vow.quake', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Quake', tip: 'Turning Blow: Chill 2 s · −3% damage dealt',
     effects: [react('quake_chill', 'hit', 'status', { of: 'turning_cut', status: 'chill', ms: 2000 }), step('offense', -8, 'vow.quake')] }),
   node({ id: 'vow.braced', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Braced', tip: 'Alone: −6% damage taken · −3% damage dealt',
     effects: [step('defense', 17, 'braced', 'solo'), step('offense', -8, 'vow.braced')] }),
-  node({ id: 'vow.heavy_hand', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Heavy Hand', tip: 'Turning Cut +20% damage · +3% damage taken',
+  node({ id: 'vow.heavy_hand', kind: 'vow', country: CL, after: ['turning_cut.x1'], n: 'Heavy Hand', tip: 'Turning Blow +20% damage · +3% damage taken',
     effects: [mod('turning_cut', { outPm: 200 }), step('defense', -8, 'vow.heavy_hand')] }),
 ];
 
@@ -630,11 +630,11 @@ function border(a, b, moves, hybrid, vow) {
   ];
 }
 const MORE_BORDERS = [
-  /* (lane/roads-wave3) Rend and Stagger, as 17 section 6 lays it: the club borrows Rend, the axes Stagger (it lent Rend and Turning Cut,
+  /* (lane/roads-wave3) Rend and Stagger, as 17 section 6 lays it: the club borrows Rend, the axes Stagger (it lent Rend and Turning Blow,
      both the axes' own, so an axe paid a point for nothing). Crushing Cuts keys on Stagger, which both sides now cast (23 section 8), and
      Butcher's cost is a step, so it bites a club that never borrowed Rend too */
   ...border('club', 'dual_axe', ['rend', 'stagger'],
-    [opt('wide_wounds', 'Wide Wounds', 'Turning Cut: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),
+    [opt('wide_wounds', 'Wide Wounds', 'Turning Blow: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),
       opt('crushing_cuts', 'Crushing Cuts', 'Stagger: 1 Bleed stack', [react('stagger_bleed', 'hit', 'status', { of: 'stagger', status: 'bleed' })]),
       opt('heavy_bleed', 'Heavy Bleed', 'Bleed +15% damage', [mod('rend', { statusPm: 150 })])],
     { n: 'Butcher', tip: 'Crits: Armor Break 6 s · −3% damage dealt',
@@ -670,10 +670,10 @@ const MORE_BORDERS = [
       effects: [react('blade_mend', 'hit', 'heal', { pm: 80, to: 'lowest' }), mod('*heal', { outPm: -30 })] }),
   /* (lane/roads-wave3) Stagger for Power Strike: the sword cast both moves this town lent, so it paid a point for nothing */
   ...border('sword', 'club', ['flame_strike', 'stagger'],
-    [opt('tempered_strikes', 'Tempered Strikes', 'After Turning Cut: +3% damage for 3 s', [step('offense', 8, 'tempered_strikes', 'cast:turning_cut:3000')], true),
-      opt('cutting_weight', 'Cutting Weight', 'Turning Cut +15% damage · +2 mana', [mod('turning_cut', { outPm: 150, mana: 2 })]),
-      opt('iron_rhythm', 'Iron Rhythm', 'Turning Cut hits: +0.5% mana', [react('turn_mana', 'hit', 'mana', { of: 'turning_cut', pm: 5 })])],
-    { n: 'Smith\'s Arm', tip: 'After Turning Cut: +6.5% damage for 4 s · Power Strike +2 s cooldown',
+    [opt('tempered_strikes', 'Tempered Strikes', 'After Turning Blow: +3% damage for 3 s', [step('offense', 8, 'tempered_strikes', 'cast:turning_cut:3000')], true),
+      opt('cutting_weight', 'Swinging Weight', 'Turning Blow +15% damage · +2 mana', [mod('turning_cut', { outPm: 150, mana: 2 })]),
+      opt('iron_rhythm', 'Iron Rhythm', 'Turning Blow hits: +0.5% mana', [react('turn_mana', 'hit', 'mana', { of: 'turning_cut', pm: 5 })])],
+    { n: 'Smith\'s Arm', tip: 'After Turning Blow: +6.5% damage for 4 s · Power Strike +2 s cooldown',
       effects: [step('offense', 18, 'smiths_arm', 'cast:turning_cut:4000'), mod('power_strike', { cdMs: 2000 })] }),
   ...border('destruction', 'restoration', ['frost_lance', 'greater_mend'],
     [opt('cold_mercy', 'Cold Mercy', 'Frost Lance heals the lowest-health ally for 20% of damage dealt',

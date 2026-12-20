@@ -28,7 +28,7 @@
 //                 one exception: as a share of the blow the hardest hitter would be the best self-healer)
 //     times the version's step (versions, runes.js RUNE_TIERS stepPm) and the store's share when a store rune pays. Each share was
 //     fitted so the cast lands today's Level 60 worth (tools/balance-sim/staged/spell-audit.mjs), the rows with no versions on
-//     21-combat B5's openings (Power Strike and Precision Shot 1.2 average swings), Turning Cut and Raking Shot on their built shares.
+//     21-combat B5's openings (Power Strike and Precision Shot 1.2 average swings), Turning Blow and Raking Shot on their built shares.
 //   base: THE FIRST HOURS, the beginner's floor (Tyler 2026-11-21, call 32-8: "the Level 10 one-shot goes, heals and first strikes are
 //     not cut in half", the first ten Levels not slower): the row's old version-I numbers, a hit's [lo, hi] or a heal's or shell's
 //     whole number, under which its share never lands. A Level 1 hero's blow is 3 or 4, so a share alone cut every first-hour cast in
@@ -224,15 +224,15 @@ export const ABILITIES = Object.freeze([
      axes and the hammer over the bar budget), so a new slot starts at the generic area trigger, "when it would hit at least 2"
      (ABILITY_RULES.areaMin). The tank gets nothing new (its job is holding). MEASURED before the merge (lane/d-turning-cut-melee, 2
      seeds): Normal moved at most +1.4% Level XP an hour; ALONE on Dangerous the sword gained +31% to +62%, a hammer +18% to +33%. */
-  ab({ id: 'turning_cut', n: 'Turning Cut', disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring', maxHits: 8, hitPm: 600 }),
+  ab({ id: 'turning_cut', n: 'Turning Blow', disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring', maxHits: 8, hitPm: 600 }),
   /* REND, the two axes' strike (Tyler 2026-11-21, call 32-3: it stays at 6 s): two hits and a bleed a hit, on the RUPTURE family
      (Tyler 2026-10-23); its bleed ticks a share of the axes' own blow at the rune's tier (statuses.js bleed blowPm, tierPermille). */
   ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe'], lane: 'offense', cdMs: 6000, mana: 8, rune: 'chalked_rupture_rune', target: 'enemy',
     hitPm: 390, base: [2, 4], hits: 2, status: 'bleed', versions: [8, 10, 12, 14, 17] }),
   /* GASH, THE TWO AXES' CROWD MOVE (23-spell-audit.md sections 4 and 7, wave 3: 02 gives the axe "cut a crowd", which it did only through
-     the Turning Cut two other weapons share). Every monster beside the hero takes a light hit, 40% of the axes' own blow, and one Bleed
+     the Turning Blow two other weapons share). Every monster beside the hero takes a light hit, 40% of the axes' own blow, and one Bleed
      stack (statuses.js bleed, the RUPTURE family's, at the rune's tier). 8 s, 10 mana, its versions on the strikes' x1.2 ladder; its
-     beginner's floor is the family's first-hour hit, Rend's [2, 4] (at 390 to Gash's 400). Rend 6 s, Turning Cut 8 s and this 8 s fill 0.83
+     beginner's floor is the family's first-hour hit, Rend's [2, 4] (at 390 to Gash's 400). Rend 6 s, Turning Blow 8 s and this 8 s fill 0.83
      of the axes' offense lane (0.58 before, the emptiest bar). A new slot starts on the area rule, "when it would hit at least 2". */
   ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',
     target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
@@ -241,7 +241,7 @@ export const ABILITIES = Object.freeze([
      call 32-5: a rune choice from Level 1; Earth is the stone the hammer drives, never an element a monster resists), at 60% of the rune
      strike's share (840 of 1400, its beginner's floor 60% of [8, 14]), that ENDS its target's wind-up, a spell or a heavy blow
      (`interrupts`), and holds its next swing back 1 s (`pushMs`). Every 10 s. A new slot starts on "my target is winding up" (`trigger`).
-     Power Strike 6 s, Turning Cut 8 s and this 10 s fill 0.78 of the hammer's offense lane. Off the default bar, as every weapon's rune
+     Power Strike 6 s, Turning Blow 8 s and this 10 s fill 0.78 of the hammer's offense lane. Off the default bar, as every weapon's rune
      strike is: the player's pick. */
   ab({ id: 'stagger', n: 'Stagger', disciplines: ['club'], lane: 'offense', cdMs: 10000, mana: 10, rune: 'chalked_earth_rune',
     target: 'enemy', hitPm: 840, base: [5, 8], interrupts: true, pushMs: 1000, magicXpMult: 250, versions: [10, 12, 14, 17, 21],

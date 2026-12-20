@@ -38,7 +38,7 @@
 //        On a desktop (1440x900, the same audit): on every tab no head or cell wraps or runs past its column ("1 Fire
 //        rune" stood on two lines); every locked row names what it needs under its name and an open one names nothing,
 //        from the server's discipline and skills: a Shield hero's Hunter's Mark needs its weapons, a Sword hero at
-//        Melee 9 sees Turning Cut need "Melee 10", and at the server's Melee 10 it opens
+//        Melee 9 sees Turning Blow need "Melee 10", and at the server's Melee 10 it opens
 //   PH-2 HUNT DETAILS IS A TOGGLE, THE ANALYZER CLOSES, AND NEITHER TRAPS THE HUNT BAR (844x390, 667x375):
 //        Hunt details shows the analyzer (pressed) and a second press hides it; the analyzer has its own close;
 //        open, it never crosses the hunt bar or the action bar; closed stays closed after a reload, open comes
@@ -2591,7 +2591,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       else { await configureTownFits(o.page, tag, fails); await shot(o.page, 'configure-town-' + tag); }
       await done(o, tag + ' in town');
     }
-    if (run('configure')) { // PH-1 on a desktop: the fixture's Shield hero, then a Sword hero at the server's Melee one under Turning Cut's level and at it
+    if (run('configure')) { // PH-1 on a desktop: the fixture's Shield hero, then a Sword hero at the server's Melee one under Turning Blow's level and at it
       const desk = { width: 1440, height: 900 }, tag = tagOf(desk);
       const o = await open(desk, HUNT);
       if (!o.up) fails.push('PH-1 [' + tag + '] the hunt did not mount');
@@ -2604,7 +2604,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         if (!sword.up) { fails.push('PH-1 [' + at + '] the hunt did not mount'); await sword.ctx.close(); continue; }
         const rows = await configureDesk(sword.page, at, fails, 'sword');
         const cut = (rows || []).find((r) => r.id === 'turning_cut');
-        if (!cut || cut.locked !== !!need || cut.need !== need) fails.push('PH-1 [' + at + '] a Sword hero at the server\'s Melee ' + lv + ' sees Turning Cut ' + JSON.stringify(cut) + ' (want ' + (need ? 'locked, needing "' + need + '"' : 'open') + ')');
+        if (!cut || cut.locked !== !!need || cut.need !== need) fails.push('PH-1 [' + at + '] a Sword hero at the server\'s Melee ' + lv + ' sees Turning Blow ' + JSON.stringify(cut) + ' (want ' + (need ? 'locked, needing "' + need + '"' : 'open') + ')');
         await done(sword, at);
       }
     }

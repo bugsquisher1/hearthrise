@@ -25,7 +25,7 @@
 //
 // THE SAMPLE (15 "Sample 5": one a seat, two homes on the scale, each a different engine piece later batches reuse):
 //   #36 Cairn Belt              tank      a low-health gear shield           hp_below -> shield, its own clock
-//   #6  Barrow Knight's Blade   sword     a shield from a crowd move         hit (of Turning Cut) -> shield 6% (the designer, 2026-11-26:
+//   #6  Barrow Knight's Blade   sword     a shield from a crowd move         hit (of Turning Blow) -> shield 6% (the designer, 2026-11-26:
 //                                         a reset per kill pays as the pull thins and read near zero; the shield pays while it is full)
 //   #14 The Wood Book           mage      a reset from another move          hit (of Frost Lance) -> ready Hoarfrost (the chill filter
 //                                         dropped 2026-11-26: +5.5 with it, +9.9 without, 12 seeds)
@@ -162,7 +162,7 @@ export const SIGNATURES = Object.freeze({
   barrow_knights_blade: sig({ id: 'barrow_knights_blade', n: 6, name: 'Barrow Knight\'s Blade', slot: 'weapon', weapon: 'sword', move: 'turning_cut',
     /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Turning Cut hits: gain a shield for 6% of max health',
+    tip: 'Turning Blow hits: gain a shield for 6% of max health',
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
     home: { kind: 'monster', id: 'lurcher' }, best: { seat: 'ranger', ground: 'muster_barrows' },

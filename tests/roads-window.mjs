@@ -65,7 +65,7 @@
 //   RW-32 EVERY CHOICE SAYS WHAT IT DOES (Tyler 2026-12-19): every crossroads option has its sentence (src/data/talent-says.js), no sentence
 //         is left over, and the card shows it over the option's numbers
 //   RW-31 THE RESET'S QUESTION says unspent points cost power (Level 50 Bow: 18% less XP an hour after a Reset left unspent)
-//   RW-30 A TIP SAYS WHAT THE HERO GETS AT ITS OWN LEVEL (club playthrough 2026-12-18: Reaping Turn read 50% at Level 5, where the engine
+//   RW-30 A TIP SAYS WHAT THE HERO GETS AT ITS OWN LEVEL (club playthrough 2026-12-18: Rolling Turn read 50% at Level 5, where the engine
 //         gives 1.3%): src/shell/talent-tips.js tipAt, every growing number of every node; a rank stone's own line by the weapon
 //   RW-29 POINTS TO SPEND ARE SAID (Tyler 2026-12-18: "There is no indication that i have points to spend"): Character's icon in the top
 //         row and its Talents tab hold the server's points less the spent, said to a screen reader too, and neither holds one at none
@@ -206,8 +206,8 @@ function pure() {
   /* RW-20 (pure): the total gained is the engine's own grant at the hero's Level (half size at Level 100), the picks with a rule of their own named */
   const road = { 'turning_cut.r1': true, 'turning_cut.r2': true, 'turning_cut.r3': true, 'turning_cut.x1': 'wide_turn', 'turning_cut.r4': true, 'turning_cut.r5': true };
   const t100 = totalsOf({ ...road, 'turning_cut.x2': 'reaping_turn' }, 'club', 100);
-  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -125, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Reaping Turn"]')
-    fails.push('RW-20 a Wide Turn and Reaping Turn build at Level 100 totals ' + JSON.stringify(t100));
+  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -125, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Rolling Turn"]')
+    fails.push('RW-20 a Wide Turn and Rolling Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
   /* RW-32 */
@@ -232,7 +232,7 @@ function tipFails() {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
   const mana = at('turning_cut.w2', null, 5);
-  if (mana.tip !== 'Turning Cut −1 mana' || mana.from !== 51) out.push('RW-30 a mana stone that gives nothing yet says ' + JSON.stringify(mana));
+  if (mana.tip !== 'Turning Blow −1 mana' || mana.from !== 51) out.push('RW-30 a mana stone that gives nothing yet says ' + JSON.stringify(mana));
   for (const n of TALENT_NODES) for (const o of n.options || [null]) {
     const tip = (o ? o.tip : n.tip) || '', fx = (o ? o.effects : n.effects) || [];
     if (!tip) continue;

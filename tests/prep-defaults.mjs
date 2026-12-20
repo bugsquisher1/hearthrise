@@ -46,7 +46,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ids = (bar) => bar.map((s) => (s ? s.action.id : '-')).join(' ');
 const tick = () => new Promise((ok) => setTimeout(ok, 5));
-/* a sword under both of its Melee moves (Turning Cut at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
+/* a sword under both of its Melee moves (Turning Blow at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
    Melee 10 opens both, the one prompt PD-4 and PD-5 read */
 const UNDER_BOTH = () => ({ melee: { xp: 0, level: 4 }, ranged: { xp: 0, level: 1 }, magic: { xp: 0, level: 1 }, defense: { xp: 0, level: 5 } });
 
@@ -218,8 +218,8 @@ export async function rules(base) {
     h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 10 } });
     h.tell();
     const one = spellLines(centre);
-    /* (lane/roads-wave3) a sword's Melee 10 opens Parry beside Turning Cut: ONE prompt names both */
-    if (one.length !== 1 || one[0].text !== 'Basil: New spells Parry, Turning Cut' || one[0].button !== 'Add to bar' || JSON.stringify(one[0].spells) !== '["parry","turning_cut"]') return 'Melee 10 raised ' + JSON.stringify(one.map((a) => [a.text, a.button, a.spells]));
+    /* (lane/roads-wave3) a sword's Melee 10 opens Parry beside Turning Blow: ONE prompt names both */
+    if (one.length !== 1 || one[0].text !== 'Basil: New spells Parry, Turning Blow' || one[0].button !== 'Add to bar' || JSON.stringify(one[0].spells) !== '["parry","turning_cut"]') return 'Melee 10 raised ' + JSON.stringify(one.map((a) => [a.text, a.button, a.spells]));
     h.tell(); h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 11 } }); h.tell();
     if (spellLines(centre).length !== 1) return 'the prompt repeated: ' + spellLines(centre).length + ' lines';
     /* another weapon's move: a wand crossing Melee 10 is told nothing */

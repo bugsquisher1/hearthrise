@@ -122,7 +122,7 @@ The window is called **Talents**. Inside it is **the Roads**: a map of the count
 - **The Great Hearth** is where every hero starts, for free. It holds Mend's road and the Havora crossing.
 - **Seven countries**, one per weapon way: Shield, Sword, Club, Dual Axe, Ranged, Destruction and Restoration.
 - **The Hearth**, the support's country, sits beside the Great Hearth. It ships with the wraps (chapter 4). It may slip to 0.3.1.
-- **Shared moves sit where their weapons meet.** Turning Cut lives in Club. Flame Strike and Power Strike live in Sword. A Shield hero reaches them through Havora.
+- **Shared moves sit where their weapons meet.** Turning Blow lives in Club. Flame Strike and Power Strike live in Sword. A Shield hero reaches them through Havora.
 
 ## 3.9 The kinds of node
 **[New in 0.3]**
@@ -230,7 +230,7 @@ This growth applies only to what a hero grows into (talents, vows, borrowed move
 | The Great Hearth | Mend, the Havora crossing | 10 |
 | Shield | 3 | 31 |
 | Sword | 3 (Parry in wave 3) | 31 |
-| Club | 2 (Stagger, Turning Cut) | 22 |
+| Club | 2 (Stagger, Turning Blow) | 22 |
 | Dual Axe | 2 (Gash in wave 3) | 24 |
 | Ranged | 4 | 40 |
 | Destruction | 4 | 40 |

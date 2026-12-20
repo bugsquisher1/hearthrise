@@ -961,8 +961,8 @@ const ENGINE_ARMS = {
   'ECON-1': async (M) => {
     const problems = [];
     /* THE MANA IT SPENDS (lane/c-spell-rule, 2026-11-21): the harness hero is a hammer, whose default bar was Power Strike and Cleave from
-       Level 1. Cleave merged into Turning Cut (Tyler 32-2), and on its new slot's rule (2 or more beside) the fresh hammer spent half the
-       mana and never drank, so this scenario proved nothing about the drinks. Its bar here is its default one with Turning Cut on any one
+       Level 1. Cleave merged into Turning Blow (Tyler 32-2), and on its new slot's rule (2 or more beside) the fresh hammer spent half the
+       mana and never drank, so this scenario proved nothing about the drinks. Its bar here is its default one with Turning Blow on any one
        beside it, Cleave's old rule: the same mana a fresh melee hero spent, so the coins still have drinks to pay for. */
     const defaults = M.SPAWN.heroSetup({ weaponType: 'hammer', options: {}, bar: [], partyRoles: ['melee_dps'] }).slots.map((r) => r.slot);
     const bar = defaults.map((s) => (s.action.type === 'ability' && s.action.id === 'turning_cut' ? { ...s, conditions: [] } : s));

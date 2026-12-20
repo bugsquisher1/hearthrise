@@ -185,7 +185,7 @@ export const MORE_WORDS = {
   'Flame Strike': 'Płomienne Uderzenie',
   'Power Strike': 'Potężny Cios',
   Parry: 'Parowanie',
-  'Turning Cut': 'Cięcie Obrotowe',
+  'Turning Blow': 'Cios Obrotowy',
   Rend: 'Rozprucie',
   Gash: 'Rozpłatanie',
   Stagger: 'Zachwianie',

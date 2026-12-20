@@ -461,7 +461,7 @@ async function checks(overrides) {
       const want = (rule, name, re) => { if (!re.test(l[name] || '')) fails.push(rule + ' ' + name + ' reads ' + JSON.stringify(l[name])); };
       want('BW-6', 'enrageTank', /^Lost with the boss enraged at 23% HP\nFood eaten: 6\n.*eat earlier/i);
       want('BW-6', 'enrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 12\n/);
-      want('BW-6', 'addsMage', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 0\n.*Turning Cut, Fireball/);
+      want('BW-6', 'addsMage', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 0\n.*Turning Blow, Fireball/);
       want('BW-6', 'addsHealer', /^Lost with adds alive, boss at 41% HP\nHeals cast: 2\n/);
       want('BW-6', 'addsTank', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 1\n/);
       want('BW-6', 'chiefAdds', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 3\nTip: Kill his adds first, heal whoever they attack$/);
@@ -480,7 +480,7 @@ async function checks(overrides) {
       want('BW-6', 'firstNoTank', /^Lost with the boss at 80% HP\nFood eaten: 1\nTip: Bring a tank$/);
       want('BW-6', 'firstAlone', /\nTip: Bring a tank and a healer$/);
       want('BW-6', 'firstHalfRead', /^Lost with the boss at 80% HP\nFood eaten: 1$/);
-      want('BW-6', 'addsWhole', /\nTip: Turning Cut, Fireball or Target on Lowest HP clears adds$/);
+      want('BW-6', 'addsWhole', /\nTip: Turning Blow, Fireball or Target on Lowest HP clears adds$/);
       if (!/\nTip: Bring a healer$/.test(r.early || '')) fails.push('BW-6 the card of a party with no healer reads ' + JSON.stringify(r.early));
       want('BW-6', 'time', /^Time up, boss enraged at 23% HP\n/);
       want('BW-6', 'floor', /at 1% HP\n/);

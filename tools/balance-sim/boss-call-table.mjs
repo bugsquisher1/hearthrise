@@ -146,11 +146,11 @@ const BARS = {
   good: { eat: 75, tmode: 'weakest', spells: {
     tank: [['challenge'], ['power_strike']],
     healer: [['circle_of_renewal', [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_80' }]], ['greater_mend', [under_('ally_hp_pct', 85, 'lowest')]]],
-    /* (the spell rule, Tyler 32-2 and 32-3: Cleave merged into Turning Cut, the axes' strike is Rend) */
+    /* (the spell rule, Tyler 32-2 and 32-3: Cleave merged into Turning Blow, the axes' strike is Rend) */
     hammer: [['turning_cut', []], ['power_strike']], axes: [['turning_cut', []], ['rend']],
     mage: { rat_king: [['fireball', [aoe(3)]], ['frost_lance']], chief_coppercap: [['fireball', []]], krells_hold: [['fireball', [aoe(3)]], ['frost_lance']] }, bow: [['flame_volley', [aoe(2)]], ['precision_shot']] } },
 };
-/* DOES EACH QUESTION BITE? The good bar with one answer taken away. At the Chief the Mage keeps Fireball, his one spell he doesn't resist, so "no area slot" there is the hammer's Turning Cut. */
+/* DOES EACH QUESTION BITE? The good bar with one answer taken away. At the Chief the Mage keeps Fireball, his one spell he doesn't resist, so "no area slot" there is the hammer's Turning Blow. */
 const without = (spells) => ({ ...BARS.good, spells: { ...BARS.good.spells, ...spells } });
 BARS.noChallenge = without({ tank: [['power_strike']] });
 BARS.noArea = without({ hammer: [['power_strike']], mage: { rat_king: [['frost_lance']], chief_coppercap: [['fireball', []]], krells_hold: [['frost_lance']] } });

@@ -14,7 +14,7 @@
 //            (the footprint an area arrow and an 'area' ability have always had; Fireball's 3x3)
 //   blast    every tile within r (Chebyshev) of the origin, a ground point: a thrown pot on its target's tile
 //   ring     every tile within r of the origin, the origin's own tile excluded: the tiles round a caster
-//            (Turning Cut at 1, a spider's spray at 1, a king's squeal at 2)
+//            (Turning Blow at 1, a spider's spray at 1, a king's squeal at 2)
 //   cone     every tile 1..len from the origin inside the 90-degree wedge round (dx, dy)
 //   line     len tiles from the origin along the ray through (dx, dy), one tile wide
 //   group    EVERY tile: the whole party is struck wherever it stands (Tyler 2026-11-08: "some of the monster area

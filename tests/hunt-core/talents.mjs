@@ -9,6 +9,7 @@
 //   road-open-first  playtest 2026-12-18: the first road walked is never of a move with an unlock Level (a club: Power Strike first)
 //   road-spare-last  fast-forward playtest P1-3: a bar move held back for spare mana (Frost Lance, Hoarfrost) is walked after the bar's
 //                    others and is never the open road; a mage's points go to Fireball first (lane/playtest-fixes)
+//   names-fit-weapon no move a club or hammer holds, and no stone or choice on its roads, is named for a blade (Tyler 2026-12-19)
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
 //   vow-weapon       a vow counts only on its own weapon
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
@@ -178,7 +179,7 @@ const cases = {
     if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance no longer waits on spare mana (rule-subjects.js SPARE_MANA): re-read this rule';
     return null;
   },
-  /* THE OPEN MOVE FIRST (playtest 2026-12-18: a new club hero's points went to Turning Cut, locked until Melee 5, and bought nothing). For every
+  /* THE OPEN MOVE FIRST (playtest 2026-12-18: a new club hero's points went to Turning Blow, locked until Melee 5, and bought nothing). For every
      weapon the first road walked is of a move with no unlock Level. */
   'road-open-first': (M) => {
     const T = M.T, A = M.AB.ABILITIES;
@@ -189,6 +190,17 @@ const cases = {
     const club = T.spendSuggested({}, 'club', 'party', 4);
     if (!club['power_strike.r1'] || club['turning_cut.r1'] || !(A.turning_cut.unlock > 1)) return 'a Level 4 club hero\'s suggested build: ' + Object.keys(club).join(', ');
     return null;
+  },
+  /* Tyler 2026-12-19, playing a hammer: "Turning cut doesn't make much sense for a hammer user" */
+  'names-fit-weapon': (M) => {
+    const BLADE = /\b(cut|cuts|cutting|slash|slice|stab|cleave|blade|keen|edge|sharp|reap|reaping)\b/i;
+    const held = Object.values(M.AB.ABILITIES).filter((a) => a.disciplines.includes('club'));
+    const moves = new Set(held.map((a) => a.id));
+    const said = held.map((a) => a.n);
+    /* every stone and choice on the roads a club hero walks: its moves' own, and the club's country */
+    for (const n of M.TD.TALENT_NODES) if ((n.move && moves.has(n.move)) || n.country === 'club' || moves.has(n.id.split('.')[0])) said.push(n.n, ...(n.options || []).map((o) => o.n));
+    const bad = said.filter((x) => BLADE.test(x));
+    return said.length < 25 ? 'reads only ' + said.length + ' names' : bad.length ? 'a club or hammer hero reads ' + bad.join(', ') : null;
   },
   'ramp-and-caps': (M) => {
     const T = M.T;
@@ -609,6 +621,7 @@ const cases = {
 const T = 'src/core/talents.js';
 const TR = 'src/core/hunt/talent-rows.js';
 const mutants = [
+  { name: 'the hammer turns a cut', case: 'names-fit-weapon', edits: [['src/data/abilities.js', "n: 'Turning Blow'", "n: 'Turning Cut'"]] },
   { name: 'a stone floats free of the road', case: 'path-rules', edits: [[T, "  if (!n.after.some((a) => owns(nodes, a))) return 'not_reachable';\n", '']] },
   { name: 'a vow before its slot', case: 'path-rules', edits: [[T, ".length + 1 > vowSlotsAt(level)) return 'vow_slots';", ".length + 1 > 3) return 'vow_slots';"]] },
   { name: 'a hybrid without both crossroads', case: 'path-rules', edits: [[T, "!n.needs.crossroadsIn.every((c) => crossroadsIn(nodes, c))) return 'needs_crossroads';", "false) return 'needs_crossroads';"]] },
@@ -638,7 +651,7 @@ const mutants = [
   /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
   { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
     edits: [[T, 'bar.includes(m) ? +late.includes(m) : 2);', 'bar.includes(m) ? 0 : 2);']] },
-  /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Cut, locked until Melee 5 */
+  /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Blow, locked until Melee 5 */
   { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, 'r.find((m) => !ABILITIES[m].unlock)', 'r[0]']] },
   { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
     edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },

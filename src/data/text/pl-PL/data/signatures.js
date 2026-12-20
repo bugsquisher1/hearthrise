@@ -3,7 +3,7 @@ export const SIGNATURES = {
   'Cairn Belt': 'Kurhanowy Pas',
   'Below #% health: gain a shield for #% of max health (# s cooldown)': 'Poniżej #% zdrowia: zyskujesz tarczę o wartości #% maks. zdrowia (odnowienie # s)',
   'Barrow Knight\'s Blade': 'Ostrze Rycerza z Kurhanu',
-  'Turning Cut hits: gain a shield for #% of max health': 'Trafienia Cięcia Obrotowego: zyskujesz tarczę o wartości #% maks. zdrowia',
+  'Turning Blow hits: gain a shield for #% of max health': 'Trafienia Ciosu Obrotowego: zyskujesz tarczę o wartości #% maks. zdrowia',
   'Ash Wolf\'s Fang': 'Kieł Popielnego Wilka',
   'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every # s)': 'Znak Łowcy: twoje trafienia w naznaczony cel dodają ładunek Krwawienia (raz na # s)',
   'The Wood Book': 'Księga Drewna',

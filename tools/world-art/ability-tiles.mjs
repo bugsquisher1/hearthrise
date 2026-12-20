@@ -29,6 +29,9 @@
 //   GASH    (2026-11-23, wave 3) a hatchet's head in the middle and its cut swept round it in four red slashes: the axes' ring.
 //         The three wave-3 tiles draw on the world palette only, as the tank's two.
 //
+//   TURNING BLOW, POWER STRIKE (2026-12-19, Tyler) every weapon that shares them: a sweep round the hero's helm, a heavy blow's burst. No
+//         weapon on either: the set's two showed a sword to a hammer hero.
+//
 //   node tools/world-art/ability-tiles.mjs            write assets/icons-bundle/pixel/abilities/<id>.png
 //   node tools/world-art/ability-tiles.mjs --out <d>  write to a folder instead (a preview)
 // ════════════════════════════════════════════════════════════════════════
@@ -364,10 +367,53 @@ function gash() {
   return g;
 }
 
-export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash });
+/* ── THE TWO MOVES MANY WEAPONS SHARE (lane/blunt-names; Tyler 2026-12-19, playing a hammer: "Turning cut doesn't make much sense for a hammer
+   user"). The set's tiles showed a sword on both, so a hammer, a club and two axes wore a sword on their bar. Neither shows a weapon now:
+   the blow is the verb. World palette only. */
+const SWEEP = { lit: STUD, mid: '#c4ccd2', low: '#8a9aa8' };                                       // the family's white, the steel ramp's top
+
+/** A spiked star at (cx, cy): `spikes` radii in turn round it, `inner` between them, `cols` from its heart out. */
+function star(cx, cy, spikes, inner, turn, cols) {
+  const out = [], n = spikes.length;
+  for (let y = 3; y < 29; y++) for (let x = 3; x < 29; x++) {
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
+    const a = ((Math.atan2(dy, dx) - turn + 4 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * n * 2, k = Math.floor(a), f = a - k;
+    const at = (i) => (i % 2 === 0 ? spikes[(i / 2) % n] : inner);
+    const R = at(k % (2 * n)) * (1 - f) + at((k + 1) % (2 * n)) * f;
+    if (r <= R) out.push([x, y, (cols.find(([e]) => r / R < e) || cols[cols.length - 1])[1]]);
+  }
+  return out;
+}
+
+/* TURNING BLOW: the hero's helm in the middle, one broad sweep swung nearly all the way round it, and a hit sparking at every side. */
+function turningBlow() {
+  const g = frame();
+  const cx = 15.5, cy = 15.5, ring = [];
+  for (let y = 3; y < 29; y++) for (let x = 3; x < 29; x++) {
+    const r = Math.hypot(x - cx, y - cy), a = (Math.atan2(y - cy, x - cx) * 180 / Math.PI + 360 + 50) % 360;   // 0 at the upper right, clockwise
+    if (a > 318) continue;
+    const f = a / 318, w = 0.35 + 3.1 * Math.pow(f, 0.8) * (f > 0.9 ? (1 - f) / 0.1 : 1), d = r - (10.6 - w * 0.35);
+    if (Math.abs(d) > w) continue;
+    ring.push([x, y, d > 0.25 * w ? SWEEP.lit : d > -0.45 * w ? SWEEP.mid : SWEEP.low]);
+  }
+  stamp(g, ring);
+  stamp(g, paint(TANK.rows.slice(0, 7), STEEL, 12, 12));
+  for (const [x, y] of [[26, 12], [23, 25], [6, 23]]) stamp(g, star(x, y, [3.4, 2.4, 3.4, 2.4], 1.1, 0, [[0.4, SPARK.core], [0.75, SPARK.hot], [2, SPARK.warm]]));
+  return g;
+}
+
+/* POWER STRIKE: one heavy blow landing: a broad streak down from the upper left into a burst, the ground split under it. */
+function powerStrike() {
+  const g = frame();
+  stamp(g, lens([3, 3], [18, 18], (t) => 0.6 + 4.2 * t, (t, d, w) => (d < -0.5 * w ? SPARK.hot : d > 0.55 * w ? SWEEP.mid : SWEEP.lit)));
+  stamp(g, star(18, 18, [12, 8.5, 11, 8, 11.5, 8.5, 11, 8], 4.6, 0.2, [[0.42, SPARK.core], [0.66, SPARK.hot], [2, SPARK.warm]]));
+  return g;
+}
+
+export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash, turning_cut: turningBlow, power_strike: powerStrike });
 
 /** The tiles whose emblems are locked to the world palette (the four above them wear their sibling tiles' colours, as the header says). */
-const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'parry', 'gash']);
+const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'parry', 'gash', 'turning_cut', 'power_strike']);
 
 /** The colours in tile `id` that are neither the world palette's nor the family frame's (frame, field, ink, white): [] when it is locked. */
 function offPalette(id) {

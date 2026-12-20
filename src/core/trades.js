@@ -18,8 +18,8 @@
 //                     masterPm  masterTop x (L - R) / (99 - R), only with the Mastery
 //                     speedPm   1000 + (speedAt99 - 1000) x L / 99
 //                     xpPm      1000 within xp.windowLevels Levels of R, then falling in a straight line to xp.floor over the next window
-//   TRADE XP        tradeXpTable(): XP to reach each Level, XP counted in seconds of work (09 4.5: hours h(n) = h1 x curve^(n-1), summing
-//                   to hoursTo99); a job's XP is its worked ms x xpPm / 10^6
+//   TRADE XP        tradeXpTable(): XP to reach each Level, XP counted in seconds of work (09 4.5: hours h(n) = h1 x curve^(n-1) x n / (n + early),
+//                   h1 set so the bare table sums to hoursTo99); a job's XP is its worked ms x xpPm / 10^6
 //   VALUE           V = work-hours x townWageShare x wage(item step) x life factor (13-market 3.2); item step = band x tierSteps + the
 //                   quality rung's steps (a 'step' good) or the band's step with a longer life (a 'life' good, a tool)
 //   STORE           ask = ceil(storeCeiling x V of the Plain good at (the hero's band step - lagSteps)), bid = floor(floorShare x V)
@@ -310,13 +310,14 @@ let XP_TO = null;
 /** XP (seconds of work) to REACH each Level: [0] is Level 1 (0 XP), [98] is Level 99. */
 export function tradeXpTable() {
   if (XP_TO) return XP_TO;
-  const { hoursTo99, curve, xpPerHour, maxLevel } = TRADE_LEVERS.table;
+  const { hoursTo99, curve, early, xpPerHour, maxLevel } = TRADE_LEVERS.table;
   let cK = 1;
   for (let i = 0; i < maxLevel - 1; i++) cK *= curve;
   const h1 = (hoursTo99 * (curve - 1)) / (cK - 1);
   const out = [0];
   let hours = 0, c = 1;
-  for (let n = 1; n < maxLevel; n++) { hours += h1 * c; c *= curve; out.push(Math.round(hours * xpPerHour)); }
+  /* the fast start: Level n's bare hours times n / (n + early) (src/data/trades.js table) */
+  for (let n = 1; n < maxLevel; n++) { hours += (h1 * c * n) / (n + early); c *= curve; out.push(Math.round(hours * xpPerHour)); }
   return (XP_TO = Object.freeze(out));
 }
 /** THE FARM'S XP A CROP (09 4.11 row 1, one town work): a harvest pays Farming one raw unit of work a crop in seconds (4.8's raw unit,

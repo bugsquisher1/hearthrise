@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 1a62e0383506ca63f6be52779d197b0ff40fc6b12fc91d301bc1518b32ba4eff
+--   digest: 33ef67b68e1a472c989a8143e0fdfddd35383722fe29329d2036efa58bc94395
 --   62 supplies, 223 hunts (named + training), 45 limits, 21 end reasons,
 --   1330 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 34 hunt grounds
@@ -2631,9 +2631,9 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('gibbet_feather', 44),
   ('glowing_copper_fleck', 9),
   ('goblin_ear', 1),
-  ('goblin_totem', 120),
-  ('gold_bar', 16),
-  ('gold_ore', 25),
+  ('goblin_totem', 84),
+  ('gold_bar', 11),
+  ('gold_ore', 17),
   ('goldenroot', 1),
   ('goldenroot_seed', 67),
   ('goldenroot_tea', 5),
@@ -2858,7 +2858,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('normal_log', 1),
   ('normal_plank', 3),
   ('nose_ring', 28),
-  ('oak_bark', 6),
+  ('oak_bark', 4),
   ('oak_crossbow', 45),
   ('oak_crossbow_fine', 67),
   ('oak_crossbow_heavy', 45),

@@ -55,9 +55,13 @@ export const TRADE_LEVERS = Object.freeze({
   quality: Object.freeze({ fineBase: 0.1, fineTop: 0.6, masterTop: 0.5, steps: 5, live: false }),
   /* 09 4.4: speed 1 at Level 0, 1.25 at 99, a straight line */
   speedAt99: 1.25,
-  /* 09 4.5: the trade table. hoursTo99 hours of work to Level 99, each Level curve times dearer than the last. XP is counted in seconds of
-     work (xpPerHour 3600), so a job's XP is its worked milliseconds over a thousand, times the XP factor */
-  table: Object.freeze({ hoursTo99: 1000, curve: 1.045, xpPerHour: 3600, maxLevel: 99 }),
+  /* 09 4.5: the trade table. hoursTo99 hours of work to Level 99 on the bare table, each Level curve times dearer than the last. XP is
+     counted in seconds of work (xpPerHour 3600), so a job's XP is its worked milliseconds over a thousand, times the XP factor.
+     THE FAST START (Tyler 2026-12-20, "early skills need to be faster", design doc "Early trade Levels: design", OK'd the same day): Level n
+     takes its bare hours times n / (n + early), the same early term as the hero Level curve (core-model.js LEVEL_HOURS.early 6). Live after
+     day one most trades sat at Level 1 or 2: Level 2 took 37 minutes of work and the second rung (Level 11) 7.5 hours. On early 6: Level 2
+     in 5 minutes, Level 5 at 0.75 h, Level 11 at 3.5 h, 50 at 84 h, 99 at 918 h. Every Level's total only falls, so no company loses one */
+  table: Object.freeze({ hoursTo99: 1000, curve: 1.045, early: 6, xpPerHour: 3600, maxLevel: 99 }),
   /* 09 4.5 names both, gives neither. JUDGMENT: full XP on a rung within twenty Levels of its own (the newest two rungs), then falling in a
      straight line to a quarter over the next twenty; the training choice of 09 4.5 (newest: most XP, most waste) comes from this and 4.4 */
   xp: Object.freeze({ windowLevels: 20, floor: 0.25 }),
@@ -201,6 +205,7 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
   if (typeof q.live !== 'boolean') out.push('quality.live is the quality switch, true or false');
   if (!(L.speedAt99 >= 1) || !permille(L.speedAt99)) out.push('speed at 99 must be at least 1');
   if (!(L.table.hoursTo99 > 0) || !(L.table.curve > 1) || !Number.isInteger(L.table.xpPerHour) || L.table.maxLevel !== 99) out.push('the trade table must climb to 99');
+  if (!Number.isInteger(L.table.early) || L.table.early < 0) out.push('the trade table\'s early speed-up is a whole number, 0 or more');
   if (!Number.isInteger(L.xp.windowLevels) || L.xp.windowLevels < L.rungs.span) out.push('the XP window is narrower than a rung: some Level would have no full-XP recipe');
   if (!between(L.xp.floor, 0, 1) || !permille(L.xp.floor)) out.push('the XP floor is not a permille');
   if (!between(L.jobFee, 0, 1) || !permille(L.jobFee)) out.push('the job fee is not a share of V');

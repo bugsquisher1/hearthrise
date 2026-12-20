@@ -80,10 +80,15 @@ try {
     console.log('a new hero read, the settled one standing in town: ' + took());
     for (const [size, width, height] of SIZES) {
       await p.page.setViewportSize({ width, height });
-      await p.page.waitForTimeout(400);
-      walks.push([size, await read({ press: size === 'desktop' })]);
+      await town();   // each size from a fresh page: no tab left open, no crier's line that came while another size was read
+      walks.push([size, await read({})]);
       console.log(size + ' read: ' + took());
     }
+    /* the presses last: one may put the heroes in a party or leave a tab open, and the scores above are of the account as it was settled */
+    await p.page.setViewportSize({ width: 1440, height: 900 });
+    await town();
+    walks.push(['pressed', await read({ press: true })]);
+    console.log('every press pressed: ' + took());
     code = gate(walks);
   }
 } catch (e) { console.error('window-rules harness error:', e && e.stack || e); code = 2; } finally { await world.close().catch(() => {}); }
@@ -107,7 +112,7 @@ function gate(walks) {
       for (const h of v.hits) hit(size, v.view, h.rule, h.what);
       for (const h of judge(v.lines.filter((l) => !told.has(l)).map((text) => ({ lang: 'en', id: v.view, text })), {})) hit(size, v.view, h.rule, JSON.stringify(h.text));
       v.lines.forEach((l) => told.add(l));
-      if (size === 'new hero') continue;
+      if (size === 'new hero' || size === 'pressed') continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
       else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }

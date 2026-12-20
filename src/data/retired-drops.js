@@ -9,3 +9,7 @@ export const RETIRED_DROPS = Object.freeze(['rat_tail', 'small_fang', 'slime_gel
   'gold_ore', 'gold_bar', 'oak_bark',
   /* the three boneless bodies' remains (slimes, insects and spiders, walking plants): the company flame burns none of them */
   'lamp_jelly', 'dry_husk', 'pithwood']);
+
+/* THE SHOP PAYS WHAT IT PAID THE DAY THEY LEFT (the security review, 2026-12-20): four of them sold at the income dial of the grounds that dropped
+   them, in permille, and with no ground left the dial fell away, so a held stack sold for half again as much (src/data/loot-sale.js). */
+export const RETIRED_SALE_PM = Object.freeze({ goblin_totem: 700, gold_ore: 700, gold_bar: 700, oak_bark: 700 });

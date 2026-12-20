@@ -18,7 +18,7 @@
 // ci-run: node tests/trade-formulas.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/trade-formulas.mjs --mutate
 //
-//   TF-09      09's numbers: the trade table (6.6 h to Level 10, 104 to 50, 269 to 70, 669 to 90, 1,000 to 99, the last Level 44 h); yield
+//   TF-09      09's numbers: the trade table with the fast start (Level 2 in 5 min, 11 at 3.5 h, 84 to 50, 607 to 90, 918 to 99, never over the bare table); yield
 //              0.75 at the recipe's Level and 1.00 fifteen on, Mastery and the bench on top; Fine 10% to 60%, Master to 50% with the
 //              Mastery only; speed 1 to 1.25; full XP in the window, the floor past it; tools 12 / 15 / 18 work-hours; 20 steps behind is
 //              93% and 100 is 71%; a Fine good is worth the wage five steps up; the fee rounds up; a raw unit is one meal's gathering, so
@@ -72,10 +72,22 @@ const ARMS = {
     const out = [];
     const xp = T.tradeXpTable();
     const h = (n) => xp[n - 1] / 3600;
-    for (const [n, want, tol] of [[10, 6.6, 0.05], [30, 35, 0.6], [50, 104, 0.6], [70, 269, 0.6], [90, 669, 0.6], [99, 1000, 0.01]]) {
-      if (!near(h(n), want, tol)) out.push(`Level ${n} takes ${h(n).toFixed(2)} h of work, 09 4.5 says ${want}`);
+    /* 09 4.5's table with the fast start (Tyler 2026-12-20, early 6): Level 2 in 5 minutes, the second rung (11) at 3.5 h */
+    for (const [n, want, tol] of [[2, 0.087, 0.005], [5, 0.75, 0.02], [10, 2.88, 0.05], [11, 3.45, 0.05], [30, 24.7, 0.6], [50, 84.4, 0.6], [70, 235, 0.6], [90, 607, 0.6], [99, 918, 1]]) {
+      if (!near(h(n), want, tol)) out.push(`Level ${n} takes ${h(n).toFixed(2)} h of work, the table with the fast start says ${want}`);
     }
-    if (!near(h(99) - h(98), 44, 0.6)) out.push(`the last Level takes ${(h(99) - h(98)).toFixed(1)} h, 09 2.6 says 44`);
+    if (!near(h(99) - h(98), 41.1, 0.6)) out.push(`the last Level takes ${(h(99) - h(98)).toFixed(1)} h, not 41.1`);
+    /* THE FAST START HOLDS (Tyler 2026-12-20): every Level costs more than the one before (no Level cheaper than the last), and every
+       Level's total sits at or under the bare 09 4.5 table's (the speed-up never cost a company a Level) */
+    const { hoursTo99, curve } = X.D.TRADE_LEVERS.table;
+    const h1 = (hoursTo99 * (curve - 1)) / (curve ** 98 - 1);
+    let bare = 0;
+    for (let n = 2; n <= 99; n++) {
+      bare += h1 * curve ** (n - 2);
+      if (h(n) > bare + 1 / 3600) { out.push(`Level ${n} costs ${h(n).toFixed(2)} h of work, more than the bare table's ${bare.toFixed(2)}`); break; }
+      if (n > 2 && h(n) - h(n - 1) <= h(n - 1) - h(n - 2)) { out.push(`Level ${n - 1} to ${n} is no dearer than the Level before it`); break; }
+    }
+    if (h(11) > 4) out.push(`the second rung (Level 11) takes ${h(11).toFixed(2)} h of work, over the fast start's 4`);
     if (T.tradeLevel(xp[49]) !== 50 || T.tradeLevel(xp[49] - 1) !== 49 || T.tradeLevel(1e12) !== 99 || T.tradeLevel(0) !== 1) out.push('the Level read off XP is not the table');
     for (let r = 1; r <= T.TRADE_PM.rungCount; r++) {
       const R = T.rungLevel(r);
@@ -384,6 +396,8 @@ const JS_MUTANTS = [
   ['the first rung fails like any other (a first Cook can land nothing)', 'TF-09', 'src/core/trades.js', 'R <= rungLevel(TRADE_PM.sureRungs) ? TRADE_PM.noFailSpan : ', ''],
   ['every rung is sure', 'TF-09', 'src/core/trades.js', 'R <= rungLevel(TRADE_PM.sureRungs) ? ', 'true ? '],
   ['the Mastery adds without the flag', 'TF-09', 'src/core/trades.js', '(mastery ? TRADE_PM.masteryReturn : 0)', 'TRADE_PM.masteryReturn'],
+  ['the trade table has no fast start (Level 2 back to 37 minutes)', 'TF-09', 'src/core/trades.js', 'hours += (h1 * c * n) / (n + early);', 'hours += h1 * c;'],
+  ['the fast start flipped (the first Levels dearer)', 'TF-09', 'src/core/trades.js', 'hours += (h1 * c * n) / (n + early);', 'hours += (h1 * c * (n + early)) / n;'],
   ['speed reads no Level', 'TF-09', 'src/core/trades.js', '((TRADE_PM.speedAt99 - 1000) * lv(L)) / TRADE_PM.maxLevel', '0'],
   ['the XP window is never left', 'TF-09', 'src/core/trades.js', 'if (d <= TRADE_PM.xpWindow) return 1000;', 'return 1000;'],
   ['a tool\'s quality adds no life', 'TF-09', 'src/core/trades.js', 'Math.round((TRADE_PM.toolMs * lifePmOf(q, TRADE_PM.toolLifeRung)) / 1000)', 'TRADE_PM.toolMs'],

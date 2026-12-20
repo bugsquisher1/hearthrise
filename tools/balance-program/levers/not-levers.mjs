@@ -10,6 +10,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
   { at: 'src/data/imbue-rules.js#EARLY_PART_HOME', why: 'where an early part drops: each ground and its hunt\'s band floor, copied from hunts.js and held to it by tests/imbue.mjs IM-1; the lever is IMBUE.openBand' },
+  { at: 'src/data/retired-drops.js#RETIRED_SALE_PM', why: 'what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it' },
   /* targets */
   { at: 'src/data/balance-sheet.js#BALANCE_SHEET', why: 'balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3\'s target spec, not a gameplay number' },
   { at: 'src/data/core-model.js#paceTargetsOf', why: 'LEVEL_PACE.targets\' benchmark Levels (the pace TARGET, below) on any levers: a career snapshot measured on another clock reads its own (tools/balance-sim/skill-lines.mjs)' },

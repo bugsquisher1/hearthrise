@@ -31,7 +31,7 @@ export const TRADES = {
   'Smelt Iron Bars': 'Wytop Żelazne Sztabki',
   'Saw Oak Planks': 'Potnij Dębowe Deski',
   'Roast Wolf Meat': 'Upiecz Wilcze Mięso',
-  'Grill Bear Steaks': 'Ugrilluj Niedźwiedzie Steki',
+  'Grill Bear Steaks': 'Ugrilluj Steki z Niedźwiedzia',
   'Cook Trout': 'Ugotuj Pstrągi',
   'Press Carrot Juice': 'Wyciśnij Sok z Marchwi',
   'Grind Iron Whetstones': 'Wyszlifuj Żelazne Osełki',

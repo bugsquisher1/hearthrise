@@ -11,6 +11,7 @@
 //   leaveOwnParty(account, cs)         { ok } | { ok: false, error }: those heroes' Leaves, `cs` first, with no wait (the hunt bar's press)
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
 //   backToParty(account, cs, mate, go, o)  a hero that fell out of its party goes back: its own hunt left, its seat beside `mate`, the party's hunt
+//   groupOwnHeroes(account, lead, others, go, o)  own heroes become `lead`'s party: planned in, home, seated, then `go()`
 //   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
 //   homeThenJoin(account, cs, inv, o)  ONE intent (party-intents.js leaveThenJoin, 1268-leave-then.sql): the server sends those heroes
 //                                      home and joins once they are, page open or closed; the page only reads how it ended (planEnd)
@@ -117,6 +118,27 @@ export async function backToParty(account, cs, mate, go, o = {}) {
   }
   const p = partyMembershipOf(mate || cs);
   return p && p.anyHunting && p.hunt ? go(p.hunt) : { ok: true, seated: true };
+}
+
+/**
+ * OWN HEROES BECOME ONE PARTY (src/shell/own-party.js, 2026-12-20). A seat is taken in town only (hr_party_seat_own), so each of `others` is
+ * planned in beside `lead` first (a page closed on the way keeps the plan: the server seats it at the next Start), then everyone out leaves, is
+ * read until home and takes its seat, and `go()` sends the party out. `o.stay`: `lead`'s party is out already and hunts on, so only `others` come
+ * home. The first refusal stops it there with the server's word; a hero still seated in another party out hunting is asked again once it is home.
+ * @param {{ stay?: boolean, pause?: () => Promise<unknown>, tries?: number }} [o]
+ */
+export async function groupOwnHeroes(account, lead, others, go, o = {}) {
+  const seated = (h) => { const p = partyMembershipOf(lead), q = partyMembershipOf(h); return !!p && !!q && p.id === q.id; };
+  const seat = async (first) => {
+    for (const h of others) {
+      if (seated(h)) continue;
+      const r = await inviteOwn(account, lead, h.slot);
+      if (!r || (!r.ok && r.error !== 'already_member' && !(first && r.error === 'already_in_party'))) return r || { ok: false, error: 'refused' };
+    }
+    return { ok: true };
+  };
+  for (const step of [() => seat(true), () => leaveAll(o.stay ? others : [lead, ...others], o), () => seat(false)]) { const r = await step(); if (!r.ok) return r; }
+  return go();
 }
 
 /**

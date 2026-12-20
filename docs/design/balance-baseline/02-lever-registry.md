@@ -46,9 +46,9 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 872 (in 357 files, 36601 typed numbers) |
-| Claimed by a lever | 324 |
-| Claimed by a not-a-lever reason | 548 |
+| Top-level bindings in the rule code that hold a typed number | 876 (in 358 files, 36640 typed numbers) |
+| Claimed by a lever | 326 |
+| Claimed by a not-a-lever reason | 550 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -232,7 +232,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | harness-fixed | `skill.curve` Combat skills on the Level clock | Skill scaling | cells take skills from tools/balance-sim/skill-lines.mjs, not from the curve (planned knob skillCurve, V1) |
 | not-built | `carry.price` Carry-over: parts and a fee a Trait step | Economy sources and sinks | the verb waits for trait_pieces (wave 4) |
 | not-built | `flame.levers` The Inner Flame: burn, room, luck, top rank, curve, fuel worth | Rare-drop probabilities | no roller reads luck until lane/drop-formula (wave 4). The switch inner_flame is off |
-| not-built | `gear.cuts` Gear cuts: how far a cut moves a plain piece, and how often a drop lands as one | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
+| not-built | `gear.cuts` Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
 | not-built | `gear.ground-tier` The base tier a scale ground drops | Equipment stats and progression | read as the item Level of every scale drop (danger.js scaleItemLevels, lane/r10) and the base of the power step. No matrix RUN names a scale ground |
 | not-built | `gear.named-piece` A ground's named Scarce piece, a rung over its base | Equipment stats and progression | read as the item Level of one Scarce drop and the gear part it makes. No matrix RUN names a scale ground |
 | not-built | `gear.signatures` Signatures: each named piece's one rule, as reaction rows | Equipment stats and progression | dark: SIGNATURE_RULES.live false, nothing drops or hands one. Only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs) |

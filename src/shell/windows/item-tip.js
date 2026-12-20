@@ -84,7 +84,7 @@ export function tipHtml(id, o) {
   const edge = groundEdgeWords(id, opt.ground);
   if (edge) h += '<p class="hw-tip-line hw-tip-ground"><small>' + esc(edge.ground) + '</small>' + esc(edge.lines.join('. ')) + '</p>';
   if (stats.length && opt.worn !== undefined) {
-    if (opt.worn === id) h += '<p class="hw-tip-cmp">' + t('panes.equipped') + '</p>';
+    if (opt.worn === id) h += '<p class="hw-tip-cmp">' + t(opt.free ? 'bag.same_stats' : 'panes.equipped') + '</p>';   // `free`: a Rare in the bag on the worn piece's base
     else {
       /* ONE BLOCK, so the short screen's two columns (windows.css .hw-tip > *: break-inside avoid) never leave "vs Iron Sword:" at the foot
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */

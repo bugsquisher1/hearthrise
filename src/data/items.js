@@ -779,9 +779,10 @@ export const ITEM_LEVELS = (() => {
   for (const [id, it] of Object.entries(ITEMS)) {
     const b = it && typeof it.statsAs === 'string' ? ITEMS[it.statsAs] : null;
     if (!b) continue;
-    ITEMS[id] = { ...it, reqLv: b.reqLv, ...(Number.isInteger(b.step) ? { step: b.step } : {}), ...(Number.isInteger(b.iL) ? { iL: b.iL } : {}),
+    ITEMS[id] = { ...it, reqLv: b.reqLv, ...(Number.isInteger(b.step) ? { step: b.step } : {}), ...(Number.isInteger(b.iL) ? { iL: b.iL + (it.levelsUp || 0) } : {}),
       ...(it.tier === undefined && b.tier !== undefined ? { tier: b.tier } : {}), ...(it.v === undefined && b.v !== undefined ? { v: b.v } : {}) };
-    if (Number.isInteger(b.iL)) out[id] = b.iL;
+    /* a Fine piece (src/data/gear-cuts.js) stands `levelsUp` item Levels over its base at the base's wear */
+    if (Number.isInteger(b.iL)) out[id] = b.iL + (it.levelsUp || 0);
   }
   return Object.freeze(out);
 })();

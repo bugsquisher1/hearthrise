@@ -98,14 +98,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-2 the tier and wear ahead']], testReads: ['GEAR_STEPS', 'tierLevel'],
     perturb: NP('not-built', 'the power step (R9) reads it; no engine path does yet'),
     ev: 'STATED (04 section 1 worked value; wearAhead JUDGMENT, half a tier)' }),
-  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts: how far a cut moves a plain piece, and how often a drop lands as one', {
-    at: [at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 150, dropPm: 250 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 150, dropPm: 250 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 150, dropPm: 250 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 150, dropPm: 250 }),")],
-    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts leave (src/data/gear-cuts.js cutOfDrop)',
-    range: 'pm 0 to about 250 (30-gear-cuts.md section 4: a cut is a sidegrade, never a tier); dropPm whole permille, the cuts of one kind summing under 1000',
+  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops', {
+    at: [at('src/data/gear-profiles.js', 'dropPm: 200, levels: 3, salePm: 1500'), at('src/data/loot-bands.js', 'OFF_WEIGHT_PM = 250'), at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),")],
+    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance (src/core/prize-fit.js lootShareOf)',
+    range: 'pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8); the shapes of one kind summing under 1000',
     touches: 'which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'cutOfDrop'],
+    tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'FINE', 'OFF_WEIGHT_PM', 'cutOfDrop'],
     perturb: NP('not-built', 'the cut stat shift is read by the item rows; no engine path re-derives them from the dial'),
-    ev: 'JUDGMENT (30-gear-cuts.md section 4 starting values, not rulings)' }),
+    ev: 'STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)' }),
   L('gear.slot-weights', 'equipment', 'archetype', 'Gear slot weights', {
     at: [at(GS, 'weapon: 200, shield: 80, body: 120')],
     def: 'a worn piece of item Level iL adds iL x slotPm / 1000 steps to the gear part; the weights sum to 1000 so a whole kit at X is X; a two-handed weapon carries the shield\'s weight too',
@@ -115,8 +115,8 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
   L('gear.trait-budget', 'equipment', 'global', 'Trait steps by rank and the Trait guards', {
-    at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
-    def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; rank by depth from rankDepths',
+    at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
+    def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',
     range: 'rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000) (GS-3)',
     touches: 'how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the Trait budget']], testReads: ['GEAR_STEPS'],
@@ -139,15 +139,15 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'dark: SIGNATURE_RULES.live false, nothing drops or hands one; only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs)'),
     ev: 'STATED (15-signature-candidates.md starting values; the Lab sizes them)' }),
   L('gear.rarity-hours', 'equipment', 'global', 'The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece\'s roll', {
-    at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 15, valueHours: 40,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400'),
-      at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 3000]),'),
+    at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 8, valueHours: 20,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400'),
+      at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 2000]),'),
       at('src/data/drop-hours.js', 'topRankPm: 500,'), at('src/data/drop-hours.js', 'topRankMaxPm: 800,')],
-    def: 'a Rare (one Trait) about every 15 hunted hours a hero (lane loot-choices 2026-12-12; its price reads valueHours 40, src/core/piece-value.js) at the ground\'s reference step, a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
-    range: 'each rung inside its band (rare 10 to 24, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x3; top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
+    def: 'a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
+    range: 'each rung inside its band (rare 6 to 12, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
     touches: 'hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame\'s worth', out: [], f: [],
     tests: [['tests/drop-formula.mjs', 'DF-3 the ladder, DF-4 the roller, DF-5 the settle']], testReads: ['DROP_HOURS'],
     perturb: NP('not-in-runs', 'live in v0.3.0, Rares only (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
-    ev: 'STATED (09-crafting 5.6 and 13-market 3.2: 40 and 400; 15: 30 to 60; 12-targets 3.3: x1 to x3; 21 D-4: the top rank)' }),
+    ev: 'STATED (09-crafting 5.6 and 13-market 3.2: 400; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)' }),
   L('gear.trait-trade', 'equipment', 'global', 'A trade Trait\'s gain, and the percents a Trait card shows', {
     at: [at(GS, 'tradeSteps: Object.freeze([7, 13, 18]),'), at(GS, 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),')],
     def: 'a trade Trait (Hask\'s Bargain) raises offense by tradeSteps and lowers defense by traitSteps of the same rank while its when holds; a card shows shownPct, rounded from the steps',
@@ -304,7 +304,7 @@ export const GEAR_ECONOMY = [
 
   L('loot.first-rare', 'rare-drops', 'global', 'A new hero\'s first Rare: the pity it starts owed', {
     at: [at('src/data/first-rare.js', 'export const FIRST_RARE = Object.freeze({ owedPm: 1500 });')],
-    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1376-first-rare-sooner.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
+    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1409-first-rare-hours.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
     range: 'the first Rare 3.5 to 5 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (playtest loop 3, 2026-12-20; 8 to 10 before)',
     touches: 'when a newcomer four sees its first Rare (its first evening)', out: GOLD, f: [],
     tests: [['tests/first-rare.mjs', 'FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin']], testReads: ['FIRST_RARE'],

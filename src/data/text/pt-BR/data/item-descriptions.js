@@ -605,6 +605,7 @@ export const ITEM_DESCRIPTIONS = {
   'A yew log with hard, tight grain. Master crafters want it': 'Uma tora de teixo de veio duro e fechado. Os mestres artesãos a querem',
   'A top-quality yew plank for the best builds': 'Uma tábua de teixo de primeira qualidade para as melhores obras',
   'A yew staff for a skilled healer. Your heals get a lot stronger with it': 'Um cajado de teixo para um curandeiro habilidoso. Suas curas ficam bem mais fortes com ele',
+  'Somebody took their time making this. It\'s better than the plain one': 'Quem fez isto caprichou. É melhor que a versão comum',
   'A bronze helm reinforced to turn a blow better. It sits stiff when you swing': 'Um elmo de bronze reforçado para desviar melhor os golpes. Fica rígido quando você ataca',
   'A bronze helm fitted close so it moves with you. It stops a little less': 'Um elmo de bronze ajustado ao corpo para acompanhar seus movimentos. Segura um pouco menos',
   'An iron helm reinforced to turn a blow better. It sits stiff when you swing': 'Um elmo de ferro reforçado para desviar melhor os golpes. Fica rígido quando você ataca',

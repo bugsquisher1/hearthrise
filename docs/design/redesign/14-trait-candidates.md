@@ -262,7 +262,7 @@ Best for: Melee
 ## Legs
 
 **44. Deep Roots** · The Ash Gardens
-−1.5 / 2.5 / 3.5% damage taken while 1+ party member is below 70% health
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
 Best for: Tank
 
 Added 2026-12-15 (the designer, the Ash Gardens, next-grounds-2026-12-15.md section 3): the rune ground drops bodies, legs, swords and
@@ -301,7 +301,7 @@ Best for: Tank
 ## Belt
 
 **50. Drowned Oath** · Sallow Moss
-+1.5 / 2.5 / 3.5% damage while 1+ party member is below 50% health
++1.5 / 2.5 / 3.5% damage while any party member is below 50% health
 Best for: Melee
 
 ## Body
@@ -346,19 +346,152 @@ Best for: Tank
 Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): its two new Traits. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
 Charwood.
 
+## Helmet
+
+**57. Low Beam** · Mill Cellar
+−1.5 / 2.5 / 3.5% damage taken while your target is below 50% health
+Best for: Tank
+Note: The half of a fight First Rank leaves out.
+
+## Helmet
+
+**58. Rat Catcher** · Mill Cellar
++1.5 / 2.5 / 3.5% damage vs targets below 40% health
+Best for: Melee
+Note: Finishes the rat before the next one lands.
+
+## Helmet
+
+**59. Held Stair** · Mill Cellar
++1.5 / 2.5 / 3.5% damage while your tank is below 70% health
+Best for: Ranger
+Note: Needs a tank. Similar to #34.
+
+## Body
+
+**60. Den Watch** · Meadowbrook Thicket
+−1.5 / 2.5 / 3.5% damage taken while your healer is below 70% health
+Best for: Tank
+Note: The pack goes round the tank. Needs a healer.
+
+## Helmet
+
+**61. Scatter the Pack** · Meadowbrook Thicket
++1.5 / 2.5 / 3.5% spell damage vs targets above 60% health
+Best for: Mage
+Note: Opens on fresh wolves. Similar to #32.
+
+## Legs
+
+**62. Briar Salve** · Meadowbrook Thicket
++1.5 / 2.5 / 3.5% healing on your tank below 60% health
+Best for: Healer
+Note: Needs a tank. Similar to #15 and #38.
+
+## Legs
+
+**63. Sluice Rush** · Millrace Sewer
++1.5 / 2.5 / 3.5% damage while the party is below 80% health
+Best for: Melee
+Note: Similar to #14 and #39.
+
+## Helmet
+
+**64. Down the Drain** · Millrace Sewer
++1.5 / 2.5 / 3.5% spell damage vs targets below 50% health
+Best for: Mage
+Note: Similar to #52 and #58.
+
+## Body
+
+**65. High and Dry** · Millrace Sewer
++1.5 / 2.5 / 3.5% healing below 40% mana
+Best for: Healer
+Note: Similar to #12.
+
+## Boots
+
+**66. Hue and Cry** · Wickstead
++1.5 / 2.5 / 3.5% damage while any party member is below 70% health
+Best for: Melee
+Note: One villager hurt brings the rest running. Similar to #14 and #39.
+
+## Helmet
+
+**67. Hayloft** · Wickstead
++1.5 / 2.5 / 3.5% damage vs marked targets
+Best for: Ranger
+Note: Hunter's Mark opens at skill 1, so a ranger brings its own.
+
+## Belt
+
+**68. Low Lamp** · Wickstead
++1.5 / 2.5 / 3.5% spell damage below 50% mana
+Best for: Mage
+Note: Similar to #16 and #24.
+
+## Shield
+
+**69. Stand Between** · Mosslight Glade
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 50% health
+Best for: Tank
+Note: Similar to #8 and #33.
+
+## Boots
+
+**70. Last Light** · Mosslight Glade
++1.5 / 2.5 / 3.5% damage while your healer is below 50% mana
+Best for: Melee
+Note: Needs a healer. Finish it before the mana does.
+
+## Helmet
+
+**71. Spore Dust** · Mosslight Glade
++1.5 / 2.5 / 3.5% damage vs poisoned targets
+Best for: Mage
+Note: Needs Green Sickness, a healer move from skill 1. Similar to #30.
+
+## Body
+
+**72. Covering Shot** · Bellstone Cut
++1.5 / 2.5 / 3.5% damage while your healer is below 70% health
+Best for: Ranger
+Note: Needs a healer. Similar to #34.
+
+## Helmet
+
+**73. First Blast** · Bellstone Cut
++1.5 / 2.5 / 3.5% spell damage vs targets above 70% health
+Best for: Mage
+Note: Similar to #32 and #45.
+
+## Legs
+
+**74. Field Dressing** · Bellstone Cut
++1.5 / 2.5 / 3.5% healing while 2+ party members are below 70% health
+Best for: Healer
+Note: Similar to #11 and #26.
+
+Added 2026-12-20 (the designer, lane/hunt-drops, the approved drops redesign): one Trait a seat on the six grounds under Level 40. Each
+held two; these eighteen fill the empty seats. The Mill Cellar drops helmets alone, so its one cell holds five (`GEAR_STEPS.traitRoll.soloCellMax`).
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head
-- #8 Barred Door / #33 Banded Oath
+- #8 Barred Door / #33 Banded Oath / #53 Hangman's Knot / #69 Stand Between
 - #9 Tarred Through / #18 Floodmark
-- #10 First Rank / #32 Early Start
-- #11 Pyre Tender / #26 Long Rite
+- #10 First Rank / #32 Early Start / #45 Long Draw / #61 Scatter the Pack / #73 First Blast
+- #11 Pyre Tender / #26 Long Rite / #48 Kiln Watch / #74 Field Dressing
+- #12 Empty Wagon / #65 High and Dry
 - #13 Slack Water / #19 Ledge Footing
-- #14 Goaded / #39 Bolting Team
-- #15 Keeper's Carry / #38 Stair Bearer
-- #16 Full Wick / #24 Banked Coals / #35 Full Cellar
+- #14 Goaded / #39 Bolting Team / #50 Drowned Oath / #63 Sluice Rush / #66 Hue and Cry
+- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve
+- #16 Full Wick / #24 Banked Coals / #35 Full Cellar / #68 Low Lamp
 - #25 Numbed / #40 Sour Vault
 - #27 Captain's Due / #28 Raised Colors
+- #30 Lime Pit / #71 Spore Dust
+- #34 Lookout's Promise / #59 Held Stair / #72 Covering Shot
+- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain
 
 ## Drops by ground
 

@@ -46,7 +46,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1336-bellstone-carry-over-catalogue is APPLIED history (v0.3.21); 1378-carry-ranks-carry-over-catalogue (lane/carry-rank, 2026-12-20): a carried
    Trait's rank rises to what the new base holds (src/data/carry-ranks.js): hr_carry_ranks, hr_carry_raised, two price columns, and a need
    and a fee that read the Traits before and after. */
-export const OUT_NAME = '1378-carry-ranks-carry-over-catalogue.generated.sql';
+/* 1378 is carry-rank's; 1407-hunt-drops-carry-over-catalogue (lane/hunt-drops, 2026-12-20): the 18 new Traits, one a seat on each of six grounds. */
+export const OUT_NAME = '1407-hunt-drops-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot

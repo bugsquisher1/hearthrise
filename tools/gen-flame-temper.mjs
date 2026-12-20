@@ -34,7 +34,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    re-cut 40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1246). */
 /* 1373-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1332 is APPLIED history and this forward file carries it
    whole. hr_item_levels gains the seven at item Level 30; nothing else moves. ORDER: after 1360. */
-export const OUT_NAME = '1373-banded-weapons-flame-temper-catalogue.generated.sql';
+export const OUT_NAME = '1402-hunt-drops-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -155,7 +155,8 @@ export function rowsOf(d) {
   for (let rank = 1; rank <= G.traitSteps.length; rank++) for (const il of [60, 80, 200]) {
     const q = d.carry.carryQuote({ slot: 'weapon', tier: 3, traits: [{ id: trait, rank }] }, { slot: 'weapon', tier: 4, traits: [], itemLevel: il });
     if (!q.ok) throw new Error('gen-flame-temper: the pinned carry-over quote is refused: ' + q.why);
-    pins.carry.push([q.steps, il, q.fee]);
+    /* hr_carry_fee prices steps alone: what a rank gained adds is hr_carry_fee_at's, pinned by gen-carry-over.mjs (lane/carry-rank) */
+    pins.carry.push([G.traitSteps[rank - 1], il, d.carry.carryFee(G.traitSteps[rank - 1], il)]);
   }
   return {
     F, T, I, P, C, G, slots, itemLevels, imbues, kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,

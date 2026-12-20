@@ -2748,6 +2748,12 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/break-down.mjs
+      - name: Break down - a free Rare becomes its home ground's parts, once, never worth more than its sale (1408)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/break-down.mjs
+          node tools/mutant-gate.mjs node tests/break-down.mjs --mutate
       # tests/carry-over-db.mjs
       - name: Carry-over - the carry played, every refusal, the key, both paths (1144), the rank it grows to (1379)
         if: ${{ !cancelled() }}
@@ -3580,7 +3586,7 @@ jobs:
           node tests/far-ground.mjs --keep-world
           node tools/mutant-gate.mjs node tests/far-ground.mjs --mutate --reuse-world
       # tests/first-rare.mjs
-      - name: First Rare - a new hero's first Rare about 9 hunted hours in, the long-run Rare 15 h, the server's seed the twin
+      - name: First Rare - a new hero's first Rare about 9 hunted hours in, the long-run Rare 8 h at depth 1, the server's seed the twin
         if: ${{ !cancelled() }}
         run: |
           node tests/first-rare.mjs

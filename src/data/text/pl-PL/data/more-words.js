@@ -1,5 +1,6 @@
 // src/data/text/pl-PL/data/more-words.js — sentences the game's data holds (the small tables), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const MORE_WORDS = {
+  Fine: 'Doskonałe',
   Level: 'Poziom',
   Hunting: 'Poluje',
   Town: 'Miasto',

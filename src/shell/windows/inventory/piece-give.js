@@ -66,7 +66,7 @@ export function actGive(st, el, repaint, send) {
   const sec = piecesOf(st.cs);
   if (sc.pending || !to || !sec || !(sec.giveLeft > 0)) return true;
   const key = giveKey(p, to);
-  sc.sellPiece = null;
+  sc.sellPiece = null; sc.breakPiece = null;
   if (sc.givePiece !== key) { sc.givePiece = key; repaint(); return true; }
   sc.givePiece = null;
   send(() => givePiece(st.account, st.cs, p, to), t('bag.giving'), () => t('bag.piece_given_to', { name: to.name }), 'slot');

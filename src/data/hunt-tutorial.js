@@ -635,12 +635,12 @@ export const HUNT_TUTORIAL = Object.freeze([
       hooks: ['[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
   /* ── F. Day one: each waits for the chain, then starts on its own fact ── */
   step('harvest_juice', 'Turnips are ready',
-    'Harvest on the Farm, then press Turnip Juice.',
+    'Harvest your turnips on the Farm, then press them into juice in Work.',
     'farm', { kind: 'juice_made' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'turnips' }] }),
   step('juice_slot', 'Drink your own juice',
     'Put Turnip Juice in a slot before store juice.',
     'action_bar', { kind: 'drink_slot', item: 'turnip_juice' }, { reactive: true, dayOne: true,
-      when: [{ kind: 'carries', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }),
+      when: [{ kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'carries', item: 'turnip_juice' }] }, { kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),
   /* (KLAPPA'S KLUB DROPS since the bench cut: a Gray Wolf Pup's Scarce row in the Thicket, worn by the Equip upgrades card like any drop) */
   /* GOLD WITH NOWHERE TO GO (designer's 10-31 pass ruled it a FIX; blind panel 11-03, hour 11, 15k banked: "nothing says what's next"): What next carries it in a line, but What next only
      speaks with every window shut and no card up, and a return lands on the Hunt summary. So once the purse is a real start on the next hero, one card names what exists at the server's
@@ -867,7 +867,7 @@ const FACTS = Object.freeze({
   job_idle: (p, f) => known(f.job, (j) => j === false),
   turnips: (p, f) => (f.land == null && f.bag == null ? null : !!(f.land && f.land.ready && f.land.ready.turnip > 0) || !!(f.bag && f.bag.turnip > 0)),
   /* made: juice in the bag, or own juice drunk (QA pass 14: the start bar names Turnip Juice, so a saved bar holding it says nothing made) */
-  juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || (used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),
+  juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || (f.bank || {}).turnip_juice > 0 || (used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),
   home_unowned: (p, f) => known(f.home, (h) => !h.owned && !!h.next),
   home_owned: (p, f) => known(f.home, (h) => h.owned),
   /* Tamsin */
@@ -910,6 +910,7 @@ const FACTS = Object.freeze({
     return own >= 0 && (st < 0 || own < st);
   },
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
+  stored_item: (p, f) => known(f.bank, (b) => b[p.item] >= (p.n || 1)), // in Storage, where a job's goods land (playtest loop 12)
   rune_unowned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) !== null : null),
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
   target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
@@ -1006,7 +1007,7 @@ const FACTS = Object.freeze({
 });
 const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
-  carries: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
+  carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
 /* One fact as true / false / null; `any` is true once one is, null when none is and one is unknown. */
 function judge(d, f, c) {
@@ -1358,7 +1359,7 @@ const SAY = Object.freeze({
     return ready ? { text: t('coach.harvest_ready') } : { text: t('coach.harvest_cook', { recipe: juice.name }), anchor: 'crafting', ring: { job: juice.id } };
   },
   juice_slot: (f) => {
-    if (!(f.carried && f.carried.turnip_juice > 0)) return null;
+    if (!(f.carried && f.carried.turnip_juice > 0) && !(f.bank && f.bank.turnip_juice > 0)) return null;
     const st = slotOf(f, (s) => isStore(s) && BASIC_INDEX[s.id].kind === 'mana' && below(s, 'self_mana_pct') !== null);
     return st < 0 ? { text: t('coach.juice_slot', { item: name('turnip_juice') }) } : { text: t('coach.juice_slot_before', { item: name('turnip_juice'), slot: slotWords([st]) }), barSlot: st };
   },

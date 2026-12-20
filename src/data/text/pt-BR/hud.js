@@ -113,6 +113,7 @@ export const HUD = {
   an_hero_profit: 'Lucro/h',
   an_hero_loot: 'Moedas + espólios/h',
   an_hero_later: 'Taxas depois de {min} min',
+  an_hero_soon: 'XP e lucro aparecem em instantes',
   an_later: 'Por hora: depois de {min} min',
   an_later_premium: 'Por hora: depois de {min} min',
   an_tab_session: 'Sessão',

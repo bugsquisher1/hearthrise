@@ -136,6 +136,10 @@ async function pure(base) {
     /* Brask out with Corwen; Mirela four minutes later on her own floor; an older climb of Mirela's never counts */
     const cards = { 1: [card(1, 10 * MIN + 20000)], 2: [card(2, 14 * MIN), Object.assign(card(8, 5 * MIN), { at: T0 - 30 * MIN })] };
     const rows = M.PR.partyResultRows(heroes[0], card(0, 10 * MIN), heroes, (o) => cards[o.slot] || []);
+    /* the gold a climb's first floors paid is in its hero's row (playtest loop 12: 34,000 gp paid and every row read a loss) */
+    const paid = partyHero(0, [0, 1, 2, 3], [], { tower: tower(Object.assign(out(0, 29), { first_gold: 3500 })) });
+    const first = M.PR.partyResultRows(paid, Object.assign(card(0, 10 * MIN), { gold: -20 }), [paid, ...heroes.slice(1)], (o) => cards[o.slot] || []).map((r) => r.gold).join();
+    if (first !== '3480,0,0,') fails.push('PU-4 the first floors\' gold reads ' + first);
     const said = rows.map((r) => [r.name, r.spot, r.xp === null ? '–' : r.xp].join(':')).join(' ');
     if (said !== 'Brenna:30:2841 Ferrin:30:2841 Alma:34:2841 Rhea:on:–') fails.push('PU-4 a climb\'s rows read ' + said + ', want every hero with its own floor (Rhea still climbing)');
     if (M.PR.partySpotHead(TOWER) !== 'Floor' || M.PR.partySpotHead('unmarked_bone_wing') !== 'Room') fails.push('PU-4 the run column heads read ' + M.PR.partySpotHead(TOWER) + ' / ' + M.PR.partySpotHead('unmarked_bone_wing'));
@@ -149,6 +153,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['the first floors\' gold is not in the party\'s rows', 'src/shell/party-result.js', ' + firstGoldOf(o, card, cur.hunt)', ''],
   ['the party is no unit in the top bar', 'src/app/party-unit.js', "    if (!p) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }", "    if (true) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }"],
   ['the crown is on every seat', 'src/app/party-unit.js', 'const leader = s.seat === u.p.leader;', 'const leader = true;'],
   ['another player\'s seat is left out of the unit', 'src/app/party-unit.js', "      members.push({ kind: 'ally',", "      if (false) members.push({ kind: 'ally',"],

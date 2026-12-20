@@ -67,6 +67,8 @@
 .hw-job-why-facts:empty { display: none; }
 
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* the sheet keeps a whole job under the card (PH-42); the Skills guide says what a trade is */
+  .hw-jobs-detail .hw-job-about { display: none; }
   /* THE JOBS BOARD IN A SHEET: the categories a strip over the list, the list the one scroller, the picked job's card at the sheet's foot */
   .hs-win .hw-trade, .hs-win .hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on), .hs-win .hw-pane[data-pane="jobs"].is-on, .hs-win .hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 1 1 auto; }
   .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 3px 0; }

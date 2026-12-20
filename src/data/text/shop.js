@@ -151,6 +151,13 @@ export const SHOP_TEXT = Object.freeze({
   /* the House deed the purse covers, kept named until it is bought (critic 2026-12-13 C1-F13), and where it is bought */
   goal_ready: 'Ready to buy: {what}',
   goal_where_house: 'Buy in the House',
+  /* the whole party's next pieces in one press (src/shell/party-outfit.js): {who} the hero or how many, {left} what the purse keeps */
+  outfit_party: 'Upgrades for your party',
+  outfit_one: 'Gear upgrades',
+  outfit_heroes: '{count} heroes',
+  outfit_words: '{who}. Leaves {left}',
+  outfit_busy: 'Buying {n} of {count}',
+  outfit_done: '{count} pieces bought and put on for {total}',
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',

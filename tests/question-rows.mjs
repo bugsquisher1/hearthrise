@@ -180,7 +180,7 @@ const MUTANTS = [
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
   ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "|| '\\u00a0');", "|| '');"],
   ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
-  ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); });", ' });'],
+  ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
 ];
 
 const G = { guard: 'tests/question-rows.mjs', green: 'a question, its answer and a job\'s start move no row, and Enter clears Tamsin\'s board', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

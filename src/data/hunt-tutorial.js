@@ -305,6 +305,7 @@ const NEXT_ACTION = Object.freeze({
   earn_the_thicket: t('coach.next_earn_the_thicket', RATS_WORDS),
   go_below: t('coach.next_enter_party', { ground: HUNT_INDEX[KING.hunt].name }),
   tamsins_task: t('coach.next_tamsins_task'),
+  sewer_task: t('coach.next_tamsins_task'),
   into_the_thicket: t('coach.next_enter', { ground: HUNT_INDEX[THICKET].name }),
   tamsin_pays: t('coach.next_tamsin_pays'),
   harvest_juice: t('coach.next_harvest_juice'),
@@ -466,6 +467,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* A PARTY GOES BELOW BEFORE THE WOLVES (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): the Sewer opens at the Thicket's floor and a four there earns
      about 1.6x the same heroes alone in the Thicket. A party card, so never on a solo hero's way. RIGHT AFTER THE PARTY IS MADE (02-architecture 8b.1
      finding 1, lane/ux-next-step): played, "Sell junk" stood between the recruit press and the best hunt of the hour; the end card's Back in town keeps it. */
+  /* HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20: a four went straight down, met her board at minute 17 and took nothing mid-hunt) */
+  step('sewer_task', 'Tamsin pays for the Rat King',
+    t('coach.tamsins_task_party', { label: KING.label }),
+    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
+      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   step('go_below', 'Into the sewer, together',
     t('coach.go_below'),
     'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, inWindow: t('coach.go_below_in') }),

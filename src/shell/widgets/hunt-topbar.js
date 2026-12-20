@@ -36,7 +36,7 @@ import { leaveOwnWord } from './party-leave.js';
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
 
 /* LEAVE ASKS TWICE, as Backspace does (a leave can't be taken back): the first press arms the button for this long, its words "Press again to leave". */
-const SURE_MS = 4000;
+const SURE_MS = 10000;   // two blind players in a row lost it at 4 s, looking for what changed (playtest loops 3 and 4)
 const SURE = new WeakMap();   // the button -> the timer that lets an unanswered first press go
 
 /* The pending leave's line, per CharacterSession.leaveCountdown phase (null: the press is still out). */

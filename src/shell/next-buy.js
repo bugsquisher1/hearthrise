@@ -101,22 +101,29 @@ const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierA
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
    buy sold Leather Gloves, medium, to a heavy hero at Level 9 and they stayed on to 85) is the plan's weight rule now: the pair still fills a
    bare slot, and a heavy piece of their tier or higher moves them off (designer ruling 2b of 2026-11-18). */
-function gearBuy(o) {
+export function gearPicks(o) {
   const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && x.price <= o.purse && ITEMS[x.item] && ITEMS[x.item].slot);
-  if (!offers.length) return null;
-  const price = new Map(offers.map((x) => [x.item, x.price]));
+  if (!offers.length) return [];
+  const price = new Map(offers.map((x) => [x.item, x.price])), offer = new Map(offers.map((x) => [x.item, x.offer]));
   const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
   const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));
-  if (!picks.length) return null;
   /* POWER FIRST (critics 2026-12-13 C1-F7, C2-F14: "Banded Signet (390 gp)" named from Level 10 to 21 while the Iron Warhammer, +16 damage,
      sat covered and unnamed): the weapon the purse covers, then a bare slot, then the cheapest, then by id (one answer for one envelope) */
   picks.sort((a, b) => (Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || (Number(!!a.replaces) - Number(!!b.replaces)) || (price.get(a.id) - price.get(b.id)) || (a.id < b.id ? -1 : 1));
-  const p = picks[0];
+  return picks.map((p) => Object.assign({}, p, { gold: price.get(p.id), offer: offer.get(p.id) }));
+}
+
+/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
+export const gearPicksOf = (cs, plan) => (Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)) : []);
+
+function gearBuy(o) {
+  const p = gearPicks(o)[0];
+  if (!p) return null;
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
-  const w = what(itemName(p.id), price.get(p.id));
-  return { kind: 'gear', gold: price.get(p.id), what: w, title: buyLine(w),
+  const w = what(itemName(p.id), p.gold);
+  return { kind: 'gear', gold: p.gold, what: w, title: buyLine(w),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
       : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };

@@ -276,8 +276,8 @@ renderTower.patch = function patchTower(body, ctx) {
     sc.closeOnHunt = false;
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('tower') : null;   // ...and the window whose link opened it (Havora's Hearth tab)
     queueMicrotask(() => { ctx.wm.close('tower'); if (by && by !== 'tower') ctx.wm.close(by);
-      /* the Hunts window left open under this one came back over the climb (playtest loop 3, 2026-12-20) */
-      if (ctx.wm.isOpen && ctx.wm.isOpen('hunts')) ctx.wm.close('hunts'); });
+      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */
+      if (ctx.wm.clearWay) ctx.wm.clearWay(); });
   }
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('tower') : null;
   if (want && offered(cs, want)) { sc.tab = want; sc.msg = ''; sc.story = false; }

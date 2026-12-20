@@ -43,6 +43,7 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
 import { shopGoalsOf } from '../next-buy.js';
+import { outfitHeroes, outfitPlan, outfitPress, outfitWords } from '../party-outfit.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
 import { spareOf as spareGear } from '../loot-for.js';
@@ -147,13 +148,17 @@ function offerRow(ctx, o) {
    (a goto.js link: it opens where the buy is made and sends nothing). Nothing until the server's prices and purse are read; Show is off while
    an intent is out, as every press here is. */
 function patchGoals(root, st, ctx) {
-  const goals = st.shop ? shopGoalsOf(st.cs, upgradeOf(st.cs)) : [];
+  /* the whole party's gear in one press stands first, in place of the viewed hero's next piece, which it buys too (playtest loop 4) */
+  const all = st.shop ? outfitPlan(outfitHeroes(st.cs, ctx.peers && ctx.peers()), st.gold) : null;
+  /** @type {any[]} */
+  const party = all ? [{ kind: 'outfit', title: all.names.length > 1 ? t('shop.outfit_party') : t('shop.outfit_one'), words: outfitWords(all), icon: all.buys[0].id, all }] : [];
+  const goals = party.concat((st.shop ? shopGoalsOf(st.cs, upgradeOf(st.cs)) : []).filter((g) => !all || g.kind !== 'gear'));
   cls(root.querySelector('.hw-goal-head'), 'is-on', goals.length > 0);
   rows(root.querySelector('.hw-goal'), goals, {
     key: (g) => g.kind,
     /* its own row class (windows.css .hw-goal-row), never .hw-line: the gear, tool and seed lists' rows stay the Shop's offers alone */
     build: (g) => element(ctx.doc, '<li class="hw-goal-row" data-goal="' + esc(g.kind) + '"><span class="hw-ico"></span><span class="hw-line-name"><b></b><small></small></span>'
-      + '<button type="button" class="hh-tool">' + esc(t('controls.show')) + '</button></li>'),
+      + '<button type="button" class="hh-tool"' + (g.all ? ' data-hs-act="outfit"' : '') + '>' + esc(t('controls.show')) + '</button></li>'),
     patch: (li, g) => {
       const ico = li.querySelector('.hw-ico'), want = g.icon ? 'item:' + g.icon : 'glyph:' + (g.glyph || 'uiChest');
       if (ico.getAttribute('data-ico') !== want) {
@@ -163,7 +168,7 @@ function patchGoals(root, st, ctx) {
       text(li.querySelector('b'), g.title);
       text(li.querySelector('small'), g.words);
       const b = li.querySelector('button');
-      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));
+      if (g.all) { text(b, t('town.buy_for_2', { n: g.all.buys.length, price: gold(g.all.total) })); attr(b, 'title', g.all.title); } else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));
       prop(b, 'disabled', st.sc.pending);
     },
   });
@@ -417,6 +422,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   /* A tab opens at its top: the Buy list's scroll carried over and laid Sell all junk, ringed, behind the stuck tabs on a phone (door panel 2026-11-04).
      On a phone the shown pane is the box that scrolls (windows.css), so the panes go back to their tops too. */
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }
+  if (action === 'outfit') { const all = outfitPlan(outfitHeroes(cs, ctx.peers()), goldOf(cs)); sc.wear = false; sc.msgAt = null; if (all) outfitPress(ctx, cs, sc, repaint, all); return true; }
   if (action === 'buy') { buyOffer(cs, sc, repaint, el.getAttribute('data-offer')); return true; }
   if (action === 'equip-upgrades') { equipUpgrades(cs, sc, repaint, upgradeOf(cs), ctx.account); return true; }
   if (action === 'sell' || action === 'sell-loot' || action === 'sell-spare') {

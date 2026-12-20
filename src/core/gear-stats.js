@@ -104,7 +104,9 @@ export function gearStats(base) {
      not fit the profile is refused (a row the generator must not guess at) */
   const cut = base.cut ? cutDelta(base.cut, base.profile) : null;
   if (base.cut && !cut) throw new Error('gear-stats: cut ' + base.cut + ' does not fit profile ' + base.profile);
-  const out = {}, moves = [];
+  const out = {};
+  /** @type {[string, number, number, number][]} */
+  const moves = [];
   const even = p.even || {};
   for (const k of GEAR_STAT_FIELDS) {
     /* a field listed under `even` is the same on every piece of the profile (GEAR_EVEN_SHARE_PM in place of the slot's share) */

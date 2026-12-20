@@ -583,13 +583,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await iconsIn();
         const f3 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in hunt bag · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
+        if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in your hunt bag. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
         /* own food no slot names is not counted and is said: the bar buys the store's past it */
         s.env.hunt.session.bag = [{ item: 'cooked_shark', left: 400, loaded: 400, essential: true }];
         await pushEnvelope(page, s);
         await iconsIn();
         const f5 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'Cooked Shark ×400 in hunt bag, not on the bar · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
+        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'You have Cooked Shark ×400 in your hunt bag, but it isn\'t on your bar. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
         s.env.hunt.session.bag = [];
         s.env.hunt_settings.slots = [];
         await pushEnvelope(page, s);

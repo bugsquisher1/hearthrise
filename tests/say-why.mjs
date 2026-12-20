@@ -704,7 +704,7 @@ async function screens(overrides) {
             const why = b && b.nextElementSibling && b.nextElementSibling.matches('.hw-mi-why') ? b.nextElementSibling : null;
             return { off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
           });
-          if (!p.off || p.why !== 'Shop doesn\'t buy starting kit' || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
+          if (!p.off || p.why !== 'The Shop doesn\'t buy your starting kit' || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
           await shot('plan-kit-sell');
           await page.keyboard.press('Escape');
         }

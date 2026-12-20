@@ -61,10 +61,10 @@ async function pure(base) {
     const { RECRUITS } = await imp('src/data/recruits.js');
     const note = (id) => (HELP_NOTES.find((n) => n.id === id) || {}).text || '';
     const town = note('town'), heroes = note('heroes');
-    if (!town.split('\n').includes('At a job: stop it before a hunt') || /stops the job/i.test(town)) fails.push('QW-HELP Help\'s job rule is not Hunts\' (Stop the job first): ' + JSON.stringify(town));
+    if (!town.split('\n').includes('Stop a job before you start a hunt.') || /stops the job/i.test(town)) fails.push('QW-HELP Help\'s job rule is not Hunts\' (Stop the job first): ' + JSON.stringify(town));
     if (!/Stop the job first/.test(t('work.block_job', { name: 'Cook Shrimp' }))) fails.push('QW-HELP Hunts no longer says Stop the job first');
-    if (!town.includes('Crafting: uses materials from the bag, then Storage') || /uses the bag$/m.test(town)) fails.push('QW-HELP crafting reads ' + JSON.stringify(town));
-    if (heroes.split('\n')[0] !== 'You start with one hero' || !heroes.includes('Level ' + RECRUITS.atLevel + ': ') || /from the start/.test(heroes)) fails.push('QW-HELP heroes read ' + JSON.stringify(heroes));
+    if (!town.includes('Crafting uses materials from your bag first, then Storage.') || /uses the bag$/m.test(town)) fails.push('QW-HELP crafting reads ' + JSON.stringify(town));
+    if (heroes.split('\n')[0] !== 'You start with one hero.' || !heroes.includes('At Level ' + RECRUITS.atLevel + ', ') || /from the start/.test(heroes)) fails.push('QW-HELP heroes read ' + JSON.stringify(heroes));
     if (HELP_NOTES.some((n) => /Cook all|Axes or hammer|and tools/.test(n.text))) fails.push('QW-HELP a note names a press, a weapon or a Shop row the game does not have');
   }
 
@@ -73,7 +73,7 @@ async function pure(base) {
     const st = (left) => ({ shownMs: left, capMs: 12 * H });
     is('QW-STAM', [S.staminaNowWords(st(13 * H + 17 * 60000), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(5 * H), { boughtToday: 0, blockMs: 2 * H }),
       S.staminaNowWords(st(5 * H), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
-    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h · Day: 12 h + bought', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
+    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Your day is 12 h plus what you bought.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
   }
 
   { // QW-UNIT
@@ -133,8 +133,8 @@ const MUTANTS = [
   ['QW-RECAP a slot names its last food for every bite', 'src/shell/hunt-report.js', 'const more = own < n ? loose.filter((id) => consumeKind(id) === k) : [];', 'const more = [];'],
   ['QW-RECAP the rule\'s count stands for its food', 'src/shell/hunt-report.js', 'out.push([uses, own || n, kind, pm]);', 'out.push([uses, n, kind, pm]);'],
   ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Store supplies/hr at Depth {depth}: {gold}',", "ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',"],
-  ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nAt a job: stop it before a hunt\\n', '\\nStarting a hunt stops the job\\n'],
-  ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero\\nLevel '", "'All 4 hero slots are yours from the start\\nLevel '"],
+  ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nStop a job before you start a hunt.\\n', '\\nStarting a hunt stops the job.\\n'],
+  ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero.\\nAt Level '", "'All 4 hero slots are yours from the start.\\nAt Level '"],
   ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', ': st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', ': st.capMs;'],
   ['QW-STAM under the cap reads the bought day', 'src/shell/widgets/stamina-buy.js', 'const day = st.shownMs <= st.capMs ? st.capMs :', 'const day = false ? st.capMs :'],
   ['QW-STAM over the day reads "of"', 'src/shell/widgets/stamina-buy.js', 'return st.shownMs <= day ?', 'return true ?'],

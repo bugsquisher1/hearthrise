@@ -495,7 +495,7 @@ const ARMS = {
     if (!good || good.count !== 5 || good.max !== 5 || 'price' in good) out.push('the reader reads ' + JSON.stringify(good));
     if (X.ITEM.setupSlotsOf(cs(undefined)) !== null || X.ITEM.setupSlotsOf(cs({ max: 5 })) !== null) out.push('a section with no count is not null');
     /* THE FULL LINE AND THE REFUSAL: the server's count, nothing to buy */
-    const full = 'This hero\'s 4 setup slots are full. Delete one to save a new setup.';
+    const full = 'You already have 4 setups saved. Delete one to save a new setup.';
     if (X.WORDS.setupFullWords(4) !== full) out.push('the full line reads ' + X.WORDS.setupFullWords(4));
     if (/\bbuy\b|\bgp\b|\d,\d{3}/i.test(X.WORDS.setupFullWords(4))) out.push('the full line offers a purchase');
     if (X.WORDS.setupBuyWords !== undefined) out.push('setup-words.js still words a purchase');

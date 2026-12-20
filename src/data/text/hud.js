@@ -39,17 +39,17 @@ export const HUD_TEXT = Object.freeze({
   food_store: 'Food: {price}',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_town */
-  where_hunt: 'hunt bag',
-  where_town: 'bag and Storage',
-  food_title: 'Food in {where}: {n} (mostly {item})',
+  where_hunt: 'your hunt bag',
+  where_town: 'your bag and Storage',
+  food_title: 'Food in {where}: {n}, mostly {item}.',
   /* in town a food the bar names counts the bag plus this hero's share of Storage (vitals-hub.js foodStockOf, 1197) */
-  food_title_town: 'Food in bag and your share of Storage: {n} (mostly {item})',
-  food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
-  food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',
-  food_none_title: 'No food in {where}, no store food on the bar',
+  food_title_town: 'Food in your bag and your share of Storage: {n}, mostly {item}.',
+  food_store_title: 'No food in {where}. Your bar buys {item} for {price} each.',
+  food_store_town_title: 'No food in {where}. Your bar buys {item} for about {price} each, depending on Depth.',
+  food_none_title: 'No food in {where}, and no store food on your bar.',
   /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
-  food_idle: '{item} ×{n} in {where}, not on the bar',
-  food_buys: 'Bar buys {item} ({price} each)',
+  food_idle: 'You have {item} ×{n} in {where}, but it isn\'t on your bar.',
+  food_buys: 'Your bar buys {item} for {price} each.',
   /* the bar buys store food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2): a press to Work on that job */
   food_cook: 'Cook {n} {item}',
   /* ...and the line it stands on, on the welcome back card */
@@ -60,10 +60,10 @@ export const HUD_TEXT = Object.freeze({
   stam_head: 'Stamina',
   /* {cap} the day: the cap plus today's bought blocks (stamina-buy.js staminaNowWords); past it, the cap it rests over (QA pass 15) */
   stam_now: '{left} of {cap}',
-  stam_now_over: '{left} · Day: {cap} + bought',
+  stam_now_over: '{left} left. Your day is {cap} plus what you bought.',
   stam_premium: 'Premium: +{hours} h stamina cap',
   stam_premium_on: 'Premium: {day} h hunting day',
-  stam_premium_left: 'Premium: {day} h hunting day · {left}',
+  stam_premium_left: 'Premium: {day} h hunting day ({left})',
   stam_unpriced: 'No block price yet',
   stam_quote: 'One block: +{hours} for {price}',
   stam_day: 'Blocks today: {n} of {max}. Each one costs more than the last.',
@@ -80,14 +80,14 @@ export const HUD_TEXT = Object.freeze({
   stam_quote_one: 'Party block: +{hours} for {price}',
   stam_go_each: 'Buy +{hours} each for {price}',
   stam_for: 'For {list}',
-  stam_for_each: 'For {list} · {price} each',
+  stam_for_each: 'For {list}, {price} each',
   stam_skip: 'Not covered: {list}',
   stam_skip_other: '{name} (another player)',
   stam_skip_limit: '{name} ({max} of {max} today)',
   stam_skip_full: '{name} (stamina full)',
   stam_hero: 'Hero',
   /* the hours of this company's own hunting pay the price is (the server's estimate, 1119-ground-pay.generated.sql), on the ground the Hunts window recommends */
-  stam_cost: 'Price: About {hours} of hunting pay in {ground}',
+  stam_cost: 'That\'s about {hours} of hunting pay in {ground}.',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18, OP-1 of 12-targets 20). The accounts of
      every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they
@@ -137,7 +137,7 @@ export const HUD_TEXT = Object.freeze({
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
   depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
-  leave_failed: 'Hunt not ended · {why}',
+  leave_failed: 'You\'re still on the hunt. {why}',
   /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
   task_line: '{label} {n} of {of}',
   task_done: '{label} done',

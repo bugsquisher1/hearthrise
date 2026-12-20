@@ -727,7 +727,7 @@ const cases = {
     const second = said(at(3, { ...inCellar, tally: paid }));
     const END = cellar.endsAtLevel;
     if (!Number.isInteger(END)) return 'CONTROL: the Cellar has no endsAtLevel to name';
-    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('This hunt ends by itself at Level ' + END + '. ') || /close the game/i.test(second.text)) {
+    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('This hunt ends by itself at Level ' + END + '. Then you\'re ready for ') || /close the game/i.test(second.text)) {
       return 'the second trip reads ' + JSON.stringify(second && [second.id, second.text]) + ', want the Cellar\'s own end at Level ' + END;
     }
     const never = said(at(3, inCellar));
@@ -2514,7 +2514,7 @@ const mutants = [
   { name: 'Cash in speaks under the Thicket\'s floor (QA pass 16 d1-06)', case: 'tutorial-one-script',
     edits: [['src/data/hunt-tutorial.js', "{ holdOpen: true, when: [THICKET_OPEN] }", '{ holdOpen: true }']] },
   { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
-    edits: [['src/data/hunt-tutorial.js', "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name, when: [THICKET_OPEN] }", "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name }"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN] }", "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.' }"]] },
   { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
     edits: [['src/data/hunt-tutorial.js', '  const deed = deedLine(facts, offer);\n', "  if (land && land.ready && readyWords(land.ready).words.length) lines.push(t('coach.goal_harvest', { crops: listed(readyWords(land.ready).words) }));\n  const deed = deedLine(facts, offer);\n"]] },
   { name: 'Pick a Risk is a knowledge card a four passes by', case: 'qa16-coach',

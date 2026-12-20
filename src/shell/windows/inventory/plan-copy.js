@@ -2,7 +2,7 @@
 // src/shell/windows/inventory/plan-copy.js — "COPY LOOT PLAN FROM <HERO>" (audit 2026-11-15 F11).
 //
 // A loot plan is per hero (player_item_rules), so each new hero redid the dropdowns one item at a time. One press per other
-// open hero of the account, under Dispatch loot, then a confirm that says what the copy does; Yes sends ONE hr_loot_plan_copy
+// open hero of the account, on the This hunt tab beside the loot plans it copies (Tyler 2026-12-20: not under Equip upgrades), then a confirm that says what the copy does; Yes sends ONE hr_loot_plan_copy
 // (loot-intents.js copyLootPlan, 2027-04-24-loot-plan-copy.sql). The server reads both heroes under the caller's own account and
 // answers this hero's section; the screen shows the plan only from the re-read that follows, never from the source's copy here.
 // Only the heroes this page has open are offered (account.characters(): up to four play at once, so normally all of them).
@@ -38,10 +38,10 @@ export function confirmWords(src, mine) {
 }
 
 /** Patch the row: one press per other open hero, off while an intent is in flight; the confirm when one was pressed. */
-export function patchPlanCopy(root, st, ctx, onBag) {
+export function patchPlanCopy(root, st, ctx, onHunt) {
   const box = root.querySelector('.hw-plancopy');
   const list = sourcesOf(ctx.account, st.cs);
-  cls(box, 'is-on', onBag && list.length > 0 && !!rulesOf(st.cs));
+  cls(box, 'is-on', onHunt && list.length > 0 && !!rulesOf(st.cs));
   rows(box.querySelector('.hw-plancopy-list'), list, {
     key: (s) => String(s.slot),
     build: () => { const b = root.ownerDocument.createElement('button'); b.type = 'button'; b.className = 'hh-tool'; b.setAttribute('data-hs-act', 'plan-copy'); return b; },

@@ -127,13 +127,24 @@
 .hw-why { flex-basis: 100%; margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink); }
 .hw-why:empty { display: none; }
 .hw-upgrade .hw-why { margin: 0; }
+.hw-upgrade-q:empty { display: none; }
+/* what Equip upgrades changes, a row a piece (upgrade-line.js): the piece, what it takes off, each number green up and red down as on a hover */
+.hw-upgrade-list { flex: 1 0 100%; margin: 0; padding: 0; list-style: none; }
+.hw-upgrade-list:empty { display: none; }
+.hw-up-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hw-up-row + .hw-up-row { border-top: 1px solid var(--line-soft); }
+.hw-up-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.hw-up-vs { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-up-moves { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: var(--t-micro); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.hw-up-moves .is-gain { color: var(--green); }
+.hw-up-moves .is-loss { color: var(--red); }
 .hw-amt { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
 .hw-amt-n { width: 6em; }
 .hw-selcount { flex: 1; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .hw-tools [data-hs-act="sell-cat"] { display: none; }
 .hw-tools [data-hs-act="sell-cat"].is-on { display: inline-block; }
 /* Copy loot plan from <hero> (inventory/plan-copy.js, audit 2026-11-15 F11): one press per other open hero, under Dispatch loot; its confirm below. */
-.hw-plancopy { display: none; margin-top: 8px; }
+.hw-plancopy { display: none; margin: 10px 2px 0; }
 .hw-plancopy.is-on { display: block; }
 .hw-plancopy-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 /* The Services tab's stamina quote: the tab's 8 px rhythm under its stamina line, not a bare paragraph's 16 px (visual pass 2). */

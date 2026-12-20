@@ -106,8 +106,8 @@ export function seatKiller(account, cs, m) {
   return falls.length ? falls[falls.length - 1].monster : null;
 }
 
-/** What the press asks first, as every Enter does (go-ask.js): the ground's danger, a near-full bag; or null. At the Risk the party's hunt plays
-    now, never the fallen hero's own pick: a Bold hunt settles to Steady after a death, and there nobody dies (live check 2026-12-20). */
+/** What the press asks first, as every Enter does (go-ask.js): the ground's danger, a near-full bag; or null. At the Risk the party's
+    hunt plays now (Steady after a death), never the hero's own pick. */
 export const rejoinAsk = (account, cs, way) => (way && way.hunt ? goAskOf(cs, way.hunt, { party: partyMembershipOf(way.mate || cs), rejoining: true, heroes: [cs],
   risk: leadPlays(account, (way.mate || cs).slot, way.hunt)?.risk }) : null);
 

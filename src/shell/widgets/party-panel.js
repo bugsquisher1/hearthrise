@@ -312,9 +312,9 @@ function patchFallen(el, list, sc, doc) {
       attr(b, 'data-slot', String(x.slot));
       prop(b, 'disabled', sc.pending || !x.back);
       text(b, t(askStands(sc, BACK_ASK + x.slot) ? 'controls.enter_anyway' : 'death.rejoin'));
-      const said = li.querySelector('.hp-fell-msg'), words = sc.fellAt === x.slot ? sc.msg : '', fresh = !!words && said.textContent !== words;
+      const said = li.querySelector('.hp-fell-msg'), words = sc.fellAt === x.slot ? sc.msg : '', fresh = words && said.textContent !== words;
       text(said, words);
-      if (fresh && said.scrollIntoView) said.scrollIntoView({ block: 'nearest' });
+      if (fresh) said.scrollIntoView({ block: 'nearest' });
     },
   });
 }
@@ -323,7 +323,7 @@ const BACK_ASK = 'back:';
 function backAct(ctx, sc, repaint, btn) {
   const x = fallenOf(ctx.account, ctx.character).find((f) => String(f.slot) === btn.getAttribute('data-slot'));
   if (!x || sc.pending) return;
-  sc.fellAt = x.slot;   // what the press says stands under it, not at the panel's foot, which a full party scrolls out of sight
+  sc.fellAt = x.slot;   // its words stand under the press: the foot scrolls out of sight
   const ask = rejoinAsk(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
   if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);

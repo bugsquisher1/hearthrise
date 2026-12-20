@@ -135,7 +135,7 @@ const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; }
 /** The ask of a press away from the ground's page (Hunt again, Start again): the rule's, its words carrying the facts the page shows (how far
     under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
     `how.heroes`: this account's heroes the press sends (goingOwn), for their bags; this hero alone when absent.
-    `how.risk`: the Risk the party's open hunt plays (leadPlays), else this hero's own.
+    `how.risk`: the open hunt's, else this hero's own.
     @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null }} [how] */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = how.risk || riskOn(cs, hunt);

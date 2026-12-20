@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1322-account-privacy.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1388-own-party-stays.sql supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1322-account-privacy.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -37,6 +37,9 @@
 //   PF-KEEP     a member unseen 9 minutes keeps the seat, 11 loses it; the
 //               leader dropped hands the lead on (a party of three); a hunter is never dropped;
 //               the last one swept closes the party
+//   PF-OWN-AWAY (1388-own-party-stays.sql, 2026-12-20) the browser closed overnight: a party of one account's heroes is still a party in
+//               the morning and goes out as one hunt; it ends after 30 days unseen. Two heroes of one account that lapse out of a friend's party
+//               leave it together, and the friend hears it
 //   (PF-LISTED retired with the party finder, 1059-no-party-finder.sql: no listing, no Join by id; a seat is an accepted invite)
 //   PF-BLOCK    (#1, #3) a block either way, with the inviter or any member, refuses the invite
 //               and the accept
@@ -110,6 +113,8 @@ const client = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const CLIENT = { TP: await client('src/session/town-presence.js'), MP: await client('src/shell/menu-providers.js'), CM: await client('src/shell/context-menu.js') };
 const FILE = '2026-10-28-party-flow.sql';
 const SEC = '2026-10-29-party-security.sql';
+/* 1388-own-party-stays.sql restates hr_hunt_party_sweep last (an own party stays while its player is away): its mutants plant there. */
+const OWNSTAYS = '1388-own-party-stays.sql';
 const INV = '2026-10-30-party-invite-player.sql';
 const JOINW = '1238-party-join-with.sql'; /* restates hr_party_invite_core (a full party may invite) and hr_party_seat_own last */
 const TOWN = '2026-10-30-town-activity-yields.sql';
@@ -516,8 +521,52 @@ const ARMS = {
     return p;
   },
 
-  /* A FALLEN HERO'S WAY BACK, THE BROWSER CLOSED (Tyler 2026-12-19, src/session/party-home.js backToParty): it dies, its seat is let go while nobody
-     watches, it hunts alone. One press plans it in beside its party mate, brings it home, seats it and walks it into the party's running hunt. */
+  /* THE BROWSER CLOSED OVERNIGHT (1388-own-party-stays.sql): the hunt ends on the server, hours pass, the sweep runs every minute of them. */
+  'PF-OWN-AWAY': async (db) => {
+    const { hunt } = await world(db);
+    const p = [];
+    const sweep = () => db.query('select public.hr_hunt_party_sweep(200)');
+    const closed = (id) => one(db, 'select closed_at from public.hunt_parties where id = $1', [id]);
+    const away = async (uid, t) => { await seen(db, uid, t); await joined(db, uid, t); };
+    if (err(await own(db, A, 0, 1)) !== 'ok') return ['HARNESS: the own invite was refused'];
+    const pid = await partyOf(db, A);
+    if (err(await start(db, A, hunt)) !== 'ok') return ['HARNESS: the start was refused'];
+    await db.query("select public.hr_hunt_close(h.id, 'stamina', now(), true) from public.hunt_sessions h where h.instance_id = $1 and h.ended_at is null", [pid]);
+    await away(A, '9 hours');
+    await sweep(); await sweep();
+    if (await partyOf(db, A) !== pid || await partyOf(db, A, 1) !== pid) return ['a night away broke up a party of one account\'s heroes'];
+    await seen(db, A, '0 seconds');
+    await db.query("update public.hunt_sessions set entered_at = entered_at - interval '10 hours', ended_at = ended_at - interval '9 hours' where user_id = $1", [A]);
+    await db.query('delete from public.hr_rate_counters');
+    const again = await start(db, A, hunt);
+    const out = (await db.query('select slot, instance_id from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [A])).rows;
+    if (err(again) !== 'ok' || out.length !== 2 || out.some((h) => h.instance_id !== pid)) p.push('the morning\'s Start did not send them out as one party: ' + JSON.stringify([err(again), out]));
+    await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null", [A]);
+    await away(A, '31 days');
+    await sweep();
+    if (!(await closed(pid))) p.push('an own party nobody came back to in 31 days still stands');
+    /* A friend's party: B leads, A brings two. A goes away: B's seat is free of them in ten minutes and B is told; A's two stay together. */
+    await seen(db, A, '0 seconds'); await seen(db, B, '0 seconds');
+    await db.query('delete from public.hr_rate_counters');
+    await invite(db, B, 'Flow A');
+    await accept(db, A);
+    const friends = await partyOf(db, B);
+    const planned = await own(db, A, 0, 1);
+    if (!friends || await partyOf(db, A) !== friends || await partyOf(db, A, 1) !== friends) return [...p, 'HARNESS: the friends\' party did not form: ' + JSON.stringify(planned)];
+    await db.query('delete from public.party_notices');
+    await away(A, '11 minutes');
+    await sweep();
+    const pair = await partyOf(db, A);
+    if (pair === friends || await partyOf(db, A, 1) === friends) p.push('a friend\'s party still waits on seats unseen for 11 minutes');
+    if (!pair || await partyOf(db, A, 1) !== pair) p.push('two heroes that lapsed out of a friend\'s party were split up: ' + JSON.stringify([pair, await partyOf(db, A, 1)]));
+    const told = Number(await one(db, "select count(*)::int from public.party_notices where user_id = $1 and kind = 'dropped'", [B]));
+    if (told !== 2) p.push(`the friend heard of ${told} lost seats, not 2`);
+    if (Number(await one(db, 'select count(*)::int from public.party_notices where user_id = $1', [A]))) p.push('the heroes that went were told of each other');
+    return p;
+  },
+
+  /* A FALLEN HERO'S WAY BACK, THE BROWSER CLOSED (Tyler 2026-12-19, src/session/party-home.js backToParty): it dies, its seat goes, it hunts
+     alone. One press plans it in beside its party mate, brings it home, seats it and walks it into the party's running hunt. */
   'PF-FALLEN': async (db) => {
     const { hunt } = await world(db);
     const p = [];
@@ -531,9 +580,9 @@ const ARMS = {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 1", [A]);
     };
     await home('died');
-    await seen(db, A, '11 minutes'); await joined(db, A, '11 minutes');
-    await db.query('select public.hr_hunt_party_sweep(200)');
-    if (await partyOf(db, A, 1) || await partyOf(db, A) !== pid) return ['HARNESS: the sweep left the fallen hero seated, or took the hunter'];
+    /* (an own seat is not swept since 1388: it is out by Leave, as it would be from a party of friends by the ten minutes) */
+    await leave(db, A, 1);
+    if (await partyOf(db, A, 1) || await partyOf(db, A) !== pid) return ['HARNESS: the leave left the fallen hero seated, or took the hunter'];
     if (err(await enter()) !== 'ok' || (await open()).instance_id === pid) return ['HARNESS: the fallen hero did not go out alone'];
     await db.query('delete from public.hr_rate_counters');
     const planned = await own(db, A, 0, 1);
@@ -1432,12 +1481,21 @@ const MUTANTS = [
     find: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '10 minutes' $$;",
     repl: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '75 seconds' $$;" },
   /* (the sweep proves "not hunting" twice, in its scan and again under the party lock: the mutant drops both) */
-  { arm: 'PF-KEEP', file: ALONE, why: 'the sweep drops a hunter',
+  { arm: 'PF-KEEP', file: OWNSTAYS, why: 'the sweep drops a hunter',
     find: '     where not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n       and public.hr_party_last_seen',
     repl: '     where true\n       and public.hr_party_last_seen',
-    also: ['               or exists (select 1 from public.hunt_sessions h where h.user_id = v_m.user_id and h.slot = v_m.slot and h.ended_at is null);',
-      '               or false;'] },
-  { arm: 'PF-GRANT', why: 'the sweep is granted to authenticated',
+    also: ['       and not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n', ''] },
+  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'a night away breaks up an own party (the report)',
+    find: '<= now() - case when public.hr_party_is_own(m.party_id, m.user_id) then c_own_keep else public.hr_party_seat_keep() end\n     group by',
+    repl: '<= now() - public.hr_party_seat_keep()\n     group by',
+    also: ['<= now() - case when v_own then c_own_keep else public.hr_party_seat_keep() end;', '<= now() - public.hr_party_seat_keep();'] },
+  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'an own party nobody comes back to stands for ever',
+    find: "c_own_keep constant interval := interval '30 days';", repl: "c_own_keep constant interval := interval '300 days';" },
+  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'a friend\'s party waits on an away account\'s two heroes',
+    find: 'case when public.hr_party_is_own(m.party_id, m.user_id) then', repl: 'case when true then' },
+  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'two that lapse out of a friend\'s party are split up',
+    find: 'if not v_own and cardinality(v_slots) > 1 then', repl: 'if false then' },
+  { arm: 'PF-GRANT', file: OWNSTAYS, why: 'the sweep is granted to authenticated',
     find: 'revoke execute on function public.hr_hunt_party_sweep(int) from public, anon, authenticated, service_role;',
     repl: 'revoke execute on function public.hr_hunt_party_sweep(int) from public, anon, service_role;\ngrant execute on function public.hr_hunt_party_sweep(int) to authenticated;' },
 ];
@@ -1492,8 +1550,8 @@ MUTANTS.push(
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'disbanded', v_uid, p_slot);\n", repl: '    perform 1;\n' },
   { arm: 'PF-NOTICE', file: ALONE, why: 'a leaver tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'left', v_uid, p_slot);\n", repl: '    perform 1;\n' },
-  { arm: 'PF-NOTICE', file: ALONE, why: 'a lost seat tells nobody',
-    find: "      perform public.hr_party_notice(v_o.user_id, v_o.slot, 'dropped', v_m.user_id, v_m.slot);\n", repl: '      perform 1;\n' },
+  { arm: 'PF-NOTICE', file: OWNSTAYS, why: 'a lost seat tells nobody',
+    find: "        perform public.hr_party_notice(v_o.user_id, v_o.slot, 'dropped', v_m.user_id, v_slot);\n", repl: '        perform 1;\n' },
   { arm: 'PF-NOTICE', file: OWN, why: 'a decline reaches no idle inviter\'s screen',
     find: "    perform public.hr_party_nudge(new.user_id, new.slot);\n    return null;\n  elsif tg_table_name = 'player_equipment' then", repl: "    return null;\n  elsif tg_table_name = 'player_equipment' then" },
   { arm: 'PF-NOTICE', file: RISKN, why: 'an account is told of its own move',
@@ -1571,11 +1629,11 @@ MUTANTS.push(
   { arm: 'PF-ALONE', file: ALONE, why: 'a leave pushes the seat it leaves alone twice (the seat that went, then its own)',
     find: '  if not public.hr_party_close_if_alone(v_pid, true, v_uid, p_slot) then\n    delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n',
     repl: '  delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n  if not public.hr_party_close_if_alone(v_pid) then\n' },
-  { arm: 'PF-ALONE', file: ALONE, why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
-    find: '    if not public.hr_party_close_if_alone(v_m.party_id, true, v_m.user_id, v_m.slot) then\n', repl: '    if true then\n' },
+  { arm: 'PF-ALONE', file: OWNSTAYS, why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
+    find: '      if not public.hr_party_close_if_alone(v_m.party_id, true, v_m.user_id, v_slot) then\n', repl: '      if true then\n' },
   { arm: 'PF-ALONE', fn: 'hr_hunt_party_kick', why: 'a kick leaves its leader in a party of one',
     find: "  perform public.hr_party_close_if_alone(v_pid);\n  v_r := jsonb_build_object('ok', true, 'leaving'", repl: "  v_r := jsonb_build_object('ok', true, 'leaving'" },
-  { arm: 'PF-ALONE', file: ALONE, why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
+  { arm: 'PF-ALONE', file: OWNSTAYS, why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
     find: '     where p.closed_at is null and public.hr_party_alone(p.id)\n     order by p.created_at, p.id\n     limit greatest',
     repl: '     where false\n     order by p.created_at, p.id\n     limit greatest' },
   /* hr_party_alone runs 1059-no-party-finder.sql's splice of ALONE's body (no listing to wait for): planted in the live body. */

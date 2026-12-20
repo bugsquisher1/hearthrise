@@ -16,6 +16,7 @@
 //                                hunt's summary, whose Hunt again is the party's
 //   Open your party              the Party window, on the hero on screen when it
 //                                sits in that party, else on the one that heard
+//   Invite all                   own heroes out on one ground, each alone, become one party (../own-party.js); its close is kept for them
 //   Share                        a rare find's card (src/shell/share-card.js),
 //                                copied or saved; display only, no intent
 //   Join / No thanks             a party invite's answer, that character's
@@ -46,6 +47,7 @@ import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { homeThenJoin } from '../../session/party-home.js';
+import { splitOf, inviteAll, groupedWords, closeSplit, inviting } from '../own-party.js';
 import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
@@ -227,13 +229,27 @@ async function settle(ctx, el, a, send) {
   renderAlerts.patch(el, ctx);
 }
 
+/* HUNT TOGETHER: the line stays up, its button off, while they walk home and go out again; what came of it is a line of its own. */
+async function group(ctx, el, a) {
+  const s = splitOf(ctx.account), key = a.key;
+  if (!s || s.id !== a.split || inviting(ctx.account)) return;
+  a.text = t('party.split_going');
+  ctx.alerts.mark(key, true, '');
+  renderAlerts.patch(el, ctx);
+  const r = await inviteAll(ctx.account);
+  ctx.alerts.dismiss(key);
+  const said = [r.ok ? '' : refusalText(r, s.lead), groupedWords(r.c, r)].filter(Boolean).join(' ');
+  if (said) ctx.alerts.say(s.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });
+  renderAlerts.patch(el, ctx);
+}
+
 renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (ev.type !== 'click' || !ctx.alerts) return;
   const key = btn.getAttribute('data-alert');
   const a = shownAlerts(ctx).find((x) => x.key === key);
   if (!a) return;
   const close = () => { for (const k of a.keys || [key]) ctx.alerts.dismiss(k); };
-  if (action === 'alert-x') { close(); return; }
+  if (action === 'alert-x') { if (a.split) closeSplit(ctx.account, a.split); close(); return; }
   /* A rare find's card: made here, copied or saved; the line stays (the player may share it again). */
   if (action === 'alert-share') {
     if (!a.item || a.pending) return;
@@ -286,6 +302,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     return;
   }
   if (action !== 'alert-do') return;
+  if (a.action === 'group') { await group(ctx, el, a); return; }
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
   /* a party's one end line opens the summary of the hero on screen when it is one of the party's, else the first's */

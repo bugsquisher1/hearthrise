@@ -906,7 +906,7 @@ async function runTests(M) {
     const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
     eq(see(wk), [['work', 'Next buy: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
       'week two: a work now, the glow next');
-    eq(goals({ purse: 900000, equipment: geared40, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works: { ...works, open: false } }).map((g) => g.kind),
+    eq(goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works: { ...works, open: false } }).map((g) => g.kind),
       ['glow'], 'a hall not yet complete offers no work: the glow alone, the nearest with what it needs (no second row)');
 
     /* THE KEY RING: only while a chest key sits in the bag */

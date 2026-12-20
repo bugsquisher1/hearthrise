@@ -123,3 +123,6 @@
   /* the sheet keeps its list: the fold is the desktop card's */
   .hs-win .hw-job-why { display: none; }
 }
+
+/* what the picked job's trade is, under its name (work-jobs.js aboutHtml) */
+.hw-jobs-detail .hw-job-about { display: block; color: var(--ink-2); }

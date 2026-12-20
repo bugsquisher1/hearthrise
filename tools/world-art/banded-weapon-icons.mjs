@@ -2,8 +2,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/banded-weapon-icons.mjs — THE SEVEN BANDED WEAPONS (src/data/banded-weapons.js, playtest loop 2026-12-20).
 //
-// Each is its Iron weapon's shipped icon with bright bands laid across it, the way the piece is made: brass on the metal ones, steel on the
-// wooden ones, so the band reads against what it binds. Only the piece's own lit pixels are re-coloured (its dark outline stays), each to
+// Each is its Iron weapon's shipped icon with its wood stained red, its iron blackened and bright bands laid across it: brass on the metal
+// ones, steel on the wooden ones, so the band reads against what it binds. Only the piece's own lit pixels are re-coloured (its dark outline stays), each to
 // the band's light, middle or dark by how light it was. Colours are the locked palette's. The Art Director may replace any with a pick.
 // pixel-icons.mjs's `drawn` rule holds each file to what this draws: edit this script and rerun it, never the PNG.
 //
@@ -13,13 +13,17 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
-import { decodePNG, encodePNG } from './png.mjs';
+import { decodePNG, encodePNG, flipX } from './png.mjs';
 import { bandedFrom } from '../../src/data/banded-weapons.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'icons-bundle', 'pixel', 'items');
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 /* dark, middle, light: palette colours */
 const BRASS = ['#a88457', '#e8c547', '#ffd36a'].map(hex), STEEL = ['#5c6c7a', '#8a9aa8', '#c4ccd2'].map(hex);
+/* the piece under the bands, so it never reads as its Iron one on the Shop's shelf (tests/shelf-icons.mjs): blackened iron, red-stained wood,
+   each darkest to lightest and the luminance each shade ends at */
+const BLACKED = [[70, '#2f2723'], [105, '#3a3a3e'], [140, '#4f4e52'], [180, '#6a6865'], [256, '#8a867d']].map(([l, c]) => [l, hex(c)]);
+const STAINED = [[62, '#3e1216'], [92, '#5e1a1f'], [135, '#8e1f1f'], [256, '#c23a2a']].map(([l, c]) => [l, hex(c)]);
 const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 /* where a band lies: `up` along a weapon lying corner to corner (x - y), `down` the other way (x + y), `row` straight across (y) */
 const AT = { up: (x, y) => x - y, down: (x, y) => x + y, row: (x, y) => y };
@@ -42,9 +46,11 @@ function band(id) {
     if (!d[i + 3] || l < 40) continue;   // nothing there, or the outline
     const on = bands.some(([way, a, b, box]) => AT[way](x, y) >= a && AT[way](x, y) <= b
       && (!box || (x >= box[0] && y >= box[1] && x <= box[2] && y <= box[3])));
-    if (on) { const c = metal[l < 85 ? 0 : l < 150 ? 1 : 2]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
+    const gap = d[i] - d[i + 2], wood = gap > 24 && l < 170, ore = Math.abs(gap) <= 48 && (metal === BRASS || id === 'banded_crossbow');
+    const c = on ? metal[l < 85 ? 0 : l < 150 ? 1 : 2] : wood ? STAINED.find(([top]) => l < top)[1] : ore ? BLACKED.find(([top]) => l < top)[1] : null;
+    if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
   }
-  return img;
+  return id === 'banded_longbow' ? flipX(img) : img;   // a bow is mostly air: turned round too, so the shelf shows two bows
 }
 /** id -> () => the icon. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.keys(ROWS).map((id) => [id, () => band(id)])));

@@ -5519,6 +5519,10 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=8/13
 
+      - name: Alpha windows — Work window mutants, shard 2 of 2 (play.html)
+        if: ${{ !cancelled() }}
+        run: node tools/mutant-gate.mjs node tests/alpha-windows-work.mjs --mutate --shard=2/2
+
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -6819,12 +6823,12 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      # tests/alpha-windows-work.mjs plain, then --mutate shard 1 of 1: 47 mutants, 5.3 min booked (see in-page-10).
-      - name: Alpha windows — Work window, shard 1 of 1 (play.html)
+      # tests/alpha-windows-work.mjs plain, then --mutate shard 1 of 2 (shard 2 runs in in-page-14).
+      - name: Alpha windows — Work window, shard 1 of 2 (play.html)
         if: ${{ !cancelled() }}
         run: |
           node tests/alpha-windows-work.mjs
-          node tools/mutant-gate.mjs node tests/alpha-windows-work.mjs --mutate --shard=1/1
+          node tools/mutant-gate.mjs node tests/alpha-windows-work.mjs --mutate --shard=1/2
 
       # tests/alpha-windows-storage.mjs plain, then --mutate shard 1 of 1: 16 mutants, 6.6 min booked (see in-page-10).
       - name: Alpha windows — Storage, shard 1 of 1 (play.html)

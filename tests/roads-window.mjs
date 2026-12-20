@@ -95,7 +95,8 @@ import { talentsSectionOf, totalsOf } from '../src/session/talent-sections.js';
 import { rankCounts, tipAt } from '../src/shell/talent-tips.js';
 import { TALENT_NODES, NODE_INDEX } from '../src/data/talents.js';
 import { TALENT_SAYS } from '../src/data/talent-says.js';
-import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../src/core/talent-picks.js';
+import * as PICKS from '../src/core/talent-picks.js';
+const { skillsOf } = PICKS;
 import { TALENTS_TEXT } from '../src/data/text/talents.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -137,6 +138,25 @@ function sectionFails([sec, noWord]) {
 }
 
 // ── the pure half ─────────────────────────────────────────────────────────
+/* RW-36: every weapon's picks. Run here, and in the page over the module as served (the mutants plant there) */
+function picksProblems(P, NODE_INDEX, buildProblems) {
+  const { skillsOf, choose, picksOf, levelsOf, fillRoute, recommendedDraft } = P, fails = [];
+  for (const disc of ['sword', 'shield', 'club', 'dual_axe', 'ranged', 'destruction', 'restoration']) {
+    const skills = skillsOf(disc), ids = skills.flatMap((s) => s.choices);
+    if (skills.length < 4 || skills.some((s) => s.choices.length !== 2)) fails.push('RW-36 ' + disc + ' skills: ' + JSON.stringify(skills));
+    for (const id of ids) for (const o of NODE_INDEX[id].options) {
+      const d = choose({}, null, id, o.id, disc), p = picksOf({}, d);
+      if (!d || d[id] !== o.id || p[p.length - 1].id !== id || buildProblems(d).length || !(levelsOf({}, d, 0)[id] > 1)) fails.push('RW-36 ' + disc + ' ' + id + ' ' + o.id + ' plans ' + JSON.stringify(d));
+      if (choose({}, d, id, o.id, disc) && picksOf({}, choose({}, d, id, o.id, disc)).some((x) => x.id === id)) fails.push('RW-36 taking ' + id + ' off leaves it');
+    }
+    const full = fillRoute({}, choose({}, null, ids[0], NODE_INDEX[ids[0]].options[2].id, disc), disc);
+    if (picksOf({}, full).length !== ids.length || full[ids[0]] !== NODE_INDEX[ids[0]].options[2].id || buildProblems(full).length) fails.push('RW-36 ' + disc + ' Fill the rest leaves ' + JSON.stringify(picksOf({}, full)));
+    const none = skills.reduce((d, s) => (d[s.choices[0]] ? choose({}, d, s.choices[0], d[s.choices[0]], disc) || {} : d), full);
+    if (picksOf({}, none).length) fails.push('RW-36 ' + disc + ' taking every first choice off leaves ' + JSON.stringify(picksOf({}, none)));
+    if (JSON.stringify(Object.keys(levelsOf({}, recommendedDraft({}, disc, 'party'), 0)).length) < ids.length) fails.push('RW-36 ' + disc + ' the recommended route says no Levels');
+  }
+  return fails;
+}
 function pure() {
   const fails = [];
   const L = roadsLayout();
@@ -216,21 +236,7 @@ function pure() {
     fails.push('RW-20 a Wide Turn and Rolling Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
-  /* RW-36: every weapon's picks */
-  for (const disc of ['sword', 'shield', 'club', 'dual_axe', 'ranged', 'destruction', 'restoration']) {
-    const skills = skillsOf(disc), ids = skills.flatMap((s) => s.choices);
-    if (skills.length < 4 || skills.some((s) => s.choices.length !== 2)) fails.push('RW-36 ' + disc + ' skills: ' + JSON.stringify(skills));
-    for (const id of ids) for (const o of NODE_INDEX[id].options) {
-      const d = choose({}, null, id, o.id, disc), p = picksOf({}, d);
-      if (!d || d[id] !== o.id || p[p.length - 1].id !== id || buildProblems(d).length || !(levelsOf({}, d, 0)[id] > 1)) fails.push('RW-36 ' + disc + ' ' + id + ' ' + o.id + ' plans ' + JSON.stringify(d));
-      if (choose({}, d, id, o.id, disc) && picksOf({}, choose({}, d, id, o.id, disc)).some((x) => x.id === id)) fails.push('RW-36 taking ' + id + ' off leaves it');
-    }
-    const full = fillRoute({}, choose({}, null, ids[0], NODE_INDEX[ids[0]].options[2].id, disc), disc);
-    if (picksOf({}, full).length !== ids.length || full[ids[0]] !== NODE_INDEX[ids[0]].options[2].id || buildProblems(full).length) fails.push('RW-36 ' + disc + ' Fill the rest leaves ' + JSON.stringify(picksOf({}, full)));
-    const none = skills.reduce((d, s) => (d[s.choices[0]] ? choose({}, d, s.choices[0], d[s.choices[0]], disc) || {} : d), full);
-    if (picksOf({}, none).length) fails.push('RW-36 ' + disc + ' taking every first choice off leaves ' + JSON.stringify(picksOf({}, none)));
-    if (JSON.stringify(Object.keys(levelsOf({}, recommendedDraft({}, disc, 'party'), 0)).length) < ids.length) fails.push('RW-36 ' + disc + ' the recommended route says no Levels');
-  }
+  fails.push(...picksProblems(PICKS, NODE_INDEX, buildProblems));
   /* RW-32 */
   const said = TALENT_NODES.filter((n) => n.kind === 'crossroads').flatMap((n) => n.options.map((o) => o.id));
   const mute = said.filter((id) => !TALENTS_TEXT['say_' + TALENT_SAYS[id]]);
@@ -803,6 +809,13 @@ async function checks(overrides, opts = {}) {
           mute: open ? [...open.querySelectorAll('.hw-tl-says')].filter((x) => !x.textContent).length : -1, save: !document.querySelector(C + '[data-hs-act="tl-save"]').hidden }; }, C);
       if (tab.skills !== skillsOf('sword').length || tab.choices !== '3,3' || tab.mute || tab.save) fails.push('RW-34' + on + ' the tab shows ' + JSON.stringify(tab));
       const option = NODE_INDEX['power_strike.x1'].options[1].id;
+      if (!phone) {
+        /* a string, so the page's CSP never sees an eval */
+        const bad = await page.evaluate("Promise.all(['core/talent-picks.js', 'data/talents.js', 'core/talents.js'].map((f) => import(new URL('src/' + f, location.href).href)))"
+          + '.then(([P, D, T]) => (' + picksProblems.toString() + ')(P, D.NODE_INDEX, T.buildProblems))');
+        fails.push(...bad.slice(0, 3));
+      }
+      if (await page.$eval(C + '[data-node="power_strike.x1"][data-pick="' + option + '"]', (b) => b.disabled)) { fails.push('RW-34' + on + ' a hero that has never chosen cannot pick in its hunt'); await ctx.close(); continue; }
       await page.click(C + '[data-node="power_strike.x1"][data-pick="' + option + '"]');
       await page.waitForTimeout(200);
       const said = await page.evaluate((C) => document.querySelector(C + '.hw-tl-skill.is-open .hw-tl-head small').textContent, C);

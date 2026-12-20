@@ -14,7 +14,8 @@ import { IMBUE_ITEMS } from './imbuements.js';
 import { IMBUE, IMBUE_RULES } from './imbue-rules.js';
 import { IMBUE_JOBS, streamFaceOf } from './job-faces.js';
 import { SHIELD_ITEMS } from './shields.js';
-import { BANDED, BANDED_WEAPONS, bandedRowsOf } from './banded-weapons.js';
+import { BANDED, bandedRowsOf } from './banded-weapons.js';
+import { BANDED_PIECES, bandedArmorRowsOf } from './banded-armor.js';
 import { CALL_ITEMS } from './boss-calls.js';
 import { JEWELRY_ITEMS } from './jewelry.js';
 import { GROUND_PACKS } from './grounds/index.js';
@@ -712,9 +713,9 @@ Object.keys(GEAR_ITEMS).forEach((id) => {
   }
 });
 
-/* THE BANDED WEAPONS (src/data/banded-weapons.js): the step between Iron and Steel, each its Iron weapon's shape. New ids only. */
-for (const [id, row] of Object.entries(bandedRowsOf(ITEMS))) {
-  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('banded weapon ' + id + ' is already an item');
+/* THE BANDED STEP (src/data/banded-weapons.js, banded-armor.js) between Iron and Steel, each its Iron piece's shape. New ids only. */
+for (const [id, row] of Object.entries({ ...bandedRowsOf(ITEMS), ...bandedArmorRowsOf(ITEMS) })) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('banded piece ' + id + ' is already an item');
   ITEMS[id] = row;
 }
 
@@ -765,7 +766,7 @@ for (const [id, iL] of Object.entries(SCALE_ITEM_LEVELS)) ITEMS[id] = { ...ITEMS
 const STAMPED_ELSEWHERE = new Set(Object.values(DANGER_GROUNDS).filter((g) => Number.isInteger(g.ladderTier) && MATERIAL_TIERS[g.ladderTier - 1]
   && MATERIAL_TIERS[g.ladderTier - 1].iL !== g.gearLevel).map((g) => g.ladderTier));
 export const ITEM_LEVELS = (() => {
-  const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_WEAPONS.map((id) => [id, BANDED.iL])) };
+  const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_PIECES.map((id) => [id, BANDED.iL])) };
   for (const [id, it] of Object.entries(ITEMS)) {
     if (!it || !Number.isInteger(it.step)) continue;
     const iL = tierLevel(it.step), stamp = out[id];

@@ -54,6 +54,7 @@ export const END_WORDS = Object.freeze({
   bag_full: t('summary.end_bag_full'),
   rule: t('summary.end_rule'),
   stamina: t('summary.end_stamina'),
+  stamina_kept: t('summary.end_stamina_kept'),
   hours: t('summary.end_hours'),
   boss_time: t('summary.end_boss_time'),
   floor_time: t('summary.end_floor_time'),

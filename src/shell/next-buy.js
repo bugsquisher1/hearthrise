@@ -407,6 +407,26 @@ function nextWeapon(o) {
   return null;
 }
 
+/* The Shop's next armor step (playtest loop 10, 2026-12-20: Banded armor at Level 20 sat in the Buy list while the goal named a Level 30 weapon): the
+   piece of the hero's own weight at the lowest Level still ahead, the dearest of that step first (the body). One row or null. */
+const ARMOR_AHEAD = 10;   // Levels: a step further off is no next step yet
+function nextArmor(o) {
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const rows = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && ITEMS[x.item] && ITEMS[x.item].type === 'armor' && Number.isSafeInteger(x.price)
+    && ITEMS[x.item].reqLv > level && ITEMS[x.item].reqLv <= level + ARMOR_AHEAD);
+  if (level === null || !rows.length) return null;
+  const at = Math.min(...rows.map((x) => ITEMS[x.item].reqLv)), step = rows.filter((x) => ITEMS[x.item].reqLv === at), price = new Map(step.map((x) => [x.item, x.price]));
+  const plan = upgradePlan({ bag: step.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: at, pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
+  const p = plan.picks.filter((x) => price.has(x.id) && !inBag(o, x.id)).sort((a, b) => price.get(b.id) - price.get(a.id))[0];
+  return p ? { kind: 'next', title: t('shop.goal_next_armor', { item: itemName(p.id), level: at }), words: t('shop.goal_next_price', { price: gold(price.get(p.id)) }), icon: p.id,
+    place: { kind: 'shop', item: p.id } } : null;
+}
+/* The sooner of the two steps: the armor's before a weapon of a later Level. */
+function nextStep(o) {
+  const a = nextArmor(o), w = weaponRows(o).length ? null : nextWeapon(o);
+  return a && w ? (ITEMS[a.icon].reqLv <= ITEMS[w.icon].reqLv ? a : w) : a || w;
+}
+
 /* A goal that is only a look: the weapon glow and the hall's works. */
 const LOOKS = ['glow', 'work'];
 
@@ -433,8 +453,8 @@ export function shopGoals(o) {
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
   /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
      as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
-  /* power before a look: the next weapon stands in a look's place, unless the Shop has the hero's next one */
-  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) && !weaponRows(shelf).length ? nextWeapon(shelf) : null;
+  /* power before a look: the next weapon or armor step stands in a look's place; a weapon only when the Shop has none the hero is close to */
+  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) ? nextStep(shelf) : null;
   return [ready(buy), next || hall || save, block].filter(Boolean);
 }
 

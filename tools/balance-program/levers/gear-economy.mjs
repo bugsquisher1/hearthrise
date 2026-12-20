@@ -54,9 +54,9 @@ export const GEAR_ECONOMY = [
     touches: 'the BiS kit and the gear chase', out: [...KILL, ...SURVIVE], f: ['C-GEAR-ARMOR', 'P19'],
     perturb: P('the BiS kit reads them (grid-kit.mjs)', 'gearExchange'),
     ev: 'CONFIRMED (read)' }),
-  L('gear.banded', 'equipment', 'content', 'The banded weapons (the Level 20 step)', {
-    at: [at('src/data/banded-weapons.js', 'export const BANDED ='), at('src/data/banded-weapons.js', 'const ROWS =')],
-    def: 'one weapon a family worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one\'s; sold in the armory at SHOP_ARMORY hours of wage',
+  L('gear.banded', 'equipment', 'content', 'The banded weapons and armor (the Level 20 step)', {
+    at: [at('src/data/banded-weapons.js', 'export const BANDED ='), at('src/data/banded-weapons.js', 'const ROWS ='), at('src/data/banded-armor.js', 'const BOOK ='), at('src/data/banded-armor.js', 'export function bandedArmorRowsOf')],
+    def: 'one weapon a family and one armor piece a weight and slot (book 1.5 of its Level 10 piece\'s), worn from Level 20 at item Level 30, halfway from Iron (20) to Steel (40); its book value under the Steel one\'s; sold in the armory at SHOP_ARMORY hours of wage',
     range: 'item Level over Iron\'s 20 and under Steel\'s 40',
     touches: 'a hero from Level 20 until its first Steel drop', out: [...KILL], f: ['C-GEAR-WEAPON'],
     perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),

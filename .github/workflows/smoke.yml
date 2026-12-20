@@ -4592,6 +4592,11 @@ jobs:
         run: |
           node tests/job-took-from.mjs
           node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
+      # tests/stamina-keep.mjs
+      - name: Stamina kept - a hunt leaves the player some, the pick, the settle proof
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/stamina-keep.mjs
       # tests/work-blocks.mjs
       - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
         if: ${{ !cancelled() }}

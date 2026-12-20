@@ -16,8 +16,8 @@
 // Controls are marked `data-opt="<key>"`; buttons carry `data-val`.
 // ════════════════════════════════════════════════════════════════════════
 import { TARGET_MODES, HUNT_STANCES, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
-import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
-import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js';
+import { GOLD_FLOOR, STAMINA_KEEP } from '../../data/hunt-sessions.js';
+import { settingsOf, partyOf, goldFloorOf, staminaKeepOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, attr, prop, cls } from '../../render/paint.js';
@@ -65,6 +65,13 @@ export function goldReserveHtml() {
     + '<p class="hb-pl-note">' + t('prep.gold_line_max', { gold: whole(GOLD_FLOOR.max) }) + '</p>';
 }
 
+/** The bar's Stamina to keep row: whole hours from none to the catalogue's top (STAMINA_KEEP), and the line that says what it does. */
+export function staminaKeepHtml() {
+  const hours = Array.from({ length: (STAMINA_KEEP.max - STAMINA_KEEP.min) / STAMINA_KEEP.step + 1 }, (_, i) => STAMINA_KEEP.min + i * STAMINA_KEEP.step);
+  return '<label class="hb-pl-row is-stamina"><span class="hb-label">' + t('prep.stamina') + '</span><select class="hh-select" data-opt="stamina_keep" data-hs-act="opt" aria-label="' + t('prep.stamina') + '">'
+    + hours.map((m) => '<option value="' + m + '">' + (m ? t('prep.stamina_hours', { count: m / 60 }) : t('prep.stamina_none')) + '</option>').join('') + '</select></label>'
+    + '<p class="hb-pl-note">' + t('prep.stamina_line') + '</p>';
+}
 
 /** Patch every [data-opt] control under `root` to the server's settings; off while pending or unknown. */
 export function patchControls(root, cs) {
@@ -134,6 +141,7 @@ export function soloOf(cs, party) {
    the re-read envelope projects it. A value the server does not send is unknown: its control is off. */
 function valueOf(s, key, cs) {
   if (key === 'gold_floor') return goldFloorOf(cs);
+  if (key === 'stamina_keep') return staminaKeepOf(cs);
   const map = { target_mode: s.targetMode, stance: s.stance, distance: s.distance, chase: s.chase };
   const v = map[key];
   return v === undefined || v === null ? null : v;
@@ -156,6 +164,10 @@ function optionFor(el, cs) {
     const n = Number(el.value);
     /* Only a whole number in the server's range is sent; anything else snaps back to the server's value. */
     return now === null || !Number.isSafeInteger(n) || n < GOLD_FLOOR.min || n > GOLD_FLOOR.max || n === now ? null : { gold_floor: n };
+  }
+  if (key === 'stamina_keep') {
+    const now = staminaKeepOf(cs), n = Number(el.value);
+    return now === null || !Number.isSafeInteger(n) || n < STAMINA_KEEP.min || n > STAMINA_KEEP.max || n === now ? null : { stamina_keep: n };
   }
   if (key === 'target_mode') return TARGET_MODES[el.value] && el.value !== valueOf(s, key, cs) ? { target_mode: el.value } : null;
   return null;

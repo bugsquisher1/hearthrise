@@ -9,7 +9,11 @@
 // ════════════════════════════════════════════════════════════════════════
 /* the Traits' seats through the hunt view's name resolver, the one view door to the Trait rows (tests/gear-steps.mjs GS-6) */
 import { traitSeat } from '../render/source-names.js';
-import { roleOf, nameOf } from '../session/item-sections.js';
+import { roleOf, nameOf, equipmentOf, skillsOf } from '../session/item-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { wornPiecesOf } from '../session/piece-sections.js';
+import { meets } from '../core/upgrade-pick.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
 import { ITEMS } from '../data/items.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
@@ -39,5 +43,24 @@ export function pieceSuits(heroes, p, viewed) {
     return !!role && seats.includes(role) && (!weight || WEIGHT_FOR_ROLE[role] === weight);
   });
   const cs = fit.includes(viewed) ? viewed : fit[0];
+  return cs ? { cs, name: nameOf(cs) || '', mine: cs === viewed } : null;
+}
+
+/**
+ * WHO A FREE RARE GOES ON (the bag's row and its "Equip on" press): the hero it suits, else, where no hero plays its seat or it is a Signature (no
+ * Traits), the first who wears that weight of armor, has its Level and wears a lower item Level there (playtest loop 9: mage gloves and a robe
+ * stood on the two in plate, and nothing said the healer could put them on). The viewed hero first. The same shape as pieceSuits, or null. Pure.
+ */
+export function pieceGoesOn(heroes, p, viewed) {
+  const suit = pieceSuits(heroes, p, viewed);
+  const it = p && ITEMS[p.base], weight = (it && ARMOUR_WEIGHT[it.armourClass]) || null;
+  if (suit || !weight) return suit;
+  const gains = (h) => {
+    const role = h ? (roleOf(h) || {}).id : null, eq = h ? equipmentOf(h) : null, lv = h ? levelOf(h) : null;
+    if (!role || !eq || WEIGHT_FOR_ROLE[role] !== weight || !meets(it, skillsOf(h), lv ? lv.level : null)) return false;
+    const on = wornPiecesOf(h)[it.slot], worn = on && Number.isInteger(on.il) ? on.il : eq[it.slot] ? itemLevelOf(ITEMS[eq[it.slot]]) : 0;
+    return (Number.isInteger(p.il) ? p.il : itemLevelOf(it)) > worn;
+  };
+  const cs = [viewed].concat((Array.isArray(heroes) ? heroes : []).filter((h) => h !== viewed)).find(gains);
   return cs ? { cs, name: nameOf(cs) || '', mine: cs === viewed } : null;
 }

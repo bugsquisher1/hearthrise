@@ -71,7 +71,8 @@
 //     (unknown skills read as "cannot", the safe side)
 //   · never puts on a stack the player locked
 //   · never breaks a tie on a WORN slot for the player: when two pieces for one slot trade off
-//     (each better at something), the slot is left and named in `choices`. A tie between
+//     (a Trait, a perk, a bane or a resistance on either side), the slot is left and named in `choices`;
+//     two plain pieces equal in the cut are no trade, one goes on (upgrade-pick.js plainTie). A tie between
 //     weights goes to the weight preferredWeight names (designer 2026-11-04). An EMPTY slot never
 //     waits (2026-12-18): of the pieces that beat bare it takes the highest item Level, then the
 //     plain cut over a Fitted or Reinforced one, then the one that guards most (upgrade-pick.js bareFirst).
@@ -216,5 +217,5 @@ export function upgradeWords(plan, names = 2, gains = 1) {
   const left = plan.choices.map((c) => (EQUIP_SLOT_META[c.slot] || {}).label || c.slot);
   const ends = plan.picks.reduce((n, p) => n + num(p.ends), 0);
   return t('shell.upgrade') + ': ' + joinWords(named) + (ends > EPS ? t('shell.set_bonus_lost_critical_chance', { math: Math.round(ends * 1000) / 10 }) : '')
-    + (left.length ? t('shell.pick_on_the_doll', { left: joinWords(left) }) : '');
+    + (left.length ? '. ' + t('shell.pick_on_the_doll', { left: joinWords(left) }) : '');
 }

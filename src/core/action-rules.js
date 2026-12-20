@@ -303,6 +303,10 @@ const END_CHECKS = Object.freeze({
   /* A stop rule met (conditions.js checkStopRules); like goldOut, a flag of this span, never stored. */
   rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,
   stamina: (hs) => hs.staminaMs !== null && hs.staminaMs !== undefined && !(Number(hs.staminaMs) > 0),
+  /* STAMINA KEPT FOR THE PLAYER (hunt-sessions.js STAMINA_KEEP): `staminaKeepMs` is set by combat-sim.js on a plain hunt, never stored. A hunt
+     that set out with no more than twice the keep (the pool now and the time hunted) runs to the end. */
+  stamina_kept: (hs, t) => Number(hs.staminaKeepMs) > 0 && Number.isFinite(hs.staminaMs) && hs.staminaMs <= hs.staminaKeepMs
+    && hs.staminaMs + (t - hs.huntFromMs) > 2 * hs.staminaKeepMs,
   hours: (hs, t) => Number(hs.hoursLimit) > 0 && t - hs.huntFromMs >= Number(hs.hoursLimit) * 3600000,
   /* CALL OUT: the fight's limit, the one instant combat-sim.js sets on every member from the party's first swing. */
   boss_time: (hs, t) => at(hs.callEndsAtMs, t),

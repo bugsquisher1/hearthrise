@@ -46,7 +46,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-import { BANDED_WEAPONS } from './banded-weapons.js';
+import { BANDED_PIECES } from './banded-armor.js';
 import { RUNE_TIERS, RUNE_FAMILIES, runeId, runeName, isRune, runeTierOf, craftLevel } from './runes.js';
 import { ITEMS } from './items.js';
 import { DRINK_ITEMS } from './drinks.js';
@@ -245,12 +245,15 @@ const sell = (item, kind, basic, price) => Object.freeze({ offer: 'supply.' + it
    worn from 10, at hoursPm of wage at its item Level (21,000 gp). The anchor, never the better piece: gen-alpha-catalogue refuses any other. */
 export const SHOP_ARMORY = Object.freeze({
   hoursPm: 1500,
+  /* an armor piece but a body, which costs what a weapon does: a set of six is 6.5 h of wage (the banded armor, playtest loop 8) */
+  pieceHoursPm: 1000,
   tier: 2,
   /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1) */
-  /* the banded step between Iron and Steel (banded-weapons.js): every family, sold here alone */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', ...BANDED_WEAPONS]),
+  /* the banded step between Iron and Steel (banded-weapons.js): every family, and its armor (banded-armor.js), sold here alone */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', ...BANDED_PIECES]),
 });
-export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);
+export const armoryHoursPm = (item) => (['weapon', 'body'].includes(ITEMS[item].slot) ? SHOP_ARMORY.hoursPm : SHOP_ARMORY.pieceHoursPm);
+export const armoryPrice = (item) => wageListPrice(armoryHoursPm(item), Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */
 const good = (item, kind) => sell(item, kind, null, storeAsk(Number(ITEMS[item].v) || 0));
 /* A CRAFTED PARTNER'S LIST PRICE is its store row's, never typed (lane/econ-levers): the basic's price a point times the item's own heal or

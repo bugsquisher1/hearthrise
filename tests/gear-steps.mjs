@@ -67,8 +67,9 @@ const BANNED = /\b(shadow|void|ancient|eternal|dark|forgotten)\b|of doom|of the 
 const IMPORTERS = Object.freeze({
   /* the roller (lane/drop-formula) reads the Traits to roll them: tests/drop-formula.mjs DF-6 holds that only the server's switch hands it a
      roll. The engine's worn-Trait rules (lane/traits-in-engine) read them to play them and the hunt view's name resolver to name an event's
-     `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live) */
-  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
+     `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live).
+     The Book's Traits tab (wiki-model.js, lane/carry-rank) reads the Levels each rank drops from, the same rows the roller rolls by */
+  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
   'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */

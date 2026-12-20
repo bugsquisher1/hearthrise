@@ -402,7 +402,7 @@ const mutants = [
      step, so its hand rows' health moved nothing. Its own health dial is the ground row's hpPm: MEASURED at twenty times (400 -> 8000) the tank, the
      mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180 */
   { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
-    edits: [['src/data/danger.js', 'rowsKillsHead: 135, hpPm: 400, openStep: 0,', 'rowsKillsHead: 135, hpPm: 8000, openStep: 0,']] },
+    edits: [['src/data/danger.js', 'rowsKillsHead: 135, hpPm: 370, openStep: 0,', 'rowsKillsHead: 135, hpPm: 7400, openStep: 0,']] },
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
   /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */
   /* RE-AIMED onto the scale (2026-12-12, as the Sewer's below): the Granary Rat's hand row moved nothing a four on Steady meets. MEASURED written for

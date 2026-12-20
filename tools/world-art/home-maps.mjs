@@ -28,7 +28,11 @@ export const EXTRA = Object.freeze({
   ],
   farmstead: [
     ['hm_chicken_coop', 32, 5], ['hm_hay_wagon', 34, 8], ['hm_woodshed', 34, 4], ['hm_scarecrow_garden', 27, 5], ['hm_milk_stand', 31, 8], ['hm_water_pump', 25, 9], ['hm_stone_well', 30, 6],
-    ['bookshelf', 9, 4], ['bookshelf', 11, 4], ['candelabra', 12, 10], ['rug', 9, 8], ['hay_bale', 30, 10], ['barrel_planter', 27, 10],
+    ['bookshelf', 9, 4], ['bookshelf', 11, 4], ['hay_bale', 30, 10], ['barrel_planter', 27, 10],
+    /* IT COMES FURNISHED (playtest loop 8: 270,000 gp for "a bigger empty floor"): a bed and a chest for each of the party, a long table on its rug, plants by the door */
+    ['bed', 5, 9], ['chest', 6, 9], ['bed', 7, 9], ['chest', 8, 9], ['bed', 9, 9], ['chest', 10, 9], ['shield_wall', 13, 3],
+    ['rug', 5, 10], ['rug', 7, 10], ['rug', 9, 10], ['chair_side', 11, 13], ['table', 12, 13], ['table', 13, 13], ['table', 14, 13], ['candelabra', 12, 8], ['candelabra', 18, 10],
+    ['barrel_planter', 14, 4], ['barrel_planter', 20, 8], ['rug', 12, 11],
     ['pine', 0, 5], ['pine', 1, 11], ['oak', 2, 16], ['pine', 28, 8],
   ],
 });

@@ -335,17 +335,20 @@ cases['shop-outfits-defense'] = async (M) => {
   const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
   const { wage } = await imp('src/data/wage.js');
   const { bandedFrom } = await imp('src/data/banded-weapons.js');
+  const { bandedArmorFrom } = await imp('src/data/banded-armor.js');
   const dropsPlain = new Set();
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
     for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
   }
   for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
-    /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no weapon of their own. The drop still
-       wins: the family's next plain weapon a walked ground drops is the better one, by item Level */
-    const iron = bandedFrom(o.item);
+    /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no plain piece of their own. The drop still
+       wins: the family's (or the weight and slot's) next plain piece a walked ground drops is the better one, by item Level */
+    const iron = bandedFrom(o.item) || bandedArmorFrom(o.item);
     if (iron) {
-      const it = ITEMS[o.item], next = [...dropsPlain].map((id) => ITEMS[id]).filter((x) => x.weaponType === it.weaponType && !!x.twoHanded === !!it.twoHanded && (x.iL || 0) > ITEMS[iron].iL);
-      if (it.slot !== 'weapon' || !next.length || !next.every((x) => x.iL > it.iL)) bad.push(o.item + ': a banded weapon that is not under the next weapon a walked ground drops');
+      /* gloves and a belt are no ground's regular drop, so armor is held under the plain ladder's own next step */
+      const it = ITEMS[o.item], pool = it.type === 'armor' ? Object.keys(ITEMS).filter((id) => Number.isInteger(ITEMS[id].step) && !ITEMS[id].cutOf && !ITEMS[id].statsAs) : [...dropsPlain];
+      const next = pool.map((id) => ITEMS[id]).filter((x) => x.slot === it.slot && x.weaponType === it.weaponType && x.armourClass === it.armourClass && !!x.twoHanded === !!it.twoHanded && (x.iL || 0) > ITEMS[iron].iL);
+      if (!next.length || !next.every((x) => x.iL > it.iL)) bad.push(o.item + ': a banded piece that is not under the next one of its kind a walked ground drops');
     } else if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
     if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
   }

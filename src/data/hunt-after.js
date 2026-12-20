@@ -116,6 +116,8 @@ export const NEEDS_YOU = Object.freeze([
   Object.freeze({ kind: 'fell_back', band: 'costs' }),
   /* far under the floor of the ground it hunts: safe, quiet and paid little (src/shell/needs-you/under-level.js) */
   Object.freeze({ kind: 'under_level', band: 'costs' }),
+  /* a hero with no Blessing while one is free (src/shell/needs-you/unblessed.js) */
+  Object.freeze({ kind: 'unblessed', band: 'costs' }),
   Object.freeze({ kind: 'tier_offer', band: 'gains' }),
   Object.freeze({ kind: 'ground_opened', band: 'gains' }),
   Object.freeze({ kind: 'talent_points', band: 'gains' }),

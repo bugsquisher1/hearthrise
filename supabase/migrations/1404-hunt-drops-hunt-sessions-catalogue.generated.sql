@@ -8,10 +8,10 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: de171a9bce70d4439937620540ee1ff68af37b6f78e5cc09cd18889993f15251
---   60 supplies, 223 hunts (named + training), 45 limits, 21 end reasons,
---   1323 vendor values, 48 store supplies paid per use, 5 target modes,
---   4 lanes, 24 abilities, 10 action-set options, 34 hunt grounds
+--   digest: 4a68b6ac155a1c1265290ca9513e642033fb4a26218a11444c2388b70a251b5e
+--   60 supplies, 223 hunts (named + training), 47 limits, 22 end reasons,
+--   1341 vendor values, 48 store supplies paid per use, 5 target modes,
+--   4 lanes, 24 abilities, 11 action-set options, 34 hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
@@ -898,6 +898,7 @@ insert into public.hr_hunt_set_options (opt, kind, limit_key, vals, dflt) values
   ('gold_floor', 'limit', 'gold_floor', null, null),
   ('on_empty', 'enum', null, array['switch', 'end']::text[], '"switch"'::jsonb),
   ('role', 'enum', null, array['healer']::text[], null),
+  ('stamina_keep', 'limit', 'stamina_keep', null, '120'::jsonb),
   ('stance', 'enum', null, array['offensive', 'balanced', 'defensive']::text[], null),
   ('supply_source', 'enum', null, array['mine', 'store']::text[], '"mine"'::jsonb),
   ('target_mode', 'target', null, null, null);
@@ -2005,6 +2006,8 @@ insert into public.hr_hunt_limits (key, value) values
   ('slots', 20),
   ('spell_windup_min_ms', 1200),
   ('stamina_free_min', 600),
+  ('stamina_keep_max', 240),
+  ('stamina_keep_min', 0),
   ('stamina_low_min', 60),
   ('stamina_premium_min', 720),
   ('swing_interval_ms', 2000),
@@ -2025,14 +2028,15 @@ insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('bag_full', 11, true),
   ('rule', 12, true),
   ('stamina', 13, true),
-  ('hours', 14, true),
-  ('boss_time', 15, true),
-  ('floor_time', 16, true),
-  ('left', 17, false),
-  ('changed', 18, false),
-  ('no_fight', 19, true),
-  ('no_kills', 20, true),
-  ('server', 21, true);
+  ('stamina_kept', 14, true),
+  ('hours', 15, true),
+  ('boss_time', 16, true),
+  ('floor_time', 17, true),
+  ('left', 18, false),
+  ('changed', 19, false),
+  ('no_fight', 20, true),
+  ('no_kills', 21, true),
+  ('server', 22, true);
 delete from public.hr_hunt_resumable_kinds;
 insert into public.hr_hunt_resumable_kinds (kind) values
   ('gather'),
@@ -2041,7 +2045,7 @@ insert into public.hr_hunt_resumable_kinds (kind) values
 -- hunt_sessions.end_reason's CHECK is END_ORDER (the generator owns it).
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_end_reason_check;
 alter table public.hunt_sessions add constraint hunt_sessions_end_reason_check
-  check (end_reason in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
+  check (end_reason in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'stamina_kept', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
 -- The bar's size is ACTION_SET_LIMITS.slots (Huntera's two rows of ten).
 alter table public.player_action_sets drop constraint if exists player_action_sets_slots_check;
 alter table public.player_action_sets add constraint player_action_sets_slots_check
@@ -2144,10 +2148,28 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('archmage_pants_fitted', 210),
   ('archmage_pants_reinforced', 210),
   ('bakers_cap', 94),
+  ('banded_belt', 82),
+  ('banded_boots', 48),
   ('banded_crossbow', 150),
+  ('banded_gauntlets', 67),
   ('banded_hatchets', 150),
+  ('banded_helm', 67),
+  ('banded_leather_belt', 57),
+  ('banded_leather_body', 124),
+  ('banded_leather_boots', 34),
+  ('banded_leather_gloves', 60),
+  ('banded_leather_helmet', 49),
+  ('banded_leather_pants', 90),
   ('banded_legguards', 387),
   ('banded_longbow', 157),
+  ('banded_platebody', 180),
+  ('banded_platelegs', 129),
+  ('banded_robe_belt', 57),
+  ('banded_robe_body', 124),
+  ('banded_robe_boots', 34),
+  ('banded_robe_gloves', 50),
+  ('banded_robe_helmet', 49),
+  ('banded_robe_pants', 90),
   ('banded_signet', 130),
   ('banded_staff', 150),
   ('banded_sword', 150),
@@ -3450,9 +3472,9 @@ begin
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
      or (select count(*) from public.hr_hunt_supplies) <> 60
      or (select count(*) from public.hr_hunt_travel) <> 223
-     or (select count(*) from public.hr_hunt_limits) <> 45
-     or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1323
+     or (select count(*) from public.hr_hunt_limits) <> 47
+     or (select count(*) from public.hr_hunt_end_reasons) <> 22
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1341
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -3461,7 +3483,7 @@ begin
      or (select count(*) from public.hr_hunt_target_modes) <> 5
      or (select count(*) from public.hr_hunt_resumable_kinds) <> 3
      or (select count(*) from public.hr_hunt_lanes) <> 4
-     or (select count(*) from public.hr_hunt_set_options) <> 10
+     or (select count(*) from public.hr_hunt_set_options) <> 11
      or (select count(*) from public.hr_hunt_kill_bounds) <> 217
      or (select count(*) from public.hr_hunt_abilities) <> 24
      or (select count(*) from public.hr_hunt_grounds) <> 34
@@ -3482,7 +3504,7 @@ begin
      or exists (select 1 from public.hr_hunt_weapon_roles where discipline is null)
      or exists (select 1 from public.hr_hunt_weapon_roles w where w.with_shield is not null
                  and not exists (select 1 from public.hr_hunt_weapon_roles k where k.weapon_type = w.with_shield))
-     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 19 then
+     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 20 then
     raise exception 'hunt-session catalogue row counts moved from the generator''s'; end if;
   -- Every ground's outgrown Level is the data's (hunt-grounds.js endsAtLevel; the door and the settle's proof read it), null where it has none.
   if (select count(*) from public.hr_hunt_grounds where ends_at_level is not null) <> 1

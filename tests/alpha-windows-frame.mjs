@@ -83,6 +83,23 @@ const STILL_TRIM = async (id) => {
   mo.disconnect();
   return { trims: frame.querySelectorAll('[data-hs-trim]').length, writes };
 };
+/* AW-93: a list pressed at its top takes back room that came free (playtest loop 11: the Farm's coach card closed on Tend's press and its plots stayed
+   cut at the height the card had left). The window's first scroll region stands at the height such a card
+   left it, 100 px short, and is pressed: { was, card, after } its heights; null when nothing scrolls. */
+const FREED_ROOM = async (id) => {
+  const boot = document.querySelector('script[type="module"][src*="src/app/boot.js"]');
+  const frame = document.querySelector('.hs-win[data-hs-win="' + id + '"]');
+  const F = await import(new URL('src/shell/window-fit.js' + new URL(boot.src).search, boot.src.replace(/src\/app\/boot\.js.*$/, '')).href);
+  const r = Array.from(frame.querySelectorAll('*')).find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
+  if (!r) return null;
+  const was = r.offsetHeight;
+  r.style.maxHeight = was - 100 + 'px';
+  r.setAttribute('data-hs-trim', '');
+  const small = r.offsetHeight;
+  r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  F.trimEnds(frame);
+  return { was, card: small, after: r.offsetHeight };
+};
 /* AW-93: what a window loses at rest, measured in the page (window id): the frame past the World, a shown word or press past a box that
    hides its overflow or past the frame, and a row (a list's line, a slot, a creature card) cut by its scroll region's foot line
    (the region's bottom, or the top of a sticky foot stuck there). [] when it opens whole. */
@@ -318,8 +335,9 @@ async function checks(overrides, shots, opts) {
           const foot = await page.evaluate(async () => {
             const w = document.querySelector('[data-hs-win="inventory"]');
             w.querySelector('.hs-win-coach').insertAdjacentHTML('beforeend', '<p class="hs-pointer is-line"><b>A card</b> <span class="hs-coach-text">words</span></p>');
-            /* the window settles under the card as the shell lets it: a frame for its observers, a frame for what they set */
-            for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+            /* until the doll has held still for ten frames (its fit is measured again after the card lands: about 70 ms here, longer on GitHub), two seconds at most */
+            const still = () => Array.from(w.querySelectorAll('.hw-doll .hw-slot, .hw-inv-cols'), (e) => Math.round(e.getBoundingClientRect().bottom)).join(' ');
+            for (let i = 0, same = 0, was = ''; i < 120 && same < 10; i++) { await new Promise((r) => requestAnimationFrame(r)); const now = still(); same = now === was ? same + 1 : 0; was = now; }
             const bottom = (q) => { const e = w.querySelector(q); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().bottom) : null; };
             const slots = w.querySelectorAll('.hw-doll .hw-slot'), last = slots[slots.length - 1], cols = w.querySelector('.hw-inv-cols');
             const out = { win: Math.round(w.getBoundingClientRect().bottom), foot: bottom('.hw-inv-foot'), tools: bottom('[data-hs-act="dispatch"]'), scroll: w.querySelector('.hw-inv-scroll').clientHeight,
@@ -533,7 +551,7 @@ async function checks(overrides, shots, opts) {
     { // AW-93 a window opens whole: the short Worlds Tyler plays on (1014x652), a 1024x768 laptop and a phone held sideways
       const lv36 = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: LEVEL_36_XP }); };
-      let trimmedSeen = 0;
+      let trimmedSeen = 0, freed = 0;
       for (const viewport of [{ width: 1014, height: 652 }, { width: 1024, height: 768 }, { width: 922, height: 423 }]) {
         const { ctx, page, up } = await open({ viewport, mutateEnv: lv36 });
         const at = viewport.width + 'x' + viewport.height;
@@ -548,6 +566,11 @@ async function checks(overrides, shots, opts) {
           if (still.writes < 0) fails.push('AW-93 CONTROL: the page\'s window-fit module or ' + id + ' was not found at ' + at);
           else if (still.writes) fails.push('AW-93 at ' + at + ' ' + id + ' re-trims on a pass that moved nothing: ' + still.writes + ' DOM changes');
           if (still.trims) trimmedSeen++;
+          if (viewport.height === 652) {
+            const room = await page.evaluate(FREED_ROOM, id);
+            if (room && room.card <= room.was - 48) freed++;
+            if (room && (room.after < room.was - 8)) fails.push('AW-93 at ' + at + ' ' + id + ' a list pressed at its top keeps the height a card left it: ' + JSON.stringify(room));
+          }
           if (id === 'hunts' && viewport.height === 768) { // ...and above the action bar (QA pass 10: at 1024x768 in town it lay over the whole bar)
             const over = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]').getBoundingClientRect(), b = document.querySelector('[data-hs-widget="action-bar"]').getBoundingClientRect(); return Math.round(w.bottom - b.top); });
             if (over > 0) fails.push('AW-93 at ' + at + ' hunts lies ' + over + ' px over the action bar in town');
@@ -562,6 +585,7 @@ async function checks(overrides, shots, opts) {
         }
         await ctx.close();
       }
+      if (!freed) fails.push('AW-93 CONTROL: no list lost room to the card, so the freed room proved nothing');
       if (!trimmedSeen) fails.push('AW-93 CONTROL: no window opened with a trimmed region, so the still pass proved nothing');
       /* THE SHOP GIVES UP ONE ROW AT MOST, ON EVERY OPENING (2026-12-18: 621 px of it at first, 397 on every later open, each of its lists cut as one
          row): the stall's gear, tools and seeds, and three Rares over the bag's stacks */
@@ -773,6 +797,7 @@ const MUTANTS = [
   ['AW-95 the phone sheet lies over the action bar in a hunt again', 'src/styles/hunt.css',
     '  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n',
     '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n'],
+  ['AW-93 a pressed list keeps the height a closed card left it', 'src/shell/window-fit.js', 'e.offsetHeight - h >= FREED_PX', 'false'],
   ['AW-93 a scroll region ends on a cut row again', 'src/shell/window-fit.js', "  if (!frame || frame.classList.contains('is-sized')) return;", '  return;'],
   ['AW-93 a whole list of the Shop is cut as one row', 'src/shell/window-fit.js', '/^(SECTION|ARTICLE|UL|OL|DL)$/', '/^(SECTION|ARTICLE)$/'],
   ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],

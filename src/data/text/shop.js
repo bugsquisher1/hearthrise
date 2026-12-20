@@ -102,7 +102,7 @@ export const SHOP_TEXT = Object.freeze({
   /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. Pieces that
      each beat what the slot wears are an upgrade the player picks (v0.3.12 playthrough: a Level 40 hero in the Practice Sword read "No clear
      upgrade" over a Steel Sword and a True Steel Sword); only a trade with the worn piece (a bane or a resistance it would lose) is no clear upgrade. */
-  upgrade_pick: 'Upgrade, pick one on the doll: {ties}',
+  upgrade_pick: 'Upgrade: you choose between {ties}',
   upgrade_tie: 'No clear upgrade: {ties}',
   /* One tie's words when a plain stronger weapon in the bag would lose the worn one's bane (designer 2026-11-11): `more` is item.bane_more's line, the tooltip's. */
   upgrade_tie_bane: '{plain} hits harder, {bane} does {more}',
@@ -145,6 +145,8 @@ export const SHOP_TEXT = Object.freeze({
   /* the cheapest buy on the whole shelf the purse does not cover yet (next-buy.js shopGoals, designer 2026-12-11): {what} summary.what_price */
   /* the hero's next weapon of its own family, under it the ground that drops it (next-buy.js shopGoals) */
   goal_next: 'Next weapon: {item} (Level {level})',
+  goal_next_armor: 'Next armor: {item} (Level {level})',
+  goal_next_price: 'The Shop sells it for {price}.',
   goal_save: 'Saving for: {what}',
   /* the House deed or the hall's next work the purse covers, when the buy above names something else (next-buy.js shopGoals hallRows) */
   goal_hall: 'Gold covers: {what}',

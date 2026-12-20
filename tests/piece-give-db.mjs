@@ -295,7 +295,7 @@ const PLANTED_STEP = pityStep({ dr: DR, party: PARTY, flame: FLAME, danger: DANG
   HUNT_GROUNDS[MUSTER], 'rare');
 function fastEdge() {
   return plant([
-    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: ' + PLANTED_RARE + ', valueHours: 40, band'],
+    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 8, valueHours: 20, band', 'rare: Object.freeze({ everyHours: ' + PLANTED_RARE + ', valueHours: 20, band'],
     ['src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45, band', 'signature: Object.freeze({ everyHours: 1e12, band'],
   ], ['supabase/functions/hr-accrue']);
 }

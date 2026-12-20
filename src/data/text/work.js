@@ -71,6 +71,12 @@ export const WORK_TEXT = Object.freeze({
   /* the two presses' tooltips: Collect waits for the end, Stop is the early exit */
   job_collect_tip: 'Ready when the job ends',
   job_stop_tip: 'End the job early',
+  /* over the Jobs list while this hero could start one (src/shell/job-words.js jobHoldWords) */
+  job_holds: '{name} can\'t hunt while this job runs.',
+  job_holds_party: 'Your party can\'t hunt while {name} works.',
+  /* the three lengths beside the Amount (windows/work-jobs.js spanCount) */
+  job_span_label: 'How long',
+  job_span_day: 'All day',
   job_start: 'Start',
   /* a job row's tries to start, the whole quote until one is picked (QA pass 15: Smelt took every Copper Ore) */
   job_amount: 'Amount',
@@ -109,6 +115,10 @@ export const WORK_TEXT = Object.freeze({
   job_band: 'No ground open for it yet',
   job_short: 'Not enough materials',
   job_short_of: 'Needs {need} {item}, have {have}',
+  job_held_by: '{name} holds {qty}',
+  job_fetch: 'Move to Storage',
+  job_fetching: 'Moving…',
+  job_fetched: 'Moved to Storage',
   job_short_item: 'Not enough {item}',
   job_fee: 'Costs {fee}',
   job_fee_short: 'Costs {fee} (you need {short} more)',

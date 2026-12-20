@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (v0.3.35, 2026-12-20; S-135 finding F1): a Rare whose Trait was rerolled or raised by a carry can no longer be given to a friend. New trigger on trait_pieces; no body restated. Order: any time after 1368, with the rest of the release. EDGE: none. CLIENT: none."
+}

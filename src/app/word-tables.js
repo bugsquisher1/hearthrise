@@ -5,6 +5,7 @@ import { CROSSING_OPTIONS as core_talents_CROSSING_OPTIONS } from '../core/talen
 import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
+import { BANDED_ARMOR_DESC as data_banded_armor_BANDED_ARMOR_DESC } from '../data/banded-armor.js';
 import { BANDED_DESC as data_banded_weapons_BANDED_DESC } from '../data/banded-weapons.js';
 import { DOORS_TEXT as data_beta_doors_DOORS_TEXT } from '../data/beta-doors.js';
 import { BOSS_CALLS as data_boss_calls_BOSS_CALLS, BOSS_CALL_WORDS as data_boss_calls_BOSS_CALL_WORDS, CALL_ITEMS as data_boss_calls_CALL_ITEMS, CALL_ITEM_DESC as data_boss_calls_CALL_ITEM_DESC } from '../data/boss-calls.js';
@@ -162,6 +163,7 @@ export const WORD_TABLES = [
   data_abilities_ABILITIES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,
+  data_banded_armor_BANDED_ARMOR_DESC,
   data_banded_weapons_BANDED_DESC,
   data_beta_doors_DOORS_TEXT,
   data_boss_calls_BOSS_CALLS, data_boss_calls_BOSS_CALL_WORDS, data_boss_calls_CALL_ITEMS, data_boss_calls_CALL_ITEM_DESC,

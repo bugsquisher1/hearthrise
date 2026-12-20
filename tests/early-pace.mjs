@@ -16,8 +16,8 @@
 //         (hunt-grounds.js endsAtLevel), the first Level played on the Thicket
 //   EP-1  the new player reaches early.level inside early.hours [lo, hi] (early.aim printed)
 //   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
-//         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
-//         played); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX_H hours (c)
+//         C8d's least, played); from the company's Level on, none plays at over PLAYED_MOST times the hours the table gives it (b;
+//         the table's own step, at most LEVEL_PACE.smooth.ratio times the one before, is level-curve C8d's); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX_H hours (c)
 //   EP-4  THE START GROUND OPENS AT STEP 0: a scale ground at entryLevel 1 opens a never-held hero at step 0 (danger.js openStepOf), whatever
 //         its band's floor (the designer, lane/regen-throw 2026-12-08: the Cellar's floor 75 read the first kill 1.3x long and EP-2c 2.64x)
 //   EP-3  THE FIRST KILL: a fresh lone hero's first Cellar kill lands inside FIRST_KILL_S on the real settle (DANGER_GROUNDS.mill_cellar hpPm)
@@ -40,15 +40,20 @@ import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_PACE, LEVEL_HOURS } from '../src/data/core-model.js';
 import { DEFAULT_RISK, DANGER_GROUNDS, openStepOf } from '../src/data/danger.js';
+import { hoursForLevel } from '../src/core/hunt/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { playLife, LIFE_TREES } from '../tools/balance-sim/life.mjs';
 import { RECRUITS } from '../src/data/recruits.js';
 
 const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer, SMOOTH = LEVEL_PACE.smooth;
 /* EP-2c's most, in HOURS (lane/cellar-pace 2026-12-19). It was 2.5x the last Cellar Level's time; Tyler's ruling shortens the Cellar on purpose
-   ("3-5 minutes ish"), so that ratio grows while the first Level outside takes what it always took (0.15 to 0.17 h, the same before and after).
-   Held on its own time it is tighter than the ratio was (2.5 x 0.09 h = 0.225 h). Doubling the Level's XP reads 0.33 h. */
-export const HANDOFF_MAX_H = 0.2;
+   ("3-5 minutes ish"), so that ratio grows while the first Level outside takes what it always took.
+   Held on its own time (2026-12-20, read in finer chunks: 0.071 to 0.077 h over six lives; it was 0.2 on the blurred 0.165). Doubled it reads 0.15 h. */
+export const HANDOFF_MAX_H = 0.12;
+/* EP-2b's most (2026-12-20). It was LEVEL_PACE.smooth.ratio (2x the Level before), but the table itself doubles every Level from 6 to 9, so a played
+   life had no room and passed only where a quarter-hour chunk blurred the dates. MEASURED over six lives: Levels 6 to 9 play at 1.91, 1.89, 1.70 and
+   1.40 times their hours at most, the same on the curve before and after. A wall of 1.3x on Level 7 is red here; the old line took 2x to see. */
+const PLAYED_MOST = 2;
 
 /** Level reads on a planted total-XP function (the engine keeps the game's curve). */
 const curveOf = (xpFor) => ({ charXpForLevel: xpFor, charLevelFromXp: (x) => { let L = 1; while (L < 5000 && xpFor(L + 1) <= x) L++; return L; } });
@@ -60,7 +65,7 @@ const stepScaled = (s, f) => (L) => (L <= s ? real(L) : real(L) + Math.round((re
 
 const TO = NP.level, MAX_H = 2 * NP.hours[1];
 /* the company as the new player has it (LEVEL_PACE.newPlayer, one kind of hunt 2026-12-12): its first hero alone to the recruits' Level, then the four */
-const lifeOf = (xp = null, root = undefined, to = TO) => playLife({ party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root,
+const lifeOf = (xp = null, root = undefined, to = TO) => playLife({ party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root, fine: true,
   ...(NP.recruits ? { recruits: RECRUITS } : {}) });
 const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + L].exactH : null);
 
@@ -93,7 +98,7 @@ export function judge(life) {
     const a = step(L - 1), b = step(L), k = b / a, what = `Level ${L} -> ${L + 1} takes ${b.toFixed(2)} h, ${k.toFixed(2)}x Level ${L - 1} -> ${L}'s ${a.toFixed(2)} h`;
     if (!(b >= a)) out.push(`EP-2a: ${what} (none less than the one before)`);
     if (L === E.level && !(b <= HANDOFF_MAX_H)) out.push(`EP-2c: ${what} (the company's Level at most ${HANDOFF_MAX_H} h)`);
-    if (L > E.level && !(k <= SMOOTH.ratio)) out.push(`EP-2b: ${what} (at most ${SMOOTH.ratio}x)`);
+    if (L > E.level && !(b <= PLAYED_MOST * hoursForLevel(L))) out.push(`EP-2b: ${what}, ${(b / hoursForLevel(L)).toFixed(2)}x its hours in the table (at most ${PLAYED_MOST}x)`);
   }
   return out;
 }
@@ -144,6 +149,7 @@ const MUTANTS = [
   ['EP-1', 'Levels 1-4 at a third of their XP (the first quarter hour rushed)', { xpFor: scaledTo(1 / 3) }],
   ['EP-2c', 'the company\'s Level twice as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 2) }],
   ['EP-2b', 'a wall at Level 7 (its step three times dearer)', { xpFor: stepScaled(7, 3) }],
+  ['EP-2b', 'a low wall at Level 7 (its step 1.3 times dearer)', { xpFor: stepScaled(7, 1.3) }],
   ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];
 /* ...and the ones planted into a temp copy of the tree (h1.js plant), in the shape tests/mutant-anchors.mjs reads */
@@ -203,7 +209,7 @@ async function main() {
   console.log('  ' + table(life) + `  (Level ${E.level} aim ${E.aim} h)`);
   if (red.length) { for (const r of red) console.error('✗ ' + r); process.exit(1); }
   console.log(`early-pace: green (${NP.party.join('+')} on the start kit, ${DEFAULT_RISK}: Level ${E.level} at ${at(life, E.level)} h, held to ${E.hours.join('-')} h; `
-    + `Level ${TO} at ${at(life, TO)} h, no Level cheaper than the one before, none over ${SMOOTH.ratio}x past the company's, its own ${(at(life, E.level + 1) - at(life, E.level)).toFixed(3)} h of at most ${HANDOFF_MAX_H} h)`);
+    + `Level ${TO} at ${at(life, TO)} h, no Level cheaper than the one before, none over ${PLAYED_MOST}x its hours past the company's, its own ${(at(life, E.level + 1) - at(life, E.level)).toFixed(3)} h of at most ${HANDOFF_MAX_H} h)`);
   process.exit(0);
 }
 

@@ -629,6 +629,14 @@ async function pureRules(M) {
     const away = list.find((x) => x.name === 'Away');
     if (!away || M.fwin.doingWords(away) !== 'Offline, in town') fail('FR-1 an offline friend reads ' + JSON.stringify(away && M.fwin.doingWords(away)));
     if (list.length !== 2 || !/^Online, hunting in /.test(words) || f.incoming().length !== 1) fail('FR-1 friends read ' + JSON.stringify(list) + ' "' + words + '"');
+    /* WORKING-HEROES (1425-working-heroes.sql): a hero on a trade job with its player away says its trade, never "Offline" */
+    f.apply({ friends: [{ id: OTHER, name: 'Yeva', online: false, doing: { kind: 'working', trade: 'mining' } },
+      { id: UID, name: 'Bren', online: true, doing: { kind: 'working', trade: 'mining' } }], incoming: [], outgoing: [] });
+    const [yeva, bren] = ['Yeva', 'Bren'].map((n) => f.friends().find((x) => x.name === n));
+    if (!yeva || M.fwin.doingWords(yeva) !== 'Mining') fail('FR-1 a friend mining with the game closed reads ' + JSON.stringify(yeva && M.fwin.doingWords(yeva)));
+    if (!bren || M.fwin.doingWords(bren) !== 'Online, mining') fail('FR-1 a friend mining online reads ' + JSON.stringify(bren && M.fwin.doingWords(bren)));
+    f.apply({ friends: [{ id: OTHER, name: 'Hunter', online: false, doing: { kind: 'hunting', hunt: 'mill_cellar' } }], incoming: [], outgoing: [] });
+    if (!/^Hunting in /.test(M.fwin.doingWords(f.friends()[0]))) fail('FR-1 a friend hunting with the game closed reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
     /* The person is ONE hero: the server's slot rides it (the menu targets that hero); a malformed one is no slot. */
     f.apply({ friends: [{ id: OTHER, name: 'Wren Ashby', slot: 1, online: true, doing: { kind: 'town' } }], incoming: [{ id: UID, name: 'Me', slot: 'x' }] });
     if (f.friends()[0].slot !== 1 || f.incoming()[0].slot !== null) fail('FR-1 a person slot reads ' +JSON.stringify([f.friends()[0], f.incoming()[0]]));

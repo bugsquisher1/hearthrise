@@ -34,6 +34,7 @@
 //        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
 //        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 340, at 450 with
 //        the raise all but free, a Level 600 base, a Very Rare's value hours doubled.
+//   CO-9 A GROWN PIECE IS GIVEN TO NOBODY (1410-changed-trait-no-give.sql, Security S-135 F1): carried onto its own base, its friend's seat goes
 //   CO-8 A CARRIED TRAIT GROWS (1379-carry-ranks.sql, lane/carry-rank): onto every rank's first base Level and the last one under it, each rank is
 //        quoted at the rank that gear holds, never lower than it has, at the core's own parts and gold (src/core/carry-over.js); the press
 //        writes the quoted ranks and the read hands the wearer them; a rank gained costs more than carrying that rank; the journal
@@ -499,7 +500,7 @@ async function carryThenSell(boot) {
 async function grows(boot) {
   const problems = [];
   const { db } = await boot();
-  const { a } = await heroes(db);
+  const { a, b } = await heroes(db);
   await flags(db, ON);
   const stored = (await db.query('select rank, item_level from public.hr_carry_ranks order by rank')).rows.map((r) => r.item_level);
   if (JSON.stringify(stored) !== JSON.stringify(CARRY_RANK_FROM)) problems.push('CO-8 the server\'s ranks start at ' + JSON.stringify(stored) + ', the data\'s at ' + JSON.stringify(CARRY_RANK_FROM));
@@ -530,6 +531,13 @@ async function grows(boot) {
   const led = (await db.query("select meta from public.player_ledger where user_id = $1 and intent = $2", [a, 'carry_over:' + p + ':' + STEEL])).rows[0];
   if (!led || led.meta.traits[0].rank !== 1 || led.meta.traits_to[0].rank !== 2 || led.meta.gained !== 1) problems.push('CO-8 the journal holds ' + JSON.stringify(led).slice(0, 240));
   if (!(await wear(db, a, 0, p) || {}).ok) problems.push('CO-8 the grown piece would not go on');
+  /* CO-9: grown on a copy of its own base (base and item Level as they dropped), a piece is still not the one the hunt found: no friend's seat stays */
+  const g = await plant(db, a, { base: RUNE, il: 80, kill: ++kill, traits: [{ id: 'first_rank', rank: 1 }] });
+  await db.query("insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level) values ($1, $2, $3, 0, now() + interval '1 hour', $4, 80)", [g, a, b, RUNE]);
+  const own = (await quotes(db, a, 0, g)).targets.find((x) => x.base === RUNE);
+  const c9 = await carry(db, a, 0, g, RUNE, own.quote.fee);
+  if (!c9 || c9.ok !== true) problems.push('CO-9 CONTROL: the carry onto its own base refused ' + JSON.stringify(c9).slice(0, 200));
+  else if (Number(await one(db, 'select count(*) from public.trait_piece_seats where piece_id = $1', [g])) !== 0) problems.push('CO-9 a grown piece can still be given to a friend');
   const worn = await one(db, 'select public.hr_worn_traits_of($1, 0)', [a]).catch((e) => 'THREW ' + e.message);
   if (!JSON.stringify(worn).replace(/\\"|"|\s/g, '').includes('first_rank') || !/rank\W+2/.test(JSON.stringify(worn))) problems.push('CO-8 the wearer reads ' + JSON.stringify(worn));
   return problems;
@@ -543,6 +551,7 @@ const FEE_AT = 'public.hr_carry_fee_at(jsonb,integer)';
 const PIECE = 'public.hr_carry_piece_refusal(trait_pieces)';
 const QUOTE = 'public.hr_carry_quote_of(uuid,integer,uuid)';
 const MUTANTS = [
+  { name: 'a grown piece keeps its friend\'s seat', fn: 'public.hr_piece_seats_drop()', find: 'piece_id = new.id', repl: 'piece_id = new.id and false', want: /^CO-9 a grown piece/, test: grows },
   { name: 'the fee is never compared', fn: OVER, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^CO-3 want quote_changed/, test: refusals },
   { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 then', repl: 'if false then', want: /^CO-3 want bad_quote/, test: refusals },
   { name: 'a carry part is a plain base', fn: TARGET, find: '\n     or exists (select 1 from public.hr_carry_parts c where c.item_id = p_base) then', repl: ' then', want: /^CO-6/, test: partBase },

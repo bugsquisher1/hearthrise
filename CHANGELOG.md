@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.35 — 2026-12-20 (Better Finds)
+
+**Rares drop more often.** Expect about one every 8 hours you hunt, at any Depth.
+
+**Early hunting grounds have Traits of their own.** Eighteen new Traits drop on the six grounds under Level 40.
+
+**Fine gear.** Some pieces now drop as Fine. They are a little stronger and the Shop pays half again as much for them.
+
+**Break down a Rare you don't want.** You get parts from the hunting ground its Trait comes from. Press Break down in your Inventory to see what you would get first.
+
+**Carry over can raise a Trait's rank.** A Trait moved onto better gear grows to the highest rank that gear can hold. It costs more, and you see the price before you pay.
+
+**The Book lists every Trait.** It shows where each one drops and how Carry over and Reroll work.
+
 ## v0.3.34 — 2026-12-20 (Stick Together)
 
 **Put all your heroes in one party with one press.** Invite all does it from the hero bar, a hunt's page or an alert. A party of your own heroes now stays together while you're away.

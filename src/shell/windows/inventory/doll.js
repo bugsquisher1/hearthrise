@@ -39,7 +39,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
-import { pieceSuits } from '../../piece-suits.js';
+import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
 import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
@@ -366,7 +366,7 @@ export function pieceFitLines(p, need, o) {
 
 /** WHO A FREE RARE SUITS, ON ITS ROW (../../piece-suits.js; blind playthrough 2026-12-13: a healer's Rare was sold off the archer's screen): `line`
     "Suits Wenna" before where it was found; `press` "Equip on Wenna", only when that is another hero, off with the reason while she hunts;
-    `ask` the Sell press's second words, her name first. `suit`: pieceSuits' answer or null; `away`: that hero is out hunting. Pure. */
+    `ask` the Sell press's second words, her name first. `suit`: pieceGoesOn's answer or null; `away`: that hero is out hunting. Pure. */
 export function pieceSuitWords(suit, sellGold, away) {
   if (!suit || !suit.name) return { line: '', press: '', off: null, ask: t('bag.piece_sell_ask', { gold: sellGold }) };
   return { line: t('bag.piece_suits', { name: suit.name }), press: suit.mine ? '' : t('bag.piece_wear_on', { name: suit.name }),
@@ -392,7 +392,7 @@ function patchPieceFits(line, st, ctx, o) {
       const fit = pieceFitLines(p, need, o);
       text(li.querySelector('.hw-fit-need'), fit.need);
       /* who of the account it suits: said first on the found line, with the press that puts it on them (pieceSuitWords) */
-      const suit = pieceSuits(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], p, st.cs);
+      const suit = pieceGoesOn(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], p, st.cs);
       const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!suit && !suit.mine && huntGear(suit.cs));
       text(li.querySelector('.hw-fit-from'), [sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');

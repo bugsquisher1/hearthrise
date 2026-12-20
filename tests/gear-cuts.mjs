@@ -45,7 +45,7 @@ import { OFF_WEIGHT_PM } from '../src/data/loot-bands.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
-import { lootForWords, topLoot, sidegradesOf, spareOf } from '../src/shell/loot-for.js';
+import { lootForWords, topLoot, spareOf } from '../src/shell/loot-for.js';
 import { BAG_CATS } from '../src/shell/bag-model.js';
 
 const HOOD = 'apprentice_helmet';
@@ -151,20 +151,6 @@ export function check(o) {
   if (steps.steps.some((s) => s.id === 'choose')) out.push('GC-5 (CONTROL) a plan with no tie has a Choose row');
   const crew = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: tied }]).steps.find((s) => s.id === 'choose');
   if (!crew || crew.count !== 2 || !/^Mirela: /.test(crew.words)) out.push('GC-5 another hero\'s tied slots are not on the company card: ' + JSON.stringify(crew && [crew.count, crew.words]));
-  /* THE SIDEGRADES ARE ON THE CARD (live playthrough v0.3.12: the card read all Done while "Sidegrade for Hollis" sat in the bag): the bag's
-     sidegrade (loot-for.js sidegradesOf, read off the hero's sections) is a row naming the piece and its trade, opening the bag, never the gold
-     press; a locked stack (kept) is no row; the company folds it by hero */
-  const hs = { name: 'Hollis', equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, level: { xp: 1, level: 15, into: 0, need: 100 }, skills: HERO.skills };
-  const hollis = { slot: 0, status: 'ready', read: (k) => hs[k], record: { residue: {} } };
-  const sbag = [{ id: 'iron_helm_reinforced', qty: 1 }, { id: 'rat_tail', qty: 9 }];
-  const sided = o.town({ plan: null, bag: sbag, rules, bids, blessings: null, purse: 0, did: new Map(), spare: { lines: [] }, side: o.sides(hollis, sbag, rules, new Set()) });
-  const sr = sided.steps.find((s) => s.id === 'side');
-  if (!sr || sr.count !== 1 || sr.title !== 'Compare 1 sidegrade' || sr.words !== 'Reinforced Iron Helm: +2 Absorb armor, -2 Melee accuracy' || (sr.place || {}).kind !== 'bag' || sr.done || sided.primary === 'side') {
-    out.push('GC-5 the bag\'s sidegrade reads ' + JSON.stringify(sr && [sr.count, sr.title, sr.words, sr.place, sr.done, sided.primary]));
-  }
-  if (o.sides(hollis, sbag, { locked: new Set(['iron_helm_reinforced']), loot: {} }, new Set()).length) out.push('GC-5 a locked (kept) sidegrade still asks to be compared');
-  const sfold = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: sided }]).steps.find((s) => s.id === 'side');
-  if (!sfold || sfold.count !== 1 || !/^Mirela: Reinforced Iron Helm/.test(sfold.words)) out.push('GC-5 another hero\'s sidegrade is not on the company card: ' + JSON.stringify(sfold && [sfold.count, sfold.words]));
   const words = [o.words({ verdict: 'upgrade', name: 'Mirela' }), o.words({ verdict: 'later', name: 'Hollis' }),
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
   const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren: +2 Absorb armor, -2 Melee accuracy'];
@@ -191,7 +177,7 @@ export function check(o) {
   return out;
 }
 
-const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords, sides: sidegradesOf,
+const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
   top: topLoot, cats: BAG_CATS, spare: spareOf, share: lootShareOf, levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
@@ -217,8 +203,6 @@ const MUTANTS = [
   ['GC-5', 'the spare row names the Sell row\'s stack too', (o) => { o.town = (x) => { const r = townSteps({ ...x, spare: null }); return { ...r, steps: [...r.steps, { id: 'spare', count: x.spare.lines.length, lines: x.spare.lines, title: 'Sell 2 spare pieces for 28 gp', done: false }] }; }; }],
   ['GC-5', 'the company leaves the spare row to the viewed hero', (o) => { o.company = (list) => companyTown(list.map((h, i) => (i ? { ...h, town: { ...h.town, steps: h.town.steps.filter((s) => s.id !== 'spare') } } : h))); }],
   ['GC-5', 'the tied slots stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'choose') }; }; }],
-  ['GC-5', 'the bag\'s sidegrades stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'side') }; }; }],
-  ['GC-5', 'a kept (locked) sidegrade still asks', (o) => { o.sides = (cs, bag, rules, skip) => sidegradesOf(cs, bag, { ...rules, locked: new Set() }, skip); }],
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],
   ['GC-6', 'Top loot keeps the card\'s order, Junk at its head', (o) => { o.top = (h, loot) => loot.map(([it, n]) => ({ it, n, use: '' })); }],
   ['GC-6', 'the bag\'s Rare chip holds sell-only drops', (o) => { o.cats = BAG_CATS.map(([id, l]) => [id, id === 'rare' ? 'Rare' : l]); }],

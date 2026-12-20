@@ -12,6 +12,11 @@ import { itemName } from './widgets/bits.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { END_WORDS } from '../hunt-view/summary-model.js';
 import { dec } from '../data/lang.js';
+import { towerLevelAt } from '../data/tower.js';
+
+/** Why the climb ended there: the monsters' Level on its floor beside the hero's, '' when the hero is not under them or nobody fell. */
+export const wallWords = (climb, name, mine) => (climb && climb.fell && Number.isInteger(mine) && mine < climb.fell.level
+  ? t('tower.end_wall', { floor: climb.fell.floor, level: climb.fell.level, name, mine }) : '');
 
 const VERBS = Object.freeze(['tower_start', 'catacomb_start', 'chest_open', 'chest_stoke_default']);
 const num = (v) => Number.isSafeInteger(v) && v >= 0;
@@ -86,7 +91,9 @@ export function climbEnd(tw, card, towerHunt) {
     if (had) { had.count++; had.landing = Math.max(had.landing, m.landing); had.from = Math.min(had.from, m.landing); }
     else keys.push({ key: k.key, item: k.item, name: k.name || itemName(k.item), count: 1, landing: m.landing, from: m.landing });
   }
-  return { rows, keys, run: run ? { start: run.start, top: run.top, best: newBest, before: newBest ? run.bestBefore : null } : null };
+  /* WHAT STOPPED IT (playtest loop 10, 2026-12-20: "there is a wall and nothing says why"): the floor a fall ended on and its monsters' Level */
+  const fell = (card.reason === 'died' || card.reason === 'party_member_died') && on !== null ? { floor: on, level: towerLevelAt(on) } : null;
+  return { rows, keys, fell, run: run ? { start: run.start, top: run.top, best: newBest, before: newBest ? run.bestBefore : null } : null };
 }
 
 /**

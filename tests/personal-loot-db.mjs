@@ -212,7 +212,7 @@ async function family(boot) {
         max(c.cut_id) filter (where c.cut_id like '%\_reinforced') as rf, max(c.cut_id) filter (where c.cut_id like '%\_fitted') as ft
       from public.hr_hunt_kill_bounds b join public.hr_hunt_ground_spawns sp on sp.monster_id = b.monster_id and sp.hunt_id = $1,
            jsonb_each(b.drops) d join public.hr_item_cuts c on c.base_id = d.key
-     group by c.base_id having count(distinct c.cut_id) = 2 and max(c.cut_id) filter (where c.cut_id like '%\_fitted') is not null
+     group by c.base_id having count(distinct c.cut_id) >= 2 and max(c.cut_id) filter (where c.cut_id like '%\_fitted') is not null
      order by 1 limit 1`, [MUSTER])).rows[0];
   if (!fam || !fam.rf || !fam.ft) return ['PLD-4 HARNESS: no armor family with two cuts on ' + MUSTER];
   let found = null;
@@ -236,7 +236,8 @@ async function family(boot) {
   }) });
   const cap = found.k * fam.n, before = await inv();
   for (const [what, add] of [['base + _reinforced + _fitted at ' + cap + ' each', { [fam.base]: cap, [fam.rf]: cap, [fam.ft]: cap }],
-                             ['the base at ' + cap + ' and one ' + fam.rf, { [fam.base]: cap, [fam.rf]: 1 }]]) {
+                             ['the base at ' + cap + ' and one ' + fam.rf, { [fam.base]: cap, [fam.rf]: 1 }],
+                             ['the base at ' + cap + ' and one ' + fam.base + '_fine', { [fam.base]: cap, [fam.base + '_fine']: 1 }]]) {
     const res = await M.HS.commitHuntSettle(ex, withItems(add));
     if (!res || res.ok !== false || res.error !== 'value_over') problems.push('PLD-4 a seat with ' + found.k + ' kill(s) landing ' + what + ' answered ' + JSON.stringify(res).slice(0, 200));
     if (await inv() !== before) problems.push('PLD-4 a refused family commit moved a bag');

@@ -1618,6 +1618,9 @@ async function playtestRules(base) {
   const archer = stOf([['mithril_arrows', 2000], ['bronze_arrows', 50]], BOW);
   if (String(primaryOf(archer, 'mithril_arrows')) !== 'equip,Equip') fails.push('AW-81 2,000 Mithril Arrows in the bag offer ' + JSON.stringify(primaryOf(archer, 'mithril_arrows')) + ', want Equip (load them)');
   if ((primaryOf(archer, 'bronze_arrows') || [])[0] === 'equip') fails.push('AW-81 the loaded Bronze Arrows offer Equip again');
+  /* a whetstone is worn in the same slot by a blade (a hunt-drops playtest at Level 16: no Equip on it) */
+  const blade = stOf([['iron_whetstone', 40], ['coarse_whetstone', 9]], { weapon: 'iron_sword', ammo: 'coarse_whetstone' });
+  if (String(primaryOf(blade, 'iron_whetstone')) !== 'equip,Equip' || (primaryOf(blade, 'coarse_whetstone') || [])[0] === 'equip') fails.push('AW-81 the whetstones offer ' + JSON.stringify([primaryOf(blade, 'iron_whetstone'), primaryOf(blade, 'coarse_whetstone')]));
   const { pickUpgrades, companyWearLines } = await imp('src/core/upgrade-pick.js');
   const ranged = (level) => ({ ranged: { xp: 1, level } });
   const quiver = (bag, level, equipment = BOW) => pickUpgrades({ bag: bag.map(([id, qty]) => ({ id, qty })), equipment, skills: ranged(level), level }).ops.ammo || null;
@@ -1711,7 +1714,8 @@ const MUTANTS = [
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id);', ' || TEMPER_SPENDS.has(id);'],
-  ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
+  ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
+  ['a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],

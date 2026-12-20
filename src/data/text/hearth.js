@@ -20,8 +20,8 @@ export const HEARTH_TEXT = Object.freeze({
   full: 'Fire is full',
 
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */
-  remains_head: 'Remains your heroes hold',
-  remains_none: 'Your heroes hold no Remains yet. Hunt monsters to collect some.',
+  remains_head: 'Remains to burn',
+  remains_none: 'No Remains in bags or Storage yet. Hunt monsters to collect some.',
   burn_all: 'Burn all',
   burn_label: 'Burn all {item}',
   burning: 'Burning…',

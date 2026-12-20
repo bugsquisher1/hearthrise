@@ -7,7 +7,7 @@ export const SUMMARY = {
   fig_gold: 'Złoto',
   party_col_gold: 'Złoto',
   tower_title: 'Wejdź na Płonącą Wieżę',
-  tower_words: 'Każde piętro jest trudniejsze od poprzedniego. Porażka nie kosztuje XP.',
+  tower_words: 'Każde piętro jest trudniejsze od poprzedniego. Jeśli polegniesz w walce, nie stracisz XP.',
   tower_go: 'Wejdź',
   alone_go: 'Idź',
   bless: 'Pobłogosław',

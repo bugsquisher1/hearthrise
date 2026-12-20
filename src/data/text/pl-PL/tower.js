@@ -96,6 +96,7 @@ export const TOWER = {
   loot_item: '{item} x{count}',
   key_family: '{name}, Klucze',
   off_no_key: 'Nie masz tego klucza',
+  off_last_key: 'To był twój ostatni klucz',
   off_week: 'Tygodniowy limit osiągnięty ({max})',
   family_warhammer: 'Młot',
   family_bow: 'Łuk',

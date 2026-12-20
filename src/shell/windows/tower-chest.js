@@ -110,10 +110,10 @@ export function useAllCount(tw, k) {
   return Math.max(0, n);
 }
 
-/** Why Use is off now, said above it, or '' when the server is to judge. Pure over the server's record. */
-export function useBlock(cs, tw, k) {
+/** Why Use is off now, said above it, or '' when the server is to judge; `opened`: the last press's answer stands here. Pure over the server's record. */
+export function useBlock(cs, tw, k, opened = false) {
   const c = tw && tw.chest;
-  if (!c || !k || k.heldAll < 1) return t('tower.off_no_key');
+  if (!c || !k || k.heldAll < 1) return t(opened ? 'tower.off_last_key' : 'tower.off_no_key');
   const h = huntOf(cs);
   if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));
   if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');
@@ -360,7 +360,7 @@ export function patchChest(pane, cs, tw, sc) {
   prop(pane.querySelector('.tc-stoke-short'), 'hidden', !short);
   text(pane.querySelector('.tc-stoke-short'), short ? t('tower.stoke_short') : '');
   patchResult(pane, sc.result, tw, cs);
-  const block = useBlock(cs, tw, k);
+  const block = useBlock(cs, tw, k, !!sc.result);
   const all = useAllCount(tw, k);
   const use = pane.querySelector('.tc-use'), useAll = pane.querySelector('.tc-use-all');
   prop(use, 'disabled', sc.pending || !!block);

@@ -7,7 +7,7 @@ export const SUMMARY = {
   fig_gold: 'Ouro',
   party_col_gold: 'Ouro',
   tower_title: 'Suba a Torre Ardente',
-  tower_words: 'Cada andar é mais difícil que o anterior. Cair lá não custa XP.',
+  tower_words: 'Cada andar é mais difícil que o anterior. Se você perder uma luta, não perde nenhum XP.',
   tower_go: 'Subir',
   alone_go: 'Ir',
   bless: 'Abençoar',

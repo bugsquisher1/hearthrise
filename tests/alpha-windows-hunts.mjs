@@ -267,7 +267,7 @@ async function huntsPure(imp) {
   const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true),
     /* today's estimate takes the record's place (an hour's XP falls as the hero levels), never on a ground the hero is past */
     bestLine(bests, 'mill_cellar', false, { xp: 37000 }), bestLine(bests, 'mill_cellar', true, { xp: 37000 })].join('|');
-  if (lines !== '|Best 9,000 Level XP/h|||Best 9,000 Level XP/h|About 37,000 Level XP an hour|Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
+  if (lines !== '|Best 9,000 Level XP/h|||Best 9,000 Level XP/h|Up to 37,000 Level XP an hour|Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
   const none = bestWords({ minMs: 600000, grounds: {} }, 'mill_cellar');
   if (none.best || none.none !== 'No record yet. Hunt 10 minutes to set one.') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
   /* A session over plain sections, the way the envelope projects them. */
@@ -696,7 +696,7 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended:About 7,000 Level XP an hour:Up to 4 players can hunt here together.',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended:Up to 7,000 Level XP an hour:Up to 4 players can hunt here together.',
           'meadowbrook_thicket::Levels 5–15:above:Above level:::Up to 4 players can hunt here together.',
           'millrace_sewer::Levels 5–19:above:Above level:::Up to 4 players can hunt here together.',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
@@ -737,7 +737,7 @@ async function checks(overrides, shots, opts) {
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');
           const seen = (n) => (n ? n.innerText.replace(/\u00a0/g, ' ') : null);
           return [seen(li.querySelector('.hw-hunt-band')), seen(li.querySelector('.hw-hunt-sub')), seen(document.querySelector(w + '.hw-hd-band'))]; }, W);
-        if (readLine[0] !== 'Levels 1–4 · In range' || readLine[1] !== 'Recommended · About 7,000 Level XP an hour' || !/ · In range$/.test(readLine[2] || ''))
+        if (readLine[0] !== 'Levels 1–4 · In range' || readLine[1] !== 'Recommended · Up to 7,000 Level XP an hour' || !/ · In range$/.test(readLine[2] || ''))
           fails.push('AW-25 a reader gets ' + JSON.stringify(readLine));
         /* The picked ground's page: who lives here as the world draws them, at a whole-number scale on one ground line. */
         const page1 = () => page.evaluate((w) => {
@@ -818,10 +818,10 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const best = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-bestline').textContent, W);
         const p2 = await page1();
-        if (best !== 'About 7,000 Level XP an hour' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
+        if (best !== 'Up to 7,000 Level XP an hour' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
         /* the list line has both its parts only now (no best, no second part): a reader gets them apart */
         const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
-        if (both !== 'Recommended · About 7,000 Level XP an hour') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
+        if (both !== 'Recommended · Up to 7,000 Level XP an hour') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);

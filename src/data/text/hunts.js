@@ -88,7 +88,7 @@ export const HUNTS_TEXT = Object.freeze({
   best_none: 'No record yet. Hunt {min} minutes to set one.',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
-  est_line: 'About {xp} Level XP an hour',
+  est_line: 'Up to {xp} Level XP an hour',
 
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
@@ -227,7 +227,7 @@ export const HUNTS_TEXT = Object.freeze({
   est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
   est_each: ' each',
   /* the recommendation with both its numbers, over the list */
-  advice: '{ground} suits you best now: about {xp} Level XP and {gold} gp an hour{each}.',
+  advice: '{ground} suits you best now: up to {xp} Level XP and {gold} gp an hour{each}, with good gear.',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

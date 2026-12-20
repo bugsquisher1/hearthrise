@@ -107,6 +107,18 @@ const RULES = {
     }
     return !bad.length || bad.join(' | ');
   },
+  /* a Bold hunt settles to Steady after a death: the warning is the open hunt's, not the fallen hero's own pick (live check 2026-12-20) */
+  'FH-RISK': async (M) => {
+    const bad = [];
+    for (const seated of [false, true]) for (const risk of ['steady', 'bold']) {
+      const w = world({ seat: seated });
+      Object.assign(w.tyler.sections, { level: { xp: 300, level: 3, into: 0, need: 100 }, danger: { risk: 'bold', held: {}, playing: null } });
+      w.alma.sections.danger = { risk: 'bold', held: {}, playing: { hunt: SEWER, from: 'bold', risk, start: 0, step: 0 } };
+      const ask = M.F.rejoinAsk(w.account, w.tyler, M.F.wayBackOf(w.account, w.tyler));
+      if (!ask || /Death: /.test(ask.words) !== (risk === 'bold')) bad.push((seated ? 'seat kept, ' : 'seat let go, ') + risk + ': ' + (ask && ask.words));
+    }
+    return !bad.length || bad.join(' | ');
+  },
   'FH-ALERT': async (M) => {
     for (const viewed of [0, 1]) {
       const w = world(); w.account.viewed = viewed;
@@ -133,6 +145,7 @@ const MUTANTS = [
   ['FH-LIST', 'src/shell/widgets/party-panel.js', ' && !fallenOf(account, cs).length', ''],
   ['FH-PRESS', 'src/session/party-home.js', '    if (out(cs)) {\n      const home', '    if (false) {\n      const home'],
   ['FH-PRESS', 'src/session/party-home.js', "    if (!r || !r.ok) return r || { ok: false, error: 'refused' };\n    if (out(cs))", '    if (out(cs))'],
+  ['FH-RISK', 'src/shell/go-ask.js', 'risk = how.risk || riskOn(cs, hunt)', 'risk = riskOn(cs, hunt)'],
   ['FH-ALERT', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
   ['FH-SEAT', 'src/shell/fallen.js', "m.ended.why !== 'died'", 'false'],
 ];

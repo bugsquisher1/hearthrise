@@ -89,7 +89,7 @@ renderDeath.patch = function patchDeath(body, ctx) {
 async function rejoin(ctx, body) {
   const cs = ctx.character, sc = saidOf(cs), repaint = () => renderDeath.patch(body, ctx);
   if (sc.pending) return;
-  const ask = rejoinAsk(cs, wayOf(ctx));
+  const ask = rejoinAsk(ctx.account, cs, wayOf(ctx));
   if (asksFirst(sc, ask && { key: 'back', words: ask.words })) { repaint(); return; }
   const r = await runIntent(sc, repaint, () => rejoinAndSay(ctx, cs), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), () => '', cs);
   if (r.ok) ctx.wm.close('death');

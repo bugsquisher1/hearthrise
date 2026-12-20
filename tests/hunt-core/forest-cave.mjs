@@ -26,7 +26,7 @@
 //                       Thicket's floor; its net gold and the start kit's hour are printed (evidence)
 //   shop-outfits-defense  the Shop's gear (designer 2026-10-22) sells no slot a walked ground's regular gear drops AT ITS TIER (a Rare
 //                       named piece may share a slot with a Shop basic; the armory's plain iron weapons, designer 2026-12-11, are the
-//                       one exception, each a dropped weapon's twin at an hour of wage or more), has gloves and
+//                       one exception, each a dropped weapon's twin at an hour of wage or more, with the banded step under the next drop), has gloves and
 //                       a belt a new hero can afford (one medium), and a start-kit Melee at the Thicket floor who buys them
 //                       trains Defense (0 without) and lives the hour (its net is printed)
 //   thicket-solo-starter-kit  a new hero alone at the Thicket's floor (the solo-first ground, band 5-15), wearing
@@ -334,12 +334,19 @@ cases['shop-outfits-defense'] = async (M) => {
      armory sells the twin, never a piece of its own), and every other Shop piece keeps (a). */
   const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
   const { wage } = await imp('src/data/wage.js');
+  const { bandedFrom } = await imp('src/data/banded-weapons.js');
   const dropsPlain = new Set();
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
     for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
   }
   for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
-    if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
+    /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no weapon of their own. The drop still
+       wins: the family's next plain weapon a walked ground drops is the better one, by item Level */
+    const iron = bandedFrom(o.item);
+    if (iron) {
+      const it = ITEMS[o.item], next = [...dropsPlain].map((id) => ITEMS[id]).filter((x) => x.weaponType === it.weaponType && !!x.twoHanded === !!it.twoHanded && (x.iL || 0) > ITEMS[iron].iL);
+      if (it.slot !== 'weapon' || !next.length || !next.every((x) => x.iL > it.iL)) bad.push(o.item + ': a banded weapon that is not under the next weapon a walked ground drops');
+    } else if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
     if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
   }
   for (const o of gear) if (!SHOP_ARMORY.items.includes(o.item) && dropped.has(keyOf(o.item))) bad.push(o.item + ': the Shop sells a tier-' + tierOf(o.item) + ' ' + ITEMS[o.item].slot + ', which ' + dropped.get(keyOf(o.item)) + ' drops');
@@ -589,6 +596,8 @@ const mutants = [
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */
   { name: 'the armory sells an iron weapon for a tenth of an hour of wage', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', '  hoursPm: 1500,', '  hoursPm: 100,']] },
+  { name: 'a banded weapon as good as the Steel one a ground drops', case: 'shop-outfits-defense',
+    edits: [['src/data/banded-weapons.js', 'level: 20, iL: 30,', 'level: 20, iL: 40,']] },
   { name: 'the Shop sells a helmet the Thicket wolves drop', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', "  good('copper_studs', 'gear'),", "  good('copper_studs', 'gear'),\n  good('leather_helmet', 'gear'),"]] },
   /* the tier is the rule's (lane/d-drop-homes): a tier-1 shield as regular loot on a walked ground competes with the outfitter's Bronze-Rimmed */

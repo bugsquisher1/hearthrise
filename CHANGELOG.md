@@ -19,6 +19,30 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **The Book lists every Trait.** It shows where each one drops and how Carry over and Reroll work.
 
+**Armor of every weight drops.** Your hunts now also find armor for the other kinds of hero in your party. Older armor of another weight goes when you sell spare gear.
+
+**Bigger differences between cuts.** A cut piece gains and gives up twice as much as before, never more than half of one stat.
+
+**New armor at Level 20.** The Shop sells Banded armor for plate, leather and cloth, a step between Iron and Steel.
+
+**Hunts leave you some stamina.** A hunt now ends with 2 hours of stamina left, so you can still play when you come back. You can change it under More settings, in Stamina to keep.
+
+**Tamsin's first task is free.** Her rat task no longer uses one of the day's three paid tasks.
+
+**Heroes at work show as working.** Friends, your clan and the online count see a hero on a job as working, not offline.
+
+**Heroes walk to their job.** A hero at work goes back to its station by itself.
+
+**Item hovers show more.** Each card shows the item's Level, what it is used for and what it is worth. Bag pockets are colored by use.
+
+**Choose food more easily.** The food picker compares how much each food heals and what it costs for every 100 HP.
+
+**The Burning Tower is clearer.** It says what stopped your party, and when a hero falls you watch another hero who is still climbing.
+
+**A beaten boss says what he dropped.** His bar names his own drops, or tells you nothing rare dropped.
+
+**A new hunting ground says Depth 1 pays less.** You learn this before your first hunt there.
+
 ## v0.3.34 — 2026-12-20 (Stick Together)
 
 **Put all your heroes in one party with one press.** Invite all does it from the hero bar, a hunt's page or an alert. A party of your own heroes now stays together while you're away.

@@ -346,3 +346,4 @@
 {"id":"a4356917","on":"2026-12-20","move":{"town":{"gzipBytes":345}},"why":"town-presence: a hero at work left off its stand walks back by itself (Tyler 2026-12-20, lane/job-walk-home)"}
 {"id":"4a9640e8","on":"2026-12-20","move":{"sign-in":{"gzipBytes":873},"town":{"gzipBytes":2501}},"why":"item hover redesign: use-color tokens and card CSS (sign-in, +0.8 KB) and item-use.js marking every material's use (town, +2.4 KB)"}
 {"id":"ed5f7551","on":"2026-12-20","move":{"town":{"gzipBytes":101}},"why":"sealed cache use mark for the hunt-drops caches (town, ~0.1 KB)"}
+{"id":"d6629fdf","on":"2026-12-20","move":{"sign-in":{"gzipBytes":-45},"town":{"gzipBytes":-4837}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -45; town gzipBytes -4837"}

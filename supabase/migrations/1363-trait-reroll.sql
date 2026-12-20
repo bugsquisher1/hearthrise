@@ -100,6 +100,12 @@ alter table public.trait_rerolls enable row level security;
 revoke all on table public.trait_rerolls from public, anon, authenticated, service_role;
 comment on table public.trait_rerolls is '1363-trait-reroll.sql: a piece''s rerolls: how many it ever had (its price; it stays with the piece) and the offer open on it, if any: the Traits drawn for user_id while the piece carried from_trait. Server only.';
 
+-- WHAT AN ACCOUNT'S DELETION AND EXPORT DO WITH THEM (1322-account-privacy.sql: an unlisted uuid column stops every deletion)
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('trait_rerolls', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('trait_rerolls', 'user_id', 'fk', 'own', '{}', '{}', 'The rerolls of a piece of theirs. Go with the account by its foreign key.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
+
 -- ── §2 THE RULE (internal) ───────────────────────────────────────────────────
 create or replace function public.hr_reroll_pool(p_piece public.trait_pieces)
 returns text[] language sql stable set search_path = public, pg_catalog as $fn$
@@ -306,7 +312,7 @@ begin
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_offered', 'quote', public.hr_reroll_quote_of(v_uid, p_slot, v_p.id))); end if;
   v_to := coalesce(p_trait, v_own);
   begin
-    update public.trait_rerolls set offer = null, from_trait = null, at = now() where piece_id = v_p.id;
+    update public.trait_rerolls set offer = null, from_trait = null, at = now() where piece_id = v_p.id and user_id = v_uid;
     if p_trait is not null then
       update public.trait_pieces set traits = jsonb_build_array((v_p.traits->0) || jsonb_build_object('id', p_trait)) where id = v_p.id; end if;
     v_a := public.hr_apply(v_uid, p_slot, v_st.version, p_idem, jsonb_build_object(

@@ -190,7 +190,7 @@ const MUTANTS = [
   { name: 'a listed piece', fn: RULE, find: 'if p_piece.escrow is not null then', repl: 'if false then', want: /^TR-2 want piece_escrowed/, test: refusals },
   { name: 'the price never climbs', fn: PAY, find: 'times = o.times + 1', repl: 'times = o.times * 0', want: /^TR-1/, test: played },
   { name: 'the rank moves with the Trait', fn: PICK, find: "jsonb_build_object('id', p_trait)", repl: "jsonb_build_object('id', p_trait, 'rank', 3)", want: /^TR-1 the taken Trait/, test: played },
-  { name: 'the offer outlives its pick', fn: PICK, find: 'update public.trait_rerolls set offer = null, from_trait = null, at = now() where piece_id = v_p.id;', repl: 'update public.trait_rerolls set at = now() where piece_id = v_p.id;', want: /^TR-1 Keep/, test: played },
+  { name: 'the offer outlives its pick', fn: PICK, find: 'update public.trait_rerolls set offer = null, from_trait = null, at = now() where piece_id = v_p.id and user_id = v_uid;', repl: 'update public.trait_rerolls set at = now() where piece_id = v_p.id;', want: /^TR-1 Keep/, test: played },
   { name: 'a bow\'s Trait on a sword', fn: POOL, find: 'not exists (select 1 from public.hr_reroll_only o where o.trait_id = t.trait_id)', repl: 'true', want: /^TR-3/, test: played },
   { name: 'a reroll mid-hunt', fn: PAY, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;', want: /^TR-4 a reroll mid-hunt/, test: plays },
   { name: 'the taken Trait is never written', fn: PICK, find: 'if p_trait is not null then', repl: 'if false then', want: /^TR-4 the (read|taken)/, test: plays },

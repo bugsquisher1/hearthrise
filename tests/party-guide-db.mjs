@@ -50,7 +50,7 @@ const quote = (db, uid) => asClient(db, uid, 'select public.hr_guide_quote(0)');
 const hire = (db, uid, guide, fee, key = idem()) => asClient(db, uid, 'select public.hr_guide_hire(0, $1, $2::bigint, $3::uuid)', [guide, fee, key]);
 const purse = async (db, uid) => Number(await one(db, 'select public.hr_purse_of($1)', [uid]));
 const snapshot = async (db, uids) => JSON.stringify({ purses: await Promise.all(uids.map((u) => purse(db, u))),
-  guide: (await db.query('select guide, shares, paid, started_at from public.party_guides')).rows,
+  guide: (await db.query('select guide, shares, started_at from public.party_guides')).rows, paid: (await db.query('select user_id, slot, n from public.party_guide_shares order by 1, 2')).rows,
   ledger: Number(await one(db, "select count(*) from public.player_ledger where intent like 'party_guide:%'")) });
 
 /* four accounts of Level 60 in one party, `before` played in town, then the hunt */

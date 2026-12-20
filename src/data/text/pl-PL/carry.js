@@ -3,7 +3,7 @@ export const CARRY = {
   lead: 'Przenieś na inny przedmiot: {traits}.',
   lead_none: 'Nie masz przedmiotu, na który można przenieść: {traits}.',
   lead_done: '{base} ma teraz: {traits}.',
-  none_help: 'Nadaje się każdy zwykły przedmiot na to samo miejsce, tego samego stopnia lub wyższego. Może leżeć w torbie albo w Magazynie.',
+  none_help: 'Nadaje się każdy przedmiot bez Cechy na to samo miejsce, tego samego stopnia lub wyższego. Może leżeć w torbie albo w Magazynie.',
   book: 'Jak to działa',
   old: 'Zniszczony',
   from_bag: 'Z twojej torby',

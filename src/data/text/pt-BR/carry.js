@@ -3,7 +3,7 @@ export const CARRY = {
   lead: 'Passe {traits} para outra peça.',
   lead_none: 'Você não tem peça para receber {traits}.',
   lead_done: 'Sua peça {base} agora tem {traits}.',
-  none_help: 'Serve qualquer peça simples do mesmo espaço, da mesma categoria ou maior. Ela pode estar na bolsa ou no Depósito.',
+  none_help: 'Serve qualquer peça sem Traço do mesmo espaço, da mesma categoria ou maior. Ela pode estar na bolsa ou no Depósito.',
   book: 'Como funciona',
   old: 'Destruída',
   from_bag: 'Da sua bolsa',

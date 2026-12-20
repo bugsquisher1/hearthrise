@@ -10,7 +10,7 @@ export const CARRY_TEXT = Object.freeze({
   lead: 'Move {traits} onto another piece.',
   lead_none: 'You have no piece to move {traits} onto.',
   lead_done: 'Your {base} now has {traits}.',
-  none_help: 'Any plain piece for the same slot works if it\'s the same tier or higher. It can be in your bag or Storage.',
+  none_help: 'Any piece with no Trait for the same slot works if it\'s the same tier or higher. It can be in your bag or Storage.',
   book: 'How it works',
   /* the two pieces, and each Trait as it will be */
   old: 'Destroyed',

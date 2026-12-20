@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 92521,
+ "replay_ms": 8774,
  "counts": {
-  "tracked_names": 1376,
-  "entries": 1173
+  "tracked_names": 1379,
+  "entries": 1176
  },
  "functions": [
   {
@@ -13643,7 +13643,8 @@
     "restate"
    ],
    "touched_by": [
-    "1005-lever-horizon.sql"
+    "1005-lever-horizon.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "965376fcc96b78e1ecbcd1108b686bb0",
@@ -13652,11 +13653,31 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "965376fcc96b78e1ecbcd1108b686bb0",
-    "norm_len": 2396,
+    "md5": "e023273538fba0b94cf684792f9c62d8",
+    "norm_len": 1762,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_hunt_setup_hold_put(p_s hunt_sessions, p_until timestamp with time zone)",
+   "name": "hr_hunt_setup_hold_put",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "e31f9232f58b6f0223b65629a13f69b8",
+    "norm_len": 1300,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_setup_live(p_user uuid, p_slot integer, p_preset integer, p_hunt text)",
@@ -13923,6 +13944,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_hunt_talents_hold(p_user uuid, p_slot integer)",
+   "name": "hr_hunt_talents_hold",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "bdfcf0aee5881bd677c293ce6ba02b33",
+    "norm_len": 618,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_tally_add(p_a jsonb, p_b jsonb)",
@@ -21968,7 +22008,8 @@
     "1069-talent-standing-rule.sql",
     "1073-talents-plan-server.sql",
     "1130-lever-sweep.sql",
-    "1360-talents-one-route.sql"
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "7f1ecc251115f3c431ec13ded4b063d5",
@@ -21977,11 +22018,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "7f1ecc251115f3c431ec13ded4b063d5",
-    "norm_len": 4007,
+    "md5": "bbde0a7a5f6d068c8b9e54f7d5766454",
+    "norm_len": 3686,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_build_problem(p_nodes jsonb)",
@@ -22011,13 +22053,15 @@
    "sig": "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",
    "name": "hr_talent_build_save",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1064-roads-sample.sql",
     "1141-talents-armed.sql",
-    "1360-talents-one-route.sql"
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "e3e4ab6420752d8d58d5c3ca727dc1e2",
@@ -22026,11 +22070,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e3e4ab6420752d8d58d5c3ca727dc1e2",
-    "norm_len": 4818,
+    "md5": "0540fb00cd63d1d4bec977e4223ec67d",
+    "norm_len": 4346,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
@@ -22211,7 +22256,8 @@
    ],
    "touched_by": [
     "1064-roads-sample.sql",
-    "1130-lever-sweep.sql"
+    "1130-lever-sweep.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "b7c0ac980c824ec7ae986587286b69b1",
@@ -22220,23 +22266,26 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b7c0ac980c824ec7ae986587286b69b1",
-    "norm_len": 3936,
+    "md5": "f9f4db0d4c32ad9bff9985ec913efba5",
+    "norm_len": 3891,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_plan(p_slot integer, p_hunt text, p_idem uuid)",
    "name": "hr_talent_spend_plan",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1073-talents-plan-server.sql",
     "1130-lever-sweep.sql",
-    "1360-talents-one-route.sql"
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "ad56f09a4ba373de9ba88adf8fe2a696",
@@ -22245,11 +22294,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ad56f09a4ba373de9ba88adf8fe2a696",
-    "norm_len": 3952,
+    "md5": "2e7b0b7e1bcfbfdeb4f44f1fb0822139",
+    "norm_len": 3908,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talent_spend_problem(p_nodes jsonb, p_node text, p_pick text, p_level integer)",
@@ -22401,7 +22451,8 @@
     "restate"
    ],
    "touched_by": [
-    "1141-talents-armed.sql"
+    "1141-talents-armed.sql",
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "b175c294640b0cd3c9e8716aadb572f8",
@@ -22410,11 +22461,31 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b175c294640b0cd3c9e8716aadb572f8",
-    "norm_len": 1183,
+    "md5": "1eea7ee3b8a36ce7c9efd883267e27b7",
+    "norm_len": 861,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1366-talents-in-hunt.sql, staged for v0.3.32, moves this body (talent presses answer in a hunt, held to the seed horizon as the bar is); production holds v0.3.30's until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_talents_live_of(p_user uuid, p_slot integer)",
+   "name": "hr_talents_live_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "06cd42ba9e549fd3633ca2050601c8bd",
+    "norm_len": 1291,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "New in 1366-talents-in-hunt.sql, staged for v0.3.32 and not on production yet. Present and equal once it is applied and this record is re-measured."
   },
   {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",

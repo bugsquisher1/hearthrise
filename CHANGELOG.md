@@ -9,6 +9,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Change your talents during a hunt.** A change counts after about half a minute. Starting over is still done in town.
 
+**Numbers and dates in Portuguese and Polish.** They now follow each language's own style, so a thousand no longer looks like a one.
+
 ## v0.3.31 — 2026-12-20 (Back on Your Feet)
 
 **Finished goods land in Storage while you play.** A working hero now puts each finished batch in Storage as it goes, and the job keeps running. You no longer have to stop a job to use what it made.

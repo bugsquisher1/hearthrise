@@ -7,9 +7,9 @@
 //   talentsOf(cs, roleKey, plan)   the section through talentsSectionOf, plus the next fork on the suggested road (display only), or null
 //                                  while the switch is off (the server projects null) or for no hero
 //   spentByRoad(nodes)             what a build has spent, a row a road (its points and picks), for the Talents tab's Spent list
-// The section's shape (hr_talents_view): { live, level, points, spent, nodes, auto, plan_hunt, borrowed: [{ move, opens_at, open }],
-// vow_slots, builds: { hunt_id: nodes }, reset }. `plan_hunt` (1073-talents-plan-server.sql) is read by company-sections.js planGroundOf,
-// the one reading of the plan's ground. A client-only reader: the engine reads only `nodes` (hunt-settle.js memberInput), so this lives
+// The section's shape (hr_talents_view): { live, level, points, spent, nodes, auto, asks, plan_hunt, ground, borrowed: [{ move, opens_at, open }],
+// vow_slots, builds: { hunt_id: nodes }, reset }. `ground` (1360) is read by company-sections.js planGroundOf,
+// the one reading of the ground the hero's next Start goes to. A client-only reader: the engine reads only `nodes` (hunt-settle.js memberInput), so this lives
 // here and not in src/core (lane/r-ui-roads-2: it left the edge payload).
 // ════════════════════════════════════════════════════════════════════════
 import { grantsOf, nextFork, normalize, optionOf, pointsAt, pointsSpent, vowSlotsAt } from '../core/talents.js';
@@ -19,6 +19,10 @@ import { NODE_INDEX, TALENT_NODES } from '../data/talents.js';
 import { disciplineOf } from '../data/hunt-roles.js';
 
 const PLANS = new Set(['party', 'solo']);
+/* how a hero's points are spent: the recommended route (a plan word), its own ('route', 1360-talents-one-route.sql), or not chosen (null) */
+const AUTOS = new Set(['party', 'solo', 'route']);
+/** The key of the hero's one saved plan (1360 hr_talent_plan_ground). */
+export const PLAN_KEY = 'hero';
 const HUNT = /^[a-z0-9_]{1,64}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : undefined);
@@ -26,10 +30,11 @@ const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : 
 /**
  * THE ENVELOPE SECTION `talents` as the client reads it, normalized; null for none. Display only: every spend is a server intent.
  *   borrowed  the moves the build lends, as the server says them: [{ move, opensAt (a Level, or null: not offered), open }]
- *   auto      the plan "Spend as suggested" spends new points for ('party' | 'solo'), or null (off; also while the server sends no word)
- *   builds    the saved builds, { hunt_id: nodes } (a plan per ground, past the hero's Level allowed)
+ *   auto      how new points are spent: the recommended route ('party' | 'solo'), the hero's own plan ('route'), or null (not chosen)
+ *   asks      the hero has never chosen: the client asks at its first point (src/shell/talent-ask.js)
+ *   builds    the saved plan, { hero: nodes } (one a hero, PLAN_KEY; past the hero's Level allowed; `order` the node ids in pay order)
  *   reset     the next reset's server price, { price, free }, or null (none offered: resetOf below)
- * @returns {null | { live: true, level: number, nodes: object, points: number, spent: number, vowSlots: number, auto: null | string,
+ * @returns {null | { live: true, level: number, nodes: object, points: number, spent: number, vowSlots: number, auto: null | string, asks: boolean,
  *   borrowed: { move: string, opensAt: number|null, open: boolean }[], builds: Record<string, object>,
  *   reset: null | { price: number, free: null | string } }}
  */
@@ -39,7 +44,7 @@ export function talentsSectionOf(sec) {
   const level = Number.isInteger(sec.level) ? sec.level : 1;
   /** @type {Record<string, object>} */
   const builds = {};
-  if (isObj(sec.builds)) for (const [h, b] of Object.entries(sec.builds)) if (HUNT.test(h) && isObj(b)) builds[h] = normalize(b);
+  if (isObj(sec.builds)) for (const [h, b] of Object.entries(sec.builds)) if (HUNT.test(h) && isObj(b)) builds[h] = { ...normalize(b), ...(Array.isArray(b.order) ? { order: b.order.filter((id) => typeof id === 'string') } : {}) };
   return {
     live: true, level, nodes,
     points: Number.isInteger(sec.points) ? sec.points : pointsAt(level),
@@ -49,7 +54,8 @@ export function talentsSectionOf(sec) {
         .map((b) => ({ move: b.move, opensAt: Number.isInteger(b.opens_at) ? b.opens_at : null, open: b.open === true }))
       : [],
     vowSlots: Number.isInteger(sec.vow_slots) ? sec.vow_slots : vowSlotsAt(level),
-    auto: PLANS.has(sec.auto) ? sec.auto : null,
+    auto: AUTOS.has(sec.auto) ? sec.auto : null,
+    asks: sec.asks === true,
     builds,
     reset: resetOf(sec.reset),
   };

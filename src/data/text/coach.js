@@ -107,10 +107,10 @@ export const COACH_TEXT = Object.freeze({
   /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite, 2026-11-23; docs/design/redesign/20-v030-the-roads.md section 3). Each card reads
      the server's own section and is passed by while it sends none, so the chain reads right with the Roads switch on or off, and before
      or after a ground joins the Danger scale. */
-  /* a Talent point to spend (the `talents` section, 1064-roads-sample.sql): the Character window's Talents tab, then its one press */
+  /* a Talent point to spend (the `talents` section, 1064-roads-sample.sql): the Character window's Talents tab, then its two ways */
   talent_point_title: 'Talent point',
-  talent_point: 'Character → Talents → Spend as suggested',
-  talent_point_in: 'Press Talents, then Spend as suggested',
+  talent_point: 'Character → Talents: choose how points are spent',
+  talent_point_in: 'Press Talents, then choose how points are spent',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
   depth: 'The longer you hunt, the deeper your hero goes. Deeper means tougher monsters and better pay.',

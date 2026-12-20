@@ -159,7 +159,7 @@ export function patchBody(body, ctx) {
      hunts (every Talents verb answers hunt_open then: the line beside it says so) and while a press is out (its busy line says so) */
   const open = huntOf(cs);
   const hunting = !!open && !open.ended;
-  const on = !!(tl && tl.auto);
+  const on = !!(tl && tl.auto && tl.auto !== 'route');
   const go = root.querySelector('[data-hs-act="rd-auto"]');
   text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
   attr(go, 'aria-pressed', String(on));
@@ -379,8 +379,9 @@ export function actBody(ctx, body, action, ev, el) {
   if (action === 'rd-auto') {
     const tl = tlOf();
     if (!tl) return true;
-    const on = !tl.auto;
-    runIntent(sc, repaint, () => setTalentAuto(ctx.account, cs, on ? PLAN : null), t('talents.spending'),
+    /* off is the hero's own route (1360): the plan alone, and a point with no pick waits for a Take */
+    const on = !tl.auto || tl.auto === 'route';
+    runIntent(sc, repaint, () => setTalentAuto(ctx.account, cs, on ? PLAN : 'route'), t('talents.spending'),
       (r) => (on && r.spent ? (r.spent === 1 ? t('talents.spent_one') : t('talents.spent_many', { count: whole(r.spent) })) : t(on ? 'talents.auto_on' : 'talents.auto_off')), cs);
     return true;
   }

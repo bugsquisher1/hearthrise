@@ -16,10 +16,9 @@
 // Spend as suggested is on.
 // ════════════════════════════════════════════════════════════════════════
 import { NODE_INDEX, PICK_KINDS } from '../../../data/talents.js';
-import { HUNT_INDEX } from '../../../data/hunts.js';
-import { buildProblems } from '../../../core/talents.js';
+import { buildProblems, planOrder } from '../../../core/talents.js';
 import { planRoute, planLeft, plannedOf, nextPlanStep } from '../../../core/talent-route.js';
-import { planGroundOf } from '../../../session/company-sections.js';
+import { PLAN_KEY } from '../../../session/talent-sections.js';
 import { saveBuild, spendPlan } from '../../../session/talent-intents.js';
 import { REFUSAL_WORDS, REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
 import { text, prop, attr } from '../../../render/paint.js';
@@ -40,7 +39,7 @@ const NONE = Object.freeze(new Set());
  */
 const MEMO = new WeakMap();
 export function roadPlanOf(cs, tl) {
-  const ground = planGroundOf(cs);
+  const ground = PLAN_KEY;
   const hit = tl && MEMO.get(tl);
   if (hit && hit.ground === ground) return hit;
   const draft = tl && ground && own(tl.builds, ground) ? tl.builds[ground] : null;
@@ -56,10 +55,12 @@ export function roadPlanOf(cs, tl) {
  */
 export function planFor(tl, plan, id, pick, suggestPlan) {
   if (!tl) return { nodes: null, why: words('talents_closed') };
-  if (!plan.ground) return { nodes: null, why: t('talents.plan_no_ground') };
   const nodes = planRoute(tl.nodes, plan.draft, id, pick, suggestPlan);
   if (!nodes) return { nodes: null, why: '' };
   const bad = buildProblems(nodes);
+  /* what this adds is paid after what the plan holds already */
+  const was = (plan.draft && plan.draft.order) || [];
+  nodes.order = was.concat(planOrder(nodes).map((n) => n.id).filter((k) => !was.includes(k) && !own(tl.nodes, k) && !own(plan.draft || {}, k)));
   return { nodes, why: bad.length ? words(bad[0].why) : '' };
 }
 
@@ -73,7 +74,7 @@ export function patchPlanNone(box, tl, plan, pending, stepName = '') {
   attr(box, 'hidden', tl && plan.draft ? null : '');
   const r = box.querySelectorAll('.rdw-row');
   text(r[0].querySelector('span'), t('talents.plan_label'));
-  text(r[0].querySelector('b'), plan.ground && own(HUNT_INDEX, plan.ground) ? HUNT_INDEX[plan.ground].name : '');
+  text(r[0].querySelector('b'), t('talents.plan_own'));
   attr(r[1], 'hidden', plan.draft ? null : '');
   attr(r[2], 'hidden', has && stepName ? null : '');
   attr(box.querySelector('.rdw-do'), 'hidden', plan.draft ? null : '');
@@ -110,7 +111,7 @@ export function patchPlanPick(root, tl, plan, sel, pending, suggestPlan, takeOn)
   text(btn, t('talents.plan_route'));
   prop(btn, 'hidden', !show);
   prop(btn, 'disabled', !p.nodes || !!p.why || pending);
-  text(root.querySelector('.rdw-plan-off'), show || (pick && !held && !plan.ground) ? p.why : '');
+  text(root.querySelector('.rdw-plan-off'), show ? p.why : '');
 }
 
 /** One press of the plan's; true when it was the plan's. */

@@ -57,6 +57,7 @@ import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
 import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
+import { followTalentAsk } from './talent-ask.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
 import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
 import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
@@ -569,7 +570,7 @@ export function mountShell(root, o) {
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
-  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh);
+  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh), offTalentAsk = followTalentAsk(ctx);
 
   return {
     wm, hud,
@@ -585,7 +586,7 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offWm(); offAsks(); offHud(); offMoves();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offTalentAsk(); offWm(); offAsks(); offHud(); offMoves();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);

@@ -115,7 +115,7 @@ export function patchCard(root, ctx, v) {
     const set = ctx.character ? settingsOf(ctx.character) : null, bar = set ? movesOnBar(set) : null;
     const sp = none.querySelector('.rdw-spent');
     attr(sp, 'hidden', spent.length ? null : '');
-    text(sp.querySelector('h4'), t(tl && tl.auto ? 'talents.spent_auto' : 'talents.spent_label'));
+    text(sp.querySelector('h4'), t('talents.spent_label'));
     rows(sp.querySelector('ul'), spent, {
       key: (r) => r.move || r.node,
       build: () => element(ctx.doc, '<li class="rdw-row"><span></span><b></b></li>'),

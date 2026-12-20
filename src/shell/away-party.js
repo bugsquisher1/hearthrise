@@ -216,7 +216,8 @@ export function awayTalentOf(list, heroOf) {
     const cs = heroOf(a), tl = cs && typeof cs.read === 'function' ? talentsSectionOf(cs.read('talents')) : null;
     if (!tl) continue;
     const gained = Number.isSafeInteger(a.facts.lvFrom) && Number.isSafeInteger(a.facts.lvTo) && a.facts.lvTo > a.facts.lvFrom;
-    if (gained && tl.auto) auto.push(a);
+    /* a route that ran out of picks leaves its points: they are the second part's alone */
+    if (gained && tl.auto && tl.points - tl.spent < a.facts.lvTo - a.facts.lvFrom) auto.push(a);
     if (tl.points > tl.spent) left.push({ a, n: tl.points - tl.spent });
   }
   if (!auto.length && !left.length) return null;

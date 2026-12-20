@@ -1,20 +1,21 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/character/talents.js — THE TALENTS TAB, THE SAMPLE'S CARD (lane/roads-sample, 2026-11-23).
+// src/shell/windows/character/talents.js — THE TALENTS TAB: TWO WAYS TO SPEND POINTS, AND YOUR SKILLS WITH THEIR CHOICES
+// (lane/talents-simple, 2026-12-19; Tyler the same day: "Simplify talents. Like way easier", "plan a route", "auto pick recommended route").
 //
-// docs/design/redesign/18-roads-review-ux.md (R12: on a phone the default is a road card, the map the planning view). This is that card:
-// the points the hero has to spend, the ONE "Spend as suggested" toggle (the standing rule, the map band's same control), what the build
-// has spent road by road, and the next fork on its suggested road with its three options. The map, the route preview and the zoom levels
-// are the Talents window (src/shell/windows/talents/). Every number is the server's (the `talents` section): the tab is hidden while the
-// server sends none (the switch off). One press is ONE intent (src/session/talent-intents.js); what changes is only what the answer's
-// envelope says. The words are src/data/text/talents.js's.
-// ONE CONTROL, AND WHAT IT SPENT (lane/talents-ux, QA pass 18 P2-1/P2-2): the toggle says On or Off in its own label and is pressed exactly
-// while the server's `auto` says so; turning it on spends every point left (1069 hr_talent_auto_set); the Spent list says where every
-// point went, and a road whose move the hero's bar does not cast says "Not on bar". Off while the hero hunts (the server's hunt_open),
-// with its line beside it.
+// The whole of Talents for a player who never opens the map:
+//   the way      two presses. "Auto-pick recommended route": the server spends each point along the recommended road (`auto` 'party').
+//                "Plan a route": the hero's own picks, paid in the order picked (`auto` 'route', 1360-talents-one-route.sql). Pressed exactly
+//                while the server says so, or while a route is being planned here
+//   the skills   the weapon's own skills, each opening on its two choices, 1 of 3. A planned or recommended pick says its Level. The stones between
+//                choices are never shown: src/core/talent-picks.js puts them in the plan
+//   Save route   one saved plan (hr_talent_build_save), then the way (hr_talent_auto_set): nothing is spent before it
+// THE DRAFT (sc.tlDraft) is a form not sent yet, in memory, as a bar edit is: the server checks every node of it and every point it spends.
+// IN A HUNT a hero's first answer counts at once (the section's `asks`); every later change waits for the hunt's end, and the tab says so.
+// The full map (Vows, borrowed skills, one point at a time) is the Talents window, behind Advanced.
 // ════════════════════════════════════════════════════════════════════════
-import { talentsOf, spentByRoad, totalsOf } from '../../../session/talent-sections.js';
+import { talentsOf, totalsOf, PLAN_KEY } from '../../../session/talent-sections.js';
 import { tipWords } from '../../talent-tips.js';
-import { setTalentAuto, spendTalent } from '../../../session/talent-intents.js';
+import { setTalentAuto, saveBuild, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
@@ -22,9 +23,13 @@ import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
+import { optionsOf, suggestedPick } from '../../../core/talents.js';
+import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
 import { movesOnBar } from '../../spell-news.js';
+import { talentAsk, answerableNow } from '../../talent-ask.js';
+import { actionIconHtml } from '../../widgets/bits.js';
 import { rows, text, prop, attr, cls, element } from '../../../render/paint.js';
-import { whole } from '../../../render/format.js';
+import { whole, gold } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { dec } from '../../../data/lang.js';
@@ -32,88 +37,175 @@ import '../../../data/text/late/talents.js';
 
 /* the tab's name and whether it is offered are its door's (./talents-door.js): this card loads the first time the tab is shown */
 
-/* the worn set's role key (the same the server's hr_hunt_weapon_of reads), for the fork on its weapon's road */
+/* the worn set's role key (the same the server's hr_hunt_weapon_of reads), for the weapon's own skills */
 const roleKeyOf = (cs) => { const eq = /** @type {{ weapon?: string }} */ (equipmentOf(cs) || {}); return eq && eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null; };
-/* the plan the card suggests for: a party (the company joins at Level 5, 17 section 13) */
+/* the recommended route is a party's (the company joins at Level 5, 17 section 13) */
 const PLAN = 'party';
-/* the hero's Roads as the server holds them (null: the switch off, so the tab is hidden) */
+const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const roadsOf = (cs) => talentsOf(cs, roleKeyOf(cs), PLAN);
+const moveName = (m) => (ABILITIES[m] ? ABILITIES[m].n : m);
+const pickOf = (id, pick) => optionsOf(NODE_INDEX[id]).find((o) => o.id === pick) || null;
+const pickName = (id, pick) => { const o = pickOf(id, pick); return o ? o.n : ''; };
+/* the guide's cards, by the way chosen: what each points at (a class of this tab) */
+const GUIDE = Object.freeze({
+  route: Object.freeze([['guide_route_1', 'hw-tl-skills'], ['guide_route_2', 'hw-tl-skills'], ['guide_route_3', 'hw-tl-acts']]),
+  party: Object.freeze([['guide_auto_1', 'hw-tl-skills'], ['guide_auto_2', 'hw-tl-next'], ['guide_auto_3', 'hw-tl-ways']]),
+});
 
 /** The tab's skeleton. */
 export function talentsHtml() {
+  const way = (k) => '<button type="button" class="hw-tl-way" data-hs-act="tl-way" data-way="' + k + '" aria-pressed="false"><b></b><small></small></button>';
   return '<section class="hw-cs-talents">'
-    + '<p class="hw-tl-points"></p><p class="hs-note hw-tl-about"></p>'
-    /* the standing rule: one toggle, its state in its label (the map band's same control) */
-    + '<button type="button" class="hh-tool hw-tl-auto" data-hs-act="tl-auto" aria-pressed="false"></button><p class="hs-note hw-tl-why"></p>'
-    /* WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06): one running sum, at the hero's Level, before the road-by-road list */
-    + '<h3 class="hw-tl-total-h"></h3><ul class="hw-ledger hw-tl-total"></ul><p class="hs-note hw-tl-total-note"></p>'
-    /* where the points went, road by road */
-    + '<h3 class="hw-tl-spent-h"></h3><ul class="hw-ledger hw-tl-spent"></ul><p class="hs-note hw-tl-spent-none"></p>'
-    + '<h3 class="hw-tl-fork"></h3><p class="hs-note hw-tl-cost"></p>'
-    + '<ul class="hw-ledger hw-tl-options"></ul>'
-    /* the map, the planning view (src/shell/windows/talents/): a text link, it opens a window */
-    + '<button type="button" class="hh-tool is-link hw-tl-map" data-hs-open="talents"></button>'
-    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></section>';
+    + '<div class="hw-tl-guide" role="status" hidden><small class="hw-tl-guide-n"></small><p></p><div class="hw-tl-row">'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="tl-guide-end"></button><button type="button" class="hh-tool is-primary" data-hs-act="tl-guide-next"></button></div></div>'
+    + '<p class="hw-tl-points"></p>'
+    + '<div class="hw-tl-ways" role="group">' + way('route') + way('party') + '</div>'
+    + '<p class="hw-tl-next"></p><p class="hs-note hw-tl-when"></p>'
+    + '<ol class="hw-tl-skills"></ol>'
+    + '<div class="hw-tl-acts"><p class="hh-intent-msg" role="status" aria-live="polite"></p><div class="hw-tl-row">'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="tl-fill"></button><button type="button" class="hh-tool" data-hs-act="tl-undo"></button>'
+    + '<button type="button" class="hh-tool is-primary" data-hs-act="tl-save"></button></div></div>'
+    /* WHAT THE TALENTS GIVE IN ALL (Tyler 2026-12-06): one running sum at the hero's Level, folded */
+    + '<details class="hw-tl-gives"><summary class="hw-tl-total-h"></summary><ul class="hw-ledger hw-tl-total"></ul><p class="hs-note hw-tl-total-note"></p></details>'
+    + '<div class="hw-tl-row hw-tl-more"><button type="button" class="hh-tool is-link" data-hs-act="tl-guide"></button>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="tl-reset"></button>'
+    + '<button type="button" class="hh-tool is-link hw-tl-map" data-hs-open="talents"></button></div></section>';
+}
+
+/* what the tab shows now: the way, the draft on screen, its picks and their Levels */
+function viewOf(cs, sc) {
+  const tl = roadsOf(cs), disc = disciplineOf(roleKeyOf(cs)), ask = talentAsk(cs);
+  if (!tl) return null;
+  const saved = own(tl.builds, PLAN_KEY) ? tl.builds[PLAN_KEY] : null;
+  const planning = ask.planning || tl.auto === 'route';
+  const auto = !ask.planning && !!tl.auto && tl.auto !== 'route';
+  const dirty = planning && sc.tlDraft !== undefined;
+  const draft = !disc ? null : planning ? (dirty ? sc.tlDraft : saved)
+    : auto ? (saved ? fillRoute(tl.nodes, saved, disc) : recommendedDraft(tl.nodes, disc, PLAN)) : saved;
+  const h = huntOf(cs), hunting = !!h && !h.ended;
+  return { tl, disc, ask, saved, planning, auto, dirty, draft, hunting, can: !hunting || answerableNow(tl),
+    picks: picksOf(tl.nodes, draft), levels: levelsOf(tl.nodes, draft, tl.spent) };
+}
+
+/* the one line under the two ways: what happens next */
+function nextWords(v) {
+  if (!v.disc) return t('talents.no_weapon');
+  if (!v.planning && !v.auto) return t('talents.choose_way');
+  const n = v.picks[0];
+  if (!n) return v.auto || skillsOf(v.disc).every((s) => s.choices.every((id) => own(v.tl.nodes, id))) ? t('talents.all_chosen') : t('talents.pick_first');
+  const name = pickName(n.id, n.pick), level = v.levels[n.id];
+  return !level ? '' : level <= v.tl.level ? t('talents.next_now', { move: moveName(NODE_INDEX[n.id].move), name }) : t('talents.next_at', { move: moveName(NODE_INDEX[n.id].move), name, level: whole(level) });
 }
 
 /** Patch the tab. */
 export function patchTalents(body, ctx, sc) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-cs-talents');
-  const tl = roadsOf(cs);
-  const left = tl ? tl.left : 0;
-  text(root.querySelector('.hw-tl-points'), left ? t('talents.points', { count: whole(left) }) : t('talents.points_none'));
-  /* the standing rule: pressed exactly while the server's section says it is on; off while the hero hunts (every Talents verb answers
-     hunt_open then) and while a press is out (the busy line says Spending…) */
-  const h = huntOf(cs);
-  const hunting = !!h && !h.ended;
-  const on = !!(tl && tl.auto);
-  const go = root.querySelector('[data-hs-act="tl-auto"]');
-  text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
-  attr(go, 'aria-pressed', String(on));
-  prop(go, 'disabled', hunting || sc.pending);
-  text(root.querySelector('.hw-tl-why'), hunting ? t('talents.not_in_hunt') : '');
-  text(root.querySelector('.hw-tl-about'), t('talents.about'));
-  patchTotals(root, ctx, tl, roleKeyOf(cs));
-  /* WHAT IS SPENT: each road the build holds points on, its points and its picks; a move the hero's bar does not cast says so */
-  const spent = tl ? spentByRoad(tl.nodes) : [];
-  const set = settingsOf(cs);
-  const bar = set ? movesOnBar(set) : null;
-  text(root.querySelector('.hw-tl-spent-h'), t(on ? 'talents.spent_auto' : 'talents.spent_label'));
-  text(root.querySelector('.hw-tl-spent-none'), spent.length ? '' : t('talents.spent_none'));
-  rows(root.querySelector('.hw-tl-spent'), spent, {
-    key: (r) => r.move || r.node,
-    build: () => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span><span class="hs-note hw-tl-flag"></span></li>'),
-    patch: (li, r) => {
-      text(li.querySelector('b'), r.move ? (ABILITIES[r.move] ? ABILITIES[r.move].n : r.move) : r.name || '');
-      text(li.querySelector('small'), [t('talents.n_points', { count: r.points })].concat(r.picks).join(' · '));
-      text(li.querySelector('.hw-tl-flag'), r.move && bar && !bar.has(r.move) ?t('talents.not_on_bar') : '');
-    },
-  });
-  const f = tl && tl.fork;
-  /* the road's move names the fork: every move's road has a Crossroads I, so its own name says nothing */
-  const move = f && f.move && ABILITIES[f.move] ? ABILITIES[f.move].n : f ? f.n : '';
-  text(root.querySelector('.hw-tl-fork'), f ? t('talents.fork', { move }) : '');
-  text(root.querySelector('.hw-tl-cost'), f ? (f.cost === 1 ? t('talents.fork_next') : t('talents.fork_away', { count: whole(f.cost) })) : '');
-  /* the fork is the hero's very next point: each option can be taken here (one intent), else the card only reads ahead */
-  const now = !!f && f.cost === 1 && left > 0 && !hunting;
-  rows(root.querySelector('.hw-tl-options'), f ? f.options : [], {
-    key: (o) => f.id + ':' + o.id,
-    build: (o) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small class="hw-tl-says"></small><small class="hw-tl-nums"></small></span>'
-      + '<button type="button" class="hh-tool" data-hs-act="tl-take" data-node="' + f.id + '" data-pick="' + o.id + '"></button></li>'),
-    patch: (li, o) => {
-      cls(li, 'is-current', o.suggested);
-      text(li.querySelector('b'), o.suggested ? t('talents.suggested', { name: o.n }) : o.n);
-      text(li.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : '');
-      text(li.querySelector('.hw-tl-nums'), tipWords(NODE_INDEX[f.id], o, tl.level));
-      const b = li.querySelector('button');
-      text(b, t('talents.take'));
-      prop(b, 'hidden', !now);
-      prop(b, 'disabled', sc.pending);
-    },
-  });
-  text(root.querySelector('.hw-tl-map'), t('talents.open_map'));
+  const v = viewOf(cs, sc);
+  if (!v) return;
+  const { tl, ask } = v;
+  text(root.querySelector('.hw-tl-points'), tl.left ? t('talents.points_left', { count: tl.left }) : t('talents.points_all'));
+  cls(root.querySelector('.hw-tl-points'), 'is-left', tl.left > 0);
+  for (const b of root.querySelectorAll('.hw-tl-way')) {
+    const k = b.getAttribute('data-way');
+    text(b.querySelector('b'), t('talents.way_' + k));
+    text(b.querySelector('small'), t(k === 'party' && v.saved && v.picks.length ? 'talents.way_party_after' : 'talents.way_' + k + '_says'));
+    /* what each way does is read while choosing; a chosen way keeps the room for the skills */
+    prop(b.querySelector('small'), 'hidden', (v.planning || v.auto) && !(k === 'party' && v.planning && v.picks.length));
+    attr(b, 'aria-pressed', String(k === 'route' ? v.planning : v.auto));
+    prop(b, 'disabled', sc.pending || !v.disc || (!v.can && !(k === 'route' && v.planning)));
+  }
+  text(root.querySelector('.hw-tl-next'), nextWords(v));
+  text(root.querySelector('.hw-tl-when'), v.hunting && !v.can ? t('talents.after_hunt') : '');
+  patchSkills(root, ctx, sc, v);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
+  const act = (k, words, on, off) => { const b = root.querySelector('[data-hs-act="' + k + '"]'); text(b, words); prop(b, 'hidden', !on); prop(b, 'disabled', !!off); };
+  const open = !!v.disc && skillsOf(v.disc).some((s) => s.choices.some((id) => !own(tl.nodes, id) && !v.picks.some((p) => p.id === id)));
+  act('tl-fill', t('talents.fill'), v.planning && open && v.can, sc.pending);
+  act('tl-undo', t('talents.undo'), v.dirty || (ask.planning && tl.auto !== null), sc.pending);
+  act('tl-save', t('talents.save_route'), v.dirty || (v.planning && tl.auto !== 'route' && !!v.saved), sc.pending || !v.can);
+  cls(root, 'is-acts', v.planning && !!v.disc);
+  patchTotals(root, ctx, tl, roleKeyOf(cs));
+  act('tl-guide', t('talents.guide_again'), !!v.disc && !ask.guide);
+  patchReset(root, sc, v);
+  text(root.querySelector('.hw-tl-map'), t('talents.advanced'));
+  patchGuide(root, sc, v);
+}
+
+/* THE SKILLS: one open at a time. In a plan, the first skill with a choice still to make opens by itself */
+function patchSkills(root, ctx, sc, v) {
+  const set = settingsOf(ctx.character), bar = set ? movesOnBar(set) : null;
+  const list = v.disc ? skillsOf(v.disc) : [];
+  const planned = new Map(v.picks.map((p) => [p.id, p.pick]));
+  const held = (id) => (own(v.tl.nodes, id) ? v.tl.nodes[id] : null);
+  if (sc.tlOpen === undefined && list.length) sc.tlOpen = (list.find((s) => s.choices.some((id) => !held(id) && !planned.has(id))) || list[0]).move;
+  rows(root.querySelector('.hw-tl-skills'), list, {
+    key: (s) => s.move,
+    /* its own class first: window-fit.js takes rows alike by tag and first class, and an open skill and its options are read by scrolling, never put off whole */
+    build: (s) => element(ctx.doc, '<li class="is-' + s.move + ' hw-tl-skill"><button type="button" class="hw-tl-head" data-hs-act="tl-skill" data-move="' + s.move + '" aria-expanded="false">'
+      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small></span></button>'
+      + '<div class="hw-tl-body">' + s.choices.map((id) => '<section data-choice="' + id + '"><h4></h4><ul class="hw-ledger">'
+        + optionsOf(NODE_INDEX[id]).map((o) => '<li class="is-' + o.id + ' hw-line" data-pick="' + o.id + '"><span class="hw-line-name"><b></b><small class="hw-tl-says"></small></span>'
+          + '<span class="hw-tl-flag"></span><button type="button" class="hh-tool" data-hs-act="tl-pick" data-node="' + id + '" data-pick="' + o.id + '"></button></li>').join('') + '</ul></section>').join('')
+      + '</div></li>'),
+    patch: (li, s) => {
+      const on = sc.tlOpen === s.move;
+      attr(li.querySelector('.hw-tl-head'), 'aria-expanded', String(on));
+      cls(li, 'is-open', on);
+      text(li.querySelector('.hw-tl-head b'), moveName(s.move));
+      const made = s.choices.map((id) => (held(id) ? pickName(id, held(id)) : planned.has(id) ? t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) }) : '')).filter(Boolean);
+      const off = bar && !bar.has(s.move) ? [t('talents.not_on_bar')] : [];
+      text(li.querySelector('.hw-tl-head small'), (made.length ? made : [t('talents.choices_open', { count: s.choices.length })]).concat(off).join(' · '));
+      cls(li, 'is-made', made.length > 0);
+      if (!on) return;
+      s.choices.forEach((id, i) => {
+        const box = li.querySelector('[data-choice="' + id + '"]'), got = held(id), want = planned.get(id);
+        text(box.querySelector('h4'), t('talents.choice_n', { n: i + 1 }));
+        const best = suggestedPick(NODE_INDEX[id], PLAN);
+        for (const row of box.querySelectorAll('li')) {
+          const o = pickOf(id, row.getAttribute('data-pick')), mine = got === o.id || (!got && want === o.id);
+          cls(row, 'is-current', mine);
+          text(row.querySelector('b'), o.id === best ? t('talents.recommended', { name: o.n }) : o.n);
+          /* what it does, in words. Its numbers grow with the Level and are the map's (Advanced): "+0.3% damage" at Level 2 told a new player nothing */
+          text(row.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level));
+          text(row.querySelector('.hw-tl-flag'), !mine || (v.planning && !got) ? '' : got ? t('talents.owned') : t('talents.level', { level: whole(v.levels[id] || 0) }));
+          const b = row.querySelector('button');
+          text(b, t(mine ? 'talents.unpick' : 'talents.pick'));
+          prop(b, 'hidden', !v.planning || !!got);
+          prop(b, 'disabled', sc.pending || !v.can);
+          attr(b, 'aria-pressed', String(mine));
+        }
+      });
+    },
+  });
+}
+
+/* START OVER (1063 hr_talent_reset): every point back at the section's quoted price; the first press asks */
+function patchReset(root, sc, v) {
+  const rq = v.tl.spent > 0 ? v.tl.reset : null, b = root.querySelector('[data-hs-act="tl-reset"]');
+  if (!rq || sc.tlReset !== rq.price) sc.tlReset = null;
+  const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
+  prop(b, 'hidden', !(v.tl.spent > 0));
+  text(b, !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
+  prop(b, 'disabled', v.hunting || sc.pending || !rq);
+}
+
+/* THE SHORT GUIDE (talent-ask.js starts it with the first answer): one card at a time, the part it speaks of outlined */
+function patchGuide(root, sc, v) {
+  const g = v.ask.guide, list = g ? GUIDE[g.way] : null, card = list && list[g.at];
+  const box = root.querySelector('.hw-tl-guide');
+  prop(box, 'hidden', !card);
+  for (const c of ['hw-tl-skills', 'hw-tl-acts', 'hw-tl-next', 'hw-tl-ways']) cls(root.querySelector('.' + c), 'is-guided', !!card && card[1] === c);
+  const turned = sc.tlCard !== card;
+  sc.tlCard = card;
+  if (!card) return;
+  text(box.querySelector('small'), t('talents.guide_n', { n: g.at + 1, of: list.length }));
+  text(box.querySelector('p'), t('talents.' + card[0]));
+  text(box.querySelector('[data-hs-act="tl-guide-end"]'), t('talents.guide_skip'));
+  prop(box.querySelector('[data-hs-act="tl-guide-end"]'), 'hidden', g.at === list.length - 1);
+  text(box.querySelector('[data-hs-act="tl-guide-next"]'), t(g.at === list.length - 1 ? 'talents.guide_done' : 'talents.guide_next'));
+  /* a card turned to: the part it speaks of comes up under it (a phone's sheet shows little else) */
+  if (turned && g.at > 0) root.querySelector('.' + card[1]).scrollIntoView({ block: card[1] === 'hw-tl-acts' ? 'nearest' : 'start' });
 }
 
 /* a signed number as the totals read it: +1, −0.6 (a true minus sign) */
@@ -158,6 +250,7 @@ function patchTotals(root, ctx, tl, roleKey) {
     if (tot.idle > 0) lines.push({ key: 'idle', name: t('talents.total_idle'), value: whole(tot.idle) });
   }
   text(root.querySelector('.hw-tl-total-h'), tot ? t('talents.total_head', { level: whole(tot.level) }) : '');
+  prop(root.querySelector('.hw-tl-gives'), 'hidden', !tot);
   text(root.querySelector('.hw-tl-total-note'), !tot ? '' : lines.length ? t('talents.total_full') : t('talents.total_none'));
   rows(root.querySelector('.hw-tl-total'), lines, {
     key: (r) => r.key,
@@ -166,22 +259,67 @@ function patchTotals(root, ctx, tl, roleKey) {
   });
 }
 
+/* what an answer spent, in words */
+const spentWords = (r, none) => (r.spent ? (r.spent === 1 ? t('talents.spent_one') : t('talents.spent_many', { count: whole(r.spent) })) : none);
+
 /** One press on the tab; true when it was the tab's. */
 export function actTalents(ctx, sc, action, ev, el, repaint) {
-  if (ev.type !== 'click') return false;
-  if (action === 'tl-auto') {
-    const tl = roadsOf(ctx.character);
-    if (!tl) return true;
-    /* ONE intent: the server's setting flips, and turning it on spends every point left (its answer says how many) */
-    const on = !tl.auto;
-    runIntent(sc, repaint, () => setTalentAuto(ctx.account, ctx.character, on ? PLAN : null), t('talents.spending'),
-      (r) => (on && r.spent ? (r.spent === 1 ? t('talents.spent_one') : t('talents.spent_many', { count: whole(r.spent) })) : t(on ? 'talents.auto_on' : 'talents.auto_off')), ctx.character);
+  if (ev.type !== 'click' || !/^tl-/.test(String(action))) return false;
+  const cs = ctx.character, v = viewOf(cs, sc);
+  if (!v || sc.pending) return true;
+  const { tl, ask } = v;
+  const again = () => { repaint(); return true; };
+  if (action === 'tl-skill') { const m = el.getAttribute('data-move'); sc.tlOpen = sc.tlOpen === m ? null : m; return again(); }
+  if (action === 'tl-guide') { ask.guide = { way: v.planning ? 'route' : 'party', at: 0 }; return again(); }
+  if (action === 'tl-guide-end') { ask.guide = null; return again(); }
+  if (action === 'tl-guide-next') { const g = ask.guide; ask.guide = g && g.at + 1 < GUIDE[g.way].length ? { way: g.way, at: g.at + 1 } : null; return again(); }
+  if (!v.disc) return true;
+  if (action === 'tl-way') {
+    const way = el.getAttribute('data-way');
+    sc.msg = '';
+    if (way === 'route') { if (!v.planning) { ask.planning = true; sc.tlDraft = undefined; sc.tlOpen = undefined; } return again(); }
+    if (v.auto || !v.can) return true;
+    if (tl.auto && tl.auto !== 'route') { ask.planning = false; sc.tlDraft = undefined; return again(); }   // planning left unsaved: the server's way stands
+    runIntent(sc, repaint, async () => { const r = await setTalentAuto(ctx.account, cs, PLAN); if (r.ok) { ask.planning = false; sc.tlDraft = undefined; } return r; },
+      t('talents.spending'), (r) => spentWords(r, t('talents.way_party_on')), cs);
     return true;
   }
-  if (action === 'tl-take') {
-    const node = el.getAttribute('data-node'), pick = el.getAttribute('data-pick');
-    runIntent(sc, repaint, () => spendTalent(ctx.account, ctx.character, node, pick), t('talents.taking'), () => t('talents.taken'), ctx.character);
+  if (action === 'tl-pick' && v.planning && v.can) {
+    const node = el.getAttribute('data-node'), next = choose(tl.nodes, v.draft, node, el.getAttribute('data-pick'), v.disc);
+    const was = new Set(v.picks.map((p) => p.id)), added = picksOf(tl.nodes, next).filter((p) => !was.has(p.id) && p.id !== node);
+    sc.tlDraft = next;
+    /* a skill reached only through another skill's choice brings that choice with it, and says so */
+    sc.msg = added.length ? t('talents.added_first', { name: added.map((p) => moveName(NODE_INDEX[p.id].move) + ': ' + pickName(p.id, p.pick)).join(', ') }) : '';
+    return again();
+  }
+  if (action === 'tl-fill' && v.planning && v.can) { sc.tlDraft = fillRoute(tl.nodes, v.draft, v.disc); sc.msg = ''; return again(); }
+  if (action === 'tl-undo') { sc.tlDraft = undefined; ask.planning = false; sc.msg = ''; return again(); }
+  if (action === 'tl-save' && v.planning && v.can) {
+    /* TWO intents, each the server's: the plan, then the way that pays it. A refused plan turns nothing on */
+    const draft = v.draft;
+    runIntent(sc, repaint, async () => {
+      if (v.dirty) {
+        /* a plan in force moves only with the rule off (1360: held for a hunt); in town the save stands as it is */
+        const r = await saveBuild(ctx.account, cs, PLAN_KEY, draft);
+        if (!r.ok) return r;
+      }
+      const r = await setTalentAuto(ctx.account, cs, 'route');
+      if (r.ok) { ask.planning = false; sc.tlDraft = undefined; }
+      return r;
+    }, t('talents.planning'), (r) => [t('talents.route_saved'), spentWords(r, '')].filter(Boolean).join(' · '), cs);
     return true;
   }
-  return false;
+  if (action === 'tl-reset') {
+    const rq = tl.spent > 0 ? tl.reset : null;
+    if (!rq || v.hunting) return true;
+    if (sc.tlReset !== rq.price) { sc.tlReset = rq.price; return again(); }
+    sc.tlReset = null;
+    /* the standing rule would walk every point back at the next Level, so the reset turns it off first (a refused Off sends no reset) */
+    runIntent(sc, repaint, async () => {
+      if (tl.auto) { const off = await setTalentAuto(ctx.account, cs, null); if (!off.ok) return off; }
+      return resetTalents(ctx.account, cs, rq.price);
+    }, t('talents.resetting'), () => t('talents.reset_done', { count: tl.spent }), cs);
+    return true;
+  }
+  return true;
 }

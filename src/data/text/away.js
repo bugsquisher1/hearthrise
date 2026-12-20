@@ -100,8 +100,8 @@ export const AWAY_TEXT = Object.freeze({
   card_bill_share: "{name}'s share {gold}",
   /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
   card_talent: 'Talents: {what}',
-  card_talent_auto: { one: 'spent as suggested for {count} hero', other: 'spent as suggested for {count} heroes' },
-  card_talent_auto_one: 'spent as suggested for {name}',
+  card_talent_auto: { one: 'spent for {count} hero', other: 'spent for {count} heroes' },
+  card_talent_auto_one: 'spent for {name}',
   card_talent_left: { one: '{n} point to spend', other: '{n} points to spend' },
   card_talent_open: 'Open Talents',
   /* the fold the heroes' own blocks stand in once the card has a totals line */

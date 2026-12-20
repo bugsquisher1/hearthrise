@@ -7,24 +7,60 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const TALENTS_TEXT = Object.freeze({
-  /* the points line: the server's points less its spent ones */
-  points: 'Points: {count}',
-  points_none: 'Points: 0',
-  /* the next fork on the suggested road, named by the move it changes (a fork of no move: by its own name) */
-  fork: 'Next choice: {move}',
-  /* how far the fork is: the points still to spend on the way, itself included */
-  fork_next: 'Next point',
-  fork_away: '{count} points away',
-  suggested: '{name} (Suggested)',
-  take: 'Take',
+  /* THE TAB (src/shell/windows/character/talents.js; Tyler 2026-12-19: "Simplify talents. Like way easier"): two ways, the weapon's skills, 1 of 3 */
+  points_left: Object.freeze({ one: '{count} point to spend', other: '{count} points to spend' }),
+  points_all: 'All points spent',
+  way_party: 'Auto-pick recommended route',
+  way_party_says: 'Every point is spent for you on good picks.',
+  way_party_after: 'Your saved picks come first, then the recommended ones.',
+  way_party_on: 'Auto-pick is on',
+  way_route: 'Plan a route',
+  way_route_says: 'You choose the picks. Points go to them in order.',
+  choose_way: 'Choose how your points are spent.',
+  no_weapon: 'Equip a weapon to see its skills.',
+  after_hunt: 'You can change this after the hunt.',
+  pick_first: 'Open a skill and choose what you want next.',
+  all_chosen: 'Every choice is made. New points make your first skill stronger.',
+  next_now: 'Next point: {move}, {name}',
+  next_at: 'Next: {move}, {name} at Level {level}',
+  pick_at: '{name} at Level {level}',
+  choices_open: Object.freeze({ one: '{count} choice', other: '{count} choices' }),
+  choice_n: 'Choice {n}: pick 1 of 3',
+  recommended: '{name} (Recommended)',
+  pick: 'Choose',
+  unpick: 'Remove',
+  added_first: 'Added first, because it leads here: {name}',
+  fill: 'Fill the rest',
+  undo: 'Cancel',
+  save_route: 'Save route',
+  route_saved: 'Route saved',
+  start_over: 'Start over · {price}',
+  start_over_ask: 'Take all points back? {price}',
+  advanced: 'Advanced: full map',
+  /* the first point's popup (src/shell/windows/talent-ask.js) */
+  ask_lead: Object.freeze({ one: 'You have a talent point. Talents make your skills stronger. How do you want to spend your points?', other: 'You have {count} talent points. Talents make your skills stronger. How do you want to spend your points?' }),
+  ask_later: 'You can change this any time in Character, Talents.',
+  later: 'Later',
+  /* the short guide over the tab, one card at a time */
+  guide_n: '{n} of {of}',
+  guide_next: 'Next',
+  guide_done: 'Got it',
+  guide_skip: 'Skip',
+  guide_again: 'How this works',
+  guide_route_1: 'These are your weapon\'s skills. Open one to see its 2 choices.',
+  guide_route_2: 'At each choice, pick 1 of 3 ways to change the skill. The Level next to your pick says when you get it.',
+  guide_route_3: 'Press Save route when you are happy. You get 1 point each Level, and it goes to your next pick, even while you are away.',
+  guide_auto_1: 'These are your weapon\'s skills. The recommended picks are already chosen, and each one says the Level you get it.',
+  guide_auto_2: 'You get 1 point each Level. It is spent for you, even while you are away. This line says what comes next.',
+  guide_auto_3: 'Want to choose for yourself? Press Plan a route when you are not in a hunt.',
   /* the busy and done lines of a press */
   spending: 'Spending…',
   taking: 'Taking…',
   spent_one: '1 point spent',
   spent_many: '{count} points spent',
   taken: 'Taken',
-  /* the tab's link to the map (src/shell/windows/talents/, the Talents window) */
-  open_map: 'Open map',
+  suggested: '{name} (Recommended)',
+  take: 'Take',
 
   /* THE TALENT MAP (src/shell/windows/talents/*.js). PLAIN WORDS (open beta's first feedback, 2026-12-19: "too hard to follow"): a player reads
      skill, step, choice and bonus, never road, crossroads, waystone, country or node; what a thing does is said in a sentence */
@@ -93,8 +129,8 @@ export const TALENTS_TEXT = Object.freeze({
 
   /* THE STANDING RULE (lane/r-ui-roads-2, 1069): ONE toggle on the tab and the map's band, its state in its own label (lane/talents-ux,
      QA pass 18 P2-1/P2-2: the same words spent on one screen and toggled on the other, and neither said On or Off), and its answer */
-  auto_on: 'Spend as suggested: On',
-  auto_off: 'Spend as suggested: Off',
+  auto_on: 'Auto-pick: On',
+  auto_off: 'Auto-pick: Off',
   /* RESET (the map's band, src/shell/windows/talents/index.js; 1063 hr_talent_reset): its price is the server's quote; the ask names it */
   reset: 'Reset',
   reset_at: 'Reset · {price}',
@@ -106,15 +142,9 @@ export const TALENTS_TEXT = Object.freeze({
   reset_done: Object.freeze({ one: '{count} point back', other: '{count} points back' }),
   /* why the toggle is off while the hero hunts (the server answers hunt_open: src/data/refusal-words.js) */
   not_in_hunt: 'Not during a hunt',
-  /* WHAT IS SPENT (lane/talents-ux, P2-1: at Level 5 "Points: 0" and a fork picked, and nothing said where the points went): each road
-     the build holds points on, its points and its picks ("Challenge · 4 points · Long Hold"), and a road whose move the bar does not cast */
   spent_label: 'Spent',
-  spent_auto: 'Spent as suggested',
-  spent_none: 'Nothing spent',
   not_on_bar: 'Not on bar',
-  /* WHAT THE ROADS ARE, AND WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The explainer is
-     the one sentence block on the tab, in Tyler's voice. The totals are labels and values: the numbers the hunt uses at the hero's Level. */
-  about: 'You get 1 point each Level from Level 2. Unspent points make you a little weaker, so spend them all. At a choice you pick 1 of 3. Every bonus grows with your Level until Level 200.',
+  /* WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The totals are labels and values: the numbers the hunt uses at the hero's Level. */
   total_head: 'Total gained at Level {level}',
   total_damage: 'Damage',
   total_taken: 'Damage taken',
@@ -151,7 +181,7 @@ export const TALENTS_TEXT = Object.freeze({
   plan_spend: 'Spend on plan',
   plan_clear: 'Clear plan',
   plan_waiting: 'Waiting for a Level',
-  plan_no_ground: 'Requires a planned hunt',
+  plan_own: 'Your route',
   planning: 'Saving…',
   plan_saved: 'Plan saved',
   plan_cleared: 'Plan cleared',

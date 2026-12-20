@@ -34,6 +34,11 @@ export const COACH_TEXT = Object.freeze({
   /* THE BURNING TOWER, once at its Level while the server offers it (hunt-tutorial.js burning_tower) */
   tower_title: 'The Burning Tower',
   tower: 'Town → Burning Tower → Enter',
+  /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
+  hearth_title: 'Better drops from Bones',
+  hearth: 'Town → Hearth → Burn all. A lit fire gives more rare drops.',
+  hearth_in: 'Press Burn all to raise your luck',
+  next_hearth: 'Burn your Remains at the Hearth',
   tamsin_owes_title: 'Rats done',
   tamsin_owes: 'That is all {count} {label}. Press Leave hunt, then collect your pay from Tamsin in town.',
   /* ...on a ground that ends by itself ({end}: its Level): stay, nothing to press (Tyler 2026-12-19, one trip) */
@@ -177,6 +182,7 @@ export const COACH_TEXT = Object.freeze({
   goal_house: 'Buy the House (E)',
   /* the hall's next work, once the works are open and the purse covers it ({gold}: the server's hall_works quote; hunt-tutorial.js hallLine) */
   goal_work: 'Build the next hall work for {gold} (E)',
+  goal_hearth: 'Light the Hearth for more rare drops · Town → Hearth → Burn all',
   goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',

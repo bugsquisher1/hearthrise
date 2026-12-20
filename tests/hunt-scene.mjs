@@ -95,6 +95,8 @@
 //   SC-23 PROPS BEHIND, NEVER ON A HEAD: a unit on the tile straight south of a standing prop is drawn PROP_ASIDE tile aside
 //   SC-24 THE FALL IS SEEN (src/session/fall-hold.js F1-F3): a died end of a watched hunt holds the hunt view and the Defeated
 //         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
+//   SC-38 A NEW MAX IS NO WOUND: a full monster resized by a depth step stays full while the screen crosses from one batch to the next, and a dead one reads 0 until it stands again
+//   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
@@ -122,6 +124,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
   const M = {
+    base,
     C: await u('src/session/character-session.js'),
     S: await u('src/hunt-view/scene.js'),
     H: await u('src/hunt-view/clip-hook.js'),
@@ -276,6 +279,41 @@ async function rules(M) {
     ok('SC-3', !bad, 'a unit left its track: ' + JSON.stringify(bad));
     const end = unitOf(v.at(C0 + DELAY + 60000), 1);
     ok('SC-3', end && end.x === 13 && end.y === 9 && end.anim !== 'walk', 'the track end must hold its last tile, got ' + JSON.stringify(end && [end.x, end.y, end.anim]));
+  }
+
+  { // SC-38: A NEW MAX IS NO WOUND (playtest loop 2026-12-20: an untouched Rat King's bar read 97% in an empty room): a monster whose full bar is resized
+    // between two batches (another depth step) stays full all the way; a real wound under the resize still shows, as its share
+    const { createTimeline } = await import(pathToFileURL(join(M.base, 'src/hunt-view/timeline.js')).href + V);
+    const tl = createTimeline({ delayMs: 0 });
+    tl.ingest({ units: { 9: ['rat_king', 1553, 1553], 8: ['rat', 100, 100] }, fromMs: 1000, serverNowMs: 1000 }, 1000);
+    tl.ingest({ units: { 9: ['rat_king', 1499, 1499], 8: ['rat', 200, 100] }, fromMs: 11000, serverNowMs: 1000 }, 1000);
+    const pm = (u, at) => { const x = tl.hpAt(u, at); return Math.round((x.hp * 1000) / x.maxHp); };
+    const king = [1500, 4000, 9000, 10900, 11000].map((at) => pm(9, at));
+    ok('SC-38', king.every((x) => x === 1000), 'an unhurt monster resized between two batches reads hurt: ' + king.join(', '));
+    tl.ingest({ units: { 9: ['rat_king', 1499, 1499] }, fromMs: 71000, serverNowMs: 1000, events: [{ id: '20000.0', type: 'kill', atMs: 20000, u: 1, t: 9 }] }, 1000);
+    const dead = [20500, 29000, 60000].map((at) => pm(9, at));
+    ok('SC-38', dead.every((x) => x === 0) && pm(9, 71000) === 1000, 'a boss who fell climbs back to full across his corpse: ' + dead.join(', ') + ', then ' + pm(9, 71000));
+    ok('SC-38', pm(8, 6000) === 750 && pm(8, 11000) === 500, 'CONTROL: a wound no event explains still shows, as its share: ' + [pm(8, 6000), pm(8, 11000)].join(', '));
+  }
+
+  { // SC-37: EVERY BOSS'S FALL IS SAID (Tyler 2026-12-20: "All bosses should get a kill moment you can see right?"): his name, big, for 3 s, whether or not the
+    // pose flags him a boss (one that came after the last save is not listed); a regular monster's fall is not said
+    const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href + V);
+    const bosses = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), bad = [];
+    ok('SC-37', bosses.length >= 20, 'CONTROL: the bestiary lists its bosses, got ' + bosses.length);
+    for (const kind of [...bosses, 'rat']) {
+      const clock = { t: C0 }, body = envelope(7, S0), u = body.hunt.pose.units.find((x) => x.u === 103);
+      u.kind = kind; delete u.boss; delete u.name;
+      const cs = session(M, clock, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const died = clock.t = C0 + DELAY + 60000; v.at(died);
+      v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
+      const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated!'); };
+      const got = [said(600), said(2800), said(3600)].join();
+      if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
+    }
+    ok('SC-37', !bad.length, 'a boss falls unsaid, or a rat is announced (at 0.6, 2.8 and 3.6 s): ' + bad.join('; '));
   }
 
   { // SC-21: a monster on the tile straight north of the standing hero is drawn aside (scene.js S12), never on his head
@@ -1191,6 +1229,10 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a corpse heals back to full (SC-38)', 'src/hunt-view/timeline.js', 'hp: alive ? Math.max(1, Math.min(max, hp)) : 0,', 'hp: Math.max(alive ? 1 : 0, Math.min(max, hp)),'],
+  ['a resized monster reads hurt (SC-38)', 'src/hunt-view/timeline.js', 'next[2] > 0 && base[2] > 0 && next[2] !== base[2] ?', 'false ?'],
+  ['a boss falls like any rat (SC-37)', 'src/hunt-view/scene.js', '          if (isBoss(ev.t)) { const p = fixed', '          if (false) { const p = fixed'],
+  ['a boss the pose does not list falls unsaid (SC-37)', 'src/hunt-view/scene.js', ' || MONSTERS[kindOf(u)]?.boss);', ');'],
   /* SC-20 (QA pass 10 F5: a member who left stood as "Hero" in the default outfit) */
   ['a member who left is drawn on (SC-20)', 'src/hunt-view/scene.js', '      if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11\n', ''],
   ['a member who left goes before the screen is there (SC-20)', 'src/hunt-view/scene.js', "    && shownAt >= read.poseAtMs && Array.from", '    && Array.from'],

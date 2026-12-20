@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20): a hero's first clear of the Burning Tower's floors 10, 20 and 30 pays 1,000, 2,500 and 5,000 gold into the account purse, at commit, once a hero a landing. A landing cleared before this file pays nothing. hr_tower_section restated (last.first_gold). After 2027-05-29-tower-party-floor.sql. EDGE: none."
+}

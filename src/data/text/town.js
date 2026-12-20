@@ -113,6 +113,9 @@ export const TOWN_TEXT = Object.freeze({
     end_xp: 'XP lost',
     end_withheld: 'Key limit reached',
     end_not_dropped: '{count} not dropped',
+    /* the gold a first climb past a landing paid (1375-tower-first-gold.sql) */
+    end_first: 'First time paid',
+    gold: '{gold} gp',
     /* the climb's place on the board (the section's last.board): "Rank: #12 (+3)", "Passed: <the best-placed hero it passed>" */
     end_rank_up: '{rank} (+{plus})',
     end_passed: 'Passed',

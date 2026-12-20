@@ -223,6 +223,11 @@ export function freeLineOf(list, heroOf) {
   return free.find((a) => !a.work) || free[0] || null;
 }
 
+/** Does Tamsin owe any hero of these lines for a finished task, with a pay left today (its `tally` section)? Pure. */
+export function owedOf(list, heroOf) {
+  return (list || []).some((a) => { const y = tallyOf(heroOf(a)); return !!y && y.paidToday < y.perDay && y.held.some((h) => h.done === true); });
+}
+
 /**
  * WHAT THE PLAYER CAN DO NOW, in a sentence or two over the one press. From each hero's own stamina section (hunt-sections.js staminaOf: the
  * server's pool, at its rest step for a hero in town): everyone busy, nothing to do; every free hero out (under READY_MS) resting, when the
@@ -236,6 +241,8 @@ export function nextOf(list, heroOf) {
   const hunters = huntLines(lines).map((a) => ({ a, cs: heroOf(a) })).filter((x) => x.cs && staminaOf(x.cs));
   const st = (x) => staminaOf(x.cs), named = (x) => x.a.facts.name || t('away.your_hero');
   if (!lead) {
+    /* her pay waits in town (playtest loops 4 and 5: "Nothing needs you yet" over 18,800 gp) */
+    if (owedOf(lines, heroOf)) return { text: t('away.next_tally'), rest: false };
     const out = hunters.filter((x) => !trains(x.a, x.cs));
     return { text: out.length ? t('away.next_hunting', { time: spanWords(Math.min(...out.map((x) => st(x).shownMs))) }) : t('away.next_busy'), rest: false };
   }

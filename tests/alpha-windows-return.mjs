@@ -385,7 +385,9 @@ async function checks(overrides, shots, opts) {
         if (said.head !== 'For your gold' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
         if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
-        if (said.rows.length > 2 || said.rows.some((r) => r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block')) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
+        /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
+        const buyAll = (r) => r.kind === 'outfit' && /^Buy \d+ for [\d,]+ gp$/.test(r.verb) && !r.go;
+        if (said.rows.length > 2 || said.rows.some((r) => !buyAll(r) && (r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block'))) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
         if (said.stray) fails.push('AW-111 ' + said.stray + ' row(s) in the Buy lists are not the Shop\'s offers');
         if (shots) await shot(page, 'alpha-1440x900-shop-goal');
         if (blk) {
@@ -983,7 +985,7 @@ const MUTANTS = [
   ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "need: need ? ', ' + need : ''", "need: ''"],
   /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
   ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
-  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', "      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));\n", ''],
+  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],

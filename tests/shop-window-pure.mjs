@@ -11,7 +11,7 @@
 // ci-run: node tests/shop-window-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/shop.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js
+// mutant-anchors: src/shell/windows/shop.js src/shell/party-outfit.js src/shell/next-buy.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // THE AUDIT (2026-11-29, tools/qa/audit-2026-11-29/RANKED.md R-14). Breaker BR1: a Farming 1 hero's Carrot Seed row said "Requires
@@ -33,6 +33,8 @@
 //         a town good's press names the count and gold the day still buys ("Sell 16 for 96 gp" of 40) and is off with its why once it buys not one;
 //         a good no town job makes sells whole; the question is that same count, and a day another hero spent meanwhile drops it unsent; the
 //         bag's question and its menu's Sell now say the same. The why names the gold left while there is some: a dear stack is cut first
+//   SH-8  ONE PRESS OUTFITS THE PARTY (src/shell/party-outfit.js): each hero's own next pieces, weapons first, inside the purse and the server's
+//         30 calls a minute, each bought by its own hero at the price shown; the first refusal stops it and is the answer
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -186,10 +188,41 @@ async function pure(base) {
   const sc4 = { pending: false, msg: 'Paid 15 gp.' };
   await runIntent(sc4, () => {}, async () => refusalOf({ ok: false, status: 409, body: { ok: false, verb: 'shop_buy', error: 'offer_locked', needs: { plot_tier: { need: 2, have: 1 } } } }), 'Buying…', () => 'Paid 15 gp.');
   if (sc4.msg !== 'Requires plot tier 2') fails.push('SH-4 a refused buy leaves the line ' + JSON.stringify(sc4.msg));
+
+  /* SH-8 ONE PRESS OUTFITS THE PARTY (playtest loop 4: 24 buys for four heroes, and the wrong weapon among five like buttons) */
+  const O = await imp('src/shell/party-outfit.js'), NB = await imp('src/shell/next-buy.js');
+  const piece = (id, slot, gold, replaces) => ({ id, slot, gold, offer: 'gear.' + id, replaces: replaces || null });
+  const party = [{ slot: 2, name: 'Wrenna', picks: [piece('longbow', 'weapon', 21000, 'short_bow'), piece('copper_studs', 'earrings', 90)] },
+    { slot: 0, name: 'Piet', picks: [piece('iron_sword', 'weapon', 21000, 'bronze_sword'), piece('leather_gloves', 'gloves', 120), piece('bronze_belt', 'belt', 165, 'rope_belt')] }];
+  const all = O.outfitPlan(party, 60000), tight = O.outfitPlan(party, 21700);
+  if (!all || all.total !== 42375 || all.left !== 17625 || all.buys.length !== 5 || all.names.join() !== 'Wrenna,Piet') fails.push('SH-8 the party\'s five pieces read ' + JSON.stringify(all));
+  if (all && all.buys.map((b) => b.slot + ':' + b.id).join() !== '2:longbow,2:copper_studs,0:iron_sword,0:leather_gloves,0:bronze_belt') fails.push('SH-8 each hero\'s buys go to that hero: ' + JSON.stringify(all.buys));
+  if (!tight || tight.buys.map((b) => b.id).join() !== 'longbow,copper_studs' || tight.left !== 610) fails.push('SH-8 a purse for one weapon buys ' + JSON.stringify(tight));
+  if (O.outfitPlan(party, 600) !== null || O.outfitPlan(party, null) !== null) fails.push('SH-8 one piece, or an unread purse, still offers a party buy');
+  const many = O.outfitPlan([{ slot: 0, name: 'A', picks: Array.from({ length: 40 }, (_, k) => piece('p' + k, 's' + k, 1)) }], 2000);
+  if (!many || many.buys.length > 24) fails.push('SH-8 one press sends ' + (many && many.buys.length) + ' buys, past the server\'s 30 a minute');
+  /* ...the picks are the plan every Equip press uses, at the server's price and offer, never one the bag holds */
+  const kit = { purse: 1000, level: 5, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [],
+    shop: { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }, { offer: 'equip.copper_studs', item: 'copper_studs', kind: 'gear', price: 90 }, CARROT] } };
+  const two = NB.gearPicks(kit), held = NB.gearPicks(Object.assign({}, kit, { bag: [{ id: 'leather_gloves', qty: 1 }] }));
+  if (two.map((p) => p.offer + ':' + p.gold).sort().join() !== 'equip.copper_studs:90,equip.leather_gloves:120' || held.some((p) => p.id === 'leather_gloves')) fails.push('SH-8 the picks read ' + JSON.stringify([two, held].map((l) => l.map((p) => p.id))));
+  /* ...the press: each hero's own shop_buy at the price shown, one at a time; a refusal stops the buying and is the answer */
+  const sent = [], hero = (slot, no) => ({ slot, read: () => undefined, edgeIntent: async (verb, a) => { sent.push(slot + ' ' + verb + ' ' + a.offer + ' ' + a.qty + ' ' + a.shown); return no && a.offer === no ? { ok: false, error: 'not_enough_gold' } : { ok: true }; } });
+  const press = async (no) => { sent.length = 0; const me = hero(2, no), sc = { pending: false, msg: '' }; const r = await O.outfitPress({ account: null, peers: () => [me, hero(0, no)] }, me, sc, () => {}, all); return { r, msg: sc.msg, sent: sent.filter((x) => / shop_buy /.test(x)) }; };
+  const good = await press(null), cut = await press('gear.iron_sword');
+  if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/5 pieces bought and put on for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
+  if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
+
   return fails;
 }
 
 const MUTANTS = [
+  /* SH-8 */
+  ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
+  ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
+  ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };\n    got.add(h);", "got.add(h);"],
+  ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],
   ['the spare question names no piece', 'src/shell/windows/shop.js', "listWords(lines.map((l) => itemName(l.item)), 4) + '.'", "''"],
@@ -226,5 +259,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, and a Sell stays inside the store\'s day (SH-1 to SH-6)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, and a Sell stays inside the store\'s day (SH-1 to SH-8)' })
   .then((code) => process.exit(code));

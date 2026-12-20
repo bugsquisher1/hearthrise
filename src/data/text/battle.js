@@ -21,6 +21,7 @@ export const BATTLE_TEXT = Object.freeze({
   rare_roll_for_the_wins_it: 'Rare roll for the {item}: {first}.{tie} {a} wins it.',
   dies: '{b} dies.',
   defeats: '{a} defeats {b}.',
+  boss_falls: '{name} defeated!',
   dropped: '{b} dropped {x}.',
   task_done_collect_from_tamsin_in_town: 'Task done: {x}. Collect from Tamsin in town',
   died: '{name} died',

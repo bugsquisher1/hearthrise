@@ -19,7 +19,7 @@ export const HEARTH = {
   burned_kept: '{n} queimados · {kept} guardados, fogo cheio',
   keep_full: 'Manter cheio',
   keep_two_thirds: 'Manter em 2/3',
-  stoke_note: 'Queima os Restos de sobra enquanto você caça. Os Restos que uma receita usa ficam guardados.',
+  stoke_note: 'Queima os Restos de sobra enquanto você caça. Os Ossos ficam para as runas, então queime esses aqui.',
   stoke_setting: 'Definindo…',
   stoke_set: 'Queima automática: {rule}',
   sell_rest: 'Vender o resto',

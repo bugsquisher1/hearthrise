@@ -73,6 +73,7 @@ export const AWAY = {
   next_head: 'O que fazer agora',
   next_ready_one: '{name} tem Vigor para caçar por {time}.',
   next_busy: 'Todos estão ocupados. Nada precisa de você agora.',
+  next_tally: 'Uma tarefa da Tamsin está pronta. Saia da caçada quando quiser, e ela paga na cidade.',
   next_job: '{name} pode começar outro serviço.',
   next_earn: 'A próxima hora de treino custa {fee} e você tem {gold}. Uma caçada rende o que falta.',
   next_sell: 'Venda alguns espólios antes, para ter ouro para gastar.',

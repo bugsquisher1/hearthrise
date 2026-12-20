@@ -151,6 +151,13 @@ async function runTests(mods) {
     wm.handleKey(key('Escape'));
     eq(wm.openIds(), ['settings'], 'Esc with nothing open opens the escape row');
   });
+  t('W3b the way into a hunt is cleared: left-open windows close, one the player dragged stays (playtest loops 3 and 4)', () => {
+    const { wm } = harness(WM, { width: 4000 });
+    wm.open('bag'); wm.open('skills'); wm.open('equip');
+    wm.float('equip', { x: 300, y: 200 });
+    wm.clearWay();
+    eq(wm.openIds(), ['equip'], 'only the window the player placed is left');
+  });
   t('W4 focus raises a window to the top (Esc order follows)', () => {
     const { wm } = harness(WM, { width: 4000 });
     wm.open('bag'); wm.open('equip'); wm.open('skills');
@@ -2170,6 +2177,8 @@ async function load(base) {
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  { test: 'W3b', file: 'src/shell/window-manager.js', from: 'if (!isHome(id) && !floating.has(id)) close(id);', to: 'if (isHome(id)) close(id);' },
+  { test: 'W3b', file: 'src/shell/window-manager.js', from: 'if (!isHome(id) && !floating.has(id)) close(id);', to: 'if (!isHome(id)) close(id);' },
   /* critic 2026-12-13 C1-F28 */
   { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (!hero || !hero.rated || !(sessionMs > 0)", to: "if (!hero || !(sessionMs > 0)" },
   { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count > 0)", to: "if (!(x.count > 0)" },

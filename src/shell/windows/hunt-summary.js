@@ -42,7 +42,7 @@ import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-town.js';
-import { crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
@@ -419,7 +419,7 @@ function patchTown(root, ctx, sc, town) {
       prop(btn, 'disabled', sc.pending);
       text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
       /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */
-      attr(btn, 'data-hs-goto', s.place && !s.town ? gotoKey(targetOf(s.place)) : null);
+      attr(btn, 'data-hs-goto', s.place && !s.town && bagHeroOf(s, ctx.character.slot) === null ? gotoKey(targetOf(s.place)) : null);
       /* ...never the next ground's Show: the foot carries that press (Go to <ground>), so the window keeps one gold press */
       cls(btn, 'is-primary', town.primary === s.id && s.id !== 'ground' && s.id !== 'party');
       const done = el.querySelector('.hsum-done');
@@ -437,6 +437,8 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;
   if (s.town) { aloneThroughTown(ctx, s); return; }
+  const at = bagHeroOf(s, cs.slot);
+  if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {

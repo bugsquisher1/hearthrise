@@ -96,9 +96,23 @@ export function mountTownCriers(win, account, o = {}) {
   const clock = { lastCrier: null, lastAt: null, saidAt: {}, said: {}, told: {}, started: null };
   let n = 0;
   const viewed = () => (account.viewed !== null && account.viewed !== undefined ? account.character(account.viewed) : null);
+  /* A LINE GOES WITH WHAT IT SPOKE OF (playtest loop 2026-12-20: "You still have a task of mine open" stood over the chat for 19 minutes after the
+     task was paid): once the hero it was said to no longer has that situation, in a hunt too. Another hero viewed keeps it. */
+  const shown = new Map();   // line key -> { id, mark, slot }
+  function takeBack(cs) {
+    const chat = account.social && account.social.chat, facts = cs && cs.record && shown.size ? crierFactsOf(cs) : null;
+    if (!facts || !chat || typeof chat.untell !== 'function') return;
+    for (const [key, s] of shown) {
+      const line = TOWN_CRIERS.flatMap((c) => c.lines.map((l) => ({ key: c.id + '/' + l.id, when: l.when }))).find((l) => l.key === key), fact = line && facts[line.when];
+      if (s.slot !== cs.slot || (fact && factMark(fact) === s.mark)) continue;
+      chat.untell('global', s.id);
+      shown.delete(key);
+    }
+  }
   function tick() {
     const cs = viewed();
     const h = cs ? huntOf(cs) : null;
+    takeBack(cs);
     /* in town, on a showing page, with tips on: else the clock holds, and a hero back from a hunt starts the first gap again */
     if (!cs || !cs.record || hidden() || (h && !h.ended) || !switchOn(account.characters(), TIPS)) { clock.started = null; return; }
     const at = now();
@@ -116,7 +130,10 @@ export function mountTownCriers(win, account, o = {}) {
     const key = pick.crier.id + '/' + pick.line.id;
     clock.said[key] = (clock.said[key] || 0) + 1;
     clock.told[key] = factMark(pick.fact);
-    social.chat.tell('global', cryLine(pick, at, ++n));
+    const line = cryLine(pick, at, ++n);
+    if (shown.has(key) && typeof social.chat.untell === 'function') social.chat.untell('global', shown.get(key).id);   // the same line again: one copy
+    shown.set(key, { id: line.id, mark: factMark(pick.fact), slot: cs.slot });
+    social.chat.tell('global', line);
   }
   const timer = set(tick, CRIER_CLOCK.tickMs);
   return { destroy() { clear(timer); }, tick };

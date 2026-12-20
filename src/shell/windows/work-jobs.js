@@ -21,6 +21,7 @@ import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { levelOf } from '../../session/character-sections.js';
 import { TRADES, KINDS } from '../../data/trades.js';
+import { TRADE_ABOUT } from '../../data/skill-guide.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
@@ -194,7 +195,8 @@ export function pickWords(cs, r, v) {
 
 function patchPick(cs, li, r, sc, v) {
   text(li.querySelector('.hw-jpick-name b'), r.name);
-  attr(li.querySelector('.hw-jpick'), 'title', r.name);
+  /* a trade is explained where its name is first read: here on a hover, and in the picked job's card in plain sight */
+  attr(li.querySelector('.hw-jpick'), 'title', [r.name, TRADE_ABOUT[r.trade]].filter(Boolean).join('\n'));
   /* the trade Level first ("Smithing 1", or "Needs Smithing 11" in bold while it is short), then the decision */
   const short = !!r.quote && r.quote.error === 'rung_locked';
   text(li.querySelector('.hw-jpick-lv'), short ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
@@ -207,12 +209,16 @@ function patchPick(cs, li, r, sc, v) {
   cls(li.querySelector('.hw-jpick-lv'), 'is-short', short);
 }
 
+/** What the job's trade is and which jobs raise it, a line in the card (Tyler 2026-12-19, at "Needs Woodcrafting 11"). Pure. */
+export const aboutHtml = (trade) => (TRADE_ABOUT[trade] ? '<small class="hw-job-about">' + esc(TRADE_ABOUT[trade]) + '</small>' : '');
+
 /* THE PICKED JOB'S CARD (the work row's layout, windows.css .hw-work-row): what it makes, its name with the trade Level that opens it, what
    one attempt uses, then the server's quote or why it is shut; the Amount and Start under it. */
 function rowHtml(g, r, open = false) {
   return '<div class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
+    + aboutHtml(r.trade)
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small></span>'
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */

@@ -16,7 +16,7 @@
 //   draft         what the input holds (display state, survives a tab switch)
 //   addLink(id)   put a catalogue item's link into the draft
 //   tell(tab, l)  a townsperson's line (a town crier): display-only, kept
-//                 through re-reads, never sent
+//                 through re-reads, never sent; untell(tab, id) takes it back
 //   note(text, news)  a System line of this page's own (a chime's, src/shell/sound-lines.js): display-only, kept through re-reads
 //   hideFrom(id)  drop a blocked player's lines now (the history reads and the
 //                 party / whisper pushes stop at the server; a PUBLIC channel's
@@ -263,6 +263,16 @@ export class ChatStore {
   tell(tab, l) {
     if (!l || l.npc !== true || !this._lines.has(tab) || this._ids.has(l.id)) return false;
     this._push(tab, l, true);
+    this._changed();
+    return true;
+  }
+
+  /** Take a townsperson's line back (the thing it spoke of has passed): only a line `tell` put there. @returns whether one went */
+  untell(tab, id) {
+    const at = this.lines(tab).findIndex((l) => l.id === id && l.npc === true);
+    if (at < 0) return false;
+    this.lines(tab).splice(at, 1);
+    this._ids.delete(id);
     this._changed();
     return true;
   }

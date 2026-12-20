@@ -45,7 +45,7 @@ import { charXpForLevel } from '../src/core/xp.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The verbs a Next press opens on (TO-5). A new card whose title is not an action gets its words in src/data/hunt-tutorial.js NEXT_ACTION;
    a new verb is added here, never a past tense or a state ("found", "done", "low", "ready") */
-const NEXT_VERBS = new Set(['Take', 'Enter', 'Load', 'Collect', 'Spend', 'Buy', 'Get', 'Cook', 'Brew', 'Hunt', 'Equip', 'Deposit', 'Feed', 'Plant',
+const NEXT_VERBS = new Set(['Add', 'Burn', 'Try', 'Take', 'Enter', 'Load', 'Collect', 'Spend', 'Buy', 'Get', 'Cook', 'Brew', 'Hunt', 'Equip', 'Deposit', 'Feed', 'Plant',
   'Pick', 'Eat', 'Move', 'Kill', 'Cash', 'Bless', 'Sell', 'Finish', 'Keep', 'Harvest', 'Drink', 'Build', 'Make']);
 
 export async function rules(base) {
@@ -194,6 +194,15 @@ export async function rules(base) {
     /* the Thicket shares the Sewer's floor: its better pay never sends a new four there while every other word says the Sewer (played 2026-12-19) */
     if ((below('meadowbrook_thicket') || {}).id !== 'go_below') fails.push('TO-PARTY a new four the server would pay more in the Thicket is not sent to the Sewer');
     if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
+    /* ...AND HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20): a new four in town is sent to take the Rat King first, then below; never mid-hunt, a
+       task held, or the Sewer already seen */
+    const four = (over, tally) => { const f = Object.assign({ charLevel: 6, levelXp: 3000, huntId: null, self: 0, inParty: true, partyTop: 6, advised: 'millrace_sewer', visited: new Set(['mill_cellar']), read: new Set(),
+      roster: [0, 1, 2, 3].map((slot) => ({ slot, level: 6, name: 'H' + slot, open: true, hunting: false })),
+      tally: Object.assign({ held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] }, tally || {}) }, over || {});
+      const c = T.currentCard(f, [row('sewer_task'), row('go_below'), row('into_the_thicket')]); return c ? c.id : null; };
+    const way = [four(), four({ read: new Set(['sewer_task']) }), four(null, { held: 1, tasks: { sewer_rat_king: { done: false } } }), four({ huntId: 'meadowbrook_thicket' }) === 'sewer_task', four({ inParty: false }) === 'sewer_task'];
+    if (JSON.stringify(way) !== JSON.stringify(['sewer_task', 'go_below', 'go_below', false, false])) fails.push('TO-PARTY her task before the Sewer reads ' + JSON.stringify(way));
+    if (T.HUNT_TUTORIAL.indexOf(row('sewer_task')) > T.HUNT_TUTORIAL.indexOf(row('go_below'))) fails.push('TO-PARTY the Sewer is asked for ahead of her task');
     /* ...the facts carry the party's highest Level, the server's seats (a friend's included), and none out of a party */
     const S = await imp('src/session/tutorial-sections.js');
     const csP = hero(0, null);
@@ -312,6 +321,29 @@ export async function rules(base) {
     if (!add || add.id !== 'add_skill' || !/Press slot 2, an empty one, and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
     const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'mend', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
     if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Mend on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
+    /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): Mend is offered
+       in the hunt, and the order of the food slots once store food is eaten ahead of its own */
+    const slot = (id, pct, count) => ({ type: 'consume', id, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], enabled: true, usable: true, count });
+    const only = (id, over) => { const f = Object.assign({}, town, { huntId: 'millrace_sewer', inParty: true, charLevel: 6, recruits: null, huntMs: 600000, discipline: 'club', back: null, carried: { cooked_shrimp: 146 },
+      visited: new Set(['mill_cellar', 'millrace_sewer']), slots: [strike, null, slot('cooked_shrimp', 45, 146), slot('salted_shrimp', 60, null)], supplies: [{ item: 'salted_shrimp', source: 'store', count: 9 }],
+      roster: [{ slot: 0, level: 6, name: 'Wren', open: true, hunting: true }, { slot: 1, level: 6, name: 'Hale', open: true, hunting: true }],
+      store: [{ id: 'salted_shrimp', price: 3 }, { id: 'chalked_earth_rune', partner: 'chalked_earth_rune', price: 1 }], read: new Set(), hid: new Set(T.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== id)) }, over || {});
+      const c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
+    const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45 }), spellIn = only('first_spell');
+    if (!mendIn || !/add Mend/.test(mendIn.text)) fails.push('TO-15 a hero in the Sewer with no heal on its bar is never offered Mend');
+    if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
+    if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
+    if (only('food_order', { supplies: [] }) || only('food_order', { slots: [strike, null, slot('cooked_shrimp', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
+    if (!spellIn || !/Stagger/.test(spellIn.text)) fails.push('TO-15 a club in the Sewer is never offered its rune spell: ' + JSON.stringify(spellIn));
+    /* HER BOARD IS NO GOAL ONCE TODAY'S PAYS ARE SPENT */
+    const tallyGoal = (capped) => { const g = T.nextGoal(Object.assign({}, town, { charLevel: 10, roster: [], recruits: null, tally: { held: 0, paid: 3, weight: true, capped, tasks: {}, paidTasks: [] } })); return g ? [g.text].concat(g.also || []).join(' / ') : ''; };
+    if (!/Tamsin/.test(tallyGoal(false)) || /Tamsin/.test(tallyGoal(true))) fails.push('TO-15 What next with her pays left reads ' + JSON.stringify(tallyGoal(false)) + ', with none left ' + JSON.stringify(tallyGoal(true)));
+    /* HER BOARD IS NO GOAL MID-HUNT, WHEN NO TASK CAN BE TAKEN (the reader hands the goal the hunt) */
+    if (!/huntId: f\.huntId,/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next is never told the hero is hunting');
+    /* THE GREAT HEARTH, ONCE, WITH THE FUEL IN THE BAG AND THE FIRE OUT (playtest loop 5: luck at 0 for 12 hours over 337 Bones) */
+    const hearth = (over) => { const c = T.currentCard(Object.assign({}, town, { charLevel: 8, visited: new Set(['mill_cellar', 'millrace_sewer']), hearth: { height: 0, held: 60 } }, over), [T.HUNT_TUTORIAL.find((r) => r.id === 'great_hearth')]); return !!c; };
+    const fires = [hearth(), hearth({ hearth: { height: 9000, held: 60 } }), hearth({ hearth: { height: 0, held: 3 } }), hearth({ hearth: null }), hearth({ huntId: 'millrace_sewer' }), hearth({ read: new Set(['great_hearth']) })];
+    if (fires.join() !== 'true,false,false,false,false,false') fails.push('TO-15 the Great Hearth\'s card shows as ' + fires.join());
     const later = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), recruits: null, visited: new Set(['mill_cellar', 'meadowbrook_thicket']) }));
     if (later && later.id === 'add_skill') fails.push('TO-15 home from the Thicket the coach still asks for a first skill on the bar');
     if (seen.indexOf('add_skill') < 0 || seen.indexOf('recruit_town') !== seen.indexOf('add_skill') + 1) fails.push('TO-15 home from the Cellar at Level 5 the coach walks ' + JSON.stringify(seen) + ', want the bar then the recruits');
@@ -467,6 +499,13 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['a cold Hearth over a bag of Bones is never said (TO-15)', 'src/data/hunt-tutorial.js', '(h) => h.height === 0 && h.held >= p.held', '() => false', 'TO-15'],
+  ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', ' hearth: f.hearth, huntId: f.huntId,', ' hearth: f.hearth,', 'TO-15'],
+  ['Mend is offered in town alone (TO-15)', 'src/data/hunt-tutorial.js', "when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", "when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", 'TO-15'],
+  ['own food first stops at the guide\'s Level (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD,", "{ gotIt: true, when: [HUNTING, SPENDING_FOOD,", 'TO-15'],
+  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
+  ['a new four is never sent to her board first (TO-PARTY)', 'src/data/hunt-tutorial.js', "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true,", "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { knowledge: true, gotIt: true,", 'TO-PARTY'],
+  ['a spent board is still the next thing (TO-15)', 'src/data/hunt-tutorial.js', ' && facts.tally.capped !== true', '', 'TO-15'],
   ['the shell passes no taught cards (TO-2)', 'src/shell/launcher-coach.js', '    taught: taughtElsewhere(cs, HUNT_TUTORIAL),\n', '', 'TO-2'],
   ['the facts drop the taught cards (TO-2)', 'src/session/tutorial-sections.js', "  const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;", '  const hid = hid0;', 'TO-2'],
   ['a bar card is taught for every hero (TO-3)', 'src/session/account-coach.js', "  return !!card && card.anchor === 'action_bar';", '  return false;', 'TO-3'],

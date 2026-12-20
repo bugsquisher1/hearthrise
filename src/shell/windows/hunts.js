@@ -284,7 +284,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('hunts') : null;
     /* never Chat at its home (a crier's link): it is the player's corner, not a step on the way, and its close would be their pick */
     /* ...and Tamsin's board, however it was opened: the coach rings it before the first Enter, and it lay over the hero (QA pass 13) */
-    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); });
+    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });
   }
   const level = levelOf(cs);
   const party = partyMembershipOf(cs);
@@ -340,7 +340,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
       text(band, fit ? fit.words : '');
       attr(band, 'data-tone', fit ? fit.tone : null);
       prop(band.previousElementSibling, 'hidden', !fit || !fit.words);
-      const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt, !!fit && fit.tone === 'below') || '';
+      const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt, !!fit && fit.tone === 'below', estimateOf(cs, r.hunt)) || '';
       text(li.querySelector('.hw-hunt-fits'), tag);
       text(li.querySelector('.hw-hunt-bestline'), best);
       prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);

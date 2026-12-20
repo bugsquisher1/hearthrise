@@ -118,7 +118,8 @@ export function createHuntScene(o) {
   let read = fresh();
 
   const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
-  const isBoss = (u) => !!(read.units.get(u) || {}).boss;
+  /* a boss is one by the pose's flag or by his row: the pose does not list him when he came after the last save */
+  const isBoss = (u) => !!((read.units.get(u) || {}).boss || MONSTERS[kindOf(u)]?.boss);
   /* S9: the server instant the frame being drawn shows (null before the timeline has a clock), and whether the
      snapshot holds monster `u` dead at an instant the screen has reached. */
   let shownAt = null;
@@ -280,6 +281,8 @@ export function createHuntScene(o) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start);
           }
+          /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19: his death looked like any rat's) */
+          if (isBoss(ev.t)) { const p = fixed(ev.t, start); if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); }
         }
         break;
       }
@@ -457,7 +460,7 @@ export function createHuntScene(o) {
       } else if (!hero) {
         const kind = spriteOf(u);
         if (kind) out.ref = { monster: kind };
-        if (isBoss(u)) out.plate = { text: (read.units.get(u) || {}).name || null, kind: 'foe' };
+        if (isBoss(u)) out.plate = { text: (read.units.get(u) || {}).name || monsterName(kindOf(u)) || null, kind: 'foe' };
         /* Monster names on: a living monster wears its name in the bystander tone, and gives way in a crowd (core/plates.js) */
         else if (read.names) { const k = kindOf(u); if (k) out.plate = { text: monsterName(k), kind: 'ambient', yields: true }; }
       }

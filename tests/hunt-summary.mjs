@@ -639,6 +639,15 @@ async function runTests(M) {
     /* fit bar C2 (critic audit 2026-12-11, phone: the second reload left an empty Summary bar): an unclosed summary opens again on every load */
     ok(M.REC.takeFresh(cs2), 'the unclosed summary opens again after a reload');
     ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
+    /* a switch to a hero whose hunt had already ended opens nothing, seen or not (playtest loop 5: the four heroes' cards, one a press) */
+    const passed = await reload(cs);
+    const mate = await reload(cs);
+    M.REC.passEnded(passed, [mate]);
+    ok(M.REC.takeFresh(passed), 'a hunt no card has told yet opens on the switch');
+    const told = await reload(cs);
+    ok(M.REC.takeFresh(mate), 'CONTROL: the mate\'s own card opened');
+    M.REC.passEnded(told, [mate]);
+    ok(!M.REC.takeFresh(told), 'a press on a hero\'s tab opens no summary of a hunt a mate\'s card told');
     M.REC.summaryClosedBy(cs2);
     ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
     const cs3 = await reload(cs2);
@@ -877,7 +886,14 @@ async function runTests(M) {
     const glow15 = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 15) } };
     const day2 = { purse: 341023, equipment: geared, skills: sk15, level: 15, home: { tier: 1, tiers: tiers(1), rooms: [room('garden', 0, 1), room('cellar', 0, 1)] },
       bagGrow: { next: { offer: 'bag.r2', gold: 4000, adds: 20 } }, dummy: { hasHome: true, nextPrice: 150000, busy: null }, glow: glow15 };
-    const two = goals(day2);
+    /* power before a look (playtest loop 2026-12-20: "Saving for: Weapon glow (2,010,600 gp)" at Level 17 with 315,000 gold): the hero's next weapon
+       and the ground that drops it stand in the look's place; a hero who wears the last weapon of its family saves for the look */
+    const last = { ...geared, weapon: 'wolfram_warhammer' };
+    const nx = goals(day2);
+    eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
+    eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
+    eq(goals({ ...day2, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
+    const two = goals({ ...day2, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
     eq(two[1].title, 'Saving for: Weapon glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
@@ -895,10 +911,11 @@ async function runTests(M) {
       next: { work: 0, price: W.wagePrice(HW.HALL_WORKS.firstPm, 40) }, last: null, rule: null };
     const glow40 = { ...glow15, level: 40, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 40) } };
     const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band' };
-    const wk = goals({ purse: 900000, equipment: geared40, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
+    const geared40last = { ...geared40, weapon: 'wolfram_warhammer' };
+    const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
     eq(see(wk), [['work', 'Next buy: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
       'week two: a work now, the glow next');
-    eq(goals({ purse: 900000, equipment: geared40, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works: { ...works, open: false } }).map((g) => g.kind),
+    eq(goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works: { ...works, open: false } }).map((g) => g.kind),
       ['glow'], 'a hall not yet complete offers no work: the glow alone, the nearest with what it needs (no second row)');
 
     /* THE KEY RING: only while a chest key sits in the bag */
@@ -915,7 +932,7 @@ async function runTests(M) {
       const e = endedEnv(30);
       e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 60000 });
       e.inventory = {};
-      e.equipment = geared;
+      e.equipment = last;
       e.weapon_glow = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: glow15.next.price } };
       return e;
     };
@@ -923,6 +940,15 @@ async function runTests(M) {
     ok(await c.load(), 'the envelope applied');
     const fromCs = NB.shopGoalsOf(c, null);
     ok(fromCs.some((g) => /Weapon glow \(2,051,100 gp\)/.test(g.title)), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
+    /* a piece put on in a hunt left the bag and is on its way (hunt_equip): never the buy again */
+    const bare = async (coming) => {
+      const x = sessionOn([], () => { const e = env(); e.equipment = { ...geared, weapon: 'practice_club' }; e.shop = { offers, bids: {} }; if (coming) e.hunt_equip = { pending: coming }; return e; });
+      await x.load();
+      return x;
+    };
+    const was = await bare(null), on = await bare([{ equip_slot: 'weapon', item: 'iron_warhammer', lands_at_ms: 9e12 }]);
+    const names = (x) => JSON.stringify(NB.shopGoalsOf(x, null).map((g) => g.title));
+    ok(/Iron Warhammer/.test(names(was)) && !/Iron Warhammer/.test(names(on)), 'a weapon on its way onto the hero counts as worn: ' + names(was) + ' then ' + names(on));
   });
 
 
@@ -1473,8 +1499,12 @@ async function runTests(M) {
     calls.length = 0;
     const r2 = await CC.companyPress({ peers: () => [b, hero(2, true)], account: null }, b, sc, () => {}, sell, () => []);
     eq([r2.ok, r2.error, calls.length], [false, 'item_not_sellable', 2], 'a refusal is the answer');
+    /* CHOOSE OPENS THE BAG OF THE HERO WHO HOLDS THE PICK (Tyler 2026-12-20: Pellow's platebody, another hero's bag) */
+    const pick = (slots) => ({ id: 'choose', per: slots.map((slot) => ({ slot, name: '', step: {} })) });
+    eq([CC.bagHeroOf(pick([2]), 0), CC.bagHeroOf(pick([0, 2]), 0), CC.bagHeroOf({ id: 'choose' }, 0), CC.bagHeroOf({ id: 'sell', per: [{ slot: 2 }] }, 0)], [2, null, null, null], 'whose bag a Choose opens');
     /* the window folds the crew in and presses through it */
     const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    ok(win.includes("if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }"), 'the summary does not go to that hero');
     ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, s,'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
        the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
@@ -1542,6 +1572,8 @@ const MUTANTS = [
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: 'return f !== null && f !== a.passed;', to: 'return f !== null;' },
+  { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
   { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
   { test: 'T10', file: 'src/shell/company-chores.js', from: "    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;\n", to: '' },
@@ -1677,12 +1709,15 @@ const MUTANTS = [
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */
   { test: 'T13', file: NEXT, from: "const covered = big.concat(all.filter((r) => !big.includes(r)));", to: 'const covered = all;' },
   { test: 'T13', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse && worthIt(o.purse)(x)) || ", to: 'const front = ' },
-  { test: 'T13', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: '  return [ready(buy), hall, block].filter(Boolean);' },
+  { test: 'T13', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: '  return [ready(buy), next || hall, block].filter(Boolean);' },
   /* T14 idle gold names the hall (newcomer audit v0.3.10): small-change gear holds the line again, the deed left to the shelf, an uncovered deed named, no Shop row */
   { test: 'T14', file: NEXT, from: "  const small = (r) => !!deed && !worthIt(o.purse)(r);", to: '  const small = () => false;' },
   { test: 'T14', file: NEXT, from: "  if (deed) return deed;\n", to: '' },
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
-  { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: '  return [ready(buy), save, block].filter(Boolean);' },
+  { test: 'T14', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: '  return [ready(buy), next || save, block].filter(Boolean);' },
+  /* the look holds the line over the next weapon; a piece on its way in a hunt is named again */
+  { test: 'T13', file: NEXT, from: "&& LOOKS.includes(goal.kind) &&", to: '&& false &&' },
+  { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
   { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },
@@ -1729,7 +1764,7 @@ const MUTANTS = [
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */
-  { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: "  return [buy, hall || save, block].filter(Boolean);" },
+  { test: 'T14', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: "  return [buy, next || hall || save, block].filter(Boolean);" },
   { test: 'T14', file: NEXT, from: "Object.assign({}, ready(h), { kind: 'hall' }", to: "Object.assign({}, h, { kind: 'hall' }" },
   /* T12 power first and never a piece the bag holds (critics 2026-12-13 C1-F7, C2-F19) */
   { test: 'T12', file: NEXT, from: "(Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || ", to: '' },
@@ -1739,7 +1774,7 @@ const MUTANTS = [
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
   { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
   { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
-  { test: 'T11', file: NEXT, from: '  return [ready(buy), hall || save, block].filter(Boolean);', to: '  return [ready(buy), hall || save].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '  return [ready(buy), next || hall || save, block].filter(Boolean);', to: '  return [ready(buy), next || hall || save].filter(Boolean);' },
   { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 

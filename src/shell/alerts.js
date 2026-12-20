@@ -165,7 +165,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed || told, own: true,
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true,
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
@@ -174,7 +174,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
      with a seat still hunting holds the line back */
   else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
-  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, log, text: cameHomeLine(h, who(cs)) }   // no death (a run kills nobody)
+  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? /** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'party', session: null, run: h.sessionId, log, text: cameHomeLine(h, who(cs)) })   // no death (a run kills nobody)
     : { id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, log, text: cameHomeLine(h, who(cs)) });
   /* ONE PARTY, ONE END LINE (party-end-lines.js partyEndFold): a party hero's end carries the party's fold, a solo hero's stands alone */
   else if (h.ended && h.endReason === 'party_member_left') out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, log,
@@ -509,8 +509,8 @@ export function createAlertCenter(account, opts) {
       if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
-      /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
-      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines; `run`: a climb's end, over once the next hunt opens, playtest loop 3) */
+      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open) || (open && a.run && a.run !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* A tally card is this read's: its words and its held Take follow the server's reason now (1203, QA phone 2026-12-11: back in town, still held) */
       const card = a.kind === 'tallyask' ? now.find((c) => c.id === a.id) : null;
       if (card && (card.text !== a.text || !!card.held !== !!a.held)) { a.text = card.text; a.held = !!card.held; any = true; }

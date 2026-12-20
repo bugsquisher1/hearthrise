@@ -223,7 +223,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* NO DOGS AS ENEMIES (lane/v0312-grounds-design, 2026-12-15; the owner: wolves are fine, no domestic dogs): 1244 is APPLIED history and
    this file carries it whole. Two live names move, ids kept: the Pyre Field's lurcher shows as Ash Wolf and its kennel_tag as Brass Tag.
    ORDER: after every applied file; nothing reads a name. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1260-no-dogs-items-catalogue.generated.sql');
+/* 1370-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1260 is APPLIED history and this forward file carries it
+   whole. Seven rows are added, the banded weapons between Iron and Steel; no row moves. ORDER: first of the five banded files. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1370-banded-weapons-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

@@ -107,7 +107,7 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE HOUSE DUMMY (the House window). */
   dummy_head: 'Training dummy',
-  dummy_lead: 'Train a combat skill at home with no hourly fee. Your account gets one dummy.',
+  dummy_lead: 'Train at home with no hourly fee. You get one dummy per account.',
   dummy_owned: 'Unlocked',
   dummy_locked: 'Locked',
   dummy_next: 'Next unlock: {price} gp',

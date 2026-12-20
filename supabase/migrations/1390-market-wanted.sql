@@ -2372,6 +2372,8 @@ revoke all on function public.hr_market_wanted_take(uuid, text, bigint, bigint, 
 revoke all on function public.hr_market_wanted_settle(uuid, integer, jsonb, uuid, text) from public, anon, authenticated, service_role;
 revoke all on function public.hr_market_piece_fill(uuid, integer, uuid, integer, uuid, bigint, uuid, uuid, text) from public, anon, authenticated, service_role;
 revoke all on function public.hr_market_wanted_immutable() from public, anon, authenticated, service_role;
+-- the restated hr_account_quiet stays owner-only, as 1322-account-privacy.sql §11 left it (said again here: a no-op on that ACL)
+revoke all on function public.hr_account_quiet(uuid, boolean) from public, anon, authenticated, service_role;
 do $mig$
 declare v_fn text;
 begin
@@ -2382,7 +2384,7 @@ begin
                               'public.hr_market_wanted_take(uuid,text,bigint,bigint,boolean,bigint,integer)',
                               'public.hr_market_wanted_settle(uuid,integer,jsonb,uuid,text)',
                               'public.hr_market_piece_fill(uuid,integer,uuid,integer,uuid,bigint,uuid,uuid,text)',
-                              'public.hr_market_wanted_immutable()'] loop
+                              'public.hr_market_wanted_immutable()', 'public.hr_account_quiet(uuid,boolean)'] loop
     if exists (select 1 from pg_roles where rolname = 'hr_tick') then execute format('revoke all on function %s from hr_tick', v_fn); end if;
     if exists (select 1 from pg_roles where rolname = 'hr_engine') then execute format('revoke all on function %s from hr_engine', v_fn); end if;
   end loop;

@@ -60,7 +60,7 @@ const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 
 const HERO = Object.freeze({ kills: 50, xp: { level: 9000 }, coins: 7000, loot_value: 2624, waste: 1900, balance: 7724,
   per_hour: { xp: 4500, gold: 4812, waste: 950, balance: 3862 } });
 /* the earned facts, one a row on the hunt summary (earnedParts); the return card's one line says each as a sentence (earnedLine) */
-const EARNED_ROWS = ['Coins and loot an hour: 4,812', 'Supplies bought an hour: 950'];
+const EARNED_ROWS = ['Coins and loot per hour: 4,812', 'Supplies bought per hour: 950'];
 const EARNED = EARNED_ROWS.map((x) => x + '.').join(' ');
 
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */
@@ -157,7 +157,7 @@ const ARMS = {
     if (X.REC.earnRatesOf(csOf({ hunt_analyzer: { tier: 'basic', session: { id: 's9', hunt: M }, hero: HERO } }), 's8') !== null) out.push('another session\'s rates were read');
     const unrated = Object.assign({}, HERO); delete unrated.per_hour;
     if (X.REC.earnRatesOf(csOf({ hunt_analyzer: { tier: 'basic', session: { id: 's8', hunt: M }, hero: unrated } }), 's8') !== null) out.push('an unrated hunt has rates');
-    if (X.REP.earnedLine({ goldH: 4812, wasteH: null }) !== 'Coins and loot an hour: 4,812.' || X.REP.earnedLine(null) !== '') out.push('no supplies or no rates read wrong');
+    if (X.REP.earnedLine({ goldH: 4812, wasteH: null }) !== 'Coins and loot per hour: 4,812.' || X.REP.earnedLine(null) !== '') out.push('no supplies or no rates read wrong');
     const forged = X.HSUM.sanitizeSummary({ id: 's7', goldH: 'lots', wasteH: Infinity });
     if (forged.goldH !== null || forged.wasteH !== null) out.push('the residue kept a forged rate: ' + JSON.stringify(forged));
     return out;

@@ -68,7 +68,7 @@ export const REPORT_TEXT = Object.freeze({
   /* STORE supplies: the gold the hunt paid the store; carried food and drink cost none, so a hunt fed from the bag reads 0 here and its counts stand in
      Supplies used (QA pass 15: "Supplies/hr at Depth 1: 0" beside 3 Shrimp eaten). The analyzer's rows say it the same way (hud.js an_supplies_*). */
   earned: 'Supplies bought per hour: {supplies}',
-  earned_only: 'Coins and loot an hour: {gold}',
+  earned_only: 'Coins and loot per hour: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
   ledger_heal: 'Healing: {list}',

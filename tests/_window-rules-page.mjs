@@ -63,10 +63,10 @@ export async function readWindows(o) {
     const gold = $$(GOLD, w).filter((e) => e.offsetParent && !e.classList.contains('is-second') && !off(e));
     if (gold.length > 1) hit('one-gold', gold.map(name).join(' and '));
     for (const d of $$('details[open]', w)) if (d.offsetParent) hit('details-closed', name(d.querySelector('summary') || d));
-    /* the same sentence twice on one screen (a chat or fight log repeats by nature) */
+    /* the same sentence twice on one screen (a chat or fight log repeats by nature, and so may two rows' own numbers: "Level 5, about 30 m") */
     const said = new Map();
     const inside = (b) => { for (let p = b.parentElement; p && p !== w; p = p.parentElement) if (blocks.has(p)) return true; return false; };
-    for (const [b, shown] of blocks) if (shown && !b.closest(PRESS) && !b.closest('.hc-log') && !inside(b)) for (const s of b.innerText.split('\n').map(say)) if (s.split(' ').length > 4) said.set(s, (said.get(s) || 0) + 1);
+    for (const [b, shown] of blocks) if (shown && !b.closest(PRESS) && !b.closest('.hc-log') && !inside(b)) for (const s of b.innerText.split('\n').map(say)) if (s.split(' ').length > 4 && !(/\d/.test(s) && b.closest('li'))) said.set(s, (said.get(s) || 0) + 1);
     for (const [s, n] of said) if (n > 1) hit('said-twice', n + ' times: ' + JSON.stringify(s));
     /* a part that came out empty leaves its full stop standing alone */
     for (const s of lines) if (/[.!?]\s*·|[\p{L}\d] [.,!?](?:\s|$)|\{\w+\}|\bundefined\b|\bNaN\b|\[object /u.test(s)) hit('broken-line', JSON.stringify(s.slice(0, 120)));
@@ -92,7 +92,14 @@ export async function readWindows(o) {
       const r = e.getBoundingClientRect();
       if (!e.offsetParent || r.width < 1 || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       if (e.closest('[role="tablist"], .hw-tabs, .hw-cats')) continue;   // a strip that slides under its own arrow
-      const y = r.top + r.height / 2, x = r.left + r.width / 2, at = document.elementFromPoint(x, y);
+      const under = () => { const b = e.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); };
+      let at = under();
+      /* under a foot that stays put: a scroll must free it */
+      if (at && w.contains(at) && !e.contains(at) && !at.contains(e) && at.closest('button')) {
+        const held = []; for (let p = e.parentElement; p && w.contains(p); p = p.parentElement) held.push([p, p.scrollTop, p.scrollLeft]);
+        e.scrollIntoView({ block: 'center', behavior: 'instant' }); at = under();
+        for (const [p, top, left] of held) { p.scrollTop = top; p.scrollLeft = left; }
+      }
       if (at && w.contains(at) && !e.contains(at) && !at.contains(e) && at.closest('button') && at.closest('button') !== e) hit('covered', name(e) + ' lies under ' + name(at.closest('button')));
     }
     const words = (a) => a.join(' ').split(/\s+/).filter((x) => /\p{L}{2,}/u.test(x)).length;
@@ -118,7 +125,7 @@ export async function readWindows(o) {
       await wait(350);
       w = winOf(id);
       if (!w) break;
-      views.push(read(w, id + '/' + (say(t.innerText).toLowerCase().replace(/[^\p{L}\d]+/gu, '-') || i)));
+      views.push(read(w, id + '/' + (say(t.innerText).toLowerCase().replace(/[^\p{L}]+/gu, '-') || i)));
     }
     if (o.press) pressed += await press(id, views[views.length - 1]);
   }
@@ -154,15 +161,19 @@ export async function readWindows(o) {
       let moved = false;
       const ob = new MutationObserver((m) => { if (m.some((x) => !(x.target instanceof Element && x.target.closest('.hs-world, [data-live]')))) moved = true; });
       ob.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      const fields = () => $$('input, select, textarea').map((x) => x.value + '|' + x.checked).join('\n'), held = fields();   // a field's value is no mutation
       const focus = document.activeElement, slid = () => { moved = true; };
       addEventListener('scroll', slid, true);
       e.click();
       n++;
       for (let i = 0; i < 48 && !moved; i++) await wait(25);   // 1.2 s: a press that answers later than that has said nothing
+      /* asked once more on the button as it stands now: a window drawn again under the press ate it; a dead one stays dead */
+      const again = !moved && fields() === held && document.activeElement === focus && winOf(id) ? $$('button', winOf(id)).find((b) => b.offsetParent && !off(b) && kind(b) === kind(e)) : null;
+      if (again) { again.click(); for (let i = 0; i < 48 && !moved; i++) await wait(25); }
       ob.disconnect();
       removeEventListener('scroll', slid, true);
-      if (!moved && document.activeElement === focus) v.hits.push({ rule: 'dead-press', what: what + ' ' + kind(e) });
-      if (moved) { await wait(30); await open(id); }
+      if (!moved && fields() === held && document.activeElement === focus) v.hits.push({ rule: 'dead-press', what: what + ' ' + kind(e) });
+      if (moved || fields() !== held) { await wait(30); await open(id); }
     }
     return n;
   }

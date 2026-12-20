@@ -6,7 +6,7 @@
 // tests/window-rules.mjs — THE DESIGN RULES, HELD ON THE SCREEN (docs/DESIGN_STANDARDS.md §3; Tyler 2026-12-20: "it's not just the language it's also how
 // you implement some of the UI/UX and design").
 //
-//   node tests/window-rules.mjs [--only shop,farm] [--shots DIR]   the gate, in the real game (tools/qa/local-world.mjs, Node 23.6+)
+//   node tests/window-rules.mjs [--only shop,farm]   the gate, in the real game (tools/qa/local-world.mjs, Node 23.6+)
 //   node tests/window-rules.mjs --write                           the density baseline, from this tree (say in the commit what grew and why)
 //   node tests/window-rules.mjs --mutate                          every rule goes red on a defect planted in a real window, and green without it
 //
@@ -45,7 +45,7 @@ const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes
 /* A hit that is right as it stands: "<rule> <window or window/tab>": why. A row that excuses nothing is red (a whole walk only). */
 const ALLOW = Object.freeze({
   'details-closed skills-trade': 'why a job is worth doing stands open until that kind of job has been done three times (tests/job-whys.mjs JW-FACTS)',
-  'said-twice credits': 'two fonts by the same makers, each with its own license line',
+  'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
 });
 
 /** Over its baseline by more than a short line and a press? Pure. */

@@ -1521,8 +1521,8 @@ async function runTests(mods) {
     eq(came({ state: 'started', skill: 'melee', place: 'yard', fee: 122 }), 'Wrenna is training Melee at the yard.', 'started');
     eq(came({ state: 'pending', skill: 'melee', place: 'yard' }), 'Wrenna is heading to the yard to train Melee.', 'pending');
     eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: 30 }),
-      'Wrenna waited in town. The yard costs 122 gp an hour, and you had 30 gp.', 'too little gold says the fee and the purse');
-    eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: null }), 'Wrenna waited in town. You couldn\'t pay the yard\'s 122 gp an hour.', 'a purse the server did not send is not said');
+      'Wrenna waited in town. The Training Yard costs 122 gp an hour, and you had 30 gp.', 'too little gold says the fee and the purse');
+    eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: null }), 'Wrenna waited in town. You couldn\'t pay the Training Yard\'s 122 gp an hour.', 'a purse the server did not send is not said');
     eq(came({ state: 'waited', why: 'low_level', skill: 'melee', need: 10 }), 'Wrenna waited in town. The yard requires Level 10.', 'under the Level');
     eq(came({ state: 'waited', why: 'chose_wait' }), 'Wrenna waited in town', 'chose to wait');
     eq(came({ state: 'resumed', kind: 'artisan', id: 'fuel_bones' }), '', 'back on the job: the pointer\'s own line says it');
@@ -2365,7 +2365,7 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.'", to: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: "next_party: 'Open Party and find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".'", to: "next_party: 'Open Party and set Leave if anyone leaves.'" },
+  { test: 'R3p', file: 'src/data/text/away.js', from: 'find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".', to: 'find Leave if anyone leaves.' },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under When the hunt ends.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',

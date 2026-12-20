@@ -312,7 +312,8 @@ renderFarm.act = function actFarm(ctx, body, action, ev, el) {
   if (action === 'unpick') { sc.pick = null; repaint(); return true; }
   if (!land || sc.pending) return true;
   if (action === 'plot' || action === 'plant') {
-    sc.pick = land.plots.has(plot) ? null : plot;
+    /* a second press on the plot being picked for puts its seeds away (it answered nothing) */
+    sc.pick = land.plots.has(plot) || sc.pick === plot ? null : plot;
     /* a planted plot answers its press: when it is ready, or that it is (a press on a growing plot did nothing) */
     const grown = land.plots.get(plot) || null, now = typeof ctx.now === 'function' ? ctx.now() : 0;
     sc.msg = !grown ? '' : grown.ready ? t('farm.press_ready', { crop: cropName(grown.crop) }) : t('farm.press_growing', { crop: cropName(grown.crop), time: left(readyInMs(land, grown, now)) });

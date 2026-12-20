@@ -157,6 +157,7 @@ export const AWAY = {
   carry_storage: 'Bierze z Magazynu: {items}.',
   carry_short: 'Ostatnie polowanie zużyło więcej, niż jest w torbie i Magazynie. Brakuje: {items}.',
   carry_short_store: 'Ostatnie polowanie zużyło więcej, niż masz. Brakuje: {items}. Sklep dosprzeda podczas polowania.',
+  carry_short_mixed: 'Ostatnie polowanie zużyło więcej, niż masz. Brakuje: {items}. W trakcie polowania sklep sprzedaje tylko: {sold}.',
   carry_short_reserve: 'Ostatnie polowanie zużyło więcej, niż masz. Brakuje: {items}. Bohater nic nie dokupi, bo chcesz odłożyć {gold}.',
   carry_bless: 'Pobłogosław znowu: {gold}',
   carry_bless_line: 'Błogosławi znowu za {gold}.',

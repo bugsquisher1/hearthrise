@@ -651,9 +651,9 @@ async function wordsArm() {
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
-  if (!/\. You're 5 Cooked Shrimp short of what the last hunt used\. You're 3 Salted Shrimp short of what the last hunt used\. The store sells more during the hunt\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
+  if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. During the hunt the store only sells Salted Shrimp\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
-  if (!/\. You're 5 Cooked Shrimp short of what the last hunt used\. You're 3 Salted Shrimp short of what the last hunt used\. You won't buy more, because you want to keep 100,000 gp\.$/.test(kept)
+  if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. Your hero won't buy more, because you asked to keep 100,000 gp\.$/.test(kept)
       || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* NEWCOMER AUDIT 2026-12-11 #5: "Hunt again, all four" re-used Bold unsaid and a Level 8 tank died; the press names the Risk its party goes
@@ -1900,7 +1900,7 @@ const MUTANTS = [
     "const k = h.hunt + ':' + h.risk;", 'const k = h.hunt;'] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
-    "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
+    "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null, items", '    const kept = null, items'] },
   /* designer 2026-12-02: a crafted line the store never sells is promised a refill */
   { name: 'a bill that left the screen is paid on one press (QA9 F1 sweep)', arm: 'words', want: /^CO-WORDS a bill that left the screen/, src: ['src/shell/carry-on.js',
     'if (key && !askStands(sc, key)) {', 'if (key && !(sc.asked && sc.asked.key === key)) {'] },

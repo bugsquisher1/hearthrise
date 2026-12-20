@@ -203,7 +203,7 @@ export const AWAY_TEXT = Object.freeze({
   done_pending: '{name} is heading to the yard to train {skill}.',
   done_started: '{name} is training {skill} at the yard.',
   done_gold: '{name} waited in town. You couldn\'t pay the Training Yard\'s {fee} gp an hour.',
-  done_gold_purse: '{name} waited in town. The yard costs {fee} gp an hour, and you had {purse}.',
+  done_gold_purse: '{name} waited in town. The Training Yard costs {fee} gp an hour, and you had {purse}.',
   done_level: '{name} waited in town. The yard requires Level {level}.',
   done_party: '{name} waited in town. Leave the party to train.',
   done_no_train: '{name} waited in town. You can\'t train {skill} at the yard.',
@@ -229,6 +229,8 @@ export const AWAY_TEXT = Object.freeze({
   /* a line the store sells (BASIC_INDEX, src/data/supply-basics.js) */
   carry_short_store: 'You\'re {items} short of what the last hunt used. The store sells more during the hunt.',
   /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
+  /* {sold} is the part of {items} the store has */
+  carry_short_mixed: 'You\'re {items} short of what the last hunt used. During the hunt the store only sells {sold}.',
   carry_short_reserve: 'You\'re {items} short of what the last hunt used. Your hero won\'t buy more, because you asked to keep {gold}.',
   carry_bless: 'Bless again: {gold}',
   carry_bless_line: 'Blesses again for {gold}.',

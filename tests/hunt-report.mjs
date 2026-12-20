@@ -253,7 +253,7 @@ const ARMS = {
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
-    const LINES = ['Party healing: Mend 41%, Greater Mend 30%, Shelter 19%', 'Damage taken: Bran 64%, Ash 36%', `Supplies bought an hour at Depth ${B600}: 4,000`, `Supplies bought an hour at Depth ${D632}: 4,180`,
+    const LINES = ['Party healing: Mend 41%, Greater Mend 30%, Shelter 19%', 'Damage taken: Bran 64%, Ash 36%', `Supplies bought per hour at Depth ${B600}: 4,000`, `Supplies bought per hour at Depth ${D632}: 4,180`,
       /* QA pass 11 A13: 21,928 XP beside three mates' 26,300 from one hunt, and nothing said why */
       'Each hero\'s Level XP for a kill depends on their own Level'];
     const got = X.W.ledgerLines(viewed);
@@ -301,16 +301,16 @@ const ARMS = {
     /* QA pass 9: the supplies an hour are said ONCE. With the ledger's depth lines on the card the earned line is coins and loot only, on the
        end card and the return card ("Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"); with no depth line it keeps its supplies */
     const RATES = { goldH: 4812, wasteH: 4170 };
-    const said = (ls) => ls.filter((l) => /supplies (?:bought )?an hour/i.test(l));
+    const said = (ls) => ls.filter((l) => /supplies (?:bought )?(?:an|per) hour/i.test(l));
     const endCard = X.W.riskLines(f, null, RATES).map((l) => l.text);
-    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2, 4)) || !endCard.includes('Coins and loot an hour: 4,812'))
-      out.push('the end card says the supplies ' + JSON.stringify(said(endCard)) + ' (want only the depth lines, beside "Coins and loot an hour: 4,812")');
+    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2, 4)) || !endCard.includes('Coins and loot per hour: 4,812'))
+      out.push('the end card says the supplies ' + JSON.stringify(said(endCard)) + ' (want only the depth lines, beside "Coins and loot per hour: 4,812")');
     const rated = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f, goldH: RATES.goldH, wasteH: RATES.wasteH });
     const ret = X.AWAY.awayBlockOf(csOf({}, [rated]), { session: 's7', facts: { hunt: MUSTER } });
-    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2, 4).length || !ret.cause.endsWith('. Coins and loot an hour: 4,812.'))
+    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2, 4).length || !ret.cause.endsWith('. Coins and loot per hour: 4,812.'))
       out.push('the return card says the supplies ' + JSON.stringify(said([ret.cause, ...ret.ledger])) + ' beside ' + JSON.stringify(ret.cause));
     const noSup = X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: {} })), { hunt: MUSTER, risk: 'steady', step: 632 });
-    if (X.W.earnedLine(RATES, noSup) !== 'Coins and loot an hour: 4,812. Supplies bought an hour: 4,170.') out.push('with no depth line the earned line reads ' + JSON.stringify(X.W.earnedLine(RATES, noSup)));
+    if (X.W.earnedLine(RATES, noSup) !== 'Coins and loot per hour: 4,812. Supplies bought per hour: 4,170.') out.push('with no depth line the earned line reads ' + JSON.stringify(X.W.earnedLine(RATES, noSup)));
     if (X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: 'the_burning_tower', risk: 'steady', step: 632 }).depth !== null) out.push('a tier ground has a ledger');
     /* a forged residue: shares past a whole, a depth past the band */
     const forged = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: Object.assign({}, f, { depth: Object.assign({}, f.depth, { heal: [['mend', 5000]], sup: [[99, 5], [14, 4180]] }) }) });

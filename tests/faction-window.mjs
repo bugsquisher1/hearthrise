@@ -188,7 +188,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (new Set(sides.map((x) => x.look)).size !== 1) fails.push('FW-2 the two Join presses are not drawn the same: ' + JSON.stringify(sides.map((x) => x.look)));
         /* the terms are labels, in the order they happen: the side lock runs from the join, then a swap's cost (QA 2026-11-19 #2, #7) */
         const terms = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="faction-join"] .hfx-terms [data-term]')).map((e) => e.textContent));
-        if (terms.join(' | ') !== 'Cost: free | Grounds and parties: open to both sides | Standing unlocks: outfits | Side lock: 7 days from joining | Swap cost: 10 h on the new side\'s grounds')
+        if (terms.join(' | ') !== 'Joining is free. | Every ground and party stays open to you. | Hunting for your side earns Standing, which unlocks outfits. | You stay with your side for at least 7 days. | After that, swapping takes 10 h of hunting on the other side\'s grounds.')
           fails.push('FW-2 the join terms read ' + JSON.stringify(terms));
         if (shots) await page.screenshot({ path: join(shots, 'faction-join-desktop.png') });
         await page.click('[data-hs-act="fx-not-now"]');
@@ -204,7 +204,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (await promptOpen(page)) fails.push('FW-2 after Not now a reload asked again');
         if (!(await factionTab(page))) fails.push('FW-2 the Faction tab never drew');
         const t1 = await tabText(page);
-        if (!/^Side: none \|/.test(t1) || !/Choose a side/.test(t1) || !/Joining: open/.test(t1)) fails.push('FW-2 the neutral tab reads ' + t1.slice(0, 200));
+        if (!/^You have not chosen a side \|/.test(t1) || !/Choose a side/.test(t1) || !/You can choose one now\./.test(t1)) fails.push('FW-2 the neutral tab reads ' + t1.slice(0, 200));
         await page.click('[data-hs-act="fx-choose"]');
         if (!(await wait(page, () => document.querySelector('[data-hs-win="faction-join"] [data-side="first_flame"]')))) fails.push('FW-2 Choose a side opened no prompt');
         else {
@@ -215,7 +215,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(300);
           const asked = await asking();
           if (verbs(s).length) fails.push('FW-2 a Join press sent ' + verbs(s).map((c) => c.name) + ' before its Confirm');
-          if (asked !== 'Join the First Flame? | Side lock: 7 days from now | Swap cost: 10 h on the new side\'s grounds') fails.push('FW-2 the Join confirm reads ' + JSON.stringify(asked));
+          if (asked !== 'Join the First Flame? | You stay with them for at least 7 days. | After that, swapping takes 10 h of hunting on the other side\'s grounds.') fails.push('FW-2 the Join confirm reads ' + JSON.stringify(asked));
           await press(page, '[data-hs-act="fx-join-back"]', 'FW-2');
           await page.waitForTimeout(200);
           if (await asking() !== null || !(await page.isVisible('[data-hs-win="faction-join"] [data-side="first_flame"]'))) fails.push('FW-2 Back left the confirm up');
@@ -245,7 +245,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const { ctx, page, errors, s } = await open({ width: 1440, height: 900 }, { factions: section({ faction: 'first_flame', flame: 20 * H }) });
       await factionTab(page);
       let p = await pieces(page);
-      if (!p.flamebearer || p.flamebearer.press !== 'off' || p.flamebearer.small !== 'Unlocks at: 25 h First Flame standing') fails.push('FW-3 a piece short of standing reads ' + JSON.stringify(p.flamebearer));
+      if (!p.flamebearer || p.flamebearer.press !== 'off' || p.flamebearer.small !== 'It unlocks at 25 h of First Flame Standing.') fails.push('FW-3 a piece short of standing reads ' + JSON.stringify(p.flamebearer));
       if (!/First Flame \| Standing: 20 h/.test(await tabText(page))) fails.push('FW-3 the standing reads ' + (await tabText(page)).slice(0, 200));
       await page.click('[data-hs-act="fx-claim"][data-piece="flamebearer"]', { force: true }).catch(() => {});
       await page.waitForTimeout(300);

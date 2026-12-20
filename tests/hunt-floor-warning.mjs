@@ -24,7 +24,7 @@
 //       enter that still drops gear for it, new company and returning one, and that ground is never more than a gear tier past its band (27 F-1b); nothing said with no number; the
 //       summary's Next ground never less pay; the coach names the same grounds the list tags, one name an answer
 //   G2  no ground keeps a hall, pocket or Level for a party or a hero alone (forParty, soloFrom refused by the data); a party is read by its seats' levels;
-//       every ground reads "Players: 1 to N" (the size the server allows)
+//       every ground reads "Up to N players can hunt here together." (the size the server allows)
 //   G4  the Warrens keeps no Level for a hero alone (its soloFrom 45 retired)
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt floor warning - mutation proof"):
@@ -87,7 +87,7 @@ async function run(base) {
     'the list still carries who a ground is for: ' + JSON.stringify({ row: Object.keys(rows[0]), fitsGroup: 'fitsGroup' in HL, loneTop: 'loneTop' in HL, partyNote: 'partyNote' in HL, args: HL.recommendation.length }));
   const pg = rows.find((r) => r.hunt === 'millrace_sewer');
   /* NO GROUND IS SOLO OR PARTY TO THE PLAYER (Tyler 2026-11-08; a ruled contract change): a ground built tough reads like any other. */
-  ok('G1', !!pg && HL.heroWords(pg) === 'Players: 1 to ' + pg.heroes && HL.groupWords === undefined, 'a tough ground still labels who it is for: ' + (pg && HL.heroWords(pg)));
+  ok('G1', !!pg && HL.heroWords(pg) === 'Up to ' + pg.heroes + ' players can hunt here together.' && HL.groupWords === undefined, 'a tough ground still labels who it is for: ' + (pg && HL.heroWords(pg)));
   /* G2 NO HALL, POCKET OR LEVEL IS KEPT FOR A PARTY OR A HERO ALONE: the data refuses forParty and soloFrom (hunt-grounds.js validate), so no open ground
      carries either; the Sewer and the Warrens are on the road like any other; a party is read by its seats' levels. */
   const { HUNT_GROUNDS } = await import(pathToFileURL(join(base, 'src/data/hunt-grounds.js')).href + '?t=' + Math.random());
@@ -167,7 +167,7 @@ async function run(base) {
   ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
     && (HL.nextGroundFrom('mill_cellar', mute, rows) || {}).hunt === mute.row.hunt && HL.recommendation(400, rows, await paysFor(base, { level: 400 })).said === false, 'with no number it says ' + JSON.stringify(mute));
   /* ...and it names both its numbers over the list (12-targets 22.6), or nothing */
-  ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Recommended: Meadowbrook Thicket · Est. 38,000 Level XP/h · 10,000 gp/h each' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Recommended: Meadowbrook Thicket · Est. 38,000 Level XP/h · 10,000 gp/h'
+  ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Meadowbrook Thicket suits you best now: about 38,000 Level XP and 10,000 gp an hour each.' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Meadowbrook Thicket suits you best now: about 38,000 Level XP and 10,000 gp an hour.'
     && HL.adviceWords(four15, null, 4) === '' && HL.adviceWords(mute, { open: 0, xp: 1, gold: 1 }, 2) === '' && hwSrc.includes('adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size)') && hwSrc.includes('text(nowEl, said || leadWords('), 'the advice reads ' + JSON.stringify(HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4)));
   /* the road's own line (12-targets 22.9): past a band, the next that pays NEXT_BAND_PM of the best, and never one that pays less */
   const road = (glade) => HL.recommendation([20, 20], rows, { wickstead: 1000, meadowbrook_thicket: 900, mosslight_glade: glade }).row.hunt;
@@ -222,16 +222,16 @@ async function run(base) {
   const parties = [await tagged(1, 4), await tagged(11, 4), await tagged(17, 4)];
   ok('G6', parties[0] === 'mill_cellar:Recommended' && !/party/i.test(parties.join()), 'four friends read ' + parties.join(' | '));
   const war = rows.find((r) => r.hunt === 'coppercap_warrens');
-  ok('G2', !!war && HL.heroWords(war) === 'Players: 1 to 4', 'the Warrens card reads ' + JSON.stringify(war && HL.heroWords(war)));
+  ok('G2', !!war && HL.heroWords(war) === 'Up to 4 players can hunt here together.', 'the Warrens card reads ' + JSON.stringify(war && HL.heroWords(war)));
   ok('G2', rows.every((r) => !/party|one hero|solo/i.test(HL.heroWords(r))), 'a ground is labelled solo or party: ' + rows.map((r) => HL.heroWords(r)).join(' | '));
   const solo = rows.find((r) => r.groupFit !== 'party' && r.heroes > 1);
-  ok('G2', !!solo && /^Players: 1 to \d$/.test(HL.heroWords(solo)), 'a solo/both ground lost its offer: ' + (solo && HL.heroWords(solo)));
+  ok('G2', !!solo && /^Up to \d players can hunt here together\.$/.test(HL.heroWords(solo)), 'a solo/both ground lost its offer: ' + (solo && HL.heroWords(solo)));
   /* G3 (panel 2026-11-01): the words say what the server allows. It walks in PARTY.maxSize on every ground (hr_hunt_party_start has no
-     per-ground size), so no ground may name fewer: the Thicket read "up to 1 more" (now "Players: 1 to N") over its two start tiles, and 3 and 4 walked in. */
+     per-ground size), so no ground may name fewer: the Thicket read "up to 1 more" (now "Up to N players can hunt here together.") over its two start tiles, and 3 and 4 walked in. */
   const most = (await import(pathToFileURL(join(base, 'src/data/party.js')).href + '?t=' + Math.random())).PARTY.maxSize;
   for (const r of rows) {
     const said = HL.heroWords(r);
-    const named = Number((/^Players: 1 to (\d+)$/.exec(said) || [])[1]);
+    const named = Number((/^Up to (\d+) players can hunt here together\.$/.exec(said) || [])[1]);
     ok('G3', named === most, r.hunt + ' reads ' + JSON.stringify(said) + ', and the server walks in ' + most);
   }
   /* THE FIXTURE GROUND: since the Thicket gained four seats (Tyler 2026-11-02) no live ground has fewer start tiles than the party, so the rows above can't tell the party

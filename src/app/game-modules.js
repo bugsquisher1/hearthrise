@@ -152,7 +152,7 @@ export const GAME_MODULES = Object.freeze([
   'src/shell/launcher-menu.js', 'src/shell/launcher.js', 'src/shell/lazy-sheet.js', 'src/shell/live-events-view.js',
   'src/shell/loot-dispatch.js', 'src/shell/loot-for.js', 'src/shell/low-supply.js', 'src/shell/market-news.js',
   'src/shell/market-watch.js', 'src/shell/market-words.js', 'src/shell/menu-providers.js', 'src/shell/monster-facts.js',
-  'src/shell/needs-you.js', 'src/shell/needs-you/cannot-start.js', 'src/shell/needs-you/death.js',
+  'src/shell/more.js', 'src/shell/needs-you.js', 'src/shell/needs-you/cannot-start.js', 'src/shell/needs-you/death.js',
   'src/shell/needs-you/gear-choice.js', 'src/shell/needs-you/near-death.js', 'src/shell/needs-you/outgrown.js',
   'src/shell/needs-you/providers.js', 'src/shell/needs-you/recruits.js', 'src/shell/needs-you/under-level.js',
   'src/shell/next-buy.js', 'src/shell/offer-watch.js', 'src/shell/panel-alpha.js', 'src/shell/party-end-lines.js',

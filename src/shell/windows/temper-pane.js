@@ -92,7 +92,7 @@ function askWords(cs, r) {
 export function temperPaneHtml() {
   return '<div class="hw-temper" data-hs-find="temper" hidden>'
     + '<h3 class="hs-sub">' + esc(t('shop.temper_head')) + '</h3>'
-    + '<p class="hs-note">' + esc(t('shop.temper_note')) + '</p>'
+    + '<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note')) + '</p>'
     + '<ul class="hw-ledger hw-temper-list"></ul>'
     + '<p class="hh-empty hw-temper-none">' + esc(t('shop.temper_none')) + '</p>'
     + '<p class="hh-intent-msg hw-temper-msg" role="status" aria-live="polite"></p></div>';
@@ -122,6 +122,8 @@ export function patchTemperPane(root, ctx) {
   const none = box.querySelector('.hw-temper-none');
   text(none, v.opensAt && Number.isFinite(v.opensAt) ? t('shop.temper_opens', { level: v.opensAt }) : t('shop.temper_none'));
   cls(none, 'is-on', !v.rows.length);
+  /* before its Level the pane only says when it opens */
+  prop(box.querySelector('.hw-temper-what'), 'hidden', !v.rows.length);
   rows(box.querySelector('.hw-temper-list'), v.rows, {
     key: (r) => r.slot + ':' + r.item,
     build: (r) => element(ctx.doc, '<li class="hw-line hw-temper-row" data-slot="' + esc(r.slot) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.item) + '</span>'

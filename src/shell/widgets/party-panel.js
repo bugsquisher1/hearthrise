@@ -271,14 +271,15 @@ export function patchOff(b, why, pending) {
 }
 
 /** THE SEATS TO COME (lane/first-minute): a lone first hero's party shows the recruits the server will make (the recruits section,
-    recruit-sections.js) as dim rows, 'Recruit · Level 5', from the first hunt on; at that Level (the server's ready) they light and say
-    where they come from. The press is in All characters (recruits-pane.js): a lit row is a link there (`target`, ../goto.js; the designer's
+    recruit-sections.js) as ONE dim line, how many and at what Level, from the first hunt on (the declutter 2026-12-19: one line a seat said
+    the same thing three times); at that Level (the server's ready) it lights and says where they are. The press is in All characters (recruits-pane.js): the lit line is a link there (`target`, ../goto.js; the designer's
     2026-12-10 re-read: three lit rows a lone hero could not press), the end card's own door; a dim one is words. [] off a lone hero or with no offer. Pure. */
 export function recruitRows(cs, r) {
   const o = r && !r.inParty && r.members.length <= 1 ? recruitsOf(cs) : null;
   if (!o) return [];
-  return o.slots.map((slot) => ({ slot, ready: o.ready, words: o.ready ? t('party.recruit_ready') : t('party.recruit_at', { n: o.at }),
-    target: o.ready ? targetOf({ kind: 'recruits' }) : null }));
+  const count = o.slots.length;
+  return count ? [{ slot: o.slots[0], ready: o.ready, words: o.ready ? t('party.recruit_ready', { count }) : t('party.recruit_at', { count, n: o.at }),
+    target: o.ready ? targetOf({ kind: 'recruits' }) : null }] : [];
 }
 function patchRecruitRows(list, seats, doc) {
   prop(list, 'hidden', !seats.length);

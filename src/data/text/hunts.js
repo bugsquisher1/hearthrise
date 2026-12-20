@@ -88,7 +88,6 @@ export const HUNTS_TEXT = Object.freeze({
   best: 'Best: {rate}',
   best_none: 'No record yet (hunt {min}+ min)',
   best_line: 'Best {xp} Level XP/h',
-  best_line_none: 'No record yet',
 
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
@@ -101,7 +100,7 @@ export const HUNTS_TEXT = Object.freeze({
   fit_in: 'In range',
   /* a ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the server refuses it */
   fit_outgrown: 'Outgrown',
-  heroes_up_to: 'Players: 1 to {max}',
+  heroes_up_to: 'Up to {max} players can hunt here together.',
   heroes_one: 'Players: 1',
 
   /* THE WINDOW (src/shell/windows/hunts.js, hunt-detail.js): heads, the lead line, presses and answers. {ground} a hunt's name. */
@@ -135,7 +134,7 @@ export const HUNTS_TEXT = Object.freeze({
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
-  traits_line: 'Rare bonuses: {names}',
+  traits_line: 'Rare gear found here can carry one of these bonuses: {names}.',
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',
@@ -216,13 +215,18 @@ export const HUNTS_TEXT = Object.freeze({
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
-  depth_new: 'New ground · Starts at Depth 1',
+  depth_new: 'New ground, starts at Depth 1',
+  /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
+  depth_how: 'How Depth works',
+  depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
+  depth_how_pays: 'Each Depth has tougher monsters and pays more XP, gold and loot. A kill at Depth {of} pays about two to four times the XP of one at Depth 1.',
+  depth_how_low: 'A ground above your Level does not pay less XP a kill. You earn less there because you kill slower and stay shallower.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
   est_hour: 'Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
   est_steady: 'On Steady: Est. {xp} Level XP/h · {gold} gp/h{each} (before supplies)',
   est_each: ' each',
   /* the recommendation with both its numbers, over the list */
-  advice: 'Recommended: {ground} · Est. {xp} Level XP/h · {gold} gp/h{each}',
+  advice: '{ground} suits you best now: about {xp} Level XP and {gold} gp an hour{each}.',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

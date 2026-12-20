@@ -11,9 +11,8 @@ export const SLOTS = {
   no_answer: 'Brak odpowiedzi serwera. Kolejna próba…',
   still_loading: 'Wciąż się wczytuje. Serwer odpowiada powoli…',
   open_lost: 'Brak odpowiedzi serwera, kliknij Graj jeszcze raz',
-  play_one: 'Bohaterowie naraz: 1',
-  play_up_to: 'Bohaterowie naraz: do {most}',
+  play_full: 'Możesz grać naraz {count} [bohaterem|bohaterami|bohaterami]. Najpierw zamknij jednego.',
   play_recruit: 'Bohaterowie: {have} z {most} · Więcej zrekrutujesz na Poziomie {level}',
   play_recruit_now: 'Bohaterowie: {have} z {most} · Więcej zrekrutujesz w oknie Bohaterowie',
-  play_to_make: 'Bohaterowie naraz: do {most} · do stworzenia jeszcze {count}',
+  play_to_make: 'Jest miejsce na jeszcze {count} [bohatera|bohaterów|bohaterów]',
 };

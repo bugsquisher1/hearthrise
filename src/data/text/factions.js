@@ -21,19 +21,19 @@ export const FACTIONS_TEXT = Object.freeze({
 
   /* The join prompt. Its terms are labels, above the Join presses, in the order they happen (the faction QA 2026-11-19 #2, #7): the
      side lock starts the moment a hero joins, and a swap is hunting time on the new side's grounds. A Join press asks first. */
-  term_cost: 'Cost: free',
-  term_limits: 'Grounds and parties: open to both sides',
-  term_rewards: 'Standing unlocks: outfits',
-  term_lock: 'Side lock: {days} from joining',
-  term_swap: 'Swap cost: {time} on the new side\'s grounds',
+  term_cost: 'Joining is free.',
+  term_limits: 'Every ground and party stays open to you.',
+  term_rewards: 'Hunting for your side earns Standing, which unlocks outfits.',
+  term_lock: 'You stay with your side for at least {days}.',
+  term_swap: 'After that, swapping takes {time} of hunting on the other side\'s grounds.',
   join_press: 'Join the {side}',
   confirm_join: 'Join the {side}?',
-  confirm_lock: 'Side lock: {days} from now',
+  confirm_lock: 'You stay with them for at least {days}.',
   press_confirm: 'Confirm',
   press_back: 'Back',
   not_now: 'Not now',
   close: 'Close',
-  later: 'Pick later: Character → Faction (C)',
+  later: 'You can also pick later in Character → Faction (C).',
   busy_join: 'Joining…',
   joined: 'Joined the {side}',
 
@@ -46,14 +46,13 @@ export const FACTIONS_TEXT = Object.freeze({
   /* The Faction tab. */
   tab: 'Faction',
   side: 'Side: {side}',
-  side_none: 'Side: none',
-  neutral_locked: 'Unlocks after: Lord Krell',
-  neutral_open: 'Joining: open',
+  side_none: 'You have not chosen a side',
+  neutral_locked: 'You can choose one after you beat Lord Krell.',
+  neutral_open: 'You can choose one now.',
   press_choose: 'Choose a side',
   standing_head: 'Standing',
   standing: 'Standing: {time}',
-  standing_note: 'Earned on: your side\'s grounds',
-  standing_kept: 'Kept after a swap',
+  standing_note: 'Hunt on your side\'s grounds to earn Standing. You keep it if you swap sides.',
   swap_head: 'Swap',
   /* during a swap the hero is still on its side: its own grounds pay its standing, the new side's grounds pay swap time only (the
      board's 2026-11-14 Morrow Hills §6, hr_faction_credit; the faction QA 2026-11-19 #3) */
@@ -86,7 +85,7 @@ export const FACTIONS_TEXT = Object.freeze({
   piece_emberkeeper_lantern: '{harry}\'s Lantern',
   piece_emberkeeper_coal: 'Kept Coal',
   piece_unknown: 'Outfit piece',
-  piece_needs: 'Unlocks at: {time} {side} standing',
+  piece_needs: 'It unlocks at {time} of {side} Standing.',
   /* The Outfit tab's faction looks (the designer 2026-11-18): a locked outfit's or add-on's requirement, from the server's own number;
      the outfit's one card picks its add-on, each by a short name. */
   look_requires: 'Requires {side} standing: {time}',

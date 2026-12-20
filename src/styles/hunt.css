@@ -535,6 +535,9 @@ select.ca-token { field-sizing: content; }
    number column is as wide as its head and its longest cell, so no head or cell wraps (UI audit 2026-11-18: "1 Fire rune" on
    two lines beside an empty third of the window; phone-touch PH-1 and hunt-screen HS-7 measure it). A supply's columns:
    amount, gold, gold per point, carried; a spell's: mana, cooldown, rune. The detail grows a little in a wider host (Hunt prep). */
+/* an empty slot: the list alone, at the window's full width, until something is picked */
+.ca.is-unpicked :is(.ca-add, .ca-move, .ca-move-phone, .ca-detail) { display: none; }
+.ca.is-unpicked .ca-pick { grid-template-columns: minmax(0, 1fr); }
 .ca-pick { display: grid; grid-template-columns: minmax(0, 1fr) clamp(232px, 28%, 320px); gap: 16px; min-height: 0; }
 .ca-well { position: relative; max-height: 380px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-1); } /* opaque: the sticky heads and pin must hide the rows under them */
 .ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 88px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }

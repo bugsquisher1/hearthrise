@@ -621,17 +621,19 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!(await openTower(page))) { fails.push('TW-12 [' + at + '] the Tower window did not open'); continue; }
         await page.waitForTimeout(600);
         const f = await page.evaluate(() => {
-          const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), q = (e) => e.getBoundingClientRect(), bar = q(document.querySelector('.hb-bar')), v = q(body), foot = q(w.querySelector('.tt-climb-foot'));
+          const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), q = (e) => e.getBoundingClientRect(), bar = q(document.querySelector('.hb-bar')), v = q(body), gap = 0;
           const inView = (e, low) => { const r = q(e); return r.height > 0 && r.top >= v.top - 1 && r.bottom <= low + 1; };
           const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length);
-          return { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: inView(w.querySelector('.tt-go'), v.bottom), rules: shown('.tt-rules-box .tt-row').length,
-            under: shown('.tt-rules-box .tt-row').filter((e) => !inView(e, foot.top)).length + shown('.tt-before li, .hw-after-pick, .tt-start-pick').filter((e) => !inView(e, v.bottom)).length };
+          return { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: inView(w.querySelector('.tt-go'), v.bottom), rules: Array.from(w.querySelectorAll('.hs-more .tt-rules-box .tt-row')).filter((e) => !e.hidden).length,
+            closed: !w.querySelector('.tt-side .hs-more').open, under: shown('.tt-before li, .hw-after-pick, .tt-start-pick').filter((e) => !inView(e, v.bottom)).length };
         });
         if (!(f.bar > 0) || f.bottom > f.bar) fails.push('TW-12 [' + at + '] the window ends at ' + f.bottom + ', under the bar\'s top ' + f.bar);
         if (f.h < 460) fails.push('TW-12 [' + at + '] the window is cut to ' + f.h + ' px with the room above the bar empty');
         if (!f.go) fails.push('TW-12 [' + at + '] Enter is not whole in the window\'s view');
+        /* the climb's rules wait in Details, every one of them (Tyler 2026-12-19) */
+        if (!f.closed) fails.push('TW-12 [' + at + '] the Tower opens with its rules unfolded');
         if (!(f.rules > 3)) fails.push('TW-12 CONTROL [' + at + '] ' + f.rules + ' rules shown');
-        else if (vp.height === 900 && f.under) fails.push('TW-12 [' + at + '] ' + f.under + ' of the rules, the supplies and the plan wait under a scroll');
+        else if (vp.height === 900 && f.under) fails.push('TW-12 [' + at + '] ' + f.under + ' of the supplies and the plan wait under a scroll');
         const m = await marksOf(page, '[data-hs-win="tower"] .tt-climb-stage');
         if (m.ms.length !== 4) fails.push('TW-12 CONTROL [' + at + '] the stage holds ' + m.ms.length + ' markers');
         else if (m.lost.length) fails.push('TW-12 [' + at + '] a name is cut, off the stage or on another: ' + JSON.stringify(m.lost));

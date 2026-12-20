@@ -915,7 +915,7 @@ const ARMS = {
        The patch itself, on the elements it reads: the walk measures them in a browser */
     if (/hv-works-today|hv-works-msg/.test(X.WK.worksHtml())) out.push('the pane draws its own day\'s line or answer, in the flow');
     const footed = await footOf(X, await as(db, A, 'select public.hr_town_works_view(0)'));
-    if (footed.day !== 'Left today: ' + (CAP).toLocaleString('en-US') + ' gp, resets at midnight UTC') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
+    if (footed.day !== 'You can give ' + (CAP).toLocaleString('en-US') + ' gp more today.') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
     if (footed.said !== 'Minimum gift: 100 gp') out.push('the foot\'s answer reads ' + JSON.stringify(footed.said));
     /* A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (v0.2.97 gate: a 500 gp purse saw "Give 1,000 gp", "Give 5,000 gp" and "Give the 25,000 gp left
        today" live, and "Not enough gold." only after the press). The purse is the envelope's; the room is the server's; the last button gives the smaller. */
@@ -951,7 +951,7 @@ const ARMS = {
       if (X.WK.maxWords(w) !== 'Give the ' + (CAP - 2000).toLocaleString('en-US') + ' gp left today') out.push('the last button reads ' + X.WK.maxWords(w));
       if (X.WK.stageWords(w, row) !== `Staked out: 2,000 of ${gp(GOAL)} gp`) out.push('the stage line reads ' + X.WK.stageWords(w, row));
       if (X.WK.nextWords(w, row) !== `${gp(ST[1] - 2000)} gp more and it has its footings.`) out.push('the next line reads ' + X.WK.nextWords(w, row));
-      if (X.WK.todayWords(w) !== 'Left today: ' + (CAP - 2000).toLocaleString('en-US') + ' gp, resets at midnight UTC') out.push('today\'s line reads ' + X.WK.todayWords(w));
+      if (X.WK.todayWords(w) !== 'You can give ' + (CAP - 2000).toLocaleString('en-US') + ' gp more today.') out.push('today\'s line reads ' + X.WK.todayWords(w));
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));

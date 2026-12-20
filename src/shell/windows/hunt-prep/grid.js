@@ -55,12 +55,10 @@ export function patchGrid(root, ctx, sc, view, off) {
   const counts = new Map();
   for (const s of view ? view.slots : []) if (s && !s.empty && Number.isInteger(s.count)) counts.set(keyOf(s), s.count);
   const g = sc.drag && sc.drag.on ? sc.drag : null;
-  let filled = 0;
   for (const li of root.querySelectorAll('.hpb-grid .hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));
     const w = bar ? bar[i] : null;
     const key = keyOf(w);
-    if (w) filled++;
     if (li.getAttribute('data-item') !== key) {
       attr(li, 'data-item', key);
       keyedChild(li.querySelector('.hb-slot-ico'), key, () => element(ctx.doc, actionIconHtml(ctx.glyphs, w.action)));
@@ -75,7 +73,6 @@ export function patchGrid(root, ctx, sc, view, off) {
     attr(li, 'aria-label', w ? t('prep.slot_filled', { n: i + 1, name: actionName(w.action) }) + ' ' + whenWords(w) : t('prep.slot_empty', { n: i + 1 }));
     attr(li, 'title', w ? actionName(w.action) + ' · ' + whenWords(w, conditionTip) : null);
   }
-  text(root.querySelector('.hpb-barcount'), bar ? t('prep.bar_count', { n: filled, max: SLOTS }) : '');
 }
 
 /* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Save, Empty slot, Move up and Move down write to the copy and send nothing. */

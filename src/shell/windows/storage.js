@@ -69,6 +69,7 @@ import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { keylessOn } from '../key-words.js';
+import { moreHtml } from '../more.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }); SCRATCH.set(cs, s); } return s; };
@@ -84,10 +85,7 @@ export function renderStorage(ctx) {
   const g = ctx.glyphs;
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
-    + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label>'
-    /* what a plain press moves: one, or the stack (a thumb has no Shift). Its options say it whole: a phone's row hides the labels */
-    + '<label class="hw-sort hw-store-press"><span>' + t('bag.store_press') + '</span><select class="hh-select" data-hs-act="press-moves" aria-label="' + t('bag.store_press') + '">'
-    + '<option value="one">' + t('bag.store_press_one') + '</option><option value="all">' + t('bag.store_press_all') + '</option></select></label></div>'
+    + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
     + kindRowHtml('cat')
     + '<p class="hs-note hw-store-note"></p>'
     /* the two containers: their heads on one line, their wells on the next (windows.css lays them out; a phone stacks them, the bag first).
@@ -97,11 +95,16 @@ export function renderStorage(ctx) {
     + '<h3 class="hw-ledger-head is-on hw-store-baghead">' + t('bag.store_in_bag') + ' <small class="hw-store-n" data-n="bag"></small></h3>'
     + '<div class="hw-store-bank hw-store-well" data-well="bank"><p class="hh-empty hw-store-none" data-none="bank"></p><ul class="hw-pockets" data-side="bank" role="listbox" aria-label="' + t('bag.store_in_storage') + '"></ul></div>'
     + '<div class="hw-store-bag hw-store-well" data-well="bag"><p class="hh-empty hw-store-none" data-none="bag"></p><ul class="hw-pockets" data-side="bag" role="listbox" aria-label="' + t('bag.store_in_bag') + '"></ul></div>'
-    + '<p class="hs-note hw-store-room"></p>'
-    /* Expand: the bag's next rung, at the server's price (hr_bag_expand_view); one unlock_buy naming the offer and the gold shown (another price refuses). */
-    + '<div class="hw-tools hw-store-grow"><button type="button" class="hh-tool" data-hs-act="expand"></button><p class="hw-why"></p></div>'
     + '<div class="hw-tools hw-store-do"><button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><button type="button" class="hh-tool" data-hs-act="plan-where" hidden>' + t('bag.store_plan_open') + '</button><p class="hw-why"></p><p class="hw-why hw-store-plan-what"></p><p class="hw-why hw-store-mats-why"></p></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><p class="hw-why"></p><p class="hw-why hw-store-mats-why"></p></div>'
+    /* DETAILS (../more.js): how a press moves a stack and what it moves (a thumb has no Shift), what a loot plan is, and how each container grows.
+       Expand is the bag's next rung, at the server's price (hr_bag_expand_view); one unlock_buy naming the offer and the gold shown (another price refuses). */
+    + moreHtml('<p class="hs-note hw-store-help"></p>'
+      + '<label class="hw-sort hw-store-press"><span>' + t('bag.store_press') + '</span><select class="hh-select" data-hs-act="press-moves" aria-label="' + t('bag.store_press') + '">'
+      + '<option value="one">' + t('bag.store_press_one') + '</option><option value="all">' + t('bag.store_press_all') + '</option></select></label>'
+      + '<p class="hs-note hw-store-plan-what"></p><button type="button" class="hh-tool is-link" data-hs-act="plan-where" hidden>' + t('bag.store_plan_open') + '</button>'
+      + '<p class="hs-note hw-store-room"></p>'
+      + '<div class="hw-tools hw-store-grow"><button type="button" class="hh-tool" data-hs-act="expand"></button><p class="hw-why"></p></div>', 'hw-store-more')
     /* The press's answer: "Putting it away…", then the result or the refusal. At the foot, it stands in view however the window is scrolled
        (windows.css, sticky), and its coming moves no stack from under the hand. Above the grids, a bag scrolled into reach left it out of sight, and a
        press read as nothing at all (Andy 10-26, a refused 12k-arrow press; 11-02, 14 presses in 25 s). */
@@ -221,7 +224,8 @@ renderStorage.patch = function patchStorage(body, ctx) {
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
   patchKinds(root, prefs.cat);
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
-    : !bank ? t('bag.store_reading') : (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
+    : !bank ? t('bag.store_reading') : '');
+  text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
   const depot = depotOf(cs);
   const phone = !!(ctx.isPhone && ctx.isPhone());
   patchSide(root, ctx, 'bank', bank || [], view(bank || [], Object.assign({ seen: marks || residueOf(cs).storeSeen || {} }, o)), off, depot, null,
@@ -237,6 +241,9 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const gWhy = expandBlock(grow, goldOf(cs));
   const gb = root.querySelector('[data-hs-act="expand"]');
   text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand'));
+  /* a full bag's next step is Expand, so Details opens on it, once (the end card's Expand bag lands here) */
+  const more = root.querySelector('.hw-store-more');
+  if (bag && grow && grow.next && bag.length >= grow.cap && !more.hasAttribute('data-full')) { attr(more, 'data-full', ''); more.open = true; }
   prop(gb, 'disabled', sc.pending || !!gWhy);
   attr(gb, 'title', gWhy || t('bag.store_expand_tip', { n: whole(grow.next.adds) }));
   text(root.querySelector('.hw-store-grow .hw-why'), gWhy);
@@ -247,7 +254,9 @@ renderStorage.patch = function patchStorage(body, ctx) {
   attr(db, 'title', dWhy || t('bag.store_dispatch_tip'));
   /* no plan set: what a plan is and where one is set, and the press that goes there */
   const unplanned = !away && dWhy === t('shop.dispatch_none_set');
-  text(root.querySelector('.hw-store-do .hw-why'), away ? '' : dWhy);
+  /* no plan yet: no dead press; Details says what a plan is */
+  prop(db, 'hidden', unplanned);
+  text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);
   text(root.querySelector('.hw-store-plan-what'), unplanned ? t('bag.store_plan_what') : '');
   prop(root.querySelector('[data-hs-act="plan-where"]'), 'hidden', !unplanned);
   /* Deposit all materials: the bag's Material stacks that fit, counted on the press, and no press with none; what does not fit is said under it.

@@ -447,6 +447,12 @@
 .hw-fit-need { font-size: var(--t-micro); color: var(--red); }
 .hw-fit-from { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-fit-need:empty, .hw-fit-from:empty { display: none; }
+/* the slot's bag list (doll.js fitGroups): a loss every swap makes, said once over it; a row whose press is off reads quieter, its reason first */
+.hw-fits-shared { margin: 6px 0 2px; font-size: var(--t-micro); color: var(--red); }
+.hw-fits-shared:empty { display: none; }
+.hw-fit.is-off .hw-fit-name > b, .hw-fit.is-off .hw-fit-delta, .hw-fit.is-off .hw-ico { opacity: .6; }
+.hw-fits-more { margin: 6px 0 0; }
+.hw-fits-more[hidden] { display: none; }
 /* the slot's imbuement (inventory/imbue-line.js): what it wears on one line under the piece, then each one held in the fits' own shape */
 .hw-imb { display: none; margin: 2px 0 4px; }
 .hw-imb.is-on { display: block; }

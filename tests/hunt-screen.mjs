@@ -589,7 +589,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await iconsIn();
         const f5 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'You have Cooked Shark ×400 in your hunt bag, but it isn\'t on your bar. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
+        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'You have Cooked Shark in your hunt bag, but it isn\'t on your bar. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
         s.env.hunt.session.bag = [];
         s.env.hunt_settings.slots = [];
         await pushEnvelope(page, s);

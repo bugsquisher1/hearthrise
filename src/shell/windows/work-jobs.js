@@ -224,14 +224,16 @@ function rowHtml(g, r, open = false) {
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv"></small></span>'
     + aboutHtml(r.trade)
-    + '<small class="hw-job-inputs"></small><small class="hw-job-one"></small><small class="hw-job-quote hw-work-why"></small>'
+    + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small>'
     + '<button type="button" class="hh-tool hw-job-fetch" data-hs-act="tjob-fetch" hidden></button></span>'
     + spansHtml(r.id)
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
     + '" aria-label="' + esc(amountWords(r.id)) + '" title="' + esc(amountWords(r.id)) + '"><small class="hw-job-unit">' + esc(unitWords(r.id)) + '</small></span>'
-    + '<button type="button" class="hh-tool is-primary hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>' + whyHtml(open) + '</div>';
+    + '<button type="button" class="hh-tool is-primary hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>'
+    /* the line under Start: what a Start costs (the hero can't hunt), or while a job runs why it is off (Tyler 2026-12-20: it was printed over Start) */
+    + '<small class="hw-job-one"></small>' + whyHtml(open) + '</div>';
 }
 
 /** WHAT THE AMOUNT COUNTS: a kit's batches (each lands perTryOf goods), any other row's times (one try a time, a miss makes nothing): the box's
@@ -380,7 +382,7 @@ function patchRow(cs, li, r, sc, v) {
   }
   patchSpans(li, q, s.picked ? s.picked.count : null, !!v.job || !!v.why, !!sc.pending);
   /* while a job runs the quote is unsaid and its room kept, so no row moves under the press: that room says why Start is off */
-  text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : '');
+  text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : v.hold || '');
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');
   const holder = holderOf(v.peers, cs, short);
@@ -460,7 +462,10 @@ export function patchJobsPane(root, ctx, sc) {
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
-  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || jobHoldWords(cs));
+  v.hold = v.why || v.offWhy ? '' : jobHoldWords(cs);
+  text(pane.querySelector('.hw-jobs-why'), v.why || v.offWhy || v.hold);
+  /* the hold alone is the card's line under Start on a desktop; a sheet keeps it over the rows (work.css) */
+  cls(pane.querySelector('.hw-jobs-why'), 'is-hold', !!v.hold);
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

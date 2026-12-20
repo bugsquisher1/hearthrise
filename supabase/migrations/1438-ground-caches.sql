@@ -40,7 +40,7 @@
 --   cache_piece.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
--- LOCK ORDER: the hero (hr_hunt_lock) -> the account's cache day row -> hr_apply (the purse). The key: hr_intent_replay before the gate and
+-- LOCK ORDER: the hero (hr_hunt_lock) -> the account's cache day row -> hr_apply (the purse). The key: hr_cache_replayed before each verb's rate gate and
 --   again under the hero's lock (hr_cache_enter, the three verbs' one door); hr_apply claims it on the verb name. The offer, the pieces, the
 --   day's count and the purse are ONE subtransaction: a refused payment takes the draw back and its answer never names it, so a press that
 --   cannot pay never shows what it would have drawn.
@@ -185,27 +185,32 @@ begin
   return greatest(0, coalesce(v_max, 0) - v_done);
 end $fn$;
 
+create or replace function public.hr_cache_replayed(p_verb text, p_user uuid, p_slot int, p_idem uuid, p_key text)
+returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
+declare v_r jsonb;
+begin
+  -- GROUND-CACHES (1438-ground-caches.sql §2): a decided key's answer (the envelope and the standing offer, nothing moved, or its refusal),
+  -- or null for a new key. Asked before the rate gate and again under the hero's lock (hr_cache_enter).
+  v_r := public.hr_intent_replay(p_user, p_slot, p_idem, p_key);
+  if v_r is null then return null; end if;
+  if coalesce(v_r->>'ok', 'false') = 'true' then
+    return public.hr_state_of(p_user, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(p_user, p_slot)); end if;
+  return public.hr_note_rejection(p_verb, p_slot, v_r || jsonb_build_object('replayed', true));
+end $fn$;
+
 create or replace function public.hr_cache_enter(p_verb text, p_user uuid, p_slot int, p_idem uuid, p_key text)
 returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_r jsonb;
 begin
-  -- GROUND-CACHES (1438-ground-caches.sql §2): THE DOOR OF THE THREE PRESSES: null once the hero is LOCKED, in town and the key is new; else
-  -- the answer to give: a replay (the envelope and the standing offer, nothing moved) or a refusal.
-  for v_pass in 1 .. 2 loop
-    v_r := public.hr_intent_replay(p_user, p_slot, p_idem, p_key);
-    if v_r is not null then
-      if coalesce(v_r->>'ok', 'false') = 'true' then
-        return public.hr_state_of(p_user, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(p_user, p_slot)); end if;
-      return public.hr_note_rejection(p_verb, p_slot, v_r || jsonb_build_object('replayed', true));
-    end if;
-    exit when v_pass = 2;
-    -- an unpaid town window is priced at the bag that existed during it (2026-09-28-settle-before-mutate.sql)
-    v_r := public.hr_settle_first_noted(p_verb, p_user, p_slot);
-    if v_r is not null then return v_r; end if;
-    if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-    -- the second pass: a second press of one key that waited on this lock answers the first one's decision
-    perform public.hr_hunt_lock(p_user, p_slot);
-  end loop;
+  -- GROUND-CACHES (1438-ground-caches.sql §2): THE DOOR OF THE THREE PRESSES, past the verb's own rate gate: null once the hero is LOCKED,
+  -- in town and the key is new; else the answer to give.
+  -- an unpaid town window is priced at the bag that existed during it (2026-09-28-settle-before-mutate.sql)
+  v_r := public.hr_settle_first_noted(p_verb, p_user, p_slot);
+  if v_r is not null then return v_r; end if;
+  perform public.hr_hunt_lock(p_user, p_slot);
+  -- a second press of one key that waited on this lock answers the first one's decision
+  v_r := public.hr_cache_replayed(p_verb, p_user, p_slot, p_idem, p_key);
+  if v_r is not null then return v_r; end if;
   if not exists (select 1 from public.player_state where user_id = p_user and slot = p_slot) then
     return public.hr_note_rejection(p_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
   -- THE LEVER RULE (1130-lever-sweep.sql): a hero with a hunt open has its bag in the hunt
@@ -216,7 +221,7 @@ do $mig$
 declare v_sig text;
 begin
   foreach v_sig in array array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
-                               'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)'] loop
+                               'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)', 'public.hr_cache_replayed(text,uuid,integer,uuid,text)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
   end loop;
 end $mig$;
@@ -253,6 +258,9 @@ begin
   if p_item is null or p_item !~ '^[a-z0-9_]{1,64}$' then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   if p_fee is null or p_fee < 0 or p_fee > 1000000000000 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
   v_key := 'cache_open:' || p_item;
+  v_r := public.hr_cache_replayed(c_verb, v_uid, p_slot, p_idem, v_key);
+  if v_r is not null then return v_r; end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_cache_enter(c_verb, v_uid, p_slot, p_idem, v_key);
   if v_r is not null then return v_r; end if;
   select g.fee into v_fee from public.hr_cache_grounds g where g.item_id = p_item;
@@ -264,12 +272,11 @@ begin
   -- THE FEE IS THE SERVER'S: what the player saw is compared and never used
   if v_fee is distinct from p_fee then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee, 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
-  if public.hr_cache_day_left(v_uid) < 1 then
-    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'cache_day_cap')); end if;
   v_offers := public.hr_cache_draw(v_uid, p_slot, p_item);
   if v_offers is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'unknown_cache')); end if;
-  /* ALL OR NOTHING: the offer and the day's count, then the cache and the fee through hr_apply. A refused payment takes the draw back, unnamed. */
+  /* ALL OR NOTHING: the day's count, the offer, then the cache and the fee through hr_apply. A refusal takes all of it back, the draw unnamed. */
   begin
+    if public.hr_cache_day_left(v_uid) < 1 then raise exception using errcode = 'HRC04', message = 'cache_open: the day is spent'; end if;
     insert into public.cache_offers (user_id, slot, id, item_id, offers) values (v_uid, p_slot, v_id, p_item, v_offers);
     update public.cache_days set opened = opened + 1 where user_id = v_uid;
     v_a := public.hr_apply(v_uid, p_slot, (select s.version from public.player_state s where s.user_id = v_uid and s.slot = p_slot), p_idem, jsonb_build_object(
@@ -281,6 +288,7 @@ begin
   exception
     when sqlstate 'HRC01' then return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false));
     when sqlstate 'HRC02' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(v_uid, p_slot));
+    when sqlstate 'HRC04' then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'cache_day_cap'));
   end;
   return v_a || jsonb_build_object('cache', public.hr_cache_quote_of(v_uid, p_slot));
 end $fn$;
@@ -298,6 +306,9 @@ begin
   if p_idem is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
   if p_offer is null or p_n is null or p_n < 0 or p_n > 7 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   v_key := 'cache_pick:' || p_offer || ':' || p_n;
+  v_r := public.hr_cache_replayed(c_verb, v_uid, p_slot, p_idem, v_key);
+  if v_r is not null then return v_r; end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_cache_enter(c_verb, v_uid, p_slot, p_idem, v_key);
   if v_r is not null then return v_r; end if;
   select * into v_o from public.cache_offers o where o.user_id = v_uid and o.slot = p_slot and o.id = p_offer for update;
@@ -338,6 +349,9 @@ begin
   if p_item is null or p_item !~ '^[a-z0-9_]{1,64}$' then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   if p_fee is null or p_fee < 0 or p_fee > 1000000000000 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
   v_key := 'cache_open_many:' || p_item;
+  v_r := public.hr_cache_replayed(c_verb, v_uid, p_slot, p_idem, v_key);
+  if v_r is not null then return v_r; end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_cache_enter(c_verb, v_uid, p_slot, p_idem, v_key);
   if v_r is not null then return v_r; end if;
   select g.fee into v_fee from public.hr_cache_grounds g where g.item_id = p_item;
@@ -352,9 +366,9 @@ begin
   -- EVERY FEE IS PAID FROM WHAT THE PURSE HOLDS NOW, never from what a cache might pay
   v_n := least(v_have, public.hr_purse_of(v_uid) / v_fee, (select t.press_max from public.hr_cache_terms t where t.id))::int;
   if coalesce(v_n, 0) < 1 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'insufficient_gold')); end if;
-  v_n := least(v_n, public.hr_cache_day_left(v_uid));
-  if v_n < 1 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'cache_day_cap')); end if;
   begin
+    v_n := least(v_n, public.hr_cache_day_left(v_uid));
+    if v_n < 1 then raise exception using errcode = 'HRC04', message = 'cache_open_many: the day is spent'; end if;
     for i in 1 .. v_n loop
       v_offers := public.hr_cache_draw(v_uid, p_slot, p_item);
       select x.o into v_one from jsonb_array_elements(v_offers) x(o) left join public.hr_cache_plans p on p.plan = v_rule.loot_rule and p.kind = x.o->>'kind'
@@ -377,6 +391,7 @@ begin
   exception
     when sqlstate 'HRC01' then return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false));
     when sqlstate 'HRC02' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(v_uid, p_slot));
+    when sqlstate 'HRC04' then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'cache_day_cap'));
   end;
   return v_a || jsonb_build_object('cache', public.hr_cache_quote_of(v_uid, p_slot),
     'opened', jsonb_build_object('item', p_item, 'n', v_n, 'fee', v_n * v_fee, 'items', v_items, 'coin', v_coin, 'pieces', v_pieces, 'left', v_have - v_n));
@@ -556,10 +571,10 @@ begin
       if coalesce(v->>'ok', 'false') <> 'true' or v->'took' is distinct from v_one or v->'cache'->>'offer' is not null then raise exception 'VERIFY(c): picking % answered %', v_one, v->>'error'; end if;
       if public.hr_cache_pick(0, v_id, 0, v_k)->>'replayed' is distinct from 'true' or public.hr_cache_pick(0, v_id, 0, gen_random_uuid())->>'error' is distinct from 'no_offer' then
         raise exception 'VERIFY(c): a closed offer was picked again'; end if;
-      if public.hr_purse_of(v_u) - v_g <> case when v_one->>'kind' = 'coin' then v_coin else 0 end then raise exception 'VERIFY(c): picking % moved the purse otherwise', v_one; end if;
+      if public.hr_purse_of(v_u) - v_g <> (case when v_one->>'kind' = 'coin' then v_coin else 0 end) then raise exception 'VERIFY(c): picking % moved the purse otherwise', v_one; end if;
       if v_one ? 'item' and (select sum(i.qty) from public.player_inventory i where i.user_id = v_u and i.slot = 0 and i.item_id = v_one->>'item') <> v_n + (v_one->>'qty')::int then
         raise exception 'VERIFY(c): picking % landed otherwise', v_one; end if;
-      if (select count(*) from public.trait_pieces p where p.user_id = v_u) <> case when v_one->>'kind' = 'trait' then 1 else 0 end then raise exception 'VERIFY(c): % left the wrong pieces', v_one; end if;
+      if (select count(*) from public.trait_pieces p where p.user_id = v_u) <> (case when v_one->>'kind' = 'trait' then 1 else 0 end) then raise exception 'VERIFY(c): % left the wrong pieces', v_one; end if;
     end loop;
     select * into v_row from public.trait_pieces p where p.user_id = v_u;
     if v_row.base <> v_trait->>'base' or v_row.traits <> jsonb_build_array(jsonb_build_object('id', v_trait->>'trait', 'rank', 1)) or v_row.rarity <> 'rare' or v_row.escrow is not null then
@@ -592,7 +607,7 @@ begin
   if exists (select 1 from unnest(array['anon', 'service_role']) g(r), unnest(array['public.hr_cache_quote(integer)', 'public.hr_cache_open(integer,text,bigint,uuid)',
        'public.hr_cache_pick(integer,uuid,integer,uuid)', 'public.hr_cache_open_many(integer,text,bigint,uuid)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
      or exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
-       'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
+       'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)', 'public.hr_cache_replayed(text,uuid,integer,uuid,text)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
      or has_table_privilege('authenticated', 'public.cache_offers', 'select') or has_table_privilege('authenticated', 'public.cache_days', 'select') then
     raise exception 'VERIFY(e): a verb, a helper or a table is reachable by the wrong role'; end if;
   if (select count(*) from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_cache_quote', 'hr_cache_open', 'hr_cache_pick', 'hr_cache_open_many')) <> 4 then

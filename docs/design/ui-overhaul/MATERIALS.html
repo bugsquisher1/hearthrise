@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork materials</title>
+<link rel="stylesheet" href="materials.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased}
+.world{position:absolute;inset:0;background:url(img/bg-party.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background:url(img/bg-party-2560.png) 0 0/2560px 1440px}}
+.board{position:absolute;inset:calc(4*var(--ap)) calc(6*var(--ap));display:grid;grid-template-columns:29fr 35fr 36fr;gap:calc(6*var(--ap))}
+.col{display:flex;flex-direction:column;gap:calc(10*var(--ap));min-height:0}
+.win{padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(4*var(--ap))}
+.whead{display:flex;align-items:baseline;gap:12px;padding-bottom:calc(3*var(--ap))}
+.whead .x{margin-left:auto}
+.row{display:flex;align-items:center;gap:calc(6*var(--ap))}
+.spec{display:grid;grid-template-columns:calc(62*var(--ap)) 1fr;gap:calc(4*var(--ap)) calc(7*var(--ap));align-items:center;margin-top:calc(4*var(--ap))}
+.spec .what{display:flex;flex-direction:column;gap:2px}
+.mini-frame{width:calc(62*var(--ap));height:calc(36*var(--ap))}
+.brass{display:flex;align-items:center;gap:calc(5*var(--ap))}
+.brass .cap1{width:calc(16*var(--ap));height:calc(16*var(--ap));background:url(img/m-cap-tl.png) 0 0/100% 100%}
+.brass .clip1{width:calc(12*var(--ap));height:calc(12*var(--ap));background:url(img/m-clip-tr.png) 0 0/100% 100%}
+.sheet{width:calc(62*var(--ap));height:calc(36*var(--ap));margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:calc(3*var(--ap));align-items:center}
+.lbl{display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--ap))}
+.grid-b{display:grid;grid-template-columns:repeat(5,auto);gap:calc(4*var(--ap)) calc(5*var(--ap));align-items:center;justify-content:start}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:calc(3*var(--ap)) calc(6*var(--ap));align-items:center}
+.ts{display:grid;grid-template-columns:auto 1fr;gap:calc(3*var(--ap)) calc(7*var(--ap));align-items:baseline}
+.ts .k{text-align:right;white-space:nowrap}
+.ts .k small{display:block;font:500 var(--t-meta)/1.2 var(--sans);letter-spacing:0;color:var(--stone3);text-transform:none}
+.find{display:flex;gap:calc(6*var(--ap));align-items:center}
+.logl{display:grid;grid-template-columns:auto 1fr;gap:calc(1*var(--ap)) calc(6*var(--ap));align-items:baseline}
+.foot{display:flex;align-items:center;gap:calc(6*var(--ap));margin-top:calc(5*var(--ap))}
+.foot .sp{flex:1}
+.stack{display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.cap-demo{position:relative;width:calc(46*var(--ap));height:calc(34*var(--ap))}
+</style></head>
+<body>
+<div class="world"></div>
+<div class="board">
+
+  <!-- column 1: the five materials at real size -->
+  <div class="col">
+    <section class="m-window m-steel-frame win">
+      <div class="whead"><h2 class="t-title">Materials</h2><span class="t-meta">one light, from the top left</span></div>
+      <div class="m-rule"></div>
+
+      <div class="spec">
+        <div class="m-steel-frame mini-frame m-window"></div>
+        <div class="what"><span class="t-section">Forged steel</span><span class="t-meta">Every window's outer frame. Hammered, welded at the corners.</span></div>
+
+        <div class="m-charcoal" style="height:calc(36*var(--ap));display:grid;place-items:center;padding:0 calc(4*var(--ap))"><div class="m-input" style="width:100%"><span class="ph">Search</span><i class="caret"></i></div></div>
+        <div class="what"><span class="t-section">Recessed iron</span><span class="t-meta">Wells, sockets, fields and tracks, cut into the surface.</span></div>
+
+        <div class="brass"><div class="m-steel-frame m-window" style="width:calc(22*var(--ap));height:calc(22*var(--ap));position:relative;margin:calc(1*var(--ap))"><i class="m-cap tl"></i></div><div class="m-medallion">7</div><div class="clip1"></div></div>
+        <div class="what"><span class="t-section">Aged brass</span><span class="t-meta">Fittings only: caps, clips, the Level medallion, the primary.</span></div>
+
+        <div class="m-window m-steel-plate" style="height:calc(36*var(--ap))"></div>
+        <div class="what"><span class="t-section">Charcoal</span><span class="t-meta">The body of windows and plates. Charred board, never flat black.</span></div>
+
+        <div class="m-parchment sheet"></div>
+        <div class="what"><span class="t-section">Parchment</span><span class="t-meta">Records only. A deckled sheet, pinned or set in iron.</span></div>
+      </div>
+
+      <div class="t-section" style="margin-top:calc(5*var(--ap))">Sockets by rarity</div>
+      <div class="chips" style="margin-top:calc(3*var(--ap));gap:calc(4*var(--ap))">
+        <div class="lbl"><div class="m-socket"><img src="../../../assets/icons-bundle/pixel/items/wolf_pelt.png"><span class="n">40</span></div><span class="t-label">Common</span></div>
+        <div class="lbl"><div class="m-socket r-uncommon"><img src="../../../assets/icons-bundle/pixel/items/leather_boots.png"></div><span class="t-label">Uncommon</span></div>
+        <div class="lbl"><div class="m-socket r-rare"><img src="../../../assets/icons-bundle/pixel/items/dawnlit_mantle.png"></div><span class="t-label">Rare</span></div>
+        <div class="lbl"><div class="m-socket r-legendary"><img src="../../../assets/icons-bundle/pixel/items/dawn_sword.png"></div><span class="t-label">Legendary</span></div>
+      </div>
+      <div class="chips" style="margin-top:calc(3*var(--ap));gap:calc(4*var(--ap))">
+        <div class="lbl"><div class="m-socket r-mythic"><img src="../../../assets/icons-bundle/pixel/items/cobalt_sword_true.png"></div><span class="t-label">Mythic</span></div>
+        <div class="lbl"><div class="m-socket r-unique"><img src="../../../assets/icons-bundle/pixel/items/crown_shard.png"></div><span class="t-label">Unique</span></div>
+        <div class="lbl"><div class="m-socket is-sel"><img src="../../../assets/icons-bundle/pixel/items/oak_staff.png"></div><span class="t-label">Selected</span></div>
+        <div class="lbl"><div class="m-socket"></div><span class="t-label">Empty</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- column 2: transitions and controls -->
+  <div class="col">
+    <section class="m-window m-steel-frame win">
+      <i class="m-cap tl"></i><i class="m-cap tr"></i><i class="m-cap bl"></i><i class="m-cap br"></i>
+      <div class="whead"><h2 class="t-title">Transitions</h2><span class="t-meta">steel, charcoal, iron, item</span></div>
+      <div class="m-rule"></div>
+      <div class="t-label" style="margin:calc(4*var(--ap)) 0 calc(2*var(--ap))">The bag, 31 of 40 spaces</div>
+      <div class="m-iron-well" style="padding:calc(2*var(--ap));display:flex;gap:calc(1*var(--ap));flex-wrap:wrap">
+        <div class="m-socket r-rare"><img src="../../../assets/icons-bundle/pixel/items/dawnlit_mantle.png"></div>
+        <div class="m-socket is-sel"><img src="../../../assets/icons-bundle/pixel/items/oak_staff.png"></div>
+        <div class="m-socket r-uncommon"><img src="../../../assets/icons-bundle/pixel/items/leather_boots.png"></div>
+        <div class="m-socket"><img src="../../../assets/icons-bundle/pixel/supplies/salted_trout.png"><span class="n">31</span></div>
+        <div class="m-socket"><img src="../../../assets/icons-bundle/pixel/supplies/thin_turnip_juice.png"><span class="n">18</span></div>
+        <div class="m-socket"><img src="../../../assets/icons-bundle/pixel/items/grayjaw_whisker.png"><span class="n">22</span></div>
+        <div class="m-socket"><img src="../../../assets/icons-bundle/pixel/items/wolf_pelt.png"><span class="n">40</span></div>
+      </div>
+      <div class="t-meta" style="margin-top:calc(3*var(--ap))">Brass caps mark a window you must answer. Plain steel corners for the rest.</div>
+    </section>
+
+    <section class="m-window m-steel-frame win">
+      <div class="whead"><h2 class="t-title">Controls</h2></div>
+      <div class="m-rule"></div>
+      <div class="grid-b" style="margin-top:calc(5*var(--ap))">
+        <button class="m-btn primary">Hunt again</button>
+        <button class="m-btn primary is-hover">Hover</button>
+        <button class="m-btn primary is-down">Pressed</button>
+        <button class="m-btn primary is-off" disabled>Not yet</button>
+        <button class="m-btn primary is-focus">Focus</button>
+        <button class="m-btn">Equip</button>
+        <button class="m-btn is-hover">Hover</button>
+        <button class="m-btn is-down">Pressed</button>
+        <button class="m-btn is-off" disabled>Not yet</button>
+        <button class="m-btn is-focus">Focus</button>
+      </div>
+      <div class="t-section" style="margin:calc(5*var(--ap)) 0 calc(3*var(--ap))">Bars</div>
+      <div class="bars">
+        <span class="t-label">Health</span><div class="m-bar big"><i class="hp" style="width:62%"></i><span class="t">195 / 314</span></div>
+        <span class="t-label">Mana</span><div class="m-bar"><i class="mp" style="width:81%"></i></div>
+        <span class="t-label">Level XP</span><div class="m-bar"><i class="xp" style="width:44%"></i></div>
+        <span class="t-label">Stamina</span><div class="m-bar"><i class="st" style="width:70%"></i></div>
+      </div>
+    </section>
+    <section class="m-window m-steel-plate" style="padding:calc(3*var(--ap)) calc(5*var(--ap))">
+      <div class="row" style="gap:calc(5*var(--ap))">
+        <div class="m-medallion">7</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:calc(2*var(--ap))">
+          <div class="row" style="gap:10px;align-items:baseline"><span class="t-row"><b>Maela</b></span><span class="t-label">Healer</span><span class="t-meta" style="margin-left:auto">4 trout, 6 juice</span></div>
+          <div class="m-bar"><i class="hp" style="width:88%"></i><span class="t">276 / 314</span></div>
+          <div class="m-bar thin"><i class="mp" style="width:55%"></i></div>
+        </div>
+      </div>
+    </section>
+    <section class="m-window m-steel-frame win">
+      <div class="whead"><h2 class="t-title">Set in iron</h2><span class="t-meta">parchment in an iron mat</span></div>
+      <div class="m-rule"></div>
+      <div class="m-mat" style="margin-top:calc(4*var(--ap))">
+        <div class="m-parchment" style="padding:0 calc(2*var(--ap))">
+          <div class="t-section">Maela, the Healer's road</div>
+          <p class="t-row" style="margin-top:calc(2*var(--ap))"><b>Light Mending</b> taken at Level 4. <b>Mend</b> taken at Level 6.</p>
+          <p class="t-meta" style="margin-top:calc(1*var(--ap))">Next crossroads at Level 9. One point to spend.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- column 3: type scale and one composed window -->
+  <div class="col">
+    <section class="m-window m-steel-frame win">
+      <div class="whead"><h2 class="t-title">Type</h2><span class="t-meta">sizes at this screen</span></div>
+      <div class="m-rule"></div>
+      <div class="ts" style="margin-top:calc(4*var(--ap))">
+        <span class="k t-label">Place</span><span class="t-display">Havora</span>
+        <span class="k t-label">Window title</span><span class="t-title">Inventory</span>
+        <span class="k t-label">Section</span><span class="t-section">What Maela wears gives</span>
+        <span class="k t-label">Headline</span><span class="t-headline">Two better pieces are in your bag.</span>
+        <span class="k t-label">Body</span><span class="t-body">Brannoc fell to 18% against a Dire Gray. Steady stance pulled the party back, and nobody died.</span>
+        <span class="k t-label">Row, numbers</span><span class="t-row">Magic power <b class="t-num">14</b>  <span class="t-up">+8</span>   Heal power <b class="t-num">29</b></span>
+        <span class="k t-label">Big number</span><span><span class="t-num-big t-chased">13,920 gp</span> <span class="t-num-big">+19,440</span></span>
+        <span class="k t-label">Description</span><span class="t-flavor">An oak staff bound in steel bands, steady enough for stronger healing spells.</span>
+        <span class="k t-label">Meta</span><span class="t-meta">From Meadowbrook Thicket. Worth 48 gp.</span>
+        <span class="k t-label">Label</span><span class="t-label">Food  Drink  Tactics</span>
+        <span class="k t-label">Warning</span><span class="t-row t-warn">Maela has no food left.</span>
+      </div>
+    </section>
+
+    <section class="m-window m-steel-frame win">
+      <i class="m-cap tl"></i><i class="m-cap tr"></i><i class="m-cap bl"></i><i class="m-cap br"></i>
+      <div class="whead"><h2 class="t-title">While you were away</h2><span class="t-meta">7 h</span><span class="x m-key">Esc</span></div>
+      <div class="m-rule"></div>
+      <p class="t-headline" style="margin:calc(4*var(--ap)) 0 calc(6*var(--ap))">Your party hunted Meadowbrook Thicket for 5 hours and found a Rare.</p>
+      <div class="m-parchment" style="margin:0 calc(2*var(--ap));padding:calc(1*var(--ap)) calc(3*var(--ap))">
+        <i class="m-clip tl"></i><i class="m-clip tr"></i>
+        <div class="find">
+          <div class="m-socket r-rare"><img src="../../../assets/icons-bundle/pixel/items/leather_boots.png"></div>
+          <p class="t-row" style="flex:1"><b>Leather Boots</b> dropped for Tamsin. Ledge Footing gives <span class="t-up">+4% damage</span> while no one is below 90% health.</p>
+        </div>
+        <div class="t-section" style="margin:calc(4*var(--ap)) 0 calc(2*var(--ap))">What happened</div>
+        <div class="logl t-row">
+          <span class="t-meta t-num">2 h 41 m</span><span>Brannoc fell to 18% against a Dire Gray. Nobody died.</span>
+          <span class="t-meta t-num">5 h 12 m</span><span>The food <span class="t-warn">ran out</span>. The party walked home.</span>
+        </div>
+        <div class="m-rule" style="margin:calc(3*var(--ap)) 0"></div>
+        <p class="t-row">Looted <b class="t-num">11,130 gp</b>, supplies cost <b class="t-num">2,410 gp</b>, kept <b class="t-num">8,720 gp</b>.</p>
+      </div>
+      <div class="foot">
+        <a class="m-link t-row">Hunt summary</a><span class="sp"></span>
+        <button class="m-btn">Put them on Tamsin</button>
+        <button class="m-btn primary">Hunt again</button>
+      </div>
+    </section>
+  </div>
+</div>
+</body></html>

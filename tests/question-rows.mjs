@@ -178,7 +178,7 @@ const MUTANTS = [
   ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
   ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', "style(quote, 'visibility', v.job ? 'hidden' : '');", "style(quote, 'visibility', '');"],
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
-  ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "v.why || v.offWhy || jobHoldWords(cs)", "v.why || v.offWhy || (job ? '' : jobHoldWords(cs))"],
+  ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-why'), 'is-hold', !!v.hold);", "cls(pane.querySelector('.hw-jobs-why'), 'is-hold', !!v.hold && !job);"],
   ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
 ];

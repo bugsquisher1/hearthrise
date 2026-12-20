@@ -1014,7 +1014,7 @@ const MUTANTS = [
   ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
-  ['AW-22 nothing says a job stops the hunt', 'src/shell/windows/work-jobs.js', 'v.why || v.offWhy || jobHoldWords(cs)', "v.why || v.offWhy || ''"],
+  ['AW-22 nothing says a job stops the hunt', 'src/shell/windows/work-jobs.js', "v.hold = v.why || v.offWhy ? '' : jobHoldWords(cs);", "v.hold = '';"],
   ['AW-22 an hour picks the whole day', 'src/shell/windows/work-spans.js', '  if (!hours) return q.count;', '  if (hours < 2) return q.count;'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],

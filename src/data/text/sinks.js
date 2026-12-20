@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/sinks.js — THE TRAIT REROLL'S AND THE PARTY GUIDE'S WORDS (src/shell/windows/inventory/reroll.js, 1362-trait-reroll.sql;
-// src/shell/windows/party-guide.js, 1363-party-guide.sql).
+// src/data/text/sinks.js — THE TRAIT REROLL'S AND THE PARTY GUIDE'S WORDS (src/shell/windows/inventory/reroll.js, 1363-trait-reroll.sql;
+// src/shell/windows/party-guide.js, 1364-party-guide.sql).
 //
 // One row per line, read by t('sinks.<key>'). Labels in Tyler's voice (2026-11-14). Every number is the server's.
 // ════════════════════════════════════════════════════════════════════════

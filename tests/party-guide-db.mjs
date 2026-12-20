@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/party-guide-db.mjs — THE PARTY'S GUIDE ON THE REPLAYED CHAIN: HIRED SHARE BY SHARE, EVERY REFUSAL, BOTH PATHS (1363-party-guide.sql,
+// tests/party-guide-db.mjs — THE PARTY'S GUIDE ON THE REPLAYED CHAIN: HIRED SHARE BY SHARE, EVERY REFUSAL, BOTH PATHS (1364-party-guide.sql,
 // lane/trait-reroll, 2026-12-19; CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/party-guide-db.mjs            the guard
@@ -18,8 +18,8 @@
 //   PG-4 THE TRACKER, BOTH PATHS: the read hands every hero the flame's luck and his; the two doors store one pity, no window is refused, and that
 //        pity differs from the same hunt without him (the luck reached the roll).
 //
-// mutant-anchors: supabase/migrations/1363-party-guide.sql
-// ci-step: in-page-6 | The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1363)
+// mutant-anchors: supabase/migrations/1364-party-guide.sql
+// ci-step: in-page-6 | The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1364)
 // ci-run: node tools/gen-group-sinks.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-group-sinks.mjs --selftest
 // ci-run: node tests/party-guide-db.mjs

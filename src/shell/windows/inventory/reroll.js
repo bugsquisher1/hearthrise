@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/reroll.js — REROLL A RARE'S TRAIT, UNDER THE INVENTORY'S SLOT LINE (lane/trait-reroll, 2026-12-19;
-//   supabase/migrations/1362-trait-reroll.sql). ./slot-doors.js loads it on the first Reroll pressed; off the town's boot path.
+//   supabase/migrations/1363-trait-reroll.sql). ./slot-doors.js loads it on the first Reroll pressed; off the town's boot path.
 //
 // A Rare's row, or the worn line of one this hero wears, carries Reroll Trait; its press opens this panel under the line:
 //     Reroll Quick Draw II

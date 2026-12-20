@@ -1704,12 +1704,12 @@
   },
   "hr_guide_terms": {
    "class": "seeded",
-   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the guide's one row of terms (shares, price, growth, party size). Empty, no guide can be hired. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (1362-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the guide's one row of terms (shares, price, growth, party size). Empty, no guide can be hired. Rebuilt from repo, never restored.",
    "replay": 1
   },
   "hr_guides": {
    "class": "seeded",
-   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the party guides and what one share of each adds (luck, Level XP). Empty, no guide can be hired. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (1362-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the party guides and what one share of each adds (luck, Level XP). Empty, no guide can be hired. Rebuilt from repo, never restored.",
    "replay": 2
   },
   "hr_hall_works": {
@@ -2212,12 +2212,12 @@
   },
   "hr_reroll_only": {
    "class": "seeded",
-   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Traits only one kind of weapon can use. Empty, a reroll could show Long Draw on a sword. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (1362-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Traits only one kind of weapon can use. Empty, a reroll could show Long Draw on a sword. Rebuilt from repo, never restored.",
    "replay": 2
   },
   "hr_reroll_terms": {
    "class": "seeded",
-   "note": "Generated catalogue (1361-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Trait reroll's one row of terms (price by rank, growth, Traits shown, the day's cap). Empty, every reroll is refused. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (1362-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Trait reroll's one row of terms (price by rank, growth, Traits shown, the day's cap). Empty, every reroll is refused. Rebuilt from repo, never restored.",
    "replay": 1
   },
   "hr_return_anchor": {
@@ -2691,7 +2691,7 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (1363-party-guide.sql): the guide out with each hunt, copied from the party's at its start by hr_guide_freeze and never changed there: the luck and Level XP its settles read. A rebuild returning it EMPTY ends a paid guide mid-hunt."
+   "note": "PLAYER VALUE (1364-party-guide.sql): the guide out with each hunt, copied from the party's at its start by hr_guide_freeze and never changed there: the luck and Level XP its settles read. A rebuild returning it EMPTY ends a paid guide mid-hunt."
   },
   "hunt_instance_faults": {
    "class": "operational",
@@ -2809,7 +2809,7 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (1363-party-guide.sql): the guide a party hired for its next hunt, its shares and who paid for each. Written only by hr_guide_hire and the hunt's start; no client grant. A rebuild returning it EMPTY loses shares paid for and not yet used."
+   "note": "PLAYER VALUE (1364-party-guide.sql): the guide a party hired for its next hunt, its shares and who paid for each. Written only by hr_guide_hire and the hunt's start; no client grant. A rebuild returning it EMPTY loses shares paid for and not yet used."
   },
   "party_hunt": {
    "class": "restore_only",
@@ -3044,7 +3044,7 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (1362-trait-reroll.sql): how often each Rare was rerolled and the Traits a paid reroll drew that its owner has not answered. Written only by hr_trait_reroll and hr_reroll_pick; no client grant. A rebuild returning it EMPTY loses paid offers and drops every piece's price back to the first."
+   "note": "PLAYER VALUE (1363-trait-reroll.sql): how often each Rare was rerolled and the Traits a paid reroll drew that its owner has not answered. Written only by hr_trait_reroll and hr_reroll_pick; no client grant. A rebuild returning it EMPTY loses paid offers and drops every piece's price back to the first."
   },
   "world_finds": {
    "class": "restore_only",

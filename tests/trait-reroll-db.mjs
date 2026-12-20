@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/trait-reroll-db.mjs — THE TRAIT REROLL ON THE REPLAYED CHAIN: PAID, PICKED, KEPT, EVERY REFUSAL, BOTH PATHS (1362-trait-reroll.sql,
+// tests/trait-reroll-db.mjs — THE TRAIT REROLL ON THE REPLAYED CHAIN: PAID, PICKED, KEPT, EVERY REFUSAL, BOTH PATHS (1363-trait-reroll.sql,
 // lane/trait-reroll, 2026-12-19; CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/trait-reroll-db.mjs            the guard
@@ -18,8 +18,8 @@
 //   TR-4 BOTH PATHS: the leader wears a Rare whose Trait was rerolled: the read hands the taken Trait, the closed and the viewed hunt store
 //        one world, and it differs from the same hunt with the Trait it had (the new Trait plays). A reroll mid-hunt is hunt_open, nothing moved.
 //
-// mutant-anchors: supabase/migrations/1362-trait-reroll.sql
-// ci-step: in-page-6 | The Trait reroll - paid, picked, kept, every refusal, both paths (1362)
+// mutant-anchors: supabase/migrations/1363-trait-reroll.sql
+// ci-step: in-page-6 | The Trait reroll - paid, picked, kept, every refusal, both paths (1363)
 // ci-run: node tests/trait-reroll-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/trait-reroll-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

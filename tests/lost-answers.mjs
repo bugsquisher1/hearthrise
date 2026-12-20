@@ -54,7 +54,7 @@ const KEYLESS = Object.freeze({
   /* carry-over's read (1144-carry-over.sql): its only write is its carry_quotes rate counter; every helper it reads (hr_carry_quote_of,
      hr_carry_target, hr_carry_piece_refusal, hr_carry_day_done, hr_work_day_view) is `stable`; nothing is charged and the press prices again */
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
-  /* 1362, 1363: each quote's only write is its rate counter; nothing is charged and the press prices again */
+  /* 1363, 1364: each quote's only write is its rate counter; nothing is charged and the press prices again */
   hr_reroll_quote: 'a reroll quote for one piece: no write but its rate counter, the press prices again',
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ,

@@ -2,7 +2,7 @@
 // mutant-rule-functions: pure
 // ════════════════════════════════════════════════════════════════════════
 // tests/gold-sinks-client.mjs — THE TRAIT REROLL AND THE PARTY GUIDE IN THE BROWSER: EACH READS THE SERVER'S QUOTE, KEEPS ITS PRESS OFF UNTIL
-// THE SERVER SAYS IT MAY GO, AND SENDS ONLY IDS AND THE SERVER'S FEE (lane/trait-reroll, 2026-12-19; 1362-trait-reroll.sql, 1363-party-guide.sql, CLAUDE.md §6).
+// THE SERVER SAYS IT MAY GO, AND SENDS ONLY IDS AND THE SERVER'S FEE (lane/trait-reroll, 2026-12-19; 1363-trait-reroll.sql, 1364-party-guide.sql, CLAUDE.md §6).
 //
 //   node tests/gold-sinks-client.mjs            the rules
 //   node tests/gold-sinks-client.mjs --mutate   every planted defect must turn a rule RED

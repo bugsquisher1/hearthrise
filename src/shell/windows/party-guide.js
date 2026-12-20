@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/party-guide.js — THE PARTY'S GUIDE, ON THE PARTY WINDOW'S "YOUR PARTY" TAB (lane/trait-reroll, 2026-12-19;
-//   supabase/migrations/1363-party-guide.sql). ./party-guide-door.js loads it for a party of two or more; off the town's boot path.
+//   supabase/migrations/1364-party-guide.sql). ./party-guide-door.js loads it for a party of two or more; off the town's boot path.
 //
 //     Party guide
 //     Hire one guide for the party's next hunt that drops Rares. Anyone here can add shares, up to 4.

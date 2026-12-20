@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1362-trait-reroll.sql — A RARE'S TRAIT REROLLED FOR GOLD: PAY, SEE TWO OTHER TRAITS OF ITS SLOT, TAKE ONE OR KEEP
+-- supabase/migrations/1363-trait-reroll.sql — A RARE'S TRAIT REROLLED FOR GOLD: PAY, SEE TWO OTHER TRAITS OF ITS SLOT, TAKE ONE OR KEEP
 --   YOURS (lane/trait-reroll, 2026-12-19; Tyler the same day: "Can we put a gold sink in to reroll traits on gear maybe?";
---   13-security-list.md S-131; the catalogue is 1361-group-sinks-catalogue.generated.sql).
+--   13-security-list.md S-131; the catalogue is 1362-group-sinks-catalogue.generated.sql).
 --
--- STATUS: supabase/migration-notes/1362-trait-reroll.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name, after 1361. It restates NO existing body: every function here is new, so no pin of another file
+-- STATUS: supabase/migration-notes/1363-trait-reroll.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name, after 1362. It restates NO existing body: every function here is new, so no pin of another file
 --   moves. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §6 self-check.
 --
 -- ── THE SWITCHES ─────────────────────────────────────────────────────────────
@@ -67,7 +67,7 @@ do $mig$
 begin
   if to_regclass('public.hr_reroll_terms') is null or to_regclass('public.hr_reroll_only') is null
      or to_regprocedure('public.hr_reroll_fee(integer,integer,integer)') is null then
-    raise exception 'PRECONDITION: the catalogue first (1361-group-sinks-catalogue.generated.sql)'; end if;
+    raise exception 'PRECONDITION: the catalogue first (1362-group-sinks-catalogue.generated.sql)'; end if;
   if to_regclass('public.trait_pieces') is null or to_regclass('public.hr_piece_traits') is null or to_regclass('public.hr_piece_fixed') is null
      or to_regclass('public.hr_piece_grounds') is null or to_regclass('public.hr_hunt_weapons') is null then
     raise exception 'PRECONDITION: the piece table and its catalogue first (1071-trait-pieces.sql)'; end if;
@@ -83,7 +83,7 @@ end $mig$;
 
 -- ── §1 THE SWITCH AND THE TABLE ──────────────────────────────────────────────
 insert into public.hr_flags (key, enabled, note) values
-  ('trait_reroll', true, '1362-trait-reroll.sql: the Trait reroll (hr_reroll_quote, hr_trait_reroll, hr_reroll_pick). LIVE AT APPLY. Off holds the verbs at not_open.')
+  ('trait_reroll', true, '1363-trait-reroll.sql: the Trait reroll (hr_reroll_quote, hr_trait_reroll, hr_reroll_pick). LIVE AT APPLY. Off holds the verbs at not_open.')
   on conflict (key) do nothing;
 
 create table if not exists public.trait_rerolls (
@@ -98,12 +98,12 @@ create table if not exists public.trait_rerolls (
 create index if not exists trait_rerolls_user on public.trait_rerolls (user_id);
 alter table public.trait_rerolls enable row level security;
 revoke all on table public.trait_rerolls from public, anon, authenticated, service_role;
-comment on table public.trait_rerolls is '1362-trait-reroll.sql: a piece''s rerolls: how many it ever had (its price; it stays with the piece) and the offer open on it, if any: the Traits drawn for user_id while the piece carried from_trait. Server only.';
+comment on table public.trait_rerolls is '1363-trait-reroll.sql: a piece''s rerolls: how many it ever had (its price; it stays with the piece) and the offer open on it, if any: the Traits drawn for user_id while the piece carried from_trait. Server only.';
 
 -- ── §2 THE RULE (internal) ───────────────────────────────────────────────────
 create or replace function public.hr_reroll_pool(p_piece public.trait_pieces)
 returns text[] language sql stable set search_path = public, pg_catalog as $fn$
-  -- TRAIT-REROLL (1362-trait-reroll.sql): what a reroll of this piece may show: the Traits of its slot that roll on an open ground
+  -- TRAIT-REROLL (1363-trait-reroll.sql): what a reroll of this piece may show: the Traits of its slot that roll on an open ground
   -- (hr_piece_grounds holds the open ones), never the piece's own, never one its weapon cannot use (hr_reroll_only).
   select coalesce(array_agg(t.trait_id order by t.trait_id), '{}'::text[]) from public.hr_piece_traits t
    where t.slot = p_piece.slot and t.trait_id is distinct from p_piece.traits->0->>'id'
@@ -116,7 +116,7 @@ $fn$;
 create or replace function public.hr_reroll_refusal(p_piece public.trait_pieces, p_slot int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-REROLL (1362-trait-reroll.sql): what shuts a piece to a reroll by hero p_slot; null for one that may be rerolled.
+  -- TRAIT-REROLL (1363-trait-reroll.sql): what shuts a piece to a reroll by hero p_slot; null for one that may be rerolled.
   if p_piece.rarity = 'signature' or p_piece.signature is not null then return jsonb_build_object('ok', false, 'error', 'signature'); end if;
   if p_piece.rarity <> 'rare' or jsonb_array_length(p_piece.traits) <> 1 then return jsonb_build_object('ok', false, 'error', 'very_rare'); end if;
   if p_piece.worn_slot is not null and p_piece.worn_slot is distinct from p_slot then
@@ -129,7 +129,7 @@ end $fn$;
 
 create or replace function public.hr_reroll_day_done(p_user uuid)
 returns int language sql stable set search_path = public, pg_catalog as $fn$
-  -- TRAIT-REROLL (1362-trait-reroll.sql): the account's paid rerolls since the UTC day began, from the append-only ledger (its gold index).
+  -- TRAIT-REROLL (1363-trait-reroll.sql): the account's paid rerolls since the UTC day began, from the append-only ledger (its gold index).
   select count(*)::int from public.player_ledger l
    where l.user_id = p_user and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'trait\_reroll:%';
 $fn$;
@@ -138,7 +138,7 @@ create or replace function public.hr_reroll_quote_of(p_user uuid, p_slot int, p_
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_p public.trait_pieces%rowtype; v_o public.trait_rerolls%rowtype; t public.hr_reroll_terms%rowtype; v_n int; v_pool int;
 begin
-  -- TRAIT-REROLL (1362-trait-reroll.sql): the one statement of a piece's reroll, for the read and both presses. An offer counts only for the
+  -- TRAIT-REROLL (1363-trait-reroll.sql): the one statement of a piece's reroll, for the read and both presses. An offer counts only for the
   -- account it was drawn for and while the piece still carries the Trait it was drawn against.
   select * into v_p from public.trait_pieces p where p.id = p_piece and p.user_id = p_user;
   if v_p.id is null then return jsonb_build_object('ok', false, 'error', 'unknown_piece'); end if;
@@ -167,7 +167,7 @@ create or replace function public.hr_reroll_quote(p_slot int, p_piece uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_limit constant int := 30; v_uid uuid := auth.uid(); v_ver bigint; v jsonb;
 begin
-  -- TRAIT-REROLL (1362-trait-reroll.sql §3): the reroll's price and open offer for one of the caller's pieces; writes only its rate counter.
+  -- TRAIT-REROLL (1363-trait-reroll.sql §3): the reroll's price and open offer for one of the caller's pieces; writes only its rate counter.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
@@ -190,7 +190,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_st public.player_state%rowtype; v_p public.trait_pieces%rowtype; v_q jsonb; v_fee bigint;
   v_offer text[]; v_a jsonb;
 begin
-  -- TRAIT-REROLL (1362-trait-reroll.sql §4): THE PAID PRESS. Contract and error taxonomy: this file's header.
+  -- TRAIT-REROLL (1363-trait-reroll.sql §4): THE PAID PRESS. Contract and error taxonomy: this file's header.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
   if not public.hr_flag_on('trait_reroll') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
@@ -266,7 +266,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_st public.player_state%rowtype; v_p public.trait_pieces%rowtype; v_o public.trait_rerolls%rowtype;
   v_own text; v_to text; v_a jsonb;
 begin
-  -- TRAIT-REROLL (1362-trait-reroll.sql §4): THE FREE PRESS: one of the open offer's Traits, at the rank the piece holds, or null to keep
+  -- TRAIT-REROLL (1363-trait-reroll.sql §4): THE FREE PRESS: one of the open offer's Traits, at the rank the piece holds, or null to keep
   -- the piece's own. Either closes the offer.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
@@ -343,11 +343,11 @@ end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_reroll_quote', 'hr_trait_reroll', 'hr_reroll_pick');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_reroll_quote', 'p_slot integer, p_piece uuid', 'authenticated',
-   'added 1362-trait-reroll.sql (lane/trait-reroll): read-only - what the next reroll of one of the account''s pieces costs and the offer open on it, 30 a minute'),
+   'added 1363-trait-reroll.sql (lane/trait-reroll): read-only - what the next reroll of one of the account''s pieces costs and the offer open on it, 30 a minute'),
   ('hr_trait_reroll', 'p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid', 'authenticated',
-   'added 1362-trait-reroll.sql (lane/trait-reroll): MONEY - burns the server''s fee and draws other Traits of the piece''s slot; refuses quote_changed, a day fuse an account'),
+   'added 1363-trait-reroll.sql (lane/trait-reroll): MONEY - burns the server''s fee and draws other Traits of the piece''s slot; refuses quote_changed, a day fuse an account'),
   ('hr_reroll_pick', 'p_slot integer, p_piece uuid, p_trait text, p_idem uuid', 'authenticated',
-   'added 1362-trait-reroll.sql (lane/trait-reroll): REWRITES A PIECE - one of the server''s own drawn Traits at the piece''s rank, or null to keep its own; no gold');
+   'added 1363-trait-reroll.sql (lane/trait-reroll): REWRITES A PIECE - one of the server''s own drawn Traits at the piece''s rank, or null to keep its own; no gold');
 
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
 -- (a) the pool: every offer's home is open, no piece's own Trait, no bow's Trait on a sword, and a bow does get it.

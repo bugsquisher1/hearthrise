@@ -186,7 +186,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
   hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
-  /* THE TRAIT REROLL (1362-trait-reroll.sql; src/session/trait-reroll.js) and THE PARTY GUIDE (1363-party-guide.sql; src/session/party-guide.js): each quote a
+  /* THE TRAIT REROLL (1363-trait-reroll.sql; src/session/trait-reroll.js) and THE PARTY GUIDE (1364-party-guide.sql; src/session/party-guide.js): each quote a
      read, each press ids, a Trait or guide name and the fee the read showed */
   hr_reroll_quote: 'read-only: what rerolling one of the account\'s Rares costs now, and the Traits its last reroll drew (trait-reroll.js askReroll)',
   hr_trait_reroll: 'gold for new Traits to pick from at the fee the read showed; the server re-prices under the lock, refuses quote_changed, draws (trait-reroll.js rerollTrait)',

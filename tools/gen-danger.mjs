@@ -54,7 +54,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1280-two-grounds-danger-catalogue is APPLIED history; 1296-six-grounds-danger-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 /* 1296-six-grounds-danger-catalogue is APPLIED history (v0.3.20); 1333-bellstone-danger-catalogue (lane/levels-19-31, 2026-12-17, v0.3.21): Bellstone Cut opens. */
 /* 1333-bellstone-danger-catalogue is APPLIED history (v0.3.21); 1353-quick-cellar-danger-catalogue (lane/cellar-pace, 2026-12-19): the Mill Cellar's kill rate 250 -> 120. */
-export const OUT_NAME = '1353-quick-cellar-danger-catalogue.generated.sql';
+/* 1368-steady-rate-danger-catalogue (lane/playtest-loop, 2026-12-20): 1353 is APPLIED (v0.3.28); the kill bounds on the 1367 curve (steps 4-17). */
+export const OUT_NAME = '1368-steady-rate-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

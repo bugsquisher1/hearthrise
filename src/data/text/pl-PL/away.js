@@ -73,6 +73,7 @@ export const AWAY = {
   next_head: 'Co teraz zrobić',
   next_ready_one: '{name} ma wigor na {time} polowania.',
   next_busy: 'Wszyscy są zajęci. Na razie nic nie musisz robić.',
+  next_tally: 'Zlecenie Tamsin jest gotowe. Wyjdź z polowania, kiedy chcesz, a ona zapłaci w mieście.',
   next_job: '{name}: pora na nową pracę.',
   next_earn: 'Kolejna godzina treningu kosztuje {fee}, a masz {gold}. Polowanie zarobi resztę.',
   next_sell: 'Najpierw sprzedaj trochę łupów, żeby mieć złoto na wydatki.',

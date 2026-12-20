@@ -94,6 +94,13 @@ function foldStep(id, open, me) {
   return Object.assign({}, open[0].step, { count, title, words, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
 }
 
+/** The hero whose bag a folded Choose or side-gear row opens: the viewed one when it has a pick (listed first), else the first that does; null on an
+    unfolded row or for the viewed hero (Tyler 2026-12-20: Pellow's platebody, another hero's bag). Pure. */
+export function bagHeroOf(s, me) {
+  const at = s && (s.id === 'choose' || s.id === 'side') && Array.isArray(s.per) && s.per.length ? s.per[0].slot : me;
+  return at === me ? null : at;
+}
+
 /* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
    vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused.
    `send(lines)` one sale, `leftOf()` the lines still to sell. Pure over the two. */

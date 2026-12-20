@@ -122,6 +122,8 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   honor: anchor('Leaderboards (src/shell/windows/honor.js), its icon', 'honor', true),
   /* the Town menu's Burning Tower line (src/data/shell-windows.js `tower`, group town), then Enter */
   tower: anchor('the Burning Tower (src/shell/windows/tower.js), the Town menu\'s line, then Enter', 'tower', true),
+  /* the Town menu's Hearth line, then Burn all */
+  hearth: anchor('the Great Hearth (src/shell/windows/hearth.js), the Town menu\'s line, then Burn all', 'hearth', true),
   settings: anchor('Settings (src/shell/windows/settings.js), its icon, then the Help tab', 'settings', true),
   /* no icon of its own since the top bar's groups (2026-11-16): its way starts at the bar's setup press, a hook */
   hunt_prep: anchor('Hunt prep (src/shell/windows/hunt-prep.js), the bar\'s setup corner, then New setup', 'hunt-prep'),
@@ -257,6 +259,8 @@ export const ROLL_LEVEL = 16;
 /* THE BURNING TOWER, once (the design's walk-through, origin/lane/d-burning-tower §9 steps 2-6: a hero hunts to Level 10, about 6 hours, then
    climbs; a Level 10 party holds floor 16 and the first key is Floor 40's). Only while the server sends the Tower's section. */
 export const TOWER_LEVEL = 10;
+/* The Remains in the bag that make the Great Hearth worth the walk: about a full fire of the first hunts' Bones */
+const HEARTH_HELD = 20;
 /* A hero past the guide's last ground has found them. */
 const WANT_BELOW = HUNT_INDEX.millrace_sewer.band[1] + 1;
 /* THE CARDS THAT SAY "JUST NOW" stand aside in a hunt the player has just come back to: they speak of what nobody watched. */
@@ -293,6 +297,7 @@ const NEXT_ACTION = Object.freeze({
   sewer_work: t('coach.next_sewer_work'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
+  great_hearth: t('coach.next_hearth'),
   burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),
   no_defense: t('coach.next_no_defense'),
@@ -668,6 +673,10 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('roll_of_honor', 'Leaderboards',
     'Press Leaderboards to see where you stand',
     'honor', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: ROLL_LEVEL, below: WANT_BELOW }] }),
+  /* THE GREAT HEARTH (playtest loop 5: luck at 0 for 12 hunted hours over 337 Bones, its window never opened): once, with a fire's worth of Remains
+     in the bag and the fire out. Finished by its Got it or a fire with any height (the server's). */
+  step('great_hearth', t('coach.hearth_title'), t('coach.hearth'),
+    'hearth', orGotIt({ kind: 'hearth_lit' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'hearth_cold', held: HEARTH_HELD }], inWindow: t('coach.hearth_in') }),
   /* THE BURNING TOWER (QA gate 2026-11-17: it opened only by clicking the Hearth): once, at TOWER_LEVEL, while the server offers it. Finished by
      its Got it or by a floor on the hero's record (the server's best). Once for the ACCOUNT (its taught list), never a `knowledge` card: a four
      levels together, so "another hero past Level 5" passed it by on every hero at 10 (QA pass 16 B, 12-targets 24.2). */
@@ -938,6 +947,9 @@ const FACTS = Object.freeze({
   /* the latest hunt ended because stamina ran out (the server's end reason): the moment a town job costs the hunt nothing (plan L08) */
   stamina_ended: (p, f) => !f.huntId && f.endReason === 'stamina',
   /* the server offers the Burning Tower (its section, the burning_tower switch); climbed: a floor on its record */
+  /* the Great Hearth: its fire out with `held` Remains or more in this hero's bag; any height (null: no section) */
+  hearth_cold: (p, f) => known(f.hearth, (h) => h.height === 0 && h.held >= p.held),
+  hearth_lit: (p, f) => known(f.hearth, (h) => h.height > 0),
   tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,
   tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),
   blessed: (p, f) => known(f.blessings, (b) => b.held >= b.of),
@@ -994,7 +1006,7 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
@@ -1618,6 +1630,11 @@ export function nextGoal(facts) {
   const land = facts.land;
   const deed = deedLine(facts, offer);
   if (deed && windowShown(facts, 'house') && !(hall && hall.text === deed)) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
+  /* LUCK AT 0 WITH THE FUEL IN THE BAG (playtest loop 5) */
+  if (facts.hearth && facts.hearth.height === 0 && facts.hearth.held >= HEARTH_HELD && !facts.huntId && windowShown(facts, 'hearth')) {
+    lines.push(t('coach.goal_hearth'));
+    ids.push('hearth');
+  }
   /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
   /* ...only in town: every Take is off mid-hunt (QA pass 11 F8). And not once today's pays are spent (playtest loop 3) */
   if (facts.tally && facts.tally.held === 0 && facts.tally.capped !== true && !facts.huntId) {

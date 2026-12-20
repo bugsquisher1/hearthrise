@@ -45,7 +45,7 @@ import { charXpForLevel } from '../src/core/xp.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The verbs a Next press opens on (TO-5). A new card whose title is not an action gets its words in src/data/hunt-tutorial.js NEXT_ACTION;
    a new verb is added here, never a past tense or a state ("found", "done", "low", "ready") */
-const NEXT_VERBS = new Set(['Add', 'Try', 'Take', 'Enter', 'Load', 'Collect', 'Spend', 'Buy', 'Get', 'Cook', 'Brew', 'Hunt', 'Equip', 'Deposit', 'Feed', 'Plant',
+const NEXT_VERBS = new Set(['Add', 'Burn', 'Try', 'Take', 'Enter', 'Load', 'Collect', 'Spend', 'Buy', 'Get', 'Cook', 'Brew', 'Hunt', 'Equip', 'Deposit', 'Feed', 'Plant',
   'Pick', 'Eat', 'Move', 'Kill', 'Cash', 'Bless', 'Sell', 'Finish', 'Keep', 'Harvest', 'Drink', 'Build', 'Make']);
 
 export async function rules(base) {
@@ -338,6 +338,12 @@ export async function rules(base) {
     /* HER BOARD IS NO GOAL ONCE TODAY'S PAYS ARE SPENT */
     const tallyGoal = (capped) => { const g = T.nextGoal(Object.assign({}, town, { charLevel: 10, roster: [], recruits: null, tally: { held: 0, paid: 3, weight: true, capped, tasks: {}, paidTasks: [] } })); return g ? [g.text].concat(g.also || []).join(' / ') : ''; };
     if (!/Tamsin/.test(tallyGoal(false)) || /Tamsin/.test(tallyGoal(true))) fails.push('TO-15 What next with her pays left reads ' + JSON.stringify(tallyGoal(false)) + ', with none left ' + JSON.stringify(tallyGoal(true)));
+    /* HER BOARD IS NO GOAL MID-HUNT, WHEN NO TASK CAN BE TAKEN (the reader hands the goal the hunt) */
+    if (!/huntId: f\.huntId,/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next is never told the hero is hunting');
+    /* THE GREAT HEARTH, ONCE, WITH THE FUEL IN THE BAG AND THE FIRE OUT (playtest loop 5: luck at 0 for 12 hours over 337 Bones) */
+    const hearth = (over) => { const c = T.currentCard(Object.assign({}, town, { charLevel: 8, visited: new Set(['mill_cellar', 'millrace_sewer']), hearth: { height: 0, held: 60 } }, over), [T.HUNT_TUTORIAL.find((r) => r.id === 'great_hearth')]); return !!c; };
+    const fires = [hearth(), hearth({ hearth: { height: 9000, held: 60 } }), hearth({ hearth: { height: 0, held: 3 } }), hearth({ hearth: null }), hearth({ huntId: 'millrace_sewer' }), hearth({ read: new Set(['great_hearth']) })];
+    if (fires.join() !== 'true,false,false,false,false,false') fails.push('TO-15 the Great Hearth\'s card shows as ' + fires.join());
     const later = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), recruits: null, visited: new Set(['mill_cellar', 'meadowbrook_thicket']) }));
     if (later && later.id === 'add_skill') fails.push('TO-15 home from the Thicket the coach still asks for a first skill on the bar');
     if (seen.indexOf('add_skill') < 0 || seen.indexOf('recruit_town') !== seen.indexOf('add_skill') + 1) fails.push('TO-15 home from the Cellar at Level 5 the coach walks ' + JSON.stringify(seen) + ', want the bar then the recruits');
@@ -493,6 +499,8 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['a cold Hearth over a bag of Bones is never said (TO-15)', 'src/data/hunt-tutorial.js', '(h) => h.height === 0 && h.held >= p.held', '() => false', 'TO-15'],
+  ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', ' hearth: f.hearth, huntId: f.huntId,', ' hearth: f.hearth,', 'TO-15'],
   ['Mend is offered in town alone (TO-15)', 'src/data/hunt-tutorial.js', "when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", "when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", 'TO-15'],
   ['own food first stops at the guide\'s Level (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD,", "{ gotIt: true, when: [HUNTING, SPENDING_FOOD,", 'TO-15'],
   ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],

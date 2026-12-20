@@ -639,6 +639,10 @@ async function runTests(M) {
     /* fit bar C2 (critic audit 2026-12-11, phone: the second reload left an empty Summary bar): an unclosed summary opens again on every load */
     ok(M.REC.takeFresh(cs2), 'the unclosed summary opens again after a reload');
     ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
+    /* a switch to a hero whose hunt had already ended opens nothing, seen or not (playtest loop 5: the four heroes' cards, one a press) */
+    const passed = await reload(cs);
+    M.REC.passEnded(passed);
+    ok(!M.REC.takeFresh(passed), 'a press on a hero\'s tab opens no summary of a hunt that had ended');
     M.REC.summaryClosedBy(cs2);
     ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
     const cs3 = await reload(cs2);
@@ -1490,8 +1494,12 @@ async function runTests(M) {
     calls.length = 0;
     const r2 = await CC.companyPress({ peers: () => [b, hero(2, true)], account: null }, b, sc, () => {}, sell, () => []);
     eq([r2.ok, r2.error, calls.length], [false, 'item_not_sellable', 2], 'a refusal is the answer');
+    /* CHOOSE OPENS THE BAG OF THE HERO WHO HOLDS THE PICK (Tyler 2026-12-20: Pellow's platebody, another hero's bag) */
+    const pick = (slots) => ({ id: 'choose', per: slots.map((slot) => ({ slot, name: '', step: {} })) });
+    eq([CC.bagHeroOf(pick([2]), 0), CC.bagHeroOf(pick([0, 2]), 0), CC.bagHeroOf({ id: 'choose' }, 0), CC.bagHeroOf({ id: 'sell', per: [{ slot: 2 }] }, 0)], [2, null, null, null], 'whose bag a Choose opens');
     /* the window folds the crew in and presses through it */
     const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    ok(win.includes("if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }"), 'the summary does not go to that hero');
     ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, s,'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
        the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
@@ -1559,6 +1567,8 @@ const MUTANTS = [
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: 'return f !== null && f !== a.passed;', to: 'return f !== null;' },
+  { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
   { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
   { test: 'T10', file: 'src/shell/company-chores.js', from: "    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;\n", to: '' },

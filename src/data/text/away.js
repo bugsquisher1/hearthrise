@@ -100,6 +100,7 @@ export const AWAY_TEXT = Object.freeze({
   next_head: 'What to do next',
   next_ready_one: '{name} has stamina to hunt for {time}.',
   next_busy: 'Everyone is busy. Nothing needs you right now.',
+  next_tally: 'A task for Tamsin is done. Leave the hunt when you like, and she pays you in town.',
   next_job: '{name} is free for a new job.',
   next_earn: 'The next hour of training costs {fee} and you have {gold}. A hunt earns the rest.',
   next_sell: 'Sell some loot first, so there\'s gold to spend.',

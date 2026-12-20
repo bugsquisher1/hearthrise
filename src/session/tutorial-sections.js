@@ -40,6 +40,7 @@ import { wearsArmour } from '../core/vitals.js';
 import { ITEMS } from '../data/items.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { towerOf } from './tower-sections.js';
+import { flameOf } from './flame-sections.js';
 import { recruitsOf } from './recruit-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { TRADES } from '../data/trades.js';
@@ -117,6 +118,12 @@ function deathFacts(cs) {
 function towerFact(cs) {
   const tw = towerOf(cs);
   return tw ? tw.bestFloor : null;
+}
+
+/* The Great Hearth as the server holds it, and the Remains in this hero's bag its fire takes: { height, held }, or null with no section. */
+function hearthFact(cs, bag) {
+  const f = flameOf(cs);
+  return f ? { height: f.height, held: (bag || []).reduce((n, r) => n + (Object.hasOwn(f.fuel, r.id) ? r.qty : 0), 0) } : null;
 }
 
 /* The recruit press the server offers this account (recruit-sections.js): { ready, count, level }, or null with none. */
@@ -209,6 +216,7 @@ export function tutorialFactsOf(cs, sh) {
     freeDeath: h && h.ended ? sessionModeOfHunt(h.huntId).deathLossPm === 0 : null,
     /* the Burning Tower's best floor while the server offers the Tower (its section, the burning_tower switch), else null */
     towerBest: towerFact(cs),
+    hearth: hearthFact(cs, bag),
     visited,
     unitKinds: new Set(open ? Array.from(open.units.values()).filter((u) => u.side === 'monster' && u.kind).map((u) => u.kind) : []),
     /* THE BAR: what the server SHOWS (the start kit's until one is stored; v0.2.42 put the role's spells first) and
@@ -282,7 +290,7 @@ export function pointerCardOf(cs, sh) {
   return nextGoal({ charLevel: f.charLevel, role, skillLevel: sk && skill && sk[skill] ? sk[skill].level : null,
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
     gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
-    roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits,
+    roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits, hearth: f.hearth, huntId: f.huntId,
     training: trainingRunOf(cs), advised: f.advised, shown: f.shown, works: hallWorksOf(cs) });
 }
 

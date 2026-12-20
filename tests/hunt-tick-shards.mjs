@@ -37,6 +37,8 @@
 //            of four-hero parties is three fours: four due fours ride 12 + 4, each whole; at one body
 //            a fire the three most behind ride and the fourth waits unleased (the 54 x 12 ceiling, 163
 //            fours, is 1077's own self-check); the file's §3 bites are proved by --mutate
+//   SPREAD   (1370-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
+//            call each at 54 calls, four bodies at 8, two bodies of three fours at 4
 //   BUDGET   a body past its time budget STARTS no settle: every selector is
 //            `deferred`, nothing is written
 //   WORLD  ★ a window whose world would encode past the bound is REFUSED by the
@@ -184,6 +186,8 @@ async function packAndSettle(db, M, n, o = {}) {
   const problems = [];
   const sids = await hunters(db, M, n);
   await armCron(db);
+  /* the instance dial's own packing: the spread (1370-tick-spread.sql, arm SPREAD) switched off */
+  await db.query('update public.hr_tick_config set hunt_body_spread = 64 where id');
   const per = Number(await one(db, 'select hunt_body_max from public.hr_tick_config where id'));
   const exec = makeExec(db);
   const meas = {};
@@ -279,10 +283,10 @@ const ARMS = {
      third waits; three bodies take all three. The chain's dials are 1077-tick-dials.sql's (16 instances / 12 heroes a body, 54 bodies). */
   FANOUT: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const cfg = (await q(db, 'select hunt_body_max, hunt_body_heroes, hunt_bodies_max from public.hr_tick_config where id'))[0];
+    const cfg = (await q(db, 'select hunt_body_max, hunt_body_heroes, hunt_bodies_max, hunt_body_spread from public.hr_tick_config where id'))[0];
     /* 1004-tick-pack-heroes.sql: 16 instances a body (was 4); 1077-tick-dials.sql: 12 heroes a body (three fours, was 16) and
        54 bodies a fire (was 32) */
-    if (!cfg || cfg.hunt_body_max !== 16 || cfg.hunt_body_heroes !== 12 || cfg.hunt_bodies_max !== 54) problems.push(`the chain's dials are ${JSON.stringify(cfg)}, not 16 instances / 12 heroes a body, 54 bodies`);
+    if (!cfg || cfg.hunt_body_max !== 16 || cfg.hunt_body_heroes !== 12 || cfg.hunt_bodies_max !== 54 || cfg.hunt_body_spread !== 4) problems.push(`the chain's dials are ${JSON.stringify(cfg)}, not 16 instances / 12 heroes a body, 54 bodies, 4 heroes a body while calls are free`);
     const sids = await hunters(db, M, 3);
     await armCron(db);
     await db.query('update public.hr_tick_config set hunt_body_max = 1, hunt_bodies_max = 2 where id');
@@ -323,6 +327,8 @@ const ARMS = {
       if (new Set(Object.values(instOf)).size !== 12) problems.push('CONTROL: the fixture is not 12 instances');
       return bodies;
     };
+    /* the heroes dial's own packing: the spread (1370-tick-spread.sql, arm SPREAD) switched off */
+    await db.query('update public.hr_tick_config set hunt_body_spread = 64 where id');
     await db.query('savepoint pack_heroes');
     await db.query('update public.hr_tick_config set hunt_body_max = 16, hunt_body_heroes = 8 where id');
     check(await fire(db), 8, 'at 8 heroes a body');
@@ -352,6 +358,7 @@ const ARMS = {
      most behind and the fourth waits unleased. The chain's 54 bodies x 12 heroes (1,620 fours a settle window) is 1077's own
      self-check (163 fours), too heavy to build here. */
   DIALS: async (db, M) => inTx(db, async () => {
+    /* 1370-tick-spread.sql: first as the chain runs it, quiet (a call each), then packed (the spread switched off) */
     const problems = [];
     const fx = await outageParties(db, M, 4, 4, OUTAGE_HUNT);
     const all = fx.flatMap((p) => p.sids);
@@ -371,18 +378,50 @@ const ARMS = {
       for (const p of fx) if (new Set(bodies.map((b, i) => (p.sids.some((s) => b.includes(s)) ? i : -1)).filter((i) => i >= 0)).size > 1) problems.push(`${label}: a party rode more than one body`);
     };
     await db.query('savepoint dials');
+    const quiet = shape(await fire(db));
+    if (quiet.map((b) => b.length).join() !== '4,4,4,4') problems.push(`with calls free four due fours rode bodies of ${quiet.map((b) => b.length).join(', ') || 'none'}, not a call each`);
+    whole(quiet, 'with calls free');
+    await db.query('rollback to savepoint dials');
+    await db.query('update public.hr_tick_config set hunt_body_spread = 64 where id');
+    await db.query('savepoint dials_packed');
     const both = shape(await fire(db));
     const sizes = both.map((b) => b.length).sort((a, b) => a - b);
     if (sizes.join() !== '4,12') problems.push(`at the chain's ${cfg.hunt_body_heroes} heroes a body four due fours rode bodies of ${sizes.join(', ') || 'none'}, not 12 and 4 (three fours a body)`);
     whole(both, 'at the chain\'s dials');
-    await db.query('rollback to savepoint dials');
-    await db.query('update public.hr_tick_config set hunt_bodies_max = 1 where id');
+    await db.query('rollback to savepoint dials_packed');
+    await db.query('update public.hr_tick_config set hunt_body_spread = default, hunt_bodies_max = 1 where id');
     const one1 = shape(await fire(db));
     const took = one1.flat();
     if (one1.length !== 1 || took.length !== 12 || took.some((s) => fx[3].sids.includes(s))) problems.push(`one body a fire at the chain's heroes took ${took.length} session(s) in ${one1.length} bod(ies), not the three most behind fours`);
     whole(one1, 'one body a fire');
     const leased = Number(await one(db, 'select count(*) from public.hunt_tick_lease where session_id = any ($1::uuid[]) and lease_until > now()', [fx[3].sids]));
     if (leased) problems.push(`the four past the fire's 12 heroes was leased (${leased} sessions)`);
+    return problems;
+  }),
+
+  /* SPREAD (1370-tick-spread.sql): a fire packs tighter only as its calls fill. Six due fours: a call each at the chain's 54
+     calls; at 8 calls (half is 4, so 6 heroes a body) four bodies; at 4 calls two bodies of three fours, the heroes dial's own
+     packing; every party whole, each session once, every body number one the cron may post. */
+  SPREAD: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const fx = await outageParties(db, M, 6, 4, OUTAGE_HUNT);
+    const all = fx.flatMap((p) => p.sids);
+    const t = "date_trunc('second', now() - interval '200 seconds')";
+    await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '1 minute', hunt_from = ${t}, settled_to = ${t}, next_swing_at = ${t} where id = any ($1::uuid[])`, [all]);
+    await db.query(`update public.hunt_instances i set settled_to = ${t}, next_swing_at = ${t} from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])`, [all]);
+    await armCron(db);
+    await db.query('savepoint spread');
+    for (const [bodies, want] of [[54, '4,4,4,4,4,4'], [8, '4,4,8,8'], [4, '12,12']]) {
+      await db.query('update public.hr_tick_config set hunt_body_max = 16, hunt_body_heroes = 12, hunt_body_spread = 4, hunt_bodies_max = $1 where id', [bodies]);
+      const f = await fire(db);
+      const rode = f.bodies.map((b) => b.hunts.map((h) => h.session_id).filter((s) => all.includes(s)));
+      const sizes = rode.map((b) => b.length).sort((a, b) => a - b).join();
+      if (sizes !== want) problems.push(`at ${bodies} calls a fire six fours rode bodies of ${sizes || 'none'}, not ${want}`);
+      if (new Set(rode.flat()).size !== 24) problems.push(`at ${bodies} calls a fire ${new Set(rode.flat()).size} of 24 sessions rode`);
+      if (f.bodies.some((b) => b.hunt_body >= bodies)) problems.push(`at ${bodies} calls a fire a body is numbered past the cap`);
+      for (const p of fx) if (rode.filter((b) => p.sids.some((s) => b.includes(s))).length !== 1) problems.push(`at ${bodies} calls a fire a party rode more than one body`);
+      await db.query('rollback to savepoint spread');
+    }
     return problems;
   }),
 
@@ -490,7 +529,7 @@ const cpuClock = () => { const u = process.cpuUsage(); return (u.user + u.system
    the chain's own (12 heroes, three fours since 1077-tick-dials.sql), so OUTAGE's CPU bound is measured on the stress shape. */
 async function armSpan(db) {
   await armCron(db);
-  await db.query('update public.hr_tick_config set hunt_body_max = 4, hunt_body_heroes = 16, hunt_bodies_max = 32 where id');
+  await db.query('update public.hr_tick_config set hunt_body_max = 4, hunt_body_heroes = 16, hunt_bodies_max = 32, hunt_body_spread = 64 where id');
 }
 
 /* THE OUTAGE FIXTURE: `n` parties of `size` on a REAL ground (the chain's catalogue, no fixture row), every
@@ -962,17 +1001,21 @@ const MUTANTS = [
 ];
 const DB_MUTANTS = [
   { arm: 'PACK-LEASE-SETTLE', name: 'the packer ignores hunt_body_max (one body for everything)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
-    find: 'greatest((z.r - 1) / v_per, z.before / c_heroes) as b', replace: '0 as b' },
+    find: 'greatest((z.r - 1) / v_per, z.before / z.per) as b', replace: '0 as b' },
   /* 1004-tick-pack-heroes.sql: the body is cut by heroes too */
   { arm: 'PACK-HEROES', name: '[tick-pack] the packer counts instances only (a body of parties carries 64 heroes)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
-    find: 'greatest((z.r - 1) / v_per, z.before / c_heroes) as b', replace: '(z.r - 1) / v_per as b' },
+    find: 'greatest((z.r - 1) / v_per, z.before / z.per) as b', replace: '(z.r - 1) / v_per as b' },
   { arm: 'PACK-HEROES', name: '[tick-pack] the fan-out ignores the heroes it takes', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: '       and i.cum <= c_heroes * c_bodies\n', replace: '' },
   /* 1077-tick-dials.sql: at the chain's own dials a body of fours is three fours, and a fire stops at its heroes */
   { arm: 'DIALS', name: '[tick-dials] the packer counts instances only (four fours ride one body)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
-    find: 'greatest((z.r - 1) / v_per, z.before / c_heroes) as b', replace: '(z.r - 1) / v_per as b' },
+    find: 'greatest((z.r - 1) / v_per, z.before / z.per) as b', replace: '(z.r - 1) / v_per as b' },
   { arm: 'DIALS', name: '[tick-dials] the fan-out ignores the heroes it takes (one body a fire leases all four)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: '       and i.cum <= c_heroes * c_bodies\n', replace: '' },
+  { arm: 'SPREAD', name: '[tick-spread] a quiet fire packs to the heroes dial', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: 'z.before / z.per) as b', replace: 'z.before / c_heroes) as b' },
+  { arm: 'SPREAD', name: '[tick-spread] a filling fire never packs tighter', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: 'z.before / z.per) as b', replace: 'z.before / c_spread) as b' },
   { arm: 'PACK-LEASE-SETTLE', name: 'a live lease is re-claimed by the next fire', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'and (l.session_id is null or l.lease_until < now()\n', replace: 'and (l.session_id is null or l.lease_until < now() or true\n' },
   { arm: 'RECLAIM', name: '[tick-span] a landed settle waits out its lease (the next slice every third fire)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',

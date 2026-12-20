@@ -39,6 +39,6 @@ export const ACCOUNT = {
   leaving_back: 'Mudou de ideia? Mantenha sua conta, e seus heróis esperam por você na cidade.',
   keep: 'Manter minha conta',
   keep_network: 'Não deu para conectar, então sua conta continua marcada para exclusão. Tente de novo.',
-  keep_other: 'Sua conta ainda não foi mantida. Tente de novo.',
+  keep_other: 'Não deu para manter sua conta. Tente de novo.',
   keep_purge_started: 'Tarde demais para manter esta conta. Os 7 dias passaram e a exclusão começou.',
 };

@@ -36,7 +36,7 @@ export const TALLY = {
   counting_here: 'Contando em {ground}',
   not_here: 'Não conta aqui',
   keep: 'Repetir',
-  keep_why: 'Marcada, você pega a tarefa de novo assim que ela paga.',
+  keep_why: 'Com isso marcado, você pega a tarefa de novo assim que a Tamsin paga.',
   keep_on: 'Repete assim que ela paga',
   keep_off: 'Não repete depois que ela paga',
   given_up: 'Você abandonou {label} e perdeu a contagem.',

@@ -4,7 +4,7 @@ export const THE_PATH = {
   'Your hero fights by itself. Open a slot on the bar to change how.': 'Seu herói luta sozinho. Abra um espaço na barra para mudar o jeito dele.',
   'You\'re at Depth # of #. The deeper your hero goes, the more each kill gives you.': 'Você está na Profundidade # de #. Quanto mais fundo seu herói vai, mais cada abate rende.',
   'At Level # you get your first Talent point. Plan a route, or let auto-pick spend it.': 'No Nível # você ganha seu primeiro ponto de Talento. Planeje uma rota, ou deixe a rota recomendada gastar por você.',
-  'You\'ve finished the rats. Tamsin has gear for you.': 'Você terminou os ratos. Tamsin tem equipamento para você.',
+  'You\'ve finished the rats. Tamsin has gear for you.': 'Você terminou a tarefa dos ratos. A Tamsin tem equipamento para você.',
   '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.': '{Name} já é forte demais para o Porão do Moinho. Três recrutas estão prontos para entrar, e o Esgoto pede um grupo.',
   'At Level # you can hunt Meadowbrook Thicket.': 'No Nível # você pode caçar no Matagal de Meadowbrook.',
   'At Level # you can hunt the Sewer with a party.': 'No Nível # você pode caçar no Esgoto com um grupo.',
@@ -28,7 +28,7 @@ export const THE_PATH = {
   'At Level # you can hunt Coppercap Warrens.': 'No Nível # você pode caçar nas Tocas do Testa-de-Cobre.',
   'At Level {N} you learn {Move}.': 'No Nível {N} você aprende {Move}.',
   'On call is open.': 'A prontidão está aberta.',
-  'The Town Crier is open.': 'O Pregoeiro está aberto.',
+  'The Town Crier is open.': 'O Pregoeiro está atendendo.',
   'Each weapon says if it\'s good alone or best in a party.': 'Cada arma diz se é boa sozinha ou melhor em grupo.',
   'The Weighhouse is open.': 'A Casa da Balança está aberta.',
 };

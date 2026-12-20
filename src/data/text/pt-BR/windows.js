@@ -6,7 +6,7 @@ export const WINDOWS = {
   chat_peek_open: 'Abrir o Chat',
   chat_peek_none: 'Chat',
   help_hunts: 'Escolha uma caçada, depois pressione Entrar.',
-  help_talents: 'Arraste para mover e use a roda ou a pinça para dar zoom. Pressione um quadrado ou um losango para ler.',
+  help_talents: 'Arraste para mover e use a roda do mouse ou a pinça para dar zoom. Pressione um quadrado ou um losango para ler.',
   help_inventory: 'Pressione uma pilha para equipar, usar ou vender.',
   help_storage: 'Pressione uma pilha para mover para a bolsa ou de volta.',
   help_wiki: 'Busque habilidades, áreas de caça e fórmulas.',

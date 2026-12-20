@@ -120,7 +120,7 @@ export const TALENTS = {
   plan_cleared: 'Plano limpo',
   find: 'Buscar talento',
   find_none: 'Nada encontrado',
-  rank_tip: 'Leva à próxima escolha. Um ponto sem gastar deixa você um pouco mais fraco, então gaste-o aqui.',
+  rank_tip: 'Leva à próxima escolha. Um ponto sem gastar deixa você um pouco mais fraco, então gaste aqui.',
   rank_tip_idle: 'Isto não faz nada com a arma que você usa.',
   reset_note: 'Pontos sem gastar deixam você um pouco mais fraco.',
   view_mine: 'Suas habilidades',

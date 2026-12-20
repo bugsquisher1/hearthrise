@@ -36,8 +36,8 @@ export const FARM = {
   plot_ready: 'Pronto',
   plot_left: 'faltam {time}',
   plot_checking: 'Conferindo…',
-  press_ready: '{crop} está pronto para colher.',
-  press_growing: '{crop} fica pronto em {time}.',
+  press_ready: 'Já dá para colher {crop}.',
+  press_growing: 'Dá para colher {crop} em {time}.',
   time_under_minute: 'menos de um minuto',
   planted_by: 'Plantio de {name}',
   planted_by_hero: 'Plantio de outro herói',
@@ -119,6 +119,6 @@ export const FARM = {
   not_replanted: 'Não replantado: {why}',
   improving: 'Melhorando o solo…',
   improved: 'Canteiros agora na categoria {tier}',
-  tier_next: 'Um solo melhor adiciona {crops}. Para melhorar, é preciso Agricultura {level}.',
+  tier_next: 'Um solo melhor libera {crops}. Para melhorar o solo, você precisa de Agricultura {level}.',
   water_does: 'Regar faz a planta crescer duas vezes mais rápido por 2 h.',
 };

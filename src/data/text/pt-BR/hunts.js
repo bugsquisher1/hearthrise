@@ -159,7 +159,7 @@ export const HUNTS = {
   far_hide: { one: 'Esconder {count} área a partir do Nível {level}', other: 'Esconder {count} áreas a partir do Nível {level}' },
   plan_here: 'Caçar aqui depois',
   plan_when: 'Começa quando você pressionar Continuar',
-  plan_goes: 'Continuar vai trazer para cá',
+  plan_goes: 'Continuar traz você para cá',
   traits_line: 'Equipamento Raro achado aqui pode trazer um destes bônus: {names}.',
   stance_line_careful: 'Raso e seguro',
   stance_line_steady: 'Mais fundo e seguro',

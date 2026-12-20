@@ -66,7 +66,7 @@ export const SHOP = {
   market_buy_ask: 'Comprar {count} {name} por {price}?',
   market_buy_ask_left: 'Comprar {count} {name} por {price}? Sobra: {left}',
   market_paused_line: 'O comércio está pausado e volta em breve. Seus anúncios estão protegidos.',
-  bless_ask: 'Comprar {name} por {price}? Uma morte a consome.',
+  bless_ask: 'Comprar {name} por {price}? Uma morte consome a Bênção.',
   bless_all_ask: 'Abençoar todos? {cost} Uma morte consome todas as Bênçãos.',
   bless_cost: 'A próxima custa {price}. Cada uma tem seu preço.',
   bless_cost_one: 'Custa {price}.',

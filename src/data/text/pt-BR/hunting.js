@@ -25,7 +25,7 @@ export const HUNTING = {
   no_left: 'acabou {item}',
   ammo_no_attacks: 'Munição: {dry}, então você não ataca{itemName}{waiting}',
   none_loaded: 'nenhuma carregada',
-  empty_slot_ammo_pick_a_store_shot: '. Aperte um espaço vazio da barra, abra a aba Munição e escolha uma munição da loja',
+  empty_slot_ammo_pick_a_store_shot: '. Pressione um espaço vazio da barra, abra a aba Munição e escolha uma munição da loja',
   gp_4: '{name} ({x} gp {x2})',
   never_runs_out: ', nunca acaba',
   not_on_the_bar: '. Nada usa {qty} {item} da bolsa',

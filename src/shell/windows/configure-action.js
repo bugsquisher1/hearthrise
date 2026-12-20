@@ -21,7 +21,8 @@
 //   foot      the status line (pending, the server's refusal in words), Empty slot,
 //             Cancel, Save
 // Nothing applies until Save; Save, Empty slot and a move each send ONE intent
-// (bar-draft.js), every control stays off until the server has answered, and a refusal
+// (bar-draft.js; opened from Hunt prep, Save and Empty slot save that setup, one press),
+// every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
 import { METRICS, MAX_CONDITIONS, VALUE_IDS } from '../../data/condition-metrics.js';

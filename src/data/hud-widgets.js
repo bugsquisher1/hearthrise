@@ -89,7 +89,7 @@ export const HUD_WIDGETS = Object.freeze([
     phone: Object.freeze({ dx: 4, dy: 4, folded: 'always' }),
   }),
   /* On a phone it shares the top-right corner with the hunt bar, so it STACKS under it (`below`): open, it never
-     covers Hunt details, Summary or Leave hunt (QA phone playtest 10-24: one press on Hunt details hid all three). */
+     covers Hunt analyzer, Summary or Leave hunt (QA phone playtest 10-24: one press on it hid all three). */
   Object.freeze({
     id: 'analyzer', label: 'Hunt analyzer', about: 'XP, gold and loot of the hunt you are on', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
     min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true,

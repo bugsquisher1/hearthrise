@@ -10,7 +10,7 @@
 //                  sliding off a narrow icon) can lose the press (Tyler 2026-12-19: "I still can't click into my inventory or hunts")
 //   createPressHold  the icon row was redrawn between the button going down and up, so the click had no icon to land on; the row
 //                  waits for the press to end
-//   pressDetails   Hunt details lit while its panel waited hidden beside the docked windows (hud.js clearOfDock); the press puts
+//   pressDetails   Hunt analyzer lit while its panel waited hidden beside the docked windows (hud.js clearOfDock); the press puts
 //                  those windows away, so the panel it names is on screen
 // Display only: gates, spends and stores nothing.
 // ════════════════════════════════════════════════════════════════════════
@@ -56,7 +56,7 @@ export function windowCovered(layer, id) {
 }
 
 /**
- * A press on the hunt bar's Hunt details (any other press goes straight to `act`). Panel on but waiting under the dock: the press shows it
+ * A press on the hunt bar's Hunt analyzer (any other press goes straight to `act`). Panel on but waiting under the dock: the press shows it
  * (and never switches it off unseen). Switched on with no room beside the dock: the docked windows close. Answers what `act` does.
  */
 export function pressDetails(e, { wm, layer, worldHud }, act) {

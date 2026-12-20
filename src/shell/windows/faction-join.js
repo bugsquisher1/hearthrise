@@ -52,9 +52,9 @@ function dismiss(cs) {
   if (ok && typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});
 }
 
-/* THE TERMS, as labels, ABOVE the Join presses (on a phone they were below both, off the screen): the cost, the limits, what standing
-   unlocks, then in the order they happen the side lock (it starts at the join) and a swap's cost. */
-const TERMS = Object.freeze(['cost', 'limits', 'rewards', 'lock', 'swap']);
+/* THE TERMS, ABOVE the Join presses (on a phone they were below both, off the screen), three lines (the plain-words pass 2026-12-19:
+   five were a wall): what joining costs and leaves open, what standing unlocks, then the side lock and a swap's cost in one line. */
+const TERMS = Object.freeze(['cost', 'rewards', 'lock']);
 
 /** The skeleton (built once per opening). */
 export function renderFactionJoin(ctx) {
@@ -97,8 +97,8 @@ renderFactionJoin.patch = function patchFactionJoin(body, ctx) {
     },
   });
   const known = !!f && f.swapNeedMs !== null && f.cooldownMs !== null;
-  const term = { cost: t('factions.term_cost'), limits: t('factions.term_limits'), rewards: t('factions.term_rewards'),
-    lock: known ? t('factions.term_lock', { days: waitWords(f.cooldownMs) }) : '', swap: known ? t('factions.term_swap', { time: spanWords(f.swapNeedMs) }) : '' };
+  const term = { cost: t('factions.term_cost'), rewards: t('factions.term_rewards'),
+    lock: known ? t('factions.term_lock', { days: waitWords(f.cooldownMs), time: spanWords(f.swapNeedMs) }) : '' };
   for (const el of root.querySelectorAll('.hfx-terms [data-term]')) text(el, term[el.getAttribute('data-term')] || '');
   /* THE CONFIRM: a Join press asks first, with what joining starts (the side lock runs from now) */
   if (sc.ask && !(f && f.canJoin && f.sides.includes(sc.ask))) sc.ask = null;

@@ -188,7 +188,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (new Set(sides.map((x) => x.look)).size !== 1) fails.push('FW-2 the two Join presses are not drawn the same: ' + JSON.stringify(sides.map((x) => x.look)));
         /* the terms are labels, in the order they happen: the side lock runs from the join, then a swap's cost (QA 2026-11-19 #2, #7) */
         const terms = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="faction-join"] .hfx-terms [data-term]')).map((e) => e.textContent));
-        if (terms.join(' | ') !== 'Joining is free. | Every ground and party stays open to you. | Hunting for your side earns Standing, which unlocks outfits. | You stay with your side for at least 7 days. | After that, swapping takes 10 h of hunting on the other side\'s grounds.')
+        if (terms.join(' | ') !== 'Joining is free, and you can still hunt anywhere with anyone. | Hunting for your side earns Standing, which unlocks its outfits. | You stay with your side for at least 7 days. Swapping after that takes 10 h of hunting on the other side\'s grounds.')
           fails.push('FW-2 the join terms read ' + JSON.stringify(terms));
         if (shots) await page.screenshot({ path: join(shots, 'faction-join-desktop.png') });
         await page.click('[data-hs-act="fx-not-now"]');

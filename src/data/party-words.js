@@ -17,11 +17,11 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   removed: '{who} removed {name} from the party',
   disbanded: '{who} closed the party',
   left: '{who} left the party',
-  dropped: '{who} lost their party seat (away too long)',
+  dropped: '{who} was away too long and lost their spot in the party',
   /* the leader handed this hero the lead (1207-party-lead-give.sql) */
   lead: '{who} gave {name} the lead',
   /* a friend joined with their share and this hero stepped out to make room; it stays grouped with the rest that did (1238-party-join-with.sql) */
-  room: '{who} joined, {name} stepped out to make room',
+  room: '{who} joined, so {name} stepped out to make room',
   /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });
@@ -29,7 +29,6 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
 /* ...and on the Danger scale, the Risk the leader picked ({risk}: the Hunts page's own word for it, hunts.stance_*; 12-targets 12, 1112-party-notice-risk.sql).
    A death is said on the one Risk that can kill, the one that never breaks a pull off (danger.js RISKS breakOff; RD-Q3 a). */
 const GROUND_WARN_RISK = '{who} picked {ground} on {risk}, above {name}’s Level';
-const RISK_KILLS = 'Death risk';
 /* A BOSS ROOM the leader is about to open on a Risk that can kill (BR-1, 12-targets 15.2 part 6; 1117-boss-room-risk.sql): {boss} as a sentence
    names him; a keyed hall is opened, a boss is called out. The other Risks fall back, so the server writes none. */
 const ROOM_WARN = loc(Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' }));
@@ -39,20 +38,20 @@ const ROOM_WARN = loc(Object.freeze({ call: '{who} calls out {boss} on {risk}', 
    the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
    home, "Party ended · Bramwell left the hunt" read as the party breaking up; the party stands, back in town). */
 const CAME_HOME_BECAUSE = loc(Object.freeze({
-  stamina: 'Party came home · {member} out of stamina',
-  gold_out: 'Party came home · {member} reached the gold reserve',
-  heals_out: 'Party came home · {member} out of healing food',
-  ammo_out: 'Party came home · {member} out of ammunition',
-  runes_out: 'Party came home · {member} out of runes',
-  rule: 'Party came home · {member}’s stop rule met',
-  hours: 'Party came home · {member}’s time limit reached',
-  no_fight: 'Party came home · {member} landed no hits',
+  stamina: 'Party came home. {member} ran out of stamina.',
+  gold_out: 'Party came home. {member} is down to the gold they wanted to keep.',
+  heals_out: 'Party came home. {member} ran out of healing food.',
+  ammo_out: 'Party came home. {member} ran out of ammunition.',
+  runes_out: 'Party came home. {member} ran out of runes.',
+  rule: 'Party came home. {member} hit a stop rule.',
+  hours: 'Party came home. {member} hit their time limit.',
+  no_fight: 'Party came home. {member} couldn\'t land a hit.',
   /* the world's kills are the whole party's, so the line names the span, not a member */
-  no_kills: 'Party came home · No kills: ' + NO_KILL_END_MIN + ' min',
-  outgrown: 'Party came home · {member} outgrew the ground',
+  no_kills: 'Party came home. Nobody got a kill in ' + NO_KILL_END_MIN + ' min.',
+  outgrown: 'Party came home. {member} outgrew the ground.',
   /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
-  bag_full: 'Party came home · {member}’s bag is full',
-  server: 'Party came home · {member}’s hunt stopped by the server',
+  bag_full: 'Party came home. {member}’s bag is full.',
+  server: 'Party came home. The game had to stop {member}’s hunt.',
 }));
 
 /** "Party came home · Mira out of stamina" for a hero a friend's end sent home; '' for any other end. Pure. */
@@ -69,7 +68,7 @@ export function cameHomeWords(reason, by, why, hero) {
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
   const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;
-  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : say(GROUND_WARN_RISK)).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? ' · ' + say(RISK_KILLS) : '')
+  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : say(GROUND_WARN_RISK)).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')
     : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || say('the hero')).replaceAll('{ground}', ctx.ground || say('a hunt'));
 }
@@ -93,5 +92,5 @@ export function joinedWords(r) {
   const joined = r && Array.isArray(r.joined) ? r.joined : [];
   const passed = r && Array.isArray(r.passed) ? r.passed : [];
   return (joined.length ? say({ one: '{names} joined the party', other: '{names} joined the party' }, { count: joined.length, names: andWords(joined) }) : say('Joined the party'))
-    + passed.map((x) => ' · ' + (x.error === 'hunt_open' ? say('{name} stays: out hunting', { name: x.name }) : say('{name} stays: in another party', { name: x.name }))).join('');
+    + passed.map((x) => '. ' + (x.error === 'hunt_open' ? say('{name} is out hunting and stays behind', { name: x.name }) : say('{name} is in another party and stays behind', { name: x.name }))).join('') + (passed.length ? '.' : '');
 }

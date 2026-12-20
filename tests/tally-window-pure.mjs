@@ -221,10 +221,10 @@ async function pure(base) {
     /* TW-19 (audit 2026-11-29 R-28): the once note names the piece two tasks share, and every board row says how long its count hunts,
        so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
     const once = M.TW.onceWords(new Set(['adept_helmet']));
-    if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
+    if (once !== 'She gives each of these once, for the first task you finish: Adept Hat.' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
       four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
-    if (rats !== 'Level 1, 3 m hunt' || poachers !== 'Level 16, about 1.5–2.5 h' || four !== 'Level 16, about 30 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+    if (rats !== 'Level 1, about 3 m' || poachers !== 'Level 16, about 2 h' || four !== 'Level 16, about 30 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
   }
 
   { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as
@@ -239,7 +239,7 @@ async function pure(base) {
     if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
-    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, 3 m hunt · Far above your Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
+    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3 m · Far above your Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)

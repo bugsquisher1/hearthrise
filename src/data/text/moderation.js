@@ -25,7 +25,7 @@ export const MODERATION_TEXT = Object.freeze({
   pick_reason: 'Pick a reason',
   report_sent: 'Report sent',
   /* {said}: Report sent, or why it was refused */
-  said_blocked: '{said} · {name} blocked',
+  said_blocked: '{said}. {name} is blocked.',
 
   /* The Game Master's Reports */
   list_title: 'Reports',
@@ -44,7 +44,7 @@ export const MODERATION_TEXT = Object.freeze({
   their_note: 'Note: {note}',
   closed_note: 'Closed: {note}',
   no_note: 'No note',
-  own: 'You are part of this report. Another person decides it',
+  own: 'You\'re part of this report, so someone else has to decide it.',
   open_hero: 'Open hero',
   /* what Open hero writes as the reason the journal keeps */
   why: 'Report {id}: {reason}',
@@ -55,7 +55,7 @@ export const MODERATION_TEXT = Object.freeze({
 
   /* The Game Master's Rename */
   rename: 'Rename',
-  rename_ask: 'Take back the name {name}? Held, the player picks a new one',
+  rename_ask: 'Take the name {name} away? Nobody else can use it, and the player has to pick a new one.',
   rename_yes: 'Rename {name}',
   renamed: "{name}'s name is taken back.",
 });

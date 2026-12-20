@@ -12,7 +12,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_depth: 'Depth',
   tip_depth: 'How deep your party is hunting. It climbs by itself while fights go well, and deeper pays more.',
   word_risk: 'Risk',
-  tip_risk: 'How hard your party pushes before it backs off a Depth. Steady is set, and only Bold can die.',
+  tip_risk: 'How hard your party pushes before it backs off a Depth. It starts on Steady, and Bold is the only one where you can die.',
   word_stamina: 'Stamina',
   tip_stamina: 'Your hunting time today, {free} hours or {premium} with Premium. When it runs out your heroes go to work in town.',
   word_hunting_block: 'Hunting block',
@@ -28,7 +28,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_party: 'Party',
   tip_party: 'Up to {size} heroes who hunt together. Some grounds are built for a party and hit too hard alone.',
   word_blessing: 'Blessing',
-  tip_blessing: 'Cuts what a death costs you by {pct}%. It is free under Level {level}.',
+  tip_blessing: 'Cuts what a death costs you by {pct}%. It\'s free under Level {level}.',
   word_rare: 'Rare',
   tip_rare: 'A drop that hardly ever falls. Luck from the Great Hearth makes them a little more likely.',
   word_trait: 'Trait',
@@ -36,15 +36,15 @@ export const GLOSSARY_TEXT = Object.freeze({
 
   /* your hero */
   word_level: 'Level',
-  tip_level: 'Your hero\'s main number. It only goes up by killing monsters, and it has no top.',
+  tip_level: 'Your hero\'s main number. It only goes up by killing monsters, and there\'s no max.',
   word_defense: 'Defense',
   tip_defense: 'Makes monsters miss you more. It trains while you get hit wearing armor.',
   word_roads: 'Talents',
   tip_roads: 'You get 1 point each Level from Level {level}, spent on the talent map. At a choice you pick 1 of 3.',
   word_vows: 'Vows',
-  tip_vows: 'A big bonus when its condition is met, with a small cost all the time. Your first Vow opens at Level {level}.',
+  tip_vows: 'A big bonus that only works in the right situation, plus a small cost you always pay. Your first Vow opens at Level {level}.',
   word_temper: 'Temper',
-  tip_temper: 'Ranks the smith puts on a gear slot, each one +1 item Level. Swap the piece and the ranks stay on the slot.',
+  tip_temper: 'The smith adds ranks to a gear slot, and each rank is +1 item Level. Swap the piece and the ranks stay on the slot.',
 
   /* the hall and the town */
   word_inner_flame: 'Luck',
@@ -63,7 +63,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_slot_order: 'Slot order',
   tip_slot_order: 'Your hero tries slot 1 first, then 2, and uses the first one that is ready. Attacks, spells and food are each picked on their own.',
   word_condition: 'Condition',
-  tip_condition: 'When a slot may fire. If it has more than one, all of them must be true.',
+  tip_condition: 'When a slot is allowed to fire. If it has more than one, you choose whether all of them or any one has to be true.',
   word_runes: 'Runes',
   tip_runes: 'Some spells spend runes, and the ones you tick are used first. When they run out, the slot buys from the rune shop or your hero leaves the hunt.',
 });

@@ -30,7 +30,8 @@ data/social-menu.js, menu-providers.js, migrations 2026-10-23-hunt-party.sql and
    evenly by gold value; relics by the 1-100 roll (winner waits until everyone has one).
 7. Leader: Kick (town only) and Disband. Anyone: Leave (town only). Leader leaves -> next seat leads; last out closes.
 8. Edge cases. A death ends the hunt for the whole party; all return to town still partied (ruling 10-19). A logged-out
-   town member shows "Away" for 10 min, then is dropped; a logged-out hunter keeps hunting server-side, as today. If a
+   town member shows "Away" for 10 min, then is dropped (a party of one account's heroes stays for 30 days, and two of
+   one account that lapse out of a friend's party leave it together: 1388-own-party-stays.sql); a logged-out hunter keeps hunting server-side, as today. If a
    member is in another hunt, Start is refused naming them. A Start (Enter with party or Carry on) never marches an away
    member in and never waits for one: the seat stays in town, kept 10 min from its last sighting, and the member's own
    Join walks it into the running hunt (`1127-party-start-leaves-away.sql`, QA pass 15 B).

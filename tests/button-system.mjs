@@ -68,7 +68,7 @@ export const CONTROLS = Object.freeze({
   // the chat's own: its tab's x and the "New messages" pill over the log
   'hc-x': 'head', 'hc-pill': 'head',
   // the top bar and the icon row (the HUD over the World, not a window): its icons, its group menus' lines, the hero tabs' tools
-  'hs-launch': 'bar', 'hs-launch-item': 'bar', 'char-tool': 'bar', 'char-unopened': 'bar', 'world-scene': 'bar', 'hs-wfold': 'bar',
+  'hs-launch': 'bar', 'hs-launch-item': 'bar', 'char-tool': 'bar', 'char-invite': 'bar', 'char-unopened': 'bar', 'world-scene': 'bar', 'hs-wfold': 'bar',
   // the coach card's own presses (src/shell/launcher.js): one card, in a window's coach slot or over the World
   'hs-coach-close': 'coach', 'hs-coach-tab': 'coach', 'hs-coach-off': 'coach', 'hs-coach-got': 'coach', 'hs-coach-min': 'coach', 'hs-coach-more': 'coach',
 });

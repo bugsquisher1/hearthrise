@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.34 — 2026-12-20 (Stick Together)
+
+**Put all your heroes in one party with one press.** Invite all does it from the hero bar, a hunt's page or an alert. A party of your own heroes now stays together while you're away.
+
+**Your first trade Levels come much faster.** The climb slows down again as you go up. You keep every Level you have, and some heroes will find they have gained a few.
+
+**Work says how far the next job is.** You see the Level it opens at and about how long you have to work to get there.
+
+**A hero's alert number now explains itself.** Point at it to see what is waiting, and click it to go there.
+
+**The key hints on window titles look like keys.** They looked like buttons, but nothing happened when you pressed them.
+
 ## v0.3.33 — 2026-12-20 (Say It Plainly)
 
 **The whole game reads more clearly.** Nearly every line was read again by someone who had never seen it, in English, Portuguese and Polish. Hints now tell you where to go in full sentences.

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "01317c569906d05f",
+ "authored": "1e3fc7754520ee83",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 876,
-  "typed": 36639,
+  "typed": 36640,
   "files": 358,
   "lever": 326,
   "notLever": 550,
@@ -11258,7 +11258,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 86,
+    "mentionCount": 87,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12247,10 +12247,11 @@
     "mentions": [
      "tests/gear-cuts.mjs",
      "tests/gear-stats.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/market-window.mjs",
      "tests/personal-loot-play.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15098,7 +15099,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 86,
+    "mentionCount": 87,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16319,7 +16320,7 @@
     },
     {
      "file": "src/data/trades.js",
-     "line": 65,
+     "line": 69,
      "text": "masteryCap: 3,",
      "binding": "TRADE_LEVERS"
     },
@@ -16382,18 +16383,18 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 60,
-     "text": "table: Object.freeze({ hoursTo99: 1000, curve: 1.045, xpPerHour: 3600, maxLevel: 99 }),",
+     "line": 64,
+     "text": "table: Object.freeze({ hoursTo99: 1000, curve: 1.045, early: 6, xpPerHour: 3600, maxLevel: 99 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 63,
+     "line": 67,
      "text": "xp: Object.freeze({ windowLevels: 20, floor: 0.25 }),",
      "binding": "TRADE_LEVERS"
     }
    ],
-   "definition": "hours for Level n = h1 x 1.045^(n - 1), 1,000 hours to 99 (6.6 to Level 10, 104 to 50, 669 to 90); XP is seconds of work; full XP on a rung within 20 Levels of its own, falling to a quarter over the next 20",
+   "definition": "hours for Level n = h1 x 1.045^(n - 1) x n / (n + 6), h1 set so the bare table sums to 1,000 (the fast start, Tyler 2026-12-20: Level 2 in 5 minutes, 11 at 3.5 h, 84 to 50, 607 to 90, 918 to 99); XP is seconds of work; full XP on a rung within 20 Levels of its own, falling to a quarter over the next 20",
    "range": "09 4.5 and 4.7: hoursTo99 600 to 1,500. The XP window and floor are JUDGMENT (09 names them, gives no value). SQL twin hr_trade_xp, hr_trade_level, hr_trade_xp_pm (1063, generated)",
    "touches": "how long a company takes to 99 in a trade (39 days of four heroes' full work days, 09 2.6)",
    "outcomes": [],
@@ -16434,7 +16435,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (09-crafting.md section 4.5)"
+   "evidence": "STATED (09-crafting.md section 4.5); the early 6 RULED by Tyler 2026-12-20 (design doc \"Early trade Levels: design\")"
   },
   {
    "id": "econ.job-fee",
@@ -16443,7 +16444,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 67,
+     "line": 71,
      "text": "jobFee: 0.25,",
      "binding": "TRADE_LEVERS"
     }
@@ -16496,7 +16497,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 72,
+     "line": 76,
      "text": "perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16557,7 +16558,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 75,
+     "line": 79,
      "text": "store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16618,7 +16619,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 78,
+     "line": 82,
      "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16672,7 +16673,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 81,
+     "line": 85,
      "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -16725,7 +16726,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 167,
+     "line": 171,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -21767,6 +21768,7 @@
     "count",
     "curve",
     "draught",
+    "early",
     "fineBase",
     "fineTop",
     "floor",
@@ -21792,7 +21794,7 @@
     "windowLevels",
     "xpPerHour"
    ],
-   "typed": 32,
+   "typed": 33,
    "bindings": 1
   },
   "src/data/factions.js#FACTION_STOCK": {

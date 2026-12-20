@@ -34,7 +34,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
-import { tradeUnlockLine } from './skills.js';
+import { tradeUnlockLine, tradeLevelLine } from './skills.js';
 import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
 import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js';
 
@@ -101,9 +101,9 @@ export function leadRow(rows, trade) {
 /** THE SKILLS TAB'S NEXT LINE, AS THE JOBS LIST SHOWS IT (the Work window hands it to skills.js tradeLedger): the server's quotes' lead row,
     "Lv 21: Chop Willow Logs" for a trade Level short and "Chop Oak Logs · Hunt Mosslight Glade first" for a band's depth record; nothing
     once none is shut so; tradeUnlockLine's Level line only until the quotes are read. { one, more, all }. Pure over the session's sections. */
-export function tradeNextLine(cs, trade, level) {
+export function tradeNextLine(cs, trade, level, xp = null) {
   const rows = jobListOf(cs).rows;
-  if (!rows.length) return tradeUnlockLine(trade, level);
+  if (!rows.length) return tradeUnlockLine(trade, level, xp);
   const lead = leadRow(rows, trade);
   if (!lead) return { one: '', more: '', all: '' };
   if (lead.quote.error === 'band_locked') {
@@ -111,8 +111,7 @@ export function tradeNextLine(cs, trade, level) {
     return { one, more: '', all: one };
   }
   const at = rows.filter((r) => r.trade === trade && r.quote && r.quote.error === 'rung_locked' && r.rLevel === lead.rLevel);
-  return { one: t('work.skill_next', { level: lead.rLevel, name: lead.name }), more: at.length > 1 ? t('work.skill_more', { count: at.length - 1 }) : '',
-    all: t('work.skill_next', { level: lead.rLevel, name: at.map((r) => r.name).join(', ') }) };
+  return tradeLevelLine(lead.rLevel, [lead.name].concat(at.filter((r) => r !== lead).map((r) => r.name)), xp);
 }
 
 /** THE COMPANY'S REACH: the highest Level among the account's heroes (a band opens on any hero's depth record, 1073 hr_trade_band_open),

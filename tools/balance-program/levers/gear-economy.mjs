@@ -613,13 +613,13 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'town work is not a hunt cell; measure.mjs plays the job over seeds'),
     ev: 'STATED (09-crafting.md section 4.4 start values)' }),
   L('econ.trade-table', 'economy', 'global', 'Trade XP to 99', {
-    at: [at('src/data/trades.js', 'table: Object.freeze({ hoursTo99: 1000, curve: 1.045, xpPerHour: 3600, maxLevel: 99 }),'), at('src/data/trades.js', 'xp: Object.freeze({ windowLevels: 20, floor: 0.25 }),')],
-    def: 'hours for Level n = h1 x 1.045^(n - 1), 1,000 hours to 99 (6.6 to Level 10, 104 to 50, 669 to 90); XP is seconds of work; full XP on a rung within 20 Levels of its own, falling to a quarter over the next 20',
+    at: [at('src/data/trades.js', 'table: Object.freeze({ hoursTo99: 1000, curve: 1.045, early: 6, xpPerHour: 3600, maxLevel: 99 }),'), at('src/data/trades.js', 'xp: Object.freeze({ windowLevels: 20, floor: 0.25 }),')],
+    def: 'hours for Level n = h1 x 1.045^(n - 1) x n / (n + 6), h1 set so the bare table sums to 1,000 (the fast start, Tyler 2026-12-20: Level 2 in 5 minutes, 11 at 3.5 h, 84 to 50, 607 to 90, 918 to 99); XP is seconds of work; full XP on a rung within 20 Levels of its own, falling to a quarter over the next 20',
     range: '09 4.5 and 4.7: hoursTo99 600 to 1,500. The XP window and floor are JUDGMENT (09 names them, gives no value). SQL twin hr_trade_xp, hr_trade_level, hr_trade_xp_pm (1063, generated)',
     touches: 'how long a company takes to 99 in a trade (39 days of four heroes\' full work days, 09 2.6)', out: [], f: [],
     tests: [['tests/trade-formulas.mjs', 'TF-09: the table\'s hours; TF-TWIN: the Level from XP']], testReads: ['tradeXpTable', 'tradeLevel', 'xpPm'],
     perturb: NP('outside-hunt', 'trade XP is town work'),
-    ev: 'STATED (09-crafting.md section 4.5)' }),
+    ev: 'STATED (09-crafting.md section 4.5); the early 6 RULED by Tyler 2026-12-20 (design doc "Early trade Levels: design")' }),
   L('econ.job-fee', 'economy', 'global', 'The job fee', {
     at: [at('src/data/trades.js', 'jobFee: 0.25,')],
     def: 'a job making a finished good burns 0.25 x its Plain V, rounded up, at the start; a refined good or a part pays none, so a chain pays once',

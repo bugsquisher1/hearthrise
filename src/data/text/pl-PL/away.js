@@ -59,6 +59,7 @@ export const AWAY = {
   now_job: '{job}. Koniec za {time}.',
   now_job_made: '{job}. Gotowe: {made} {item}, {xp} XP ({trade}).',
   now_job_done: '{job}. Gotowe.',
+  job_trade_level: '{trade}: osiągnięto poziom {level}.',
   now_hunting: 'Wciąż poluje {ground:w}.',
   now_training: '{doing}. Nadal trwa.',
   now_town: 'W mieście.',

@@ -64,7 +64,7 @@ export function nowWords(cs) {
 
 /**
  * THE PARTY THIS HERO FELL OUT OF, or null. Its seat still stands: the party hunts on and the hero's last hunt is the one it died in. Its seat
- * was let go (the server frees a seat nobody watches after ten minutes): an own hero's hunt on that ground was running when it fell, and that
+ * was let go (its player took it out, or a friend's party let it go after ten minutes unseen): an own hero's hunt on that ground was running when it fell, and that
  * hero still sits in a party. `hunt`: the ground the party hunts now, null in town or in a boss room (its door shuts behind the party).
  * `full`: no seat left to take.
  */
@@ -116,13 +116,14 @@ export async function rejoinPress(ctx, cs) {
   const way = wayBackOf(ctx.account, cs);
   if (!way || way.full) return { ok: false, error: way ? 'party_full' : 'no_party' };
   if (pressJobBlock(cs, [cs], false)) return { ok: false, error: 'trade_job_open' };
-  return backToParty(ctx.account, cs, way.mate, async (hunt) => {
-    if (roomOfHunt(hunt)) return { ok: true, seated: true };
-    await settleTownActivity(cs);
-    const s = settingsOf(cs);
-    return wearForStart(ctx.account, cs, [cs])
-      .then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0));
-  });
+  return backToParty(ctx.account, cs, way.mate, (hunt) => walkIn(ctx.account, cs, hunt));
+}
+/** A hero seated in a party that is out walks into its running hunt, dressed first, with what its bag holds. */
+export async function walkIn(account, cs, hunt) {
+  if (roomOfHunt(hunt)) return { ok: true, seated: true };
+  await settleTownActivity(cs);
+  const s = settingsOf(cs);
+  return wearForStart(account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0));
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });

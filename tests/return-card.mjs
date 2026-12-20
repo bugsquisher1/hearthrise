@@ -54,7 +54,8 @@ import { renderAway, leadOf, oneSpanOf, awayBlockOf } from '../src/shell/windows
 import { cookNextOf, cookLink } from '../src/shell/cook-next.js';
 import { supplyWords } from '../src/shell/hunt-go.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
-import { jobRecipes } from '../src/core/trades.js';
+import { jobRecipes, tradeXpTable } from '../src/core/trades.js';
+import { tradeLevelUpOf } from '../src/shell/away-work.js';
 import { TOWER_RULES } from '../src/data/tower.js';
 
 let fails = 0;
@@ -233,6 +234,12 @@ const hero = (slot, o = {}) => {
   const rows = heroesOf(day.slice(0, 4)).map((r) => [r.name, r.said, r.nums].join(' | '));
   const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Done in 2 h 10 min. | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
   check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made with its trade XP, or its time left (' + JSON.stringify(rows) + ')');
+  /* RC-12t THE FAST START (Tyler 2026-12-20): a trade Level the job reached is said on its row */
+  const up = heroesOf([job(0, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964, trade: 'Fishing', tradeLevel: 12 })])[0].said;
+  check('RC-12', up === 'Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. Fishing reached Level 12.', 'a trade Level-up is on the row (' + up + ')');
+  const wTbl = tradeXpTable(), lvCs = (lv, xp) => ({ read: (k) => (k === 'trade_jobs' ? { trades: { fishing: { level: lv, xp } }, job: null } : null) });
+  check('RC-12', tradeLevelUpOf(lvCs(12, wTbl[11] + 10), 'fishing', 20) === 12 && tradeLevelUpOf(lvCs(12, wTbl[11] + 30), 'fishing', 20) === null && tradeLevelUpOf(lvCs(12, wTbl[11]), 'fishing', 0) === null,
+    'a job that crossed into its trade\'s Level says it, one that stayed inside it says nothing');
   check('RC-12', heroesOf(day).length === 5 && heroesOf(day)[4].name === 'Brask' && heroesOf(day)[4].nums === 'Reached Level 9 and earned 1,000 gp.', 'a hunter stands in the same list, with its Levels and gold (' + JSON.stringify(heroesOf(day)[4]) + ')');
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
   check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',

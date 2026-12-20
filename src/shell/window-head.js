@@ -55,6 +55,13 @@ export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx));
 /** A window's game words under its ?: the glossary list of every row that names this window. Pure. */
 export const wordsHtml = (row) => (row ? glossListHtml(wordsOf(row.id).map((w) => w.id)) : '');
 
+/** The window's key, shown as a keycap the player reads, never a button they press: the steel square it wore read as a
+    dead control (Tyler's live play 2026-12-20, "What does the O do it's not clickable"). Its tooltip says what it is. Pure. */
+export function keyChip(key) {
+  const tip = esc(t('windows.key_line', { key: keyLabel(key) }));
+  return '<kbd class="hs-key" title="' + tip + '" aria-label="' + tip + '">' + esc(keyLabel(key)) + '</kbd>';
+}
+
 /** The band every window wears, then its folded help: the help line, its keys when the row lists them, then the window's words. */
 export function headHtml(row, glyphs, touch) {
   const id = esc(row.id);
@@ -67,7 +74,7 @@ export function headHtml(row, glyphs, touch) {
     + '<button type="button" class="hs-back" data-hs-back="' + id + '" hidden>&lsaquo; ' + esc(t('controls.back')) + '</button>'
     + '<h2 class="hs-win-title"><span class="hs-win-crumb" hidden></span><span class="hs-win-name">' + esc(row.title || row.label) + '</span></h2>'
     + (help ? '<button type="button" class="hs-help" data-hs-help="' + id + '" aria-expanded="false" aria-label="' + esc(t('windows.help')) + '">?</button>' : '')
-    + (row.key ? '<kbd class="hs-key">' + esc(keyLabel(row.key)) + '</kbd>' : '')
+    + (row.key ? keyChip(row.key) : '')
     + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('coach.close_card', { title: row.label })) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
     + (keys || words ? '<div class="hs-win-help" hidden>' + (line ? '<p>' + esc(line) + '</p>' : '') + keys + words + '</div>'
       : line ? '<p class="hs-win-help" hidden>' + esc(line) + '</p>' : '');

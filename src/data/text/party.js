@@ -69,6 +69,20 @@ export const PARTY_TEXT = Object.freeze({
   /* A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5): the members' own line once the hunt runs (party-end-lines.js boldPickLine) */
   bold_pick: '{who} picked Bold, so {name} can die here.',
   bold_pick_bare: '{who} picked Bold, so {name} can die here and has no Blessing.',
+  /* OWN HEROES OUT ON ONE GROUND, EACH ALONE (src/shell/own-party.js): the alert and the ground page; then its press, on its way and done */
+  split: '{names} are each hunting {ground} alone. In one party they hunt deeper, and each of them gets more XP and gold.',
+  split_tank: '{name} keeps the monsters busy so they leave the others alone.',
+  split_healer: '{name} heals the whole party.',
+  split_risk: '{name} will lead, so everyone will hunt with the same Risk as {name}: {risk}.',
+  split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',
+  split_go: 'Invite all',
+  /* the top bar's Invite all (character-strip.js): what it does, its press under way, and the second press a Bold leader asks for */
+  invite_all_title: 'Put all your heroes in one party',
+  invite_all_going: 'Inviting…',
+  invite_all_again: 'Press “Invite all” again to go.',
+  split_going: 'They are walking home to meet up. Then they go back out together.',
+  split_done: '{names} are now hunting {ground} as one party.',
+  split_home: 'They are together in town now. Open Hunts and choose "Enter with party" to send them out.',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */

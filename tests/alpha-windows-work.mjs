@@ -196,6 +196,15 @@ async function jobsRules(base) {
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
   if (!/^Lv 11: /.test(u.one) || !/^\+\d+ more$/.test(u.more) || !u.all.startsWith(u.one) || top.one !== '') fails.push('AW-J1 the Smithing unlock reads ' + JSON.stringify([u, top]));
+  /* AW-J1w THE FAST START (Tyler 2026-12-20): with the server's XP the next line says the work to it in full (its tooltip). Smithing 5 at Level 5's XP: Level 11
+     is 2.7 h of work away on the table, so "3 h"; one XP short of Level 11, "5 m"; the full line is one sentence */
+  {
+    const T5 = tradeXpTable();
+    const w = SK.tradeUnlockLine('smithing', 5, T5[4]), near = SK.tradeUnlockLine('smithing', 10, T5[10] - 1);
+    if (w.one !== u.one || !/^.+ opens at Level 11, about 3 h of work away\.$/.test(w.all) || w.more !== u.more) fails.push('AW-J1w the Smithing line with its work reads ' + JSON.stringify(w));
+    if (!/, about 5 m of work away\.$/.test(near.all)) fails.push('AW-J1w one XP short of Level 11 reads ' + JSON.stringify(near.all));
+    if (SK.workToLevel(11, T5[10]) !== '' || SK.workToLevel(11, T5[10] + 5) !== '') fails.push('AW-J1w a reached Level still shows work to it');
+  }
   /* AW-J1n QA PASS 14: the Skills tab names the trade's next job as the Jobs list shows it, from the server's quotes. At Woodcutting 15
      (hero Level 5) it said "Lv 21: Chop Willow Logs" while Chop Oak Logs, Level 11, waited on Mosslight Glade and the list hid it */
   {
@@ -1071,7 +1080,8 @@ const MUTANTS = [
   /* QA pass 14 */
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
-  ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level);'],
+  ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level, xp);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level, xp);'],
+  ['jobs: AW-J1w the next line drops the work to it', 'src/shell/windows/skills.js', "  const time = xp === undefined || xp === null ? '' : workToLevel(R, xp);", "  const time = '';"],
   ['AW-J1n the Work window keeps the Skills tab on its Level line', 'src/shell/windows/work.js', '  tradeLedger.patch(root, ctx, tradeNextLine);', '  tradeLedger.patch(root, ctx);'],
   ['jobs: a row with less time than a try says the day is used', 'src/shell/job-words.js', "  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return", "  if (false) return"],
   ['jobs: a meal job counts its goods as tries', 'src/shell/job-words.js', '  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : ', '  const made = '],

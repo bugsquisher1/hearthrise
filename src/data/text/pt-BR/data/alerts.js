@@ -17,6 +17,8 @@ export const ALERTS = {
   'Low supplies': 'Poucos suprimentos',
   'Start again': 'Começar de novo',
   'While away': 'Durante a ausência',
+  'Heroes hunting apart': 'Heróis caçando separados',
+  'Invite all': 'Convidar todos',
   'Party invites': 'Convites de grupo',
   'Party news': 'Novidades do grupo',
   'Open your party': 'Abrir seu grupo',

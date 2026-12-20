@@ -2361,6 +2361,12 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/own-party-split.mjs
+      - name: Own heroes hunting one ground apart - said once, one press makes them a party, a close is kept
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/own-party-split.mjs
+          node tools/mutant-gate.mjs node tests/own-party-split.mjs --mutate
       # tests/page-mutant-shards.mjs
       - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
         if: ${{ !cancelled() }}

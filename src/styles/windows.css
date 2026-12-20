@@ -1210,6 +1210,8 @@
   box-shadow: inset 4px 0 0 var(--ink-3);
   font-size: var(--t-small); color: var(--ink);
 }
+/* the line a hero's alert number pointed at (src/app/character-strip.js point) */
+.hw-alert.is-pointed { outline: 2px solid var(--gold); outline-offset: -2px; }
 .hw-alert[data-kind="rare"] { box-shadow: inset 4px 0 0 var(--gold); }
 .hw-alert:is([data-kind="fall"], [data-kind="death"]) { box-shadow: inset 4px 0 0 var(--red); }
 .hw-alert-glyph { display: grid; place-items: center; flex: none; color: var(--ink-2); }

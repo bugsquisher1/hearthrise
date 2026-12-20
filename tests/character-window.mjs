@@ -396,7 +396,7 @@ async function checks(overrides, shots) {
         const trade = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="skills-trade"] .hw-skills .hw-skill')).map((li) => li.textContent + '|' + (li.querySelector('.hw-skill-next').getAttribute('title') || '')));
         if (trade.some((t) => /^\s*(Melee|Defense|Inner Flame|Magic|Ranged)/.test(t))) fails.push('CW-6 the Work window lists a combat skill');
         const wc = trade.find((t) => /^\s*Smithing/.test(t)) || '';
-        if (!/\|Lv 11: Smelt Iron Bar/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
+        if (!/\|.*Smelt Iron Bar.* opens at Level 11, about .+ of work away/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
       }
       if (errors.length) fails.push('CW-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

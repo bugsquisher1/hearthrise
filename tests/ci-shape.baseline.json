@@ -385,6 +385,8 @@
     "node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate": "client-guards",
     "node tests/open-ground-flinches.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest": "client-guards",
+    "node tests/own-party-split.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/own-party-split.mjs --mutate": "client-guards",
     "node tests/page-mutant-shards.mjs": "client-guards",
     "node tests/party-one-unit-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate": "client-guards",

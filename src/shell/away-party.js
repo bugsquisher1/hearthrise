@@ -74,8 +74,10 @@ export function heroesOf(list, nowOf = () => null) {
 /* A job: its time left while it runs, else what it made and the trade XP (the server's result, ./away-work.js). */
 function workSaid(f) {
   if (Number.isFinite(f.left)) return t('away.now_job', { job: f.job || '', time: spanWords(f.left) });
-  return Number.isSafeInteger(f.made) && f.item && f.trade ? t('away.now_job_made', { job: f.job || '', made: whole(f.made), item: f.item, xp: whole(f.xp || 0), trade: f.trade })
+  const done = Number.isSafeInteger(f.made) && f.item && f.trade ? t('away.now_job_made', { job: f.job || '', made: whole(f.made), item: f.item, xp: whole(f.xp || 0), trade: f.trade })
     : t('away.now_job_done', { job: f.job || '' });
+  /* a trade Level the job reached is the news of the return (away-work.js tradeLevelUpOf) */
+  return Number.isSafeInteger(f.tradeLevel) && f.trade ? done + ' ' + t('away.job_trade_level', { trade: f.trade, level: f.tradeLevel }) : done;
 }
 /* A hunt or a training session: still out, or home (since when is its row's under Details). */
 function huntSaid(f, now) {

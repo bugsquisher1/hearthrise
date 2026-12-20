@@ -28,9 +28,10 @@ export const CARRY_TEXT = Object.freeze({
   cant_lower: 'Lower tier than {name}',
   /* the price and the press */
   parts: 'Parts',
-  parts_of: '{need} from {ground} (you have {have})',
+  parts_of: '{need} from {ground}',
+  parts_have: '(you have {have})',
   work: 'Work',
-  work_of: '{need} ({left} left today)',
+  work_left: '({left} left today)',
   pay: 'Carry over · {gold}',
   ask: 'This destroys your {name}. Press again to carry over.',
   asking: 'Reading the price…',

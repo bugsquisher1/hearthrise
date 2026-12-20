@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/1371-carry-ranks.sql — CARRY OVER RAISES A TRAIT TO THE RANK ITS NEW PIECE HOLDS (lane/carry-rank, 2026-12-20; Tyler
 --   the same day: a Trait from a ground under Level 40 was stuck at rank I for good, "this is kinda bogus right?", and yes to this rule;
---   13-security-list.md S-133; the catalogue is 1370-carry-ranks-carry-over-catalogue.generated.sql).
+--   13-security-list.md S-135; the catalogue is 1370-carry-ranks-carry-over-catalogue.generated.sql).
 --
 -- STATUS: supabase/migration-notes/1371-carry-ranks.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name, after 1370. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
@@ -18,7 +18,7 @@
 -- EXPLOIT SURFACE DELTA. A carry now writes a tradeable piece's rank. The rank is the catalogue's at the base's item Level and the row's own
 --   Trait; nothing in the request names one. The Store's bid reads rank, so a carry adds more to it than it did: every rise stays under the
 --   gold it burns (tests/carry-over-db.mjs CO-7, swept on these functions). An older client sends the fee it was quoted, and a quote from
---   before this file is refused quote_changed. ON THE PRE-EA SECURITY LIST (S-133).
+--   before this file is refused quote_changed. ON THE PRE-EA SECURITY LIST (S-135).
 -- COST: off the settle path. A quote adds a few primary-key reads on three-row tables a base.
 -- EDGE: none. CLIENT: src/shell/windows/inventory/carry.js shows `traits`. REVERSIBLE: run 1144's two bodies again; a raised Trait stays.
 -- ════════════════════════════════════════════════════════════════════════

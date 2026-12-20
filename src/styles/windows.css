@@ -1804,16 +1804,22 @@
   [data-hs-win="inventory"] .hw-inv.is-carry { display: block; overflow: visible; }
   [data-hs-win="inventory"] .hw-inv.is-carry > .hw-co { display: block; }
   .hw-co-scroll { overflow: visible; }
-  .hw-co-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 10px; background: var(--bg-1); }
+  .hw-co-foot { position: sticky; bottom: -10px; z-index: 1; gap: 4px 8px; margin: 8px -10px -10px; padding: 6px 10px; background: var(--bg-1); }
+  /* the price beside the press, one band, so the pieces to choose from show over it */
+  .hw-co-costs { flex: 1 1 0; min-width: 0; column-gap: 6px; row-gap: 0; }
+  .hw-co-costs .mf-fact:not(.is-short) .hw-co-held { display: none; }
+  .hw-co-rule { margin-top: 4px; font-size: var(--t-micro); }
+  .hw-co-h { margin: 4px 2px 0; }
+  .hw-co-list .hw-fit { padding: 2px 8px; }
   .hw-co .hw-co-foot > .hw-why:empty { display: none; }
-  .hw-co-foot > .hh-tool.is-primary { min-width: 220px; padding: 0 12px; }
-  .hw-co-lead { font-size: var(--t-small); margin-bottom: 6px; }
-  .hw-co-stage { gap: 8px; padding: 8px 8px 10px; }
+  .hw-co-foot > .hh-tool.is-primary { min-width: 196px; padding: 0 4px; font-size: var(--t-micro); }
+  .hw-co-lead { font-size: var(--t-small); margin-bottom: 3px; }
+  .hw-co-stage { gap: 6px 8px; padding: 5px 8px 5px; }
   .hw-co-card { column-gap: 8px; min-height: 0; }
   .hw-co-card > .hw-ico { width: max(36px, calc(var(--icon-1) + 4px)); height: max(36px, calc(var(--icon-1) + 4px)); }
   .hw-co-card > .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
   .hw-co-arrow { border-width: 5px 0 5px 7px; }
-  .hw-co-trait { padding-top: 8px; }
+  .hw-co-trait { padding-top: 6px; }
   /* the pieces to choose from show under the stage before a scroll */
   .hw-co-card.is-new > .hw-co-tag, .hw-co-stage:not(.is-done) .hw-co-up { display: none; }
   .hw-co-ranks { font-size: var(--t-lead); }

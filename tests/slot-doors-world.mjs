@@ -91,7 +91,11 @@ try {
   step('SD-3 the rows stand best first, the first picked', car.rows.join() === 'Rune Platebody*,Mithril Platebody,Steel Platebody' && !car.off, JSON.stringify(car));
   step('SD-3 the Carry over module came', asked.some((u) => u.includes('carry.js')), asked.join(' '));
   if (shots) await a.shot('carry-ready');
-  if (shots) { await page.setViewportSize({ width: 922, height: 423 }); await page.waitForTimeout(400); await a.shot('carry-ready-phone'); await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(400); }
+  await page.setViewportSize({ width: 922, height: 423 }); await page.waitForTimeout(400);
+  const phone = await page.evaluate(() => { const r = document.querySelectorAll('.hw-co-list li')[1].getBoundingClientRect(), f = document.querySelector('.hw-co-foot').getBoundingClientRect(); return { row: Math.round(r.bottom), foot: Math.round(f.top) }; });
+  step('SD-3 on a phone the first two pieces to choose from stand whole over the foot, before any scroll', phone.row <= phone.foot, JSON.stringify(phone));
+  if (shots) await a.shot('carry-ready-phone');
+  { await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(400); }
   await page.focus('.hw-co-list [aria-checked="true"]');
   await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150);
   const low = await read();

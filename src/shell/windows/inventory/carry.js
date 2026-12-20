@@ -119,9 +119,10 @@ function rowHtml(ctx, p, x, on) {
 }
 const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">'
   + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
-const factHtml = (label, value, short) => '<div class="mf-fact' + (short ? ' is-short' : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
-const costsHtml = (c, q) => q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground), have: whole(x.have) }), x.have < x.need)).join('')
-  + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), t('carry.work_of', { need: hoursWords(c.work.needMs), left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
+/* a price: what it takes, then what there is of it (a phone leaves that out until it falls short: windows.css) */
+const factHtml = (label, value, held, short) => '<div class="mf-fact' + (short ? ' is-short' : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + ' <span class="hw-co-held">' + esc(held) + '</span></dd></div>';
+const costsHtml = (c, q) => q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
+  + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), hoursWords(c.work.needMs), t('carry.work_left', { left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
 
 /* where a press or the server's answer leaves the hand: the picked row, the button, or the slot line's own press once the page is shut */
 function handTo(page, sc, o) {

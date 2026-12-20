@@ -424,6 +424,9 @@
 .hs-key { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box;
   border: 2px solid var(--steel-btn); border-radius: 0; background: var(--fill-1);
   font-family: var(--f-display); font-weight: 700; font-size: var(--t-micro); line-height: 1; color: var(--ink-2); }
+/* In a window's band the key is a keycap to read, not a steel button: thin rim, heavier foot, no fill (Tyler 2026-12-20, the dead "O"). */
+.hs-win-head .hs-key { min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--line-strong); border-bottom-width: 3px;
+  background: none; color: var(--ink-3); cursor: help; }
 .hs-close { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; cursor: pointer;
   border: 2px solid var(--steel-btn); border-radius: 0; background: var(--fill-1); color: var(--ink-2); }
 .hs-close:hover { color: var(--ink); background: var(--bg-3); }

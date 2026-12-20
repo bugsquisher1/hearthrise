@@ -377,11 +377,13 @@ async function runTests(mods) {
     for (const row of SW) {
       const h = WH.headHtml(row, {}, false), at = (s) => h.indexOf(s);
       const back = at('data-hs-back="' + row.id + '" hidden'), title = at('class="hs-win-name">' + (row.title || row.label).replace(/'/g, '&#39;'));
-      const help = at('data-hs-help="' + row.id + '"'), key = at('<kbd class="hs-key">'), close = at('data-hs-close="' + row.id + '"');
+      const help = at('data-hs-help="' + row.id + '"'), key = at('<kbd class="hs-key"'), close = at('data-hs-close="' + row.id + '"');
       ok(back > 0, row.id + ': no Back in its header');
       ok(title > back, row.id + ': its title is missing or stands before Back');
       ok(close > title, row.id + ': no Close after its title');
       ok((key > title && key < close) === !!row.key, row.id + ': its key hint ' + (row.key ? 'is missing' : 'shows with no key'));
+      /* the dead "O" (Tyler 2026-12-20): the key is a keycap that says what it is on hover, never a button with no action */
+      if (row.key) ok(h.includes('<kbd class="hs-key" title="Shortcut: '), row.id + ': its key chip has no tooltip saying it is a shortcut');
       const asks = !!(row.help || WH.wordsHtml(row));   // a help line or the window's glossary words (src/data/glossary.js)
       ok((help > title && help < close) === asks, row.id + ': its ? ' + (asks ? 'is missing' : 'shows with nothing to fold'));
       if (row.help) {

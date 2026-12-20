@@ -28,9 +28,9 @@ const field = (id, label, input) => '<div class="hw-mk-field"><label for="' + id
 /** The Trade pane's skeleton. */
 export function offersHtml() {
   return '<section class="hw-pane hw-mk-book hw-mk-offers" data-pane="offers">'
-    + '<h3 class="hw-ledger-head is-on">' + esc(t('shop.offer_in_head')) + '</h3><ul class="hw-ledger hw-mk-in"></ul>'
+    + '<h3 class="hw-ledger-head is-on hw-mk-in-head">' + esc(t('shop.offer_in_head')) + '</h3><ul class="hw-ledger hw-mk-in"></ul>'
     + '<p class="hh-empty hw-mk-in-none"></p><p class="hw-cap hw-mk-in-more"></p>'
-    + '<h3 class="hw-ledger-head is-on">' + esc(t('shop.offer_out_head')) + '</h3><ul class="hw-ledger hw-mk-out"></ul>'
+    + '<h3 class="hw-ledger-head is-on hw-mk-out-head">' + esc(t('shop.offer_out_head')) + '</h3><ul class="hw-ledger hw-mk-out"></ul>'
     + '<p class="hh-empty hw-mk-out-none"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('shop.offer_make_head')) + '</h3>'
     + field('hw-mk-of-item', t('shop.offer_item'), '<select id="hw-mk-of-item" class="hh-select" data-hs-act="of-item"></select>')
@@ -111,6 +111,9 @@ export function patchOffers(v) {
   cls(inNone, 'is-on', !!(view && !forYou.length));
   text(outNone, view && !yours.length ? t('shop.offer_out_none') : '');
   cls(outNone, 'is-on', !!(view && !yours.length));
+  /* an empty list needs no head over it: its one line says it (Tyler 2026-12-19) */
+  prop(pane.querySelector('.hw-mk-in-head'), 'hidden', !!view && !forYou.length);
+  prop(pane.querySelector('.hw-mk-out-head'), 'hidden', !!view && !yours.length);
   text(pane.querySelector('.hw-mk-in-more'), view && view.forYouTotal > forYou.length
     ? t('shop.offer_in_more', { shown: whole(forYou.length), total: whole(view.forYouTotal) }) : '');
 

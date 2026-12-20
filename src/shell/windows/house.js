@@ -23,7 +23,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { buyHome, buildChest } from '../../session/home-intents.js';
-import { bagOf, bankOf, goldOf } from '../../session/item-sections.js';
+import { bagOf, bankOf, goldOf, nameOf } from '../../session/item-sections.js';
 import { PROPERTY_TIERS } from '../../data/homestead-tiers.js';
 import { ROOM_PERKS } from '../../data/perks.js';
 import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
@@ -247,6 +247,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
     text(cf.querySelector('.hw-confirm-q'), t(sc.ask.kind === 'chest' ? 'house.confirm_build' : 'house.confirm_buy', { name: step.label }));
     /* The gold is the ACCOUNT's (one purse, 2026-12-15-account-gold.sql); each material leaves this hero's bag first,
        then the account's Storage (2027-01-10-house-from-storage.sql), so each names where it comes from (matSource). */
+    const who = nameOf(cs);
     const mats = step.items.map((it) => matSource(it, bag, bank, who)).join(', ');
     text(cf.querySelector('.hw-confirm-note'), !mats ? t('house.confirm_cost', { price: gold(step.gold) }) : t('house.confirm_cost_mats', { price: gold(step.gold), mats }));
     text(yes, t('house.pay', { price: gold(step.gold) }));

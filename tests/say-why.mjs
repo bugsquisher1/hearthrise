@@ -324,7 +324,7 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
-    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, nothing planned, reading the bag)' },
+    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, reading the bag); gone with no plan set' },
     { cond: '!!why', words: "(offWhy ? '. ' + offWhy : '')", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row line' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
     { cond: '!st.rules', words: "t('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
@@ -533,7 +533,7 @@ export const REASONS = Object.freeze({
   ],
   /* Tend the field (1017-tend-the-field.sql): off only when the server's bill has nothing to do, and the bill's first line says so */
   'src/shell/windows/farm-tend.js': [
-    { cond: '!b.work', words: "if (!b.work) out.push(t('farm.tend_nothing'));", where: 'Tend the field: the bill above it reads "Nothing to tend right now", and every plot it leaves empty says why' },
+    { cond: '!b.work', words: "if (!b.work && !out.some(Boolean)) out.push(t('farm.tend_nothing'));", where: 'Tend the field: the bill above it reads "The field needs nothing now.", and every plot it leaves empty says why' },
   ],
   'src/shell/windows/configure-action.js': [
     { cond: 'off', words: "text(el.querySelector('.ca-need-t'), r.locked ? r.need || '' : '')", where: 'a locked row names what it needs under its name, whole in its title (rowNeed; UI audit 2026-11-18, phone-touch PH-1)' },

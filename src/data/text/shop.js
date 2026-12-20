@@ -71,7 +71,7 @@ export const SHOP_TEXT = Object.freeze({
   market_buy_confirm: 'Confirm: {count} for {price}',
   market_buy_ask: 'Buy {count} {name} for {price}?',
   market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
-  market_paused_line: 'Trading paused · Back soon · Listings safe',
+  market_paused_line: 'Trading is paused and will be back soon. Your listings are safe.',
   bless_ask: 'Buy {name} for {price}? · Used up on death',
   bless_all_ask: 'Bless all? {cost} · Used up on death',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
@@ -82,7 +82,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_cost_free: 'Free',
   bless_cost_next_free: 'Next is free · Each priced when bought',
   market_closed_head: 'Trading paused',
-  market_closed_body: 'Back soon · Listings safe (take them back in My listings)',
+  market_closed_body: 'It will be back soon. Your listings are safe, and you can take them back in My listings.',
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'No listings yet · List items from your bag or Storage',
@@ -195,8 +195,8 @@ export const SHOP_TEXT = Object.freeze({
   offer_in_head: 'Offers for you',
   offer_out_head: 'Your offers',
   offer_make_head: 'Make an offer',
-  offer_in_none: 'No offers for you',
-  offer_out_none: 'No offers made',
+  offer_in_none: 'Nobody has made you an offer yet.',
+  offer_out_none: 'You have not offered anything to anyone yet.',
   offer_in_more: 'Newest {shown} of {total} shown',
   offer_in_row: 'From {name} · {qty} at {each} each · {left}',
   offer_in_row_short: 'From {name} · {qty} at {each} each · {left} · Need {need} gold',

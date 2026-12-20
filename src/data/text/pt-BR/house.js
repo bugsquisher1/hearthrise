@@ -85,5 +85,5 @@ export const HOUSE = {
   works_day_cap: 'Limite diário: {n} obras · Reinicia às 00:00 UTC',
   works_short: 'Custa {price} · Você tem {purse}',
   works_lead: 'Cada uma fica no quintal da sua casa · Sem atributos',
-  room_opens_with_does: 'Abre com: {tier}. Dá: {does}.',
+  room_opens_with_does: 'Abre com: {tier}. Após a construção: {does}.',
 };

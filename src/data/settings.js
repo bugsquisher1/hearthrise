@@ -116,7 +116,7 @@ const LOOK_ROWS = [row({
   id: 'ui.windowOpacity',
   category: 'interface',
   label: 'Window opacity',
-  help: 'Window and panel opacity',
+  help: 'How solid every window and panel looks.',
   type: 'slider',
   default: PANEL_ALPHA.initial,
   options: Object.freeze({ min: PANEL_ALPHA.min, max: PANEL_ALPHA.max, step: PANEL_ALPHA.step, unit: '%' }),

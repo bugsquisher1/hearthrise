@@ -85,5 +85,5 @@ export const HOUSE = {
   works_short: 'Kosztuje {price} · Masz {purse}',
   works_lead: 'Każda staje na podwórzu twojego domu · Bez statystyk',
   deed_beds: 'Dodaje {count} [grządkę|grządki|grządek] dla wszystkich twoich bohaterów.',
-  room_opens_with_does: 'Otwiera się, gdy masz: {tier}. Daje: {does}.',
+  room_opens_with_does: 'Otwiera się, gdy masz: {tier}. Po zbudowaniu: {does}.',
 };

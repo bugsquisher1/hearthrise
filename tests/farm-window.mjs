@@ -236,7 +236,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] button').disabled))) fails.push('FW-2 carrot can be planted at Farming 1');
         /* the tier line agrees with the picker (playtest 2026-10-29 #12): the soil needs Farming 5, the carrot itself its own (CARROT_REQ) */
         const tier = await txt(page, W + '.hw-tier');
-        if (!new RegExp('^Tier 1: Turnip · Next: Tier 2 · Adds Carrot \\(Farming ' + CARROT_REQ + '\\)[^·]* · .+ · Requires Farming 5$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
+        if (!new RegExp('^Your soil grows Turnip\\. Better soil adds Carrot \\(Farming ' + CARROT_REQ + '\\).*\\. It needs Farming 5\\.$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
         /* the tier is priced in gold only: the Farmer's Deed left the catalogue with its sources (2026-10-23) and its server
            payment with lane/c-dead-plot-deed (2026-11-07), so the line never offers one */
         if (/Deed/.test(tier || '')) fails.push('FW-2 the tier line offers a Farmer\'s Deed, which no player can get: ' + JSON.stringify(tier));
@@ -278,14 +278,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!opened) fails.push('FW-7 the window did not open');
       else {
         if (errors.length) fails.push('FW-7 console errors: ' + errors.join(' | ').slice(0, 300));
-        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared land: any hero can harvest any plot /.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
+        /* in Details, a press away (Tyler 2026-12-19) */
+        if (await shown(page, W + '.hw-farm-shared')) fails.push('FW-7 the Farm opens with Details open');
+        await page.click(W + '.hs-more > summary');
+        if (!(await shown(page, W + '.hw-farm-shared')) || !/^All your heroes share this land and one Farming Level\. Any of them can harvest any plot\.$/.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
         const drawn = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.getAttribute('data-plot')));
         if (drawn.join() !== '0,1,3') fails.push('FW-7 the field draws plots ' + JSON.stringify(drawn) + ', want 0,1 and the extra 3');
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');
         if (by0 !== 'Planted by Bren') fails.push('FW-7 plot 0 says ' + JSON.stringify(by0) + ', want "Planted by Bren"');
         const by3 = await txt(page, W + '.hw-plot[data-plot="3"] .hw-plot-by');
         if (!/^Planted by Alda · Extra plot: gone once harvested$/.test(by3 || '') || !(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-plot[data-plot="3"]').classList.contains('is-extra')))) fails.push('FW-7 the extra plot says ' + JSON.stringify(by3));
-        if (!/^Room for 2 plots · 1 extra plot, gone once harvested$/.test((await txt(page, W + '.hw-farm-land')) || '')) fails.push('FW-7 the land line reads ' + JSON.stringify(await txt(page, W + '.hw-farm-land')));
+        if (!/^You can plant 2 plots\. 1 extra plot goes once it is harvested\.$/.test((await txt(page, W + '.hw-farm-land')) || '')) fails.push('FW-7 the land line reads ' + JSON.stringify(await txt(page, W + '.hw-farm-land')));
         const lone = await txt(page, W + '.hw-plot[data-plot="3"] .hw-harvest');
         if (lone !== 'Harvest') fails.push('FW-7 the extra plot\'s one button reads ' + JSON.stringify(lone) + ', want "Harvest" (it never replants)');
         await press(page, W + '.hw-plot[data-plot="3"] .hw-harvest', 'FW-7');
@@ -412,7 +415,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const bill = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent));
         const goSel = W + '[data-hs-act="tend"]';
-        const want = ['Harvest 1 ready plot', 'Replant 1 plot (same crop)', 'Buys 1 Turnip Seed for 5 gp', 'Water 2 plots', 'Plot 3: empty · Pick a crop'];
+        const want = ['Harvest 1 ready plot', 'Replant 1 plot (same crop)', 'Buys 1 Turnip Seed for 5 gp', 'Water 2 plots', 'Plot 3 is empty. Pick a crop to plant it.'];
         if (!(await shown(page, W + '.hw-tend')) || JSON.stringify(await bill()) !== JSON.stringify(want)) fails.push('FW-11 the bill reads ' + JSON.stringify(await bill()));
         if ((await txt(page, goSel)) !== 'Tend the field for 5 gp') fails.push('FW-11 the press reads ' + JSON.stringify(await txt(page, goSel)));
         if (await press(page, goSel, 'FW-11')) {
@@ -471,7 +474,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const go = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="farm"] [data-hs-act="tend"]'); return b ? [b.textContent, b.disabled] : null; });
         const lines = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent));
-        if (JSON.stringify(go) !== JSON.stringify(['Tend the field', true]) || JSON.stringify(lines) !== JSON.stringify(['Nothing to tend'])
+        if (JSON.stringify(go) !== JSON.stringify(['Tend the field', true]) || JSON.stringify(lines) !== JSON.stringify(['The field needs nothing now.'])
           || await shown(page, W + '.hw-tend-pick')) fails.push('FW-11 with nothing to do the press reads ' + JSON.stringify(go) + ' and the bill ' + JSON.stringify(lines));
       }
       await ctx.close();
@@ -526,7 +529,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
-  ['Tend the field stands under the plots again (2026-12-18)', 'src/shell/windows/farm-body.js', "    + tendHtml()\n", '', [['src/shell/windows/farm-body.js', "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>'\n", "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>' + tendHtml()\n"]]],
+  ['Tend the field stands under the plots again (2026-12-18)', 'src/shell/windows/farm-body.js', "    + tendHtml()\n", '', [['src/shell/windows/farm-body.js', "    + '<section class=\"hw-sow\">", "    + tendHtml() + '<section class=\"hw-sow\">"]]],
   ['Harvest opens on the client clock, not the server', 'src/shell/windows/farm-body.js', "cls(harvest, 'is-on', !!p && p.ready);", "cls(harvest, 'is-on', !!p);"],
   ['Harvest leaves the plot empty', 'src/shell/windows/farm-body.js', "harvestPlot(ctx.account, cs, plot, action === 'harvest')", "harvestPlot(ctx.account, cs, plot, false)"],
   ['the Farm reads the hero\'s old Farming skill (1079 deletes it)', 'src/shell/windows/farm-body.js', "    farming: tradeLevelOf(cs, 'farming'),", "    farming: cs.read('skills').farming ? cs.read('skills').farming.level : 1,"],
@@ -536,7 +539,7 @@ const MUTANTS = [
   ['plant names another plot', 'src/session/farm-intents.js', 'p_plot_idx: plot, p_crop: crop', 'p_plot_idx: plot + 1, p_crop: crop'],
   ['a plot\'s words stand at its left edge (v0.2.141 gate)', 'src/styles/windows.css', '.hw-plot-say { display: flex; flex-direction: column; align-items: center; text-align: center;', '.hw-plot-say { display: flex; flex-direction: column;'],
   ['a refusal reads as a generic line', 'src/data/text/farm.js', "  refused_plot_cap: 'No room for another plot',\n", ''],
-  ['the window never says the land is shared', 'src/shell/windows/farm-body.js', "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>'\n", ''],
+  ['the window never says the land is shared', 'src/shell/windows/farm-body.js', "    + moreHtml('<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>')\n", ''],
   ['a plot never says who planted it', 'src/shell/windows/farm-body.js', "text(li.querySelector('.hw-plot-by'), !p ? '' :", "text(li.querySelector('.hw-plot-by'), true ? '' :"],
   ['an extra plot is not drawn', 'src/shell/windows/farm-body.js', '(_, i) => i).concat(extras);', '(_, i) => i);'],
   ['an extra plot is replanted', 'src/shell/windows/farm-body.js', "attr(harvest, 'data-hs-act', extra || vine ? 'leave' : 'harvest');", "attr(harvest, 'data-hs-act', vine ? 'leave' : 'harvest');"],

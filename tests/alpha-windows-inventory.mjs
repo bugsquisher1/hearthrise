@@ -773,8 +773,11 @@ async function checks(overrides, shots, opts) {
         if (ph.up) {
           await openWin(ph.page, 't', 'storage');
           await ph.page.waitForTimeout(150);
-          const why = await ph.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] .hw-store-do .hw-why')).filter((e) => e.getClientRects().length && e.textContent).map((e) => e.textContent).join(' | '));
-          if (why !== 'No loot plans set | A plan deposits or sells an item on Dispatch loot · Set it in the item\'s menu in the Inventory') fails.push('AW-32 Storage with no plan reads ' + JSON.stringify(why));
+          /* no dead Dispatch loot press; Details says it (Tyler 2026-12-19) */
+          if (await ph.page.isVisible('[data-hs-win="storage"] [data-hs-act="dispatch"]')) fails.push('AW-32 Storage offers Dispatch loot with no plan set');
+          await ph.page.click('[data-hs-win="storage"] .hw-store-more > summary');
+          const why = await ph.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] :is(.hw-store-do .hw-why, .hw-store-plan-what)')).filter((e) => e.getClientRects().length && e.textContent).map((e) => e.textContent).join(' | '));
+          if (why !== 'A plan deposits or sells an item on Dispatch loot · Set it in the item\'s menu in the Inventory') fails.push('AW-32 Storage with no plan reads ' + JSON.stringify(why));
           const went = await ph.page.click('[data-hs-win="storage"] [data-hs-act="plan-where"]', { timeout: 2000 }).then(() => ph.page.waitForSelector('[data-hs-win="inventory"] .hw-tools', { timeout: 2000 })).then(() => true, () => false);
           if (!went) fails.push('AW-32 Storage\'s Open Inventory does not open it');
         } else fails.push('AW-32 the unplanned screen did not mount');

@@ -252,7 +252,7 @@ const THICKET_OPEN = { kind: 'unlock', hunt: THICKET };
 /* WHAT TO WANT, ONCE EACH (the same ruling): the Weighhouse when it opens (hr_market_config's default: the window says the live Level, and
    sewer.mjs pins this to its migration), the Roll of Honor from the first Level the gear runs thin (none from 18 to 30). It opens on either
    route the server takes (hr_market_eligible, 2027-03-03-market-bench-gate.sql): the Level, or a bench skill (skills.js `artisan`) at its own level. */
-export const WEIGHHOUSE_LEVEL = 10;
+export const WEIGHHOUSE_LEVEL = 5;
 export const WEIGHHOUSE_BENCH = 30;
 export const marketOpenFor = (level, bench) => (Number.isInteger(level) && level >= WEIGHHOUSE_LEVEL) || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH); // the Path's door (path-sections.js); an unsent bench opens nothing
 export const ROLL_LEVEL = 16;
@@ -665,8 +665,10 @@ export const HUNT_TUTORIAL = Object.freeze([
     t('coach.bless'),
     'services', { kind: 'any', of: [{ kind: 'blessed' }, READ] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'can_die' }, { kind: 'at_free' }, { kind: 'unblessed' }],
       hooks: TO_BLESS }),
+  /* THE WEIGHHOUSE AT LEVEL 5 (market release 1, 2026-12-20): the Thicket's floor, past the first hour (coach-rest.js FIRST_HOUR_BELOW), when
+     a hero's first Rares and stacks start to matter. Two sentences, what it is and why it beats the shop: a player's Wanted pays more. */
   step('weighhouse', 'The Weighhouse is open',
-    'List items for other players to buy.',
+    'Players buy and sell here. Anything another player wants, they\'ll pay more for than the shop.',
     'market', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'market_open', below: WANT_BELOW }] }),
   step('roll_of_honor', 'Leaderboards',
     'Press Leaderboards to see where you stand.',

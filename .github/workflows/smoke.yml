@@ -7476,6 +7476,12 @@ jobs:
         run: |
           node tests/market-pieces-window.mjs
           node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
+      # tests/market-wanted-window.mjs
+      - name: Wanted on the Weighhouse - post, fill at once, rest, cancel, sell into a bid, the demand tags and Dispatch's line
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-wanted-window.mjs
+          node tools/mutant-gate.mjs node tests/market-wanted-window.mjs --mutate
       # tests/window-rules.mjs
       - name: Window rules - every window opened, read and pressed, on a desktop and a phone
         if: ${{ !cancelled() }}

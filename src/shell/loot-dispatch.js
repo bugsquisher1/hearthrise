@@ -10,20 +10,23 @@
 //   LOOT_CHOICES / planWords      the three plans and the pickup filter, in menu order
 //   planBlock(id, plan, bids)     why a plan is off for this item, or ''
 //   dispatchBlock(cs)             why Dispatch loot is off right now, or ''
-//   dispatchWords(answer)         "Stored 9 stacks, sold 5 for 1,240 gp. 2 didn't fit: Storage is full."
+//   dispatchWords(answer, bids)   "Stored 9 stacks, sold 5 for 1,240 gp. 2 didn't fit: Storage is full." and, when the Sell plan's units went
+//                                 to players' Wanted first (`to_players`), "Sold 12 Gray Dewclaws to players for 1,400 gp" (+ what the shop
+//                                 would have paid, only when `bids`, the shop's bids the press saw, makes it exact)
 //   runDispatch(account, cs, sc, repaint)  ONE hr_loot_dispatch (src/session/loot-intents.js); the window's
 //                                 controls off until it answers
 // The Inventory (its item menu, its This hunt tab, its tools row) and the Storage
 // window read this; the bag and Storage change only from the re-read envelope.
 // ════════════════════════════════════════════════════════════════════════
 import { isStartKit } from './bag-model.js';
-import { bagOf, rulesOf } from '../session/item-sections.js';
+import { bagOf, rulesOf, shopOf } from '../session/item-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { whole, gold } from '../render/format.js';
 import { dispatchLoot } from '../session/loot-intents.js';
 import { runIntent, refusalWords, storeWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
 import { busyWords } from './training-words.js';
+import { toPlayersWords } from './market-demand.js';
 
 /** The three plans, then the pickup filter: [rule, words, group]. The rule is the server's word (player_item_rules.loot_rule). */
 export const LOOT_CHOICES = Object.freeze([
@@ -67,7 +70,7 @@ const stacks = (n) => t('shell.stacks', { count: n, n: whole(n) });
 const num = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
 /** The server's answer in one line. Every number is the answer's own. */
-export function dispatchWords(a) {
+export function dispatchWords(a, bids) {
   if (!a || typeof a !== 'object') return t('shell.done');
   const stored = num(a.stored && a.stored.stacks), sold = num(a.sold && a.sold.stacks), g = num(a.sold && a.sold.gold);
   const unplaced = num(a.unplaced && a.unplaced.stacks);
@@ -75,7 +78,8 @@ export function dispatchWords(a) {
   const did = [];
   if (stored) did.push(t('shell.stored', { stored: stacks(stored) }));
   if (sold) did.push(t('shell.sold_for', { sold: stacks(sold), gold: gold(g) }));
-  const said = [did.length ? did.join(', ').replace(/^./, (c) => c.toUpperCase()) : t('shell.nothing_moved')];
+  const players = toPlayersWords(a.to_players, bids);
+  const said = [did.length ? did.join(', ').replace(/^./, (c) => c.toUpperCase()) : players.length ? '' : t('shell.nothing_moved')].filter(Boolean).concat(players);
   /* the store's day for town goods: spent by another hero's sale just before this one, or short of a stack */
   const day = { left: num(a.store_left) }, beaten = a.sell_refused === 'store_budget';
   if (beaten) said.push(t('shop.dispatch_unsold'), storeWords(day));
@@ -89,5 +93,7 @@ export function dispatchWords(a) {
 
 /** ONE Dispatch loot for the window whose scratch is `sc`; the answer's line replaces the busy words. */
 export function runDispatch(account, cs, sc, repaint) {
-  return runIntent(sc, repaint, () => dispatchLoot(account, cs), t('shell.dispatching_loot'), (r) => dispatchWords(r.dispatch), cs);
+  /* the shop's bids as the press sees them: the bag they priced is gone after the answer */
+  const shop = shopOf(cs), bids = shop ? new Map(shop.bids) : null;
+  return runIntent(sc, repaint, () => dispatchLoot(account, cs), t('shell.dispatching_loot'), (r) => dispatchWords(r.dispatch, bids), cs);
 }

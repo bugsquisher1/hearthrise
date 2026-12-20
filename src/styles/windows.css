@@ -291,6 +291,7 @@
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
 .hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
+.hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
 .hw-tip-flavour { display: block; margin-top: 4px; color: var(--ink-2); }
 .hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0 0; }

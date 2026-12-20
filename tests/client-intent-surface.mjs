@@ -342,6 +342,13 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   market_piece_list: ['market'],
   market_piece_buy: ['market'],
   market_pieces: ['market'],
+  /* Wanted, the buy orders (market release 1; hr-accrue market.js): a Wanted for a stack or a piece, its cancel, and the two demand reads,
+     the market window's Wanted forms and the bag and Storage tips (market-intents.js) */
+  market_want_place: ['market'],
+  market_want_piece_place: ['market'],
+  market_want_cancel: ['market'],
+  market_wants: ['market'],
+  market_piece_wants: ['market'],
   /* the Game Master's stop (hr-accrue gm-stop.js): refused to everyone without the server-written row */
   gm_stop: ['gm'],
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out by slot; the server picks every piece. */
@@ -358,12 +365,18 @@ export const CLIENT_MARKET_FIELDS = Object.freeze({
   market_piece_list: ['piece', 'ask'],
   market_piece_buy: ['listing', 'max'],
   market_pieces: ['slot', 'rarity', 'after', 'limit'],
+  market_want_place: ['item', 'qty', 'max_each'],
+  market_want_piece_place: ['slot', 'traits', 'min_rank', 'rarity', 'max'],
+  market_want_cancel: ['wanted'],
+  market_wants: ['items'],
+  market_piece_wants: ['pieces'],
 });
 /* THE ONE PRICE A CLIENT MAY SEND: the seller's own ask for their own goods. hr_market_list bounds it between
    the shop's bid and the ceiling; the buyer is charged the server’s listing row, and market_buy carries no
    ask (its max_each can only refuse). Any other value-named subfield is IS-5 red. A single piece's list
    (1271-market-pieces.sql) is the same price for one piece, bounded by the piece's band; its buy's `max` only refuses. */
-export const CLIENT_PRICE_DECLARATIONS = Object.freeze({ market_list: ['ask_each'], market_piece_list: ['ask'] });
+/* A Wanted is the buyer's own price for what they want, the seller's ask mirrored: the server holds it and bounds it by its band. */
+export const CLIENT_PRICE_DECLARATIONS = Object.freeze({ market_list: ['ask_each'], market_piece_list: ['ask'], market_want_place: ['max_each'], market_want_piece_place: ['max'] });
 const EDGE = 'src/session/edge-intents.js';
 const VALUE_FIELD = /price|gold|cost|total|amount|ask/i;
 

@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 157579,
+ "replay_ms": 6677,
  "counts": {
-  "tracked_names": 1394,
-  "entries": 1191
+  "tracked_names": 1401,
+  "entries": 1198
  },
  "functions": [
   {
@@ -3320,7 +3320,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -3336,6 +3338,46 @@
    "agree": true
   },
   {
+   "sig": "hr_carry_fee_at(p_traits jsonb, p_item_level integer)",
+   "name": "hr_carry_fee_at",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1378-carry-ranks-carry-over-catalogue.generated.sql",
+    "1407-hunt-drops-carry-over-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "74ab416b09ecd27a1f139048258c5dbc",
+    "norm_len": 885,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1407-hunt-drops-carry-over-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_carry_gained(p_traits jsonb, p_item_level integer)",
+   "name": "hr_carry_gained",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1378-carry-ranks-carry-over-catalogue.generated.sql",
+    "1407-hunt-drops-carry-over-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "47b58288ca06da12342c65400705fb53",
+    "norm_len": 632,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1407-hunt-drops-carry-over-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_carry_need(p_traits jsonb)",
    "name": "hr_carry_need",
    "tracked_by": [
@@ -3347,7 +3389,9 @@
     "1230-loot-choices-carry-over-catalogue.generated.sql",
     "1285-two-grounds-carry-over-catalogue.generated.sql",
     "1301-six-grounds-carry-over-catalogue.generated.sql",
-    "1336-bellstone-carry-over-catalogue.generated.sql"
+    "1336-bellstone-carry-over-catalogue.generated.sql",
+    "1378-carry-ranks-carry-over-catalogue.generated.sql",
+    "1407-hunt-drops-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c64bd6643532f01503584096ce822d3d",
@@ -3356,11 +3400,32 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c64bd6643532f01503584096ce822d3d",
-    "norm_len": 1271,
+    "md5": "0d6a9ae29c9f7b7a61b556d864275e64",
+    "norm_len": 1272,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1407-hunt-drops-carry-over-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_carry_need_at(p_traits jsonb, p_item_level integer)",
+   "name": "hr_carry_need_at",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1378-carry-ranks-carry-over-catalogue.generated.sql",
+    "1407-hunt-drops-carry-over-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "9b4eb55adfa587c633f04354d610368f",
+    "norm_len": 1153,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1407-hunt-drops-carry-over-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -3514,10 +3579,12 @@
    "sig": "hr_carry_over(p_slot integer, p_piece uuid, p_base text, p_fee bigint, p_idem uuid)",
    "name": "hr_carry_over",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1144-carry-over.sql"
+    "1144-carry-over.sql",
+    "1379-carry-ranks.sql"
    ],
    "live": {
     "md5": "8f31cba93449e55e90c5dbd1f3eb4625",
@@ -3526,11 +3593,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8f31cba93449e55e90c5dbd1f3eb4625",
-    "norm_len": 8988,
+    "md5": "c5dc20b504ceaa556632c0bc6283017b",
+    "norm_len": 9196,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1379-carry-ranks.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_carry_piece_refusal(p_piece trait_pieces)",
@@ -3599,6 +3667,26 @@
    "agree": true
   },
   {
+   "sig": "hr_carry_raised(p_traits jsonb, p_item_level integer)",
+   "name": "hr_carry_raised",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1378-carry-ranks-carry-over-catalogue.generated.sql",
+    "1407-hunt-drops-carry-over-catalogue.generated.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "27fe6f1e61926dff87508360110f7913",
+    "norm_len": 1084,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1407-hunt-drops-carry-over-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
+  },
+  {
    "sig": "hr_carry_steps(p_traits jsonb)",
    "name": "hr_carry_steps",
    "tracked_by": [
@@ -3610,7 +3698,9 @@
     "1230-loot-choices-carry-over-catalogue.generated.sql",
     "1285-two-grounds-carry-over-catalogue.generated.sql",
     "1301-six-grounds-carry-over-catalogue.generated.sql",
-    "1336-bellstone-carry-over-catalogue.generated.sql"
+    "1336-bellstone-carry-over-catalogue.generated.sql",
+    "1378-carry-ranks-carry-over-catalogue.generated.sql",
+    "1407-hunt-drops-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "20b03279d7fa9996d6dba33dcebff2a7",
@@ -3619,20 +3709,23 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "20b03279d7fa9996d6dba33dcebff2a7",
-    "norm_len": 764,
+    "md5": "b67d2712cb932438df1f59a928fbb8ab",
+    "norm_len": 765,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1407-hunt-drops-carry-over-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
    "name": "hr_carry_target",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1144-carry-over.sql"
+    "1144-carry-over.sql",
+    "1379-carry-ranks.sql"
    ],
    "live": {
     "md5": "af10508a535839da51ecb7a3fed4bb40",
@@ -3641,11 +3734,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "af10508a535839da51ecb7a3fed4bb40",
-    "norm_len": 4659,
+    "md5": "a77e80bf5010ccf0c83da20f8feb26f0",
+    "norm_len": 4972,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1379-carry-ranks.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_catacomb_section(p_user uuid, p_slot integer)",
@@ -7321,12 +7415,14 @@
    "sig": "hr_first_rare_pity()",
    "name": "hr_first_rare_pity",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1243-first-rare-pity.sql",
-    "1376-first-rare-sooner.sql"
+    "1376-first-rare-sooner.sql",
+    "1409-first-rare-hours.sql"
    ],
    "live": {
     "md5": "67f473ef6486e1c598305c709109d005",
@@ -7335,11 +7431,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "67f473ef6486e1c598305c709109d005",
-    "norm_len": 615,
+    "md5": "de55cb8b728d27ec66b138f6269e1d46",
+    "norm_len": 613,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1409-first-rare-hours.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_flag_on(p_key text)",
@@ -7404,7 +7501,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -7435,7 +7534,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -7466,7 +7567,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -7498,7 +7601,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -7553,7 +7658,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -7586,7 +7693,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -7642,7 +7751,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -7722,7 +7833,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7826,7 +7939,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -7882,7 +7997,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7913,7 +8030,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -8697,6 +8816,7 @@
     "restate"
    ],
    "touched_by": [
+    "1425-working-heroes.sql",
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
@@ -8706,11 +8826,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "41a2e916eeb62ff4ad616cce5438279b",
-    "norm_len": 1817,
+    "md5": "2a555e13caa97ccb2367f0e503726aea",
+    "norm_len": 2295,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1425-working-heroes.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_gm_open(p_actor uuid, p_verb text, p_target uuid, p_slot integer, p_reason text, p_idem uuid)",
@@ -10143,7 +10264,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -13645,6 +13768,7 @@
     "1181-prep-bar-one-rule.sql",
     "1195-bar-counts-storage.sql",
     "1197-party-storage-draw.sql",
+    "1399-stamina-keep.sql",
     "2026-10-23-hunt-settings-options.sql",
     "2026-10-23-hunt-world-state.sql",
     "2026-10-25-action-conditions.sql",
@@ -13665,11 +13789,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "7ead137f18f2e5829255555219509764",
-    "norm_len": 11760,
+    "md5": "643f8b7a33bc701fa7592599cb166937",
+    "norm_len": 11892,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1399-stamina-keep.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_settle_held(p_instance uuid, p_world_from bigint, p_first jsonb, p_answer jsonb)",
@@ -13736,6 +13861,7 @@
     "1117-boss-room-risk.sql",
     "1169-bag-full-burned-kinds.sql",
     "1250-flame-sell-rest.sql",
+    "1399-stamina-keep.sql",
     "2026-10-21-hunt-sessions.sql",
     "2026-10-22-hunt-sessions-settle.sql",
     "2026-10-23-hunt-supply-ledger.sql",
@@ -13761,11 +13887,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cfc0aa9fa1e13b98772686eeae96234a",
-    "norm_len": 27970,
+    "md5": "447fea01ab0dbca44f9efbd152a659cc",
+    "norm_len": 28420,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1399-stamina-keep.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_hunt_setup_hold()",
@@ -14414,7 +14541,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -14445,7 +14574,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -14475,7 +14606,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -18762,7 +18895,8 @@
     "restate"
    ],
    "touched_by": [
-    "1270-market-pieces-piece-value-catalogue.generated.sql"
+    "1270-market-pieces-piece-value-catalogue.generated.sql",
+    "1403-hunt-drops-piece-value-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ae32e0e7859b58732c7564a0daf53697",
@@ -18771,11 +18905,48 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ae32e0e7859b58732c7564a0daf53697",
-    "norm_len": 973,
+    "md5": "74caa2609cb41f0dfbb94984458fd60a",
+    "norm_len": 970,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1403-hunt-drops-piece-value-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_piece_break(p_slot integer, p_piece uuid, p_idem uuid)",
+   "name": "hr_piece_break",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1408-break-down.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "bf98833c99cfeb0dbbfb285f4484d7c2",
+    "norm_len": 4622,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1408-break-down.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
+  },
+  {
+   "sig": "hr_piece_break_parts(p_piece trait_pieces)",
+   "name": "hr_piece_break_parts",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1408-break-down.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "b28a57d269826d2ed11cb3441d30445b",
+    "norm_len": 1139,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1408-break-down.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_piece_depth_of(p_hunt text, p_step integer)",
@@ -18797,7 +18968,8 @@
     "1284-two-grounds-trait-pieces-catalogue.generated.sql",
     "1300-six-grounds-trait-pieces-catalogue.generated.sql",
     "1335-bellstone-trait-pieces-catalogue.generated.sql",
-    "1356-quick-cellar-trait-pieces-catalogue.generated.sql"
+    "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
+    "1406-hunt-drops-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4b74ba2d0df0c50675f6cdb90990c522",
@@ -18806,11 +18978,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4b74ba2d0df0c50675f6cdb90990c522",
-    "norm_len": 496,
+    "md5": "190a5747e27555b824f4516d8332b03f",
+    "norm_len": 494,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1406-hunt-drops-trait-pieces-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -18855,6 +19028,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_piece_seats_drop()",
+   "name": "hr_piece_seats_drop",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1410-changed-trait-no-give.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "16f1321366a0e961268f6574ac128a07",
+    "norm_len": 398,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "1410-changed-trait-no-give.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_piece_seats_note()",
@@ -18906,12 +19097,14 @@
    "sig": "hr_piece_store_bid(p_rarity text, p_item_level integer, p_top_rank integer)",
    "name": "hr_piece_store_bid",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1072-piece-verbs-catalogue.generated.sql",
-    "1270-market-pieces-piece-value-catalogue.generated.sql"
+    "1270-market-pieces-piece-value-catalogue.generated.sql",
+    "1403-hunt-drops-piece-value-catalogue.generated.sql"
    ],
    "live": {
     "md5": "cd89721eb9405382c7d1dfc5a1077bcc",
@@ -18945,7 +19138,8 @@
     "1284-two-grounds-trait-pieces-catalogue.generated.sql",
     "1300-six-grounds-trait-pieces-catalogue.generated.sql",
     "1335-bellstone-trait-pieces-catalogue.generated.sql",
-    "1356-quick-cellar-trait-pieces-catalogue.generated.sql"
+    "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
+    "1406-hunt-drops-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "3bde5066f3179562759dc520d995e788",
@@ -18954,11 +19148,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3bde5066f3179562759dc520d995e788",
-    "norm_len": 692,
+    "md5": "e193cb3bf565c705a31c3ba273e8bd84",
+    "norm_len": 690,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1406-hunt-drops-trait-pieces-catalogue.generated.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
@@ -18999,7 +19194,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -19030,7 +19227,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -19315,6 +19514,7 @@
    ],
    "touched_by": [
     "1114-players-online-accounts.sql",
+    "1425-working-heroes.sql",
     "2027-05-05-players-online-by-activity.sql"
    ],
    "live": {
@@ -19324,11 +19524,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "50714942831878920d2977a365983f67",
-    "norm_len": 3067,
+    "md5": "db52320fbc38a7234993abb8e4dccacd",
+    "norm_len": 3842,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1425-working-heroes.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_players_online_refresh()",
@@ -21572,10 +21773,12 @@
    "sig": "hr_social_doing(p_user uuid)",
    "name": "hr_social_doing",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1425-working-heroes.sql",
     "2026-10-25-social.sql",
     "2027-01-17-social-pass.sql"
    ],
@@ -21586,11 +21789,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b49d43066e0db3179c294d55a290e0a9",
-    "norm_len": 536,
+    "md5": "9c96c4a250dee986aab920e7fde5e53e",
+    "norm_len": 920,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1425-working-heroes.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_social_friends(p_a uuid, p_b uuid)",
@@ -22973,6 +23177,7 @@
     "1131-tally-terms-at-take.sql",
     "1133-tally-outgrown.sql",
     "1203-tally-own-take.sql",
+    "1420-tally-lesson-free.sql",
     "2026-12-23-tally-tasks.sql"
    ],
    "live": {
@@ -22982,11 +23187,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8971225109341849ff66d54aed98aff3",
-    "norm_len": 6406,
+    "md5": "505471998fa19586cdf740bd6f8f4811",
+    "norm_len": 7075,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1420-tally-lesson-free.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_tally_claims_immutable()",
@@ -23229,10 +23435,12 @@
    "sig": "hr_tally_section(p_user uuid, p_slot integer)",
    "name": "hr_tally_section",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1420-tally-lesson-free.sql",
     "2026-12-23-tally-tasks.sql",
     "2027-02-10-settle-plan-cache.generated.sql"
    ],
@@ -23243,11 +23451,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5cb51636569b7f97f5be8b8ee411cdc0",
-    "norm_len": 1879,
+    "md5": "e47c117babedb705f167727a0a375a93",
+    "norm_len": 2020,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "1420-tally-lesson-free.sql, staged for v0.3.35, writes this body; production holds the older one, or none, until it is applied and this record is re-measured."
   },
   {
    "sig": "hr_tally_set(p_slot integer, p_task text, p_keep boolean, p_weight text, p_order text[], p_idem uuid)",
@@ -23408,7 +23617,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -23465,7 +23676,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4e98a0ef0a72865e8d46d18ef2281f8e",
@@ -23496,7 +23709,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -23527,7 +23742,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -23582,7 +23799,9 @@
     "1246-gear-cuts-flame-temper-catalogue.generated.sql",
     "1253-new-grounds-flame-temper-catalogue.generated.sql",
     "1332-bellstone-flame-temper-catalogue.generated.sql",
-    "1373-banded-weapons-flame-temper-catalogue.generated.sql"
+    "1373-banded-weapons-flame-temper-catalogue.generated.sql",
+    "1395-banded-armor-flame-temper-catalogue.generated.sql",
+    "1402-hunt-drops-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",

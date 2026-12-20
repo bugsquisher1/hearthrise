@@ -1223,6 +1223,11 @@
         "bytes": 4049558,
         "on": "2026-12-20",
         "why": "lane/talents-simple: a hero's own talent route (the standing rule's 'route' and a plan paid in the order picked), read by every settle"
+      },
+      {
+        "bytes": 4049800,
+        "on": "2026-12-20",
+        "why": "lane/dummy-faster: the comment on the yard's 36,000 XP an hour and why (242 bytes); no new module"
       }
     ]
   }

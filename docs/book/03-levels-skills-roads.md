@@ -96,7 +96,7 @@ Training raises one combat skill without hunting. No Level XP, no coin, no drops
 | **The Training Yard** (opens at Level 10) | 50 gold + 6 a Level, each hour, paid at the start of the hour | Up to 12 hours a session. Uses no stamina |
 | **Your house's dummy** (from the Homestead) | Bought once per skill: 150,000 / 250,000 / 400,000 / 600,000 gold | No hourly fee |
 
-- One fixed rate for every skill and Level: 30,000 skill XP an hour.
+- One fixed rate for every skill and Level: 36,000 skill XP an hour.
 - A training item doubles that rate while its hours last. Training items from the store can't be traded.
 - The dummy never falls, and a hero never drops under half health against it.
 

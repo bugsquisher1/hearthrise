@@ -852,6 +852,12 @@ async function runTests(M) {
     const d = SBUY.buyDelta(r.offer, 1);
     eq([d.gold, d.items, 21590 + d.gold >= 0], [-21000, { iron_warhammer: 1 }, true], 'one hammer for 21,000 gold, out of 21,590');
   });
+  await t('T12d a party\'s climb says its figures once (playtest loop 9): the table holds the Level, the XP and the gold', async () => {
+    const { climbResult } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
+    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, { key: 'gold' }, { key: 'kills' }] };
+    eq([climbResult(r, 4).level, climbResult(r, 4).figs.map((f) => f.key), climbResult(r, 4).ups.length, climbResult(r, 1)], [null, ['kills'], 1, r], 'a party of four, and a lone climber');
+  });
+
   await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
     const { townSteps } = await import(pathToFileURL(join(ROOT, 'src/shell/back-in-town.js')).href);
     const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);

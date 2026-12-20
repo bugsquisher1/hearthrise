@@ -148,6 +148,12 @@ export function resultOf(cur) {
   };
 }
 
+/** A PARTY'S CLIMB SAYS ITS FIGURES ONCE (playtest loop 9: this hero's Level, XP and gold stood under the party's table again, and pushed the tower
+    out of view): under the table only what it does not hold, the kills and their time. Pure. */
+export function climbResult(r, crew) {
+  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f.key === 'kills' || f.key === 'ms') }) : r;
+}
+
 /**
  * A BOSS DOWN: WHO GOT WHAT (QA pass 13: a winner's card with no loot while the Rat Tail went to a mate's bag). Under this hero's own finds, what each
  * other hero of the account took from the same fight (its own card: the same room, ended at the same moment), and that this one took none. Lines; []
@@ -286,7 +292,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
     const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
     patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
-    patchResult(root.querySelector('.hres'), resultOf(cur));
+    patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : resultOf(cur));
     /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's, live or ended, names this hero (qa-late-1211 d) */
     patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null, nameOf(cs) || '', crew.length > 1);
     /* the details: each only when the server sent it, and none on a training card */

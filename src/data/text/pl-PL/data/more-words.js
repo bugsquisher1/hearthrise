@@ -430,7 +430,7 @@ export const MORE_WORDS = {
   Shooter: 'Strzelec',
   'Targets: back row (ranged)': 'Cele: tylny rząd (dystansowo)',
   'Countered by: Challenge, back-row armor': 'Pomagają: Wyzwanie, pancerz w tylnym rzędzie',
-  Caster: 'Czarujący',
+  Caster: 'Czarownik',
   'Targets: back row (ranged, area)': 'Cele: tylny rząd (dystansowo, obszarowo)',
   'Countered by: focus fire, healing': 'Pomagają: skupiony ogień, leczenie',
   Hex: 'Urok',

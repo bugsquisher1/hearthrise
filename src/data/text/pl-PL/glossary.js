@@ -37,7 +37,7 @@ export const GLOSSARY = {
   word_imbuement: 'Nasycenie',
   tip_imbuement: 'Premia, którą nakładasz na noszony przedmiot i która działa przez kilka godzin polowania. Zrób ją w Pracach, w dziale Artyficerstwo, a potem nałóż w mieście z torby.',
   word_monster_kind: 'Rodzaje potworów',
-  tip_monster_kind: 'Osiłki mocno biją przedni rząd, a Chmary atakują stadem. Strzelcy i Czarujący trafiają tylny rząd, Tropiciele szukają najsłabszego bohatera, a Osłaniacze leczą pozostałych.',
+  tip_monster_kind: 'Osiłki mocno biją w pierwszy rząd, a Chmary atakują całą gromadą. Strzelcy i Czarownicy celują w tylny rząd, Tropiciele polują na najsłabszego bohatera, a Osłaniacze leczą inne potwory.',
   word_carry_over: 'Przenieś Cechy',
   tip_carry_over: 'Przenosi Cechy ze starego Rzadkiego przedmiotu na lepszy, noszony w tym samym miejscu. Kosztuje złoto i kilka części potworów z łowiska, z którego pochodzi ta Cecha.',
   word_remains: 'Szczątki',

@@ -1240,7 +1240,7 @@ const MUTANTS = [
   ['AW-65 Carry sends the whole stack, not the count picked', 'src/shell/carry-in.js', 'carryIntoHunt(ctx.account, cs, row.id, n)', 'carryIntoHunt(ctx.account, cs, row.id, row.max)'],
   ['the amount picker sends the whole stack', 'src/shell/widgets/amount.js', "  return n ? clampAmount(n.value, n.getAttribute('data-max')) : 1;", "  return n ? clampAmount(n.getAttribute('data-max'), n.getAttribute('data-max')) : 1;"],
   ['Enter in the amount picker does nothing', 'src/shell/windows/float-menu.js', "      if (e.key === 'Enter' && def) { e.preventDefault(); e.stopPropagation(); def.click(); }\n", ''],
-  ['coach: the Hunts window stays over the hunt it entered (AW-29)', 'src/shell/windows/hunts.js', "  const thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } };\n", '  const thenClose = () => {};\n'],
+  ['coach: the Hunts window stays over the hunt it entered (AW-29)', 'src/shell/windows/hunts.js', "thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; sc.pressedOn = was; repaint(); } };\n", 'thenClose = () => {};\n'],
   ['AW-29 Hunts opens again on the Cellar picked by hand and outgrown (QA pass 15)', 'src/shell/windows/hunts.js', ' if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }', ' }'],
   ['AW-29 the hand\'s pick gives way inside one opening (QA pass 15)', 'src/shell/windows/hunts.js', '  if (sc.opened && !sc.auto && !sc.door) {', '  if (!sc.auto && !sc.door) {'],
   /* The Hunts window, master-detail (designer plan 2026-10-22): AW-25 .. AW-29. */

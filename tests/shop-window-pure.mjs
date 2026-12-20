@@ -206,6 +206,9 @@ async function pure(base) {
     shop: { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }, { offer: 'equip.copper_studs', item: 'copper_studs', kind: 'gear', price: 90 }, CARROT] } };
   const two = NB.gearPicks(kit), held = NB.gearPicks(Object.assign({}, kit, { bag: [{ id: 'leather_gloves', qty: 1 }] }));
   if (two.map((p) => p.offer + ':' + p.gold).sort().join() !== 'equip.copper_studs:90,equip.leather_gloves:120' || held.some((p) => p.id === 'leather_gloves')) fails.push('SH-8 the picks read ' + JSON.stringify([two, held].map((l) => l.map((p) => p.id))));
+  /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
+  const rings = NB.gearPicks({ purse: 5000, level: 12, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [], shop: { offers: [{ offer: 'equip.banded_signet', item: 'banded_signet', kind: 'gear', price: 390 }] } });
+  if (rings.map((p) => p.slot + ':' + p.id).sort().join() !== 'ring1:banded_signet,ring2:banded_signet') fails.push('SH-8 an empty pair of hands gets rings ' + JSON.stringify(rings.map((p) => p.slot)));
   /* ...the press: each hero's own shop_buy at the price shown, one at a time; a refusal stops the buying and is the answer */
   const sent = [], hero = (slot, no) => ({ slot, read: () => undefined, edgeIntent: async (verb, a) => { sent.push(slot + ' ' + verb + ' ' + a.offer + ' ' + a.qty + ' ' + a.shown); return no && a.offer === no ? { ok: false, error: 'not_enough_gold' } : { ok: true }; } });
   const press = async (no) => { sent.length = 0; const me = hero(2, no), sc = { pending: false, msg: '' }; const r = await O.outfitPress({ account: null, peers: () => [me, hero(0, no)] }, me, sc, () => {}, all); return { r, msg: sc.msg, sent: sent.filter((x) => / shop_buy /.test(x)) }; };
@@ -219,6 +222,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a party buy fills one hand', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level", 'qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level'],
   ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...plan.title.split('\\n').map((l) => l + '.')]", ']'],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],

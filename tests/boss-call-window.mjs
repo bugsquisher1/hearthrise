@@ -165,6 +165,14 @@ async function checks(overrides) {
       if (calls.length !== 1 || calls[0].body.p_price !== 50 || calls[0].body.p_fights !== 1 || calls[0].body.p_call !== 'rat_king') fails.push('BW-1 alone, the press sent ' + JSON.stringify(calls.map((c) => c.body)));
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/The Rat King answers, heading in/.test(msg) || /party/.test(msg)) fails.push('BW-1 alone, the answer reads ' + JSON.stringify(msg));
+      /* ...and a called fight over before the window saw it takes the answer down (playtest loop 17: lost in 18 s, "party on the way" stood after) */
+      s.env.hunt = Object.assign(clone(BASE_ENV.hunt || {}), { session_id: 'called-1', hunt_id: 'millrace_sewer', ended: true, end_reason: 'party_fell' });
+      await page.click('.hw-hd-call .hw-call-press');
+      await page.waitForTimeout(200);
+      await press(page, '[data-hs-act="call-go"]', 'BW-12');
+      await page.waitForTimeout(800);
+      const gone = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
+      if (gone !== '') fails.push('BW-12 a called fight already over still reads ' + JSON.stringify(gone));
       await page.click('.hw-hunt[data-hunt="mill_cellar"]');
       await page.waitForTimeout(200);
       if (await shown(page, '.hw-hd-call')) fails.push('BW-1 a ground with no boss to call shows the section');
@@ -544,6 +552,7 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  { name: 'a called fight over before it was seen keeps its answer', file: 'src/shell/windows/hunts.js', from: "if (sc.closeOnHunt && h && h.ended && h.sessionId !== sc.pressedOn) {", to: "if (false) {", want: /BW-12/ },
   /* BW-11 NATURAL WINS BEFORE THE CALL (lane/c-entry-gates) */
   { name: 'wins: the press ignores the envelope\x27s shut gate', file: 'src/shell/windows/boss-call-pane.js', from: 'const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);', to: 'const open = !!q && q.available && !v.now && !v.pending;', want: /BW-11/ },
   { name: 'wins: the wins still owed are never drawn', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-wins'), v.now ? [] :", to: "rows(box.querySelector('.hw-call-wins'), v.now || true ? [] :", want: /BW-11/ },

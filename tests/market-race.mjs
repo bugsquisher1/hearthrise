@@ -24,13 +24,19 @@
 //   R12  two heroes of one account each sell the whole day at once: one lands, the other is refused whole and told nothing is left
 //   R13  the gate alone: two sales journalled at once by writers that hold no purse. One lands
 //   R14  one hero's sale lands while another's Dispatch loot waits with the whole day planned: the goods stay, and it is told what is left
+// WANTED ORDERS (1390-market-wanted.sql, lane/market-wanted-server), every press as `hr_engine`:
+//   W1   a buy and an arriving order meet one listing: the buy lands, the order finds it gone and rests whole, its gold held
+//   W2   two sellers list into one resting order: the first sells into it, the second lists; the order fills once, never twice
+//   W3   a filler meets an order whose buyer's Storage is busy (a cancel holds it): it passes the order over and lists, never waits
+//   W4   a fill and the buyer's cancel at once: the fill holds the buyer's Storage, so the cancel reads gone; the delete is the arbiter
 // THE ACCIDENTAL SERIALIZER. Every market press of an account upserts its 'market' rate bucket and holds that row to commit, so two heroes of
 //   one account already queue there. The contract is the purse locks (R7) and the account's Storage lock (R8): their controls take the
 //   bucket out and must stay green, and the mutants take it out with the lock they remove. A sale queues the same way on 'apply' (R12).
 // mutant-anchors: supabase/migrations/1271-market-pieces.sql supabase/migrations/1267-piece-give.sql supabase/migrations/1092-market-reserved.sql supabase/migrations/1123-market-key-first.sql
 // mutant-anchors: supabase/migrations/1079-one-town-work-cut.sql supabase/migrations/1288-store-day-budget.sql
+// mutant-anchors: supabase/migrations/1390-market-wanted.sql
 // mutant-lists: CONTROLS
-// ci-step: pg17 | Market and store races - two buyers, a cancel, the sweep, a give, the day caps and the store's day at once (PostgreSQL 17)
+// ci-step: pg17 | Market and store races - two buyers, a cancel, the sweep, a give, the day caps, the store's day and Wanted orders at once (PostgreSQL 17)
 // ci-run: node tests/market-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
 // Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster.
@@ -55,6 +61,9 @@ const STACK_BUY = 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,big
 const BUCKET = ["if not public.hr_rate_ok(v_uid, 'market', c_rate, interval '1 minute') then", 'if false then'];
 const APPLY = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
 const STORE_GATE = 'public.hr_ledger_store_budget()';
+const WANT_PLACE = 'public.hr_market_want_place(uuid,integer,uuid,text,bigint,bigint)';
+const WANT_CANCEL = 'public.hr_market_want_cancel(uuid,integer,uuid,uuid)';
+const WANTED_TAKE = 'public.hr_market_wanted_take(uuid,text,bigint,bigint,boolean,bigint,integer)';
 const APPLY_BUCKET = ["if not public.hr_rate_ok(v_uid, 'apply', 240, interval '1 minute') then", 'if false then'];
 /* (a table: tests/mutant-anchors.mjs reads no one-line constant with a semicolon in it) */
 const SQL = {
@@ -91,6 +100,15 @@ const MUTANTS = {
   store_day_read_before_the_purse: { race: 'R12', why: 'the day read before the purse is held: two heroes of one account both sell the whole day', plant: DAY_READ_FIRST },
   gate_reads_the_day_before_its_lock: { race: 'R13', why: 'the gate reads the day, then takes its own lock: both rows pass on the same day',
     plant: [{ fn: STORE_GATE, edits: [[SQL.gate_lock, ''], [SQL.gate_read, SQL.gate_read + SQL.gate_lock]] }] },
+  order_meets_listing_unlocked: { race: 'W1', why: 'an arriving order reads the listings it meets without their row locks: it buys a listing a buy is taking',
+    plant: [{ fn: WANT_PLACE, edits: [['       order by l.ask_each, l.posted_at, l.id\n         for update\n    loop', '       order by l.ask_each, l.posted_at, l.id\n    loop']] }] },
+  filler_waits_on_buyer_storage: { race: 'W3', why: 'a filler WAITS on the buyer\'s Storage lock instead of trying it: a filler and a cancel each hold what the other needs',
+    plant: [{ fn: WANTED_TAKE, edits: [["elsif not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || v_w.user_id::text, 0)) then",
+      "elsif not (select true from pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_w.user_id::text, 0))) then"]] }] },
+  cancel_refunds_what_it_read: { race: 'W4', why: 'the cancel takes no Storage lock and refunds the order it READ, not the one its delete took: a fill and a cancel both pay out',
+    plant: [{ fn: WANT_CANCEL, edits: [["  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));\n", ''],
+      ["    delete from public.market_wanted where id = p_wanted and user_id = v_uid returning * into v_w;\n    if not found then perform public.hr_reject('gone'); end if;\n",
+        "    select * into v_w from public.market_wanted where id = p_wanted and user_id = v_uid;\n    if not found then perform public.hr_reject('gone'); end if;\n    delete from public.market_wanted where id = p_wanted;\n"]] }] },
   dispatch_judged_by_the_day_it_planned: { race: 'R14', why: 'the same at Dispatch loot: it sells the whole day it planned on top of the other hero\'s sale', plant: DAY_READ_FIRST },
 };
 
@@ -140,6 +158,9 @@ const sell = (c, piece, gold) => press(c, S, 'select public.hr_piece_sell(1, $1:
 const wear = (c, piece) => press(c, S, "select public.hr_piece_wear(1, $1::uuid, 'body', $2::uuid)", [piece, idem()]);
 /* a sale to the store as the edge makes it: its own statements, a transaction each */
 const toStore = async (c, slot, lines) => (await runVendorSellMany({ exec: (text, params) => inTx(c, null, text, params), user: S, slot, intentId: idem(), lines })).body;
+const wantPlace = (c, u, item, qty, max) => press(c, null, 'select public.hr_market_want_place($1::uuid, 0, $2::uuid, $3, $4::bigint, $5::bigint)', [u, idem(), item, String(qty), String(max)]);
+const wantCancel = (c, u, wid) => press(c, null, 'select public.hr_market_want_cancel($1::uuid, 0, $2::uuid, $3::uuid)', [u, idem(), wid]);
+const stackList = (c, u, item, qty, ask) => press(c, null, "select public.hr_market_list($1::uuid, 0, null, $2::uuid, 'storage', $3, $4::bigint, $5::bigint)", [u, idem(), item, String(qty), String(ask)]);
 const said = (r) => (r && r.threw ? 'threw ' + r.threw : r && r.ok === true ? 'ok' + (r.replayed ? ' replayed' : '') : r && r.error);
 
 async function listed(w, u, piece, slot = 0) {
@@ -155,6 +176,19 @@ async function stackListed(w) {
   if (!r || r.ok !== true) throw harness('the stack list answered ' + js(r).slice(0, 200));
   return { id: r.listed.listing_id, item: it.item_id, each: Number(it.f) };
 }
+
+/* five of one good in S's and B's Storage, at its floor; and D's resting order for `qty` of it at that price, its gold held */
+async function goods(w) {
+  const it = (await w.db.query('select item_id, floor_each::bigint f from public.hr_market_items where listable and floor_each >= 100 order by floor_each, item_id limit 1')).rows[0];
+  for (const u of [S, B]) await w.db.query('insert into public.account_bank as b (user_id, item_id, qty) values ($1, $2, 5) on conflict (user_id, item_id) do update set qty = 5', [u, it.item_id]);
+  return { item: it.item_id, each: Number(it.f) };
+}
+async function ordered(w, g, qty) {
+  const r = await wantPlace(w.X, D, g.item, qty, g.each);
+  if (!r || r.ok !== true || !r.wanted || !r.wanted.id) throw harness('the order answered ' + js(r).slice(0, 200));
+  return r.wanted.id;
+}
+const netOf = (w, gross) => gross - Math.ceil(gross * w.bp / 10000);
 
 /* until pg_stat_activity shows this press parked on a lock (true), or it answered first (false) */
 async function parked(w, c, promise, ms = 15000) {
@@ -187,6 +221,8 @@ async function race(w, hold, presses, during) {
   return { r, open: at.every(Boolean), mid };
 }
 const LISTING = 'select 1 from public.market_piece_listings where id = $1 for update';
+const ORDER = 'select 1 from public.market_wanted where id = $1 for update';
+const DEPOT = "select pg_advisory_xact_lock(hashtextextended('hr:depot:' || $1::text, 0))";
 const STACK = 'select 1 from public.market_listings where id = $1 for update';
 const PIECE = 'select 1 from public.trait_pieces where id = $1 for update';
 const PURSE = 'select public.hr_purse_lock($1::uuid)';
@@ -333,6 +369,47 @@ const RACES = {
     const { r, open } = await race(w, [['select public.hr_hunt_lock($1::uuid, 0)', [S]]], [[w.X, (c) => buy(c, B, 0, id, w.ask)]]);
     const out = judge([], 'R11', r, true, ['ok'], b0, await books(w, w.P.dear), { S: w.net, B: -w.ask }, { piece: 'B:free:-', sales: 1 });
     if (open) out.push('R11: the buy waited on the seller\'s hero');
+    return out;
+  },
+  W1: async (w) => {
+    const l = await stackListed(w); const b0 = await books(w, null, l.item);
+    const { r, open } = await race(w, [[STACK, [l.id]]], [[w.X, (c) => stackBuy(c, B, l.id, 5, l.each)], [w.Y, (c) => wantPlace(c, D, l.item, 5, l.each)]]);
+    const b1 = await books(w, null, l.item);
+    const out = judge([], 'W1', r, open, ['ok', 'ok'], b0, b1, null, { stack: js([0, 5, 0]), left: 0 });
+    const o = r[1] && r[1].wanted;
+    if (!o || !o.id || Number(o.qty_left) !== 5 || r[1].bought_now) out.push('W1: the order that met a bought listing answered ' + js(r[1]).slice(0, 200));
+    const fee = o ? Number(o.fee) : NaN;
+    if (js(moved(b0, b1)) !== js({ S: netOf(w, 5 * l.each), B: -5 * l.each, D: -(5 * l.each + fee) })) out.push('W1: the purses moved ' + js(moved(b0, b1)));
+    return out;
+  },
+  W2: async (w) => {
+    const g = await goods(w); const wid = await ordered(w, g, 3); const b0 = await books(w, null, g.item);
+    const { r, open } = await race(w, [[ORDER, [wid]]], [[w.X, (c) => stackList(c, S, g.item, 3, g.each)], [w.Y, (c) => stackList(c, B, g.item, 3, g.each)]]);
+    const b1 = await books(w, null, g.item);
+    const out = judge([], 'W2', r, open, ['ok', 'ok'], b0, b1, null, { stack: js([2, 2, 3]), left: 3 });
+    if (!r[0].sold_now || Number(r[0].sold_now.qty) !== 3 || !r[0].listed || r[0].listed.listing_id !== null) out.push('W2: the first seller answered ' + js(r[0]).slice(0, 200));
+    if (r[1].sold_now || !r[1].listed || Number(r[1].listed.qty) !== 3) out.push('W2: the second seller answered ' + js(r[1]).slice(0, 200));
+    const fee = r[1] && r[1].listed ? Number(r[1].listed.fee) : NaN;
+    if (js(moved(b0, b1)) !== js({ S: netOf(w, 3 * g.each), B: -fee, D: 0 })) out.push('W2: the purses moved ' + js(moved(b0, b1)));
+    if (Number(await w.one('select count(*) from public.market_wanted where id = $1', [wid])) !== 0) out.push('W2: the filled order still rests');
+    return out;
+  },
+  W3: async (w) => {
+    const g = await goods(w); const wid = await ordered(w, g, 3); const b0 = await books(w, null, g.item);
+    const { r, open } = await race(w, [[DEPOT, [D]], [PURSE, [S]]], [[w.X, (c) => stackList(c, S, g.item, 3, g.each)], [w.Y, (c) => wantCancel(c, D, wid)]]);
+    const b1 = await books(w, null, g.item);
+    const out = judge([], 'W3', r, open, ['ok', 'ok'], b0, b1, null, { stack: js([2, 5, 0]), left: 3 });
+    if (r[0].sold_now) out.push('W3: the seller waited out the buyer\'s Storage and filled: ' + js(r[0].sold_now));
+    if (!r[1].cancelled || Number(r[1].cancelled.refunded) !== 3 * g.each) out.push('W3: the cancel answered ' + js(r[1]).slice(0, 200));
+    const fee = r[0] && r[0].listed ? Number(r[0].listed.fee) : NaN;
+    if (js(moved(b0, b1)) !== js({ S: -fee, B: 0, D: 3 * g.each })) out.push('W3: the purses moved ' + js(moved(b0, b1)));
+    return out;
+  },
+  W4: async (w) => {
+    const g = await goods(w); const wid = await ordered(w, g, 3); const b0 = await books(w, null, g.item);
+    const { r, open } = await race(w, [[PURSE, [S]]], [[w.X, (c) => stackList(c, S, g.item, 3, g.each)], [w.Y, (c) => wantCancel(c, D, wid)]]);
+    const out = judge([], 'W4', r, open, ['ok', 'gone'], b0, await books(w, null, g.item), { S: netOf(w, 3 * g.each) }, { stack: js([2, 5, 3]), left: 0 });
+    if (!r[0].sold_now || Number(r[0].sold_now.qty) !== 3) out.push('W4: the seller answered ' + js(r[0]).slice(0, 200));
     return out;
   },
   R12: async (w) => {

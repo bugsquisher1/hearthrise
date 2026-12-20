@@ -2253,6 +2253,12 @@ jobs:
         run: |
           node tests/gold-sinks-client.mjs
           node tools/mutant-gate.mjs node tests/gold-sinks-client.mjs --mutate
+      # tests/ground-caches-client.mjs
+      - name: Ground caches in the browser - the read, Open off until the server confirms, the open plans a cache's alone
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/ground-caches-client.mjs
+          node tools/mutant-gate.mjs node tests/ground-caches-client.mjs --mutate
       # tests/ground-dressing.mjs
       - name: Ground dressing - no floor repeats one tile, every ground dressed, clustered, on legal cells, never on a step
         if: ${{ !cancelled() }}
@@ -2768,6 +2774,14 @@ jobs:
         run: |
           node tests/flame-settle-db.mjs
           node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
+      # tests/ground-caches-db.mjs
+      - name: Ground caches - opened, picked, opened by plan, every refusal (1438)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-ground-caches.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
+          node tests/ground-caches-db.mjs
+          node tools/mutant-gate.mjs node tests/ground-caches-db.mjs --mutate
       # tests/party-guide-db.mjs
       - name: The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1369)
         if: ${{ !cancelled() }}

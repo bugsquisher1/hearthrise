@@ -193,6 +193,11 @@ export const CLIENT_RPCS = Object.freeze({
   hr_reroll_quote: 'read-only: what rerolling one of the account\'s Rares costs now, and the Traits its last reroll drew (trait-reroll.js askReroll)',
   hr_trait_reroll: 'gold for new Traits to pick from at the fee the read showed; the server re-prices under the lock, refuses quote_changed, draws (trait-reroll.js rerollTrait)',
   hr_reroll_pick: 'one Trait of the server\'s own open offer onto the piece, or none to keep it; refuses not_offered (trait-reroll.js pickTrait)',
+  /* A GROUND'S CACHE (1438-ground-caches.sql; src/session/ground-caches.js): the read names the slot, each press an item or the server's own offer and the fee the read showed */
+  hr_cache_quote: 'read-only: the caches this hero holds, each one\'s fee, the offer the server holds open and the day\'s count (ground-caches.js askCaches)',
+  hr_cache_open: 'one cache opened in town at the fee the read showed; the server re-prices, takes the cache and the fee, draws the offer; refuses quote_changed, offer_open, cache_day_cap (ground-caches.js openCache)',
+  hr_cache_pick: 'one thing of the server\'s own open offer kept, by its place in the offer; refuses no_offer, not_offered (ground-caches.js pickOffer)',
+  hr_cache_open_many: 'a stack under an open plan opened, as many as the purse, the day and one press allow, each pick the plan\'s; refuses no_plan, quote_changed (ground-caches.js openPlanned)',
   hr_guide_quote: 'read-only: the party\'s guide, its shares and the next share\'s price (party-guide.js askGuide)',
   hr_guide_hire: 'gold for one share of the party\'s guide at the fee the read showed; the server re-prices under the party lock, refuses quote_changed (party-guide.js hireGuide)',
   /* lane/temper-pane: the Temper section under the Shop's Services (21 section 2.6), each at the price the temper_steps section quoted */

@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// mutant-rule-functions: pure
+// ════════════════════════════════════════════════════════════════════════
+// tests/ground-caches-client.mjs — A GROUND'S CACHE IN THE BROWSER: THE SERVER'S QUOTE READ, OPEN OFF UNTIL THE SERVER SAYS IT MAY GO, ONLY
+// THE ITEM, THE SERVER'S OFFER AND ITS FEE SENT, THE OPEN PLANS A CACHE'S ALONE (lane/hunt-drops-3, 2026-12-20; 1438-ground-caches.sql, CLAUDE.md §6).
+//
+//   node tests/ground-caches-client.mjs            the rules
+//   node tests/ground-caches-client.mjs --mutate   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | Ground caches in the browser - the read, Open off until the server confirms, the open plans a cache's alone
+// ci-run: node tests/ground-caches-client.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/ground-caches-client.mjs --mutate
+//
+// mutant-anchors: src/session/ground-caches.js src/shell/windows/inventory/cache.js src/shell/loot-dispatch.js
+// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
+//
+//   CC-1  THE READ AND THE PRESSES: one ask names the slot; the quote reads as the server sent it; Open sends the item, the quoted fee and a fresh
+//         key; an ok answer IS the character and its quote the held one; a refusal's quote takes its place; Keep sends the server's own offer id
+//         and a place inside it, never one past it
+//   CC-2  OFF UNTIL THE SERVER CONFIRMS: cacheOffWhy for the ask out, a refused read, a cache the server does not list, an offer standing, the
+//         day, the purse; the offer's rows name each thing and a Trait piece's slot and who it is for
+//   CC-3  THE PLANS: the open plans stand for a cache alone (choicesFor, planBlock); Dispatch loot opens the planned caches at a fresh quote's fee;
+//         a cache is never bulk-sold junk (bag-model kindOf)
+// ════════════════════════════════════════════════════════════════════════
+import { runPureGuard } from './_pure-guard.mjs';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+
+const OID = '22222222-2222-4222-8222-222222222222';
+const C = 'cache_mosslight_glade';
+const QUOTE = { ok: true, caches: { [C]: { fee: 2060, coin: 6864 } }, offer: null, day: { done: 0, max: 60 }, press: 15 };
+const OFFERS = [{ kind: 'gear', item: 'adept_belt_fine', qty: 1 }, { kind: 'coin', qty: 6864 },
+  { kind: 'trait', trait: 'last_light', rank: 1, slot: 'boots', base: 'iron_boots' }];
+const OPEN = { ...QUOTE, caches: { [C]: { fee: 2060, coin: 6864 } }, offer: { id: OID, item: C, offers: OFFERS }, day: { done: 1, max: 60 } };
+
+async function pure(base) {
+  const out = [];
+  const u = async (p) => import(pathToFileURL(join(base, p)).href);
+  const GC = await u('src/session/ground-caches.js'), CW = await u('src/shell/windows/inventory/cache.js');
+  const LD = await u('src/shell/loot-dispatch.js'), BM = await u('src/shell/bag-model.js');
+  let now = 1_000_000, gold = 1_000_000, loaded = null;
+  const sent = [], answers = [], record = { version: 7 };
+  const ok = (body) => ({ ok: true, body });
+  const account = { server: { rpc: async (name, args) => { sent.push([name, args]); const a = answers.shift(); return a || ok(QUOTE); } } };
+  let inv = { [C]: 4, bones: 3 }, rules = { loot: {}, locked: [] };
+  const cs = { slot: 0, status: 'ready', record, now: () => now,
+    read: (k) => (k === 'state' ? { gold, gold_v: 1 } : k === 'inventory' ? inv : k === 'bag_rules' ? rules : undefined),
+    load: async (b) => { loaded = b; return true; }, resync: async () => true };
+  const settle = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0)); };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const st = { cs, account, sc: {} };
+
+  /* CC-1 */
+  if (!GC.askCaches(account, cs, true, null) || !GC.cachesOf(cs).loading) out.push('CC-1 before its answer the quote reads ' + JSON.stringify(GC.cachesOf(cs)));
+  if (!/…/.test(CW.cacheOffWhy(st, GC.cachesOf(cs), C))) out.push('CC-2 Open does not say it is asking while the ask is out');
+  await settle();
+  if (!same(sent[0], ['hr_cache_quote', { p_slot: 0 }])) out.push('CC-1 the read sent ' + JSON.stringify(sent[0]));
+  const q = GC.cachesOf(cs).q;
+  if (!q || q.caches[C].fee !== 2060 || q.offer !== null || q.day.max !== 60) out.push('CC-1 the answer reads ' + JSON.stringify(q));
+  if (CW.cacheOffWhy(st, GC.cachesOf(cs), C) !== '') out.push('CC-2 Open is off with nothing in its way: ' + CW.cacheOffWhy(st, GC.cachesOf(cs), C));
+  sent.length = 0;
+  const env = { ok: true, version: 9, cache: OPEN };
+  answers.push(ok(env));
+  const r = await GC.openCache(account, cs, C), a1 = (sent[0] || [])[1] || {};
+  if (!r.ok || sent[0][0] !== 'hr_cache_open' || !same(Object.keys(a1).sort(), ['p_fee', 'p_idem', 'p_item', 'p_slot']) || a1.p_fee !== 2060 || a1.p_item !== C
+    || !/^[0-9a-f-]{36}$/.test(String(a1.p_idem))) out.push('CC-1 Open sent ' + JSON.stringify(sent[0]));
+  if (loaded !== env) out.push('CC-1 an ok press did not take its answer as the character');
+  const held = GC.cachesOf(cs).q;
+  if (!held || !held.offer || held.offer.id !== OID || held.offer.offers.length !== 3) out.push('CC-1 the press\'s own quote is not held: ' + JSON.stringify(held));
+  sent.length = 0;
+  const past = await GC.pickOffer(account, cs, 3);
+  if (past.ok || sent.length) out.push('CC-1 a place past the offer was sent: ' + JSON.stringify(sent));
+  answers.push(ok({ ok: true, version: 10, cache: QUOTE, took: OFFERS[1] }));
+  const k = await GC.pickOffer(account, cs, 1), a2 = (sent[0] || [])[1] || {};
+  if (!k.ok || sent[0][0] !== 'hr_cache_pick' || a2.p_offer !== OID || a2.p_n !== 1 || !same(Object.keys(a2).sort(), ['p_idem', 'p_n', 'p_offer', 'p_slot'])) out.push('CC-1 Keep sent ' + JSON.stringify(sent[0]));
+  sent.length = 0;
+  answers.push(ok({ ok: false, error: 'quote_changed', fee: 2100, quote: { ...QUOTE, caches: { [C]: { fee: 2100, coin: 7000 } } } }));
+  const no = await GC.openCache(account, cs, C);
+  if (no.ok || no.error !== 'quote_changed' || GC.cachesOf(cs).q.caches[C].fee !== 2100) out.push('CC-1 a refusal\'s quote was not taken: ' + JSON.stringify(GC.cachesOf(cs).q));
+
+  /* CC-2 */
+  const why = (x) => { try { return CW.cacheOffWhy(st, x, C); } catch (e) { return ''; } };
+  const c = (q2, extra) => ({ loading: false, off: false, why: null, q: { ...GC.cachesOf(cs).q, ...q2 }, ...extra });
+  if (!why({ loading: false, off: true, why: 'rate_limited', q: null })) out.push('CC-2 Open is on after a refused read');
+  if (!why(c({ caches: {} }))) out.push('CC-2 Open is on for a cache the server does not list');
+  if (!why(c({ offer: { id: OID, item: C, offers: OFFERS } }))) out.push('CC-2 Open is on over a standing offer');
+  if (!why(c({ day: { done: 60, max: 60 } }))) out.push('CC-2 Open is on past the day');
+  gold = 2099;
+  if (!why(c({}))) out.push('CC-2 Open is on with the purse short');
+  gold = 1_000_000;
+  const rows = CW.offerRows({ id: OID, item: C, offers: OFFERS });
+  if (rows.length !== 3 || rows.some((x) => !x.head || /\{|undefined/.test(x.head + x.rule)) || !rows[2].trait || !/\./.test(rows[2].rule)) out.push('CC-2 the offer reads ' + JSON.stringify(rows));
+
+  /* CC-3 */
+  const open = (id) => LD.choicesFor(id).filter((x) => x[0].startsWith('open_')).length;
+  if (open(C) !== 3 || open('bones') !== 0) out.push('CC-3 the open plans stand for ' + open(C) + ' on a cache and ' + open('bones') + ' on Bones');
+  if (!LD.planBlock('bones', 'open_coin', null) || LD.planBlock(C, 'open_coin', null)) out.push('CC-3 planBlock reads the open plan wrong');
+  if (BM.kindOf(C) !== 'rare') out.push('CC-3 a cache files as ' + BM.kindOf(C));
+  rules = { loot: { [C]: 'open_coin' }, locked: [] };
+  sent.length = 0;
+  answers.push(ok(QUOTE), ok({ ok: true, version: 11, cache: QUOTE, opened: { item: C, n: 4, fee: 8240, coin: 6864, items: {}, pieces: [], left: 0 } }));
+  const sc = { msg: '' };
+  await LD.runDispatch(account, cs, sc, () => {});
+  await settle();
+  const many = sent.find((x) => x[0] === 'hr_cache_open_many');
+  if ((sent[0] || [])[0] !== 'hr_cache_quote' || !many || many[1].p_item !== C || many[1].p_fee !== 2060 || sent.some((x) => x[0] === 'hr_loot_dispatch'))
+    out.push('CC-3 Dispatch loot with a planned cache alone sent ' + JSON.stringify(sent.map((x) => x[0])));
+  if (!/4/.test(LD.openedWords([{ n: 4, coin: 6864 }]))) out.push('CC-3 the planned line reads ' + LD.openedWords([{ n: 4, coin: 6864 }]));
+  return out;
+}
+
+const SG = 'src/session/ground-caches.js', CW = 'src/shell/windows/inventory/cache.js', LD = 'src/shell/loot-dispatch.js';
+const MUTANTS = [
+  ['Open sends its own fee', SG, "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee,", "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee + 1,"],
+  ['an ok answer is read again', SG, 'await cs.load(b);', 'await cs.load();'],
+  ['the answer\'s quote is dropped', SG, 'HOLD.take(cs, KEY, b.cache, heldWords(cs));', ''],
+  ['a refusal\'s quote is dropped', SG, 'HOLD.take(cs, KEY, b.quote, heldWords(cs));', ''],
+  ['a place past the offer', SG, '|| n >= q.offer.offers.length', ''],
+  ['on while the ask is out', CW, "if (c.loading) return t('sinks.asking');", ''],
+  ['on after a refusal', CW, 'if (c.off || !c.q) return refusalWords(c.why, VERB);', ''],
+  ['on for a cache not listed', CW, "if (!c.q.caches[item]) return refusalWords('no_cache', VERB);", ''],
+  ['on over a standing offer', CW, "if (c.q.offer) return t('sinks.cache_other', { cache: itemName(c.q.offer.item) });", ''],
+  ['on past the day', CW, "if (c.q.day.max !== null && c.q.day.done >= c.q.day.max) return refusalWords('cache_day_cap', VERB);", ''],
+  ['on with the purse short', CW, 'if (purseShort(st.cs, c.q.caches[item].fee)) return needGoldWords(c.q.caches[item].fee);', ''],
+  ['the open plans on every item', LD, '(c) => !c[3] || !!cacheGroundOf(id)', '(c) => true'],
+  ['Dispatch never opens', LD, 'if (!r.ok || !plannedCaches(cs).length) return r;', 'return r;'],
+];
+
+process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/ground-caches-client.mjs', pure, mutants: MUTANTS,
+  green: 'Ground caches in the browser: the server\'s quote read, Open off until it confirms, the item, the offer and the server\'s fee only, the open plans a cache\'s alone' });

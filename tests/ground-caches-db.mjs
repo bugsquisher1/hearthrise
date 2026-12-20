@@ -19,6 +19,8 @@
 //
 // mutant-anchors: supabase/migrations/1438-ground-caches.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
+// ci-run: node tools/gen-ground-caches.mjs --check
+// ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
 // ci-run: node tests/ground-caches-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/ground-caches-db.mjs --mutate
 import { isMain } from './_is-main.mjs';
@@ -113,11 +115,17 @@ async function played(boot) {
     const s2 = await snapshot(db, a), r2 = await pick(db, a, id, 0, k), r3 = await pick(db, a, id, 0);
     if (!r2 || r2.replayed !== true || !r3 || r3.error !== 'no_offer' || await snapshot(db, a) !== s2) problems.push('GC-1 a closed ' + o.kind + ' offer answered ' + brief(r2) + ' / ' + brief(r3));
   }
-  const p = (await db.query('select base, rarity, traits, hunt_id, escrow from public.trait_pieces where user_id = $1', [a])).rows[0];
+  /* every draw holds kinds that differ (a few more caches, each answered) */
+  for (let i = 0; i < 8; i++) {
+    const r2 = await open(db, a, fee), ks = r2 && r2.cache && r2.cache.offer ? r2.cache.offer.offers.map((o) => o.kind) : [];
+    if (ks.length !== CACHE.offers || new Set(ks).size !== ks.length) { problems.push('GC-1 the offer is ' + brief(ks)); break; }
+    await pick(db, a, r2.cache.offer.id, ks.findIndex((k) => k !== 'trait'));
+  }
+  const p = (await db.query("select base, rarity, traits, hunt_id, escrow from public.trait_pieces where user_id = $1", [a])).rows[0];
   if (!p || p.base !== cat.traits[0].base || p.rarity !== 'rare' || brief(p.traits) !== brief([{ id: cat.traits[0].trait, rank: 1 }]) || p.hunt_id !== GROUND || p.escrow !== null)
     problems.push('GC-1 the Trait piece reads ' + brief(p));
   const led = (await db.query("select kind, gold::text as g from public.player_ledger where user_id = $1 and (intent like 'cache_%') order by id", [a])).rows;
-  if (led.length !== 1 + kindsOf.length + 1 || led[0].kind !== 'shop' || Number(led[0].g) !== -fee) problems.push('GC-1 the journal holds ' + brief(led));
+  if (led.length !== 1 + kindsOf.length + 1 + 16 || led[0].kind !== 'shop' || Number(led[0].g) !== -fee) problems.push('GC-1 the journal holds ' + brief(led));
   return problems;
 }
 
@@ -151,7 +159,9 @@ async function refusals(boot) {
   const r = await open(db, a, fee);
   if (!r || r.ok !== true) return [...problems, 'GC-2 CONTROL: the open refused ' + brief(r)];
   let before = await snapshot(db, a);
-  const second = await open(db, a, fee), past = await pick(db, a, r.cache.offer.id, CACHE.offers);
+  let second, past;
+  try { second = await open(db, a, fee); } catch (e) { second = { threw: String(e && e.message).slice(0, 120) }; }
+  past = await pick(db, a, r.cache.offer.id, CACHE.offers);
   if (!second || second.error !== 'offer_open' || !past || past.error !== 'not_offered' || await snapshot(db, a) !== before) problems.push('GC-2 want offer_open and not_offered, got ' + brief(second) + ' / ' + brief(past));
   before = await snapshot(db, a);
   const bones = await rule(db, a, 'bones', 'open_gear');
@@ -164,6 +174,11 @@ async function planned(boot) {
   let before = await snapshot(db, a);
   const none = await many(db, a, fee);
   if (!none || none.error !== 'no_plan' || await snapshot(db, a) !== before) problems.push('GC-3 want no_plan, got ' + brief(none));
+  /* a plan that is no opening (Keep) opens nothing either */
+  await rule(db, a, CACHE_ID, 'keep');
+  before = await snapshot(db, a);
+  const kept = await many(db, a, fee);
+  if (!kept || kept.error !== 'no_plan' || await snapshot(db, a) !== before) problems.push('GC-3 want no_plan under Keep, got ' + brief(kept));
   const set = await rule(db, a, CACHE_ID, 'open_coin');
   if (!set || set.ok !== true) return [...problems, 'GC-3 the cache refused its open plan: ' + brief(set)];
   const g0 = await purse(db, a), key = idem(), r = await many(db, a, fee, key);
@@ -212,13 +227,13 @@ const MUTANTS = [
   { name: 'the fee is never compared', fn: OPEN, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^GC-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: OPEN, find: 'if public.hr_cache_day_left(v_uid) < 1 then raise', repl: 'if false then raise', want: /^GC-2 want cache_day_cap/, test: refusals },
   { name: 'a second cache over a standing offer', fn: OPEN, find: 'if exists (select 1 from public.cache_offers o where o.user_id = v_uid and o.slot = p_slot) then', repl: 'if false then', want: /^GC-2 want offer_open/, test: refusals },
-  { name: 'an empty bag opens', fn: OPEN, find: 'and i.item_id = p_item and i.qty > 0) then', repl: 'and i.item_id = p_item and false) then', want: /^GC-2 want no_cache/, test: refusals },
+  { name: 'an empty bag opens', fn: OPEN, find: 'if not exists (select 1 from public.player_inventory i where i.user_id = v_uid and i.slot = p_slot and i.item_id = p_item and i.qty > 0) then', repl: 'if false then', want: /^GC-2 want no_cache/, test: refusals },
   { name: 'another account\'s offer', fn: PICK, find: 'where o.user_id = v_uid and o.slot = p_slot and o.id = p_offer for update', repl: 'where o.id = p_offer for update', want: /^GC-2 want no_offer/, test: refusals },
-  { name: 'an offer outlives its pick', fn: PICK, find: 'delete from public.cache_offers where id = v_o.id;', repl: 'perform 1;', want: /^GC-1 a closed/, test: played },
+  { name: 'an offer outlives its pick', fn: PICK, find: 'delete from public.cache_offers where id = v_o.id;', repl: 'perform 1;', want: /^GC-1 (a closed|picking)/, test: played },
   { name: 'a coin offer pays twice', fn: PICK, find: "when 'coin' then jsonb_build_object('gold', (v_one->>'qty')::bigint)", repl: "when 'coin' then jsonb_build_object('gold', 2 * (v_one->>'qty')::bigint)", want: /^GC-1 picking coin/, test: played },
   { name: 'two offers of one kind', fn: DRAW, find: 'select distinct c.kind as k', repl: 'select c.kind as k', want: /^GC-1 the offer is/, test: played },
   { name: 'an open plan on bones', fn: REFUSE, find: "then case when exists (select 1 from public.hr_cache_grounds g where g.item_id = p_item) then null else 'not_a_cache' end", repl: 'then null', want: /^GC-2 want not_a_cache/, test: refusals },
-  { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan/, test: planned },
+  { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan under Keep/, test: planned },
   { name: 'the plan pays past the purse', fn: MANY, find: 'public.hr_purse_of(v_uid) / v_fee', repl: '1000', want: /^GC-3 a purse of three fees/, test: planned },
 ];
 

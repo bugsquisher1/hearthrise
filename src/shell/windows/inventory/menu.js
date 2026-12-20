@@ -6,12 +6,13 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { eatBlock } from './state.js';
-import { LOOT_CHOICES, planBlock } from '../../loot-dispatch.js';
+import { choicesFor, planBlock } from '../../loot-dispatch.js';
 import { namedBlock } from './bury.js';
 import { wearBlock } from '../../gear-gate.js';
 import { storeWords } from '../../intent-words.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { tradingShut } from '../market-door.js';
+import { cacheGroundOf } from '../../../data/ground-caches.js';
 
 /** The item's context menu, as markup: every entry the stack has, an entry that is off with its reason on its own visible line under it
     (Tyler 10-25: "if I try to do something and can't, tell me why"; a title is not enough on a phone). A press in flight says nothing:
@@ -40,6 +41,7 @@ export function menuHtml(ctx, st, id) {
   /* a raw food: Cook opens its Cooking job in the Work window (goCook, through the window manager's one door: goto.js) */
   const ck = cookOf(id);
   if (ck) h += item('m-cook', ck.name, true);
+  if (cacheGroundOf(id)) h += item('m-cache', t('bag.open_cache'), true);
   if (barKind(id)) h += item('m-bar', bi >= 0 ? t('bag.on_bar', { key: barKeyLabel(bi) }) : t('bag.put_on_bar'), !!st.bar && bi < 0, '', st.bar ? '' : t('bag.bar_loading'));
   const sellWhy = locked ? '' : !st.shop ? t('bag.shop_loading') : !st.shop.bids.has(id) ? t('bag.shop_wont') : storeSpent(st.shop, id) ? storeWords(st.shop.store) : '';
   /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
@@ -61,7 +63,7 @@ export function menuHtml(ctx, st, id) {
   };
   for (const [group, words] of [['plan', t('bag.loot_plan')], ['pickup', t('bag.on_pickup')]]) {
     h += '<span class="hw-menu-sub">' + words + '</span><span class="hw-menu-rules" role="group" aria-label="' + words + '">'
-      + LOOT_CHOICES.filter((c) => c[2] === group).map(choice).join('') + '</span>';
+      + choicesFor(id).filter((c) => c[2] === group).map(choice).join('') + '</span>';
   }
   return h;
 }

@@ -37,6 +37,7 @@
 // Delete, so W, A, S and D always reach the World (Tyler 10-18).
 // ════════════════════════════════════════════════════════════════════════
 import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, saleMoved } from '../../bag-model.js';
+import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
@@ -71,7 +72,7 @@ import { wearPiece, sellPiece, breakPiece } from '../../../session/piece-intents
 import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
-import { actImbue, actCarry, keyCarry, actReroll, actGive } from './slot-doors.js';
+import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -251,6 +252,7 @@ function doPrimary(st, id, repaint) {
   else if (bundleOutfitOf(id) && !bundleUseBlock(cs, id)) doBundle(st, id, repaint);
   /* a raw food a Cooking job takes: Cook opens that job's row in the Work window (Enter on the strip; a press follows the link itself) */
   else if (cookTarget(id)) goCook(st, id);
+  else if (cacheGroundOf(id)) actCacheDoor(st, 'cache-open', null, repaint, null, id);
   else askSell(st, [id], t('controls.sell'), repaint);
 }
 
@@ -548,6 +550,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'rule') { doRule(st, el.getAttribute('data-item'), el.value, repaint); return false; }
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
+  if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
     case 'tab': sc.tab = el.getAttribute('data-tab'); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
@@ -577,6 +580,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-eat': doEat(st, id, repaint); return true;
     case 'm-hearth': doNamed(st, id, repaint); return true;
     case 'm-cook': closeMenu(ctx, st); goCook(st, id); return true;
+    case 'm-cache': closeMenu(ctx, st); actCacheDoor(st, 'cache-open', el, repaint, null, id); return true;
     case 'm-use': doBundle(st, id, repaint, el); return true;
     case 'm-bar': send(st, repaint, () => assignToBar(st.cs, id), t('satchel.putting_it_on_the_bar')); return true;
     case 'm-sell': askSell(st, [id], t('controls.sell'), repaint); return true;

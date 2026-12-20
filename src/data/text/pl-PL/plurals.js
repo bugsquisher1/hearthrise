@@ -10,18 +10,18 @@ import { formFor } from '../../lang.js';
 
 /* noun: 'plural after 2 to 4 | plural after 5'. A name already in the plural has itself first. */
 const NOUNS = Object.fromEntries(`
-Amulet Amulety Amuletów;Bełty Bełty Bełtów;Bicz Bicze Biczów;Błona Błony Błon;Bożek Bożki Bożków;Butla Butle Butli;Buty Buty Butów;Całun Całuny Całunów
+Amulet Amulety Amuletów;Baryłka Baryłki Baryłek;Beczka Beczki Beczek;Bełty Bełty Bełtów;Bicz Bicze Biczów;Błona Błony Błon;Bożek Bożki Bożków;Butla Butle Butli;Buty Buty Butów;Całun Całuny Całunów
 Cegła Cegły Cegieł;Chityna Chityny Chityny;Chochla Chochle Chochli;Cydr Cydry Cydrów;Czapka Czapki Czapek;Demonozew Demonozewy Demonozewów;Deska Deski Desek
 Dół Doły Dołów;Drąg Drągi Drągów;Drewno Drewna Drewna;Drut Druty Drutów;Drzazga Drzazgi Drzazg;Drzwi Drzwi Drzwi;Dusza Dusze Dusz;Dynia Dynie Dyń
 Dziennik Dzienniki Dzienników;Dzwon Dzwony Dzwonów;Elementarz Elementarze Elementarzy;Esencja Esencje Esencji;Fartuch Fartuchy Fartuchów;Filet Filety Filetów
 Fragment Fragmenty Fragmentów;Galareta Galarety Galaret;Garnek Garnki Garnków;Gasidło Gasidła Gasideł;Głowica Głowice Głowic;Grabie Grabie Grabi;Groty Groty Grotów
 Gruczoł Gruczoły Gruczołów;Gwizdek Gwizdki Gwizdków;Gwóźdź Gwoździe Gwoździ;Hak Haki Haków;Haki Haki Haków;Hełm Hełmy Hełmów;Herbata Herbaty Herbat;Homar Homary Homarów
 Jaja Jaja Jaj;Jaspis Jaspisy Jaspisów;Jedzenie Jedzenie Jedzenia;Kadzielnica Kadzielnice Kadzielnic;Kaftan Kaftany Kaftanów;Kamień Kamienie Kamieni
-Kapelusz Kapelusze Kapeluszy;Kaptur Kaptury Kapturów;Karb Karby Karbów;Karneol Karneole Karneoli;Karta Karty Kart;Karwasze Karwasze Karwaszy;Kastety Kastety Kastetów;Kępa Kępy Kęp;Kępka Kępki Kępek
+Kapelusz Kapelusze Kapeluszy;Kaptur Kaptury Kapturów;Karb Karby Karbów;Karneol Karneole Karneoli;Karta Karty Kart;Karwasze Karwasze Karwaszy;Kasetka Kasetki Kasetek;Kastety Kastety Kastetów;Kępa Kępy Kęp;Kępka Kępki Kępek
 Kieł Kły Kłów;Kij Kije Kijów;Kilof Kilofy Kilofów;Kirys Kirysy Kirysów;Klamra Klamry Klamer;Klejnot Klejnoty Klejnotów;Klin Kliny Klinów;Klucz Klucze Kluczy;Klucznik Kluczniki Kluczników
 Kłoda Kłody Kłód;Kocioł Kotły Kotłów;Kociołek Kociołki Kociołków;Kodeks Kodeksy Kodeksów;Kolacja Kolacje Kolacji;Kolczuga Kolczugi Kolczug;Kolczyki Kolczyki Kolczyków
 Kolia Kolie Kolii;Kołnierz Kołnierze Kołnierzy;Kora Kory Kor;Kordiał Kordiały Kordiałów;Korona Korony Koron;Korzeń Korzenie Korzeni;Kostur Kostury Kosturów
-Kości Kości Kości;Kość Kości Kości;Kozik Koziki Kozików;Kółko Kółka Kółek;Krata Kraty Krat;Krewetka Krewetki Krewetek;Księga Księgi Ksiąg;Kula Kule Kul;Kusza Kusze Kusz
+Kości Kości Kości;Kość Kości Kości;Kozik Koziki Kozików;Kosz Kosze Koszy;Kółko Kółka Kółek;Krata Kraty Krat;Krewetka Krewetki Krewetek;Księga Księgi Ksiąg;Kufer Kufry Kufrów;Kula Kule Kul;Kusza Kusze Kusz
 Kwiat Kwiaty Kwiatów;Latarnia Latarnie Latarni;Lejce Lejce Lejców;List Listy Listów;Lotka Lotki Lotek;Lotki Lotki Lotek;Łańcuch Łańcuchy Łańcuchów;Łój Łój Łoju;Łuk Łuki Łuków
 Łupek Łupki Łupków;Łupina Łupiny Łupin;Łuska Łuski Łusek;Łyżka Łyżki Łyżek;Maczuga Maczugi Maczug;Magnetyt Magnetyty Magnetytów;Marchew Marchwie Marchwi;Medal Medale Medali
 Miecz Miecze Mieczy;Miecznik Mieczniki Mieczników;Mięso Mięsa Mięs;Mitenki Mitenki Mitenek;Młot Młoty Młotów;Moneta Monety Monet;Mroźnopłetw Mroźnopłetwy Mroźnopłetwów
@@ -35,10 +35,10 @@ Podkowa Podkowy Podków;Pogrzebacz Pogrzebacze Pogrzebaczy;Pokrywa Pokrywy Pokry
 Puklerz Puklerze Puklerzy;Puszka Puszki Puszek;Pył Pyły Pyłów;Rdzeń Rdzenie Rdzeni;Rekin Rekiny Rekinów;Relikt Relikty Reliktów;Rękawice Rękawice Rękawic;Rękawiczki Rękawiczki Rękawiczek
 Rogatka Rogatki Rogatek;Różdżka Różdżki Różdżek;Rubin Rubiny Rubinów;Ruda Rudy Rud;Runa Runy Run;Runo Runa Run;Ryba Ryby Ryb;Rzep Rzepy Rzepów;Rzepa Rzepy Rzep;Sadzonka Sadzonki Sadzonek
 Sandacz Sandacze Sandaczy;Serce Serca Serc;Sęk Sęki Sęków;Siekacz Siekacze Siekaczy;Sierść Sierści Sierści;Skarby Skarby Skarbów;Skorupa Skorupy Skorup;Skorupka Skorupki Skorupek
-Skóra Skóry Skór;Skrzydło Skrzydła Skrzydeł;Słój Słoje Słojów;Sok Soki Soków;Sole Sole Soli;Sól Sole Soli;Spis Spisy Spisów;Spodnie Spodnie Spodni;Stal Stale Stali;Stek Steki Steków
+Skóra Skóry Skór;Skrzynia Skrzynie Skrzyń;Skrzydło Skrzydła Skrzydeł;Słój Słoje Słojów;Sok Soki Soków;Sole Sole Soli;Sól Sole Soli;Spis Spisy Spisów;Spodnie Spodnie Spodni;Stal Stale Stali;Stek Steki Steków
 Strzały Strzały Strzał;Strzała Strzały Strzał;Bełt Bełty Bełtów;Sygnet Sygnety Sygnetów;Szabla Szable Szabel;Szal Szale Szali;Szarfa Szarfy Szarf;Szata Szaty Szat;Szczecina Szczeciny Szczecin
 Szczęka Szczęki Szczęk;Szczypce Szczypce Szczypiec;Szkło Szkła Szkieł;Sznur Sznury Sznurów;Szpila Szpile Szpil;Sztabka Sztabki Sztabek;Sztandar Sztandary Sztandarów
-Świeca Świece Świec;Tabard Tabardy Tabardów;Talizman Talizmany Talizmanów;Tarcza Tarcze Tarcz;Tasaki Tasaki Tasaków;Toporki Toporki Toporków;Totem Totemy Totemów;Ucho Uszy Uszu
+Świeca Świece Świec;Tabard Tabardy Tabardów;Talizman Talizmany Talizmanów;Tarcza Tarcze Tarcz;Tasaki Tasaki Tasaków;Toporki Toporki Toporków;Totem Totemy Totemów;Trumna Trumny Trumien;Ucho Uszy Uszu;Urna Urny Urn
 Wąs Wąsy Wąsów;Welon Welony Welonów;Wełnianka Wełnianki Wełnianek;Wędzidło Wędzidła Wędzideł;Węgiel Węgle Węgli;Węgle Węgle Węgli;Węzeł Węzły Węzłów;Wiązka Wiązki Wiązek
 Wieniec Wieńce Wieńców;Wodery Wodery Woderów;Worek Worki Worków;Zapadnia Zapadnie Zapadni;Zaprawa Zaprawy Zapraw;Zatyczka Zatyczki Zatyczek;Zawias Zawiasy Zawiasów;Ząb Zęby Zębów
 Ziarno Ziarna Ziaren;Ziele Zioła Ziół;Ziemniak Ziemniaki Ziemniaków;Złocenie Złocenia Złoceń;Złotokorzeń Złotokorzenie Złotokorzeni;Złotoskrzelik Złotoskrzeliki Złotoskrzelików

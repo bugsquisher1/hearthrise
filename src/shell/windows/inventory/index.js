@@ -29,7 +29,7 @@ import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
-import { carryHtml } from './slot-doors.js';
+import { carryHtml, patchCacheLine } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
@@ -191,6 +191,7 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchSlotLine(root, st, ctx);
   patchPieceStrip(root, st, ctx);
   patchTools(root, st, ctx);
+  patchCacheLine(root, st, ctx);
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
   fitNow(root);

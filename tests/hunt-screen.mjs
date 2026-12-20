@@ -1991,10 +1991,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         cells: Array.from(b.querySelectorAll('.ca-c')).map((c) => c.textContent) })));
       const heals = FIXTURE.hunt_settings.store.filter((r) => r.kind === 'heal');
       const priced = food.filter((r) => r.cells[2] !== '—');
-      const rowOk = (r) => { const c = heals.find((h) => h.id === r.id); return !!c && r.cells[0] === String(c.heals) && r.cells[1] === String(c.price) && r.cells[2] === (Math.round((c.price / c.heals) * 100) / 100).toFixed(2); };
+      const rowOk = (r) => { const c = heals.find((h) => h.id === r.id); return !!c && r.cells.length === 3 && r.cells[0] === String(c.heals) && r.cells[1] === c.price + ' gp' && r.cells[2] === Math.max(1, Math.round((c.price / c.heals) * 100)) + ' gp'; };
       if (food.some((r) => r.id === 'food' || r.id === 'drink')) fails.push('HS-8 the table still offers an "Any" row');
       if (priced.length !== heals.length || !priced.every(rowOk)) fails.push('HS-8 the Food run is not the catalogue\'s HP / gold / gold a point: ' + JSON.stringify(priced));
-      else if (priced.some((r, k) => k && Number(r.cells[2]) < Number(priced[k - 1].cells[2]))) fails.push('HS-8 the Food run is not cheapest per point first: ' + JSON.stringify(priced.map((r) => r.cells[2])));
+      else if (priced.some((r, k) => k && parseInt(r.cells[2], 10) < parseInt(priced[k - 1].cells[2], 10))) fails.push('HS-8 the Food run is not cheapest per point first: ' + JSON.stringify(priced.map((r) => r.cells[2])));
       if (food.slice(0, priced.length).some((r) => r.cells[2] === '—')) fails.push('HS-8 an unpriced row sorts above a priced one');
       /* Hover compares against the pick; the pick is the gold row, pinned. A new pick takes its own starting rule (bar-draft.js
          conditionsAfterPick), so the sentence above the list changes height and the list slides: measured 2026-11-10, Salted Trout is
@@ -2007,7 +2007,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await page.hover('.ca-run[data-run="food"] .ca-row[data-id="salted_lobster"]');
       const cmp = await page.evaluate(() => ({ vs: document.querySelector('.ca-vs').textContent, lines: Array.from(document.querySelectorAll('.ca-cmp li')).map((l) => l.textContent),
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
-      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gp a use', '2.5× the gold per HP'])
+      if (cmp.vs !== 'Versus Salted Trout, your current pick' || JSON.stringify(cmp.lines) !== JSON.stringify(['Heals 96 more', 'Costs 140 gp more', '2.5× the gold for each HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
       /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
       const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;

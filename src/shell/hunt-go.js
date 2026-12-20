@@ -161,8 +161,11 @@ function spareOf(kind, rows, named) {
 /* "Carried: 12 Cooked Trout, put it on the bar", or '' (spareOf). Display only. */
 function spareWords(kind, rows, named) {
   const best = spareOf(kind, rows, named);
-  return best ? t('hunting.carried_put_it_on_the_bar', { qty: whole(best.qty), item: itemNameFor(best.id, best.qty) }) : '';
+  return best ? t(best.stored ? 'hunting.stored_put_it_on_the_bar' : 'hunting.carried_put_it_on_the_bar', { qty: whole(best.qty), item: itemNameFor(best.id, best.qty) }) : '';
 }
+/* WHAT A START COULD DRAW: the bag, and the Storage stacks the bag has none of (a job's goods land in Storage, and a start draws what the bar names:
+   1127-storage-first.sql; playtest loop 12: 1,460 Turnip Juice there, and the store's bought beside it) */
+const drawable = (carried, stored) => [...carried, ...[...stored].filter(([id]) => !carried.some((r) => r.id === id && r.qty > 0)).map(([id, qty]) => ({ id, qty, stored: true }))];
 
 function bareWords(kind, parts, carried) {
   if (kind !== 'rune') return spareWords(kind, carried, new Set(parts.map((p) => (p.own ? p.own.id : null)))) || t(BARE_WORDS[kind]);
@@ -305,6 +308,7 @@ export function supplyWords(s, cs, carried) {
   const kinds = new Map();
   const seen = new Set();
   const stored = new Map((bankOf(cs) || []).map((r) => [r.id, r.qty]));
+  const could = drawable(carried, stored);
   const inHunt = !!huntBagOf(cs);
   for (const sl of s.slots) {
     const p = slotSupply(sl, s, carried);
@@ -332,21 +336,21 @@ export function supplyWords(s, cs, carried) {
     if (kind === 'rune') { out.push({ id: kind, text: KIND_WORDS[kind] + ': ' + runeLine(parts, carried), short: false }); continue; }
     /* A food or drink the bag holds and no slot names goes unused, whatever else the bar buys (panel 2026-11-01: 78 Turnip Juice sat
        through a hunt under "Drink: from the store"; a slot names ONE item, Tyler 2026-10-21): said beside what the bar will do. */
-    const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, carried, barNames(s)) : '';
+    const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s)) : '';
     /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed and a hunt that bought 820 store food): `bar` the stack
        Put on the bar sets ahead of the store's slot (bar-assign.js assignToBar), whatever else the bar holds */
-    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, carried, barNames(s)) || {}).id || null : null;
+    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, could, barNames(s)) || {}).id || null : null;
     /* nothing usable: the stocks are listed, never chained with "then" (no fallback runs between empties) */
     const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));
     /* ...and the store buys the food while the bag holds raw food a Cook job takes (cook-next.js; critic audit 2026-12-11 P1-2): `cook` its job */
     const cook = kind === 'food' && !spare && !take.length && !parts.some((p) => p.own && p.own.n > 0) && parts.some((p) => p.store) ? cookNextOf(cs) : null;
-    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? t('hunting.and_then') + ' ' : ', ') : t('hunting.nothing_this_bar_can_use')) + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : '')
+    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? t('hunting.and_then') + ' ' : ', ') : t('hunting.nothing_this_bar_can_use')) + (usable ? '' : '. ' + bareWords(kind, parts, could)) + (spare ? '. ' + spare : '')
       + (cook ? '. ' + t('prep.go_cook', { n: whole(cook.n), item: itemNameFor(cook.raw, cook.n) }) : ''), short: false });
   }
   /* A kind the bar has no slot for at all, with a stack waiting. */
   for (const kind of HEADS_UP_KINDS) {
-    const spare = !kinds.has(kind) && (kinds.has('food') || kinds.has('drink')) ? spareOf(kind, carried, barNames(s)) : null;
-    if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot', { kindwords: KIND_WORDS[kind], kind: spareWords(kind, carried, barNames(s)) }), short: false });
+    const spare = !kinds.has(kind) && (kinds.has('food') || kinds.has('drink')) ? spareOf(kind, could, barNames(s)) : null;
+    if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot', { kindwords: KIND_WORDS[kind], kind: spareWords(kind, could, barNames(s)) }), short: false });
   }
   if (!kinds.has('food') && !kinds.has('drink')) out.push({ id: 'none', text: t('prep.go_no_food_drink'), short: false });
   return { lines: out, paysStore };

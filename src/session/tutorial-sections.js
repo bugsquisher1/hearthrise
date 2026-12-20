@@ -228,7 +228,7 @@ export function tutorialFactsOf(cs, sh) {
     targetMode: st ? st.targetMode : null, distance: st ? st.distance : null,
     store: st ? st.store : null,
     carried: qtyMap(carriedOf(cs)), bag: qtyMap(bag), stacks: bag ? bag.length : null, bagCap: bagCapOf(cs),
-    bankStacks: bank ? bank.length : null,
+    bankStacks: bank ? bank.length : null, bank: qtyMap(bank),
     lootRules: rules ? rules.loot : null,
     weapon: eq ? eq.weapon || null : undefined,
     ammo: eq ? eq.ammo || null : undefined,

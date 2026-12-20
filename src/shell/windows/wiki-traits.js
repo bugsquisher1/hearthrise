@@ -44,14 +44,15 @@ function rowHtml(x) {
 }
 
 export function traitsHtml() {
-  const all = traitPages(), from = rankSources(), press = (act, data, words, cls) => '<button type="button" class="' + cls + '" data-hs-act="' + act + '" ' + data + ' aria-pressed="false">' + esc(words) + '</button>';
+  const all = traitPages(), from = rankSources(), press = (act, data, words, seg) => (seg ? '<button type="button" class="hh-seg"' : '<button type="button" class="hw-cat"')
+    + ' data-hs-act="' + act + '" ' + data + ' aria-pressed="false">' + esc(words) + '</button>';
   return '<p class="wk-text wk-trait-lead">' + esc(t('wiki.trait_lead')) + '</p>'
     + foldHtml('carry_over', t('wiki.carry_sum')) + line(t('wiki.carry_p1')) + line(t('wiki.carry_p2')) + line(t('wiki.carry_p3', { il2: whole(from[1].il), il3: whole(from[2].il) })) + line(t('wiki.carry_p4')) + '</details>'
     + foldHtml('reroll', t('wiki.reroll_sum')) + line(t('wiki.reroll_p1')) + line(t('wiki.reroll_p2')) + '</details>'
     + '<div class="wk-trait-tools"><div class="hw-cats wk-trait-slots" role="group" aria-label="' + esc(t('wiki.trait_slots')) + '">'
-    + ['all', ...TRAIT_SLOTS].map((s) => press('wk-slot', 'data-slot="' + s + '"', s === 'all' ? t('wiki.trait_all') : slotWord(s), 'hw-cat')).join('') + '</div>'
+    + ['all', ...TRAIT_SLOTS].map((s) => press('wk-slot', 'data-slot="' + s + '"', s === 'all' ? t('wiki.trait_all') : slotWord(s), false)).join('') + '</div>'
     + '<div class="wk-trait-rank"><span class="hh-segs" role="group" aria-label="' + esc(t('wiki.trait_rank_show')) + '">'
-    + Array.from({ length: RANKS }, (_, i) => press('wk-rank', 'data-rank="' + (i + 1) + '"', t('wiki.trait_rank', { rank: rankWord(i + 1) }), 'hh-seg')).join('') + '</span>'
+    + Array.from({ length: RANKS }, (_, i) => press('wk-rank', 'data-rank="' + (i + 1) + '"', t('wiki.trait_rank', { rank: rankWord(i + 1) }), true)).join('') + '</span>'
     + '<p class="wk-trait-say" role="status" aria-live="polite"></p></div>'
     + '<p class="wk-trait-cols" aria-hidden="true"><span>' + esc(t('wiki.trait_col_name')) + '</span><span>' + esc(t('wiki.trait_col_home')) + '</span><span>' + esc(t('wiki.trait_col_rank')) + '</span></p></div>'
     + TRAIT_SLOTS.map((s) => '<section class="wk-trait-group" data-slot="' + s + '"><h4 class="hw-hd-h wk-trait-h">' + esc(slotWord(s)) + '</h4>'

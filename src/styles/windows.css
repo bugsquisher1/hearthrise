@@ -227,7 +227,19 @@
 /* Gear is a plain pocket with a quiet rim (v0.3.0 A1: the catalogue's rarity is its metal's rung, not a find's, so it paints
    nothing). A Rare or Signature piece wears the standout frame its icon carries (hunt.css .hh-std), and the rim steps aside. */
 .hw-pocket.is-gear, .hw-slot:not(.is-empty) { border-color: var(--line-soft); }
-.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std) { border-color: transparent; }
+.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std) { --std: var(--rar-rare); border-color: var(--std); box-shadow: var(--hw-well), 0 0 6px 1px color-mix(in srgb, var(--std) 55%, transparent); }
+/* SPECIAL FINDS STAND OUT FROM ACROSS THE BAG (Tyler 2026-12-20, beside the use bands): a Rare's whole pocket wears a frost rim and a
+   soft glow, a Signature's a gold one, and only a Signature shimmers, slowly, a light passing over it every few seconds. */
+.hw-pocket:has(.hh-std.is-signature), .hw-slot:has(.hh-std.is-signature) { --std: var(--rar-unique); }
+.hw-pocket:has(.hh-std.is-signature)::before, .hw-slot:has(.hh-std.is-signature)::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--rar-unique) 35%, transparent) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%; animation: hw-shimmer 4.5s ease-in-out infinite; }
+@keyframes hw-shimmer { 0% { background-position: 100% 0; } 45%, 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .hw-pocket:has(.hh-std.is-signature)::before, .hw-slot:has(.hh-std.is-signature)::before { animation: none; background: none; } }
+/* WHAT IT IS FOR, AT A GLANCE (Tyler 2026-12-20): a material's pocket wears its use's colour as a band along its foot (src/shell/item-use.js);
+   the card's banner names it. Under the count, which keeps its stroke. */
+.hw-pocket[data-use]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--use); pointer-events: none; }
 /* The count: the floor size on a phone's 36 px well, the supporting size (16 px) in the 44 px well, off the art's corner. */
 .hw-count {
   position: absolute; right: clamp(0px, (100vw - 1024px) / 128, 2px); bottom: clamp(-1px, -1px + (100vw - 1024px) / 128, 1px);
@@ -285,30 +297,74 @@
 .hw-menu-rules { display: flex; flex-direction: column; }
 
 /* ── The tooltip ── */
-/* Its frame and floor are the Forged Steel popup's (shell.css). */
+/* Its frame and floor are the Forged Steel popup's (shell.css). Tyler 2026-12-20 ("all of the item hovers are superrrrr plain"): a head with the
+   item's icon in a sunk well, a banner in the colour of what it is for (src/shell/item-use.js), the body, and a sunk foot with its worth and plan. */
 .hw-tip {
-  display: none; position: fixed; z-index: 50; width: 280px; padding: 6px 8px; pointer-events: none;
+  display: none; position: fixed; z-index: 50; width: 300px; padding: 0 10px; pointer-events: none;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--world-shadow) 55%, transparent);
   font-family: var(--f-ui); font-size: var(--t-micro); color: var(--ink-2); line-height: 1.35;
 }
 .hw-tip.is-on { display: block; }
-.hw-tip-name { display: block; font-size: var(--t-small); color: var(--ink); }
+.hw-tip-head { display: flex; gap: 10px; align-items: center; margin: 0 -10px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.hw-tip-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--bg-0); box-shadow: var(--hw-well); }
+.hw-tip-ico .hh-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+.hw-tip-title { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.hw-tip-il { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.hw-tip-il small { font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+.hw-tip-il b { font-family: var(--f-display); font-size: var(--t-lead); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.hw-tip-name { display: block; font-family: var(--f-display); font-size: var(--t-small); font-weight: 700; letter-spacing: .02em; line-height: 1.2; color: var(--ink); }
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
 .hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
+/* a Rare's or Signature's card rules its head off in its own color too, so the hover says "special" before a word is read */
+.hw-tip-head:has(.hw-tip-name:is(.is-rare, .is-very_rare)) { border-bottom: 2px solid var(--rar-rare); }
+.hw-tip-head:has(.hw-tip-name.is-signature) { border-bottom: 2px solid var(--rar-unique); }
 .hw-tip-kind { display: block; color: var(--ink-3); }
-.hw-tip-flavour { display: block; margin-top: 4px; color: var(--ink-2); }
-.hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0 0; }
+/* THE USE BANNER: full width, its use's colour as a bar on the left and a wash behind, the glyph and the use's word in that colour */
+.hw-tip-use {
+  --use: var(--use-sell);
+  display: grid; grid-template-columns: 16px 1fr; gap: 0 8px; align-items: center; margin: 0 -10px; padding: 6px 10px 7px 7px;
+  border-left: 3px solid var(--use); background: color-mix(in srgb, var(--use) 15%, var(--bg-2));
+}
+.hw-tip-use-glyph { width: 16px; height: 16px; fill: var(--use); }
+.hw-tip-use-name { font-family: var(--f-label); font-weight: 700; letter-spacing: .06em; color: var(--use); }
+.hw-tip-use-words { grid-column: 2; color: var(--ink); }
+.hw-tip-flavour { display: block; margin-top: 8px; color: var(--ink-3); }
+.hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; margin: 8px 0 0; padding: 5px 8px; background: var(--surf-sunken); }
 .hw-tip-stats dt { color: var(--ink-2); }
 .hw-tip-stats dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-.hw-tip-cmp { margin: 6px 0 0; color: var(--ink-3); }
+.hw-tip-cmp { margin: 8px 0 0; color: var(--ink-3); }
 .hw-tip-delta { margin: 0; padding: 0; list-style: none; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .hw-tip-delta .is-gain { color: var(--green); }
 .hw-tip-delta .is-loss { color: var(--red); }
-.hw-tip-need { margin: 6px 0 0; color: var(--ink-2); }
+.hw-tip-need { margin: 8px 0 0; color: var(--ink-2); }
 :is(.hw-tip-need, .hw-before-line, .hw-check, .hw-char-ready, .hw-mat).is-short { color: var(--red); }
-.hw-tip-line { margin: 6px 0 0; }
+.hw-tip-line { margin: 8px 0 0; }
 .hw-tip-line small { display: block; font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+/* THE FOOT: sunk, under a rule; the worth with its coin, the lock, the loot plan as label and word on one line */
+.hw-tip-foot { margin: 10px -10px 0; padding: 6px 10px 7px; border-top: 1px solid var(--line); background: var(--surf-sunken); }
+.hw-tip-foot > p { margin: 0; }
+.hw-tip-foot > p + p { margin-top: 3px; }
+.hw-tip-foot .hw-tip-line small { display: inline; margin-right: 6px; }
+.hw-tip-worth, .hw-tip-lock { display: flex; gap: 6px; align-items: center; color: var(--ink); }
+.hw-tip-coin { flex: none; width: 14px; height: 14px; fill: var(--gold-2); }
+.hw-tip-lock .hw-tip-coin { fill: var(--ink-2); }
+.hw-tip-plan { display: flex; gap: 6px; align-items: baseline; }
+.hw-tip-plan small { font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+.hw-tip-plan b { color: var(--ink); }
+/* a card with no foot still ends on its padding */
+.hw-tip > :last-child:not(.hw-tip-foot) { margin-bottom: 8px; }
+/* the use's colour, by its key (tokens.css --use-*) */
+:is(.hw-tip-use, .hw-pocket)[data-use="carry"] { --use: var(--use-carry); }
+:is(.hw-tip-use, .hw-pocket)[data-use="temper"] { --use: var(--use-temper); }
+:is(.hw-tip-use, .hw-pocket)[data-use="hearth"] { --use: var(--use-hearth); }
+:is(.hw-tip-use, .hw-pocket)[data-use="cook"] { --use: var(--use-cook); }
+:is(.hw-tip-use, .hw-pocket)[data-use="farm"] { --use: var(--use-farm); }
+:is(.hw-tip-use, .hw-pocket)[data-use="craft"] { --use: var(--use-craft); }
+:is(.hw-tip-use, .hw-pocket)[data-use="house"] { --use: var(--use-house); }
+:is(.hw-tip-use, .hw-pocket)[data-use="imbue"] { --use: var(--use-imbue); }
+:is(.hw-tip-use, .hw-pocket)[data-use="cache"] { --use: var(--use-cache); }
+:is(.hw-tip-use, .hw-pocket)[data-use="sell"] { --use: var(--use-sell); }
 
 /* ── The Inventory (src/shell/windows/inventory/*): the doll beside the grid, one iron-and-slate window ── */
 .hw-inv { outline: none; }
@@ -1033,6 +1089,13 @@
      runs wide, in two columns, and never past the screen's height. */
   .hw-tip { width: 460px; columns: 2; column-gap: 16px; max-height: calc(100vh - 8px); overflow: hidden; }
   .hw-tip > * { break-inside: avoid; }
+  /* the head, the use banner and the foot run the card's full width over both columns */
+  .hw-tip > :is(.hw-tip-head, .hw-tip-use, .hw-tip-foot) { column-span: all; }
+  /* and runs tighter, so a helm's whole card fits 390 px (PH-5) */
+  .hw-tip-head { padding: 4px 10px; }
+  .hw-tip-ico { width: 32px; height: 32px; }
+  .hw-tip-ico .hh-icon { width: 28px; height: 28px; }
+  .hw-tip-foot { margin-top: 6px; padding: 4px 10px; }
   /* On touch it stands in the World beside the sheet (item-tip.js). */
   :root.is-touch .hw-tip { box-sizing: border-box; width: min(460px, calc(52vw - 16px)); columns: 150px; }
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one

@@ -156,6 +156,7 @@ export const HUD_TEXT = Object.freeze({
   an_hero_profit: 'Profit/h',
   an_hero_loot: 'Coins + loot/h',
   an_hero_later: 'Rates after {min} min',
+  an_hero_soon: 'Rates in a moment',
   an_later: 'Per hour: after {min} min',
   an_later_premium: 'Per hour: after {min} min',
   an_tab_session: 'Session',

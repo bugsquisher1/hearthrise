@@ -27,6 +27,7 @@ import { itemName } from '../../widgets/bits.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { ITEMS } from '../../../data/items.js';
+import { honeOf } from '../../../core/ammo.js';
 import { CONSUMABLES } from '../../../data/consumables.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
@@ -135,6 +136,10 @@ export function sameAsWorn(st, id) {
   return !!s && !!st.eq && st.eq[s] === id;
 }
 
+/** Worn in the ammo slot and not yet: a shot a weapon looses, or a whetstone a blade is honed with (core/ammo.js honeOf; a hunt-drops playtest at
+    Level 16: a Whetstone had no Equip). Pure. */
+export const loadsAmmo = (st, id) => (barKind(id) === 'ammo' || honeOf({ ammo: id }, ITEMS) === id) && !!st.eq && st.eq.ammo !== id;
+
 /** The one primary action for a stack: [verb, label], or null. */
 export function primaryOf(st, id) {
   if (!id || !st.qty.has(id)) return null;
@@ -147,7 +152,7 @@ export function primaryOf(st, id) {
   if (k === 'food') return foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')];
   /* ammo a weapon looses is LOADED (worn in the quiver: the bar's "loaded" shot spends it), never a slot of its own (the same playtest: 2,000
      Mithril Arrows offered only "Put on the bar", Bronze still loaded) */
-  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];
+  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', t('prep.put_on_bar')];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
   if (namedFuelOf(id)) return ['hearth', t('hearth.burn')];

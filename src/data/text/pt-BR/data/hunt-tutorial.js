@@ -192,7 +192,7 @@ export const HUNT_TUTORIAL = {
   'Kill # Gray Wolf Pups, then collect # gp from Tamsin.': 'Mate # Filhotes de Lobo Cinzento e receba # gp da Tamsin.',
   'Press the Setup check mark on your bar, then New setup, then Save.': 'Pressione o sinal de visto da Montagem na sua barra, depois Nova montagem, depois Salvar.',
   'Press New setup, name it, then Save.': 'Pressione Nova montagem, dê um nome, depois Salvar.',
-  'Harvest on the Farm, then press Turnip Juice.': 'Colha na Fazenda, depois pressione Suco de Nabo.',
+  'Harvest your turnips on the Farm, then press them into juice in Work.': 'Colha seus nabos na Fazenda e depois faça suco com eles em Trabalho.',
   'Put Turnip Juice in a slot before store juice.': 'Ponha Suco de Nabo em um espaço antes do suco da loja.',
   'Buy a House deed.': 'Compre uma escritura de Casa.',
   'Gather logs and ore for your first house.': 'Junte toras e minério para sua primeira casa.',

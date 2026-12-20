@@ -3,10 +3,11 @@
 //   supabase/migrations/1362-trait-reroll.sql). ./slot-doors.js loads it on the first Reroll pressed; off the town's boot path.
 //
 // A Rare's row, or the worn line of one this hero wears, carries Reroll Trait; its press opens this panel under the line:
-//     Reroll Trait · Quick Draw II
-//     Shows 2 other Traits of the same rank · Take one or keep yours · Each reroll of this piece costs more        [Reroll · 13,950 gp]
+//     Reroll Quick Draw II
+//     See 2 other Traits of the same rank, then take one or keep yours.            [Reroll · 13,950 gp]
 //     Overkill II     what it does at that rank                                    [Take]        only while the server holds an offer
-//     Quick Draw II   what it does now · Current Trait                             [Keep]
+//     Quick Draw II   Yours now: what it does                                      [Keep]
+// One sentence at a time (docs/DESIGN_STANDARDS.md section 3, one headline): the why, the ask or the answer stands in its place.
 // EVERY NUMBER AND TRAIT IS THE SERVER'S (src/session/trait-reroll.js); nothing here prices, draws or checks a rule. The paid press is off,
 // saying why, until the server's quote says it may go; the first press asks, the second pays. Take and Keep are free, one press each.
 //   rerollLineHtml()                          the panel's skeleton
@@ -30,8 +31,8 @@ const VERB = 'trait_reroll';
 
 /** The panel's skeleton (under the slot line's pieces). */
 export function rerollLineHtml() {
-  return '<div class="hw-reroll" hidden><h4 class="hw-carry-head"></h4><p class="hw-carry-sub"></p>'
-    + '<p class="hw-why hw-reroll-why" role="status" aria-live="polite"></p><ul class="hw-fits hw-reroll-offer"></ul>'
+  return '<div class="hw-reroll" hidden><h4 class="hw-carry-head"></h4>'
+    + '<p class="hw-carry-sub hw-reroll-why" role="status" aria-live="polite"></p><ul class="hw-fits hw-reroll-offer"></ul>'
     + '<div class="hw-reroll-pay"><button type="button" class="hh-tool" data-hs-act="reroll-pay"></button></div></div>';
 }
 
@@ -73,16 +74,15 @@ export function patchReroll(line, st, ctx, o) {
   askReroll(st.account, st.cs, p.id, opened, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
   const c = rerollOf(st.cs, p.id), list = offerRows(c.q), off = rerollOffWhy(st, c, o);
   text(box.querySelector('.hw-carry-head'), t('sinks.reroll_head', { trait: traitWords(p) }));
-  text(box.querySelector('.hw-carry-sub'), c.q && c.q.shows > 0
-    ? [t('sinks.reroll_shows', { count: c.q.shows }), t('sinks.reroll_choose'), t('sinks.reroll_dearer')].join(' · ') : '');
-  text(box.querySelector('.hw-reroll-why'), sc.msgAt === 'reroll' && sc.msg ? sc.msg : off);
+  const says = list.length ? t('sinks.reroll_pick') : c.q && c.q.shows > 0 ? t('sinks.reroll_shows', { count: c.q.shows }) : '';
+  text(box.querySelector('.hw-reroll-why'), sc.msgAt === 'reroll' && sc.msg ? sc.msg : off || says);
   rows(box.querySelector('.hw-reroll-offer'), list, {
     key: (x) => x.id,
     build: (x) => element(ctx.doc, '<li class="hw-fit" data-trait="' + esc(x.id) + '"><span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small></span>'
       + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="reroll-take" data-trait="' + esc(x.id) + '"></button></span></li>'),
     patch: (li, x) => {
       text(li.querySelector('b'), x.head);
-      text(li.querySelector('.hw-fit-delta'), x.mine ? t('sinks.reroll_current') + ' · ' + x.rule : x.rule);
+      text(li.querySelector('.hw-fit-delta'), x.mine ? t('sinks.reroll_current', { rule: x.rule }) : x.rule);
       const b = li.querySelector('button');
       text(b, t(x.mine ? 'sinks.reroll_keep' : 'sinks.reroll_take'));
       prop(b, 'disabled', sc.pending || o.locked);
@@ -95,12 +95,12 @@ export function patchReroll(line, st, ctx, o) {
   cls(pay, 'is-primary', asking);
   prop(pay, 'disabled', sc.pending || !!off);
   attr(pay, 'data-off-why', off || null);
-  /* into view when it opens and when the answer fills it, once each (carry.js's rule) */
+  /* into view when it opens and when the answer fills it, once each (carry.js's rule), from its head: a phone's footer stands over the end */
   const shown = p.id + ':' + (c.q ? list.map((x) => x.id).join() : '-');
   if (box.getAttribute('data-shown') === shown) return;
   attr(box, 'data-shown', shown);
   const view = box.ownerDocument && box.ownerDocument.defaultView;
-  if (view && typeof view.requestAnimationFrame === 'function') view.requestAnimationFrame(() => { if (box.isConnected && !box.hidden) box.scrollIntoView({ block: 'nearest' }); });
+  if (view && typeof view.requestAnimationFrame === 'function') view.requestAnimationFrame(() => { if (box.isConnected && !box.hidden) box.scrollIntoView({ block: 'start' }); });
 }
 
 /** The panel's presses. `send` is the Inventory's one door for an intent (actions.js send). */

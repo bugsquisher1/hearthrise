@@ -3,11 +3,11 @@
 //   supabase/migrations/1363-party-guide.sql). ./party-guide-door.js loads it for a party of two or more; off the town's boot path.
 //
 //     Party guide
-//     Hire one for the next hunt that drops Rares · The first share picks which
-//     Tracker        +6% Rare chance for each hero per share · Up to 4 shares          [Hire · 25,110 gp]
-//     Drillmaster    +4% Level XP for each hero per share · Up to 4 shares             [Hire · 25,110 gp]
-//     Shares: Wenna 2, Bram 1
-// The first share picks the guide, so the party decides; the other then reads that another is hired. Anyone in the party may add a share.
+//     Hire one guide for the party's next hunt that drops Rares. Anyone here can add shares, up to 4.
+//     Tracker        +6% Rare chance a share                    [Hire · 25,110 gp]
+//     Drillmaster    +4% Level XP a share                       [Hire · 25,110 gp]
+//     Paid by Wenna 2, Bram 1
+// The first share picks the guide, so the party decides; the other then leaves the list. Anyone in the party may add a share.
 // EVERY NUMBER IS THE SERVER'S (src/session/party-guide.js), each press off, saying why, until its quote says it may go; the first press
 // asks (the gold is spent whether or not the party hunts), the second buys one share.
 //   guideHtml()                          the panel's skeleton
@@ -27,7 +27,7 @@ import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
 const VERB = 'guide_hire';
 const NAMES = Object.freeze({ tracker: t('sinks.guide_tracker'), drillmaster: t('sinks.guide_drillmaster') });
 const nameOf = (id) => (Object.hasOwn(NAMES, id) ? NAMES[id] : id);
-const gainOf = (g, n) => [g.luckPm ? t('sinks.guide_luck', { pct: whole(g.luckPm * n / 10) }) : '', g.xpPm ? t('sinks.guide_xp', { pct: whole(g.xpPm * n / 10) }) : ''].filter(Boolean).join(' · ');
+const gainOf = (g, n) => [g.luckPm ? t('sinks.guide_luck', { pct: whole(g.luckPm * n / 10) }) : '', g.xpPm ? t('sinks.guide_xp', { pct: whole(g.xpPm * n / 10) }) : ''].filter(Boolean).join(', ');
 const askKey = (id) => 'guide:' + id;
 
 export function guideHtml() {
@@ -39,12 +39,12 @@ export function guideHtml() {
 export function guideRows(cs, c) {
   if (!c.q) return [];
   const q = c.q, held = q.state === 'none' ? null : q.guide;
-  return q.guides.filter((g) => q.state !== 'out' || g.guide === held).map((g) => {
+  return q.guides.filter((g) => !held || g.guide === held).map((g) => {
     const mine = g.guide === held;
-    const off = held && !mine ? t('sinks.guide_other') : c.off ? refusalWords(c.why, VERB) : q.why === 'guide_full' ? t('sinks.guide_full') : q.why ? refusalWords(q.why, VERB)
+    const off = c.off ? refusalWords(c.why, VERB) : q.why === 'guide_full' ? t('sinks.guide_full') : q.why ? refusalWords(q.why, VERB)
       : purseShort(cs, q.fee) ? needGoldWords(q.fee) : '';
     return { id: g.guide, name: nameOf(g.guide), mine, off,
-      gain: mine ? t('sinks.guide_now', { gain: gainOf(g, q.shares), n: whole(q.shares), max: whole(q.shareMax) }) : t('sinks.guide_each', { gain: gainOf(g, 1), max: whole(q.shareMax) }),
+      gain: mine ? t('sinks.guide_now', { gain: gainOf(g, q.shares), n: whole(q.shares), max: whole(q.shareMax) }) : t('sinks.guide_each', { gain: gainOf(g, 1) }),
       word: q.fee === null ? off : t(mine ? 'sinks.guide_share' : 'sinks.guide_hire', { gold: gold(q.fee) }) };
   });
 }
@@ -57,7 +57,7 @@ export function patchGuide(root, ctx, sc) {
   /* dark on the server, or not read yet: nothing to show */
   prop(box, 'hidden', !q || (c.off && c.why === 'not_open') || (q.state === 'none' && q.why === 'party_hunting'));
   if (box.hidden) return;
-  text(box.querySelector('.hw-carry-sub'), q.state === 'out' ? t('sinks.guide_out', { guide: nameOf(q.guide) }) : q.state === 'waiting' ? t('sinks.guide_waiting', { guide: nameOf(q.guide) }) : t('sinks.guide_rule'));
+  text(box.querySelector('.hw-carry-sub'), q.state === 'out' ? t('sinks.guide_out', { guide: nameOf(q.guide) }) : q.state === 'waiting' ? t('sinks.guide_waiting', { guide: nameOf(q.guide) }) : t('sinks.guide_rule', { max: whole(q.shareMax) }));
   rows(box.querySelector('.hw-guide-rows'), list, {
     key: (x) => x.id,
     build: (x) => element(ctx.doc, '<li class="hw-fit" data-guide="' + esc(x.id) + '"><span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'

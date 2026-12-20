@@ -51,11 +51,13 @@ export function rosterHtml() {
   return '<ul class="hw-ledger hw-seats"></ul>'
     + '<p class="hs-note hw-party-next"></p>'
     + '<p class="hs-note hw-party-lead" hidden></p><button type="button" class="hh-tool hw-lead-unpin" data-hs-act="lead-unpin" hidden>' + t('party.lead_unpin') + '</button>'
-    + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml() + guideHostHtml()
+    + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml()
     + '<div class="hw-add hw-party-acts">'
     + '<button type="button" class="hw-primary is-on" data-hs-act="party-hunts" hidden>' + t('controls.pick_hunt') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="leave">' + t('controls.leave_party') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>';
+    + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
+    /* last, so Pick hunt and Leave never move: the window's answer line stands right under it */
+    + guideHostHtml();
 }
 
 function seatHtml(glyphs) {

@@ -50,7 +50,12 @@ export function dirOf(dx, dy) {
 }
 
 export const atRest = (u) => u.fx === u.x && u.fy === u.y;
-export const unitById = (inst, id) => inst.world.units.find((u) => u.id === id) || null;
+/* (a plain loop: the settle runs on a cold worker, where a callback a unit is what it costs, lane/engine-cold-cost) */
+export function unitById(inst, id) {
+  const us = inst.world.units;
+  for (let i = 0; i < us.length; i++) if (us[i].id === id) return us[i];
+  return null;
+}
 export const leaderOf = (inst) => {
   const k = Number.isInteger(inst.world.leader) ? unitById(inst, inst.world.leader) : null;
   return k && k.alive ? k : null;

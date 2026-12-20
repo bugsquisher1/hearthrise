@@ -28,6 +28,9 @@
 // (that character joins the viewed one's party at once, no accept step,
 // PARTY_SPEC §1.2) and "Leave party" when it sits in one. Nothing here sends.
 //
+// INVITE ALL (Tyler 2026-12-20: "put an 'invite all' button at the top somewhere"; before it, only a right-click on a tab or the Hunts page
+// grouped them): beside Heroes while two or more own heroes are not in one party (own-party.js companyOf), gone when they are.
+//
 // Built once when the game screen opens; every tab is a keyed row patched in
 // place (src/render/paint.js) on any character's change, a switch, or an
 // alert. Every number is the server's (src/shell/command-model.js).
@@ -41,6 +44,9 @@ import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { recruitsOf } from '../session/recruit-sections.js';
+import { companyOf, inviteAll, inviting, boldAsk, groupedWords } from '../shell/own-party.js';
+import { refusalText } from '../shell/intent-words.js';
+import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 
 /** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
     sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
@@ -66,6 +72,7 @@ export function stripTargetOf(e) {
 const STRIP_HTML = '<ol class="char-tabs"></ol>'
   + '<span class="char-place"></span>'
   + '<span class="char-strip-tools">'
+  + '<button type="button" class="char-invite" data-app="invite-all" title="' + t('party.invite_all_title') + '" hidden></button>'
   + '<button type="button" class="char-tool is-recruit" data-app="recruit" hidden><span class="char-tool-wide"></span><span class="char-tool-short">' + t('away.needs_recruits_go') + '</span></button>'
   + '<button type="button" class="char-tool is-all" data-app="all" aria-label="' + t('heroes.strip_all') + '" title="' + t('heroes.strip_all_title') + '"><span class="char-tool-now"></span><span class="char-tool-wide">' + t('heroes.strip_all') + '</span><span class="char-tool-short">' + t('heroes.strip_all_short') + '</span><span class="char-badge char-all-badge"></span></button></span>';
 
@@ -237,9 +244,13 @@ export function mountCharacterStrip(host, o) {
         });
       },
     });
-    fitDoing();
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
+    /* not while a reload still opens heroes (soon): their party is not read yet */
+    const ib = host.querySelector('.char-invite'), pending = inviting(o.account);
+    prop(ib, 'hidden', !(pending || (!(soon && soon.size) && companyOf(o.account))));
+    prop(ib, 'disabled', pending);
+    text(ib, pending ? t('party.invite_all_going') : t('party.split_go'));
     const recruits = recruitsReady(o.account.characters());
     const rb = host.querySelector('.char-tool.is-recruit');
     prop(rb, 'hidden', !recruits);   // written only on a change: a still strip writes nothing (fitDoing)
@@ -247,6 +258,7 @@ export function mountCharacterStrip(host, o) {
     const waiting = all.reduce((n, x) => n + x.alerts, 0);
     text(allBadge, waiting ? String(waiting) : '');
     cls(allBadge, 'is-on', waiting > 0);
+    fitDoing();   // last: Invite all and Recruit take room the tabs are fitted in
   }
 
   /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
@@ -294,21 +306,40 @@ export function mountCharacterStrip(host, o) {
   if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);
 
   /* ONE PLAIN LINE under the strip, at the hero pressed: why that press opened nothing (boot.js openHero). Display only. */
-  function say(slot, words) {
+  function say(slot, words, ms) {
     win.clearTimeout(noteTimer);
     text(note, words);
     cls(note, 'is-on', true);
-    const tab = list.querySelector('.char-unopened[data-slot="' + slot + '"]');
+    const tab = slot === '' ? host.querySelector('.char-invite:not([hidden])') : list.querySelector('.char-unopened[data-slot="' + slot + '"]');
     const at = (tab || host).getBoundingClientRect();
     style(note, 'left', Math.round(Math.max(EDGE_PX, Math.min(win.innerWidth - note.offsetWidth - EDGE_PX, at.left))) + 'px');
     style(note, 'top', Math.round(host.getBoundingClientRect().bottom + 4) + 'px');
-    noteTimer = win.setTimeout(() => cls(note, 'is-on', false), NOTE_MS);
+    noteTimer = win.setTimeout(() => cls(note, 'is-on', false), ms || NOTE_MS);
   }
 
   /** A press on a not-open hero opened nothing: 'full' (every seat the server allows is taken) or 'failed' (it did not load). */
   function refused(slot, why) {
     const x = o.account.notOpen().find((h) => h.slot === slot);
     if (x) say(slot, why === 'full' ? fullLine(x, o.account.limit()) : t('heroes.strip_open_failed', { name: heroName(x) }));
+  }
+
+  /** INVITE ALL PRESSED (boot.js). A hero who did not pick Bold hears that it would hunt at Bold first, and the next press goes while that line stands. */
+  let asked = '', askedAt = 0;
+  async function invitePressed() {
+    const ask = boldAsk(companyOf(o.account)), now = win.performance.now();
+    if (ask && !(ask === asked && note.classList.contains('is-on') && now - askedAt < ASK_STANDS_MS)) {
+      asked = ask; askedAt = now;
+      say('', ask, ASK_STANDS_MS);
+      return;
+    }
+    asked = '';
+    const press = inviteAll(o.account);
+    cls(note, 'is-on', false);
+    patch();
+    const r = await press;
+    patch();
+    const said = r.c ? [r.ok ? '' : refusalText(r, r.c.lead), groupedWords(r.c, r)].filter(Boolean).join(' ') : '';
+    if (said && o.alerts) o.alerts.say(r.c.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });   // where the alert's own press says it
   }
 
   const offs = new Map();
@@ -325,6 +356,7 @@ export function mountCharacterStrip(host, o) {
   return {
     patch,
     refused,
+    invitePressed,
     destroy() { win.clearTimeout(noteTimer); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
   };
 }

@@ -24,7 +24,9 @@
 //         and says so honestly, with how to get on
 //   HP-5  a refusal reads in plain words and is asked again later, not on every tick
 //   HP-6  a row that is not the server's shape is not drawn
-//   HP-7  the boards offered are the server's sourced ones (Level, Total level, the 13 catalogue skills):
+//   HP-TRADE  a gathering or crafting board (1357-trade-boards.sql) ranks ACCOUNTS: Levels and XP, the account's row marked whichever hero is
+//         viewed, the gap in XP (levels on the total); the picker heads them Gathering and Crafting
+//   HP-7  the boards offered are the server's sourced ones (Level, Total level, the catalogue skills, the trades that ship and their total):
 //         never wealth, clan power, renown, bosses or a skill no hero can have
 //   HP-8  the phone (922x423): the window is a sheet no wider than 400 px, nothing overflows sideways,
 //         and no text in it is under 12 px
@@ -66,6 +68,10 @@ const TOTAL = { ok: true, board: 'total_level', available: true, refreshed_at: A
 /* A board of ACCOUNTS (2027-02-27-gold-given.sql): the account's row is its lead hero's slot, whichever hero is on screen; the fixture's viewed hero is slot 0, its lead hero slot 1. */
 const GOLD = { ok: true, board: 'gold_given', available: true, refreshed_at: AT(1), total: 2, top: [row(1, 1, 'Osric', 0, 12000), row(2, 2, 'Wennet', 0, 9000, 1)],
   mine: [Object.assign(row(2, 2, 'Wennet', 0, 9000, 1), { near: [row(1, 1, 'Osric', 0, 12000), row(2, 2, 'Wennet', 0, 9000, 1)] })] };
+/* A trade's board (1357-trade-boards.sql): accounts too, by trade XP; the lead hero is slot 1. */
+const trade = (board, rows2) => ({ ok: true, board, available: true, refreshed_at: AT(1), total: 2, top: rows2, mine: [Object.assign(clone(rows2[1]), { near: rows2 })] });
+const MINING = trade('trade:mining', [row(1, 1, 'Osric', 14, 52000), row(2, 2, 'Wennet', 11, 40000, 1)]);
+const TRADE_TOTAL = trade('trade_total', [row(1, 1, 'Osric', 31, 31), row(2, 2, 'Wennet', 30, 30, 1)]);
 const EMPTY = { ok: true, board: 'skill:defense', available: true, refreshed_at: AT(1), total: 0, top: [], mine: [] };
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
@@ -144,7 +150,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const data = dataSrc === undefined ? await import(pathToFileURL(join(ROOT, 'src/data/honor-roll.js')).href)
     : await import('data:text/javascript,' + encodeURIComponent(dataSrc.replace(/from '\.\//g, "from '" + pathToFileURL(join(ROOT, 'src/data')).href + '/')));
   const { SKILLS_DEF } = await import(pathToFileURL(join(ROOT, 'src/data/skills.js')).href);
-  const sourced = new Set(['level', 'total_level', 'gold_given', ...Object.keys(SKILLS_DEF).map((k) => 'skill:' + k)]);
+  const { TRADES } = await import(pathToFileURL(join(ROOT, 'src/data/trades.js')).href);
+  const sourced = new Set(['level', 'total_level', 'gold_given', 'trade_total', ...Object.keys(SKILLS_DEF).map((k) => 'skill:' + k),
+    ...Object.keys(TRADES).filter((k) => TRADES[k].ships === 'v030').map((k) => 'trade:' + k)]);
   const ids = data.HONOR_BOARDS.map((b) => b.id);
   const stray = ids.filter((id) => !sourced.has(id));
   if (stray.length) fails.push('HP-7 the window offers boards no hero can be ranked on: ' + stray.join(', '));
@@ -163,7 +171,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = { env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], refuse: false,
-      boards: { level: clone(LEVEL), total_level: clone(TOTAL), 'skill:defense': clone(EMPTY), gold_given: clone(GOLD) } };
+      boards: { level: clone(LEVEL), total_level: clone(TOTAL), 'skill:defense': clone(EMPTY), gold_given: clone(GOLD), 'trade:mining': clone(MINING), trade_total: clone(TRADE_TOTAL) } };
     /* the window answers its key here: this case tests Leaderboards, not the Path's reveal of it (tests/path-reveal.mjs; lane/ux-reveal hides it until Level 16) */
     s.env.client_state = Object.assign({}, s.env.client_state, { showEveryWindow: { on: true, at: 1 } });
     await stub(page, s);
@@ -230,6 +238,16 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (g.count !== '2 accounts on this board') fails.push('HP-GOLD the count reads ' + g.count);
       if (g.you !== 'Rank: 2nd of 2, led by Wennet' || g.next !== 'Next up: Osric\'s account, 3,000 gp ahead') fails.push('HP-GOLD the standing reads ' + JSON.stringify([g.you, g.next]));
       if (await page.evaluate(() => document.querySelector('[data-hs-win="honor"] .hr-you h3').textContent) !== 'Account standing') fails.push('HP-GOLD the section is not named for the account');
+      if (!(await pick(page, 'trade:mining'))) fails.push('HP-TRADE Mining never drew');
+      const m = await readRoll(page);
+      if (m.lines.map((l) => [l.place, l.name, l.value, l.xp, l.tag].join(' ') + (l.viewed ? '*' : '')).join(', ') !== '1st Osric Level 14 52,000 XP , 2nd Wennet Level 11 40,000 XP You*') fails.push('HP-TRADE the roll reads ' + JSON.stringify(m.lines));
+      if (m.title !== 'Mining' || m.count !== '2 accounts on this board' || m.you !== 'Rank: 2nd of 2, led by Wennet' || m.next !== 'Next up: Osric\'s account, 12,000 XP ahead') fails.push('HP-TRADE the words read ' + JSON.stringify([m.title, m.count, m.you, m.next]));
+      if (shots) await page.screenshot({ path: join(shots, 'honor-mining-desktop.png') });
+      const heads = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="honor"] select optgroup')).map((o) => o.label + ':' + o.children.length).join(' '));
+      if (heads !== 'Hunting:2 Fighting:4 Gathering:4 Crafting:5 Town:2') fails.push('HP-TRADE the picker is headed ' + heads);
+      if (!(await pick(page, 'trade_total'))) fails.push('HP-TRADE the trades\' total never drew');
+      const tt = await readRoll(page);
+      if (tt.lines.map((l) => l.value + l.xp).join() !== 'Total level 31,Total level 30' || tt.next !== 'Next up: Osric\'s account, 1 level ahead') fails.push('HP-TRADE the total reads ' + JSON.stringify([tt.lines, tt.next]));
       if (await pick(page, 'level')) fails.push(...await pressName(page, s, shots && join(shots, 'honor-inspect-desktop.png')));
       if (errors.length) fails.push('HP-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -283,7 +301,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 const MUTANTS = [
   ['a press on a name opens nobody', 'src/shell/windows/honor.js', "return !!p && ctx.menu.run('inspect', p);", 'return !!p;'],
   ['every own hero reads as the viewed one', 'src/shell/windows/honor.js', '  const viewed = r.mine && (ofAccounts(st.b) || r.slot === st.slot);', '  const viewed = r.mine;'],
-  ['a board of accounts reads as a board of heroes', 'src/shell/windows/honor.js', "const ofAccounts = (b) => b.reads === 'gold';", 'const ofAccounts = () => false;'],
+  ['a board of accounts reads as a board of heroes', 'src/shell/windows/honor.js', 'const ofAccounts = (b) => b.accounts === true;', 'const ofAccounts = () => false;'],
+  ['the gap to the next account in a trade reads as gold', 'src/shell/windows/honor.js', "const gapOf = (b, gap) => (b.reads === 'gold' ? gold(gap)", "const gapOf = (b, gap) => (b.accounts ? gold(gap)"],
+  ['a trade has no board', 'src/data/honor-roll.js', "  ...trades('make', 'Crafting'),\n", ''],
   ['gold reads as a Level', 'src/shell/windows/honor.js', "const valueOf = (b, r) => (b.reads === 'gold' ? gold(r.score) : b.reads === 'total'", "const valueOf = (b, r) => (b.reads === 'total'"],
   ['the place is the row\'s position, not the server\'s (a tie reads 2nd, 3rd)', 'src/shell/windows/honor.js',
     "  text(li.querySelector('.hr-place'), ordinal(r.place));", "  text(li.querySelector('.hr-place'), ordinal(r.rank));"],

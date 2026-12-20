@@ -434,6 +434,33 @@ export async function guard() {
   await db.query('update character_names set name = $2, canonical = hr_canon_display_name($2) where user_id = $1 and slot = 1', [HONEST, 'Wennetyr']);
   await refresh();
 
+  /* ── LB-17 — THE TRADES RANK ACCOUNTS (1357-trade-boards.sql). ──
+     One row an account whatever its heroes, its XP and its Level on the trades' own table, under its highest hero; the total counts
+     every trade that ships, an untrained one at Level 1; the server's trades are the client's (src/data/trades.js). */
+  const { TRADES } = await import(pathToFileURL(join(ROOT, 'src/data/trades.js')).href);
+  const ships = Object.keys(TRADES).filter((id) => TRADES[id].ships === 'v030').sort();
+  const ranks = (await one('select hr_lb_trades() t')).t.slice().sort();
+  ok(ranks.join() === ships.join(), `LB-17: the server ranks the trades ${ranks.join()}, the game ships ${ships.join()}.`);
+  const { HONOR_BOARDS } = await import(pathToFileURL(join(ROOT, 'src/data/honor-roll.js')).href);
+  const onServer = (await one('select hr_lb_boards() b')).b;
+  const lost = HONOR_BOARDS.map((b) => b.id).filter((id) => !onServer.includes(id));
+  ok(!lost.length, `LB-17: the window offers boards the server does not know: ${lost.join()}.`);
+  const x30 = Number((await one('select xp::text x from hr_trade_xp where level = 30')).x);
+  await db.query("insert into company_trade_xp (user_id, trade_id, xp) values ($1, 'mining', $3), ($1, 'cooking', $4), ($2, 'mining', $4)", [HONEST, FORGER, x30 + 1, x30]);
+  await refresh();
+  const lead = (await one('select slot from player_state where user_id = $1 order by level_xp desc, slot limit 1', [HONEST])).slot;
+  const trows = await q("select slot, score::text score, level, place::text place, name from leaderboard_ranked where board = 'trade:mining' and user_id = $1", [HONEST]);
+  ok(trows.length === 1 && trows[0].slot === lead && lead === 1 && Number(trows[0].score) === x30 + 1 && trows[0].level === 30 && trows[0].name === 'Wennetyr',
+    `LB-17: the account's Mining rows are ${JSON.stringify(trows)} — expected one, ${x30 + 1} XP at Level 30, under its highest hero.`);
+  const tmine = await rowOf('trade:mining', HONEST, lead), tother = await rowOf('trade:mining', FORGER);
+  ok(tmine && tother && Number(tmine.place) < Number(tother.place), `LB-17: one XP more does not place higher: ${JSON.stringify([tmine, tother])}.`);
+  ok(await scoreOf('trade_total', HONEST, lead) === 60 + ships.length - 2 && await scoreOf('trade_total', FORGER) === 30 + ships.length - 1,
+    `LB-17: the trade totals read ${await scoreOf('trade_total', HONEST, lead)} and ${await scoreOf('trade_total', FORGER)}.`);
+  const tview = await board(HONEST, 'trade:mining');
+  ok(tview && tview.ok === true && tview.mine.length === 1 && tview.mine[0].slot === lead, `LB-17: the reader's own row is ${JSON.stringify(tview && tview.mine)}.`);
+  await db.query('delete from company_trade_xp where user_id in ($1, $2)', [HONEST, FORGER]);
+  await refresh();
+
   /* ── LB-16 — TIES SHARE A PLACE; THE STRICT RANK STILL ORDERS THEM. ── */
   await db.query("update player_skills set xp = 4243 where (user_id, slot) in (($1::uuid, 0), ($2::uuid, 0)) and skill_id = 'ranged'", [HONEST, FORGER]);
   await refresh();
@@ -652,51 +679,51 @@ const BLIND2 = [["  if to_regclass('public.leaderboard_ranked') is null then\n"
    every mutant planted in VIEW above was undone by it — M1-M3, M6 and M9-M13 SLIPPED (exit 1, nothing in CI ran
    --mutate) and M4/M5 read CAUGHT only because that file's §0 pins refused the edited view, not because an LB arm saw
    them. The view-body mutants live in the file that now owns those bodies, with its §4 blinded. */
-const GIVEN = 'supabase/migrations/2027-02-27-gold-given.sql';
-const BLIND_GIVEN = [["  v jsonb; v_role text; v_n bigint; v_name1 text; v_row record;\nbegin\n",
-  "  v jsonb; v_role text; v_n bigint; v_name1 text; v_row record;\nbegin\n  return; -- MUTATION HARNESS: §4 disabled so the BEHAVIOUR is what fails\n"]];
+/* 2026-12-19 (lane/trade-boards): 1357-trade-boards.sql restates the same three bodies whole, so the mutants moved again. */
+const TRADE = 'supabase/migrations/1357-trade-boards.sql';
+const BLIND_TRADE = [["v_x21 bigint;\nbegin\n", "v_x21 bigint;\nbegin\n  return; -- MUTATION HARNESS: §4 disabled so the BEHAVIOUR is what fails\n"]];
 
 const MUTANTS = [
   {
-    id: 'M1', file: GIVEN,
+    id: 'M1', file: TRADE,
     what: 'the boards go back to slot 0 of each ACCOUNT, so a second hero never ranks',
     edits: [['  from public.player_state ps\n  where not exists (select 1 from public.hr_lb_hidden h',
-      '  from public.player_state ps\n  where ps.slot = 0 and not exists (select 1 from public.hr_lb_hidden h'], ...BLIND_GIVEN],
+      '  from public.player_state ps\n  where ps.slot = 0 and not exists (select 1 from public.hr_lb_hidden h'], ...BLIND_TRADE],
   },
   {
-    id: 'M2', file: GIVEN,
+    id: 'M2', file: TRADE,
     what: 'the F5 revoke is dropped, so the recreated matview re-inherits the schema default '
       + 'grant and anon can dump every player again',
     edits: [['revoke all on public.leaderboard_ranked from public, anon, authenticated, service_role;',
-      '-- revoke removed by the mutation harness'], ...BLIND_GIVEN],
+      '-- revoke removed by the mutation harness'], ...BLIND_TRADE],
   },
   {
-    id: 'M3', file: GIVEN,
+    id: 'M3', file: TRADE,
     what: 'renown goes back to ranking snapshot->>\'renown\' (a board still sourced from the blob '
       + 'while the rebuild claims to be done)',
     edits: [["  -- NOTE: no 'renown', 'bosses', 'wealth' or 'clan_power' branch (2027-02-12-leaderboard-heroes.sql §2).",
       "  union all\n  select 'renown', h.user_id, h.slot, h.name,\n"
       + "         public.hr_lb_num(gs.snapshot, 'renown'), 1\n"
       + '  from heroes h join public.game_saves gs on gs.user_id = h.user_id and gs.slot = h.slot\n'
-      + "  -- NOTE: no 'renown', 'bosses', 'wealth' or 'clan_power' branch (2027-02-12-leaderboard-heroes.sql §2)."], ...BLIND_GIVEN],
+      + "  -- NOTE: no 'renown', 'bosses', 'wealth' or 'clan_power' branch (2027-02-12-leaderboard-heroes.sql §2)."], ...BLIND_TRADE],
   },
   {
-    id: 'M4', file: GIVEN,
+    id: 'M4', file: TRADE,
     what: 'the name goes back to the ACCOUNT\'s display name (every hero of an account, and every '
       + 'account with no claimed name, reads the same)',
     edits: [['         public.hr_character_name(ps.user_id, ps.slot) as name\n',
       "         coalesce((select p.display_name from public.profiles p where p.id = ps.user_id), 'Adventurer') as name\n"],
-    ...BLIND_GIVEN],
+    ...BLIND_TRADE],
   },
   {
-    id: 'M5', file: GIVEN,
+    id: 'M5', file: TRADE,
     what: 'wealth comes back as an account board (the purse under a hero\'s name)',
-    edits: [["  select array['renown','total_level','level','bosses','gold_given']\n",
-      "  select array['renown','total_level','level','wealth','bosses','gold_given']\n"],
+    edits: [["  select array['renown','total_level','level','bosses','gold_given','trade_total']\n",
+      "  select array['renown','total_level','level','wealth','bosses','gold_given','trade_total']\n"],
     ["  -- NOTE: no 'renown', 'bosses', 'wealth' or 'clan_power' branch (2027-02-12-leaderboard-heroes.sql §2).",
       "  union all\n  select 'wealth', h.user_id, h.slot, h.name, coalesce(w.gold, 0), 1\n"
       + '  from heroes h left join public.account_wallet w on w.user_id = h.user_id\n'
-      + "  -- NOTE: no 'renown', 'bosses', 'wealth' or 'clan_power' branch (2027-02-12-leaderboard-heroes.sql §2)."], ...BLIND_GIVEN],
+      + "  -- NOTE: no 'renown', 'bosses', 'wealth' or 'clan_power' branch (2027-02-12-leaderboard-heroes.sql §2)."], ...BLIND_TRADE],
   },
   /* ⚠ THERE IS DELIBERATELY NO "numeric INSTEAD OF float8" MUTANT.
      One was written, and it SLIPPED — correctly. The expression reduces to
@@ -709,47 +736,63 @@ const MUTANTS = [
      migration's comment on those casts was corrected to match this measurement
      rather than keeping the plausible-sounding claim it started with. */
   {
-    id: 'M6', file: GIVEN,
+    id: 'M6', file: TRADE,
     what: 'Total Level reads every skill on the capped 99 table, so a combat skill counts at the wrong '
       + 'level and the board disagrees with the player\'s own screen (was: the combat-level coalesce, deleted)',
     edits: [['  select s.user_id, s.slot, s.skill_id, s.xp, public.hr_skill_level(s.skill_id, s.xp) as level',
-      '  select s.user_id, s.slot, s.skill_id, s.xp, public.hr_level_from_xp(s.xp) as level'], ...BLIND_GIVEN],
+      '  select s.user_id, s.slot, s.skill_id, s.xp, public.hr_level_from_xp(s.xp) as level'], ...BLIND_TRADE],
   },
   {
     /* THE WAL CHURN, RESTORED: a ranked column that moves on every settle (player_state.updated_at), so every
        active hero's rows rewrite on every 5-minute refresh and `concurrently`'s diff saves nothing. */
-    id: 'M9', file: GIVEN,
+    id: 'M9', file: TRADE,
     what: 'a per-settle timestamp rides in a ranked row (the level column carries player_state.updated_at), '
       + 'so every active hero\'s rows churn on every refresh',
     edits: [["  select 'level', h.user_id, h.slot, h.name, h.level_xp, public.hr_char_level(h.level_xp)\n  from heroes h\n",
       "  select 'level', h.user_id, h.slot, h.name, h.level_xp,\n"
       + "         public.hr_char_level(h.level_xp) + (extract(epoch from (select ps2.updated_at from public.player_state ps2\n"
-      + '           where ps2.user_id = h.user_id and ps2.slot = h.slot))::bigint % 1000)::int\n  from heroes h\n'], ...BLIND_GIVEN],
+      + '           where ps2.user_id = h.user_id and ps2.slot = h.slot))::bigint % 1000)::int\n  from heroes h\n'], ...BLIND_TRADE],
   },
   {
-    id: 'M10', file: GIVEN,
+    id: 'M10', file: TRADE,
     what: 'the hide list is ignored, so a test or banned account ranks',
     edits: [['  where not exists (select 1 from public.hr_lb_hidden h\n                     where h.user_id = ps.user_id and (h.slot is null or h.slot = ps.slot))\n',
       '  where not exists (select 1 from public.hr_lb_hidden h\n                     where h.user_id = ps.user_id and (h.slot is null or h.slot = ps.slot) and false)\n'],
-    ...BLIND_GIVEN],
+    ...BLIND_TRADE],
   },
   {
-    id: 'M11', file: GIVEN,
+    id: 'M11', file: TRADE,
     what: 'a name the blocklist refuses is published as it stands',
     edits: [["           'name', case when public.hr_name_blocked(r.name) then 'Name hidden' else r.name end,",
-      "           'name', r.name,"], ...BLIND_GIVEN],
+      "           'name', r.name,"], ...BLIND_TRADE],
   },
   {
-    id: 'M12', file: GIVEN,
+    id: 'M12', file: TRADE,
     what: 'every row publishes the ranked player\'s account uuid again',
     edits: [["           'rank', r.rank, 'place', r.place,\n",
-      "           'rank', r.rank, 'place', r.place, 'id', r.user_id,\n"], ...BLIND_GIVEN],
+      "           'rank', r.rank, 'place', r.place, 'id', r.user_id,\n"], ...BLIND_TRADE],
   },
   {
-    id: 'M13', file: GIVEN,
+    id: 'M13', file: TRADE,
     what: 'the caller\'s mark follows the slot, not the account, so another player\'s slot-0 hero reads as yours',
     edits: [['         || case when p_viewer is not null and r.user_id = p_viewer\n',
-      '         || case when p_viewer is not null and r.slot = 0\n'], ...BLIND_GIVEN],
+      '         || case when p_viewer is not null and r.slot = 0\n'], ...BLIND_TRADE],
+  },
+  {
+    id: 'M14', file: TRADE,
+    what: 'a trade board reads the account under every hero, so one account holds several places',
+    edits: [['  select distinct on (h.user_id) h.user_id, h.slot, h.name\n', '  select h.user_id, h.slot, h.name\n'],
+      ['  order by h.user_id, h.level_xp desc, h.slot\n', ''], ...BLIND_TRADE],
+  },
+  {
+    id: 'M15', file: TRADE,
+    what: 'the trade total leaves out the trades at Level 1, so it disagrees with the Work window',
+    edits: [['(sum(t.level) + cardinality(public.hr_lb_trades()) - count(*))::bigint', 'sum(t.level)::bigint'], ...BLIND_TRADE],
+  },
+  {
+    id: 'M16', file: TRADE,
+    what: 'a trade that ships has no board on the server',
+    edits: [["'runecutting','artificing']", "'runecutting']"], ...BLIND_TRADE],
   },
   {
     /* THE ONE-WAY DOOR, IN THE FILE THAT NOW OWNS THE READER: replacing the PUBLIC name deletes the A9

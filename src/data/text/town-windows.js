@@ -73,6 +73,7 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   s_account: '\'s account, {gap}',
   levels: Object.freeze({ one: ', {gap} level', other: ', {gap} levels' }),
   xp: ', {gap} XP',
+  n_levels: Object.freeze({ one: '{n} level', other: '{n} levels' }),
   heroes_on_board: Object.freeze({ one: '{n} hero on this board', other: '{n} heroes on this board' }),
   accounts_on_board: Object.freeze({ one: '{n} account on this board', other: '{n} accounts on this board' }),
   reading_the_board: 'Reading the board…',

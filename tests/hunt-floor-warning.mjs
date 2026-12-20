@@ -64,7 +64,7 @@ async function run(base) {
   /* W5 (the designer, lane/qa9-far 2026-12-02; tests/far-ground.mjs plays the claim): under the entry a hero's blows land weaker on every stance,
      so Careful and Steady name the kills, never a risk nobody runs there; Bold and no read keep the risk. No separate stance warning */
   { const on = (level, risk) => (HL.rangeWords(row, level, 0, risk) || '').split('\n')[1];
-    for (const s of ['careful', 'steady']) ok('W5', on(34, s) === 'Fewer kills, better loot' && on(28, s) === (s === 'steady' ? 'Few kills, can lose gold' : 'Few kills, low pay'), 'under the floor on ' + s + ': ' + JSON.stringify([on(34, s), on(28, s)]));
+    for (const s of ['careful', 'steady']) ok('W5', on(34, s) === 'Fewer kills, better loot' && on(28, s) === (s === 'steady' ? 'Few kills, can lose gold' : 'Few kills, little XP or gold'), 'under the floor on ' + s + ': ' + JSON.stringify([on(34, s), on(28, s)]));
     ok('W5', on(34, 'bold') === 'Higher risk, better loot' && on(28, 'bold') === 'Much higher risk, better loot', 'under the floor on Bold: ' + JSON.stringify([on(34, 'bold'), on(28, 'bold')])); }
   { const words = read('src/data/text/hunts.js') + read('src/shell/hunt-list.js') + read('src/shell/windows/hunts.js') + read('src/shell/windows/company-pane.js');
     ok('W5', !/few or no kills|stance_far|stanceFarWords|hw-stance-warn/i.test(words) && !('stanceFarWords' in HL), 'a far-stance line beside the floor warning is back'); }
@@ -297,9 +297,9 @@ async function run(base) {
     const has = typeof HL.seatsOutgrown === 'function' && typeof HL.outgrownWords === 'function';
     ok('G9', has, 'hunt-list.js reads no seat that has outgrown a ground (seatsOutgrown, outgrownWords)');
     const grown = has ? HL.seatsOutgrown(cellar, duo, 5) : [];
-    if (has) ok('G9', grown.map((s) => s.name).join() === 'Wren' && HL.outgrownWords(cellar, grown, duo) === 'Ground outgrown at Level 5: Wren, Level 5',
+    if (has) ok('G9', grown.map((s) => s.name).join() === 'Wren' && HL.outgrownWords(cellar, grown, duo) === 'This ground ends at Level 5, and Wren (5) outgrew it.',
       'Enter\'s off line reads ' + JSON.stringify(HL.outgrownWords(cellar, grown, duo)));
-    if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'Outgrown at Level 5 · Pick a harder ground' && HL.seatsOutgrown(cellar, null, 4).length === 0
+    if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You outgrew this ground at Level 5. Pick a harder one.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
     ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? \'\' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
@@ -351,7 +351,7 @@ async function run(base) {
   ok('W2', !!asks({}) && asks({}).tell === false && asks({ level: 16 }) === null, 'a hero alone under the floor is asked ' + JSON.stringify(asks({})) + ', at it ' + JSON.stringify(asks({ level: 16 })));
   ok('W2', !!asks({ party: lead([]) }) && asks({ party: lead([]) }).tell === false, 'a leader alone under the floor walks in unasked: ' + JSON.stringify(asks({ party: lead([]) })));
   const two1 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) }), two2 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }, { seat: 2, name: 'Oren', level: 6 }]) });
-  ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\) · Party warned/.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
+  ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\)\. Your party was warned\./.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
      card's Hunt again (goAskOf) reads the server's the same way */
   {
@@ -474,16 +474,16 @@ async function run(base) {
     const full = HW.fullBagsOf(p);
     ok('W6', full.map((b) => b.name + ' ' + b.used).join() === 'Hollis 90,Wren 97,Tamsyn 80', 'the bags at the line are ' + JSON.stringify(full));
     const at = asks({ level: 20, full });
-    ok('W6', !!at && at.tell === false && at.words === 'Hollis: bag 90 of 100 · Wren: bag 97 of 100 · Tamsyn: bag 80 of 100 · Press again to go' && asks({ level: 20, full: [] }) === null,
+    ok('W6', !!at && at.tell === false && at.words === 'Hollis\'s bag is at 90 of 100. Wren\'s bag is at 97 of 100. Tamsyn\'s bag is at 80 of 100. Press again to go.' && asks({ level: 20, full: [] }) === null,
       'Enter with three bags at the line (no floor) asks ' + JSON.stringify(at));
     const both = asks({ full });
-    ok('W6', !!both && !!asks({}) && both.key !== asks({}).key && both.words.startsWith('Hollis: bag 90 of 100') && both.words.endsWith(asks({}).words), 'the floor\'s ask loses the bags: ' + JSON.stringify(both));
+    ok('W6', !!both && !!asks({}) && both.key !== asks({}).key && both.words.startsWith('Hollis\'s bag is at 90 of 100.') && both.words.endsWith(asks({}).words), 'the floor\'s ask loses the bags: ' + JSON.stringify(both));
     const k98 = (asks({ level: 20, full: [{ name: 'Wren', used: 98, cap: 100 }] }) || {}).key, k97 = (asks({ level: 20, full: [{ name: 'Wren', used: 97, cap: 100 }] }) || {}).key;
     ok('W6', !!k98 && !!k97 && k98 !== k97, 'a bag that filled further is not asked afresh');
     const card = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 40, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { heroes: p });
-    ok('W6', !!card && /Wren: bag 97 of 100/.test(card.words), 'the end card\'s Hunt again for the party is not asked about its bags: ' + JSON.stringify(card));
+    ok('W6', !!card && /Wren's bag is at 97 of 100\./.test(card.words), 'the end card\'s Hunt again for the party is not asked about its bags: ' + JSON.stringify(card));
     const group = HW.groupAskOf([{ slot: 2, name: 'Wren', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: room }]);
-    ok('W6', !!group && /^Wren: bag 97 of 100 · Press again to go$/.test(group.words), 'Carry on and Hunt again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
+    ok('W6', !!group && /^Wren's bag is at 97 of 100\. Press again to go\.$/.test(group.words), 'Carry on and Hunt again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
     const r = RD.readinessOf(four[2], null);
     ok('W6', r.checks.some((c) => c.id === 'bag' && !c.ok && c.text === 'Bag: 97 of 100 spaces') && r.short.includes('bag nearly full') && !r.ready
       && RD.readinessOf(four[0], null).checks.some((c) => c.id === 'bag' && c.ok), 'the checklist reads the bag ' + JSON.stringify(r.checks));

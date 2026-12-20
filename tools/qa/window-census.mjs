@@ -4,7 +4,7 @@
 //
 //   node tools/qa/window-census.mjs serve [--port 8841] [--viewport 1440x900]   a local world (tools/qa/local-world.mjs) with a settled
 //        hero (Level 25, geared, gold, one hunt behind him), kept open until `stop`. The client's files are read on demand: edit, then walk.
-//   node tools/qa/window-census.mjs walk DIR [ids,comma] [--lang pl-PL]   every window (or those) and each of its tabs: a PNG each, words.txt
+//   node tools/qa/window-census.mjs walk DIR [ids,comma] [--lang pl-PL] [--size 922x423]   every window (or those) and each of its tabs: a PNG each, words.txt
 //        and census.json, worst first: the words, numbers, presses and boxes on screen as it opens
 //   node tools/qa/window-census.mjs shot FILE | eval JS | sql Q | skip MIN | wait MIN | reload | text | stop
 //
@@ -20,11 +20,12 @@ const opt = (n, d) => { const i = argv.indexOf(n); if (i < 0) return d; const v 
 const PORT = Number(opt('--port', 8841));
 const [VW, VH] = String(opt('--viewport', '1440x900')).split('x').map(Number);
 const LANG = opt('--lang', '');
+const SIZE = opt('--size', '');   // a walk or a shot at another size, e.g. --size 922x423 for a phone
 const [verb, ...rest] = argv;
 
 if (verb !== 'serve') {
   if ((verb === 'walk' || verb === 'shot') && rest[0]) rest[0] = resolve(rest[0]);
-  const r = await fetch('http://127.0.0.1:' + PORT + '/', { method: 'POST', body: JSON.stringify({ verb, args: rest, lang: LANG }) })
+  const r = await fetch('http://127.0.0.1:' + PORT + '/', { method: 'POST', body: JSON.stringify({ verb, args: rest, lang: LANG, size: SIZE }) })
     .catch((e) => { console.error('no census on port ' + PORT + ': ' + e.message); process.exit(2); });
   console.log(await r.text());
   process.exit(r.ok ? 0 : 1);
@@ -128,7 +129,7 @@ async function walk(dir, ids) {
       if (!c) continue;
       const view = w.id + (i >= 0 ? '-' + (tabs[i].toLowerCase().replace(/[^\p{L}\d]+/gu, '-').slice(0, 24) || i) : '');
       const [x, y, wd, h] = c.rect;
-      const clip = { x: Math.max(0, x), y: Math.max(0, y), width: Math.min(wd, VW - Math.max(0, x)), height: Math.min(h, VH - Math.max(0, y)) };
+      const clip = { x: Math.max(0, x), y: Math.max(0, y), width: Math.min(wd, p.page.viewportSize().width - Math.max(0, x)), height: Math.min(h, p.page.viewportSize().height - Math.max(0, y)) };
       await p.page.screenshot({ path: join(dir, view + '.png'), clip }).catch((e) => console.log(view + ': ' + e.message));
       rows.push({ view, score: c.words + 2 * c.numbers + 3 * c.presses, words: c.words, numbers: c.numbers, presses: c.presses, allWords: c.allWords });
       text.push('## ' + view, ...c.all, '');
@@ -154,15 +155,19 @@ const VERBS = {
   text: () => p.text(),
   async errors() { return p.errors.slice(-20).join('\n') || 'none'; },
 };
+/* one call at a time: several readers share one world, and a walk must not have its window closed by another's */
+let line = Promise.resolve();
 createServer((req, res) => {
   let body = '';
   req.on('data', (d) => { body += d; });
-  req.on('end', async () => {
+  req.on('end', () => { line = line.then(async () => {
     try {
-      const { verb, args } = JSON.parse(body);
+      const { verb, args, size } = JSON.parse(body);
+      const [w, h] = size ? size.split('x').map(Number) : [VW, VH];
+      await p.page.setViewportSize({ width: w, height: h });
       if (verb === 'stop') { res.end('stopped'); await world.close(); process.exit(0); }
       if (!VERBS[verb]) throw new Error('no verb ' + verb);
       res.end(String(await VERBS[verb](args)));
     } catch (e) { res.statusCode = 500; res.end(String(e && e.stack || e)); }
-  });
+  }); });
 }).listen(PORT, '127.0.0.1', () => console.log('census up on ' + PORT));

@@ -110,7 +110,7 @@ export const SHOP = {
   goal_hall: 'O ouro já paga: {what}',
   goal_ready: 'Já dá para comprar: {what}',
   goal_where_house: 'Comprar na Casa',
-  temper_note: 'Cada grau soma 1 Nível de item a um espaço de equipamento para sempre, mesmo quando você troca a peça.',
+  temper_note: 'Cada grau soma 1 Nível de Item a um espaço de equipamento para sempre, mesmo quando você troca a peça.',
   temper_none: 'Vista equipamento para dar têmpera',
   temper_opens: 'Abre no Nível {level}.',
   temper_status: '{slot} · Têmpera {rank} / {max} · Nível de Item {level}',

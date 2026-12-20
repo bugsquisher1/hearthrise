@@ -45,6 +45,8 @@ desktop.ini
 
 # Node (in case any tooling sneaks in)
 node_modules/
+# a node_modules link or file (a worktree junction, a container symlink) is never tracked either
+node_modules
 npm-debug.log
 yarn-error.log
 

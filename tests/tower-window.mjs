@@ -1024,7 +1024,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* THE KEYS THIS CLIMB EARNED (Andy 2026-11-19: one climb minted 18 keys a hero and the chest's 6 opens left 12, which read as keys the
          chest gave back): the box says Keys earned, and each kind the landings it came from on this run, never only the highest */
       if (!got || got.keysHead !== 'Keys earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys earned');
-      if (got && got.death) fails.push('TW-6 the death popup opened for the Tower');
+      /* a popup may open a beat after the card on a slow machine (run 50594901280 read it too early) */
+      if (await wait(page, () => !!document.querySelector('[data-hs-win="death"]'), null, 1500)) fails.push('TW-6 the death popup opened for the Tower');
       /* QA pass 15 B: a death on Floor 69 read only "New best": the card's head names how the climb ended, like every end card */
       if (!got || !/^Knocked out, no XP lost · Floor 33\b/.test(got.reason)) fails.push('TW-6 the end card\'s head names no end: ' + JSON.stringify(got && got.reason));
       /* a fall that cost nothing (QA gate 2026-11-17): no Bless step and no "Defeated" coach, no hunt advice on the top line */

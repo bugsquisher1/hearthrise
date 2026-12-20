@@ -109,7 +109,7 @@ export const WORK = {
   block_member: '{who}: trwa praca ({name}). Najpierw ją zatrzymaj.',
   block_leader: 'Przywódca drużyny ({who}) ma trwającą pracę: {name}. Opuść drużynę, aby iść solo.',
   block_hunt: 'Najpierw opuść polowanie',
-  block_busy: 'Najpierw zatrzymaj pracę w mieście',
+  block_busy: 'Najpierw zatrzymaj pracę.',
   done_job: '{who}: {name}, gotowe. {made} {item} w Magazynie (+{xp} XP, {trade}).',
   done_job_plain: '{who}: {name}, gotowe',
   away_job: '{who} w pracy: {name}',

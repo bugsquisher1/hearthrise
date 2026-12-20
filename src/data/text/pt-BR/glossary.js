@@ -39,7 +39,7 @@ export const GLOSSARY = {
   tip_stoke: 'Queima os Restos de sobra para você enquanto caça, para manter o fogo da Fogueira cheio ou em 2/3. Os Restos que uma receita usa ficam guardados.',
   word_storage: 'Depósito',
   tip_storage: 'Seu baú na cidade. Deixe pilhas aqui para liberar espaço na bolsa.',
-  word_town_work: 'Trabalho na cidade',
+  word_town_work: 'Serviços',
   word_tally: 'Contagem',
   tip_tally: 'O quadro de tarefas de caça da Tamsin. Complete os abates, depois receba o ouro.',
   word_runes: 'Runas',

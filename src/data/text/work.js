@@ -159,7 +159,7 @@ export const WORK_TEXT = Object.freeze({
   /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
   block_leader: 'Your party leader {who} is at a job ({name}). Leave the party to go alone.',
   block_hunt: 'Leave the hunt first',
-  block_busy: 'Stop the town work first',
+  block_busy: 'Stop the job first.',
   /* A JOB THAT ENDED ON ITS OWN, told once (src/shell/town-news.js, the server's result), and the away card's line (src/shell/away-work.js) */
   done_job: '{who} finished {name}. {made} {item} went to Storage (+{xp} {trade} XP).',
   done_job_plain: '{who}: {name} done',

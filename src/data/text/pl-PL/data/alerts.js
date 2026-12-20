@@ -37,7 +37,7 @@ export const ALERTS = {
   'New spells': 'Nowe zaklęcia',
   'Add to bar': 'Dodaj do paska',
   'Talent points': 'Punkty Talentów',
-  'Town work done': 'Prace w mieście skończone',
+  'Job done': 'Praca skończona',
   'Titles earned': 'Zdobyte tytuły',
   'Open Titles': 'Otwórz Tytuły',
   'Name resets': 'Zmiany imienia',

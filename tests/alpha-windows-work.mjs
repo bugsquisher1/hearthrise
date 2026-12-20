@@ -311,7 +311,7 @@ async function jobWordRules(base) {
   /* THE JOB JUST RUN: the one running or waiting for Collect, else the last; one that can't start is no pick */
   const two = [{ id: 'meal_b0' }, { id: 'meal_b1' }, { id: 'meal_b9', shut: true }], can = (r) => !r.shut, ran = (j, l) => (WJH.ranRow(two, j && { recipe: j }, l && { recipe: l }, can) || {}).id;
   want('the job just run', [ran('meal_b1', 'meal_b0'), ran(null, 'meal_b1'), ran(null, 'meal_b9'), ran(null, 'gone'), ran(null, null)].join(), 'meal_b1,meal_b1,,,');
-  want('a start while training', JW.startJobBlock(at(null, { state: { active_kind: 'training', active_id: 'yard' } })), 'Stop the town work first');
+  want('a start while training', JW.startJobBlock(at(null, { state: { active_kind: 'training', active_id: 'yard' } })), 'Stop the job first.');
   want('a start in town', JW.startJobBlock(at(null)), '');
   /* THE RAISE (1073 hr_trade_job_busy, SQLSTATE HRJ01: an HTTP 400): the link names it, the hero is re-read, the player reads words */
   const link = LN.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 't', fetch: async () => ({ ok: false, status: 400, json: async () => ({ code: 'HRJ01', message: 'trade_job_open' }) }) });
@@ -326,7 +326,7 @@ async function jobWordRules(base) {
   want('busy with a hunt', no({ error: 'busy', doing: 'hunt' }), 'Leave the hunt first');
   /* a server that still names a retired fuel run reads the plain words, never a missing text row (lane/cloud-retire-flame-skill: the
      table kept `artisan` -> work.block_fuel after the row left, and the strict text reader threw) */
-  want('busy with a retired fuel run', no({ error: 'busy', doing: 'artisan' }), 'Stop the town work first');
+  want('busy with a retired fuel run', no({ error: 'busy', doing: 'artisan' }), 'Stop the job first.');
   want('busy with a job', no({ error: 'busy', doing: 'trade_job' }), 'Already at a job');
   want('rung_locked', no({ error: 'rung_locked', trade: 'smithing', need: 21, level: 3 }), 'Requires Smithing 21, now 3');
   want('short_inputs', no({ error: 'short_inputs', item: 'copper_ore' }), 'Not enough Copper Ore');

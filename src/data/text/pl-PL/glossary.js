@@ -40,7 +40,7 @@ export const GLOSSARY = {
   tip_stoke: 'Podczas polowania spala za ciebie zbędne Szczątki, żeby ogień Paleniska był pełny albo na 2/3. Szczątki potrzebne do wytwarzania zostają.',
   word_storage: 'Magazyn',
   tip_storage: 'Twoja skrzynia w mieście. Odkładaj tu stosy, żeby zwolnić miejsce w torbie.',
-  word_town_work: 'Praca w mieście',
+  word_town_work: 'Prace',
   tip_town_work: 'Prace, które bohaterowie robią w mieście, gdy nie polują, przez określoną liczbę godzin dziennie. Praca daje towary i trenuje swoją umiejętność.',
   word_tally: 'Zlecenia',
   tip_tally: 'Tablica Tamsin ze zleceniami na potwory. Zabij, ile trzeba, i odbierz złoto.',

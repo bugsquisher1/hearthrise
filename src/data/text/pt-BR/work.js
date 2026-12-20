@@ -104,7 +104,7 @@ export const WORK = {
   block_member: '{who} está em um serviço ({name}). Pare o serviço primeiro.',
   block_leader: '{who}, líder do grupo, está em um serviço ({name}). Saia do grupo para ir só.',
   block_hunt: 'Saia da caçada primeiro',
-  block_busy: 'Pare o trabalho na cidade primeiro',
+  block_busy: 'Pare o serviço primeiro.',
   done_job: '{who} terminou {name}. {made} {item} no Depósito (+{xp} XP de {trade}).',
   done_job_plain: '{who}: {name} pronto',
   away_job: '{who} no trabalho: {name}',

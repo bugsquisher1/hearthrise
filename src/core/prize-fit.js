@@ -122,7 +122,9 @@ export const offWeightFor = (equipment, id, items = ITEMS) => isOffWeight(baseOf
  * hero wears no weapon (every row whole). `equipment` is the server's worn set. Pure.
  */
 export function lootShareOf(equipment, items = ITEMS) {
-  const way = wayOf(equipment, items), fits = lootFitOf(equipment, items);
-  if (!way || !fits) return null;
+  /* no weapon reads through lootFitOf alone (its null is the only 'every row whole'), so a lootFitOf that refused every row would show here */
+  const fits = lootFitOf(equipment, items);
+  if (!fits) return null;
+  const way = wayOf(equipment, items);
   return (d) => (fits(d) ? 1 : isOffWeight(d.id, items[d.id], way) ? OFF_WEIGHT_PM / 1000 : 0);
 }

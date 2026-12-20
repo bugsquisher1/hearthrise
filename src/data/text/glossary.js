@@ -52,7 +52,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_imbuement: 'Imbuement',
   tip_imbuement: 'A bonus you add to gear you\'re wearing, and it lasts for a set number of hunting hours. Make one in Jobs under Artificing, then add it from your bag in town.',
   word_monster_kind: 'Monster kinds',
-  tip_monster_kind: 'Brutes hit your front row hard and Swarms come in packs. Shooters and Casters hit your back row, Stalkers go for your weakest hero, and Warders heal the others.',
+  tip_monster_kind: 'Brutes hit your front row hard and Swarms come in packs. Shooters and Casters hit your back row, Stalkers go for your weakest hero, and Warders heal the other monsters.',
   word_carry_over: 'Carry over',
   tip_carry_over: 'Moves the Traits from an old Rare onto a better piece for the same slot. It costs gold and a few monster parts from the hunting ground the Trait comes from.',
   word_remains: 'Remains',

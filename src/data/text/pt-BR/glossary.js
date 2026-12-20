@@ -36,7 +36,7 @@ export const GLOSSARY = {
   word_imbuement: 'Imbuição',
   tip_imbuement: 'Um bônus para uma peça que você está usando, que dura algumas horas de caça. Faça um em Serviços, em Encantamento, e aplique pela bolsa, na cidade.',
   word_monster_kind: 'Tipos de monstro',
-  tip_monster_kind: 'Brutamontes batem forte na sua linha de frente e Enxames vêm em bando. Atiradores e Conjuradores acertam a linha de trás, Espreitadores vão no seu herói mais fraco, e Protetores curam os outros.',
+  tip_monster_kind: 'Brutamontes batem forte na sua linha de frente e Enxames vêm em bando. Atiradores e Conjuradores miram a linha de trás, Espreitadores vão atrás do seu herói mais fraco e Protetores curam os outros monstros.',
   word_carry_over: 'Transferir',
   tip_carry_over: 'Passa os Traços de uma peça Rara antiga para uma melhor do mesmo espaço. Custa ouro e algumas partes de monstros da área de caça de onde vem o Traço.',
   word_remains: 'Restos',

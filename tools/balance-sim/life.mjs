@@ -101,18 +101,19 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     const levels = hunting().map(lv), L = Math.min(...levels);
     /* fine (tests/early-pace.mjs): three minutes under Level 8. A quarter hour keeps the first hero alone past the recruits' Level 5, and dates the
        Levels it spans by raw XP, which reads Level 7 at 3x Level 6's time on a curve whose XP an hour is level from 5 on (2026-12-20) */
-    const chunkH = L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1;
-    let ground = recommendedHunt(levels).hunt, tier = 'normal', extra = {};
+    const chunkH = L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1,
+    /* the ground goes by the engine's Levels: on a planted curve (xp) a hero the Cellar has ended for would else replay an empty hunt for ever */ engineLv = hunting().map((s) => R.XP.charLevelFromXp(s.levelXp));
+    let ground = recommendedHunt(engineLv).hunt, tier = 'normal', extra = {};
     /* the idle newcomer stays in the Cellar for its first 6 hours, or until the Cellar's hunt ends for it (hunt-grounds.js endsAtLevel: the
        end card then names the advised ground, which it takes) */
     if (policy === 'idle') {
       const exit = G.HUNT_GROUNDS.mill_cellar.endsAtLevel;
-      if (hours < 6 && !(Number.isInteger(exit) && Math.max(...levels) >= exit)) ground = 'mill_cellar';
+      if (hours < 6 && !(Number.isInteger(exit) && Math.max(...engineLv) >= exit)) ground = 'mill_cellar';
       extra = { startBar: true, gear: { starter: true }, profile: undefined };
     }
     /* the new player as played: the Cellar until it ends, then the end card's ground with Hunt again until the hero passes its band */
     if (policy === 'new') {
-      const exit = G.HUNT_GROUNDS.mill_cellar.endsAtLevel, top = Math.max(...levels);
+      const exit = G.HUNT_GROUNDS.mill_cellar.endsAtLevel, top = Math.max(...engineLv);
       if (!(Number.isInteger(exit) && top >= exit)) ground = 'mill_cellar';
       else {
         if (held === null || top > topOf(held)) held = ground;

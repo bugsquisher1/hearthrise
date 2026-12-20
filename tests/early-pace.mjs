@@ -47,9 +47,9 @@ import { RECRUITS } from '../src/data/recruits.js';
 
 const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer, SMOOTH = LEVEL_PACE.smooth;
 /* EP-2c's most, in HOURS (lane/cellar-pace 2026-12-19). It was 2.5x the last Cellar Level's time; Tyler's ruling shortens the Cellar on purpose
-   ("3-5 minutes ish"), so that ratio grows while the first Level outside takes what it always took (0.15 to 0.17 h, the same before and after).
-   Held on its own time it is tighter than the ratio was (2.5 x 0.09 h = 0.225 h). Doubling the Level's XP reads 0.33 h. */
-export const HANDOFF_MAX_H = 0.2;
+   ("3-5 minutes ish"), so that ratio grows while the first Level outside takes what it always took.
+   Held on its own time (2026-12-20, read in finer chunks: 0.071 to 0.077 h over six lives; it was 0.2 on the blurred 0.165). Doubled it reads 0.15 h. */
+export const HANDOFF_MAX_H = 0.12;
 /* EP-2b's most (2026-12-20). It was LEVEL_PACE.smooth.ratio (2x the Level before), but the table itself doubles every Level from 6 to 9, so a played
    life had no room and passed only where a quarter-hour chunk blurred the dates. MEASURED over six lives: Levels 6 to 9 play at 1.91, 1.89, 1.70 and
    1.40 times their hours at most, the same on the curve before and after. A wall of 1.3x on Level 7 is red here; the old line took 2x to see. */

@@ -7,13 +7,13 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-20",
- "digest": "0f3e30c1f9b1badd5abcccce114a406c080668d088d8587899d4d49c1d099d88",
+ "digest": "7c859fd3bae3f342f4a1cb12e0e9e0d6752e205f0fe29cf551422aa14f7b47e3",
  "counts": {
   "relations": 439,
-  "functions": 1197,
+  "functions": 1198,
   "policies": 127,
   "indexes": 639,
-  "triggers": 151,
+  "triggers": 152,
   "constraints": 2049,
   "columns": 2617,
   "rls": 402,
@@ -1247,6 +1247,7 @@
    "hr_piece_depth_of(p_hunt text, p_step integer)",
    "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
    "hr_piece_give_rules(OUT window_h integer, OUT day_max integer)",
+   "hr_piece_seats_drop()",
    "hr_piece_seats_note()",
    "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
    "hr_piece_store_bid(p_rarity text, p_item_level integer, p_top_rank integer)",
@@ -2580,6 +2581,7 @@
    "trade_jobs :: hr_town_note_job_upd",
    "trade_jobs :: hr_trade_job_terms",
    "trait_piece_gifts :: hr_gm_wall",
+   "trait_pieces :: hr_piece_seats_drop",
    "trait_pieces :: hr_piece_seats_note",
    "trait_pieces :: hr_setup_piece_follow",
    "world_finds :: hr_gm_wall"

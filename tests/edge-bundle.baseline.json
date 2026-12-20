@@ -1248,6 +1248,11 @@
         "bytes": 4059168,
         "on": "2026-12-20",
         "why": "v0.3.34: the faster trade curve's rule in src/core, which the edge ships with the trades module"
+      },
+      {
+        "bytes": 4082875,
+        "on": "2026-12-20",
+        "why": "v0.3.35: Fine pieces, eighteen Traits and the banded armor in the item and drop tables the engine reads, and the kept stamina"
       }
     ]
   }

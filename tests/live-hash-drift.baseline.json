@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-20",
- "replay_ms": 4129,
+ "replay_ms": 157579,
  "counts": {
   "tracked_names": 1394,
   "entries": 1191
@@ -12759,13 +12759,14 @@
     "restate"
    ],
    "touched_by": [
+    "1388-own-party-stays.sql",
     "2026-10-28-party-flow.sql",
     "2027-02-18-party-truth.sql",
     "2027-05-11-party-alone.sql"
    ],
    "live": {
-    "md5": "6551694d517664690befa96f0073ab25",
-    "norm_len": 2612,
+    "md5": "c4c57d002859eab63af0bf4277b707c1",
+    "norm_len": 3559,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -12774,8 +12775,7 @@
     "norm_len": 3559,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1388-own-party-stays.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_hunt_party_view(p_user uuid, p_slot integer)",
@@ -26300,11 +26300,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "c76c3bf9dd2cf52e2f93d5ca03682394",
-    "norm_len": 742,
+    "md5": "4b8b81c24933e2593e656291d37d123e",
+    "norm_len": 747,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26313,8 +26314,7 @@
     "norm_len": 747,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -26327,11 +26327,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "cb96621f5a647d1e614cfa51b27a8ca1",
-    "norm_len": 819,
+    "md5": "415dd1fef1226de04335fb8a2d7bd680",
+    "norm_len": 824,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26340,8 +26341,7 @@
     "norm_len": 824,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -26354,11 +26354,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "2f84d3ccde06390b63ec05094d84b6a2",
-    "norm_len": 656,
+    "md5": "01aa5e1f438e3caf1a8c071440c118c6",
+    "norm_len": 661,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26367,8 +26368,7 @@
     "norm_len": 661,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
@@ -26381,11 +26381,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "34d83c090e8c32c9af4e9141cb155b31",
-    "norm_len": 1963,
+    "md5": "7607138977b20ce65b48b1805e1c48e9",
+    "norm_len": 1968,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26394,8 +26395,7 @@
     "norm_len": 1968,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_busy()",
@@ -26502,11 +26502,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "e447840e7df338592f3cddb705599045",
-    "norm_len": 900,
+    "md5": "e65e363ae088da70a8ac881639fe88d1",
+    "norm_len": 905,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26515,8 +26516,7 @@
     "norm_len": 905,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_land(p_slot integer)",
@@ -26755,11 +26755,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "f2aac017da7816207064216d5f973b78",
-    "norm_len": 433,
+    "md5": "323f31d1d67c72e8d561e7d9c0126a6e",
+    "norm_len": 438,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26768,8 +26769,7 @@
     "norm_len": 438,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -26804,11 +26804,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "0ff0f521f116a1c18a77abe8c4273cdf",
-    "norm_len": 679,
+    "md5": "95e3db605e5381b87211dbe5cdf46336",
+    "norm_len": 684,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26817,8 +26818,7 @@
     "norm_len": 684,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_mulberry(p_a bigint)",
@@ -26831,11 +26831,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "032cb2cb72d8debf2213e9b455d6194d",
-    "norm_len": 988,
+    "md5": "6a2fe49c83a88c9fdd6967e5a18939be",
+    "norm_len": 993,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26844,8 +26845,7 @@
     "norm_len": 993,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -26904,11 +26904,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "1147d5f2798c3037aa1ce6ba0168f94e",
-    "norm_len": 3484,
+    "md5": "073ce2baf40b6bf5047a605920ed45c4",
+    "norm_len": 3489,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26917,8 +26918,7 @@
     "norm_len": 3489,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_speed_pm(p_level integer)",
@@ -26931,11 +26931,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "c0f72f5dbb49f048f8d4153756b2bcdd",
-    "norm_len": 482,
+    "md5": "8e73b2507c259767a50b122cadf15a8a",
+    "norm_len": 487,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26944,8 +26945,7 @@
     "norm_len": 487,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -26958,11 +26958,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a28c7c79eeafa30902d8c32336f4c857",
-    "norm_len": 889,
+    "md5": "d11c2f1b71e7cb0e916f44253f617d71",
+    "norm_len": 894,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26971,8 +26972,7 @@
     "norm_len": 894,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -26985,11 +26985,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "cb4d98e57c3a4daef9e6c68d1c9b1426",
-    "norm_len": 614,
+    "md5": "4a28613e2c3796950366b1afef1017db",
+    "norm_len": 619,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -26998,8 +26999,7 @@
     "norm_len": 619,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -27012,11 +27012,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "e01c5fa888ff6ea3168c690e37a6efe9",
-    "norm_len": 536,
+    "md5": "a86a22129a4be00b6c323abba0c756a5",
+    "norm_len": 541,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27025,8 +27026,7 @@
     "norm_len": 541,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -27039,11 +27039,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a2538bc1a8e2cd02e315e6157f32fb5a",
-    "norm_len": 546,
+    "md5": "95370bdde47fe472feb13dcbb426002a",
+    "norm_len": 551,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27052,8 +27053,7 @@
     "norm_len": 551,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -27066,11 +27066,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "a71040891ae842da76eda7eddb2f9ef4",
-    "norm_len": 849,
+    "md5": "b7e9bd50d8a2fdefc86754f43f107e45",
+    "norm_len": 854,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27079,8 +27080,7 @@
     "norm_len": 854,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -27093,11 +27093,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "7f823d4702000b59f786fd3695320d32",
-    "norm_len": 605,
+    "md5": "38d60878efa4125b1c4a6e645c4aab75",
+    "norm_len": 610,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27106,8 +27107,7 @@
     "norm_len": 610,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -27120,11 +27120,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "835bb7f40b3fffc8fcaff4faa34925ae",
-    "norm_len": 1111,
+    "md5": "5c6198b829f293bf4a916e5dad920a92",
+    "norm_len": 1116,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27133,8 +27134,7 @@
     "norm_len": 1116,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -27169,11 +27169,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "1d1d19b348cc4075ffad9370a7978bfa",
-    "norm_len": 751,
+    "md5": "5238c17d3ddcf5e96ac50455470cdfc7",
+    "norm_len": 756,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27182,8 +27183,7 @@
     "norm_len": 756,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -27196,11 +27196,12 @@
     "1063-trade-formulas-catalogue.generated.sql",
     "1258-new-grounds-trade-formulas-catalogue.generated.sql",
     "1283-two-grounds-trade-formulas-catalogue.generated.sql",
-    "1299-six-grounds-trade-formulas-catalogue.generated.sql"
+    "1299-six-grounds-trade-formulas-catalogue.generated.sql",
+    "1389-trade-fast-start-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "45cd722acd719bfe34d5eb2e8950cf7f",
-    "norm_len": 1058,
+    "md5": "359b698ba30fc3bba206ca01dc2dc67b",
+    "norm_len": 1063,
     "measured": "2026-12-20",
     "source": "measured-live"
    },
@@ -27209,8 +27210,7 @@
     "norm_len": 1063,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "1389-trade-fast-start-trade-formulas-catalogue.generated.sql, staged for v0.3.34, moves this body; production holds the older one until it is applied and this record is re-measured."
+   "agree": true
   },
   {
    "sig": "hr_training_fee(p_level integer)",

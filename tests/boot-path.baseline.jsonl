@@ -328,3 +328,4 @@
 {"id":"f439b61f","on":"2026-12-20","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":1265}},"why":"the away card in sentences: a row a hero, what to do next, the Carry on lines (lane/away-plain)"}
 {"id":"d8ef7424","on":"2026-12-20","move":{"town":{"gzipBytes":110}},"why":"the away card says the yard's price and the purse, and the yard's own Needs you row (lane/away-plain)"}
 {"id":"5a558d4c","on":"2026-12-20","move":{"sign-in":{"gzipBytes":92},"town":{"gzipBytes":925}},"why":"the Trait reroll and the party guide (lane/trait-reroll): their refusal lines, the Reroll button and the two doors; both panels load on need"}
+{"id":"cce2f633","on":"2026-12-20","move":{"town":{"gzipBytes":1365}},"why":"lane/carry-rank with lane/declutter: the declutter pass stood about 0.6 KB over its own ceiling, and Carry over's page and the Book's Traits add about 0.7 KB (the slot line's words, the doors); the page, its stylesheet and the Traits tab load on need"}

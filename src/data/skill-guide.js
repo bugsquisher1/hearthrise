@@ -39,10 +39,10 @@ export const TRADE_ABOUT = Object.freeze({
   mining: 'Mining digs ore for Smithing and essence for Runecutting. Train it with Mine jobs',
   woodcutting: 'Woodcutting fells trees, and the logs go to Woodcrafting. Train it with Chop jobs',
   fishing: 'Fishing brings in raw fish for Cooking. Train it with Catch jobs',
-  farming: 'Farming grows the crops for Cooking and drinks. Train it with Pull jobs and on your Farm plots',
+  farming: 'Farming grows the crops for Cooking and drinks. Train it with Pull jobs, where you pull up crops, and on your Farm plots',
   cooking: 'Cooking makes the food that heals you on a hunt and the drinks that restore mana. Train it with Cook, Press and Brew jobs',
   smithing: 'Smithing turns ore into bars, then arrowheads, whetstones and tempering salts. Train it with Smelt, Forge, Grind and Mix jobs',
   woodcrafting: 'Woodcrafting turns logs into planks, arrows and bolts. Train it with Saw and Fletch jobs',
   runecutting: 'Runecutting makes the runes your spells use up. Train it with Cut jobs',
-  artificing: 'Artificing makes imbuements, which add a bonus to the gear you wear. Train it with Make jobs',
+  artificing: 'Artificing makes imbuements, which add a bonus to the gear you wear. Train it with Make jobs, which craft imbuements',
 });

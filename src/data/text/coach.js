@@ -102,8 +102,8 @@ export const COACH_TEXT = Object.freeze({
   /* Tamsin's wolves */
   tamsins_task: 'Open Tamsin\'s tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
-  tamsins_task_party: 'Open Tamsin\'s tally (Q) and press Take next to {label}.',
-  tamsins_task_party_in: 'Press Take next to {label}.',
+  tamsins_task_party: 'Open Tamsin\'s tally (Q) and press the Take button beside {label}.',
+  tamsins_task_party_in: 'Press the Take button beside {label}.',
   tamsins_task_in: 'Pick {weight} armor, then press Take on {label}.',
   tamsins_task_in_any: 'Pick an armor weight, then press Take on {label}.',
   tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin.',

@@ -63,10 +63,10 @@ export async function readWindows(o) {
     const gold = $$(GOLD, w).filter((e) => e.offsetParent && !e.classList.contains('is-second') && !off(e));
     if (gold.length > 1) hit('one-gold', gold.map(name).join(' and '));
     for (const d of $$('details[open]', w)) if (d.offsetParent) hit('details-closed', name(d.querySelector('summary') || d));
-    /* the same sentence twice on one screen */
+    /* the same sentence twice on one screen (a chat or fight log repeats by nature) */
     const said = new Map();
     const inside = (b) => { for (let p = b.parentElement; p && p !== w; p = p.parentElement) if (blocks.has(p)) return true; return false; };
-    for (const [b, shown] of blocks) if (shown && !b.closest(PRESS) && !inside(b)) for (const s of b.innerText.split('\n').map(say)) if (s.split(' ').length > 4) said.set(s, (said.get(s) || 0) + 1);
+    for (const [b, shown] of blocks) if (shown && !b.closest(PRESS) && !b.closest('.hc-log') && !inside(b)) for (const s of b.innerText.split('\n').map(say)) if (s.split(' ').length > 4) said.set(s, (said.get(s) || 0) + 1);
     for (const [s, n] of said) if (n > 1) hit('said-twice', n + ' times: ' + JSON.stringify(s));
     /* a part that came out empty leaves its full stop standing alone */
     for (const s of lines) if (/[\p{L}\d] [.,!?](?:\s|$)|\{\w+\}|\bundefined\b|\bNaN\b|\[object /u.test(s)) hit('broken-line', JSON.stringify(s.slice(0, 120)));

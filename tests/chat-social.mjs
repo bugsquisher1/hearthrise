@@ -1581,7 +1581,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         body: 'look [[item:bronze_sword]]', created_at: new Date(Date.UTC(2026, 9, 18, 9, 5)).toISOString() } }, 'line'));
       if (n !== 1) fails.push('CW-1 [' + tag + '] the page did not listen to Global (' + n + ' handlers took the line)');
       /* on the row itself, not a fixed 400 ms: a loaded runner paints it later (run 50126692628); a line never drawn still reads null */
-      /* Chat opens on All (the chat redesign, 2026-12-20): the line stands there under its channel's mark, keyed by its channel */
+      /* Chat opens on All (the chat redesign, 2026-12-20): the line stands there keyed by its channel, unmarked (Global's are the room's own talk) */
       await page.waitForFunction(() => document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="global:00000000-0000-4000-8000-00000000f001"]'), null, { timeout: 8000 }).catch(() => {});
       const line = await page.evaluate(() => {
         const li = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on li[data-key="global:00000000-0000-4000-8000-00000000f001"]');
@@ -1593,7 +1593,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           body: getComputedStyle(li.querySelector('.hc-body')).display };
       });
       const hhmm = await page.evaluate(() => { const d = new Date(Date.UTC(2026, 9, 18, 9, 5)); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); });
-      if (!line || line.mark !== 'Global' || line.time !== hhmm || line.name !== 'Bramble' || line.title !== 'the Wolfer' || !/is-tank/.test(line.cls) || !/\[34/.test(line.tag || '') || !line.glyph
+      if (!line || line.mark !== null || line.time !== hhmm || line.name !== 'Bramble' || line.title !== 'the Wolfer' || !/is-tank/.test(line.cls) || !/\[34/.test(line.tag || '') || !line.glyph
         || line.link !== '[Bronze Sword]' || !line.last || line.body !== 'inline') fails.push('CW-1 [' + tag + '] the line reads ' + JSON.stringify(line));
       // CW-HAVORA: the Havora window (the sinks' tests have no browser): the real CSS and markup, a pane taller than the window. The day's line and the answer to a press stand whole at
       // the window's foot wherever the pane is scrolled to, and the pane's end is reachable above them, so nothing is cut off at the foot. tests/town-shows.mjs reads its wording.
@@ -2113,7 +2113,7 @@ const PURE_MUTANTS = [
   ['TR-1 the Trade channel is not listened to', 'src/social/chat-store.js', "['global', 'system', 'trade', this.party, this.clan]", "['global', 'system', this.party, this.clan]"],
   ['TR-1 a Trade line has no tab', 'src/social/chat-lines.js', "  if (channel === 'trade') return 'trade';\n", ''],
   ['TR-1 the gap drifts from the migration', 'src/data/chat-channels.js', 'export const TRADE_RULE = Object.freeze({ gapS: 30 });', 'export const TRADE_RULE = Object.freeze({ gapS: 20 });'],
-  ['CW-ALL All loses the order of time', 'src/shell/windows/chat.js', '.sort((a, b) => (a[0].l.at - b[0].l.at) || (a[1] - b[1]))', '.sort((a, b) => a[1] - b[1])'],
+  ['CW-ALL All loses the order of time', 'src/shell/windows/chat.js', '.sort((a, b) => (a.x.l.at - b.x.l.at) || (a.i - b.i))', '.sort((a, b) => a.i - b.i)'],
   ['CW-ALL All leaves the whispers out', 'src/shell/windows/chat.js', "  for (const c of social.whispers.conversations()) for (const l of social.whispers.lines(c.tab)) out.push({ l, ch: 'whisper' });\n", ''],
   ['CW-PARTY a party joined leaves All on Global', 'src/data/chat-channels.js', "export const ALL_SEND = Object.freeze(['party', 'global']);", "export const ALL_SEND = Object.freeze(['global']);"],
   ['CC-1 /t goes out on Global', 'src/social/chat-commands.js', "t: 'trade', trade: 'trade'", "t: 'global', trade: 'global'"],

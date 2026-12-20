@@ -67,9 +67,11 @@ function tabsOf(social) {
 }
 
 /** The skeleton (built once). The tab strip is the box's top edge: it drags the box (data-hs-drag, src/shell/shell.js) and its × closes it. */
-export function renderChat() {
+export function renderChat(ctx) {
   return '<div class="hc-chat ph-mask">'
-    + '<div class="hc-bar" data-hs-drag="chat"><div class="hc-tabs" role="tablist" aria-label="' + t('social.channels') + '"></div>'
+    /* the box's mark at the strip's head: the chat glyph, its name for a reader (a bare window keeps one headline: tests/window-rules.mjs) */
+    + '<div class="hc-bar" data-hs-drag="chat"><h2 class="hc-head" data-hs-title>' + glyphSvg(ctx.glyphs, 'uiChat') + '<span class="hc-head-name">' + t('social.chat') + '</span></h2>'
+    + '<div class="hc-tabs" role="tablist" aria-label="' + t('social.channels') + '"></div>'
     + '<button type="button" class="hc-shut" data-hs-close="chat" aria-label="' + t('social.close_chat') + '" title="' + t('social.close_chat') + '">×</button></div>'
     + '<div class="hc-pane is-talk"><div class="hc-logs"></div>'
     + '<button type="button" class="hc-pill" data-hs-act="to-bottom" hidden>' + t('social.new_messages') + '</button>'
@@ -115,8 +117,9 @@ const LINE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fromId
   ? ' data-hs-line="' + esc(l.id) + '" data-hs-line-kind="' + (l.toId ? 'whisper' : 'chat') + '"' : '');
 
-/* A line's channel mark on All: its word in its channel's ink (CHANNEL_MARK); '' on a channel's own tab. */
-const markHtml = (ch) => (ch && CHANNEL_MARK[ch] ? '<span class="hc-ch is-' + CHANNEL_MARK[ch].tone + '">' + esc(CHANNEL_MARK[ch].mark) + '</span> ' : '');
+/* A line's channel mark on All: its word in its channel's ink (CHANNEL_MARK); '' on a channel's own tab. Global's lines go unmarked: they are
+   the room's own talk, so every other channel's word stands out (an MMO's main tab reads the same way). */
+const markHtml = (ch) => (ch && ch !== 'global' && CHANNEL_MARK[ch] ? '<span class="hc-ch is-' + CHANNEL_MARK[ch].tone + '">' + esc(CHANNEL_MARK[ch].mark) + '</span> ' : '');
 
 /** One line's element, written once: [channel] time, name [level role], body. `ch`: the channel it came from, on All. */
 function lineEl(ctx, l, ch) {
@@ -183,7 +186,8 @@ export function allLinesOf(social) {
   const out = [];
   for (const id of ALL_SOURCES) if (social.chat.shows(id)) for (const l of social.chat.lines(id)) out.push({ l, ch: id });
   for (const c of social.whispers.conversations()) for (const l of social.whispers.lines(c.tab)) out.push({ l, ch: 'whisper' });
-  return out.map((x, i) => [x, i]).sort((a, b) => (a[0].l.at - b[0].l.at) || (a[1] - b[1])).map((x) => x[0]);
+  /* a stable sort: a tie keeps the channels' order */
+  return out.map((x, i) => ({ x, i })).sort((a, b) => (a.x.l.at - b.x.l.at) || (a.i - b.i)).map((y) => y.x);
 }
 
 renderChat.patch = function patchChat(body, ctx) {

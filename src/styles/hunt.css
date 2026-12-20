@@ -658,12 +658,14 @@ select.ca-token { field-sizing: content; }
 /* the strip: the tabs, then the ×; the strip's empty room is the handle */
 .hc-bar { display: flex; align-items: stretch; gap: 4px; margin: 0 -8px 4px; padding: 0 16px 0 6px; border-bottom: 2px solid var(--steel-sep); cursor: move; }
 .hc-bar .hc-tabs { flex: 1; min-width: 0; margin: 0; border-bottom: 0; flex-wrap: wrap; }   /* a narrow box takes a second row of tabs, never hides one */
+.hc-head { flex: none; align-self: center; display: flex; margin: 0 2px 0 0; color: var(--gold-2); }
+.hc-head .hs-glyph { width: 16px; height: 16px; fill: currentColor; }
+.hc-head-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* a reader's name for the box; the glyph says it to the eye */
 .hc-shut { flex: none; align-self: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: var(--ink-3); font-size: var(--t-body); line-height: 1; cursor: pointer; }
 .hc-shut:hover, .hc-shut:focus-visible { color: var(--ink); }
 /* a line's channel on All: its word in its channel's ink; a party's, a clan's and a whisper's words take that ink too, as an MMO's do */
 .hc-ch { font-family: var(--f-label); font-weight: 700; }
-/* Global is the room's own talk: its mark stays quiet so the other channels stand out (WoW's General reads the same way) */
-.hc-ch.is-global { color: var(--chat-ch-global); font-weight: 400; }
+.hc-ch.is-global { color: var(--chat-ch-global); }
 .hc-ch.is-trade { color: var(--chat-ch-trade); }
 .hc-ch.is-party { color: var(--chat-ch-party); }
 .hc-ch.is-clan { color: var(--chat-ch-clan); }

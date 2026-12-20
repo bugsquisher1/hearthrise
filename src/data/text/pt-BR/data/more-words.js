@@ -100,7 +100,7 @@ export const MORE_WORDS = {
   'All': 'Tudo',
   'Buy, sell or trade…': 'Compre, venda ou troque…',
   'Whisper': 'Sussurro',
-  'You are not in that channel': 'Você não está nesse canal',
+  'You can\'t talk there yet. Join a party or clan first.': 'Você ainda não pode falar aqui. Entre em um grupo ou clã primeiro.',
   'Message everyone…': 'Mensagem para todos…',
   'Message the party…': 'Mensagem para o grupo…',
   'Clan': 'Clã',

@@ -147,6 +147,9 @@ declare
     /* who may be given each Rare and the gives made (1267-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
        their finders, so they go in the same TRUNCATE */
     'trait_piece_seats', 'trait_piece_gifts',
+    /* a piece's rerolls (1363-trait-reroll.sql), and the guide a party hired, who paid and the hunt he is on (1364-party-guide.sql): of
+       pieces, parties and hunts the wipe clears, each keyed on one of them */
+    'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
     /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */
@@ -258,7 +261,9 @@ declare
     /* Keep going's ends and floor, and the road the Hunts list recommends from (1185-keep-going-catalogue.generated.sql) */
     'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds',
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
-    'hr_role_weights'];
+    'hr_role_weights',
+    /* what a reroll and a guide cost and give (1362-group-sinks-catalogue.generated.sql) */
+    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';
   v_present text[] := '{}';

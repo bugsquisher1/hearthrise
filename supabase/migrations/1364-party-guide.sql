@@ -59,7 +59,7 @@
 -- A hunt start: one primary-key read of party_guides (none: a solo session's instance is its own id) and one row when a guide goes. A settle:
 --   one primary-key read of hunt_guides in each of three functions it already calls. No write a settle, no ledger row.
 -- EDGE: none (the engine reads luck_pm and live_xp as it does now). CLIENT: src/session/party-guide.js, src/shell/windows/party-guide.js.
--- REVERSIBLE: restate the three bodies from the images §0 pins, drop the trigger, the four functions, the two tables, their baseline rows and
+-- REVERSIBLE: restate the three bodies from the images §0 pins, drop the trigger, the four functions, the three tables, their baseline rows and
 --   the switch row.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -94,10 +94,18 @@ create table if not exists public.party_guides (
   party_id   uuid primary key references public.hunt_parties (id) on delete cascade,
   guide      text not null references public.hr_guides (guide) on update cascade,
   shares     int not null check (shares between 1 and 20),
-  paid       jsonb not null default '{}'::jsonb check (jsonb_typeof(paid) = 'object'),
   hired_at   timestamptz not null default now(),
   started_at timestamptz
 );
+-- who paid, a hero a row and never an id inside a json: an account's deletion takes its own rows and the party keeps the shares it bought
+create table if not exists public.party_guide_shares (
+  party_id   uuid not null references public.party_guides (party_id) on delete cascade,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  slot       int not null,
+  n          int not null check (n >= 1),
+  primary key (party_id, user_id, slot)
+);
+create index if not exists party_guide_shares_user on public.party_guide_shares (user_id);
 create table if not exists public.hunt_guides (
   session_id uuid primary key references public.hunt_sessions (id) on delete cascade,
   user_id    uuid not null references auth.users (id) on delete cascade,
@@ -108,11 +116,23 @@ create table if not exists public.hunt_guides (
 );
 create index if not exists hunt_guides_user on public.hunt_guides (user_id);
 alter table public.party_guides enable row level security;
+alter table public.party_guide_shares enable row level security;
 alter table public.hunt_guides enable row level security;
 revoke all on table public.party_guides from public, anon, authenticated, service_role;
+revoke all on table public.party_guide_shares from public, anon, authenticated, service_role;
 revoke all on table public.hunt_guides from public, anon, authenticated, service_role;
-comment on table public.party_guides is '1364-party-guide.sql: the guide a party hired: who, how many shares, who paid ("<user>:<slot>" -> shares), and when he set out (null: waiting for the next hunt). Server only.';
+comment on table public.party_guides is '1364-party-guide.sql: the guide a party hired: who, how many shares, and when he set out (null: waiting for the next hunt). Server only.';
+comment on table public.party_guide_shares is '1364-party-guide.sql: the shares each hero paid of its party''s guide. Server only.';
 comment on table public.hunt_guides is '1364-party-guide.sql: what a hunt session''s guide gives it, frozen as it began. Server only.';
+
+-- WHAT AN ACCOUNT'S DELETION AND EXPORT DO WITH THEM (1322-account-privacy.sql: an unlisted uuid column stops every deletion)
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('party_guides', 'party_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('party_guide_shares', 'party_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('party_guide_shares', 'user_id', 'fk', 'own', '{}', '{}', 'The guide shares they paid for. Go with the account by its foreign key. The party keeps the guide.'),
+  ('hunt_guides', 'session_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hunt_guides', 'user_id', 'fk', 'own', '{}', '{}', 'The guide on a hunt of theirs. Goes with the account by its foreign key.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
 -- ── §2 THE FREEZE (a trigger beside the flame's) ─────────────────────────────
 create or replace function public.hr_guide_freeze()
@@ -354,8 +374,8 @@ begin
       v_state := 'waiting'; v_g := v_p.guide; v_n := v_p.shares;
     end if;
     if v_g is not null and v_p.guide = v_g then
-      select coalesce(jsonb_agg(jsonb_build_object('name', public.hr_character_name(m.user_id, m.slot), 'n', (v_p.paid->>(m.user_id || ':' || m.slot))::int) order by m.seat), '[]'::jsonb)
-        into v_paid from public.hunt_party_members m where m.party_id = v_pid and v_p.paid ? (m.user_id || ':' || m.slot);
+      select coalesce(jsonb_agg(jsonb_build_object('name', public.hr_character_name(m.user_id, m.slot), 'n', x.n) order by m.seat), '[]'::jsonb) into v_paid
+        from public.hunt_party_members m join public.party_guide_shares x on x.party_id = m.party_id and x.user_id = m.user_id and x.slot = m.slot where m.party_id = v_pid;
     end if;
   end if;
   v_n := coalesce(v_n, 0);
@@ -387,7 +407,7 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 declare
   c_verb constant text := 'party_guide';
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_pid uuid; v_p public.hunt_parties%rowtype; v_st public.player_state%rowtype; v_q jsonb; v_fee bigint;
-  v_key text; v_a jsonb; v_m record;
+  v_a jsonb; v_m record;
 begin
   -- PARTY-GUIDE (1364-party-guide.sql §5): ONE SHARE of the party's guide, paid by hero p_slot's account. Contract: this file's header.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
@@ -429,14 +449,15 @@ begin
   if v_fee is null or v_fee < 1 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
   if v_fee is distinct from p_fee then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee, 'quote', v_q)); end if;
-  v_key := v_uid || ':' || p_slot;
   begin
     if v_q->>'state' = 'waiting' then
-      update public.party_guides g set shares = g.shares + 1, paid = g.paid || jsonb_build_object(v_key, coalesce((g.paid->>v_key)::int, 0) + 1) where g.party_id = v_pid;
+      update public.party_guides g set shares = g.shares + 1 where g.party_id = v_pid;
     else
-      insert into public.party_guides as g (party_id, guide, shares, paid, hired_at, started_at) values (v_pid, p_guide, 1, jsonb_build_object(v_key, 1), now(), null)
-        on conflict (party_id) do update set guide = excluded.guide, shares = 1, paid = excluded.paid, hired_at = excluded.hired_at, started_at = null;
+      insert into public.party_guides as g (party_id, guide, shares, hired_at, started_at) values (v_pid, p_guide, 1, now(), null)
+        on conflict (party_id) do update set guide = excluded.guide, shares = 1, hired_at = excluded.hired_at, started_at = null;
+      delete from public.party_guide_shares where party_id = v_pid;
     end if;
+    insert into public.party_guide_shares as x (party_id, user_id, slot, n) values (v_pid, v_uid, p_slot, 1) on conflict (party_id, user_id, slot) do update set n = x.n + 1;
     v_a := public.hr_apply(v_uid, p_slot, v_st.version, p_idem, jsonb_build_object(
              'gold', -v_fee,
              'journal', jsonb_build_object('kind', 'shop', 'intent', v_verb,
@@ -581,7 +602,7 @@ begin
   if exists (select 1 from unnest(array['anon', 'service_role']) g(r), unnest(array['public.hr_guide_quote(integer)', 'public.hr_guide_hire(integer,text,bigint,uuid)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
      or exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_guide_quote_of(uuid,integer)', 'public.hr_hunt_xp_windows(uuid,uuid,text,timestamp with time zone,timestamp with time zone)', 'public.hr_hunt_instance_read(uuid,integer)', 'public.hr_trait_drops_of(uuid,integer)']) f(s)
                  where has_function_privilege(g.r, f.s, 'execute'))
-     or has_table_privilege('authenticated', 'public.party_guides', 'select') or has_table_privilege('authenticated', 'public.hunt_guides', 'select') then
+     or has_table_privilege('authenticated', 'public.party_guides', 'select') or has_table_privilege('authenticated', 'public.hunt_guides', 'select') or has_table_privilege('authenticated', 'public.party_guide_shares', 'select') then
     raise exception 'VERIFY(d): a verb, a helper or a table is reachable by the wrong role'; end if;
   if (select count(*) from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_guide_quote', 'hr_guide_hire')) <> 2 then
     raise exception 'VERIFY(d): the client surface does not name both verbs'; end if;

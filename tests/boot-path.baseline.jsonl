@@ -327,3 +327,4 @@
 {"id":"f6e2e751","on":"2026-12-20","move":{"town":{"gzipBytes":487}},"why":"lane/dummy-faster: how long a purse lasts at the yard (the hour count, the time left, four words, the yard's own Needs you row), about 0.4 KB"}
 {"id":"f439b61f","on":"2026-12-20","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":1265}},"why":"the away card in sentences: a row a hero, what to do next, the Carry on lines (lane/away-plain)"}
 {"id":"d8ef7424","on":"2026-12-20","move":{"town":{"gzipBytes":110}},"why":"the away card says the yard's price and the purse, and the yard's own Needs you row (lane/away-plain)"}
+{"id":"5a558d4c","on":"2026-12-20","move":{"sign-in":{"gzipBytes":92},"town":{"gzipBytes":925}},"why":"the Trait reroll and the party guide (lane/trait-reroll): their refusal lines, the Reroll button and the two doors; both panels load on need"}

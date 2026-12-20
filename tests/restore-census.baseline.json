@@ -751,6 +751,7 @@
   "market_listings",
   "market_piece_listings",
   "party",
+  "party_guide_shares",
   "party_guides",
   "party_hunt_roster_log",
   "party_member",
@@ -1252,7 +1253,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 284,
+   "replay": 291,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2805,11 +2806,17 @@
    "wiped_at_cutover": false,
    "note": "M8 S1 (2026-09-23), ships EMPTY. The party roster object: leader, size cap, created_at, dissolved_at, version. Written ONLY by the hr_party_* verbs; no client write policy and no client write grant. ⚠ RE-CLASSIFIED BY M8 S2 (2026-09-23), AS S1'S OWN NOTE REQUIRED: S1 recorded this as player-scoped but not player VALUE because a party held no gold, no items, no XP and no rank, and named S2 as the batch that would have to revisit it. S2 lands party_hunt, party_tick_lease and hr_party_tick_settle, so a party row is now what a live hunt hangs off and what the settle takes its lock on — it GATES a paid window for up to four characters. It is therefore on player_value_tables from this batch and its class may not be anything but restore_only. The rebuild cost is unchanged and bounded (see party_hunt): no credited time is lost, because every member's own player_state.accrued_to is kept equal to the party watermark by invariant 8."
   },
+  "party_guide_shares": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (1364-party-guide.sql): the shares each hero paid of its party's guide, for the names the party reads. Written only by hr_guide_hire; no client grant. A rebuild returning it EMPTY forgets who paid, never the guide."
+  },
   "party_guides": {
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (1364-party-guide.sql): the guide a party hired for its next hunt, its shares and who paid for each. Written only by hr_guide_hire and the hunt's start; no client grant. A rebuild returning it EMPTY loses shares paid for and not yet used."
+   "note": "PLAYER VALUE (1364-party-guide.sql): the guide a party hired for its next hunt, and its shares (who paid is party_guide_shares). Written only by hr_guide_hire and the hunt's start; no client grant. A rebuild returning it EMPTY loses shares paid for and not yet used."
   },
   "party_hunt": {
    "class": "restore_only",

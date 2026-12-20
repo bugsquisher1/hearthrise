@@ -38,7 +38,7 @@ import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
 import { whyFacts, slotWhy, setupNote } from '../slot-waits.js';
 import { glyphSvg } from '../launcher.js';
-import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLine, pickHint } from '../action-table.js';
+import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLine, kindLine, pickHint } from '../action-table.js';
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
 import { whole, sepHtml } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -104,8 +104,11 @@ export function renderConfigureAction(ctx) {
     + '<div class="ca-pick">'
     + '<div class="ca-well"><div class="ca-pinned" aria-hidden="true"></div><div class="ca-runs" role="listbox" aria-label="' + t('hunting.choose_what_this_slot_does') + '"></div>' + tool('all', '', ' ca-all') + '<p class="ca-empty"></p></div>'
     + '<div class="ca-detail" aria-live="polite">'
-    + '<p class="ca-d-none"></p><div class="ca-d-head"><span class="ca-d-icon"></span><b class="ca-d-name"></b></div>'
-    + '<p class="ca-vs"></p><ul class="ca-cmp"></ul><p class="ca-waste"></p>'
+    /* (Tyler 2026-12-20, "this is confusing"): a head with the icon, the name and where it comes from; its two numbers big; the pick against it
+       in words under its own head; the waste as a callout */
+    + '<p class="ca-d-none"></p><div class="ca-d-head"><span class="ca-d-icon"></span><span class="ca-d-title"><b class="ca-d-name"></b><small class="ca-d-kind"></small></span></div>'
+    + '<dl class="ca-d-stats"><div class="ca-d-stat is-amount"><dt></dt><dd></dd></div><div class="ca-d-stat is-cost"><dt></dt><dd></dd></div></dl>'
+    + '<div class="ca-d-cmp"><p class="ca-vs"></p><ul class="ca-cmp"></ul></div><p class="ca-waste" role="note"></p>'
     + '<p class="ca-src"></p><p class="ca-eff"></p><p class="ca-req"></p><p class="ca-d-warn"></p>'
     + runesHtml()
     + '<div class="ca-move-phone">' + tool('up', t('bar.move_up')) + tool('down', t('bar.move_down')) + '</div>'
@@ -306,10 +309,20 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const ik = shown ? keyOf(shown.action) : '';
   if (icon.getAttribute('data-for') !== ik) { icon.innerHTML = shown ? actionIconHtml(ctx.glyphs, shown.action) : ''; attr(icon, 'data-for', ik); }
   text(root.querySelector('.ca-d-name'), shown ? shown.name : '');
+  text(root.querySelector('.ca-d-kind'), kindLine(shown));
+  /* a food or drink's two numbers: what it heals or restores, and what a use costs (own stock is free) */
+  const fd = !!shown && (shown.kind === 'food' || shown.kind === 'drink') && shown.amount !== null;
+  cls(root.querySelector('.ca-d-stats'), 'is-on', fd);
+  cls(root.querySelector('.ca-d-stats'), 'is-mana', fd && shown.kind === 'drink');
+  text(root.querySelector('.ca-d-stat.is-amount dt'), fd ? t(shown.kind === 'food' ? 'bar.stat_heals' : 'bar.stat_restores') : '');
+  text(root.querySelector('.ca-d-stat.is-amount dd'), fd ? String(shown.amount) : '');
+  text(root.querySelector('.ca-d-stat.is-cost dt'), fd ? t('bar.stat_cost') : '');
+  text(root.querySelector('.ca-d-stat.is-cost dd'), fd ? (shown.store ? (shown.price !== null ? t('bar.stat_gp', { n: shown.price }) : '—') : t('bar.stat_cost_own')) : '');
   /* an empty slot's pane says what fills it (UI audit 2026-11-18: a blank third of the window) */
   text(root.querySelector('.ca-d-none'), shown ? '' : pickHint(tab));
   const cmp = hover && picked && hover !== picked ? compareLines(hover, picked) : [];
-  text(root.querySelector('.ca-vs'), cmp.length ? t('hunting.vs', { name: picked.name }) : '');
+  text(root.querySelector('.ca-vs'), cmp.length ? t('bar.vs_picked', { name: picked.name }) : '');
+  cls(root.querySelector('.ca-d-cmp'), 'is-on', cmp.length > 0);
   rows(root.querySelector('.ca-cmp'), cmp, { key: (x) => x, build: () => element(ctx.doc, '<li></li>'), patch: (li, x) => text(li, x) });
   const max = shown && shown.kind === 'drink' ? vitalsOf(cs).manaMax : vitalsOf(cs).hpMax;
   text(root.querySelector('.ca-waste'), shown ? wasteLine(shown, threshold(d, shown.kind), max) : '');
@@ -317,7 +330,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
      The pick is the draft's own action (its rune supply); another rune spell's row is what a pick starts with (startSupply). */
   const named = shown && picked && keyOf(shown.action) === keyOf(picked.action) ? d.action : shown ? startSupply(shown.action, set.store) : null;
   const f = named ? factsOf(named, facts) : null;
-  text(root.querySelector('.ca-src'), f && f.cost ? f.cost : '');
+  /* a food or drink's cost stands in its numbers above; a spell's or an ammo's cost line stays */
+  text(root.querySelector('.ca-src'), f && f.cost && !fd ? f.cost : '');
   /* its target, a label, on a line of its own above what it does ("Hits the target Deals 6–10 damage." ran them together) */
   text(root.querySelector('.ca-eff'), f && named.type === 'ability' ? [f.type].concat(f.effect).filter(Boolean).join('\n') : effectLine(shown));
   /* The spell card's requirement, the level it unlocks at (an area ability's `unlock`), and an alone spell's callout beside it

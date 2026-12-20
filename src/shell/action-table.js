@@ -12,7 +12,9 @@
 //                         cheapest per point, unpriced last, ties the bigger first
 //   sentenceOf(action)    the slot read as words ("Eat", "Cast", "Shoot with")
 //   compareLines(a, b)    the hovered row against the picked one, in signed words
-//   wasteLine(row, …)     "At 45% you’re only missing 121 HP, so 167 of its 288 goes to waste."
+//   wasteLine(row, …)     "This slot eats at 60% health, when you're missing 162 HP. 54 of its 216 goes to waste each time."
+//   effectLine(row)       "108 HP right away and 108 more over 6 s. Food and drink share a 2 s wait."
+//   kindLine(row)         "Food from the store, bought as you eat it" / "Your own food, 12 carried"
 // No DOM, no clock, no state. Nothing here gates or spends anything.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES } from '../data/abilities.js';
@@ -31,7 +33,6 @@ import { dec } from '../data/lang.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
-const fixed = (n) => dec((Math.round(n * 100) / 100).toFixed(2));
 
 /** The column headers of a run (the sort column says "cheapest first"). */
 const cols = (...ids) => Object.freeze(ids.map((id) => (Array.isArray(id) ? t(id[0], id[1]) : id ? t(id) : '')));
@@ -153,7 +154,8 @@ export function cellsOf(r) {
   if (r.kind === 'spells') return [String(r.amount), r.cooldown, r.rune];
   /* (its cell 1 is empty and hidden, hunt.css .is-ammo: the price stands once, under "g per shot", the sorted column) */
   if (r.kind === 'ammo') return [r.amount ? '+' + r.amount : '—', '', dash(r.price), carry];
-  return [dash(r.amount), dash(r.price), r.per === null ? '—' : fixed(r.per), carry];
+  /* the gold a use costs for 100 points, a whole number (Tyler 2026-12-20: "0.07 g per HP" was confusing) */
+  return [dash(r.amount), dash(r.price), r.per === null ? '—' : String(Math.round(r.per * 100)), carry];
 }
 
 /** The slot's verb and object, as the sentence starts: { verb, item, note }. */
@@ -171,20 +173,24 @@ export function sentenceOf(action) {
   return { verb: c && c.kind === 'drink' ? t('bar.verb_drink') : t('bar.verb_eat'), item: itemName(action.id), note: '' };
 }
 
-/** The hovered row against the picked one, one fact a line, signed ([] when there is nothing to compare). */
+/** The hovered row against the picked one, one fact a line, in words ([] when there is nothing to compare). */
 export function compareLines(row, picked) {
   if (!row || !picked || row === picked || row.kind !== picked.kind || !['food', 'drink'].includes(row.kind)) return [];
   const food = row.kind === 'food';
-  const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
+  const by = (d, more, less, same, extra) => t(d > 0 ? more : d < 0 ? less : same, Object.assign({ n: Math.abs(d) }, extra));
   const out = [];
-  if (row.amount !== null && picked.amount !== null) out.push(t(food ? 'bar.cmp_hp_use' : 'bar.cmp_mana_use', { diff: sign(row.amount - picked.amount) }));
-  if (row.price !== null && picked.price !== null) out.push(t('bar.cmp_gold_use', { diff: sign(row.price - picked.price) }));
-  if (row.per !== null && picked.per !== null && picked.per > 0) out.push(t(food ? 'bar.cmp_gold_per_hp' : 'bar.cmp_gold_per_mana', { ratio: Math.round((row.per / picked.per) * 10) / 10 }));
+  if (row.amount !== null && picked.amount !== null) out.push(food ? by(row.amount - picked.amount, 'bar.cmp_heals_more', 'bar.cmp_heals_less', 'bar.cmp_same_heal')
+    : by(row.amount - picked.amount, 'bar.cmp_mana_more', 'bar.cmp_mana_less', 'bar.cmp_same_mana'));
+  if (row.price !== null && picked.price !== null) out.push(by(row.price - picked.price, 'bar.cmp_gold_more', 'bar.cmp_gold_less', 'bar.cmp_same_gold'));
+  if (row.per !== null && picked.per !== null && picked.per > 0) {
+    const ratio = Math.round((row.per / picked.per) * 10) / 10;
+    if (ratio !== 1) out.push(t(food ? 'bar.cmp_per_more' : 'bar.cmp_per_more_mana', { ratio: dec(ratio) }));
+  }
   return out;
 }
 
 /**
- * The honest cost of a big heal: "At 45% you’re only missing 121 HP, so 167 of its 288 goes to waste."
+ * The honest cost of a big heal: "This slot eats at 60% health, when you're missing 162 HP. 54 of its 216 goes to waste each time."
  * `pct` is the slot's own "at or below N%" (its first HP / mana test), `max` the server's max pool.
  */
 export function wasteLine(row, pct, max) {
@@ -194,9 +200,17 @@ export function wasteLine(row, pct, max) {
   return lost > 0 ? t(row.kind === 'food' ? 'bar.waste_hp' : 'bar.waste_mana', { pct, missing, lost, amount: row.amount }) : '';
 }
 
-/** Food and drink's shared rule, in words. */
+/** Food and drink's shared rule, in this row's own numbers: what lands at once, what comes after, and the shared wait. */
 export function effectLine(row) {
-  return row && ['food', 'drink'].includes(row.kind)
-    ? t(row.kind === 'food' ? 'bar.effect_food' : 'bar.effect_drink', { secs: secs(CONSUMABLE_RULES.overTimeMs), lane: secs(CONSUMABLE_RULES.laneMs) })
-    : '';
+  if (!row || !['food', 'drink'].includes(row.kind)) return '';
+  const now = row.amount > 0 ? Math.round((row.amount * CONSUMABLE_RULES.instantPct) / 100) : null;
+  return now === null ? '' : t(row.kind === 'food' ? 'bar.effect_food' : 'bar.effect_drink',
+    { now, later: row.amount - now, secs: secs(CONSUMABLE_RULES.overTimeMs), lane: secs(CONSUMABLE_RULES.laneMs) });
+}
+
+/** The detail pane's line under a food or drink's name: where it comes from ("Food from the store, bought as you eat it", "Your own food, 12 carried"). */
+export function kindLine(row) {
+  if (!row || !['food', 'drink'].includes(row.kind)) return '';
+  if (row.store) return t('bar.kind_store_' + row.kind);
+  return Number.isInteger(row.carry) && row.carry > 0 ? t('bar.kind_own_' + row.kind, { n: row.carry }) : t('bar.kind_own_none_' + row.kind);
 }

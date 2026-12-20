@@ -584,15 +584,30 @@ select.ca-token { field-sizing: content; }
 .ca-empty:empty, .ca-all[hidden] { display: none; }
 .ca-all { margin: 8px; }
 /* The detail: the hovered row against the pick, one fact a line; no boxes. */
-.ca-detail { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
+.ca-detail { min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
 .ca-detail p { margin: 0; }
-.ca-d-head { display: flex; align-items: center; gap: 8px; }
+.ca-d-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.ca-d-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--bg-0); box-shadow: var(--hw-well); }
 .ca-d-icon:empty { display: none; }
-.ca-d-name { font-size: var(--t-lead); color: var(--ink); }
-.ca-vs { font-size: var(--t-micro); color: var(--ink-3); }
-.ca-cmp { margin: 0; padding: 0; list-style: none; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-.ca-cmp li:last-child { font-weight: 700; }
-.ca-waste { color: var(--gold-2); }
+.ca-d-title { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ca-d-name { font-family: var(--f-display); font-size: var(--t-small); font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+.ca-d-kind { font-size: var(--t-micro); color: var(--ink-3); }
+.ca-d-kind:empty { display: none; }
+/* a food or drink's two numbers, big, side by side in a sunk strip */
+.ca-d-stats { display: none; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; background: var(--line-soft); }
+.ca-d-stats.is-on { display: grid; }
+.ca-d-stat { padding: 6px 10px; background: var(--surf-sunken); }
+.ca-d-stat dt { font-family: var(--f-label); font-size: var(--t-micro); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+.ca-d-stat dd { margin: 0; font-family: var(--f-display); font-size: var(--t-h2); line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.ca-d-stat.is-amount dd { color: var(--hud-hp-ink); }
+.ca-d-stats.is-mana .ca-d-stat.is-amount dd { color: var(--hud-mana-ink); }
+/* the pick against the hovered row, under its own small head */
+.ca-d-cmp { display: none; }
+.ca-d-cmp.is-on { display: block; }
+.ca-vs { font-family: var(--f-label); font-size: var(--t-micro); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
+.ca-cmp { margin: 2px 0 0; padding: 0; list-style: none; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+/* the waste: a callout, its bar in gold */
+.ca-waste { padding: 6px 10px; border-left: 3px solid var(--gold-2); background: var(--gold-bg); color: var(--ink); }
 .ca-src { padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .ca-eff, .ca-req { font-size: var(--t-micro); color: var(--ink-3); }
 .ca-eff, .ca-req { white-space: pre-line; }

@@ -296,7 +296,7 @@ export async function rules(base) {
     for (const id of run) read.add(id);   // (the run is over minutes before the count is: 4 against 5 to 9, measured)
     const doneF = at(400, { tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] } });
     const owes = T.cardFor(T.currentCard(doneF), doneF);
-    if (!owes || owes.id !== 'tamsin_owes' || !/Keep hunting\. This hunt ends by itself at Level 5/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
+    if (!owes || owes.id !== 'tamsin_owes' || !/^Keep hunting\. This hunt ends by itself at Level 5, and Tamsin pays you in town\.$/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
       fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
     /* home at Level 5: the recruits card explains itself in town, once the junk is sold */
     const town = { charLevel: 5, levelXp: 3000, huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],

@@ -1469,7 +1469,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         return out;
       });
       if (!press.working[0] || press.working[1] !== 'Creating hero…' || !press.oneAsk || press.lost[0] || press.lost[1] !== 'Play' || !press.sameKey
-        || !press.entering[0] || press.entering[1] !== 'Starting…' || press.entering[2] !== 1 || !press.noAsk || press.stuck[0] || !/Hero created/.test(press.stuck[1]) || !press.again) fails.push('B-9 the Enter town press: ' + JSON.stringify(press));
+        || !press.entering[0] || press.entering[1] !== 'Starting…' || press.entering[2] !== 1 || !press.noAsk || press.stuck[0] || !/Your hero is created\. Press Play again\./.test(press.stuck[1]) || !press.again) fails.push('B-9 the Enter town press: ' + JSON.stringify(press));
       /* Sign-up sent: the fields stand aside for the message and the way back (phone panel 2026-11-01: Back half off a 390 px screen). */
       const sent = await page.evaluate(async () => {
         const { renderAuthScreen } = await import(location.origin + '/src/app/sign-in.js');
@@ -1774,7 +1774,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); document.execCommand = () => false; getSelection().removeAllRanges(); });
         await page.click(COPY);
         await wait(page, (q) => /blocked/.test(document.querySelector(q + ' .auth-message').textContent), NOTICE, 3000);
-        if (!/blocked/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
+        if (!/Couldn.t copy it/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
         if ((await page.evaluate(() => String(getSelection()))) !== UID) fails.push('B-7 a refused copy did not leave the id selected');
 
         /* Check again: off while it asks, a no says why, no answer says so. */

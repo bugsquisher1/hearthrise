@@ -78,7 +78,7 @@ export const WIDGETS = {
   who_holds_the_pack_leader_picks: 'Quem segura o bando, o líder escolhe',
   lv: 'Nv {level}',
   away: 'Ausente',
-  away_seat_kept_min: 'Em ausência, lugar guardado por {x} min',
+  away_seat_kept_min: 'Em ausência, lugar mantido por {x} min',
   stamina_min: 'Vigor: {x} min',
   eating: 'Comendo',
   drinking: 'Bebendo',

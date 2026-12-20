@@ -71,7 +71,7 @@ export const WIDGETS_TEXT = Object.freeze({
   no_weapon: 'No weapon',
   lv: 'Lv {level}',
   away: 'Away',
-  away_seat_kept_min: 'Away, place held for {x} min',
+  away_seat_kept_min: 'Away, spot held {x} min',
   stamina_min: 'Stamina {x} min',
   eating: 'Eating',
   drinking: 'Drinking',

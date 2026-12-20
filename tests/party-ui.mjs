@@ -546,7 +546,7 @@ async function pureRules(M, base) {
     };
     const got = [await press('alert-x', 0), await press('alert-do', 2)];
     const want = ['4 |  | ', '4 | character:titles | '];
-    if (M.PT.t('heroes.title_ready_heroes', { count: 4 }) !== 'New titles for 4 heroes · Claim in Character → Titles') return 'the merged line reads ' + M.PT.t('heroes.title_ready_heroes', { count: 4 });
+    if (M.PT.t('heroes.title_ready_heroes', { count: 4 }) !== '4 heroes earned new titles.') return 'the merged line reads ' + M.PT.t('heroes.title_ready_heroes', { count: 4 });
     return JSON.stringify(got) === JSON.stringify(want) || 'the merged title line did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
@@ -900,11 +900,11 @@ async function pureRules(M, base) {
     const cs = { read: (k) => (k === 'party' ? sec : k === 'now' ? new Date(at).toISOString() : undefined), serverNow: () => clock, now: () => mono, receivedAt: 0,
       load: async () => { loads++; return true; } };
     const said = () => M.PP.stateWords(M.PP.rosterOf(cs).members.find((m) => m.seat === 1));
-    if (said() !== 'Away, seat kept 3 min') return 'at the answer the seat reads ' + said();
+    if (said() !== 'Away, spot held 3 min') return 'at the answer the seat reads ' + said();
     clock = at + 61000;
-    if (said() !== 'Away, seat kept 2 min') return 'a minute on, the keep still reads ' + said() + ' (frozen)';
+    if (said() !== 'Away, spot held 2 min') return 'a minute on, the keep still reads ' + said() + ' (frozen)';
     clock = at + 10 * 60000;
-    if (said() !== 'Away, seat kept 1 min' || M.PS.partyMembershipOf(cs).seats[1].seatMs !== 0) return 'past its keep the seat reads ' + said() + ', ' + M.PS.partyMembershipOf(cs).seats[1].seatMs;
+    if (said() !== 'Away, spot held 1 min' || M.PS.partyMembershipOf(cs).seats[1].seatMs !== 0) return 'past its keep the seat reads ' + said() + ', ' + M.PS.partyMembershipOf(cs).seats[1].seatMs;
     /* no server clock yet: the answer's own figure, never a guess */
     const bare = Object.assign({}, cs, { serverNow: () => null });
     if (M.PS.partyMembershipOf(bare).seats[1].seatMs !== 150000) return 'with no server clock the keep reads ' + M.PS.partyMembershipOf(bare).seats[1].seatMs;
@@ -955,7 +955,7 @@ async function pureRules(M, base) {
     if (!mira || !mira.away || mira.seatMs !== 420000 || mira.level !== 4) return 'the away seat lost its clock: ' + JSON.stringify(mira);
     /* the row's words: an away seat says so with its clock, a seat in town says In town */
     const words = r.members.map((m) => M.PP.stateWords(m));
-    if (words[0] !== 'In town' || words[1] !== 'Away, seat kept 7 min') return 'the town roster reads ' + JSON.stringify(words);
+    if (words[0] !== 'In town' || words[1] !== 'Away, spot held 7 min') return 'the town roster reads ' + JSON.stringify(words);
     const hunt = { id: P, hunt: 'mill_cellar', max: 3, open: true, self: 7, leader: 7, self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, unit: 7, hunting: true, name: 'Tyler', level: 5, weapon: 'sword', hp: 120, hp_max: 190, mana: 30, mana_max: 140, dps: 12.5, dealt: 900 },
                 { seat: 2, unit: null, hunting: false, name: 'Mira', level: 4, weapon: 'bow', hp: 150, hp_max: 150, away: false }] };
@@ -1197,7 +1197,7 @@ async function pureRules(M, base) {
     };
     const got = [board(false), board(true), board(null)];
     if (JSON.stringify(got) !== JSON.stringify(['|Offline', '|', '|'])) return 'the board reads offline, online, no friends list as ' + JSON.stringify(got);
-    return M.PP.seatWords({ away: true, seatMs: 60000 }, true) === 'Away, seat kept 1 min' || 'an away seat reads ' + M.PP.seatWords({ away: true, seatMs: 60000 }, true);
+    return M.PP.seatWords({ away: true, seatMs: 60000 }, true) === 'Away, spot held 1 min' || 'an away seat reads ' + M.PP.seatWords({ away: true, seatMs: 60000 }, true);
   });
 
   /* UI-LEAVE-ASK (friends playthrough 2026-12-13 F9: "Leave party" was one press with no question, as Disband and Remove are not): the first press
@@ -1434,7 +1434,7 @@ async function pureRules(M, base) {
     if (none !== true) return none;
     andySeed(M, engine, { runs: 0, frem: 500 });
     return want(panelShown(M, dom, ctx), 'Eddie:Holds every lap|Hank:|Apollo:|Fremulon:Too weak to hold', 'Eddie',
-      'Strongest tank holds every lap, under 90% max health skipped', 'the next hunt, a weak second tank');
+      'The strongest tank holds every lap. A tank under 90% of max health is skipped.', 'the next hunt, a weak second tank');
   });
 
   /* PR-6 WHO HOLDS THE PACK, THE LEADER'S CHOICE (Tyler 2026-10-22): with two or more tanks the LEADER sees
@@ -2657,7 +2657,7 @@ async function pageRules(overrides, shots) {
       const seat = await page.evaluate(() => {
         const panel = document.querySelector('.hp-party'), pr = panel.getBoundingClientRect();
         /* the fullest row a leader sees: the longest role, a state, and Remove */
-        for (const m of panel.querySelectorAll('.hp-m')) { m.querySelector('.hp-role').textContent = 'Melee (shield)'; m.querySelector('.hp-state').textContent = 'Away, seat kept 7 min'; m.querySelector('.hp-kick').hidden = false; }
+        for (const m of panel.querySelectorAll('.hp-m')) { m.querySelector('.hp-role').textContent = 'Melee (shield)'; m.querySelector('.hp-state').textContent = 'Away, spot held 7 min'; m.querySelector('.hp-kick').hidden = false; }
         return Array.from(panel.querySelectorAll('.hp-m')).flatMap((m) => ['.hp-name', '.hp-role', '.hp-state', '.hp-kick'].map((q) => {
           const e = m.querySelector(q); if (!e || !e.getClientRects().length) return null;
           const r = e.getBoundingClientRect();
@@ -2669,7 +2669,7 @@ async function pageRules(overrides, shots) {
          with nothing said, and with the press's answer up, the panel's height is the same */
       const tall = await page.evaluate(() => {
         const panel = document.querySelector('.hp-party'), msg = panel.querySelector('.hp-msg'), all = (w) => { for (const e of panel.querySelectorAll('.hp-state')) e.textContent = w; return panel.getBoundingClientRect().height; };
-        const was = msg.textContent, out = { quiet: all(''), targeted: all('Targeted'), long: all('Away, seat kept 7 min · Offline') };
+        const was = msg.textContent, out = { quiet: all(''), targeted: all('Targeted'), long: all('Away, spot held 7 min · Offline') };
         msg.textContent = 'Leave the party?'; out.said = all(''); msg.textContent = was;
         return out;
       });

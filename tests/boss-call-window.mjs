@@ -350,7 +350,7 @@ async function checks(overrides) {
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
       await page.waitForTimeout(500);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
-      if (!/not charged/.test(msg)) fails.push('BW-3 the answer reads ' + JSON.stringify(msg));
+      if (!/You weren't charged\./.test(msg)) fails.push('BW-3 the answer reads ' + JSON.stringify(msg));
       if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 60 gp.') fails.push('BW-3 the page still reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       await press(page, '[data-hs-act="call-warn"]', 'BW-3');
       await press(page, '[data-hs-act="call-go"]', 'BW-3');

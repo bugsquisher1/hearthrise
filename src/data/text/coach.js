@@ -35,9 +35,9 @@ export const COACH_TEXT = Object.freeze({
   tower_title: 'The Burning Tower',
   tower: 'Open the Town menu, pick Burning Tower and press Enter.',
   tamsin_owes_title: 'Rats done',
-  tamsin_owes: 'That\'s all {count} {label}. Press Leave hunt, then collect your pay from Tamsin in town.',
+  tamsin_owes: 'That\'s all {count} {label}. Press Leave hunt. Tamsin pays you in town.',
   /* ...on a ground that ends by itself ({end}: its Level): stay, nothing to press (Tyler 2026-12-19, one trip) */
-  tamsin_stay: 'That\'s all {count} {label}. Keep hunting. This hunt ends by itself at Level {end}, and Tamsin pays you in town.',
+  tamsin_stay: 'Keep hunting. This hunt ends by itself at Level {end}, and Tamsin pays you in town.',
   /* THE MILL CELLAR'S LESSONS (Tyler 2026-12-19; hunt-tutorial.js CELLAR_LESSONS). Lessons, as the Sewer's: two short sentences at most, each
      stated from the bar the server shows. {slot} "slot 1", {item} the food or drink on it, {pct} its rule's percent, {hp} what one heals,
      {skill} a skill on the bar and {mana} what one use spends, {end} the Level the Cellar ends at. */
@@ -93,7 +93,7 @@ export const COACH_TEXT = Object.freeze({
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
   keep_hunting: 'This hunt ends by itself at Level {end}. Then you\'re ready for {next}.',
-  brook: 'This hunt ends by itself at Level {level}. Then recruit your party, or go on alone to {next}.',
+  brook: 'This hunt ends by itself at Level {level}. Then recruit your party, or go on alone.',
   /* Tamsin's wolves */
   tamsins_task: 'Open Tamsin\'s tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
@@ -114,7 +114,7 @@ export const COACH_TEXT = Object.freeze({
   talent_point_in: 'Press Talents, then choose how your points are spent.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'The longer you hunt, the deeper your hero goes. Deeper means tougher monsters and more XP, gold and loot.',
+  depth: 'Your hero goes deeper as it hunts. Deeper monsters are tougher and give more.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Fell back',
   fell_back: 'Your party backed off one Depth to stay alive. Your Risk decides when it does that.',
@@ -249,7 +249,7 @@ export const COACH_TEXT = Object.freeze({
   sewer_target: 'Your hero hits whatever {tank} is fighting. Change it under Target.',
   sewer_target_any: 'Target sets which monster your hero hits first. Follow hits whatever the tank is fighting.',
   sewer_distance_title: 'Distance',
-  sewer_distance: 'Distance sets how far a hero stands from its target. Ranged heroes stand back so the tank takes the hits.',
+  sewer_distance: 'Distance sets how far a hero stands from its target. Keep ranged heroes back.',
   sewer_bar_title: 'Your action bar',
   sewer_bar: 'Your hero uses the first slot whose rule is met. Press a slot to change its rule.',
   sewer_bars_title: 'Every hero has a bar',
@@ -264,7 +264,7 @@ export const COACH_TEXT = Object.freeze({
   /* TOWN WORK, FOUND IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: nobody found Work in 85 minutes). Twenty minutes into the
      first Sewer hunt one hero comes home to cook while the rest hunt on; the cooked food goes back down with it. */
   sewer_work_title: 'Send one to cook',
-  sewer_work: 'Press Leave hunt on one hero. The rest of your party hunts on.',
+  sewer_work: 'Press Leave hunt on one hero. The rest hunt on.',
   next_sewer_work: 'Cook food in town',
   cook_food_title: 'Cook food',
   cook_food: 'Open Work, go to Jobs and start Cook Shrimp. Your own food saves you gold.',

@@ -1,0 +1,252 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Hunting HUD</title>
+<link rel="stylesheet" href="ds.css">
+<script src="../../../src/data/glyphs.js"></script>
+<style>
+.world { background-image: url('img/bg-hunt.png'); }
+/* PARTY: top left, bare rows on one plate */
+.party { left: 14px; top: 14px; width: 262px; padding: 8px 10px 6px; }
+.mem { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; row-gap: 3px; padding: 6px 0; }
+.mem + .mem { border-top: 1px solid var(--line-soft); }
+.mem .face { grid-row: span 3; }
+.mem .nm { display: flex; align-items: baseline; gap: 6px; font-weight: 700; font-size: var(--t-small); }
+.mem .nm .lv { margin-left: auto; color: var(--ink-3); font-weight: 500; font-size: var(--t-micro); }
+.mem .nm i[data-g] { width: 14px; height: 14px; color: var(--ink-3); align-self: center; }
+.mem .bar.hp { height: 16px; } .mem .bar.hp > b { line-height: 16px; font-size: 13px; }
+.mem .stat { display: flex; gap: 10px; font-size: var(--t-micro); color: var(--ink-3); }
+.mem .stat b { color: var(--ink-2); }
+.mem.tgt .nm::after { content: ''; }
+.elsewhere { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line-soft); display: flex; gap: 8px; align-items: center; }
+.elsewhere .face { width: 32px; height: 32px; background-size: 128px 128px; background-position: -48px -42px; }
+.elsewhere .lbl { font-size: var(--t-micro); color: var(--ink-3); line-height: 1.2; }
+.badge { position: relative; }
+.badge i[data-g] { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; padding: 2px; background: var(--bg-0); color: var(--ink-2); border-radius: 50%; box-shadow: 0 0 0 1px var(--iron-2); }
+
+/* PLACE BANNER: bare on the scrim */
+.place { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); text-align: center; }
+.place .t-place { font-size: 24px; display: flex; align-items: center; gap: 12px; justify-content: center; }
+.place .t-place img { width: 14px; height: 14px; }
+.place .meta { margin-top: 4px; display: flex; gap: 10px; justify-content: center; align-items: center; color: var(--ink-2); font-size: var(--t-micro); }
+.place .meta .chip { height: 22px; }
+.place .tally { margin-top: 6px; display: flex; gap: 8px; justify-content: center; align-items: center; font-size: var(--t-micro); color: var(--ink-3); }
+.leave { position: absolute; right: -150px; top: 4px; }
+
+/* MINIMAP + TRACKER: top right */
+.purse .num { font-size: var(--t-lead); }
+.mini { right: 14px; top: 48px; width: 236px; height: 164px; padding: 0; overflow: hidden; }
+.mini .map { position: absolute; inset: 0; background: #0a090b; }
+.mini .room { position: absolute; left: 22px; top: 22px; width: 150px; height: 100px; background: #3a3631; box-shadow: inset 0 0 0 2px #1d1a18; }
+.mini .wall { position: absolute; left: 22px; top: 22px; width: 150px; height: 8px; background: #5a4a3a; }
+.mini .dot { position: absolute; width: 6px; height: 6px; }
+.mini .dot.foe { background: var(--hp-2); } .mini .dot.me { background: var(--gold-2); width: 8px; height: 8px; box-shadow: 0 0 0 2px #000; } .mini .dot.ally { background: var(--gain); }
+.mini .light { position: absolute; width: 4px; height: 4px; background: #f2a03a; }
+.mini .floor { position: absolute; right: 8px; top: 8px; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); color: var(--ink-2); }
+.mini .zoom { position: absolute; right: 6px; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
+.mini .zoom span { width: 22px; height: 22px; display: grid; place-items: center; color: var(--ink-2); background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--iron-2); font-weight: 700; }
+.track { right: 14px; top: 222px; width: 236px; padding: 10px 12px 10px; }
+.track .hero-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+.track .hero-nums .t-hero { font-size: 24px; }
+.track .rows { padding-top: 6px; }
+.track .r { display: flex; justify-content: space-between; padding: 2px 0; font-size: var(--t-small); color: var(--ink-2); }
+.track .r b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.track .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+
+/* ACTION BAR */
+.abar { left: 50%; transform: translateX(-50%); bottom: 14px; display: flex; align-items: stretch; gap: 14px; padding: 10px 12px; }
+.vit { width: 214px; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+.vit .bar.hp { height: 20px; } .vit .bar.hp > b { line-height: 20px; font-size: 14px; }
+.vit .bar.mp { height: 16px; } .vit .bar.mp > b { line-height: 16px; font-size: 13px; }
+.vit .xprow { display: flex; align-items: center; gap: 8px; font-size: var(--t-micro); color: var(--ink-2); }
+.vit .xprow .bar { flex: 1; height: 8px; }
+.vit .xprow .lv { font-weight: 700; color: var(--gold-2); }
+.vit .sta { display: flex; align-items: center; gap: 6px; font-size: var(--t-micro); color: var(--ink-3); }
+.vit .sta i[data-g] { width: 14px; height: 14px; color: var(--sta); }
+.vsep { width: 2px; background: linear-gradient(180deg, transparent, var(--iron-2), transparent); }
+.sock { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sock .cap { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.sock .pr { position: absolute; left: -6px; top: -7px; width: 18px; height: 18px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #1d1408; background: var(--gold); box-shadow: 0 0 0 1px #000; }
+.moves { display: flex; gap: 6px; align-items: flex-start; }
+.mv { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mv .cap { font-size: 13px; color: var(--ink-4); height: 16px; white-space: nowrap; }
+.mv .cap.warn { color: var(--warn); font-weight: 700; }
+.mv .slot.warn::after { content: '!'; position: absolute; right: -6px; top: -8px; width: 16px; height: 16px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--warn); color: #1a1006; box-shadow: 0 0 0 1px #000; }
+.tac { width: 156px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.tac .field { height: 30px; font-size: var(--t-small); color: var(--ink); }
+.tac .lbl { font-family: var(--f-label); font-weight: 700; font-size: 13.5px; color: var(--ink-3); width: 46px; }
+.seg3 { display: flex; height: 28px; }
+.seg3 span { flex: 1; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; color: var(--ink-3); background: #0b090a; box-shadow: inset 0 0 0 1px var(--iron-1); }
+.seg3 span.on { color: #1d1408; background: var(--gold); box-shadow: inset 0 0 0 1px #000; }
+
+/* CHAT: bare */
+.chat { position: absolute; left: 14px; bottom: 14px; width: 380px; }
+.chat .tabs { gap: 14px; border: 0; }
+.chat .tab { font-size: 14.5px; padding: 2px 0; }
+.chat .lines { margin-top: 6px; padding: 8px 10px; background: linear-gradient(90deg, rgba(8,7,9,.66), rgba(8,7,9,0)); font-size: var(--t-micro); line-height: 1.45; color: var(--ink-2); }
+.chat .lines p { opacity: var(--o, 1); }
+.chat .ch { font-weight: 700; margin-right: 4px; }
+.chat .hint { margin-top: 4px; font-size: 13px; color: var(--ink-4); }
+
+/* MICRO MENU */
+.menu { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 6px; }
+.mi { position: relative; width: 42px; height: 42px; display: grid; place-items: center; color: var(--ink-2); }
+.mi i[data-g] { width: 24px; height: 24px; }
+.mi.on { color: var(--gold-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.mi .pip { position: absolute; right: -2px; top: -4px; }
+/* LOOT FEED */
+.feed { position: absolute; right: 14px; bottom: 82px; width: 260px; display: flex; flex-direction: column; gap: 4px; }
+.feed .toast { font-size: var(--t-small); }
+.feed .toast img { width: 32px; height: 32px; image-rendering: pixelated; }
+.feed .toast .q { margin-left: auto; color: var(--ink-3); font-size: var(--t-micro); }
+.coach { left: 330px; bottom: 172px; width: 290px; }
+.coach::after { left: 30px; bottom: -8px; }
+.coach p { font-size: var(--t-small); color: var(--ink); line-height: 1.4; }
+.coach .row { margin-top: 10px; }
+
+.menu { position: absolute; right: 14px; top: 14px; bottom: auto; display: flex; gap: 2px; padding: 4px 6px; align-items: center; }
+.purse { display: flex; gap: 6px; align-items: center; padding: 0 12px 0 6px; margin-right: 4px; border-right: 1px solid var(--line-soft); height: 30px; }
+.purse .num { font-size: var(--t-lead); }
+.mi { width: 40px; height: 40px; }
+.mini { top: 72px; }
+.track { top: 246px; }
+.track .t-label { white-space: nowrap; }
+.track .hero-nums .t-hero { font-size: 23px; }
+.feed { bottom: 16px; }
+/* bar: vitals ride the top edge */
+.abar { flex-direction: column; gap: 8px; padding: 8px 10px 8px; }
+.abar .top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.abar .lvb { position: relative; width: 44px; height: 44px; margin: -18px 0 -10px; display: grid; place-items: center; font-weight: 800; font-size: 19px; color: var(--gold-2); background: var(--bg-0); border-radius: 50%; box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--gold-3); }
+.abar .lvb small { position: absolute; bottom: -2px; font-size: 11px; color: var(--ink-3); font-weight: 700; }
+.abar .xpl { height: 4px; margin: -2px -2px 0; }
+.abar .low { display: flex; gap: 10px; align-items: flex-start; }
+.vit2 { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); margin-top: -4px; }
+.chat { width: 330px; }
+</style></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+
+<!-- PARTY -->
+<div class="plate party">
+  <div class="mem">
+    <div class="face me" style="background-image:url('img/hero-berserker.png')"></div>
+    <div class="nm">Aldric <i data-g="uiSword"></i><span class="lv">Lv 7</span></div>
+    <div class="bar hp" style="--v:62%"><i></i><b>134 / 220</b></div>
+    <div class="bar mp mid" style="--v:66%"><i></i></div>
+  </div>
+  <div class="mem">
+    <div class="face" style="background-image:url('img/hero-dawnward.png')"></div>
+    <div class="nm">Mira <i data-g="uiHeart"></i><span class="lv">Lv 8</span></div>
+    <div class="bar hp" style="--v:91%"><i></i><b>182 / 200</b></div>
+    <div class="bar mp mid" style="--v:38%"><i></i></div>
+  </div>
+  <div class="mem">
+    <div class="face" style="background-image:url('img/hero-knight.png')"></div>
+    <div class="nm">Osric <i data-g="uiShield"></i><span class="lv">Lv 9</span></div>
+    <div class="bar hp" style="--v:78%"><i></i><b>301 / 386</b></div>
+    <div class="bar mp mid" style="--v:80%"><i></i></div>
+  </div>
+  <div class="elsewhere">
+    <div class="badge"><div class="face" style="background-image:url('img/hero-brute.png')"></div><i data-g="uiAnvil"></i></div>
+    <div class="badge"><div class="face" style="background-image:url('img/hero-sweeps_coat.png')"></div><i data-g="uiBed"></i></div>
+    <div class="lbl">Brannock is smelting.<br>Wennet waits in town.</div>
+  </div>
+</div>
+
+<!-- PLACE -->
+<div class="place">
+  <div class="t-place"><img class="px" src="img/ui-diamond.png">Mill Cellar<img class="px" src="img/ui-diamond.png"></div>
+  <div class="meta"><span>Depth 1 of 20</span><span class="chip">Steady</span><span class="num" style="color:var(--ink)">00:33:36</span><span class="btn sm" style="margin-left:6px"><i data-g="uiDoor" style="width:16px;height:16px"></i>Leave</span></div>
+  <div class="tally">Giant Rats <span class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> 8 of 9</div>
+</div>
+
+<!-- PURSE / MINIMAP / TRACKER -->
+
+<div class="plate mini"><div class="map">
+  <div class="room" style="left:28px;top:30px;width:128px;height:84px;background:url(img/mini-hunt.png) 0 0/128px 84px;image-rendering:pixelated;filter:brightness(1.25)"></div>
+  
+  <div class="dot me" style="left:126px;top:60px"></div>
+  <div class="dot ally" style="left:118px;top:72px"></div><div class="dot ally" style="left:134px;top:74px"></div>
+  <div class="dot foe" style="left:140px;top:62px"></div><div class="dot foe" style="left:40px;top:86px"></div><div class="dot foe" style="left:64px;top:58px"></div>
+  <span class="floor">floor 1 of 1</span>
+  <div class="zoom"><span>+</span><span>−</span></div>
+</div></div>
+<div class="plate track">
+  <div class="hero-nums">
+    <div><div class="t-label">xp an hour</div><div class="t-hero goldc">4,320</div></div>
+    <div><div class="t-label">profit an hour</div><div class="t-hero gain">+3,979</div></div>
+  </div>
+  <div class="rows">
+    <div class="r"><span>Kills</span><b>175</b></div>
+    <div class="r"><span>Loot</span><b>2,590 gp</b></div>
+    <div class="r"><span>Supplies</span><b class="loss">−768 gp</b></div>
+    <div class="r"><span>Next Level in</span><b>1:29:59</b></div>
+  </div>
+  <div class="foot"><a class="link">Full analyzer</a><span class="key">A</span></div>
+</div>
+
+<!-- LOOT FEED -->
+<div class="feed">
+  <div class="toast" style="--tc:var(--rar-rare)"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"><span style="color:var(--rar-rare);font-weight:700">Banded Sword</span><span class="q">Rare</span></div>
+  <div class="toast"><img src="../../../assets/icons-bundle/pixel/items/giant_rat_hide.png"><span>Giant Rat Hide</span><span class="q">×2</span></div>
+</div>
+
+<!-- COACH -->
+<div class="coach">
+  <p>Aldric drinks Goldenroot Tea from this socket when his mana drops under 30%. Click it to change when.</p>
+  <div class="row"><span class="t-dim" style="font-size:var(--t-micro)">2 of 7</span><span class="sp"></span><a class="link">Next</a></div>
+</div>
+
+<!-- ACTION BAR -->
+<div class="plate abar">
+  <div class="bar xp xpl" style="--v:43%"><i></i></div>
+  <div class="top">
+    <div class="bar hp" style="--v:61%;height:20px"><i></i><b style="line-height:20px">134 / 220</b></div>
+    <div class="lvb">7</div>
+    <div class="bar mp" style="--v:66%;height:20px"><i></i><b style="line-height:20px">40 / 60</b></div>
+  </div>
+  <div class="low">
+  <div class="sock"><div class="slot"><span class="pr">1</span><img src="../../../assets/icons-bundle/pixel/items/cooked_shrimp.png"><span class="ct">146</span></div><span class="cap">HP 60%</span></div>
+  <div class="sock"><div class="slot"><span class="pr">2</span><img src="../../../assets/icons-bundle/pixel/items/goldenroot_tea.png"><span class="ct">6</span></div><span class="cap">MP 30%</span></div>
+  <div class="vsep"></div>
+  <div class="moves">
+    <div class="mv"><div class="slot ready"><span class="kb">1</span><img src="../../../assets/icons-bundle/pixel/abilities/power_strike.png"></div><span class="cap">ready</span></div>
+    <div class="mv"><div class="slot" style="--cd:62%"><span class="kb">2</span><img src="../../../assets/icons-bundle/pixel/abilities/rend.png"><span class="cd"></span><span class="cdn">3</span></div><span class="cap"></span></div>
+    <div class="mv"><div class="slot"><span class="kb">3</span><img src="../../../assets/icons-bundle/pixel/abilities/stagger.png"></div><span class="cap"></span></div>
+    <div class="mv"><div class="slot warn"><span class="kb">4</span><img src="../../../assets/icons-bundle/pixel/abilities/turning_cut.png"></div><span class="cap warn">2+ foes</span></div>
+    <div class="mv"><div class="slot" style="--cd:25%"><span class="kb">5</span><img src="../../../assets/icons-bundle/pixel/abilities/challenge.png"><span class="cd"></span><span class="cdn">11</span></div><span class="cap"></span></div>
+    <div class="mv"><div class="slot lock"><span class="kb">6</span><img src="../../../assets/icons-bundle/pixel/abilities/gash.png"></div><span class="cap">Melee 10</span></div>
+    <div class="mv"><div class="slot empty" style="--ghost:none"><span class="kb">7</span></div><span class="cap"></span></div>
+  </div>
+  <div class="vsep"></div>
+  <div class="tac">
+    <div class="row"><span class="lbl">target</span><div class="field select" style="flex:1">Nearest</div></div>
+    <div class="seg3"><span>Bold</span><span class="on">Steady</span><span>Careful</span></div>
+    <div class="row" style="font-size:13.5px;color:var(--ink-2)"><span class="lbl">chase</span><b style="color:var(--gold-2)">On</b><span class="sp"></span><span class="lbl" style="width:auto">gap</span><b>1</b></div>
+  </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat">
+  <div class="tabs"><span class="tab on">all</span><span class="tab">party</span><span class="tab">trade</span><span class="tab">combat</span></div>
+  <div class="lines">
+    <p style="--o:.55"><span class="ch" style="color:var(--use-craft)">Trade</span><b>Fenwick:</b> buying Coarse Whetstones, 9 gp each</p>
+    <p style="--o:.75"><span class="ch" style="color:var(--gain)">Party</span><b>Mira:</b> I'm low on tea, heading back after this floor</p>
+    <p><b>Osric:</b> anyone seen the Hive Queen spawn?</p>
+    <p style="color:var(--gold-2)">Aldric reached Level 7.</p>
+  </div>
+  <div class="hint">Press <span class="key">Enter</span> to talk</div>
+</div>
+
+<!-- MICRO MENU -->
+<div class="plate menu"><div class="purse"><span class="coin"></span><span class="num">5,200</span></div>
+  <div class="mi"><i data-g="uiMap"></i></div>
+  <div class="mi"><i data-g="navInventory"></i><span class="pip gold">1</span></div>
+  <div class="mi"><i data-g="navCharacter"></i><span class="pip">3</span></div>
+  <div class="mi"><i data-g="uiAnvil"></i></div>
+  <div class="mi"><i data-g="uiCastle"></i></div>
+  <div class="mi"><i data-g="uiPeople"></i></div>
+  <div class="mi"><i data-g="uiBook"></i></div>
+  <div class="mi"><i data-g="uiSettings"></i></div>
+</div>
+<script src="proto.js"></script>
+</body></html>

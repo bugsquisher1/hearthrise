@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearth Ironwork (hybrid): four-hero hunt</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+.world{background-image:url(img/bg-party.png)}
+@media (max-width:1500px){.world{background-image:url(img/bg-party-1366.png)}}
+@media (min-width:2400px){.world{background-image:url(img/bg-party-2560.png)} .party,.place,.menu,.slip,.ab,.chat{zoom:1.5}}
+.party{position:absolute;left:0;top:0;width:calc(170*var(--ap));padding:2px 4px 4px 0}
+.hero{display:flex;gap:8px;align-items:center;padding:5px 6px;position:relative}
+.hero+.hero{box-shadow:0 calc(-1*var(--ap)) 0 var(--raised)}
+.hero.view{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.hero .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero .nm{display:flex;align-items:baseline;gap:6px;font:700 16px var(--sans)}
+.hero .nm .lv{font:700 14.5px var(--sc);color:var(--stone)}
+.hero .nm .r{margin-left:auto;font:600 14.5px var(--sans);color:var(--stone)}
+.hero .bar .t{font-size:13px;justify-content:flex-end;padding-right:4px}
+.hero .bar.hp{height:calc(7*var(--ap))} .hero .bar.mp{height:calc(3*var(--ap))}
+.hero .sup{font:600 14.5px var(--sans);color:var(--stone);display:flex;gap:10px}
+.hero .sup.warn{color:var(--torch0)}
+.place{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;padding:0 22px 2px;min-width:calc(250*var(--ap))}
+.place h1{font:700 26px var(--head);color:var(--bone1);letter-spacing:.04em}
+.place .row{display:flex;gap:16px;justify-content:center;font:600 15px var(--sans);color:var(--stone)}
+.place .row b{color:var(--bone1)}
+.menu{position:absolute;right:0;top:0;display:flex;align-items:stretch;padding:0 2px 2px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 7px;position:relative}
+.mi img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.mi span{font:700 13px var(--sc);color:var(--stone);letter-spacing:.04em}
+.mi .pip{position:absolute;top:2px;right:6px}
+.purse{display:flex;align-items:center;gap:6px;padding:0 10px;box-shadow:inset var(--ap) 0 0 var(--earth2);margin-left:4px;font:700 17px var(--sans)}
+.coin{width:14px;height:14px;background:var(--gold);box-shadow:inset -2px -2px 0 var(--br2),0 0 0 2px var(--void);display:inline-block}
+/* the ledger slip: the hunt told in sentences, with the one thing worth doing */
+.slip{position:absolute;right:0;top:calc(40*var(--ap));width:calc(150*var(--ap));padding:4px 6px 6px 8px;display:flex;flex-direction:column;gap:8px}
+.slip .hd{display:flex;justify-content:space-between;align-items:baseline}
+.slip .hd b{font:700 17px var(--head)} .slip .hd span{font:600 14.5px var(--sans);color:var(--stone)}
+.slip .rate{font:500 15.5px var(--sans);color:var(--bone0)} .slip .rate b{color:var(--gold)}
+.find{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px;background:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--frost0)}
+.find .sock{width:calc(28*var(--ap));height:calc(28*var(--ap));box-shadow:0 0 0 var(--ap) var(--frost0)}
+.find .sock img{width:calc(24*var(--ap));height:calc(24*var(--ap))}
+.find p{font:600 15.5px var(--sans)} .find p b{color:var(--frost1)}
+.find .cmp{grid-column:1/-1;font:600 14.5px var(--sans);display:flex;gap:12px}
+.find .act{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.log{font:500 15px/1.4 var(--sans);color:var(--bone0);display:flex;flex-direction:column;gap:1px}
+.log p{display:grid;grid-template-columns:44px 1fr} .log p span:first-child{color:var(--stone2);font-weight:700}
+.log b{color:var(--bone1)}
+.slip .tl{display:flex;justify-content:space-between;font:600 14.5px var(--sans);color:var(--br3)}
+/* action bar: the viewed hero's moves and tactics only */
+.ab{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:2px 8px 0;display:flex;flex-direction:column;gap:6px}
+.xp{display:flex;align-items:center;gap:10px;font:600 14.5px var(--sans);color:var(--stone)}
+.xp .bar{flex:1;height:calc(3*var(--ap))} .xp b{color:var(--bone1)}
+.slots{display:flex;gap:6px;align-items:flex-end}
+.slot{width:calc(38*var(--ap));height:calc(38*var(--ap))}
+.slot img{width:calc(32*var(--ap));height:calc(32*var(--ap))}
+.slot .k{position:absolute;left:2px;top:0;font:700 13px var(--sans);color:var(--stone);text-shadow:0 1px 0 var(--void)}
+.slot .n{position:absolute;right:2px;bottom:0;font:700 14.5px var(--sans);text-shadow:0 2px 0 var(--void)}
+.slot .cd{position:absolute;inset:0;background:rgba(11,10,12,.62);display:grid;place-items:center;font:700 18px var(--sans)}
+.slot .prio{position:absolute;left:-2px;bottom:-2px;width:20px;height:20px;background:var(--br1);box-shadow:0 0 0 2px var(--void);display:grid;place-items:center;font:700 13px var(--sans)}
+.slot.lock img{filter:grayscale(1) brightness(.45)}
+.grp{display:flex;flex-direction:column;gap:1px;align-items:center}
+.grp .lab{font-size:13px}
+.sep{width:var(--ap);align-self:stretch;background:var(--earth2);margin:0 3px}
+.tac{display:flex;gap:14px;align-items:center;font:600 15px var(--sans);color:var(--stone);padding-bottom:4px}
+.tac .g{display:flex;gap:6px;align-items:center}
+.tac .sp{flex:1}
+.leave{white-space:nowrap;font:700 14.5px var(--sc);color:var(--stone);letter-spacing:.04em;display:flex;gap:6px;align-items:center}
+.chat{position:absolute;left:0;bottom:0;width:calc(205*var(--ap));padding:2px 8px 4px 2px;font:500 15px var(--sans);background:transparent}
+.chat .tabs{display:flex;gap:14px;font:700 14.5px var(--sc);color:var(--stone);margin-bottom:3px}
+.chat .tabs b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.chat p span{font-weight:700}
+@media (max-width:1500px){
+  .party{width:300px}.slip{width:290px}.chat{width:250px;font-size:14.5px}.chat p:first-of-type{display:none}.slot{width:56px;height:56px}.slot img{width:48px;height:48px}.slots{gap:4px}.tac{gap:8px}.tac .seg span{padding:2px 6px}.leave{display:none}.find .cmp{gap:6px;white-space:nowrap;font-size:13.5px}.find .act .dim{display:none}
+  .place h1{font-size:22px}.place .row{gap:10px}.log p:nth-child(n+4){display:none}
+  .mi{padding:2px 4px}.mi img{width:28px;height:28px}
+}
+</style></head><body>
+<div class="world"></div>
+
+<div class="party f-br">
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-brute.png)"></div>
+    <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 6</span><span class="r">holding 5</span></div>
+      <div class="bar hp"><i style="width:82%"></i><span class="t num">412 / 500</span></div><div class="bar mp"><i style="width:60%"></i></div>
+      <div class="sup"><span>31 trout</span><span>18 juice</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+    <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 6</span><span class="r num">38 a second</span></div>
+      <div class="bar hp"><i style="width:47%"></i><span class="t num">221 / 470</span></div><div class="bar mp"><i style="width:35%"></i></div>
+      <div class="sup"><span>24 trout</span><span>12 juice</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-dawnward.png)"></div>
+    <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 6</span><span class="r num">heals 29</span></div>
+      <div class="bar hp"><i style="width:96%"></i><span class="t num">301 / 314</span></div><div class="bar mp"><i style="width:22%"></i></div>
+      <div class="sup warn"><span class="pip"></span><span>2 juice left, then no mana</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-sweeps_coat.png)"></div>
+    <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 6</span><span class="r num">44 a second</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">288 / 288</span></div><div class="bar mp"><i style="width:70%"></i></div>
+      <div class="sup"><span>140 arrows</span><span>9 trout</span></div></div></div>
+</div>
+
+<div class="place f-br">
+  <h1>Meadowbrook Thicket</h1>
+  <div class="row"><span>Depth <b>3</b></span><span>Hunting left today <b class="num">6 h 40 m</b></span><span>Supplies last <b class="num">2 h 10 m</b></span></div>
+</div>
+
+<div class="menu f-br">
+  <div class="mi"><img src="img/ic-map.png"><span>Hunts H</span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party P</span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag B</span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-hero.png"><span>Hero C</span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-work.png"><span>Work G</span></div>
+  <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
+  <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
+  <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
+  <div class="purse"><i class="coin"></i><span class="num">5,200</span></div>
+</div>
+
+<div class="slip f-br">
+  <div class="hd"><b>This hunt</b><span>42 minutes in</span></div>
+  <div class="rate">Your party makes <b class="num">14,820 XP</b> and <b class="num">2,140 gp</b> an hour here.</div>
+  <div class="find">
+    <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/graypelt_cloak.png"></div>
+    <p><b>Graypelt Cloak</b> dropped. It beats Tamsin's cloak.</p>
+    <div class="cmp"><span class="up">▲ 6 armor</span><span class="up">▲ 3 dodge</span><span class="down">▼ 1 cold guard</span></div>
+    <div class="act"><span class="btn-g">Put it on Tamsin</span><span class="dim">or keep it in the bag</span></div>
+  </div>
+  <div class="log">
+    <p><span>14:06</span><span><b>Brannoc</b> is at half health.</span></p>
+    <p><span>14:05</span><span>A pack fell. 2 Wolf Pelts, a Gray Dewclaw.</span></p>
+    <p><span>14:04</span><span><b>Maela</b> drank Turnip Juice.</span></p>
+    <p><span>14:03</span><span><b>Aldric</b> held five wolves at once.</span></p>
+  </div>
+  <div class="tl"><span>Full report A</span><span>Fold away</span></div>
+</div>
+
+<div class="ab f-br">
+  <div class="xp"><div class="shield">6</div><span>Aldric</span><div class="bar xp"><i style="width:64%"></i></div><span><b class="num">64%</b> to Level 7</span></div>
+  <div class="slots">
+    <div class="grp"><span class="lab">Food</span><div class="sock slot"><img src="../../../assets/icons-bundle/pixel/supplies/salted_trout.png"><span class="n num">31</span><span class="prio">1</span></div></div>
+    <div class="grp"><span class="lab">Drink</span><div class="sock slot"><img src="../../../assets/icons-bundle/pixel/supplies/thin_turnip_juice.png"><span class="n num">18</span><span class="prio">1</span></div></div>
+    <div class="sep"></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/power_strike.png"><span class="k">1</span></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/challenge.png"><span class="k">2</span><span class="cd num">4</span></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/stagger.png"><span class="k">3</span></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/parry.png"><span class="k">4</span><span class="cd num">11</span></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/turning_cut.png"><span class="k">5</span></div>
+    <div class="sock slot lock"><img src="../../../assets/icons-bundle/pixel/abilities/gash.png"><span class="k">6</span></div>
+    <div class="sock slot" style="opacity:.55"><span class="k">7</span></div>
+    <div class="sep"></div>
+    <div class="grp"><span class="lab">Charm</span><div class="sock slot"><img src="../../../assets/icons-bundle/pixel/items/alpha_fang.png"></div></div>
+  </div>
+  <div class="tac">
+    <div class="g">Stance <span class="seg"><span>Careful</span><span class="on">Steady</span><span>Bold</span></span></div>
+    <div class="g">Target <span class="seg"><span class="on">Nearest</span><span>Weakest</span></span></div>
+    <div class="g">Chase <span class="seg"><span class="on">On</span><span>Off</span></span></div>
+    <div class="g">Distance <span class="seg"><span>−</span><span class="on num">1</span><span>+</span></span></div>
+    <span class="sp"></span><span class="leave">Leave hunt</span>
+  </div>
+</div>
+
+<div class="chat f-br">
+  <div class="tabs"><b>All</b><span>Party</span><span>Trade</span><span>Clan</span></div>
+  <p><span style="color:var(--leaf)">Party</span> <span>Tamsin:</span> pulling the pack by the bridge</p>
+  <p><span>Wren:</span> anyone selling wolf pelts?</p>
+  <p><span style="color:var(--torch0)">Trade</span> <span>Odo:</span> buying Grayjaw whiskers 40 each</p>
+</div>
+</body></html>

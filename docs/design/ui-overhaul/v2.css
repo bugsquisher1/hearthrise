@@ -1,0 +1,50 @@
+/* v2 base shared by the three directions. Every colour is a hr-world-56-v2 ramp value. 1 art px = --ap. */
+@import url('ds-fonts.css');
+:root{
+  --ap:2px;
+  --void:#0b0a0c; --body:#17141a; --raised:#231d1f; --hover:#2f2723;
+  --iron0:#2c2e33; --iron1:#4a4d54; --iron2:#6e727a; --iron3:#969aa1;
+  --br0:#4a2e18; --br1:#7a4f26; --br2:#a8743a; --br3:#cfa25c;
+  --gold:#e8c547; --bone0:#c9bfa0; --bone1:#e6dcbc; --stone:#8a867d; --stone2:#6a6865;
+  --leaf:#73944c; --leaf2:#557a3e; --blood0:#8e1f1f; --blood1:#c23a2a; --water0:#1a2c44; --water1:#2b4a6a; --frost0:#4fa8e8; --frost1:#a8e4ff;
+  --torch0:#f2a03a; --torch1:#ffd36a; --earth0:#2a1c14; --earth1:#3d2a1d; --earth2:#553a26; --earth3:#6e4c30; --earth4:#8a6440; --earth5:#a88457; --earth6:#c49a5c;
+  --venom:#7ccf4a; --cloth1:#5e1a1f;
+  --head:'Cinzel',serif; --sans:'Alegreya Sans',sans-serif; --sc:'Alegreya Sans SC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:var(--bone1);font:500 16px/1.3 var(--sans);-webkit-font-smoothing:antialiased}
+img,.px{image-rendering:pixelated}
+.world{position:absolute;inset:0;background-size:cover;background-position:center;image-rendering:pixelated}
+.num{font-variant-numeric:tabular-nums}
+.sc{font-family:var(--sc);font-weight:700;letter-spacing:.04em}
+.lab{font-family:var(--sc);font-weight:500;font-size:14.5px;color:var(--stone);letter-spacing:.03em}
+.dim{color:var(--stone)} .up{color:var(--leaf)} .down{color:var(--blood1)} .gold{color:var(--gold)}
+/* chrome */
+.f-win{border:calc(10*var(--ap)) solid transparent;border-image:url(img/v2-frame.png) 10 fill / calc(10*var(--ap)) stretch;image-rendering:pixelated}
+.f-plate{border:calc(3*var(--ap)) solid transparent;border-image:url(img/v2-plate.png) 3 / calc(3*var(--ap)) stretch;background:rgba(11,10,12,.86);image-rendering:pixelated}
+.sock{border:calc(3*var(--ap)) solid transparent;border-image:url(img/v2-socket.png) 3 fill / calc(3*var(--ap)) stretch;image-rendering:pixelated;position:relative;display:grid;place-items:center}
+.sock img{width:64px;height:64px}
+.btn-i{border:calc(3*var(--ap)) solid transparent;border-image:url(img/v2-iron.png) 3 fill / calc(3*var(--ap)) stretch;image-rendering:pixelated;font:700 15px var(--sc);color:var(--bone1);padding:2px 10px;letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-i.on{border-image-source:url(img/v2-iron-down.png);color:var(--gold)}
+.btn-g{border:calc(2*var(--ap)) solid transparent;border-image:url(../../../assets/ui/gold-plate.png) 4 fill / calc(4*var(--ap)) stretch;image-rendering:pixelated;font:700 16px var(--sc);color:var(--void);padding:4px 18px;letter-spacing:.05em;white-space:nowrap}
+.shield{width:32px;height:36px;background:url(img/v2-shield.png) 0 0/32px 36px;image-rendering:pixelated;display:grid;place-items:center;font:700 15px var(--head);color:var(--bone1);padding-bottom:6px;flex:none}
+.pip{width:8px;height:8px;background:url(img/v2-pip.png) 0 0/8px 8px;image-rendering:pixelated;display:inline-block}
+.bar{position:relative;height:calc(4*var(--ap));background:var(--void);box-shadow:0 0 0 var(--ap) var(--void)}
+.bar>i{position:absolute;left:0;top:0;bottom:0;display:block}
+.bar.hp>i{background:linear-gradient(var(--blood1) 50%,var(--blood0) 50%)}
+.bar.mp>i{background:linear-gradient(var(--frost0) 50%,var(--water1) 50%)}
+.bar.xp>i{background:linear-gradient(var(--gold) 50%,var(--br2) 50%)}
+.bar.big{height:calc(9*var(--ap))}
+.bar .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 14.5px var(--sans);color:var(--bone1);text-shadow:0 2px 0 var(--void),0 -1px 0 var(--void),1px 0 0 var(--void),-1px 0 0 var(--void)}
+.face{width:48px;height:48px;flex:none;background-repeat:no-repeat;background-size:192px 192px;background-position:-72px -66px;image-rendering:pixelated;background-color:var(--void)}
+.ico{width:32px;height:32px;image-rendering:pixelated}
+.key{font:700 13px var(--sans);color:var(--stone);border:1px solid var(--iron1);padding:0 4px;line-height:16px}
+.rule{height:var(--ap);background:var(--earth2)}
+.sect{font:700 14.5px var(--sc);color:var(--br2);letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.sect::after{content:"";flex:1;height:var(--ap);background:var(--earth2)}
+.annot{position:absolute;font:600 14.5px var(--sans);color:var(--void);background:var(--torch1);padding:2px 8px;z-index:50;border:2px solid var(--void)}
+.f-br{border:calc(6*var(--ap)) solid transparent;border-image:url(img/v2-bracket.png) 6 fill / calc(6*var(--ap)) stretch;image-rendering:pixelated}
+/* one segmented iron switch, a single lit state */
+.seg{display:inline-flex;border:calc(2*var(--ap)) solid var(--void);background:var(--iron0)}
+.seg span{padding:2px 10px;font:700 14.5px var(--sc);color:var(--stone);letter-spacing:.04em;box-shadow:inset calc(-1*var(--ap)) 0 0 var(--void)}
+.seg span.on{background:var(--hover);color:var(--bone1);box-shadow:inset 0 calc(2*var(--ap)) 0 var(--void),inset 0 calc(-2*var(--ap)) 0 var(--br2)}

@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Direction C, War Table: four-hero hunt</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+body{background:var(--iron0) url(img/v2-leather.png) 0 0/64px 64px}
+/* the world sits in a forged viewport; nothing ever covers it */
+.vp{position:absolute;left:0;top:0;width:1500px;height:930px;border:calc(12*var(--ap)) solid transparent;border-image:url(img/v2-forge.png) 12 / calc(12*var(--ap)) stretch;image-rendering:pixelated}
+.vp .world{inset:0;background-image:url(img/bg-party.png);background-size:1660px auto;background-position:46% 40%}
+.vp .plq{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:2px 22px;background:var(--iron0);box-shadow:0 0 0 2px var(--void),inset 0 2px 0 var(--iron2);font:700 20px var(--head);white-space:nowrap}
+.vp .plq span{font:600 15px var(--sans);color:var(--stone);margin-left:10px}
+/* right rail of stacked modules */
+.rail{position:absolute;right:0;top:0;bottom:0;width:420px;background:var(--iron0);box-shadow:inset 2px 0 0 var(--void),inset 4px 0 0 var(--iron1);padding:8px 8px 8px 12px;display:flex;flex-direction:column;gap:8px}
+.mod{background:var(--body);box-shadow:0 0 0 2px var(--void),inset 0 2px 0 var(--raised);padding:6px 8px}
+.mod h3{font:700 14.5px var(--sc);color:var(--br2);letter-spacing:.06em;display:flex;justify-content:space-between;margin-bottom:4px}
+.mod h3 span{color:var(--stone);font-weight:500}
+.tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.tab{height:50px;border:calc(3*var(--ap)) solid transparent;border-image:url(img/v2-stone.png) 3 fill / calc(3*var(--ap)) stretch;image-rendering:pixelated;display:grid;place-items:center;position:relative}
+.tab.on{border-image-source:url(img/v2-stone-down.png)}
+.tab img{width:32px;height:32px}
+.tab b{position:absolute;right:1px;bottom:-3px;font:700 12px var(--sans);color:var(--bone0)}
+.mm{height:170px;background:url(img/bg-party.png) 55% 45%/760px auto;image-rendering:pixelated;position:relative;box-shadow:inset 0 0 0 2px var(--void)}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:var(--void);box-shadow:inset 0 0 0 2px var(--raised)}
+.hc.view{box-shadow:inset 0 0 0 2px var(--gold)}
+.hc .face{width:48px;height:48px}
+.hc b{font:700 15px var(--sans)} .hc small{font:600 13px var(--sans);color:var(--stone)}
+.hc .bar{width:100%;height:calc(5*var(--ap))} .hc .bar.mp{height:calc(3*var(--ap))}
+.hc .n{font:700 13px var(--sans)} 
+.eq{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.eq .sock{height:62px}.eq .sock img{width:48px;height:48px}
+.eq .sock.ghost img{opacity:.25;filter:grayscale(1)}
+.st{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 10px;font:500 15px var(--sans)}
+.st b{text-align:right}
+.loot{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.loot .sock{height:56px}.loot .sock img{width:48px;height:48px}.loot .q{position:absolute;right:2px;bottom:-1px;font:700 13px var(--sans);text-shadow:0 1px 0 var(--void)}
+.loot .sock.rare{box-shadow:0 0 0 2px var(--frost0)}
+/* bottom console */
+.con{position:absolute;left:0;top:930px;width:1500px;bottom:0;display:grid;grid-template-columns:1fr 520px;gap:8px;padding:8px}
+.slots{display:flex;flex-direction:column;gap:6px;padding:6px 8px;justify-content:center}
+.row{display:flex;gap:5px;align-items:center}
+.row .sock{width:66px;height:66px}.row .sock img{width:48px;height:48px}
+.row .k{position:absolute;left:2px;top:-2px;font:700 13px var(--sans);color:var(--stone)}
+.row .cd{position:absolute;inset:0;background:rgba(11,10,12,.62);display:grid;place-items:center;font:700 17px var(--sans)}
+.row .lab{width:56px}
+.tac{display:flex;gap:8px;align-items:center;font:600 15px var(--sans);color:var(--stone)}
+.tac .btn-i{font-size:14px}
+.chatbox{padding:6px 8px;overflow:hidden;font:500 15px var(--sans);display:flex;flex-direction:column;gap:2px}
+.chatbox .ct{display:flex;gap:4px;margin-bottom:4px}
+.chatbox .ct span{padding:1px 8px;font:700 13.5px var(--sc);color:var(--stone);background:var(--void)}
+.chatbox .ct span.on{color:var(--bone1);background:var(--raised);box-shadow:inset 0 -2px 0 var(--br2)}
+.chatbox .in{margin-top:auto;background:var(--void);box-shadow:inset 0 0 0 2px var(--raised);padding:3px 8px;color:var(--stone)}
+</style></head><body>
+<div class="vp"><div class="world"></div><div class="plq">Meadowbrook Thicket<span>Depth 3, 6 h 40 m left today</span></div></div>
+
+<div class="rail">
+  <div class="tabs">
+    <div class="tab on"><img src="img/ic-map.png"><b>H</b></div><div class="tab"><img src="img/ic-party.png"><b>P</b></div>
+    <div class="tab"><img src="img/ic-bag.png"><b>B</b></div><div class="tab"><img src="img/ic-hero.png"><b>C</b></div>
+    <div class="tab"><img src="img/ic-work.png"><b>G</b></div><div class="tab"><img src="img/ic-town.png"></div>
+    <div class="tab"><img src="img/ic-book.png"></div><div class="tab"><img src="img/ic-menu.png"></div>
+  </div>
+  <div class="mod"><h3>Thicket <span>Havora is east</span></h3><div class="mm"></div></div>
+  <div class="mod"><h3>Party <span>4 of 4 hunting</span></h3>
+    <div class="cols">
+      <div class="hc view"><div class="face" style="background-image:url(img/hero-brute.png)"></div><b>Aldric</b><small>Level 6</small><div class="bar hp"><i style="width:82%"></i></div><div class="bar mp"><i style="width:60%"></i></div><span class="n num">412 / 500</span></div>
+      <div class="hc"><div class="face" style="background-image:url(img/hero-knight.png)"></div><b>Brannoc</b><small>Level 6</small><div class="bar hp"><i style="width:47%"></i></div><div class="bar mp"><i style="width:35%"></i></div><span class="n num">221 / 470</span></div>
+      <div class="hc"><div class="face" style="background-image:url(img/hero-dawnward.png)"></div><b>Maela</b><small>Level 6</small><div class="bar hp"><i style="width:96%"></i></div><div class="bar mp"><i style="width:22%"></i></div><span class="n num" style="color:var(--torch0)">2 drinks</span></div>
+      <div class="hc"><div class="face" style="background-image:url(img/hero-sweeps_coat.png)"></div><b>Tamsin</b><small>Level 6</small><div class="bar hp"><i style="width:100%"></i></div><div class="bar mp"><i style="width:70%"></i></div><span class="n num">288 / 288</span></div>
+    </div></div>
+  <div class="mod"><h3>Aldric wears <span>B opens the bag</span></h3>
+    <div class="eq">
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/boarhide_helmet.png"></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/boarhide_body.png"></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/bronze_sword.png"></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/bronze_rimmed_shield.png"></div>
+      <div class="sock ghost"><img src="../../../assets/icons-bundle/pixel/items/cobalt_ring.png"></div>
+    </div></div>
+  <div class="mod"><h3>This hunt <span>A for the report</span></h3>
+    <div class="st"><span class="lab">XP an hour</span><b class="num gold">14,820</b><span class="lab">Kills</span><b class="num">212</b>
+    <span class="lab">Profit an hour</span><b class="num up">+2,140</b><span class="lab">Level 7</span><b class="num">1 h 10 m</b></div></div>
+  <div class="mod"><h3>Supplies <span>lasts 2 h 10 m</span></h3>
+    <div class="st"><span class="lab">Aldric</span><b class="num">31 trout</b><span class="lab">Maela</span><b class="num" style="color:var(--torch0)">2 juice</b>
+    <span class="lab">Brannoc</span><b class="num">24 trout</b><span class="lab">Tamsin</span><b class="num">140 arrows</b></div></div>
+  <div class="mod" style="flex:1"><h3>Loot <span>9 kinds</span></h3>
+    <div class="loot">
+      <div class="sock rare"><img src="../../../assets/icons-bundle/pixel/items/graypelt_cloak.png"></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/wolf_pelt.png"><span class="q">14</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/gray_dewclaw.png"><span class="q">6</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/grayjaw_whisker.png"><span class="q">3</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/alpha_fang.png"><span class="q">1</span></div>
+      <div class="sock"></div>
+    </div></div>
+</div>
+
+<div class="con">
+  <div class="mod slots">
+    <div class="row"><span class="lab">Aldric</span>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/supplies/salted_trout.png"><span class="k">F</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/supplies/thin_turnip_juice.png"><span class="k">D</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/power_strike.png"><span class="k">1</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/challenge.png"><span class="k">2</span><span class="cd">4</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/stagger.png"><span class="k">3</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/parry.png"><span class="k">4</span><span class="cd">11</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/turning_cut.png"><span class="k">5</span></div>
+      <div class="sock"><span class="k">6</span></div><div class="sock"><span class="k">7</span></div><div class="sock"><span class="k">8</span></div>
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/alpha_fang.png"></div>
+    </div>
+    <div class="tac">Target <span class="btn-i on">Nearest</span> Stance <span class="btn-i">Careful</span><span class="btn-i on">Steady</span><span class="btn-i">Bold</span> Chase <span class="btn-i on">On</span> Distance <span class="btn-i">−</span><b style="color:var(--bone1)">1</b><span class="btn-i">+</span></div>
+  </div>
+  <div class="mod chatbox">
+    <div class="ct"><span class="on">All</span><span>Party</span><span>Trade</span><span>Clan</span><span>Loot</span></div>
+    <p><b style="color:var(--leaf)">Party</b> <b>Tamsin:</b> pulling the pack by the bridge</p>
+    <p><b>Wren:</b> anyone selling wolf pelts?</p>
+    <p><b style="color:var(--torch0)">Trade</b> <b>Odo:</b> buying Grayjaw whiskers 40 each</p>
+    <div class="in">Enter to talk</div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Crafting</title>
+<link rel="stylesheet" href="ds.css">
+<script src="../../../src/data/glyphs.js"></script>
+<style>
+.world { background-image: url('img/bg-hearth.png'); background-position: -330px 0; background-color: #07070a; }
+.win.wk { right: 14px; top: 72px; width: 1000px; height: 812px; }
+.jobs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 14px 16px; margin: 0 -4px; background: var(--bg-0); border-bottom: 1px solid var(--line-soft); }
+.job { display: grid; grid-template-columns: 40px 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 10px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--iron-1); }
+.job .face { grid-row: span 3; }
+.job .n { font-weight: 700; } .job .s { font-size: var(--t-micro); color: var(--ink-3); grid-column: 2 / 4; }
+.job .bar { grid-column: 2 / 4; height: 6px; }
+.job.idle { box-shadow: inset 0 0 0 1px var(--gold-3); }
+.job.idle .s { color: var(--gold-2); }
+.body { display: grid; grid-template-columns: 210px 330px 1fr; height: 596px; }
+.trades { padding: 12px 0; border-right: 1px solid var(--line-soft); }
+.tr { display: grid; grid-template-columns: 24px 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 14px; border-left: 3px solid transparent; }
+.tr i[data-g] { width: 22px; height: 22px; color: var(--ink-3); grid-row: span 2; }
+.tr .n { font-weight: 700; color: var(--ink-2); } .tr .lv { font-weight: 800; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tr .bar { grid-column: 2 / 4; height: 4px; }
+.tr.on { background: var(--gold-bg); border-left-color: var(--gold); }
+.tr.on .n, .tr.on .lv { color: var(--ink); } .tr.on i[data-g] { color: var(--gold-2); }
+.note { margin: 18px 14px 0; font-size: var(--t-micro); color: var(--ink-3); line-height: 1.4; }
+.list { padding: 12px 14px; border-right: 1px solid var(--line-soft); }
+.rc { display: grid; grid-template-columns: 48px 1fr; gap: 2px 12px; align-items: center; padding: 8px 8px; border-left: 3px solid transparent; }
+.rc .slot.sm { grid-row: span 2; }
+.rc .n { font-weight: 700; } .rc .s { font-size: var(--t-micro); color: var(--ink-3); }
+.rc .s.ok { color: var(--gain); } .rc .s.no { color: var(--warn); }
+.rc.on { background: var(--gold-bg); border-left-color: var(--gold); }
+.rc.lock { opacity: .5; }
+.rc.lock .slot img { filter: grayscale(1); }
+.more { padding: 10px 8px; color: var(--ink-3); font-size: var(--t-micro); }
+.card { padding: 18px 22px; }
+.card .ttl { display: flex; align-items: baseline; gap: 12px; }
+.card .ttl h3 { font-family: var(--f-display); font-weight: 700; font-size: 24px; letter-spacing: .04em; }
+.card .why { margin-top: 8px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
+.flow { display: flex; align-items: center; gap: 18px; margin: 20px 0 6px; padding: 18px; background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--iron-1); }
+.flow .it { text-align: center; font-size: var(--t-micro); color: var(--ink-3); width: 100px; }
+.flow .it .slot { margin: 0 auto 6px; }
+.flow .it b { display: block; color: var(--ink); font-size: var(--t-small); }
+.flow .arrow { font-size: 28px; color: var(--gold); }
+.amt { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.step { display: flex; align-items: center; }
+.step span { width: 36px; height: 36px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: #0b090a; box-shadow: inset 0 0 0 1px var(--iron-2); color: var(--ink-2); }
+.step b { width: 64px; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
+.facts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 18px; }
+.fact .t-label { display: block; }
+.fact b { font-size: var(--t-lead); }
+.who { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 12px; background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--iron-1); }
+.go { position: absolute; left: 556px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 14px; padding: 14px 22px 2px; border-top: 1px solid var(--line-soft); }
+.menu { position: absolute; right: 14px; top: 10px; display: flex; gap: 2px; padding: 4px 6px; align-items: center; }
+.purse { display: flex; gap: 6px; align-items: center; padding: 0 12px 0 6px; margin-right: 4px; border-right: 1px solid var(--line-soft); height: 30px; }
+.purse .num { font-size: var(--t-lead); }
+.mi { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-2); }
+.mi i[data-g] { width: 24px; height: 24px; }
+.mi.on { color: var(--gold-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.mi .pip { position: absolute; right: -2px; top: -4px; }
+</style></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+<div class="plate menu">
+  <div class="purse"><span class="coin"></span><span class="num">5,200</span></div>
+  <div class="mi"><i data-g="uiMap"></i></div><div class="mi"><i data-g="navInventory"></i></div>
+  <div class="mi"><i data-g="navCharacter"></i><span class="pip">3</span></div>
+  <div class="mi on"><i data-g="uiAnvil"></i></div><div class="mi"><i data-g="uiCastle"></i></div><div class="mi"><i data-g="uiPeople"></i></div><div class="mi"><i data-g="uiBook"></i></div><div class="mi"><i data-g="uiSettings"></i></div>
+</div>
+
+<div class="win wk">
+  <div class="win-head"><i data-g="uiAnvil" style="color:var(--gold);width:22px;height:22px"></i><h2>Work</h2><span class="sub">Trades all your heroes share</span><span class="sp"></span><span class="t-dim" style="font-size:var(--t-micro)">8 h 20 m of work left today</span><span class="key">K</span><span class="icon-btn">✕</span></div>
+  <div class="jobs">
+    <div class="job"><div class="face" style="background-image:url('img/hero-brute.png')"></div><span class="n">Brannock</span><span class="t-dim" style="font-size:var(--t-micro)">2 h 10 m</span><div class="bar xp" style="--v:58%"><i></i></div><span class="s">Smelt Bronze Bars, 18 of 30 done</span></div>
+    <div class="job"><div class="face" style="background-image:url('img/hero-dawnward.png')"></div><span class="n">Mira</span><span class="t-dim" style="font-size:var(--t-micro)">hunting</span><div class="bar sta" style="--v:0%"><i></i></div><span class="s">In the Sewer until about 9 PM</span></div>
+    <div class="job idle"><div class="face" style="background-image:url('img/hero-berserker.png')"></div><span class="n">Maela</span><span class="t-dim" style="font-size:var(--t-micro)">free</span><div class="bar" style="--v:0%"><i></i></div><span class="s">Free for a job. Pick one below.</span></div>
+  </div>
+  <div class="body">
+    <div class="trades">
+      <div class="tr"><i data-g="uiPickaxe"></i><span class="n">Gathering</span><span class="lv">5</span><div class="bar xp" style="--v:40%"><i></i></div></div>
+      <div class="tr"><i data-g="uiPot"></i><span class="n">Cooking</span><span class="lv">4</span><div class="bar xp" style="--v:70%"><i></i></div></div>
+      <div class="tr on"><i data-g="uiAnvil"></i><span class="n">Smithing</span><span class="lv">6</span><div class="bar xp" style="--v:22%"><i></i></div></div>
+      <div class="tr"><i data-g="uiHammer"></i><span class="n">Crafting</span><span class="lv">2</span><div class="bar xp" style="--v:55%"><i></i></div></div>
+      <div class="tr"><i data-g="uiGem"></i><span class="n">Runes</span><span class="lv">1</span><div class="bar xp" style="--v:5%"><i></i></div></div>
+      <p class="note">Smithing turns ore into bars, then bars into arrowheads, whetstones and tempering salts.</p>
+    </div>
+    <div class="list">
+      <div class="sect first"><span>you can make</span></div>
+      <div class="rc on"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/coarse_whetstone.png"></div><span class="n">Coarse Whetstones</span><span class="s ok">Ready, 20 batches in stock</span></div>
+      <div class="rc"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/bronze_bar.png"></div><span class="n">Bronze Bars</span><span class="s ok">Ready, 13 batches in stock</span></div>
+      <div class="rc"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/iron_bar.png"></div><span class="n">Iron Bars</span><span class="s no">Needs 4 more Iron Ore</span></div>
+      <div class="sect"><span>next to unlock</span></div>
+      <div class="rc lock"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/iron_arrowheads.png"></div><span class="n">Iron Arrowheads</span><span class="s">At Smithing 11</span></div>
+      <div class="rc lock"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/iron_whetstone.png"></div><span class="n">Iron Whetstones</span><span class="s">At Smithing 14</span></div>
+      <div class="more">and 25 more as Smithing grows</div>
+    </div>
+    <div class="card">
+      <div class="ttl"><h3>Coarse Whetstones</h3><span class="chip">Smithing 1</span></div>
+      <p class="why">Whetstones are the charges your melee heroes burn while they hunt. Grinding your own costs far less than buying them.</p>
+      <div class="flow">
+        <div class="it"><div class="slot lg"><img src="../../../assets/icons-bundle/pixel/items/bronze_bar.png"><span class="ct">2</span></div><b>2 Bronze Bars</b>you have 40</div>
+        <span class="arrow">➜</span>
+        <div class="it"><div class="slot lg"><img src="../../../assets/icons-bundle/pixel/items/coarse_whetstone.png"><span class="ct">30</span></div><b>30 Whetstones</b>each batch</div>
+        <div class="sp"></div>
+        <div class="it" style="text-align:left;width:auto"><span class="t-label">covers about</span><b style="font-size:22px">3 h 20 m</b>of melee hunting</div>
+      </div>
+      <div class="amt"><span class="t-label" style="width:70px">batches</span><div class="step"><span>−</span><b>4</b><span>+</span></div><span class="btn sm">Max 20</span></div>
+      <div class="facts">
+        <div class="fact"><span class="t-label">takes</span><b>32 m</b></div>
+        <div class="fact"><span class="t-label">uses</span><b>8 Bronze Bars</b></div>
+        <div class="fact"><span class="t-label">makes</span><b>120 Whetstones</b></div>
+      </div>
+      <div class="who"><div class="face me" style="background-image:url('img/hero-berserker.png')"></div><div><b>Maela</b> does this job<div class="t-dim" style="font-size:var(--t-micro)">She can't hunt until it's done. The whetstones go to Storage.</div></div><span class="sp"></span><a class="link">Change</a></div>
+    </div>
+  </div>
+  <div class="go"><span class="t-dim" style="font-size:var(--t-small)">Smithing XP <b style="color:var(--gain)">+640</b></span><span class="sp"></span><span class="btn gold lg">Start</span></div>
+</div>
+<script src="proto.js"></script>
+</body></html>

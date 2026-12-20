@@ -13,6 +13,7 @@
 //       town nobody reads, one stamp per keepaliveMs (inside the 30 s its tile lasts), and a lost one is asked again one poll on.
 // TW-33 one keepalive an account: parked heroes opened apart fall into one beat, one call naming them all (1183-presence-batch.sql).
 // TW-34 behind a hidden page every hero is stamped at once, held (p_away), then one call a keepaliveAwayMs; shown, keepaliveMs again.
+// TW-36 a hero AT WORK left off its stand (switched away mid-walk, or a reload) walks back to it by itself, unviewed, then lets its steered tile go.
 // TW-35 [page] a plain press on another player's hero in town opens its Inspect, asked once for THAT hero (id and slot), and the viewed hero
 //       stays where it stands; a press on open ground still walks and asks nothing (Tyler 2026-12-17: people in town see what others wear).
 // mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
@@ -758,6 +759,42 @@ async function pureRules(M) {
     if (gos.length !== 2 || gos.some((c) => Object.keys(c.args).sort().join(',') !== 'p_slot,p_station') || gos[0].args.p_station !== 'tally_board' || gos[1].args.p_station !== null)
       fail('TW-19 go() sent ' + JSON.stringify(gos.map((c) => c.args)));
     tp.destroy();
+  }
+  // TW-36 (Tyler 2026-12-20: "i click to one thats doing sawing and he's just walking to a tree"; "they should move to the location
+  // without being selected"): a hero AT WORK left off its stand walks back by itself, unviewed: switched away from mid-walk, and
+  // after a reload with its old steered tile still held. It publishes the walk to its stand, then lets the steered tile go
+  // (hr_town_move, no map: a hero at work keeps its body) once the walk is over. An idle hero left off its stand stays put.
+  {
+    const run = async (o) => {
+      const sent = [];
+      const server = { rpc: (name, args) => { sent.push({ name, args });
+        const me = name === 'hr_town_here' ? Object.fromEntries(args.p_slots.map((s) => [s, o.stand])) : o.stand;
+        return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me } }); } };
+      let now = 0, fn = null;
+      const tp = new M.town.TownPresence({ server, slot: 0, self: () => TYLER, town: 'town_common',
+        timers: { setTimer: (f) => { fn = f; return 1; }, clearTimer: () => {} }, now: () => now });
+      if (o.viewed) { tp.show('town_common'); await settle(); now += L.publishMinMs; tp.publish(o.viewed); await settle(); now += L.publishMinMs; tp.park(); }
+      else { tp.stand(); now += L.keepaliveMs; fn(); }
+      await settle();
+      for (let i = 0; i < 40; i++) { now += L.pollMs; fn(); await settle(); }
+      const moves = sent.filter((c) => c.name === 'hr_town_move').map((c) => c.args);   // before destroy's own leave
+      tp.destroy();
+      return moves;
+    };
+    const work = ME(7, 8, { station: 'smithy_benches', work: true, since_ms: 5 });
+    const a = await run({ stand: work, viewed: at(20, 8, 7, 8, 'w') });
+    if (a.length < 2 || a.at(-1).p_map !== null || a.some((m) => m.p_map && (m.p_gx !== 7 || m.p_gy !== 8)))
+      fail('TW-36 a working hero switched away from mid-walk did not finish its walk to its stand and let its tile go: ' + JSON.stringify(a));
+    const b = await run({ stand: ME(30, 20, { station: 'smithy_benches', work: true, since_ms: 5, gx: 30, gy: 20, at: [7, 8] }) });
+    const walk = b.find((m) => m.p_map);
+    if (!walk || walk.p_x !== 30 || walk.p_y !== 20 || walk.p_gx !== 7 || walk.p_gy !== 8 || b.at(-1).p_map !== null)
+      fail('TW-36 a working hero the server shows off its stand at boot did not walk back to it: ' + JSON.stringify(b));
+    /* this fake never moves it: the walk back is tried, not looped (two tries a stand, then the keepalive alone) */
+    if (b.filter((m) => m.p_map === null).length > 2) fail('TW-36 a hero the server keeps off its stand is walked back over and over: ' + b.length + ' moves');
+    const c = await run({ stand: ME(30, 20, { gx: 30, gy: 20, at: [7, 8] }) });
+    if (c.length) fail('TW-36 an IDLE hero left off its stand was walked somewhere: ' + JSON.stringify(c));
+    const d = await run({ stand: work, viewed: at(7, 8) });
+    if (d.some((m) => m.p_map === null)) fail('TW-36 a working hero already on its stand let its tile go: ' + JSON.stringify(d));
   }
   // TW-12: the fake above keys a body by user AND slot; the real server (the chain's last word) must too.
   {

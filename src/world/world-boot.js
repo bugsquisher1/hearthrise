@@ -345,6 +345,8 @@ export async function bootWorld(panel, opts) {
       /* set down by the server mid-walk (back from a hunt into a resumed activity): it walks on to its stand */
       const me = held && typeof town.me === 'function' ? town.me() : null;
       if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;
+      /* a hero AT WORK shown off its stand (left there when another hero was viewed) walks back to its station (Tyler 2026-12-20) */
+      if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;
       const mapSprites = (artOf(map.id) || { tables }).tables.sprites;
       walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow },
         /* the townsfolk at their work (town-folk.js, display only), then the sandbox's signs */

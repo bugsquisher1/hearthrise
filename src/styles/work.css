@@ -85,8 +85,10 @@
 /* WHY DO THIS? (work-why.js): a fold across the card under Start, the reason then its numbers */
 .hw-job-why { flex: 1 1 100%; font-size: var(--t-small); color: var(--ink-2); }
 .hw-job-why > summary { cursor: pointer; color: var(--gold-2); font-weight: 700; }
-.hw-job-why-say { margin: 4px 0; color: var(--ink); }
-.hw-job-why-facts { margin: 0; padding-left: 16px; font-variant-numeric: tabular-nums; }
+.hw-job-why-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.hw-job-why-row { display: contents; }
+.hw-job-why-row > dt { color: var(--ink-2); }
+.hw-job-why-row > dd { margin: 0; color: var(--ink); font-weight: 700; }
 .hw-job-why-facts:empty { display: none; }
 
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
@@ -229,7 +231,9 @@
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-one { order: 9; color: var(--m-ink-red); font: 700 var(--t-small)/1.3 var(--f-ui); margin: 0; }
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-why { order: 10; color: var(--m-ink-2); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-job-why > summary { color: var(--m-bronze-1); font: 700 var(--t-small)/1.3 var(--f-ui); }
-:root[data-ui="iron"] .hw-jobs-detail .hw-job-why-say { color: var(--m-ink); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-why-facts { gap: 0 calc(8 * var(--m-ap)); font: 500 var(--mt-meta) / 1.5 var(--m-sans); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-why-row > dt { color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-why-row > dd { color: var(--m-ink); font-weight: 700; }
 :root[data-ui="iron"] .hw-job-spans .hh-seg { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-ink); background: none; border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-1);
   padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); min-height: 0; }
 :root[data-ui="iron"] .hw-job-spans .hh-seg[aria-pressed="true"] { background: var(--m-ink); color: var(--m-bone-1); }

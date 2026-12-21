@@ -206,7 +206,7 @@ const H = HEARTH;
 const HEARTH_NODES = [
   node({ id: 'hearth', kind: 'start', country: H, after: [], n: 'The Great Hearth', tip: 'Where every road starts' }),
   ...road(H, 'mend', 'hearth',
-    [opt('second_wind', 'Second Wind', 'Mend: Healing +60% on low-Health allies · Healing −20% on other allies', [mod('mend', { nearFallPm: 600, notNearFallPm: -200 })]),
+    [opt('second_wind', 'Second Wind', 'Healing +60% on low-Health allies · Healing −20% on other allies', [mod('mend', { nearFallPm: 600, notNearFallPm: -200 })]),
       opt('steady_mend', 'Steady Mend', 'Mend heals over 6 s · Healing +25%', [mod('mend', { outPm: 250, hotMs: 6000, hotAll: true })], true),
       opt('shared_mend', 'Shared Mend', 'Mend also heals the nearest ally for 50%', [mod('mend', { alsoPm: 500, alsoPick: 'nearest' })])],
     way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),
@@ -244,7 +244,7 @@ const SHIELD_NODES = [
   ...road(S, 'frost_slam', 'challenge.x1',
     [opt('long_frost', 'Long Frost', 'Chill 6 s (from 4 s) · Cooldown +2 s', [mod('frost_slam', { statusMs: 2000, cdMs: 2000 })], true),
       opt('pinning_frost', 'Pinning Frost', 'Target only · Chill +50%', [mod('frost_slam', { pick: 'target', statusPm: 500 })]),
-      opt('slowing_frost', 'Slowing Frost', 'Chill: Cast Slow ×2 · Chill: Attack Slow −50%', [mod('frost_slam', { statusPm: -500, windupSlowPm: 2000 })])],
+      opt('slowing_frost', 'Slowing Frost', 'Chill: Cast Time ×2 · Chill: Attack Speed −50%', [mod('frost_slam', { statusPm: -500, windupSlowPm: 2000 })])],
     way('Cold Footing', 'Frost Slam usable solo · −30% Chill', [mod('frost_slam', { solo: true, statusPm: -300 })]),
     [opt('cold_ground', 'Cold Ground', 'Frozen ground 4 s · Chills enemies on it', [mod('frost_slam', { ground: 'frozen_ground' })], true),
       /* (lane/roads-countries: Frost Slam lands no blow, so a "−20% damage" cost never bit; the cost is now its Chill's strength) */

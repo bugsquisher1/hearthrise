@@ -84,7 +84,7 @@ export const FACTIONS_TEXT = Object.freeze({
   piece_emberkeeper_lantern: '{harry}\'s Lantern',
   piece_emberkeeper_coal: 'Kept Coal',
   piece_unknown: 'Outfit piece',
-  piece_needs: 'Requires {time} of {side} Standing',
+  piece_needs: 'Requires {side} Standing: {time} hunted',
   /* The Outfit tab's faction looks (the designer 2026-11-18): a locked outfit's or add-on's requirement, from the server's own number;
      the outfit's one card picks its add-on, each by a short name. */
   look_requires: 'Requires {time} of {side} Standing',

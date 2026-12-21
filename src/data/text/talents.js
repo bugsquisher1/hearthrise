@@ -200,7 +200,7 @@ export const TALENTS_TEXT = Object.freeze({
   guide: 'One talent point per Level.',
   next_point: 'Next Point',
   choice_name: '{move} choice {n}',
-  open_tip: 'Spare Points unlock once every choice is made and have no point limit.',
+  open_tip: 'Takes any number of points once every Choice in the tree is made.',
   choice_tip: 'Choose 1 of 3 ways to change {move}.',
   vow_tip: 'A strong effect with a drawback.',
   borrow_tip: 'Use 1 skill from another weapon.',

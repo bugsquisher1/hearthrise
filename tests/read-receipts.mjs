@@ -62,6 +62,8 @@ PASS a line only when all of this is true:
   it tells the player something they need or enjoy, and nothing their eyes already told them;
   in Portuguese or Polish, it reads as if it was written in that language, not translated.
 Otherwise FLAG it, say what is wrong, and write the line you would use instead. Being correct is not enough. Being short is not enough.
+FLAG a fault, never a taste: a line that is clear, correct and in the right voice is a PASS even when you would have worded it another way
+(2026-12-21: six readers in turn each rewrote one clear tooltip into their own wording, and no line could ever be signed).
 Words in {braces} are filled in by the game. A button or label is one to three words, and that is fine.
 Answer every line, one row each, starting with its code:
   <code> PASS

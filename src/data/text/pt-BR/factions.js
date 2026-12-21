@@ -67,7 +67,7 @@ export const FACTIONS = {
   piece_emberkeeper_lantern: 'Lanterna de {harry}',
   piece_emberkeeper_coal: 'Brasa Guardada',
   piece_unknown: 'Peça do traje',
-  piece_needs: 'Requer reputação com {side} ({time} de caça)',
+  piece_needs: 'Requer reputação com {side}: {time} de caça',
   look_requires: 'Requer {time} de Reputação na {side}',
   addon_head: 'Complemento',
   addon_unknown: 'Complemento',

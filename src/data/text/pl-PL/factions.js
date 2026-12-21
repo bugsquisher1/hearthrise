@@ -67,7 +67,7 @@ export const FACTIONS = {
   piece_emberkeeper_lantern: 'Latarnia, którą niesie {harry}',
   piece_emberkeeper_coal: 'Zachowany Węgiel',
   piece_unknown: 'Część stroju',
-  piece_needs: 'Wymaga {time} Reputacji ({side})',
+  piece_needs: 'Wymaga reputacji ({side}): {time} polowania',
   look_requires: 'Wymaga {time} Reputacji ({side})',
   addon_head: 'Dodatek',
   addon_unknown: 'Dodatek',

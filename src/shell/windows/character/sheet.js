@@ -103,7 +103,7 @@ export function sheetHtmlIron() {
     + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="m-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>' + esc(t('controls.retry')) + '</button></p>'
     + '</div><div class="ics-col ics-stats">'
     + '<h3 class="hw-cs-head is-on">' + t('sheet.vitals') + '</h3><dl class="hw-cs-list">' + list(VITALS, 'vital', VITAL_TIPS) + list(VITALS_MORE, 'vital', VITAL_TIPS) + '</dl>'
-    + '<h3 class="hw-cs-head hw-cs-xhead">' + t('sheet.xp_bonuses') + '</h3><dl class="hw-cs-list hw-cs-xp">' + list(XP_SOURCES, 'xp')
+    + '<h3 class="hw-cs-head hw-cs-xhead">' + t('sheet.experience_bonuses') + '</h3><dl class="hw-cs-list hw-cs-xp">' + list(XP_SOURCES, 'xp')
     + '<div class="hw-cs-line" data-xp="event"><dt></dt><dd></dd></div><div class="hw-cs-line hw-cs-total"><dt>' + t('sheet.total') + '</dt><dd></dd></div></dl>'
     + '<p class="hw-cs-note hw-cs-xnone">' + t('sheet.none_right_now') + '</p>'
     + '</div></section>';

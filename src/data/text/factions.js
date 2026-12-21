@@ -46,12 +46,12 @@ export const FACTIONS_TEXT = Object.freeze({
   tab: 'Faction',
   side: 'Side: {side}',
   side_none: 'No Faction',
-  neutral_locked: 'Requires Lord Krell Defeated',
-  neutral_open: 'Available Now',
-  press_choose: 'Choose Side',
+  neutral_locked: 'Requires: Defeat Lord Krell',
+  neutral_open: 'Available',
+  press_choose: 'Choose Faction',
   standing_head: 'Standing',
   standing: 'Standing: {time}',
-  standing_note: 'Earned on the side\'s hunting grounds. Kept after a swap.',
+  standing_note: 'Standing is earned in the faction\'s hunting grounds and kept after switching factions.',
   swap_head: 'Swap',
   /* during a swap the hero is still on its side: its own grounds pay its standing, the new side's grounds pay swap time only (the
      board's 2026-11-14 Morrow Hills §6, hr_faction_credit; the faction QA 2026-11-19 #3) */

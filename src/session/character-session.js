@@ -101,6 +101,8 @@ export class CharacterSession {
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
     this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity; this._seededV = null; this._glance = null;   // the push's last whole envelope (a delta's base), the last whole-frame ask, the seeded read's version (join-read.js), the newest glance
+    /** @type {((slot: number) => void) | null} set by AccountSession: this hero's setup changed mid-hunt, so a party-mate on screen re-asks (askLive) */
+    this.onSetup = null;
     this._held = null; this._joining = null; this._joinLanded = false;   // join-read.js: frames held for the account's read, a join it waits on
     this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
     /* THE RESIDUE LEAVES THROUGH THE ACCOUNT'S ONE WRITER (residue-put.js): every hero's patch of a burst in one put */

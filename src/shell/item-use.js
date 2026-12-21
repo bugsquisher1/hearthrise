@@ -23,7 +23,8 @@ import { imbueOfItem, imbueSlotOf, imbueHours } from './imbue-words.js';
 import { itemName } from './widgets/bits.js';
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 
-/** The marks, in the order one wins over another, each with its glyph (src/data/glyphs.js). The colour is the token --use-<key>. */
+/** The marks, in the order one wins over another, each with its glyph (src/data/glyphs.js). The colour is the token --use-<key>.
+    @type {ReadonlyArray<[string, string]>} */
 export const USE_MARKS = Object.freeze([
   ['imbue', 'uiGem'], ['carry', 'uiSpark'], ['temper', 'uiAnvil'], ['hearth', 'uiFlame'], ['cook', 'uiPot'],
   ['farm', 'uiSprout'], ['craft', 'uiHammer'], ['house', 'uiHome'], ['cache', 'uiChest'], ['sell', 'uiCoinStack'],
@@ -64,6 +65,7 @@ const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 /**
  * The one mark for item `id`: { key, glyph, label, words }, or null for an item with no single use to mark (gear, food, a trophy, a key).
  * `words` is a sentence for the card's banner. A trade's mark also names its `trade`, so the card's list can leave out that trade's line.
+ * @returns {{ key: string, glyph: string, label: string, words: string, trade?: string } | null}
  */
 export function useMarkOf(id) {
   const it = ITEMS[id];

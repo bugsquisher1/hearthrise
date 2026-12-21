@@ -153,7 +153,8 @@ const traitGains = (id, was) => { const w = traitWords(id); return w && w !== tr
  *        `pieces`: the Trait pieces the hero wears (piece-sections.js wornPiecesOf), weighed in steps by the core's pick; `free`: the
  *        account's free Rares this hero may put on (upgrade-line.js freeFor)
  * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string}[], costs?:{label:string,text:string}[], ends?:number}[],
- *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[]}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do);
+ *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[]}[], worn?: object, level?: number|null, style?: string|null }}
+ *             `ops` is the ONE `equip` delta (empty: nothing to do); `worn`, `level`, `style`: the set the picks go into, for upgradeCompare;
  *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {

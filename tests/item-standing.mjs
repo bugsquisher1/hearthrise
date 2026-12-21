@@ -35,7 +35,8 @@
 //         every list that names an item by itself says a named piece's Trait through piece-words.js nameWithTraits or traitWords
 //         (NAMED_LINES)
 //   IS-4  THE FRAME'S CSS (hunt.css .hh-std): one art px outside the icon, under it (the icon positioned above), each frame's slice the
-//         slice its PNG is drawn at (tools/make-ui-steel-art.mjs), and a framed pocket's rim steps aside (windows.css)
+//         slice its PNG is drawn at (tools/make-ui-steel-art.mjs), and a framed pocket's rim wears its standing's color, a Rare's
+//         frost, a Signature's gold (windows.css; Tyler 2026-12-20: special finds stand out from across the bag)
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -226,7 +227,9 @@ async function pure(base) {
     if (!re.test(src)) out.push('IS-4 ' + sel + ' does not draw ' + png + ' at its slice ' + n + ' (' + n + ' art px): ' + src);
   }
   if (!/position:\s*relative/.test(rule(hunt, '.hh-std > .hh-std-art, .hh-std > .hs-glyph'))) out.push('IS-4 the icon is not positioned above its frame');
-  if (!/border-color:\s*transparent/.test(rule(win, '.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std)'))) out.push('IS-4 a framed pocket keeps its rim beside the frame');
+  const rim = rule(win, '.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std)');
+  if (!/--std:\s*var\(--rar-rare\)/.test(rim) || !/border-color:\s*var\(--std\)/.test(rim)) out.push('IS-4 a framed pocket\'s rim does not wear the Rare color: ' + rim);
+  if (!/--std:\s*var\(--rar-unique\)/.test(rule(win, '.hw-pocket:has(.hh-std.is-signature), .hw-slot:has(.hh-std.is-signature)'))) out.push('IS-4 a Signature pocket\'s rim is not gold');
   /* the summary's drop lines keep a find's whole name (a half-width cell wraps it), so a Signature is never "Barrow Knight's Bl..." */
   if (!/white-space:\s*normal/.test(rule(read('src/styles/summary.css'), '.hsum-loot .hsum-name b'))) out.push('IS-4 the summary cuts a long find\'s name');
   return out;
@@ -262,6 +265,8 @@ const MUTANTS = [
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
   ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', String(shown.tradeGain[i]))", ''],
   ['a Signature reads as unsellable stock', 'src/shell/item-lore.js', '  if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {', '  if (false) {'],
+  ['a Rare pocket keeps a plain rim', 'src/styles/windows.css', '.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std) { --std: var(--rar-rare); border-color: var(--std);', '.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std) { --std: var(--rar-rare); border-color: var(--line-soft);'],
+  ['a Signature pocket rims as a Rare', 'src/styles/windows.css', '.hw-slot:has(.hh-std.is-signature) { --std: var(--rar-unique); }', '.hw-slot:has(.hh-std.is-signature) { --std: var(--rar-rare); }'],
   ['the frame is drawn over the icon', 'src/styles/hunt.css', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: static; }'],
 ];
 

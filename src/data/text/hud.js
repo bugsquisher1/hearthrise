@@ -122,7 +122,7 @@ export const HUD_TEXT = Object.freeze({
   top_hunt_word: 'Hunt',
   top_leave_word: 'Leave',
   top_leave_wide: 'hunt',
-  top_summary: 'Summary',
+  top_summary: 'Report',
   top_leave_aria: 'Leave Hunt',
   leaving: 'Leaving…',
   leaving_now: 'Leaving now…',

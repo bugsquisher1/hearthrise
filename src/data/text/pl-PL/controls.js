@@ -65,7 +65,7 @@ export const CONTROLS = {
   disband: 'Rozwiąż',
   dispatch_loot: 'Rozdziel łupy',
   hunt_again: 'Poluj znowu',
-  open_bag: 'Otwórz torbę',
+  open_bag: 'Pokaż Ekwipunek',
   expand: 'Powiększ',
   expand_bag: 'Powiększ torbę',
   details: 'Szczegóły',

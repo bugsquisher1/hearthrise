@@ -45,8 +45,10 @@ async function run(base) {
   ok('PG-3', read('src/shell/windows/services.js').includes("text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');"), 'the Services tab\'s Details do not say who the block covers');
   ok('PG-3', read('src/shell/widgets/stamina-buy.js').includes("q.party ? 'hud.stam_quote_one'"), 'a party of one reads "One block" in the panel');
   /* PG-6 */
-  const none = { name: 'Turnip', attempts: 0, plain: 0, fine: 0, master: 0, refunded: 143, xp: 0 };
-  ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped. You got the fee back.', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
+  const none = { name: 'Turnip', attempts: 0, plain: 0, fine: 0, master: 0, refunded: 143, feeBack: 226, xp: 0 };
+  ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped, fee refunded', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
+  /* a FREE job stopped (critic iron-play P1-7: "You got the fee back" after a free Catch Shrimp): the server paid nothing back, so nothing is said back */
+  ok('PG-6', JW.nothingMadeWords({ ...none, feeBack: 0 }) === 'Last job: Turnip stopped', 'a free job stopped says no fee came back ' + JSON.stringify(JW.nothingMadeWords({ ...none, feeBack: 0 })));
   ok('PG-6', JW.nothingMadeWords({ ...none, attempts: 2, plain: 2, xp: 40 }) === '' && JW.nothingMadeWords(null) === '', 'a job that worked a set loses its made line');
   ok('PG-6', read('src/shell/windows/work-jobs.js').includes("job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last',"), 'the Work window does not draw it');
   /* PG-7 */
@@ -60,7 +62,8 @@ const MUTANTS = [
   ['the ask leaves out who is not covered', 'src/shell/widgets/stamina-buy.js', '  return skip ? ask + \' \' + skip : ask;', '  return ask;'],
   ['the Services line forgets who', 'src/shell/windows/services.js', "text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');", ''],
   ['a party of one reads One block', 'src/shell/widgets/stamina-buy.js', "q.party ? 'hud.stam_quote_one'", "false ? 'hud.stam_quote_one'"],
-  ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.refunded) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.refunded) ? 'work.job_last_none'"],
+  ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.feeBack) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.feeBack) ? 'work.job_last_none'"],
+  ['a free job says its fee came back', 'src/shell/job-words.js', "  return t(n(r.feeBack) ? 'work.job_last_none'", "  return t(n(r.refunded) ? 'work.job_last_none'"],
   ['the window skips the stopped-job line', 'src/shell/windows/work-jobs.js', "nothingMadeWords(last) || t('work.job_last',", "t('work.job_last',"],
   ['Blessed twice', 'src/shell/windows/services.js', "  return why && why === sc.msg ? '' : why;", '  return why;'],
 ];

@@ -184,9 +184,10 @@ export function attach(cs) {
     if (a.done.has(s.id)) fillLoot(cs, s.id);
     if (a.done.has(s.id)) return fillTraining(cs, stop);
     a.done.add(s.id);
-    /* Recorded on an earlier page and NOT CLOSED: it opens again, once a page, until the player closes it (Steam EA fit bar C2; critic audit
-       2026-12-11, phone: the second reload left an empty Summary bar and the card's Recruit your party went with it). A closed one stays closed. */
-    if (summariesOf(cs).some((x) => x.id === s.id)) { if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }
+    /* Recorded on an earlier page and NOT CLOSED: it opens again until the player closes it (Steam EA fit bar C2; critic audit 2026-12-11, phone:
+       the second reload left an empty Summary bar and the card's Recruit your party went with it), but only while it has not been on screen: one
+       already seen keeps its way back (the hunt bar's Report, summaryDone) and stays shut (critic iron-play P2-12: it opened on every load). */
+    if (summariesOf(cs).some((x) => x.id === s.id)) { if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }
     const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };
     const deaths = ex.deaths.map((f) => f.lines.join(' '));
     a.fresh = s.id;
@@ -269,6 +270,8 @@ export function forgetUnreadSummary(cs) {
 export function summaryDone(cs, sessionId) { const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId); }
 /* the stored card says the player closed it (a reload keeps the way back to an unclosed one, QA pass 8) */
 const closedCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.closed === true);
+/* the stored card says it has been on screen (summarySeen) */
+const seenCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.seen === true);
 
 /** Has the player closed this ended hunt's summary? (Its alert line then has nothing left to say: src/shell/alerts.js.) */
 export function summaryClosedFor(cs, sessionId) { const a = ATTACHED.get(cs); return (!!a && a.closed === sessionId) || closedCard(cs, sessionId); }

@@ -92,7 +92,7 @@ export const HUD = {
   top_details_word: 'analisador',
   top_leave_word: 'Sair',
   top_leave_wide: 'da caçada',
-  top_summary: 'Resumo',
+  top_summary: 'Relatório',
   top_leave_aria: 'Sair da caçada',
   risk: 'Risco',
   risk_after: 'O risco mudou após uma morte.',

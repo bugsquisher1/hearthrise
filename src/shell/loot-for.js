@@ -85,9 +85,13 @@ function noUse(cs, id) {
  * @returns {{it:string, n:number, use:string}[]}
  */
 export function topLoot(heroes, loot) {
+  /* the finds are the viewed hero's (heroes[0]) and sit in its bag: a use another hero has says who holds it, since Equip upgrades puts on only what
+     a hero's own bag holds (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done) */
+  const holder = heroes && heroes.length ? nameOf(heroes[0]) || '' : '';
   const rows = (loot || []).map(([it, n], i) => {
     const f = heroes && heroes.length ? lootFor(heroes, it) || noUse(heroes[0], it) : null;
-    return { it, n, use: lootForWords(f), i, r: f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
+    const use = lootForWords(f);
+    return { it, n, use: f && f.name && holder && f.name !== holder && f.verdict in RANK ? t('summary.for_held', { use, holder }) : use, i, r: f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
   });
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use }) => ({ it, n, use }));
 }

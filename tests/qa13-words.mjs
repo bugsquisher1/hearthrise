@@ -120,7 +120,7 @@ async function pure(base) {
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
-    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'Your hero outgrew this ground at Level 5, so the hunt ended by itself'], ['heals_out', 'Out of supplies']]) {
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'Ground outgrown at Level 5'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
       is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + said + '.'], ['Sol’s hunt in Mill Cellar ended. ' + said + '.']], 'a hero off screen whose hunt ended ' + why);
     }

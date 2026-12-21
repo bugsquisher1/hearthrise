@@ -78,7 +78,8 @@ export function nothingMadeWords(r) {
   if (!r) return '';
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
   if (n(r.attempts) || n(r.plain) || n(r.fine) || n(r.master) || n(r.xp)) return '';
-  return t(n(r.refunded) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
+  /* the fee is said back only when the server's settle paid one back (`fee_refund`, 1365): a free job had none (critic iron-play P1-7) */
+  return t(n(r.feeBack) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
 }
 
 /** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */

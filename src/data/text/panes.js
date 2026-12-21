@@ -5,7 +5,7 @@ export const PANES_TEXT = Object.freeze({
   unblock: 'Unblock',
   blocks_unavailable: 'Blocks unavailable',
   no_death_to_show: 'No death to show.',
-  hunt_summary: 'Hunt Summary',
+  hunt_summary: 'Hunt Report',
   ok: 'OK',
   item_actions: 'Item Actions',
   t_15_minutes: '15 minutes',

@@ -329,8 +329,10 @@ export const AWAY_TEXT = Object.freeze({
   needs_recruits: { one: '{count} recruit is ready to join {name} at Level {level}.', other: '{count} recruits are ready to join {name} at Level {level}.' },
   needs_recruits_go: 'Recruit',
   /* THE NEW INTERFACE (?ui=iron, UI overhaul lane 3: src/shell/windows/hunt-summary-iron.js, away-iron.js) */
-  ir_title: 'Hunt Summary',
+  ir_title: 'Hunt Report',
   ir_next: 'Next Hunt',
+  /* ...while every hero is still out: the rows are the hunt on now */
+  ir_now: 'Current Hunt',
   ir_ground: 'Hunting Ground',
   ir_time: 'Hunting Time',
   ir_none: 'None',

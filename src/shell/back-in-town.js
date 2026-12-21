@@ -46,7 +46,6 @@ import { spareOf } from './loot-for.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { THE_PATH } from '../data/the-path.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
 import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
@@ -95,10 +94,7 @@ function pressPays(bag, first, terms) {
 const lessSpent = (store, spent) => (store && spent > 0 ? { ...store, left: Math.max(0, store.left - spent) } : store);
 /** @typedef {Map<string, number>} Bids  item id to the shop's bid (gold per unit) */
 
-
-/* THE PATH'S OWN LINE for the first Level 5 (src/data/the-path.js first_level_5, designer D-1): the end card says it word for word when it is
-   that moment, the Mill Cellar outgrown with the recruits ready; any later outgrown ground with the press still waiting says the summary's line. */
-const FIRST_LEVEL_5 = THE_PATH.find((r) => r.id === 'first_level_5');
+/* THE RECRUIT ROW says the recruits' Level as a fact (critic iron-play P1-4: the Path's two sentences stood under it); the Path's line stays the coach's. */
 
 /* THE RECRUITS this account's one hero has earned (Tyler RD-Q6 a; the server's `recruits` section, recruit-sections.js), with the outgrown
    ground's name: { name, ground, count, level, first }, or null when the server offers no press ready now. */
@@ -219,19 +215,18 @@ export function townSteps(o) {
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
     /* one Blessing's row reads as a state, so once it is on it says the new one, never the one it was pressed in (QA pass 9: "Not blessed · Done") */
     doneTitle: b && b.tiers.length === 1 && !missing.length ? t('summary.bless_on') : '',
-    words: !offer ? '' : [does, price].filter(Boolean).join(' '),
+    /* the price is the row's fact; what a Blessing does is its hover (critic iron-play P1-4: three sentences under one row) */
+    words: !offer ? '' : price, tip: offer ? does : '',
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.
      The press opens All characters, where ONE press makes the recruits (windows/recruits-pane.js); the next ground stays, "Go on alone" */
   const crew = o && Number.isInteger(o.crew) ? o.crew : 1;
   const party = o && o.outgrown && o.party && o.party.count > 0 && crew < 2 ? o.party : null;
   if (party) {
-    const first = FIRST_LEVEL_5 && party.first;
     /* a short title and the line as its words, so the gold press never squeezes a two-sentence title (art review 2026-11-21 #5); the
        Characters press's own glyph, never the Bless shield a step without one borrows (#6) */
     out.push({ id: 'party', count: party.count, done: false, title: t('summary.party_title', { count: party.count }),
-      words: first ? FIRST_LEVEL_5.line.replace('{Name}', party.name)
-        : t('summary.party_line', { name: party.name, ground: party.ground, count: party.count, level: party.level }),
+      words: t('summary.party_line', { level: party.level }),
       verb: t('summary.party_go'), icon: null, glyph: 'navProfile', place: { kind: 'recruits' } });
   }
   /* ground: the step up the Hunts list recommends, after the chores and before the buy; it points, so never the gold press */

@@ -20,7 +20,7 @@ export const SHELL_WINDOWS = {
   Work: 'Praca',
   Shop: 'Sklep',
   'The Weighhouse': 'Dom Wagi',
-  'Tamsin\'s tally': 'Zlecenia Tamsin',
+  'Tamsin\'s Tally': 'Zlecenia Tamsin',
   'The Great Hearth': 'Wielkie Palenisko',
   'Hearth Chest': 'Skrzynia Paleniska',
   'Hunt prep': 'Przygotowanie polowania',

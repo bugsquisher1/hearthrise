@@ -27,7 +27,7 @@ export const COACH_TEXT = Object.freeze({
   no_tips: 'Hide Tips',
   /* Tamsin's rats, the first ten minutes (designer 2026-11-10). They name her icon and its key, the real control (QA pass 8: "Town" read as the header's Town press) */
   tamsins_rats_title: 'Tamsin\'s Rats',
-  tamsins_rats: 'Open the Task Board (Q) and press Take on {label}. Tamsin pays for the kills.',
+  tamsins_rats: 'Open Tamsin\'s Tally (Q) and press Take on {label}. Tamsin pays for the kills.',
   tamsins_rats_in: 'Press Take on {label}.',
   rats_count_title: 'Task Progress',
   rats_count: 'Tamsin pays for {count} {label} on the return to town.',
@@ -100,16 +100,16 @@ export const COACH_TEXT = Object.freeze({
   keep_hunting: 'Hunt here until Level {end}. Next Hunting Ground: {next}.',
   brook: 'Hunt here until Level {level}, then recruit a party or continue alone.',
   /* Tamsin's wolves */
-  tamsins_task: 'Open Tamsin\'s tally (Q) and press Take on {count} {label}.',
+  tamsins_task: 'Open Tamsin\'s Tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
-  tamsins_task_party: 'Open Tamsin\'s tally (Q) and press the Take button beside {label}.',
+  tamsins_task_party: 'Open Tamsin\'s Tally (Q) and press Take beside {label}.',
   tamsins_task_party_in: 'Press the Take button beside {label}.',
   tamsins_task_in: 'Pick {weight} armor, then press Take on {label}.',
   tamsins_task_in_any: 'Pick an armor weight, then press Take on {label}.',
   tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin.',
   /* her task's count is done, the server's row says so (audit 2026-11-15 F3): while hunting, then back in town */
   count_done: 'Leave the hunt and collect {gold} gp from Tamsin.',
-  count_done_town: 'Open the Task Board (Q) and collect {gold} gp.',
+  count_done_town: 'Open Tamsin\'s Tally (Q) and collect {gold} gp.',
   /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite, 2026-11-23; docs/design/redesign/20-v030-the-roads.md section 3). Each card reads
      the server's own section and is passed by while it sends none, so the chain reads right with the Roads switch on or off, and before
      or after a ground joins the Danger scale. */
@@ -177,7 +177,7 @@ export const COACH_TEXT = Object.freeze({
   goal_top_up: 'Press + beside stamina to buy {hours} h for {gold}',
   goal_step_up: 'Better gear: {ground}, Level {level}',
   goal_harvest: 'Harvest {crops} on the Farm (J)',
-  goal_tally: 'Take a task on Tamsin\'s tally (Q)',
+  goal_tally: 'Take a task on Tamsin\'s Tally (Q)',
   goal_deed: 'Buy the {deed} in the House',
   goal_house: 'Buy the House (E)',
   /* the hall's next work, once the works are open and the purse covers it ({gold}: the server's hall_works quote; hunt-tutorial.js hallLine) */

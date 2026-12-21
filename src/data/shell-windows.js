@@ -111,7 +111,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'storage', size: 's', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
   /* Tamsin's tally (2026-12-23-tally-tasks.sql): kill tasks counted by the server, paid in town. Her board on the
      Common opens it too (src/data/world/stations.js TAP_OPENS), and so does the HUD's tally. */
-  Object.freeze({ id: 'tally', place: 'town', label: 'Tamsin\'s tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),
+  Object.freeze({ id: 'tally', place: 'town', label: 'Tamsin\'s Tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),
   /* What gold buys in town (Tyler 2026-11-04; the designer's gold sinks section): Hearth powders, a round at the Tavern, later the Town Works. X is its shortcut (every
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */

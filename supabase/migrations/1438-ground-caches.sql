@@ -227,11 +227,14 @@ declare v_r jsonb;
 begin
   -- GROUND-CACHES (1438-ground-caches.sql §2): a decided key's answer (the envelope and the standing offer, nothing moved, or its refusal),
   -- or null for a new key. Asked before the rate gate and again under the hero's lock (hr_cache_enter).
+  -- the house shape key-under-lock's KL-KEYED reads: a non-null answer (the in-flight refusal among them) ends the press here
   v_r := public.hr_intent_replay(p_user, p_slot, p_idem, p_key);
-  if v_r is null then return null; end if;
-  if coalesce(v_r->>'ok', 'false') = 'true' then
-    return public.hr_state_of(p_user, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(p_user, p_slot)); end if;
-  return public.hr_note_rejection(p_verb, p_slot, v_r || jsonb_build_object('replayed', true));
+  if v_r is not null then
+    if coalesce(v_r->>'ok', 'false') = 'true' then
+      return public.hr_state_of(p_user, p_slot) || jsonb_build_object('replayed', true, 'cache', public.hr_cache_quote_of(p_user, p_slot)); end if;
+    return public.hr_note_rejection(p_verb, p_slot, v_r || jsonb_build_object('replayed', true));
+  end if;
+  return null;
 end $fn$;
 
 create or replace function public.hr_cache_enter(p_verb text, p_user uuid, p_slot int, p_idem uuid, p_key text)

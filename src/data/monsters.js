@@ -833,16 +833,20 @@ export const MONSTERS = {
       { id: 'verdigris_cake', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 315, ch: 0.00127, band: 'trophy' }] },
 
   /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy. HE PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
-  rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
+  /* FARMED EARLY (Tyler 2026-12-20: "we should def lower rat king so people can farm him early"; lane/rat-king-call-low): Level 25 -> 16, his adds 25 -> 14.
+     The call opens after 10 natural wins (about Level 10 to 12), where the old row won 0 of 8 for a geared four. Measured on boss-call-table.mjs, 6 seeds:
+     a geared four wins 100% at Levels 10, 12, 15 (about 85 s); tank + healer at 12 wins 100% (210 s); four dps or tank + dps at 12 win 17%;
+     a four one gear tier behind at 12 wins 50%. */
+  rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 16, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
     elements: { ember: 25, frost: -15, poison: 50 },
     spells: ['tail_lash', 'squeal'],
-    hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
+    hp: 1450, atk: 26, aim: 33, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): the Rat King's rows, joined below (CALLED TABLES), then his call-only piece */
     drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],
     phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1600 } },
   /* HIS ADDS (hunt-grounds.js `adds`, boss-phases.js): the ground's own Drain Rat, called too, so a wave pays nothing (only his win drops). No boss: a slot's "target is a boss" tells them apart. */
-  drain_rat_called: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, add: true,
-    hp: 300, atk: 66, aim: 22, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },
+  drain_rat_called: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 14, cls: 'vermin', family: 'Vermin', formation: true, called: true, add: true,
+    hp: 200, atk: 42, aim: 18, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },
   chief_coppercap_called: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, called: true, boss: true,
     elements: { frost: 25, poison: -15 },
     spells: ['slag_toss', 'slag_rain_called'],   // his own pulse (monster-spells.js slag_rain_called); the field Chief keeps slag_rain

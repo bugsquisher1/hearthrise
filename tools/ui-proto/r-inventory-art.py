@@ -196,3 +196,52 @@ for name, ramp in [('hunt', (STL[0], STL[1], STL[2], STL[3])), ('town', (IR[0], 
     for y in range(2, 8): p[2, y] = K
     save(tg, 'r-heroes-tag-' + name + '.png')
 print('ok')
+
+# ---------------------------------------------------------------- in-flight lanes (Dec 21): use glyphs for the hover's use banner
+# lane/item-tip-uses: a material's main use is a banner on its card and a band on its pocket. The glyph keeps the use readable without
+# its colour. 9 art px, outlined, lit top-left. Mithril, earth, leaf, venom and blood stand in for the lane's off-palette colours.
+MI = [c(x) for x in R['mithril']]; SK = [c(x) for x in R['skin']]; VE = c(R['venom'][0])
+glyphs = {
+  # Great Hearth: a flame on a log
+  'hearth': (['....k....', '...kHk...', '..kHEk...', '..kHEEk..', '.kHEEEk..', '.kEEEdk..', 'kkkkkkkkk', 'kbbbbbbdk', 'kkkkkkkkk'],
+             {'k': K, 'H': EA[6], 'E': EA[5], 'd': EA[3], 'b': EA[2]}),
+  # House: a gabled house
+  'house': (['....k....', '...kHk...', '..kHlek..', '.kHlleek.', 'kkkkkkkkk', '.kllkkek.', '.kllkdek.', '.kddkddk.', '.kkkkkkk.'],
+            {'k': K, 'H': EA[5], 'l': EA[4], 'e': EA[3], 'd': EA[2]}),
+  # Carry over: a four-point spark
+  'carry': (['....k....', '...kHk...', '...kHk...', '.kkHHmkk.', 'kHHHHmmmk', '.kkmmmkk.', '...kmk...', '...kmk...', '....k....'],
+            {'k': K, 'H': MI[3], 'm': MI[2]}),
+  # a trade's job: a hammer
+  'craft': (['.kkkkkk..', 'kHsssssk.', 'kssssdsk.', '.kkkkkdk.', '....kbk..', '....kbk..', '....kbk..', '....kbk..', '....kkk..'],
+            {'k': K, 'H': STL[3], 's': STL[2], 'd': STL[0], 'b': EA[4]}),
+  # Cooking: a pot over a flame
+  'cook': (['.........', 'kkkkkkkkk', 'kHsssssdk', '.kssssdk.', '.kssssdk.', '..kkkkk..', '..kEkEk..', '...kEk...', '...kkk...'],
+           {'k': K, 'H': IR[3], 's': IR[2], 'd': IR[0], 'E': BL[1]}),
+  # Sealed cache: a wax seal on a strap
+  'cache': (['...kkk...', '..kHRRk..', '.kHRRRrk.', 'kkRRvRrkk', 'kbkRRRkbk', 'kbkrrrkbk', '.k.kkk.k.', '.........', '.........'],
+            {'k': K, 'H': SK[1], 'R': BL[1], 'r': BL[0], 'v': SH[1], 'b': EA[4]}),
+  # Sell: a coin stack
+  'sell': (['..kkkkk..', '.kHGGGbk.', '..kkkkk..', '.kHGGGbk.', '..kkkkk..', '.kHGGGbk.', '..kkkkk..', '.kGGGbbk.', '..kkkkk..'],
+           {'k': K, 'H': BO[1], 'G': GO, 'b': BR[2]}),
+}
+for name, (rows, pal) in glyphs.items():
+    save(from_rows(rows, pal), 'r-inventory-use-' + name + '.png')
+# a "Give to" hand-off: two hands passing a bundle (the item menu's Give to <hero>, an Introduced verb, GAMEPLAY-LEDGER M-items-1)
+give = from_rows([
+    '.....k...', '.....kk..', 'kkkkkkHk.', 'kHHHHHbbk', 'kbbbbbbk.', 'kkkkkkbk.', '.....kk..', '.....k...'],
+    {'k': K, 'H': BO[1], 'b': BO[0]})
+save(give, 'r-inventory-mark-give.png')
+# a cache's gold find (lane/cache-picks: the coin offer), a 32 px pile of struck coins on the item grid, lit top-left
+im = Image.new('RGBA', (32, 32), T); p = im.load()
+def coin(cx, cy, rx=6, ry=3, h=2):
+    face = {(x, y) for x in range(cx - rx, cx + rx + 1) for y in range(cy - ry, cy + ry + 1)
+            if ((x - cx) / (rx + .5)) ** 2 + ((y - cy) / (ry + .5)) ** 2 <= 1}
+    side = {(x, y + d) for (x, y) in face for d in range(1, h + 1)} - face
+    for (x, y) in side: p[x, y] = BR[2] if x < cx else BR[1]
+    shade(p, face, (BR[2], GO, BO[1], BO[1]))
+    for (x, y) in face:
+        if (x - cx) ** 2 / 9 + (y - cy) ** 2 <= 1 and (x, y) != (cx, cy): p[x, y] = BR[3] if x <= cx else GO
+for (cx, cy) in ((9, 22), (22, 22), (15, 25), (9, 18), (22, 18), (15, 21), (12, 14), (19, 14), (15, 16), (15, 10), (17, 6)):
+    coin(cx, cy)
+outline(p, {(x, y) for x in range(32) for y in range(32) if p[x, y][3]}, 32, 32)
+save(im, 'r-inventory-coin-pile.png')

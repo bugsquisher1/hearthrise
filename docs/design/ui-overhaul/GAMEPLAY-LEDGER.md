@@ -39,6 +39,7 @@ Status words:
 | M26 | Hunt log written as sentences ("Aldric held five wolves at once") | H-hunt | Presentation only | Built from server events (combat-log.js, death-explain.js). |
 | M27 | Map view of grounds with road labels | H-map | Presentation only | The ground set, bands and regions are real. |
 | M28 | Gold shown in the top bar | all H | Presentation only | The account purse. |
+| M-items-1 | "Give to <hero>" in the item menu moves a stack from one of your heroes' bags to another's in one press | R-inventory (menu) | Needs Tyler's gameplay approval | No live verb. Live moves items between heroes only through Storage (deposit, then withdraw) or gives a Rare to a friend who was in the hunt (inventory/piece-give.js). The middle-game plan adds one server verb. Questions: town only, both heroes idle, whole stacks, locked stacks. A cross-hero item move is an inventory write, so it joins the pre-EA Security list. INFLIGHT-items.md |
 
 ## 2. Placeholder content and invented numbers
 

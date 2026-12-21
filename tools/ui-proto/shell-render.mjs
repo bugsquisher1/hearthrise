@@ -10,7 +10,7 @@ const JOBS = [
   ...Q('R-hunt.html', ['early', 'orders', 'advanced', 'bar2', 'multi', 'low', 'fellback', 'ranger']),
   ...Q('R-report.html', ['early', 'advanced', 'bar', 'supplies', 'taken', 'dealt', 'training']),
   ...Q('R-rules.html', ['early', 'advanced', 'ammo']),
-  ...Q('R-inventory.html', ['early', 'advanced', 'full', 'hunt', 'storage', 'lootplan', 'search']),
+  ...Q('R-inventory.html', ['early', 'advanced', 'full', 'hunt', 'storage', 'lootplan', 'search', 'upgrades', 'slot', 'ammo', 'cache', 'menu']),
   ...Q('R-character.html', ['early', 'advanced', 'traits', 'deaths']),
   ...Q('R-heroes.html', ['early', 'advanced', 'unopened']),
   ...Q('R-work.html', ['early', 'advanced', 'short', 'trades']),

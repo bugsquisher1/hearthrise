@@ -65,7 +65,7 @@ export const CONTROLS = {
   disband: 'Desfazer',
   dispatch_loot: 'Despachar espólios',
   hunt_again: 'Caçar de novo',
-  open_bag: 'Ver Inventário',
+  open_bag: 'Inventário',
   expand: 'Ampliar',
   expand_bag: 'Ampliar a bolsa',
   details: 'Detalhes',

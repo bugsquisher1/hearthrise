@@ -370,9 +370,9 @@ async function jobWordRules(base) {
   /* AW-J2u QA PASS 16 A: the Amount says what it counts ("143" beside "Makes about 20,878" said 143 of what): a kit's batches, under the box and
      in its name, and a kit that uses nothing still says its batch; any other row counts times */
   want('a kit that uses nothing says its batch', WJ.inputWords({ id: 'grain_b0', face: 'turnip', inputs: {} }), 'A batch is 146 Turnips');
-  want('a kit\'s Amount unit', WJ.unitWords('grain_b0'), 'batches');
+  want('a kit\'s Amount unit', WJ.unitWords('grain_b0'), 'Batches');
   want('a kit\'s Amount name', WJ.amountWords('meal_b0'), 'Amount in batches');
-  want('a plain row\'s Amount unit', WJ.unitWords('bar_b0'), 'times');
+  want('a plain row\'s Amount unit', WJ.unitWords('bar_b0'), 'Times');
   want('a row with no recipe of its own uses nothing', WJ.inputWords({ id: 'bar_b0', face: 'bronze_bar', inputs: {} }), '');
   {
     const open = { id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', band: 0, rLevel: 1, face: 'cooked_shrimp', inputs: { shrimp: 1 }, quote: { ok: true, count: 10, made: 1095, fee: 0, ruleMs: 0, lenMs: 2460000 } };

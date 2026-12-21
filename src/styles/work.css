@@ -172,9 +172,6 @@
   background: none; box-shadow: none; color: var(--m-bone-0); font: 500 var(--mt-row) / 1.3 var(--m-sans); }
 :root[data-ui="iron"] .hw-jobs-now.is-on > .hw-burying-q:first-of-type { color: var(--m-bone-1); font-weight: 700; }
 :root[data-ui="iron"] .hw-jobs-now .hw-work-resets { display: inline; color: var(--m-stone-4); margin-left: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-jobs-now .hh-tool { font: 700 var(--mt-action) / 1 var(--m-lab); color: var(--m-bone-1); background: none;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-jobs-now .hh-tool[data-hs-act="tjob-collect"]:not([disabled]) { border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; color: var(--m-void); }
 :root[data-ui="iron"] .hw-jobs > .hw-jobs-why { font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-torch-0); }
 /* the board: the rail over a list and the order */
 :root[data-ui="iron"] .hw-jobs-board { grid-template-columns: calc(118 * var(--m-ap)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: calc(3 * var(--m-ap)) calc(5 * var(--m-ap));
@@ -210,7 +207,6 @@
 :root[data-ui="iron"] .hw-jobs-detail .hw-job-about { display: none; }
 :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-inputs { font: 500 var(--mt-meta) / 1.35 var(--m-sans); color: var(--m-ink-2); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote { font: 700 var(--mt-row) / 1.35 var(--m-sans); color: var(--m-ink); }
-:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote a, :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote button { color: var(--m-ink); }
 /* the quote said as rows once the order block shows it: the sentence only for a refusal or a shortfall */
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row.has-order .hw-job-quote { display: none; }
 :root[data-ui="iron"] .hw-order { order: 5; flex: 1 1 100%; display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(5 * var(--m-ap));
@@ -240,11 +236,6 @@
 :root[data-ui="iron"] .hw-job-count.hh-num { width: calc(30 * var(--m-ap)); text-align: center; font: 700 var(--mt-num-big) / 1 var(--m-sans); font-variant-numeric: lining-nums tabular-nums;
   color: var(--m-bone-1); background: var(--m-void); border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); }
 :root[data-ui="iron"] .hw-job-unit { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-ink-2); }
-:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary { min-width: 0; font: 700 calc(var(--mt-action) + 1px) / 1 var(--m-lab); color: var(--m-void); background: none;
-  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
-:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
-:root[data-ui="iron"] .hw-jobs-detail .hw-job-fetch { color: var(--m-ink); }
 /* the bought work under the sheet: an iron band */
 :root[data-ui="iron"] .hw-jobs-side .hw-work-blocks { padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
   border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-bone-0); font: 500 var(--mt-row) / 1.3 var(--m-sans); }

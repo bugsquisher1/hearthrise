@@ -147,7 +147,7 @@ export const MARKET = {
   ir_cut: 'Comissão',
   ir_cut_v: '{pct}% por venda',
   ir_net: 'Líquido',
-  ir_net_note: 'Total vendendo as {qty} unidades de uma vez, ou {each} gp cada vendendo uma por vez.',
+  ir_net_note: 'Valor total ao vender as {qty} unidades de uma vez, ou {each} gp por unidade ao vender uma de cada vez.',
   ir_ttl: 'Duração',
   ir_ttl_v: '{days} dias',
   ir_ttl_note: 'Itens não vendidos voltam ao Depósito.',

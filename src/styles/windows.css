@@ -2158,7 +2158,6 @@
 :root[data-ui="iron"] .mf-book .hw-hd-h small { font: 500 var(--mt-meta) / 1 var(--m-sans); letter-spacing: 0; color: var(--m-ink-2); float: right; }
 :root[data-ui="iron"] .mf-book .mf-home { font: 500 var(--mt-row) / 1.4 var(--m-sans); color: var(--m-ink); }
 :root[data-ui="iron"] .mf-book .mf-home small { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-ink-2); }
-:root[data-ui="iron"] .mf-book .mf-home a, :root[data-ui="iron"] .mf-book .mf-home button, :root[data-ui="iron"] .mf-book .mf-drop-use :is(a, button) { color: var(--m-ink); text-decoration-color: var(--m-bronze-1); }
 :root[data-ui="iron"] .mf-book .mf-facts { column-gap: calc(8 * var(--m-ap)); row-gap: 0; }
 :root[data-ui="iron"] .mf-book .mf-fact dt { font: 500 var(--mt-row) / 1.45 var(--m-sans); color: var(--m-ink-2); }
 :root[data-ui="iron"] .mf-book .mf-fact dd { font: 700 var(--mt-row) / 1.45 var(--m-sans); color: var(--m-ink); }
@@ -2203,7 +2202,6 @@
 :root[data-ui="iron"] .hw-char-ready.is-short { color: var(--m-torch-0); font-weight: 700; }
 :root[data-ui="iron"] .hw-char-do { gap: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-char-do .hh-tool { width: 100%; }
-:root[data-ui="iron"] .hw-char-show:disabled { background: none; border-color: transparent; box-shadow: none; font: 700 var(--mt-label) / 1 var(--m-sans); color: var(--m-bronze-3); opacity: 1; }
 :root[data-ui="iron"] .hw-parties-line { white-space: pre-line; margin: 0; font: 500 var(--mt-meta) / 1.5 var(--m-sans); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hw-parties-line::first-line { font: 600 var(--mt-row) / 1.5 var(--m-sans); color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-recruits { display: flex; flex-direction: column; gap: calc(2 * var(--m-ap)); margin: 0; }

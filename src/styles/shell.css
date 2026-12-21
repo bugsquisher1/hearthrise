@@ -859,6 +859,27 @@
 :root[data-ui="iron"] .hs-win .hh-tool.is-primary { border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-void); }
 :root[data-ui="iron"] .hs-win .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; }
 
+/* presses a lane drew for its own window (Work on parchment, the Weighhouse, the Book, Heroes): kept here, the one file that paints a press */
+:root[data-ui="iron"] .hw-mk-refresh { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-mk .hw-primary { font: 700 calc(var(--mt-action) + 1px) / 1 var(--m-lab); color: var(--m-void); background: none; border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); box-shadow: none; }
+:root[data-ui="iron"] .hw-mk .hw-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hw-mk .hw-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-mk .hh-tool:not(.hw-mk-refresh) { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .mf-book .mf-home a, :root[data-ui="iron"] .mf-book .mf-home button, :root[data-ui="iron"] .mf-book .mf-drop-use :is(a, button) { color: var(--m-ink); text-decoration-color: var(--m-bronze-1); }
+:root[data-ui="iron"] .hw-char-show:disabled { background: none; border-color: transparent; box-shadow: none; font: 700 var(--mt-label) / 1 var(--m-sans); color: var(--m-bronze-3); opacity: 1; }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool { font: 700 var(--mt-action) / 1 var(--m-lab); color: var(--m-bone-1); background: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool[data-hs-act="tjob-collect"]:not([disabled]) { border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; color: var(--m-void); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote a, :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote button { color: var(--m-ink); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary { min-width: 0; font: 700 calc(var(--mt-action) + 1px) / 1 var(--m-lab); color: var(--m-void); background: none;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-fetch { color: var(--m-ink); }
+
 /* ══ IRON · hud — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
 /* THE TOP BAR UNDER THE SWITCH (Hearth Ironwork; prototype docs/design/ui-overhaul/P/ .sh-menu, .sh-purse). The band keeps its 54 px (the World
    under it stays a whole number of px, app.css .char-strip) and wears charcoal over its steel rule; the hero tabs are nameplates; the menu is a

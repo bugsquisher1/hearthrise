@@ -186,8 +186,6 @@
 :root[data-ui="iron"] .hw-mk > .hw-tabs { gap: calc(2 * var(--m-ap)); border-bottom: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1); margin-bottom: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-mk .hw-tab { font: 700 var(--mt-label) / 1 var(--m-lab); letter-spacing: .04em; color: var(--m-stone-4); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); border-bottom: var(--m-ap) solid transparent; }
 :root[data-ui="iron"] .hw-mk .hw-tab[aria-selected="true"] { color: var(--m-bone-1); border-bottom-color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-mk-refresh { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-mk-state { font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-torch-0); }
 :root[data-ui="iron"] .hw-mk-msg { font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-mk-from .hh-seg { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-stone-4); background: none; border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
@@ -238,12 +236,6 @@
 :root[data-ui="iron"] .hw-mk-tr > dd small { font: 500 var(--mt-meta) / 1 var(--m-sans); color: var(--m-stone-4); margin-left: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-mk-warn { font: 700 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-torch-0); }
 :root[data-ui="iron"] .hw-mk-why { font: 700 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-torch-0); }
-:root[data-ui="iron"] .hw-mk .hw-primary { font: 700 calc(var(--mt-action) + 1px) / 1 var(--m-lab); color: var(--m-void); background: none; border: calc(4 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); box-shadow: none; }
-:root[data-ui="iron"] .hw-mk .hw-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
-:root[data-ui="iron"] .hw-mk .hw-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
-:root[data-ui="iron"] .hw-mk .hh-tool:not(.hw-mk-refresh) { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
 /* the ledgers (Browse's asks and sales, My Listings, History): engraved lines, prices in bone */
 :root[data-ui="iron"] .hw-mk-ask, :root[data-ui="iron"] .hw-mk-sale { border-top: 0; box-shadow: inset 0 var(--m-ap) 0 var(--m-void); font: 500 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-mk-ask-p, :root[data-ui="iron"] .hw-mk-rask { color: var(--m-bone-1); font-weight: 700; }

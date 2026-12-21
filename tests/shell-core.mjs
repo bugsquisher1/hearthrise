@@ -1844,6 +1844,41 @@ async function runTests(mods) {
       centre.destroy();
     });
 
+    /* R3w THE RETURN WAITS FOR ITS OWN READ (Tyler 2026-12-20, live: four heroes 2 h 48 min on Mosslight Glade, the server's 949 kills and ~37,800 gp
+       each; the card said Pontiac "Reached Level 19 and earned 27,409 gp" and the other three ~1,050 gp and no Level). The page was hidden, so each
+       hero's record was the one it held when it hid; shown again, a hero's first event before its catch-up landed judged the whole absence
+       against the hunt's first minutes. Judged only from an envelope applied after the page was shown, every hero tells the same absence. */
+    t('R3w a page hidden hours judges each hero from its catch-up, never from the record it held when it hid', () => {
+      const party = ['Fingerguns', 'Pontiac'].map((name, slot) => {
+        const env = { name, level: { xp: XP57, level: 57, into: 0, need: 1 },
+          hunt: { session_id: 's-' + slot, hunt_id: 'mosslight_glade', ended: false, session: {}, hero: {}, pose: { units: [] } },
+          hunt_analyzer: { hero: { kills: 30, coins: 1300, waste: 250 } } };
+        return Object.assign(heroOf(env, { s: 's-' + slot, at: T0, xp: XP57, lv: 57, h: 'mosslight_glade', gold: 0, sp: 0, kills: 0 }, T0 + 5 * MIN), { slot, receivedAt: 1000 });
+      });
+      const centre = AL.createAlertCenter({ viewed: 0, character: (s) => party[s], characters: () => party, subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
+      const say = (cs) => { for (const fn of cs.subs) fn(cs, 'changed'); };
+      const card = () => centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot).map((a) => [a.slot, a.facts.gold]);
+      /* as on the live page: the player looked at another window first (no stamp is renewed then), and the tab then hid */
+      centre.attend(false);
+      centre.leaving({ hidden: true });
+      /* the viewed hero streams a few seconds on (awayAfterMs) */
+      party[0].receivedAt = 1100;
+      say(party[0]);
+      /* 2 h 48 min on the page is shown: the server's clock is now, every record still the one held at the hide */
+      for (const cs of party) cs.serverNow = () => T0 + 168 * MIN;
+      centre.shown();
+      for (const cs of party) say(cs);
+      eq(card(), [], 'a hero was judged from the record it held when the page hid');
+      /* each catch-up lands: the whole absence */
+      party.forEach((cs, i) => {
+        cs.env = Object.assign({}, cs.env, { level: { xp: XP57 + 9000, level: 57, into: 0, need: 1 }, hunt_analyzer: { hero: { kills: 949, coins: 37800 + i, waste: 2520 } } });
+        cs.receivedAt = 9000 + i;
+        say(cs);
+      });
+      eq(card(), [[0, 35280], [1, 35281]], 'every hero tells the whole absence from its catch-up');
+      centre.destroy();
+    });
+
     /* R7 (audit 2026-11-18 A17): a fuel run watched to its end said what it burned. The runs retired with the old Inner Flame skill
        (lane/cloud-retire-flame-skill, 2026-12-05): a pointer the server still names from before says nothing, running or ended. */
     t('R7 a retired fuel run\'s pointer, watched to its end, raises no town line', () => {

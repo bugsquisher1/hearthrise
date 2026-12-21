@@ -153,7 +153,7 @@ async function pure(base) {
     const piece = { id: HELM, base: 'steel_helm', slot: 'helmet', rarity: 'rare', sell: 18886 };
     const sheet = (ask, o = {}) => P.pieceSheet(Object.assign({ rules, piece, ask, ceiling: null, purse: 200000 }, o));
     const none = sheet(0);
-    ok('MPC-3', none.why === 'Set a price' && none.press === 'List', 'no price does not stop the press: ' + JSON.stringify(none));
+    ok('MPC-3', none.why === 'Set Price' && none.press === 'List', 'no price does not stop the press: ' + JSON.stringify(none));
     const low = sheet(18000);
     ok('MPC-3', low.why === 'Minimum price: 18,886' && low.terms === '', 'under the store\'s price does not say the floor: ' + JSON.stringify(low));
     const high = sheet(8_000_000, { ceiling: 7_554_500 });
@@ -168,7 +168,7 @@ async function pure(base) {
     ok('MPC-3', sheet(30000, { purse: null }).why === '', 'an unread purse stops the press');
     const under = sheet(18886);
     const even = M.evenAskOf(rules, 18886);
-    ok('MPC-3', under.why === '' && under.under === "That's below the Shop's price. Ask " + even.toLocaleString('en-US') + ' or more to match it.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
+    ok('MPC-3', under.why === '' && under.under === 'Below the Shop price of ' + even.toLocaleString('en-US') + '.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
     ok('MPC-3', good.under === '', 'a sale netting more than the store warns');
     ok('MPC-3', P.pieceSheet({ rules, piece: Object.assign({}, piece, { sell: null }), ask: 30000, ceiling: null, purse: 200000 }).why !== '', 'a piece the store prices at nothing may be listed');
     const chips = P.pieceChips(rules, piece, 31000);
@@ -253,11 +253,11 @@ async function pure(base) {
   {
     const slots = P.slotPicks();
     const values = slots.map(([v]) => v);
-    ok('MPC-7', same(slots[0], ['', 'All slots']), '"All slots" is not first: ' + JSON.stringify(slots[0]));
+    ok('MPC-7', same(slots[0], ['', 'All Slots']), '"All slots" is not first: ' + JSON.stringify(slots[0]));
     ok('MPC-7', new Set(values).size === values.length && ['helmet', 'body', 'weapon', 'boots', 'ring'].every((s) => values.includes(s)), 'a gear slot is missing or twice: ' + JSON.stringify(values));
     ok('MPC-7', values.indexOf('helmet') < values.indexOf('weapon') && values.indexOf('weapon') < values.indexOf('body') && values.indexOf('body') < values.indexOf('boots'), 'the slots are not in the doll\'s order: ' + JSON.stringify(values));
     ok('MPC-7', slots.every(([, label]) => !/\d/.test(label)), 'a slot reads with its number: ' + JSON.stringify(slots));
-    ok('MPC-7', same(P.rarityPicks().map(([v]) => v), ['', 'rare', 'very_rare', 'signature']) && same(P.rarityPicks().map(([, w]) => w), ['All rarities', 'Rare', 'Very Rare', 'Signature']),
+    ok('MPC-7', same(P.rarityPicks().map(([v]) => v), ['', 'rare', 'very_rare', 'signature']) && same(P.rarityPicks().map(([, w]) => w), ['All Rarities', 'Rare', 'Very Rare', 'Signature']),
       'the rarities are not the server\'s three: ' + JSON.stringify(P.rarityPicks()));
   }
   return fails;

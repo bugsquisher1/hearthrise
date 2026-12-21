@@ -60,7 +60,7 @@ const pick = async (page, board) => {
   await page.selectOption('[data-hs-win="honor"] select[data-hs-act="board"]', board);
   return waitRoll(page, (b) => {
     const w = document.querySelector('[data-hs-win="honor"]');
-    return w && w.querySelector('select').value === b && !/Reading the board/.test(w.querySelector('.hr-empty').textContent || '')
+    return w && w.querySelector('select').value === b && !/Loading leaderboard/.test(w.querySelector('.hr-empty').textContent || '')
       && (w.querySelector('.hr-roll:not(.hr-near) > .hr-line') || w.querySelector('.hr-empty.is-on'));
   }, board);
 };

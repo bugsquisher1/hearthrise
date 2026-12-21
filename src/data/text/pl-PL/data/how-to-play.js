@@ -4,7 +4,7 @@ export const HOW_TO_PLAY = {
   Gold: 'Złoto',
   Stamina: 'Wigor',
   Talents: 'Talenty',
-  'Action bar': 'Pasek akcji',
+  'Action Bar': 'Pasek akcji',
   'Sword and shield': 'Miecz i tarcza',
   'Bow or crossbow': 'Łuk albo kusza',
   Club: 'Maczuga',

@@ -26,7 +26,7 @@
 //     hooks      the ring hooks the card's way needs that the client does not carry yet (lane 2 adds them); the
 //                card shows without them. Tokens: {store} (the store rune B5 names), {slot} (the card's bar slot),
 //                {other} (another hero's strip slot), {spell} (the rune spell "A spell costs runes" offers),
-//                {shot} (the ammo stack "Nothing to shoot" names)
+//                {shot} (the ammo stack 'No Ammunition' names)
 //     inWindow   the words once the card shows INSIDE its window (it no longer says "open X")
 //     hooksFirst a Hunts card whose press is on the ground's page and is not Enter (Bring all): its hooks ring before the ground's line
 //     when      the facts the card needs to be on the hero's way (all of them); unmet = passed by
@@ -38,7 +38,7 @@
 //                the chain, so it never nags a hero the first day is behind
 //     knowledge  a lesson a second hero is not asked again (another hero on the account past KNOWN_LEVEL)
 //     gotIt      the card finishes on its Got it press (`read`); without it a `read` card is read on sight
-//     holdOpen   under the hunt bar it keeps its words: never folds to a bare title (the title alone says nothing: "Cash in")
+//     holdOpen   under the hunt bar it keeps its words: never folds to a bare title (the title alone says nothing: 'Return to Town')
 //     paced      it waits for its own moment on the hunt's clock (hunt_for), so a Got it on the card before never quiets it for the visit
 //     text       may name a bar slot as {slot:<item id>}: cardFor() writes the server's slot there; a card with
 //                a word builder (SAY) is stated from the facts, and one that cannot be stated truly is passed by
@@ -161,7 +161,7 @@ const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title,
   ...(Object.hasOwn(NEXT_ACTION, id) ? { next: NEXT_ACTION[id] } : {}) });
 
 /** WHAT THE SUMMARY'S NEXT PRESS SAYS for `card` ("Next: Equip upgrades"): its action, a verb first. A card whose title names what happened
-    ("Better gear found", QA pass 9) has its own action words (NEXT_ACTION); one whose title is already an action ("Sell junk") says that. */
+    ('Upgrades Found', QA pass 9) has its own action words (NEXT_ACTION); one whose title is already an action ('Sell Junk') says that. */
 export const nextActionOf = (card) => (card ? card.next || card.title : null);
 
 /* Her Thicket ladder in order; her cards name the first rung not paid. */
@@ -181,7 +181,7 @@ const KING = tallyTask('sewer_rat_king');
 const RATS_WORDS = Object.freeze({ label: RATS.label, count: RATS.count, ground: HUNT_INDEX[CELLAR].name, level: HUNT_INDEX[THICKET].band[0], next: HUNT_INDEX[THICKET].name });
 /* The first hour's lessons are for a hero under the Thicket's floor. */
 const UNDER_THICKET = { kind: 'level_at', at: 1, below: HUNT_INDEX[THICKET].band[0] };
-/* "Out to the brook" as a hero who never took her rats reads it (played 2026-11-10: Level 5 at 15 min 45 s of one unbroken first hunt). */
+/* 'Next Hunting Ground' as a hero who never took her rats reads it (played 2026-11-10: Level 5 at 15 min 45 s of one unbroken first hunt). */
 const BROOK = t('coach.brook', RATS_WORDS);
 /* THE CELLAR'S REAL END (endsAtLevel; audit 2026-11-29 R-01): the second trip says when it ends, never "safe to close"; no end, the first trip's words */
 const CELLAR_END = (Object.values(HUNT_GROUNDS).find((g) => g.hunt === CELLAR) || {}).endsAtLevel;
@@ -189,13 +189,13 @@ const ENDS = Number.isInteger(CELLAR_END) ? t('coach.keep_hunting', { end: CELLA
 /* A second hero skips the knowledge cards once another hero on the account is past this Level (the designer's rule:
    it has lived through the first hour; the cards that set THIS hero's own state still show). */
 export const KNOWN_LEVEL = 5;
-/* "Taking a beating?" comes once the hero has eaten this many times in one hunt, at this many meals an hour or more: a
+/* 'Heavy Damage Taken' comes once the hero has eaten this many times in one hunt, at this many meals an hour or more: a
    count alone called 35 meals in 8.5 h a beating (panel 2026-11-01, about 4 an hour at full health). Measured: a practice-set
    tank eats 35-50 an hour at the Thicket's floor, 170-250 in the Glade under its floor, and 0-5 in armor in band. */
 const BEATING_EATS = 3;
 const BEATING_PER_HOUR = 30;
 /* THE FOOD LESSONS WAIT FOR A HERO WHO IS SPENDING FOOD (designer 2026-11-15, the playthrough audit's F5 and F4; PRIORITY_BOARD "2026-11-15 The
-   audit's balance findings"). "Eat on time" came after three meals in a hunt, however long the hunt: the audit's hero ate 8 in two hours of the
+   audit's balance findings"). 'Food Timing' came after three meals in a hunt, however long the hunt: the audit's hero ate 8 in two hours of the
    Thicket and 0 of 216 in ten hours of Wickstead, and was walked through two windows to save 4 HP a bite. Measured on the real settle
    (tools/balance-sim/audit-table.mjs food, the start bar, 2 x 1 h a row): on Normal a hero in its Level's gear eats 0 to 0.5 times an hour from
    Level 1 to 15 and one in the practice kit 0 to 6.5 on Wickstead; the heroes food matters to eat 20 to 96 an hour (Dangerous in gear from Level 5)
@@ -208,7 +208,7 @@ const SPENDING_FOOD = Object.freeze({ kind: 'eating_fast', n: FOOD_LESSON_EATS, 
 const FOOD_LOW_MIN = 60;
 /* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100: hunt-sessions.js BAG_NEAR_FULL_PM, the one line). */
 const BAG_NEAR_FULL = BAG_NEAR_FULL_PM / 1000;
-/* "Drink your own juice" waits for a hunt that has bought this many of the store's drinks (designer 2026-10-31,
+/* 'Turnip Juice' waits for a hunt that has bought this many of the store's drinks (designer 2026-10-31,
    lane/b-core-loop-20h, played: a sword hero carrying Turnip Juice drank ONE store juice in twelve hours, and the card
    sat over the town's What next line for two days; a Mage buys about 35 an hour, 10 is under twenty minutes of hers). */
 const JUICE_BOUGHT = 10;
@@ -247,7 +247,7 @@ const lessonStep = (id, title, text, anchor, more) => { const l = cellarLesson(i
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
    once"): the Thicket is where a hero has time to read, and the second return is when a bag has something to decide about. */
 const THICKET_BEHIND = { kind: 'been', hunt: THICKET };
-/* The Thicket's floor reached: "Out to the brook" is done, and every card that sends the hero on waits for it (12-targets 24.2). */
+/* The Thicket's floor reached: 'Next Hunting Ground' is done, and every card that sends the hero on waits for it (12-targets 24.2). */
 const THICKET_OPEN = { kind: 'unlock', hunt: THICKET };
 /* WHAT TO WANT, ONCE EACH (the same ruling): the Weighhouse when it opens (hr_market_config's default: the window says the live Level, and
    sewer.mjs pins this to its migration), the Roll of Honor from the first Level the gear runs thin (none from 18 to 30). It opens on either
@@ -266,7 +266,7 @@ const WANT_BELOW = HUNT_INDEX.millrace_sewer.band[1] + 1;
 /* THE CARDS THAT SAY "JUST NOW" stand aside in a hunt the player has just come back to: they speak of what nobody watched. */
 const FRESH = { kind: 'fresh_hunt' };
 const READ = { kind: 'read' };
-/* A CARD THAT ASKS NEVER WALLS (first-hour play 2026-10-31: a hero who only watched sat on "Plant your land" at Level 5 and
+/* A CARD THAT ASKS NEVER WALLS (first-hour play 2026-10-31: a hero who only watched sat on 'Plant the Farm' at Level 5 and
    would have until 15, with Cash in and the Thicket behind it; QA's Pellow, "Order matters", the same). A card that asks for
    a press finishes on it, or on its Got it. */
 const orGotIt = (fact) => ({ kind: 'any', asks: true, of: [READ, fact] });
@@ -306,6 +306,11 @@ const NEXT_ACTION = Object.freeze({
   recruit_town: t('coach.next_recruit_town'),
   spell_runes: t('coach.next_spell_runes'),
   food_order: t('coach.next_food_order'),
+  food_when: t('coach.next_food_when'),
+  party_own: t('coach.next_party_own'),
+  juice_slot: t('coach.next_juice_slot'),
+  home: t('coach.next_home'),
+  own_runes: t('coach.next_own_runes'),
   rats_count: t('coach.next_rats_count', RATS_WORDS),
   earn_the_thicket: t('coach.next_earn_the_thicket', RATS_WORDS),
   go_below: t('coach.next_enter_party', { ground: HUNT_INDEX[KING.hunt].name }),
@@ -322,7 +327,7 @@ const NEXT_ACTION = Object.freeze({
 export const HUNT_TUTORIAL = Object.freeze([
   /* ── THE WEAPON IS THE STYLE, ONCE HOME FROM THE FIRST HUNT (designer 2026-11-12, first-30 play: before any hunt it sent a new
      hero into the bag instead of to the Cellar; the kit's sword needs nothing loaded, and load_shot still catches a bow). ── */
-  step('styles', 'Weapon sets the style',
+  step('styles', 'Weapons and Fighting Style',
     'Equip another weapon in town to switch style.',
     'inventory', { kind: 'any', of: [READ, { kind: 'weapon_changed' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'kills', atLeast: 1 }, { kind: 'below_met', hunt: SEWER }] }),
@@ -331,7 +336,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('tamsins_rats', t('coach.tamsins_rats_title'), t('coach.tamsins_rats', RATS_WORDS),
     'tally', orGotIt({ kind: 'tally_taken', task: RATS.id }), { gotIt: true, when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id },
       inWindow: t('coach.tamsins_rats_in', RATS_WORDS) }),
-  step('to_the_cellar', 'Rats in the mill',
+  step('to_the_cellar', 'Mill Cellar',
     'Open Hunts, pick the Mill Cellar and press Enter.',
     'hunt_picker', { kind: 'enter', hunt: CELLAR },
     /* "Press the Mill Cellar, then Enter": on a phone the sheet opens on the list, so the first press is the row
@@ -340,15 +345,15 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* ── A BOW WITH NOTHING LOADED (first-hour play 2026-10-31: the kit's bow shot nothing for 7 minutes and no card said
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */
-  step('load_shot', 'Nothing to shoot',
+  step('load_shot', 'No Ammunition',
     'Put arrows on your bar from the bag.',
     'inventory', { kind: 'shot_ready' }, { when: [IN_TOWN, { kind: 'no_shot' }],
       hooks: ['[data-hs-win="inventory"] .hw-pocket[data-item="{shot}"]', '[data-hs-win="inventory"] .hw-pick[data-item="{shot}"] [data-hs-act="primary"]'] }),
-  step('load_shot_hunt', 'Nothing to shoot',
+  step('load_shot_hunt', 'No Ammunition',
     'Leave the hunt, then load arrows from the bag.',
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
-  step('first_kill', 'Fights on its own',
+  step('first_kill', 'Automatic Combat',
     'Your hero fights by itself. Watch, or close the game and it keeps hunting.',
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* THE CELLAR'S LESSONS, in order (CELLAR_LESSONS): the HP bar and food, mana and drinks, the bar's order, a slot's rule
@@ -362,7 +367,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   lessonStep('cellar_end', t('coach.cellar_end_title'), t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }), 'hud_vitals'),
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */
-  step('first_level', 'Level up',
+  step('first_level', 'Leveling',
     'Each kill gives XP and fills the ring around your Level. Every Level makes your hero tougher.',
     'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true, when: [{ kind: 'untaught', card: 'cellar_hp' }] }),
   /* (at the first Level or not at all: once the Cellar's run has begun it is never brought back, in the hunt or in town. Played 2026-12-19:
@@ -427,7 +432,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      walks the town cards to its ground; in the hunt this card leads the hunt's tips (the designer kept it first, 2026-12-10: recruiting is the
      first hour's biggest choice). One Got it is the ACCOUNT's read (orGotIt), so no hero of it is asked again, on any hunt; the end card and the
      party panel's Recruit rows still offer the recruits (TO-14). */
-  step('more_heroes', 'Your recruits are ready',
+  step('more_heroes', 'Recruits Available',
     t('coach.more_heroes', { count: RECRUITS.count }),
     /* A card that asks never walls: played 2026-11-01, a hero who wants one hero sat on this card in every hunt past 5 minutes, ahead of the Thicket's lessons. */
     'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),
@@ -440,21 +445,21 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE FIRST FALL BACK, EXPLAINED (20 section 3.1: "nothing explained the edge before"): the newest hunt's report holds one and no death */
   step('fell_back', t('coach.fell_back_title'), t('coach.fell_back'),
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'fell_back' }] }),
-  step('stamina_low', 'Stamina low',
+  step('stamina_low', 'Low Stamina',
     t('coach.stamina_low'),
     'hud_vitals', READ, { reactive: true, when: [HUNTING, { kind: 'stamina_low' }], hooks: ['[data-coach-hook="stamina-buy"]'] }),
   step('first_death', 'Get a Blessing',
     t('coach.bless'),
     'services', { kind: 'blessed' }, { reactive: true, when: [IN_TOWN, { kind: 'died' }, { kind: 'below_free' }],
       inWindow: 'Press Bless.', hooks: TO_BLESS }),
-  step('first_eat', 'Food running low',
+  step('first_eat', 'Low Food',
     'Cook more food to save gold.',
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }] }),
-  step('first_drink', 'Drink used',
+  step('first_drink', 'Brewing Drinks',
     'Brew your own drinks to save gold.',
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'drank' }] }),
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
-  step('fight_settings', 'Taking a beating?',
+  step('fight_settings', 'Heavy Damage Taken',
     'Set your bar\'s Fighting style to Defensive.',
     'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
@@ -465,17 +470,17 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* A card that asks never walls (optimizer panel 11-03: "Next: Hunt together" for two days over a woodcutting alt, and nothing behind it was reached). */
   /* Every hero in one party (played 2026-11-23: done on the first invite, it left two recruits standing in town): it stays, naming the next
      hero outside the party, until none is left, or its Got it. */
-  step('party_own', 'Hunt together',
+  step('party_own', 'Party Hunting',
     'Open Hunts and press Bring all.',
     'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
       inWindow: 'Press Bring all.', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
   /* A PARTY GOES BELOW BEFORE THE WOLVES, right after it is made (Tyler 2026-11-18 "Yes, open at 5"; 02-architecture 8b.1): a four there earns about 1.6x the same
      heroes alone in the Thicket. HER TASK BEFORE THE DOOR (playtest loop 4: a four went straight down and took nothing from her board mid-hunt) */
-  step('sewer_task', 'Tamsin will pay you to beat the Rat King',
+  step('sewer_task', 'Task: The Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
-  step('go_below', 'Into the sewer, together',
+  step('go_below', 'Enter The Sewer as a Party',
     t('coach.go_below'),
     'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
@@ -489,13 +494,13 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('job_due', t('coach.job_due_title'), t('coach.job_due'),
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
-  step('equip_upgrades', 'Better gear found',
+  step('equip_upgrades', 'Upgrades Found',
     'Open Inventory and press Equip upgrades.',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],
       inWindow: 'Press Equip upgrades.',
       /* the hunt summary's Back in town Equip row while that card shows (a card about the return rings its row, never the summary's gold press), then the bag's Equip upgrades */
       hooks: ['[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="equip"]', '[data-hs-win="inventory"] [data-hs-act="equip-upgrades"]'] }),
-  step('storage', 'Bag nearly full',
+  step('storage', 'Inventory Nearly Full',
     'Deposit stacks in Storage.',
     'storage', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, when: [{ kind: 'bag_full' }] }),
   /* DEFENSE THAT NEVER TRAINS (designer 2026-10-28): it rises only from blows taken in armor or behind a shield
@@ -503,7 +508,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      a bow, the hatchets or the club wears nothing that counts. In town with nothing worn that counts (its first-minute
      cards come before it, so never ahead of the first hunt), the card says so and names the Shop's piece every style
      can wear; wearing one finishes it. */
-  step('no_defense', 'Defense isn\'t training',
+  step('no_defense', 'Defense Not Training',
     'Buy Leather Gloves in the Shop and wear them.',
     'shop', { kind: 'any', of: [READ, { kind: 'armoured' }] },
     { reactive: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND, { kind: 'unarmoured' }],
@@ -511,7 +516,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* PLANT YOUR LAND, IN TOWN (audit 2026-11-18 A4: two minutes into the first hunt it said "Plant a Turnip Seed in each empty plot" with no word
      on where the land is, and the Farm lives in the Town menu). Back from the first hunt, before the hero goes back down, the card names the way
      there and rings it (the Town menu, then its Farm): the turnips grow while the hero hunts. Under the Thicket's floor, or back from it if not done. */
-  step('plant_land', 'Plant your land',
+  step('plant_land', 'Plant the Farm',
     t('coach.plant_land'),
     'farm', orGotIt({ kind: 'planted', crop: 'turnip' }), { gotIt: true, when: [IN_TOWN, LESSON], ring: { crop: 'turnip' }, inWindow: t('coach.plant_land_in') }),
   /* PAID, AND BACK DOWN: after "Wear what you found" and the Hearth (reactive, above), and ahead of the hunt's own lessons, which wait for the hunt.
@@ -520,35 +525,35 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }, { kind: 'party_under', below: CELLAR_END || HUNT_INDEX[THICKET].band[0] }],
       inWindow: t('coach.back_down_in', RATS_WORDS) }),
   /* ── B. The first hunt, the bar while it fights ────────────────────── */
-  step('bar_intro', 'Action bar',
+  step('bar_intro', 'Action Bar',
     'Press a slot to change what it does.',
     'action_bar', READ, { knowledge: true, gotIt: true, when: [LESSON, { kind: 'untaught', card: 'cellar_end' }] }),
-  /* WHY IT WAITS (designer 2026-11-05, lane/d-caster-first-fights): a default bar no longer reaches "Spells need runes", so a caster
+  /* WHY IT WAITS (designer 2026-11-05, lane/d-caster-first-fights): a default bar no longer reaches 'Spell Runes', so a caster
      would lose the lesson about what a cast costs and why a slot waits. It sits on a real slot, the one the bar marks (src/shell/slot-waits.js).
      A bar with no slot waiting on a count (a tank, a melee weapon) passes it by; a bow meets it on Flame Volley's slot since its default set
      casts it (2+ in its area; the balance audit's fix 7, 2026-11-19). */
-  step('why_it_waits', 'Why it waits',
+  step('why_it_waits', 'Queued Slots',
     'Press the waiting slot to change when it fires.',
     'action_bar', READ, { knowledge: true, gotIt: true, when: [LESSON, { kind: 'slot_waits' }, { kind: 'untaught', card: 'cellar_end' }] }),
   /* A slot the hero picked Carried runes only for, with none left: no default bar reaches it (every default rune spell names its store rune). */
-  step('spell_runes', 'Spells need runes',
+  step('spell_runes', 'Spell Runes',
     'Press the crossed-out spell and pick the store\'s rune.',
     'action_bar', orGotIt({ kind: 'rune_ready' }), { gotIt: true, when: [LESSON, { kind: 'rune_struck' }], hooks: ['[data-hs-win="configure-action"] .ca-rs[data-store="{store}"]'] }),
-  step('food_when', 'Eat on time',
+  step('food_when', 'Food Timing',
     'Press the food slot and set how low your HP gets before your hero eats.',
     'action_bar', orGotIt({ kind: 'food_cond' }), { gotIt: true, when: [SPENDING_FOOD, { kind: 'food_slot' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
   /* NOT A LESSON OF THE THICKET'S ALONE (playtest loop 3, 2026-12-20): a four in the Sewer never met it, and bought food over 146 free Shrimp) */
   /* Was "Order matters": the lesson is what it costs, not slot arithmetic (first-hour play 2026-10-31). */
-  step('food_order', 'Own food first',
+  step('food_order', 'Food Priority',
     'Move your own food ahead of store food.',
     'action_bar', orGotIt({ kind: 'food_order' }), { gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD, { kind: 'food_order_bad' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
   /* A SPELL IS A CHOICE (designer 2026-10-29, lane/a-starter-bars; 2026-11-05 for the bow and the axes): a melee hero's default bar
      holds no rune spell (Flame Strike and Rend each measured against the first grounds, rule-subjects.js; the bow's holds Flame Volley
      since the balance audit's fix 7, 2026-11-19, so a bow, like a caster, is offered nothing here), so the hero
-     would meet neither "Spells need runes" nor "Make your own runes" (Tyler 2026-10-25: the tutorial teaches spells and their runes).
+     would meet neither 'Spell Runes' nor 'Rune Making' (Tyler 2026-10-25: the tutorial teaches spells and their runes).
      Here a bar with no rune spell is offered one of its own style: what it adds, what each cast costs, and the store rune to
-     pick, on the real controls. Adding it or Got it finishes it; a hero who adds it with no rune met "Spells need runes". */
-  step('first_spell', 'Try a rune spell',
+     pick, on the real controls. Adding it or Got it finishes it; a hero who adds it with no rune met 'Spell Runes'. */
+  step('first_spell', 'Add a Spell',
     'Press an empty slot, then Spells.',
     'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }],
       /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> rune */
@@ -558,18 +563,18 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('help_page', 'Help',
     'Open Settings and go to Help to read how the game works.',
     'settings', READ, { knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND], hooks: ['[data-hs-win="settings"] .st-tab[data-cat="help"]'] }),
-  /* WHILE HER COUNT RUNS the wait has a goal, and "Out to the brook" keeps for the second trip (the designer's beat sheet). It also holds the
+  /* WHILE HER COUNT RUNS the wait has a goal, and 'Next Hunting Ground' keeps for the second trip (the designer's beat sheet). It also holds the
      chain: the cards after it speak of Level 5 and the Thicket. */
   step('rats_count', t('coach.rats_count_title'), t('coach.rats_count', RATS_WORDS),
     'world', { kind: 'tally_idle', task: RATS.id }, { when: [HUNTING, { kind: 'not_elsewhere', hunt: CELLAR }] }),
-  step('earn_the_thicket', 'Out to the brook',
+  step('earn_the_thicket', 'Next Hunting Ground',
     /* The wait is the hook, so the card leads with it: you don't have to watch. Back from Tamsin's pay it is the invitation itself (SAY). */
     BROOK,
     'hud_vitals', THICKET_OPEN, { hooks: ['[data-coach-hook="stamina"]'] }),
   /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2: at Level 2 the card said "Hunt here to Level 5", Got it hid it, and the next card
      up said "Leave the hunt"; back in town at Level 3 "Into the Thicket" stood beside Hunts' "2 Levels under"). A card that sends the hero on
      waits for the Level that opens the way: the leave, Tamsin's wolves and the Thicket all wait for the Thicket's floor. */
-  step('leave_cellar', 'Cash in',
+  step('leave_cellar', 'Return to Town',
     t('coach.leave_cellar'),
     'hunt_topbar', { kind: 'ended', reason: 'left' }, { holdOpen: true, when: [THICKET_OPEN] }),
   /* ── C. The first return: sell or keep, cook, styles, Blessings before danger, Tamsin ── */
@@ -583,10 +588,10 @@ export const HUNT_TUTORIAL = Object.freeze([
       inWindow: 'Press Bless.', hooks: TO_BLESS }),
   /* FINISHED BY THE SERVER, NEVER BY A READ (retention dive 2026-11-20: Got it on it meant never again, and junk comes back every hunt): a sale or the
      Thicket finishes it; Got it hides it for this visit only (src/shell/launcher.js visitOf), so it never walls and comes back on the next return. */
-  step('sell_loot', 'Sell junk',
-    'Open the Shop and press Sell all junk.',
+  step('sell_loot', 'Sell Junk',
+    'Open the Shop and press Sell All Junk.',
     'shop', { kind: 'any', of: [{ kind: 'loot_sold' }, { kind: 'been', hunt: THICKET }] },
-    { when: [IN_TOWN, { kind: 'sellable' }], inWindow: 'Press Sell, then Sell all junk.',
+    { when: [IN_TOWN, { kind: 'sellable' }], inWindow: 'Press Sell, then Sell All Junk.',
       /* the hunt summary's Back in town Sell row while that card shows (the card rings the row, never the summary's gold press), then the Shop's way */
       hooks: ['[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="sell"]',
         '[data-hs-win="shop"] .hw-tab[data-tab="sell"]', '[data-hs-win="shop"] [data-hs-act="sell-loot"]', '[data-hs-win="shop"] [data-coach-hook="sell-confirm"]'] }),
@@ -603,19 +608,19 @@ export const HUNT_TUTORIAL = Object.freeze([
       hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* One decision, not a form (panel 2026-11-01: a 14-dropdown list at hour one, "I don't know what I don't need yet"): after the
      Thicket the bag knows what piles up, and a plan once set is kept for every hunt after (the first principle). */
-  step('loot_rules', 'Decide once',
+  step('loot_rules', 'Loot Rules',
     'Open Inventory, go to This hunt and set one item to Sell.',
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow: 'Press This hunt, then set one item to Sell.',
       hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
   /* THE KIT'S SHRIMP ARE A JOB (09-crafting 4.17): its 146 are the one try this card asks for (lane/job-input-ratio). Only once the day's stamina
      is low (playtest loop 7: with 10 h left, the job kept the whole party in town 8 minutes) */
-  step('cook_catch', 'Cook your catch',
+  step('cook_catch', 'Cook the Catch',
     'Open Work, go to Jobs and start Cook Shrimp.',
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */
     'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },
       inWindow: 'Press Jobs, then Start on Cook Shrimp.' }),
-  step('tamsins_task', 'Tamsin\'s next task',
+  step('tamsins_task', 'Tamsin\'s Next Task',
     TAMSIN_WAY,
     'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id } }),
   step('into_the_thicket', 'Into the Thicket',
@@ -625,18 +630,18 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* ── D / E. The second hunt and the second return ─────────────────── */
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
-  step('tamsin_pays', 'Paid in town', wolvesWait(),
+  step('tamsin_pays', 'Payment in Town', wolvesWait(),
     'world', { kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
-  step('save_setup', 'Keep this bar',
-    'Press the Setup check mark on your bar, then New setup, then Save.',
+  step('save_setup', 'Save Setup',
+    'Press Setup on the action bar, then New Setup, then Save.',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
       inWindow: 'Press New setup, name it, then Save.',
       hooks: ['[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
   /* ── F. Day one: each waits for the chain, then starts on its own fact ── */
-  step('harvest_juice', 'Turnips are ready',
-    'Harvest your turnips on the Farm, then press them into juice in Work.',
+  step('harvest_juice', 'Turnips Ready',
+    'Harvest the turnips on the Farm, then press them into juice in Work.',
     'farm', { kind: 'juice_made' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'turnips' }] }),
-  step('juice_slot', 'Drink your own juice',
+  step('juice_slot', 'Turnip Juice',
     'Put Turnip Juice in a slot before store juice.',
     'action_bar', { kind: 'drink_slot', item: 'turnip_juice' }, { reactive: true, dayOne: true,
       when: [{ kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'carries', item: 'turnip_juice' }] }, { kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),
@@ -644,31 +649,31 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* GOLD WITH NOWHERE TO GO (designer's 10-31 pass ruled it a FIX; blind panel 11-03, hour 11, 15k banked: "nothing says what's next"): What next carries it in a line, but What next only
      speaks with every window shut and no card up, and a return lands on the Hunt summary. So once the purse is a real start on the next hero, one card names what exists at the server's
      prices; the summary's Next opens the House. Read once: the What next line keeps saying it. */
-  step('purse_goal', 'Spend your gold',
+  step('purse_goal', 'Spending Gold',
     t('coach.purse_goal'),
     'house', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'purse_saving_hero' }] }),
   /* THE DAY-ONE TOWN CARDS WAIT FOR THE FIRST STAMINA END (plan L08, retention R3: a lone hero sent to the rocks at Level 7 left the hunt,
      and the job never ended): they speak when the latest hunt ended on stamina, when a town job costs the hunt nothing, and the home card
      sets the job's count (SAY.home: the material still short, then the hero waits in town). */
   /* ...or once a company hero has cooked (party_cooked; Back to your party comes first while the party still hunts) */
-  step('home', 'Build your home',
-    'Gather logs and ore for your first house.',
+  step('home', 'First House',
+    'Gather logs and ore for the first house.',
     'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),
-  step('own_runes', 'Make your own runes',
-    'Open Work, go to Jobs and start Mine Rune Essence to make your own runes.',
+  step('own_runes', 'Rune Making',
+    'Open Work, go to Jobs and start Mine Rune Essence to make runes.',
     'crafting', { kind: 'rune_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'rune_unowned' }] }),
   /* NO CARD FOR A DROP (the designer, 09-crafting 4.18 calls 3 and 4, re-ruling 4.13's "point at the drop" for a card): a card rings a control the player
      presses now, and a Rare has none. The Path's Level 8 line and the Thicket's drop list name the Graypelt Cloak (a Gray Wolf's
      Rare row), and the Equip upgrades card puts it on. */
-  step('bless_paid', 'Blessings cost gold now',
+  step('bless_paid', 'Paid Blessings',
     t('coach.bless'),
     'services', { kind: 'any', of: [{ kind: 'blessed' }, READ] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'can_die' }, { kind: 'at_free' }, { kind: 'unblessed' }],
       hooks: TO_BLESS }),
-  step('weighhouse', 'The Weighhouse is open',
+  step('weighhouse', 'The Weighhouse',
     'List items for other players to buy.',
     'market', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'market_open', below: WANT_BELOW }] }),
   step('roll_of_honor', 'Leaderboards',
-    'Press Leaderboards to see where you stand.',
+    'Press Leaderboards to see current ranks.',
     'honor', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: ROLL_LEVEL, below: WANT_BELOW }] }),
   /* THE GREAT HEARTH (playtest loop 5: luck at 0 for 12 hunted hours over 337 Bones, its window never opened): once, with a fire's worth of Remains
      in the bag and the fire out. Finished by its Got it or a fire with any height (the server's). */
@@ -1229,7 +1234,7 @@ const SAY = Object.freeze({
     let to = pct;
     if (max) while (to - PCT_STEP >= EAT_FLOOR_PCT && wasteAt(heal, to, max) > 0) to -= PCT_STEP;
     /* ONE VISIT SETS BOTH (the audit's F4): lowering the own slot alone leaves the store food eating first between the two lines, and that was a
-       second card and a second window ("Own food first") made by this one's advice. */
+       second card and a second window ('Food Priority') made by this one's advice. */
     const j = to < pct ? slotOf(f, (x) => isFood(x) && isStore(x) && hpBelow(x) !== null && hpBelow(x) > to) : -1;
     if (j >= 0) return { text: t('coach.food_when_both', { slot: slotWords([i]), other: slotWords([j]), pct: to }), barSlot: i, goal: to };
     return to < pct ? { text: t('coach.food_when_to', { slot: slotWords([i]), pct: to }), barSlot: i, goal: to }

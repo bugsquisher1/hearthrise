@@ -113,7 +113,7 @@ async function checks(overrides, shots, opts) {
            line, this hero's bare helmet slot and where its weight's helmet comes from, AW-98's row; neither is ever gold) */
         if (JSON.stringify(before.gold) !== '["town:sell"]' || JSON.stringify(before.steps) !== '["sell","ground","buy"]') fails.push('AW-78 the gold presses on the summary are ' + JSON.stringify(before));
         if (before.title !== 'Sell junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
-        if (before.next !== 'Next: Sell junk') fails.push('AW-78 the card\'s next step is not a press on the summary: ' + JSON.stringify(before.next));
+        if (before.next !== 'Next: Sell Junk') fails.push('AW-78 the card\'s next step is not a press on the summary: ' + JSON.stringify(before.next));
         if (JSON.stringify(before.ring) !== '["town:sell"]') fails.push('AW-78 the return card rings ' + JSON.stringify(before.ring) + ', want the summary\'s Sell row');
         if (shots) await shot(page, 'alpha-1440x900-back-in-town');
         /* the press: ONE vendor_sell_many naming the plan's stacks whole; the server's answer (the stacks gone) turns the row to Done, and Hunt again is gold */
@@ -382,7 +382,7 @@ async function checks(overrides, shots, opts) {
             stray: Array.from(pane.querySelectorAll('.hw-buy-list > li')).filter((l) => !l.querySelector('[data-hs-act="buy"]')).length };
         });
         const blk = said.rows.find((r) => r.kind === 'block');
-        if (said.head !== 'For your gold' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
+        if (said.head !== 'Next Purchase' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
         if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
         /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
@@ -449,7 +449,7 @@ async function checks(overrides, shots, opts) {
         const sold = sent(s, 'hr_piece_sell'), c = await look();
         if (sold.length !== 1 || sold[0].body.p_piece !== R1 || sold[0].body.p_gold !== 15109 || sold[0].body.p_slot !== 0 || typeof sold[0].body.p_idem !== 'string')
           fails.push('AW-112 the yes sent ' + JSON.stringify(sold.map((x) => x.body)));
-        if (c.rows.some((r) => r.id === R1) || c.rows.length !== 2 || c.line !== 'The shop paid 15,109 gp.') fails.push('AW-112 after the sale the Rares read ' + JSON.stringify(c));
+        if (c.rows.some((r) => r.id === R1) || c.rows.length !== 2 || c.line !== 'Sold for 15,109 gp.') fails.push('AW-112 after the sale the Rares read ' + JSON.stringify(c));
         /* the day's sales spent (the server's sell_left): every Sell is off and says why */
         s.env.pieces = Object.assign({}, s.env.pieces, { sell_left: 0 });
         await pushEnvelope(page, s);
@@ -501,7 +501,7 @@ async function checks(overrides, shots, opts) {
         /* ...and no hunt bar: with the summary open it would hold only a Summary press for it (first-hour playtest 10-29 #10) */
         if (town.analyzer || town.party || town.bar || town.toast || !town.summary) fails.push('AW-31 back in town the screen holds more than the summary: ' + JSON.stringify(town));
         /* the card's next step is a press on the summary, never its gold one (AW-78): the Back in town Sell step is gold here, Hunt again is not */
-        if (town.next !== 'Next: Sell junk' || town.againMain !== false) fails.push('AW-31 the summary\'s presses read ' + JSON.stringify(town) + ', want "Next: Sell junk" shown and Hunt again not gold');
+        if (town.next !== 'Next: Sell Junk' || town.againMain !== false) fails.push('AW-31 the summary\'s presses read ' + JSON.stringify(town) + ', want "Next: Sell junk" shown and Hunt again not gold');
         if (shots) await shot(page, 'alpha-1440x900-return-summary');
         /* pressed: the summary goes, the hunt bar leaves with it, and the Shop opens with the card inside it, the Sell tab ringed */
         await page.click('[data-hs-win="hunt-summary"] [data-hs-act="coach-next"]');

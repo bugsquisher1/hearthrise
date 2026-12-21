@@ -4,7 +4,7 @@
 // src/data/world/house-layouts.js.
 export default Object.freeze({
   id: 'home_homestead',
-  name: 'Your Home',
+  name: 'House',
   kind: 'home',
   hunts: Object.freeze([]),
   outdoor: true,

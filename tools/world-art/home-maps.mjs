@@ -18,7 +18,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 
-const NAMES = { homestead: 'Your Home', farmstead: 'Your Farmstead' };
+const NAMES = { homestead: 'House', farmstead: 'Farmstead' };
 
 /* EXTRA per rung, in the stretched home's tiles [id, x, y]: each rung keeps the last rung's extras that still fit and adds its own. */
 export const EXTRA = Object.freeze({

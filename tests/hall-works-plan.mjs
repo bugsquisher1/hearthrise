@@ -206,7 +206,7 @@ const ARMS = {
     const cardMod = await imp(base, 'src/shell/time-offer-card.js');
     let c = await client(base, db, A, 2);
     const html = cardMod.offerCardHtml(c.cs);
-    if (!/Open House/.test(html) || !/Not now/.test(html)) { p.push('WP-CLIENT the works card reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 160)); return p; }
+    if (!/Open House/.test(html) || !/Not Now/.test(html)) { p.push('WP-CLIENT the works card reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 160)); return p; }
     const r = await cardMod.answerOffer(c.ctx, true);
     await settle(cardMod, c.cs);
     const sent = c.calls.filter((x) => x.name === 'hr_time_offer_answer');

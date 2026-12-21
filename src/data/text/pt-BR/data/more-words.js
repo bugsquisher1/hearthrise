@@ -117,6 +117,7 @@ export const MORE_WORDS = {
   'Reinforced': 'Reforçado',
   'Fitted': 'Ajustado',
   'True': 'Certeiro',
+  'Hunt Analyzer': 'Analisador de caçada',
   'Hunt analyzer': 'Analisador de caçada',
   'Alerts': 'Alertas',
   'Menu icons': 'Ícones do menu',
@@ -597,7 +598,6 @@ export const MORE_WORDS = {
   'Training Bow': 'Arco de Treino',
   'Training Wand': 'Varinha de Treino',
   'Training Shield': 'Escudo de Treino',
-  'Your Home': 'Sua Casa',
   '{name}: {pool} up to {pct}, {guard}': '{name}: {pool} até {pct}, {guard}',
   '{name}: no HP or mana, {guard}': '{name}: sem PV nem mana, {guard}',
   '{name} armor': 'Armadura {name}',
@@ -640,7 +640,4 @@ export const MORE_WORDS = {
   'Spam or scam': 'Spam ou golpe',
   'Cheating': 'Trapaça',
   'Something else': 'Outro motivo',
-  'Your Farmstead': 'Seu Sítio',
-  'Your Keep': 'Sua Fortaleza',
-  'Your Manor': 'Seu Solar',
 };

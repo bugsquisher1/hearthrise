@@ -842,7 +842,7 @@ async function checks(overrides, shots, opts) {
           if (await ph.page.isVisible('[data-hs-win="storage"] [data-hs-act="dispatch"]')) fails.push('AW-32 Storage offers Dispatch loot with no plan set');
           await ph.page.click('[data-hs-win="storage"] .hw-store-more > summary');
           const why = await ph.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] :is(.hw-store-do .hw-why, .hw-store-plan-what)')).filter((e) => e.getClientRects().length && e.textContent).map((e) => e.textContent).join(' | '));
-          if (why !== 'Give an item a loot plan in your Inventory, and Dispatch loot will sell it or store it for you.') fails.push('AW-32 Storage with no plan reads ' + JSON.stringify(why));
+          if (why !== T('bag.store_plan_what')) fails.push('AW-32 Storage with no plan reads ' + JSON.stringify(why));
           const went = await ph.page.click('[data-hs-win="storage"] [data-hs-act="plan-where"]', { timeout: 2000 }).then(() => ph.page.waitForSelector('[data-hs-win="inventory"] .hw-tools', { timeout: 2000 })).then(() => true, () => false);
           if (!went) fails.push('AW-32 Storage\'s Open Inventory does not open it');
         } else fails.push('AW-32 the unplanned screen did not mount');

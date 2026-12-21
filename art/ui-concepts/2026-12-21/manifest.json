@@ -980,5 +980,32 @@
    "dark_leather-01.png"
   ],
   "job_id": "e873659c-dd11-4534-95d3-56cfe065298a"
+ },
+ {
+  "item": "window-frame",
+  "direction": "B2",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "refined empty game window frame: a thin charcoal iron border with simple elegant gilt gold corner brackets, a slim gilt title plate centred at the top, a thin line of glowing coals along the bottom inner edge only, a large hollow dark centre; restrained, no studs, no gems, no red dots. pixel art game UI, dark fantasy MMORPG, fine clean detail, crisp 1px lines, no anti-aliasing, no gradients, no text, no letters, flat front view. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "seed": 801,
+   "color_palette": "charcoal #121316 and #1c1e22, gilt gold #c9a24a and #e3c77e highlights, a thin line of ember orange #d47836 along the bottom inner edge only",
+   "concept_image": "<game art: window-frame/B-01.png (concept)>"
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B2-01.png"
+  ],
+  "job_id": "8a74b0b9-f0db-43b5-96fa-2932c697ca33"
  }
 ]

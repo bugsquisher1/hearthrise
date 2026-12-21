@@ -32,7 +32,7 @@
       if (sit === 'supply') { s.lasts.aldric = 9; s.out = 'home'; s.fix = { hero: 'aldric', n: 180, item: stage === 'early' ? 'Chalked Rupture Runes' : 'Carved Rupture Runes', icon: 'rune_blank', then: stage === 'early' ? 150 : 140 }; }
       return s;
     },
-    help: '<div class="kv"><b>Risk</b><span>Careful and Steady: the party retreats before a death. Bold: death possible.</span><b>Experience Loss</b><span>6% of the experience required for the level. 3% with a Blessing.</span><b>Blessing</b><span>Consumed on death.</span><b>Supplies</b><span>Paid by each hero. When Empty sets what happens after the first hero runs out.</span></div>',
+    help: '<div class="kv"><b>Risk</b><span>Careful and Steady: the party retreats before a death. Bold: death possible.</span><b>Experience Loss</b><span>6% of the experience required for the level. 3% with a Blessing.</span><b>Blessing</b><span>Consumed on death.</span><b>Supplies</b><span>Paid by each hero. On Empty sets what happens after the first hero runs out.</span></div>',
     css: `
 .top{display:flex;align-items:flex-end;gap:14px;margin-bottom:8px}.top .sp,.alert .sp{flex:1}.top .gr{display:flex;flex-direction:column;gap:2px}.top .gr b{font:700 var(--t-headline)/1.1 var(--sc);letter-spacing:.04em;color:var(--bone1)}.k,.lab{font:700 var(--t-label)/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--stone4)}.lab{margin:8px 0 4px}.top .m-link{cursor:pointer;margin-bottom:3px}
 .alert{display:flex;align-items:center;gap:12px;padding:6px 10px;margin-bottom:8px;box-shadow:inset 4px 0 0 var(--torch0),inset 0 0 0 2px var(--iron0);background:var(--void)}.alert .k{color:var(--torch0)}.alert b{font:700 var(--t-row)/1.2 var(--sans);color:var(--bone1)}
@@ -94,7 +94,7 @@
         + '<span>Experience Loss</span><b class="' + (die.length ? 'no' : '') + '">' + loss + '</b></div>'
         + '<p class="fn">' + RISK[s.risk] + (s.risk === 'Bold' ? '<br>* ' + (die.length ? '6%' : '3%') + ' of the experience required for the level.' + (die.length ? ' 3% with a Blessing.' : '') : '') + '</p></div>'
         + '<div class="blk"><h4>Supplies</h4><div class="rows"><span>Estimated Duration</span><b class="' + (soon ? 'no' : '') + '">' + P.dur(st.min * 60) + '</b></div>' + bars
-        + '<div class="lab">When Empty</div>' + seg('out', s.out, [['buy', 'Buy From Store'], ['home', 'Return Home']]) + '</div>'
+        + '<div class="lab">On Empty</div>' + seg('out', s.out, [['buy', 'Buy From Store'], ['home', 'Return Home']]) + '</div>'
         + '</div></div>';
     },
     on: {

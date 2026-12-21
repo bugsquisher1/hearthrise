@@ -453,9 +453,14 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* the server's lone-Ranger pick (3 tiles, chase off, Balanced) is live; the two it left unset are off and empty */
         if (t0.off.join() !== 'target_mode,gold_floor') fails.push('HS-27 in town the bar controls off are ' + JSON.stringify(t0.off) + ' (want only the two the server left unset: target_mode, gold_floor)');
         if (t0.dist !== '3' || t0.stance !== 'balanced' || t0.chase !== 'false' || t0.gold !== '') fails.push('HS-27 in town the panel does not show only the server\'s values: ' + JSON.stringify(t0));
-        /* the gold to keep says what it does, in plain words under the field (Tyler 10-25), and the server's cap on it (QA pass 8), at the 12 px floor or more */
-        const note = await page.evaluate((p) => { const n = document.querySelector(p + ' .is-gold + .hb-pl-note'); return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize) } : null; }, P);
-        if (!note || note.t !== 'When you\'re down to this much gold, you stop buying supplies. The hunt ends when they run out. You can keep up to ' + GOLD_FLOOR.max.toLocaleString('en-US') + '.' || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
+        /* the gold to keep says what it does (Tyler 10-25) and the server's cap on it (QA pass 8) in its tooltip, at the 12 px floor or more, never a
+           standing paragraph under the field (iron play-test P1-4, CLAUDE.md §11) */
+        await page.click(P + ' .hb-more');
+        await page.hover(P + ' .is-gold .hb-label');
+        const note = await page.evaluate((p) => { const n = document.querySelector('.hb-tip.is-on p'), under = document.querySelector(p + ' .is-gold + .hb-pl-note');
+          return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize), under: !!under } : { under: !!under }; }, P);
+        if (note.t !== 'Store supplies stop at this much gold, and the hunt ends when supplies run out. Maximum ' + GOLD_FLOOR.max.toLocaleString('en-US') + ' gp.' || !(note.px >= 12) || note.under) fails.push('HS-27 the gold to keep says what it does nowhere, or as a standing paragraph: ' + JSON.stringify(note));
+        await page.click(P + ' .hb-pl-head [data-hs-act="panel"]');
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');
         await until(() => s.sent('hr_action_set_options').length > before);
@@ -832,7 +837,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const sent = s.sent('hr_hunt_target_kind_set').slice(b0).map((c) => c.body);
         if (!done || sent.length !== 1 || sent[0].p_slot !== 0 || sent[0].p_hunt !== 'mill_cellar' || sent[0].p_kind !== 'slime' || !/^[0-9a-f-]{36}$/.test(String(sent[0].p_idem)))
           fails.push('HS-29 one pick sent ' + JSON.stringify(sent) + ' and shows ' + JSON.stringify(await read()));
-        if (!/Slime/.test((await read()).note)) fails.push('HS-29 the line under the pick does not name the server\'s Slime: ' + JSON.stringify(await read()));
+        /* the row under the pick names the ground the pick is kept for, never a sentence restating the pick (iron play-test P1-4) */
+        if ((await read()).note !== 'GroundMill Cellar') fails.push('HS-29 the row under the pick does not name its ground: ' + JSON.stringify(await read()));
         if (shots) await page.screenshot({ path: join(shots, 'hunt-1440x900-first-target.png') });
         /* Refused: the server's Slime stays, the line says why. */
         s.kindReply = { ok: false, error: 'bad_kind' };
@@ -858,7 +864,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           delete s.env.hunt_target_kind;
           await pushEnvelope(page, s);
           const why = await wait(page, (q) => { const e = document.querySelector(q);
-            return e && e.disabled && /^Still connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-note').textContent); }, SEL);
+            return e && e.disabled && /^Still connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-val').textContent); }, SEL);
           if (!why) fails.push('HS-29 with no picks from the server the First target is not off with its reason: ' + JSON.stringify(await read()));
         }
       }

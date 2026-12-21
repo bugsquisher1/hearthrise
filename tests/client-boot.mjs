@@ -1437,7 +1437,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         step.destroy(); card.remove();
         return { lit, ways, said, before, sent, mark };
       });
-      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Pick how this hero fights first' || pick.sent.join() !== 'club' || pick.mark !== 'Good first hero')
+      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
         fails.push('B-9 the first hero\'s pick reads ' + JSON.stringify(pick));
       /* THE PRESS MOVES ON (friends' panel 2026-11-01): off with its words while the server is out; a lost answer's retry keeps its key; once made, no press asks again. */
       const press = await page.evaluate(async () => {

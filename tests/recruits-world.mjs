@@ -80,7 +80,7 @@ try {
   await p.page.waitForTimeout(800);
   const gone = await p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="characters"] .hw-recruits'); return { hidden: !el || el.hidden, rows: el ? el.querySelectorAll('.hw-recruit').length : 0, msg: el ? el.querySelector('.hw-recruits-msg').textContent : '' }; });
   const section = (await sql('select public.hr_state_of($1, 0)->\'recruits\' as r', [uid]))[0].r;
-  step('RW-4 ...the press is gone (the window and the server\'s section)', gone.rows === 0 && section === null && / joined your party$/.test(gone.msg), JSON.stringify({ gone, section }));
+  step('RW-4 ...the press is gone (the window and the server\'s section)', gone.rows === 0 && section === null && / joined the party$/.test(gone.msg), JSON.stringify({ gone, section }));
   await p.shot('recruited');
 
   // RW-5 RELOAD

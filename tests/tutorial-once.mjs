@@ -362,7 +362,7 @@ export async function rules(base) {
     for (const sec of [0, 10, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
       /* the moments: the Target pressed at 31 s, the Distance at 61 s, the first fall back at 241 s */
       const c = lessonAt(sec, { ...(sec >= 31 ? { targetMode: 'nearest' } : {}), ...(sec >= 61 ? { distance: 2 } : {}), ...(sec >= 241 ? { falls: 1 } : {}) });
-      if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'Party Roles: Melee Damage (this hero), Tank (Cade), Healer (Tess) and Ranged Damage (Wyn).') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
+      if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'Melee DPS (this hero), Tank (Cade), Healer (Tess) and Ranged DPS (Wyn)') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
         if (c.id === 'sewer_target' && !/^Target sets which monster/.test(c.text)) fails.push('TO-10 Follow the tank reads ' + JSON.stringify(c.text));
         if (c.id === 'sewer_bars' && (!/^Press Tess's tab/.test(c.text) || !c.hooks.includes('.char-tab[data-slot="2"]'))) fails.push('TO-10 Every hero has a bar reads ' + JSON.stringify(c) + ', want the healer\'s tab rung'); }
     }

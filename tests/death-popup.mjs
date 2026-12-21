@@ -166,7 +166,9 @@ async function pure(base) {
   const roomCs = (room, lvl) => { const rr = Object.assign({}, BARE, { hunt: room });
     return { read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? [rr] : k === 'state' ? { level_xp: charXpForLevel(lvl) } : k === 'level' ? levelBlock(charXpForLevel(lvl)) : k === 'hunt' ? { session_id: SESSION, hunt_id: room, ended: true, session: { end_reason: 'died' } } : null), record: { residue: {} } }; };
   const kingWhy = (() => { const cs = roomCs('millrace_sewer_called', 5); return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why; })();
-  if (kingWhy !== 'You were 20 Levels below the Rat King.') fail(fails, 'DP-0 a Level 5 hero the Rat King (Level 25) killed reads ' + JSON.stringify(kingWhy) + ', want the gap to him');
+  /* his Level is the data's (1450 called him at Level 16, Tyler 2026-12-20), so the gap reads from his row, never a frozen number */
+  const kingLvl = MONSTERS[roomOfHunt('millrace_sewer_called').monster].level;
+  if (kingWhy !== 'You were ' + (kingLvl - 5) + ' Levels below the Rat King.') fail(fails, 'DP-0 a Level 5 hero the Rat King (Level ' + kingLvl + ') killed reads ' + JSON.stringify(kingWhy) + ', want the gap to him');
   for (const room of ['krells_hold_hall', 'millrace_sewer_called']) {
     const lvl = Math.max(HUNT_INDEX[room].band[0], MONSTERS[roomOfHunt(room).monster].level);
     const cs = roomCs(room, lvl);

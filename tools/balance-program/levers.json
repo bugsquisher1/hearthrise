@@ -107,8 +107,8 @@
   },
   "byTest": {
    "asserted": 147,
-   "mentioned only": 88,
-   "none": 19
+   "mentioned only": 87,
+   "none": 20
   },
   "flags": {
    "redundant": 36,
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 871,
-  "typed": 36600,
+  "bindings": 872,
+  "typed": 36602,
   "files": 356,
-  "lever": 323,
+  "lever": 324,
   "notLever": 548,
   "unclaimed": 0
  },
@@ -11258,7 +11258,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 86,
+    "mentionCount": 87,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14144,13 +14144,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 116,
+     "line": 125,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 267,
+     "line": 276,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14329,9 +14329,9 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 109,
+     "line": 118,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
-     "binding": "BASIC_AMMO_PREMIUM"
+     "binding": "AMMO_SHEAF"
     }
    ],
    "definition": "the store's rune ladder by tier, DERIVED (econ.store-kit): 1 / 2 / 2 / 3 / 5 gold a cast (was the hand-typed 1 / 8 / 12 / 28 / 44)",
@@ -14352,13 +14352,9 @@
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
    "tests": {
     "asserts": [],
-    "mentions": [
-     "tests/econ-levers.mjs",
-     "tests/hunt-core/drop-tables.mjs",
-     "tests/supplies-catalogue.mjs"
-    ],
-    "mentionCount": 3,
-    "verdict": "mentioned only"
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "none"
    },
    "perturb": {
     "kind": "patch",
@@ -15061,7 +15057,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 86,
+    "mentionCount": 87,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16070,13 +16066,12 @@
      }
     ],
     "mentions": [
-     "tests/alpha-windows-pure.mjs",
      "tests/charge-sheaf.mjs",
      "tests/econ-levers.mjs",
      "tests/hunt-core/drop-tables.mjs",
      "tests/supplies-catalogue.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -21451,12 +21446,13 @@
    "typed": 1,
    "bindings": 1
   },
-  "src/data/supply-basics.js#BASIC_AMMO_PREMIUM": {
+  "src/data/supply-basics.js#AMMO_SHEAF": {
    "pin": "count",
    "keys": [
-    "·"
+    "plain_iron_arrows",
+    "plain_iron_bolts"
    ],
-   "typed": 1,
+   "typed": 2,
    "bindings": 1
   },
   "src/data/consumables.js#CONSUMABLE_RULES": {
@@ -21674,6 +21670,14 @@
     "rankValuePm"
    ],
    "typed": 2,
+   "bindings": 1
+  },
+  "src/data/supply-basics.js#BASIC_AMMO_PREMIUM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/work-day.js#WORK_DAY": {

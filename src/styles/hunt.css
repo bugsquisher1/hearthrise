@@ -548,7 +548,7 @@ select.ca-token { field-sizing: content; }
 .ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 88px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }
 .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 76px 140px; }
 /* ammo: its price stands once, under "g per shot" (playtest 2026-12-01), so its empty column 1 takes no room */
-.ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; }
+.ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 128px 64px; }
 .ca-row.is-ammo .ca-c[data-c="1"], .ca-run[data-run="ammo"] .ca-head .ca-c[data-c="1"] { display: none; }
 .ca-head { position: sticky; top: 0; z-index: 1; min-height: 28px; background: var(--bg-1); font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); }
 .ca-head .ca-c { text-align: right; }
@@ -988,6 +988,7 @@ label.st-line { cursor: pointer; }
   /* (the gold and cooldown columns, data-c 1, give way to the detail beside the list) */
   .ca-head, .ca-row { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; column-gap: 6px; padding: 0 4px; }
   .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 140px; }
+  .ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 104px 64px; }
   /* The heads stick to the sheet's scroller while their run scrolls under them: solid, so no row reads through. */
   .ca-head { min-height: 24px; background: var(--bg-0); }
   .ca-head .ca-c[data-c="1"], .ca-row .ca-c[data-c="1"] { display: none; }

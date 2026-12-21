@@ -1248,6 +1248,11 @@
         "bytes": 4059168,
         "on": "2026-12-20",
         "why": "v0.3.34: the faster trade curve's rule in src/core, which the edge ships with the trades module"
+      },
+      {
+        "bytes": 4059577,
+        "on": "2026-12-21",
+        "why": "hr-accrue: supply-basics.js AMMO_SHEAF/sheafOf (iron ammo sells more shots a buy) and the one-pass picked-ammo order in conditions.js, Tyler 2026-12-20"
       }
     ]
   }

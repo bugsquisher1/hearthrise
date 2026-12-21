@@ -2,15 +2,15 @@
    is the one hero who needs you. The place is a label over its rows, not a picture tile. Alerts moved to their own tab, and Rename
    moved out of every row into the Hero window. Numbers come from the shared table. */
 (function () {
-  const ALERTS = [['Rare finds', 1], ['Deaths', 1], ['Low supplies', 1], ['Hunt ended', 1], ['Party invites', 1], ['Party warnings', 1], ['While you were away', 1], ['Private messages', 1], ['Friend requests', 1], ['Heroes hunting apart', 1], ['Market sales', 0], ['Training ended', 0]];
+  const ALERTS = [['Rare Loot', 1], ['Deaths', 1], ['Low Supplies', 1], ['Hunt Ended', 1], ['Party Invites', 1], ['Party Warnings', 1], ['Hunt Summary', 1], ['Private Messages', 1], ['Friend Requests', 1], ['Party Split', 1], ['Market Sales', 0], ['Training Ended', 0]];
   P.screen({
     id: 'heroes', title: 'Heroes', key: 'O', size: 's',
-    situations: [['together', 'All together'], ['apart', 'One came home'], ['unopened', 'One not open']],
+    situations: [['together', 'Together'], ['apart', 'Party Split'], ['unopened', 'Inactive Hero']],
     before: (c) => 'R-heroes-' + (c.s.sit === 'unopened' ? 'unopened' : c.stage === 'early' ? 'early' : 'advanced'),
-    sub: (c) => (c.s.sit === 'unopened' && !c.s.played ? '3' : '4') + ' of 4 open',
+    sub: (c) => (c.s.sit === 'unopened' && !c.s.played ? '3' : '4') + ' / 4 Active',
     tabs: () => [['heroes', 'Heroes'], ['alerts', 'Alerts']],
     init(stage, sit) { return { tab: 'heroes', sit: sit || 'together', played: false, al: ALERTS.map((a) => a[1]) }; },
-    help: '<p>You can play up to four heroes at once. A hero who is not on screen keeps hunting or working on the server.</p><p>Show puts that hero on screen. Nothing else changes for the others.</p><p>To rename a hero, open the Hero window.</p>',
+    help: '<div class="kv"><b>Active Heroes</b><span>Up to 4. Inactive heroes keep hunting or working.</span><b>View</b><span>Switches the displayed hero.</span></div>',
     css: `
 .say{font:500 var(--t-headline)/1.3 var(--sans);color:var(--bone1)}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:8px}.top .say{flex:1}
@@ -28,26 +28,25 @@
 `,
     render(c) {
       const s = c.s, d = c.d, hs = P.HEROES, nm = P.NAME, view = c.view || 'maela', hunt = P.G.scene === 'hunt', early = c.stage === 'early';
-      if (s.tab === 'alerts') return '<div class="pad"><p class="say">Alerts from ' + nm[view] + '</p><div class="al">' + ALERTS.map((a, i) => '<span class="' + (s.al[i] ? 'y' : '') + '" data-act="al" data-i="' + i + '"><i></i>' + a[0] + '</span>').join('') + '</div><p class="q">Alerts are kept on this computer only.</p></div>';
+      if (s.tab === 'alerts') return '<div class="pad"><p class="grp" style="margin-top:0">' + nm[view] + '</p><div class="al">' + ALERTS.map((a, i) => '<span class="' + (s.al[i] ? 'y' : '') + '" data-act="al" data-i="' + i + '"><i></i>' + a[0] + '</span>').join('') + '</div><p class="q">Stored on this device</p></div>';
       const home = s.sit === 'apart' ? ['tamsin'] : s.sit === 'unopened' && !s.played ? ['tamsin'] : [];
       const away = hunt || s.sit === 'apart' ? hs.filter((h) => !home.includes(h)) : [];
       const town = hs.filter((h) => !away.includes(h));
       const row = (h) => { const o = d.hero[h], closed = s.sit === 'unopened' && h === 'tamsin' && !s.played, out = s.sit === 'apart' && h === 'tamsin', inHunt = away.includes(h);
-        const line = closed ? 'Not open on this screen.' : out ? 'Out of ' + (early ? 'Bronze' : 'Mithril') + ' Arrows.' : inHunt ? o.st + ' in ' + d.ground + '.' : 'Resting by the hearth.';
+        const line = closed ? 'Inactive' : out ? 'Out of ' + (early ? 'Bronze' : 'Mithril') + ' Arrows' : inHunt ? o.st : 'Idle';
         const pct = (a) => Math.round(100 * a[0] / a[1]);
         return '<div class="row ' + (h === view ? 'me ' : '') + (out ? 'need' : '') + '"><img src="' + P.SPRITE[h] + '"' + (closed ? ' style="opacity:.5"' : '') + '><div><b class="n">' + nm[h] + '</b><span class="lv">Level ' + o.lv + ' ' + P.ROLE[h] + '</span><p class="' + (out ? 'w' : '') + '">' + line + '</p>'
-          + (closed ? '' : '<div class="bars"><i class="h" title="Health ' + o.hp.join(' of ') + '"><u style="width:' + (inHunt ? pct(o.hp) : 100) + '%"></u></i><i class="m" title="Mana ' + o.mp.join(' of ') + '"><u style="width:' + (inHunt ? pct(o.mp) : 100) + '%"></u></i><i class="s" title="Hunting left today"><u style="width:' + (out ? 74 : early ? 96 : 62) + '%"></u></i></div>') + '</div>'
-          + (closed ? '<button class="m-btn primary" data-act="play">Play Tamsin</button>' : out ? '<button class="m-btn primary" data-act="prep" data-h="' + h + '">Hunt prep</button>' : h === view ? '<span class="on">On screen</span>' : '<button class="m-btn" data-act="show" data-h="' + h + '">Show</button>') + '</div>'; };
-      const say = s.sit === 'apart' ? 'Tamsin came home out of arrows. The other three are still hunting.' : s.sit === 'unopened' && !s.played ? 'Tamsin is not open on this screen.' : hunt ? 'All four are hunting ' + d.ground + '.' : 'All four are in Havora.';
-      return '<div class="pad"><div class="top"><p class="say">' + say + '</p></div>'
-        + (town.length ? '<div class="grp">Havora' + (s.sit === 'apart' ? '<small>back 40 m ago</small>' : '') + '</div><div class="m-list-well">' + town.map(row).join('') + '</div>' : '')
-        + (away.length ? '<div class="grp">' + d.ground + '<small>Depth ' + d.depth[0] + ' of 20, ' + d.huntLeft + ' of hunting left</small></div><div class="m-list-well">' + away.map(row).join('') + '</div>' : '')
-        + '<p class="q">' + (away.length ? away.length + ' of your 4 heroes are in a party, and Aldric leads it.' : 'Nobody is hunting. Open Hunts to pick a ground.') + '</p></div>';
+          + (closed ? '' : '<div class="bars"><i class="h" title="Health ' + o.hp.join(' of ') + '"><u style="width:' + (inHunt ? pct(o.hp) : 100) + '%"></u></i><i class="m" title="Mana ' + o.mp.join(' of ') + '"><u style="width:' + (inHunt ? pct(o.mp) : 100) + '%"></u></i><i class="s" title="Stamina"><u style="width:' + (out ? 74 : early ? 96 : 62) + '%"></u></i></div>') + '</div>'
+          + (closed ? '<button class="m-btn primary" data-act="play">Activate</button>' : out ? '<button class="m-btn primary" data-act="prep" data-h="' + h + '">Hunt Prep</button>' : h === view ? '<span class="on">Viewing</span>' : '<button class="m-btn" data-act="show" data-h="' + h + '">View</button>') + '</div>'; };
+      return '<div class="pad">'
+        + (town.length ? '<div class="grp">Havora' + (s.sit === 'apart' ? '<small>Returned 40 m ago</small>' : '') + '</div><div class="m-list-well">' + town.map(row).join('') + '</div>' : '')
+        + (away.length ? '<div class="grp">' + d.ground + '<small>Depth ' + d.depth[0] + ' / 20 \u00b7 ' + d.huntLeft + ' Remaining</small></div><div class="m-list-well">' + away.map(row).join('') + '</div>' : '')
+        + (away.length ? '<p class="q">Party Leader: Aldric</p>' : '') + '</div>';
     },
     on: {
-      show(c, el) { c.setView(el.dataset.h); c.toast(P.NAME[el.dataset.h] + ' is on screen.'); },
+      show(c, el) { c.setView(el.dataset.h); c.toast('Viewing: ' + P.NAME[el.dataset.h]); },
       prep(c) { c.open('prep', {}); },
-      play(c) { c.s.played = true; c.toast('Tamsin is open on this screen. She is in Havora.'); c.redraw(); },
+      play(c) { c.s.played = true; c.toast('Tamsin activated'); c.redraw(); },
       al(c, el) { const i = +el.dataset.i; c.s.al[i] = c.s.al[i] ? 0 : 1; c.redraw(); },
     },
   });

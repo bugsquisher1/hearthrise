@@ -4,16 +4,17 @@
    (independent review: report-advanced.) */
 (function () {
   const IT = P.IT;
-  const LOW = { early: { aldric: 71, brannoc: 58, maela: 88, tamsin: 92, by: { brannoc: 'three Gray Wolves' }, back: 0 }, advanced: { aldric: 52, brannoc: 19, maela: 41, tamsin: 77, by: { brannoc: 'a Barrow Knight', maela: 'a Barrow Knight' }, back: 3 } };
+  const LOW = { early: { aldric: 71, brannoc: 58, maela: 88, tamsin: 92, by: { brannoc: '3 Gray Wolves' }, back: 0 }, advanced: { aldric: 52, brannoc: 19, maela: 41, tamsin: 77, by: { brannoc: 'Barrow Knight', maela: 'Barrow Knight' }, back: 3 } };
   const FIRES = [412, 388, 301, 22, 64, 143, 96, 9, 131, 204, 0, 0, 0, 0];
   P.screen({
-    id: 'report', title: 'Hunt report', key: 'L', size: 'm',
+    id: 'report', title: 'Hunt Report', key: 'L', size: 'm',
     before: (c) => 'R-report-' + (c.s.tab === 'bar' ? 'bar' : c.s.tab === 'supplies' ? 'supplies' : c.stage === 'early' ? 'early' : 'advanced'),
-    sub: (c) => c.d.ground + ', ' + c.d.huntClock,
-    tabs: () => [['tally', 'Summary'], ['bar', 'Ability Usage'], ['supplies', 'Supplies']],
+    sub: (c) => c.d.ground + ' \u00b7 ' + c.d.huntClock,
+    tabs: () => [['tally', 'Summary'], ['bar', 'Ability Usage'], ['supplies', 'Supply Consumption']],
     init() { return { tab: 'tally' }; },
-    help: '<p>XP an hour is each hero\u2019s own rate. The headline is the plain average of the four, rounded to the nearest hundred.</p><p>Profit is coins and the shop value of loot, less the supplies bought from the store during the hunt.</p><p>Rates start counting after ten minutes, so a short hunt shows totals only. Every number is the server\u2019s.</p>',
+    help: '<div class="kv"><b>Experience / Hero</b><span>Mean of the four hero rates, rounded to 100.</span><b>Party Profit</b><span>Coins and loot shop value, less store purchases.</span><b>Rates</b><span>Shown after 10 minutes.</span></div>',
     css: `
+.rows{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 32px;margin-top:8px}.rows span{font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0)}.rows b{font:700 var(--t-row)/1.3 var(--sans);color:var(--bone1);text-align:right}
 .say{font:500 var(--t-headline)/1.3 var(--sans);color:var(--bone1);margin-bottom:10px}.say b{color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{padding:8px 14px}.big span{display:block;font:500 var(--t-meta)/1.2 var(--sans);color:var(--stone4)}.big b{font:700 34px/1.15 var(--head);color:var(--bone1)}.big small{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4);margin-left:6px}
 h4{font:700 var(--t-section)/1.2 var(--sc);letter-spacing:.07em;color:var(--br3);margin:14px 0 6px;display:flex;align-items:baseline}h4 small{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4);letter-spacing:0;margin-left:auto}
@@ -34,21 +35,21 @@ h4{font:700 var(--t-section)/1.2 var(--sc);letter-spacing:.07em;color:var(--br3)
     render(c) {
       const s = c.s, d = c.d, hs = P.HEROES, early = c.stage === 'early', L = LOW[c.stage];
       if (s.tab === 'bar') { const b = P.BAR[c.stage].slots, f = early ? [3, 5, 14, 9] : FIRES, mx = Math.max(...f);
-        return '<div class="pad"><p class="say">' + (early ? 'Maela used all four sockets.' : 'One of Maela\u2019s 14 sockets never fired, and three only fire when her own supplies are gone.') + '</p><div class="m-list-well">' + b.map((x, i) => '<div class="fr ' + (x.st === 'never' ? 'zero' : '') + '"><span class="no">' + (i + 1) + '</span><img src="' + x.i + '"><b>' + x.n + '</b><span class="tr"><i style="width:' + Math.round(100 * (f[i] || 0) / mx) + '%"></i></span><span class="v">' + (f[i] || 0) + '</span></div>').join('') + '</div>'
-          + '<p class="q" style="display:flex;align-items:center;gap:10px">Times each socket fired this hunt.<span style="flex:1"></span><button class="m-btn sm" data-act="prep">Hunt prep</button></p></div>'; }
-      if (s.tab === 'supplies') return '<div class="pad"><p class="say">' + (early ? 'Nobody has bought supplies from the store yet.' : 'The party bought <b>1,170 gp</b> of supplies from the store this hunt, about 436 gp an hour.') + '</p>' + (early ? '' : '<div class="m-list-well">'
-        + [['cooked_swordfish', 'Aldric', 'Salted Swordfish, after his 38 Cooked Swordfish ran out', '41 bought', '820 gp'], ['mithril_arrows', 'Tamsin', 'Arrows from the store, 2 gp for 2', '350 bought', '350 gp']].map((r) => '<div class="sr"><img src="' + IT(r[0]) + '"><div><b>' + r[1] + '</b><br><span>' + r[2] + '</span></div><span>' + r[3] + '</span><span class="v">' + r[4] + '</span></div>').join('') + '</div>'
-        + '<p class="q">Maela\u2019s Goldenroot Tea is next. It runs out in about ' + P.dur((d.lasts.maela - 161) * 60) + '.</p>') + '</div>';
+        return '<div class="pad"><h4 style="margin-top:0">Maela' + (early ? '' : '<small>Unused Slots: 1 \u00b7 Fallback Slots: 3</small>') + '</h4><div class="m-list-well">' + b.map((x, i) => '<div class="fr ' + (x.st === 'never' ? 'zero' : '') + '"><span class="no">' + (i + 1) + '</span><img src="' + x.i + '"><b>' + x.n + '</b><span class="tr"><i style="width:' + Math.round(100 * (f[i] || 0) / mx) + '%"></i></span><span class="v">' + (f[i] || 0) + '</span></div>').join('') + '</div>'
+          + '<p class="q" style="display:flex;align-items:center;gap:10px">Activations This Hunt<span style="flex:1"></span><button class="m-btn sm" data-act="prep">Hunt Prep</button></p></div>'; }
+      if (s.tab === 'supplies') return '<div class="pad"><div class="two"><div class="big m-iron-well"><span>Store Purchases</span><b>' + (early ? '0' : '1,170') + '</b><small>gp</small></div><div class="big m-iron-well"><span>Rate</span><b>' + (early ? '0' : '436') + '</b><small>gp/h</small></div></div>' + (early ? '' : '<div class="m-list-well">'
+        + [['cooked_swordfish', 'Aldric', 'Salted Swordfish \u00b7 Cooked Swordfish depleted', '\u00d741', '820 gp'], ['mithril_arrows', 'Tamsin', 'Arrows \u00b7 1 gp', '\u00d7350', '350 gp']].map((r) => '<div class="sr"><img src="' + IT(r[0]) + '"><div><b>' + r[1] + '</b><br><span>' + r[2] + '</span></div><span>' + r[3] + '</span><span class="v">' + r[4] + '</span></div>').join('') + '</div>'
+        + '<p class="q">Next Depleted: Maela \u00b7 Goldenroot Tea \u00b7 ' + P.dur((d.lasts.maela - 161) * 60) + '</p>') + '</div>';
       const mx = Math.max(...hs.map((h) => d.hero[h].xph)), avg = d.xphAvg;
-      const rows = hs.map((h) => { const o = d.hero[h]; return '<div class="hr"><img src="' + P.SPRITE[h] + '"><b>' + P.NAME[h] + '</b><span class="tr"><i style="width:' + (early ? 0 : Math.round(100 * (o.xph - 200000) / (mx - 200000 + 6000))) + '%"></i></span><span class="v">' + (early ? 'after 10 m' : P.fmt(o.xph) + '<small>XP an hour</small>') + '</span><span class="v">' + (o.profit ? P.fmt(o.profit) + '<small>gp an hour</small>' : '') + '</span></div>'; }).join('');
+      const rows = hs.map((h) => { const o = d.hero[h]; return '<div class="hr"><img src="' + P.SPRITE[h] + '"><b>' + P.NAME[h] + '</b><span class="tr"><i style="width:' + (early ? 0 : Math.round(100 * (o.xph - 200000) / (mx - 200000 + 6000))) + '%"></i></span><span class="v">' + (early ? '\u2014' : P.fmt(o.xph) + '<small>XP/h</small>') + '</span><span class="v">' + (o.profit ? P.fmt(o.profit) + '<small>gp/h</small>' : '') + '</span></div>'; }).join('');
       const lowest = hs.slice().sort((a, b) => L[a] - L[b])[0];
       const pins = hs.map((h, i) => '<span class="pin ' + (h === lowest ? 'low' : '') + '" style="left:' + L[h] + '%;top:' + (i % 2 ? 0 : 0) + 'px">' + P.NAME[h] + ' ' + L[h] + '%</span>').join('');
-      return '<div class="pad"><p class="say">' + (early ? 'Six minutes in. Rates appear after ten minutes.' : 'Each hero makes about <b>' + P.fmt(avg) + '</b> XP an hour, and the party keeps <b>' + P.fmt(d.profitParty) + '</b> gp an hour after supplies.') + '</p>'
-        + (early ? '' : '<div class="two"><div class="big m-iron-well"><span>Average XP an hour, for one hero</span><b>' + P.fmt(avg) + '</b></div><div class="big m-iron-well"><span>Party profit an hour</span><b>' + P.fmt(d.profitParty) + '</b><small>gp</small></div></div>')
-        + '<h4>Hero Performance' + (early ? '' : '<small>The bars start at 200,000 so the spread shows</small>') + '</h4>' + rows
-        + '<h4>Survival Analysis</h4><div class="hl"><div class="bar"></div><div class="fb"><span>Under 25% the party falls back</span></div>' + pins + '<span class="ax" style="left:0">0%</span><span class="ax" style="right:0">100%</span></div>'
-        + '<p class="note">' + (L.back ? '<b>Brannoc dropped to ' + L.brannoc + '%</b> against ' + L.by.brannoc + ', and the party fell back ' + L.back + ' times. <b>Maela\u2019s own lowest was ' + L.maela + '%.</b>' : '<b>Nobody came close.</b> Brannoc dipped lowest, to ' + L.brannoc + '% against ' + L.by.brannoc + '.') + ' The party holds Depth ' + d.depth[0] + ' of 20 on ' + d.risk + '.</p>'
-        + '<p class="q">Training, damage taken and damage dealt come with Premium.</p></div>';
+      return '<div class="pad">' + (early ? '<p class="q" style="margin:0 0 8px">Rates available after 10 m</p>' : '')
+        + (early ? '' : '<div class="two"><div class="big m-iron-well"><span>Experience / Hero</span><b>' + P.fmt(avg) + '</b><small>XP/h</small></div><div class="big m-iron-well"><span>Party Profit</span><b>' + P.fmt(d.profitParty) + '</b><small>gp/h</small></div></div>')
+        + '<h4>Hero Performance' + (early ? '' : '<small>Scale from 200,000</small>') + '</h4>' + rows
+        + '<h4>Survival Analysis</h4><div class="hl"><div class="bar"></div><div class="fb"><span>Retreat Threshold 25%</span></div>' + pins + '<span class="ax" style="left:0">0%</span><span class="ax" style="right:0">100%</span></div>'
+        + '<div class="rows"><span>Lowest Health</span><b>Brannoc ' + L.brannoc + '% \u00b7 ' + L.by.brannoc + '</b><span>Retreats</span><b>' + L.back + '</b><span>Depth</span><b>' + d.depth[0] + ' / 20</b><span>Risk</span><b>' + d.risk + '</b></div>'
+        + '<p class="q">Premium: Damage Dealt, Damage Taken, Training</p></div>';
     },
     on: { prep(c) { c.open('prep', {}); } },
   });

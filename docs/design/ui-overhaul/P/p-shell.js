@@ -10,7 +10,7 @@
   const SIZES = { 1920: [1920, 1080], 1366: [1366, 768] };
   const MENU = [
     { id: 'map', label: 'Hunts', ic: 'ic-map', k: 'H' }, { id: 'party', label: 'Party', ic: 'ic-party', k: 'Y' },
-    { id: 'inventory', label: 'Inventory', ic: 'ic-bag', k: 'B' }, { id: 'hero', label: 'Hero', ic: 'ic-hero', k: 'C' },
+    { id: 'inventory', label: 'Inventory', ic: 'ic-bag', k: 'B' }, { id: 'hero', label: 'Character', ic: 'ic-hero', k: 'C' },
     { id: 'roads', label: 'Talents', ic: 'ic-roads', k: 'T' }, { id: 'work', label: 'Work', ic: 'ic-work', k: 'G' },
     { id: 'market', label: 'Market', ic: 'ic-town', k: 'M' }, { id: 'bestiary', label: 'Bestiary', ic: 'ic-book', k: '/' },
     { id: 'settings', label: 'Menu', ic: 'ic-menu', k: 'Esc' },
@@ -38,7 +38,7 @@
     $('#dev').innerHTML = '<span class="g"><b>Hero</b><button data-stage="early" class="' + (G.stage === 'early' ? 'on' : '') + '">New (Level 6)</button><button data-stage="advanced" class="' + (G.stage === 'advanced' ? 'on' : '') + '">Veteran (Level 60)</button></span>'
       + '<span class="g"><b>Where</b><button data-scene="town" class="' + (G.scene === 'town' ? 'on' : '') + '">Town</button><button data-scene="hunt" class="' + (G.scene === 'hunt' ? 'on' : '') + '">On a hunt</button></span>'
       + '<span class="g"><b>Screen</b><button data-size="1920" class="' + (G.size === '1920' ? 'on' : '') + '">1920 \u00d7 1080</button><button data-size="1366" class="' + (G.size === '1366' ? 'on' : '') + '">1366 \u00d7 768</button></span>'
-      + (G.scene === 'hunt' && P.H ? '<span class="g"><b>Hunt</b><button data-low="0" class="' + (P.H.low ? '' : 'on') + '">Going well</button><button data-low="1" class="' + (P.H.low ? 'on' : '') + '">Tea running low</button></span>' : '') + sit + '<span class="sp"></span><span>Prototype. Press the menu icons, drag windows by their title, press ? for help text.</span>';
+      + (G.scene === 'hunt' && P.H ? '<span class="g"><b>Hunt</b><button data-low="0" class="' + (P.H.low ? '' : 'on') + '">Normal</button><button data-low="1" class="' + (P.H.low ? 'on' : '') + '">Low Supplies</button></span>' : '') + sit + '<span class="sp"></span><span>Prototype. Press the menu icons, drag windows by their title, press ? for help text.</span>';
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('#dev button'); if (!b) return;
@@ -64,14 +64,14 @@
     let facts;
     if (hunt) {
       let lad = ''; for (let i = 1; i <= 20; i++) lad += '<i class="' + (i <= d.depth[0] ? 'on' : i <= d.depth[1] ? 'deep' : '') + '"></i>';
-      facts = '<span>Risk <b>' + d.risk + '</b></span><i class="sh-cut"></i><span>Depth <b class="num">' + d.depth[0] + '</b> of 20</span><span class="sh-ladder">' + lad + '</span><i class="sh-cut"></i><span>Hunting left <b class="num">' + d.huntLeft + '</b></span>';
-    } else facts = '<span>By the hearth</span><i class="sh-cut"></i><span>Hunting left today <b class="num">' + d.dayLeft + '</b></span>';
+      facts = '<span>Risk <b>' + d.risk + '</b></span><i class="sh-cut"></i><span>Depth <b class="num">' + d.depth[0] + '</b> / 20</span><span class="sh-ladder">' + lad + '</span><i class="sh-cut"></i><span>Hunting Time <b class="num">' + d.huntLeft + '</b></span>';
+    } else facts = '<span>The Hearth</span><i class="sh-cut"></i><span>Hunting Time <b class="num">' + d.dayLeft + '</b></span>';
     h += '<header class="sh sh-place m-window m-steel-plate"><h1>' + (hunt ? d.ground : 'Havora') + '</h1><div class="sh-facts">' + facts + '</div></header>';
     if (rail) {
       h += '<aside class="sh sh-rail m-window m-steel-plate"><div class="sh-hd" data-open="heroes" style="cursor:pointer"><span class="t-label">Heroes</span><span class="r-key">O</span></div>'
         + P.HEROES.map((k) => { const o = d.hero[k]; return '<div class="sh-r1 ' + (k === G.view ? 'view' : '') + '" data-view="' + k + '" title="' + P.NAME[k] + '">' + face(k) + '<span class="sh-lv">' + o.lv + '</span><span class="sh-sl"><i class="hp" style="width:' + pct(hunt ? o.hp : [1, 1]) + '%"></i></span><span class="sh-sl"><i class="mp" style="width:' + pct(hunt ? o.mp : [1, 1]) + '%"></i></span></div>'; }).join('') + '</aside>';
     } else {
-      h += '<aside class="sh sh-plate m-window m-steel-plate"><div class="sh-hd"><span class="t-section">' + (hunt ? 'Your party' : 'Your heroes') + '</span><span class="sp"></span><span class="t-label" data-open="heroes" style="cursor:pointer">All heroes</span><span class="r-key">O</span></div>'
+      h += '<aside class="sh sh-plate m-window m-steel-plate"><div class="sh-hd"><span class="t-section">' + (hunt ? 'Your party' : 'Your heroes') + '</span><span class="sp"></span><span class="t-label" data-open="heroes" style="cursor:pointer">Heroes</span><span class="r-key">O</span></div>'
         + P.HEROES.map((k) => {
           const o = d.hero[k];
           if (!hunt) return '<div class="sh-seat town ' + (k === G.view ? 'view' : '') + '" data-view="' + k + '">' + face(k) + '<div class="sh-mid"><div class="sh-nm"><b>' + P.NAME[k] + '</b><span class="sh-lv">Level ' + o.lv + '</span></div>' + bar('hp', [o.hp[1], o.hp[1]], false) + '<div class="sh-st2"><span class="sh-st">In Havora</span></div></div></div>';
@@ -116,7 +116,7 @@
     if (def.after) def.after(c);
   }
   P.open = (id, opts) => {
-    const def = P.screens[id]; if (!def) { P.toast('This window is not in the prototype yet.'); return; }
+    const def = P.screens[id]; if (!def) { P.toast('Not available in the prototype'); return; }
     let w = G.wins.find((x) => x.id === id);
     if (w && !opts) { P.close(id); return; }
     if (!w) {

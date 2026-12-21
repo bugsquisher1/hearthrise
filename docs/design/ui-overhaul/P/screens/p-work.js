@@ -12,34 +12,34 @@
     early: {
       levels: { mining: 5, woodcutting: 3, fishing: 5, farming: 6, cooking: 6, smithing: 4, woodcrafting: 2, artificing: 1, runecutting: 2 },
       jobs: [
-        { id: 'turnip_juice', t: 'cooking', name: 'Press Turnip Juice', sec: 250, fee: 113, takes: [['turnip', 'Turnips', 146, 2190]], makes: ['turnip_juice', 'Turnip Juice', 146, 12], xp: 248, use: 146, real: false, what: 'Brings back mana on a hunt.' },
-        { id: 'cooked_shrimp', t: 'cooking', name: 'Cook Shrimp', sec: 180, fee: 85, takes: [['shrimp', 'Raw Shrimp', 110, 438]], makes: ['cooked_shrimp', 'Cooked Shrimp', 104, 131], xp: 180, use: 120, real: true, miss: true, what: 'Heals 42 a bite.' },
-        { id: 'turnip', t: 'farming', name: 'Pull Turnips', sec: 300, fee: 0, takes: [], makes: ['turnip', 'Turnips', 96, 2190], xp: 300, what: 'For juice.' },
-        { id: 'shrimp', t: 'fishing', name: 'Catch Shrimp', sec: 300, fee: 0, takes: [], makes: ['shrimp', 'Raw Shrimp', 84, 438], xp: 300, what: 'For cooking.' },
-        { id: 'copper_ore', t: 'mining', name: 'Mine Copper Ore', sec: 300, fee: 0, takes: [], makes: ['copper_ore', 'Copper Ore', 40, 14], xp: 300, what: 'For bronze bars.' },
-        { id: 'bronze_bar', t: 'smithing', name: 'Smelt Bronze Bars', sec: 240, fee: 0, takes: [['copper_ore', 'Copper Ore', 2, 14]], makes: ['bronze_bar', 'Bronze Bars', 1, 30], xp: 240, what: 'For whetstones and arrowheads.' },
+        { id: 'turnip_juice', t: 'cooking', name: 'Press Turnip Juice', sec: 250, fee: 113, takes: [['turnip', 'Turnips', 146, 2190]], makes: ['turnip_juice', 'Turnip Juice', 146, 12], xp: 248, use: 146, real: false, what: 'Restores Mana' },
+        { id: 'cooked_shrimp', t: 'cooking', name: 'Cook Shrimp', sec: 180, fee: 85, takes: [['shrimp', 'Raw Shrimp', 110, 438]], makes: ['cooked_shrimp', 'Cooked Shrimp', 104, 131], xp: 180, use: 120, real: true, miss: true, what: 'Restores 42 Health' },
+        { id: 'turnip', t: 'farming', name: 'Pull Turnips', sec: 300, fee: 0, takes: [], makes: ['turnip', 'Turnips', 96, 2190], xp: 300, what: 'Cooking Ingredient' },
+        { id: 'shrimp', t: 'fishing', name: 'Catch Shrimp', sec: 300, fee: 0, takes: [], makes: ['shrimp', 'Raw Shrimp', 84, 438], xp: 300, what: 'Cooking Ingredient' },
+        { id: 'copper_ore', t: 'mining', name: 'Mine Copper Ore', sec: 300, fee: 0, takes: [], makes: ['copper_ore', 'Copper Ore', 40, 14], xp: 300, what: 'Smithing Material' },
+        { id: 'bronze_bar', t: 'smithing', name: 'Smelt Bronze Bars', sec: 240, fee: 0, takes: [['copper_ore', 'Copper Ore', 2, 14]], makes: ['bronze_bar', 'Bronze Bars', 1, 30], xp: 240, what: 'Smithing Material' },
       ],
-      next: { cooking: ['Press Carrot Juice', 'Cooking 11', 'about 2 h 20 m of work away'], smithing: ['Grind Coarse Whetstones', 'Smithing 6', 'about 1 h of work away'] },
+      next: { cooking: ['Press Carrot Juice', 'Cooking 11', '2 h 20 m'], smithing: ['Grind Coarse Whetstones', 'Smithing 6', '1 h'] },
       heroes: { aldric: { job: 'Smelt Bronze Bars', left: 72 * 60, p: 62, today: 4 * 3600 + 58 * 60 }, brannoc: { job: 'Pull Turnips', left: 40 * 60, p: 85, today: 7 * 3600 + 20 * 60 },
         maela: { today: 6 * 3600 + 10 * 60 }, tamsin: { job: 'Catch Shrimp', left: 125 * 60, p: 30, today: 5 * 3600 + 55 * 60 } },
-      pick: 'maela', job: 'turnip_juice', n: 12, train: { locked: 'Training opens at Level 10.' }, buy: [10400, 0],
+      pick: 'maela', job: 'turnip_juice', n: 12, train: { locked: 'Requires Level 10' }, buy: [10400, 0],
     },
     advanced: {
       levels: { mining: 44, woodcutting: 38, fishing: 52, farming: 41, cooking: 55, smithing: 47, woodcrafting: 36, artificing: 33, runecutting: 42 },
       jobs: [
-        { id: 'cooked_swordfish', t: 'cooking', name: 'Cook Swordfish', sec: 221, fee: 168, takes: [['swordfish', 'Swordfish', 36, 4212]], makes: ['cooked_swordfish', 'Cooked Swordfish', 29.4, 9406], xp: 221, use: 118, real: true, miss: true, what: 'Heals 288 a bite.' },
-        { id: 'goldenroot_tea', t: 'cooking', name: 'Brew Goldenroot Tea', sec: 204, fee: 132, takes: [['goldenroot', 'Goldenroot', 24, 1380]], makes: ['goldenroot_tea', 'Goldenroot Tea', 22, 112], xp: 204, use: 64, real: true, miss: true, what: 'Brings back 396 mana.' },
-        { id: 'cooked_lobster', t: 'cooking', name: 'Cook Lobster', sec: 190, fee: 152, takes: [['lobster', 'Lobster', 30, 860]], makes: ['cooked_lobster', 'Cooked Lobster', 26, 0], xp: 190, use: 150, real: false, miss: true, what: 'Heals 210 a bite.' },
-        { id: 'mithril_arrows', t: 'woodcrafting', name: 'Fletch Mithril Arrows', sec: 142, fee: 287, takes: [['mithril_arrowheads', 'Mithril Arrowheads', 100, 2140], ['maple_plank', 'Maple Planks', 1, 6]], makes: ['mithril_arrows', 'Mithril Arrows', 1340, 3900], xp: 142, use: 1900, real: true, what: 'Tamsin shoots these.',
-          fix: { item: 'Maple Planks', held: ['brannoc', 8], make: ['Saw Maple Planks', 'Woodcrafting 31. 14 planks take about 25 m.'], buy: 412 } },
-        { id: 'maple_plank', t: 'woodcrafting', name: 'Saw Maple Planks', sec: 107, fee: 0, takes: [['maple_logs', 'Maple Logs', 1, 0]], makes: ['maple_plank', 'Maple Planks', 1, 6], xp: 107, what: 'For arrows and bows.' },
-        { id: 'swordfish', t: 'fishing', name: 'Catch Swordfish', sec: 300, fee: 0, takes: [], makes: ['swordfish', 'Swordfish', 52, 4212], xp: 300, what: 'For cooking.' },
-        { id: 'rune_bar', t: 'smithing', name: 'Smelt Rune Bars', sec: 260, fee: 0, takes: [['rune_ore', 'Rune Ore', 3, 960]], makes: ['rune_bar', 'Rune Bars', 1, 310], xp: 260, what: 'For rune gear.' },
+        { id: 'cooked_swordfish', t: 'cooking', name: 'Cook Swordfish', sec: 221, fee: 168, takes: [['swordfish', 'Swordfish', 36, 4212]], makes: ['cooked_swordfish', 'Cooked Swordfish', 29.4, 9406], xp: 221, use: 118, real: true, miss: true, what: 'Restores 288 Health' },
+        { id: 'goldenroot_tea', t: 'cooking', name: 'Brew Goldenroot Tea', sec: 204, fee: 132, takes: [['goldenroot', 'Goldenroot', 24, 1380]], makes: ['goldenroot_tea', 'Goldenroot Tea', 22, 112], xp: 204, use: 64, real: true, miss: true, what: 'Restores 396 Mana' },
+        { id: 'cooked_lobster', t: 'cooking', name: 'Cook Lobster', sec: 190, fee: 152, takes: [['lobster', 'Lobster', 30, 860]], makes: ['cooked_lobster', 'Cooked Lobster', 26, 0], xp: 190, use: 150, real: false, miss: true, what: 'Restores 210 Health' },
+        { id: 'mithril_arrows', t: 'woodcrafting', name: 'Fletch Mithril Arrows', sec: 142, fee: 287, takes: [['mithril_arrowheads', 'Mithril Arrowheads', 100, 2140], ['maple_plank', 'Maple Planks', 1, 6]], makes: ['mithril_arrows', 'Mithril Arrows', 1340, 3900], xp: 142, use: 1900, real: true, what: 'Ranged Ammunition',
+          fix: { item: 'Maple Planks', held: ['brannoc', 8], make: ['Saw Maple Planks', 'Woodcrafting 31 \u00b7 14 Planks \u00b7 25 m'], buy: 412 } },
+        { id: 'maple_plank', t: 'woodcrafting', name: 'Saw Maple Planks', sec: 107, fee: 0, takes: [['maple_logs', 'Maple Logs', 1, 0]], makes: ['maple_plank', 'Maple Planks', 1, 6], xp: 107, what: 'Woodcrafting Material' },
+        { id: 'swordfish', t: 'fishing', name: 'Catch Swordfish', sec: 300, fee: 0, takes: [], makes: ['swordfish', 'Swordfish', 52, 4212], xp: 300, what: 'Cooking Ingredient' },
+        { id: 'rune_bar', t: 'smithing', name: 'Smelt Rune Bars', sec: 260, fee: 0, takes: [['rune_ore', 'Rune Ore', 3, 960]], makes: ['rune_bar', 'Rune Bars', 1, 310], xp: 260, what: 'Smithing Material' },
       ],
-      next: { cooking: ['Cook Frostfin', 'Cooking 61', 'about 31 h of work away'], woodcrafting: ['Fletch Rune Arrows', 'Woodcrafting 41', 'about 18 h of work away'], fishing: ['Catch Frostfin', 'Fishing 61', 'about 41 h of work away'], smithing: ['Smelt Emberforged Bars', 'Smithing 51', 'about 15 h of work away'] },
+      next: { cooking: ['Cook Frostfin', 'Cooking 61', '31 h'], woodcrafting: ['Fletch Rune Arrows', 'Woodcrafting 41', '18 h'], fishing: ['Catch Frostfin', 'Fishing 61', '41 h'], smithing: ['Smelt Emberforged Bars', 'Smithing 51', '15 h'] },
       heroes: { aldric: { job: 'Smelt Rune Bars', left: 3 * 3600 + 40 * 60, p: 30, today: 50 * 60 }, brannoc: { job: 'Cook Swordfish', left: 65 * 60, p: 72, today: 2 * 3600 + 15 * 60 },
         maela: { job: 'Brew Goldenroot Tea', left: 2 * 3600 + 20 * 60, p: 55, today: 60 * 60 }, tamsin: { done: ['swordfish', 'Swordfish', 3564, 'Fishing', 29100], today: 5 * 3600 + 40 * 60 } },
-      pick: 'tamsin', job: 'cooked_swordfish', n: 80, train: { skill: 'Ranged', note: 'She trains on your house dummy until you stop her. It costs nothing an hour.' }, buy: [24800, 1],
+      pick: 'tamsin', job: 'cooked_swordfish', n: 80, train: { skill: 'Ranged', note: 'Training Dummy \u00b7 No Cost \u00b7 Until Stopped' }, buy: [24800, 1],
     },
   };
   const job = (c) => c.s.data.jobs.find((j) => j.id === c.s.job);
@@ -57,15 +57,15 @@
   P.screen({
     id: 'work', title: 'Work', key: 'G', size: 'm',
     before: (c) => 'R-work-' + (c.stage === 'early' ? 'early' : c.s.sit === 'short' ? 'short' : c.s.tab === 'trades' ? 'trades' : 'advanced'),
-    situations: [['start', 'Start a job'], ['short', 'Short of a material'], ['collect', 'A job is done']],
-    tabs: () => [['jobs', 'Jobs'], ['trades', 'Trades']],
+    situations: [['start', 'New Job'], ['short', 'Material Shortage'], ['collect', 'Job Complete']],
+    tabs: () => [['jobs', 'Jobs'], ['trades', 'Professions']],
     init(stage, sit) {
       const data = JSON.parse(JSON.stringify(DATA[stage])); const s = { data, pick: data.pick, job: data.job, n: data.n, trade: 'cooking', train: !!data.train.skill, tab: 'jobs' };
       if (sit !== 'collect') P.HEROES.forEach((k) => { delete data.heroes[k].done; });
       if (sit === 'short' && stage === 'advanced') { s.job = 'mithril_arrows'; s.trade = 'woodcrafting'; s.n = 20; s.want = 20; }
       return s;
     },
-    help: '<p>A job takes one hero off the hunt until it is done. The gold for a job is taken when it starts. Stop it early and the part not worked comes back.</p><p>Every hero has a daily allowance of job time. It resets at 18:00. Trade Levels are shared by all your heroes.</p><p>Hours of hunting are worked out from what your heroes really used over the last 7 days. For a good they have not hunted with yet, it is a rule of thumb for one hero.</p>',
+    help: '<div class="kv"><b>Fee</b><span>Charged on start. Unworked portion refunded on Stop.</span><b>Job Time</b><span>Daily allowance per hero. Resets at 18:00.</span><b>Professions</b><span>Levels are account-wide.</span><b>Hunting Supply</b><span>Based on party consumption over the last 7 days.</span></div>',
     css: `
 .who{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(3*var(--ap))}
 .st{display:flex;gap:calc(4*var(--ap));align-items:center;padding:calc(2*var(--ap)) calc(3*var(--ap));cursor:pointer;min-width:0}
@@ -136,49 +136,49 @@
       const s = c.s, D = s.data;
       if (s.tab === 'trades') {
         const nxt = D.next;
-        return '<div class="pad scroll"><div class="t-meta" style="padding-bottom:calc(2*var(--ap))">Shared by all four heroes.</div>' + TRADES.map((t) => {
+        return '<div class="pad scroll"><div class="t-meta" style="padding-bottom:calc(2*var(--ap));text-transform:uppercase;letter-spacing:.08em;font-weight:700">Account-Wide</div>' + TRADES.map((t) => {
           const lv = D.levels[t], p = ((lv * 37) % 80) + 12, n = nxt[t];
-          return '<div class="tr"><span class="tool"><span class="hang"><img src="../img/' + EMB[t] + '.png"></span></span><div><div class="top"><b class="t-row" style="color:var(--bone1);font-weight:700">' + TN[t] + '</b><span class="t-num-big">' + lv + '</span><span class="t-meta">' + P.fmt((100 - p) * lv * 9) + ' XP to Level ' + (lv + 1) + '</span></div>'
-            + '<div class="m-bar"><i class="xp" style="width:' + p + '%"></i></div><div class="t-meta">' + (n ? 'Next: <b style="color:var(--bone1)">' + n[0] + '</b> at ' + n[1] + ', ' + n[2] + '.' : 'Every job at this Level is open.') + '</div></div></div>';
+          return '<div class="tr"><span class="tool"><span class="hang"><img src="../img/' + EMB[t] + '.png"></span></span><div><div class="top"><b class="t-row" style="color:var(--bone1);font-weight:700">' + TN[t] + '</b><span class="t-num-big">' + lv + '</span><span class="t-meta">' + P.fmt((100 - p) * lv * 9) + ' XP to ' + (lv + 1) + '</span></div>'
+            + '<div class="m-bar"><i class="xp" style="width:' + p + '%"></i></div><div class="t-meta">' + (n ? 'Next Unlock <b style="color:var(--bone1)">' + n[0] + '</b> \u00b7 ' + n[1] + ' \u00b7 ' + n[2] : 'All Jobs Unlocked') + '</div></div></div>';
         }).join('') + '</div>';
       }
       const k = calc(c), j = k.j, h = k.h, name = P.NAME[s.pick];
       const who = '<div class="who">' + P.HEROES.map((x) => {
         const o = D.heroes[x];
         return '<div class="st m-iron-well ' + (x === s.pick ? 'on' : '') + '" data-act="pick" data-h="' + x + '"><img src="' + P.SPRITE[x] + '"><div class="mid"><b class="t-row">' + P.NAME[x] + '</b>'
-          + (o.done ? '<span class="t-meta" style="color:var(--gold);font-weight:700">Done. Collect</span>' : o.job ? '<span class="t-meta">' + o.job + '</span><div class="m-bar job"><i style="width:' + o.p + '%"></i></div><span class="t-meta">' + P.dur(o.left) + ' to go</span>' : '<span class="good t-meta">Free</span><span class="t-meta">' + P.dur(o.today) + ' today</span>') + '</div></div>';
+          + (o.done ? '<span class="t-meta" style="color:var(--gold);font-weight:700">Complete</span>' : o.job ? '<span class="t-meta">' + o.job + '</span><div class="m-bar job"><i style="width:' + o.p + '%"></i></div><span class="t-meta">' + P.dur(o.left) + '</span>' : '<span class="good t-meta">Idle</span><span class="t-meta">' + P.dur(o.today) + ' Available</span>') + '</div></div>';
       }).join('') + '</div>';
       const rail = '<div class="rail">' + TRADES.map((t) => '<div class="tool ' + (t === s.trade ? 'on' : '') + '" data-act="trade" data-t="' + t + '"><span class="hang"><img src="../img/' + EMB[t] + '.png"></span><span class="tn">' + TN[t] + '</span><span class="lv">' + D.levels[t] + '</span></div>').join('') + '</div>';
       const jobs = D.jobs.filter((x) => x.t === s.trade), nx = D.next[s.trade];
-      const list = '<div class="list m-list-well">' + (jobs.length ? jobs.map((x) => '<div class="row ' + (x.id === s.job ? 'on' : '') + '" data-act="job" data-j="' + x.id + '"><img src="' + IT(x.makes[0]) + '"><div><b>' + x.name + '</b><span class="t-meta">' + (x.fee ? x.fee + ' gp a batch' : 'Free') + ', ' + Math.floor(x.sec / 60) + ' m ' + (x.sec % 60 ? String(x.sec % 60).padStart(2, '0') + ' s' : '') + '</span></div></div>').join('') : '<div class="nx t-meta">No ' + TN[s.trade] + ' job is drawn in this prototype.</div>')
-        + (nx ? '<div class="nx t-meta">Next: <b style="color:var(--bone1)">' + nx[0] + '</b><br>' + nx[1] + ', ' + nx[2] + '</div>' : '') + '</div>';
+      const list = '<div class="list m-list-well">' + (jobs.length ? jobs.map((x) => '<div class="row ' + (x.id === s.job ? 'on' : '') + '" data-act="job" data-j="' + x.id + '"><img src="' + IT(x.makes[0]) + '"><div><b>' + x.name + '</b><span class="t-meta">' + (x.fee ? x.fee + ' gp' : 'No Fee') + ' \u00b7 ' + Math.floor(x.sec / 60) + ' m ' + (x.sec % 60 ? String(x.sec % 60).padStart(2, '0') + ' s' : '') + '</span></div></div>').join('') : '<div class="nx t-meta">Prototype: no ' + TN[s.trade] + ' jobs modeled</div>')
+        + (nx ? '<div class="nx t-meta">Next Unlock<br><b style="color:var(--bone1)">' + nx[0] + '</b><br>' + nx[1] + ' \u00b7 ' + nx[2] + '</div>' : '') + '</div>';
       let card;
       if (h.done) {
-        card = '<div class="card m-parchment"><i class="m-clip tl"></i><i class="m-clip tr"></i><div class="done"><span class="big m-socket"><img src="' + IT(h.done[0]) + '"></span><div><div class="t-meta">' + name + ' is back from the water with</div><div class="q">' + P.fmt(h.done[2]) + ' ' + h.done[1] + '</div><div class="t-row" style="margin-top:calc(2*var(--ap))">+' + P.fmt(h.done[4]) + ' ' + h.done[3] + ' XP. It goes to Storage.</div></div></div>'
-          + '<div class="go"><span class="t-meta">Collect to give ' + name + ' a new job.</span><button class="m-btn primary" data-act="collect">Collect ' + P.fmt(h.done[2]) + ' ' + h.done[1] + '</button></div></div>';
+        card = '<div class="card m-parchment"><i class="m-clip tl"></i><i class="m-clip tr"></i><div class="done"><span class="big m-socket"><img src="' + IT(h.done[0]) + '"></span><div><div class="t-meta" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Job Complete</div><div class="q">' + P.fmt(h.done[2]) + ' ' + h.done[1] + '</div><div class="t-row" style="margin-top:calc(2*var(--ap))">+' + P.fmt(h.done[4]) + ' ' + h.done[3] + ' XP</div></div></div>'
+          + '<div class="go"><span class="t-meta">Destination: Storage</span><button class="m-btn primary" data-act="collect">Collect</button></div></div>';
       } else if (h.job) {
-        card = '<div class="card m-parchment"><h3>' + h.job + '</h3><p class="t-row" style="margin-top:calc(3*var(--ap))">' + name + ' has <b>' + P.dur(h.left) + '</b> to go. Stopping now returns the gold for the part not worked and keeps what is already made.</p><div class="go"><span class="t-meta"></span><button class="m-btn" data-act="stop">Stop ' + name + '</button></div></div>';
+        card = '<div class="card m-parchment"><h3>' + h.job + '</h3><div class="kv t-row" style="margin-top:calc(3*var(--ap));max-width:320px"><span>Time Remaining</span><b class="v">' + P.dur(h.left) + '</b><span>On Stop</span><b class="v">Unworked fee refunded</b><span>Produced Items</span><b class="v">Kept</b></div><div class="go"><span class="t-meta"></span><button class="m-btn" data-act="stop">Stop Job</button></div></div>';
       } else {
-        const takes = j.takes.map((t) => { const need = k.n * t[2], sh = (s.want || 0) * t[2] > t[3] && t === k.shortT && k.limit === 'mat'; return '<div class="it ' + (sh ? 'short' : '') + '"><span class="m-socket"><img src="' + IT(t[0]) + '"></span><div class="k"><span class="q">' + P.fmt(need) + '</span><span class="t-row">' + t[1] + '</span><span class="t-meta hv">You have ' + P.fmt(t[3]) + '</span></div></div>'; }).join('');
-        const limWhy = k.limit === 'mat' ? 'Your ' + k.shortT[1] + ' allow <b>' + k.byMat + '</b>.' : k.limit === 'time' ? name + '\u2019s job time today allows <b>' + k.byTime + '</b>.' : 'Your gold allows <b>' + k.max + '</b>.';
-        const tip = j.real ? 'From your heroes\u2019 hunts over the last 7 days. Together they use about ' + P.fmt(j.use) + ' ' + j.makes[1] + ' an hour.' : 'A rule of thumb for one hero\u2019s hour of hunting. It follows real use once your heroes hunt with these.';
-        const fx = j.fix && k.limit === 'mat' && (s.want || s.n) > k.byMat ? '<div class="fix"><span class="t-row"><b>You wanted ' + (s.want || s.n) + ' batches. ' + j.fix.item + ' allow ' + k.byMat + '.</b> Start ' + k.byMat + ' now, or get more first:</span>'
-          + (j.fix.held ? '<p class="t-row"><button class="m-btn sm" data-act="move">Move ' + j.fix.held[1] + ' from ' + P.NAME[j.fix.held[0]] + '</button><span>Then ' + j.fix.item + ' allow ' + (k.byMat + j.fix.held[1]) + '.</span></p>' : '')
-          + '<p class="t-row"><span class="m-link" data-act="job" data-j="maple_plank" title="' + j.fix.make[1] + '">' + j.fix.make[0] + '</span><span class="t-meta">or</span><span class="m-link" data-act="market">Buy at the Market</span><span class="t-meta">from ' + j.fix.buy + ' gp each</span></p></div>' : '';
+        const takes = j.takes.map((t) => { const need = k.n * t[2], sh = (s.want || 0) * t[2] > t[3] && t === k.shortT && k.limit === 'mat'; return '<div class="it ' + (sh ? 'short' : '') + '"><span class="m-socket"><img src="' + IT(t[0]) + '"></span><div class="k"><span class="q">' + P.fmt(need) + '</span><span class="t-row">' + t[1] + '</span><span class="t-meta hv">Owned ' + P.fmt(t[3]) + '</span></div></div>'; }).join('');
+        const limWhy = 'Limited by ' + (k.limit === 'mat' ? k.shortT[1] : k.limit === 'time' ? 'Job Time' : 'Gold');
+        const tip = j.real ? 'Based on party consumption over the last 7 days: ' + P.fmt(j.use) + ' ' + j.makes[1] + ' per hour.' : 'Estimate for one hero. Uses actual consumption once available.';
+        const fx = j.fix && k.limit === 'mat' && (s.want || s.n) > k.byMat ? '<div class="fix"><span class="t-row"><b>Insufficient ' + j.fix.item + '</b> \u00b7 Requested ' + (s.want || s.n) + ' \u00b7 Available ' + k.byMat + '</span>'
+          + (j.fix.held ? '<p class="t-row"><button class="m-btn sm" data-act="move">Move ' + j.fix.held[1] + ' from ' + P.NAME[j.fix.held[0]] + '</button><span class="t-meta">Available after: ' + (k.byMat + j.fix.held[1]) + '</span></p>' : '')
+          + '<p class="t-row"><span class="m-link" data-act="job" data-j="maple_plank" title="' + j.fix.make[1] + '">' + j.fix.make[0] + '</span><span class="m-link" data-act="market">Buy</span><span class="t-meta">from ' + j.fix.buy + ' gp</span></p></div>' : '';
         const T = D.train;
-        card = '<div class="card m-parchment"><i class="m-clip tl"></i><i class="m-clip tr"></i><div class="t-meta">' + TN[j.t] + ' ' + D.levels[j.t] + '. ' + j.what + '</div><h3>' + j.name + '</h3>'
-          + '<div class="tm">' + (takes || '<span class="t-row">Needs nothing but time.</span>') + '<span class="arrow">\u2192</span><div class="it"><span class="m-socket"><img src="' + IT(j.makes[0]) + '"></span><div class="k"><span class="q">' + (j.miss ? 'about ' : '') + P.fmt(k.out) + '</span><span class="t-row">' + j.makes[1] + '</span><span class="t-meta">You have ' + P.fmt(j.makes[3]) + '</span></div></div></div>'
+        card = '<div class="card m-parchment"><i class="m-clip tl"></i><i class="m-clip tr"></i><div class="t-meta">' + TN[j.t] + ' ' + D.levels[j.t] + ' \u00b7 ' + j.what + '</div><h3>' + j.name + '</h3>'
+          + '<div class="tm">' + (takes || '<span class="t-row">No Materials</span>') + '<span class="arrow">\u2192</span><div class="it"><span class="m-socket"><img src="' + IT(j.makes[0]) + '"></span><div class="k"><span class="q">' + (j.miss ? '~' : '') + P.fmt(k.out) + '</span><span class="t-row">' + j.makes[1] + '</span><span class="t-meta">Owned ' + P.fmt(j.makes[3]) + '</span></div></div></div>'
           + '<div class="order"><div class="amt"><span class="facts"><span class="l" style="align-self:center">Batches</span></span><div class="step"><button class="m-btn" data-act="dec">\u2212</button><input data-in="type" value="' + k.n + '" inputmode="numeric"><button class="m-btn" data-act="inc">+</button></div>'
-          + '<span class="chip ' + (k.n === k.max ? 'lim' : '') + '" data-act="max">Most you can: ' + k.max + '</span><span class="t-meta">' + limWhy + '</span></div>'
-          + '<div class="facts"><span class="l">Makes</span><span class="l">Takes</span><span class="l">Costs</span><span class="l">' + (j.use ? 'Covers' : 'Trade XP') + '</span>'
-          + '<span class="v">' + (j.miss ? '~' : '') + P.fmt(k.out) + '</span><span class="v">' + (k.n ? P.dur(k.sec) : '0 m') + '</span><span class="v">' + (k.fee ? P.fmt(k.fee) + ' <small>gp</small>' : 'Free') + '</span><span class="v">' + (j.use ? '<span class="hunt" title="' + tip + '">' + (k.hours >= 10 ? Math.round(k.hours) : k.hours.toFixed(1)) + ' h</span> <small>of hunting</small>' : '+' + P.fmt(k.xp)) + '</span></div>'
+          + '<span class="chip ' + (k.n === k.max ? 'lim' : '') + '" data-act="max">Max ' + k.max + '</span><span class="t-meta">' + limWhy + '</span></div>'
+          + '<div class="facts"><span class="l">Output</span><span class="l">Duration</span><span class="l">Cost</span><span class="l">' + (j.use ? 'Hunting Supply' : 'Experience') + '</span>'
+          + '<span class="v">' + (j.miss ? '~' : '') + P.fmt(k.out) + '</span><span class="v">' + (k.n ? P.dur(k.sec) : '0 m') + '</span><span class="v">' + (k.fee ? P.fmt(k.fee) + ' <small>gp</small>' : 'None') + '</span><span class="v">' + (j.use ? '<span class="hunt" title="' + tip + '">' + (k.hours >= 10 ? Math.round(k.hours) : k.hours.toFixed(1)) + ' h</span>' : '+' + P.fmt(k.xp)) + '</span></div>'
           + fx
-          + '<div class="then"><span class="t-row">When it completes</span><span class="r-seg"><span data-act="train" data-v="0" class="' + (s.train ? '' : 'on') + '">Wait in Havora</span><span data-act="train" data-v="1" class="' + (s.train ? 'on' : '') + '">' + (T.skill ? 'Train ' + T.skill : 'Train') + '</span></span><span class="t-meta">' + (T.locked || (s.train ? T.note : '')) + '</span></div>'
-          + '<div class="go"><span class="t-meta">' + (k.fee ? '<b>' + P.fmt(k.fee) + ' gp</b> is taken now. Stop early and the unworked part comes back.' : name + ' can\u2019t hunt until it is done.') + '</span>'
-          + '<button class="m-btn primary" data-act="start" ' + (k.n ? '' : 'disabled') + '>Start ' + k.n + (k.n === 1 ? ' batch' : ' batches') + '</button></div></div></div>';
+          + '<div class="then"><span class="t-row">On Completion</span><span class="r-seg"><span data-act="train" data-v="0" class="' + (s.train ? '' : 'on') + '">Idle</span><span data-act="train" data-v="1" class="' + (s.train ? 'on' : '') + '">' + (T.skill ? 'Train ' + T.skill : 'Train') + '</span></span><span class="t-meta">' + (T.locked || (s.train ? T.note : '')) + '</span></div>'
+          + '<div class="go"><span class="t-meta">' + (k.fee ? 'Fee charged on start. Unworked portion refunded on Stop.' : 'Unavailable for hunting during the job.') + '</span>'
+          + '<button class="m-btn primary" data-act="start" ' + (k.n ? '' : 'disabled') + '>Start Job</button></div></div></div>';
       }
       const B = D.buy;
-      const buy = '<div class="buy"><i class="coin"></i><span class="t-row" style="flex:1">' + name + ' has <b>' + P.dur(h.today) + '</b> of job time left today.<br><span class="t-meta">Extra blocks bought today: ' + B[1] + ' of 4</span></span><button class="m-btn sm" data-act="buy">Buy 2 h more for ' + P.fmt(B[0]) + ' gp</button></div>';
+      const buy = '<div class="buy"><i class="coin"></i><span class="kv t-row" style="flex:1;max-width:300px"><span>Job Time Remaining</span><b class="v">' + P.dur(h.today) + '</b><span class="t-meta">Extra Time Purchased</span><b class="v t-meta">' + B[1] + ' / 4</b></span><span style="flex:1"></span><button class="m-btn sm" data-act="buy">Buy 2 h \u00b7 ' + P.fmt(B[0]) + ' gp</button></div>';
       return '<div class="pad scroll' + (c.compact ? ' compact' : '') + '">' + who + rail + '<div class="cols"><div>' + list + '</div><div>' + card + buy + '</div></div></div>';
     },
     on: {
@@ -190,12 +190,12 @@
       max(c) { c.s.n = 9999; c.s.want = 0; c.s.n = calc(c).max; c.redraw(); },
       type(c, el) { const v = parseInt(el.value.replace(/\D/g, ''), 10) || 0; c.s.n = v; c.s.want = v; const k = calc(c); if (v !== k.n || el.value !== String(v)) { c.redraw(); const i = c.root.querySelector('input'); i.focus(); i.setSelectionRange(9, 9); } else c.redraw(), c.root.querySelector('input').focus(); },
       train(c, el) { if (c.s.data.train.locked) { c.toast(c.s.data.train.locked); return; } c.s.train = el.dataset.v === '1'; c.redraw(); },
-      move(c) { const j = job(c); const t = j.takes.find((x) => x[1] === j.fix.item); t[3] += j.fix.held[1]; c.toast('Moved ' + j.fix.held[1] + ' ' + j.fix.item + ' from ' + P.NAME[j.fix.held[0]] + ' to Storage.'); delete j.fix.held; c.s.n = c.s.want || 9999; c.redraw(); },
+      move(c) { const j = job(c); const t = j.takes.find((x) => x[1] === j.fix.item); t[3] += j.fix.held[1]; c.toast('Moved to Storage: ' + j.fix.held[1] + ' ' + j.fix.item); delete j.fix.held; c.s.n = c.s.want || 9999; c.redraw(); },
       market(c) { c.open('market', {}); },
-      collect(c) { const h = c.s.data.heroes[c.s.pick], d = h.done; const j = c.s.data.jobs.find((x) => x.makes[0] === d[0]); if (j) j.makes[3] += d[2]; c.s.data.jobs.forEach((x) => x.takes.forEach((t) => { if (t[0] === d[0]) t[3] += d[2]; })); delete h.done; c.toast('+' + P.fmt(d[2]) + ' ' + d[1] + ' to Storage. +' + P.fmt(d[4]) + ' ' + d[3] + ' XP.'); c.s.n = 9999; c.s.n = calc(c).max; c.redraw(); },
-      start(c) { const k = calc(c), h = k.h; if (!k.n) return; h.job = k.j.name; h.left = k.sec; h.p = 0; h.today -= k.sec; c.d.gold -= k.fee; k.j.takes.forEach((t) => { t[3] -= k.n * t[2]; }); c.toast(P.NAME[c.s.pick] + ' started ' + k.n + ' batches of ' + k.j.name + '. ' + (k.fee ? P.fmt(k.fee) + ' gp taken. ' : '') + 'Done in ' + P.dur(k.sec) + '.'); P.all(); },
-      stop(c) { const h = c.s.data.heroes[c.s.pick]; delete h.job; c.toast(P.NAME[c.s.pick] + ' stopped. The unworked gold came back.'); c.redraw(); },
-      buy(c) { const B = c.s.data.buy; if (c.d.gold < B[0]) { c.toast('Not enough gold.'); return; } c.d.gold -= B[0]; c.s.data.heroes[c.s.pick].today += 7200; B[1]++; B[0] = Math.round(B[0] * 1.6 / 100) * 100; c.toast('Bought 2 h of job time. The next block today costs ' + P.fmt(B[0]) + ' gp.'); P.all(); },
+      collect(c) { const h = c.s.data.heroes[c.s.pick], d = h.done; const j = c.s.data.jobs.find((x) => x.makes[0] === d[0]); if (j) j.makes[3] += d[2]; c.s.data.jobs.forEach((x) => x.takes.forEach((t) => { if (t[0] === d[0]) t[3] += d[2]; })); delete h.done; c.toast('Collected: ' + P.fmt(d[2]) + ' ' + d[1] + ' \u00b7 +' + P.fmt(d[4]) + ' ' + d[3] + ' XP'); c.s.n = 9999; c.s.n = calc(c).max; c.redraw(); },
+      start(c) { const k = calc(c), h = k.h; if (!k.n) return; h.job = k.j.name; h.left = k.sec; h.p = 0; h.today -= k.sec; c.d.gold -= k.fee; k.j.takes.forEach((t) => { t[3] -= k.n * t[2]; }); c.toast('Job Started: ' + k.j.name + ' \u00d7' + k.n + (k.fee ? ' \u00b7 \u2212' + P.fmt(k.fee) + ' gp' : '') + ' \u00b7 ' + P.dur(k.sec)); P.all(); },
+      stop(c) { const h = c.s.data.heroes[c.s.pick]; delete h.job; c.toast('Job Stopped. Unworked fee refunded.'); c.redraw(); },
+      buy(c) { const B = c.s.data.buy; if (c.d.gold < B[0]) { c.toast('Insufficient Gold'); return; } c.d.gold -= B[0]; c.s.data.heroes[c.s.pick].today += 7200; B[1]++; B[0] = Math.round(B[0] * 1.6 / 100) * 100; c.toast('Job Time +2 h \u00b7 Next: ' + P.fmt(B[0]) + ' gp'); P.all(); },
     },
   });
 })();

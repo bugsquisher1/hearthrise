@@ -232,7 +232,7 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
 /* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1322-account-privacy.sql). Both open the one window. ── */
 const ACCOUNT_ROWS = [row({
   id: 'account.data', category: 'account', label: 'Download Data',
-  help: 'Everything stored about this account, as one file.',
+  help: 'Download all account data as one file.',
   type: 'action', open: 'account',
 }), row({
   id: 'account.delete', category: 'account', label: 'Delete Account',

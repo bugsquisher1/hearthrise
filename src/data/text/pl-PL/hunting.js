@@ -38,7 +38,7 @@ export const HUNTING = {
   dropped_by_at: 'Upuszcza: {names}, {place}',
   and_at: ', a także {more}',
   only_a_harder_hunt_at_summons_the: '{name}: pojawia się tylko na trudniejszym polowaniu {hunt:w}',
-  whose: 'Podmiot',
+  whose: 'Dotyczy',
   test: 'Warunek {i}',
   comparison: 'Porównanie',
   remove_this_condition: 'Usuń warunek',

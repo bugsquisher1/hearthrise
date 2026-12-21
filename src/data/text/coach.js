@@ -27,7 +27,7 @@ export const COACH_TEXT = Object.freeze({
   no_tips: 'Hide Tips',
   /* Tamsin's rats, the first ten minutes (designer 2026-11-10). They name her icon and its key, the real control (QA pass 8: "Town" read as the header's Town press) */
   tamsins_rats_title: 'Tamsin\'s Rats',
-  tamsins_rats: 'Open Tamsin\'s tally (Q) and press Take on {label}. Tamsin pays for the kills.',
+  tamsins_rats: 'Open the Task Board (Q) and press Take on {label}. Tamsin pays for the kills.',
   tamsins_rats_in: 'Press Take on {label}.',
   rats_count_title: 'Task Progress',
   rats_count: 'Tamsin pays for {count} {label} on the return to town.',
@@ -37,12 +37,12 @@ export const COACH_TEXT = Object.freeze({
   /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
   hearth_title: 'Burn Bones for Better Drops',
   hearth: 'Open the Town menu, pick Hearth and press Burn all. A lit fire gives more rare drops.',
-  hearth_in: 'Press Burn all to raise drop luck.',
+  hearth_in: 'Press Burn All to raise drop luck.',
   next_hearth: 'Burn Remains at the Hearth',
   tamsin_owes_title: 'Task Complete',
-  tamsin_owes: 'All {count} {label} done. Press Leave hunt. Tamsin pays in town.',
+  tamsin_owes: 'All {count} {label} slain. Press Leave Hunt. Tamsin pays in town.',
   /* ...on a ground that ends by itself ({end}: its Level): stay, nothing to press (Tyler 2026-12-19, one trip) */
-  tamsin_stay: 'Keep hunting. This hunt ends at Level {end}, and Tamsin pays in town.',
+  tamsin_stay: 'Keep hunting until Level {end}. Tamsin pays in town.',
   /* THE MILL CELLAR'S LESSONS (Tyler 2026-12-19; hunt-tutorial.js CELLAR_LESSONS). Lessons, as the Sewer's: two short sentences at most, each
      stated from the bar the server shows. {slot} "slot 1", {item} the food or drink on it, {pct} its rule's percent, {hp} what one heals,
      {skill} a skill on the bar and {mana} what one use spends, {end} the Level the Cellar ends at. */
@@ -65,17 +65,17 @@ export const COACH_TEXT = Object.freeze({
   cellar_rule_any: 'Press a slot to see its rule and change it.',
   cellar_rule_in: 'The rule here is HP under {pct}%. Change the number with − and +, then press Save.',
   cellar_rule_in_any: 'This is the slot\'s rule. Change when it fires, then press Save.',
-  cellar_waits_title: 'Waiting Slots',
+  cellar_waits_title: 'Queued Slots',
   cellar_waits: 'A slot waits while it cools down, mana is short, or its rule isn\'t met. Press a slot to read why.',
   cellar_loot_title: 'Loot',
   cellar_loot: 'Loot goes into the bag. Open Inventory to see it.',
-  cellar_loot_in: 'Everything the hero carries. Sell or equip it in town.',
+  cellar_loot_in: 'Sell or equip items in town.',
   cellar_end_title: 'End of Hunt',
-  cellar_end: 'This hunt ends at Level {end}. Then gear up in town and recruit a party.',
+  cellar_end: 'At Level {end}, return to town, gear up and recruit a party.',
   /* HOME FROM THE CELLAR (hunt-tutorial.js add_skill, recruit_town, go_below) */
   add_skill_title: 'Add a Skill',
   add_skill_any: 'Press an empty slot and pick a skill for it.',
-  add_skill: 'Press {slot}, an empty one, and add {skill}. It heals with mana.',
+  add_skill: 'Press the empty slot {slot} and add {skill}, a heal that costs mana.',
   add_skill_in: 'Pick {skill}. Its rule is HP under {pct}%, and you can add more conditions. Then press Save.',
   recruit_town_title: 'Recruit a Party',
   recruit_town: { one: 'Open Heroes and recruit 1 hero. It joins at your Level.', other: 'Open Heroes and recruit {count} heroes. One holds the monsters, one heals, the rest deal damage.' },
@@ -91,14 +91,14 @@ export const COACH_TEXT = Object.freeze({
   /* THE FARM, from town (audit 2026-11-18 A4): the way there first, since the Farm lives in the Town menu */
   plant_land: 'Open the Town menu, pick Farm (J) and plant your Turnip Seeds.',
   plant_land_in: 'Press Plant on each empty plot.',
-  back_down_title: 'Return for Level {level}',
+  back_down_title: 'Come Back at Level {level}',
   back_down: 'Open Hunts, pick the {ground} and press Enter.',
   back_down_in: 'Press the {ground}, then Enter.',
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
-  keep_hunting: 'This hunt ends at Level {end}. Next ground: {next}.',
-  brook: 'This hunt ends at Level {level}. Then recruit a party, or continue alone.',
+  keep_hunting: 'Hunt here until Level {end}. Next ground: {next}.',
+  brook: 'Hunt here until Level {level}, then recruit a party or continue alone.',
   /* Tamsin's wolves */
   tamsins_task: 'Open Tamsin\'s tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
@@ -109,7 +109,7 @@ export const COACH_TEXT = Object.freeze({
   tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin.',
   /* her task's count is done, the server's row says so (audit 2026-11-15 F3): while hunting, then back in town */
   count_done: 'Leave the hunt and collect {gold} gp from Tamsin.',
-  count_done_town: 'Open Tamsin\'s tally (Q) and collect {gold} gp.',
+  count_done_town: 'Open the Task Board (Q) and collect {gold} gp.',
   /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite, 2026-11-23; docs/design/redesign/20-v030-the-roads.md section 3). Each card reads
      the server's own section and is passed by while it sends none, so the chain reads right with the Roads switch on or off, and before
      or after a ground joins the Danger scale. */
@@ -122,7 +122,7 @@ export const COACH_TEXT = Object.freeze({
   depth: 'A hunt goes deeper over time. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Fell Back',
-  fell_back: 'The party fell back one Depth to stay alive. Risk sets when that happens.',
+  fell_back: 'The party fell back one Depth to avoid a death. The Risk setting decides when this happens.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Choose a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
@@ -146,7 +146,7 @@ export const COACH_TEXT = Object.freeze({
   food_order_later: 'Press {slot}, then Later until it\'s after {own}.',
   food_order_both: 'Press {slot}, lower it to {pct}%, then press Later.',
   first_spell: 'Press {slot}, open {tab}, then pick {spell} and {rune}.',
-  leave_cellar: 'Press Leave hunt to return to town. Sell loot, collect pay and gear up.',
+  leave_cellar: 'Press Leave Hunt to return to town. Sell loot, collect pay and gear up.',
   more_heroes: { one: 'Open Heroes and recruit 1 hero for your party.', other: 'Open Heroes and recruit {count} heroes for your party.' },
   leave_party: 'Tell your party, then leave the hunt.',
   bless: 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.',
@@ -167,7 +167,7 @@ export const COACH_TEXT = Object.freeze({
   /* ...once stamina has run out (plan L08): the job is set for the count still short, and the hero waits in town when it is done. */
   home_job: '{verb} {n} {item} while stamina refills.',
   /* ...or the first time a hero is home after its first town job (lane/work-discovery): the same count, for the house */
-  home_job_first: '{verb} {n} {item} for the first house.',
+  home_job_first: '{verb} {n} {item} to build the first house.',
   home_buy: 'Open House and buy the {deed}.',
   purse_goal: 'Buy a House deed.',
   /* WHAT NEXT: one goal a line (hunt-tutorial.js nextGoal) */
@@ -196,8 +196,8 @@ export const COACH_TEXT = Object.freeze({
   offer_title: 'Extra Hunting Time',
   offer: 'Gold can buy extra hunting time each day.',
   /* ...once the purse covers the House deed or the next hall work, the card names it first (critic 2026-12-13 C1-F26): {name} the deed, the server's */
-  offer_goal: 'Gold covers the {name}. It can also buy extra hunting time each day.',
-  offer_goal_work: 'Gold covers the next hall work. It can also buy extra hunting time each day.',
+  offer_goal: 'Enough gold for the {name}. Gold also buys extra hunting time each day.',
+  offer_goal_work: 'Enough gold for the next hall upgrade. Gold also buys extra hunting time each day.',
   offer_block: 'Hunting block: +{hours} each',
   offer_block_price: 'Hunting block: +{hours} for {price}',
   /* the card opens the place the rule is set and sets none itself (2026-12-18) */
@@ -208,7 +208,7 @@ export const COACH_TEXT = Object.freeze({
   /* THE WORKS RULE'S ONE OFFER (the same card, 12-targets 9.5): once the hall is whole and the purse holds 3 days of pay. {price} the next
      work's price (the server's hall_works quote) */
   offer_works_title: 'Hall Works',
-  offer_works: 'Gold can build the next work on the hall.',
+  offer_works: 'Enough gold to build the next hall upgrade.',
   offer_works_price: 'Next work: {price}',
   offer_works_open: 'Open House',
   /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
@@ -223,14 +223,14 @@ export const COACH_TEXT = Object.freeze({
   next_stamina_low: 'Buy a Hunting Block',
   next_first_eat: 'Cook More Food',
   next_first_drink: 'Brew Drinks',
-  next_job_due: 'Collect Job',
+  next_job_due: 'Collect Job Rewards',
   next_equip_upgrades: 'Equip Upgrades',
   next_storage: 'Deposit Stacks in Storage',
-  next_no_defense: 'Buy and Wear Leather Gloves',
+  next_no_defense: 'Buy and Equip Leather Gloves',
   next_spell_runes: 'Choose a Spell Rune',
-  next_food_order: 'Use Own Food First',
+  next_food_order: 'Food Priority',
   next_rats_count: 'Kill {count} {label}',
-  next_earn_the_thicket: 'Hunt Here to Level {level}',
+  next_earn_the_thicket: 'Hunt Here Until Level {level}',
   next_tamsins_task: 'Take Tamsin\'s Next Task',
   next_tamsin_pays: 'Finish Tamsin\'s Task',
   next_harvest_juice: 'Harvest Turnips',

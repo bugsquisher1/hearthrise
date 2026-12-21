@@ -230,7 +230,7 @@ export const REFUSAL_WORDS = {
   'Swap already under way': 'Zmiana już trwa',
   'Changed sides too recently': 'Za mało czasu od zmiany strony',
   'No swap under way': 'Żadna zmiana nie trwa',
-  'Swap requires more hunting on the faction\'s grounds': 'Zmiana wymaga więcej polowań na łowiskach frakcji',
+  'Swap locked: more kills needed on the faction\'s grounds.': 'Zmiana wymaga więcej polowań na łowiskach frakcji',
   'Already owned': 'Już masz',
   'Not on offer': 'Nie ma w ofercie',
   'Buy this piece': 'Kup ten przedmiot',

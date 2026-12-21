@@ -26,7 +26,7 @@ export const TRAINING_TEXT = Object.freeze({
   skill_head: 'Skill',
   where_head: 'Location',
   where_yard: 'Training Yard',
-  where_house: 'Home Dummy',
+  where_house: 'Home',
 
   /* The picked skill's quote, every number the server's. */
   fee: '{gold} gp/h',
@@ -75,7 +75,7 @@ export const TRAINING_TEXT = Object.freeze({
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
-  in_party: 'Not available in a party. Open Social, go to Party and press Leave party.',
+  in_party: 'Unavailable while in a party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',
@@ -113,7 +113,7 @@ export const TRAINING_TEXT = Object.freeze({
   dummy_next: 'Next unlock: {price} gp',
   dummy_all: 'All skills unlocked',
   dummy_needs_home: 'Requires the {home}',
-  dummy_short: 'Next unlock: {price} gp. Held: {purse}.',
+  dummy_short: 'Next Upgrade: {price} gp (Gold: {purse})',
   /* under the House's own price line */
   dummy_need: 'Need {gold} more',
   dummy_in_use: 'In use: {who}',
@@ -151,7 +151,7 @@ export const TRAINING_TEXT = Object.freeze({
   an_xp_h_item: '{xp} at 200%',
   an_fee_h: 'Fee per Hour',
   an_fee_house: 'None at home',
-  an_paid: 'Paid So Far',
+  an_paid: 'Total Paid',
 
   /* THE COACH'S "WHAT NEXT" WHILE A HERO TRAINS (src/data/hunt-tutorial.js nextGoal): the trained skill's next level, the server's hours. */
   coach_next: 'Next: {skill} {level} within {hours}',

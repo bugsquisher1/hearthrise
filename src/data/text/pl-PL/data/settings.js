@@ -137,7 +137,7 @@ export const SETTINGS = {
   'Plays a sound for hits, loot, Level ups, buying and selling.': 'Odtwarza dźwięk przy ciosach, łupach, awansach na Poziom, kupowaniu i sprzedawaniu.',
   'How loud the sound effects play.': 'Głośność efektów dźwiękowych.',
   'Keys open windows. Hunts play themselves.': 'Klawisze otwierają okna. Polowania toczą się same.',
-  'Everything stored about this account, as one file.': 'Wszystko, co jest przechowywane o tym koncie, w jednym pliku.',
+  'Download all account data as one file.': 'Wszystko, co jest przechowywane o tym koncie, w jednym pliku.',
   'Deletes your account and every hero. You have # days to change your mind.': 'Usuwa twoje konto i wszystkich bohaterów. Masz # dni, żeby zmienić zdanie.',
   'Read your hero\'s story so far, then every skill, hunting ground and formula.': 'Przeczytaj dotychczasową historię bohatera, a potem o każdej umiejętności, łowisku i wzorze.',
   'Tell the team what went wrong.': 'Napisz zespołowi, co poszło nie tak.',

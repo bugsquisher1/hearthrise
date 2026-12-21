@@ -9,7 +9,7 @@
 export const CLAN_TEXT = Object.freeze({
   /* ── NO CLAN YET ── */
   none_title: 'Find a Clan',
-  none_explain: 'A clan gives every hero on the account one tag and one chat tab.',
+  none_explain: 'Every hero on the account shares the clan tag and clan chat.',
   invites_head: 'Invitations',
   invited_by: 'Invited by {name}',
   search_label: 'Search Clans',
@@ -28,7 +28,7 @@ export const CLAN_TEXT = Object.freeze({
   /* an invite's no (1129-clan-review-d.sql hr_clan_invite_decline): that clan can't ask again for a while */
   decline: 'Decline',
   declined: 'Declined {name}',
-  found_head: 'Found a Clan',
+  found_head: 'Create a Clan',
   found_name: 'Clan Name',
   found_tag: 'Tag',
   found_tag_hint: 'Tag, 2 to 4 letters',
@@ -51,14 +51,14 @@ export const CLAN_TEXT = Object.freeze({
   make_member: 'Demote to Member',
   hand_over: 'Transfer Leadership',
   hand_ask: 'Transfer leadership to {name}? The current leader becomes an Officer.',
-  hand_done: 'Leadership transferred to {name}',
+  hand_done: 'Leadership transferred to {name}.',
   remove: 'Remove',
   /* an action on another player asks once (QA pass 16: Remove took a member out on one press) */
   kick_ask: 'Remove {name} from the clan?',
   officer_ask: 'Promote {name} to Officer?',
   member_ask: 'Demote {name} to Member?',
   invite_head: 'Invite',
-  invite_hint: 'Hero name',
+  invite_hint: 'Hero Name',
   invite_go: 'Invite',
   invite_sent: 'Invite sent to {name}',
   invited_head: 'Invited',
@@ -66,11 +66,11 @@ export const CLAN_TEXT = Object.freeze({
   set_open: 'Set to Open',
   set_invite: 'Set to Invite Only',
   leave: 'Leave Clan',
-  leave_confirm: 'Confirm Leave',
+  leave_confirm: 'Confirm',
   left: 'Left the clan',
   loading: 'Loading the clan…',
   /* ── THE FRIEND LINK (GR-72), in the Friends window ── */
-  link_head: 'Friend Link',
+  link_head: 'Invite Link',
   link_explain: 'New players who sign up through this link are added as friends.',
   link_copy: 'Copy Link',
   link_copied: 'Link copied',
@@ -78,6 +78,6 @@ export const CLAN_TEXT = Object.freeze({
   link_none: 'No link available',
   /* ── QUIET PRESENCE (MM-20), in the Friends window ── */
   quiet_label: 'Appear Offline',
-  quiet_hint: 'Heroes are hidden from the lists other players see.',
+  quiet_hint: 'Hides every hero on the account from other players\' online lists.',
   quiet_wait: 'Connecting…',
 });

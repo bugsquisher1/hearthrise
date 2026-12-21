@@ -136,7 +136,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     totalFree: 'Total: {stamina} min of stamina',
     covers: Object.freeze({ none: 'Affordable now: none', one: 'Affordable now: 1 fight', other: 'Affordable now: {covers} fights' }),
     /* more than one of this account's heroes in the room ({heroes}, the server's count): whose stamina, whose gold */
-    heroes: 'Heroes: {heroes}, stamina paid per hero',
+    heroes: 'Heroes: {heroes}. Stamina is paid per hero.',
     ends: 'Ends on a death, or when stamina runs out',
     endsFalls: 'Ends on a fall back, or when stamina runs out',
     confirm: 'Call Out {n} Times',
@@ -172,9 +172,9 @@ export const BOSS_CALL_WORDS = Object.freeze({
      with no food. Food, a healer, a tank: never a word about Challenge (Tyler 2026-11-14: the player decides). */
   danger: Object.freeze({
     label: 'Warnings',
-    under: '{Boss}: Level {bossLevel} vs lowest hero Level {lowest} (likely loss)',
+    under: '{Boss}: Level {bossLevel} vs. lowest hero Level {lowest}. Likely defeat.',
     tank: 'No tank (bring a hero with a sword and a shield)',
-    healer: 'No healer (bring one, or the best food on every bar)',
+    healer: 'No healer. Bring one, or stock the best food.',
     food: Object.freeze({ one: 'No food on 1 hero\'s bar', other: 'No food on {n} heroes\' bars' }),
   }),
   /* Why the press is off, beside it, before anything was pressed (the quote's `why`, the server's; {who} the seat it names, {fee} and

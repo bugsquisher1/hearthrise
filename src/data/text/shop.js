@@ -11,7 +11,7 @@ export const SHOP_TEXT = Object.freeze({
   /* THE WARDROBE TAB (src/shell/windows/wardrobe.js; the wardrobe calls of 2026-12-14): its tab, its two shelves, a look's state for this
      hero, and the Crowns line that shows only while the server's store is open */
   wd_tab: 'Wardrobe',
-  wd_place: 'Place Looks',
+  wd_place: 'Apply Looks',
   wd_show: 'Showpieces',
   wd_other: 'Other Weapons',
   wd_for: 'For: {weapon} heroes',
@@ -56,12 +56,12 @@ export const SHOP_TEXT = Object.freeze({
   premium_on_until: 'On until {when} ({left})',
   premium_left_days: { one: '1 day left', other: '{count} days left' },
   premium_left_hours: '{hours} h left',
-  premium_ended: 'Ended {when}. Hunting day: {free} h.',
-  premium_off: 'Inactive. Hunting day: {free} h.',
+  premium_ended: 'Ended {when}. Hunting Day: {free} h',
+  premium_off: 'Inactive. Hunting Day: {free} h',
   premium_hunt_day: 'Hunting Day: {on} h (base {off} h)',
   premium_work_day: 'Job Time: {on} h a day (base {off} h)',
   premium_reset: 'Daily Talent Reset: Free',
-  premium_analyzer: 'Hunt Report: Full Statistics',
+  premium_analyzer: 'Hunt Analyzer: Full Statistics',
   premium_outfits: 'Outfits: {names}',
   premium_wardrobe: { one: 'Wardrobe: 1 Shop look to wear', other: 'Wardrobe: {count} Shop looks to wear' },
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
@@ -75,7 +75,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_ask: 'Buy {name} for {price}? One death uses it up.',
   bless_all_ask: 'Bless all? {cost} One death uses them up.',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
-  bless_cost: 'Next Blessing: {price}. Each is priced separately.',
+  bless_cost: 'Next Blessing: {price}',
   /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
   bless_why: 'A death on a Bold hunt costs XP. A Blessing reduces that loss and is used up by one death.',
   bless_cost_one: 'It costs {price}.',
@@ -102,7 +102,7 @@ export const SHOP_TEXT = Object.freeze({
   /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. Pieces that
      each beat what the slot wears are an upgrade the player picks (v0.3.12 playthrough: a Level 40 hero in the Practice Sword read "No clear
      upgrade" over a Steel Sword and a True Steel Sword); only a trade with the worn piece (a bane or a resistance it would lose) is no clear upgrade. */
-  upgrade_pick: 'Upgrade Choice: {ties}',
+  upgrade_pick: 'Choose an Upgrade: {ties}',
   upgrade_tie: 'No Clear Upgrade: {ties}',
   /* One tie's words when a plain stronger weapon in the bag would lose the worn one's bane (designer 2026-11-11): `more` is item.bane_more's line, the tooltip's. */
   upgrade_tie_bane: '{plain} hits harder, {bane} does {more}',
@@ -170,7 +170,7 @@ export const SHOP_TEXT = Object.freeze({
   temper_status_plus: '{slot}: Temper {rank} of {max}, Item Level {level} (+{rank})',
   temper_status_unseated: '{slot}: Temper {rank} of {max} (needs a re-seat)',
   temper_next: 'Temper {next} adds 1 Item Level.',
-  temper_needs: 'Uses {kits} {kit} (held: {held})',
+  temper_needs: 'Cost: {kits} {kit} (Owned: {held})',
   temper_next_at: 'Next rank at Level {level}',
   temper_full: 'Fully Tempered',
   temper_seat_next: 'Re-seat it to make Temper {rank} count again.',
@@ -197,7 +197,7 @@ export const SHOP_TEXT = Object.freeze({
   store_spent: 'Town goods limit reached today',
   store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
-  spare_keeps: 'Never sells worn gear, upgrades or Rares.',
+  spare_keeps: 'Never sells equipped gear, upgrades or Rares.',
   sale_cap: 'Max {n} per sale',
   junk_keeps: { one: 'Sell All Junk keeps {count} Material stack in Inventory.', other: 'Sell All Junk keeps {count} Material stacks in Inventory.' },
   /* TRADE BETWEEN PLAYERS (1092-market-reserved.sql; 13-market.md 2.10 "list for a friend"): the Weighhouse's Trade tab
@@ -211,11 +211,11 @@ export const SHOP_TEXT = Object.freeze({
   offer_out_none: 'No offers sent.',
   offer_in_more: 'Newest {shown} of {total} shown',
   offer_in_row: '{name} offers {qty} at {each} each ({left})',
-  offer_in_row_short: '{name} offers {qty} at {each} each ({left}). Requires {need} gold.',
+  offer_in_row_short: '{name} offers {qty} at {each} gold each, expiring in {left}. Requires {need} gold.',
   offer_out_row: 'Offered to {name}: {qty} at {each} each ({left})',
   offer_item: 'Item',
   offer_qty: 'Quantity',
-  offer_price: 'Price Each',
+  offer_price: 'Unit Price',
   offer_to: 'To',
   offer_to_hint: 'Player name',
   offer_pick: 'Select an item from Storage',
@@ -226,7 +226,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_qty_max: 'Max: {have}',
   offer_not_tradeable: 'Can\'t be traded to players',
   offer_press: 'Offer {qty} at {each} each',
-  offer_terms: 'Fee: {fee} gold, kept if declined. The Weighhouse takes {cut}% on acceptance. Visible only to that player. Returns to Storage after {days} days.',
+  offer_terms: 'Fee: {fee} gold, kept if declined. The Weighhouse takes {cut}% on acceptance. Only the recipient sees the offer. Returns to Storage after {days} days.',
   offer_take_short: 'Need {need} gold',
   offer_sent: 'Offered {qty} {item} to {name}',
   offer_taken: 'Took {qty} {item} from {name}',
@@ -258,9 +258,9 @@ export const SHOP_TEXT = Object.freeze({
   terms_cut: 'Cut: {cut}% per sale',
   terms_net: 'Net: {net}',
   piece_terms_time: 'Listed: {days} days, unsold back to Rares',
-  piece_under: 'Below the Shop price. Minimum to match: {ask}.',
+  piece_under: 'Below the Shop price of {ask}.',
   piece_list_for: 'List for {price}',
-  piece_match: 'Match Shop: {ask}',
+  piece_match: 'Match Shop Price ({ask})',
   piece_last: 'Last Price: {ask}',
   piece_shop_pays: 'Shop Price: {gold}',
   piece_kept_worn: 'Worn: {count}',
@@ -269,7 +269,7 @@ export const SHOP_TEXT = Object.freeze({
   pieces_pick: 'Select a Rare to price',
   fact_shop: 'Shop Price',
   fact_low: 'Lowest Listing',
-  fact_high: 'Highest Price',
+  fact_high: 'Highest Listing',
   fact_none_listed: 'None listed',
   piece_price: 'Price',
   scales_busy: 'Listing…',

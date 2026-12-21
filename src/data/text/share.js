@@ -18,7 +18,7 @@ export const SHARE_TEXT = Object.freeze({
   copy: 'Copy',
   copied: 'Copied',
   copy_failed: 'Select the code to copy it',
-  read: 'Read Code',
+  read: 'Load Code',
   use: 'Apply Plan',
   using: 'Saving…',
   used: Object.freeze({ one: '1 change saved', other: '{count} changes saved' }),
@@ -30,13 +30,13 @@ export const SHARE_TEXT = Object.freeze({
   part_if_one_falls: 'Out of Stamina or Supplies',
   part_build: 'Talents',
   build_points: Object.freeze({ one: '1 point', other: '{count} points' }),
-  build_past: 'Above Level',
+  build_past: 'Above Hero Level',
   now: 'Current: {value}',
   now_none: 'Current: None',
   /* why a row is not sent */
   state_same: 'Same',
   state_closed: 'Locked',
-  state_no_ground: 'Requires a Ground',
+  state_no_ground: 'Requires a Hunting Ground',
   state_unread: 'Loading…',
   /* a pasted code that is refused (src/core/plan-code.js CODE_ERRORS) */
   err_code_empty: 'Paste a code first',
@@ -65,7 +65,7 @@ export const SHARE_TEXT = Object.freeze({
   news_031_imbue: 'Imbue: your worn weapon, body armor and helmet',
   news_031_loot: 'Loot: each hero rolls its own drops',
   /* the open beta's card, after the wipe of 2026-12-18 */
-  news_beta_fresh: 'Every hero was reset for the open beta. Accounts were kept. Loot was not.',
+  news_beta_fresh: 'All heroes were reset for the open beta. Accounts were kept.',
   news_beta_lead: 'Everyone starts at Level 1 with a cellar full of rats. Nobody wiped the rats.',
   news_beta_languages: 'Languages: English, Português and Polski',
   news_beta_bugs: 'Bugs: report one in Settings, under Help',

@@ -1,9 +1,9 @@
 // src/data/text/pl-PL/carry.js — src/data/text/carry.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const CARRY = {
   lead: 'Przenieś na inny przedmiot: {traits}.',
-  lead_none: 'Żaden przedmiot nie przyjmie: {traits}.',
+  lead_none: 'Brak przedmiotu, na który można przenieść: {traits}.',
   lead_done: '{base} ma teraz: {traits}.',
-  none_help: 'Nadaje się każdy przedmiot na to samo miejsce bez Cechy, tego samego lub wyższego stopnia, w torbie albo w Magazynie.',
+  none_help: 'Pasuje przedmiot na to samo miejsce, bez Cechy, tego samego lub wyższego stopnia, z torby lub Magazynu.',
   book: 'Pomoc',
   old: 'Zniszczony',
   from_bag: 'Z torby',
@@ -23,7 +23,7 @@ export const CARRY = {
   work: 'Praca',
   work_left: '(dziś zostało {left})',
   pay: 'Przenieś za {gold}',
-  ask: 'Niszczy: {name}. Naciśnij ponownie, aby przenieść.',
+  ask: 'Przedmiot {name} zostanie zniszczony. Kliknij ponownie, aby potwierdzić.',
   asking: 'Wczytywanie ceny…',
   short_parts: 'Brakuje ci {count} [części|części|części].',
   short_go: 'Źródło: {ground}',

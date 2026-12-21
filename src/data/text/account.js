@@ -11,8 +11,8 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* The data download */
   data_title: 'Account Data',
   /* @sentence: what the file is. */
-  data_what: 'A file of everything stored about this account and its heroes. Other players are left out.',
-  data_limit: 'Limit: {count} a day',
+  data_what: 'All data stored for this account and its heroes, as one file. Other players\' data is not included.',
+  data_limit: 'Daily Limit: {count}',
   data_go: 'Download Data',
   data_busy: 'Preparing…',
   data_done: 'Downloaded',
@@ -24,17 +24,17 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* The Delete account form */
   delete_title: 'Delete Account',
   /* @sentence: what goes, said before anything happens. */
-  what: 'This deletes the whole account, not one hero. Every hero is lost with its levels, gear and bags, along with Storage, gold, Crowns, house, farm, names, friends and chat lines.',
+  what: 'Deletes the whole account, not one hero. Every hero is lost with all levels, gear and bags, along with Storage, gold, Crowns, house, farm, names, friends and chat history.',
   /* @sentence: what stays, so nobody is surprised. */
-  kept: 'Some records stay with no name on them, such as trades with other players and real-money purchase records.',
+  kept: 'Some records are kept without a name attached, such as trades with other players and real-money purchases.',
   /* @sentence: what happens the moment they confirm, and what must come first. */
-  now: 'Every hero must be back from hunting first. On confirm, the account stops playing, every hero leaves its party and Market listings return to Storage.',
+  now: 'Every hero must return from hunting first. On confirm, the account is suspended, every hero leaves its party and Market listings return to Storage.',
   /* @sentence: the way back, and when it closes. {days} the server's grace. */
   grace: 'Recoverable for {days} days: sign in and press Keep Account. After that, deletion is permanent.',
   word_label: 'Type {word} to confirm',
   password_label: 'Password',
   /* beside the button while it is off */
-  delete_need: 'Type {word} and the password first',
+  delete_need: 'Type {word} and enter the account password first.',
   delete: 'Delete Account',
   deleting: 'Deleting…',
   /* A refused request, by the code src/session/account-privacy.js answers. Each of the server's says nothing was deleted. */
@@ -45,7 +45,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   refused_stale_signin: 'Sign-in not confirmed. Nothing was deleted. Enter the password again.',
   refused_rate_limited: 'Too many attempts. Wait a minute.',
   /* No answer may still have been a yes: the press again asks the same request. */
-  refused_network: 'Connection failed. Pressing again is safe.',
+  refused_network: 'Connection failed. Nothing was deleted. Try again.',
   refused_gm_account: 'A Game Master account is removed by the team',
   /* @sentence: a refusal must say that nothing was deleted, and what to do. A hero already walking home counts as home. */
   refused_hunt_open: 'A hero is still hunting. Nothing was deleted. Bring every hero back first.',
@@ -57,9 +57,9 @@ export const ACCOUNT_TEXT = Object.freeze({
   leaving_when: 'Permanent Deletion: {date}',
   leaving_soon: 'Permanent Deletion: in a few days',
   /* @sentence: what holds during the wait. */
-  leaving_now: 'Nothing is deleted yet. Every hero has stopped playing.',
+  leaving_now: 'Nothing deleted yet. All heroes are suspended.',
   /* @sentence: the way back. */
-  leaving_back: 'Keep Account restores it, with every hero in town.',
+  leaving_back: 'Press Keep Account to restore it. Every hero returns to town.',
   keep: 'Keep Account',
   keeping: 'Keeping…',
   sign_out: 'Sign Out',
@@ -70,5 +70,5 @@ export const ACCOUNT_TEXT = Object.freeze({
   keep_rate_limited: 'Too many attempts. Wait a minute.',
   keep_other: 'Request failed. The account is still pending deletion. Try again.',
   /* @sentence: past the 7 days the purge has begun and nothing can stop it. */
-  keep_purge_started: 'Too late to keep this account. The 7 days have passed and deletion has begun.',
+  keep_purge_started: 'The recovery period has ended. Deletion has begun.',
 });

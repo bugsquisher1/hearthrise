@@ -8,9 +8,9 @@
 export const CARRY_TEXT = Object.freeze({
   /* the page's headline: {traits} are Trait names */
   lead: 'Move {traits} onto another piece.',
-  lead_none: 'No piece can take {traits}.',
+  lead_none: 'No eligible item for {traits}.',
   lead_done: '{base} now has {traits}.',
-  none_help: 'Any piece for the same slot works if it has no Trait and is the same tier or higher, in the bag or Storage.',
+  none_help: 'Requires an item for the same slot, of the same tier or higher, with no Trait, in Inventory or Storage.',
   book: 'Help',
   /* the two pieces, and each Trait as it will be */
   old: 'Destroyed',
@@ -21,7 +21,7 @@ export const CARRY_TEXT = Object.freeze({
   rank_aria: 'Rank {rank} of 3',
   rank_up_aria: 'Rank {rank} of 3, up from rank {from}',
   /* the pieces to choose from */
-  onto: 'Carry Onto',
+  onto: 'Target Item',
   row_parts: 'Not enough parts',
   row_gold: 'Not enough gold',
   cant: { one: '1 piece can\'t take it', other: '{count} pieces can\'t take it' },
@@ -29,14 +29,14 @@ export const CARRY_TEXT = Object.freeze({
   /* the price and the press */
   parts: 'Parts',
   parts_of: '{need} from {ground}',
-  parts_have: '(held: {have})',
+  parts_have: '(Owned: {have})',
   work: 'Work',
   work_left: '({left} left today)',
   pay: 'Carry Over for {gold}',
-  ask: 'Destroys {name}. Press again to carry over.',
+  ask: '{name} will be destroyed. Press again to confirm.',
   asking: 'Loading price…',
   short_parts: { one: 'Requires 1 more part.', other: 'Requires {count} more parts.' },
   short_go: 'Source: {ground}',
   short_gold: 'Requires {gold} more.',
-  no_work: 'Today\'s Work is used up.',
+  no_work: 'Daily Work Limit Reached',
 });

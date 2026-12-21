@@ -104,8 +104,8 @@ export const TRAINING = {
   gear_price: '{gold} gp',
   gear_price_short: '{gold} gp, faltam {short}',
   dummy_next: 'Próxima liberação: {price} gp',
-  dummy_short: 'Próxima liberação: {price} gp. No bolso: {purse}.',
+  dummy_short: 'Próxima melhoria: {price} gp (Ouro: {purse})',
   dummy_confirm: 'Liberar {skill} no boneco por {price} gp?',
   lead_locked: 'O Pátio de Treino abre no Nível {level} e treina uma habilidade por ouro.',
-  in_party: 'Indisponível em grupo. Abra Social, vá em Grupo e pressione Sair do grupo.',
+  in_party: 'Indisponível em grupo.',
 };

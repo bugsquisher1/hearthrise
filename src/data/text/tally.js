@@ -38,26 +38,26 @@ export const TALLY_TEXT = Object.freeze({
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
   get: 'Reward: {gold} and {pick}',
   /* {items} the pieces two of her tasks pay (tally.js onceWords) */
-  once: 'Paid once, for the first task completed: {items}.',
+  once: 'First Task Bonus: {items}',
   done_hunting: 'Complete. Collect in town.',
   done_town: 'Complete. Paying out…',
   /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */
   done_tomorrow: 'Complete. Paid after the daily reset.',
-  done_bag: 'Complete. Inventory full.',
+  done_bag: 'Complete. Free an inventory slot to collect.',
   counting_here: 'Counting in {ground}',
   not_here: 'Not counting here',
   /* the box on a held task (audit 2026-11-15 F6: it read "Keep" beside Abandon, and nothing said keep what): its label, and its hover */
   keep: 'Repeat',
   keep_why: 'Takes this task again as soon as Tamsin pays for it.',
-  keep_on: 'Repeat on',
-  keep_off: 'Repeat off',
+  keep_on: 'Repeat: On',
+  keep_off: 'Repeat: Off',
   given_up: 'Abandoned {label}. Progress lost.',
   taken: 'Taken: {counts}',
   taken_weight: 'Taken: {counts}. Reward: {weight} armor.',
 
   /* Her board: the rows she still has for you, and the one line that says why every Take is off. */
   board_loading: 'Loading tasks…',
-  board_hunting: 'Tasks are taken in town.',
+  board_hunting: 'Tasks can only be taken in town.',
   board_full: 'Task limit reached ({n}). Finish or abandon one first.',
   board_level: 'Level {level}',
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ("1.5–2.5 h") and in a party of four ("30 m"), each its own piece */
@@ -65,14 +65,14 @@ export const TALLY_TEXT = Object.freeze({
   /* the tasks this hero holds already take today's last pay, or all but one (tally.js takeWhyOf) */
   board_spent: 'All {n} paid tasks taken today. New tasks pay after the daily reset.',
   board_last: '1 paid task left today.',
-  board_after_reset: 'Daily pay used. Tasks taken now pay after the daily reset.',
+  board_after_reset: 'Daily paid tasks used. New tasks pay after the daily reset.',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
   board_far: 'Far Above Level',
   /* the line the tasks far above the hero wait behind (tally.js foldBoard), as the Hunts page's far grounds do: {level} the lowest among them */
   far_more: { one: '{count} more task from Level {level}', other: '{count} more tasks from Level {level}' },
-  far_ask: 'Far above Level. Press Take again to confirm.',
+  far_ask: 'Far above the hero\'s Level. Press Take again to confirm.',
   take_held_why: 'Already taken',
-  no_weight: 'Select an armor weight first',
+  no_weight: 'Select an armor weight first.',
 
   /* Her pick, folded to one line at the foot; Change opens the picker (Take, Abandon, Keep and Close are the glossary's, src/data/text/controls.js). */
   pick_label: 'Reward Armor Weight',
@@ -87,10 +87,10 @@ export const TALLY_TEXT = Object.freeze({
   weight_medium: 'Medium',
   weight_light: 'Light',
   task_count: '{n} {task}',
-  weight_set: 'Reward set to {weight} armor',
-  order_how: 'Select a slot to move it first',
+  weight_set: 'Reward set to {weight} armor.',
+  order_how: 'Select a slot to move it to the top.',
   slot_first_why: 'Already first',
-  rule_worn: 'Slots already worn at this tier or better are skipped. With none left, rewards are paid in materials.',
+  rule_worn: 'Slots with gear of this tier or better are skipped. If none remain, the reward is paid in materials.',
   slot_helmet: 'Head',
   slot_body: 'Body',
   slot_pants: 'Legs',
@@ -100,8 +100,8 @@ export const TALLY_TEXT = Object.freeze({
 
   /* IN A PARTY (1177-tally-party.sql): the setting at her foot, and the card another hero's take raises. {who} took {task}; {why} the
      reason this hero can't take it yet, in the refusal's own words. */
-  follow_on: 'Auto-accept on',
-  follow_off: 'Auto-accept off',
+  follow_on: 'Auto-Accept: On',
+  follow_off: 'Auto-Accept: Off',
   /* A STANDING TAKE (1203-tally-own-take.sql): {who}, one of the player's own heroes, took {task}; {heroes}, the player's others in that
      party, could not yet (hunting, or no room) and get it by themselves, with no Take to press (src/shell/tally-asks.js tallyAskText) */
 

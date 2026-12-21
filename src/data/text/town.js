@@ -60,7 +60,7 @@ export const TOWN_TEXT = Object.freeze({
     own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
     own_full: '{who} took {task}. It goes to {heroes} when there is room.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
-    paid_heroes: 'Tamsin paid {gold} to {count} heroes',
+    paid_heroes: 'Tamsin paid {gold} to {count} heroes.',
   }),
   wiki: Object.freeze({
     loading: 'Loading the Book…',

@@ -14,7 +14,7 @@ export const BOSS_HALLS = {
   '{key}: {n}': '{key}: {n}',
   '{key}: held by {name}': '{key}: ma {name}',
   ', dropped by {dropper}': ', upuszcza {dropper}',
-  '{key}: {n} (the party leader opens the hall)': '{key}: {n} (salę otwiera przywódca drużyny)',
+  '{key}: {n}. Only the party leader can open the hall.': '{key}: {n}. Salę może otworzyć tylko przywódca drużyny.',
   'Loot: available': 'Łup: dostępny',
   'Loot: claimed today': 'Łup: dziś już odebrany',
   'Next: {in}': 'Następny: {in}',

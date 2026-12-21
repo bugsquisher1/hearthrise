@@ -414,7 +414,7 @@ export const ITEM_DESC = {
   'shark': 'A slab of raw shark from open water. Sear it and it\'s a big meal',
   'shortbow': 'A simple carved shortbow for shooting at close range',
   'shrimp': 'A pinch of pink shellfish pulled raw from the shallows. Cook it before you trust it',
-  'silk_thread': 'Fine thread wound off spider webs and the silk caps on a wasp nest. You need it to build the Library, the Glasshouse and the Lathe at your House',
+  'silk_thread': 'Fine thread wound off spider webs and the silk caps of wasp nests. The House needs it for the Library, the Glasshouse and the Lathe',
   'slagheart_core': 'A Hunt boss\'s molten heart, and it\'s still glowing',
   'slime_gel': 'Wobbly ooze scraped off a dead slime. The shop takes it, and nobody asks what for',
   'small_fang': 'A little fang from a small animal. Klappa set teeth like this into his club',

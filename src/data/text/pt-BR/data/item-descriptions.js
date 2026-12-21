@@ -528,7 +528,7 @@ export const ITEM_DESCRIPTIONS = {
   'A slab of raw shark from open water. Sear it and it\'s a big meal': 'Um pedaço de tubarão cru do mar aberto. Na chapa, é uma refeição farta',
   'A simple carved shortbow for shooting at close range': 'Um arco curto simples, entalhado, para atirar de perto',
   'A pinch of pink shellfish pulled raw from the shallows. Cook it before you trust it': 'Um punhado de camarões rosados tirados crus do raso. Cozinhe antes de confiar',
-  'Fine thread wound off spider webs and the silk caps on a wasp nest. You need it to build the Library, the Glasshouse and the Lathe at your House': 'Fio fino tirado de teias de aranha e dos casulos de seda de ninhos de vespas. Você precisa dele para construir a Biblioteca, a Estufa e o Torno na sua Casa',
+  'Fine thread wound off spider webs and the silk caps of wasp nests. The House needs it for the Library, the Glasshouse and the Lathe': 'Fio fino tirado de teias de aranha e dos casulos de seda de ninhos de vespas. A Casa precisa dele para a Biblioteca, a Estufa e o Torno',
   'A Hunt boss\'s molten heart, and it\'s still glowing': 'O coração derretido de um chefe da Caçada, e ainda brilha',
   'Wobbly ooze scraped off a dead slime. The shop takes it, and nobody asks what for': 'Gosma mole raspada de uma gosma morta. A loja aceita, e ninguém pergunta para quê',
   'A little fang from a small animal. Klappa set teeth like this into his club': 'Uma presinha de um animal pequeno. O Klappa pôs dentes assim na clava dele',

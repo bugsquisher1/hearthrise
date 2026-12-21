@@ -97,11 +97,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
    and a new line is never added here. "<lang> <id>": rule. */
 export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en clan.link_head": "your-heading",
-  "en talents.guide_again": "question-heading",
-  "en talents.key": "question-heading",
-  "en talents.route": "question-heading",
-  "en talents.plan_own": "your-heading",
-  "en talents.view_mine": "your-heading",
   "en tally.head_board": "pronoun-label",
   "en tally.keep_on": "pronoun-label",
   "en tally.keep_off": "pronoun-label",

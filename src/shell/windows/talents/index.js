@@ -39,6 +39,11 @@ import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierI
 import { roadPlanOf, actPlan } from './road-plan.js';
 import { findTalents, stoneToward } from './find.js';
 import { keyBelongsToField } from '../../../utils/dom.js';
+import { uiIron } from '../../../render/ui-skin.js';
+/* THE BUILD TAB (new interface only): the Character window's simple Talents card, moved here whole (owner 2026-12-21: Talents is its own
+   window, opened by View Talents; The Roads stays the system's name). Its draft and pick live in the Character window's scratch, as before. */
+import { talentsHtml as buildHtml, patchTalents as patchBuild, actTalents as actBuild } from '../character/talents.js';
+import { scratchOf as buildScratchOf } from '../character/state.js';
 
 /* the plan the map reads the suggested road for (the company joins at Level 5, 17 section 13): the card's and the tab's */
 const PLAN = 'party';
@@ -54,7 +59,9 @@ const scratchOf = (cs) => {
       /* the phone's sheet held open with nothing picked */
       sheet: false,
       /* the reset price the first Reset press asked about (the second sends it), or null */
-      resetArm: null };
+      resetArm: null,
+      /* the new interface's tab: 'build' (the simple card) or 'roads' (this map) */
+      tab: 'build' };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -66,8 +73,13 @@ const VIEWS = Object.freeze(['mine', 'all']);
 
 /** The skeleton (built once per opening): an opening starts where the hero is (the camera is chosen at the first paint). */
 export function renderBody(ctx) {
-  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.all = false; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; }
-  return '<div class="rdw">'
+  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.all = false; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; sc.tab = 'build'; }
+  const iron = uiIron(ctx.doc);
+  return '<div class="rdw' + (iron ? ' is-iron' : '') + '"' + (iron ? ' data-tab="build"' : '') + '>'
+    /* THE NEW INTERFACE: two tabs over one window, the Build (the simple card) and The Roads (this map) */
+    + (iron ? '<div class="hw-tabs rdi-tabs" role="tablist">'
+      + [['build', t('talents.tab_build')], ['roads', t('talents.tab_roads')]].map(([k, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="rd-tab" data-tab="' + k + '" aria-selected="' + (i === 0) + '">' + l + '</button>').join('')
+      + '</div><div class="rdi-build">' + buildHtml() + '</div>' : '')
     + '<div class="rdw-band">'
     + '<p class="rdw-stat"><span></span><b class="rdw-points"></b></p><p class="rdw-stat"><span></span><b class="rdw-vows"></b></p>'
     /* the band's one toggle (18 section 8): the standing rule, as the server holds it */
@@ -140,6 +152,20 @@ export function patchBody(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const root = body.querySelector('.rdw');
+  if (root.classList.contains('is-iron')) {
+    /* opened on a tab (View Talents, the first point's ask): the wish is taken once */
+    const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('talents') : null;
+    if (want === 'build' || want === 'roads') sc.tab = want;
+    attr(root, 'data-tab', sc.tab);
+    for (const b of root.querySelectorAll('.rdi-tabs [data-tab]')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
+    if (sc.tab === 'build') {
+      patchBuild(body, ctx, buildScratchOf(cs));
+      /* the running sum of what the talents give is a column of its own here, never folded */
+      const gives = root.querySelector('.hw-tl-gives');
+      if (gives && !gives.hasAttribute('data-iron-open')) { gives.open = true; gives.setAttribute('data-iron-open', ''); }
+      return;
+    }
+  }
   const tl = talentsOf(cs, roleKeyOf(cs), PLAN);
   const memo = memoOf(sc, tl);
   const plan = roadPlanOf(cs, tl);
@@ -365,6 +391,8 @@ export function actBody(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   if (ev.type !== 'click') return actKeys(ctx, body, sc, action, ev, el);
   const repaint = () => patchBody(body, ctx);
+  if (action === 'rd-tab') { sc.tab = el.getAttribute('data-tab') === 'roads' ? 'roads' : 'build'; repaint(); return true; }
+  if (/^tl-/.test(String(action))) return actBuild(ctx, buildScratchOf(cs), action, ev, el, repaint);
   const v = sc.view;
   const tlOf = () => talentsOf(cs, roleKeyOf(cs), PLAN);
   if (actPlan(ctx, sc, action, el, repaint, tlOf, PLAN)) return true;

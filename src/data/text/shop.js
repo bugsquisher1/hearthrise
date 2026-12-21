@@ -73,14 +73,14 @@ export const SHOP_TEXT = Object.freeze({
   market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
   market_paused_line: 'Trading paused. Listings are kept.',
   bless_ask: 'Buy {name} for {price}? One death uses it up.',
-  bless_all_ask: 'Bless all? {cost} A death uses up that hero\'s Blessing.',
+  bless_all_ask: 'Bless all heroes? {cost} Each death uses up one Blessing.',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
   bless_cost: 'Cost: {price}.',
   /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
   bless_why: 'A death on a Bold hunt costs XP. A Blessing reduces that loss and is used up by one death.',
   bless_cost_one: 'Cost: {price}.',
-  bless_cost_free: 'Cost: free.',
-  bless_cost_next_free: 'Next Blessing: free.',
+  bless_cost_free: 'Cost: Free.',
+  bless_cost_next_free: 'Next Blessing: Free.',
   market_closed_head: 'Trading Paused',
   market_closed_body: 'Listings are kept and can be withdrawn under My Listings.',
   /* Open, with nothing for sale: what goes here and how to put something up. */
@@ -130,7 +130,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_gained: { one: 'Blessed', other: '{name} gained' },
   bless_all_short: 'Not enough gold for the next Blessing',
   /* Bless all over every hero on the account (QA pass 7) */
-  bless_heroes_ask: { one: 'Bless 1 hero? {cost} A death uses up that hero\'s Blessing.', other: 'Bless {count} heroes? {cost} A death uses up that hero\'s Blessing.' },
+  bless_heroes_ask: { one: 'Bless 1 hero? {cost} Each death uses up one Blessing.', other: 'Bless {count} heroes? {cost} Each death uses up one Blessing.' },
   bless_heroes_done: 'Blessed {count} heroes',
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
   block_quote: 'Available today: {left}. Each costs more than the last.',

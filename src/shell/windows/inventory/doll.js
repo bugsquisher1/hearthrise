@@ -18,6 +18,9 @@
 // `equipment`.
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../data/items.js';
+import { FAMILY_SKILL } from '../../../data/skills.js';
+import { STYLE_LINES } from '../../upgrade-plan.js';
+import { joinWords } from '../../../data/lang.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
 import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';
 import { wornWeights, weightSentence, WEIGHT_ORDER } from '../../../data/armour-weights.js';
@@ -133,7 +136,8 @@ export function slotLineHtml() {
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + rerollLineHtml()
-    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
+    + '<p class="hw-fits-shared"></p><ul class="hw-fits hw-bag-fits"></ul>'
+    + '<button type="button" class="hh-tool hw-fits-more" data-hs-act="fits-more" hidden></button><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
 }
 
 /** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"
@@ -159,6 +163,34 @@ export function fitsFor(slot, bag, eq, level) {
   /* each row says the Max health and Max mana the swap moves too (QA pass 9 F2: the tooltip said it, the doll's list did not); the order stays the
      gear's own stats, as a hundred health is not a hundred armor */
   return fits.map((f) => ({ ...f, delta: compare(f.id, eq[slot] || null, hero) }));
+}
+
+/* A weapon's style (skills.js FAMILY_SKILL), null for any other piece. */
+const styleOfId = (id) => (id && ITEMS[id] && ITEMS[id].weaponType ? FAMILY_SKILL[ITEMS[id].weaponType] || null : null);
+const moveKey = (d) => d.text + ' ' + d.label;
+
+/**
+ * THE SLOT'S BAG LIST, SORTED INTO WHAT IS WORTH A LOOK (Tyler 2026-12-20, "wtf is this?": a Bramble Blade hero's weapon list was seven rows each
+ * ending "−40% Damage to Plant monsters", practice weapons beside real choices, and greyed Equips explained last in small type).
+ *   shared  a loss EVERY row makes (the worn piece's bane or resistance, given up by any swap): said once over the list, taken off each row
+ *   top     the rows a press can wear now that gain something in the hero's own style, in sortFits' order
+ *   rest    the others (nothing gained, another style's weapon, or a press that is off), folded under "Show N more"
+ * `fits`: fitsFor's rows; `worn`: the slot's piece; `offOf(id)`: why its press is off, '' when it may go. Pure.
+ */
+export function fitGroups(fits, worn, offOf) {
+  const keys = fits.length > 1 ? fits.map((f) => new Set(f.delta.filter((d) => d.delta < 0).map(moveKey))) : [];
+  const shared = keys.length ? fits[0].delta.filter((d) => d.delta < 0 && keys.every((k) => k.has(moveKey(d)))) : [];
+  const gone = new Set(shared.map(moveKey));
+  const mine = styleOfId(worn);
+  const other = new Set(['melee', 'ranged', 'magic'].filter((x) => mine && x !== mine).flatMap((x) => STYLE_LINES[x]));
+  const top = [], rest = [];
+  for (const f of fits) {
+    const row = { ...f, delta: f.delta.filter((d) => !gone.has(moveKey(d))) };
+    const st = styleOfId(f.id);
+    const good = !offOf(f.id) && !(mine && st && st !== mine) && row.delta.some((d) => d.delta > 0 && !other.has(d.label));
+    (good ? top : rest).push(row);
+  }
+  return { shared, top, rest };
 }
 
 /** Patch the worn slots from the server's `equipment`. A slot with a choice Equip upgrades leaves to the player (upgrade-plan.js `choices`) carries a
@@ -237,34 +269,48 @@ export function patchSlotLine(root, st, ctx) {
   whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy || (coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : ''), said);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
-  const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
+  const all = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
+  /* each row's reason its press is off: a requirement the server's numbers say is unmet, else in a hunt the hunt's rule for this piece in
+     this slot (another weapon type, a role change, less max health or mana) */
+  const why = new Map(all.map((f) => {
+    const need = needOf(f.id, skills, lv ? lv.level : null);
+    const short = !!need && need.short ? need.text : '';
+    const rule = hunt ? huntWearWhy(st.cs, sc.slot, f.id) : '';
+    return [f.id, { said: short || rule, off: fitOffWhy({ copy: f.id === worn, need: short, lockWhy: locked ? lockWhy : '', rule }) }];
+  }));
+  const { shared, top, rest } = fitGroups(all, worn, (id) => why.get(id).off);
+  /* the folded rows open by the press under the list, for this slot only; with nothing worth a look they stand folded all the same */
+  const open = sc.fitsMore === sc.slot;
+  const fits = open ? top.concat(rest) : top;
+  /* the shared loss read as what the worn piece gives now ("+40% Damage to Plant monsters"), which any swap gives up */
+  text(line.querySelector('.hw-fits-shared'), shared.length ? t('bag.fits_shared_loss', { what: joinWords(shared.map((d) => moveKey({ ...d, text: d.text.replace(/^[−+]/, (c) => (c === '+' ? '−' : '+')) }))) }) : '');
+  const more = line.querySelector('.hw-fits-more');
+  prop(more, 'hidden', !rest.length);
+  text(more, open ? t('bag.fits_fewer') : t('bag.fits_more', { count: rest.length }));
   /* its own name: the Imbue block's and the Rares' lists stand over it and are .hw-fits too (first session 2026-12-17: no slot listed the bag's pieces) */
   rows(line.querySelector('.hw-bag-fits'), fits, {
     key: (f) => f.id,
+    /* why a press is off stands right under the name, before the numbers (Tyler 2026-12-20: it read last, in small type) */
     build: (f) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(f.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, f.id) + '</span>'
-      + '<span class="hw-fit-name"><b>' + esc(nameWithTraits(f.id)) + '</b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
+      + '<span class="hw-fit-name"><b>' + esc(nameWithTraits(f.id)) + '</b><small class="hw-fit-need"></small><small class="hw-fit-delta"></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="wear" data-item="' + esc(f.id) + '">' + t('controls.equip') + '</button></li>'),
     patch: (li, f) => {
       const dl = li.querySelector('.hw-fit-delta');
       const html = fitDeltaHtml(f.delta, f.id === worn, '');
       if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
-      /* a requirement the server's numbers say is unmet: the row says it, and its Equip is off */
-      const need = needOf(f.id, skills, lv ? lv.level : null);
-      const short = !!need && need.short;
-      /* in a hunt, the hunt's rule for this piece in this slot (another weapon type, a role change, less max health or mana) */
-      const rule = hunt ? huntWearWhy(st.cs, sc.slot, f.id) : '';
-      text(li.querySelector('.hw-fit-need'), short ? need.text : rule);
+      const w = why.get(f.id);
+      text(li.querySelector('.hw-fit-need'), w.said);
       text(li.querySelector('button'), equipWord(sc, sc.slot, f.id));
-      const off = fitOffWhy({ copy: f.id === worn, need: short ? need.text : '', lockWhy: locked ? lockWhy : '', rule });
-      prop(li.querySelector('button'), 'disabled', sc.pending || locked || !!off);
-      attr(li.querySelector('button'), 'data-off-why', off || null);
+      cls(li, 'is-off', !!w.off);
+      prop(li.querySelector('button'), 'disabled', sc.pending || locked || !!w.off);
+      attr(li.querySelector('button'), 'data-off-why', w.off || null);
     },
   });
   /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */
   const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null, eq });
   patchCarry(root, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });
   patchReroll(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '' });
-  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
+  cls(line.querySelector('.hw-nofit'), 'is-on', !all.length && !pieces.length);
   patchImbueLine(line, st, ctx);
 }
 

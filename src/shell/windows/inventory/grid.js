@@ -78,7 +78,9 @@ export function gridHtml() {
     + '<section class="hw-pane" data-pane="hunt">'
     + '<p class="hw-cap"><span class="hw-loot-sum"></span></p>'
     + '<ul class="hw-loot"></ul><p class="hh-empty hw-loot-none">' + t('satchel.nothing_picked_up_yet') + '</p>'
-    + '<p class="hw-loot-note"></p></section>' + ringPaneHtml();
+    + '<p class="hw-loot-note"></p>'
+    /* COPY LOOT PLAN stands with the loot plans it copies (Tyler 2026-12-20: under Equip upgrades on the Bag it "needs to live somewhere else") */
+    + planCopyHtml() + '</section>' + ringPaneHtml();
 }
 
 /** Under both columns: the picked stack's line, the bulk tools and their confirmation. */
@@ -104,7 +106,6 @@ export function toolsHtml(g) {
     /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>'
-    + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
 }
 
@@ -220,7 +221,7 @@ export function patchTools(root, st, ctx) {
   whyLine(root.querySelector('.hw-pick-why'), !cur ? '' : (pickSaid ? sc.msg : wearWhy || buryWhy || eatWhy), pickSaid);
   /* THE ITEM'S WAYS (Tyler 2026-11-08): what spends it and where to get more, each place a link to its window (src/shell/goto.js) */
   patchParts(root.querySelector('.hw-pick-ways'), cur ? usePlaces(cur).concat(wherePlaces(cur)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])) : []);
-  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
+  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '', glyphs: ctx.glyphs });
   const line = buryLine(st.cs);
   const bl = root.querySelector('.hw-burying');
   cls(bl, 'is-on', !!line);
@@ -257,7 +258,7 @@ export function patchTools(root, st, ctx) {
   attr(db, 'title', dWhy || t('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
   whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);
-  patchPlanCopy(root, st, ctx, onBag);
+  patchPlanCopy(root, st, ctx, sc.tab === 'hunt');
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
   /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */
   cls(cb, 'is-on', prefs.cat !== 'all' && (!st.shown.length || sellCatIds(st).length > 0));

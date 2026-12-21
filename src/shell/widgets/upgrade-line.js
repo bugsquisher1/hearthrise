@@ -19,9 +19,11 @@ import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
 import { pieceSeats } from '../piece-suits.js';
-import { text, cls, prop, attr } from '../../render/paint.js';
+import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { itemIconHtml, itemName } from './bits.js';
 import { runIntent } from '../intent-words.js';
-import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
+import { upgradePlan, upgradeWords, upgradeCompare, upgradeLeftWords, preferredWeight } from '../upgrade-plan.js';
 import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
 import { t } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
@@ -59,7 +61,7 @@ export function upgradeOf(cs, over) {
 
 /** The line's skeleton. */
 export function upgradeLineHtml() {
-  return '<div class="hw-upgrade" role="group" aria-label="' + t('widgets.equip_upgrades') + '"><p class="hw-upgrade-q"></p>'
+  return '<div class="hw-upgrade" role="group" aria-label="' + t('widgets.equip_upgrades') + '"><ul class="hw-upgrade-list"></ul><p class="hw-upgrade-q"></p>'
     + '<button type="button" class="hw-primary" data-hs-act="equip-upgrades">' + t('widgets.equip_upgrades') + '</button>'
     + '<p class="hw-why hw-upgrade-why" role="status" aria-live="polite"></p></div>';
 }
@@ -76,7 +78,24 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
   const line = root.querySelector('.hw-upgrade');
   const show = !!on && (plan.picks.length > 0 || (Array.isArray(plan.choices) && plan.choices.length > 0));
   cls(line, 'is-on', show);
-  text(line.querySelector('.hw-upgrade-q'), show ? upgradeWords(plan) : '');
+  /* WHAT CHANGES (Tyler 2026-12-20: "show me what is going to change"): a row a piece, the piece, what it takes off and each number it moves,
+     green up and red down as on the item's hover. The words under the rows: a slot left to the player, or, with nothing to put on, the tie. */
+  const cmp = show ? upgradeCompare(plan) : [];
+  const doc = root.ownerDocument;
+  rows(line.querySelector('.hw-upgrade-list'), cmp, {
+    key: (r) => r.slot,
+    build: () => element(doc, '<li class="hw-up-row"><span class="hw-ico"></span><span class="hw-up-name"><b></b><small class="hw-up-vs"></small><small class="hw-up-moves"></small></span></li>'),
+    patch: (li, r) => {
+      const ico = li.querySelector('.hw-ico'), icon = opt.glyphs ? itemIconHtml(opt.glyphs, r.id) : '';
+      if (ico.getAttribute('data-item') !== r.id) { attr(ico, 'data-item', r.id); ico.innerHTML = icon; }
+      text(li.querySelector('b'), r.name);
+      text(li.querySelector('.hw-up-vs'), r.replaces ? t('panes.vs', { worn: itemName(r.replaces) }) : t('panes.vs_empty_slot'));
+      const html = r.moves.map((m) => '<span class="' + (m.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc((m.text + ' ' + m.label).trim()) + '</span>').join('');
+      const mv = li.querySelector('.hw-up-moves');
+      if (mv.getAttribute('data-sig') !== html) { attr(mv, 'data-sig', html); mv.innerHTML = html; }
+    },
+  });
+  text(line.querySelector('.hw-upgrade-q'), !show ? '' : cmp.length ? upgradeLeftWords(plan) : upgradeWords(plan));
   const b = line.querySelector('button');
   prop(b, 'disabled', !!pending || !plan.picks.length || !show || !!opt.locked);
   attr(b, 'title', show ? upgradeWords(plan, Infinity, Infinity) : null);

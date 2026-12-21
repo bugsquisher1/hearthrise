@@ -35,6 +35,9 @@ export const BAG_TEXT = Object.freeze({
   /* COPY LOOT PLAN FROM <HERO> (audit 2026-11-15 F11; src/shell/windows/inventory/plan-copy.js, 2027-04-24-loot-plan-copy.sql): one press per
      other hero of the account, a confirm that says what the copy does, then the server's plan on screen. */
   plan_copy_from: 'Copy loot plan from {hero}',
+  fits_shared_loss: 'Every swap here gives up {what}',
+  fits_more: 'Show {count} more',
+  fits_fewer: 'Show fewer',
   plan_copy_hero: 'Hero {slot}',
   plan_copy_this: 'This hero',
   plan_copy_confirm_label: 'Confirm copying the loot plan',

@@ -337,7 +337,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/doll.js': [
     /* the yard turns every gear press off; in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
     { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: the yard is running, or in a hunt gear comes off in town' },
-    { cond: 'locked || !!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
+    { cond: 'locked || !!w.off', words: "text(li.querySelector('.hw-fit-need'), w.said)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
     { cond: 'o.locked || short', words: 'short ? need.text : o && o.locked ? o.lockWhy', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, or that Rares go on in town (a hunt) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
     { cond: 'sc.pending || !bw || !!bw.off', words: 'breakWords(p, sc.breakPiece === p.id, o.locked ? o.lockWhy : null, suit && suit.name)', where: 'a Trait piece\'s Break down (1408-break-down.sql): off only in a hunt or the yard, which the row\'s need line says (pieceFitLines), and a press says it (data-off-why)' },

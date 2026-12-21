@@ -171,7 +171,7 @@ export const HUNTS = {
   stance_top_bold: 'Morte Possível · Avança até a Profundidade Máxima',
   map_label: 'Mapa das Áreas de Caça',
   region_greenhaven: 'Greenhaven',
-  region_barrow_march: 'A Marcha dos Túmulos',
+  region_barrow_march: 'A Marca dos Túmulos',
   f_head_entry: 'Requisitos de Entrada',
   f_head_death: 'Penalidade de Morte',
   f_head_hunting: 'Caçada',

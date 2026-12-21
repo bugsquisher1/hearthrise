@@ -609,7 +609,7 @@ async function restoring(root, fn) {
   }
 }
 
-const ROW_KING = "hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,\n    /* A WIN PAYS HIS OWN TABLE";
+const ROW_KING = "hp: 1450, atk: 26, aim: 33, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,\n    /* A WIN PAYS HIS OWN TABLE";
 /* his table is his field row's, joined in src/data/monsters.js CALLED TABLES (lane/scale-grounds-2): the literal holds his call-only piece,
    the join the field row's rates */
 const KING_TAIL = "    drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],";
@@ -619,7 +619,7 @@ const DOOR_KILL = "    if (ev.type !== 'kill') continue;\n    const t = unitOf(e
 const DOOR_DEATH = "    } else if (members.has(ev.t)) {\n      const k = unitOf(ev.u);\n      deaths.push({ unit: ev.t, atMs: ev.atMs, monster: isMonster(k) ? k.kind : '' });\n    }\n  }\n  return deaths;\n}\n\n/**";
 /* a planted roll of his table, in calledSwing's own loop: the heroes alive at event `i` (livingAt, with the swing's falls `fell`) */
 const PAY_HERE = "{ const ids = livingAt(world, members, fell, i); const row = (ctx.monsters || MONSTERS)[boss]; if (ids.length && row) payDrops(ids.map((id) => members.get(id)), ids, members.get(ids[0]), row, ctx, world, ev.atMs); }";
-const ROW_ADD = "hp: 300, atk: 66, aim: 22, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },";
+const ROW_ADD = "hp: 200, atk: 42, aim: 18, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },";
 const MUTANTS = [
   /* THE ROOM'S TIME COSTS NO STAMINA (each fight is charged by the server as it starts) */
   { name: 'a called room drains the pool and ends on it', edits: [['src/core/combat-sim.js', '  if (call) for (const m of members) m.hs.staminaMs = null;\n', '']], want: /BC-STAMINA/ },

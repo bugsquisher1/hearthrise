@@ -61,11 +61,11 @@ export function fitsSlot(id, slot) {
   return !!(ITEMS[id] && ITEMS[id].slot && expandItemSlot(ITEMS[id].slot).includes(slot));
 }
 
-/** The doll column's skeleton. */
-export function dollHtml(g) {
+/** The doll column's skeleton; under the new interface's switch (`stand`, ?ui=iron) the hero stands between its sockets (stand.js). */
+export function dollHtml(g, stand) {
   const slot = ([id, label, glyph]) => '<button type="button" class="hw-slot is-empty" data-hs-act="slot" data-slot="' + id + '" draggable="false" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
     + '<span class="hw-ico"></span><span class="hw-ghost">' + glyphSvg(g, glyph) + '</span></button>';
-  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + '</div>';
+  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + (stand || '') + '</div>';
 }
 
 /* EVERY WORN SLOT IN VIEW (Tyler 2026-11-17: "the Inventory screen is still clunky, why am i scrolling to see my belt/ammo

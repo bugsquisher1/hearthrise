@@ -97,11 +97,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
    and a new line is never added here. "<lang> <id>": rule. */
 export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en clan.link_head": "your-heading",
-  "en talents.guide_again": "question-heading",
-  "en talents.key": "question-heading",
-  "en talents.route": "question-heading",
-  "en talents.plan_own": "your-heading",
-  "en talents.view_mine": "your-heading",
   "en tally.head_board": "pronoun-label",
   "en tally.keep_on": "pronoun-label",
   "en tally.keep_off": "pronoun-label",
@@ -110,7 +105,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en account.data_title": "your-heading",
   "en away.next_head": "question-heading",
   "en away.when_ends": "question-heading",
-  "en bag.putting_away": "pronoun-label",
   "en bar.tip_target_line": "question-heading",
   "en bar.runes_when": "question-heading",
   "en bar.setup_when": "question-heading",
@@ -146,8 +140,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en town.which_powder": "question-heading",
   "en town.which_leaderboard_to_read": "question-heading",
   "en town.how_many": "question-heading",
-  "en carry.book": "question-heading",
-  "en carry.short_go": "pronoun-label",
   "en boss-calls.js BOSS_CALL_WORDS.series.confirm": "pronoun-label",
   "en boss-calls.js BOSS_CALL_WORDS.series.confirmOne": "pronoun-label",
   "en boss-calls.js BOSS_CALL_WORDS.warnGuard": "pronoun-label",

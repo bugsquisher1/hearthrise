@@ -33,7 +33,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../../render/outfit-sprite.js';
 import { heroSetsFor, maskSetsFor } from '../../../data/world/atlas-sets.js';
 import { scratchOf } from './state.js';
-import { sheetHtml, patchSheet } from './sheet.js';
+import { sheetHtml, sheetHtmlIron, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 /* the Talents tab's card loads the first time it is shown (./talents-door.js) */
@@ -42,6 +42,7 @@ import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
 import { t } from '../../../render/player-text.js';
+import { uiIron } from '../../../render/ui-skin.js';
 
 /* the tabs loaded the first time they are shown (lane/boot-doors2; Titles lane/sound-fit: the town's boot path, SITE-10) */
 const OUTFIT = paneDoor(new URL('./outfit.js', import.meta.url).href + new URL(import.meta.url).search);
@@ -50,6 +51,9 @@ const TITLES = paneDoor(new URL('./titles.js', import.meta.url).href + new URL(i
 const paneOf = (body, id) => body.querySelector('.hw-cs-pane[data-pane="' + id + '"]');
 
 const TABS = Object.freeze([['sheet', t('sheet.character')], ['outfit', t('sheet.outfit')], ['titles', t('sheet.titles')], ['faction', t('factions.tab')], ['talents', TALENTS_TAB], ['deaths', t('sheet.deaths')]]);
+/* THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js; lane 5 of the UI overhaul): the first tab is the Overview, and Talents is its own window
+   (owner 2026-12-21: "View Talents" opens it; The Roads stays the system's name), so the Character window keeps no Talents tab. */
+const IRON_TABS = Object.freeze([['sheet', t('sheet.overview')], ['outfit', t('sheet.outfit')], ['titles', t('sheet.titles')], ['faction', t('factions.tab')], ['deaths', t('sheet.deaths')]]);
 /* The portrait and the wardrobe draw the FIGURE at art size; character.css sets them 2 whole device px an art px (--art-px). */
 const PORTRAIT_SCALE = 1;
 
@@ -83,13 +87,18 @@ export function renderCharacter(ctx) {
   if (MASKS && MASKS.sets.length < maskSetsFor([...wanted]).length) maskKey = null;
   wantArt(ctx.doc);
   if (ctx.character) { const sc = scratchOf(ctx.character); sc.opening = 'due'; sc.sheetAsked = null; sc.price = null; sc.priceAskedAt = 0; }
+  const iron = uiIron(ctx.doc);
   return '<div class="hw-cs">'
-    + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + (id === 'talents' ? '<span class="hw-tab-count"></span>' : '') + '</button>').join('') + '</div>'
-    + '<div class="hw-cs-pane" data-pane="sheet">' + sheetHtml() + '</div>'
+    + '<div class="hw-tabs" role="tablist">' + (iron ? IRON_TABS : TABS).map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + (id === 'talents' ? '<span class="hw-tab-count"></span>' : '') + '</button>').join('')
+    /* the new interface's two doors out, on every tab: the bag's doll, and the Talents window (shown while the server sends its section) */
+    + (iron ? '<span class="ics-tabacts"><button type="button" class="m-btn" data-hs-open="inventory">' + esc(t('sheet.equipment')) + '</button>'
+      + '<button type="button" class="m-btn hw-cs-view-talents" data-hs-open="talents" hidden>' + esc(t('sheet.view_talents')) + '<span class="hw-tab-count"></span></button></span>' : '')
+    + '</div>'
+    + '<div class="hw-cs-pane" data-pane="sheet">' + (iron ? sheetHtmlIron() : sheetHtml()) + '</div>'
     + '<div class="hw-cs-pane" data-pane="outfit">' + OUTFIT.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="titles">' + TITLES.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="faction">' + FACTION.html() + '</div>'
-    + '<div class="hw-cs-pane" data-pane="talents">' + talentsHtml() + '</div>'
+    + (iron ? '' : '<div class="hw-cs-pane" data-pane="talents">' + talentsHtml() + '</div>')
     + '<div class="hw-cs-pane" data-pane="deaths">' + deathsHtml() + '</div>'
     + '</div>';
 }
@@ -112,7 +121,10 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   const root = body.querySelector('.hw-cs');
   /* opened on a tab (an alert's "Open Titles", ../../widgets/alerts.js): the wish is taken once */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('character') : null;
-  if (want && TABS.some(([id]) => id === want)) { sc.tab = want; sc.msg = ''; }
+  const iron = uiIron(ctx.doc);
+  /* under the new interface a wish for the Talents tab opens the Talents window instead (it has no tab here) */
+  if (want === 'talents' && iron && ctx.wm) ctx.wm.openTab('talents', 'build');
+  else if (want && TABS.some(([id]) => id === want)) { sc.tab = want; sc.msg = ''; }
   wantArt(ctx.doc);
   /* The Faction tab is the server's to offer (its switch): hidden, and left for the sheet if it was open, while the section is absent. */
   const fx = factionOf(cs) !== null;
@@ -120,9 +132,12 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   prop(root.querySelector('.hw-tab[data-tab="faction"]'), 'hidden', !fx);
   /* The Talents tab, the same: the server sends its section only while the Roads switch is on (1064-roads-sample.sql). */
   const tl = talentsShown(cs);
-  if (!tl && sc.tab === 'talents') sc.tab = 'sheet';
+  if ((!tl || iron) && sc.tab === 'talents') sc.tab = 'sheet';
   prop(root.querySelector('.hw-tab[data-tab="talents"]'), 'hidden', !tl);
   text(root.querySelector('.hw-tab-count'), talentsLeft(cs));
+  /* the Overview's View Talents: offered while the server sends the section, its unspent points beside it */
+  const vt = root.querySelector('.hw-cs-view-talents');
+  if (vt) { prop(vt, 'hidden', !tl); text(vt.querySelector('.hw-tab-count'), talentsLeft(cs)); }
   for (const b of root.querySelectorAll('.hw-tab[data-tab]')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-cs-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   askSheet(cs, sc);
@@ -141,7 +156,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], outfit.facingOf(sc), outfit.PREVIEW_SCALE, dyesFor(d.outfit));
     patchGlow(body, ctx, () => renderCharacter.patch(body, ctx));
   } else if (sc.tab === 'titles') {
-    const ti = TITLES.show(paneOf(body, 'titles'), (m) => m.titlesHtml(), () => ctx.refresh('character'));
+    const ti = TITLES.show(paneOf(body, 'titles'), (m) => m.titlesHtml(iron), () => ctx.refresh('character'));
     if (ti) ti.patchTitles(body, ctx, sc);
   }
   else if (sc.tab === 'faction') {

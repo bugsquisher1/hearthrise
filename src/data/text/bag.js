@@ -59,7 +59,7 @@ export const BAG_TEXT = Object.freeze({
   confirm_super_rares: 'Super Rare: {count}',
   confirm_remaining: { one: 'Remaining: {count} stack', other: 'Remaining: {count} stacks' },
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
-  putting_away: 'Putting them away…',
+  putting_away: 'Depositing…',
   put_away: { one: 'Put away {count} stack', other: 'Put away {count} stacks' },
   storage_away: 'Come back to town to use Storage.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */

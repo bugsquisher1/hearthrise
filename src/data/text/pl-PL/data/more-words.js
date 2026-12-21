@@ -678,7 +678,7 @@ export const MORE_WORDS = {
   'There\'s something at the bottom, wrapped in oilcloth': 'Na dnie coś leży, owinięte w ceratę',
   'The dead company was buried with its pay': 'Martwą kompanię pochowano razem z żołdem',
   'The Provost kept what the pyres didn\'t burn': 'Profos zatrzymał to, czego nie spaliły stosy',
-  'Pulled out of the bog, still packed and tied shut': 'Wyciągnięty z bagna, wciąż pełny i mocno związany',
+  'Pulled out of the bog, still packed and tied shut': 'Wyciągnięty z bagna, wciąż pełny i szczelnie zawiązany',
   'Frozen solid. You can hear something move when you shake it': 'Zamarznięta na kamień. Gdy nią potrząśniesz, słychać, że coś się w środku rusza',
   'It washed up off one of the barges, still nailed shut': 'Spadła z jednej z barek i woda wyrzuciła ją na brzeg, wciąż zabitą gwoździami',
   'Mother Brannock kept the best hides and the money in here': 'Matka Brannock trzymała tu najlepsze skóry i pieniądze',

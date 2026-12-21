@@ -86,7 +86,8 @@ begin
      or to_regprocedure('public.hr_rpc_gate(text)') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null
      or to_regprocedure('public.hr_party_close_if_alone(uuid,boolean,uuid,integer)') is null
      or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null or to_regclass('public.hr_client_rpc_baseline') is null
-     or to_regclass('public.hr_state_sections') is null or to_regprocedure('public.hr_state_of(uuid,integer)') is null then
+     or to_regclass('public.hr_state_sections') is null or to_regprocedure('public.hr_state_of(uuid,integer)') is null
+     or to_regclass('public.hr_account_data_map') is null then
     raise exception 'PRECONDITION: a helper this file calls is missing'; end if;
 end $mig$;
 
@@ -103,7 +104,7 @@ comment on column public.player_state.job_then_train is
 
 create table if not exists public.trade_job_then (
   job_id   uuid        primary key,
-  user_id  uuid        not null,
+  user_id  uuid        not null references auth.users (id) on delete cascade,
   slot     int         not null check (slot between 0 and 5),
   skill    text        not null check (skill ~ '^[a-z_]{1,32}$'),
   ended_at timestamptz not null,
@@ -115,8 +116,12 @@ create index if not exists trade_job_then_pending on public.trade_job_then (ende
 create index if not exists trade_job_then_hero on public.trade_job_then (user_id, slot, ended_at desc);
 alter table public.trade_job_then enable row level security;
 revoke all on public.trade_job_then from public, anon, authenticated, service_role;
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('trade_job_then', 'job_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('trade_job_then', 'user_id', 'fk', 'own', '{}', '{}', 'What a job of theirs handed over to training. Goes with the account by its foreign key.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 comment on table public.trade_job_then is
-  '1471-job-then-train.sql: one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training session (started) or finds it cannot (waited, with why). Pruned after 30 days. Character wipe: by user_id.';
+  '1471-job-then-train.sql: one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training session (started) or finds it cannot (waited, with why). Pruned after 30 days. Character wipe: truncated with trade_jobs (2027-02-25-character-wipe.sql).';
 
 -- THE YARD HAS NO LAST HOUR (Tyler 2026-12-21): hours_limit counts the hours a yard session has paid, so it passes 24 in a long session.
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_hours_limit_check;

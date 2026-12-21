@@ -165,6 +165,8 @@ declare
     /* the company's kit-trade jobs, its trade XP on the jobs' table and its Fine and Master goods (1073-k1-job-slice.sql): earned by heroes
        the wipe clears; trade_jobs keys on player_state, so it goes in the same TRUNCATE */
     'trade_jobs', 'company_trade_xp', 'company_stock',
+    /* what a hero's finished job handed over to training (1471-job-then-train.sql): of jobs the wipe clears */
+    'trade_job_then',
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* each hero's weapon glows and the one it shows (1101-weapon-glow.sql): paid with gold the wipe also clears; both key on player_state,

@@ -83,11 +83,19 @@ export class CharacterSession {
    * @param {() => number} [o.now]   the display clock (ms) the timeline plays on ([o.clock]: the one a live catch-up slice is timed on)
    * @param {object} [o.intents]  the account's intent ledger (default: the server link's)
    * @param {ResiduePut} [o.residue]  the account's residue writer (residue-put.js): every hero's residue in one put a burst
+   * @param {boolean} [o.viewed]  shown on open (AccountSession.view; default true)
+   * @param {() => number} [o.clock]  the clock a live catch-up slice is timed on (live-link.js)
    */
   constructor(o) {
     if (!Number.isInteger(o.slot) || o.slot < 0 || o.slot > SESSION_CONFIG.maxSlot) throw new RangeError('bad slot ' + o.slot);
     this.slot = o.slot;
     this.uid = o.uid;
+    /* THE ACCOUNT'S HOOKS, set by AccountSession._open (null alone, e.g. in a test): a shared table moved, a setup changed mid-hunt, the newest
+       purse and Storage any hero of the account has seen. */
+    /** @type {((kind: string, from: number) => void) | null} */ this.onShared = null;
+    /** @type {((from: number) => void) | null} */ this.onSetup = null;
+    /** @type {(() => any) | null} */ this.accountPurse = null;
+    /** @type {(() => any) | null} */ this.accountStorage = null;
     this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello() });   // catch-up.js
     /** The account's asks in flight (intent-ledger.js): the server link's, shared by every character. */
     this.intents = o.intents || (o.server && o.server.intents) || createIntentLedger();

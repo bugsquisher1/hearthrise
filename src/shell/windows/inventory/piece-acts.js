@@ -75,9 +75,9 @@ function breakPieceAt(st, repaint, id, send) {
     caller's `send`, handed up). */
 export function actPiece(st, action, el, repaint, send, say) {
   const id = el.getAttribute('data-piece');
-  if (action === 'wear-piece') return wearPieceIn(st, st.sc.slot, id, send, say) || true;
-  if (action === 'wear-piece-on') return wearPieceOn(st, id, send, say) || true;
-  if (action === 'sell-piece') return sellPieceAt(st, repaint, id, send) || true;
-  if (action === 'break-piece') return breakPieceAt(st, repaint, id, send) || true;
+  if (action === 'wear-piece') { wearPieceIn(st, st.sc.slot, id, send, say); return true; }
+  if (action === 'wear-piece-on') { wearPieceOn(st, id, send, say); return true; }
+  if (action === 'sell-piece') { sellPieceAt(st, repaint, id, send); return true; }
+  if (action === 'break-piece') { breakPieceAt(st, repaint, id, send); return true; }
   return false;
 }

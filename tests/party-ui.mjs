@@ -841,7 +841,7 @@ async function pureRules(M, base) {
     if (M.IW.refusalText(r) !== 'Nobody went in. Mira is away.') return 'the not-ready words are ' + JSON.stringify(M.IW.refusalText(r));
     /* THE FAR PICK'S WARNING, REFUSED OR LOST: its words say the party was not warned and why, a burst how long to wait; a burst re-reads nobody (A20). */
     const rpc = srv.rpc;
-    for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.'],
+    for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Party not warned. Too many changes at once. Try again in a minute.'],
       [{ ok: false, status: 0, error: 'network', closed: false }, 'I couldn\'t connect. Try again.']]) {
       srv.calls.length = 0;
       srv.rpc = async (n, args) => (n === 'hr_hunt_party_warn' ? (srv.calls.push([n, args]), answer) : rpc(n, args));
@@ -2906,7 +2906,7 @@ async function pageRules(overrides, shots) {
         await pushEnvelope(page, s, 0);
         /* A WARNING THAT DID NOT LAND ARMS NOTHING (the server's burst limit, twice; a dropped connection reads so too, PI-2): the line says the party was not warned and
            why (and how long to wait), the button asks as before, nothing started, and the next press asks and tells again. */
-        for (const [reply, want] of [[{ ok: false, error: 'rate_limited' }, 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.'], [{ ok: false, error: 'rate_limited' }, 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.']]) {
+        for (const [reply, want] of [[{ ok: false, error: 'rate_limited' }, 'Party not warned. Too many changes at once. Try again in a minute.'], [{ ok: false, error: 'rate_limited' }, 'Party not warned. Too many changes at once. Try again in a minute.']]) {
           const warns = sent(s, 'hr_hunt_party_warn').length, starts = sent(s, 'hr_hunt_party_start').length;
           s.warnReplies.push(reply);
           await page.click(go);

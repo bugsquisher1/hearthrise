@@ -73,7 +73,7 @@ async function pure(base) {
     const st = (left) => ({ shownMs: left, capMs: 12 * H });
     is('QW-STAM', [S.staminaNowWords(st(13 * H + 17 * 60000), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(5 * H), { boughtToday: 0, blockMs: 2 * H }),
       S.staminaNowWords(st(5 * H), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
-    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Your day is 12 h plus what you bought.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
+    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Daily cap 12 h, plus bought time.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
   }
 
   { // QW-UNIT

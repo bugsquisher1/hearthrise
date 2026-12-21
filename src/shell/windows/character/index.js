@@ -91,8 +91,8 @@ export function renderCharacter(ctx) {
   return '<div class="hw-cs">'
     + '<div class="hw-tabs" role="tablist">' + (iron ? IRON_TABS : TABS).map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + (id === 'talents' ? '<span class="hw-tab-count"></span>' : '') + '</button>').join('')
     /* the new interface's two doors out, on every tab: the bag's doll, and the Talents window (shown while the server sends its section) */
-    + (iron ? '<span class="ics-tabacts"><button type="button" class="m-btn" data-hs-open="inventory">' + esc(t('sheet.equipment')) + '</button>'
-      + '<button type="button" class="m-btn hw-cs-view-talents" data-hs-open="talents" hidden>' + esc(t('sheet.view_talents')) + '<span class="hw-tab-count"></span></button></span>' : '')
+    + (iron ? '<span class="ics-tabacts"><button type="button" class="hh-tool" data-hs-open="inventory">' + esc(t('sheet.equipment')) + '</button>'
+      + '<button type="button" class="hh-tool hw-cs-view-talents" data-hs-open="talents" hidden>' + esc(t('sheet.view_talents')) + '<span class="hw-tab-count"></span></button></span>' : '')
     + '</div>'
     + '<div class="hw-cs-pane" data-pane="sheet">' + (iron ? sheetHtmlIron() : sheetHtml()) + '</div>'
     + '<div class="hw-cs-pane" data-pane="outfit">' + OUTFIT.html() + '</div>'

@@ -13,7 +13,8 @@
 import { rows, text, attr, element, prop } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { fitWords, deathXpPreview } from '../hunt-list.js';
+import { fitWords, deathXpPreview, bestXpH } from '../hunt-list.js';
+import { uiIron } from '../../render/ui-skin.js';
 
 const safe = (risk) => risk === 'careful' || risk === 'steady';
 
@@ -95,4 +96,12 @@ export function patchFacts(det, ctx, v) {
   const foot = box.querySelector('.hf-foot');
   prop(foot, 'hidden', !f.foot);
   text(foot, f.foot || '');
+}
+
+/* The Hunts page's call under the new interface (?ui=iron): nothing with the switch off; the ground's best hour comes from the same server
+   reads (v.bests) as the lines beside it. */
+export function ironFacts(det, ctx, bests, v) {
+  if (!uiIron(ctx.doc)) return;
+  const bg = bests && bests.grounds ? bests.grounds[v.r.hunt] : null;
+  patchFacts(det, ctx, { ...v, best: bg ? bestXpH(bg) : null });
 }

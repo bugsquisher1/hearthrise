@@ -50,7 +50,7 @@ import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf, stakesOf } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
-import { bestXpH, huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
@@ -76,7 +76,7 @@ import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { moveOf } from '../party-move.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { chartHtml, patchChart } from './hunt-chart.js';
-import { patchFacts } from './hunt-facts.js';
+import { ironFacts } from './hunt-facts.js';
 import { pickByKey } from './hunt-keys.js';
 
 const SCRATCH = new WeakMap();
@@ -385,11 +385,7 @@ function patchPage(det, ctx, sc, v) {
   /* THE LEADER'S PARTY OUT (newcomer audit 2026-12-11 #3): another ground, or a Risk its hunt does not play, is one press (party-move.js) */
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
   const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
-  /* the new interface's stat block (?ui=iron; hunt-facts.js), from the same server reads as the lines below */
-  if (uiIron(ctx.doc)) {
-    const bg = v.bests && v.bests.grounds ? v.bests.grounds[r.hunt] : null, best = bg ? bestXpH(bg) : null;
-    patchFacts(det, ctx, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes, est: estimateOf(cs, r.hunt), best });
-  }
+  ironFacts(det, ctx, v.bests, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes, est: estimateOf(cs, r.hunt) }); // ?ui=iron stat block
   text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */

@@ -11,7 +11,7 @@ export const SHOP_TEXT = Object.freeze({
   /* THE WARDROBE TAB (src/shell/windows/wardrobe.js; the wardrobe calls of 2026-12-14): its tab, its two shelves, a look's state for this
      hero, and the Crowns line that shows only while the server's store is open */
   wd_tab: 'Wardrobe',
-  wd_place: 'Apply Looks',
+  wd_place: 'Regional Looks',
   wd_show: 'Showpieces',
   wd_other: 'Other Weapons',
   wd_for: 'For: {weapon} heroes',
@@ -197,7 +197,7 @@ export const SHOP_TEXT = Object.freeze({
   store_spent: 'Town goods limit reached today',
   store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
-  spare_keeps: 'Never sells equipped gear, upgrades or Rares.',
+  spare_keeps: 'Never sells equipped gear, Rares or items that would be an upgrade.',
   sale_cap: 'Max {n} per sale',
   junk_keeps: { one: 'Sell All Junk keeps {count} Material stack in Inventory.', other: 'Sell All Junk keeps {count} Material stacks in Inventory.' },
   /* TRADE BETWEEN PLAYERS (1092-market-reserved.sql; 13-market.md 2.10 "list for a friend"): the Weighhouse's Trade tab
@@ -226,7 +226,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_qty_max: 'Max: {have}',
   offer_not_tradeable: 'Can\'t be traded to players',
   offer_press: 'Offer {qty} at {each} each',
-  offer_terms: 'Fee: {fee} gold, kept if declined. The Weighhouse takes {cut}% on acceptance. Only the recipient sees the offer. Returns to Storage after {days} days.',
+  offer_terms: 'Fee: {fee} gold, kept if declined. The Weighhouse takes {cut}% on acceptance. Only the recipient sees the offer. Unaccepted items return to Storage after {days} days.',
   offer_take_short: 'Need {need} gold',
   offer_sent: 'Offered {qty} {item} to {name}',
   offer_taken: 'Took {qty} {item} from {name}',
@@ -235,7 +235,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_gone: 'Offer gone',
   offer_too_many: 'Max offers to one player: {limit}',
   offer_sending: 'Making the offer…',
-  offer_lost: 'Connection failed. Pressing again is safe.',
+  offer_lost: 'Connection failed. Try again.',
   /* the arrival line (src/shell/offer-watch.js; the designer 2026-11-29, CONFLICTS.md (9)): one offer by its maker, or how many wait */
   offer_alert: '{name} offered you {qty} {item}',
   offer_alert_many: { one: '{count} trade offer for you', other: '{count} trade offers for you' },

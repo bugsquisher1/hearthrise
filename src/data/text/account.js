@@ -28,7 +28,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* @sentence: what stays, so nobody is surprised. */
   kept: 'Some records are kept without a name attached, such as trades with other players and real-money purchases.',
   /* @sentence: what happens the moment they confirm, and what must come first. */
-  now: 'Every hero must return from hunting first. On confirm, the account is suspended, every hero leaves its party and Market listings return to Storage.',
+  now: 'Every hero must return from hunting first. Once confirmed, the account is suspended, every hero leaves its party and Market listings return to Storage.',
   /* @sentence: the way back, and when it closes. {days} the server's grace. */
   grace: 'Recoverable for {days} days: sign in and press Keep Account. After that, deletion is permanent.',
   word_label: 'Type {word} to confirm',

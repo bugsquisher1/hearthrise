@@ -136,7 +136,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     totalFree: 'Total: {stamina} min of stamina',
     covers: Object.freeze({ none: 'Affordable now: none', one: 'Affordable now: 1 fight', other: 'Affordable now: {covers} fights' }),
     /* more than one of this account's heroes in the room ({heroes}, the server's count): whose stamina, whose gold */
-    heroes: 'Heroes: {heroes}. Stamina is paid per hero.',
+    heroes: 'Heroes: {heroes}. Stamina cost applies to each hero.',
     ends: 'Ends on a death, or when stamina runs out',
     endsFalls: 'Ends on a fall back, or when stamina runs out',
     confirm: 'Call Out {n} Times',

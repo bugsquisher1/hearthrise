@@ -18,7 +18,7 @@ export const HUNTING = {
   carried_put_it_on_the_bar: 'Nada usa {qty} {item} da bolsa',
   stored_put_it_on_the_bar: 'Fora da barra de ação: {qty} {item} no Depósito',
   will_not_fire: '{x} não vai disparar{fixes}',
-  pick_on_the_slot: ' até que {x} esteja definido na barra de ação',
+  pick_on_the_slot: ' até {x} estar na barra de ação',
   gp: '{name} ({x} gp)',
   gp_2: '{name} ({store} gp{each})',
   and_then: ', depois',

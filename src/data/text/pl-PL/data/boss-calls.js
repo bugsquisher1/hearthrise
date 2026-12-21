@@ -25,7 +25,7 @@ export const BOSS_CALLS = {
   'Affordable now: none': 'Starczy teraz na: nic',
   'Affordable now: # fight': 'Starczy teraz na: # walkę',
   'Affordable now: {covers} fights': 'Starczy teraz na: {covers} [walkę|walki|walk]',
-  'Heroes: {heroes}. Stamina is paid per hero.': 'Bohaterowie: {heroes}. Wigor płacony za każdego bohatera.',
+  'Heroes: {heroes}. Stamina cost applies to each hero.': 'Bohaterowie: {heroes}. Wigor płacony za każdego bohatera.',
   'Ends on a death, or when stamina runs out': 'Kończy się po śmierci albo gdy skończy się wigor',
   'Ends on a fall back, or when stamina runs out': 'Kończy się po odwrocie albo gdy skończy się wigor',
   'Call Out {n} Times': 'Wyzwij {n} [raz|razy|razy]',

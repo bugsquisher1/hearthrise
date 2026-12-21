@@ -65,12 +65,12 @@ export const TALLY_TEXT = Object.freeze({
   /* the tasks this hero holds already take today's last pay, or all but one (tally.js takeWhyOf) */
   board_spent: 'All {n} paid tasks taken today. New tasks pay after the daily reset.',
   board_last: '1 paid task left today.',
-  board_after_reset: 'Daily paid tasks used. New tasks pay after the daily reset.',
+  board_after_reset: 'Daily paid task limit reached. Tasks pay again after the daily reset.',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
   board_far: 'Far Above Level',
   /* the line the tasks far above the hero wait behind (tally.js foldBoard), as the Hunts page's far grounds do: {level} the lowest among them */
   far_more: { one: '{count} more task from Level {level}', other: '{count} more tasks from Level {level}' },
-  far_ask: 'Far above the hero\'s Level. Press Take again to confirm.',
+  far_ask: 'Task is far above the hero\'s Level. Press Take again to confirm.',
   take_held_why: 'Already taken',
   no_weight: 'Select an armor weight first.',
 
@@ -90,7 +90,7 @@ export const TALLY_TEXT = Object.freeze({
   weight_set: 'Reward set to {weight} armor.',
   order_how: 'Select a slot to move it to the top.',
   slot_first_why: 'Already first',
-  rule_worn: 'Slots with gear of this tier or better are skipped. If none remain, the reward is paid in materials.',
+  rule_worn: 'Slots already equipped with this tier or better are skipped. If none remain, the reward is paid in materials.',
   slot_helmet: 'Head',
   slot_body: 'Body',
   slot_pants: 'Legs',

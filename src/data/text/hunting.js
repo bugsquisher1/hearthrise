@@ -14,7 +14,7 @@ export const HUNTING_TEXT = Object.freeze({
   and_then: ', then',
   gp_3: '{names} ({x} gp {acast})',
   no_left: 'no {item} left',
-  ammo_no_attacks: 'Ammo: {dry}. No attacks{itemName}{waiting}',
+  ammo_no_attacks: 'Ammo: {dry}. Cannot attack{itemName}{waiting}',
   none_loaded: 'none loaded',
   bag_put_on_the_bar: '. Open Inventory and put {item} on the bar',
   empty_slot_ammo_pick_a_store_shot: '. Press an empty bar slot, open the Ammo tab and pick ammo from the store',

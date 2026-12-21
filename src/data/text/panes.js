@@ -15,7 +15,7 @@ export const PANES_TEXT = Object.freeze({
   whos_playing: 'Online Players',
   press_refresh_to_see_whos_playing: 'Press Refresh to list online players.',
   one_hero: 'One hero',
-  a_heros_name: 'Hero name',
+  a_heros_name: 'Hero Name',
   look: 'Look',
   why: 'Reason',
   reason_logged: 'Reason (logged)',

@@ -24,7 +24,7 @@ export const BOSS_CALLS = {
   'Affordable now: none': 'Dá para pagar agora: nenhuma',
   'Affordable now: # fight': 'Dá para pagar agora: # luta',
   'Affordable now: {covers} fights': 'Dá para pagar agora: {covers} lutas',
-  'Heroes: {heroes}. Stamina is paid per hero.': 'Heróis: {heroes}. O Vigor é pago por herói.',
+  'Heroes: {heroes}. Stamina cost applies to each hero.': 'Heróis: {heroes}. O Vigor é pago por herói.',
   'Ends on a death, or when stamina runs out': 'Termina com uma morte, ou quando o Vigor acaba',
   'Ends on a fall back, or when stamina runs out': 'Termina com um recuo, ou quando o Vigor acaba',
   'Call Out {n} Times': 'Chamar {n} vezes',

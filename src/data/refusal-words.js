@@ -430,7 +430,7 @@ export const REFUSAL_WORDS = Object.freeze({
   swap_open: 'Swap already under way',
   swap_cooldown: 'Changed sides too recently',
   no_swap: 'No swap under way',
-  swap_short: 'Swap locked: more kills needed on the faction\'s grounds.',
+  swap_short: 'Faction swap locked. Requires more kills on the faction\'s hunting grounds.',
   piece_owned: 'Already owned',
   /* 1068-faction-company.sql: a closed piece, a paid piece pressed as a claim, a free piece pressed as a buy */
   piece_closed: 'Not on offer',

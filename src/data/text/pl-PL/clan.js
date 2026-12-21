@@ -15,7 +15,7 @@ export const CLAN = {
   members: 'Członkowie: {n} z {cap}',
   policy_open: 'Otwarty',
   policy_invite: 'Tylko z zaproszeniem',
-  set_invite: 'Ustaw tylko na zaproszenie',
+  set_invite: 'Tylko z zaproszeniem',
   leader: 'Przywódca: {name}',
   join: 'Dołącz',
   full: 'Klan pełny',

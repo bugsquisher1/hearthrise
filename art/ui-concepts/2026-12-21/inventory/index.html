@@ -25,8 +25,8 @@ body.black #world{display:none}
 .win .frame{position:absolute;inset:0;pointer-events:none;border-style:solid}
 .win .ember{position:absolute;pointer-events:none;background-repeat:repeat-x;mix-blend-mode:screen;filter:brightness(1.9) saturate(1.3);opacity:0}
 .win .ember.flick{animation:flick 7s infinite steps(1)}
-@keyframes flick2{0%,100%{opacity:.55}30%{opacity:.8}33%{opacity:.6}36%{opacity:.85}60%{opacity:.5}74%{opacity:.75}}
-.win .ember.flick.steady{animation-name:flick2;filter:none;mix-blend-mode:normal}
+@keyframes flick2{0%,100%{opacity:.82}30%{opacity:1}33%{opacity:.86}36%{opacity:1}60%{opacity:.78}74%{opacity:.96}}
+.win .ember.flick.steady{animation-name:flick2;mix-blend-mode:normal;filter:drop-shadow(0 0 2px rgba(242,160,58,.7)) drop-shadow(0 -1px 4px rgba(194,58,42,.45))}
 @keyframes flick{0%{opacity:0}38%{opacity:.5}41%{opacity:.12}44%{opacity:.55}52%{opacity:0}78%{opacity:.35}83%{opacity:0}100%{opacity:0}}
 .win .plate{position:absolute;left:50%;transform:translateX(-50%);border-style:solid;display:flex;align-items:center;justify-content:center;white-space:nowrap;z-index:3}
 .win .ctrls{position:absolute;display:flex;gap:4px;z-index:4}
@@ -151,11 +151,23 @@ function nine(fr,FC){const N=document.createElement('canvas'),G=8;N.width=N.heig
 // the bottom edge's quietest 8px (fewest warm coal pixels): the repeated edge never carries a coal
 function plainX(fr,FC){const d=fr.getContext('2d').getImageData(0,fr.height-FC,fr.width,FC).data,w=fr.width;const hot=x=>{let n=0;for(let y=0;y<FC;y++){const i=(y*w+x)*4;if(d[i+3]>16&&d[i]>150&&d[i]-d[i+2]>70)n++}return n};
  let best=FC+1,bs=1e9;for(let x=FC+1;x<w-FC-9;x++){let s=0;for(let k=0;k<8;k++)s+=hot(x+k);if(s<bs){bs=s;best=x}}return best}
-// coals scattered at uneven gaps: copies of the art's own clusters, never an even row
-function scatter(fr,FC,lenPx,seed){const src=document.createElement('canvas');const sw=fr.width-2*FC-2;src.width=sw;src.height=FC;const sx=src.getContext('2d');sx.drawImage(fr,FC+1,fr.height-FC,sw,FC,0,0,sw,FC);
- const d=sx.getImageData(0,0,sw,FC);for(let i=0;i<d.data.length;i+=4){const r=d.data[i],b=d.data[i+2];if(!(r>150&&r-b>70))d.data[i+3]=0}sx.putImageData(d,0,0);
- const out=document.createElement('canvas');out.width=lenPx;out.height=FC;const o=out.getContext('2d');let x=0,r=seed||7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
- while(x<lenPx){const seg=Math.floor(sw*(0.25+rnd()*0.35)),from=Math.floor(rnd()*(sw-seg));o.drawImage(src,from,0,seg,FC,x,0,seg,FC);x+=seg+Math.floor(20+rnd()*90)}
+// a bed of coals in uneven clusters, drawn pixel by pixel in the world palette's fire ramp,
+// seated on the row where the frame's own coals sit
+function scatter(fr,FC,lenPx,seed){
+ const d=fr.getContext('2d').getImageData(0,fr.height-FC,fr.width,FC).data,w=fr.width;let yb=-1;
+ for(let y=0;y<FC;y++)for(let x=FC;x<w-FC;x++){const i=(y*w+x)*4;if(d[i+3]>16&&d[i]>150&&d[i]-d[i+2]>70)yb=Math.max(yb,y)}
+ if(yb<0)yb=Math.floor(FC*0.55);
+ const out=document.createElement('canvas');out.width=lenPx;out.height=FC;const o=out.getContext('2d');
+ const COAL=['#17141a','#231d1f','#3e1216'],HOT=['#8e1f1f','#c23a2a','#f2a03a','#ffd36a'];
+ let r=seed||7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};const px=(x,y,c)=>{o.fillStyle=c;o.fillRect(x,y,1,1)};
+ let x=4+Math.floor(rnd()*10);
+ while(x<lenPx-6){const lumps=2+Math.floor(rnd()*4);
+  for(let k=0;k<lumps&&x<lenPx-6;k++){const lw=3+Math.floor(rnd()*4),lh=2+Math.floor(rnd()*2),top=yb-lh+1;
+   for(let yy=0;yy<lh;yy++)for(let xx=0;xx<lw;xx++){if((yy===0&&(xx===0||xx===lw-1)))continue;px(x+xx,top+yy,COAL[Math.floor(rnd()*COAL.length)])}
+   // glowing cracks: hotter toward the centre and the bottom of the lump
+   const n=1+Math.floor(rnd()*(lw-1));for(let q=0;q<n;q++){const cx=x+1+Math.floor(rnd()*(lw-2)),cy=top+Math.floor(rnd()*lh);const heat=(cy===yb?1:0)+(rnd()>.55?1:0)+(rnd()>.8?1:0);px(cx,cy,HOT[Math.min(3,heat)])}
+   x+=lw-1+Math.floor(rnd()*2)}
+  x+=8+Math.floor(rnd()*34)}
  return out.toDataURL()}
 function bottomStrip(fr,FC,x0,len){const c=document.createElement('canvas');c.width=len;c.height=FC;c.getContext('2d').drawImage(fr,x0,fr.height-FC,len,FC,0,0,len,FC);return c.toDataURL()}
 

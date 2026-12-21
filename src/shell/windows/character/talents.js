@@ -14,7 +14,7 @@
 // The full map (Vows, borrowed skills, one point at a time) is the Talents window, behind Advanced.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf, totalsOf, PLAN_KEY } from '../../../session/talent-sections.js';
-import { tipWords } from '../../talent-tips.js';
+import { effectRows, tipWords } from '../../talent-tips.js';
 import { setTalentAuto, saveBuild, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -166,8 +166,8 @@ function patchSkills(root, ctx, sc, v) {
           const o = pickOf(id, row.getAttribute('data-pick')), mine = got === o.id || (!got && want === o.id);
           cls(row, 'is-current', mine);
           text(row.querySelector('b'), o.id === best ? t('talents.recommended', { name: o.n }) : o.n);
-          /* what it does, in words. Its numbers grow with the Level and are the map's (Advanced): "+0.3% damage" at Level 2 told a new player nothing */
-          text(row.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level));
+          /* its effects as label/value rows at the hero's Level (CLAUDE.md §11); words only where the option names no number */
+          text(row.querySelector('.hw-tl-says'), effectRows(NODE_INDEX[id], o, v.tl.level) || (TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level)));
           text(row.querySelector('.hw-tl-flag'), !mine || (v.planning && !got) ? '' : got ? t('talents.owned') : t('talents.level', { level: whole(v.levels[id] || 0) }));
           const b = row.querySelector('button');
           text(b, mine ? t('talents.unpick') : t('talents.pick'));

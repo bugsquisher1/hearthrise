@@ -10,7 +10,7 @@
     id: 'report', title: 'Hunt report', key: 'L', size: 'm',
     before: (c) => 'R-report-' + (c.s.tab === 'bar' ? 'bar' : c.s.tab === 'supplies' ? 'supplies' : c.stage === 'early' ? 'early' : 'advanced'),
     sub: (c) => c.d.ground + ', ' + c.d.huntClock,
-    tabs: () => [['tally', 'Tally'], ['bar', 'What the bar did'], ['supplies', 'Supplies']],
+    tabs: () => [['tally', 'Summary'], ['bar', 'Ability Usage'], ['supplies', 'Supplies']],
     init() { return { tab: 'tally' }; },
     help: '<p>XP an hour is each hero\u2019s own rate. The headline is the plain average of the four, rounded to the nearest hundred.</p><p>Profit is coins and the shop value of loot, less the supplies bought from the store during the hunt.</p><p>Rates start counting after ten minutes, so a short hunt shows totals only. Every number is the server\u2019s.</p>',
     css: `
@@ -35,7 +35,7 @@ h4{font:700 var(--t-section)/1.2 var(--sc);letter-spacing:.07em;color:var(--br3)
       const s = c.s, d = c.d, hs = P.HEROES, early = c.stage === 'early', L = LOW[c.stage];
       if (s.tab === 'bar') { const b = P.BAR[c.stage].slots, f = early ? [3, 5, 14, 9] : FIRES, mx = Math.max(...f);
         return '<div class="pad"><p class="say">' + (early ? 'Maela used all four sockets.' : 'One of Maela\u2019s 14 sockets never fired, and three only fire when her own supplies are gone.') + '</p><div class="m-list-well">' + b.map((x, i) => '<div class="fr ' + (x.st === 'never' ? 'zero' : '') + '"><span class="no">' + (i + 1) + '</span><img src="' + x.i + '"><b>' + x.n + '</b><span class="tr"><i style="width:' + Math.round(100 * (f[i] || 0) / mx) + '%"></i></span><span class="v">' + (f[i] || 0) + '</span></div>').join('') + '</div>'
-          + '<p class="q" style="display:flex;align-items:center;gap:10px">Times each socket fired this hunt.<span style="flex:1"></span><button class="m-btn sm" data-act="prep">Change the bar in Hunt prep</button></p></div>'; }
+          + '<p class="q" style="display:flex;align-items:center;gap:10px">Times each socket fired this hunt.<span style="flex:1"></span><button class="m-btn sm" data-act="prep">Hunt prep</button></p></div>'; }
       if (s.tab === 'supplies') return '<div class="pad"><p class="say">' + (early ? 'Nobody has bought supplies from the store yet.' : 'The party bought <b>1,170 gp</b> of supplies from the store this hunt, about 436 gp an hour.') + '</p>' + (early ? '' : '<div class="m-list-well">'
         + [['cooked_swordfish', 'Aldric', 'Salted Swordfish, after his 38 Cooked Swordfish ran out', '41 bought', '820 gp'], ['mithril_arrows', 'Tamsin', 'Arrows from the store, 2 gp for 2', '350 bought', '350 gp']].map((r) => '<div class="sr"><img src="' + IT(r[0]) + '"><div><b>' + r[1] + '</b><br><span>' + r[2] + '</span></div><span>' + r[3] + '</span><span class="v">' + r[4] + '</span></div>').join('') + '</div>'
         + '<p class="q">Maela\u2019s Goldenroot Tea is next. It runs out in about ' + P.dur((d.lasts.maela - 161) * 60) + '.</p>') + '</div>';
@@ -45,8 +45,8 @@ h4{font:700 var(--t-section)/1.2 var(--sc);letter-spacing:.07em;color:var(--br3)
       const pins = hs.map((h, i) => '<span class="pin ' + (h === lowest ? 'low' : '') + '" style="left:' + L[h] + '%;top:' + (i % 2 ? 0 : 0) + 'px">' + P.NAME[h] + ' ' + L[h] + '%</span>').join('');
       return '<div class="pad"><p class="say">' + (early ? 'Six minutes in. Rates appear after ten minutes.' : 'Each hero makes about <b>' + P.fmt(avg) + '</b> XP an hour, and the party keeps <b>' + P.fmt(d.profitParty) + '</b> gp an hour after supplies.') + '</p>'
         + (early ? '' : '<div class="two"><div class="big m-iron-well"><span>Average XP an hour, for one hero</span><b>' + P.fmt(avg) + '</b></div><div class="big m-iron-well"><span>Party profit an hour</span><b>' + P.fmt(d.profitParty) + '</b><small>gp</small></div></div>')
-        + '<h4>Each hero' + (early ? '' : '<small>The bars start at 200,000 so the spread shows</small>') + '</h4>' + rows
-        + '<h4>Lowest health this hunt</h4><div class="hl"><div class="bar"></div><div class="fb"><span>Under 25% the party falls back</span></div>' + pins + '<span class="ax" style="left:0">0%</span><span class="ax" style="right:0">100%</span></div>'
+        + '<h4>Hero Performance' + (early ? '' : '<small>The bars start at 200,000 so the spread shows</small>') + '</h4>' + rows
+        + '<h4>Survival Analysis</h4><div class="hl"><div class="bar"></div><div class="fb"><span>Under 25% the party falls back</span></div>' + pins + '<span class="ax" style="left:0">0%</span><span class="ax" style="right:0">100%</span></div>'
         + '<p class="note">' + (L.back ? '<b>Brannoc dropped to ' + L.brannoc + '%</b> against ' + L.by.brannoc + ', and the party fell back ' + L.back + ' times. <b>Maela\u2019s own lowest was ' + L.maela + '%.</b>' : '<b>Nobody came close.</b> Brannoc dipped lowest, to ' + L.brannoc + '% against ' + L.by.brannoc + '.') + ' The party holds Depth ' + d.depth[0] + ' of 20 on ' + d.risk + '.</p>'
         + '<p class="q">Training, damage taken and damage dealt come with Premium.</p></div>';
     },

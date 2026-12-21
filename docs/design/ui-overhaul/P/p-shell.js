@@ -11,7 +11,7 @@
   const MENU = [
     { id: 'map', label: 'Hunts', ic: 'ic-map', k: 'H' }, { id: 'party', label: 'Party', ic: 'ic-party', k: 'Y' },
     { id: 'inventory', label: 'Inventory', ic: 'ic-bag', k: 'B' }, { id: 'hero', label: 'Hero', ic: 'ic-hero', k: 'C' },
-    { id: 'roads', label: 'Roads', ic: 'ic-roads', k: 'T' }, { id: 'work', label: 'Work', ic: 'ic-work', k: 'G' },
+    { id: 'roads', label: 'Talents', ic: 'ic-roads', k: 'T' }, { id: 'work', label: 'Work', ic: 'ic-work', k: 'G' },
     { id: 'market', label: 'Market', ic: 'ic-town', k: 'M' }, { id: 'bestiary', label: 'Bestiary', ic: 'ic-book', k: '/' },
     { id: 'settings', label: 'Menu', ic: 'ic-menu', k: 'Esc' },
   ];
@@ -111,7 +111,7 @@
     const keep = w.shadow.querySelector('.scroll'); const sc = keep ? keep.scrollTop : 0;
     w.shadow.innerHTML = '<link rel="stylesheet" href="../materials.css"><link rel="stylesheet" href="../shell.css"><style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}img{image-rendering:pixelated}[data-act]{cursor:pointer}'
       + '.pad{padding:calc(4*var(--ap)) calc(6*var(--ap)) calc(6*var(--ap))}.hl{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) 0}.hl .t-headline{flex:1}.warn{color:var(--torch0);font-weight:700}.good{color:var(--leaf5);font-weight:700}.kv{display:grid;grid-template-columns:1fr auto;gap:calc(1.5*var(--ap)) calc(6*var(--ap));align-items:baseline}.kv .v{text-align:right}'
-      + (def.css || '') + '</style>' + def.render(c) + (w.help ? '<div class="pw-help"><h3>How this works</h3>' + def.help + '</div>' : '');
+      + (def.css || '') + '</style>' + def.render(c) + (w.help ? '<div class="pw-help"><h3>Help</h3>' + def.help + '</div>' : '');
     const k2 = w.shadow.querySelector('.scroll'); if (k2) k2.scrollTop = sc;
     if (def.after) def.after(c);
   }

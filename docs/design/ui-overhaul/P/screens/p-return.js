@@ -39,7 +39,7 @@
 `,
     render(c) {
       const s = c.s, D = DATA[c.stage], d = c.d, nm = P.NAME, dead = D.death, die = s.risk === 'Bold' && dead && !s.bless;
-      const best = '<div class="best"><span class="m-socket r-rare"><img src="' + IT(D.find[0]) + '"></span><div><span class="lbl">Best find, for ' + D.find[2] + '</span><h3>' + D.find[1] + '</h3><p><b>' + D.find[3].split('. ')[0] + '.</b> ' + D.find[3].split('. ').slice(1).join('. ') + '</p><p>' + D.find[4] + '</p></div>'
+      const best = '<div class="best"><span class="m-socket r-rare"><img src="' + IT(D.find[0]) + '"></span><div><span class="lbl">Loot Acquired \u00b7 ' + D.find[2] + '</span><h3>' + D.find[1] + '</h3><p><b>' + D.find[3].split('. ')[0] + '.</b> ' + D.find[3].split('. ').slice(1).join('. ') + '</p><p>' + D.find[4] + '</p></div>'
         + (s.worn ? '<span class="t-row" style="color:var(--leaf3);font-weight:700">She wears it</span>' : '<button class="m-btn primary" data-act="wear">Put it on ' + D.find[2] + '</button>') + '</div>';
       const lvs = '<div class="lvs">' + D.lv.map((x) => '<div class="lvh"><img src="' + P.SPRITE[x[0]] + '"><div><b>' + nm[x[0]] + '</b>' + (x[2] > x[1] ? '<span>Level ' + x[1] + ' to ' + x[2] + '</span>' : x[2] < x[1] ? '<span class="dn">Died. Level ' + x[1] + ' to ' + x[2] + '</span>' : '<span class="eq">Level ' + x[1] + '</span>') + '</div></div>').join('') + '</div>';
       const lane = '<div class="lane"><div class="ln"></div>' + D.ev.map((e, i) => '<span class="ev ' + e[1] + (s.ev === i ? ' on' : '') + '" style="left:' + Math.round(100 * e[0] / D.span) + '%" data-act="ev" data-i="' + i + '" title="' + MK[e[1]] + '"><i></i></span>').join('') + '<span class="tk" style="left:0">Left town</span><span class="tk" style="right:0">' + D.away + '</span></div>'
@@ -48,7 +48,7 @@
         + (dead ? (die ? '<li class="w"><b>' + nm[dead] + ' has no Blessing and can die again.</b> A death costs 6% of a Level.</li>' : s.risk === 'Bold' ? '<li>' + nm[dead] + ' is Blessed. A death would cost him 3% of a Level.</li>' : '<li>On ' + s.risk + ' nobody can die.</li>') : '') + '</ul>';
       const ctl = dead ? '<div class="ctl"><span class="t-meta">Risk</span><span class="r-seg">' + ['Steady', 'Bold'].map((r) => '<span data-act="risk" data-v="' + r + '" class="' + (s.risk === r ? 'on' : '') + '">' + r + '</span>').join('') + '</span>' + (die ? '<button class="m-btn sm" data-act="bless">Bless ' + nm[dead] + ' for 16,365 gp</button>' : '') + '</div>' : '';
       return '<div class="pad"><p class="say">' + D.head + '</p><div class="card m-parchment"><i class="m-clip tl"></i><i class="m-clip tr"></i>' + best + lvs + lane + '</div>'
-        + '<div class="next m-iron-well"><h4>If you hunt again</h4>' + todo + ctl + '<div class="go"><button class="m-btn" data-act="rest">Stay in Havora</button><span class="sp"></span><span class="m-link" data-act="report" style="cursor:pointer">Full hunt report</span><button class="m-btn primary" data-act="again">Dispatch loot and hunt again' + (dead ? ' on ' + s.risk : '') + '</button></div></div></div>';
+        + '<div class="next m-iron-well"><h4>Next Hunt</h4>' + todo + ctl + '<div class="go"><button class="m-btn" data-act="rest">Stay in Havora</button><span class="sp"></span><span class="m-link" data-act="report" style="cursor:pointer">Full hunt report</span><button class="m-btn primary" data-act="again">Dispatch loot and hunt again' + (dead ? ' on ' + s.risk : '') + '</button></div></div></div>';
     },
     on: {
       ev(c, el) { c.s.ev = c.s.ev === +el.dataset.i ? -1 : +el.dataset.i; c.redraw(); },

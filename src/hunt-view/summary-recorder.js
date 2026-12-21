@@ -309,8 +309,7 @@ export function summarySeen(cs) {
 export function passEnded(cs, mates) {
   const a = attach(cs), over = (c) => { const h = huntOf(c); return h && h.ended ? h.sessionId : null; };
   const told = over(cs) !== null && (mates || []).some((m) => m !== cs && over(m) !== null && attach(m).shown === over(m));
-  const own = summariesOf(cs).some((x) => x.id === over(cs) && x.seen === true);
-  a.passed = told || own ? over(cs) : null;
+  a.passed = told || seenCard(cs, over(cs)) ? over(cs) : null;
 }
 
 /** True once per freshly ended hunt: the shell opens the window when it is. */

@@ -25,10 +25,12 @@
 --     hunt_open {hunt, slot}              either hero is out hunting (Storage's rule: items change hands at home)
 --     insufficient_item {have, need}      the giver holds fewer
 --     bag_full {cap}                      the taker would open a NEW stack past its bank_cap
---   Answer: {ok: true, item, qty, to_slot, version, to_version}. Both heroes' versions bump once.
+--   Answer: the giver's envelope (hr_state_of, CLAUDE.md §6 rule 11) || {ok: true, item, qty, to_slot, version, to_version}. Both heroes'
+--   versions bump once. The taker's own session re-reads (its version moved).
 --   JOURNAL: two player_ledger rows, kind bank: the giver's (intent bank_give, qty -n) and the taker's (intent bank_take, qty +n), each
 --   meta {give: true, from_slot, to_slot, qty}.
---   IDEMPOTENT: intent item_give:<to_slot>:<item>:<qty>; a replayed key returns the first answer and moves nothing; a refusal never consumes it.
+--   IDEMPOTENT: intent item_give:<to_slot>:<item>:<qty>; a replayed key moves nothing and answers the giver's envelope now || the first
+--   answer's {ok, item, qty, to_slot} || {replayed: true} (the house replay, 1072-piece-verbs.sql); a refusal never consumes it.
 --
 -- ── CONCURRENCY ─────────────────────────────────────────────────────────────
 -- The two heroes are locked in SLOT ORDER (hr_hunt_lock: the advisory key, the player_state row, the open session; then the row FOR UPDATE),
@@ -46,8 +48,9 @@ do $mig$
 begin
   if to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null or to_regprocedure('public.hr_settle_first_noted(text,uuid,integer)') is null
      or to_regprocedure('public.hr_intent_replay(uuid,integer,uuid,text)') is null or to_regprocedure('public.hr_rpc_gate(text)') is null
-     or to_regprocedure('public.hr_note_rejection(text,integer,jsonb)') is null or to_regclass('public.hr_client_rpc_baseline') is null then
-    raise exception 'PRECONDITION: hr_hunt_lock / hr_settle_first_noted / hr_intent_replay / hr_rpc_gate / hr_note_rejection / hr_client_rpc_baseline are absent'; end if;
+     or to_regprocedure('public.hr_note_rejection(text,integer,jsonb)') is null or to_regclass('public.hr_client_rpc_baseline') is null
+     or to_regprocedure('public.hr_state_of(uuid,integer)') is null then
+    raise exception 'PRECONDITION: hr_hunt_lock / hr_settle_first_noted / hr_intent_replay / hr_rpc_gate / hr_note_rejection / hr_client_rpc_baseline / hr_state_of are absent'; end if;
 end $mig$;
 
 -- ── §1 THE VERB ──
@@ -91,7 +94,7 @@ begin
   v_intent := c_verb || ':' || p_to_slot || ':' || p_item || ':' || p_qty;
   v_cached := public.hr_intent_replay(v_uid, p_slot, p_idem, v_intent);
   if v_cached ->> 'error' = 'intent_mismatch' then return public.hr_note_rejection(c_verb, p_slot, v_cached); end if;
-  if v_cached is not null then return v_cached; end if;
+  if v_cached is not null then return public.hr_state_of(v_uid, p_slot) || (v_cached - 'version' - 'to_version') || jsonb_build_object('replayed', true); end if;
 
   if not public.hr_rpc_gate('bank_move') then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
@@ -145,7 +148,7 @@ begin
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, v_intent, v_cached, now())
     on conflict (user_id, intent_id) do nothing;
-  return v_cached;
+  return public.hr_state_of(v_uid, p_slot) || v_cached;
 end $$;
 revoke execute on function public.hr_item_give(integer, integer, text, bigint, uuid) from public;
 revoke execute on function public.hr_item_give(integer, integer, text, bigint, uuid) from anon, service_role;
@@ -173,4 +176,6 @@ begin
     raise exception '1456 self-check: hr_item_give is not authenticated-only'; end if;
   if strpos(pg_get_functiondef('public.hr_item_give(integer,integer,text,bigint,uuid)'::regprocedure), 'hr_rpc_gate') = 0 then
     raise exception '1456 self-check: hr_item_give names no rate gate'; end if;
+  if strpos(pg_get_functiondef('public.hr_item_give(integer,integer,text,bigint,uuid)'::regprocedure), 'hr_state_of(v_uid, p_slot) || v_cached') = 0 then
+    raise exception '1456 self-check: hr_item_give answers without the giver''s envelope (rule 11)'; end if;
 end $mig$;

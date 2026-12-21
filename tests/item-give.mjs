@@ -18,7 +18,9 @@
 //   G1  A GIVE. Part of a stack leaves the giver's bag and lands in the taker's; the rest stays; two ledger rows (bank_give -n on the
 //       giver, bank_take +n on the taker, meta {give, from_slot, to_slot, qty}); both versions bump once; Storage untouched.
 //   G2  THE WHOLE STACK. Giving every unit deletes the giver's row and adds onto the taker's existing stack.
-//   G3  THE KEY. A replayed key returns the first answer and moves nothing; the key under another ask is intent_mismatch.
+//   G3  THE KEY. A replayed key moves nothing and answers the envelope, the first answer's item, qty and to_slot, and replayed; the
+//       key under another ask is intent_mismatch.
+//   G1 also: the answer carries the giver's envelope (rule 11, CLAUDE.md §6), every key of hr_state_of at the new version.
 //   G4  REFUSALS move nothing, write no row and keep no key: same_hero, bad_slot, bad_qty, qty_clamp, unknown_item (named),
 //       insufficient_item {have, need}, no_target.
 //   G5  A HUNTING HERO, giver or taker, is refused hunt_open {hunt, slot}.
@@ -61,8 +63,13 @@ const BODY = {
   },
   replay_off: {
     why: 'a replayed key gives again',
-    find: "  if v_cached is not null then return v_cached; end if;\n\n  if not public.hr_rpc_gate('bank_move')",
+    find: "  if v_cached is not null then return public.hr_state_of(v_uid, p_slot) || (v_cached - 'version' - 'to_version') || jsonb_build_object('replayed', true); end if;\n\n  if not public.hr_rpc_gate('bank_move')",
     repl: "\n  if not public.hr_rpc_gate('bank_move')",
+  },
+  envelope_dropped: {
+    why: 'the give answers without the giver\'s envelope, so the client re-reads the whole hero (rule 11)',
+    find: '  return public.hr_state_of(v_uid, p_slot) || v_cached;\nend $$;',
+    repl: '  return v_cached;\nend $$;',
   },
   ledger_one_side: {
     why: 'only the giver is journaled: the taker\'s units arrive without a row',
@@ -144,6 +151,11 @@ async function run(mutate) {
   let v = await give(A, 0, 1, item, 4, key1);
   ok(v && v.ok === true && v.item === item && Number(v.qty) === 4 && v.to_slot === 1 && Number(v.version) === v0 + 1 && Number(v.to_version) === v1 + 1,
     `G1: a give answered ${JSON.stringify(v)} (wanted versions ${v0 + 1} / ${v1 + 1})`);
+  /* RULE 11 (CLAUDE.md §6): the answer carries the giver's envelope, every key of hr_state_of at the new version */
+  const env = (await one('select public.hr_state_of($1, 0) v', [A])).v;
+  const envKeys = Object.keys(env || {});
+  ok(envKeys.length > 2 && envKeys.every((k) => v && k in v) && Number(env.version) === v0 + 1,
+    `G1: a give answered without the giver's envelope (missing ${envKeys.filter((k) => !(v && k in v)).slice(0, 6).join(', ')})`);
   ok(await qty(A, 0, item) === 6 && await qty(A, 1, item) === 4, `G1: the bags hold ${await qty(A, 0, item)} / ${await qty(A, 1, item)}, wanted 6 / 4`);
   const rows = await ledgerSince(A, l0);
   ok(rows.length === 2
@@ -156,7 +168,9 @@ async function run(mutate) {
   // G7 ONE TOKEN (and G3 THE KEY: a replay counts none, moves nothing).
   ok(await tokens(A) === t0 + 1, `G7: a give counted ${await tokens(A) - t0} bank_move tokens, not 1`);
   const again = await give(A, 0, 1, item, 4, key1);
-  ok(JSON.stringify(again) === JSON.stringify(v), `G3: a replayed key answered ${JSON.stringify(again)}, the first was ${JSON.stringify(v)}`);
+  ok(again && again.ok === true && again.replayed === true && again.item === v.item && Number(again.qty) === Number(v.qty) && again.to_slot === v.to_slot
+    && envKeys.every((k) => k in again) && Number(again.version) === v0 + 1,
+    `G3: a replayed key answered ${JSON.stringify(again).slice(0, 300)}, the first was ${JSON.stringify(v).slice(0, 300)}`);
   ok(await qty(A, 0, item) === 6 && await qty(A, 1, item) === 4 && (await ledgerSince(A, l0)).length === 2, 'G3: a replay moved something');
   ok(await tokens(A) === t0 + 1, 'G7: a replay counted a token');
   const mis = await give(A, 0, 1, item, 5, key1);

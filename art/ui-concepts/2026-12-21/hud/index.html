@@ -51,29 +51,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 #target .lv{font:500 12px 'Alegreya Sans',sans-serif;color:#b9ada6}
 #target .hk-bar{height:14px}
 
-/* ── the crest: medallion between two forged wings ── */
-#crest{left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:flex-end}
-.wing{position:relative;border:14px solid transparent;border-image:var(--wing) 7 fill / 14px stretch;padding:0 4px 2px;image-rendering:pixelated}
-.wing .rl{height:18px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 2px 5px}
-.wing .rl .nm{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#e6dcbc}
-.wing .rl .rd{display:flex;align-items:center;gap:6px;font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+/* ── the action bar: the approved frame and fire, medallion set through its top edge ── */
+#crest{left:50%;bottom:10px;transform:translateX(-50%)}
+#crest .body{display:grid;grid-template-columns:236px 236px;column-gap:208px}
+.wing .rl{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.wing .rl .rd{display:flex;align-items:center;gap:6px;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
 .wing .rl .rd i{width:8px;height:8px;box-shadow:0 0 0 2px #050607}
-.wing .rl .rd.hp i{background:linear-gradient(#c0452f 0 2px,#9a2f20 2px)}.wing .rl .rd.mp i{background:linear-gradient(#5b93d6 0 2px,#3a6eb0 2px)}.wing .rl .rd.xp i{background:linear-gradient(#e6c986 0 2px,#b59658 2px)}
-.wing .rl .rd small{font:500 12px 'Alegreya Sans',sans-serif;color:#ada697}
+.wing .rl .rd.hp i{background:linear-gradient(#c0452f 0 2px,#9a2f20 2px)}.wing .rl .rd.mp i{background:linear-gradient(#5b93d6 0 2px,#3a6eb0 2px)}
+.wing .rl .cfg{display:flex;align-items:center;gap:7px}
 .wing .slots{display:grid;grid-template-columns:repeat(5,44px);gap:4px}
 .wing .slot .cd{position:absolute;left:6px;right:6px;top:6px;background:rgba(5,6,7,.8);pointer-events:none}
 .wing .slot .cdn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000;pointer-events:none}
 .wing .slot.auto::after{content:'';position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:linear-gradient(90deg,#8a3a1a,#f0a04a 50%,#8a3a1a)}
 .wing .slot.fire{filter:brightness(1.7)}
-.ctab{position:absolute;bottom:100%;margin-bottom:-2px;display:flex;align-items:center;gap:8px;padding:0 4px;cursor:pointer;white-space:nowrap;user-select:none}
-.ctab:hover{border-image-source:var(--panel-sel)}
-.ctab .v{font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
-#wl .ctab{left:6px}#wr .ctab{right:6px}
-#medal{position:relative;width:152px;height:1px;z-index:5}
-#medal canvas{position:absolute;left:-8px;bottom:-4px;width:168px;height:168px;image-rendering:pixelated;cursor:default}
-#medal .glow{position:absolute;left:39px;bottom:43px;width:74px;height:74px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 46px 30px at 50% 100%,rgba(255,150,60,.55),rgba(255,120,40,.16) 60%,transparent 100%);animation:glow3 9s infinite ease-in-out}
-#medal .lv{position:absolute;left:39px;bottom:59px;width:74px;text-align:center;font:700 28px/1 Cinzel,serif;color:#ffe9b8;text-shadow:2px 0 0 #050607,-2px 0 0 #050607,0 2px 0 #050607,0 -2px 0 #050607,0 0 12px rgba(255,150,60,.5);pointer-events:none}
-#medal .lv.d3{font-size:22px;bottom:62px}
+#medal{position:absolute;left:50%;bottom:12px;width:192px;height:192px;margin-left:-96px;z-index:6}
+#medal canvas{position:absolute;inset:0;width:192px;height:192px;image-rendering:pixelated;cursor:default;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+#medal .glow{position:absolute;left:54px;top:54px;width:84px;height:84px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 52px 34px at 50% 100%,rgba(255,150,60,.55),rgba(255,120,40,.16) 60%,transparent 100%);animation:glow3 9s infinite ease-in-out}
+#medal .lv{position:absolute;left:0;width:192px;top:68px;text-align:center;font:700 32px/1 Cinzel,serif;color:#ffe9b8;text-shadow:2px 0 0 #050607,-2px 0 0 #050607,0 2px 0 #050607,0 -2px 0 #050607,0 0 12px rgba(255,150,60,.5);pointer-events:none}
+#medal .lv.d3{font-size:25px;top:72px}
+#medal .xp{position:absolute;left:0;width:192px;top:-17px;text-align:center;font:700 12px 'Alegreya Sans',sans-serif;color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000;pointer-events:none}
+#medal .tog{position:absolute;left:85px;bottom:-6px;z-index:2}
 
 /* the first action bar, kept for comparison */
 #rail{left:50%;bottom:10px;transform:translateX(-50%)}
@@ -89,24 +86,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 #rail .side .pbtn{text-align:center}
 #rail .grate{height:26px}
 
-/* ── session tally and reserves, right ── */
-#stats{right:14px;top:14px;width:306px;display:flex;flex-direction:column;align-items:stretch}
-#tally{position:relative;padding:2px 6px 4px}
+/* ── hunt statistics, right: the approved window ── */
+#stats{right:14px;top:14px}
+#stats .body{display:flex;flex-direction:column}
 #tally .two{display:grid;grid-template-columns:1fr 1fr}
-#tally .two>div+div{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b;padding-left:12px}
-#tally .big{font:700 25px/1.1 'Alegreya Sans',sans-serif;color:#f4ecd6;letter-spacing:.01em}
+#tally .two>div+div{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b;padding-left:10px}
+#tally .big{font:700 24px/1.1 'Alegreya Sans',sans-serif;color:#f4ecd6;white-space:nowrap}
 #tally .big.gold small{font:700 13px 'Alegreya Sans',sans-serif;color:#c9ab6e;margin-left:4px}
-#tally .three{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;margin-top:6px;padding-top:5px;border-top:2px solid #24272c}
+#tally .three{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;margin-top:6px;padding-top:5px;border-top:2px solid #24272c}
 #tally .three b{display:block;font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
-#tally .rep{position:absolute;right:0;bottom:4px}
-#resv{position:relative;margin:10px 12px 0;padding:0 6px 4px}
-#resv::before,#resv::after{content:'';position:absolute;top:-20px;width:10px;height:14px;background:var(--hook) 0 0/10px 14px;image-rendering:pixelated}
-#resv::before{left:16px}#resv::after{right:16px}
-#resv .g{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center;margin-top:4px}
-#resv .g span{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#resv .g b{font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf;text-align:right;white-space:nowrap}
+#stats .sec{margin:9px 0 3px}
+#resv .g{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center}
+#resv .g span{font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#resv .g b{font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf;text-align:right;white-space:nowrap}
 #resv .g .hk-bar{height:10px}
-#resv .stat{font-size:13px;line-height:1.45}
-#resv .foot{display:flex;gap:6px;justify-content:flex-end;margin-top:7px}
+#stats .foot{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+#stats.min .full{display:none}
 
 /* ── loot, combat and chat, lower left: no frame ── */
 #feed{left:14px;bottom:14px;width:268px;font:500 14px/1.35 'Alegreya Sans',sans-serif;color:#e6dcbc}
@@ -132,11 +126,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 #feed .swell{margin-top:4px;height:30px}#feed .swell input{width:100%!important}
 
 /* ── navigation dock, right edge ── */
-#dock{right:14px;bottom:14px;display:flex;flex-direction:column;gap:4px;border:14px solid transparent;border-image:var(--wing) 7 fill / 14px stretch;padding:0;image-rendering:pixelated}
+#dock{right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,44px);gap:4px;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;padding:2px;image-rendering:pixelated}
 #dock .dk{position:relative;width:44px;height:44px;background-size:100% 100%;cursor:pointer}
 #dock .dk img{position:absolute;left:6px;top:6px;width:32px;height:32px;image-rendering:pixelated}
 #dock .dk kbd{position:absolute;left:4px;top:1px;font:700 11px 'Alegreya Sans',sans-serif;color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
-#dock .dk .tg{position:absolute;right:calc(100% + 18px);top:8px;display:none;padding:0 5px;white-space:nowrap;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#efe6cf}
+#dock .dk .tg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 14px);display:none;padding:0 5px;white-space:nowrap;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#efe6cf}
 #dock .dk:hover .tg,#dock .dk.hit .tg{display:block}
 #dock .dk:active img,#dock .dk.hit img{top:8px}
 
@@ -155,7 +149,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 #rare .n{font:700 15px Cinzel,serif;letter-spacing:.04em;color:var(--rar-rare)}
 #rare .s{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;display:flex;align-items:center;gap:6px}
 #rare .gem{width:6px;height:6px;transform:rotate(45deg);background:var(--rar-rare)}
-@media (max-width:1500px){#feed{width:236px}.plq{width:222px}#stats{width:292px}}
+@media (max-width:1500px){#feed{width:236px}.plq{width:222px}}
 @media (max-height:820px){#bar{top:318px}}
 </style></head>
 <body>
@@ -230,30 +224,30 @@ function buildHud(){
 
 /* the medallion, one canvas pixel per art pixel: forged steel rim, experience on the outer course, health left and mana right,
    bronze ring, and a banked fire in the well under the Level numeral */
-const MD=84;
+const MD=96,MK=MD/84;
 function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,P=(X,Y,col)=>{x.fillStyle=col;x.fillRect(X,Y,1,1)};x.clearRect(0,0,MD,MD);
  const rnd=rng(4177);const noise=[];for(let i=0;i<MD*MD;i++)noise.push(rnd());
- const heap=X=>3+Math.round(2.4*Math.cos(X/17*Math.PI/2))+((X*7+3)%3===0?1:0), lit=X=>((X*5+11)%4)!==0;
- for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);if(r>41.6)continue;let col;const nd=(-dx-dy)/(r*1.414+.001),nz=noise[py*MD+pX];
-  if(r>40.4)col='#050607';
-  else if(r>36.6){col=nd>.55?'#8f98a4':nd>.1?'#6a7380':nd>-.45?'#4a515b':'#2b3037';if(nz<.09)col='#3a4048';if(r>39.4&&nd>.3)col='#aeb7c2';if(r<37.6&&nd<-.2)col='#1d2024'}
-  else if(r>35.6)col='#050607';
-  else if(r>31.6){let a=Math.atan2(dx,-dy);if(a<0)a+=Math.PI*2;const f=a/(Math.PI*2),arcToTick=Math.abs(((f*10)+.5)%1-.5)/10*2*Math.PI*r;
-   if(arcToTick<.55)col='#050607';else if(f<=xp)col=(xp-f)*2*Math.PI*r<1.6?'#ffe2a6':r>34.6?'#e6c986':r>32.6?'#b59658':'#8f7445';else col=r>34.6?'#1b1e22':'#111316'}
-  else if(r>30.6)col='#050607';
-  else if(r>21.6){const ang=Math.atan2(Math.abs(dx),dy),g=.17,left=dx<0;   // 0 at the bottom, pi at the top
+ const heap=X=>3+Math.round(2.4*Math.cos(X/20*Math.PI/2))+((X*7+3)%3===0?1:0), lit=X=>((X*5+11)%4)!==0;
+ for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);if(r>41.6*MK)continue;let col;const nd=(-dx-dy)/(r*1.414+.001),nz=noise[py*MD+pX];
+  if(r>40.4*MK)col='#050607';
+  else if(r>36.6*MK){col=nd>.55?'#8f98a4':nd>.1?'#6a7380':nd>-.45?'#4a515b':'#2b3037';if(nz<.09)col='#3a4048';if(r>39.4*MK&&nd>.3)col='#aeb7c2';if(r>39.2*MK)col=nd>.3?'#e6c986':nd>-.3?'#b59658':'#6b5632';if(r<37.6*MK&&nd<-.2)col='#1d2024'}
+  else if(r>35.6*MK)col='#050607';
+  else if(r>31.6*MK){let a=Math.atan2(dx,-dy);if(a<0)a+=Math.PI*2;const f=a/(Math.PI*2),arcToTick=Math.abs(((f*10)+.5)%1-.5)/10*2*Math.PI*r;
+   if(arcToTick<.55)col='#050607';else if(f<=xp)col=(xp-f)*2*Math.PI*r<1.6?'#ffe2a6':r>34.6*MK?'#e6c986':r>32.6*MK?'#b59658':'#8f7445';else col=r>34.6*MK?'#1b1e22':'#111316'}
+  else if(r>30.6*MK)col='#050607';
+  else if(r>21.6*MK){const ang=Math.atan2(Math.abs(dx),dy),g=.17,left=dx<0;   // 0 at the bottom, pi at the top
    if(ang<g||ang>Math.PI-g){col=Math.abs(dx)>2.6?'#050607':dy<0?(Math.abs(dx)<1?'#aeb7c2':'#6a7380'):(Math.abs(dx)<1?'#4a515b':'#33383f')}
    else{const t=(ang-g)/(Math.PI-2*g),fr=left?hp:mp,edge=Math.abs(t-fr)*(Math.PI-2*g)*r;
-    if(t<=fr)col=edge<1.2?(left?'#f0a48c':'#b4d2f2'):r>28.6?(left?'#c0452f':'#5b93d6'):r>23.6?(left?'#9a2f20':'#3a6eb0'):(left?'#74211a':'#28507f');
-    else col=left?(r>28.6?'#1d1110':'#150c0b'):(r>28.6?'#0f151d':'#0a0f15')}}
-  else if(r>20.6)col='#050607';
-  else if(r>18.6)col=nd>.4?'#e6c986':nd>-.25?'#b59658':'#6b5632';
-  else{col=dy>3?'#15100c':dy>-6?'#0e0d0d':'#0b0c0e';const X=Math.round(dx),top=14-heap(X),d=dy-top;
+    if(t<=fr)col=edge<1.2?(left?'#f0a48c':'#b4d2f2'):r>28.6*MK?(left?'#c0452f':'#5b93d6'):r>23.6*MK?(left?'#9a2f20':'#3a6eb0'):(left?'#74211a':'#28507f');
+    else col=left?(r>28.6*MK?'#1d1110':'#150c0b'):(r>28.6*MK?'#0f151d':'#0a0f15')}}
+  else if(r>20.6*MK)col='#050607';
+  else if(r>18.6*MK)col=nd>.4?'#e6c986':nd>-.25?'#b59658':'#6b5632';
+  else{col=dy>3?'#15100c':dy>-6?'#0e0d0d':'#0b0c0e';const X=Math.round(dx),top=Math.round(14*MK)-heap(X),d=dy-top;
    if(d>=0){const L=lit(X+20);col=d<1?(L?((X+frame)%3===0?'#ffd994':'#f6b45a'):'#4d3a33'):d<2?(L?'#e08a3e':'#33231f'):d<3?(L?'#b24e1e':'#261816'):d<4?'#7c2c14':'#3a160c'}
-   else{for(const [fx,fh] of [[-7,4],[0,6],[6,5],[-12,3],[11,3]]){const h=fh+((frame+fx)%2?1:0),up=top-dy,off=(Math.floor(up)%3===2&&frame%2)?1:0;
+   else{for(const [fx,fh] of [[-9,4],[1,6],[10,4]]){const h=fh+((frame+fx)%2?1:0),up=top-dy,off=(Math.floor(up)%3===2&&frame%2)?1:0;
      if(up<=h&&X>=fx+off&&X<fx+off+(up<h*.5?2:1))col=up<h*.35?'#ffd994':up<h*.7?'#f6a244':'#d2601f'}}}
   P(pX,py,col)}
- for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,X=Math.round(c+Math.cos(a)*38.5-.5),Y=Math.round(c+Math.sin(a)*38.5-.5);P(X,Y,'#d7dde4');P(X+1,Y,'#8f98a4');P(X,Y+1,'#8f98a4');P(X+1,Y+1,'#22262b')}}
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,X=Math.round(c+Math.cos(a)*37.6*MK-.5),Y=Math.round(c+Math.sin(a)*37.6*MK-.5);P(X,Y,'#ffe2a6');P(X+1,Y,'#b59658');P(X,Y+1,'#b59658');P(X+1,Y+1,'#4a3b24')}}
 
 /* ══ party ══ */
 const PL={};
@@ -291,19 +285,20 @@ function slotFor(h,i){const keys=['1','2','3','4','5','6','7','8','9','0'];let s
  else if(su){s=HK.slot({icon:IC(su[0]),q:su[2],tip:()=>HK.tipHtml({icon:IC(su[0]),name:su[1],sub:'Supply'},HK.tr('Effect',su[3],'sub')+HK.tr('Carried',typeof su[2]==='number'?fmt(su[2]):'Unlimited')+HK.rule+HK.tr('Automatic Use','On','sub'))});s.classList.add('auto');rec={s,sup:su}}
  else s=HK.slot({});
  s.appendChild(el('span','hk-key',i<10?keys[i]:'F'+(i-9)));return [s,rec]}
-function crest(){const h=HEROES[view],host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[]};
- const wing=(id,idx)=>{const w=el('div','wing shadow');w.id=id;const rl=el('div','rl');w.appendChild(rl);const g=el('div','slots');
-  idx.forEach(i=>{const [s,rec]=slotFor(h,i);g.appendChild(s);if(rec&&rec.ai!=null)CR.slots.push(rec);if(rec&&rec.sup)CR.sups.push(rec)});w.appendChild(g);return [w,rl]};
- const [wl,rl]=wing('wl',rows2?[0,1,2,3,4,10,11,12,13,14]:[0,1,2,3,4]),[wr,rr]=wing('wr',rows2?[5,6,7,8,9,15,16,17,18,19]:[5,6,7,8,9]);
- rl.innerHTML=`<span class="nm">${h.n}</span><span class="rd hp num" title="Health"><i></i><span></span></span>`;CR.hp=rl.querySelector('.rd span');
- rr.innerHTML=`<span class="rd mp num" title="Mana"><i></i><span></span></span><span class="rd xp num" title="Experience"><i></i><span></span></span>`;CR.mp=rr.querySelector('.mp span');CR.xp=rr.querySelector('.xp span');
- const tog=el('span','cell');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Secondary Row':'Show Secondary Row';tog.onclick=()=>{rows2=!rows2;crest();live(true)};rr.appendChild(tog);
- const tab=(l,v,fn,tip)=>{const t=el('div','ctab hk-panel',`<span class="lbl">${l}</span><span class="v">${v}</span>`);t.onclick=fn;t.title=tip;return t};
- wl.appendChild(tab('Target',TARGETS[tgt],()=>{tgt=(tgt+1)%TARGETS.length;crest();live(true)},'Target Priority'));
- wr.appendChild(tab('Style',STYLES[sty],()=>{sty=(sty+1)%STYLES.length;crest();live(true)},'Fighting Style'));
- const m=el('div');m.id='medal';const cv=el('canvas','shadow');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);m.append(cv,el('div','glow'),lv);CR.cv=cv;CR.key='';
+function crest(){const h=HEROES[view],host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[]};const E=18,X=34;
+ const w=HK.window({w:X*2+236*2+208,h:E+34+6+(rows2?92:44)+26+E-4,controls:[],padX:X,padY:E});w.win.classList.add('shadow');
+ const wing=idx=>{const d=el('div','wing'),rl=el('div','rl');d.appendChild(rl);const g=el('div','slots');
+  idx.forEach(i=>{const [sl,rec]=slotFor(h,i);g.appendChild(sl);if(rec&&rec.ai!=null)CR.slots.push(rec);if(rec&&rec.sup)CR.sups.push(rec)});d.appendChild(g);return [d,rl]};
+ const [wl,rl]=wing(rows2?[0,1,2,3,4,10,11,12,13,14]:[0,1,2,3,4]),[wr,rr]=wing(rows2?[5,6,7,8,9,15,16,17,18,19]:[5,6,7,8,9]);
+ const cfg=(l,v,fn,tip)=>{const c=el('div','cfg',`<span class="lbl">${l}</span>`);const b=HK.btn(v,{on:fn});b.title=tip;c.appendChild(b);return c};
+ rl.appendChild(cfg('Target',TARGETS[tgt],()=>{tgt=(tgt+1)%TARGETS.length;crest();live(true)},'Target Priority'));rl.appendChild(el('span','rd hp num','<i></i><span></span>'));CR.hp=rl.querySelector('.rd span');
+ rr.appendChild(el('span','rd mp num','<i></i><span></span>'));CR.mp=rr.querySelector('.rd span');rr.appendChild(cfg('Style',STYLES[sty],()=>{sty=(sty+1)%STYLES.length;crest();live(true)},'Fighting Style'));
+ w.body.append(wl,wr);
+ const m=el('div');m.id='medal';const cv=el('canvas');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);const xp=el('div','xp num');CR.xp=xp;
+ const tog=el('span','cell tog');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Secondary Row':'Show Secondary Row';tog.onclick=()=>{rows2=!rows2;crest();live(true)};
+ m.append(cv,el('div','glow'),lv,xp,tog);CR.cv=cv;CR.key='';
  HK.hover(cv,()=>HK.tipHtml({name:h.n,sub:'Level '+h.lv+' '+h.role},HK.tr('Health',Math.round(h.hp[0])+' / '+h.hp[1])+HK.tr('Mana',Math.round(h.mp[0])+' / '+h.mp[1])+HK.rule+HK.tr('Experience',Math.floor(h.xp)+'%')+HK.tr('Next Level',h.lv+1,'sub')));
- host.append(wl,m,wr)}
+ w.win.appendChild(m);host.appendChild(w.win)}
 function railV1(){const h=HEROES[view],host=$('rail');host.innerHTML='';const E=18,X=34;const w=HK.window({w:X*2+10*44+9*4+14+132,h:E+23+22+6+92+26+E-4,controls:[],padX:X,padY:E});w.win.classList.add('shadow');const b=w.body;const main=el('div');
  const who=el('div','who',`<span class="nm">${h.n}</span><span class="lv">Level ${h.lv}</span>`);who.appendChild(HK.bar('xp thin',h.xp/100));who.appendChild(el('span','lv',Math.floor(h.xp)+'%'));main.appendChild(who);
  const vit=el('div','vit');vit.append(HK.bar('hp',h.hp[0]/h.hp[1],Math.round(h.hp[0])+' / '+h.hp[1]),HK.bar('mp',h.mp[0]/h.mp[1],Math.round(h.mp[0])+' / '+h.mp[1]));main.appendChild(vit);
@@ -314,20 +309,19 @@ function railV1(){const h=HEROES[view],host=$('rail');host.innerHTML='';const E=
  main.appendChild(g);main.appendChild(el('div','grate'));
  const side=el('div','side');side.appendChild(HK.sec('Target'));side.appendChild(HK.btn(TARGETS[tgt]));side.appendChild(HK.sec('Fighting Style'));side.appendChild(HK.btn(STYLES[sty]));side.appendChild(el('div','grate'));
  b.append(main,side);host.appendChild(w.win)}
-function bar(){$('crest').style.display=barMode==='crest'?'flex':'none';$('rail').style.display=barMode==='rail'?'block':'none';if(barMode==='crest')crest();else railV1()}
+function bar(){$('crest').style.display=barMode==='crest'?'block':'none';$('rail').style.display=barMode==='rail'?'block':'none';if(barMode==='crest')crest();else railV1()}
 
 /* ══ session tally and reserves ══ */
-const ST={};
-function stats(){const host=$('stats');host.innerHTML='';const low=state==='low';
- const t=el('div','hk-panel shadow');t.id='tally';
- t.innerHTML=`<div class="two"><div><div class="lbl">Experience / Hour</div><div class="big num">110,800</div></div><div><div class="lbl">Net Profit / Hour</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>
-  <div class="three"><div><span class="lbl">Loot Value</span><b class="num gold" id="s-lv"></b></div><div><span class="lbl">Supply Cost</span><b class="num" id="s-su"></b></div><div><span class="lbl">Slain</span><b class="num" id="s-sl"></b></div></div>`;
- const rep=el('span','cell rep');rep.style.backgroundImage=`url(${HP.rep})`;rep.title='Hunt Report (L)';rep.onclick=()=>report(true);t.appendChild(rep);host.appendChild(t);
- const r=el('div','hk-panel shadow');r.id='resv';r.appendChild(HK.sec('Reserves'));const g=el('div','g');
+let statsMin=false;
+function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin?'min':'';const low=state==='low',pad=HK.A.FC*S+6;
+ const w=HK.window({title:'Hunt Statistics',w:394,h:statsMin?pad*2+56:pad*2+232,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.onclick=()=>{statsMin=!statsMin;stats()};const b=w.body;
+ const t=el('div');t.id='tally';t.innerHTML=`<div class="two"><div><div class="lbl">Experience / Hour</div><div class="big num">110,800</div></div><div><div class="lbl">Net Profit / Hour</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>
+  <div class="three full"><div><span class="lbl">Loot Value</span><b class="num gold" id="s-lv"></b></div><div><span class="lbl">Supply Cost</span><b class="num" id="s-su"></b></div><div><span class="lbl">Slain</span><b class="num" id="s-sl"></b></div></div>`;b.appendChild(t);
+ const r=el('div','full');r.id='resv';r.appendChild(HK.sec('Reserves'));const g=el('div','g');
  const ht=DAY_M-ELAPSED_M,sup=low?12:180;const b1=HK.bar('xp',ht/DAY_M),b2=HK.bar(low?'hp':'job',sup/DAY_M*2.2);
  g.append(el('span',null,'Hunting Time'),b1,el('b','num',dur(ht)),el('span',null,'Supplies'),b2,el('b','num'+(low?' warn':''),low?'12 m':dur(sup)));r.appendChild(g);
  r.appendChild(HK.row('Depletes First',`<span${low?' class="warn"':''}>Maela, Turnip Juice</span>`));r.appendChild(HK.row('On Depletion','Return to Town'));
- const f=el('div','foot');f.append(HK.btn('Hunt Prep'),HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f);host.appendChild(r);tally()}
+ const f=el('div','foot');const rp=HK.btn('Report',{on:()=>report(true)});rp.title='Hunt Report (L)';f.append(rp,HK.btn('Hunt Prep'),HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f);b.appendChild(r);host.appendChild(w.win);tally()}
 function tally(){const pr=Math.round((lootTotal-supUsed)/(ELAPSED_M/60));const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('s-pr',fmt(pr));s('s-lv',fmt(lootTotal)+' gp');s('s-su',fmt(supUsed)+' gp');s('s-sl',fmt(slain))}
 
 /* ══ loot, combat, chat ══ */
@@ -348,8 +342,8 @@ function logc(cls,s,n,v){clog.push([cls,s,n,v]);if(clog.length>30)clog.shift();i
 
 /* ══ navigation dock ══ */
 const NAV=[['inventory','Inventory','I'],['character','Character','C'],['talents','Talents','T'],['party','Party','P'],['bestiary','Bestiary','B'],['map','Map','M']];
-function dock(){const d=$('dock');d.innerHTML='';NAV.forEach(([k,n,key],i)=>{const s=el('div','dk');s.id='dk-'+key;s.style.backgroundImage=`url(${PX.s2[i%3]})`;s.innerHTML=`<img src="${HP.nav[k]}" alt="${n}"><kbd>${key}</kbd><span class="tg hk-panel">${n}</span>`;
-  s.onmouseenter=()=>s.style.backgroundImage=`url(${PX.s2Hover})`;s.onmouseleave=()=>s.style.backgroundImage=`url(${PX.s2[i%3]})`;d.appendChild(s)})}
+function dock(){const d=$('dock');d.innerHTML='';NAV.forEach(([k,n,key],i)=>{const s=el('div','dk');s.id='dk-'+key;s.style.backgroundImage=`url(${PX.s2Eq[i%3]})`;s.innerHTML=`<img src="${HP.nav[k]}" alt="${n}"><kbd>${key}</kbd><span class="tg hk-panel">${n}</span>`;
+  s.onmouseenter=()=>s.style.backgroundImage=`url(${PX.s2Hover})`;s.onmouseleave=()=>s.style.backgroundImage=`url(${PX.s2Eq[i%3]})`;d.appendChild(s)})}
 
 /* ══ true windows: leave, report; the rare notice ══ */
 function leave(on){$('veil').style.display=$('leave').style.display=on?'block':'none';if(!on)return;const host=$('leave');host.innerHTML='';const pad=HK.A.FC*S+6;

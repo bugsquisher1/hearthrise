@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "e8be7946cbf97652",
+ "authored": "f5a39598935a6933",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36709,
+  "bindings": 885,
+  "typed": 36705,
   "files": 361,
   "lever": 330,
-  "notLever": 557,
+  "notLever": 555,
   "unclaimed": 0
  },
  "problems": [],
@@ -1877,7 +1877,7 @@
    "sites": [
     {
      "file": "src/data/hunt-sessions.js",
-     "line": 157,
+     "line": 148,
      "text": "export const DEATH_XP_LOSS = 0.06;",
      "binding": "DEATH_XP_LOSS"
     }
@@ -1943,7 +1943,7 @@
    "sites": [
     {
      "file": "src/data/hunt-sessions.js",
-     "line": 165,
+     "line": 156,
      "text": "export const DEATH_HOURS = 7.5;",
      "binding": "DEATH_HOURS"
     }
@@ -15401,7 +15401,7 @@
    "sites": [
     {
      "file": "src/data/hunt-sessions.js",
-     "line": 192,
+     "line": 183,
      "text": "export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 3600000 });",
      "binding": "STAMINA_MAX_MS"
     }
@@ -18620,14 +18620,6 @@
   {
    "at": "src/core/work-day.js#*",
    "why": "calendar arithmetic of the work day (ms a UTC day, ms a minute, the YYYY-MM-DD fields, a window's days scanned): the hours are the levers (econ.work-day, econ.work-premium)"
-  },
-  {
-   "at": "src/data/hunt-sessions.js#STAMINA_KEEP",
-   "why": "the player's own pick: how much of the day a hunt leaves over (0 to 4 h), never more of it"
-  },
-  {
-   "at": "src/data/hunt-sessions.js#staminaKeepMs",
-   "why": "minutes to ms"
   },
   {
    "at": "src/data/hunt-sessions.js#SESSION_LIMITS",

@@ -8,10 +8,11 @@
 // so the player's own open is what keeps it open across reloads (src/shell/start-open.js). Lines are the account's chat store's, the
 // server's rows (src/social/chat-store.js): read only, never marked read (the window's view does that). Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { text, rows, element, prop, cls } from '../../render/paint.js';
+import { text, rows, element, prop, cls, attr } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { glyphSvg } from '../launcher.js';
 import { linkLabel } from '../../social/chat-lines.js';
+import { gotoKey } from '../goto.js';
 
 /** How many of the newest lines the plate shows. */
 export const PEEK_LINES = 2;
@@ -19,10 +20,13 @@ export const PEEK_LINES = 2;
 /* The tab the window would open on (chat.js patchChat: the player's last, while it shows; else Global). The Combat log is the window's own. */
 const tabOf = (chat, social) => (social.chatTab && social.chatTab !== 'combat' && chat.shows(social.chatTab) ? social.chatTab : 'global');
 
-/** A line as the plate says it: { id, who, body } (a notice has no speaker; an item link reads its label, as the window's). Pure. */
+/** A line as the plate says it: { id, who, body, go } (a notice has no speaker; an item link reads its label, as the window's). `go`: a
+    townsperson's "take me there" ({ words, key }, src/shell/goto.js), drawn as a link of its own, or null. A press on it follows the link, not the
+    plate (playtest loop 19: Tamsin's "Open Meadowbrook Thicket" on the plate opened Chat, and Chat then came back in every town). Pure. */
 export function peekLine(l) {
-  const body = (l.parts || []).map((p) => (p && p.item ? linkLabel(p.item) : p && typeof p.text === 'string' ? p.text : '')).join('');
-  return { id: l.id, who: l.system ? '' : l.name || '', body };
+  const parts = l.parts || [], link = parts.find((p) => p && p.goto && gotoKey(p.goto) && typeof p.text === 'string');
+  const body = parts.filter((p) => p !== link).map((p) => (p && p.item ? linkLabel(p.item) : p && typeof p.text === 'string' ? p.text : '')).join('');
+  return { id: l.id, who: l.system ? '' : l.name || '', body: link ? body.trimEnd() : body, go: link ? { words: link.text, key: gotoKey(link.goto) } : null };
 }
 
 /** The plate's lines for the account's social side: the newest PEEK_LINES of the window's tab, oldest first; [] with no store. Pure. */
@@ -47,8 +51,15 @@ renderChatPeek.patch = function patchChatPeek(el, ctx) {
   cls(b, 'is-empty', !lines.length);
   rows(b.querySelector('.hs-peek-lines'), lines, {
     key: (l) => String(l.id),
-    build: () => element(ctx.doc, '<li class="hs-peek-line"><b></b><span></span></li>'),
-    patch: (li, l) => { text(li.querySelector('b'), l.who ? l.who + ':' : ''); text(li.querySelector('span'), l.body); },
+    build: () => element(ctx.doc, '<li class="hs-peek-line"><b></b><span></span> <span class="hs-goto" role="link"></span></li>'),
+    patch: (li, l) => {
+      text(li.querySelector('b'), l.who ? l.who + ':' : '');
+      text(li.querySelector('span'), l.body);
+      const go = li.querySelector('.hs-goto');
+      text(go, l.go ? l.go.words : '');
+      attr(go, 'data-hs-goto', l.go ? l.go.key : null);
+      prop(go, 'hidden', !l.go);
+    },
   });
 };
 

@@ -11,7 +11,7 @@
 //   NS-2  the first hunt: a card is on screen under the hunt bar
 //   NS-3  the Cellar ends at Level 5: the end card's one gold press is Recruit your party and its words name the Sewer
 //   NS-4  Recruit N heroes: the same press seats every recruit in the first hero's party (the server's seats)
-//   NS-5  back in town: the card is Into the sewer, together and names the Sewer, before Sell junk
+//   NS-5  back in town: the card leads to the Sewer (Tamsin's Rat King task first, playtest loop 4, then Into the sewer, together), before Sell junk
 //   NS-6  Hunts: Recommended names the Sewer and the Sewer is the picked line (card, list and end card name one ground)
 //   NS-7  Enter: four heroes hunt the Sewer on the server, four presses from the end card
 //   NS-8  the browser closed: the four hunts keep running on the server
@@ -72,8 +72,16 @@ try {
 
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
   await page.waitForTimeout(2000);
+  /* THE TALENT ASK (lane talents-two-ways): Level 5 opens it over town. The player takes the auto-pick, which spends the points (so no Talent
+     tip stands ahead of the Sewer) and opens Talents, then closes it. Those presses are the talents' own, not the walk to the Sewer (NS-7). */
+  if (await page.$('[data-hs-act="ta-party"]')) {
+    await page.click('[data-hs-act="ta-party"]');
+    await page.waitForTimeout(4000);
+    for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
+    await page.waitForTimeout(2000);
+  }
   const c5 = await card();
-  step('NS-5 back in town the card is Into the sewer, together', /Into the sewer, together/.test(c5) && /The Sewer/.test(c5), c5);
+  step('NS-5 back in town the card leads to the Sewer: its Rat King task, or Into the sewer, together', (/Into the sewer, together/.test(c5) && /The Sewer/.test(c5)) || /Tamsin will pay you to beat the Rat King/.test(c5), c5);
   await p.shot('town-party');
 
   await press('[data-hs-open="hunts"]');

@@ -76,6 +76,10 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   check('FS-3', s.length === 1 && s[0].who === '' && s[0].body === 'The Hearth burns', 'the player\'s tab, a notice with no speaker (' + JSON.stringify(s) + ')');
   check('FS-3', JSON.stringify(peekLines(social('combat'))) === JSON.stringify(g), 'the Combat log is the window\'s: the plate reads Global');
   check('FS-3', peekLines(null).length === 0, 'no social side: no lines');
+  /* FS-3 GO (playtest loop 19): a townsperson's "take me there" on the plate is a link of its own, so a press on it opens the ground, not Chat */
+  const crier = { id: 'c1', name: 'Tamsin', parts: [{ text: 'Wolves are thick in the Thicket.' }, { text: ' ' }, { text: 'Open Meadowbrook Thicket', goto: { win: 'hunts', find: 'meadowbrook_thicket' } }] };
+  const go = peekLines({ chatTab: null, chat: { lines: () => [crier], shows: () => false } })[0];
+  check('FS-3', go.body === 'Wolves are thick in the Thicket.' && !!go.go && go.go.words === 'Open Meadowbrook Thicket' && /hunts/.test(go.go.key), 'a crier\'s link is its own press (' + JSON.stringify(go) + ')');
   const opened = [];
   const acted = renderChatPeek.act({ wm: { open: (id) => opened.push(id) } }, null, 'peek-open', { type: 'click' });
   check('FS-3', acted === true && opened.join() === 'chat', 'a press opens the window');

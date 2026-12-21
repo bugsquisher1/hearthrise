@@ -7,7 +7,7 @@
 //
 //   JW-ROWS   every job the server can run (src/core/trades.js jobRecipes, the catalogue hr_trade_recipes is generated from) has a row in
 //             src/data/job-whys.js, and no row names a kind no job has
-//   JW-VOICE  each row is one or two plain sentences: no semicolon, em dash or colon, none of the hype words, under 160 characters
+//   JW-VOICE  each row is a Used For term, not a sentence (CLAUDE.md §11): no end stop, semicolon, em dash or colon, none of the hype words, under 48 characters
 //   JW-FACTS  the card's numbers are the server's: the cost per 100 is the quote's fee over the goods it makes, the shop's price and bid
 //             come from the envelope (pricesOf: the store's price a use, the shop's bid), "Used for" names the jobs that take the goods, and the fold folds at the third finished job
 //   JW-NUMS   no row names a count or a duration (a digit, an hour, a minute, a batch's reach): the card computes those (work-why.js)
@@ -71,7 +71,7 @@ function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats =
     if (/[;:—–]/.test(s)) fails.push('JW-VOICE ' + k + ' has a semicolon, colon or dash');
     if (HYPE.test(s)) fails.push('JW-VOICE ' + k + ' uses a hype word: ' + s.match(HYPE)[0]);
     if (NUMS.test(s)) fails.push('JW-NUMS ' + k + ' names a count or duration (' + s.match(NUMS)[0] + '): the card computes those');
-    if (s.length > 160 || (s.match(/[.!?](\s|$)/g) || []).length > 2) fails.push('JW-VOICE ' + k + ' runs long');
+    if (s.length > 48 || /[.!?](\s|$)/.test(s)) fails.push('JW-VOICE ' + k + ' is a sentence, not a term');
   }
   /* JW-FACTS on a planted session */
   const cs = { record: { residue: {} } };
@@ -80,11 +80,11 @@ function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats =
   const meal = { id: 'meal_b0', kind: 'meal', face: 'cooked_shrimp', inputs: { shrimp: 146 }, quote: { ok: true, made: 292, fee: 226 } };
   const fish = { id: 'fish_b0', kind: 'fish', face: 'shrimp', name: 'Catch Shrimp', inputs: {}, quote: { ok: true, made: 100, fee: 0 } };
   const all = [meal, Object.assign({}, meal, { name: 'Cook Shrimp' }), fish];
-  const f = facts(cs, meal, all, 146).join(' | ');
-  if (!/Your cost: 77 gp per 100/.test(f)) fails.push('JW-FACTS the cost per 100 is not the quote\'s fee over its goods: ' + f);
-  if (!/Shop price: 300 gp per 100/.test(f) || !/The shop pays 100 gp per 100/.test(f)) fails.push('JW-FACTS the shop\'s numbers are not the section\'s: ' + f);
-  const g = facts(cs, fish, all, null).join(' | ');
-  if (!/Used for: Cook Shrimp/.test(g) || !/no gold/.test(g)) fails.push('JW-FACTS a raw good does not say what takes it, or its cost: ' + g);
+  const f = facts(cs, meal, all, 146).map((x) => x.join(' ')).join(' | ');
+  if (!/Cost per 100 77 gp/.test(f)) fails.push('JW-FACTS the cost per 100 is not the quote\'s fee over its goods: ' + f);
+  if (!/Shop Price per 100 300 gp/.test(f) || !/Sell Price per 100 100 gp/.test(f) || !/^Used For Hunting Food/.test(f)) fails.push('JW-FACTS the shop\'s numbers are not the section\'s: ' + f);
+  const g = facts(cs, fish, all, null).map((x) => x.join(' ')).join(' | ');
+  if (!/Used In Cook Shrimp/.test(g) || !/Cost per 100 Job Time Only/.test(g)) fails.push('JW-FACTS a raw good does not say what takes it, or its cost: ' + g);
   /* the fold: open until three finished, each finished job counted once */
   let put = null;
   const ses = { record: { residue: {} }, setResidue: (k, v) => { put = v; ses.record.residue[k] = v; } };
@@ -100,6 +100,7 @@ if (process.argv.includes('--selftest')) {
     ['a job with no why', () => check(Object.fromEntries(Object.entries(JOB_WHYS).filter(([k]) => k !== 'meal')))],
     ['a stray why', () => check(Object.assign({}, JOB_WHYS, { nothing: 'A row.' }))],
     ['a semicolon', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food; it is good.' }))],
+    ['a sentence', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food keeps heroes going on a hunt.' }))],
     ['a hype word', () => check(Object.assign({}, JOB_WHYS, { meal: 'Unlock your potential with food.' }))],
     ['a fixed duration in a row', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food keeps you going. A batch covers about an hour of hunting.' }))],
     ['a trade in no category', () => check(JOB_WHYS, jobRecipes(), whyFacts, WORK_CATEGORIES.slice(1))],

@@ -28,8 +28,9 @@
 //             foot): Hunt again can't go, so the next ground is the press over every chore, the summary's foot carrying it as Go to <ground>
 //   work      OUT OF STAMINA, A JOB (Tyler 2026-12-21: "if they come back with zero stamina they can go gather/craft"; playtest loops 8 to 10
 //             quit on a return with nothing to do): a hunt that ended `stamina` while its hero stands idle in town without the stamina for a
-//             hunt (away-party.js rested). Town work uses none, so its press opens Work's Jobs list and, after the chores, it is the gold one:
-//             Hunt again would stop within minutes (under 30 min back), or be refused with none. The away card's own press says the same (away-party.js nextOf `work`)
+//             hunt (away-party.js rested). Town work uses none, so its press opens Work's Jobs list, the first row and the gold press ahead of the
+//             chores: Hunt again would stop within minutes (under 30 min back), or be refused with none. The away card's own press says the same
+//             (away-party.js nextOf `work`)
 //   tower     THE BURNING TOWER'S FIRST CLIMB (session/tower-sections.js towerWaits): from its Level until the hero has cleared a floor, after the chores,
 //             its press opening the Tower's Climb tab. Never for a seat its leader moves, nor a hero with no stamina for it
 //   again     Hunt again, the summary's own press
@@ -153,6 +154,9 @@ export function townSteps(o) {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));
     else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));
   };
+  /* work: out of stamina and idle, a job in town, FIRST and the gold press, ahead of the chores (an outgrown ground's rule, audit 2026-11-19 L2:
+     with Hunt again spent, the chores' gold row lay under the sticky foot; the local world at 1440x900, 2026-12-21: a fourth row is under the fold) */
+  if (o && o.work) out.push({ id: 'work', count: 1, done: false, title: t('summary.job_title'), words: t('summary.job_words'), verb: t('summary.job_go'), icon: null, glyph: 'uiPickaxe', place: { kind: 'job' } });
   /* equip: the plan's picks, ONE delta */
   const plan = o && o.plan;
   const picks = plan && Array.isArray(plan.picks) ? plan.picks : [];
@@ -252,8 +256,6 @@ export function townSteps(o) {
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
-  /* work: out of stamina and idle, a job in town, the press once the chores are done (never beside the climb: that needs stamina) */
-  if (o && o.work) out.push({ id: 'work', count: 1, done: false, title: t('summary.job_title'), words: t('summary.job_words'), verb: t('summary.job_go'), icon: null, glyph: 'uiPickaxe', place: { kind: 'job' } });
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */

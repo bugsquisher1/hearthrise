@@ -25,6 +25,8 @@ body.black #world{display:none}
 .win .frame{position:absolute;inset:0;pointer-events:none;border-style:solid}
 .win .ember{position:absolute;pointer-events:none;background-repeat:repeat-x;mix-blend-mode:screen;filter:brightness(1.9) saturate(1.3);opacity:0}
 .win .ember.flick{animation:flick 7s infinite steps(1)}
+@keyframes flick3{0%,100%{opacity:.85}30%{opacity:1}33%{opacity:.8}36%{opacity:1}60%{opacity:.78}74%{opacity:.95}}
+.win .ember.flick.steady.hot{animation-name:flick3}
 @keyframes flick2{0%,100%{opacity:.55}30%{opacity:.8}33%{opacity:.6}36%{opacity:.85}60%{opacity:.5}74%{opacity:.75}}
 .win .ember.flick.steady{animation-name:flick2;filter:none;mix-blend-mode:normal}
 @keyframes flick{0%{opacity:0}38%{opacity:.5}41%{opacity:.12}44%{opacity:.55}52%{opacity:0}78%{opacity:.35}83%{opacity:0}100%{opacity:0}}
@@ -261,11 +263,15 @@ function sock2(lipL,lipD,wall,floor,vi,glow){const rnd=rng(31+vi*97);return px(2
   const c=4+Math.floor(rnd()*13);r(c,5+Math.floor(rnd()*11),1,1,floor[0]);if(glow)r(3,19,17,1,glow)})}
 function plate2(fr,frT,frB,body,hi,lo,thick,extra){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');const r=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
   r(1,0,10,12,'#050607');r(0,1,12,10,'#050607');r(1,1,10,10,fr);r(2,1,8,1,frT);r(2,10,8,1,thick||frB);r(2,9,8,1,frB);r(2,2,8,7,body);r(2,2,8,1,hi);r(3,2,2,1,body);r(2,8,8,1,lo);r(7,3,2,1,hi);if(extra)extra(r);return c.toDataURL()}
-function settle(fr,FC,lenPx){ // coals settle toward the two lower corners and thin out to nothing across the middle
- const c=document.createElement('canvas');c.width=lenPx;c.height=FC;const x=c.getContext('2d');const rnd=rng(4177);const band=Math.max(3,Math.floor(FC*0.45)),y0=FC-band-Math.floor(FC*0.2);
- const coal=(X,Y,big)=>{x.fillStyle='#8a3a1a';x.fillRect(X,Y,big?3:2,1);x.fillStyle='#c8662e';x.fillRect(X,Y-1,big?2:1,1);if(big){x.fillStyle='#f0a04a';x.fillRect(X+1,Y-1,1,1)}};
- for(const side of [0,1]){let d=1+Math.floor(rnd()*3),gap=2;while(d<lenPx*0.36){const X=side?lenPx-4-d:d;coal(X,y0+1+Math.floor(rnd()*band),rnd()<0.45);gap=gap*(1.35+rnd()*0.5)+rnd()*3;d+=Math.floor(gap)}}
- coal(Math.floor(lenPx*(0.52+rnd()*0.1)),y0+band,false);return c.toDataURL()}
+function settle(fr,FC,lenPx){ // a bed of coals banked into the two lower corners, thinning to single sparks toward the middle
+ const UP=4,c=document.createElement('canvas');c.width=lenPx;c.height=FC+UP;const x=c.getContext('2d');const rnd=rng(4177);const band=Math.max(3,Math.floor(FC*0.45)),base=UP+FC-band-Math.floor(FC*0.2)+5;
+ const R=(col,X,Y,W,H)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
+ const coal=(X,k)=>{const Y=base;
+  if(k===2){R('#2a100a',X-1,Y,12,1);R('#5a2412',X,Y-1,10,1);R('#8a3a1a',X,Y-2,10,1);R('#c8662e',X+1,Y-3,8,1);R('#c8662e',X+2,Y-4,5,1);R('#e08a3e',X+1,Y-2,8,1);R('#f6b45a',X+2,Y-3,5,1);R('#ffd994',X+3,Y-2,3,1);R('#fff0c4',X+4,Y-3,1,1);R('#8a3a1a',X+4,Y-5,2,1);R('#5a2412',X+6,Y-2,1,1)}
+  else if(k===1){R('#2a100a',X-1,Y,8,1);R('#8a3a1a',X,Y-1,6,1);R('#c8662e',X,Y-2,6,1);R('#e08a3e',X+1,Y-3,4,1);R('#f6b45a',X+1,Y-2,4,1);R('#ffd994',X+2,Y-2,2,1)}
+  else{R('#5a2412',X,Y,3,1);R('#c8662e',X,Y-1,3,1);R('#f6b45a',X+1,Y-1,1,1)}};
+ for(const side of [0,1]){let d=2,gap=3,n=0;while(d<lenPx*0.40){const k=n<2?2:n<5?1:(rnd()<0.35?1:0);const w=k===2?10:k===1?6:3;const X=side?lenPx-w-d:d;coal(X,k);n++;gap=gap*(1.5+rnd()*0.45)+rnd()*2;d+=w+Math.floor(gap)}}
+ return c.toDataURL()}
 async function buildPX2(){
  PX.s2=[0,1,2].map(i=>sock2('#3d434b','#171a1e','#2a2f36',['#0b0d10','#11141a','#171b21'],i));
  PX.s2Empty=[0,1,2].map(i=>sock2('#2a2e34','#111316','#1b1e23',['#08090b','#0c0e11','#0f1114'],i));
@@ -325,7 +331,7 @@ function render(){
  win.appendChild(fr);
  // embers: A even row flickers as one; B/C the art's own irregular coals with a slow flicker
  const em=el('div','ember flick');em.style.left=A.FC*S+'px';em.style.right=A.FC*S+'px';em.style.bottom='0';em.style.height=A.FC*S+'px';
- if(v==='A'){em.style.backgroundImage=`url(${A.ember})`;em.style.backgroundSize=`auto ${A.FC*S}px`}else{const len=Math.ceil((W-2*A.FC*S)/S);em.style.backgroundImage=`url(${P2?settle(A.fr,A.FC,len):scatter(A.fr,A.FC,len,v==='C'?11:5)})`;em.style.backgroundSize=`${len*S}px ${A.FC*S}px`;em.style.backgroundRepeat='no-repeat';em.classList.add('steady')}if(v==='C')em.style.animationDuration='11s';win.appendChild(em);
+ if(v==='A'){em.style.backgroundImage=`url(${A.ember})`;em.style.backgroundSize=`auto ${A.FC*S}px`}else{const len=Math.ceil((W-2*A.FC*S)/S);em.style.backgroundImage=`url(${P2?settle(A.fr,A.FC,len):scatter(A.fr,A.FC,len,v==='C'?11:5)})`;em.style.backgroundSize=`${len*S}px ${A.FC*S}px`;em.style.backgroundRepeat='no-repeat';em.classList.add('steady')}if(v==='C')em.style.animationDuration='11s';if(P2){em.classList.add('hot');em.style.height=(A.FC+4)*S+'px';em.style.backgroundSize=`${Math.ceil((W-2*A.FC*S)/S)*S}px ${(A.FC+4)*S}px`;em.style.zIndex=3}win.appendChild(em);
  // title plate
  const pl=el('div','plate');pl.textContent='Inventory';pl.style.height=A.ph*S+'px';pl.style.top=(v==='C'? -Math.round(A.ph*S*0.35) : -Math.round(A.ph*S/2))+'px';
  pl.style.borderWidth=`0 ${A.TC*S}px`;pl.style.borderImage=`url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*S}px stretch`;pl.style.padding='0 10px';win.appendChild(pl);

@@ -140,7 +140,7 @@ export const HUNT_TUTORIAL = {
   'Leave the hunt, then load arrows from the bag.': 'Opuść polowanie, potem załaduj strzały z torby.',
   'Your hero fights by itself. Watch, or close the game and it keeps hunting.': 'Twój bohater walczy sam. Patrz albo zamknij grę, a on będzie polował dalej.',
   'A slot waits while it cools down, mana is short, or its rule isn\'t met. Press a slot to read why.': 'Miejsce czeka, gdy się odnawia, brakuje many albo jego zasada nie jest spełniona. Kliknij miejsce, aby przeczytać powód.',
-  'Target sets which monster the hero hits first. Follow hits whatever the tank is fighting.': 'Cel ustala, którego potwora bohater atakuje najpierw. „Podążaj” atakuje cel, z którym walczy tank.',
+  'Target sets which monster the hero hits first. Follow hits whatever the tank is fighting.': 'Ustawienie Cel decyduje, którego potwora bohater atakuje najpierw. Przy „Podążaj” bohater atakuje cel tanka.',
   'It shows XP, gold and supplies per hour for free. Premium adds Training, Taken, Dealt and Party.': 'Pokazuje XP, złoto i zapasy na godzinę za darmo. Premium dodaje Trening, Otrzymane, Zadane i Drużynę.',
   'Open Work, go to Jobs and start Cook Shrimp. Cooked food saves gold.': 'Otwórz Pracę, kliknij Prace i wybierz Ugotuj Krewetki. Własne jedzenie oszczędza złoto.',
   'Press Start on Cook Shrimp.': 'Kliknij Start przy pracy Ugotuj Krewetki.',
@@ -200,7 +200,7 @@ export const HUNT_TUTORIAL = {
   'Distance sets how far a hero stands from its target. Keep ranged heroes back.': 'Dystans ustala, jak daleko od celu stoi bohater. Strzelców i magów trzymaj z tyłu.',
   'A hunt goes deeper over time. Deeper monsters are tougher and give more XP and loot.': 'Polowanie z czasem schodzi głębiej. Głębiej potwory są silniejsze i dają więcej XP i łupów.',
   'Hunt here until Level #, then recruit a party or continue alone.': 'To polowanie kończy się na Poziomie #. Potem zrekrutuj drużynę albo ruszaj solo.',
-  'Open Work, go to Jobs and start Mine Rune Essence to make runes.': 'Otwórz okno Pracy, przejdź do zakładki Prace i uruchom Wydobądź Esencję Runiczną, aby wytwarzać runy.',
+  'Open Work, go to Jobs and start Mine Rune Essence to make runes.': 'Otwórz okno Praca, przejdź do zakładki Prace i rozpocznij zadanie „Wydobądź Esencję Runiczną”, aby wytwarzać runy.',
   'Keep hunting until Level #. Tamsin pays in town.': 'Poluj dalej. To polowanie kończy się na Poziomie #, a Tamsin płaci w mieście.',
   'Press Leave hunt on one hero. The rest hunt on.': 'Kliknij Opuść polowanie u jednego bohatera. Reszta poluje dalej.',
 };

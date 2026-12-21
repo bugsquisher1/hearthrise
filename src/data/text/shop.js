@@ -226,7 +226,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_qty_max: 'Max: {have}',
   offer_not_tradeable: 'Can\'t be traded to players',
   offer_press: 'Offer {qty} at {each} each',
-  offer_terms: 'Fee: {fee} gold, not refunded if the offer is declined. The Weighhouse takes {cut}% on acceptance. Only the recipient sees the offer. Unaccepted items return to Storage after {days} days.',
+  offer_terms: 'Offer Fee: {fee} gold (non-refundable). Weighhouse Cut: {cut}% on acceptance. Visibility: Recipient only. Expiry: {days} days, then items return to Storage.',
   offer_take_short: 'Need {need} gold',
   offer_sent: 'Offered {qty} {item} to {name}',
   offer_taken: 'Took {qty} {item} from {name}',

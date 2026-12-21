@@ -156,7 +156,7 @@ export const COACH = {
   sewer_role_healer: '{name} leczy',
   sewer_target_title: 'Cel',
   sewer_target: 'Bohater atakuje cel, z którym walczy {tank}. Można to zmienić w ustawieniu Cel.',
-  sewer_target_any: 'Cel ustala, którego potwora bohater atakuje najpierw. „Podążaj” atakuje cel tanka.',
+  sewer_target_any: 'Ustawienie Cel decyduje, którego potwora bohater atakuje najpierw. Przy „Podążaj” bohater atakuje cel tanka.',
   sewer_distance_title: 'Dystans',
   sewer_distance: 'Dystans ustala, jak daleko od celu stoi bohater. Strzelców i magów trzymaj z tyłu.',
   sewer_bar_title: 'Pasek akcji',

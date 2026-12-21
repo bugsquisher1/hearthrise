@@ -474,7 +474,7 @@
    here. A column beside the form behind a steel rule, under a Forged Steel section head (.hs-sub). */
 .hero-how { flex: 1; min-width: 14rem; border-left: 2px solid var(--steel-sep); padding-left: 16px; max-height: calc(100vh - 230px); overflow-y: auto; }
 .hero-how-title { margin: 0 0 6px; }
-.hero-how-lead { margin: 0 0 8px; max-width: 22rem; line-height: 1.4; }
+.hero-how-lead { margin: 0 0 8px; line-height: 1.4; }
 /* THE WAYS TO FIGHT (hero-create.js pickCardsHtml): one press each, none lit for a first hero. A picked way is the gold edge, as a
    pressed tool is; the mark, the honest tag and the cost line are each their own line in their own ink. */
 /* two columns on a desktop, so the six ways and Enter town fit a laptop's 1366x768 with no scroll (client-boot B-9); one on a phone (below) */

@@ -90,7 +90,7 @@ body.fix{overflow:auto}
 .side .rw{display:flex;align-items:flex-end}
 .side .rl{height:34px;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .side.r .rl{justify-content:space-between;align-self:stretch}
-.side .rl .gap{width:5px}
+.side .rl .gap{width:5px}.side .rl .grp{display:flex;gap:7px;align-items:center}
 .stp{display:flex;align-items:center;gap:4px}.stp b{min-width:14px;text-align:center;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
 .bay{position:relative;display:flex;gap:4px;align-self:flex-end;margin-bottom:16px;padding:6px 7px 6px;}
 .bay.v{flex-direction:column}
@@ -163,8 +163,9 @@ body.fix{overflow:auto}
 .side .stm{display:flex;align-items:center;gap:6px;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
 .side .stm i{width:14px;height:14px;background-size:100% 100%;image-rendering:pixelated}
 .side.r .rl{justify-content:space-between}
-#medal .tog{position:absolute;left:76px;bottom:-6px;z-index:2}
-#medal .tog.b{left:102px}
+#medal .keep{position:absolute;left:64px;bottom:-6px;width:72px;height:28px;background-size:100% 100%;image-rendering:pixelated;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+#medal .tog{position:absolute;left:6px;top:4px}
+#medal .tog.b{left:44px}
 #medal .vv{position:absolute;bottom:5px;display:flex;align-items:center;gap:6px;font:700 15px/18px 'Alegreya Sans',sans-serif;color:#efe6cf;white-space:nowrap;text-shadow:0 1px 0 #000;pointer-events:none}
 #medal .vv i{width:8px;height:8px;box-shadow:0 0 0 2px #050607;flex:none}
 #medal .vv.hp{right:162px}#medal .vv.hp i{background:linear-gradient(#c0452f 0 2px,#9a2f20 2px)}
@@ -425,6 +426,8 @@ function buildHud(){const {k,b,B,d,s,S,t,r:rd,R:Rd,p,P,q,l,L,e,g,u}=PAL;
   charm:gl(c=>{c(7,1,2,4);c(7,5,2,8);c(5,7,6,4);c(6,6,4,6)})};
  /* dock socket and six navigation icons, 20 art pixels each */
  const ds=(a,b2)=>px(26,26,r=>{r(0,0,26,26,k);r(1,1,24,24,'#5e4a2c');r(1,1,24,1,a);r(1,1,1,24,b2);r(1,24,24,1,'#3a2e1c');r(24,1,1,24,'#4a3b24');r(2,2,22,22,k);r(3,3,20,20,'#14171a');r(3,3,20,2,'#0a0b0d');r(3,3,1,20,'#0d0e10');r(3,22,20,1,'#22262b')});
+ /* keeper plate: a bronze tab bolted to the medallion's lower rim that holds the two bar controls */
+ HP.keeper=px(36,14,r=>{const K='#050607';r(1,0,34,14,K);r(0,1,36,12,K);r(1,1,34,12,'#8f7445');r(2,1,32,1,'#e6c986');r(1,2,1,10,'#b59658');r(34,2,1,10,'#6b5632');r(2,12,32,1,'#4a3b24');r(2,2,32,10,'#2a2f36');r(2,2,32,1,'#3d434b');r(3,2,11,10,K);r(4,3,9,8,'#0b0d10');r(22,2,11,10,K);r(23,3,9,8,'#0b0d10');r(17,4,2,2,'#e6c986');r(17,8,2,2,'#6b5632');r(17,5,1,1,'#b59658');r(17,9,1,1,'#4a3b24')});
  HP.ds=ds('#b59658','#8f7445');HP.dsH=ds('#ffe2a6','#e6c986');
  /* an ember seam: a narrow crack in the forged plate, lit from the coals below */
  HP.seam=H=>px(6,H,r=>{const K='#050607',Wl='#1d2024',Ed='#3a4048',Hi='#4b535d';let x=2;const g=['#74211a','#8a3a1a','#b24e1e','#e08a3e','#ffd994'];
@@ -498,8 +501,10 @@ function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,PI=
    const top=14-heap(X),d=dy-top;
    if(d>=0){const Lt=lit(X+20);col=d<1?(Lt?((X+frame)%3===0?'#ffd994':'#f6b45a'):'#4d3a33'):d<2?(Lt?'#e08a3e':'#33231f'):d<3?(Lt?'#b24e1e':'#261816'):d<4?'#7c2c14':'#3a160c'}
    else if(d>=-3&&Math.abs(X)<=9){const up=X<0?(-d-1+((X+9)>>3)):(-d-1+((9-X)>>3));col=up>=2?'#9a6c3c':up>=1?'#6e4a2a':'#4a3120';if(Math.abs(X)===9)col='#cdbf9a';if((X+frame)%5===0&&d>=-1)col='#e08a3e'}
-   else{for(const [fx,fh] of [[-8,4],[-4,6],[0,9],[4,6],[8,4]]){const h=fh+((frame+fx)%2?1:0),up=top-3-dy,off=(Math.floor(up)%3===2&&frame%2)?1:0,wd=up<h*.45?3:up<h*.8?2:1;
-     if(up>=0&&up<=h&&X>=fx+off-(wd>>1)&&X<fx+off-(wd>>1)+wd)col=up<h*.3?'#ffe9b8':up<h*.65?'#f6a244':'#d2601f'}}}
+   else{ // the hearth fire: one broad flame with a leaning tongue, two smaller ones at its sides, a white-hot core low down, red-edged tips. frame sways and flickers it
+    const up=top-3-dy;for(const [fx,fh,fw,ph] of [[-7,7,4,1],[7,6,4,2],[0,13,7,0]]){const h=fh+(((frame+ph)%3)===0?1:0),sw=((frame+ph)%4<2?1:-1)*(up>h*.55?1:0)*(fx===0?1:0)+(fx>0?-1:fx<0?1:0)*(up>h*.6?1:0);
+     if(up<0||up>h)continue;const t=up/h,half=Math.max(0,(fw/2)*Math.pow(1-t,.75)+(t>.85?0:.5)),cx=fx+sw,d=Math.abs(X-cx);if(d>half)continue;
+     col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244';if(t<.08&&d>half*.5)col='#e08a3e'}}}
   x.fillStyle=col;x.fillRect(pX,py,1,1)}}
 
 /* ══ party ══ */
@@ -574,15 +579,15 @@ function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={
  /* combat controls, one group: target, fighting style, chase or distance. Each opens its options. */
  const cb=pb(chase?'Chase':'Distance '+dist,'Chase or Keep Distance',b=>{const sp=el('div','stp','<span class="lbl">Distance</span>'),v=el('b','num',dist),mk=(im,dl)=>{const c=el('span','cell');c.style.backgroundImage=`url(${im})`;c.onclick=()=>{dist=Math.max(1,Math.min(8,dist+dl));chase=false;v.textContent=dist;b.textContent='Distance '+dist;POP.querySelectorAll('.o').forEach((o,i)=>o.classList.toggle('on',i===1))};return c};sp.append(mk(HP.minus,-1),v,mk(HP.plus,1));
   pop(b,'Movement',[{t:'Chase',on:chase},{t:'Keep Distance',on:!chase}],i=>{chase=i===0;again()},sp)});
- const railL=[pb(TARGETS[tgt],'Target',b=>pop(b,'Target',TARGETS.map((t,i)=>({t,on:i===tgt})),i=>{tgt=i;again()})),pb(STYLES[sty],'Fighting Style',b=>pop(b,'Fighting Style',STYLES.map((t,i)=>({t,on:i===sty})),i=>{sty=i;again()})),cb];
- const hide=el('span','cell');hide.style.backgroundImage=`url(${HP.down})`;hide.title='Hide Combat Controls';hide.onclick=()=>setCtl(false);const railR=[pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()})),hide];
+ const railL=[pb(TARGETS[tgt],'Target',b=>pop(b,'Target',TARGETS.map((t,i)=>({t,on:i===tgt})),i=>{tgt=i;again()})),pb(STYLES[sty],'Fighting Style',b=>pop(b,'Fighting Style',STYLES.map((t,i)=>({t,on:i===sty})),i=>{sty=i;again()}))];
+ const hide=el('span','cell');hide.style.backgroundImage=`url(${HP.down})`;hide.title='Hide Combat Controls';hide.onclick=()=>setCtl(false);const grp=el('span','grp');grp.append(pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()})),cb);const railR=[grp,hide];
  const post=()=>{if(divider!=='sword'&&divider!=='seam')return '';const sm=divider==='seam';const d=el('div','post'+(sm?' seam':''));const Hh=(rows2?51:27)+(sm?4:0);d.style.backgroundImage=`url(${HP[divider](Hh)})`;d.style.backgroundSize=`${sm?12:20}px ${Hh*2}px`;if(sm)d.style.marginBottom='-8px';return d};
  w.body.append(side('l',railL,[sups(['food','drink']),post(),wing('l',0)].filter(Boolean)),side('r',railR,[wing('r',5),post(),sups(['ammo','charm'])].filter(Boolean)));w.win.classList.toggle('rim',divider==='rim');w.win.classList.toggle('nopost',divider!=='sword'&&divider!=='seam');
  const m=el('div');m.id='medal';const cv=el('canvas');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);const xp=el('div','xp num');CR.xp=xp;
  const n2=h.bar.length>10?h.bar.length-10:0,tog=el('span','cell tog');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Second Row':'Second Row'+(n2?' \u00b7 '+n2+' Active':'');tog.onclick=()=>setRows(!rows2);
  const tg2=el('span','cell tog b');tg2.style.backgroundImage=`url(${HP.ctl})`;tg2.title=ctl?'Hide Combat Controls':'Combat Controls';tg2.onclick=()=>setCtl(!ctl);
  const hv=el('div','vv hp num','<span></span><i></i>'),mv=el('div','vv mp num','<i></i><span></span>');CR.hp=hv.firstChild;CR.mp=mv.lastChild;
- m.append(cv,el('div','glow'),lv,xp,hv,mv,tog,tg2);CR.cv=cv;CR.key='';
+ const keep=el('div','keep');keep.style.backgroundImage=`url(${HP.keeper})`;keep.append(tog,tg2);m.append(cv,el('div','glow'),lv,xp,hv,mv,keep);CR.cv=cv;CR.key='';
  HK.hover(cv,()=>HK.tipHtml({name:h.n,sub:'Level '+h.lv+' '+h.role},HK.tr('Health',vit(h.hp))+HK.tr('Mana',vit(h.mp))+HK.tr('Stamina',span(h.stam))+HK.rule+HK.tr('XP',Math.floor(h.xp)+'%')+HK.tr('Next Level',span(h.eta),'sub')));
  w.win.appendChild(m);host.appendChild(w.win)}
 function setCtl(v){ctl=v;sync('data-k',v?'1':'0');crest();live(true)}

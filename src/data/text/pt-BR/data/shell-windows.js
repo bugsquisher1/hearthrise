@@ -30,8 +30,8 @@ export const SHELL_WINDOWS = {
   'Hero Limit Reached': 'Limite de heróis atingido',
   'Inspect': 'Inspecionar',
   'Settings': 'Ajustes',
+  'Bestiary': 'Bestiário',
   'Share Plan': 'Compartilhar plano',
-  'Monster facts': 'Ficha do monstro',
   'Report Player': 'Denunciar jogador',
   'Account': 'Conta',
 };

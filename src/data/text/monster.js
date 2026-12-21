@@ -9,7 +9,7 @@
 
 export const MONSTER_TEXT = Object.freeze({
   /* A page with nothing picked. */
-  none: 'Pick a monster on any hunt\'s page to read about it.',
+  none: 'No Creature Selected',
   open_hunts: 'Open Hunts',
 
   /* Under the name. */
@@ -17,7 +17,7 @@ export const MONSTER_TEXT = Object.freeze({
   kind_boss: '{family} boss, Level {level}',
 
   /* Where it lives. */
-  h_homes: 'Where it lives',
+  h_homes: 'Habitat',
   home: 'Levels {lo}–{hi}, {how}',
   how_common: 'common',
   how_uncommon: 'uncommon',
@@ -28,21 +28,21 @@ export const MONSTER_TEXT = Object.freeze({
   /* In a fight. Each stat is the game's own label and its value, nothing more (Tyler 2026-11-11: "it should just say Max Hit";
      the labels are the approved wiki mock's). A line that explains how the game works
      instead of stating a fact about this monster is cut (Tyler 2026-11-11, on "shared by the heroes who were there"). */
-  h_fight: 'In a fight',
+  h_fight: 'Combat',
   hp: 'Health',
   max_hit: 'Max Hit',
   swing: 'Attack Speed',
   swing_value: '{secs} s',
   deals: 'Damage Type',
-  weak: 'Weak to',
+  weak: 'Weakness',
   weak_sword: 'Swords: +{pct}% damage, +{acc}% accuracy',
   weak_hammer: 'Hammers: +{pct}% damage, +{acc}% accuracy',
   weak_ranged: 'Bows and crossbows: +{pct}% damage, +{acc}% accuracy',
   weak_magic: 'Magic: +{pct}% damage, +{acc}% accuracy',
-  takes: 'Elements',
-  takes_all: 'Full damage from every element',
-  el_less: '{pct}% less from {element}',
-  el_more: '{pct}% more from {element}',
+  takes: 'Elemental Damage Taken',
+  takes_all: '100% from All Elements',
+  el_less: '{element} −{pct}%',
+  el_more: '{element} +{pct}%',
   el_ember: 'Fire',
   el_frost: 'Ice',
   el_poison: 'Poison',
@@ -50,15 +50,15 @@ export const MONSTER_TEXT = Object.freeze({
 
 
   /* A kill. */
-  h_kill: 'What a kill gives',
+  h_kill: 'Rewards',
   xp: 'Level XP',
   gold: 'Gold',
-  gold_value: '{lo} to {hi} gp',
+  gold_value: '{lo}–{hi} gp',
   gold_one: '{lo} gp',
 
   /* Its drops. */
-  h_drops: 'Drops',
-  per_kill: 'Chance per kill',
+  h_drops: 'Loot',
+  per_kill: 'Drop Chance',
   no_drops: 'No drops',
   band_common: 'Common',
   band_uncommon: 'Uncommon',
@@ -67,4 +67,9 @@ export const MONSTER_TEXT = Object.freeze({
   band_key: 'Key',
   band_trophy: 'Trophy',
   band_always: 'Always',
+  ix_head: 'Bestiary',
+  ix_slain: 'Slain {slain} / {total}',
+  ix_band: 'Level {lo}–{hi}',
+  ix_level: 'Lv {level}',
+  ix_boss: 'Lv {level} Boss',
 });

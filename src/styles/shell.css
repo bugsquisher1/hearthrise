@@ -834,4 +834,134 @@
 @keyframes hs-sending { 50% { outline-color: var(--gold-3); } }
 @media (prefers-reduced-motion: reduce) { .is-sending { animation: none; } }
 
+/* ══ IRON · foundation: ONE BUTTON SYSTEM under ?ui=iron (src/render/ui-skin.js). Every window's presses, from one place (tests/button-system.mjs):
+   .hh-tool is the iron press, .hh-tool.is-link the underlined link, .hw-primary the window's one gold press (the decision being made). Drawn by
+   assets/ui/iron/btn-*.png. A lane never paints a press in its own block; it picks one of these classes. ══ */
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link) {
+  font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; min-height: 0;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
+  padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); }
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):disabled { opacity: 1; border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); box-shadow: none; }
+:root[data-ui="iron"] .hs-win .hh-tool.is-link { color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
+:root[data-ui="iron"] .hs-win .hw-primary {
+  font: 700 var(--t-lead)/1 var(--f-ui); letter-spacing: .01em; color: var(--m-void); background: none; text-transform: none;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  padding: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) calc(3 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); min-height: 0; }
+:root[data-ui="iron"] .hs-win .hw-primary:hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hs-win .hw-primary:active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-down.png'); color: var(--m-ink); box-shadow: none; transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] .hs-win .hw-primary:disabled { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); box-shadow: none; }
+/* the window's one gold press: Equip upgrades stands beside the picked stack's own press only while no stack is picked */
+:root[data-ui="iron"] .hw-inv:has(.hw-pick.is-on .hw-primary.is-on) .hw-upgrade .hw-primary {
+  color: var(--m-bone-1); border-width: calc(3 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .hs-win .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bronze-3); box-shadow: none; }
+:root[data-ui="iron"] .hs-win .hh-tool.is-primary { border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-void); }
+:root[data-ui="iron"] .hs-win .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; }
+
+/* presses a lane drew for its own window (Work on parchment, the Weighhouse, the Book, Heroes): kept here, the one file that paints a press */
+:root[data-ui="iron"] .hw-mk-refresh { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-mk .hw-primary { font: 700 var(--t-lead)/1 var(--f-ui); color: var(--m-void); background: none; border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); box-shadow: none; }
+:root[data-ui="iron"] .hw-mk .hw-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hw-mk .hw-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-mk .hh-tool:not(.hw-mk-refresh) { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .mf-book .mf-home a, :root[data-ui="iron"] .mf-book .mf-home button, :root[data-ui="iron"] .mf-book .mf-drop-use :is(a, button) { color: var(--m-ink); text-decoration-color: var(--m-bronze-1); }
+:root[data-ui="iron"] .hw-char-show:disabled { background: none; border-color: transparent; box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3); opacity: 1; }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool { font: 700 var(--t-lead)/1 var(--f-ui); color: var(--m-bone-1); background: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool[data-hs-act="tjob-collect"]:not([disabled]) { border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; color: var(--m-void); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote a, :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote button { color: var(--m-ink); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary { min-width: 0; font: 700 var(--t-lead)/1 var(--f-ui); color: var(--m-void); background: none;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-fetch { color: var(--m-ink); }
+
 /* ══ IRON · hud — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
+/* THE TOP BAR UNDER THE SWITCH (Hearth Ironwork; prototype docs/design/ui-overhaul/P/ .sh-menu, .sh-purse). The band keeps its 54 px (the World
+   under it stays a whole number of px, app.css .char-strip) and wears charcoal over its steel rule; the hero tabs are nameplates; the menu is a
+   labelled row (glyph over its name, the key in a cut chip at the glyph's corner on hover and focus) ending in the purse. */
+:root[data-ui="iron"] .char-strip { background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
+  border-image: url('../../assets/ui/iron/steel-plate.png') 5 / 0 0 var(--art-3) 0 repeat; font-family: var(--f-ui); }
+:root[data-ui="iron"] .char-tab { color: var(--m-stone-4); }
+:root[data-ui="iron"] .char-tab:hover { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .char-tab.is-shown { color: var(--m-bone-1); background: var(--m-raised); border-bottom-color: var(--m-bronze-2); }
+:root[data-ui="iron"] .char-tab-name { font: 700 var(--t-body)/1.15 var(--f-ui); }
+:root[data-ui="iron"] .char-tab-doing { font: 500 var(--t-small)/1.15 var(--f-ui); font-size-adjust: none; color: var(--m-stone-4); }
+:root[data-ui="iron"] .char-tab.is-shown .char-roleglyph { color: var(--m-bone-1); }
+:root[data-ui="iron"] .char-bar { background: var(--m-void); }
+:root[data-ui="iron"] .char-bar.is-hp > i { background: var(--m-blood-1); }
+:root[data-ui="iron"] .char-bar.is-mana > i { background: var(--m-frost-0); }
+:root[data-ui="iron"] .char-bar.is-stamina > i { background: var(--m-leaf-5); }
+:root[data-ui="iron"] .char-place { border-left: 0; box-shadow: inset var(--m-ap) 0 0 var(--m-void), inset calc(2 * var(--m-ap)) 0 0 var(--m-iron-1); }
+:root[data-ui="iron"] .char-place .world-title { font: 700 var(--t-h2)/1 var(--f-display); letter-spacing: .04em; color: var(--m-bone-1); }
+:root[data-ui="iron"] .char-tool { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .char-tool:hover { color: var(--m-bone-1); }
+:root[data-ui="iron"] .char-tool.is-recruit { color: var(--m-bone-1); box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-torch-0); }
+/* the menu */
+:root[data-ui="iron"] .hs-launchers { background: none; border-left: 0; padding-left: calc(2 * var(--m-ap)); gap: 0;
+  box-shadow: inset var(--m-ap) 0 0 var(--m-void), inset calc(2 * var(--m-ap)) 0 0 var(--m-iron-1); }
+:root[data-ui="iron"] .hs-launch { color: var(--m-stone-4); }
+:root[data-ui="iron"] .hs-launch:has(> .hs-launch-word) { min-width: calc(24 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); gap: var(--m-ap); }
+:root[data-ui="iron"] .hs-launch .hs-glyph { width: calc(12 * var(--m-ap)); height: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-launch-word { font: 700 var(--t-small)/1 var(--f-ui); letter-spacing: .01em; }
+:root[data-ui="iron"] .hs-launch:is(:hover, :focus-visible) { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .hs-launch.is-open,
+:root[data-ui="iron"] .hs-launch.is-group[aria-expanded="true"] { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .hs-launch.is-open::after { left: 0; right: 0; height: calc(2 * var(--m-ap)); background: var(--m-bronze-2); }
+:root[data-ui="iron"] .hs-launch-count { background: var(--m-torch-0); color: var(--m-void); font: 700 var(--t-small) var(--f-ui); line-height: 18px; height: 18px; min-width: 18px; box-shadow: 0 0 0 var(--m-ap) var(--m-void); }
+:root[data-ui="iron"] .hs-launch:has(> .hs-launch-word)::before { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: var(--m-void); border: 0;
+  padding: var(--m-ap) calc(2 * var(--m-ap)); box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); }
+:root[data-ui="iron"] .hs-launch-menu { background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
+  border: calc(5 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(5 * var(--m-ap)) repeat; }
+:root[data-ui="iron"] .hs-launch-menu-h { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
+:root[data-ui="iron"] .hs-launch-item { font: 500 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hs-launch-item:is(:hover, :focus-visible) { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .hs-launch-item.is-open { color: var(--m-bone-1); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
+:root[data-ui="iron"] .hs-launch-key { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
+/* the purse: the account's gold, a coin and the number, cut from the menu by a groove (prototype .sh-purse) */
+:root[data-ui="iron"] .hs-purse { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); margin-left: calc(2 * var(--m-ap)); padding: 0 calc(4 * var(--m-ap)) 0 calc(5 * var(--m-ap));
+  box-shadow: inset var(--m-ap) 0 0 var(--m-void), inset calc(2 * var(--m-ap)) 0 0 var(--m-iron-1); white-space: nowrap; }
+:root[data-ui="iron"] .hs-purse > b { font: 700 var(--t-h2)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--m-bone-1); }
+:root[data-ui="iron"] .hs-coin { width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); flex: none; background: var(--m-gold);
+  box-shadow: inset calc(-1 * var(--m-ap)) calc(-1 * var(--m-ap)) 0 var(--m-bronze-2), 0 0 0 var(--m-ap) var(--m-void); }
+:root[data-ui="iron"] .char-place .world-scene { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border-radius: 0;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; box-shadow: 0 var(--m-ap) 0 var(--m-void); }
+:root[data-ui="iron"] .char-place .world-scene:hover { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
+:root[data-ui="iron"] .char-place .world-scene[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; color: var(--m-bone-1); }
+/* the small HUD plates: Chat's last lines, who is online, the Tally: the same bolted plate, the reading face */
+:root[data-ui="iron"] :is(.hs-peek, .hs-online, .hs-tally) { position: relative; isolation: isolate; background: none; color: var(--m-bone-0); font: 500 var(--t-small)/1.3 var(--f-ui); text-shadow: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(3 * var(--m-ap)) repeat; }
+:root[data-ui="iron"] :is(.hs-peek, .hs-online, .hs-tally)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body); opacity: var(--panel-alpha, 1); }
+:root[data-ui="iron"] .hs-peek:hover { color: var(--m-bone-1); }
+:root[data-ui="iron"] .hs-online-dot { border-radius: 0; background: var(--m-leaf-5); box-shadow: 0 0 0 var(--m-ap) var(--m-void); }
+:root[data-ui="iron"] .hs-online-by { background: var(--m-void); }
+:root[data-ui="iron"] .hs-tally-open { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hs-tally-sum { font-size: var(--t-small); color: var(--m-bone-1); }
+:root[data-ui="iron"] .hs-tally-open > b { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
+:root[data-ui="iron"] .hs-tally-go { color: var(--m-bone-1); text-decoration-color: var(--m-bronze-2); }
+/* the HUD's presses (button-system BS-1: a press is painted in this sheet): the panels' tools, the banner's three presses, the fight panel's */
+:root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg) { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); border-bottom-color: transparent; }
+:root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg):hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg)[aria-pressed="true"] { color: var(--m-bone-1); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-2); }
+:root[data-ui="iron"] .ht-tools > .hh-tool { min-height: 0; font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
+  padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)) calc(2 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); }
+:root[data-ui="iron"] .ht-tools > .hh-tool:hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; }
+:root[data-ui="iron"] .ht-tools > .hh-tool:active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] .ht-tools > .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bone-1); box-shadow: none; }
+:root[data-ui="iron"] .ht-tools > .hh-tool:disabled { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); opacity: 1; }
+:root[data-ui="iron"] .ht-tools > .hh-tool[hidden] { display: none; }
+:root[data-ui="iron"] .hb-plaque .hh-tool { color: var(--m-stone-4); }
+:root[data-ui="iron"] .hb-plaque .hh-tool:hover:not(:disabled), :root[data-ui="iron"] .hb-plaque.is-open .hb-more { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .hb-plaque .hh-seg { font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--m-stone-4); background: none; border-bottom: 0; box-shadow: none; }
+:root[data-ui="iron"] .hb-plaque .hh-seg:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
+:root[data-ui="iron"] .hb-plaque .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
+  box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
+
+/* ══ IRON · hunts-party — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
+/* its presses (Invite, Leave, Sort, Save...) are the foundation's iron press above; nothing to paint here. */

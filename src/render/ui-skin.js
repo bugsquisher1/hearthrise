@@ -39,8 +39,9 @@ export function mountUiSkin(win) {
   const { skin, store: keep } = pickUiSkin(win.location && win.location.search, store ? store.get(UI_SKIN_KEY) : null);
   if (store && keep === '') store.remove(UI_SKIN_KEY);
   else if (store && keep) store.set(UI_SKIN_KEY, keep);
-  const root = win.document.documentElement;
-  if (skin) root.setAttribute('data-ui', skin); else root.removeAttribute('data-ui');
+  for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
+    if (el) { if (skin) el.setAttribute('data-ui', skin); else el.removeAttribute('data-ui'); }
+  }
   return skin;
 }
 

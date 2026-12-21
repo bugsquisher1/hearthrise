@@ -271,7 +271,7 @@ async function planRules(base) {
   {
     const { t } = await imp('src/render/player-text.js');
     const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
-    if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's Tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Hunt here next' || t('hunts.plan_when') !== 'Starts when you press ' + t('away.carry_press')) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
+    if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's Tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Set as Next Hunt' || !t('hunts.plan_saved', { ground: 'X' }).includes(t('away.carry_press'))) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
   }
   /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
   {
@@ -509,7 +509,28 @@ async function planRules(base) {
   if (/Tamsin/.test(say(sess({ tally: TASK }), { hunt: 'mill_cellar' }))) fails.push('AW-27 a task that counts here is warned about');
   const { heroWords, huntRows } = await imp('src/shell/hunt-list.js');
   const sewer = huntRows().find((r) => r.hunt === 'millrace_sewer');
-  if (heroWords(sewer) !== 'Up to ' + sewer.heroes + ' players can hunt here together.') fails.push('AW-27 the Sewer reads ' + JSON.stringify(heroWords(sewer)));
+  if (heroWords(sewer) !== 'Heroes: 1–' + sewer.heroes) fails.push('AW-27 the Sewer reads ' + JSON.stringify(heroWords(sewer)));
+  /* AW-27M THE HUNTS MAP (new interface, src/data/hunt-chart.js): every pin is a ground the list holds, once, inside the chart, its seal
+     and its region's chart drawn on disk, and the window's region follows the pick until a tab is pressed (hunt-chart.js chartRegionOf). */
+  { const { HUNT_CHART, CHART, chartPinOf } = await imp('src/data/hunt-chart.js');
+    const { chartRegionOf } = await imp('src/shell/windows/hunt-chart.js');
+    const { existsSync } = await import('node:fs');
+    const grounds = new Set(huntRows().map((r) => r.hunt)), seen = new Set();
+    for (const c of HUNT_CHART) {
+      if (!existsSync('assets/ui/iron/map/' + c.art + '.png')) fails.push('AW-27M the ' + c.region + ' chart has no art');
+      for (const p of c.pins) {
+        if (!grounds.has(p.hunt)) fails.push('AW-27M a pin names no ground: ' + p.hunt);
+        if (seen.has(p.hunt)) fails.push('AW-27M a ground is pinned twice: ' + p.hunt);
+        seen.add(p.hunt);
+        if (!(p.x >= 0 && p.x <= CHART.w && p.y >= 0 && p.y <= CHART.h)) fails.push('AW-27M ' + p.hunt + ' stands off its chart');
+        if (!existsSync('assets/ui/iron/map/seal-' + p.head + '.png')) fails.push('AW-27M ' + p.hunt + ' has no seal ' + p.head);
+      }
+    }
+    if (seen.size < 18) fails.push('AW-27M the map pins only ' + seen.size + ' grounds');
+    if (chartPinOf('the_slake').chart.region !== 'barrow_march' || chartPinOf('no_such_ground') !== null) fails.push('AW-27M chartPinOf answers wrong');
+    if (chartRegionOf({ pick: 'the_slake' }) !== 'barrow_march' || chartRegionOf({ pick: 'the_slake', chartRegion: 'greenhaven' }) !== 'greenhaven'
+      || chartRegionOf({ pick: null }) !== HUNT_CHART[0].region) fails.push('AW-27M the shown region does not follow the pick and the tab');
+  }
   const { pickWords } = await imp('src/session/tally-sections.js');
   const picked = [['iron_boots', 'Iron Boots'], ['iron_helmet', 'an Iron Helm']].map(([item]) => pickWords({ pick: 'piece', item, qty: 1 }, (id) => ({ iron_boots: 'Iron Boots', iron_helmet: 'Iron Helm' }[id]))).join('|');
   if (picked !== 'Iron Boots|an Iron Helm') fails.push('AW-27 her pick reads ' + picked);
@@ -1352,10 +1373,10 @@ async function panelLeftovers(base) {
     const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
     if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
-    if (line !== '4 of your 4 heroes are in a party. To invite someone, right-click a player or a hero\'s tab.' || !/\. To invite someone, press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
+    if (line !== 'In a Party: 4 / 4\nRight-click a player or a hero tab to invite.' || !/\nTo invite, tap Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* QA pass 11 A14: a full party has nobody to invite, "Uses 2 Bronze Bar" took no plural, one name typed twice answered "Name taken", and the rename line
        ran its price into the purse */
-    if (CW.partiesLine(4, 4, false, true) !== '4 of your 4 heroes are in a party.') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
+    if (CW.partiesLine(4, 4, false, true) !== 'In a Party: 4 / 4') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
     const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
     if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
@@ -1721,7 +1742,7 @@ const MUTANTS = [
   ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
   ['qa9: AW-63s an Alerts box reads "on"', 'src/shell/windows/characters.js', "    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));\n", ''],
   ['qa11: a party home reads the ground it last took', 'src/shell/windows/characters.js', '!party.hunt || !party.anyHunting', '!party.hunt'],
-  ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + ' ' + t(", "  return full ? count : count + t("],
+  ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + '\\n' + t(", "  return full ? count : count + t("],
   ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
   ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', 'stored.get(p.own.id) || 0 : p.own.n - bag;', 'stored.get(p.own.id) || 0 : 0;'],

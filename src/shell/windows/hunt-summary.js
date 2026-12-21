@@ -65,6 +65,7 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
+import { ironOn, ironResultOf, patchIronReport, ironReportTitle } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
 
@@ -248,6 +249,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const huntOpen = !!open && !open.ended;
   let againWhy = '';
   cls(root, 'is-empty', !cur);
+  if (!cur) patchIronReport(root, ctx, { cur: null });
 
   const live = huntOpen ? liveDeaths(a).deaths.slice(-2) : [];
   const liveHost = root.querySelector('.hsum-live');
@@ -262,7 +264,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
     /* ...or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
-    const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen ? endCardAfter(cs, cur.id) : '');
+    /* (the new interface keeps what the hero did after, and leaves the stamina's refill to the Hunt Summary's Next Hunt and the HUD: no standing instruction on a report) */
+    const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen && !ironOn(ctx) ? endCardAfter(cs, cur.id) : '');
     /* A CLIMB (the Burning Tower) is drawn on the tower with its label rows and keys (./climb-card-door.js, ../tower-words.js climbEnd):
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
@@ -272,7 +275,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
     const wall = wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -294,7 +297,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
     const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
     patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
-    patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : resultOf(cur));
+    /* THE NEW INTERFACE (?ui=iron): the same figures in the genre's words, each with its unit (./hunt-summary-iron.js) */
+    patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : ironOn(ctx) && !cur.train ? ironResultOf(resultOf(cur), cur) : resultOf(cur));
     /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's, live or ended, names this hero (qa-late-1211 d) */
     patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null, nameOf(cs) || '', crew.length > 1);
     /* the details: each only when the server sent it, and none on a training card */
@@ -313,6 +317,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
+    /* the new interface's moment: the best find and the Levels gained, drawn over the card's top (./hunt-summary-iron.js); hidden with the switch off */
+    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', crew, rares, loot });
     lines(root.querySelector('.hsum-mates'), ctx.doc, finds);
     const sup = cur.supplies.map(([it, src, n]) => ({ it, n, from: src === 'store' ? 'store' : 'bag' }));
     cls(root.querySelector('.hsum-h-sup'), 'is-on', sup.length > 0);
@@ -487,6 +493,9 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
     runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => { const b = blessingsOf(cs); return b ? t('shop.bless_all_done', { count: b.tiers.length }) : ''; }, cs).then(mark);
   }
 }
+
+/* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
+renderHuntSummary.title = ironReportTitle;
 
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;

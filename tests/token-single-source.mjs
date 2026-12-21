@@ -96,6 +96,12 @@ const COMPONENT_SCOPED = {
   '--tr-lw': 'the Burning Tower stage: a landing band width, set from src/data/tower-art.js on .tt-stage and narrowed on the phone sheet (.tt-shaft)',
   '--tr-hi': 'the Burning Tower stage: one marker head in heads.png (its outfit), set per marker by src/shell/tower-stage.js',
   '--hw-doll-well': 'the Inventory paper doll: one well size for its columns, rows and slots, from the screen width and the room its column has (--hw-doll-fit, written by inventory/doll.js fitDoll); local to .hw-doll',
+  '--itl-cols': 'the new interface (?ui=iron): the Character titles grid, its column count; local to .hw-cs-titles.is-iron',
+  '--hp-groove': 'the new interface (?ui=iron): the groove under a Hunts/Prep/Party row; local to those three windows',
+  '--iv-sock': 'the new interface (?ui=iron): the Inventory and Storage socket size; local to .hw-inv / .hw-store, re-declared per screen class',
+  '--iv-gap': 'the new interface (?ui=iron): the Inventory and Storage socket gap; local to .hw-inv / .hw-store',
+  '--iv-doll': 'the new interface (?ui=iron): the worn-set socket size on the stand; local to .hw-doll, re-declared on a tall World',
+  '--iv-fig': 'the new interface (?ui=iron): the hero figure width on the stand; local to .hw-doll, re-declared on a tall World',
 };
 
 /* Root-level dials WRITTEN BY JS, never declared in CSS. */

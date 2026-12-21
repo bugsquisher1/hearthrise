@@ -465,8 +465,8 @@ async function jobWordRules(base) {
   lh.sections.trade_jobs = { trades: {}, job: lj({}) }; ls.push(await lstep(600000));
   lh.sections.trade_jobs = { trades: {}, job: lj({ landed: { tries: 1, made: 146 } }) }; ls.push(await lstep(5 * 3600000));
   if (ls.join() !== 'false,true,false,false,true,false,false' || landAsks.join('|') !== Array(2).fill('hr_trade_job_land:{"p_slot":2}').join('|')) fails.push('AW-J2 a running job asked to land ' + ls.join() + ' ' + landAsks.join('|'));
-  want('the line with goods landed', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 2, made: 292 } }, t0).words, 'Catch Shrimp is done in ' + nb('1 h') + '. 292 Raw Shrimp in Storage so far.');
-  want('the line before the first landing', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 0, made: 0 } }, t0).words, 'Catch Shrimp is done in ' + nb('1 h') + '. The goods go to Storage.');
+  want('the line with goods landed', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 2, made: 292 } }, t0).words, 'Catch Shrimp: ' + nb('1 h') + ' Remaining. 292 Raw Shrimp in Storage.');
+  want('the line before the first landing', WJ.jobLineOf({ name: 'Catch Shrimp', face: 'shrimp', endsAt: t0 + 3600000, due: false, landed: { tries: 0, made: 0 } }, t0).words, 'Catch Shrimp: ' + nb('1 h') + ' Remaining');
   /* THE DONE LINE (QA P1-4, restored): the server's own result, once; a job stopped early says none */
   const last = { id: job().id, recipe: 'fish_b0', trade: 'fishing', name: 'Catch Shrimp', face: 'shrimp', plain: 118, fine: 2, master: 0, xp: 35964 };
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
@@ -676,7 +676,7 @@ async function checks(overrides, shots, opts) {
         if (titleLines !== 1) fails.push('AW-22T the Work band takes ' + titleLines + ' lines');
         /* the window: the work day, the Jobs list, the trades; no gathering node and no bench row anywhere */
         const day = await say(W + ' .hw-work-day');
-        if (!/^You have 8 h of job time left today\. Next reset: (\w{3} )?\d/.test(day || '')) fails.push('AW-22 the work day reads ' + JSON.stringify(day));
+        if (!/^Job Time Left: 8\s?h\s+Resets: (\w{3} )?\d/.test(day || '')) fails.push('AW-22 the work day reads ' + JSON.stringify(day));
         const old = await page.evaluate((w) => document.querySelectorAll(w + ' .hw-work-row:not(.hw-job), ' + w + ' [data-hs-act="work-go"][data-kind], ' + w + ' [data-hs-act="open-skill"]').length, W);
         if (old) fails.push('AW-22 the Work window still draws ' + old + ' gathering or bench control(s)');
         await page.click(W + ' .hw-tab[data-tab="skills"]');
@@ -781,7 +781,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(400);
         const running = await jobLine();
-        if (!running || !running.on || !/^Cook Shrimp is done in \d+\u00a0h(\u00a0\d+\u00a0m)?\. The goods go to Storage\.$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        if (!running || !running.on || !/^Cook Shrimp: \d+\u00a0h(\u00a0\d+\u00a0m)? Remaining$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         /* playtest loop 9: "A hero does one job at a time" was printed over the job's own name */
         const over = await page.evaluate((w) => { const one = document.querySelector(w + ' .hw-jobs-detail .hw-job-one').getBoundingClientRect();
           return [...document.querySelectorAll(w + ' .hw-jobs-detail :is(.hw-job-name, .hw-job-about, .hw-job-inputs, .hw-work-go)')].filter((e) => { const q = e.getBoundingClientRect(); return q.height && one.height && q.top < one.bottom - 2 && one.top < q.bottom - 2 && q.left < one.right && one.left < q.right; }).map((e) => e.className).concat(one.height ? [] : ['unsaid']); }, W);
@@ -802,14 +802,14 @@ async function checks(overrides, shots, opts) {
           await openWin(page, 'g', 'skills-trade');
           await page.waitForTimeout(300);
           const back = await jobLine();
-          if (!back || !back.on || !/^Cook Shrimp is done in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          if (!back || !back.on || !/^Cook Shrimp: .* Remaining/.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
           /* A RUNNING JOB'S FINISHED TRIES (1365-job-landing.sql): the page asks by itself, once, and the line counts the goods; the job runs on */
           const held = s.env.trade_jobs.job;
           s.env.trade_jobs.job = Object.assign({}, held, { started_at: s.clock(-9 * 60000), ends_at: s.clock(3 * 3600000), attempt_ms: 240000, landed: { tries: 0, made: 0 } });
           const call0 = s.onCall;
           s.onCall = (name, b) => { if (name === 'hr_trade_job_land') s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { landed: { tries: 2, made: 292 } }); call0(name, b); };
           await pushEnvelope(page, s);
-          const told = await wait(page, (w) => /292 Cooked Shrimp in Storage so far\.$/.test((document.querySelector(w + ' .hw-jobs-now .hw-burying-q') || {}).textContent || ''), W, 9000);
+          const told = await wait(page, (w) => /292 Cooked Shrimp in Storage\.$/.test((document.querySelector(w + ' .hw-jobs-now .hw-burying-q') || {}).textContent || ''), W, 9000);
           await page.waitForTimeout(1500);
           const lands = sent(s, 'hr_trade_job_land');
           if (!told || lands.length !== 1 || lands[0].body.p_slot !== 0) fails.push('AW-22 two tries done under a running job: the line reads ' + JSON.stringify(await jobLine()) + ', the page asked ' + JSON.stringify(lands.map((c) => c.body)));

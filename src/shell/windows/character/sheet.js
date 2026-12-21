@@ -77,6 +77,38 @@ export function sheetHtml() {
     + '</div></div></section>';
 }
 
+/* THE OVERVIEW UNDER THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js; lane 5 of the UI overhaul, prototype P/screens/p-hero.js).
+   Four columns sized for a Medium window at 1366x768 (the window stands above the action bar, so the room is wide, not tall):
+   the hero (portrait in its niche, name plate, Level and Experience), the combat skills and the bestiary, then every number as label
+   and value rows (CLAUDE.md §11): Combat Statistics, then Vitals and XP Bonuses. Equipment and View Talents stand at the tab row's end
+   (index.js), on every tab. Nothing folds: a veteran
+   wants the numbers, and the rows fit. The same selectors as sheetHtml(), so patchSheet() paints both; it asks `is-iron` only for
+   the few values that read as a row here (Experience, Creatures Slain, the Total). */
+export function sheetHtmlIron() {
+  const list = (lines, kind, tips) => lines.map((r) => lineHtml(r, kind, tips)).join('');
+  return '<section class="hw-cs-sheet is-iron">'
+    + '<div class="ics-who">'
+    + '<div class="ics-niche"><canvas class="hw-cs-portrait" width="42" height="45" aria-hidden="true"></canvas></div>'
+    + '<div class="ics-plate"><b class="hw-cs-name"></b><span class="hw-cs-role"></span></div>'
+    + '<div class="hw-cs-level ics-level" title="' + esc(LEVEL_TIP) + '"><b class="hw-cs-lv"></b>'
+    + '<span class="hw-skill-bar m-bar thin" role="meter" aria-label="' + t('sheet.level_progress') + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill xp"></i></span>'
+    + '<span class="ics-row"><span>' + esc(t('sheet.experience')) + '</span><small class="hw-cs-lvxp"></small></span></div>'
+    + '</div>'
+    + '<div class="ics-col">' + combatLedger()
+    + '<h3 class="hw-cs-head hw-cs-bhead">' + t('sheet.bestiary') + '</h3><div class="hw-cs-best"><span class="ics-row"><span>' + esc(t('sheet.creatures_slain')) + '</span><small class="hw-cs-btext"></small></span>'
+    + '<span class="hw-skill-bar m-bar thin" role="meter" aria-label="' + t('sheet.bestiary_completion') + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill xp"></i></span></div>'
+    + '</div>'
+    + '<div class="ics-col ics-stats">'
+    + '<h3 class="hw-cs-head is-on">' + t('sheet.combat') + '</h3><dl class="hw-cs-list hw-cs-combat">' + list(COMBAT, 'combat', COMBAT_TIPS) + list(COMBAT_MORE, 'combat', COMBAT_TIPS) + '</dl>'
+    + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="hh-tool is-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>' + esc(t('controls.retry')) + '</button></p>'
+    + '</div><div class="ics-col ics-stats">'
+    + '<h3 class="hw-cs-head is-on">' + t('sheet.vitals') + '</h3><dl class="hw-cs-list">' + list(VITALS, 'vital', VITAL_TIPS) + list(VITALS_MORE, 'vital', VITAL_TIPS) + '</dl>'
+    + '<h3 class="hw-cs-head hw-cs-xhead">' + t('sheet.experience_bonuses') + '</h3><dl class="hw-cs-list hw-cs-xp">' + list(XP_SOURCES, 'xp')
+    + '<div class="hw-cs-line" data-xp="event"><dt></dt><dd></dd></div><div class="hw-cs-line hw-cs-total"><dt>' + t('sheet.total') + '</dt><dd></dd></div></dl>'
+    + '<p class="hw-cs-note hw-cs-xnone">' + t('sheet.none_right_now') + '</p>'
+    + '</div></section>';
+}
+
 /* One number line: shown with its words when `v` is a string, hidden when null. */
 function line(root, sel, v) {
   const el = root.querySelector(sel);
@@ -91,6 +123,7 @@ function line(root, sel, v) {
 export function patchSheet(body, ctx, drawPortrait, failed) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-cs-sheet');
+  const iron = root.classList.contains('is-iron');
   const sh = characterSheetOf(cs);
   const c = sh ? sh.combat : null;
   const hv = heroVitalsOf(cs);
@@ -110,7 +143,8 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   const lf = lv && lv.xpPct !== null ? lv.xpPct : 0;
   style(lvEl.querySelector('.hw-skill-fill'), 'width', (Math.round(lf * 1000) / 10) + '%');
   attr(lvEl.querySelector('.hw-skill-bar'), 'aria-valuenow', Math.round(lf * 100));
-  text(lvEl.querySelector('.hw-cs-lvxp'), lv ? t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }) : '');
+  text(lvEl.querySelector('.hw-cs-lvxp'), !lv ? '' : iron ? whole(lv.into) + ' / ' + whole(lv.need) : t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }));
+  if (iron) attr(lvEl, 'title', lv ? LEVEL_TIP + '\n' + t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }) : LEVEL_TIP);
   /* Vitals: max HP and max mana, the engine's regeneration and walk speed, the bag's spaces, the stamina pool. */
   line(root, '[data-vital="hp"]', hv.hpMax !== null ? whole(hv.hpMax) : null);
   line(root, '[data-vital="mana"]', hv.manaMax !== null ? whole(hv.manaMax) : null);
@@ -143,7 +177,7 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
     const f = Math.max(0, Math.min(1, b.slain / b.total));
     style(best.querySelector('.hw-skill-fill'), 'width', (Math.round(f * 1000) / 10) + '%');
     attr(best.querySelector('.hw-skill-bar'), 'aria-valuenow', Math.round(f * 100));
-    text(best.querySelector('.hw-cs-btext'), t('sheet.of_creatures_slain', { slain: whole(b.slain), total: whole(b.total) }));
+    text(best.querySelector('.hw-cs-btext'), iron ? whole(b.slain) + ' / ' + whole(b.total) : t('sheet.of_creatures_slain', { slain: whole(b.slain), total: whole(b.total) }));
   }
   /* Experience bonuses by source: a source shows only when it adds something. */
   const x = c ? c.xp : null;
@@ -155,7 +189,8 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
     line(root, '[data-xp="' + k + '"]', f !== null ? signedPct(f) : null);
   }
   cls(root.querySelector('.hw-cs-xhead'), 'is-on', !!c);
-  line(root, '.hw-cs-total', c && any ? signedPct(total) + (x.combat ? t('sheet.on_combat_skills', { total: signedPct(total + x.combat) }) : '') : null);
+  /* the new interface's Total is one value: the combat-skill share already has its own row above it */
+  line(root, '.hw-cs-total', c && any ? signedPct(total) + (x.combat && !iron ? t('sheet.on_combat_skills', { total: signedPct(total + x.combat) }) : '') : null);
   /* A LIVE EVENT THE SETTLE PAYS (retention dive 2026-11-20: "None right now" under a "+25% Level XP" plate): its own line, the server's
      dial and window (live-events-view.js, the plate's reader), apart from the Total, which sums the skill XP sources above it. */
   const ev = c ? sheetXpLine(cs) : null;

@@ -30,8 +30,8 @@ export const SHELL_WINDOWS = {
   'Hero Limit Reached': 'Osiągnięto limit bohaterów',
   Inspect: 'Podgląd',
   Settings: 'Ustawienia',
+  'Bestiary': 'Bestiariusz',
   'Share Plan': 'Udostępnij plan',
-  'Monster facts': 'Dane o potworach',
   'Report Player': 'Zgłoś gracza',
   'Account': 'Konto',
 };

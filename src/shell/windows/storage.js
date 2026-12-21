@@ -178,10 +178,14 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
    pocket in view whole. Measured with both wells at their top only (a well the player scrolled keeps its height, nothing jumps under the hand),
    on every patch and when the window's box changes. A phone's sheet scrolls as one and is left alone. Layout reads, then style writes. */
 function snapWells(root, phone) {
-  const wells = Array.from(root.querySelectorAll('.hw-store-well'));
+  /* the new interface (?ui=iron) draws one well, Storage's own (the bag stands beside it in its own window), in a cut iron border: a hidden
+     well is not measured, and the well's bottom border is added below the cut (a scroll box clips at its padding edge), so the box's visible floor
+     is the cut and the last row it keeps shows whole */
+  const iron = uiIron(root.ownerDocument);
+  const wells = Array.from(root.querySelectorAll('.hw-store-well')).filter((w) => !iron || w.getClientRects().length);
   if (wells.some((w) => w.scrollTop > 0)) return;
   for (const w of wells) if (w.style.maxHeight) w.style.maxHeight = '';
-  if (phone || wells.length < 2) return;
+  if (phone || wells.length < (iron ? 1 : 2)) return;
   let end = Infinity;
   for (const w of wells) {
     if (w.scrollHeight <= w.clientHeight + 1) continue;
@@ -191,7 +195,11 @@ function snapWells(root, phone) {
       const q = li.getBoundingClientRect();
       if (q.height > 0 && q.top < foot - 0.5 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
     }
-    end = Math.min(end, Math.floor(cut - top));
+    const cs = iron ? root.ownerDocument.defaultView.getComputedStyle(w) : null;
+    const px = (k) => (cs ? parseFloat(cs[k]) || 0 : 0);
+    /* the box's height to the cut and its own foot, less what max-height leaves out on a content-box well */
+    const edge = cs && cs.boxSizing === 'content-box' ? px('paddingTop') + px('borderTopWidth') + px('paddingBottom') + px('borderBottomWidth') : 0;
+    end = Math.min(end, Math.floor(cut - top + px('borderBottomWidth') - edge));
   }
   if (Number.isFinite(end)) for (const w of wells) w.style.maxHeight = end + 'px';
 }

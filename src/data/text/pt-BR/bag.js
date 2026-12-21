@@ -41,7 +41,7 @@ export const BAG = {
   confirm_rares: 'Raros: {count}',
   confirm_super_rares: 'Super Raros: {count}',
   confirm_remaining: { one: 'Restante: {count} pilha', other: 'Restante: {count} pilhas' },
-  putting_away: 'Guardando…',
+  putting_away: 'Depositando…',
   put_away: { one: '{count} pilha guardada', other: '{count} pilhas guardadas' },
   storage_away: 'Volte à cidade para usar o Depósito.',
   locking: 'Trancando…',

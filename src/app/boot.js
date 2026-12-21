@@ -65,7 +65,7 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { mountDevicePx } from '../render/device-px.js'; import { mountUiSkin } from '../render/ui-skin.js';
+import { mountDevicePx } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT } from '../render/ui-skin.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
@@ -134,7 +134,7 @@ function startApp(win) {
      would be a new spelling, tests/breakpoint-guard.mjs). */
   doc.documentElement.classList.toggle('is-touch', win.matchMedia('(hover: none) and (pointer: coarse)').matches);
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
-  mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (?ui=iron): off unless this device turned it on
+  mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (?ui=iron): off unless this device turned it on, never drawn on a phone
   const fresh = mountNewVersion(win);
   /* THE TEAM'S NOTICE (status.json, ./site-notice.js): a planned update's time above the app, and the words for a server that is down */
   const site = createSiteStatus(win);
@@ -142,6 +142,7 @@ function startApp(win) {
   const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
+  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) showPane(true); });   // the size class crossed the phone query: the game again, in the skin now drawn
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);
@@ -473,15 +474,14 @@ function startApp(win) {
     await showPane();
   }
 
-  /* Only the pane is remounted on a switch; a later switch supersedes one still mounting. */
-  async function showPane() {
+  async function showPane(again = false) {   // only the pane is remounted on a switch (`again`: the same hero's too); a later switch supersedes one still mounting
     const main = root.querySelector('main.game');
     const acc = account;
     const cs = acc && acc.character(acc.viewed);
     const want = openAfter;
     openAfter = null;
     if (!main || !cs) return;
-    if (pane && pane.slot === cs.slot) { if (want) pane.shell.open(want); return; }
+    if (pane && pane.slot === cs.slot && !again) { if (want) pane.shell.open(want); return; }
     const seq = ++paneSeq;
     /* A HERO NO SCREEN SHOWED got glances, not its whole character (1184-frame-slim.sql): its whole state is read before a window draws or
        gates on it (glance.js whenCurrent: at once when it holds nothing newer). A later switch supersedes this one. */

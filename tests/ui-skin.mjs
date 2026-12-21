@@ -14,6 +14,9 @@
 //         stands beside Storage at 1920 without closing it
 //   US-5  with the switch off, the window manager draws today's widths, row for row
 //   US-6  iron-sizes.js repeats the window manager's edge and smallest width: they agree
+//   US-7  a phone draws today's game (critic 2026-12-21 P0-1, the coordinator's ruling for the owner): with the switch on and the phone
+//         query matching, no data-ui, no iron.css and uiIron() false; the query changing under the page redraws it both ways, and tells
+//         the page (UI_SKIN_EVENT) once a change; the switch off hears no change
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | UI skin - the new interface stays behind its switch, and its windows fit
 // ci-run: node tests/ui-skin.mjs
@@ -23,7 +26,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pickUiSkin } from '../src/render/ui-skin.js';
+import { pickUiSkin, mountUiSkin, uiIron, UI_SKIN_EVENT, UI_SKIN_KEY } from '../src/render/ui-skin.js';
+import { MOBILE_QUERY } from '../src/render/mobile-query.js';
 import { ironWidth, IRON_L_MAX } from '../src/shell/iron-sizes.js';
 import * as WM from '../src/shell/window-manager.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
@@ -55,6 +59,26 @@ function topLevel(list) {
   }
   return out.concat(list.slice(at));
 }
+
+/* A page for mountUiSkin: <html>, <body> and <head> enough to hold data-ui and the sheet's <link>, a device store, and the phone query
+   (MOBILE_QUERY only) that `phone(on)` flips as a resized window would. */
+function fakePage({ stored = 'iron', search = '', phone = false } = {}) {
+  const el = () => { const a = {}; return { setAttribute: (k, v) => { a[k] = String(v); }, getAttribute: (k) => (k in a ? a[k] : null), removeAttribute: (k) => { delete a[k]; } }; };
+  const links = [];
+  const head = { appendChild: (l) => { links.push(l); l.remove = () => links.splice(links.indexOf(l), 1); } };
+  const doc = { documentElement: el(), body: el(), head, createElement: () => el(),
+    querySelector: (q) => (q === 'link[data-ui-sheet="iron"]' ? links.find((l) => l.getAttribute('data-ui-sheet') === 'iron') || null : null) };
+  const kept = { [UI_SKIN_KEY]: stored };
+  const mq = { matches: phone, heard: [], addEventListener: (t, fn) => { if (t === 'change') mq.heard.push(fn); } };
+  const told = [];
+  const win = { document: doc, location: { search }, HearthriseStorage: { get: (k) => kept[k] ?? null, set: (k, v) => { kept[k] = v; }, remove: (k) => { delete kept[k]; } },
+    matchMedia: (q) => (q === MOBILE_QUERY ? mq : { matches: false, addEventListener() {} }),
+    CustomEvent: class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } }, dispatchEvent: (e) => { told.push(e.type + ':' + e.detail); return true; } };
+  const state = () => ({ html: doc.documentElement.getAttribute('data-ui'), body: doc.body.getAttribute('data-ui'), sheets: links.length, iron: uiIron(doc) });
+  return { win, state, told, phone(on) { mq.matches = on; for (const fn of mq.heard.slice()) fn({ matches: on }); }, heard: () => mq.heard.length };
+}
+const drawsNothing = (s) => s.html === null && s.body === null && s.sheets === 0 && s.iron === false;
+const drawsIron = (s) => s.html === 'iron' && s.body === 'iron' && s.sheets === 1 && s.iron === true;
 
 function wmAt(width, height, iron, windows = SHELL_WINDOWS) {
   return WM.createWindowManager({ windows, isPhone: () => false, world: () => ({ width, height }), reducedMotion: () => true, schedule: () => {}, iron: () => iron });
@@ -99,6 +123,20 @@ function checks(o = {}) {
   const src = readFileSync(join(ROOT, 'src', 'shell', 'iron-sizes.js'), 'utf8');
   const m = /const EDGE = (\d+), MIN_W = (\d+);/.exec(src);
   if (!m || +m[1] !== WM.DOCK_EDGE || +m[2] !== WM.RESIZE_MIN.w) fail('US-6', 'iron-sizes.js EDGE and MIN_W must equal window-manager.js DOCK_EDGE and RESIZE_MIN.w');
+  /* US-7 */
+  const mount = o.mount || mountUiSkin;
+  const ph = fakePage({ phone: true });
+  const drawnOnPhone = mount(ph.win);
+  if (drawnOnPhone !== '' || !drawsNothing(ph.state())) fail('US-7', 'a phone with the switch on must draw today\'s game (no data-ui, no iron.css, uiIron false), drew ' + JSON.stringify([drawnOnPhone, ph.state()]));
+  ph.phone(false);
+  if (!drawsIron(ph.state()) || ph.told.join() !== UI_SKIN_EVENT + ':iron') fail('US-7', 'the window grown past the phone query must draw the new interface and tell the page once, drew ' + JSON.stringify([ph.state(), ph.told]));
+  ph.phone(true);
+  if (!drawsNothing(ph.state()) || ph.told.length !== 2) fail('US-7', 'the window back under the phone query must draw today\'s game again and tell the page, drew ' + JSON.stringify([ph.state(), ph.told]));
+  const desk = fakePage({ phone: false });
+  if (mount(desk.win) !== 'iron' || !drawsIron(desk.state())) fail('US-7', 'a desktop with the switch on must draw the new interface, drew ' + JSON.stringify(desk.state()));
+  const off = fakePage({ stored: null, phone: false });
+  mount(off.win); off.phone(true); off.phone(false);
+  if (!drawsNothing(off.state()) || off.told.length) fail('US-7', 'with the switch off a size change must draw nothing and tell nobody, drew ' + JSON.stringify([off.state(), off.told]));
   return bad;
 }
 
@@ -115,6 +153,9 @@ function selftest() {
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 'l', over: undefined } : r)), ironWidth: (s, w) => (s === 'l' ? w + 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a window wider than the 1366 World is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'storage' ? { ...r, size: 'm', beside: undefined } : r)), ironWidth: (s, w) => (s === 'm' ? 1200 : ironWidth(s, w)) }), 'US-4'), 'US-4: Storage pushed off by the bag at 1920 is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 's' } : r)), ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-5') || has(checks({ ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4/5: a width the manager does not draw is red');
+  say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
+  say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');
+  say(has(checks({ mount: (w) => mountUiSkin({ ...w, dispatchEvent: () => true }) }), 'US-7'), 'US-7: a redraw the page never hears of is red');
   console.log(n ? `ui-skin selftest: ${n} FAILED` : 'ui-skin selftest: ok');
   return n ? 1 : 0;
 }
@@ -124,7 +165,7 @@ try {
   else {
     const bad = checks();
     for (const b of bad) console.log('  ✗ ' + b);
-    console.log(bad.length ? `ui-skin: ${bad.length} problem(s)` : '✓ ui-skin: the switch is off by default, every IRON rule is scoped to it, and every sized window fits 1366');
+    console.log(bad.length ? `ui-skin: ${bad.length} problem(s)` : '✓ ui-skin: the switch is off by default and draws nothing on a phone, every IRON rule is scoped to it, and every sized window fits 1366');
     process.exitCode = bad.length ? 1 : 0;
   }
 } catch (e) { console.error('ui-skin harness error:', e && e.stack || e); process.exitCode = 2; }

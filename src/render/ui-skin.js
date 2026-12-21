@@ -17,8 +17,13 @@
 //         (window-manager.js IRON_SIZES); 'l' lies over the dock like `over`. Every window fits 1366×768.
 //   ART   the drawn art is procedural for now: every image is a file under assets/ui/iron/ named for its slot, so the drawn
 //         art replaces a file and no code.
+//   PHONE the switch draws nothing on a phone (the one query, ./mobile-query.js; coordinator's ruling for the owner 2026-12-21,
+//         critic P0-1): a phone keeps today's layout and sheets and gets only the new wording. data-ui is the skin DRAWN, so every
+//         CSS rule and every uiIron() read agree; a size class that changes under the page (a desktop window dragged small, a fold
+//         opened) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
 // A display preference of this device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
+import { MOBILE_QUERY } from './mobile-query.js';
 
 export const UI_SKIN_KEY = 'hr-ui-skin';
 export const UI_SKINS = Object.freeze(['iron']);
@@ -33,21 +38,41 @@ export function pickUiSkin(search, stored) {
   return { skin: UI_SKINS.includes(stored) ? stored : '', store: null };
 }
 
-/** Read the switch and write data-ui on `win`'s <html>. The skin now on ('' when off). */
+/** The skin drawn: the one picked, except on a phone, which keeps today's game. Pure. */
+export const skinDrawn = (picked, phone) => (phone ? '' : picked || '');
+
+/** Fired on the window when the skin drawn changes under the page (the size class crossed the phone query). */
+export const UI_SKIN_EVENT = 'hr-ui-skin';
+
+/** Read the switch and write data-ui on `win`'s <html> as the skin drawn (skinDrawn), and keep it so as the phone query changes.
+    The skin drawn now ('' when off or on a phone). */
 export function mountUiSkin(win) {
   const store = win.HearthriseStorage || null;
   const { skin, store: keep } = pickUiSkin(win.location && win.location.search, store ? store.get(UI_SKIN_KEY) : null);
   if (store && keep === '') store.remove(UI_SKIN_KEY);
   else if (store && keep) store.set(UI_SKIN_KEY, keep);
-  ironSheet(win.document, skin === 'iron');
-  for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
-    if (el) { if (skin) el.setAttribute('data-ui', skin); else el.removeAttribute('data-ui'); }
+  const phone = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
+  const draw = () => {
+    const on = skinDrawn(skin, !!(phone && phone.matches));
+    ironSheet(win.document, on === 'iron');
+    for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
+      if (el) { if (on) el.setAttribute('data-ui', on); else el.removeAttribute('data-ui'); }
+    }
+    return on;
+  };
+  let drawn = draw();
+  if (skin && phone && typeof phone.addEventListener === 'function') {
+    phone.addEventListener('change', () => {
+      const was = drawn;
+      drawn = draw();
+      if (drawn !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
+    });
   }
-  return skin;
+  return drawn;
 }
 
-/* The new interface's own stylesheet (src/styles/iron.css), asked for only while the switch is on, so a player with it off downloads none of
-   it; at this module's own release stamp, like every other file the page asks for. */
+/* The new interface's own stylesheet (src/styles/iron.css), asked for only while the skin is drawn, so a player with it off (or on a phone)
+   downloads none of it; at this module's own release stamp, like every other file the page asks for. */
 const IRON_SHEET = new URL('../styles/iron.css', import.meta.url).href + new URL(import.meta.url).search;
 function ironSheet(doc, on) {
   const had = doc.querySelector('link[data-ui-sheet="iron"]');
@@ -58,5 +83,5 @@ function ironSheet(doc, on) {
   doc.head.appendChild(link);
 }
 
-/** Is the new interface on in `doc`? */
+/** Is the new interface DRAWN in `doc` (picked, and not on a phone)? Every JS check of the skin reads this, the same attribute the CSS reads. */
 export const uiIron = (doc) => !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui') === 'iron');

@@ -8,7 +8,8 @@
 //      ends above the bottom bar (hud.js dockCap, so a window that grows never moves the bar) only while that leaves
 //      it DOCK_ROOM_PX or more; on a shorter World a window whose content needs more rises over the bar, which stays
 //      where it is, under it (window-manager.js overBar). A row with `rise` (Hunt prep: its own bar sits at its foot) rises
-//      whenever its content needs more, at any height; so does an M or L window under ?ui=iron (src/render/ui-skin.js). A floating
+//      whenever its content needs more, at any height; so does an L window under ?ui=iron (src/render/ui-skin.js: a map or a board),
+//      never an S or M one (play-test 2026-12-21 P1-1: the Hunt Report and the bag lay over the bar's right half). A floating
 //      window is held wholly inside the World.
 //   2. A STICKY FOOT TAKES ITS OWN ROOM. A foot that sticks to a scroll region's bottom (Enter, Save, Send) is measured
 //      out of that region's visible height, so the row it would lie on counts as cut.
@@ -76,9 +77,10 @@ export function fitDocked(layer, bars, gap, hunt = null) {
     else if (w.style.top) w.style.top = '';
     const cap = bars.length ? dockCap({ left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, bars, gap) : null;
     let over = false;
-    /* under ?ui=iron an M or L window rises over the bar in town whenever its content needs the room (2026-12-21: at 1366×768 the bag showed
-       two rows above the bar); in a hunt nothing rises, as ever */
-    const rise = w.classList.contains('is-rise') || (ironRoot(w) && /\bis-size-[ml]\b/.test(w.className));
+    /* under ?ui=iron an L window (a map or a board) rises over the bar in town whenever its content needs the room; an S or M window stands
+       above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
+       bag recomposes instead, inventory/fit-iron.js); in a hunt nothing rises, as ever */
+    const rise = w.classList.contains('is-rise') || (ironRoot(w) && w.classList.contains('is-size-l'));
     if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       clearTrims(w);

@@ -65,6 +65,7 @@
 
 import { keyBelongsToField } from '../utils/dom.js';
 import { ironWidth, IRON_DOCK_MAX } from './iron-sizes.js';
+import { validateWindowRows } from './window-rows.js';
 
 export const MAX_OPEN = 3;
 export const DOCK_MAX = 0.6;
@@ -85,71 +86,16 @@ export const DOCK_ROOM_PX = 490;
     whenever its content needs more, whatever the World's height. Pure. */
 export function overBar(cap, need, rise = false) { return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap; }
 
-/* The slash opens the Wiki: every letter is a window's or WASD's. */
 /* how long after a hunt's start closes the windows an Escape still means them */
 const CLEARED_MS = 3000;
-const KEY_RE = /^([a-z]|\/|enter|escape)$/;
 
-/** Throws on a catalogue the manager cannot honour; returns the rows by id. */
 /** The open windows a move to `scene` ('town' | 'home') leaves behind: a place's window belongs to its place. Pure. */
 export function leavingFor(rows, openIds, scene) {
   const at = new Map(rows.map((r) => [r.id, r.place]));
   return openIds.filter((id) => at.get(id) && at.get(id) !== scene);
 }
 
-export function validateWindowRows(rows) {
-  if (!Array.isArray(rows)) throw new Error('shell windows: rows must be an array');
-  const byId = new Map(), keys = new Map();
-  let escapes = 0;
-  for (const r of rows) {
-    if (!r || typeof r.id !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(r.id)) throw new Error('shell windows: bad id ' + JSON.stringify(r && r.id));
-    if (byId.has(r.id)) throw new Error('shell windows: duplicate id ' + r.id);
-    if (typeof r.label !== 'string' || !r.label) throw new Error('shell windows: ' + r.id + ' has no label');
-    const noKey = r.key === null && ((r.modal === true && r.launcher === false)   // a popup only the game opens
-      || r.noShortcut === true                                                    // a launcher row with no letter left for it: the icon opens it
-      || r.gm === true);                                                          // the Game Master's window: a key would open an empty window on anyone's keyboard
-    if (!noKey && !KEY_RE.test(r.key || '')) throw new Error('shell windows: ' + r.id + ' key must be a letter, the slash, enter or escape');
-    if (keys.has(r.key)) throw new Error('shell windows: key ' + r.key + ' is both ' + keys.get(r.key) + ' and ' + r.id);
-    /* tabKeys: a second shortcut that opens this window on one of its tabs ({ r: 'services' }: R opens the Shop on Services) */
-    if (r.tabKeys !== undefined) {
-      if (!r.tabKeys || typeof r.tabKeys !== 'object') throw new Error('shell windows: ' + r.id + ' tabKeys is an object');
-      for (const [k, tab] of Object.entries(r.tabKeys)) {
-        if (!/^[a-z]$/.test(k) || typeof tab !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(tab)) throw new Error('shell windows: ' + r.id + ' tab key ' + k + ' must be a letter naming a tab');
-        if (keys.has(k) || k === r.key) throw new Error('shell windows: key ' + k + ' is both ' + (keys.get(k) || r.id) + ' and ' + r.id + '\'s ' + tab + ' tab');
-        keys.set(k, r.id + ':' + tab);
-      }
-    }
-    if (!(r.width > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive width');
-    if (r.modal !== undefined && r.modal !== true) throw new Error('shell windows: ' + r.id + ' modal is true or absent');
-    if (r.home !== undefined && r.home !== 'bl') throw new Error('shell windows: ' + r.id + " home is 'bl' or absent");
-    if (r.resizable !== undefined && r.resizable !== true) throw new Error('shell windows: ' + r.id + ' resizable is true or absent');
-    /* a window the coach's card stays up beside sits home in the far corner: a docked one would take the card's place */
-    if (r.besideCoach !== undefined && !(r.besideCoach === true && r.home === 'bl')) throw new Error('shell windows: ' + r.id + ' besideCoach is true on a home window, or absent');
-    /* a window open at start sits home in its corner: docked, it would take the dock's place before the player opened anything */
-    if (r.startsOpen !== undefined && !(typeof r.startsOpen === 'string' && /^[a-z][A-Za-z0-9]{0,31}$/.test(r.startsOpen) && r.home === 'bl')) throw new Error('shell windows: ' + r.id + ' startsOpen names a residue field, on a home window');
-    if (r.typing !== undefined && r.typing !== true) throw new Error('shell windows: ' + r.id + ' typing is true or absent');
-    if ((r.home || r.resizable) && !(r.height > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive height to sit home or resize');
-    if ((r.home || r.resizable) && r.modal) throw new Error('shell windows: ' + r.id + ' a modal neither sits home nor resizes');
-    if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');
-    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
-    if (r.size !== undefined && !['s', 'm', 'l'].includes(r.size)) throw new Error('shell windows: ' + r.id + " size is 's', 'm', 'l' or absent");
-    if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
-    if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
-    if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
-    if (r.place !== undefined && r.place !== 'town') throw new Error('shell windows: ' + r.id + " place is 'town' or absent");
-    if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');
-    /* a group's menu holds icons: a row kept off the icon row has none to put there (launcher-menu.js barPlan names the group) */
-    if (r.group !== undefined && !(typeof r.group === 'string' && /^[a-z]+$/.test(r.group) && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' group names a group, on a row with an icon');
-    if (r.named !== undefined && !(r.named === true && r.launcher !== false && !r.group)) throw new Error('shell windows: ' + r.id + ' named is true, on a row with its own icon');
-    if (r.menuToo !== undefined && !(typeof r.menuToo === 'string' && /^[a-z]+$/.test(r.menuToo) && !r.group && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' menuToo names a group, on a row with its own icon');
-    if (r.escape) escapes++;
-    byId.set(r.id, r);
-    if (!noKey) keys.set(r.key, r.id);
-  }
-  if (escapes > 1) throw new Error('shell windows: more than one escape row');
-  for (const r of rows) for (const x of (r.beside || []).concat(r.pageOf || [])) if (!byId.has(x)) throw new Error('shell windows: ' + r.id + ' names no window ' + x);
-  return byId;
-}
+export { validateWindowRows };
 
 /** True when a key event must not reach the shell: typing (the one key rule), IME, or a modifier chord.
  *  `byHand(el)`: a pointer left the focus on el (window-focus.js handHeld), so Enter is the shell's.
@@ -215,6 +161,7 @@ export function createWindowManager(o) {
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
+  const tabShown = new Map();    // id -> the tab its renderer last said it shows (showsTab): a row's `tabSize` reads it
   const byHand = o.byHand || (() => false);
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
   const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
@@ -225,7 +172,10 @@ export function createWindowManager(o) {
   let returning = false;         // back() is reopening a window: its own way back is kept
 
   const isModal = (id) => rows.get(id).modal === true;
-  const isOver = (id) => rows.get(id).over === true || (iron() && rows.get(id).size === 'l');
+  /* THE SIZE CLASS a window draws at under the switch: its tab's (`tabSize`, the Talents map is L), else its row's; null with the switch off */
+  const sizeClass = (id) => { const r = rows.get(id); return iron() ? (r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null : null; };
+  /* Over the dock: with the switch off, a row marked `over` (wider than the dock); on, an L only (a map or a board: every S and M docks) */
+  const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);
   /* Do two rows share the dock (either names the other in `beside`)? */
   const besides = (a, b) => (rows.get(a).beside || []).includes(b) || (rows.get(b).beside || []).includes(a);
   const hostOf = (id) => { for (const [h, p] of pages) if (p === id) return h; return null; };
@@ -234,7 +184,7 @@ export function createWindowManager(o) {
   /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: (iron() && r.size && ironWidth(r.size, world().width)) || r.width, h: r.height || null };
+    if (!r.resizable) return { w: (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
     const s = sized.get(id) || sizeOf(id) || {};
     const wd = world();
     const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
@@ -294,7 +244,7 @@ export function createWindowManager(o) {
     floating.delete(id);
     slot.delete(id);
     sized.delete(id);   // a reopen reads the saved size (the grip saved it on release)
-    if (!opening) tabWanted.delete(id);   // a window whose code was still loading never took it (window-door.js)
+    if (!opening) { tabWanted.delete(id); tabShown.delete(id); }   // a window whose code was still loading never took it (window-door.js)
     findWanted.delete(id);
     caretWanted.delete(id);
     leaving.delete(id);
@@ -322,6 +272,7 @@ export function createWindowManager(o) {
     }
     /* anywhere else it is a window of its own */
     if (hostOf(id)) pages.delete(hostOf(id));
+    giveWay(id);
     const caret = !starting && rows.get(id).typing === true;
     if (open.includes(id) && !leaving.has(id)) {
       if (caret) caretWanted.add(id);
@@ -374,9 +325,31 @@ export function createWindowManager(o) {
     return true;
   }
 
+  /* AN L GIVES WAY (owner 2026-12-21: a second window opens beside the first, never on top; 2026-12-21 play-test P1-1): under the switch an L is
+     the World less its edges, so nothing can stand beside it. A docked window that opens or comes to the front closes it instead of lying on
+     it; a press inside the L keeps the way back to it (from/back). A modal popup, a home window (Chat) and the L's own pages stand over it. */
+  function giveWay(id) {
+    if (!iron() || isPhone() || isModal(id) || isHome(id) || isOver(id)) return;
+    for (const x of live()) if (x !== id && isOver(x)) close(x);
+  }
+
+  /** A renderer says which of its tabs it shows (`tab`), so a row's `tabSize` sets its size class: the Talents map is L, its Build M.
+      A change re-places the window (an L lies over the dock; an S or M takes a slot beside the others, or the oldest closes) and repaints
+      once, on the next turn (it is said from inside a patch). */
+  function showsTab(id, tab, paint = true) {
+    if (!rows.has(id) || typeof tab !== 'string' || tabShown.get(id) === tab) return false;
+    const was = sizeClass(id);
+    tabShown.set(id, tab);
+    if (sizeClass(id) === was || !open.includes(id) || leaving.has(id)) return false;
+    if (!isPhone() && !isModal(id) && !floating.has(id)) { slot.delete(id); giveWay(id); place(id, null); }
+    if (paint) schedule(emit, 0);
+    return true;
+  }
+
   function focus(id) {
     if (hostOf(id)) return focus(hostOf(id));
     if (!open.includes(id) || leaving.has(id)) return false;
+    giveWay(id);
     if (open[open.length - 1] !== id) { open.splice(open.indexOf(id), 1); open.push(id); emit(); }
     return true;
   }
@@ -394,6 +367,7 @@ export function createWindowManager(o) {
   function openTab(id, tab) {
     if (!rows.has(id) || typeof tab !== 'string') return false;
     tabWanted.set(id, tab);
+    showsTab(id, tab, false);   // it opens at that tab's size class (its renderer confirms the tab it shows on its next patch)
     pages.delete(id);   // a host asked for one of its own tabs shows itself, not its page
     if (open.includes(id) && !leaving.has(id)) { focus(id); emit(); return true; }
     return openWindow(id);
@@ -546,8 +520,8 @@ export function createWindowManager(o) {
     const out = [];
     for (let i = 0; i < open.length; i++) {
       const id = open[i], r = rows.get(id);
-      const e = /** @type {Record<string, any>} */ ({ id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: iron() ? r.size || null : null });
-      if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: (iron() && r.size && ironWidth(r.size, world().width)) || r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
+      const e = /** @type {Record<string, any>} */ ({ id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: sizeClass(id) });
+      if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
       else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: HOME_BOTTOM, width: width(id), height: r.resizable ? sizeNow(id).h : null });
       else if (floating.has(id)) Object.assign(e, floatAt(id), { docked: false, width: width(id), height: r.resizable ? sizeNow(id).h : null });
@@ -573,7 +547,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
+    open: openWindow, close, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

@@ -117,13 +117,13 @@ export const HUD_TEXT = Object.freeze({
   /* THE HUNT'S TOP BAR. {s} seconds; {ground} the hunt's name. */
   top_aria: 'Hunt',
   top_clock: 'Time in this hunt',
-  top_details_aria: 'Hunt analyzer',
+  top_details_aria: 'Hunt Analyzer',
   top_details_word: 'analyzer',
   top_hunt_word: 'Hunt',
   top_leave_word: 'Leave',
   top_leave_wide: 'hunt',
   top_summary: 'Summary',
-  top_leave_aria: 'Leave hunt',
+  top_leave_aria: 'Leave Hunt',
   leaving: 'Leaving…',
   leaving_now: 'Leaving now…',
   leaving_late: 'Still leaving…',
@@ -144,12 +144,20 @@ export const HUD_TEXT = Object.freeze({
   steps_level: 'Ends at Level {n}',
   steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
   steps_depth_aria: 'Depth {depth} of {of}',
+  /* THE PLACE BANNER under ?ui=iron (hunt-topbar.js ironTopbar): label and value facts. {depth}, {of} the Danger scale's depth and its band */
+  risk: 'Risk',
+  risk_after: 'Set by a death on this hunt',
+  depth: 'Depth',
+  depth_value: '{depth} / {of}',
+  session: 'Session',
+  hunting_time: 'Hunting Time',
+  purse: 'Gold',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
   leave_again: 'Press again to leave',
   leave_twice: 'Leave the hunt? Press Backspace again to leave, or Esc to stay.',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */
-  an_title: 'Hunt analyzer',
+  an_title: 'Hunt Analyzer',
   an_skill: 'Skill',
   /* the hero line's two numbers (analyzer.js HERO_HTML): Profit/h is premium's, a free hero's is coins and loot */
   an_hero_xp: 'XP/h',

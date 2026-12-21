@@ -29,7 +29,7 @@ export const MONSTER = {
   weak_ranged: 'Arcos e bestas: +{pct}% de dano, +{acc}% de precisão',
   weak_magic: 'Magia: +{pct}% de dano, +{acc}% de precisão',
   takes: 'Dano Elemental Recebido',
-  takes_all: 'Sem fraquezas ou resistências elementais',
+  takes_all: '100% de todos os elementos',
   el_less: '{element} −{pct}%',
   el_more: '{element} +{pct}%',
   el_frost: 'Gelo',

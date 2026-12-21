@@ -622,9 +622,12 @@ async function checks(overrides, opts = {}) {
     const band = (page) => page.evaluate(({ W }) => { const b = document.querySelector(W + ' [data-hs-act="rd-auto"]'); return b ? { pressed: b.getAttribute('aria-pressed'), off: b.disabled } : null; }, { W });
     const calls = (s, name) => s.calls.filter((c) => c.name === name);
     const COMPANY = { company: { wear_upgrades: true, if_one_falls: 'hunt_on', plan_hunt: GROUND, heroes: 1 } };
+    /* RW-12 to RW-20 read the Character window's Talents tab and the Roads window's band side by side: the player's switch Keep several
+       windows open (src/data/the-path.js STACK_WINDOWS; off by default since Tyler 2026-12-20, one window at a time, tests/shell-core.mjs W31) */
+    const SEVERAL = { client_state: { stackWindows: { on: true, at: 1 } } };
     /* RW-12, RW-14, RW-15 on a desktop */
     {
-      const { ctx, page, errors, s } = await open(SECTION(), undefined, false, COMPANY);
+      const { ctx, page, errors, s } = await open(SECTION(), undefined, false, { ...COMPANY, ...SEVERAL });
       await openMap(page);
       await page.waitForTimeout(400);
       /* RW-11 in the page: the section reader the page itself serves */
@@ -734,7 +737,7 @@ async function checks(overrides, opts = {}) {
     }
     /* RW-19, HUNTING: the hero's own picks answer in a hunt as the automatic ones do (1366-talents-in-hunt.sql): only starting over waits for town */
     {
-      const { ctx, page, errors, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL) - 1, { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt) });
+      const { ctx, page, errors, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL) - 1, { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt), ...SEVERAL });
       const C = '[data-hs-win="character"] ';
       await openMap(page);
       const map = await page.evaluate((W) => { const go = document.querySelector(W + ' [data-hs-act="rd-auto"]'), rb = document.querySelector(W + ' [data-hs-act="rd-reset"]');

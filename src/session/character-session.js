@@ -57,7 +57,7 @@ import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
-import { ITEM, askLock, askLootRule, askPresetSave, askPresetApply } from './bag-asks.js';
+import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk } from './bag-asks.js';
 import { huntOpenIn } from './roster-read.js';
 
 export const FRAME_EVENT = 'frame';
@@ -68,6 +68,7 @@ export { observeSessions };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
 export { frameTopic };   // the push channel's topic rule lives in frame-channel.js
+const badIntent = () => Promise.resolve({ ok: false, error: 'bad_intent' });
 
 export class CharacterSession {
   /**
@@ -347,11 +348,12 @@ export class CharacterSession {
     return read === true ? edgeRead(await this._server.accrue(body)) : withReceipt((send) => this._ask(verb, send, true), () => this._server.accrue(body));
   }
 
-  /** Item marks and saved setups, one ask each (bag-asks.js): a lock no bulk sale takes, a loot plan or pickup filter, a preset saved or put on. */
-  lockItem(item, locked) { return askLock(this, item, locked); }
-  setLootRule(item, rule) { return askLootRule(this, item, rule); }
-  savePreset(preset, name) { return askPresetSave(this, preset, name); }
-  applyPreset(preset) { return askPresetApply(this, preset); }
+  /** Item marks and saved setups, one ask each, shaped by bag-asks.js: a lock no bulk sale takes, a loot plan or pickup filter, a preset saved
+      or put on. A malformed word (null) is refused here and never sent. */
+  lockItem(item, locked) { const a = this._closed ? null : lockAsk(this.slot, item, locked); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  setLootRule(item, rule) { const a = this._closed ? null : lootRuleAsk(this.slot, item, rule); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  savePreset(preset, name) { const a = this._closed ? null : presetSaveAsk(this.slot, preset, name); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  applyPreset(preset) { const a = this._closed ? null : presetApplyAsk(this.slot, preset); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
 
   /* ── The party (S1 hr_hunt_party_*; the invite, start and restart verbs are this lane's asks, CONFLICTS.md
      2026-10-18 party UI). Each is one intent naming THIS character's slot and ids or a seat; no user id, no

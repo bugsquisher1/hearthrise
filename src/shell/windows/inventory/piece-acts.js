@@ -71,13 +71,13 @@ function breakPieceAt(st, repaint, id, send) {
     () => t('bag.broke', { parts: parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ') }), 'slot');
 }
 
-/** One piece press: the piece the button names (data-piece), on the slot the line is open on. */
+/** One piece press: the piece the button names (data-piece), on the slot the line is open on; true when it was one (each answer is the
+    caller's `send`, handed up). */
 export function actPiece(st, action, el, repaint, send, say) {
   const id = el.getAttribute('data-piece');
-  if (action === 'wear-piece') wearPieceIn(st, st.sc.slot, id, send, say);
-  else if (action === 'wear-piece-on') wearPieceOn(st, id, send, say);
-  else if (action === 'sell-piece') sellPieceAt(st, repaint, id, send);
-  else if (action === 'break-piece') breakPieceAt(st, repaint, id, send);
-  else return false;
-  return true;
+  if (action === 'wear-piece') return wearPieceIn(st, st.sc.slot, id, send, say) || true;
+  if (action === 'wear-piece-on') return wearPieceOn(st, id, send, say) || true;
+  if (action === 'sell-piece') return sellPieceAt(st, repaint, id, send) || true;
+  if (action === 'break-piece') return breakPieceAt(st, repaint, id, send) || true;
+  return false;
 }

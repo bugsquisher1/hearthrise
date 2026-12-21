@@ -247,7 +247,7 @@ export const AWAY = {
   ir_status: 'Status',
   ir_st_ready: 'Pronto',
   ir_st_rest: 'Descansando',
-  ir_st_short: 'Suprimentos baixos',
+  ir_st_short: 'Poucos suprimentos',
   ir_st_busy: 'Caçando',
   ir_st_work: 'Trabalhando',
   ir_party: 'Resultado do grupo',

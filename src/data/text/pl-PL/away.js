@@ -242,7 +242,7 @@ export const AWAY = {
   ir_ground: 'Łowisko',
   ir_time: 'Czas polowania',
   ir_none: 'Brak',
-  ir_first: 'Pierwszy powrót',
+  ir_first: 'Najbliższy powrót',
   ir_stamina: 'Wigor',
   ir_status: 'Stan',
   ir_st_ready: 'Gotowy',

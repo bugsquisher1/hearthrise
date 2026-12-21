@@ -163,7 +163,7 @@ export const SUMMARY = {
   ir_fig_gold: 'Złoto netto',
   ir_xp: '{amount} XP',
   ir_xp_h: '{amount} XP/h',
-  ir_coins: 'Zdobyte +{gold}',
+  ir_coins: 'Zdobyte złoto +{gold}',
   ir_supplies: 'Zapasy −{gold}',
   ir_level_up: 'Nowy poziom',
   ir_level: 'Poziom {from} → {to}',

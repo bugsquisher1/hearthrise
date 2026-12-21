@@ -6,9 +6,9 @@
 //   THE MOMENT    the best find of the absence in a large socket and each hero whose Level rose, on a parchment record (the end card's
 //                 own moment, ./hunt-summary-iron.js).
 //   NEXT HUNT     who leaves first, why and when (independent review B6: "Party and Return show who leaves first, why and when"): a row a
-//                 hero with the stamina the server holds now, least first, the first ready hero marked First Out, and the hunting time
+//                 hero with the stamina the server holds now, least first, the first ready hero marked First to Return (the hero whose stamina ends the hunt), and the hunting time
 //                 that leaves the party: the least stamina of the heroes ready to go. A hero the server's Carry on plan finds short of a
-//                 supply its store does not sell says Short Supplies. Read only from the heroes' sections and the server's plan; nothing
+//                 supply its store does not sell says Low Supplies. Read only from the heroes' sections and the server's plan; nothing
 //                 here predicts a burn rate.
 // With the switch off nothing here runs and the card is today's.
 // ════════════════════════════════════════════════════════════════════════
@@ -34,7 +34,7 @@ const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-legendary', signature
 /**
  * THE NEXT HUNT'S ROSTER (pure but for the words): `heroes` [{ name, ms (stamina now, ms, or null), busy ('hunt' | 'work' | ''), short (bool),
  * hunt (the plan's ground id, or null) }]. Least stamina first among the heroes free to go; the first of them with stamina enough for a hunt
- * (READY_MS) is First Out, and its stamina is the party's hunting time. Returns { rows, first, timeMs, ground }.
+ * (READY_MS) is First to Return, and its stamina is the party's hunting time. Returns { rows, first, timeMs, ground }.
  */
 export function nextHuntOf(heroes) {
   const free = heroes.filter((h) => !h.busy), busy = heroes.filter((h) => h.busy);

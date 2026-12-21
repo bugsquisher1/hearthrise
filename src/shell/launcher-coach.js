@@ -321,7 +321,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
     /* ONE WAY TO CLOSE AN OPEN CARD (iron play-test P2-7: Hide Tips, Got it, a dash and a cross): Got It in its foot, the dash folds it to its
        title; the cross is the folded tab's alone */
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button><b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text">' + esc(card.text) + '</span>'
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button><b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')

@@ -7,6 +7,7 @@ export const HOW_TO_PLAY = {
   'Action Bar': 'Pasek akcji',
   'Sword and Shield': 'Miecz i tarcza',
   'Bow or Crossbow': 'Łuk albo kusza',
+  'Bow or crossbow': 'Łuk albo kusza',
   Club: 'Maczuga',
   'Food and drink': 'Jedzenie i napoje',
   'Auto-fight': 'Automatyczna walka',

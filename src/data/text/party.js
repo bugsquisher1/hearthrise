@@ -12,7 +12,7 @@ export const PARTY_TEXT = Object.freeze({
   /* a party's edge on the scale is the depth it holds (12-targets C-6, measured: tests/party-pay.mjs) */
   /* a label and its value, the why in its tooltip (iron play-test P1-4: "...so each of you gets more XP and gold.") */
   depth_label: 'Party Bonus',
-  depth_pay: 'Higher Depth',
+  depth_pay: 'Higher Depth in {place}',
   depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */

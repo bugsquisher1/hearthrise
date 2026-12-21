@@ -7,6 +7,7 @@ export const HOW_TO_PLAY = {
   'Action Bar': 'Barra de ação',
   'Sword and Shield': 'Espada e escudo',
   'Bow or Crossbow': 'Arco ou besta',
+  'Bow or crossbow': 'Arco ou besta',
   'Club': 'Clava',
   'Food and drink': 'Comida e bebida',
   'Auto-fight': 'Luta automática',

@@ -116,7 +116,7 @@ export const MONSTERS = {
     role: 'brute',
     hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,
     /* no skeleton, so no bones: its family's Hearth fuel (Tyler 2026-10-25, src/data/hearth.js) */
-    drops: [{ id: 'slime_gel', everyHours: 0.0823, ch: 0.48, band: 'common' }, { id: 'lamp_jelly', everyHours: 0.158, ch: 0.25, band: 'common' }, { id: 'sticky_core', everyHours: 0.494, ch: 0.08, band: 'uncommon' }] },
+    drops: [{ id: 'sticky_core', everyHours: 0.494, ch: 0.08, band: 'uncommon' }] },
   /* FOLD-02 / FOLD-31 (combat-screen-rework.md §7): `barn_rat` merged INTO this
      row via MONSTER_ALIAS. Two Tier-1 Vermin rats with the same weakness and the
      same role were adjacent in the same list — there was no reading of the game
@@ -127,7 +127,7 @@ export const MONSTERS = {
   rat: { name: 'Giant Rat', icon: '🐀', tier: 1, level: 2, cls: 'vermin', family: 'Vermin',
     role: 'swarm',
     hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,
-    drops: [{ id: 'rat_tail', everyHours: 0.02565, ch: 0.42, band: 'common' }, { id: 'small_fang', everyHours: 0.0673, ch: 0.16, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.18, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.21, band: 'common' },
+    drops: [{ id: 'wheat', everyHours: 0.06, ch: 0.18, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.21, band: 'common' },
       { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.08, band: 'uncommon' }] },
   hive_wasp: { name: 'Hive Wasp', icon: '🐝', tier: 1, level: 4, cls: 'vermin', family: 'Vermin',
     /* one override (weapon): it flies, so the T1 bow finally has a target. */
@@ -137,29 +137,29 @@ export const MONSTERS = {
     /* the loot bands (batch 1): the tutorial's first helmet in all three weights, each about hourly at the floor */
     /* the Hearth (Tyler 2026-10-25): the hive's heart holds the Queen's Comb, a named fuel (src/data/hearth.js). Its Dry
        Husk waits: its two Commons are full (the loot bands' 1-2), and its Silk Thread is Crafting 1-9's only early source */
-    drops: [{ id: 'venom_sac', everyHours: 0.282, ch: 0.21, band: 'common' }, { id: 'silk_thread', everyHours: 0.37, ch: 0.16, band: 'common' }, { id: 'hive_wasp_stinger', everyHours: 0.741, ch: 0.08, band: 'uncommon' },
+    drops: [{ id: 'silk_thread', everyHours: 0.37, ch: 0.16, band: 'common' }, { id: 'hive_wasp_stinger', everyHours: 0.741, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 4.94, ch: 0.012, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.012, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.012, band: 'scarce' },
       { id: 'queens_comb', everyHours: 76, ch: 0.00078, band: 'rare' }] },
   wild_boar: { name: 'Wild Boar', icon: '🐗', tier: 1, cls: 'mammal', family: 'Mammal',
     hp: 13, atk: 4, aim: 24, evasion: 21, def: 1, xp: 11, gp: [2, 6],
-    drops: [{ id: 'wolf_pelt', ch: .3 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .45 }, { id: 'small_fang', ch: .14 },
+    drops: [{ id: 'wolf_pelt', ch: .3 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .45 }, 
       { id: 'leather_belt', ch: .0032, salvage: true }] },
   /* FOLD-03: display rename only, the id is untouched. "Small X" reads as a dev
      label; a Cub reads as a creature, and it is the head of the canine ladder. */
   small_wolf: { name: 'Wolf Cub', icon: '🐺', tier: 1, cls: 'mammal', family: 'Mammal',
     dropBonus: 1.15,
     hp: 16, atk: 5, aim: 25, evasion: 21, def: 1, xp: 14, gp: [3, 9],
-    drops: [{ id: 'wolf_pelt', ch: .32 }, { id: 'small_fang', ch: .18 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .6 }] },
+    drops: [{ id: 'wolf_pelt', ch: .32 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .6 }] },
   mandrake: { name: 'Mandrake', icon: '🌱', tier: 1, cls: 'plant', family: 'Plant',
     hp: 11, atk: 3, aim: 23, evasion: 21, def: 1, xp: 9, gp: [2, 5],
     drops: [{ id: 'goldenroot', ch: .3 }, { id: 'moonbloom', ch: .08 }, { id: 'turnip', ch: .35 },
       { id: 'bramble_blade', ch: .00015, lucky: true }] },  // .00045 -> .00015 (core rebuild: 3.4 h): ~10 h, rare ruling 10-20 h
   goblin: { name: 'Goblin', icon: '👺', tier: 1, cls: 'humanoid', family: 'Humanoid',
     hp: 15, atk: 4, aim: 24, evasion: 21, def: 1, xp: 13, gp: [2, 8],
-    drops: [{ id: 'goblin_ear', ch: .5 }, { id: 'bones', ch: 1 }, { id: 'bronze_sword', ch: .03 }, { id: 'goblin_totem', ch: .01 }] },
+    drops: [{ id: 'bones', ch: 1 }, { id: 'bronze_sword', ch: .03 }] },
   kobold: { name: 'Kobold', icon: '🦎', tier: 1, cls: 'humanoid', family: 'Humanoid',
     hp: 12, atk: 3, aim: 23, evasion: 21, def: 1, xp: 10, gp: [2, 6], speed: 3200,
-    drops: [{ id: 'goblin_totem', ch: .06 }, { id: 'bones', ch: 1 }, { id: 'bone_chips', ch: .3 },
+    drops: [{ id: 'bones', ch: 1 }, { id: 'bone_chips', ch: .3 },
       { id: 'copper_ore', ch: .18 }, { id: 'iron_helm', ch: .00016, lucky: true }] },  // was the Banded Signet (now crafted only): the Sewer kobolds' iron kit, ~10 h
   witchs_apprentice: { name: "Witch's Apprentice", icon: '🧹', tier: 1, cls: 'human', family: 'Human',
     hp: 10, atk: 5, aim: 25, evasion: 21, def: 0, xp: 12, gp: [2, 7],
@@ -167,7 +167,7 @@ export const MONSTERS = {
       { id: 'adept_body', ch: .00017, lucky: true }] },   // .0005 -> .00017 (core rebuild: 3.3 h): ~10 h, rare ruling 10-20 h
   cutpurse: { name: 'Cutpurse', icon: '🎭', tier: 1, cls: 'human', family: 'Human',
     hp: 11, atk: 4, aim: 24, evasion: 21, def: 0, xp: 10, gp: [2, 6],
-    drops: [{ id: 'rat_tail', ch: .2 }, { id: 'copper_ore', ch: .2 }, { id: 'bones', ch: .4 },
+    drops: [{ id: 'copper_ore', ch: .2 }, { id: 'bones', ch: .4 },
       { id: 'apprentice_gloves', ch: .0028, salvage: true }] },
   /* FOLD-05: display rename only. "Weak" is a stat; "Brittle" is a description
      a player reads as fragile without being told it is the tutorial version. */
@@ -192,16 +192,16 @@ export const MONSTERS = {
 
   giant_bat: { name: 'Giant Bat', icon: '🦇', tier: 2, cls: 'vermin', family: 'Vermin',
     hp: 24, atk: 7, aim: 23, evasion: 12, def: 1, xp: 24, gp: [4, 12], speed: 4400,
-    drops: [{ id: 'bat_wing', ch: .7 }, { id: 'night_fang', ch: .025 }, { id: 'bones', ch: .5 }] },
+    drops: [{ id: 'night_fang', ch: .025 }, { id: 'bones', ch: .5 }] },
   locust_swarm: { name: 'Locust Swarm', icon: '🦗', tier: 2, cls: 'vermin', family: 'Vermin',
     hp: 25, atk: 8, aim: 24, evasion: 12, def: 1, xp: 27, gp: [4, 13],
-    drops: [{ id: 'wheat', ch: .8 }, { id: 'silk_thread', ch: .2 }, { id: 'venom_sac', ch: .1 },
+    drops: [{ id: 'wheat', ch: .8 }, { id: 'silk_thread', ch: .2 }, 
       { id: 'studded_belt', ch: .0032, salvage: true }] },
   ooze: { name: 'Ooze', icon: '🫧', tier: 2, cls: 'vermin', family: 'Vermin',
     /* one override (element): half of every element, so the triangle is the better answer. */
     elements: { ember: 50, frost: 50, poison: 50 },
     hp: 33, atk: 7, aim: 23, evasion: 14, def: 3, xp: 31, gp: [5, 14],
-    drops: [{ id: 'slime_gel', ch: .85 }, { id: 'bone_chips', ch: .3 },
+    drops: [{ id: 'bone_chips', ch: .3 },
       { id: 'iron_boots', ch: .0036, salvage: true }] },
   stag: { name: 'Stag', icon: '🦌', tier: 2, cls: 'mammal', family: 'Mammal',
     hp: 26, atk: 9, aim: 26, evasion: 12, def: 1, xp: 32, gp: [5, 14],
@@ -212,20 +212,20 @@ export const MONSTERS = {
      animals on rung two. */
   wolf:{ name: 'Wolf', icon: '🐺', tier: 2, cls: 'mammal', family: 'Mammal',
     hp: 30, atk: 8, aim: 24, evasion: 14, def: 3, xp: 30, gp: [5, 15],
-    drops: [{ id: 'wolf_pelt', ch: .7 }, { id: 'small_fang', ch: .35 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .7 }] },
+    drops: [{ id: 'wolf_pelt', ch: .7 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .7 }] },
   shrieker: { name: 'Shrieker', icon: '🍄', tier: 2, cls: 'plant', family: 'Plant',
     hp: 29, atk: 9, aim: 26, evasion: 13, def: 2, xp: 33, gp: [6, 15],
     drops: [{ id: 'oak_log', ch: .5 }, { id: 'moonbloom', ch: .12 }, { id: 'goldenroot', ch: .25 },
       { id: 'studded_helmet', ch: .0031, salvage: true }] },
   hobgoblin: { name: 'Hobgoblin', icon: '👹', tier: 2, cls: 'humanoid', family: 'Humanoid',
     hp: 34, atk: 9, aim: 26, evasion: 15, def: 4, xp: 38, gp: [8, 22],
-    drops: [{ id: 'goblin_ear', ch: .65 }, { id: 'iron_ore', ch: .12 }, { id: 'iron_sword', ch: .012 }, { id: 'goblin_totem', ch: .02 },
+    drops: [{ id: 'iron_ore', ch: .12 }, { id: 'iron_sword', ch: .012 }, 
       { id: 'rat_stick', ch: .0005, lucky: true }] },
   gnoll: { name: 'Gnoll', icon: '🐺', tier: 2, cls: 'humanoid', family: 'Humanoid',
     hp: 31, atk: 9, aim: 26, evasion: 14, def: 3, xp: 36, gp: [7, 17],
     /* the scavenger: it drops another monster's loot, which is how the world
        starts to feel connected. */
-    drops: [{ id: 'goblin_ear', ch: .4 }, { id: 'wolf_pelt', ch: .35 }, { id: 'bat_wing', ch: .2 }, { id: 'iron_ore', ch: .1 },
+    drops: [{ id: 'wolf_pelt', ch: .35 }, { id: 'iron_ore', ch: .1 },
       { id: 'willow_longbow', ch: .00045, lucky: true }] }, // .0005 -> .00045 (lane/c-tohit-ratio, 2026-11-20): the to-hit ratio kills the gnoll faster, 3.9 h a bow (lucky-finds' floor 4)
   dark_wizard: { name: 'Dark Wizard', icon: '🧙', tier: 2, cls: 'human', family: 'Human',
     dropBonus: 1.15,
@@ -275,11 +275,11 @@ export const MONSTERS = {
 
   venom_spider: { name: 'Venom Spider', icon: '🕷️', tier: 3, cls: 'vermin', family: 'Vermin',
     hp: 52, atk: 15, aim: 22, evasion: 7, def: 6, xp: 82, gp: [14, 34], speed: 3600,
-    drops: [{ id: 'venom_sac', ch: .55 }, { id: 'silk_thread', ch: .3 }, { id: 'spider_eye', ch: .035 },
+    drops: [{ id: 'silk_thread', ch: .3 }, { id: 'spider_eye', ch: .035 },
       { id: 'spidersilk_choker', ch: .0005, lucky: true }] },
   centipede: { name: 'Centipede', icon: '🐛', tier: 3, cls: 'vermin', family: 'Vermin',
     hp: 60, atk: 17, aim: 25, evasion: 7, def: 8, xp: 98, gp: [16, 40],
-    drops: [{ id: 'void_chitin', ch: .05 }, { id: 'venom_sac', ch: .4 }, { id: 'iron_ore', ch: .3 }, { id: 'coal', ch: .35 }] },
+    drops: [{ id: 'void_chitin', ch: .05 }, { id: 'iron_ore', ch: .3 }, { id: 'coal', ch: .35 }] },
   lynx: { name: 'Lynx', icon: '🐈', tier: 3, cls: 'mammal', family: 'Mammal',
     hp: 55, atk: 21, aim: 33, evasion: 7, def: 5, xp: 108, gp: [18, 44],
     drops: [{ id: 'wolf_pelt', ch: .8 }, { id: 'razor_claw', ch: .12 }, { id: 'raw_wolf_meat', ch: .7 }, { id: 'bones', ch: 1 },
@@ -300,7 +300,7 @@ export const MONSTERS = {
       { id: 'steel_gauntlets', ch: .0033, salvage: true }] },
   goblin_brute: { name: 'Goblin Brute', icon: '👺', tier: 3, cls: 'humanoid', family: 'Humanoid',
     hp: 68, atk: 17, aim: 25, evasion: 7, def: 9, xp: 105, gp: [18, 42],
-    drops: [{ id: 'goblin_ear', ch: .8 }, { id: 'brute_plate', ch: .22 }, { id: 'steel_sword', ch: .01 }, { id: 'goblin_totem', ch: .04 }] },
+    drops: [{ id: 'brute_plate', ch: .22 }, { id: 'steel_sword', ch: .01 }] },
   rock_troll: { name: 'Rock Troll', icon: '🧌', tier: 3, cls: 'humanoid', family: 'Humanoid',
     hp: 72, atk: 18, aim: 27, evasion: 7, def: 11, xp: 118, gp: [20, 48],
     drops: [{ id: 'troll_hide', ch: .55 }, { id: 'iron_ore', ch: .45 }, { id: 'coal', ch: .4 }, { id: 'big_bones', ch: .3 },
@@ -332,7 +332,7 @@ export const MONSTERS = {
       { id: 'lazlos_maul', ch: .0005, lucky: true }] },
   ghoul: { name: 'Ghoul', icon: '🧟', tier: 3, cls: 'undead', family: 'Undead',
     hp: 52, atk: 24, aim: 39, evasion: 7, def: 5, xp: 100, gp: [17, 42],
-    drops: [{ id: 'grave_dust', ch: .55 }, { id: 'venom_sac', ch: .3 }, { id: 'big_bones', ch: .4 }, { id: 'bone_chips', ch: .5 },
+    drops: [{ id: 'grave_dust', ch: .55 }, { id: 'big_bones', ch: .4 }, { id: 'bone_chips', ch: .5 },
       { id: 'scholar_boots', ch: .0035, salvage: true }] },
   fire_devil: { name: 'Fire Devil', icon: '😈', tier: 3, cls: 'demon', family: 'Demon',
     hp: 56, atk: 22, aim: 35, evasion: 7, def: 6, xp: 125, gp: [21, 52],
@@ -347,7 +347,7 @@ export const MONSTERS = {
   earth_elemental: { name: 'Earth Elemental', icon: '🪨', tier: 3, cls: 'elemental', family: 'Elemental',
     elements: { frost: -15, poison: 25 },
     hp: 74, atk: 15, aim: 22, evasion: 7, def: 12, xp: 110, gp: [18, 45],
-    drops: [{ id: 'iron_ore', ch: .6 }, { id: 'coal', ch: .45 }, { id: 'gold_ore', ch: .06 },
+    drops: [{ id: 'iron_ore', ch: .6 }, { id: 'coal', ch: .45 }, 
       { id: 'scholar_belt', ch: .0035, salvage: true }] },
   clay_golem: { name: 'Clay Golem', icon: '🏺', tier: 3, cls: 'construct', family: 'Construct',
     hp: 78, atk: 14, aim: 20, evasion: 7, def: 12, xp: 100, gp: [16, 40],
@@ -358,11 +358,11 @@ export const MONSTERS = {
 
   plague_swarm: { name: 'Plague Swarm', icon: '🪰', tier: 4, cls: 'vermin', family: 'Vermin',
     hp: 100, atk: 26, aim: 16, evasion: 10, def: 13, xp: 210, gp: [38, 82],
-    drops: [{ id: 'plague_ichor', ch: .6 }, { id: 'venom_sac', ch: .25 }, { id: 'swarm_heart', ch: .018 }] },
+    drops: [{ id: 'plague_ichor', ch: .6 }, { id: 'swarm_heart', ch: .018 }] },
   giant_spider: { name: 'Giant Spider', icon: '🕸️', tier: 4, cls: 'vermin', family: 'Vermin',
     /* the silk faucet the arrow chain is starved of. */
     hp: 118, atk: 32, aim: 31, evasion: 10, def: 14, xp: 252, gp: [44, 98],
-    drops: [{ id: 'silk_thread', ch: .9 }, { id: 'venom_sac', ch: .5 }, { id: 'spider_eye', ch: .06 }, { id: 'shadow_thread', ch: .05 },
+    drops: [{ id: 'silk_thread', ch: .9 }, { id: 'spider_eye', ch: .06 }, { id: 'shadow_thread', ch: .05 },
       { id: 'wraithglass_drops', ch: .0004, lucky: true }] },
   bear: { name: 'Bear', icon: '🐻', tier: 4, cls: 'mammal', family: 'Mammal',
     hp: 140, atk: 34, aim: 36, evasion: 10, def: 16, xp: 275, gp: [42, 95],
@@ -466,7 +466,7 @@ export const MONSTERS = {
     /* one override (element): dense enough that only cold thins it. */
     elements: { ember: 25, frost: -15, poison: 50 },
     hp: 198, atk: 62, aim: 87, evasion: 13, def: 24, xp: 560, gp: [112, 236],
-    drops: [{ id: 'plague_ichor', ch: .7 }, { id: 'swarm_heart', ch: .04 }, { id: 'venom_sac', ch: .6 }] },
+    drops: [{ id: 'plague_ichor', ch: .7 }, { id: 'swarm_heart', ch: .04 }] },
   panther: { name: 'Night Panther', icon: '🐈‍⬛', tier: 5, cls: 'mammal', family: 'Mammal',
     hp: 205, atk: 60, aim: 80, evasion: 13, def: 25, xp: 520, gp: [100, 210],
     drops: [{ id: 'shadow_pelt', ch: .65 }, { id: 'razor_claw', ch: .3 }, { id: 'ruby', ch: .03 },
@@ -516,7 +516,7 @@ export const MONSTERS = {
       { id: 'yew_spellbook', ch: .0012 }, { id: 'sorcerer_boots', ch: .0025, salvage: true }] },
   bandit_lord: { name: 'Bandit Lord', icon: '🪙', tier: 5, cls: 'human', family: 'Human',
     hp: 212, atk: 65, aim: 100, evasion: 13, def: 27, xp: 612, gp: [126, 262],
-    drops: [{ id: 'gold_ore', ch: .5 }, { id: 'gold_bar', ch: .25 }, { id: 'ruby', ch: .05 }, { id: 'captain_medal', ch: .08 },
+    drops: [{ id: 'ruby', ch: .05 }, { id: 'captain_medal', ch: .08 },
       { id: 'rune_gauntlets', ch: .0024, salvage: true }] },
   death_knight: { name: 'Death Knight', icon: '☠️', tier: 5, cls: 'undead', family: 'Undead',
     hp: 260, atk: 58, aim: 74, evasion: 13, def: 40, xp: 620, gp: [125, 260],
@@ -663,12 +663,12 @@ export const MONSTERS = {
   old_tusker: { name: 'Old Tusker', icon: '🐗', tier: 1, cls: 'mammal', family: 'Mammal', champion: true,
     /* the boar every tier-1 hunter has heard about: bigger, meaner, older. */
     hp: 30, atk: 8, aim: 29, evasion: 23, def: 3, xp: 34, gp: [6, 15],
-    drops: [{ id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .9 }, { id: 'wolf_pelt', ch: .6 }, { id: 'small_fang', ch: .4 },
+    drops: [{ id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .9 }, { id: 'wolf_pelt', ch: .6 }, 
       { id: 'tusker_charm', ch: .0035, champion: true }] },
   gnoll_packlord: { name: 'Gnoll Packlord', icon: '🐺', tier: 2, cls: 'humanoid', family: 'Humanoid', champion: true,
     /* the scavengers' chief, and the first foe that hits like a tier-3. */
     hp: 62, atk: 16, aim: 36, evasion: 19, def: 7, xp: 92, gp: [16, 40],
-    drops: [{ id: 'bones', ch: 1 }, { id: 'goblin_ear', ch: .8 }, { id: 'wolf_pelt', ch: .5 }, { id: 'iron_ore', ch: .3 },
+    drops: [{ id: 'bones', ch: 1 }, { id: 'wolf_pelt', ch: .5 }, { id: 'iron_ore', ch: .3 },
       { id: 'packlord_band', ch: .0028, champion: true }] },
   mire_witch: { name: 'The Mire Witch', icon: '🧹', tier: 3, cls: 'human', family: 'Human', champion: true,
     /* the bog's hermit, who taught the warlocks everything they know. */
@@ -701,26 +701,26 @@ export const MONSTERS = {
   drain_rat: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'swarm',
     hp: 45, atk: 6, aim: 11, evasion: 10, def: 0, xp: 78, gp: [6, 17], formula: true, speed: 3400,
-    drops: [{ id: 'rat_tail', everyHours: 0.02993, ch: 0.891, band: 'common' }, { id: 'bones', everyHours: 0.07685, ch: 0.347, band: 'common' }, { id: 'rat_incisor', everyHours: 0.3366, ch: 0.0792, band: 'uncommon' },
+    drops: [{ id: 'bones', everyHours: 0.07685, ch: 0.347, band: 'common' }, { id: 'rat_incisor', everyHours: 0.3366, ch: 0.0792, band: 'uncommon' },
       { id: 'bronze_platelegs', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }, { id: 'leather_pants', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }] },
   sump_slime: { name: 'Sump Slime', icon: '🟢', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): the sump shrugs off half of every element. */
     elements: { ember: 50, frost: 50, poison: 50 },
     role: 'brute',
     hp: 56, atk: 6, aim: 9, evasion: 15, def: 2, xp: 107, gp: [7, 22], formula: true, speed: 2400,
-    drops: [{ id: 'slime_gel', everyHours: 0.05263, ch: 0.95, band: 'common' }, { id: 'lamp_jelly', everyHours: 0.143, ch: 0.35, band: 'common' }, { id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
+    drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.05, band: 'scarce' }] },
   culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'stalker',
     hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400,
-    drops: [{ id: 'bat_wing', everyHours: 0.04998, ch: 0.667, band: 'common' }, { id: 'bones', everyHours: 0.07004, ch: 0.476, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0762, band: 'uncommon' },
+    drops: [{ id: 'bones', everyHours: 0.07004, ch: 0.476, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0762, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'leather_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }] },
   cistern_spider: { name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): venomous, so poison is only a quarter off, not the vermin half. */
     elements: { frost: -15, poison: 25 },
     role: 'brute',
     hp: 120, atk: 7, aim: 15, evasion: 20, def: 6, xp: 317, gp: [16, 46], formula: true, speed: 3600,
-    drops: [{ id: 'silk_thread', everyHours: 0.2919, ch: 0.343, band: 'common' }, { id: 'dry_husk', everyHours: 0.1752, ch: 0.571, band: 'common' }, { id: 'cistern_venom_gland', everyHours: 0.875, ch: 0.114, band: 'uncommon' }] },
+    drops: [{ id: 'silk_thread', everyHours: 0.2919, ch: 0.343, band: 'common' }, { id: 'cistern_venom_gland', everyHours: 0.875, ch: 0.114, band: 'uncommon' }] },
   kobold_tosher: { name: 'Sewer Kobold', icon: '🦎', tier: 1, level: 13, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'shooter',
     hp: 70, atk: 7, aim: 13, evasion: 12, def: 1, xp: 135, gp: [9, 27], formula: true, speed: 3200,
@@ -736,7 +736,7 @@ export const MONSTERS = {
     hp: 612, atk: 6, aim: 25, evasion: 22, def: 8, xp: 1844, gp: [79, 239], formula: true, speed: 2800,
     /* his spells (monster-spells.js): the Tail Lash his tank stands in, and the Squeal the whole party takes */
     spells: ['tail_lash', 'squeal'],
-    drops: [{ id: 'rat_tail', ch: 1, band: 'common' }, { id: 'bones', ch: 1, band: 'common' }, { id: 'knotted_tails', everyHours: 2.67, ch: 0.15, band: 'uncommon' }, { id: 'crown_shard', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'kingsgrate', everyHours: 25, ch: 0.016, band: 'rare' }, { id: 'rat_kings_knot', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'rat_kings_crown', everyHours: 270, ch: 0.00148, band: 'trophy' }] },
+    drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'knotted_tails', everyHours: 2.67, ch: 0.15, band: 'uncommon' }, { id: 'crown_shard', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'kingsgrate', everyHours: 25, ch: 0.016, band: 'rare' }, { id: 'rat_kings_knot', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'rat_kings_crown', everyHours: 270, ch: 0.00148, band: 'trophy' }] },
 
   /* ══ Meadowbrook Thicket: the gray wolves (one family, five roles; a solo ground).
      Names, roles and economy: the src/data/hunt-grounds.js header. THE LOOT BANDS' SAMPLE (designer 2026-10-23): one
@@ -787,13 +787,13 @@ export const MONSTERS = {
   goblin_scavenger: { name: 'Goblin Scavenger', icon: '👺', tier: 3, level: 34, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'swarm',
     hp: 162, atk: 20, aim: 28, evasion: 18, def: 3, xp: 580, gp: [13, 37], formula: true, speed: 3200,
-    drops: [{ id: 'goblin_ear', everyHours: 0.03333, ch: 0.6, band: 'common' }, { id: 'copper_ore', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'bones', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'glowing_copper_fleck', everyHours: 0.25, ch: 0.08, band: 'uncommon' },
+    drops: [{ id: 'copper_ore', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'bones', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'glowing_copper_fleck', everyHours: 0.25, ch: 0.08, band: 'uncommon' },
       { id: 'steel_boots', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.136, ch: 0.0176, band: 'scarce' },
       { id: 'steel_platelegs', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'scholar_pants', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'steel_sword', everyHours: 1.136, ch: 0.0176, band: 'scarce' }] },
   goblin_skulker: { name: 'Goblin Skulker', icon: '👺', tier: 3, level: 38, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'shooter',
     hp: 135, atk: 24, aim: 33, evasion: 18, def: 2, xp: 606, gp: [11, 31], formula: true, speed: 4400,
-    drops: [{ id: 'goblin_ear', everyHours: 0.0513, ch: 0.6, band: 'common' }, { id: 'bones', everyHours: 0.0615, ch: 0.5, band: 'common' }, { id: 'iron_ore', everyHours: 0.154, ch: 0.2, band: 'common' }, { id: 'skulkers_shiv', everyHours: 0.3846, ch: 0.08, band: 'uncommon' },
+    drops: [{ id: 'bones', everyHours: 0.0615, ch: 0.5, band: 'common' }, { id: 'iron_ore', everyHours: 0.154, ch: 0.2, band: 'common' }, { id: 'skulkers_shiv', everyHours: 0.3846, ch: 0.08, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 0.7, ch: 0.044, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.7, ch: 0.044, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.7, ch: 0.044, band: 'scarce' },
       { id: 'coppercap_shield', everyHours: 0.7, ch: 0.044, band: 'scarce' },
       { id: 'willow_longbow', everyHours: 5.64, ch: 0.00546, band: 'rare' }, { id: 'willow_crossbow', everyHours: 5.64, ch: 0.00546, band: 'rare' },
@@ -805,7 +805,7 @@ export const MONSTERS = {
     role: 'brute',
     hp: 226, atk: 18, aim: 22, evasion: 27, def: 10, xp: 949, gp: [18, 52], formula: true, speed: 2600,
     spells: ['blasting_charge'],
-    drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.8, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.4, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.5, band: 'common' }, { id: 'goblin_ear', everyHours: 0.0833, ch: 0.4, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.08, band: 'uncommon' },
+    drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.8, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.4, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.5, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.08, band: 'uncommon' },
       { id: 'steel_helm', everyHours: 1.082, ch: 0.0308, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.082, ch: 0.0308, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.082, ch: 0.0308, band: 'scarce' }, { id: 'steel_warhammer', everyHours: 1.082, ch: 0.0308, band: 'scarce' },
       /* the first tier-3 belts (lane b-unsourced-items), Rares above the Shop's basic belt */
       { id: 'steel_belt', everyHours: 14, ch: 0.00238, band: 'rare' }, { id: 'boarhide_belt', everyHours: 14, ch: 0.00238, band: 'rare' }, { id: 'scholar_belt', everyHours: 14, ch: 0.00238, band: 'rare' },
@@ -825,7 +825,7 @@ export const MONSTERS = {
     role: 'caster',
     hp: 1206, atk: 30, aim: 34, evasion: 37, def: 17, xp: 6137, gp: [94, 282], formula: true, speed: 2800,
     spells: ['slag_toss', 'slag_rain'],
-    drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'gold_ore', everyHours: 0.833, ch: 0.48, band: 'common' }, { id: 'goblin_totem', everyHours: 1.39, ch: 0.288, band: 'common' }, { id: 'coppercaps_tallow', everyHours: 2.78, ch: 0.144, band: 'uncommon' },
+    drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coppercaps_tallow', everyHours: 2.78, ch: 0.144, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 9.48, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 9.48, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 9.48, ch: 0.0422, band: 'scarce' },
       { id: 'coppercap_shield', everyHours: 9.48, ch: 0.0422, band: 'scarce' }, { id: 'steelgrate', everyHours: 30, ch: 0.0133, band: 'rare' }, { id: 'war_crown', everyHours: 29.6, ch: 0.0135, band: 'rare' },
       { id: 'willow_wand', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'willow_spellbook', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'willow_staff', everyHours: 36.4, ch: 0.011, band: 'rare' },
@@ -888,7 +888,7 @@ export const MONSTERS = {
     role: 'brute',
     hp: 52, atk: 12, aim: 37, evasion: 19, def: 5, xp: 199, gp: [8, 23], formula: true, speed: 2400,
     spells: ['spore_cloud'],
-    drops: [{ id: 'magic_essence', everyHours: 0.16, ch: 0.214, band: 'common' }, { id: 'pithwood', everyHours: 0.08, ch: 0.429, band: 'common' }, { id: 'mosslight_tendril', everyHours: 0.5, ch: 0.0686, band: 'uncommon' }, { id: 'iron_helm', everyHours: 2.1, ch: 0.0163, band: 'scarce' }, { id: 'studded_helmet', everyHours: 2.1, ch: 0.0163, band: 'scarce' }, { id: 'adept_helmet', everyHours: 2.1, ch: 0.0163, band: 'scarce' },
+    drops: [{ id: 'magic_essence', everyHours: 0.16, ch: 0.214, band: 'common' }, { id: 'mosslight_tendril', everyHours: 0.5, ch: 0.0686, band: 'uncommon' }, { id: 'iron_helm', everyHours: 2.1, ch: 0.0163, band: 'scarce' }, { id: 'studded_helmet', everyHours: 2.1, ch: 0.0163, band: 'scarce' }, { id: 'adept_helmet', everyHours: 2.1, ch: 0.0163, band: 'scarce' },
       { id: 'oak_staff', everyHours: 2.1, ch: 0.0163, band: 'scarce' },
       { id: 'bramble_blade', everyHours: 30.8, ch: 0.00111, band: 'rare' }, { id: 'oak_wand', everyHours: 30.8, ch: 0.00111, band: 'rare' }, { id: 'oak_spellbook', everyHours: 30.8, ch: 0.00111, band: 'rare' }, { id: 'mosslight_clump', everyHours: 30.8, ch: 0.00111, band: 'rare' }] },
   goblin_sluicer: { name: 'Goblin Sluicer', icon: '👺', tier: 3, level: 26, cls: 'humanoid', family: 'Humanoid',
@@ -928,7 +928,7 @@ export const MONSTERS = {
     /* the swarm: fat on the farm's grain, many and quick */
     role: 'swarm',
     hp: 17, atk: 6, aim: 20, evasion: 9, def: 0, xp: 45, gp: [3, 8], formula: true, speed: 3400,
-    drops: [{ id: 'rat_tail', everyHours: 0.04286, ch: 0.308, band: 'common' }, { id: 'bones', everyHours: 0.04912, ch: 0.268, band: 'common' }, { id: 'granary_whisker', everyHours: 0.2141, ch: 0.0616, band: 'uncommon' },
+    drops: [{ id: 'bones', everyHours: 0.04912, ch: 0.268, band: 'common' }, { id: 'granary_whisker', everyHours: 0.2141, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_boots', everyHours: 3.496, ch: 0.00377, band: 'scarce' }, { id: 'leather_boots', everyHours: 3.496, ch: 0.00377, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 3.496, ch: 0.00377, band: 'scarce' }] },
   barn_wasp: { name: 'Barn Wasp', icon: '🐝', tier: 1, level: 11, cls: 'vermin', family: 'Vermin',
     /* one override (weapon): it flies, so an arrow brings it down and a club swings at air */
@@ -936,7 +936,7 @@ export const MONSTERS = {
     role: 'stalker',
     hp: 18, atk: 8, aim: 26, evasion: 10, def: 0, xp: 62, gp: [3, 8], formula: true, speed: 4600,
     /* the helmets .0231 to .0247 (lane/d-harder-monsters, 2026-11-19): with the formula's tenth more HP the floor hero met fewer wasps, a helmet every 1.55 h (the band is 0.75-1.5) */
-    drops: [{ id: 'venom_sac', everyHours: 0.178, ch: 0.193, band: 'common' }, { id: 'dry_husk', everyHours: 0.1114, ch: 0.308, band: 'common' }, { id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0616, band: 'uncommon' },
+    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 1.39, ch: 0.0247, band: 'scarce' }, { id: 'leather_helmet', everyHours: 1.39, ch: 0.0247, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 1.39, ch: 0.0247, band: 'scarce' },
       { id: 'leather_belt', everyHours: 14.83, ch: 0.00231, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00231, band: 'rare' }] },
   barn_spider: { name: 'Barn Spider', icon: '🕷️', tier: 2, level: 13, cls: 'vermin', family: 'Vermin',
@@ -945,7 +945,7 @@ export const MONSTERS = {
     role: 'brute',
     hp: 29, atk: 6, aim: 19, evasion: 16, def: 3, xp: 98, gp: [5, 13], formula: true, speed: 2600,
     spells: ['venom_spray'],
-    drops: [{ id: 'silk_thread', everyHours: 0.159, ch: 0.308, band: 'common' }, { id: 'dry_husk', everyHours: 0.1272, ch: 0.385, band: 'common' }, { id: 'loft_web', everyHours: 0.7954, ch: 0.0616, band: 'uncommon' },
+    drops: [{ id: 'silk_thread', everyHours: 0.159, ch: 0.308, band: 'common' }, { id: 'loft_web', everyHours: 0.7954, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_platelegs', everyHours: 3.862, ch: 0.0127, band: 'scarce' }, { id: 'leather_pants', everyHours: 3.862, ch: 0.0127, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 3.862, ch: 0.0127, band: 'scarce' },
       { id: 'bronze_gauntlets', everyHours: 42.61, ch: 0.00115, band: 'rare' }, { id: 'apprentice_gloves', everyHours: 42.61, ch: 0.00115, band: 'rare' }] },
   orchard_boar: { name: 'Orchard Boar', icon: '🐗', tier: 1, level: 12, cls: 'mammal', family: 'Mammal',
@@ -955,7 +955,7 @@ export const MONSTERS = {
     hp: 27, atk: 6, aim: 19, evasion: 15, def: 3, xp: 88, gp: [4, 13], formula: true, speed: 3000,
     /* no Rare: the Tusker's Charm is Old Tusker's relic, ONE source (tests/w0f-fun-content.mjs); he joins the Orchard as its
        champion with his own (larger) art, the next batch. No weapon on the scale: its Iron Hatchets went to the Glade with bronze its base, and bronze's weapons are the practice kit (rung 1 merged into it). */
-    drops: [{ id: 'boar_bristle', everyHours: 0.3711, ch: 0.462, band: 'common' }, { id: 'bones', everyHours: 0.4457, ch: 0.385, band: 'common' }, { id: 'orchard_boar_tusk', everyHours: 2.783, ch: 0.0616, band: 'uncommon' }] },
+    drops: [{ id: 'bones', everyHours: 0.4457, ch: 0.385, band: 'common' }, { id: 'orchard_boar_tusk', everyHours: 2.783, ch: 0.0616, band: 'uncommon' }] },
   turncoat: { name: 'Turncoat', icon: '🗡️', tier: 2, level: 16, cls: 'human', family: 'Human',
     /* a deserter robbing the Thicket road; glass that hits hard. The jeweler's carrier: his Road Carnelian (jewelry.js) replaced the crafted Signet. */
     role: 'shooter',

@@ -112,15 +112,14 @@ async function pure() {
      job's row in the Work window, and the raw food's tooltip names the job's trade and Level. */
   const { cookOf } = await imp('src/shell/bag-model.js');
   const { cookTarget } = await imp('src/shell/windows/inventory/bury.js');
-  const cooks = ['shrimp', 'trout', 'turnip', 'cooked_shrimp', 'bones'].map((id) => (cookOf(id) ? cookOf(id).id : null));
-  if (cooks.join() !== 'meal_b0,meal_b1,,,') fails.push('AW-20 cookOf reads ' + cooks.join());
+  const cooks = ['shrimp', 'trout', 'raw_wolf_meat', 'raw_bear_meat', 'turnip', 'cooked_shrimp', 'bones'].map((id) => (cookOf(id) ? cookOf(id).id : null));
+  if (cooks.join() !== 'meal_b0,meal_b1,roast_b0,roast_b1,,,') fails.push('AW-20 cookOf reads ' + cooks.join());
   const toJob = cookTarget('shrimp');
   if (!toJob || toJob.win !== 'skills-trade' || toJob.find !== 'meal_b0' || cookTarget('bones') !== null) fails.push('AW-20 the bag\'s Cook goes to ' + JSON.stringify([toJob, cookTarget('bones')]));
-  /* RAW MEAT IS JUNK UNTIL THE CAMP POT (09-crafting 4.18 call 1b): no job cooks it, so Sell all junk takes it, its card promises no cooking and the
-     bag offers none */
+  /* RAW MEAT COOKS (lane/hunt-drops-2, 2026-12-20: Junk until then): Sell all junk keeps it, its card says what it becomes, and the bag offers the job */
   const meat = ['raw_wolf_meat', 'raw_bear_meat'];
-  if (lootToSell(meat.map((id) => ({ id, qty: 4 }))).join() !== meat.join()) fails.push('AW-20 Sell all junk keeps the raw meat: ' + lootToSell(meat.map((id) => ({ id, qty: 4 }))).join());
-  for (const id of meat) if (cookOf(id) || cookTarget(id) || usesOf(id).some((l) => /[Cc]ook/.test(l))) fails.push('AW-20 ' + id + ' still promises a cook: ' + JSON.stringify(usesOf(id)));
+  if (lootToSell(meat.map((id) => ({ id, qty: 4 }))).join() !== '') fails.push('AW-20 Sell all junk sells the raw meat: ' + lootToSell(meat.map((id) => ({ id, qty: 4 }))).join());
+  for (const id of meat) if (!cookOf(id) || !cookTarget(id) || !usesOf(id).some((l) => /^Used in Cooking: /.test(l))) fails.push('AW-20 ' + id + ' names no cook: ' + JSON.stringify(usesOf(id)));
   if (!usesOf('shrimp').includes('Cookable (requires Cooking 1)') || !usesOf('trout').includes('Cookable (requires Cooking 11)')) fails.push('AW-20 the raw fish tooltips read ' + JSON.stringify([usesOf('shrimp'), usesOf('trout')]));
   /* (the Hearth's fuel run words, its Burn all and its level gate, left with the fuel runs and the old Inner Flame skill, 2026-12-05) */
   /* AW-21 PURE: "Equip upgrades" by the core's numbers for the CURRENT style (src/shell/upgrade-plan.js). */

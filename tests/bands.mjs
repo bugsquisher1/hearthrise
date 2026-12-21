@@ -93,7 +93,7 @@ if (process.argv.includes('--mutate')) {
   ['tests/bands.mjs', 'Muster\'s floor cut two tiers back', [['src/data/danger.js', 'refStep: 610, floorStep: 520, topStep: 730, refHeld: 650,', 'refStep: 610, floorStep: 450, topStep: 730, refHeld: 650,']]],
   /* the Sewer's reference four holds 65 on its 60 (lane/front-seat: a hold of 64.x cuts refStep 60; lane/refhero-recut: the Mill Cellar's
      four now holds its own refStep, so it carries none) */
-  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7500,', 'refStep: 60, floorStep: 0, topStep: 135, coinPm: 7500,']]],
+  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540,', 'refStep: 60, floorStep: 0, topStep: 135, coinPm: 7500,']]],
   /* (lane/scale-grounds-2) 27 K-6: the strong company leaves in its own base, so the Glade's top (Level 31 in iron) falls under the Warrens' floor */
   ['tests/bands.mjs', 'the strong company never wears the tier ahead (the handover)', [['src/data/bands.js', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 0 });']]],
   /* (lane/monster-roles-ford-wings) a middle at the pay's grain, not its hold's: after the scale-grounds re-cut the Flooded Wing holds on its

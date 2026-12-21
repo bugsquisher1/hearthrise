@@ -396,6 +396,10 @@ export const ITEMS={
   pikeperch:             {n:'Raw Pikeperch', icon:'🐟', v:15, heals:96},
   cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing',
     buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
+  /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): what Cooking makes of the two hunted meats. Each heals a quarter more than its band's fish
+     (Cooked Shrimp 96, Cooked Trout 168), so a wolf hunt feeds the next one */
+  roast_wolf:            {n:'Roast Wolf', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},
+  bear_steak:            {n:'Bear Steak', icon:'🍖', v:2, heals:210, foodTier:2, foodClass:'healing'},
   goldgill:              {n:'Raw Goldgill', icon:'🐟', v:20, heals:132},
   cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing',
     buff:{type:'drop_rate', magnitude:2, durationMs:300000}},

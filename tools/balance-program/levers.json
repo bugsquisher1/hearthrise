@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
- "authored": "4b17cc209b80e94a",
+ "authored": "7ab79b8fb3fba180",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 880,
-  "typed": 36747,
-  "files": 359,
+  "bindings": 882,
+  "typed": 36674,
+  "files": 360,
   "lever": 328,
-  "notLever": 552,
+  "notLever": 554,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -6259,7 +6259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6645,7 +6645,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10598,7 +10598,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10668,7 +10668,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10688,8 +10688,8 @@
       "common",
       "uncommon"
      ],
-     "rows": 385,
-     "distinct": 145,
+     "rows": 344,
+     "distinct": 134,
      "low": 0.06,
      "high": 1
     }
@@ -10782,7 +10782,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10901,7 +10901,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11964,7 +11964,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11972,7 +11972,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -12065,7 +12065,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 1124,
       "distinct": 36,
       "low": 1,
@@ -12073,7 +12073,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 725,
       "distinct": 106,
       "low": -1,
@@ -13731,19 +13731,37 @@
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 57,
+     "line": 63,
      "text": "feeHoursPm: 400,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 78,
+     "line": 55,
+     "text": "openBand: 15,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
+     "line": 56,
+     "text": "fullBand: 40,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
+     "line": 57,
+     "text": "smallPm: 500,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
+     "line": 84,
      "text": "fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 50 },",
      "binding": "IMBUE_RULES"
     }
    ],
-   "definition": "three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground; the apply fee is feeHoursPm of wage at the imbuement band, no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)",
-   "range": "hours 12 to 30, steps 1.5 to 3, lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee 0.2 to 0.6 (21 section 3.2)",
+   "definition": "three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)",
+   "range": "hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 3, lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee 0.2 to 0.6 (21 section 3.2)",
    "touches": "a consumable choice in place of a draught; Remains to the bench as well as the fire",
    "outcomes": [
     "dps",
@@ -13806,7 +13824,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*)"
+   "evidence": "MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*; the early five: Wickstead swarm 55% of the hammer's damage, Glade brutes 54% of it and 40% of what the front takes, the played four, 6 seeds x 4 h, 2026-12-20)"
   },
   {
    "id": "carry.price",
@@ -14202,7 +14220,7 @@
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 270,
+     "line": 271,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14714,7 +14732,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14722,7 +14740,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1464,
+      "rows": 1471,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -14756,13 +14774,13 @@
    "sites": [
     {
      "file": "src/data/supplies.js",
-     "line": 154,
+     "line": 156,
      "text": "export const BAG_TARGET_HOURS = 3;",
      "binding": "BAG_TARGET_HOURS"
     },
     {
      "file": "src/data/supplies.js",
-     "line": 162,
+     "line": 164,
      "text": "const BASE_BAG_GUIDES = Object.freeze({",
      "binding": "BASE_BAG_GUIDES"
     }
@@ -16688,7 +16706,7 @@
     {
      "file": "src/data/trades.js",
      "line": 85,
-     "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),",
+     "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
    ],
@@ -16740,7 +16758,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 171,
+     "line": 176,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -17760,13 +17778,13 @@
    "sites": [
     {
      "file": "src/data/hearth.js",
-     "line": 42,
+     "line": 37,
      "text": "export const NAMED_FUELS = Object.freeze({",
      "binding": "NAMED_FUELS"
     },
     {
      "file": "src/data/hearth.js",
-     "line": 53,
+     "line": 48,
      "text": "export const HEARTH_RULE = Object.freeze({ perDay: 20, queueS: 600 });",
      "binding": "HEARTH_RULE"
     }
@@ -18058,6 +18076,14 @@
   {
    "at": "src/core/imbue.js#leechPay",
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"
+  },
+  {
+   "at": "src/data/imbue-rules.js#EARLY_PART_HOME",
+   "why": "where an early part drops: each ground and its hunt's band floor, copied from hunts.js and held to it by tests/imbue.mjs IM-1; the lever is IMBUE.openBand"
+  },
+  {
+   "at": "src/data/retired-drops.js#RETIRED_SALE_PM",
+   "why": "what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it"
   },
   {
    "at": "src/data/balance-sheet.js#BALANCE_SHEET",
@@ -21440,13 +21466,16 @@
    "keys": [
     "feeHoursPm",
     "fireMax",
+    "fullBand",
     "hours",
     "lifeRungPm",
+    "openBand",
     "parts",
     "remains",
+    "smallPm",
     "workPm"
    ],
-   "typed": 7,
+   "typed": 10,
    "bindings": 1
   },
   "src/data/imbue-rules.js#IMBUE_RULES": {
@@ -21456,7 +21485,7 @@
     "pm",
     "sharePm"
    ],
-   "typed": 5,
+   "typed": 10,
    "bindings": 1
   },
   "src/data/gear-steps.js#CARRY": {

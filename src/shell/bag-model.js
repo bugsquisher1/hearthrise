@@ -39,6 +39,7 @@ import { HELD_HOME_OFFERS, HELD_HOME_ROOMS, STORAGE_CHESTS } from '../data/homes
 import { START_INVENTORY, START_EQUIPMENT } from '../data/start-kit.js';
 import { TEMPER_KITS } from '../data/temper.js';
 import { imbuePartUses } from '../data/imbue-rules.js';
+import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
 import { jobRecipes } from '../core/trades.js';
@@ -181,7 +182,7 @@ export function kindOf(id) {
   if (madeSet().has(id)) return 'material';
   /* A RARE IS NEVER JUNK (audit 2026-11-18 A16: "Sell all junk" sold the Alpha Fang the away card had just called the Best find): a drop that is a
      Rare somewhere (isRareItem, the Best find's own test) files under Valuables, so no bulk sale sweeps it unasked */
-  if (dropSet().has(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
+  if (dropSet().has(id) || RETIRED_DROPS.includes(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
   if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';
   if (RARE_RUNGS.has(it.rarity)) return 'rare';
   return 'other';

@@ -240,6 +240,9 @@ const SEED = '-4611686018427387904';
    back into this tree one by one: the set's src/core/hunt/roles.js, src/core/hunt/monster-roles.js and src/data/monster-roles.js hold all
    five pins (exit 0, 11 mutants caught); with only the set's roles.js back (this lane's reach, a row with no hero in it taking every row,
    monster-roles.js reachPick, kept) all five pins hold (exit 0): the pin alone moves muster-steps-4. */
+/* RE-PINNED 2026-12-20 (lane/hunt-drops-2), DATA ONLY; every kill count held. Cause: the junk cut took 14 Commons off the drop tables and their shop
+   value went into the kill's coin, so a kill draws fewer rows and pays other coin. Proof: this tree with lane/hunt-drops' src/data/monsters.js,
+   danger.js and ground packs laid back holds all five of that lane's pins. */
 /* RE-PINNED 2026-12-20 (lane/hunt-drops), DATA ONLY, the five scenarios' TALLIES, and the timelines where a landed piece is named; every world hash and kill count
    held. Cause: a plain drop now lands Fine one time in five (src/data/gear-profiles.js FINE.dropPm 200), so a landed piece is another id of the same base. Proof: the
    lane's first commit a71519fec2 with FINE.dropPm at 0 and nothing else changed holds all five old pins. */

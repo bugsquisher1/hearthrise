@@ -76,7 +76,7 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   /* every input a job or the company flame takes is a spent material by isSpentMaterial itself (each is raw today, so kindOf alone never shows a row lost) */
   const takes = [...new Set(IF.REMAINS.concat(T.jobRecipes().flatMap((j) => Object.keys(j.inputs))))];
   ok('V6', takes.length >= 40 && takes.every((id) => B.isSpentMaterial(id)), 'an input no spend reads: ' + takes.filter((id) => !B.isSpentMaterial(id)).join(','));
-  for (const [id, k] of Object.entries({ big_bones: 'material', bone_chips: 'material', bat_wing: 'junk', silk_thread: 'material', raw_wolf_meat: 'junk', raw_bear_meat: 'junk', gold_bar: 'junk', rat_tail: 'junk', rat_kings_crown: 'rare' }))
+  for (const [id, k] of Object.entries({ big_bones: 'material', bone_chips: 'material', bat_wing: 'junk', silk_thread: 'material', raw_wolf_meat: 'material', raw_bear_meat: 'material', gold_bar: 'junk', rat_tail: 'junk', rat_kings_crown: 'rare' }))
     ok('V6', B.kindOf(id) === k, id + ' files under ' + B.kindOf(id) + ', not ' + k);
   /* a quest keepsake nothing drops (the boss's crown is a Rare drop too, so it alone no longer proves the tag's rule) */
   ITM.ITEMS.v6_keepsake = { n: 'Keepsake', tag: 'quest', v: 1 };

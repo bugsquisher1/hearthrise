@@ -16,6 +16,7 @@ export const JOB_WHYS = Object.freeze({
   grain: 'Turnips and the like get pressed into drinks. A free crop is the cheapest way to keep drinks on your bar.',
   rune_stone: 'Rune essence is the raw stone for every rune you will ever cut. No essence, no runes.',
   meal: 'Food keeps your heroes going on a hunt. Cooking it yourself beats the shop price, and the card shows how long a stack lasts.',
+  roast: 'Wolves and bears drop meat while you hunt. Cooked, it heals your heroes and saves you the shop price.',
   drink: 'Drinks fill the same slot as food, so cooking both lets you hunt longer between trips to town.',
   bar: 'Bars feed everything a smith makes. Arrowheads, whetstones and tempering salts all start here.',
   honing_stone: 'Whetstones are the charges your melee heroes burn while they hunt. Grinding your own is much cheaper than buying them.',

@@ -106,6 +106,8 @@ import { ROOT, waitWin } from './_client-harness.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { pressBar, barWindows, hasIcon } from './_bar.mjs';
 import { FIXTURE, wait, reloadAndPlay, pushEnvelope, openWin, count, sent, pageRun, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
+/* the words a page line should read, from the text table (§11 labels move; the rule is the line, not its wording) */
+const { t: T } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
 
 /* The Cellar's one gear line, alone, as the page must print it (its math is checked from the rows in huntsPure). */
 /* The Level XP a hero at Level 30 holds (src/core/xp.js): gear is worn by the hero's Level (Tyler 2026-10-24). */
@@ -864,7 +866,7 @@ async function checks(overrides, shots, opts) {
         if (eqs.some((c) => 'shield' in c.body.equip || 'ammo' in c.body.equip)) fails.push('AW-21 Equip upgrades touched the off-hand or the ammo');
         const after = await page.evaluate(() => ({ helm: document.querySelector('.hw-slot[data-slot="helmet"]').getAttribute('data-item'), weapon: document.querySelector('.hw-slot[data-slot="weapon"]').getAttribute('data-item'),
           line: document.querySelector('.hw-inv .hw-upgrade').classList.contains('is-on') }));
-        if (after.helm !== 'iron_helm' || after.weapon !== 'steel_sword' || after.line || (await msg()) !== 'Put on 6 pieces.') fails.push('AW-21 after the server answered: ' + JSON.stringify(after) + ' ' + JSON.stringify(await msg()));
+        if (after.helm !== 'iron_helm' || after.weapon !== 'steel_sword' || after.line || (await msg()) !== T('widgets.put_on_pieces', { n: 6 })) fails.push('AW-21 after the server answered: ' + JSON.stringify(after) + ' ' + JSON.stringify(await msg()));
         if (!(await reloadAndPlay(page))) fails.push('AW-21 the reload did not come back');
         else {
           await openWin(page, 'b', 'inventory');

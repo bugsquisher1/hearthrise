@@ -234,6 +234,11 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   item_lock_many: Object.freeze({
     too_many_items: 'That\'s too many items. Pick fewer.',
   }),
+  /* One hero hands a stack to another (1456-item-give.sql): both must be in town, and the taker needs room. */
+  item_give: Object.freeze({
+    hunt_open: 'Both heroes must be in town, so nothing moved.',
+    bag_full: 'The other hero\'s bag is full, so nothing moved.',
+  }),
   /* The First target on one ground (2027-04-22-target-kind.sql hr_hunt_target_kind_set). */
   hunt_target_kind_set: Object.freeze({
     bad_hunt: 'No monsters to pick here',
@@ -673,6 +678,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_subject: 'Choice doesn\'t fit this test',
   bad_join: 'Choose all or any',
   bad_slot: 'Slot refused',
+  same_hero: 'Choose a different hero to give to.',   // hr_item_give (1456): a hero cannot give to itself
   bad_store: 'Store item doesn\'t fit this slot',
   bad_own: 'Runes don\'t fit this spell',
   bad_on_empty: 'Choose what happens when runes run out',

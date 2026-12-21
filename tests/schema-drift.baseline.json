@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-21",
- "digest": "f27628ea8349bae60021eca2bbacc2c7422395192cf9a8cffeec915355bbf2e8",
+ "digest": "4bad1086fc9686ee95cce7c25cbe512b33331a840fdf07fa0da0f863f6952c9b",
  "counts": {
   "relations": 446,
-  "functions": 1209,
+  "functions": 1210,
   "policies": 127,
   "indexes": 648,
   "triggers": 152,
@@ -1083,6 +1083,7 @@
    "hr_inspect(p_target text, p_slot integer)",
    "hr_intent_replay(p_uid uuid, p_slot integer, p_idem uuid, p_intent text)",
    "hr_intents_prune(p_older interval)",
+   "hr_item_give(p_slot integer, p_to_slot integer, p_item text, p_qty bigint, p_idem uuid)",
    "hr_item_lock(p_slot integer, p_item text, p_locked boolean, p_idem uuid)",
    "hr_item_lock_many(p_slot integer, p_items jsonb, p_locked boolean, p_idem uuid)",
    "hr_item_locked(p_user uuid, p_slot integer, p_item text)",

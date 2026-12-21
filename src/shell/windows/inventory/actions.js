@@ -44,7 +44,7 @@ import { t } from '../../../render/player-text.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { gold } from '../../../render/format.js';
-import { moveStorageMany, lockItems } from '../../../session/storage-intents.js';
+import { moveStorageMany, lockItems, giveItem } from '../../../session/storage-intents.js';
 import { storeAwayWords } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -54,7 +54,7 @@ import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, 
 import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
-import { menuHtml } from './menu.js';
+import { menuHtml, giveTargets } from './menu.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
@@ -332,6 +332,14 @@ function doDeposit(st, repaint) {
   bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit'), t('bag.putting_away'), 'bag.put_away');
 }
 
+/* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */
+function doGive(st, id, slot, repaint) {
+  const g = giveTargets(st).find((x) => x.cs.slot === slot);
+  const n = st.qty.get(id);
+  if (!g || !Number.isSafeInteger(n) || n < 1) return;
+  send(st, repaint, () => giveItem(st.account, st.cs, id, n, g.cs), t('bag.giving'), () => t('bag.piece_given_to', { name: g.name }));
+}
+
 /* Lock the selection (Unlock when every stack in it is locked): ONE hr_item_lock_many over the stacks not there yet. */
 function doLockMany(st, repaint) {
   const ids = selectedIds(st.sc, st.items);
@@ -586,6 +594,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-sell': askSell(st, [id], t('controls.sell'), repaint); return true;
     case 'm-market': closeMenu(ctx, st); offerForSale(ctx, id, 'bag'); return true;
     case 'm-lock': doLock(st, id, repaint); return true;
+    case 'm-give': doGive(st, id, Number(el.getAttribute('data-to')), repaint); return true;
     case 'm-select': toggleSelect(sc, id); sc.menu = null; repaint(); return true;
     case 'm-link': linkInChat(ctx, id); closeMenu(ctx, st); return true;
     case 'm-rule': doRule(st, id, el.getAttribute('data-rule'), repaint); return true;

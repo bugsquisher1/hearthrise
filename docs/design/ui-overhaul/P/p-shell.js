@@ -38,6 +38,7 @@
     $('#dev').innerHTML = '<span class="g"><b>Hero</b><button data-stage="early" class="' + (G.stage === 'early' ? 'on' : '') + '">New (Level 6)</button><button data-stage="advanced" class="' + (G.stage === 'advanced' ? 'on' : '') + '">Veteran (Level 60)</button></span>'
       + '<span class="g"><b>Where</b><button data-scene="town" class="' + (G.scene === 'town' ? 'on' : '') + '">Town</button><button data-scene="hunt" class="' + (G.scene === 'hunt' ? 'on' : '') + '">On a hunt</button></span>'
       + '<span class="g"><b>Art</b>' + [['0', 'Current'], ['a', 'A Forged Steel'], ['b', 'B Hearth and Ember'], ['c', 'C Hearthstone']].map((x) => '<button data-dir="' + x[0] + '" class="' + ((G.dir || '0') === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</span>'
+      + (G.scene === 'hunt' ? '<span class="g"><b>HUD</b>' + [['bar', 'Compact'], ['ring', 'Circular Gauge'], ['arch', 'Hearth Gauge']].map((x) => '<button data-hudk="' + x[0] + '" class="' + ((G.hud || 'bar') === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</span>' : '')
       + '<span class="g"><b>Screen</b><button data-size="1920" class="' + (G.size === '1920' ? 'on' : '') + '">1920 \u00d7 1080</button><button data-size="1366" class="' + (G.size === '1366' ? 'on' : '') + '">1366 \u00d7 768</button></span>'
       + (G.scene === 'hunt' && P.H ? '<span class="g"><b>Hunt</b><button data-low="0" class="' + (P.H.low ? '' : 'on') + '">Normal</button><button data-low="1" class="' + (P.H.low ? 'on' : '') + '">Low Supplies</button></span>' : '') + sit + '<span class="sp"></span><span>Prototype. Press the menu icons, drag windows by their title, press ? for help text.</span>';
   }
@@ -46,6 +47,7 @@
     if (b.dataset.stage) { G.stage = b.dataset.stage; G.wins.forEach((w) => { w.s = init(P.screens[w.id]); }); }
     if (b.dataset.scene) G.scene = b.dataset.scene;
     if (b.dataset.size) G.size = b.dataset.size;
+    if (b.dataset.hudk) G.hud = b.dataset.hudk;
     if (b.dataset.dir) { G.dir = b.dataset.dir; P.dirLink(); }
     if (b.dataset.low) P.H.low = b.dataset.low === '1';
     if (b.dataset.sit) { const w = G.wins.slice().sort((a, b2) => b2.z - a.z)[0]; w.s = init(P.screens[w.id], b.dataset.sit); }

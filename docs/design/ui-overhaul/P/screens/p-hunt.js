@@ -36,13 +36,38 @@
   const slot = (s, i) => '<div class="hs m-socket ' + (s.st || '') + (H.tip === i ? ' is-sel' : '') + '" data-hud="slot" data-i="' + i + '"><img src="' + s.i + '">'
     + '<span class="no">' + (i + 1) + '</span>' + (s.cd ? '<i class="cd" style="height:' + Math.round(s.cd[1] * 64) + 'px"></i><span class="cdn">' + s.cd[0] + '</span>' : '')
     + (s.c ? '<span class="n">' + P.fmt(s.c) + '</span>' : '') + (s.st === 'never' ? '<i class="mk never">!</i>' : s.st === 'wait' ? '<i class="mk wait"></i>' : s.st === 'store' ? '<img class="mk coin" src="../img/r-inventory-mark-sell.png">' : '') + '</div>';
+  /* the level gauge, drawn 1 art px per canvas px: experience on the outer course, health left, mana right */
+  const gauge = (cv, kind, hp, mp, xp) => {
+    const cs = getComputedStyle(document.documentElement), v = (n, f) => (cs.getPropertyValue(n) || '').trim() || f;
+    const C = { rim: v('--iron0', '#0c0b0a'), dark: v('--void', '#0c0b0a'), body: v('--body', '#1c1815'), xp: P.G.dir === 'b' || P.G.dir === 'c' ? '#d47836' : v('--gold', '#c6a064'), xpHi: P.G.dir === 'b' || P.G.dir === 'c' ? '#f0a04a' : v('--bone1', '#e2d9c5'), xpOff: v('--iron2', '#303432'),
+      hp: v('--blood1', '#b3332b'), hpLo: v('--blood0', '#6e1c18'), mp: v('--frost0', '#3f7fbf'), mpLo: v('--water1', '#1f4a78'), off: v('--iron1', '#232625'), br: v('--br1', '#927044') };
+    const x = cv.getContext('2d'), arch = kind === 'arch', cx = 31.5, cy = arch ? 31.5 : 31.5, base = 62;
+    const legs = 30, arc = Math.PI * 29, tot = arch ? legs * 2 + arc : Math.PI * 2 * 29;
+    x.clearRect(0, 0, 64, 64);
+    for (let py = 0; py < 64; py++) for (let px = 0; px < 64; px++) {
+      const dx = px - cx, dy = py - cy; let r, s;
+      if (arch) { if (py >= base) { if (px >= 0 && px < 64) { x.fillStyle = py === base ? C.br : py === 63 ? C.rim : C.xpOff; x.fillRect(px, py, 1, 1); } continue; }
+        if (py > cy) { r = Math.abs(dx); s = dx < 0 ? base - py : legs + arc + (py - cy); } else { r = Math.hypot(dx, dy); s = legs + (Math.atan2(dy, dx) + Math.PI) / Math.PI * arc; } }
+      else { r = Math.hypot(dx, dy); let a = Math.atan2(dx, -dy); if (a < 0) a += Math.PI * 2; s = a / (Math.PI * 2) * tot; }
+      if (r > 32) continue; let c;
+      if (r > 31) c = C.rim;
+      else if (r > 27) { const joint = arch ? Math.floor(s) % 13 === 0 : Math.floor(s / tot * 40 + 0.5) !== Math.floor((s - 1) / tot * 40 + 0.5) && false; c = joint ? C.rim : s / tot <= xp ? (r > 30 ? C.xpHi : C.xp) : C.xpOff; }
+      else if (r > 26) c = C.rim;
+      else if (r > 18) { const lo = arch ? 1 : cy - 26, hi = arch ? base : cy + 26, f = (hi - py) / (hi - lo), left = dx < 0;
+        if (Math.abs(dx) < 1 && !arch) c = C.rim; else if (arch && py < 7 && Math.abs(dx) < 4) c = Math.abs(dx) < 3 ? C.br : C.rim;
+        else c = f <= (left ? hp : mp) ? (r > 24 ? (left ? C.hp : C.mp) : r > 20 ? (left ? C.hp : C.mp) : (left ? C.hpLo : C.mpLo)) : C.off; }
+      else if (r > 17) c = C.rim; else if (r > 16) c = C.br; else c = C.dark;
+      x.fillStyle = c; x.fillRect(px, py, 1, 1);
+    }
+  };
   P.huntHud = (el) => {
-    const G = P.G, d = P.d(), b = BAR[G.stage], me = G.view === 'maela';
+    const G = P.G, d = P.d(), b = BAR[G.stage], me = G.view === 'maela'; const gz = G.hud === 'ring' || G.hud === 'arch', hv = d.hero[G.view];
     let h = '<aside class="h-slip m-window m-steel-plate" data-hud="report"><div class="hd"><span class="t-section">Hunt Statistics</span><span class="t-meta">' + d.huntClock + '</span><span class="sp"></span><span class="r-key">L</span></div>'
       + '<div class="kv2"><span>Experience / Hero</span><b>' + P.fmt(d.xphAvg) + ' XP/h</b>' + (d.profitParty ? '<span>Party Profit</span><b>' + P.fmt(d.profitParty) + ' gp/h</b>' : '<span>Loot Value</span><b>894 gp</b>') + '</div>'
       + (H.low ? '<div class="low"><p><b>Low Supplies</b><br>Maela \u00b7 Goldenroot Tea \u00b7 9 m<br>Fallback: Store, 78 gp</p><button class="m-btn sm" data-hud="party">Supplies</button></div>' : '')
       + (G.stage === 'advanced' ? '<div class="find"><span class="m-socket r-rare"><img src="' + IT('maple_wand') + '"></span><p><b>Rare Maple Wand</b><br>Not Usable \u00b7 Marked: Sell</p></div>' : '<p class="ev">Depth Reached <b>4</b></p>') + '</aside>';
-    h += '<section class="h-bar m-window m-steel-frame' + (b.slots.length > 8 ? ' two' : '') + '"><div class="who"><b>' + P.NAME[G.view] + '</b><span class="t-meta">Level ' + d.hero[G.view].lv + '</span><div class="m-bar thin"><i class="xp" style="width:' + b.xp + '%"></i></div><span class="t-meta"><b>' + b.xp + '%</b></span></div>';
+    h += '<section class="h-bar m-window m-steel-frame' + (b.slots.length > 8 ? ' two' : '') + (gz ? ' gz-on' : '') + '">' + (gz ? '<div class="gz ' + G.hud + '" title="Health ' + hv.hp[0] + ' / ' + hv.hp[1] + '  Mana ' + hv.mp[0] + ' / ' + hv.mp[1] + '  Experience ' + b.xp + '%"><canvas width="64" height="64"></canvas><b>' + hv.lv + '</b></div><div class="who gzw"><b>' + P.NAME[G.view] + '</b><span class="gv hp">' + hv.hp[0] + ' / ' + hv.hp[1] + '</span><span class="gv mp">' + hv.mp[0] + ' / ' + hv.mp[1] + '</span><span class="t-meta">Experience <b>' + b.xp + '%</b></span></div>'
+      : '<div class="who"><b>' + P.NAME[G.view] + '</b><span class="t-meta">Level ' + hv.lv + '</span><div class="m-bar thin"><i class="xp" style="width:' + b.xp + '%"></i></div><span class="t-meta"><b>' + b.xp + '%</b></span></div>');
     if (me) h += '<div class="slots">' + b.slots.map(slot).join('') + '<div class="hs m-socket nxt" data-hud="next" title="' + b.next[0] + ' \u00b7 ' + b.next[1] + '"><img src="' + b.next[2] + '"><span class="lvl">' + b.next[1] + '</span></div></div>';
     else h += '<p class="t-row other">Prototype: only Maela\u2019s action bar is modeled.</p>';
     h += '<div class="side"><span class="t-meta">' + b.stance + '</span><button class="m-btn sm" data-hud="prep">Hunt Prep <span class="r-key">P</span></button></div></section>';
@@ -52,6 +77,7 @@
         + (s.why ? '<p class="' + (s.st === 'never' ? 'warn' : 'm') + '">' + s.why + '</p>' : s.cd ? '<p class="m">Cooldown ' + s.cd[0] + ' s</p>' : '<p class="m">Ready</p>') + '<span class="m-link" data-hud="prep">Edit in Hunt Prep</span></div>'; }
     if (H.leave) h += '<div class="h-ask m-window m-steel-frame"><h3>Leave ' + d.ground + '?</h3><p>Party returns to Havora. Loot is kept.<br>Hunting Time Remaining <b>' + d.huntLeft + '</b></p><div class="go"><button class="m-btn" data-hud="stay">Cancel</button><button class="m-btn primary" data-hud="leaveGo">Leave Hunt</button></div></div>';
     el.innerHTML = h;
+    if (gz) gauge(el.querySelector('.gz canvas'), G.hud, hv.hp[0] / hv.hp[1], hv.mp[0] / hv.mp[1], b.xp / 100);
     el.onmouseover = (e) => { const s = e.target.closest('[data-hud=slot]'); if (s && H.tip !== +s.dataset.i && !H.pin) { H.tip = +s.dataset.i; P.huntHud(el); } };
   };
   P.huntOn = (el) => {

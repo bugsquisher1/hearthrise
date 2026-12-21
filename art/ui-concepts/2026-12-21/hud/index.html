@@ -504,7 +504,9 @@ function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,PI=
    else{ // the hearth fire: one broad flame with a leaning tongue, two smaller ones at its sides, a white-hot core low down, red-edged tips. frame sways and flickers it
     const up=top-3-dy;for(const [fx,fh,fw,ph] of [[-7,7,4,1],[7,6,4,2],[0,13,7,0]]){const h=fh+(((frame+ph)%3)===0?1:0),sw=((frame+ph)%4<2?1:-1)*(up>h*.55?1:0)*(fx===0?1:0)+(fx>0?-1:fx<0?1:0)*(up>h*.6?1:0);
      if(up<0||up>h)continue;const t=up/h,half=Math.max(0,(fw/2)*Math.pow(1-t,.75)+(t>.85?0:.5)),cx=fx+sw,d=Math.abs(X-cx);if(d>half)continue;
-     col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244';if(t<.08&&d>half*.5)col='#e08a3e'}}}
+     if(fx===0){ // the middle flame burns red at heart: yellow skin, orange band, a red core that darkens toward the centre
+      const q=half>0?d/half:1;col=t>.8?'#d2601f':q>.78?'#ffe9b8':q>.55?'#f6a244':q>.3?'#e08a3e':t<.6?(q<.15&&t<.4?'#74211a':'#b24e1e'):'#e08a3e';if(t<.1&&q>.4)col='#f6b45a'}
+     else col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244';if(t<.08&&d>half*.5&&fx!==0)col='#e08a3e'}}}
   x.fillStyle=col;x.fillRect(pX,py,1,1)}}
 
 /* ══ party ══ */

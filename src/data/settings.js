@@ -153,7 +153,7 @@ const LOOK_ROWS = [row({
   id: 'ui.stackWindows',
   category: 'interface',
   label: STACK_WINDOWS.label,
-  help: 'Opening a window leaves the others open. Off, a new window takes the place of the last one.',
+  help: 'Opening a window leaves the others open. When this is off, a new window replaces the last one.',
   type: 'toggle',
   default: STACK_WINDOWS.defaultOn,
   bind: Object.freeze({ store: 'switch', field: STACK_WINDOWS.field, sw: STACK_WINDOWS }),

@@ -134,7 +134,7 @@ export const SETTINGS = {
   'Heroes, townsfolk and monsters breathe while they stand still.': 'Bohaterowie, mieszkańcy i potwory oddychają, gdy stoją w miejscu.',
   'Shows monster names in hunts. Boss names always show.': 'Pokazuje nazwy potworów na polowaniach. Nazwy bossów widać zawsze.',
   'Lists every window in the top bar, even ones you haven\'t reached yet.': 'Pokazuje na górnym pasku wszystkie okna, także te, do których jeszcze nie masz dostępu.',
-  'Opening a window leaves the others open. Off, a new window takes the place of the last one.': 'Otwarcie okna nie zamyka pozostałych. Gdy wyłączone, nowe okno zastępuje poprzednie.',
+  'Opening a window leaves the others open. When this is off, a new window replaces the last one.': 'Otwarcie okna nie zamyka pozostałych. Gdy wyłączone, nowe okno zastępuje poprzednie.',
   'Fade a panel, put back one you moved, or reset them all.': 'Przyciemnij panel, odłóż na miejsce przesunięty albo przywróć wszystkie.',
   'Plays a sound for hits, loot, Level ups, buying and selling.': 'Odtwarza dźwięk przy ciosach, łupach, awansach na Poziom, kupowaniu i sprzedawaniu.',
   'How loud the sound effects play.': 'Głośność efektów dźwiękowych.',

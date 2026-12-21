@@ -121,26 +121,26 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('ash_gardens', 80, 25, 1062, 3882),
+  ('ash_gardens', 80, 25, 1062, 3894),
   ('bellstone_cut', 85, 80, 1062, 19021),
   ('charwood', 50, 20, 1062, 3438),
-  ('cobalt_delvings', 130, 85, 1062, 5348),
-  ('coppercap_warrens', 80, 25, 1062, 7006),
-  ('gallowgate', 90, 40, 1062, 3477),
+  ('cobalt_delvings', 130, 85, 1062, 5365),
+  ('coppercap_warrens', 80, 25, 1062, 7092),
+  ('gallowgate', 90, 40, 1062, 3501),
   ('hasks_ford', 590, 555, 1426, 8770),
   ('krells_hold', 40, 0, 1062, 8264),
   ('lime_kilns', 130, 75, 1062, 5572),
   ('meadowbrook_thicket', 110, 0, 1062, 65145),
-  ('mill_cellar', 120, 0, 1062, 163572),
-  ('millrace_sewer', 60, 0, 1062, 10410),
-  ('mosslight_glade', 60, 0, 1062, 14200),
+  ('mill_cellar', 120, 0, 1062, 165235),
+  ('millrace_sewer', 60, 0, 1062, 10466),
+  ('mosslight_glade', 60, 0, 1062, 14215),
   ('muster_barrows', 610, 520, 1426, 9116),
   ('pyre_field', 50, 0, 1062, 6517),
   ('sallow_moss', 120, 65, 1062, 5050),
   ('the_icehouse', 160, 125, 1062, 12501),
   ('the_slake', 100, 45, 1062, 7612),
-  ('the_tanyards', 130, 70, 1062, 6801),
-  ('wickstead', 80, 35, 1062, 23847);
+  ('the_tanyards', 130, 70, 1062, 6843),
+  ('wickstead', 80, 35, 1062, 24075);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)

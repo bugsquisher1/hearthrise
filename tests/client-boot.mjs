@@ -1770,7 +1770,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!(await landOnNotice(page))) fails.push('B-7 the closed answer did not show the closed notice');
       else if (notice) {
         const said = await page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
-        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this account id to your inviter/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
+        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this account ID to the inviter/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
         if (!said.includes(UID)) fails.push('B-7 the notice does not show the account id: ' + JSON.stringify(said));
         if (/qa@example\.test/.test(said)) fails.push('B-7 the notice shows more of the account than its id');
 

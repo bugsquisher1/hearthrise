@@ -58,7 +58,7 @@ export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
-import { nameOf, huntLootOf } from '../session/item-sections.js';
+import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
@@ -88,8 +88,9 @@ import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 import { deathLine, wayBackOf, seatKiller } from './fallen.js';
+import { who, rareOf, runOutOf } from './hunt-event-alerts.js';
+export { runOutOf };
 
-const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
 /* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that
@@ -197,14 +198,6 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   return out;
 }
 
-/** This character's own unit in hunt `h`: the snapshot's, else the one an earlier read of the SAME session named
-    (`known`: { session, unit }; an ended hunt's section names no hero), else null. */
-function ownUnitOf(h, known) {
-  if (!h) return null;
-  if (Number.isInteger(h.hero.unit)) return h.hero.unit;
-  return known && known.session === h.sessionId && Number.isInteger(known.unit) ? known.unit : null;
-}
-
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
@@ -214,33 +207,6 @@ const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
    hidden): told once on a page, NEVER saved as seen, so every load raises the line again for as long as the server lists the ask. The ask
    answered (anywhere) takes the line down (social-watch.js, the invite's own retire below). */
 const WAITS = new Set(['friend', 'invite']);
-
-/** The rare-drop alert for one arriving timeline event, or null. */
-function rareOf(cs, ev, known) {
-  if (!ev || ev.type !== 'rare_drop' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
-  const h = huntOf(cs);
-  /* A PARTY MEMBER'S RARE IS THEIRS: only this character's own hero raises it, and an owner it cannot prove raises nothing
-     (CLAUDE.md §6, one CharacterSession per hero). The kill that ended a party hunt reached a hero whose section no longer
-     named its unit, and "Rare drop for Tankard" named the wrong hero for Mender's staff (March play-through 2026-11-14). */
-  const me = ownUnitOf(h, known);
-  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;
-  /* hero, place and at are the shareable card's facts (src/shell/share-card.js): display only. */
-  return { id: 'rare:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'rare',
-    session: h.sessionId, item: ev.item, text: t('shell.rare_drop_for', { name: who(cs), item: itemName(ev.item) }),
-    hero: who(cs), place: huntName(h.huntId), at: Number.isFinite(ev.atMs) ? ev.atMs : null };
-}
-
-/** The run-out alert for one arriving `slot_dry` event of this character's hero, or null. */
-export function runOutOf(cs, ev) {
-  if (!ev || ev.type !== 'slot_dry' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
-  const h = huntOf(cs);
-  if (!h || !h.hero || !Number.isInteger(ev.u) || ev.u !== h.hero.unit) return null;
-  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)
-    ? t('shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
-    : t('shell.and_no_slot_takes_over_hunts_on', { name: who(cs) });
-  return { id: 'out:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'low', session: h.sessionId, item: ev.item,
-    text: t('shell.s_ran_out', { name: who(cs), item: itemName(ev.item), next: then }) };
-}
 
 /**
  * @param {object} account  the AccountSession (its open characters, and 'opening' / 'closed')

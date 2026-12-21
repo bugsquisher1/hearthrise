@@ -64,7 +64,8 @@ import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { stripView, glanceStorage } from './glance.js';
 import { backOnline, back } from './page-away.js';
-import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf } from './roster-read.js';
+import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf, accountLimitOf, huntOpenIn } from './roster-read.js';
+import { newIdem } from './catch-up.js';
 import { bootOf } from './boot-read.js';
 import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';
@@ -102,27 +103,9 @@ function openOf(tab, uid, cfg = SESSION_CONFIG) {
   return slots.includes(v.viewed) ? { slots, viewed: v.viewed } : null;
 }
 
-/** `account.max_concurrent`, the server's concurrent-play limit, from one read key, or null when unstated. Pure. */
-export function accountLimitOf(read) {
-  const a = read('account');
-  return a && typeof a === 'object' && Number.isInteger(a.max_concurrent) && a.max_concurrent >= 1 && a.max_concurrent <= 8 ? a.max_concurrent : null;
-}
-
 /* An answer taken `ms` after it came: the session measures the server's clock off `now` as it takes it, and that first measure
    stands (timeline.js T3), so `now` moves on by what has passed here. */
 const agedBy = (body, ms) => (body && typeof body.now === 'string' ? Object.assign({}, body, { now: new Date(Date.parse(body.now) + ms).toISOString() }) : body);
-
-function newIdem() {
-  const c = globalThis.crypto;
-  return c && typeof c.randomUUID === 'function' ? c.randomUUID() : Date.now() + '-' + Math.floor(Math.random() * 1e9);
-}
-
-/** Does a `hunt` section say the server holds a hunt OPEN? The section names the newest session
-    even after it ended (hr_hunt_section_view: `ended: true`), so its presence alone is not hunting:
-    a hero back from a hunt stands in town again. Pure. */
-function huntOpenIn(h) {
-  return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
-}
 
 export class AccountSession {
   /**

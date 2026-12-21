@@ -10,11 +10,10 @@
 //     bench   benchOf: the Temper kit of the ground's tier (from Level 40, where Temper opens), the imbuements nearest its Level, the
 //             best Remains its monsters drop whose bundle sells for less than the fee
 //     traits  each Trait whose home is the ground on each base its SEAT wears there (hunt-roles.js), at the first depth's rank
-//   planPick(plan, offers)   the index a loot plan takes: a Trait piece first, then CACHE_PLANS' order; null for no plan. The SQL's twin
 //
 // PURE ESM, dual-runtime. No clock, no randomness.
 // ════════════════════════════════════════════════════════════════════════
-import { CACHE, CACHE_PLANS, GROUND_CACHES, cacheItemOf, cacheStepOf } from '../data/ground-caches.js';
+import { CACHE, GROUND_CACHES, cacheItemOf, cacheStepOf } from '../data/ground-caches.js';
 import { HUNT_GROUNDS } from '../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { GEAR_STEPS, TRAITS, tierLevel } from '../data/gear-steps.js';
@@ -87,11 +86,4 @@ export function cacheRowsOf(id, bidOf) {
     for (const base of mine.length ? mine : list) traits.push({ trait, slot, base, seat });
   }
   return { hunt: id, item: cacheItemOf(id), step, fee: wagePrice(CACHE.feeHoursPm, step), coin, rows, traits };
-}
-
-/** The offer a loot plan takes, as its index; null for a word that is no plan, or no offer. */
-export function planPick(plan, offers) {
-  if (!own(CACHE_PLANS, plan) || !Array.isArray(offers) || !offers.length) return null;
-  for (const kind of ['trait', ...CACHE_PLANS[plan]]) { const i = offers.findIndex((o) => o.kind === kind); if (i >= 0) return i; }
-  return null;
 }

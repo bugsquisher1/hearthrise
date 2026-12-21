@@ -57,6 +57,8 @@ import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
+import { ITEM, askLock, askLootRule, askPresetSave, askPresetApply } from './bag-asks.js';
+import { huntOpenIn } from './roster-read.js';
 
 export const FRAME_EVENT = 'frame';
 
@@ -64,9 +66,7 @@ export const FRAME_EVENT = 'frame';
    registry is its own import-free module so a watcher can register before this graph loads (session-observers.js). */
 export { observeSessions };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ITEM = /^[a-z0-9_]{1,64}$/;
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
-const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin']);
 export { frameTopic };   // the push channel's topic rule lives in frame-channel.js
 
 export class CharacterSession {
@@ -159,10 +159,7 @@ export class CharacterSession {
   }
 
   /* Does the server hold a hunt open for this character (its last word, never a guess)? */
-  _huntOpen() {
-    const h = this.read('hunt');
-    return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
-  }
+  _huntOpen() { return huntOpenIn(this.read('hunt')); }   // roster-read.js
 
   /** The SERVER's clock now (ms), measured from its answers (timeline.js T3), or null before one came. */
   serverNow() { return this.timeline.serverNowAt(this._now()); }
@@ -350,30 +347,11 @@ export class CharacterSession {
     return read === true ? edgeRead(await this._server.accrue(body)) : withReceipt((send) => this._ask(verb, send, true), () => this._server.accrue(body));
   }
 
-  /** Lock (or unlock) an item so no bulk sale can take it; the server keeps the lock. */
-  async lockItem(item, locked) {
-    if (this._closed || !ITEM.test(String(item))) return { ok: false, error: 'bad_intent' };
-    return this._ask('item_lock', () => this._server.rpc('hr_item_lock', { p_slot: this.slot, p_item: item, p_locked: locked === true, p_idem: newIdem() }));
-  }
-
-  /** The item's loot plan (keep in bag, deposit in storage, sell: run by loot-intents.js) or its pickup filter (ignore). */
-  async setLootRule(item, rule) {
-    if (this._closed || !ITEM.test(String(item)) || !LOOT_RULES.includes(rule)) return { ok: false, error: 'bad_intent' };
-    return this._ask('loot_rule_set', () => this._server.rpc('hr_loot_rule_set', { p_slot: this.slot, p_item: item, p_rule: rule, p_idem: newIdem() }));
-  }
-
-  /** Save the current action set and gear as a hunt preset (the server snapshots its own state). */
-  async savePreset(preset, name) {
-    const n = String(name || '').trim().slice(0, 24);
-    if (this._closed || !Number.isInteger(preset) || preset < 0 || preset > 7 || !n) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_preset_save', () => this._server.rpc('hr_hunt_preset_save', { p_slot: this.slot, p_preset: preset, p_name: n, p_idem: newIdem() }));
-  }
-
-  /** Put a saved preset back on: its gear from the bag and its action set. */
-  async applyPreset(preset) {
-    if (this._closed || !Number.isInteger(preset) || preset < 0 || preset > 7) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_preset_apply', () => this._server.rpc('hr_hunt_preset_apply', { p_slot: this.slot, p_preset: preset, p_idem: newIdem() }));
-  }
+  /** Item marks and saved setups, one ask each (bag-asks.js): a lock no bulk sale takes, a loot plan or pickup filter, a preset saved or put on. */
+  lockItem(item, locked) { return askLock(this, item, locked); }
+  setLootRule(item, rule) { return askLootRule(this, item, rule); }
+  savePreset(preset, name) { return askPresetSave(this, preset, name); }
+  applyPreset(preset) { return askPresetApply(this, preset); }
 
   /* ── The party (S1 hr_hunt_party_*; the invite, start and restart verbs are this lane's asks, CONFLICTS.md
      2026-10-18 party UI). Each is one intent naming THIS character's slot and ids or a seat; no user id, no

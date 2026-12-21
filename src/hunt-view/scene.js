@@ -73,18 +73,9 @@ import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
+import { SCENE_TIMING } from './scene-timing.js';
+export { SCENE_TIMING };   // the scene's clocks, on its public surface as before
 
-export const SCENE_TIMING = Object.freeze({
-  deathFadeMs: 400,     // VW-05: colour to a grey corpse
-  corpseMs: 3000,       // how long a monster's corpse lies (ART_DIRECTION §11; 10 s beside its living twins read as a duplicate, owner 2026-12-18)
-  corpseFadeMs: 400,    // it fades out over its last moment
-  corpseDim: 0.45,      // a fallen monster is dimmed by this much: dead at a glance, its blood and bones still seen
-  heroCorpseMs: 10000,  // a fallen hero lies longer, at full colour
-  riseMs: 400,          // a unit a reconcile finds alive after its drawn death fades back in, never pops up
-  staleMs: 1000,        // a scene not drawn for this long (another character viewed, a hidden tab) shows no one fall on its return
-  floatMs: 1000,        // a floating number's life
-  levelMs: 3000,        // "Level 6" over the hero when the server's Level rises (the earned moment)
-});
 const MAX_FX = 96, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: a target's numbers cycle through four offsets so a burst never stacks into one;
    an ability's name sits above them (FX-03) and the big numbers higher still (FX-02). */

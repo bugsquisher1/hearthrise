@@ -15,7 +15,6 @@
 //   cacheOffWhy(st, c, item)               why Open is off, or '' · Pure
 //   offerRows(offer, st, heroes)           the server's offer as rows, each with what it is worth and a gear piece who it is for · Pure on its reads
 //   actCache(st, action, el, repaint, send)   'cache-pay' and 'cache-keep'; false for any other action
-//   heldOffer(cs)                          the server holds an offer for this hero
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/sinks.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
@@ -79,9 +78,6 @@ export function standingOffer(st, ctx) {
   if (!c.q && !c.loading && !c.off && st.account) askCaches(st.account, st.cs, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
   return c.q && c.q.offer ? c.q.offer.item : null;
 }
-
-/** True while the server holds an offer for this hero (the panel stays open for it). */
-export const heldOffer = (cs) => { const c = cachesOf(cs); return !!(c.q && c.q.offer); };
 
 /** The server's open offer as rows: [{ n, head, rule, trait }]; [] with none. Pure. */
 export function offerRows(offer, st, heroes) {

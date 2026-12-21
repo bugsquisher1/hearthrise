@@ -1,0 +1,83 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/inventory/piece-acts.js — A FREE TRAIT PIECE ON THE SLOT LINE: WEAR, WEAR ON THE HERO IT SUITS, SELL, BREAK DOWN
+// (1072-piece-verbs.sql; moved out of ./actions.js, v0.3.36). The slot line's presses (doll.js pieceFitHtml) reach these through
+// actions.js onDoll, which hands in its own `send` (the window's runIntent on the line `at`) and `say` (words with no intent behind them).
+//   freePiece(st, id)                                 the account's free piece `id` as the server's `pieces` section holds it now, or null
+//   actPiece(st, action, el, repaint, send, say)      one of PIECE_ACTS on the piece the press names; true when it was one
+// Each sends ONE intent, or says why the server's sections already refuse it (gear-gate.js). The piece moves on screen only with the
+// answer's envelope.
+// ════════════════════════════════════════════════════════════════════════
+import { t } from '../../../render/player-text.js';
+import { gold } from '../../../render/format.js';
+import { itemName } from '../../widgets/bits.js';
+import { pieceSlotOf } from './doll.js';
+import { wearBlock, huntGear } from '../../gear-gate.js';
+import { freePiecesOf } from '../../../session/piece-sections.js';
+import { wearPiece, sellPiece, breakPiece } from '../../../session/piece-intents.js';
+import { pieceGoesOn } from '../../piece-suits.js';
+import { breakParts } from '../../../core/break-down.js';
+
+/** The slot line's piece presses (data-hs-act). */
+export const PIECE_ACTS = new Set(['wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece']);
+
+/* A TRAIT PIECE (1072-piece-verbs.sql): one of the account's free pieces, as the server's `pieces` section holds it now. */
+export const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || null;
+
+/** Wear a free piece in `slot`: ONE hr_piece_wear, unless the server's sections already say it would be refused (gear-gate.js). The slot
+    carries the pending mark until the answer's envelope lands; the doll shows the piece only from it. */
+function wearPieceIn(st, slot, id, send, say) {
+  const sc = st.sc, p = freePiece(st, id);
+  if (sc.pending || !p) return;
+  const why = huntGear(st.cs) ? t('bag.hunt_rares_town') : wearBlock(st.cs, p.base, slot);   // a Rare is the account's: town only
+  if (why) { say(why, 'slot'); return; }
+  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;
+  sc.wearing = { slots: [slot], items: [] };
+  send(async () => { try { return await wearPiece(st.account, st.cs, p, slot); } finally { sc.wearing = null; } }, t('bag.equipping'), null, 'slot');
+}
+
+/** EQUIP ON THE HERO IT SUITS (doll.js pieceSuitWords): the same ONE hr_piece_wear, sent for that hero of the account, who must be in town as
+    for any wear; the server's refusal is said as its own. The viewed hero's row answers. */
+function wearPieceOn(st, id, send, say) {
+  const sc = st.sc, p = freePiece(st, id);
+  const suit = p && st.account && typeof st.account.characters === 'function' ? pieceGoesOn(st.account.characters(), p, st.cs) : null;
+  if (sc.pending || !suit || suit.mine) return;
+  const slot = pieceSlotOf(p);
+  const why = huntGear(suit.cs) ? t('bag.piece_suit_hunting', { name: suit.name }) : wearBlock(suit.cs, p.base, slot);
+  if (why) { say(why, 'slot'); return; }
+  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;
+  send(() => wearPiece(st.account, suit.cs, p, slot), t('bag.equipping'), () => t('bag.piece_worn_on', { name: suit.name }), 'slot');
+}
+
+/** Sell a free piece to the store: the first press says the server's price, the second sends ONE hr_piece_sell at it (a Rare is never
+    sold unasked, Tyler 2026-10-14). The piece leaves the screen only with the answer's envelope. */
+function sellPieceAt(st, repaint, id, send) {
+  const sc = st.sc, p = freePiece(st, id);
+  if (sc.pending || !p || p.sell === null) return;
+  sc.givePiece = null; sc.breakPiece = null;
+  if (sc.sellPiece !== p.id) { sc.sellPiece = p.id; repaint(); return; }
+  sc.sellPiece = null;
+  send(() => sellPiece(st.account, st.cs, p), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(p.sell) }), 'slot');
+}
+
+/** Break a free piece down: the first press names the parts, the second sends ONE hr_piece_break. The piece leaves and the parts arrive only with
+    the answer's envelope. */
+function breakPieceAt(st, repaint, id, send) {
+  const sc = st.sc, p = freePiece(st, id), parts = p ? breakParts(p) : null;
+  if (sc.pending || !parts) return;
+  sc.sellPiece = null; sc.givePiece = null;
+  if (sc.breakPiece !== p.id) { sc.breakPiece = p.id; repaint(); return; }
+  sc.breakPiece = null;
+  send(() => breakPiece(st.account, st.cs, p), t('bag.breaking'),
+    () => t('bag.broke', { parts: parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ') }), 'slot');
+}
+
+/** One piece press: the piece the button names (data-piece), on the slot the line is open on. */
+export function actPiece(st, action, el, repaint, send, say) {
+  const id = el.getAttribute('data-piece');
+  if (action === 'wear-piece') wearPieceIn(st, st.sc.slot, id, send, say);
+  else if (action === 'wear-piece-on') wearPieceOn(st, id, send, say);
+  else if (action === 'sell-piece') sellPieceAt(st, repaint, id, send);
+  else if (action === 'break-piece') breakPieceAt(st, repaint, id, send);
+  else return false;
+  return true;
+}

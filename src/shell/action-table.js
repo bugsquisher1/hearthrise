@@ -22,7 +22,8 @@ import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, shootsItem } from '../data/hunt-roles.js';
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
 import { itemName, abilityName, runeWords } from './widgets/bits.js';
-import { CHARGE_SHEAF } from '../data/supply-basics.js';
+import { sheafOfStore } from '../data/supply-basics.js';
+import { ammoPerShot } from '../core/ammo.js';
 import { shortOf } from './item-lore.js';
 import { castOf } from './cast-facts.js';
 import { rowNeed } from './action-facts.js';
@@ -38,8 +39,9 @@ const cols = (...ids) => Object.freeze(ids.map((id) => (Array.isArray(id) ? t(id
 export const RUN_COLUMNS = Object.freeze({
   food: cols('bar.col_heals', 'bar.col_gold', 'bar.col_per_hp', 'bar.col_carry'),
   drink: cols('bar.col_mana', 'bar.col_gold', 'bar.col_per_mana', 'bar.col_carry'),
-  /* an ammo's price is a sheaf's (CHARGE_SHEAF shots): one column says it (playtest 2026-12-01: "Gold" and "g per shot" stood side by side) */
-  ammo: cols('bar.col_damage', '', ['bar.col_per_shot', { n: CHARGE_SHEAF }], 'bar.col_carry'),
+  /* an ammo's price is a sheaf's, and the sheaf climbs down the ladder (supply-basics.js AMMO_SHEAF): one column, the gold of 100 shots,
+     says every row in one unit (Tyler 2026-12-20: Iron and Steel both read "1" under "g / 2 shots") */
+  ammo: cols('bar.col_damage', '', ['bar.col_per_shot', { n: 100 }], 'bar.col_carry'),
   /* three numbers: what a locked spell needs is said under its name (rowNeed), not in a column of its own */
   spells: cols('bar.col_mana', 'bar.col_cooldown', 'bar.col_rune'),
 });
@@ -63,13 +65,16 @@ function supplyRow(c, store, bag) {
 
 /* An ammo row: own stock first, then its plain partner per shot (the server's price; Tyler 2026-10-23:
    arrows are bought from the store like anything else). A rune is no ammo (tableOf leaves it out). */
-function ammoRow(id, store, bag) {
-  if (own(ATTACK_KINDS, id)) return { action: { type: 'attack_with_item', id }, kind: 'ammo', name: t('bar.loaded_ammo'), store: false, amount: null, price: null, per: null, carry: null, unpriced: false, none: false };
+function ammoRow(id, store, bag, worn) {
+  /* the gear ammo says what it is ("Gear ammo: Bronze Arrows"), so it never reads as a second kind of arrow */
+  if (own(ATTACK_KINDS, id)) return { action: { type: 'attack_with_item', id }, kind: 'ammo', name: worn && ITEMS[worn] ? t('bar.loaded_ammo_named', { item: itemName(worn) }) : t('bar.loaded_ammo'), store: false, amount: null, price: null, per: null, carry: null, unpriced: false, none: false };
   const it = ITEMS[id] || {};
   const p = partnerRow(store, id);
   const carry = countOf(bag, id);
   return { action: { type: 'attack_with_item', id }, kind: 'ammo', name: itemName(id), store: false,
-    amount: Number(it.rangeStrB || it.magicStrB || it.strB) || 0, price: p ? p.price : null, per: p ? p.price : null, carry,
+    amount: Number(it.rangeStrB || it.magicStrB || it.strB) || 0, price: p ? p.price : null, per: p ? p.price / sheafOfStore(p) : null, carry,
+    /* the free rung (src/core/ammo.js ammoPerShot 0): its cost reads "Free", never a dash */
+    free: it.slot === 'ammo' && ammoPerShot(it) === 0,
     unpriced: !p, none: !(carry > 0) && !p };
 }
 
@@ -79,14 +84,14 @@ const byValue = (a, b) => ((a.per === null) - (b.per === null)) || ((a.per || 0)
 
 /* Ammo up its ladder (playtest 2026-12-01: Steel stood over Iron): what the worn weapon shoots first, then the weaker shot, then the cheaper,
    then the name. */
-const byTier = (a, b) => (a.locked - b.locked) || ((a.amount || 0) - (b.amount || 0)) || ((a.price === null) - (b.price === null))
-  || ((a.price || 0) - (b.price || 0)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+const byTier = (a, b) => (a.locked - b.locked) || ((a.amount || 0) - (b.amount || 0)) || ((a.per === null) - (b.per === null))
+  || ((a.per || 0) - (b.per || 0)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
 /**
  * The runs a tab shows: [{ kind, label, head (its name column's head: the run's name, else "Name"), cols, rows }], plus `empty` (why there is
  * nothing to pick) when no run has a row. `ctx` = { discipline, role (the server's, hunt_settings), bag (the server's
  * inventory rows), store (the server's store rows: settingsOf(cs).store), skills and set (the server's skills and
- * hunt_settings: a spell's mana is the version it would cast, cast-facts.js castOf), picked (the slot's action: the spell it
+ * hunt_settings: a spell's mana is the version it would cast, cast-facts.js castOf), worn (the equipment's ammo), picked (the slot's action: the spell it
  * holds shows the price of the store rune it names, never Plain's) }.
  */
 export function tableOf(tab, ctx) {
@@ -128,7 +133,7 @@ export function tableOf(tab, ctx) {
     .map((id) => {
       /* under its skill it is locked too, and keeps its place on a bar for the level (abilities.js shotLine); `skills` is the server's */
       const short = shortOf(id, c.skills, null);
-      return Object.assign(ammoRow(id, c.store, c.bag), { locked: !own(ATTACK_KINDS, id) && (!shootsItem(c.role, ITEMS[id]) || !!short), lockWhy: short ? short.text : null,
+      return Object.assign(ammoRow(id, c.store, c.bag, c.worn), { locked: !own(ATTACK_KINDS, id) && (!shootsItem(c.role, ITEMS[id]) || !!short), lockWhy: short ? short.text : null,
         need: rowNeed({ type: 'attack_with_item', id }, { role: c.role, skills: c.skills }) });
     });
   const loaded = ammo.filter((r) => own(ATTACK_KINDS, r.action.id));
@@ -151,8 +156,8 @@ export function cellsOf(r) {
   const dash = (v) => (v === null || v === undefined ? '—' : v);
   const carry = r.carry === 'store' ? t('bar.cell_store') : r.carry === null ? '—' : r.carry > 0 ? '×' + r.carry : t('bar.cell_none');
   if (r.kind === 'spells') return [String(r.amount), r.cooldown, r.rune];
-  /* (its cell 1 is empty and hidden, hunt.css .is-ammo: the price stands once, under "g per shot", the sorted column) */
-  if (r.kind === 'ammo') return [r.amount ? '+' + r.amount : '—', '', dash(r.price), carry];
+  /* (its cell 1 is empty and hidden, hunt.css .is-ammo: the price stands once, as the gold of 100 shots) */
+  if (r.kind === 'ammo') return [r.amount ? '+' + r.amount : '—', '', r.free ? t('bar.cell_free') : r.per === null ? '—' : String(Math.round(r.per * 100)), carry];
   return [dash(r.amount), dash(r.price), r.per === null ? '—' : fixed(r.per), carry];
 }
 
@@ -161,11 +166,12 @@ export function sentenceOf(action) {
   if (!action || !action.id) return { verb: '', item: '', note: '' };
   /* (a spell's rune is its cost line's, in the detail pane: "Cost: 30 mana · 1 Scored Fire Rune (8 g)", Tyler 2026-11-08) */
   if (action.type === 'ability') return { verb: t('bar.verb_cast'), item: abilityName(action.id), note: '' };
-  /* WHICH ARROWS FIRE (Andy #63; src/core/hunt/conditions.js attackOrder, the engine's one order): what you carry
-     first, the worn ammo ahead of the bar's other ammo unless a slot has conditions, the store last. */
+  /* WHICH ARROWS FIRE (src/core/hunt/conditions.js attackOrder, the engine's one order; Tyler 2026-12-20): the ammo you pick is the
+     ammo you shoot, your own first and then the store; the gear ammo only when nothing on the bar can fire. `stop`: the note is a
+     sentence of its own ("Shoot with Steel Arrows. Your own first, then the store."), and an ammo slot never says "whenever it's ready". */
   if (action.type === 'attack_with_item') {
     const worn = own(ATTACK_KINDS, action.id);
-    return { verb: t('bar.verb_shoot'), item: worn ? t('bar.the_loaded_ammo') : itemName(action.id), note: worn ? t('bar.note_loaded') : t('bar.note_shot') };
+    return { verb: t('bar.verb_shoot'), item: worn ? t('bar.the_loaded_ammo') : itemName(action.id), note: worn ? t('bar.note_loaded') : t('bar.note_shot'), stop: !worn };
   }
   const c = CONSUMABLES[action.id];
   return { verb: c && c.kind === 'drink' ? t('bar.verb_drink') : t('bar.verb_eat'), item: itemName(action.id), note: '' };

@@ -458,7 +458,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1461-practice-sell-hunt-sessions-catalogue (lane/practice-sell-1gp, 2026-12-20; Tyler: sell the practice items for 1 gp each; was 1391, renumbered on lane/v0336): 1460 is staged before it and this
    forward file carries it whole. The practice pieces bid 1 gp each (hr_hunt_vendor_value), so the Shop's Sell tab offers them; no ground,
    spawn, bound or end reason moves. ORDER: after 1458 and 1460. AFTER THE ENGINE with 1459 and 1460, whose bounds it carries. */
-export const OUT_NAME = '1461-practice-sell-hunt-sessions-catalogue.generated.sql';
+/* 1462-ammo-sheaf-hunt-sessions-catalogue (was 1390, renumbered on lane/v0336; thread "Make ammo choice clear and worth it", Tyler 2026-12-20: "both iron and steel are 1 g per 2 shots? whats the point of
+   that"): 1461 is staged before it and this forward file carries it whole. Only hr_hunt_basic_supplies.sheaf moves (supply-basics.js
+   AMMO_SHEAF: Plain Iron Arrows 4, Plain Iron Bolts 3, the rest 2). AFTER THE ENGINE with 1459 to 1461, whose bounds it carries (the engine reads the sheaf from this table, so either side of the deploy is safe for it). */
+export const OUT_NAME = '1462-ammo-sheaf-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

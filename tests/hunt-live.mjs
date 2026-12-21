@@ -1648,7 +1648,8 @@ function rules(M) {
        5a6e449b6: spell versions and output grow with the caster's level). Four heroes of ONE account at Coppercap
        Warrens, Level 35, each on its role's default bar (the core spell naming the store rune, food and drink from the
        store); the Ranger wears Steel Arrows (a few carried, then the store's at its share) and its bar names Iron Arrows it
-       carries a dozen of. A peer's Fireball and Mend must land as hard in the browser as on the server (frozen `lv`), and its
+       carries a dozen of, on targets above half HP (the picked ammo fires first, Tyler 2026-12-20, so the worn Steel
+       fires only on the hurt ones). A peer's Fireball and Mend must land as hard in the browser as on the server (frozen `lv`), and its
        carried Iron and bought Steel shots must hit as they do there (frozen `shots`), or the prediction leaves the server's world. */
     const party = () => {
       const roles = ['tank', 'ranger', 'mage', 'healer'];
@@ -1658,7 +1659,7 @@ function rules(M) {
         healer: { weapon: 'willow_staff', helmet: 'scholar_helmet', body: 'scholar_body', pants: 'scholar_pants', boots: 'scholar_boots' } };
       const at = (metric, value) => [{ metric, op: 'lt', value }];
       const rangerBar = [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: at('self_hp_pct', 60), join: 'and' },
-        { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }];
+        { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [{ metric: 'target_hp_pct', op: 'gt', value: 50 }], join: 'and' }];
       return roles.map((role, i) => {
         const mi = memberOf(M, 'andy', i, role, 35);
         mi.key = 'andy:' + i; mi.slot = i; mi.sessionId = 's-andy-' + i; mi.huntId = 'coppercap_warrens'; mi.gold = 50000; mi.hp = 1e9;

@@ -1263,6 +1263,11 @@
         "bytes": 4110030,
         "on": "2026-12-21",
         "why": "practice-sell-1gp on lane/v0336: the practice kit, Practice Wraps and Oak Practice Blade at value 1 in items.js and fists.js, which the edge's vendorPriceOf reads (+203 B)"
+      },
+      {
+        "bytes": 4110439,
+        "on": "2026-12-21",
+        "why": "ammo-clear on lane/v0336: supply-basics.js AMMO_SHEAF/sheafOf (iron ammo gives more shots a buy) and the one-pass picked-ammo order in conditions.js, Tyler 2026-12-20 (+409 B)"
       }
     ]
   }

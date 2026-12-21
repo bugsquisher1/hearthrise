@@ -150,7 +150,7 @@
 :is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
 /* ...and it reads as lying OVER the rows, never as a row cut through its price (playtest 2026-12-20: the sale's question sat on a row's "Sell for
    186 gp" and read as cutting the price off): a drop shadow under it, and the sale's rows dimmed while it stands */
-.hw-sell-ask > .hw-confirm { box-shadow: var(--steel-well), 0 10px 18px rgba(0, 0, 0, .6); }
+.hw-sell-ask > .hw-confirm { box-shadow: var(--steel-well), 0 10px 18px color-mix(in srgb, var(--world-shadow) 60%, transparent); }
 .hw-pane:has(.hw-sell-ask > .hw-confirm.is-on) .hw-sell-list { opacity: .35; }
 /* Temper under Services (temper-pane.js): a row's lines wrap; why its press is off reads in the cost colour, where the salts are made under it. */
 /* Its head keeps the room every head of the tab has over it (qa-mid-1211 f: "Bless all" sat on TEMPER at 1440x900; the head is its host's first

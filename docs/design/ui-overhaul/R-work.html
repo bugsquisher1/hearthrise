@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: the Work window</title>
+<link rel="stylesheet" href="materials.css">
+<!-- R-work: the workshop is a workbench under a tool wall. The trades hang on the wall, the recipe being read is pinned to the bench.
+     States: ?state=early | advanced | short | trades. Real jobs from src/core/trades.js jobRecipes, real words from src/data/text/work.js.
+     lane/playtest-loop (Dec 20): a job row reads the trade's own Level ("Cooking 6"), "Needs Cooking 11" while short; the party line over the
+     list says a job stops the hunt; How long 1 h / 3 h / All day shows when the day holds more than an hour of the job; a hero who holds the
+     material is named with Move to Storage.
+     Numbers: batch time = the kind's own work (tradeCatalogue ownUh) over speedPm at the trade Level, fee = jobFee, XP = worked seconds. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased}
+:root{--x1:32px;--hero:64px;--gap:calc(6*var(--ap))}
+.world{position:absolute;inset:0;background:url(img/bg-party.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background:url(img/bg-party-2560.png) 0 0/2560px 1440px}}
+.scrim{position:absolute;inset:0;background:rgba(11,10,12,.55)}
+/* HUD: the top bar, as on every screen */
+
+/* THE WINDOW */
+.win{position:absolute;left:var(--sh-left);right:var(--sh-right);top:var(--sh-top);bottom:var(--sh-bottom);display:flex;flex-direction:column;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap))}
+.hl{display:flex;align-items:center;gap:calc(8*var(--ap));padding:calc(2*var(--ap)) 0 calc(2*var(--ap))}
+.hl .t-headline{flex:1}
+.hl .day{text-align:right}
+
+/* the four stations: one hero at a time, one job each */
+.stations{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(4*var(--ap))}
+.st{display:flex;gap:calc(5*var(--ap));align-items:center;padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(2*var(--ap)) calc(3*var(--ap));position:relative}
+.st.on{border-image-source:url(img/m-socket-selected.png)}
+.st .heroart{width:60px;height:80px;display:grid;place-items:end center;flex:none}
+.st .heroart img,.who img{image-rendering:pixelated}
+.st .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(1.5*var(--ap))}
+.st .nm{display:flex;align-items:baseline;gap:8px}
+.st .nm .r{margin-left:auto}
+.st .job{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .m-btn.stop{position:absolute;right:calc(4*var(--ap));top:calc(3*var(--ap));padding:calc(1*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap));font-size:var(--t-label)}
+.st .free{color:var(--leaf5);font-weight:700}
+.st .done{color:var(--gold);font-weight:700}
+.m-bar.job>i{background:var(--br2);box-shadow:inset 0 var(--ap) 0 var(--br3)}
+
+/* THE TOOL WALL: the trades hang on an oak rail, grouped by the live categories */
+.wall{margin-top:calc(5*var(--ap));position:relative;padding:0 calc(3*var(--ap))}
+.rail{position:absolute;left:0;right:0;top:calc(2*var(--ap));height:calc(12*var(--ap));background:url(img/r-work-rail.png) 0 0/calc(16*var(--ap)) calc(12*var(--ap)) repeat-x;image-rendering:pixelated}
+.groups{position:relative;display:flex;gap:calc(5*var(--ap));align-items:flex-start}
+.grp{display:flex;flex-direction:column;align-items:center;gap:calc(1*var(--ap));padding:0 calc(3*var(--ap)) calc(2*var(--ap))}
+.grp .tools{display:flex;gap:calc(4*var(--ap))}
+.tool{display:flex;flex-direction:column;align-items:center;min-width:calc(46*var(--ap));padding-top:calc(4*var(--ap))}
+.tool .hang{width:calc(22*var(--ap));height:calc(22*var(--ap));display:grid;place-items:center;border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(3*var(--ap)) stretch}
+.tool .hang img{width:calc(16*var(--ap));height:calc(16*var(--ap));image-rendering:pixelated}
+.tool .lv{font:700 var(--t-row)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--bone1)}
+.tool .cap{display:flex;gap:6px;align-items:baseline;margin-top:calc(1.5*var(--ap))}
+.tool .tn{font:500 var(--t-meta)/1.1 var(--sans);color:var(--stone4);white-space:nowrap}
+.grp .gname{font:700 var(--t-section)/1 var(--sc);letter-spacing:.07em;color:var(--stone4);margin-top:calc(3*var(--ap));padding:calc(1*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap))}
+.grp.on .gname{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.grp.on .tool .hang{border-image-source:url(img/m-socket-selected.png)}
+.grp.all{align-self:stretch;justify-content:flex-end}
+.wall .note{position:absolute;right:calc(3*var(--ap));bottom:calc(3*var(--ap));text-align:right;max-width:calc(170*var(--ap))}
+
+/* THE BENCH: the list, the pinned recipe, the bench's side */
+.body{flex:1;min-height:0;display:grid;grid-template-columns:31fr 44fr 25fr;gap:calc(7*var(--ap));margin-top:calc(4*var(--ap))}
+.col{display:flex;flex-direction:column;min-height:0}
+.list{flex:1;min-height:0;padding:calc(2*var(--ap)) calc(3*var(--ap));overflow:hidden}
+.sec{display:flex;align-items:baseline;gap:10px;padding:calc(2.5*var(--ap)) calc(2*var(--ap)) calc(1*var(--ap))}
+.sec .t-meta{margin-left:auto}
+.row{display:grid;grid-template-columns:var(--x1) 1fr auto;gap:calc(5*var(--ap));align-items:center;padding:calc(2*var(--ap)) calc(2*var(--ap))}
+.row img{width:var(--x1);height:var(--x1);image-rendering:pixelated}
+.row .n{display:flex;flex-direction:column;min-width:0}
+.row .n b{font-weight:700!important;color:var(--bone1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n .t-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .lvr{text-align:right;white-space:nowrap}
+.row.on{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.row.shut img{filter:grayscale(1) brightness(.6)}
+.row .short{color:var(--torch0);font-weight:700}
+.more{padding:calc(3*var(--ap)) calc(2*var(--ap)) 0}
+.prop{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--stone3);box-shadow:inset 0 0 0 var(--ap) var(--iron1);padding:2px 6px 3px}
+
+/* the recipe: the only parchment on this screen, pinned to the bench */
+.recipe{flex:1;min-height:0;padding:calc(3*var(--ap)) calc(8*var(--ap)) calc(4*var(--ap));display:flex;flex-direction:column;margin:calc(2*var(--ap)) 0 0}
+.recipe .top{display:flex;align-items:center;gap:calc(4*var(--ap))}
+.recipe .top img{width:calc(16*var(--ap));height:calc(16*var(--ap));image-rendering:pixelated}
+.recipe .top .t-meta{margin-left:auto}
+.recipe h2{font:700 var(--t-title)/1.15 var(--head);letter-spacing:.03em;color:var(--ink);margin-top:calc(2*var(--ap))}
+.recipe .lead{margin-top:calc(1*var(--ap))}
+.tm{display:grid;grid-template-columns:1fr auto 1fr;gap:calc(6*var(--ap));align-items:center;margin-top:calc(5*var(--ap))}
+.tm .side{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.tm .items{display:flex;gap:calc(4*var(--ap));align-items:center}
+.tm .it{display:flex;gap:calc(4*var(--ap));align-items:center}
+.tm .it .k{display:flex;flex-direction:column}
+.tm .arrow{font:700 calc(2*var(--t-num-big))/1 var(--sans);color:var(--br1)}
+.tm .t-num-big{color:var(--ink)}
+.amount{display:flex;align-items:center;gap:calc(5*var(--ap));margin-top:calc(5*var(--ap))}
+.step{display:flex;align-items:stretch}
+.step .m-input{width:calc(34*var(--ap));justify-content:center;font:700 var(--t-num-big)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums}
+.step .m-btn{padding-left:calc(5*var(--ap));padding-right:calc(5*var(--ap))}
+.quote{margin-top:calc(4*var(--ap))}
+.quote p+p{margin-top:calc(1*var(--ap))}
+.who{display:flex;align-items:center;gap:calc(5*var(--ap));margin-top:auto;padding-top:calc(4*var(--ap))}
+.who img{flex:none}
+.recipe .warnbox{margin-top:calc(4*var(--ap));padding:calc(3*var(--ap)) calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--ink-red)}
+.worth{margin-top:calc(5*var(--ap));max-width:calc(260*var(--ap))}
+.chain{display:flex;flex-direction:column;gap:calc(1.5*var(--ap));margin-top:calc(2*var(--ap))}
+
+/* the bench's side: storage, job time, last job */
+.side{display:flex;flex-direction:column;gap:calc(5*var(--ap));min-height:0}
+.panel{padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap))}
+.kv{display:grid;grid-template-columns:1fr auto;gap:calc(1.5*var(--ap)) calc(5*var(--ap));align-items:baseline;margin-top:calc(2*var(--ap))}
+.kv .v{text-align:right}
+.panel .m-btn{margin-top:calc(4*var(--ap))}
+.sel{display:flex;align-items:center;justify-content:space-between;margin-top:calc(3*var(--ap))}
+.sel .m-input{min-width:calc(64*var(--ap))}
+.panel p+p{margin-top:calc(1.5*var(--ap))}
+.panel .t-label{display:block;margin-bottom:calc(1*var(--ap))}
+
+@media (min-width:2400px){
+  .row{padding:calc(1*var(--ap)) calc(2*var(--ap))} .sec{padding:calc(2*var(--ap)) calc(2*var(--ap)) calc(.5*var(--ap))}
+  .wall{margin-top:calc(3*var(--ap))} .grp .gname{margin-top:calc(2*var(--ap))} .body{margin-top:calc(3*var(--ap))} .hl{padding:calc(3*var(--ap)) 0}
+  .tm{margin-top:calc(2*var(--ap))} .recipe h2{margin-top:calc(1*var(--ap))} .quote{margin-top:calc(2*var(--ap))} .who{padding-top:calc(2*var(--ap))} .kv{gap:calc(.5*var(--ap)) calc(5*var(--ap))} .panel{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap))} .panel .m-btn{margin-top:calc(2*var(--ap))} .sel{margin-top:calc(2*var(--ap))}
+  .warnbox{margin-top:calc(2*var(--ap))!important} .amount{margin-top:calc(3*var(--ap))} .worth{margin-top:calc(3*var(--ap))} .side{gap:calc(3*var(--ap))}
+}
+/* trades tab */
+.ledger{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(2*var(--ap)) calc(10*var(--ap));align-content:space-evenly;padding:calc(3*var(--ap)) calc(5*var(--ap))}
+.rungs{margin-top:calc(4*var(--ap));padding:calc(3*var(--ap)) calc(6*var(--ap)) calc(4*var(--ap))}
+.rr{display:grid;grid-template-columns:repeat(9,1fr);gap:calc(3*var(--ap));margin-top:calc(3*var(--ap))}
+.rr div{display:flex;flex-direction:column;gap:2px;padding-left:calc(3*var(--ap));box-shadow:inset var(--ap) 0 0 var(--br1)}
+.tr{display:grid;grid-template-columns:calc(22*var(--ap)) 1fr;gap:calc(5*var(--ap));align-items:center;padding:calc(3*var(--ap)) 0;box-shadow:0 var(--ap) 0 var(--raised)}
+.tr .hang{width:calc(22*var(--ap));height:calc(22*var(--ap));display:grid;place-items:center;border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(3*var(--ap)) stretch}
+.tr .hang img{width:calc(16*var(--ap));height:calc(16*var(--ap));image-rendering:pixelated}
+.tr .top{display:flex;align-items:baseline;gap:10px}
+.tr .top .t-meta{margin-left:auto}
+.tr .m-bar{margin:calc(1.5*var(--ap)) 0}
+.holds{color:var(--bone0);padding:calc(1*var(--ap)) calc(2*var(--ap)) calc(2*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised);margin-bottom:calc(1*var(--ap))}
+.held{display:flex;align-items:center;gap:calc(4*var(--ap))}
+.held b{color:var(--ink)}
+.m-btn.sm{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));font-size:var(--t-label)}
+</style>
+<script>window.SHELL = { place: {} };</script>
+<script src="shell.js" data-active="work" data-place="Havora" data-sub="By the hearth" data-plate="rail"></script></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+<section class="win m-window m-steel-frame" id="win"></section>
+<script>
+const S = new URLSearchParams(location.search).get('state') || 'early';
+const IT = (id) => '../../../assets/icons-bundle/pixel/items/' + id + '.png';
+const EMB = { mining: 'img/work-mining.png', woodcutting: 'img/r-work-woodcutting.png', fishing: 'img/work-fishing.png', farming: 'img/work-farming.png',
+  cooking: 'img/work-cooking.png', smithing: 'img/work-smithing.png', woodcrafting: 'img/work-woodcrafting.png', artificing: 'img/r-work-artificing.png', runecutting: 'img/work-runes.png' };
+const NAME = { mining: 'Mining', woodcutting: 'Woodcutting', fishing: 'Fishing', farming: 'Farming', cooking: 'Cooking', smithing: 'Smithing', woodcrafting: 'Woodcrafting', artificing: 'Artificing', runecutting: 'Runecutting' };
+const GROUPS = [['Gathering', ['mining', 'woodcutting', 'fishing', 'farming']], ['Cooking', ['cooking']], ['Smithing', ['smithing']], ['Crafting', ['woodcrafting', 'artificing']], ['Runes', ['runecutting']]];
+const HERO = { Aldric: 'img/r-work-hero-aldric.png', Brannoc: 'img/r-work-hero-brannoc.png', Maela: 'img/r-work-hero-maela.png', Tamsin: 'img/r-work-hero-tamsin.png' };
+
+const D = {
+  early: {
+    purse: '48,620', lv: 6,
+    levels: { mining: 5, woodcutting: 3, fishing: 5, farming: 6, cooking: 6, smithing: 4, woodcrafting: 2, artificing: 1, runecutting: 2 },
+    cat: 'all', pick: 'Maela', holds: 'Your party can\'t hunt while Maela works.',
+    headline: 'Maela is free. Pick a job for her.',
+    day: 'Maela has <b class="t-num">6 h 10 m</b> of job time left today.<br><span class="t-meta">Next reset at 18:00.</span>',
+    primary: 'Start 12 batches',
+    stations: [
+      ['Aldric', 6, 'Smelt Bronze Bars', '1 h 12 m left', 62],
+      ['Brannoc', 6, 'Pull Turnips', '40 m left', 85],
+      ['Maela', 6, null, 'Free', 0],
+      ['Tamsin', 6, 'Catch Shrimp', '2 h 05 m left', 30]],
+    sections: [
+      ['Ready now', '', [
+        ['turnip_juice', 'Press Turnip Juice', '1 h 02 m for 1,695 gp', 'Cooking 6', 'on'],
+        ['cooked_shrimp', 'Cook Shrimp', '12 m for 339 gp', 'Cooking 6'],
+        ['turnip', 'Pull Turnips', '6 h 10 m, free', 'Farming 6'],
+        ['shrimp', 'Catch Shrimp', '6 h 10 m, free', 'Fishing 5'],
+        ['copper_ore', 'Mine Copper Ore', '6 h 10 m, free', 'Mining 5'],
+        ['bronze_bar', 'Smelt Bronze Bars', '24 m, free', 'Smithing 4']]],
+      ['Favorites', '<span class="prop">Proposal</span>', [
+        ['coarse_whetstone', 'Grind Coarse Whetstones', '<span class="short">Needs 2 Bronze Bars, have 0</span>', 'Smithing 4']]],
+      ['Next to unlock', '', [
+        ['carrot_juice', 'Press Carrot Juice', 'About 2 h 20 m of work away', 'Needs Cooking 11', 'shut'],
+        ['imbue_fire_ward', 'Make Fire Ward', 'Hunt Hask\'s Ford first', 'Needs Artificing 21', 'shut']]]],
+    more: '33 more jobs to unlock',
+    recipe: { trade: 'cooking', meta: 'A batch takes 4 m', name: 'Press Turnip Juice',
+      lead: 'Juice brings back mana on a hunt. 146 juice is about one hour of a hero\'s hunting.',
+      takes: [['turnip', '1,752', 'Turnips', 'You have 2,190']], makes: [['turnip_juice', '1,752', 'Turnip Juice', 'You have 12']],
+      amount: 12, all: 15, unit: 'Amount in batches',
+      quote: ['Makes <b>1,752 Turnip Juice</b> (12 h of hunting). Takes <b>50 m</b> and costs <b>1,356 gp</b>.',
+              '<span class="t-meta">+2,980 Cooking XP. Cooking reaches Level 8.</span>'],
+      worth: ['What 12 batches are worth', ['Hunting it covers', 'about 12 h'], ['The same from the bar as Thin Turnip Juice', '10,512 gp'], ['Cooking XP', '2,980']],
+      who: 'Maela does it. She stays in Havora until the juice is done.', whoImg: 'Maela' },
+    storage: [['Turnips', '2,190'], ['Turnip Juice', '12'], ['Raw Shrimp', '438'], ['Copper Ore', '14'], ['Blank Runes', '40']],
+    days: [['Aldric', '4 h 58 m'], ['Brannoc', '7 h 20 m'], ['Maela', '6 h 10 m'], ['Tamsin', '5 h 55 m']],
+    blocks: { left: '6 h 10 m', bought: 'You\'ve bought 0 of 4 today. Each one costs more than the last.', buy: 'Buy +2 h for 10,400 gp', rule: 'Off' },
+    last: 'Last job: <b>30 Bronze Bars</b> in Storage (+412 Smithing XP).'
+  },
+  advanced: {
+    purse: '3,842,150', lv: 60,
+    levels: { mining: 44, woodcutting: 38, fishing: 52, farming: 41, cooking: 55, smithing: 47, woodcrafting: 36, artificing: 33, runecutting: 42 },
+    cat: 'Cooking', pick: 'Tamsin',
+    headline: 'Tamsin\'s catch is in. Collect it to give her a new job.',
+    day: 'Tamsin has <b class="t-num">5 h 40 m</b> of job time left today.<br><span class="t-meta">Bought today 1 of 4. Next reset at 18:00.</span>',
+    primary: 'Collect',
+    stations: [
+      ['Aldric', 60, 'Smelt Rune Bars', '3 h 40 m left', 38],
+      ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left', 74],
+      ['Maela', 60, 'Brew Goldenroot Tea', '2 h 20 m left', 56],
+      ['Tamsin', 60, 'Catch Swordfish', 'Done. 3,564 in Storage so far.', 100, 'done']],
+    sections: [
+      ['Ready now', '', [
+        ['cooked_swordfish', 'Cook Swordfish', '4 h 55 m for 13,440 gp', 'Cooking 55', 'on'],
+        ['goldenroot_tea', 'Brew Goldenroot Tea', '2 h 50 m for 6,580 gp', 'Cooking 55'],
+        ['cooked_lobster', 'Cook Lobster', '3 h 10 m for 9,120 gp', 'Cooking 55'],
+        ['pumpkin_cider', 'Brew Pumpkin Cider', '2 h 45 m for 7,150 gp', 'Cooking 55']]],
+      ['Favorites', '<span class="prop">Proposal</span>', [
+        ['emberfruit_cordial', 'Brew Emberfruit Cordial', '<span class="short">Needs 22 Emberfruit, have 0</span>', 'Cooking 55'],
+        ['mithril_arrows', 'Fletch Mithril Arrows', '<span class="short">Needs 20 Maple Planks, have 6</span>', 'Woodcrafting 36']]],
+      ['Next to unlock', '', [
+        ['cooked_frostfin', 'Cook Frostfin', 'About 120 h of work away', 'Needs Cooking 61', 'shut'],
+        ['cooked_shark', 'Cook Shark', 'Hunt Wyvern Roost first', 'Needs Cooking 71', 'shut']]]],
+    more: '4 more jobs to unlock in Cooking',
+    recipe: { trade: 'cooking', meta: 'A batch takes 3 m 41 s', name: 'Cook Swordfish',
+      lead: 'Swordfish heals 288 a bite. 36 cooked swordfish is about one hour of a hero\'s hunting.',
+      takes: [['swordfish', '2,880', 'Swordfish', 'You have 4,212']], makes: [['cooked_swordfish', 'about 2,352', 'Cooked Swordfish', 'You have 9,406']],
+      amount: 80, all: 117, unit: 'Amount in batches',
+      quote: ['Makes about <b>2,352 Cooked Swordfish</b> (65 h of hunting). Takes <b>4 h 55 m</b> and costs <b>13,440 gp</b>.',
+              '<span class="t-meta">A try can miss at Cooking 55. +17,700 Cooking XP.</span>'],
+      worth: ['What 80 batches are worth', ['Hunting it covers', 'about 65 h'], ['The same from the bar as Salted Swordfish', '47,040 gp'], ['Cooking XP', '17,700']],
+      who: 'Tamsin can start this once her catch is collected.', whoImg: 'Tamsin', startOff: true },
+    storage: [['Swordfish', '4,212'], ['Cooked Swordfish', '9,406'], ['Goldenroot', '1,380'], ['Lobster', '860'], ['Maple Planks', '6']],
+    days: [['Aldric', '3 h 40 m'], ['Brannoc', '1 h 05 m'], ['Maela', '2 h 20 m'], ['Tamsin', '5 h 40 m']],
+    blocks: { left: '5 h 40 m', bought: 'You\'ve bought 1 of 4 today. Each one costs more than the last.', buy: 'Buy +2 h for 24,800 gp', rule: 'Buys up to 1 a day' },
+    last: 'Last job: <b>1,410 Lobster</b> in Storage (+22,800 Fishing XP).'
+  }
+};
+D.short = JSON.parse(JSON.stringify(D.advanced));
+Object.assign(D.short, {
+  cat: 'Crafting', pick: 'Tamsin', holds: 'Your party can\'t hunt while Tamsin works.',
+  headline: 'Tamsin needs more Maple Planks for this many arrows.',
+  day: 'Tamsin has <b class="t-num">5 h 40 m</b> of job time left today.<br><span class="t-meta">Bought today 1 of 4. Next reset at 18:00.</span>',
+  primary: 'Start 6 batches',
+  sections: [
+    ['Ready now', '', [
+      ['mithril_arrows', 'Fletch Mithril Arrows', '<span class="short">Needs 20 Maple Planks, have 6</span>', 'Woodcrafting 36', 'on'],
+      ['maple_plank', 'Saw Maple Planks', '5 h 40 m, free', 'Woodcrafting 36'],
+      ['willow_plank', 'Saw Willow Planks', '5 h 40 m, free', 'Woodcrafting 36'],
+      ['steel_arrows', 'Fletch Steel Arrows', '1 h 20 m for 22,500 gp', 'Woodcrafting 36'],
+      ['imbue_fire_edge', 'Make Fire Edge', '2 h 10 m for 31,200 gp', 'Artificing 33'],
+      ['imbue_mana_leech', 'Make Mana Leech', '1 h 30 m for 18,900 gp', 'Artificing 33']]],
+    ['Favorites', '<span class="prop">Proposal</span>', [
+      ['iron_arrows', 'Fletch Iron Arrows', '50 m for 9,800 gp', 'Woodcrafting 36']]],
+    ['Next to unlock', '', [
+      ['rune_arrows', 'Fletch Rune Arrows', 'About 18 h of work away', 'Needs Woodcrafting 41', 'shut'],
+      ['imbue_brute_edge', 'Make Brute Edge', 'Hunt The Muster Barrows deeper', 'Artificing 33', 'shut']]]],
+  more: '9 more jobs to unlock in Crafting',
+  recipe: { trade: 'woodcrafting', meta: 'A batch takes 2 m 22 s', name: 'Fletch Mithril Arrows',
+    lead: 'Tamsin shoots these on a hunt. 1,500 arrows is about one hour of her hunting.',
+    takes: [['mithril_arrowheads', '2,000', 'Mithril Arrowheads', 'You have 2,140'], ['maple_plank', '20', 'Maple Planks', 'You have 6', 'short']],
+    makes: [['mithril_arrows', 'about 26,800', 'Mithril Arrows', 'You have 3,900']],
+    amount: 20, all: 6, unit: 'Amount in batches',
+    quote: ['Makes about <b>26,800 Mithril Arrows</b> (18 h of hunting). Takes <b>47 m</b> and costs <b>5,740 gp</b>.'],
+    warn: ['<b>Needs 20 Maple Planks, have 6.</b> Start 6 batches now, or make the planks first.',
+      ['held', 'Brannoc holds 8'],
+      ['Saw Maple Planks', 'Woodcrafting 31. 14 planks take about 25 m. Brannoc is free in 1 h 05 m.'],
+      ['Chop Maple Logs', 'Woodcutting 31. You have 0 Maple Logs.'],
+      ['The Weighhouse', 'Maple Planks sell from 412 gp each.']],
+    who: 'Tamsin does it. She stays in Havora until the arrows are done.', whoImg: 'Tamsin' },
+  storage: [['Mithril Arrowheads', '2,140'], ['Maple Planks', '6'], ['Maple Logs', '0'], ['Mithril Arrows', '3,900'], ['Mithril Bars', '310']],
+  last: 'Last job: <b>3,564 Swordfish</b> in Storage (+29,100 Fishing XP).'
+});
+D.short.stations = [
+  ['Aldric', 60, 'Smelt Rune Bars', '3 h 40 m left', 38],
+  ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left', 74],
+  ['Maela', 60, 'Brew Goldenroot Tea', '2 h 20 m left', 56],
+  ['Tamsin', 60, null, 'Free', 0]];
+D.advanced.spans = true;
+D.trades = JSON.parse(JSON.stringify(D.advanced));
+D.trades.headline = 'All your heroes share these trade Levels.';
+D.trades.primary = null;
+
+const d = D[S];
+SHELL.place.purse = d.purse; SHELL.place.roster = (d.purse).split(',').length > 2 ? 'advanced' : 'early';
+const h = [];
+h.push('<div class="r-head"><h1 class="t-title">Work</h1><span class="r-key">G</span><div class="r-tabs"><span class="' + (S !== 'trades' ? ' on' : '') + '">Jobs</span><span class="' + (S === 'trades' ? ' on' : '') + '">Trades</span></div><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
+h.push('<div class="hl"><p class="t-headline">' + d.headline + '</p>' + (S !== 'trades' ? '<p class="t-row day">' + d.day + '</p>' : '<p class="t-meta day">Trade XP is counted in seconds of work.<br>Early Levels come fast. Level 11 is about 3 h 30 m of work.</p>')
+  + (d.primary ? '<button class="m-btn primary">' + d.primary + '</button>' : '') + '</div>');
+h.push('<div class="stations">' + d.stations.map(([n, lv, job, w, pct, done]) => '<div class="st m-iron-well' + (n === d.pick ? ' on' : '') + '"><span class="heroart"><img data-k="1" data-px="2" src="' + HERO[n] + '"></span><div class="mid">'
+  + '<div class="nm"><span class="t-row"><b>' + n + '</b></span><span class="t-label">Level ' + lv + '</span>' + (job && !done ? '<span class="r"><button class="m-btn stop">Stop</button></span>' : '') + '</div>'
+  + (job ? '<span class="t-meta job"><b style="color:var(--bone0)">' + job + '</b></span><div class="m-bar thin job"><i style="width:' + pct + '%"></i></div><span class="t-meta' + (done ? ' done' : '') + '">' + w + '</span>' : '<span class="t-row free">Free</span><span class="t-meta">In Havora, no job running</span>')
+  + '</div>' + (n === d.pick && job && !done ? '' : '') + '</div>').join('') + '</div>');
+// the tool wall (on Jobs; the Trades tab is its ledger)
+if (S !== 'trades') h.push('<div class="wall"><div class="rail"></div><div class="groups">'
+  + GROUPS.map(([g, trades]) => '<div class="grp' + (d.cat === g || d.cat === 'all' ? ' on' : '') + '"><div class="tools">' + trades.map((t) => '<div class="tool"><div class="hang"><img src="' + EMB[t] + '"></div><span class="cap"><span class="tn">' + NAME[t] + '</span><span class="lv">' + d.levels[t] + '</span></span></div>').join('') + '</div><span class="gname">' + g + '</span></div>').join('')
+  + '</div><p class="t-meta note">All your heroes share these trade Levels.<br>Pick a group to show its jobs.</p></div>');
+if (S !== 'trades') {
+  const list = (d.holds ? '<p class="t-row holds">' + d.holds + '</p>' : '') + d.sections.map(([title, tag, rows]) => '<div class="sec"><span class="t-section">' + title + '</span>' + (tag ? '<span class="t-meta">' + tag + '</span>' : '') + '</div>'
+    + rows.map(([ic, nm, sub, lvr, cl]) => '<div class="row ' + (cl || '') + '"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-meta">' + sub + '</span></span><span class="t-meta lvr">' + lvr + '</span></div>').join('')).join('')
+    + '<p class="t-meta more">' + d.more + '</p>';
+  const r = d.recipe;
+  const it = (a) => '<div class="it"><div class="m-socket' + (a[4] ? '' : '') + '"><img src="' + IT(a[0]) + '"></div><div class="k"><span class="t-num-big">' + a[1] + '</span><span class="t-row">' + a[2] + '</span><span class="t-meta"' + (a[4] ? ' style="color:var(--ink-red);font-weight:700"' : '') + '>' + a[3] + '</span></div></div>';
+  const recipe = '<div class="recipe m-parchment" data-fit="recipe"><i class="m-clip tl"></i><i class="m-clip tr"></i>'
+    + '<div class="top"><img src="' + EMB[r.trade] + '"><span class="t-section">' + NAME[r.trade] + ' ' + d.levels[r.trade] + '</span><span class="t-meta">' + r.meta + '</span></div>'
+    + '<h2>' + r.name + '</h2><p class="t-flavor lead">' + r.lead + '</p>'
+    + '<div class="tm"><div class="side"><span class="t-label">Takes</span><div class="items" style="flex-direction:column;align-items:flex-start">' + r.takes.map(it).join('') + '</div></div><span class="arrow">&rarr;</span><div class="side"><span class="t-label">Makes</span>' + r.makes.map(it).join('') + '</div></div>'
+    + '<div class="m-rule" style="margin-top:calc(4*var(--ap))"></div>'
+    + '<div class="amount"><span class="t-label">' + r.unit + '</span><div class="step"><button class="m-btn">&minus;</button><span class="m-input">' + r.amount + '</span><button class="m-btn">+</button></div><span class="m-link t-row">All ' + r.all + '</span>'
+    + (d.spans ? '<span class="t-label" style="margin-left:auto">How long</span><span class="r-seg"><span>1 h</span><span>3 h</span><span>All day</span></span>' : '') + '</div>'
+    + '<div class="quote">' + r.quote.map((q) => '<p class="t-row">' + q + '</p>').join('') + '</div>'
+    + (r.warn ? '<div class="warnbox"><p class="t-row">' + r.warn[0] + '</p><div class="chain">' + r.warn.slice(1).map(([a, b]) => a === 'held' ? '<p class="t-row held"><b>' + b + '</b><button class="m-btn sm">Move to Storage</button></p>' : '<p class="t-row"><span class="m-link">' + a + '</span> <span class="t-meta">' + b + '</span></p>').join('') + '</div></div>' : '')
+    + (r.worth ? '<div class="worth"><span class="t-section">' + r.worth[0] + '</span><div class="kv">' + r.worth.slice(1).map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div></div>' : '')
+    + (r.warn ? '' : '<div class="who"><img data-k="1" data-px="2" src="' + HERO[r.whoImg] + '"><p class="t-row">' + r.who + '</p>' + (r.startOff ? '<span style="margin-left:auto" class="t-meta">Start is off until then</span>' : '') + '</div>') + '</div>';
+  const side = '<div class="side" data-fit="side">'
+    + '<div class="panel m-iron-well"><span class="t-section">In Storage</span><div class="kv">' + d.storage.map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div><p class="t-meta" style="margin-top:calc(2*var(--ap))">The goods go to Storage, shared by every hero.</p><div class="m-rule" style="margin:calc(3*var(--ap)) 0"></div><p class="t-row">' + d.last + '</p></div>'
+    + '<div class="panel m-iron-well"><span class="t-section">Job time left today</span>'
+    + '<div class="kv" style="margin-top:calc(4*var(--ap))">' + d.days.map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div>'
+    + '<p class="t-meta" style="margin-top:calc(3*var(--ap))">' + d.blocks.bought + '</p><button class="m-btn">' + d.blocks.buy + '</button>'
+    + '<div class="sel"><span class="t-label">Blocks to buy daily</span><span class="m-input">' + d.blocks.rule + '</span></div></div>'
+    + '</div>';
+  h.push('<div class="body"><div class="col"><div class="list m-iron-well" data-fit="list">' + list + '</div></div><div class="col">' + recipe + '</div>' + side + '</div>');
+} else {
+  const X = { mining: [44, 61, 'Mine Emberstone Ore opens at Level 51, about 29 h of work away.'],
+    woodcutting: [38, 22, 'Chop Yew Logs opens at Level 41, about 8 h of work away.'],
+    fishing: [52, 70, 'Catch Frostfin opens at Level 61, about 41 h of work away.'],
+    farming: [41, 12, 'Pull Emberfruit opens at Level 51, about 39 h of work away.'],
+    cooking: [55, 83, 'Cook Frostfin opens at Level 61, about 31 h of work away.'],
+    smithing: [47, 40, 'Smelt Emberforged Bars opens at Level 51, about 15 h of work away.'],
+    woodcrafting: [36, 54, 'Fletch Rune Arrows opens at Level 41, about 18 h of work away.'],
+    artificing: [33, 9, 'Make Brute Edge · Hunt The Muster Barrows deeper'],
+    runecutting: [42, 31, 'Every Runecutting job is open to your company.'] };
+  X.artificing[2] = 'Make Brute Edge waits on a deeper hunt in The Muster Barrows.';
+  const toNext = { mining: '11,600', woodcutting: '9,200', fishing: '20,100', farming: '12,300', cooking: '21,300', smithing: '14,900', woodcrafting: '8,100', artificing: '7,700', runecutting: '12,900' };
+  h.push('<div class="body" style="grid-template-columns:1fr"><div class="col"><div class="ledger m-iron-well" data-fit="ledger">'
+    + Object.keys(X).map((t) => '<div class="tr"><div class="hang"><img src="' + EMB[t] + '"></div><div><div class="top"><span class="t-row"><b>' + NAME[t] + '</b></span><span class="t-num-big">' + X[t][0] + '</span><span class="t-meta">' + toNext[t] + ' XP to Level ' + (X[t][0] + 1) + '</span></div>'
+      + '<div class="m-bar"><i class="xp" style="width:' + X[t][1] + '%"></i></div><p class="t-meta">' + X[t][2] + '</p></div></div>').join('')
+    + '</div>'
+    + '<div class="rungs m-iron-well"><span class="t-section">How far each rung is</span><p class="t-meta">A trade opens new jobs every ten Levels. Hours of work from Level 1, on the trades\' one table.</p><div class="rr">'
+    + [['2', '5 m'], ['5', '45 m'], ['11', '3 h 30 m'], ['21', '12 h'], ['31', '27 h'], ['41', '51 h'], ['51', '89 h'], ['61', '150 h'], ['99', '918 h']].map(([l, t]) => '<div><span class="t-label">Level ' + l + '</span><span class="t-row t-num">' + t + '</span></div>').join('')
+    + '</div></div></div>');
+}
+const win = document.getElementById('win');
+win.innerHTML = h.join('');
+/* whole-number art scales: 1 art px = --ap CSS px, times data-k */
+const AP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ap')) || 2;
+for (const im of document.querySelectorAll('img[data-k]')) { const f = () => { const k = im.dataset.px ? +im.dataset.px : AP * (+im.dataset.k); im.style.width = im.naturalWidth * k + 'px'; im.style.height = im.naturalHeight * k + 'px'; }; im.complete ? f() : im.addEventListener('load', f); }
+</script>
+</body></html>

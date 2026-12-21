@@ -753,13 +753,48 @@
 :root[data-ui="iron"] .hw-stand-fig { position: relative; z-index: 1; margin-top: auto; width: var(--iv-fig); height: calc(45 * 3 * var(--m-ap) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .hw-stand-dais { display: block; width: calc(var(--iv-fig) + 4 * var(--m-ap)); height: calc(4 * var(--m-ap)); margin-top: calc(-3 * var(--m-ap));
   background: var(--m-iron-0); box-shadow: inset 0 var(--m-ap) 0 var(--m-iron-2), inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void), 0 var(--m-ap) 0 var(--m-void); }
-/* a tall World (1920 x 1080): the worn set at x2, the hero at x2 */
-@media (min-width: 1600px) and (min-height: 960px) {
-  :root[data-ui="iron"] .hw-doll { --iv-doll: calc(40 * var(--m-ap)); --iv-fig: calc(42 * 2 * var(--m-ap)); gap: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-doll .hw-slot .hw-ico, :root[data-ui="iron"] .hw-doll .hw-slot .hw-ico .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-doll .hw-ghost .hs-glyph { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-stand-fig { height: calc(45 * 2 * var(--m-ap)); }
-}
+/* THE STAND TAKES THE FORM ITS COLUMN HOLDS (inventory/fit-iron.js writes data-fit from the window's measured room, never the screen's size;
+   play-test 2026-12-21 P0-2: at 1366 in a hunt the six socket rows were cut). x2: a tall window, the worn set and the hero at x2 */
+:root[data-ui="iron"] .hw-doll[data-fit="x2"] { --iv-doll: calc(40 * var(--m-ap)); --iv-fig: calc(42 * 2 * var(--m-ap)); gap: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-slot .hw-ico, :root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-slot .hw-ico .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-ghost .hs-glyph { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-stand-fig { height: calc(45 * 2 * var(--m-ap)); }
+/* short (a hunt at 1366: 405 px between the banner and the bar): three socket rows, head to feet on the left, ears to hands on the right, the
+   hero between them at x1 on the dais, the rings and the ammo under the hero, the plate across the top */
+:root[data-ui="iron"] .hw-doll[data-fit="short"] { --iv-fig: calc(42 * var(--m-ap)); gap: calc(2 * var(--m-ap));
+  grid-template-columns: repeat(6, var(--iv-doll)); grid-template-rows: auto repeat(3, var(--iv-doll));
+  grid-template-areas: "plate plate plate plate plate plate" "helmet necklace fig fig earrings cape" "body belt fig fig weapon shield" "pants boots ring2 ammo gloves ring1"; }
+:root[data-ui="iron"] .hw-doll[data-fit="short"] > .hw-stand { display: contents; }
+:root[data-ui="iron"] .hw-doll[data-fit="short"] .hw-stand-plate { grid-area: plate; flex-direction: row; justify-content: center; align-items: baseline; gap: calc(3 * var(--m-ap)); min-width: 0; }
+:root[data-ui="iron"] .hw-doll[data-fit="short"] .hw-stand-fig { grid-area: fig; align-self: end; justify-self: center; margin: 0 0 calc(2 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-doll[data-fit="short"] .hw-stand-dais { grid-area: fig; align-self: end; justify-self: center; margin: 0; }
+:root[data-ui="iron"] .hw-doll[data-fit="short"] > :is([data-slot="ring2"], [data-slot="ammo"]) { justify-self: auto; }
+
+/* THE FOOT HOLDS THE PICKED STACK (play-test 2026-12-21 P1-3: a pick or Details took two or three rows of the bag; index.js puts the pick and
+   Details here): one height either way, so nothing over it moves. Picked, the stack's icon, name, count and its presses, its reason or its ways
+   on the second line, in place of the spaces, Details, the gold and Dispatch loot; Details folds up over the columns. */
+:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot { position: relative; flex-wrap: nowrap; height: calc(20 * var(--m-ap)); box-sizing: content-box; column-gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-inv-foot:has(> .hw-pick.is-on) > :not(.hw-pick) { display: none; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-capacity { flex: 1 1 calc(60 * var(--m-ap)); }
+:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-pick.is-on { flex: 1 1 auto; min-width: 0; height: 100%; display: grid; align-items: center; column-gap: calc(4 * var(--m-ap));
+  grid-template-columns: var(--icon-1) minmax(0, 1fr) auto auto auto; grid-template-areas: "ico name dep prim more" "ico line dep prim more";
+  margin: 0; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; min-height: 0; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-ico { grid-area: ico; width: var(--icon-1); height: var(--icon-1); }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-name { grid-area: name; flex-direction: row; align-items: baseline; gap: calc(3 * var(--m-ap)); min-width: 0; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-name b { font-size: var(--t-body); flex: 0 1 auto; min-width: 0; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-name small { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > [data-hs-act="deposit-one"] { grid-area: dep; margin: 0; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-primary { grid-area: prim; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-more { grid-area: more; }
+:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-pick > :is(.hw-primary, .hh-tool) { min-height: 0; max-height: calc(18 * var(--m-ap)); padding-top: var(--m-ap); padding-bottom: var(--m-ap); line-height: 1.1; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > :is(.hw-pick-why, .hw-pick-ways) { grid-area: line; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-ways .hs-goto { white-space: nowrap; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-pick:has(> .hw-pick-why:not(:empty)) > .hw-pick-ways { display: none; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-inv-under { flex: none; margin: 0; }
+:root[data-ui="iron"] .hw-inv-foot .hw-inv-more { margin: 0; }
+:root[data-ui="iron"] .hw-inv-foot .hw-inv-more > .hs-more-in { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--m-ap)); z-index: 3; margin: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: var(--m-body); }
 
 /* the picked stack, the slot's line and the upgrade: iron wells; the one primary press is gold, every other press iron */
 :root[data-ui="iron"] .hw-inv :is(.hw-pick.is-on, .hw-slotline.is-on, .hw-upgrade.is-on, .hw-bulk, .hw-confirm.is-on) {

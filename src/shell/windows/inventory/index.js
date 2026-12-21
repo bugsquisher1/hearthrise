@@ -32,7 +32,8 @@ import { stateOf, scratchOf } from './state.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { carryHtml } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
-import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
+import { toolbarHtml, gridHtml, toolsHtml, pickHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
+import { fitIron } from './fit-iron.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
 import { actInventory, commitSeen, INVENTORY_EVENTS } from './actions.js';
 import { t } from '../../../render/player-text.js';
@@ -49,19 +50,26 @@ export function renderInventory(ctx) {
     + toolbarHtml(g)
     + '<div class="hw-inv-cols">' + dollHtml(g, iron ? standHtml() : '')
     + '<div class="hw-inv-side"><div class="hw-inv-scroll"><div class="hw-inv-grid" data-hs-act="grid">' + gridHtml() + '</div></div>'
-    /* under the bag, about the bag: the armor worn, what it is worth, Advanced view */
-    + '<div class="hw-inv-under">' + moreHtml(weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + t('satchel.advanced_view') + '</label>', 'hw-inv-more') + '</div>'
+    /* under the bag, about the bag: the armor worn, what it is worth, Advanced view (under ?ui=iron in the foot, folding up over the bag) */
+    + (iron ? '' : underHtml())
     + pieceStripHtml()
     + '<p class="hw-why hw-over"></p>'
     + slotLineHtml() + toolsHtml(g, iron) + advancedHtml() + '</div></div>'
     /* THE FOOT (UI audit 2026-11-18 UI-5: three rows of bag under a stack of lines): the bag's spaces, the gold and Dispatch loot on one line
        under both columns, why Dispatch is off under it, so the grid takes the window's height */
-    + '<div class="hw-inv-foot"><span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
-    + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
+    /* ?ui=iron: THE FOOT HOLDS THE PICKED STACK (play-test 2026-12-21 P1-3: a pick or Details took two or three rows of the bag), in place of the
+       spaces, Details, the gold and Dispatch loot while a stack is picked, at one height either way (iron.css) */
+    + '<div class="hw-inv-foot">' + (iron ? pickHtml(g, true) : '')
+    + '<span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
+    + (iron ? underHtml() : '') + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
     + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div>'
     /* Carry over, a page of this window (carry.js): shown alone while a press holds it open */
     + carryHtml() + '</div>';
 }
+
+/* the bag's Details: the armor worn, what it is worth, Advanced view */
+const underHtml = () => '<div class="hw-inv-under">' + moreHtml(weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> '
+  + t('satchel.advanced_view') + '</label>', 'hw-inv-more') + '</div>';
 
 /** What a bag at or past its spaces means (midgame panel 2026-11-01: "114 of 100 spaces" with no word): the server's rule, 1094-bag-full-ends-hunt.sql: a full bag ends the hunt, and a bag a hunt's walk home or a once-ever reward left over its cap only shrinks. Pure. */
 export function overBagWords(used, cap) {
@@ -97,7 +105,7 @@ function keepPickClear(root, st) {
   if (st.sc.clearSig === sig) return;
   st.sc.clearSig = sig;
   const col = [root.querySelector('.hw-inv-side'), root].find((e) => e && e.clientHeight && e.scrollHeight > e.clientHeight);
-  if (!shown || !col) return;
+  if (!shown || !col || !col.contains(shown)) return;   // ?ui=iron: the picked stack stands in the foot, never under the column
   const box = col.getBoundingClientRect();
   const floor = line.textContent ? Math.min(box.bottom, line.getBoundingClientRect().top) : box.bottom;
   const over = shown.getBoundingClientRect().bottom - floor;
@@ -165,7 +173,13 @@ function seatFoot(root, phone) {
 function fitNow(root) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => { if (root.classList.contains('is-carry')) return; const phone = view.matchMedia(MOBILE_QUERY).matches; seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); snapBag(root, phone); };
+  const fit = () => {
+    if (root.classList.contains('is-carry')) return;
+    const phone = view.matchMedia(MOBILE_QUERY).matches;
+    /* ?ui=iron: the doll takes the form its column holds, the foot stays under both columns (inventory/fit-iron.js) */
+    if (root.querySelector('.hw-stand')) fitIron(root, phone); else { seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); }
+    snapBag(root, phone);
+  };
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;

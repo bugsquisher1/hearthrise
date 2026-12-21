@@ -696,29 +696,29 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended:Est. 7,000 XP/h:Players: 1–4',
-          'meadowbrook_thicket::Levels 5–15:above:Above Level:::Players: 1–4',
-          'millrace_sewer::Levels 5–19:above:Above Level:::Players: 1–4',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended:Est. 7,000 XP/h:Heroes: 1–4',
+          'meadowbrook_thicket::Levels 5–15:above:Above Level:::Heroes: 1–4',
+          'millrace_sewer::Levels 5–19:above:Above Level:::Heroes: 1–4',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
-          'wickstead::Levels 10–18:above:Above Level:::Players: 1–4',
-          'mosslight_glade::Levels 16–31:far:Far Above Level:::Players: 1–4',
-          'bellstone_cut::Levels 24–35:far:Far Above Level:::Players: 1–4',
-          'coppercap_warrens::Levels 32–50:far:Far Above Level:::Players: 1–4',
+          'wickstead::Levels 10–18:above:Above Level:::Heroes: 1–4',
+          'mosslight_glade::Levels 16–31:far:Far Above Level:::Heroes: 1–4',
+          'bellstone_cut::Levels 24–35:far:Far Above Level:::Heroes: 1–4',
+          'coppercap_warrens::Levels 32–50:far:Far Above Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'hasks_ford::Levels 40–52:far:Far Above Level:::Players: 1–4',
-          'the_icehouse::Levels 45–54:far:Far Above Level:::Players: 1–4',
-          'the_slake::Levels 50–65:far:Far Above Level:::Players: 1–4',
-          'muster_barrows::Levels 55–75:far:Far Above Level:::Players: 1–4',
-          'pyre_field::Levels 70–90:far:Far Above Level:::Players: 1–4',
-          'krells_hold::Levels 85–110:far:Far Above Level:::Players: 1–4',
-          'ash_gardens::Levels 90–99:far:Far Above Level:::Players: 1–4',
-          'the_tanyards::Levels 95–104:far:Far Above Level:::Players: 1–4',
-          'lime_kilns::Levels 104–112:far:Far Above Level:::Players: 1–4',
-          'sallow_moss::Levels 118–127:far:Far Above Level:::Players: 1–4',
-          'charwood::Levels 136–150:far:Far Above Level:::Players: 1–4',
-          'cobalt_delvings::Levels 136–150:far:Far Above Level:::Players: 1–4',
-          'gallowgate::Levels 157–168:far:Far Above Level:::Players: 1–4'];
+          'hasks_ford::Levels 40–52:far:Far Above Level:::Heroes: 1–4',
+          'the_icehouse::Levels 45–54:far:Far Above Level:::Heroes: 1–4',
+          'the_slake::Levels 50–65:far:Far Above Level:::Heroes: 1–4',
+          'muster_barrows::Levels 55–75:far:Far Above Level:::Heroes: 1–4',
+          'pyre_field::Levels 70–90:far:Far Above Level:::Heroes: 1–4',
+          'krells_hold::Levels 85–110:far:Far Above Level:::Heroes: 1–4',
+          'ash_gardens::Levels 90–99:far:Far Above Level:::Heroes: 1–4',
+          'the_tanyards::Levels 95–104:far:Far Above Level:::Heroes: 1–4',
+          'lime_kilns::Levels 104–112:far:Far Above Level:::Heroes: 1–4',
+          'sallow_moss::Levels 118–127:far:Far Above Level:::Heroes: 1–4',
+          'charwood::Levels 136–150:far:Far Above Level:::Heroes: 1–4',
+          'cobalt_delvings::Levels 136–150:far:Far Above Level:::Heroes: 1–4',
+          'gallowgate::Levels 157–168:far:Far Above Level:::Heroes: 1–4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
@@ -1005,7 +1005,7 @@ async function checks(overrides, shots, opts) {
         /* AW-28 THE PARTY PATH: every ground's page leads a hero alone to a four (one kind of hunt, Tyler 2026-12-12), the Cellar's as the Sewer's. */
         const party = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-party'); return b && !b.hidden ? [b.querySelector('.hw-hd-party-why').textContent, b.querySelector('.hw-invite-here').textContent, b.querySelector('.hw-bring-none').textContent] : null; }, W);
         const cp = await party();
-        if (!cp || cp[0] !== 'Players: 1–4' || cp[1] !== 'Invite a player') fails.push('AW-28 the Mill Cellar page\'s party path reads ' + JSON.stringify(cp));
+        if (!cp || cp[0] !== 'Heroes: 1–4' || cp[1] !== 'Invite a player') fails.push('AW-28 the Mill Cellar page\'s party path reads ' + JSON.stringify(cp));
         await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"]');
         await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 6, W, 4000);
         const sewer = await page1();
@@ -1015,7 +1015,7 @@ async function checks(overrides, shots, opts) {
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
         if (castNote !== 'Sewer Kobold casts Muck Fling. Rat King casts Tail Lash and Squeal.') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
         const pp = await party();
-        if (!pp || pp[0] !== 'Players: 1–4' || pp[1] !== 'Invite a player' || !/^To bring your other heroes, open Heroes\./.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
+        if (!pp || pp[0] !== 'Heroes: 1–4' || pp[1] !== 'Invite a player' || !/^To bring your other heroes, open Heroes\./.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
         /* Invite a player is a link: its words start on the section's edge with the lines around it, as Hunt prep's do (visual pass 2: a
            boxed button's 10 px padding stood it 8 px in from the line over it) */
         const inset = await page.evaluate((w) => { const a = document.querySelector(w + '.hw-invite-here'), why = document.querySelector(w + '.hw-hd-party-why');

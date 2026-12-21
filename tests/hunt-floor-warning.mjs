@@ -87,7 +87,7 @@ async function run(base) {
     'the list still carries who a ground is for: ' + JSON.stringify({ row: Object.keys(rows[0]), fitsGroup: 'fitsGroup' in HL, loneTop: 'loneTop' in HL, partyNote: 'partyNote' in HL, args: HL.recommendation.length }));
   const pg = rows.find((r) => r.hunt === 'millrace_sewer');
   /* NO GROUND IS SOLO OR PARTY TO THE PLAYER (Tyler 2026-11-08; a ruled contract change): a ground built tough reads like any other. */
-  ok('G1', !!pg && HL.heroWords(pg) === 'Players: 1–' + pg.heroes && HL.groupWords === undefined, 'a tough ground still labels who it is for: ' + (pg && HL.heroWords(pg)));
+  ok('G1', !!pg && HL.heroWords(pg) === 'Heroes: 1–' + pg.heroes && HL.groupWords === undefined, 'a tough ground still labels who it is for: ' + (pg && HL.heroWords(pg)));
   /* G2 NO HALL, POCKET OR LEVEL IS KEPT FOR A PARTY OR A HERO ALONE: the data refuses forParty and soloFrom (hunt-grounds.js validate), so no open ground
      carries either; the Sewer and the Warrens are on the road like any other; a party is read by its seats' levels. */
   const { HUNT_GROUNDS } = await import(pathToFileURL(join(base, 'src/data/hunt-grounds.js')).href + '?t=' + Math.random());
@@ -222,16 +222,16 @@ async function run(base) {
   const parties = [await tagged(1, 4), await tagged(11, 4), await tagged(17, 4)];
   ok('G6', parties[0] === 'mill_cellar:Recommended' && !/party/i.test(parties.join()), 'four friends read ' + parties.join(' | '));
   const war = rows.find((r) => r.hunt === 'coppercap_warrens');
-  ok('G2', !!war && HL.heroWords(war) === 'Players: 1–4', 'the Warrens card reads ' + JSON.stringify(war && HL.heroWords(war)));
+  ok('G2', !!war && HL.heroWords(war) === 'Heroes: 1–4', 'the Warrens card reads ' + JSON.stringify(war && HL.heroWords(war)));
   ok('G2', rows.every((r) => !/party|one hero|solo/i.test(HL.heroWords(r))), 'a ground is labelled solo or party: ' + rows.map((r) => HL.heroWords(r)).join(' | '));
   const solo = rows.find((r) => r.groupFit !== 'party' && r.heroes > 1);
-  ok('G2', !!solo && /^Players: 1–\d$/.test(HL.heroWords(solo)), 'a solo/both ground lost its offer: ' + (solo && HL.heroWords(solo)));
+  ok('G2', !!solo && /^Heroes: 1–\d$/.test(HL.heroWords(solo)), 'a solo/both ground lost its offer: ' + (solo && HL.heroWords(solo)));
   /* G3 (panel 2026-11-01): the words say what the server allows. It walks in PARTY.maxSize on every ground (hr_hunt_party_start has no
-     per-ground size), so no ground may name fewer: the Thicket read "up to 1 more" (now "Players: 1–N") over its two start tiles, and 3 and 4 walked in. */
+     per-ground size), so no ground may name fewer: the Thicket read "up to 1 more" (now "Heroes: 1–N") over its two start tiles, and 3 and 4 walked in. */
   const most = (await import(pathToFileURL(join(base, 'src/data/party.js')).href + '?t=' + Math.random())).PARTY.maxSize;
   for (const r of rows) {
     const said = HL.heroWords(r);
-    const named = Number((/^Players: 1–(\d+)$/.exec(said) || [])[1]);
+    const named = Number((/^Heroes: 1–(\d+)$/.exec(said) || [])[1]);
     ok('G3', named === most, r.hunt + ' reads ' + JSON.stringify(said) + ', and the server walks in ' + most);
   }
   /* THE FIXTURE GROUND: since the Thicket gained four seats (Tyler 2026-11-02) no live ground has fewer start tiles than the party, so the rows above can't tell the party

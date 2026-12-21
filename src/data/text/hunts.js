@@ -101,8 +101,8 @@ export const HUNTS_TEXT = Object.freeze({
   fit_in: 'In Range',
   /* a ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the server refuses it */
   fit_outgrown: 'Outgrown',
-  heroes_up_to: 'Players: 1–{max}',
-  heroes_one: 'Players: 1',
+  heroes_up_to: 'Heroes: 1–{max}',
+  heroes_one: 'Heroes: 1',
 
   /* THE WINDOW (src/shell/windows/hunts.js, hunt-detail.js): heads, the lead line, presses and answers. {ground} a hunt's name. */
   win_list: 'Hunts',
@@ -120,7 +120,7 @@ export const HUNTS_TEXT = Object.freeze({
   plan_here: 'Set as Next Hunt',
   /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
   plan_when: 'Starts on Carry on',
-  plan_goes: 'Carry on leads here',
+  plan_goes: 'Next Hunt',
   plan_set: 'Undo next hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
@@ -194,15 +194,15 @@ export const HUNTS_TEXT = Object.freeze({
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
   /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
-  stance_line_careful: 'No Death · Shallow',
-  stance_line_steady: 'No Death · Deeper',
-  stance_line_bold: 'Death Possible · Deepest',
+  stance_line_careful: 'No Death · Low Depth',
+  stance_line_steady: 'No Death · Medium Depth',
+  stance_line_bold: 'Death Possible · Max Depth',
   /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'No Death · Backs Off',
+  stance_under_careful: 'No Death · Retreats Early',
   stance_under_steady: 'No Death · Safe Depth',
-  stance_under_bold: 'Death Possible · Deepest',
+  stance_under_bold: 'Death Possible · Max Depth',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Death Possible · Top Depth',
+  stance_top_bold: 'Death Possible · At Max Depth',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',
@@ -264,7 +264,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_level_range: 'Level Range',
   f_hero_level: 'Hero Level',
   f_party_eligibility: 'Party Eligibility',
-  f_party_size: 'Players',
+  f_party_size: 'Heroes',
   f_death: 'Death',
   f_death_possible: 'Possible',
   f_death_none: 'Not Possible',
@@ -275,12 +275,12 @@ export const HUNTS_TEXT = Object.freeze({
   f_xp_loss: 'Experience Loss',
   f_xp: '{xp} XP',
   f_up_to: 'Up to {xp} XP',
-  f_xp_loss_foot: '* Level XP, plus skill XP',
+  f_xp_loss_foot: '* Level XP and skill XP',
   f_xp_h: 'Experience',
   f_gold_h: 'Gold',
   f_best: 'Personal Best',
   f_per_h: '{n} {unit}/h',
-  f_per_hero: 'Est. per hero',
+  f_per_hero: 'Est. per Hero',
   f_of: '{n} / {of}',
   level_range: '{lo}–{hi}',
 });

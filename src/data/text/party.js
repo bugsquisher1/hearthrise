@@ -94,7 +94,7 @@ export const PARTY_TEXT = Object.freeze({
   seat_end_alone: '{member}: {why}. {name} hunts on alone.',
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */
   invited_wait: 'Invited: {names} · Awaiting Reply',
-  invited_more: 'Next Step: Select a Hunt · Invited: {names}',
+  invited_more: 'Invited: {names} · Hunt: Not Selected',
   /* the Targeted tag's tooltip (targeting.js: no threat meter; shooters.js: a shooter aims at the farthest hero) */
   targeted_why: 'A monster is attacking this hero. It stays on them until they fall, someone hits it, or the tank uses Challenge. Shooters aim at the hero standing farthest away.',
   you_tag: '(you)',

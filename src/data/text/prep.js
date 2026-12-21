@@ -87,13 +87,13 @@ export const PREP_TEXT = Object.freeze({
 
   /* THE ACTION BAR GRID. */
   bar: 'Action Bar',
-  bar_hint: 'Slot 1 has priority. Drag to reorder. Press + to fill a slot.',
+  bar_hint: 'Drag to reorder slots by priority.',
   slot_empty: 'Slot {n}: empty',
   slot_filled: 'Slot {n}: {name}',
   slot_off: 'Off',
   slot_always: 'Fires when ready',
   sorted: 'Sorted: Spells, Food and Drink, Ammo',
-  cleared: 'Cleared. Weapon spells kept.',
+  cleared: 'Action Bar cleared. Weapon spells kept.',
   /* a label, not a sentence (Tyler 2026-11-14: everything outside lore is a genre-standard label) */
   basic_loaded: 'Basic Setup Loaded (Unsaved)',
   /* THE BASIC SETUP PRESS names what it loads under its name: the weapon type the server says the setup fights as (its ability
@@ -112,8 +112,8 @@ export const PREP_TEXT = Object.freeze({
   /* THE FOOTER. */
   save_and_use: 'Save and Use',
   unsaved: 'Unsaved changes',
-  changed: 'The bar changed after this window opened. Press Load Again before saving.',
-  load_again: 'Load Again',
+  changed: 'The Action Bar changed after this window opened. Reload before saving.',
+  load_again: 'Reload',
   reading_setup: 'Loading setup…',
   ready_head: 'Readiness',
   ready_label: 'Party Readiness',

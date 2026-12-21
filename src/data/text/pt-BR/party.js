@@ -56,7 +56,7 @@ export const PARTY = {
   seat_end_rest: '{member}: {why}. O resto segue caçando.',
   seat_end_alone: '{member}: {why}. {name} segue caçando só.',
   invited_wait: 'Convidados: {names} · Aguardando Resposta',
-  invited_more: 'Próximo Passo: Escolher uma Caçada · Convidados: {names}',
+  invited_more: 'Convidados: {names} · Caçada: Não Escolhida',
   targeted_why: 'Um monstro está atacando este herói. Ele fica no herói até cair, até alguém bater nele ou até o tanque usar Desafio. Atiradores miram no herói mais distante.',
   you_tag: '(você)',
   invite_full: 'Seu grupo está cheio. Seus heróis mais novos saem quando um amigo entra.',

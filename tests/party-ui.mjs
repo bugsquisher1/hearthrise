@@ -1679,10 +1679,10 @@ async function pureRules(M, base) {
     const two = Object.assign(andyParty({ hunting: false }), { invited: ['Edrin'] });
     const pTwo = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? two : undefined) });
     const stepTwo = M.PRO.nextStep(pTwo, { anyHunting: false, isLeader: true, members: pTwo.seats, leaderSeat: 0 });
-    if (stepTwo !== 'Next Step: Select a Hunt · Invited: Edrin') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
+    if (stepTwo !== 'Invited: Edrin · Hunt: Not Selected') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
     const none = M.PRO.nextStep(M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? Object.assign(andyParty({ hunting: false }), { invited: [] }) : undefined) }),
       { anyHunting: false, isLeader: true, members: [{ seat: 0 }], leaderSeat: 0 });
-    if (none !== 'Next Step: Invite a Player or Select a Hunt') return 'a party of one with no invite out reads ' + JSON.stringify(none);
+    if (none !== 'Heroes: 1 · Hunt: Not Selected') return 'a party of one with no invite out reads ' + JSON.stringify(none);
     /* the came-home words */
     const left = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: 'Mira' }, 'Tyler');
     const fell = M.AL.cameHomeLine({ endReason: 'party_member_died', endBy: 'Mira' }, 'Tyler');
@@ -3090,7 +3090,7 @@ async function pageRules(overrides, shots) {
           }, P);
           const names = v.seats.map((x) => x.name + (x.lead ? '*' : '') + ':' + x.where).join('|');
           if (v.tab !== 'party' || names !== 'Tyler*:In town|Mira (you):In town' || !v.seats.every((x) => x.shown) || !v.leave || v.memberPicks
-            || v.next !== 'Awaiting Hunt Selection: Tyler') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
+            || v.next !== 'Hunt Selection: Awaiting Tyler') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
           /* PR-CLASS on the page: the fixture's shield and bow, on the party's Sewer row (2 heroes of 2 classes). */
           {
             const said = 'A party hunts deeper in The Sewer, so each of you gets more XP and gold.';

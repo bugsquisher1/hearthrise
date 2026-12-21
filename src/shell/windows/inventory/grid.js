@@ -81,14 +81,24 @@ export function gridHtml() {
     + '<p class="hw-loot-note"></p></section>' + ringPaneHtml();
 }
 
-/** Under both columns: the picked stack's line, the bulk tools and their confirmation. */
-export function toolsHtml(g, iron) {
+/** The picked stack's line: under the bag, or under ?ui=iron the window's foot (index.js), its ways inside it, so the bag never gives up a
+    row when a stack is picked (play-test 2026-12-21 P1-3). */
+export function pickHtml(g, iron) {
   return '<div class="hw-pick"><span class="hw-pick-ico"></span><span class="hw-pick-name"><b></b><small></small></span>'
     + (iron ? '<button type="button" class="hh-tool hw-store-one" data-hs-act="deposit-one" hidden>' + t('controls.deposit') + '</button>' : '')
     + '<button type="button" class="hw-primary" data-hs-act="primary"></button>'
     + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="' + t('satchel.more_for_this_item') + '">' + glyphSvg(g, 'uiPlus') + '</button>'
     /* why its press is off stands IN the picked line, so it pins with it on a phone (QA pass 16, 844x390: Equip greyed mid-hunt, its reason under the fold) */
-    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p></div><p class="hw-pick-ways"></p>'
+    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p>' + (iron ? '<p class="hw-pick-ways"></p></div>' : '</div><p class="hw-pick-ways"></p>');
+}
+
+/** Under both columns: the picked stack's line (but under ?ui=iron, where the foot holds it), the bulk tools and their confirmation. */
+/** The bag's two bulk presses, Select Outgrown and the category's Sell All (patchTools). */
+export const bagToolsHtml = () => '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
+  + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>';
+
+export function toolsHtml(g, iron) {
+  return (iron ? '' : pickHtml(g, false))
     + upgradeLineHtml()
     + '<div class="hw-burying" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="bury-stop">' + t('controls.stop') + '</button></div>'
     /* the selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands */
@@ -102,9 +112,8 @@ export function toolsHtml(g, iron) {
     + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('satchel.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div>'
-    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>'
+    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses (?ui=iron: in the foot too) */
+    + (iron ? '' : bagToolsHtml())
     + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
 }
@@ -254,10 +263,13 @@ export function patchTools(root, st, ctx) {
   const db = root.querySelector('[data-hs-act="dispatch"]');
   /* no plan set: no dead press in the foot; a stack's own plan is where one is set */
   const unplanned = dWhy === t('shop.dispatch_none_set');
-  prop(db, 'hidden', !onBag || unplanned);
+  /* ?ui=iron (play-test 2026-12-21 P2-15: "only works in town" in a hunt, then no press at all in town): a town press, so a hunt shows none and
+     town always shows it, off with its reason ("No loot plans set") until a stack has a plan */
+  const iron = !!root.querySelector('.hw-stand'), h = iron ? huntOf(st.cs) : null, gone = iron ? !!(h && !h.ended) : unplanned;
+  prop(db, 'hidden', !onBag || gone);
   attr(db, 'title', dWhy || t('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
-  whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);
+  whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? dWhy : '', false);
   patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
   /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */

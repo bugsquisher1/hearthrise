@@ -325,7 +325,7 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
-    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, reading the bag); gone with no plan set' },
+    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? dWhy : '', false);", where: 'Dispatch Loot: its own line in the foot (out hunting, reading the bag, no plan set); gone with no plan set, and under ?ui=iron gone in a hunt and always there in town (P2-15)' },
     { cond: '!!why', words: "(offWhy ? '. ' + offWhy : '')", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row line' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
     { cond: '!st.rules', words: "t('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },

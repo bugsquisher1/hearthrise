@@ -97,7 +97,7 @@ export const SHELL_TEXT = Object.freeze({
   dont_pick_up: 'Don\'t pick up',
   shop_doesnt_buy_starting_kit: 'The Shop doesn\'t buy your starting kit',
   shop_wont_buy_this: 'The Shop won\'t buy this',
-  dispatch_loot_works_in_town: 'Dispatch loot only works in town',
+  dispatch_loot_works_in_town: 'Dispatch Loot only works in town',
   loading_bag: 'Loading bag…',
   stacks: Object.freeze({ one: '{n} stack', other: '{n} stacks' }),
   done: 'Done.',

@@ -221,15 +221,16 @@
 @media (prefers-reduced-motion: reduce) { .rdw-card { transition: none; } }
 
 /* ══ IRON · character-talents — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
-/* THE TALENTS WINDOW UNDER THE NEW INTERFACE (talents/index.js: two tabs over one Large window). Build is the simple card moved here
-   from the Character window: the method, the weapon's skills down the left, the open skill's two choices across the middle, and the
-   running sum of what the talents give down the right. The Roads is the map, its band in label and value rows. */
+/* THE TALENTS WINDOW UNDER THE NEW INTERFACE (talents/index.js: two tabs; Build at size M, The Roads at L, shell-windows.js tabSize).
+   Build is the simple card moved here from the Character window: the method, the weapon's skills down the left, the open skill's two
+   choices beside them, and the running sum of what the talents give under them (play-test 2026-12-21 P1-1: only a map or a board is L).
+   The Roads is the map, its band in label and value rows. */
 :root[data-ui="iron"] .rdw.is-iron[data-tab="build"] > :is(.rdw-band, .rdw-main) { display: none; }
 :root[data-ui="iron"] .rdw.is-iron[data-tab="roads"] > .rdi-build { display: none; }
 :root[data-ui="iron"] .rdi-tabs { flex: none; margin: 0 0 calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rdi-build { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-:root[data-ui="iron"] .rdi-build .hw-cs-talents { display: grid; grid-template-columns: calc(150 * var(--m-ap)) minmax(0, 1fr) calc(160 * var(--m-ap));
-  grid-template-areas: "guide guide guide" "points ways ways" "next next next" "when when when" "skills skills gives" "acts acts more";
+:root[data-ui="iron"] .rdi-build .hw-cs-talents { display: grid; grid-template-columns: calc(120 * var(--m-ap)) minmax(0, 1fr);
+  grid-template-areas: "guide guide" "points ways" "next next" "when when" "skills skills" "gives gives" "acts more";
   gap: 0 calc(10 * var(--m-ap)); align-items: start; }
 :root[data-ui="iron"] .rdi-build .hw-tl-guide { grid-area: guide; position: static; }
 :root[data-ui="iron"] .rdi-build .hw-tl-points { grid-area: points; align-self: center; margin: 0; font: 700 var(--t-h2)/1.2 var(--f-ui); color: var(--m-bone-0); }
@@ -246,7 +247,7 @@
 :root[data-ui="iron"] .rdi-build .hw-tl-next { grid-area: next; margin: calc(4 * var(--m-ap)) 0 calc(3 * var(--m-ap)); font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); }
 :root[data-ui="iron"] .rdi-build .hw-tl-when { grid-area: when; margin: 0 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--m-torch-0); }
 /* the skills: a column of rows in a list well; the open one's choices fill the middle */
-:root[data-ui="iron"] .rdi-build .hw-tl-skills { grid-area: skills; display: grid; grid-template-columns: calc(150 * var(--m-ap)) minmax(0, 1fr); grid-auto-rows: min-content; gap: 0 calc(10 * var(--m-ap)); align-items: start; }
+:root[data-ui="iron"] .rdi-build .hw-tl-skills { grid-area: skills; display: grid; grid-template-columns: calc(120 * var(--m-ap)) minmax(0, 1fr); grid-auto-rows: min-content; gap: 0 calc(10 * var(--m-ap)); align-items: start; }
 :root[data-ui="iron"] .rdi-build .hw-tl-skill { display: contents; }
 :root[data-ui="iron"] .rdi-build .hw-tl-head { grid-column: 1; min-height: 0; padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); color: var(--m-bone-1); background: var(--m-void);
   box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-0); }
@@ -272,7 +273,7 @@
 :root[data-ui="iron"] .rdi-build .hw-cs-talents.is-acts .hw-tl-acts { position: sticky; bottom: 0; margin: calc(4 * var(--m-ap)) 0 0; padding: calc(3 * var(--m-ap)) 0; background: var(--m-body); border-top: 0; box-shadow: inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-0); }
 :root[data-ui="iron"] .rdi-build .hw-tl-acts .hh-intent-msg { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
 /* Talent Effects: the running sum, a column of label and value rows */
-:root[data-ui="iron"] .rdi-build .hw-tl-gives { grid-area: gives; margin: 0; }
+:root[data-ui="iron"] .rdi-build .hw-tl-gives { grid-area: gives; width: calc(160 * var(--m-ap)); max-width: 100%; margin: calc(6 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary { display: flex; align-items: center; gap: 8px; min-height: 0; margin: 0 0 calc(2 * var(--m-ap)); list-style: none; cursor: default; pointer-events: none;
   font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .03em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary::-webkit-details-marker { display: none; }

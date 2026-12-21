@@ -52,8 +52,8 @@ export const BAG_TEXT = Object.freeze({
   selected_worth_unpriced: '{count} selected, worth {worth}, {unpriced} unpriced',
   /* (The bulk tools beside it say the glossary's words: controls.sell_selected, deposit, lock / unlock, clear.) */
   /* Select outgrown (audit F18): the selection becomes the gear below what the hero wears in its slot, Rares in, locked stacks out. */
-  select_outgrown: 'Select outgrown ({count})',
-  select_outgrown_tip: 'Gear below the worn tier',
+  select_outgrown: 'Select Outgrown Gear ({count})',
+  select_outgrown_tip: 'Gear at or below the tier worn in its slot',
   /* A sale's confirmation: the Rares in it, and the stacks one sale leaves for the next press (64 a sale). */
   confirm_rares: 'Rares: {count}',
   confirm_super_rares: 'Super Rare: {count}',
@@ -107,7 +107,7 @@ export const BAG_TEXT = Object.freeze({
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },
   /* beside "No loot plans set" (shop.dispatch_none_set): what a plan is and where one is set, and the press that opens the Inventory */
-  store_plan_what: 'Give an item a loot plan in your Inventory, and Dispatch loot will sell it or store it for you.',
+  store_plan_what: 'Give an item a loot plan in your Inventory, and Dispatch Loot will sell it or store it for you.',
   store_plan_open: 'Open Inventory',
   store_dispatch_tip: 'Deposits and sells each stack as planned',
   /* DEPOSIT ALL MATERIALS (audit 2026-11-18 A8): one press for every Material stack that fits; {n} the stacks it names now */

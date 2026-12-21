@@ -74,6 +74,7 @@ function harness(WMmod, opts) {
     reducedMotion: () => env.reduced,
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
+    iron: o.iron ? () => true : undefined,   // the new interface's switch (src/render/ui-skin.js): rows take their size class
   });
   const events = [];
   wm.subscribe((e) => events.push(e));
@@ -454,6 +455,48 @@ async function runTests(mods) {
     for (const id of ['hunt-party', 'skills-trade']) eq(L.find((p) => p.id === id).right, before[id], id + ' moved under Hunts');
     over.wm.open('friends');
     ok(over.wm.isOpen('hunts') && over.wm.isOpen('friends'), 'a window opened over Hunts made room by closing Hunts: ' + over.wm.openIds());
+  });
+  /* ── W45: ONE RULE FOR A SECOND WINDOW under ?ui=iron (owner 2026-12-21: S, M and L, only a map or a board is L; play-test 2026-12-21 P1-1:
+     Character opened on top of Talents, Talents' Build tab took the whole World) ── */
+  t('W45 under the switch a second window opens beside the first or takes its place, never on top; only an L lies over the dock', () => {
+    const box = (p, w) => (p.docked ? [w - p.right - p.width, w - p.right] : [p.x, p.x + p.width]);
+    const crosses = (a, b) => a[0] < b[1] && b[0] < a[1];
+    const sized = SW.filter((r) => r.size && !r.modal && !r.home && !r.pageOf && !r.resizable).map((r) => r.id);
+    for (const width of [1920, 1366]) for (const a of sized) for (const b of sized) {
+      if (a === b) continue;
+      const { wm } = harness(WM, { windows: SW, width, iron: true });
+      wm.open(a); wm.open(b);
+      const L = wm.layout().filter((p) => !p.leaving), nb = L.find((p) => p.id === b);
+      ok(nb && nb.top, width + ': ' + b + ' opened after ' + a + ' is not open on top');
+      if (nb.size === 'l') { ok(wm.isOpen(a), width + ': the L ' + b + ' closed ' + a + ' under it'); continue; }
+      for (const p of L) if (p.id !== b) ok(!crosses(box(nb, width), box(p, width)), width + ': ' + b + ' opened on top of ' + p.id);
+    }
+    /* Talents: its Build tab is M and stands beside or replaces Character; its map is L, and a window opened over the map closes it */
+    const tl = harness(WM, { windows: SW, width: 1920, iron: true });
+    tl.wm.open('character');
+    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
+    const t1 = tl.wm.layout().find((p) => p.id === 'talents');
+    eq([t1.size, t1.width], ['m', 880], 'the Build tab draws at M');
+    eq(tl.wm.openIds(), ['talents'], 'Talents beside Character crosses the dock: it takes Character\'s place');
+    ok(tl.wm.back('talents') && tl.wm.isOpen('character') && !tl.wm.isOpen('talents'), 'Back from Talents returns to Character');
+    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
+    tl.wm.showsTab('talents', 'roads');
+    const t2 = tl.wm.layout().find((p) => p.id === 'talents');
+    ok(t2.size === 'l' && t2.width > 880 && t2.width <= 1920 - 2 * WM.DOCK_EDGE, 'The Roads draws at L: ' + JSON.stringify([t2.size, t2.width]));
+    tl.wm.open('inventory');
+    ok(!tl.wm.isOpen('talents') && tl.wm.isOpen('inventory'), 'a window opened over the map lay on it: ' + tl.wm.openIds());
+    const hu = harness(WM, { windows: SW, width: 1920, iron: true });
+    hu.wm.open('inventory'); hu.wm.open('hunts');
+    ok(hu.wm.isOpen('inventory') && hu.wm.layout().find((p) => p.id === 'hunts').top, 'Hunts (L) lies over the dock and closes nothing');
+    hu.wm.toggle('inventory');
+    ok(hu.wm.isOpen('inventory') && !hu.wm.isOpen('hunts'), 'the bag raised over the map lay on it: ' + hu.wm.openIds());
+    hu.wm.from('inventory', () => hu.wm.open('hunts'));
+    hu.wm.from('hunts', () => hu.wm.open('hunt-party'));
+    ok(!hu.wm.isOpen('hunts') && hu.wm.back('hunt-party') && hu.wm.isOpen('hunts'), 'Party opened from Hunts takes its place, and Back returns to it');
+    /* the switch off keeps today's: Talents lies over the dock and a window opened after it stands on it */
+    const off = harness(WM, { windows: SW, width: 1920 });
+    off.wm.open('talents'); off.wm.open('character');
+    eq(off.wm.openIds(), ['talents', 'character'], 'with the switch off Talents and Character stay open as today');
   });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
@@ -2244,10 +2287,15 @@ const MUTANTS = [
   { test: 'W17', file: WH_FILE, from: "    + (help ? '<button type=\"button\" class=\"hs-help\"", to: "    + (false ? '<button type=\"button\" class=\"hs-help\"" },
   { test: 'W17', file: WH_FILE, from: "  const key = row.key && !row.noShortcut && !touch ?", to: '  const key = row.key ?' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: "help: 'windows.help_shop', ", to: '' },
-  { test: 'W17', file: WM_FILE, from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
+  { test: 'W17', file: 'src/shell/window-rows.js', from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
   { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
   { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
   { test: 'W18', file: WM_FILE, from: '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', to: '' },
+  /* W45: one rule for a second window under the switch (play-test 2026-12-21 P1-1) */
+  { test: 'W45', file: WM_FILE, from: '    for (const x of live()) if (x !== id && isOver(x)) close(x);\n', to: '' },
+  { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
+  { test: 'W45', file: WM_FILE, from: '(r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null', to: 'r.size || null' },
+  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'm',", to: "id: 'talents', size: 'l'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },

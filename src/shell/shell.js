@@ -186,8 +186,8 @@ export function mountShell(root, o) {
       el.classList.toggle('is-leaving', p.leaving);
       el.classList.toggle('is-floating', !p.docked && !p.modal);
       el.classList.toggle('is-modal', !!p.modal);
-      el.classList.toggle('is-top', p.top);
-      el.style.zIndex = String(p.z);
+      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
+      if (p.size) for (const z of ['s', 'm', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
       el.style.height = p.height ? p.height + 'px' : '';
       el.classList.toggle('is-sized', !!p.height);

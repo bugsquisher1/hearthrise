@@ -61,7 +61,8 @@
 //         exactly as it says; the tab's press is ONE hr_talent_auto_set (the one-shot hr_talent_spend_suggested is gone); the map card's
 //         Spent (nothing picked) names the server's roads; while the hero hunts all answer as in town, a changed plan says when it counts, and only Reset waits for town (1366)
 //   RW-33 THE FIRST POINT ASKS (Tyler 2026-12-19: "Give an option on the first level up"): while the server says `asks` and a point is
-//         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good
+//         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good.
+//         Under ?ui=iron no window asks (play-test 2026-12-21 P1-1): the point is the count on Character's icon
 //   RW-34 PLAN A ROUTE: it sends nothing until Save route; each skill offers two choices of three in words; a pick says its Level; Save is ONE
 //         hr_talent_build_save under 'hero', then ONE hr_talent_auto_set 'route'. In a hunt the first answer counts
 //   RW-35 THE WALKTHROUGH: either answer opens the tab with its three cards, the part each speaks of outlined; Got it ends it
@@ -438,9 +439,10 @@ async function checks(overrides, opts = {}) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const L = roadsLayout();
-  const open = async (section, viewport = { width: 1440, height: 900 }, touch = false, more = {}) => {
+  const open = async (section, viewport = { width: 1440, height: 900 }, touch = false, more = {}, iron = false) => {
     const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
     const page = await ctx.newPage();
+    if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error' && !/400|404/.test(m.text())) errors.push(m.text()); });
@@ -786,6 +788,16 @@ async function checks(overrides, opts = {}) {
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]'))) fails.push('RW-33 the popup asks ' + why);
       await ctx.close();
     }
+    /* RW-33 under ?ui=iron (play-test 2026-12-21 P1-1: the popup came up mid-hunt and Summary opened over it): no window asks; the point
+       is the count on Character's icon */
+    {
+      const { ctx, page } = await open(SECTION({}, 2, 1, { asks: true }), undefined, false, {}, true);
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(() => ({ iron: document.documentElement.getAttribute('data-ui') === 'iron', pop: !!document.querySelector('[data-hs-win="talent-ask"]'),
+        mark: (document.querySelector('[data-hs-open="character"] .hs-launch-count') || {}).textContent || '' }));
+      if (!r.iron || r.pop || r.mark !== '1') fails.push('RW-33 under ?ui=iron the first point opens a window, or marks no count on Character: ' + JSON.stringify(r));
+      await ctx.close();
+    }
     const asked = (page) => wait(page, () => document.querySelector('[data-hs-win="talent-ask"] [data-hs-act="ta-route"] b')?.textContent, null, 5000);
     const C = '[data-hs-win="character"] ';
     const guide = (page) => page.evaluate((C) => { const g = document.querySelector(C + '.hw-tl-guide'); return !g || g.hidden ? null : { n: g.querySelector('small').textContent, lit: [...document.querySelectorAll(C + '.is-guided')].map((e) => e.classList[0]).join() }; }, C);
@@ -1001,6 +1013,7 @@ const MUTANTS = [
   { name: 'the popup asks with no point', file: 'src/shell/talent-ask.js', from: '!(tl.left > 0) ||', to: '', want: /RW-33/ },
   { name: 'the popup asks a hero that has chosen', file: 'src/shell/talent-ask.js', from: '!tl.asks ||', to: '', want: /RW-33/ },
   { name: 'the first point asks nothing', file: 'src/shell/shell.js', from: 'offTalentAsk = followTalentAsk(ctx)', to: 'offTalentAsk = () => {}', want: /RW-33/ },
+  { name: 'the first point opens a window under ?ui=iron (P1-1)', file: 'src/shell/talent-ask.js', from: " || uiIron(ctx.doc)) return () => {};", to: ') return () => {};', want: /RW-33/ },
   { name: 'a hunt refuses a pick', file: 'src/shell/windows/character/talents.js', from: "prop(b, 'disabled', sc.pending);", to: "prop(b, 'disabled', v.hunting || sc.pending);", want: /RW-19/ },
   { name: 'Save route never turns the route on', file: 'src/shell/windows/character/talents.js', from: "const r = await setTalentAuto(ctx.account, cs, 'route');", to: 'const r = { ok: true };', want: /RW-19|RW-34/ },
   { name: 'a pick says no Level', file: 'src/shell/windows/character/talents.js', from: "t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) })", to: 'pickName(id, planned.get(id))', want: /RW-34/ },

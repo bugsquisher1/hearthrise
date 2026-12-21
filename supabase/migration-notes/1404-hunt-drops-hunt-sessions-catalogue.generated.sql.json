@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/hunt-drops, 2026-12-20): MONEY: the hunt-sessions catalogue whole: every drop bound holds the Fine pieces and the other weights' armor, and the shop's bids on Fine pieces (1.5 times the base). After 1403. EDGE-ORDER: before."
+  "note": "APPLIED 2026-12-21 by the Coordinator (v0.3.35 ship via tools/ship-release.local.mjs --go; apply result [] and landed bodies checked; rollback snapshot kept). Was: STAGED, NOT APPLIED (lane/hunt-drops, 2026-12-20): MONEY: the hunt-sessions catalogue whole: every drop bound holds the Fine pieces and the other weights' armor, and the shop's bids on Fine pieces (1.5 times the base). After 1403. EDGE-ORDER: before."
 }

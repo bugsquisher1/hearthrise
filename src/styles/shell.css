@@ -844,6 +844,9 @@
 :root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
 :root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
 :root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):disabled { opacity: 1; border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); box-shadow: none; }
+/* a press keeps one width through its two-press confirm ("Equip" to "Sure?", "Disband" to "Sure?"): every worded press is at least this wide,
+   so the answer never moves under the pointer that is about to press it (lane 7, 2026-12-21) */
+:root[data-ui="iron"] .hs-win :is(.hh-tool:not(.is-link):not(:has(.hs-glyph)), .hw-primary) { min-width: calc(36 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-win .hh-tool.is-link { color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
 :root[data-ui="iron"] .hs-win .hw-primary {
   font: 700 var(--t-lead)/1 var(--f-ui); letter-spacing: .01em; color: var(--m-void); background: none; text-transform: none;

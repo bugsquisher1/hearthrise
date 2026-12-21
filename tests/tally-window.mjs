@@ -804,7 +804,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (!(st.an && st.an.folded && st.an.height < 80)) fails.push('TW-11 the analyzer did not fold to its title: ' + JSON.stringify(st.an));
         else if (!(under(st) && st.tally.top < before.tally.top)) fails.push('TW-11 the tally did not rise under the folded analyzer: ' + JSON.stringify(st));
         const label = await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="analyzer"] [data-hs-wfold]'); return b && b.getAttribute('aria-expanded') + '|' + b.getAttribute('aria-label'); });
-        if (label !== 'false|Show Hunt analyzer') fails.push('TW-11 the folded analyzer\'s button reads ' + JSON.stringify(label));
+        if (label !== 'false|Show Hunt Analyzer') fails.push('TW-11 the folded analyzer\'s button reads ' + JSON.stringify(label));
         await shot('desktop-1440x900-analyzer-folded');
         const foldPuts = await putsOf(s, putsAtFold, (l) => !!(l.desktop && l.desktop.analyzer && l.desktop.analyzer.folded === true));
         if (!foldPuts.some((l) => l.desktop && l.desktop.analyzer && l.desktop.analyzer.folded === true)) fails.push('TW-11 the fold was never put: ' + JSON.stringify(foldPuts));
@@ -895,7 +895,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         st = await settle(page, (x) => x.an && x.an.folded && x.an.height <= 60);
         if (!(st.an && st.an.folded && st.an.height <= 60)) fails.push('TW-11 [' + tag + '] the phone analyzer did not fold to one row: ' + JSON.stringify(st.an));
         const title = await page.evaluate(() => { const t = document.querySelector('[data-hs-widget="analyzer"] .hh-panel-title'); return t && t.getClientRects().length ? t.textContent : null; });
-        if (title !== 'Hunt analyzer') fails.push('TW-11 [' + tag + '] the folded phone analyzer does not say what it is: ' + JSON.stringify(title));
+        if (title !== 'Hunt Analyzer') fails.push('TW-11 [' + tag + '] the folded phone analyzer does not say what it is: ' + JSON.stringify(title));
         const fold = await page.evaluate(() => { const e = document.querySelector('[data-hs-widget="analyzer"] [data-hs-wfold]'); const b = e ? e.getBoundingClientRect() : { width: 0, height: 0 }; return [Math.round(b.width), Math.round(b.height)]; });
         if (fold[0] < 40 || fold[1] < 40) fails.push('TW-11 [' + tag + '] the phone fold is not thumb-sized: ' + fold.join('x'));
         if (shots) await page.screenshot({ path: join(shots, 'phone-' + tag + '-analyzer-folded.png') });

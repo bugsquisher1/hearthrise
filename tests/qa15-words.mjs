@@ -143,7 +143,7 @@ const MUTANTS = [
   ['QW-MINUS the formatter writes Intl\'s hyphen', 'src/render/format.js', 'return n < 0 ? MINUS + NUM().format(-n) : NUM().format(n || 0);', 'return NUM().format(n || 0);'],
   ['QW-MINUS a text table signs with a hyphen', 'src/data/text/shop.js', "upgrade_resist_gain: '−{pct}% {element} damage taken',", "upgrade_resist_gain: '-{pct}% {element} damage taken',"],
   ['QW-CASE Settings lowers Level XP', 'src/data/settings.js', "help: 'Show ' + inSentence(f.label) + ' over '", "help: 'Show ' + f.label.toLowerCase() + ' over '"],
-  ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Press this key to open or close the ' + w.label + ' window.',", "help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',"],
+  ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Opens or closes ' + (/'s /.test(w.label) ? '' : 'the ') + w.label + ' window.',", "help: 'Opens or closes ' + (/'s /.test(w.label) ? '' : 'the ') + w.label.toLowerCase() + ' window.',"],
   ['QW-CROP every field has a crop of its own', 'src/shell/windows/farm-tend.js', 'return !!all && (all.plant.length > 0 ||', 'return true || (all.plant.length > 0 ||'],
   ['QW-KEYS Help keeps its keys on touch', 'src/shell/windows/settings.js', '(keyless ? withoutKeys(l) : l)', 'l'],
   ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} short of what the last hunt used.',\n", "{items} short.',\n"],

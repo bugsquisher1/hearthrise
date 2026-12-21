@@ -161,10 +161,10 @@ async function pure(base) {
     ok('MPC-3', sheet(8_000_000).why === '', 'the sheet guesses a ceiling the server has not said: ' + JSON.stringify(sheet(8_000_000)));
     const good = sheet(30000);
     ok('MPC-3', good.why === '' && good.fee === 300 && good.press === 'List for 30,000'
-      && good.terms === 'Listing fee: 300 gold, kept if unsold\nCut: 4% per sale\nNet: 28,800\nListed: 7 days, unsold back to Rares',
+      && good.terms === 'Listing fee: 300 gp, kept if unsold\nCut: 4% per sale\nNet: 28,800\nListed: 7 days, unsold back to Rares',
     'a price in the band does not read its fee, cut, net and days: ' + JSON.stringify(good));
     const poor = sheet(30000, { purse: 299 });
-    ok('MPC-3', poor.why === 'Listing fee: 300 gold', 'a fee the purse cannot pay does not stop the press: ' + JSON.stringify(poor));
+    ok('MPC-3', poor.why === 'Listing fee: 300 gp', 'a fee the purse cannot pay does not stop the press: ' + JSON.stringify(poor));
     ok('MPC-3', sheet(30000, { purse: null }).why === '', 'an unread purse stops the press');
     const under = sheet(18886);
     const even = M.evenAskOf(rules, 18886);
@@ -190,14 +190,14 @@ async function pure(base) {
     ok('MPC-4', lines.traits === 'Last File II · Item Level 40' && lines.found === 'Found at The Muster Barrows, depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
     ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 40', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
     const l = { id: LIST, ask: 30000, expiresAt: NOW + 7 * 86400000, mine: false, piece: helm };
-    ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gold? Left after: 70,000 gold' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gold?',
+    ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gp? Left after: 70,000 gp' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gp?',
       'the row\'s question does not say the price and what it leaves: ' + R.askWords(l, 100000));
     const plain = R.buyWords(l, { held: false, asking: false, purse: 100000 });
     ok('MPC-4', plain.label === 'Buy' && plain.off === false, 'a row a purse covers does not read Buy: ' + JSON.stringify(plain));
     const short = R.buyWords(l, { held: false, asking: false, purse: 5200 });
-    ok('MPC-4', short.off === true && short.label === 'Need 24,800 gold more' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
+    ok('MPC-4', short.off === true && short.label === 'Need 24,800 gp more' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
     const asked = R.buyWords(l, { held: false, asking: true, purse: 100000 });
-    ok('MPC-4', asked.label === 'Confirm: 30,000 gold' && asked.off === false, 'an asked Buy does not say its price: ' + JSON.stringify(asked));
+    ok('MPC-4', asked.label === 'Confirm: 30,000 gp' && asked.off === false, 'an asked Buy does not say its price: ' + JSON.stringify(asked));
     const held = R.buyWords(l, { held: true, asking: false, purse: 5200 });
     ok('MPC-4', held.label === 'Try again' && held.off === false, 'a lost answer does not read Try again: ' + JSON.stringify(held));
     ok('MPC-4', P.pieceAskStep(null, l) === 'ask' && P.pieceAskStep({ listing: LIST, ask: 30000 }, l) === 'go'
@@ -205,7 +205,7 @@ async function pure(base) {
     'the ask does not stand only for the same listing at the same price');
     ok('MPC-4', P.pieceLeftWords(l, NOW) === '7 days left' && P.pieceLeftWords(Object.assign({}, l, { expiresAt: NOW - 1 }), NOW) === 'returning to Rares',
       'the time left does not read: ' + P.pieceLeftWords(l, NOW) + ' / ' + P.pieceLeftWords(Object.assign({}, l, { expiresAt: NOW - 1 }), NOW));
-    ok('MPC-4', L.pieceListingWords(l, NOW, 'Bramwell') === '30,000 gold (7 days left), listed by Bramwell' && L.pieceListingWords(l, NOW, null) === '30,000 gold (7 days left)',
+    ok('MPC-4', L.pieceListingWords(l, NOW, 'Bramwell') === '30,000 gp (7 days left), listed by Bramwell' && L.pieceListingWords(l, NOW, null) === '30,000 gp (7 days left)',
       'My listings does not name the price, time and hero: ' + L.pieceListingWords(l, NOW, 'Bramwell'));
   }
 
@@ -235,9 +235,9 @@ async function pure(base) {
     const h = (o) => N.historyRowOf(Object.assign({ at, hero: 0, item_id: 'steel_helm', qty: 1, piece: Object.assign({ id: HELM }, HELM_FACTS) }, o));
     const line = (o) => M.historyWords(h(o), NOW).line;
     for (const [o, want] of [
-      [{ what: 'sold', gold: 28800, each: 30000, cut: 1200 }, 'Sold Rare Steel Helm · Last File II for 30,000 gold. Received: 28,800 gold'],
-      [{ what: 'bought', gold: -30000, each: 30000 }, 'Bought Rare Steel Helm · Last File II for 30,000 gold'],
-      [{ what: 'listed', gold: -300, each: 30000, fee: 300 }, 'Listed Rare Steel Helm · Last File II at 30,000, fee 300 gold'],
+      [{ what: 'sold', gold: 28800, each: 30000, cut: 1200 }, 'Sold Rare Steel Helm · Last File II for 30,000 gp. Received: 28,800 gp'],
+      [{ what: 'bought', gold: -30000, each: 30000 }, 'Bought Rare Steel Helm · Last File II for 30,000 gp'],
+      [{ what: 'listed', gold: -300, each: 30000, fee: 300 }, 'Listed Rare Steel Helm · Last File II at 30,000, fee 300 gp'],
       [{ what: 'cancelled', gold: 0 }, 'Canceled, Rare Steel Helm · Last File II back to Rares'],
       [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold, back to Rares'],
     ]) ok('MPC-6', line(o) === want, 'History\'s ' + o.what + ' row does not name the piece: ' + JSON.stringify(line(o)));

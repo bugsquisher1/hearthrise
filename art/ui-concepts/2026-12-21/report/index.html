@@ -11,7 +11,8 @@ PROTOTYPE DATA. Everything below is simulated for the concept and must never rea
 - Item stats, names, Required Levels and Trait text: copied from src/data/items.js and src/data/traits.js on 2026-12-21.
 - What each hero wears, who a piece suits (v), and which pieces are spare: written by hand.
   [equipment sections; core/upgrade-pick.js judgePiece; shell/loot-for.js spareOf]
-- Death and fall-back facts, Dropped By and Depth: examples. XP Lost is 3% of the same constant XP per Level. [the report's falls and deaths]
+- Death and fall-back facts, Dropped By and Depth: examples. XP Lost is the live rule run for a Level 65 hero
+  with a Blessing (core/action-rules.js levelDeathLoss, halved by data/blessings.js cutPm), and that hero's XP bar is lowered by it. [the report's falls and deaths]
 - Not data, but fixed on purpose: heroes are drawn at 3x. Four must fit one strip, and 3x is a whole step, so do not raise it to the 4x of a single hero.
 - Equip, Sell Spare Gear, Return Together and Continue Hunting change this page only.
 -->
@@ -140,11 +141,11 @@ const HEROES=[{k:'aldric',n:'Aldric',sheet:'outfit_berserker',keys:['atkB','strB
 /* a Rare: item, Trait, who found it on what, and each hero in order: worn piece, its Trait, verdict (best, up, side, down, no) */
 const SCN={
  late:{name:'Hobb\u2019s Fell',g:'late',cam:[900,640],el:460,xph:2418000,kills:4490,gold:40428,sup:20214,bought:3693,reserve:500,stam:140,purse:58848,
-  lv:[[63,65,.39],[63,65,.27],[63,65,.36],[64,65,.45]],st:[[4800800,0,198900],[1658600,0,3803100],[609000,4003900,73900],[4506100,0,156100]],
+  lost:.37,lv:[[63,65,.39],[63,65,.27],[63,65,.36],[64,65,.45]],st:[[4800800,0,198900],[1658600,0,3803100],[609000,4003900,73900],[4506100,0,156100]],
   rares:[{it:'warlord',tr:'early',by:'Foreman Hobb',dp:16,h:[['choker',0,'best'],['choker',0,'up'],['warlord','dunn','down'],['warlord',0,'up']]},
    {it:'mshield',tr:'bailey',by:'Foreman Hobb',dp:14,h:[['hatch',0,'no'],['cshield',0,'best'],['mbook',0,'down'],['mbow',0,'no']]}],
   loot:[['mboots',1,['up',0,'sboots']],['hatchH',1,['side',0,'hatch']],['mhelmF',1,['side',1,'mhelm']],['sbodyF',1,['side',3,'sbody']],['tusk',1004],['knot',1361],['bristle',1636],['mhelm',3,1],['sbody',3,1],['shood',4,1],['hatch',5,1],['mbow',4,1]],
-  death:[['Hero','Aldric'],['Killed By','Foreman Hobb'],['XP Lost','98,500 (3% of Level)'],['Blessings','\u2713 4 / 4']],fell:[['Depth','16 \u2192 13'],['Lowest Health','Maela 23%'],['Cause','Ogre Hurler']]},
+  death:[['Hero','Aldric'],['Killed By','Foreman Hobb'],['XP Lost','1,222,515'],['Blessing','Used']],fell:[['Depth','16 \u2192 13'],['Lowest Health','Maela 23%'],['Cause','Ogre Hurler']]},
  early:{name:'Meadowbrook Thicket',g:'early',cam:[780,530],el:150,xph:110800,kills:845,gold:339,sup:679,bought:0,reserve:50,stam:450,purse:812,
   lv:[[5,8,.35],[5,7,.93],[5,8,.1],[5,8,.52]],st:[[84800,0,1220],[36000,0,60200],[0,58700,0],[72400,0,470]],
   rares:[{it:'lboots',tr:'ledge',by:'Thicket Rat',dp:3,h:[['bboots',0,'side'],['bboots',0,'down'],['aboots',0,'side'],['lboots',0,'best']]}],
@@ -258,7 +259,8 @@ function compare(i){const h=HEROES[i],r=RARES[cur],d=el('div','cp');
  const vd=el('div','vd');if(on)vd.innerHTML=`<span class="pos">Equipped</span>`;else{const V=VD[v];vd.innerHTML=`<span class="${V[1]==='up'?'pos':V[1]==='down'?'neg':''}"><i style="background-image:url(${HR[V[1]]})"></i>${V[0]}</span>`;
   if(i===sel&&v!=='no'&&r.on==null)vd.appendChild(HK.btn('Equip',{on:e=>{e.stopPropagation();r.on=i;h.act=performance.now();document.getElementById('tip').style.display='none';heroes();loot()}}))}
  d.appendChild(vd);return d}
-function heroes(){const T=document.getElementById('tip');if(T)T.style.display='none';const co=$('co');co.querySelectorAll('.hc').forEach(n=>n.remove());HEROES.forEach((h,i)=>{const c=el('div','hc'+(i===sel?' sel':''));c.style.left=i*165+'px';const L=SC.lv[i];
+function heroes(){const T=document.getElementById('tip');if(T)T.style.display='none';const co=$('co');co.querySelectorAll('.hc').forEach(n=>n.remove());HEROES.forEach((h,i)=>{const c=el('div','hc'+(i===sel?' sel':''));c.style.left=i*165+'px';const L=SC.lv[i].slice();if(i===0&&O.ev==='death'&&SC.death)L[2]-=SC.lost; // the bar after the death
+  
   c.appendChild(el('div','who',h.n+(O.ev==='death'&&SC.death&&i===0?'<em>Died</em>':'')));const cv=el('canvas','h');cv.width=64;cv.height=53;c.appendChild(cv);
   const d=el('div','dn');d.appendChild(el('div','lv',`<span>Level</span><b>${L[0]} \u2192 ${L[1]}</b>`));const b=HK.bar('xp',L[2]);const lt=()=>HK.tipHtml({name:'XP to Level '+(L[1]+1)},HK.tr('Progress',Math.round(L[2]*100)+'%'));HK.hover(b,lt);HK.hover(d.firstChild,lt);d.appendChild(b);d.appendChild(compare(i));c.appendChild(d);
   c.onclick=()=>{if(sel!==i){sel=i;heroes()}};co.appendChild(c)});heroAnim();ledge()}
@@ -287,7 +289,8 @@ function draw(){const host=$('report');host.innerHTML='';host.style.display=$('v
  HK.hover(L.lastChild.lastChild,()=>HK.tipHtml({name:'Profit',sub:fmt(net)+' gp'},HK.tr('Gold','+'+fmt(SC.gold)+' gp')+HK.tr('Loot Value','+'+fmt(lootSum())+' gp')+HK.tr('Supply Cost','\u2212'+fmt(SC.sup)+' gp')+HK.rule+HK.tr('Rare Drops','Not Included','sub')));
  L.append(HK.sec(SC.name),HK.row('Elapsed',span(SC.el)),HK.row('Kills',fmt(SC.kills)),HK.row('XP Gained',fmt(Math.round(SC.xph*hrs))),HK.row('Gold',fmt(SC.gold)+' gp'),
   HK.sec('Supplies'),HK.row('Supply Cost',fmt(SC.sup)+' gp'),HK.row('Supplies Purchased',fmt(SC.bought)+' gp'),HK.row('Gold Reserve',fmt(SC.reserve)+' gp'));
- const ev=O.ev==='death'?SC.death:O.ev==='fell'?SC.fell:null;if(ev){const s=HK.sec(O.ev==='death'?'Death':'Fell Back');s.classList.add('bad');L.appendChild(s);ev.forEach(a=>L.appendChild(HK.row(a[0],a[1],'')))}
+ const ev=O.ev==='death'?SC.death:O.ev==='fell'?SC.fell:null;if(ev){const s=HK.sec(O.ev==='death'?'Death':'Fell Back');s.classList.add('bad');L.appendChild(s);ev.forEach(a=>{const w=HK.row(a[0],a[1],'');L.appendChild(w);
+  if(a[0]==='XP Lost'||a[0]==='Blessing')HK.hover(w,()=>HK.tipHtml({name:'Death Penalty'},HK.tr('Experience Loss','6% of Level XP*')+HK.tr('Skill Loss','6% toward next level')+HK.tr('Blessing','\u221250%')+HK.rule+'<div style="max-width:250px;white-space:normal">*At most 7.5 h of hunting. A death can take a Level, never below Level 1.</div>'))})}
  const ls=HK.sec('Loot Kept');ls.appendChild(Object.assign(el('span','tot',fmt(lootSum())+' gp'),{id:'lootTot'}));L.appendChild(ls);const g=el('div','loot');g.id='loot';L.appendChild(g);
  const R=el('div','right');R.innerHTML='<div id="sheet"><canvas class="p" id="pc" width="330" height="98"></canvas><div id="ink"></div></div><div id="co"><canvas class="ledge" id="ledge" width="220" height="14"></canvas></div>';
  const c=el('div','cols');c.append(L,R);const f=el('div','foot');f.id='foot';b.append(c,f);host.appendChild(w.win);

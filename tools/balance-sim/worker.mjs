@@ -3,7 +3,7 @@
 // (the ?v= module instances src/core reads, and the runner's copies) for that job only, and restores them after.
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { loadCellRunner } from './cell.mjs';
+import { loadCellRunner, monsterRows } from './cell.mjs';
 import { runCareer } from './career.mjs';
 import { sourceQuery } from '../lib/version-stamp.mjs';
 
@@ -11,8 +11,9 @@ const root = process.argv[2];
 const R = await loadCellRunner(root);
 const { BUILD } = await import(pathToFileURL(join(root, 'src/build-info.js')).href);
 const v = sourceQuery(root);
+/* every monster row the engine plays, each once (cell.mjs monsterRows: the catalogue's and each ground's own copy since its sealed cache) */
+const MONSTER_ROWS = await monsterRows(root);
 const ENG = {
-  monsters: [(await import(pathToFileURL(join(root, 'src/data/monsters.js')).href + v)).MONSTERS, (await import(pathToFileURL(join(root, 'src/data/monsters.js')).href)).MONSTERS],
   items: [(await import(pathToFileURL(join(root, 'src/data/items.js')).href + v)).ITEMS, (await import(pathToFileURL(join(root, 'src/data/items.js')).href)).ITEMS],
   combat: [(await import(pathToFileURL(join(root, 'src/core/combat.js')).href + v)).COMBAT_BALANCE],
   /* the monsters' area spells (src/data/monster-spells.js, lane/b-area-engine): a what-if tunes a row's fields
@@ -40,6 +41,13 @@ function applyWhatIf(w) {
   for (const [table, rows] of Object.entries(w || {})) {
     /* the tier rows retired (lane/retire-tier-chain, 2026-11-26): a what-if on them would play as nothing, silently, so it is refused */
     if (table === 'tiers') throw new Error('whatIf tiers: the tier rows are retired; a ground plays its Danger scale step');
+    /* a monster's row lives in the catalogue AND in each ground's own table (huntPlayOf): every distinct row once, or a fight reads none */
+    if (table === 'monsters') {
+      for (const [id, fields] of Object.entries(rows)) {
+        for (const x of id === '*' ? [...MONSTER_ROWS.keys()] : [id]) for (const row of MONSTER_ROWS.get(x) || []) for (const [k, val] of Object.entries(fields)) set(row, k, val);
+      }
+      continue;
+    }
     for (const inst of new Set(ENG[table] || [])) {   // one instance once: with a bare source the two are the same rows
       /* one row, not a table of rows: the combat constants, and the spells' switch ({ spellSwitch: { live: false } }: a cell with no monster casting) */
       if (table === 'combat' || table === 'spellSwitch' || table === 'stagger') {

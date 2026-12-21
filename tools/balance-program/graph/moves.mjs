@@ -202,6 +202,10 @@ export const LEVER_MOVES = Object.freeze({
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],
   'econ.faction-stock': [['+sink.other', 'a paid hall or mount piece is gold out, once a company, priced at its top Level (src/data/factions.js stockPrice)']],
   'econ.clans': [['~gold.day', 'clan fees and gifts move gold between accounts, and no formula in the register writes it']],
+  /* GROUND CACHES (src/data/ground-caches.js CACHE, 1438-ground-caches.sql; lane/hunt-drops-3): opened in town, so no formula in the register writes them */
+  'cache.price': [['~gold.day', 'the coin offer (coinHoursPm) and the shop\'s price for a sealed cache (saleHoursPm) are gold in, the fee (feeHoursPm) gold out (hr_cache_pick, hr_cache_open)'],
+    ['+sink.other', 'opening a cache burns feeHoursPm / 1000 hours of the ground\'s wage, a price held only in SQL (hr_cache_open)'],
+    ['~drop.items', 'a ground drops its sealed cache once every everyHours hunted hours a hero (fewer as it rises), and an opening offers `parts` parts or `kits` Temper kits']],
   'econ.offline-cap': [['+stamina', 'the cap on the hours a hunt runs unwatched, and no formula in the register writes it']],
   /* GEAR IN STEPS (src/data/gear-steps.js, lane/g-gear-steps): no formula in the register writes the step model yet */
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],

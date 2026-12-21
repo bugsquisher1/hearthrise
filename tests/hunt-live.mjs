@@ -198,6 +198,8 @@ async function load(base) {
     ENGINE_DIAL: await import(pathToFileURL(join(base, 'src/core/hunt/dial.js')).href + V),
     ENGINE_DANGER: await import(pathToFileURL(join(base, 'src/core/hunt/danger.js')).href + V),
     ENGINE_PLAY: await import(pathToFileURL(join(base, 'src/core/hunt/play-rows.js')).href + V),
+    /* the engine's keyed-hall switch (rowsOf: a hall's table is no ground copy) */
+    ENGINE_HALL: await import(pathToFileURL(join(base, 'src/core/hunt/hall-formula.js')).href + V),
     /* the engine's own ability rows (LV-AREA reads Turning Blow's unlock and share off them) */
     ENGINE_ABILITIES: (await import(pathToFileURL(join(base, 'src/data/abilities.js')).href + V)).ABILITIES,
     /* the engine's own blow and to-hit (deadlyRows builds its rows with them) */
@@ -273,8 +275,8 @@ function deadlyRows(M, hunt, mi, o) {
     rows[id] = aim !== r.aim ? { atk, aim } : { atk };
     was[id] = { atk: r.atk, aim: r.aim };
   }
-  const set = (list) => { for (const [id, x] of Object.entries(list)) for (const book of [M.ENGINE_MONSTERS, M.MONSTERS]) {
-    for (const [k, v] of Object.entries(x)) { if (v === undefined) delete book[id][k]; else book[id][k] = v; } } };
+  const set = (list) => { for (const [id, x] of Object.entries(list)) for (const row of rowsOf(M, id)) {
+    for (const [k, v] of Object.entries(x)) { if (v === undefined) delete row[k]; else row[k] = v; } } };
   return { rows, hp, def, put: () => set(rows), back: () => set(was) };
 }
 
@@ -398,12 +400,32 @@ const WARRENS_BEFORE_STEP = Object.freeze({
   goblin_scavenger: { hp: 147, atk: 18, xp: 659 }, goblin_skulker: { hp: 122, atk: 22, xp: 689 }, goblin_digger: { hp: 206, atk: 17, xp: 1079 },
   hobgoblin_foreman: { hp: 312, atk: 23, xp: 1815 }, chief_coppercap: { hp: 1096, atk: 28, xp: 6975 },
 });
-/* `fn` with these monsters' fields set on both module instances of the rows (the engine's ?v= one and the plain one the live engine is handed), put back after */
+/* EVERY COPY OF A MONSTER'S ROW AN IN-PLACE EDIT MUST REACH: the `books` the arm names (the engine's ?v= table and the plain one the live
+   engine is handed), then the engine's GROUND COPIES (play-rows.js huntPlayOf, groundDropsOn). Since every open ground carries its sealed
+   cache (1438-ground-caches.sql, lane/hunt-drops-3) a monster on a ground plays that ground's copy of its row, built once a ground from the
+   row as it stood: an edit of the books alone never reached the fight, and an edit in force when a ground was first played stuck there.
+   Every ground's copy is built here before the first edit. A keyed hall's table (hall-formula.js) is no copy: its other rows are the
+   catalogue's own, its bosses derived rows no arm edits. Distinct rows, so a relative edit (hp x10) lands once on each. */
+const COPIES = new WeakMap();
+function groundCopies(M) {
+  if (COPIES.has(M)) return COPIES.get(M);
+  const out = new Map();
+  for (const g of Object.keys(M.HGR.HUNT_GROUNDS)) {
+    const t = M.ENGINE_HALL.hallFormulaOn(g) ? null : M.ENGINE_PLAY.huntPlayOf(g).monsters;
+    if (t) for (const [id, r] of Object.entries(t)) if (r && r !== M.ENGINE_MONSTERS[id]) { if (!out.has(id)) out.set(id, new Set()); out.get(id).add(r); }
+  }
+  COPIES.set(M, out);
+  return out;
+}
+export function rowsOf(M, id, books = [M.ENGINE_MONSTERS, M.MONSTERS]) {
+  return [...new Set([...books.map((b) => b && b[id]).filter(Boolean), ...(groundCopies(M).get(id) || [])])];
+}
+
+/* `fn` with these monsters' fields set on every copy of their rows (rowsOf), put back after */
 function withRows(M, rows, fn) {
-  const tables = [...new Set([M.ENGINE_MONSTERS, M.MONSTERS].filter(Boolean))];
-  const kept = tables.flatMap((T) => Object.entries(rows).map(([k, o]) => [T, k, Object.fromEntries(Object.keys(o).map((f) => [f, T[k][f]]))]));
-  for (const T of tables) for (const [k, o] of Object.entries(rows)) Object.assign(T[k], o);
-  try { return fn(); } finally { for (const [T, k, o] of kept) Object.assign(T[k], o); }
+  const kept = Object.entries(rows).flatMap(([k, o]) => rowsOf(M, k).map((r) => [r, Object.fromEntries(Object.keys(o).map((f) => [f, r[f]]))]));
+  for (const [k, o] of Object.entries(rows)) for (const r of rowsOf(M, k)) Object.assign(r, o);
+  try { return fn(); } finally { for (const [r, o] of kept) Object.assign(r, o); }
 }
 
 /* THE BUG #61 PARTY'S GEAR AS IT STOOD ON 2026-10-22 (LV-PULL's balance-blind arm, like WARRENS_BEFORE_STEP): the gear formula (lane/gear-catalogue-steps,
@@ -425,9 +447,10 @@ function withGear(M, rows, fn) {
 }
 
 function withoutSpells(M, fn) {
-  const kept = Object.entries(M.ENGINE_MONSTERS).filter(([, m]) => Object.prototype.hasOwnProperty.call(m, 'spells')).map(([k, m]) => [k, m.spells]);
-  for (const [k] of kept) delete M.ENGINE_MONSTERS[k].spells;
-  try { return fn(); } finally { for (const [k, s] of kept) M.ENGINE_MONSTERS[k].spells = s; }
+  const kept = Object.keys(M.ENGINE_MONSTERS).flatMap((k) => rowsOf(M, k, [M.ENGINE_MONSTERS]))
+    .filter((r) => Object.prototype.hasOwnProperty.call(r, 'spells')).map((r) => [r, r.spells]);
+  for (const [r] of kept) delete r.spells;
+  try { return fn(); } finally { for (const [r, s] of kept) r.spells = s; }
 }
 
 function rules(M) {
@@ -763,10 +786,10 @@ function rules(M) {
        read 8 with plantOpen gone (CI 48933289250: the mutant ESCAPED, the tank planted on 17,5, room 119). The rule is the ground he holds:
        at every commit from 32 s the holder stands where all 8 of his tiles are fed (ROOM_MAX), the open ground plantOpen walks him to */
     const where = M.HG.huntGroundOf('mill_cellar');
-    const was = M.ENGINE_MONSTERS.rat.hp;
+    const rats = rowsOf(M, 'rat', [M.ENGINE_MONSTERS]), was = rats.map((x) => x.hp);
     let r;
     try {
-      M.ENGINE_MONSTERS.rat.hp = 1000000;
+      for (const x of rats) x.hp = 1000000;
       r = run(M, mis, 96000, { onCommit: ({ t, srv }) => {
         if (t - T0 < 32000 || !srv.inst.world) return;
         const w = M.WS.decode(JSON.parse(srv.inst.world));
@@ -775,7 +798,7 @@ function rules(M) {
         boxes.push(k ? w.units.filter((u) => u.side === 'mon' && u.alive && u.target === k.id && Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) <= 1).length : -1);
         rooms.push(k ? M.RO.roomAt({ ground: where.ground, grid: where.grid }, w.packs.indexOf(pk), k.x, k.y) : -1);
       } });
-    } finally { M.ENGINE_MONSTERS.rat.hp = was; }
+    } finally { rats.forEach((x, i) => { x.hp = was[i]; }); }
     console.log(`  LV-OPEN cellar pull of 8: the server's commits from 32 s held ${JSON.stringify(boxes)} beside the tank on ground of room ${JSON.stringify(rooms)}; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
     ok('LV-OPEN', boxes.length >= 3 && boxes.every((n) => n === 8), `browser closed: the server's commits from 32 s held ${JSON.stringify(boxes)} of the pack beside the tank, want 8 at each (a full box)`);
     ok('LV-OPEN', rooms.length >= 3 && rooms.every((n) => n === M.RO.ROOM_MAX), `browser closed: the server's commits from 32 s stood the tank on ground of room ${JSON.stringify(rooms)}, want ${M.RO.ROOM_MAX} at each (open ground: all 8 tiles fed)`);
@@ -882,8 +905,8 @@ function rules(M) {
       const blow = side.member.snapshot(side.state).maxHit;
       const kinds = [...new Set(M.HG.huntGroundOf('mill_cellar').ground.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster || s)))]
         .filter((k) => M.ENGINE_MONSTERS[k]);
-      const keep = kinds.map((id) => [id, { hp: M.ENGINE_MONSTERS[id].hp }]);
-      for (const id of kinds) { const hp = Math.max(M.ENGINE_MONSTERS[id].hp, blow * BLOWS); M.ENGINE_MONSTERS[id].hp = hp; M.MONSTERS[id].hp = hp; }
+      const keep = kinds.flatMap((id) => rowsOf(M, id).map((r) => [r, r.hp]));
+      for (const id of kinds) { const hp = Math.max(M.ENGINE_MONSTERS[id].hp, blow * BLOWS); for (const r of rowsOf(M, id)) r.hp = hp; }
       try {
         const srv = server(M, mis);
         const steps = []; const killAt = [];
@@ -908,15 +931,15 @@ function rules(M) {
         console.log(`  LV-M ${role}: ${moves} tile changes over ${kills} kills (${(moves / Math.max(1, kills)).toFixed(2)} per kill; the sim's knight ${SIM_TILES_PER_KILL}), ${flips} back-and-forth steps in 600 s`);
         ok('LV-M', kills > 20 && moves / kills <= SIM_TILES_PER_KILL, `${role}: ${(moves / Math.max(1, kills)).toFixed(2)} tile changes per kill (sim ${SIM_TILES_PER_KILL})`);
         ok('LV-M', flips <= kills * 0.15, `${role}: ${flips} back-and-forth steps over ${kills} kills (a hero stepping between swings)`);
-      } finally { for (const [id, r] of keep) { M.ENGINE_MONSTERS[id].hp = r.hp; M.MONSTERS[id].hp = r.hp; } }
+      } finally { for (const [r, hp] of keep) r.hp = hp; }
     }
   }
 
   { // LV-CALL: A CALLED ROOM, THE HUNT VIEWED (Tyler 2026-11-05: "phases", src/core/hunt/boss-phases.js). His adds spawn inside a swing with no die drawn, so the browser's prediction
     // plays the same wave at the same instant: every commit matches, both lines fall once each on the screen, and the fight ends on the kill. (The closed path: tests/boss-call-db.mjs BD-BOTH.)
     const ROWS = [['rat_king_called', { hp: 2400, atk: 1, aim: 1 }], ['drain_rat_called', { hp: 60, atk: 1, aim: 1 }]];
-    const keep = ROWS.map(([id]) => [id, { ...M.ENGINE_MONSTERS[id] }]);
-    for (const [id, row] of ROWS) { Object.assign(M.ENGINE_MONSTERS[id], row); Object.assign(M.MONSTERS[id], row); }
+    const keep = ROWS.flatMap(([id, row]) => rowsOf(M, id).map((r) => [r, Object.fromEntries(Object.keys(row).map((f) => [f, r[f]]))]));
+    for (const [id, row] of ROWS) for (const r of rowsOf(M, id)) Object.assign(r, row);
     try {
       /* The room's last commit is the end, whose world is gone (accrual.js: no world once everyone has left), so no prediction can match it: every commit before it must, and both lines must fall before it. This harness's server (like no real one) would go on settling members that have left. */
       const ends = [];
@@ -933,7 +956,7 @@ function rules(M) {
       ok('LV-CALL', judged.some((x) => x.t > lastLine), 'CONTROL: no commit after his second line was judged');
       ok('LV-CALL', ends.join() === 'boss_felled,boss_felled', `ended ${ends.join() || 'nothing'}, want the kill for both`);
     } finally {
-      for (const [id, row] of keep) { Object.assign(M.ENGINE_MONSTERS[id], row); Object.assign(M.MONSTERS[id], row); }
+      for (const [r, was] of keep) Object.assign(r, was);
     }
   }
 
@@ -2074,15 +2097,15 @@ function rules(M) {
     const SPELL = { n: 'Test Squall', shape: 'group', range: 6, windupMs: 1200, cdMs: 2400, hitPm: 2000, element: 'frost' }, SID = 'lv_squall';
     const kinds = [...new Set(M.HG.huntGroundOf('mill_cellar').ground.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster || s)))]
       .filter((k) => M.ENGINE_MONSTERS[k]);
-    const rows = [...new Set([M.ENGINE_MONSTERS, M.MONSTERS])];   // one table once: on a bare source the two are the same rows
-    const keep = kinds.map((k) => rows.map((t) => [Object.prototype.hasOwnProperty.call(t[k], 'spells'), t[k].spells]));
+    const rows = kinds.map((k) => rowsOf(M, k));   // every copy of each row once (rowsOf)
+    const keep = rows.map((rs) => rs.map((r) => [Object.prototype.hasOwnProperty.call(r, 'spells'), r.spells]));
     const shield = M.ITEMS.practice_shield, hadResist = Object.prototype.hasOwnProperty.call(shield, 'resistPm'), oldResist = shield.resistPm;
     M.ENGINE_SPELLS[SID] = SPELL;
     const wasLive = M.ENGINE_SPELL_SWITCH.live;
     M.ENGINE_SPELL_SWITCH.live = true;
     /* ...and stand ten times their health: since one Normal pack for every group (lane/c-brook-bear) a four fells the Cellar's in seconds and one cast landed in 96 s */
-    const keepHp = kinds.map((k) => rows.map((t) => t[k].hp));
-    for (const k of kinds) for (const t of rows) { t[k].spells = [SID]; t[k].hp *= 10; }
+    const keepHp = rows.map((rs) => rs.map((r) => r.hp));
+    for (const rs of rows) for (const r of rs) { r.spells = [SID]; r.hp *= 10; }
     /* asked 50%, worn at the 40% cap (data/elements.js HERO_RESIST_PM) */
     shield.resistPm = { frost: 500 };
     try {
@@ -2114,7 +2137,7 @@ function rules(M) {
     } finally {
       delete M.ENGINE_SPELLS[SID];
       M.ENGINE_SPELL_SWITCH.live = wasLive;
-      kinds.forEach((k, i) => rows.forEach((t, j) => { const [had, v] = keep[i][j]; if (had) t[k].spells = v; else delete t[k].spells; t[k].hp = keepHp[i][j]; }));
+      rows.forEach((rs, i) => rs.forEach((r, j) => { const [had, v] = keep[i][j]; if (had) r.spells = v; else delete r.spells; r.hp = keepHp[i][j]; }));
       if (hadResist) shield.resistPm = oldResist; else delete shield.resistPm;
     }
   }
@@ -2125,12 +2148,12 @@ function rules(M) {
     const SPELL = { n: 'Test Drizzle', shape: 'group', range: 6, windupMs: 1200, cdMs: 8000, hitPm: 100, element: null }, SID = 'lv_drizzle';
     const kinds = [...new Set(M.HG.huntGroundOf('mill_cellar').ground.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster || s)))]
       .filter((k) => M.ENGINE_MONSTERS[k]);
-    const rows = [...new Set([M.ENGINE_MONSTERS, M.MONSTERS])];   // one table once: on a bare source the two are the same rows
-    const keep = kinds.map((k) => rows.map((t) => [Object.prototype.hasOwnProperty.call(t[k], 'spells'), t[k].spells]));
+    const rows = kinds.map((k) => rowsOf(M, k));   // every copy of each row once (rowsOf)
+    const keep = rows.map((rs) => rs.map((r) => [Object.prototype.hasOwnProperty.call(r, 'spells'), r.spells]));
     const wasLive = M.ENGINE_SPELL_SWITCH.live;
     M.ENGINE_SPELLS[SID] = SPELL;
     M.ENGINE_SPELL_SWITCH.live = true;
-    for (const k of kinds) for (const t of rows) t[k].spells = [SID];
+    for (const rs of rows) for (const r of rs) r.spells = [SID];
     try {
       ok('LV-STAGGER', Number.isInteger(M.ENGINE_SPELL_STAGGER.spanPm) && M.ENGINE_SPELL_STAGGER.spanPm > 0, 'the stagger ships off (SPELL_STAGGER.spanPm ' + M.ENGINE_SPELL_STAGGER.spanPm + '): the rule has nothing to play');
       const play = () => run(M, [memberOf(M, 'a', 0, 'tank', 6)], 240000, { viewer: { user: 'a', slot: 0 } });
@@ -2152,7 +2175,7 @@ function rules(M) {
     } finally {
       delete M.ENGINE_SPELLS[SID];
       M.ENGINE_SPELL_SWITCH.live = wasLive;
-      kinds.forEach((k, i) => rows.forEach((t, j) => { const [had, v] = keep[i][j]; if (had) t[k].spells = v; else delete t[k].spells; }));
+      rows.forEach((rs, i) => rs.forEach((r, j) => { const [had, v] = keep[i][j]; if (had) r.spells = v; else delete r.spells; }));
     }
   }
 
@@ -2165,13 +2188,13 @@ function rules(M) {
     // matches the prediction, and every mend and every wasp blow the server played is the browser's, instant for instant.
     const SID = 'lv_mend', SPELL = { n: 'Test Mend', shape: 'mend', range: 4, windupMs: 1200, cdMs: 4000, hitPm: 1000, element: null };
     const kinds = ['rat', 'slime', 'hive_wasp'];
-    const rows = [...new Set([M.ENGINE_MONSTERS, M.MONSTERS])];   // one table once: on a bare source the two are the same rows
-    const had = (t, k, f) => [Object.prototype.hasOwnProperty.call(t[k], f), t[k][f]];
-    const keep = kinds.map((k) => rows.map((t) => ({ hp: t[k].hp, range: had(t, k, 'range'), spells: had(t, k, 'spells') })));
+    const rows = kinds.map((k) => rowsOf(M, k));   // every copy of each row once (rowsOf)
+    const had = (r, f) => [Object.prototype.hasOwnProperty.call(r, f), r[f]];
+    const keep = rows.map((rs) => rs.map((r) => ({ hp: r.hp, range: had(r, 'range'), spells: had(r, 'spells') })));
     const wasLive = M.ENGINE_SPELL_SWITCH.live;
     M.ENGINE_SPELLS[SID] = SPELL;
     M.ENGINE_SPELL_SWITCH.live = true;
-    for (const t of rows) { for (const k of kinds) t[k].hp *= 10; t.hive_wasp.range = 4; t.slime.spells = [SID]; }
+    kinds.forEach((k, i) => { for (const r of rows[i]) { r.hp *= 10; if (k === 'hive_wasp') r.range = 4; if (k === 'slime') r.spells = [SID]; } });
     try {
       const mk = () => [['a', 'tank', null], ['b', 'melee_dps', 'rat'], ['c', 'melee_dps', 'hive_wasp']].map(([user, role, kind], i) => {
         const mi = memberOf(M, user, i, role, 6);
@@ -2216,10 +2239,10 @@ function rules(M) {
     } finally {
       delete M.ENGINE_SPELLS[SID];
       M.ENGINE_SPELL_SWITCH.live = wasLive;
-      kinds.forEach((k, i) => rows.forEach((t, j) => {
+      rows.forEach((rs, i) => rs.forEach((r, j) => {
         const was = keep[i][j];
-        t[k].hp = was.hp;
-        for (const f of ['range', 'spells']) { const [h, v] = was[f]; if (h) t[k][f] = v; else delete t[k][f]; }
+        r.hp = was.hp;
+        for (const f of ['range', 'spells']) { const [h, v] = was[f]; if (h) r[f] = v; else delete r[f]; }
       }));
     }
   }
@@ -2521,7 +2544,7 @@ async function stallOf(base) {
 }
 
 /* For tests/hunt-scene-live.mjs: the same members, server and start point; for tests/hunt-core/mend-cap.mjs (its viewed half): the run. */
-export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, run });
+export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, rowsOf, run });
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();

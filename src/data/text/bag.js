@@ -184,6 +184,7 @@ export const BAG_TEXT = Object.freeze({
   piece_suit_hunting: '{name} is hunting',
   piece_sell_ask_suit: 'This suits {name}. Sell it for {gold}?',
   piece_worn_on: '{name} wears it now',
+  give_in_town: 'Only in town',
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The shop won\'t buy this',
   piece_sales_spent: 'The shop won\'t buy more today',

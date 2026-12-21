@@ -134,6 +134,7 @@ export const BAG = {
   piece_suit_hunting: '{name} está caçando',
   piece_sell_ask_suit: 'Serve para {name}. Vender por {gold}?',
   piece_worn_on: '{name} está usando agora',
+  give_in_town: 'Só na cidade',
   piece_sold: 'Vendido por {gold}',
   piece_store_none: 'A loja não compra isto',
   piece_sales_spent: 'Sem mais vendas para a loja hoje',

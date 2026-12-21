@@ -5,7 +5,7 @@
 --
 -- STATUS: supabase/migration-notes/1456-item-give.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 2027-04-13-bank-move-many.sql (hr_hunt_lock, the bag fuse's shape). Applied as ONE transaction by the apply tool; never
---   begin/commit here. Ends with its self-check. EDGE: none. CLIENT: src/session/storage-intents.js giveItem, tests/client-intent-surface.mjs
+--   begin/commit here. Ends with its self-check. EDGE: none. CLIENT: src/session/storage-intents.js giveItem (Inventory item menu "Give to <hero>"), tests/client-intent-surface.mjs
 --   CLIENT_RPCS, src/data/refusal-words.js. Where the press stands in the menus is the UI overhaul's.
 --
 -- MONEY SURFACE (value-neutral, pre-EA Security list): hr_item_give moves units between two heroes of ONE account, the same reach as a deposit

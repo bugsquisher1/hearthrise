@@ -1941,5 +1941,58 @@
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
+/* THE BESTIARY (src/shell/windows/monster.js + monster-index.js; prototype p-bestiary.js): a two-page field guide on one parchment sheet, the grounds'
+   index on the left page, the creature's entry on the right, a stitched gutter between. Ink on parchment; the creature drawn whole on its plate. */
+:root[data-ui="iron"] .mf-book { display: grid; grid-template-columns: calc(124 * var(--m-ap)) calc(5 * var(--m-ap)) minmax(0, 1fr); min-height: 0; height: 100%;
+  border: calc(10 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/parchment.png') 10 / calc(10 * var(--m-ap)) repeat;
+  background: url('../../assets/ui/iron/parchment-tile.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat; background-clip: padding-box; color: var(--m-ink); }
+:root[data-ui="iron"] .mf-book::before { content: ""; grid-column: 2; grid-row: 1; margin: 0 calc(2 * var(--m-ap)); background: var(--m-bronze-1); opacity: .45; }
+:root[data-ui="iron"] .mf-index { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; padding-right: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .mf-book > .mf { grid-column: 3; grid-row: 1; min-height: 0; overflow-y: auto; }
+:root[data-ui="iron"] .mf-ix-title { display: none; margin: 0; font: 700 var(--mt-title) / 1.2 var(--m-head); letter-spacing: .03em; color: var(--m-ink); }
+:root[data-ui="iron"] .mf-ix-count { margin: 0 0 calc(2 * var(--m-ap)); font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-ix-count:empty { display: none; }
+:root[data-ui="iron"] .mf-ix-h { display: flex; align-items: baseline; gap: calc(3 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 calc(var(--m-ap)); padding-bottom: calc(var(--m-ap));
+  font: 700 var(--mt-label) / 1.2 var(--m-sc); letter-spacing: .07em; color: var(--m-bronze-1); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-1); }
+:root[data-ui="iron"] .mf-ix-h small { margin-left: auto; font: 500 var(--mt-meta) / 1 var(--m-sans); letter-spacing: 0; color: var(--m-ink-2); white-space: nowrap; }
+:root[data-ui="iron"] .mf-ix-rows { margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .mf-ix-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; gap: calc(3 * var(--m-ap)); width: 100%;
+  padding: calc(var(--m-ap)) calc(2 * var(--m-ap)); border: 0; background: none; text-align: left; cursor: pointer; color: var(--m-ink); }
+:root[data-ui="iron"] .mf-ix-row:hover { background: color-mix(in srgb, var(--m-earth-5) 18%, transparent); }
+:root[data-ui="iron"] .mf-ix-row.is-on { background: color-mix(in srgb, var(--m-earth-5) 32%, transparent); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-ink); }
+:root[data-ui="iron"] .mf-ix-row:focus-visible { outline: var(--m-ap) solid var(--m-ink); outline-offset: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .mf-ix-head { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .mf-ix-row b { font: 700 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .mf-ix-row small { font: 500 var(--mt-meta) / 1 var(--m-sans); color: var(--m-ink-2); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+/* the entry: ink on the right page */
+:root[data-ui="iron"] .mf-book .mf-none { color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-book .mf-head { margin: 0 0 calc(2 * var(--m-ap)); align-items: center; }
+:root[data-ui="iron"] .mf-book .mf-stand { min-width: calc(48 * var(--m-ap)); min-height: calc(40 * var(--m-ap)); box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-1);
+  background: color-mix(in srgb, var(--m-bone-1) 30%, transparent); padding: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .mf-book .mf-face { display: none; }
+:root[data-ui="iron"] .mf-book .mf-name { font: 700 var(--mt-title) / 1.15 var(--m-head); letter-spacing: .03em; color: var(--m-ink); }
+:root[data-ui="iron"] .mf-book .mf-kind { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-book .hw-hd-h { margin: calc(4 * var(--m-ap)) 0 calc(var(--m-ap)); padding-bottom: calc(var(--m-ap)); font: 700 var(--mt-label) / 1.2 var(--m-sc); letter-spacing: .07em;
+  color: var(--m-bronze-1); border: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-1); background: none; }
+:root[data-ui="iron"] .mf-book .hw-hd-h small { font: 500 var(--mt-meta) / 1 var(--m-sans); letter-spacing: 0; color: var(--m-ink-2); float: right; }
+:root[data-ui="iron"] .mf-book .mf-home { font: 500 var(--mt-row) / 1.4 var(--m-sans); color: var(--m-ink); }
+:root[data-ui="iron"] .mf-book .mf-home small { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-book .mf-home a, :root[data-ui="iron"] .mf-book .mf-home button, :root[data-ui="iron"] .mf-book .mf-drop-use :is(a, button) { color: var(--m-ink); text-decoration-color: var(--m-bronze-1); }
+:root[data-ui="iron"] .mf-book .mf-facts { column-gap: calc(8 * var(--m-ap)); row-gap: 0; }
+:root[data-ui="iron"] .mf-book .mf-fact dt { font: 500 var(--mt-row) / 1.45 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-book .mf-fact dd { font: 700 var(--mt-row) / 1.45 var(--m-sans); color: var(--m-ink); }
+:root[data-ui="iron"] .mf-book .mf-drop { grid-template-columns: calc(20 * var(--m-ap)) minmax(0, 1fr) auto; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .mf-book .mf-drop .hw-ico { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background: none; box-shadow: none;
+  border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/socket.png') 4 fill / calc(2 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .mf-book .mf-drop .hw-ico .hh-icon { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .mf-book .mf-drop-name { font: 700 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-ink); }
+:root[data-ui="iron"] .mf-book .mf-drop-band { font: 500 var(--mt-meta) / 1.2 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-book .mf-drop[data-band="uncommon"] .mf-drop-name { color: var(--m-leaf-3); }
+:root[data-ui="iron"] .mf-book .mf-drop[data-band="rare"] .mf-drop-name { color: var(--m-water-1); }
+:root[data-ui="iron"] .mf-book .mf-drop[data-band="trophy"] .mf-drop-name { color: var(--m-bronze-1); }
+:root[data-ui="iron"] .mf-book .mf-odds { font: 700 var(--mt-row) / 1 var(--m-sans); color: var(--m-ink); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .mf-book .mf-drop-use { margin: 0; font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .mf-book .mf-note { color: var(--m-ink-2); }
+:root[data-ui="iron"] .hs-win[data-hs-win="monster"] .hs-win-body { display: flex; flex-direction: column; overflow: hidden; }
 
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */

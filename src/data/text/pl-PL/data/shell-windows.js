@@ -31,7 +31,7 @@ export const SHELL_WINDOWS = {
   Inspect: 'Obejrzyj',
   Settings: 'Ustawienia',
   'Share plan': 'Udostępnij plan',
-  'Monster facts': 'Dane o potworach',
+  'Bestiary': 'Bestiariusz',
   'Report player': 'Zgłoś gracza',
   'Your account': 'Twoje konto',
 };

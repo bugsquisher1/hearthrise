@@ -48,7 +48,7 @@
 //         docked window starts under the hunt bar and ends above the action bar; a phone's sheet is full height and the bar steps beside
 //         it, its fight panel back as the sheet closes), and the window opened ends above the action bar wherever its column crosses it
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
-//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
+//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens the Bestiary as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
 //
@@ -700,7 +700,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const pg = await page.evaluate(() => ({ page: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .is-page[data-hs-win="monster"]'), second: !!document.querySelector('.hs-win[data-hs-win="monster"]'),
             own: document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body:not(.is-page)').getClientRects().length > 0, name: document.querySelector('.hs-win[data-hs-win="hunts"] .hs-win-name').textContent }));
-          if (!pg.page || pg.second || pg.own || pg.name !== 'Monster facts' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
+          if (!pg.page || pg.second || pg.own || pg.name !== 'Bestiary' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
           if (shots) await shot(page, 'header-1440-monster-page');
           /* a link out of the page opens its window, whose Back names Hunts and goes there */
           const out = await page.evaluate(() => { const l = Array.from(document.querySelectorAll('[data-hs-win="monster"] [data-hs-goto]')).find((a) => !/^(hunts|monster)\|/.test(a.getAttribute('data-hs-goto')) && a.getClientRects().length);

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>R-heroes</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="R-inventory-kit.css">
+<style>
+/* THE MUSTER BOARD. The Heroes window is the company's board in the Hearth: it is laid out by PLACE, not by hero. Each place your
+   heroes stand in gets a painted window onto it (the ground, the kitchen, the town gate), and the heroes there are pinned under it.
+   A party is one brass-railed plate, so who hunts with whom reads before any word does. One glance answers "where is everyone, and
+   who needs me". */
+.world.barrows{background-image:url(img/r-hunt-bg-barrows.png);background-size:1920px 1080px}
+@media (min-width:2400px){.world.barrows{background-size:3840px 2160px}}
+.win.heroes{left:var(--sh-left);right:calc(2*var(--ap));top:var(--sh-top)}
+.wt .who{margin-left:calc(2*var(--ap))}
+.board{display:flex;gap:calc(6*var(--ap));margin-top:calc(5*var(--ap));align-items:stretch}
+.place2{display:flex;flex-direction:column;min-width:0}
+/* the painted window onto the place: a crop of the place's own art, framed in recessed iron */
+.vista{height:calc(38*var(--ap));background-repeat:no-repeat;image-rendering:pixelated;position:relative;
+  box-shadow:inset 0 0 0 calc(2*var(--ap)) var(--void),inset 0 0 0 calc(3*var(--ap)) var(--iron1)}
+.vista.thicket{background-image:url(img/bg-party.png);background-size:1920px 1080px;background-position:30% 62%}
+.vista.barrows{background-image:url(img/r-hunt-bg-barrows.png);background-size:1920px 1080px;background-position:55% 93%}
+.vista.kitchen{background-image:url(img/bg-hearth.png);background-size:2880px 1800px;background-position:83% 66%}
+.vista.gate{background-image:url(img/bg-gate.png);background-size:2880px 1800px;background-position:17% 21%}
+@media (min-width:2400px){.vista.thicket,.vista.barrows{background-size:3840px 2160px}.vista.kitchen,.vista.gate{background-size:4320px 2700px}}
+/* the place plate under the vista: name, then what the place says about the stay */
+.pplate{display:flex;align-items:center;gap:calc(4*var(--ap));padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap));
+  background:var(--iron2);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--void),inset 0 var(--ap) 0 var(--steel1)}
+.pplate .pn{font:700 var(--t-section)/1.1 var(--sc);letter-spacing:.05em;color:var(--bone1);white-space:nowrap}
+.pplate .pl{font:500 var(--t-meta)/1.2 var(--sans);color:var(--stone4);margin-left:auto;white-space:nowrap}
+.pplate .pl b{color:var(--bone1)}
+/* the status tag nailed to the plate: hunt, work, town */
+.tag2{display:inline-flex;align-items:center;gap:calc(2*var(--ap));padding:calc(1*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap));
+  font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--bone1);background:var(--iron0);box-shadow:inset 0 0 0 var(--ap) var(--void)}
+.tag2::before{content:"";width:calc(4*var(--ap));height:calc(4*var(--ap))}
+.tag2.hunt::before{background:var(--leaf5)} .tag2.work::before{background:var(--torch0)} .tag2.town::before{background:var(--stone4)}
+/* the pins: heroes standing at the place */
+.pins{display:flex;gap:calc(4*var(--ap));padding:calc(4*var(--ap)) calc(4*var(--ap)) calc(5*var(--ap));flex:1;align-items:stretch}
+/* the party rail: a brass bar lashing the party's pins together */
+.place2.party .pins{position:relative;padding-top:calc(13*var(--ap))}
+.rail{position:absolute;left:calc(10*var(--ap));right:calc(10*var(--ap));top:calc(5*var(--ap));height:calc(2*var(--ap));background:var(--br2);
+  box-shadow:0 var(--ap) 0 var(--br0),0 calc(-1*var(--ap)) 0 var(--br3)}
+.rail::before,.rail::after{content:"";position:absolute;top:0;width:calc(2*var(--ap));height:calc(7*var(--ap));background:var(--br2);box-shadow:var(--ap) 0 0 var(--br0)}
+.rail::before{left:0} .rail::after{right:0}
+.rail span{position:absolute;left:50%;top:calc(-5*var(--ap));transform:translateX(-50%);padding:calc(1*var(--ap)) calc(5*var(--ap)) calc(2*var(--ap));
+  background:var(--iron0);box-shadow:inset 0 0 0 var(--ap) var(--br1);font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--br3);white-space:nowrap}
+.pin{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(3*var(--ap));padding:calc(4*var(--ap)) calc(5*var(--ap)) calc(5*var(--ap));position:relative}
+.pin.view{box-shadow:inset 0 0 0 calc(2*var(--ap)) var(--br2)}
+.pin .top{display:flex;gap:calc(4*var(--ap));align-items:flex-end}
+.pin .fig{width:calc(56*var(--ap));height:calc(56*var(--ap));flex:none;background-repeat:no-repeat;background-size:calc(128*var(--ap)) calc(128*var(--ap));
+  image-rendering:pixelated;background-color:var(--iron0);box-shadow:inset 0 0 0 var(--ap) var(--void),inset 0 0 0 calc(2*var(--ap)) var(--iron1)}
+.fig.aldric,.fig.brannoc{background-position:calc(-36*var(--ap)) calc(-24*var(--ap))}
+.fig.maela{background-position:calc(-34*var(--ap)) calc(-32*var(--ap))} .fig.tamsin{background-position:calc(-32*var(--ap)) calc(-32*var(--ap))}
+.pin .fig.off{opacity:.45}
+.pin .who2{min-width:0;display:flex;flex-direction:column;gap:calc(1*var(--ap));padding-bottom:calc(1*var(--ap))}
+.pin .nm{font:700 var(--t-headline)/1.05 var(--sans);color:var(--bone1)}
+.pin .lv{font:700 var(--t-label)/1.1 var(--lab);letter-spacing:.01em;color:var(--br3)}
+.pin .role{font:500 var(--t-meta)/1.2 var(--sans);color:var(--stone4)}
+.pin .doing{font:600 var(--t-row)/1.25 var(--sans);color:var(--bone1)}
+.pin .doing.warn{color:var(--torch0)}
+.gauge{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:calc(3*var(--ap));row-gap:calc(1*var(--ap))}
+.gauge .gl{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4)}
+.gauge .m-bar{height:calc(4*var(--ap))}
+.facts{display:flex;flex-direction:column;gap:calc(1*var(--ap));font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4)}
+.facts b{color:var(--bone1);font-weight:700}
+.facts .warn{color:var(--torch0);font-weight:700}
+.facts .ok{color:var(--leaf5);font-weight:700}
+.acts{display:flex;gap:calc(3*var(--ap));margin-top:auto;padding-top:calc(2*var(--ap));flex-wrap:wrap}
+.acts .m-btn{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap))}
+.acts .onscr{font:700 var(--t-action)/1 var(--lab);letter-spacing:.01em;color:var(--br3);padding:calc(3*var(--ap)) calc(2*var(--ap))}
+.pin .badge2{position:absolute;right:calc(4*var(--ap));top:calc(4*var(--ap));min-width:calc(10*var(--ap));height:calc(10*var(--ap));display:grid;place-items:center;
+  font:700 var(--t-label)/1 var(--sans);color:var(--bone1);background:var(--blood1);box-shadow:inset 0 0 0 var(--ap) var(--blood0)}
+/* below the board: parties and the viewed hero's alerts */
+.lower{display:flex;gap:calc(9*var(--ap));margin-top:calc(7*var(--ap));min-height:0}
+.lower .pt{width:calc(230*var(--ap));flex:none}
+.lower .al{flex:1;min-width:0}
+.lower p{margin:0 0 calc(2*var(--ap));font:500 var(--t-body)/1.35 var(--sans);color:var(--bone1)}
+.lower p.sub{font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(3*var(--ap)) calc(6*var(--ap))}
+.ck{display:flex;align-items:center;gap:calc(3*var(--ap));font:500 var(--t-meta)/1.15 var(--sans);color:var(--bone1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck i{width:calc(7*var(--ap));height:calc(7*var(--ap));flex:none;background:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--iron2)}
+.ck.on i{background:var(--br3);box-shadow:inset 0 0 0 var(--ap) var(--br1),inset 0 0 0 calc(2*var(--ap)) var(--void)}
+.ck.off{color:var(--stone4)}
+.strip .head .t-label:first-child:nth-last-child(3){display:none}
+.annot2{font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);margin-top:calc(4*var(--ap))}
+@media (min-width:2400px){ .vista{height:calc(30*var(--ap))}  .lower .pt{width:calc(200*var(--ap))} .checks{grid-template-columns:repeat(3,minmax(0,1fr))} }
+</style></head>
+<body>
+<div class="world town" id="world"></div>
+<div id="hud"></div>
+<script src="R-inventory-kit.js"></script>
+<script src="shell.js" data-plate="none" data-chat="early"></script>
+<script>
+const FIG = { aldric: 'img/hero-berserker.png', brannoc: 'img/hero-knight.png', maela: 'img/hero-druid.png', tamsin: 'img/hero-ranger.png' };
+const ROLE = { aldric: 'Melee, two axes', brannoc: 'Tank, sword and shield', maela: 'Healer, staff', tamsin: 'Ranged, bow' };
+/* h: id, lv, hp [now,max], mp, st (stamina "h m" left, share of the day), doing, bag, ready, party, alerts, view, off, work */
+const H = (o) => Object.assign({ name: o.id[0].toUpperCase() + o.id.slice(1) }, o);
+const STATES = {
+  early: {
+    head: 'Two heroes are hunting, Maela is cooking and Tamsin is ready to hunt.', primary: 'Show Tamsin', gold: 18240, world: 'town',
+    place: ['Havora', '<span>The Hearth</span>'], view: 'maela', inviteAll: true,
+    places: [
+      { vista: 'thicket', name: 'Meadowbrook Thicket', tag: ['hunt', 'Hunting'], line: 'Depth <b>9</b> of 20', party: 'Party of 2, Aldric leads', heroes: [
+        H({ id: 'aldric', lv: 6, hp: [188, 256], mp: [150, 150], st: ['6 h 40 m', 0.56], doing: 'Hunting in Meadowbrook Thicket', party: 'Party leader: Meadowbrook Thicket' }),
+        H({ id: 'brannoc', lv: 6, hp: [141, 256], mp: [131, 150], st: ['6 h 40 m', 0.56], doing: 'Hunting in Meadowbrook Thicket', party: 'Party: Meadowbrook Thicket', alerts: 1 })] },
+      { vista: 'kitchen', name: 'Havora', tag: ['work', 'Working'], line: 'Work left <b>5 h 10 m</b>', heroes: [
+        H({ id: 'maela', lv: 6, hp: [200, 200], mp: [202, 202], st: ['12 h', 1], doing: 'Working: Cooked Shrimp', bag: 4866, ready: true, party: 'No party', view: true })] },
+      { vista: 'gate', name: 'Havora', tag: ['town', 'In town'], line: 'Idle', heroes: [
+        H({ id: 'tamsin', lv: 6, hp: [200, 200], mp: [202, 202], st: ['12 h', 1], doing: 'In Havora', bag: 1312, ready: true, party: 'No party', invite: true })] }],
+    partyLine: '2 of your 4 heroes are in a party.'
+  },
+  advanced: {
+    head: 'Tamsin is short on ammo. The other three hunt the Muster Barrows.', primary: 'Show Tamsin', gold: 4826310, world: 'barrows',
+    place: ['The Muster Barrows', '<span>Depth 17 of 20</span>'], view: 'maela',
+    places: [
+      { vista: 'barrows', name: 'The Muster Barrows', tag: ['hunt', 'Hunting'], line: 'Depth <b>17</b> of 20', party: 'Party of 3, Aldric leads', heroes: [
+        H({ id: 'aldric', lv: 61, hp: [702, 960], mp: [700, 700], st: ['3 h 05 m', 0.26], doing: 'Hunting in The Muster Barrows', party: 'Party leader: The Muster Barrows' }),
+        H({ id: 'brannoc', lv: 60, hp: [388, 947], mp: [612, 690], st: ['3 h 05 m', 0.26], doing: 'Hunting in The Muster Barrows', party: 'Party: The Muster Barrows' }),
+        H({ id: 'maela', lv: 60, hp: [740, 740], mp: [511, 931], st: ['3 h 05 m', 0.26], doing: 'Hunting in The Muster Barrows', party: 'Party: The Muster Barrows', view: true })] },
+      { vista: 'gate', name: 'Havora', tag: ['town', 'In town'], line: 'Back <b>40 m</b> ago', heroes: [
+        H({ id: 'tamsin', lv: 60, hp: [740, 740], mp: [690, 690], st: ['8 h 20 m', 0.69], doing: 'In Havora', bag: 61480, short: 'no ammo, bag nearly full', party: 'No party', alerts: 3, invite: true, warn: true })] }],
+    partyLine: '3 of your 4 heroes are in a party.'
+  },
+  unopened: {
+    head: 'Tamsin is not open on this screen. Play her too and she joins the board.', primary: 'Play Tamsin', gold: 18240, world: 'town',
+    place: ['Havora', '<span>The Hearth</span>'], view: 'maela',
+    places: [
+      { vista: 'thicket', name: 'Meadowbrook Thicket', tag: ['hunt', 'Hunting'], line: 'Depth <b>9</b> of 20', party: 'Party of 2, Aldric leads', heroes: [
+        H({ id: 'aldric', lv: 6, hp: [188, 256], mp: [150, 150], st: ['6 h 40 m', 0.56], doing: 'Hunting in Meadowbrook Thicket', party: 'Party leader: Meadowbrook Thicket' }),
+        H({ id: 'brannoc', lv: 6, hp: [141, 256], mp: [131, 150], st: ['6 h 40 m', 0.56], doing: 'Hunting in Meadowbrook Thicket', party: 'Party: Meadowbrook Thicket', alerts: 1 })] },
+      { vista: 'kitchen', name: 'Havora', tag: ['work', 'Working'], line: 'Work left <b>5 h 10 m</b>', heroes: [
+        H({ id: 'maela', lv: 6, hp: [200, 200], mp: [202, 202], st: ['12 h', 1], doing: 'Working: Cooked Shrimp', bag: 4866, ready: true, party: 'No party', view: true })] },
+      { vista: 'gate', name: 'Not open', tag: ['town', 'Last seen'], line: 'Havora', heroes: [
+        H({ id: 'tamsin', lv: 6, off: true, doing: 'Level 6, in Havora' })] }],
+    partyLine: '2 of your 4 heroes are in a party.'
+  }
+};
+const st = STATES[STATE] || STATES.early;
+document.getElementById('world').className = 'world ' + st.world;
+const hud = document.getElementById('hud');
+const all = st.places.flatMap((p) => p.heroes);
+const order = ['aldric', 'brannoc', 'maela', 'tamsin'];
+hud.insertAdjacentHTML('beforeend', stripHtml(order.map((id) => all.find((h) => h.id === id)).map((h) => h.off
+  ? { id: h.id, name: h.name, lv: h.lv, off: true, doing: 'In Havora' }
+  : { id: h.id, name: h.name, lv: h.lv, hp: h.hp[0], hpMax: h.hp[1], mp: h.mp[0], mpMax: h.mp[1], doing: h.doing, view: h.view, badge: h.alerts, warn: h.warn }), { inviteAll: st.inviteAll }));
+hud.insertAdjacentHTML('beforeend', placeHtml(st.place[0], st.place[1]));
+hud.insertAdjacentHTML('beforeend', menuHtml('', st.gold));
+
+const bar = (k, v, max, label) => '<span class="gl">' + label + '</span><div class="m-bar"><i class="' + k + '" style="width:' + Math.round(100 * v / max) + '%"></i><span class="t">' + (k === 'st' ? '' : n(v) + ' / ' + n(max)) + '</span></div>';
+function pin(h) {
+  if (h.off) return '<div class="pin m-iron-well"><div class="top"><div class="fig off ' + h.id + '" style="background-image:url(' + FIG[h.id] + ')"></div><div class="who2">'
+    + '<span class="nm">' + h.name + '</span><span class="lv">Level ' + h.lv + '</span><span class="role">' + ROLE[h.id] + '</span></div></div>'
+    + '<div class="facts"><span>Not open on this screen. Her hunts still run on the server.</span><span>You can play 4 heroes at a time. 3 are open.</span></div>'
+    + '<div class="acts"><span class="m-btn">Play</span></div></div>';
+  const stLine = '<span class="gl">Stamina</span><div class="m-bar"><i class="st" style="width:' + Math.round(100 * h.st[1]) + '%"></i><span class="t">' + h.st[0] + '</span></div>';
+  const facts = [];
+  if (h.bag != null) facts.push('<span>Bag worth <b>' + n(h.bag) + '</b> gold</span>');
+  if (h.ready) facts.push('<span class="ok">Ready to hunt</span>');
+  if (h.short) facts.push('<span class="warn">Short: ' + h.short + '</span>');
+  facts.push('<span>' + h.party + '</span>');
+  return '<div class="pin m-iron-well' + (h.view ? ' view' : '') + '">' + (h.alerts ? '<span class="badge2">' + h.alerts + '</span>' : '')
+    + '<div class="top"><div class="fig ' + h.id + '" style="background-image:url(' + FIG[h.id] + ')"></div><div class="who2">'
+    + '<span class="nm">' + h.name + '</span><span class="lv">Level ' + h.lv + '</span><span class="role">' + ROLE[h.id] + '</span></div></div>'
+    + '<div class="doing' + (h.warn ? ' warn' : '') + '">' + h.doing + '</div>'
+    + '<div class="gauge">' + bar('hp', h.hp[0], h.hp[1], 'Health') + bar('mp', h.mp[0], h.mp[1], 'Mana') + stLine + '</div>'
+    + '<div class="facts">' + facts.join('') + '</div>'
+    + '<div class="acts">' + (h.view ? '<span class="onscr">On screen</span>' : '<span class="m-btn">Show</span>')
+    + (h.invite ? '<span class="m-btn">Invite</span>' : '') + '<span class="m-btn">Rename</span></div></div>';
+}
+const board = '<div class="board">' + st.places.map((p) => '<div class="place2 m-charcoal' + (p.party ? ' party' : '') + '" style="flex:' + p.heroes.length + ' 1 0">'
+  + '<div class="vista ' + p.vista + '"></div>'
+  + '<div class="pplate"><span class="pn">' + p.name + '</span><span class="tag2 ' + p.tag[0] + '">' + p.tag[1] + '</span><span class="pl">' + p.line + '</span></div>'
+  + '<div class="pins">' + (p.party ? '<div class="rail"><span>' + p.party + '</span></div>' : '') + p.heroes.map(pin).join('') + '</div></div>').join('') + '</div>';
+const KINDS = ['Rare drops', 'Deaths', 'Low supplies', 'Hunt ended', 'Training ended', 'While away', 'Party invites', 'Party news', 'Party warnings',
+  'Heroes hunting apart', 'Tamsin pays for a task', 'Party tally offers', 'Weighhouse sales', 'Private messages', 'Friend requests'];
+const OFF = ['Party tally offers', 'Weighhouse sales', 'Training ended'];
+const lower = '<div class="lower"><div class="pt"><div class="sec t-section">Parties</div><p>' + st.partyLine + '</p>'
+  + '<p class="sub">To invite someone, right-click a player or a hero\'s tab.</p></div>'
+  + '<div class="al"><div class="sec t-section">Alerts from Maela<span class="aside">Only on this computer</span></div><div class="checks">'
+  + KINDS.map((k) => '<span class="ck ' + (OFF.includes(k) ? 'off' : 'on') + '"><i></i>' + k + '</span>').join('') + '</div></div></div>';
+hud.insertAdjacentHTML('beforeend', '<div class="win heroes m-window m-steel-frame"><div class="in">'
+  + '<div class="wt"><span class="t-title">Heroes</span><span class="who">' + (STATE === 'unopened' ? '3 of 4 open' : '4 of 4 open') + '</span><span class="sp"></span><span class="esc"><span class="q">?</span><span class="m-key">O</span><span class="m-key">Esc</span></span></div><div class="rule"></div>'
+  + '<div class="hl"><span class="t-headline">' + st.head + '</span><span class="m-btn primary">' + st.primary + '</span></div><div class="rule"></div>'
+  + board + lower + '</div></div>');
+</script>
+</body></html>

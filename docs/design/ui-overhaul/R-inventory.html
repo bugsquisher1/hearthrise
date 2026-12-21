@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>R-inventory</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="R-inventory-kit.css">
+<style>
+/* THE KIT BENCH. The inventory is the hero's kit laid out on the armory bench: the hero on a stand with every worn piece hung
+   head to foot, and the satchel tipped out into an iron tray beside it, each pocket marked with what the loot plan will do. */
+.win.inv{left:var(--sh-left);right:calc(2*var(--ap));top:var(--sh-top);bottom:calc(2*var(--ap))}
+.body{flex:1;display:flex;gap:calc(8*var(--ap));min-height:0}
+/* the stand */
+.standcol{width:calc(232*var(--ap));display:flex;flex-direction:column;gap:calc(5*var(--ap));flex:none}
+.stand{position:relative;height:calc(284*var(--ap));padding:calc(4*var(--ap));flex:none}
+.stand.compact{height:auto;padding:calc(6*var(--ap))}
+.cgrid{display:grid;grid-template-columns:repeat(5,calc(40*var(--ap)));gap:calc(3*var(--ap));justify-content:space-between}
+.stand.compact .fig,.stand.compact .dais,.stand.compact .plate{display:none}
+.stand.compact .col{flex-direction:row;left:calc(10*var(--ap));right:auto}
+.stand.compact .col.r{top:calc(56*var(--ap))}
+.stand.compact .ammo{left:auto;right:calc(10*var(--ap));top:calc(10*var(--ap));bottom:auto;margin:0}
+.stand .wall{position:absolute;inset:calc(4*var(--ap));background:url(img/inv-wall.png) 0 0/calc(16*var(--ap)) calc(16*var(--ap)) repeat;opacity:1}
+.stand .wall::after{content:"";position:absolute;inset:0;background:var(--void);opacity:.55}
+.stand .fig{position:absolute;left:50%;top:calc(30*var(--ap));width:calc(192*var(--ap));height:calc(192*var(--ap));margin-left:calc(-96*var(--ap));
+  background:no-repeat 0 0/100% 100%;image-rendering:pixelated;z-index:1}
+.stand .dais{position:absolute;left:50%;top:calc(188*var(--ap));width:calc(96*var(--ap));height:calc(28*var(--ap));margin-left:calc(-48*var(--ap));
+  background:url(img/inv-dais.png) 0 0/100% 100%;z-index:0}
+.stand .col{position:absolute;top:calc(10*var(--ap));display:flex;flex-direction:column;gap:calc(4*var(--ap));z-index:2}
+.stand .col.l{left:calc(10*var(--ap))} .stand .col.r{right:calc(10*var(--ap))}
+.stand .ammo{position:absolute;left:50%;bottom:calc(14*var(--ap));margin-left:calc(-20*var(--ap));z-index:2}
+.stand .plate{position:absolute;left:calc(58*var(--ap));right:calc(58*var(--ap));top:calc(10*var(--ap));text-align:center;z-index:2}
+.stand .plate .t-title{font-size:var(--t-headline)}
+.stand .plate .t-meta{display:block}
+.m-socket.ghost>img{opacity:.35}
+.m-socket .lk{position:absolute;right:calc(-1*var(--ap));top:calc(-1*var(--ap));width:calc(8*var(--ap));height:calc(8*var(--ap))}
+.m-socket .nw{position:absolute;left:calc(0*var(--ap));top:calc(0*var(--ap));width:calc(5*var(--ap));height:calc(5*var(--ap))}
+.m-socket .pl{position:absolute;left:calc(-1*var(--ap));bottom:calc(-1*var(--ap));width:calc(8*var(--ap));height:calc(8*var(--ap))}
+.m-socket .pl.ig{width:calc(9*var(--ap));height:calc(9*var(--ap))}
+.m-socket .tr{position:absolute;right:calc(-1*var(--ap));top:calc(-1*var(--ap));width:calc(7*var(--ap));height:calc(7*var(--ap))}
+.m-socket .bk{position:absolute;left:calc(1*var(--ap));top:calc(0*var(--ap));font:700 var(--t-label)/1 var(--sans);color:var(--stone4);
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.m-socket .need{position:absolute;left:calc(-1*var(--ap));top:calc(-2*var(--ap));font:700 var(--t-label)/1 var(--sans);color:var(--torch0);
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.m-socket.dim>img{opacity:.5}
+.m-socket.empty{border-image-source:url(img/m-socket.png)}
+/* what the hero wears, under the stand */
+.wears{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.wears .kv{grid-template-columns:auto 1fr auto 1fr}
+.wears .kv b{text-align:left}
+.kv{display:grid;grid-template-columns:1fr auto;column-gap:calc(6*var(--ap));row-gap:calc(1*var(--ap))}
+.kv span{font:500 var(--t-row)/1.35 var(--sans);color:var(--bone0)}
+.kv b{font:700 var(--t-row)/1.35 var(--sans);color:var(--bone1);text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.kv .s{color:var(--stone4)}
+.adv{display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.adv .row{display:flex;gap:calc(4*var(--ap));align-items:center}
+.adv .row img{width:32px;height:32px}
+.adv .row .t{flex:1;min-width:0}
+.adv .row .t b{display:block;font:700 var(--t-row)/1.2 var(--sans);color:var(--bone1)}
+.adv .row .t span{font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4)}
+.adv .row .r{font:700 var(--t-row)/1 var(--sans);color:var(--bone1);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+/* the tray */
+.tray{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:calc(4*var(--ap));overflow:hidden}
+.bar1{display:flex;align-items:flex-end;gap:calc(6*var(--ap))}
+.bar1 .tabs{flex:1}
+.find{display:flex;gap:calc(4*var(--ap));align-items:center}
+.find .m-input{width:calc(132*var(--ap))}
+.kinds{display:flex;gap:calc(1*var(--ap));flex-wrap:nowrap;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.count{display:flex;align-items:baseline;gap:calc(6*var(--ap))}
+.count .sp{flex:1}
+.count .t-row b{font-variant-numeric:lining-nums tabular-nums}
+.gridwrap{display:flex;gap:calc(4*var(--ap));align-items:stretch;flex:1;min-height:0}
+.pockets{flex:1;min-width:0;overflow:hidden;padding:calc(4*var(--ap));display:grid;grid-template-columns:repeat(auto-fill,calc(40*var(--ap)));grid-auto-rows:calc(40*var(--ap));justify-content:space-between;gap:calc(3*var(--ap)) calc(4*var(--ap));align-content:start}
+.rail{width:calc(6*var(--ap));position:relative;border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-bar-track.png) 3 fill / calc(2*var(--ap)) stretch}
+.rail i{position:absolute;left:0;right:0;background:var(--iron2);box-shadow:inset var(--ap) var(--ap) 0 var(--iron3),inset calc(-1*var(--ap)) calc(-1*var(--ap)) 0 var(--iron0)}
+.legend{display:flex;gap:calc(8*var(--ap));align-items:center;flex-wrap:wrap}
+.legend span{display:flex;gap:calc(2*var(--ap));align-items:center;font:500 var(--t-meta)/1 var(--sans);color:var(--stone4)}
+.legend img{width:calc(8*var(--ap));height:calc(8*var(--ap))}
+/* the tag: the fixed details panel for the picked stack */
+.tag{padding:calc(4*var(--ap)) calc(6*var(--ap));display:flex;gap:calc(6*var(--ap));flex:none;min-height:0;height:calc(var(--tagh,92)*var(--ap));overflow:hidden}
+.t-label{white-space:nowrap}
+.tag .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.tag .nm{display:flex;align-items:baseline;gap:calc(4*var(--ap));flex-wrap:wrap}
+.tag .nm .t-headline{font-weight:700}
+.tag .req{font:700 var(--t-row)/1.3 var(--sans);color:var(--bone0)}
+.tag .req.no{color:var(--torch0)}
+.tag .trait{display:flex;gap:calc(3*var(--ap));align-items:baseline}
+.tag .trait img{width:calc(7*var(--ap));height:calc(7*var(--ap));align-self:center}
+.tag .acts{display:grid;grid-template-columns:1fr 1fr;gap:calc(3*var(--ap));align-content:start;flex:none}
+.tag .acts .m-btn{justify-content:center}
+.tag .low{display:flex;gap:calc(6*var(--ap));align-items:center;margin-top:calc(3*var(--ap))}
+.plan{display:flex;gap:calc(4*var(--ap));align-items:center;flex-wrap:nowrap}
+.plan .t-label{min-width:0}
+.foot{display:flex;gap:calc(4*var(--ap));align-items:center;padding-top:calc(4*var(--ap));box-shadow:inset 0 calc(1*var(--ap)) 0 var(--raised)}
+.foot .sp{flex:1}
+.foot .group{display:flex;flex-direction:column;align-items:flex-end;gap:calc(1*var(--ap))}
+/* the This hunt list */
+.loot{display:flex;flex-direction:column;padding:calc(3*var(--ap)) calc(5*var(--ap));flex:1;min-height:0;overflow:hidden}
+.lrow{display:grid;grid-template-columns:calc(40*var(--ap)) 1fr auto auto;gap:calc(6*var(--ap));align-items:center;padding:calc(2*var(--ap)) 0}
+.lrow+.lrow{box-shadow:0 calc(-1*var(--ap)) 0 var(--raised)}
+.lrow .t b{display:block;font:700 var(--t-row)/1.25 var(--sans);color:var(--bone1)}
+.lrow .t span{font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4)}
+.lrow .w{font:700 var(--t-row)/1 var(--sans);color:var(--bone0);font-variant-numeric:lining-nums tabular-nums;text-align:right;min-width:calc(44*var(--ap))}
+/* popovers */
+.pop{position:absolute;z-index:8;padding:calc(5*var(--ap)) calc(7*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.pop .btns{display:flex;gap:calc(4*var(--ap));justify-content:flex-end}
+.hover{width:calc(150*var(--ap))}
+/* storage (beside pair) */
+.win.store{left:var(--sh-left);top:var(--sh-top);bottom:calc(2*var(--ap));width:calc(430*var(--ap))}
+.win.inv.beside{left:calc(var(--sh-left) + 434*var(--ap))}
+.receipt{display:grid;grid-template-columns:calc(20*var(--ap)) 1fr auto;column-gap:calc(4*var(--ap));row-gap:calc(1*var(--ap));align-items:center}
+.receipt img{width:32px;height:32px}
+.receipt b{font:700 var(--t-row)/1.3 var(--sans);color:var(--bone0);text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.receipt span{font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0)}
+.receipt .tot{font-weight:700;color:var(--bone1)}
+</style></head>
+<body>
+<div class="world town" id="world"></div>
+<div id="hud"></div>
+<script src="R-inventory-kit.js"></script>
+<script src="shell.js" data-plate="town" data-chat="early"></script>
+<script>
+/* ------------------------------------------------------------------ item catalogue (src/data/items.js values; kinds from bag-model.js kindOf) */
+const C = {
+  apprentice_staff:['Apprentice Staff','gear',80], apprentice_helmet:['Apprentice Hat','gear',50], apprentice_body:['Apprentice Robe Top','gear',125],
+  apprentice_pants:['Apprentice Robe Bottom','gear',90], apprentice_boots:['Apprentice Slippers','gear',35], apprentice_gloves:['Apprentice Gloves','gear',30],
+  apprentice_belt:['Apprentice Sash','gear',35], traveler_cape:['Traveler Cape','gear',150], hunter_necklace:['Hunter Necklace','gear',180],
+  graypelt_cloak:['Graypelt Cloak','gear',150], leather_boots:['Leather Boots','gear',35], bronze_helm:['Bronze Helm','gear',70], leather_helmet:['Leather Hood','gear',50],
+  leather_belt:['Leather Belt','gear',35], bronze_gauntlets:['Bronze Gauntlets','gear',40], klappas_club:["Klappa's Klub",'gear',100], bronze_platelegs:['Bronze Platelegs','gear',130],
+  leather_pants:['Leather Chaps','gear',90], bronze_platebody:['Bronze Platebody','gear',180], leather_body:['Leather Body','gear',125], bronze_boots:['Bronze Boots','gear',50],
+  cooked_trout:['Cooked Trout','food',5], turnip_juice:['Turnip Juice','drink',4], chalked_water_rune:['Chalked Water Rune','ammo',0],
+  raw_wolf_meat:['Raw Wolf Meat','junk',5], grayjaw_whisker:['Grayjaw Whisker','junk',30],
+  bones:['Bones','material',1], gray_dewclaw:['Gray Dewclaw','material',16], wolf_pelt:['Wolf Pelt','material',35], briar_burr:['Briar Burr','material',20],
+  dire_hackle:['Dire Gray Neck Fur','material',26], whelp_milk_tooth:['Pup Milk Tooth','material',10], den_knot:['Den Knot','rare',90], alpha_fang:['Alpha Fang','rare',450],
+  rune_blank:['Blank Rune','material',2], normal_log:['Normal Log','material',2], copper_ore:['Copper Ore','material',3],
+  iron_helm:['Iron Helm','gear',150], iron_platebody:['Iron Platebody','gear',400], iron_sword:['Iron Sword','gear',200], iron_platelegs:['Iron Platelegs','gear',285],
+  iron_boots:['Iron Boots','gear',105], iron_gauntlets:['Iron Gauntlets','gear',90], bronze_sword:['Bronze Sword','gear',50], bronze_rimmed_shield:['Bronze-Rimmed Shield','gear',70],
+  maple_staff:['Maple Staff','gear',1500], warlock_helmet:['Warlock Hat','gear',1260], warlock_body:['Warlock Robe Top','gear',3150], warlock_pants:['Warlock Robe Bottom','gear',2310],
+  warlock_boots:['Warlock Slippers','gear',840], warlock_gloves:['Warlock Gloves','gear',735], warlock_belt:['Warlock Sash','gear',840], barrowking_mantle:["Barrow-King's Mantle",'gear',1700],
+  ruby_signet:['Ruby Signet','gear',9000], wraithglass_drops:['Wraithglass Drops','gear',1500], spellstone_ring:['Spellstone Ring','gear',26000], maple_wand:['Maple Wand','gear',1350],
+  maple_spellbook:['Maplebound Spellbook','gear',1200], mithril_warhammer:['Mithril Warhammer','gear',1650], snakeskin_gloves:['Snakeskin Bracers','gear',735],
+  mithril_platebody:['Mithril Platebody','gear',4500], mithril_boots:['Mithril Boots','gear',1200], snakeskin_boots:['Snakeskin Boots','gear',840], mithril_helm:['Mithril Helm','gear',1800],
+  cooked_swordfish:['Swordfish Steak','food',13], goldenroot_tea:['Goldenroot Tea','drink',52], carved_water_rune:['Carved Water Rune','ammo',6], carved_earth_rune:['Carved Earth Rune','ammo',6],
+  carved_poison_rune:['Carved Poison Rune','ammo',6], coffin_nail:['Coffin Nail','material',114], bone_chips:['Bone Chips','material',10], grave_dust:['Grave Dust','material',95],
+  urn_shard:['Urn Shard','material',120], big_bones:['Big Bones','material',3], sergeant_spur:["Sergeant's Spur",'material',132], rat_kings_crown:["Rat King's Crown",'rare',4000],
+  bone_key_silver:['Silver Bone Key','other',0], bone_key_bronze:['Bronze Bone Key','other',0], bone_key_gold:['Gold Bone Key','other',0],
+};
+/* pocket: [id, count, {r: ring, plan: deposit|sell|ignore, lock, nw, trait, need, bar, sel, dim}] */
+const P = (id, c, o = {}) => Object.assign({ id, c }, o);
+const pocket = (p) => {
+  if (!p) return '<div class="m-socket empty"></div>';
+  const o = p;
+  return '<div class="m-socket' + (o.r ? ' r-' + o.r : '') + (o.sel ? ' is-sel' : '') + (o.dim ? ' dim' : '') + '"><img src="' + IT(o.id) + '">'
+    + (o.c > 1 ? '<span class="n">' + n(o.c) + '</span>' : '')
+    + (o.plan ? '<img class="pl' + (o.plan === 'ignore' ? ' ig' : '') + '" src="img/r-inventory-mark-' + o.plan + '.png">' : '')
+    + (o.lock ? '<img class="lk" src="img/r-inventory-mark-lock.png">' : '')
+    + (o.trait && !o.lock ? '<img class="tr" src="img/r-inventory-mark-trait.png">' : '')
+    + (o.nw ? '<img class="nw" src="img/r-inventory-mark-new.png">' : '')
+    + (o.bar ? '<span class="bk">' + o.bar + '</span>' : '')
+    + (o.need ? '<span class="need">Lv ' + o.need + '</span>' : '') + '</div>';
+};
+const worn = (id, o = {}) => '<div class="m-socket' + (o.r ? ' r-' + o.r : '') + (o.sel ? ' is-sel' : '') + '"><img src="' + IT(id) + '">'
+  + (o.trait ? '<img class="tr" src="img/r-inventory-mark-trait.png">' : '') + (o.c ? '<span class="n">' + n(o.c) + '</span>' : '') + '</div>';
+const ghost = (slot) => '<div class="m-socket ghost"><img src="img/ghost-' + slot + '.png"></div>';
+
+/* the stand: left column runs head to foot, right column holds what the hands and neck carry */
+function standHtml(h, compact) {
+  const L = ['helmet', 'necklace', 'body', 'belt', 'pants', 'boots'], R = ['earrings', 'cape', 'weapon', 'shield', 'gloves', 'ring'];
+  const s = (slot) => h.eq[slot] ? worn(h.eq[slot][0], h.eq[slot][1] || {}) : ghost(slot);
+  if (compact) return '<div class="stand m-iron-well compact"><div class="cgrid">' + ['helmet', 'necklace', 'earrings', 'cape', 'body', 'weapon', 'shield', 'gloves', 'ring', 'belt', 'pants', 'boots', 'ammo'].map(s).join('') + '</div></div>';
+  return '<div class="stand m-iron-well' + (compact ? ' compact' : '') + '"><div class="wall"></div><div class="dais"></div><div class="fig" style="background-image:url(img/' + h.sprite + ')"></div>'
+    + '<div class="plate"><div class="t-title">' + h.name + '</div><span class="t-meta">' + h.role + ', Level ' + h.lv + '</span></div>'
+    + '<div class="col l">' + L.map(s).join('') + '</div><div class="col r">' + R.map(s).join('') + '</div>'
+    + '<div class="ammo">' + s('ammo') + '</div></div>';
+}
+const KINDS = ['All', 'Gear', 'Food', 'Drinks', 'Ammo &amp; runes', 'Junk', 'Materials', 'Valuables', 'Other'];
+const kindsHtml = (on) => '<div class="kinds">' + KINDS.map((k) => '<span class="chip' + (k === on ? ' on' : '') + '">' + k + '</span>').join('') + '</div>';
+function gridHtml(list, rows, scroll) {
+  const cells = [];
+  for (let i = 0; i < 200; i++) cells.push(pocket(list[i]));
+  return '<div class="gridwrap"><div class="pockets m-iron-well">' + cells.join('') + '</div>'
+    + (scroll ? '<div class="rail"><i style="top:' + scroll[0] + '%;height:' + scroll[1] + '%"></i></div>' : '') + '</div>';
+}
+const LEGEND = '<div class="legend"><span class="t-label">Marks</span><span><img src="img/r-inventory-mark-deposit.png">Deposit</span><span><img src="img/r-inventory-mark-sell.png">Sell</span>'
+  + '<span><img src="img/r-inventory-mark-ignore.png">Don\'t pick up</span><span><img src="img/r-inventory-mark-lock.png">Locked</span><span><img src="img/r-inventory-mark-trait.png">Traits</span>'
+  + '<span><img src="img/r-inventory-mark-new.png">New</span></div>';
+const planSeg = (on) => '<div class="plan"><span class="t-label">Loot plan</span><div class="r-seg">' + ['Keep', 'Deposit', 'Sell'].map((w) => '<span' + (w === on[0] ? ' class="on"' : '') + '>' + w + '</span>').join('')
+  + '</div><span class="t-label">On pickup</span><div class="r-seg">' + ['Pick up', 'Don\'t pick up'].map((w) => '<span' + (w === on[1] ? ' class="on"' : '') + '>' + w + '</span>').join('') + '</div></div>';
+
+/* ------------------------------------------------------------------ heroes */
+const MAELA_EARLY = { name: 'Maela', role: 'Healer', lv: 6, sprite: 'hero-druid.png', eq: {
+  helmet: ['apprentice_helmet'], body: ['apprentice_body'], pants: ['apprentice_pants'], boots: ['apprentice_boots'], gloves: ['apprentice_gloves'], belt: ['apprentice_belt'],
+  cape: ['traveler_cape'], necklace: ['hunter_necklace'], weapon: ['apprentice_staff'], ammo: ['chalked_water_rune', { c: 180 }] } };
+const MAELA_ADV = { name: 'Maela', role: 'Healer', lv: 60, sprite: 'hero-druid.png', eq: {
+  helmet: ['warlock_helmet'], body: ['warlock_body'], pants: ['warlock_pants'], boots: ['warlock_boots', { r: 'rare', trait: 1 }], gloves: ['warlock_gloves'], belt: ['warlock_belt'],
+  cape: ['barrowking_mantle'], necklace: ['hunter_necklace'], earrings: ['wraithglass_drops'], ring: ['ruby_signet', { r: 'legendary' }], weapon: ['maple_staff', { r: 'rare', trait: 1 }],
+  ammo: ['carved_water_rune', { c: 640 }] } };
+const BRANNOC = { name: 'Brannoc', role: 'Melee (shield)', lv: 12, sprite: 'hero-knight.png', eq: {
+  helmet: ['iron_helm', { r: 'uncommon' }], body: ['iron_platebody', { r: 'uncommon' }], pants: ['iron_platelegs', { r: 'uncommon' }], boots: ['iron_boots', { r: 'uncommon' }],
+  gloves: ['iron_gauntlets', { r: 'uncommon' }], belt: ['bronze_belt'], cape: ['graypelt_cloak'], ring: ['copper_ring'], weapon: ['iron_sword', { r: 'uncommon' }], shield: ['bronze_rimmed_shield'] } };
+const STRIP_EARLY = (view, town) => [
+  { id: 'aldric', name: 'Aldric', lv: 6, hp: town ? 256 : 241, hpMax: 256, mp: 150, mpMax: 150, doing: town ? 'In Havora' : 'Hunting Meadowbrook Thicket', view: view === 'aldric' },
+  { id: 'brannoc', name: 'Brannoc', lv: 6, hp: town ? 256 : 198, hpMax: 256, mp: 150, mpMax: 150, doing: town ? 'In Havora' : 'Hunting Meadowbrook Thicket', view: view === 'brannoc' },
+  { id: 'maela', name: 'Maela', lv: 6, hp: 200, hpMax: 200, mp: town ? 202 : 131, mpMax: 202, doing: town ? 'In Havora' : 'Hunting Meadowbrook Thicket', view: view === 'maela' },
+  { id: 'tamsin', name: 'Tamsin', lv: 6, hp: town ? 200 : 186, hpMax: 200, mp: 150, mpMax: 150, doing: town ? 'In Havora' : 'Hunting Meadowbrook Thicket', view: view === 'tamsin' }];
+
+/* ------------------------------------------------------------------ states */
+const S = {};
+/* EARLY: Maela, Level 6, back in Havora from Meadowbrook Thicket with 31 stacks */
+const EARLY_BAG = [
+  P('apprentice_boots', 1, { r: 'rare', trait: 1, nw: 1, sel: 1 }), P('graypelt_cloak', 1, { need: 8, nw: 1 }), P('klappas_club', 1, { r: 'uncommon', nw: 1 }), P('leather_boots', 1), P('bronze_helm', 1),
+  P('leather_helmet', 1), P('leather_belt', 1), P('bronze_gauntlets', 1), P('apprentice_gloves', 1),
+  P('cooked_trout', 46, { bar: 2 }), P('turnip_juice', 38, { bar: 3 }), P('chalked_water_rune', 120, { lock: 1 }),
+  P('raw_wolf_meat', 63, { plan: 'sell' }), P('grayjaw_whisker', 4, { plan: 'sell' }),
+  P('bones', 212, { plan: 'deposit' }), P('wolf_pelt', 41, { plan: 'deposit' }), P('gray_dewclaw', 37, { plan: 'deposit' }), P('briar_burr', 22, { plan: 'deposit' }), P('dire_hackle', 18, { plan: 'deposit' }),
+  P('whelp_milk_tooth', 29), P('rune_blank', 40, { lock: 1 }), P('normal_log', 12),
+  P('den_knot', 3, { lock: 1 }), P('alpha_fang', 1, { lock: 1, nw: 1 }),
+  P('apprentice_belt', 1), P('apprentice_pants', 1), P('leather_pants', 1), P('bronze_platelegs', 1), P('leather_body', 1), P('bronze_boots', 1), P('copper_ore', 8)];
+S.early = {
+  world: 'town', place: ['Havora', '<span>The Hearth</span>'], menu: 'Bag', gold: 18240, strip: STRIP_EARLY('maela', true),
+  hero: MAELA_EARLY, title: 'Inventory', head: 'Maela found a Rare pair of Apprentice Slippers. It is an upgrade.', primary: 'Equip upgrades',
+  tabs: ['Bag', 'This hunt'], tab: 'Bag', kind: 'All', count: [31, 100], worth: '4,866', bag: EARLY_BAG, rows: 5, scroll: [0, 50],
+  wears: [['Role', 'Healer'], ['Armor', 'Light, 6 of 6'], ['Max health', '200'], ['Max mana', '202']],
+  tag: { id: 'apprentice_boots', r: 'rare', name: 'Apprentice Slippers', kind: 'Rare boots, Bronze tier', req: 'Needs Level 1', reqOk: true,
+    lines: ['<span class="t-row">Same stats as the Apprentice Slippers she wears, plus a Trait.</span>',
+      '<div class="trait"><img src="img/r-inventory-mark-trait.png"><span class="t-row"><b>Ledge Footing I.</b> +1.5% damage while no party member is below 90% health.</span></div>',
+      '<span class="t-meta">From Meadowbrook Thicket, Depth 9. The shop pays 18 gold. Rares never sell by plan.</span>'],
+    plan: ['Keep', 'Pick up'], acts: ['Equip', 'Lock', 'Sell now', 'More'] },
+  foot: 'town', hover: true,
+};
+/* ADVANCED: Maela, Level 60, back from The Muster Barrows, 152 of 160 */
+const ADV_BAG = [
+  P('maple_staff', 1, { r: 'rare', trait: 1, nw: 1 }), P('warlock_belt', 1, { r: 'rare', trait: 1, nw: 1, sel: 1 }), P('spellstone_ring', 1, { r: 'unique', lock: 1, need: 68 }), P('maple_wand', 1, { plan: 'sell' }),
+  P('maple_spellbook', 1, { plan: 'sell' }), P('mithril_warhammer', 1, { plan: 'sell' }), P('snakeskin_gloves', 1, { plan: 'sell' }), P('mithril_platebody', 1, { plan: 'sell' }), P('mithril_boots', 1, { plan: 'sell' }), P('snakeskin_boots', 1, { plan: 'sell' }),
+  P('mithril_helm', 1, { plan: 'sell' }), P('warlock_gloves', 1, { r: 'rare', trait: 1, lock: 1 }), P('warlock_pants', 1, { plan: 'sell' }), P('cooked_swordfish', 1840, { bar: 4 }), P('goldenroot_tea', 1260, { bar: 5 }),
+  P('carved_water_rune', 2400, { lock: 1 }), P('carved_earth_rune', 900, { lock: 1 }), P('carved_poison_rune', 640, { lock: 1 }), P('coffin_nail', 486, { plan: 'deposit' }), P('grave_dust', 731, { plan: 'deposit' }),
+  P('urn_shard', 402, { plan: 'deposit' }), P('sergeant_spur', 77, { plan: 'deposit' }), P('bone_chips', 3108, { plan: 'deposit' }), P('big_bones', 2954, { plan: 'deposit' }), P('bones', 9999, { plan: 'deposit' }),
+  P('rat_kings_crown', 1, { r: 'legendary', lock: 1 }), P('alpha_fang', 6, { lock: 1 }), P('den_knot', 41, { plan: 'sell' }), P('raw_wolf_meat', 880, { plan: 'ignore' }), P('grayjaw_whisker', 64, { plan: 'sell' }),
+  P('wolf_pelt', 420, { plan: 'deposit' }), P('gray_dewclaw', 517, { plan: 'deposit' }), P('briar_burr', 390, { plan: 'deposit' }), P('dire_hackle', 288, { plan: 'deposit' }), P('copper_ore', 140),
+  P('normal_log', 96), P('rune_blank', 1200, { lock: 1 }), P('whelp_milk_tooth', 211, { plan: 'sell' }), P('turnip_juice', 300), P('cooked_trout', 220),
+  P('warlock_boots', 1, { plan: 'sell' }), P('warlock_helmet', 1, { plan: 'sell' }), P('snakeskin_gloves', 1, { plan: 'sell' }), P('mithril_boots', 1, { plan: 'sell' }), P('maple_wand', 1, { plan: 'sell' }),
+  P('warlock_body', 1, { plan: 'sell' }), P('mithril_helm', 1, { plan: 'sell' }), P('maple_spellbook', 1, { plan: 'sell' }), P('warlock_pants', 1, { plan: 'sell' }), P('mithril_warhammer', 1, { plan: 'sell' })];
+S.advanced = {
+  world: 'town', place: ['Havora', '<span>The Hearth</span>'], menu: 'Bag', gold: 4826310, strip: [
+    { id: 'aldric', name: 'Aldric', lv: 61, hp: 960, hpMax: 960, mp: 700, mpMax: 700, doing: 'In Havora' },
+    { id: 'brannoc', name: 'Brannoc', lv: 60, hp: 947, hpMax: 947, mp: 690, mpMax: 690, doing: 'In Havora' },
+    { id: 'maela', name: 'Maela', lv: 60, hp: 740, hpMax: 740, mp: 931, mpMax: 931, doing: 'Bag nearly full', warn: 1, view: 1 },
+    { id: 'tamsin', name: 'Tamsin', lv: 60, hp: 740, hpMax: 740, mp: 690, mpMax: 690, doing: 'In Havora' }],
+  hero: MAELA_ADV, title: 'Inventory', head: 'Maela\'s bag is nearly full. Dispatch loot clears 31 stacks by her plan.', primary: 'Dispatch loot',
+  tabs: ['Bag', 'This hunt', 'Key Ring <span class="ct">3</span>'], tab: 'Bag', kind: 'All', count: [152, 160], worth: '611,920', bag: ADV_BAG, rows: 5, scroll: [0, 31],
+  adv: true,
+  tag: { id: 'warlock_belt', r: 'rare', name: 'Warlock Sash', kind: 'Rare belt, Mithril tier', req: 'Needs Level 50', reqOk: true,
+    lines: ['<span class="t-row">Same stats as the Warlock Sash she wears, plus a Trait.</span>',
+      '<div class="trait"><img src="img/r-inventory-mark-trait.png"><span class="t-row"><b>Long Rite II.</b> +2.5% healing while the party is below 80% health.</span></div>',
+      '<span class="t-meta">From The Muster Barrows, Depth 14. Suits Maela. Brannoc and Tamsin were in the hunt.</span>'],
+    plan: ['Keep', 'Pick up'], acts: ['Equip', 'Reroll Trait', 'Carry over', 'Give to Brannoc', 'Sell now', 'Lock'] },
+  foot: 'adv',
+};
+/* FULL: Brannoc, Level 12, 100 of 100, the outgrown pieces selected */
+const FULL_BAG = [
+  P('bronze_platebody', 1, { sel: 1 }), P('leather_body', 1, { sel: 1 }), P('apprentice_body', 1, { sel: 1 }), P('bronze_platelegs', 1, { sel: 1 }), P('leather_pants', 1, { sel: 1 }),
+  P('bronze_helm', 1, { sel: 1 }), P('leather_helmet', 1, { sel: 1 }), P('bronze_gauntlets', 1, { sel: 1 }), P('apprentice_gloves', 1, { sel: 1 }), P('bronze_sword', 1, { lock: 1 }),
+  P('graypelt_cloak', 1, { lock: 1 }), P('cooked_trout', 210, { bar: 3 }), P('turnip_juice', 88, { bar: 4 }), P('raw_wolf_meat', 341), P('grayjaw_whisker', 22),
+  P('bones', 1406), P('wolf_pelt', 266), P('gray_dewclaw', 230), P('briar_burr', 141), P('dire_hackle', 133),
+  P('whelp_milk_tooth', 188), P('den_knot', 14), P('alpha_fang', 2, { lock: 1 }), P('normal_log', 60), P('copper_ore', 74),
+  P('rune_blank', 300), P('bronze_boots', 1), P('leather_belt', 1), P('apprentice_belt', 1), P('apprentice_pants', 1),
+  P('apprentice_boots', 1), P('leather_boots', 1), P('klappas_club', 1, { r: 'uncommon' }), P('apprentice_helmet', 1), P('bronze_rimmed_shield', 1),
+  P('cooked_trout', 1), P('bones', 1), P('wolf_pelt', 1), P('raw_wolf_meat', 1), P('briar_burr', 1),
+  P('gray_dewclaw', 1), P('dire_hackle', 1), P('whelp_milk_tooth', 1), P('copper_ore', 1), P('normal_log', 1),
+  P('rune_blank', 1), P('den_knot', 1), P('grayjaw_whisker', 1), P('turnip_juice', 1), P('bones', 1)];
+S.full = {
+  world: 'town', place: ['Havora', '<span>The Hearth</span>'], menu: 'Bag', gold: 41580, strip: [
+    { id: 'aldric', name: 'Aldric', lv: 12, hp: 332, hpMax: 332, mp: 210, mpMax: 210, doing: 'In Havora' },
+    { id: 'brannoc', name: 'Brannoc', lv: 12, hp: 332, hpMax: 332, mp: 210, mpMax: 210, doing: 'Bag full', warn: 1, view: 1 },
+    { id: 'maela', name: 'Maela', lv: 12, hp: 260, hpMax: 260, mp: 283, mpMax: 283, doing: 'In Havora' },
+    { id: 'tamsin', name: 'Tamsin', lv: 11, hp: 250, hpMax: 250, mp: 200, mpMax: 200, doing: 'In Havora' }],
+  hero: BRANNOC, title: 'Inventory', head: 'Brannoc\'s bag is full. Nine outgrown pieces can go.', primary: 'Sell 9 for 840 gold',
+  tabs: ['Bag', 'This hunt'], tab: 'Bag', kind: 'All', count: [100, 100], full: true, worth: '58,410', bag: FULL_BAG, rows: 5, scroll: [0, 50],
+  wears: [['Role', 'Melee (shield)'], ['Armor', 'Heavy, 6 of 6'], ['Max health', '332'], ['Max mana', '210']],
+  receipt: [['bronze_platebody', 180], ['leather_body', 125], ['apprentice_body', 125], ['bronze_platelegs', 130], ['leather_pants', 90], ['bronze_helm', 70], ['leather_helmet', 50], ['bronze_gauntlets', 40], ['apprentice_gloves', 30]],
+  foot: 'select',
+};
+/* HUNT: Maela in Meadowbrook Thicket, the This hunt tab */
+S.hunt = {
+  world: 'thicket', place: ['Meadowbrook Thicket', '<span>Depth <b>9</b> of 20</span><span>Hunting left today <b>6 h 40 m</b></span>'], menu: 'Bag', gold: 18240, strip: STRIP_EARLY('maela', false),
+  hero: MAELA_EARLY, title: 'Inventory', head: 'Maela is hunting. What she picks up waits in the bag until town.', primary: null,
+  tabs: ['Bag', 'This hunt'], tab: 'This hunt', loot: [
+    ['raw_wolf_meat', 'Raw Wolf Meat', 42, 105, 'Sell', '210'], ['bones', 'Bones', 61, 273, 'Deposit', '61'], ['wolf_pelt', 'Wolf Pelt', 9, 50, 'Deposit', '315'],
+    ['gray_dewclaw', 'Gray Dewclaw', 14, 51, 'Deposit', '224'], ['briar_burr', 'Briar Burr', 6, 28, 'Deposit', '120'], ['dire_hackle', 'Dire Gray Neck Fur', 4, 22, 'Deposit', '104'],
+    ['whelp_milk_tooth', 'Pup Milk Tooth', 11, 40, 'Keep', '110'], ['grayjaw_whisker', 'Grayjaw Whisker', 0, 4, 'Don\'t pick up', ''], ['leather_helmet', 'Leather Hood', 1, 2, 'Sell', '50']],
+  lootSum: 'This hunt: 8 items, worth 1,144 gold', wears: MAELA_EARLY && [['Role', 'Healer'], ['Armor', 'Light, 6 of 6'], ['Max health', '200'], ['Max mana', '202']],
+  foot: 'hunt',
+};
+/* LOOT PLAN: Maela, the plan marks, Wolf Pelt picked, Copy loot plan open */
+const PLAN_BAG = EARLY_BAG.map((p) => Object.assign({}, p, { sel: p.id === 'wolf_pelt', nw: 0 }));
+PLAN_BAG.find((p) => p.id === 'whelp_milk_tooth').plan = 'sell'; PLAN_BAG.find((p) => p.id === 'apprentice_gloves').plan = 'sell';
+PLAN_BAG.find((p) => p.id === 'leather_helmet').plan = 'sell'; PLAN_BAG.find((p) => p.id === 'bronze_helm').plan = 'sell';
+S.lootplan = Object.assign({}, S.early, { head: 'Maela\'s loot plan stores 6 stacks and sells 6. Dispatch loot runs it.', primary: 'Dispatch loot', bag: PLAN_BAG,
+  tag: { id: 'wolf_pelt', name: 'Wolf Pelt', kind: 'Material, 41 in the bag', req: '', reqOk: true,
+    lines: ['<span class="t-row">A Material. 380 more wait in Storage.</span>',
+      '<span class="t-meta">Dropped by Briarcoat Wolf and Old Grayjaw. The shop pays 35 gold each.</span>'],
+    plan: ['Deposit', 'Pick up'], acts: ['Deposit now', 'Lock', 'Sell now', 'More'] }, hover: false, foot: 'plan' });
+/* STORAGE: the beside pair, Storage on the left, the bag on the right */
+const STORE = [P('bones', 3840), P('wolf_pelt', 380), P('gray_dewclaw', 412), P('briar_burr', 196), P('dire_hackle', 150), P('whelp_milk_tooth', 260), P('rune_blank', 600), P('normal_log', 420),
+  P('copper_ore', 380), P('cooked_trout', 640), P('turnip_juice', 512), P('chalked_water_rune', 900), P('den_knot', 22), P('alpha_fang', 2), P('graypelt_cloak', 3), P('klappas_club', 1, { r: 'uncommon' }),
+  P('bronze_sword', 2), P('bronze_rimmed_shield', 1), P('leather_boots', 4), P('bronze_helm', 2), P('raw_wolf_meat', 88), P('grayjaw_whisker', 40)];
+S.storage = Object.assign({}, S.early, { tag: Object.assign({}, S.early.tag, { lines: [S.early.tag.lines[1]], plan: null, acts: ['Deposit now', 'Equip', 'More'] }), head: '', primary: null, beside: true, bag: EARLY_BAG.map((p) => Object.assign({}, p, { sel: 0 })), store: STORE, foot: 'beside', hover: false });
+
+/* ------------------------------------------------------------------ build */
+/* SEARCH: the one item search, with where else the item is (Storage and the other heroes) */
+S.search = Object.assign({}, S.early, { head: 'Two stacks in Maela\'s bag match wolf, and five more are elsewhere.', primary: null, search: 'wolf',
+  bag: [P('raw_wolf_meat', 63, { plan: 'sell' }), P('wolf_pelt', 41, { plan: 'deposit', sel: 1 })], count: [31, 100], scroll: null, hover: false,
+  tag: null, elsewhere: [['wolf_pelt', 'Wolf Pelt', 'In Storage', 380], ['raw_wolf_meat', 'Raw Wolf Meat', 'In Storage', 88], ['wolf_pelt', 'Wolf Pelt', 'In Aldric\'s bag', 52],
+    ['wolf_pelt', 'Wolf Pelt', 'In Brannoc\'s bag', 17], ['raw_wolf_meat', 'Raw Wolf Meat', 'In Tamsin\'s bag', 66]] });
+const st = S[STATE];
+document.getElementById('world').className = 'world ' + st.world;
+const hud = document.getElementById('hud');
+SHELL.place.plate = STATE === 'storage' ? 'rail' : STATE === 'hunt' ? 'hunt' : 'town';
+hud.insertAdjacentHTML('beforeend', stripHtml(st.strip));
+hud.insertAdjacentHTML('beforeend', placeHtml(st.place[0], st.place[1]));
+hud.insertAdjacentHTML('beforeend', menuHtml(st.menu, st.gold));
+
+function trayHtml() {
+  const tabs = '<div class="r-tabs">' + st.tabs.map((t) => '<span class="' + (t.startsWith(st.tab) ? 'on' : '') + '">' + t + '</span>').join('') + '</div>';
+  const find = '<div class="find"><div class="m-input">' + (st.search ? '<span>' + st.search + '</span><span class="caret"></span>' : '<span class="ph">Search items</span>') + '<span class="m-key" style="margin-left:auto">/</span></div>'
+    + '<div class="sel"><span class="t-label">Sort</span><div class="m-input">Type<span class="dd"></span></div></div></div>';
+  if (st.tab === 'This hunt') {
+    const rows = st.loot.map(([id, name, got, inBag, plan, w]) => '<div class="lrow"><div class="m-socket"><img src="' + IT(id) + '"></div>'
+      + '<div class="t"><b>' + name + '</b><span>' + (got ? '&times;' + got + ' this hunt, ' + inBag + ' in the bag' : 'Left on the ground this hunt') + '</span></div>'
+      + '<div class="w">' + (w ? w + ' gold' : '') + '</div>'
+      + '<div class="sel"><div class="m-input" style="min-width:calc(78*var(--ap))">' + plan + '<span class="dd" style="margin-left:auto"></span></div></div></div>').join('');
+    return '<div class="tray"><div class="bar1">' + tabs + '</div>'
+      + '<div class="count"><span class="t-headline" style="font-size:var(--t-row);font-weight:700">' + st.lootSum + '</span><span class="sp"></span><span class="t-meta">Each item\'s loot plan runs when you press Dispatch loot in town.</span></div>'
+      + '<div class="loot m-iron-well">' + rows + '</div>'
+      + '<div class="tag m-iron-well" style="height:auto"><div class="main"><span class="t-row"><b>Raw Wolf Meat</b> is planned to Sell. The shop pays 5 gold each.</span>'
+      + '<span class="t-meta">A plan changed now holds for every hunt after this one. Don\'t pick up leaves an item on the ground.</span></div></div></div>';
+  }
+  const cnt = '<div class="count"><span class="t-row' + (st.full ? ' t-warn' : '') + '"><b>' + st.count[0] + '</b> of ' + st.count[1] + ' spaces' + (st.full ? '. Bag full, sell or deposit to make room.' : '') + '</span><span class="sp"></span>'
+    + '<span class="t-row">Worth <b>' + st.worth + '</b> gold at the shop</span></div>';
+  let tag = '';
+  if (st.receipt) {
+    const tot = st.receipt.reduce((a, r) => a + r[1], 0);
+    tag = '<div class="tag m-iron-well" style="--tagh:112"><div class="main"><div class="nm"><span class="t-headline">The sale</span><span class="t-meta">Gear below the Iron he wears in each slot. Locked stacks and Rares stay.</span></div>'
+      + '<div class="receipt" style="grid-template-columns:calc(20*var(--ap)) 1fr auto calc(20*var(--ap)) 1fr auto">' + st.receipt.map(([id, v]) => '<img src="' + IT(id) + '"><span>' + C[id][0] + '</span><b>' + v + '</b>').join('')
+      + '</div><span class="t-row" style="margin-top:calc(2*var(--ap))"><b>9 selected, worth 840 gold.</b> 9 spaces free after the sale.</span></div></div>';
+  } else if (st.elsewhere) {
+    tag = '<div class="tag m-iron-well" style="--tagh:118"><div class="main"><div class="nm"><span class="t-headline">Elsewhere</span><span class="t-meta">The search looks in Storage and in every hero\'s bag and worn gear.</span></div>'
+      + '<div class="receipt" style="grid-template-columns:calc(20*var(--ap)) 1fr auto auto">' + st.elsewhere.map(([id, nm, w, c]) => '<img src="' + IT(id) + '"><span>' + nm + '</span><span class="t-meta">' + w + '</span><b>' + c + '</b>').join('') + '</div></div></div>';
+  } else if (st.tag) {
+    const g = st.tag;
+    tag = '<div class="tag m-iron-well"><div class="m-socket' + (g.r ? ' r-' + g.r : '') + '"><img src="' + IT(g.id) + '"></div><div class="main">'
+      + '<div class="nm"><span class="t-headline">' + g.name + '</span><span class="t-meta">' + g.kind + '</span></div>'
+      + (g.req ? '<span class="req' + (g.reqOk ? '' : ' no') + '">' + g.req + '</span>' : '') + g.lines.join('')
+      + (g.plan ? '<div class="low">' + planSeg(g.plan) + '</div>' : '') + '</div><div class="acts">' + g.acts.map((a) => '<span class="m-btn">' + a + '</span>').join('') + '</div></div>';
+  }
+  const leg = st.foot === 'plan' || st.foot === 'adv' ? LEGEND : '';
+  return '<div class="tray"><div class="bar1">' + tabs + find + '</div>' + kindsHtml(st.kind) + cnt + gridHtml(st.bag, st.rows, st.scroll) + leg + tag + '</div>';
+}
+function footHtml() {
+  if (st.foot === 'select') return '<div class="foot"><span class="t-row"><b>9 selected</b>, worth 840 gold</span><span class="m-btn">Sell selected</span><span class="m-btn">Deposit</span><span class="m-btn">Lock</span><span class="m-btn">Clear</span>'
+    + '<span class="sp"></span><span class="m-btn is-down">Select outgrown (9)</span><span class="m-btn">Expand (+20) for 3,000 gold</span></div>';
+  if (st.foot === 'hunt') return '<div class="foot"><span class="m-btn">Select</span><span class="sp"></span>'
+    + '<div class="group"><span class="m-btn is-off">Deposit</span><span class="why">Come back to town to use Storage.</span></div>'
+    + '<div class="group"><span class="m-btn is-off">Dispatch loot</span><span class="why">Dispatch loot runs in town.</span></div>'
+    + '<div class="group"><span class="m-btn">Copy loot plan</span><span class="why">From another hero</span></div></div>';
+  if (st.foot === 'beside') return '<div class="foot"><span class="m-btn">Select</span><span class="m-btn">Select outgrown (4)</span><span class="sp"></span><span class="m-btn">Copy loot plan</span></div>';
+  const second = st.foot === 'adv' ? '<span class="m-btn">Equip upgrades</span>' : st.foot === 'plan' ? '<span class="m-btn">Equip upgrades</span>' : '<span class="m-btn">Dispatch loot</span>';
+  return '<div class="foot"><span class="m-btn">Select</span><span class="m-btn">Select outgrown (' + (st.foot === 'adv' ? 14 : 4) + ')</span><span class="m-btn">Sell all</span>'
+    + '<span class="sp"></span><span class="m-btn' + (st.foot === 'plan' ? ' is-down' : '') + '">Copy loot plan</span>' + second + '</div>';
+}
+function standcolHtml() {
+  let below = '';
+  if (st.hero.eq && st.wears) below = '<div class="wears"><div class="sec"><span class="t-section">What ' + st.hero.name + ' wears</span><span class="m-link aside" style="font-size:var(--t-meta)">Advanced view</span></div><div class="kv">'
+    + st.wears.map(([k, v]) => '<span>' + k + '</span><b>' + v + '</b>').join('') + '</div></div>';
+  if (st.adv) below = '<div class="adv"><div class="sec"><span class="t-section">Advanced view</span></div>'
+    + '<span class="t-label">Active effects</span>'
+    + '<div class="row"><img src="' + SU('salted_swordfish') + '"><div class="t"><b>Drop Rate +5%</b><span>The Great Hearth\'s flame</span></div><span class="r">1 h 42 m</span></div>'
+    + '<span class="t-label" style="margin-top:calc(2*var(--ap))">Worn set</span><div class="kv"><span>Role</span><b>Healer</b><span>Magic</span><b>+86</b><span>Defense</span><b>+54</b><span>Melee accuracy</span><b>0</b></div>'
+    + '<span class="t-label" style="margin-top:calc(2*var(--ap))">Imbuements</span>'
+    + '<div class="row"><img src="' + IT('maple_staff') + '"><div class="t"><b>Weapon: Mana Leech</b><span>1% of damage dealt comes back as mana</span></div><span class="r">14 h left</span></div>'
+    + '<div class="row"><img src="' + IT('warlock_body') + '"><div class="t"><b>Body: none</b><span>Fire Ward, Life Leech and more</span></div><span class="m-btn">Imbue</span></div></div>';
+  return '<div class="standcol">' + standHtml(st.hero, st.adv) + below + '</div>';
+}
+let win = '';
+const head = st.head ? '<div class="hl"><span class="t-headline">' + st.head + '</span>' + (st.primary ? '<span class="m-btn primary">' + st.primary + '</span>' : '') + '</div><div class="rule"></div>' : '';
+const titleBand = '<div class="wt"><span class="t-title">' + st.title + '</span><span class="who">' + st.hero.name + '</span><span class="sp"></span><span class="esc"><span class="q">?</span><span class="m-key">Esc</span></span></div><div class="rule"></div>';
+if (st.beside) {
+  const cells = []; for (let i = 0; i < 200; i++) cells.push(pocket(st.store[i]));
+  hud.insertAdjacentHTML('beforeend', '<div class="win store m-window m-steel-frame"><div class="in">'
+    + '<div class="wt"><span class="t-title">Storage</span><span class="who">Every hero</span><span class="sp"></span><span class="esc"><span class="q">?</span><span class="m-key">Esc</span></span></div><div class="rule"></div>'
+    + '<div class="hl"><span class="t-headline">Storage holds 22 stacks for all four heroes.</span><span class="m-btn primary">Deposit all materials (8)</span></div><div class="rule"></div>'
+    + '<div class="tray" style="margin-top:calc(4*var(--ap))"><div class="bar1"><div class="find" style="flex:1"><div class="m-input" style="flex:1;width:auto"><span class="ph">Search items</span><span class="m-key" style="margin-left:auto">/</span></div>'
+    + '<div class="sel"><span class="t-label">Sort</span><div class="m-input">Type<span class="dd"></span></div></div></div></div>'
+    + '<div class="count"><span class="t-row"><b>22</b> of 120 stacks</span><span class="sp"></span><span class="t-label">Press</span><div class="r-seg"><span class="on">Move one</span><span>Move all</span></div></div>'
+    + '<div class="gridwrap"><div class="pockets m-iron-well">' + cells.join('') + '</div></div>'
+    + '<span class="t-meta">Press a stack to move one, or Shift-press to move all of it. Right-click to choose how many.</span>'
+    + '<div class="foot"><div class="group" style="align-items:flex-start"><span class="m-btn">Expand bag (+20) for 3,000 gold</span><span class="why">Maela\'s bag holds 100. Each step costs more.</span></div><span class="sp"></span>'
+    + '<div class="group"><span class="m-btn">Dispatch loot</span><span class="why">Deposits and sells each stack as planned</span></div></div>'
+    + '<span class="t-meta">Build the Thicketwood Chest at your House for 30 more stacks.</span></div></div>'
+    + '<div class="pop m-window m-steel-plate" style="left:calc(150*var(--ap));top:calc(178*var(--ap));width:calc(150*var(--ap))"><span class="t-row"><b>Withdraw how many Cooked Trout?</b></span>'
+    + '<div style="display:flex;gap:calc(3*var(--ap));align-items:center"><div class="m-input" style="width:calc(50*var(--ap))">40<span class="caret"></span></div><span class="t-meta">of 640 in Storage</span></div>'
+    + '<div class="btns"><span class="m-btn">Cancel</span><span class="m-btn">Withdraw</span></div></div></div>');
+}
+if (st.beside) {
+  win = '<div class="win inv beside m-window m-steel-frame"><div class="in">' + titleBand
+    + '<div class="hl"><span class="t-meta">The stand folds while Storage is open. Press a pocket to deposit it.</span></div>'
+    + '<div class="body">' + trayHtml() + '</div>' + footHtml() + '</div></div>';
+} else {
+  win = '<div class="win inv m-window m-steel-frame"><div class="in">' + titleBand + head + '<div class="body" style="margin-top:calc(5*var(--ap))">' + standcolHtml() + trayHtml() + '</div>' + footHtml() + '</div></div>';
+}
+hud.insertAdjacentHTML('beforeend', win);
+if (st.foot === 'plan') hud.insertAdjacentHTML('beforeend', '<div class="pop m-window m-steel-plate" style="right:calc(8*var(--ap));bottom:calc(34*var(--ap));width:calc(230*var(--ap))">'
+  + '<span class="t-section">Copy loot plan</span>'
+  + '<div style="display:flex;gap:calc(3*var(--ap));flex-wrap:wrap"><span class="m-btn is-down">From Aldric</span><span class="m-btn">From Brannoc</span></div>'
+  + '<span class="t-meta">Tamsin has no plan yet, so she is not offered.</span><div class="rule"></div>'
+  + '<span class="t-row"><b>Copy Aldric\'s loot plan to Maela: 23 items.</b> Items Aldric keeps are reset to Keep. Locks don\'t change.</span>'
+  + '<div class="btns"><span class="m-btn">Cancel</span><span class="m-btn">Copy</span></div></div>');
+if (st.hover) hud.insertAdjacentHTML('beforeend', '<div class="pop m-window m-steel-plate" style="left:calc(var(--sh-left) + 358*var(--ap));top:calc(170*var(--ap));width:calc(152*var(--ap))">'
+  + '<span class="t-row t-warn">Needs Level 8. Maela is Level 6.</span><span class="t-headline" style="font-weight:700">Graypelt Cloak</span>'
+  + '<span class="t-row">Cape, Bronze tier. Damage cut 3%.</span><span class="t-meta">From Meadowbrook Thicket. The shop pays 150 gold.</span></div>');
+/* fit: keep only whole rows of pockets (the grid scrolls in the game; the rail shows where) */
+document.querySelectorAll('.pockets').forEach((g) => {
+  const cs = getComputedStyle(g), cells = [...g.children]; if (!cells.length) return;
+  const cw = cells[0].offsetWidth, ch = cells[0].offsetHeight;
+  const gx = parseFloat(cs.columnGap), gy = parseFloat(cs.rowGap);
+  const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const cols = Math.floor((w + gx) / (cw + gx)), rows = Math.floor((h + gy) / (ch + gy));
+  cells.slice(cols * rows).forEach((c) => c.remove());
+  g.dataset.fit = cols + 'x' + rows;
+  g.parentElement.style.height = (rows * ch + (rows - 1) * gy + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)) + 'px';
+  g.parentElement.style.flex = 'none';
+  const tg = g.closest('.tray').querySelector('.tag'); if (tg) { tg.style.flex = '1 1 auto'; tg.style.height = 'auto'; }
+});
+</script>
+</body></html>

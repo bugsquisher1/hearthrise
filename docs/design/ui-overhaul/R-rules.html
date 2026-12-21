@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>R-rules: one hero's standing orders (Hunt prep and Configure action)</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="R-hunt.css">
+<script src="R-hunt-data.js"></script>
+<script src="shell.js" data-mode="hunt" data-plate="rail" data-active="none" data-risk="Steady"></script>
+<style>
+/* R-rules is a hero's standing orders: the belt laid flat on the bench, numbered in the order it is tried, with the one
+   order being rewritten on a pinned slip of parchment. The slip is the only paper: an order is a written instruction
+   (the same reason Work puts its recipe on parchment). Everything that is a live number or a choice stays in iron. */
+.win{position:absolute;z-index:4;left:var(--sh-left);right:var(--sh-right);top:var(--sh-top);max-height:calc(100% - var(--sh-top) - var(--sh-bottom));padding:calc(4*var(--ap)) calc(8*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.body{min-height:0;display:grid;grid-template-columns:calc(126*var(--ap)) auto 1fr;gap:calc(8*var(--ap))}
+.col{display:flex;flex-direction:column;gap:calc(3*var(--ap));min-height:0;min-width:0}
+.sec{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.sec .t-meta{margin-left:auto}
+/* setups column */
+.setup{display:grid;grid-template-columns:1fr auto;gap:0 calc(3*var(--ap));align-items:center;padding:calc(2*var(--ap)) calc(3*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--iron0)}
+.setup b{font:700 var(--t-row)/1.25 var(--sans);color:var(--bone1)}
+.setup small{grid-column:1;font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4)}
+.setup .use{grid-row:span 2}
+.setup.on{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2),inset 0 calc(-1*var(--ap)) 0 var(--iron0)}
+.setup .inuse{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--br3);grid-row:span 2}
+.btnrow{display:flex;flex-wrap:wrap;gap:calc(2*var(--ap))}
+.og{display:grid;grid-template-columns:auto 1fr;gap:calc(2*var(--ap)) calc(4*var(--ap));align-items:center}
+.og .full{grid-column:1 / span 2}
+.og .note{grid-column:1 / span 2;font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);margin-top:calc(-1*var(--ap))}
+.m-input.gold{width:calc(40*var(--ap));justify-content:flex-end;font-weight:700}
+/* the rack: the bar laid flat, both rows read left to right */
+.rack{display:flex;flex-direction:column;gap:calc(2*var(--ap));padding:calc(3*var(--ap));border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(3*var(--ap)) stretch}
+.rack .rowline{gap:calc(2*var(--ap))}
+.pk.picked{border-image-source:url(img/m-socket-selected.png)}
+.pk .offt{position:absolute;left:calc(4*var(--ap));right:calc(4*var(--ap));bottom:calc(4*var(--ap));background:var(--void);text-align:center;z-index:3;font:700 var(--t-label)/1.3 var(--lab);color:var(--stone4);letter-spacing:.01em}
+.rackfoot{display:flex;align-items:center;gap:calc(4*var(--ap))}
+/* the editor */
+.ed{display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.edhead{display:flex;align-items:center;gap:calc(5*var(--ap))}
+.slipwrap{padding:calc(4*var(--ap)) calc(6*var(--ap)) calc(2*var(--ap))}
+.order{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap))}
+.order .t-section{display:block;margin-bottom:calc(2*var(--ap))}
+.sent{font:500 var(--t-body)/2.05 var(--sans);color:var(--ink)}
+.sent .glue{font-weight:700;color:var(--ink2);margin-right:calc(2*var(--ap))}
+.tok{font-weight:700;color:var(--ink);padding:0 calc(2*var(--ap)) var(--ap);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--br1);white-space:nowrap}
+.tok::after{content:" ▾";color:var(--br1);font-size:.8em}
+.tok.n::after{content:""}
+.stp{display:inline-flex;align-items:center;gap:var(--ap);white-space:nowrap}
+.stp i{font-style:normal;font-weight:700;color:var(--ink2);padding:0 calc(2*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--earth5)}
+.drop{font-weight:700;color:var(--br1);margin-left:calc(2*var(--ap))}
+.addc{font:700 var(--t-row)/1.4 var(--sans);color:var(--ink2);text-decoration:underline;text-decoration-color:var(--br1)}
+.warnline{display:flex;gap:calc(3*var(--ap));align-items:baseline;font:500 var(--t-row)/1.35 var(--sans)}
+.warnline .pip{width:calc(3*var(--ap));height:calc(8*var(--ap));background:var(--torch0);flex:none;align-self:center}
+.warnline b{color:var(--bone1)}
+.chips{display:flex;flex-wrap:wrap;gap:calc(2*var(--ap));align-items:center}
+.chip{display:inline-flex;align-items:center;gap:calc(2*var(--ap));padding:var(--ap) calc(3*var(--ap)) var(--ap) var(--ap);border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch;font:700 var(--t-row)/1 var(--sans);color:var(--bone1)}
+.chip img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.chip .x{color:var(--stone4)}
+.opts{display:flex;flex-direction:column;gap:calc(1*var(--ap))}
+.opt{display:flex;align-items:center;gap:calc(3*var(--ap));font:500 var(--t-row)/1.35 var(--sans);color:var(--bone0)}
+.opt b{color:var(--bone1)}
+.box{width:calc(7*var(--ap));height:calc(7*var(--ap));flex:none;background:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--iron1);display:grid;place-items:center}
+.box.on::after{content:"";width:calc(3*var(--ap));height:calc(3*var(--ap));background:var(--bone1)}
+.box.r{border-radius:0}
+.opt img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.opt .t-meta{margin-left:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:calc(6*var(--ap))}
+/* the cost table */
+.tbl{display:grid;font:500 var(--t-row)/1.3 var(--sans);align-items:center}
+.tbl>span{padding:calc(1*var(--ap)) calc(2*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--iron0);white-space:nowrap}
+.tbl .h{font:700 var(--t-label)/1 var(--lab);color:var(--stone4);letter-spacing:.01em;padding-bottom:calc(2*var(--ap))}
+.tbl .r{text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.tbl .run{grid-column:1 / -1;font:700 var(--t-label)/1 var(--lab);color:var(--br3);letter-spacing:.01em;padding-top:calc(3*var(--ap))}
+.tbl .pick{background:var(--raised);color:var(--bone1);font-weight:700;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--br2)}
+.tbl .hov{background:var(--hover);outline:none}
+.tbl .dim{color:var(--stone3)}
+.tbl img{width:calc(16*var(--ap));height:calc(16*var(--ap));vertical-align:middle;margin-right:calc(2*var(--ap))}
+.cmp{display:flex;flex-direction:column;gap:calc(1*var(--ap));font:500 var(--t-row)/1.35 var(--sans)}
+.foot{display:flex;align-items:center;gap:calc(5*var(--ap));padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0)}
+.ready{display:flex;align-items:center;gap:calc(3*var(--ap))}
+.ready i{width:calc(5*var(--ap));height:calc(5*var(--ap));background:var(--leaf5);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--leaf4)}
+</style>
+</head><body>
+<div class="world" id="world"></div>
+<div id="hud"></div>
+<script>
+const STATE = new URLSearchParams(location.search).get('state') || 'early';
+const { AB, SU, IT, HD } = RH;
+const $ = (h) => document.getElementById('hud').insertAdjacentHTML('beforeend', h);
+
+const EARLY = {
+  ground: 'Meadowbrook Thicket', depth: [4, 5], left: '9 h 46 m', purse: '2,840', hero: 'Aldric', lv: 'Level 6', bar: RH.bars.aldric6, sel: 0, off: [],
+  headline: 'Aldric tries these slots in order and uses the first one that is ready.',
+  setups: [['Thicket axes', 'Practice Hatchets, 6 slots', true]], count: '1 of 5 setups', basic: 'Axes', fights: 'You fight with your Practice Hatchets.',
+  style: 'Offensive', styleLine: 'You deal 10% more damage and take 10% more.', target: 'Nearest', first: 'None', firstGround: 'Meadowbrook Thicket', chase: 'On', dist: 1, keep: '500',
+  goldLine: 'When you’re down to this much gold, you stop buying supplies.',
+  inHunt: 'During a hunt, a setup only changes your action bar. Change gear in town.',
+  tab: 'Food & drink', rank: 'Slot 1, tried first',
+  sentence: `<span class="glue">Eat</span><span class="tok">Cooked Shrimp</span> <span class="glue">when</span><span class="tok">my HP</span> <span class="tok">is at most</span> <span class="stp"><i>−</i><span class="tok n">50%</span><i>+</i></span><span class="drop">×</span>`,
+  addc: 'Add a condition, 1 of 3',
+  warns: [['Cooked Shrimp heals only <b>72</b> of your <b>218</b> HP. Use Salted Trout.', true], ['A Dire Gray’s Max Hit is <b>21</b>. At 50% you have room for five of them.', false]],
+  carry: 'You have <b>40 Cooked Shrimp</b> in your backpack, <b>131</b> in this hunt.', carryBtn: 'Carry 40 into this hunt',
+  ignore: [], ignoreLine: 'This slot fires at every monster.',
+  supply: `<div class="sec"><span class="t-section">When this runs out</span></div><div class="opts">
+    <div class="opt"><i class="box on"></i><span>Buy <b>Salted Shrimp</b> from the store, 3 gp each</span></div>
+    <div class="opt"><i class="box"></i><span>Leave the hunt</span></div></div>`,
+  table: () => `<div class="tbl" style="grid-template-columns:1fr auto auto auto auto">
+    <span class="h">Food</span><span class="h r">Heals</span><span class="h r">Gold</span><span class="h r">g per HP</span><span class="h r">Carried</span>
+    ${[['cooked_shrimp', IT, 'Cooked Shrimp', 72, '0', '0', '131', 'pick'], ['salted_shrimp', SU, 'Salted Shrimp', 72, '3', '0.04', 'store'], ['cooked_trout', IT, 'Cooked Trout', 120, '0', '0', 'none', 'dim'],
+       ['salted_trout', SU, 'Salted Trout', 120, '8', '0.07', 'store', 'hov'], ['salted_lobster', SU, 'Salted Lobster', 216, '15', '0.07', 'store']].map(([id, d, n, h, g, p, c, k]) =>
+       `<span class="${k || ''}"><img src="${d}${id}.png" alt="">${n}</span><span class="r ${k || ''}">${h}</span><span class="r ${k || ''}">${g}</span><span class="r ${k || ''}">${p}</span><span class="r ${k || ''}">${c}</span>`).join('')}
+    <span class="run">Drink</span>
+    ${[['turnip_juice', IT, 'Turnip Juice', 72, '0', '0', '24'], ['thin_turnip_juice', SU, 'Thin Turnip Juice', 72, '6', '0.08', 'store'], ['thin_carrot_juice', SU, 'Thin Carrot Juice', 120, '10', '0.08', 'store']].map(([id, d, n, h, g, p, c]) =>
+       `<span><img src="${d}${id}.png" alt="">${n}</span><span class="r">${h} mana</span><span class="r">${g}</span><span class="r">${p}</span><span class="r">${c}</span>`).join('')}
+  </div>
+  <div class="cmp"><span class="t-section">Salted Trout against Cooked Shrimp</span>
+    <span><span class="t-up">+48 HP</span> a use</span><span><span class="t-down">+8 gp</span> a use</span><span class="t-meta">Half now, the rest over 3 s. 2 s cooldown. From the store, bought one use at a time.</span></div>`,
+  status: 'Saved. The server confirmed slot 1.',
+};
+const ADV = {
+  world: 'barrows', ground: 'The Muster Barrows', depth: [14, 15], left: '7 h 19 m', purse: '1,284,300', hero: 'Maela', lv: 'Level 60', bar: RH.bars.maela60, sel: 2, off: [17],
+  headline: 'Maela tries these slots in order and uses the first one that is ready.',
+  setups: [['Barrows healer', 'Maple Staff, 20 slots', true], ['Krell’s Hold party', 'Maple Staff, 18 slots'], ['Icehouse, two heroes', 'Maple Staff, 16 slots'], ['Glade alone', 'Apprentice Staff, 9 slots']],
+  count: '4 of 5 setups', basic: 'Staff', fights: 'You fight with your Maple Staff.',
+  style: 'Balanced', styleLine: 'You deal and take normal damage.', target: 'Follow the leader', first: 'Barrow Knight', firstGround: 'The Muster Barrows', chase: 'On', dist: 5, keep: '20,000',
+  goldLine: 'Your gold lasts about 290 h here, at 4,430 gp an hour.',
+  inHunt: 'During a hunt, a setup only changes your action bar. Change gear in town.',
+  tab: 'Spells', rank: 'Slot 3, tried after slot 2',
+  sentence: `<span class="glue">Cast</span><span class="tok">Greater Mend</span> <span class="glue">when</span><span class="tok">the HP of</span> <span class="tok">the lowest ally</span> <span class="tok">is at most</span> <span class="stp"><i>−</i><span class="tok n">60%</span><i>+</i></span><span class="drop">×</span><br>
+    <span class="glue">and</span><span class="tok">my mana</span> <span class="tok">is at least</span> <span class="stp"><i>−</i><span class="tok n">15%</span><i>+</i></span><span class="drop">×</span><br>
+    <span class="glue">and</span><span class="tok">an effect</span> <span class="tok">Ward</span> <span class="tok">lacks</span> <span class="tok">on the ally I would heal</span><span class="drop">×</span>`,
+  addc: '3 of 3 conditions. All must match.',
+  warns: [['A Barrow Knight’s Max Hit is <b>135</b> against Brannoc’s <b>774</b> HP. At 60% this heal lands in time.', false], ['Shares a cooldown with Greater Mend in slot 2 and slot 8.', true]],
+  carry: 'You have <b>300 Carved Water Runes</b> in your backpack, <b>214</b> in this hunt.', carryBtn: 'Carry 300 into this hunt',
+  ignore: [[HD + 'barrow_pikeman.png', 'Barrow Pikeman']], ignoreLine: 'It never fires while one of these is the target. 1 of 8.',
+  supply: `<div class="sec"><span class="t-section">Rune for this spell</span><span class="t-meta">Use carried runes</span></div><div class="opts">
+    <div class="opt"><i class="box on"></i><img src="${IT}carved_water_rune.png" alt=""><span><b>Carved Water Rune</b></span><span class="t-meta">214 in this hunt</span></div>
+    <div class="opt"><i class="box on"></i><img src="${IT}etched_water_rune.png" alt=""><span><b>Etched Water Rune</b></span><span class="t-meta">38 in this hunt</span></div>
+    <div class="opt"><i class="box"></i><img src="${IT}scored_water_rune.png" alt=""><span>Scored Water Rune</span><span class="t-meta">none</span></div></div>
+    <div class="sec"><span class="t-section">When runes run out</span></div><div class="opts">
+    <div class="opt"><i class="box on"></i><span>Buy from the rune shop: <b>Plain Water Rune</b>, 1 gp per 2 casts</span></div>
+    <div class="opt"><i class="box"></i><span>Leave the hunt</span></div></div>`,
+  table: () => `<div class="tbl" style="grid-template-columns:1fr auto auto auto">
+    <span class="h">Spells</span><span class="h r">Mana</span><span class="h r">Cooldown</span><span class="h">Rune</span>
+    ${[['greater_mend', 'Greater Mend', 25, '2 s', 'Water', 'pick'], ['mend', 'Mend', 15, '6 s', 'none'], ['circle_of_renewal', 'Circle of Renewal', 50, '12 s', 'Water', 'hov'], ['spring_tide', 'Spring Tide', 120, '60 s', 'Water'],
+       ['protective_ward', 'Protective Ward', 25, '12 s', 'Earth'], ['green_sickness', 'Green Sickness', 20, '10 s', 'Poison']].map(([id, n, m, c, r, k]) =>
+       `<span class="${k || ''}"><img src="${AB}${id}.png" alt="">${n}</span><span class="r ${k || ''}">${m}</span><span class="r ${k || ''}">${c}</span><span class="${k || ''}">${r}</span>`).join('')}
+  </div>
+  <div class="cmp"><span class="t-section">Circle of Renewal against Greater Mend</span>
+    <span>Heals the hero and nearby allies, not one.</span><span><span class="t-down">+25 mana</span> and a 12 s cooldown, against 2 s.</span>
+    <span class="t-meta">Greater Mend heals the lowest-health ally. It is in slots 2, 3, 8 and 15.</span></div>`,
+  status: 'Not saved yet. Save sends the whole slot to the server.',
+};
+const D = STATE === 'early' ? EARLY : ADV;
+if (D.world) document.getElementById('world').classList.add(D.world);
+
+window.SHELL = { place: { place: D.ground, depth: D.depth[0] + ',' + D.depth[1], left: D.left, purse: D.purse, roster: D === EARLY ? 'early' : 'advanced', view: D === EARLY ? 'aldric' : 'maela' } };
+
+/* the rack */
+const all = Array.from({ length: 20 }, (_, k) => D.bar[k] || (k === D.bar.length ? '+' : null));
+const pocket = (s, k) => {
+  let h = RH.pocket(s && typeof s === 'object' ? Object.assign({}, s, { cd: 0 }) : s, k + 1);
+  if (k === D.sel) h = h.replace('m-socket pk', 'm-socket pk picked');
+  if (D.off.includes(k + 1)) h = h.replace('</div>', '<span class="offt">Off</span></div>');
+  return h;
+};
+const rack = `<div class="rack"><div class="rowline">${all.slice(0, 10).map((s, k) => pocket(s, k)).join('')}</div><div class="rowline">${all.slice(10).map((s, k) => pocket(s, k + 10)).join('')}</div></div>`;
+
+const sty = ['Offensive', 'Balanced', 'Defensive'].map((x) => `<span class="${x === D.style ? 'on' : ''}">${x}</span>`).join('');
+$(`<section class="win m-window m-steel-frame">
+  <div class="r-head"><h2 class="t-title">Hunt prep</h2><span class="r-key">P</span><span class="t-meta">${D.hero}, ${D.lv}. Setups, the bar and its rules</span>
+    <span class="sel" style="margin-left:calc(4*var(--ap))">${D.hero}</span>
+    <span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div>
+  <div class="m-rule"></div>
+  <div class="r-line"><p class="t-headline">${D.headline}</p><span class="t-meta">${D.status}</span><span class="m-btn">Empty slot</span><span class="m-btn">Cancel</span><span class="m-btn primary">Save</span></div>
+  <div class="body">
+    <div class="col">
+      <div class="sec"><span class="t-section">Setups</span><span class="t-meta">${D.count}</span></div>
+      <div>${D.setups.map(([n, w, on]) => `<div class="setup ${on ? 'on' : ''}"><b>${n}</b>${on ? '<span class="inuse">In use</span>' : '<span class="m-btn sm use">Use</span>'}<small>${w}</small></div>`).join('')}</div>
+      <div class="btnrow"><span class="m-btn sm">New setup</span><span class="m-btn sm">Use equipped</span></div>
+      <div class="btnrow" style="gap:calc(6*var(--ap))"><span class="m-link t-meta">Rename</span><span class="m-link t-meta">Delete</span></div>
+      <p class="t-meta">${D.inHunt}</p>
+      <div class="m-rule"></div>
+      <div class="sec"><span class="t-section">Fight settings</span></div>
+      <div class="og">
+        <span class="t-label full">Fighting style</span><span class="r-seg full" style="justify-self:start">${sty}</span><span class="note">${D.styleLine}</span>
+        <span class="t-label">Target</span><span><span class="sel">${D.target}</span></span>
+        <span class="t-label">First</span><span><span class="sel">${D.first}</span></span><span class="note">First target on ${D.firstGround}</span>
+        <span class="t-label">Chase</span><span style="display:flex;gap:calc(3*var(--ap));align-items:center"><span class="r-seg"><span class="on">On</span><span>Off</span></span><span class="step"><span>−</span><b>${D.dist}</b><span>+</span></span></span>
+        <span class="t-label">Keep</span><span style="display:flex;gap:calc(3*var(--ap));align-items:center"><span class="m-input gold">${D.keep}</span><span class="t-meta">gp</span><span class="sp"></span><span class="m-link t-meta">Effects</span></span><span class="note">${D.goldLine}</span>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="sec"><span class="t-section">The bar</span><span class="t-meta">Slot 1 is tried first. Drag to reorder, press to edit.</span></div>
+      ${rack}
+      <div class="rackfoot"><span class="t-row">${D.fights}</span><span class="sp"></span><span class="m-btn sm">Basic setup: ${D.basic}</span><span class="m-btn sm">Sort</span><span class="m-btn sm">Clear</span></div>
+      <div class="ed">
+        <div class="edhead"><span class="t-title" style="font-size:var(--t-headline)">${D.rank}</span><span class="m-btn sm">Move up</span><span class="m-btn sm">Move down</span><span class="sp"></span>
+          <span class="r-seg"><span class="on">On</span><span>Off</span></span></div>
+        <div class="r-tabs sm" style="margin-left:0">${['Spells', 'Food & drink', 'Ammo'].map((t) => `<span class="${t === D.tab ? 'on' : ''}">${t}</span>`).join('')}</div>
+        <div class="slipwrap"><div class="m-parchment order"><i class="m-clip tl"></i><i class="m-clip tr"></i>
+          <span class="t-section">The order</span><div class="sent">${D.sentence}</div><span class="addc">${D.addc}</span></div></div>
+        ${D.warns.map(([w, hot]) => `<div class="warnline">${hot ? '<i class="pip"></i>' : ''}<span>${w}</span></div>`).join('')}
+        <div class="warnline"><span>${D.carry}</span><span class="sp"></span><span class="m-btn sm">${D.carryBtn}</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="sec"><span class="t-section">${D.tab}</span><span class="t-meta">Cheapest per point first</span></div>
+      ${D.table()}
+      <div class="m-rule"></div>
+      ${D.supply}
+      <div class="m-rule"></div>
+      <div class="sec"><span class="t-section">Ignored monsters</span></div>
+      <div class="chips">${D.ignore.map(([i, n]) => `<span class="chip"><img src="${i}" alt="">${n}<span class="x">×</span></span>`).join('')}<span class="m-btn sm">Add a monster</span></div>
+      <p class="t-meta">${D.ignoreLine}</p>
+    </div>
+  </div>
+  <div class="foot"><span class="ready"><i></i><span class="t-row">Ready to hunt. Weapon, bag, supplies and stamina are fine.</span></span><span class="sp"></span><span class="m-link t-meta">Ready check for every hero</span><span class="m-link t-meta">Hunt report</span><span class="k-cap">A</span></div>
+</section>`);
+</script>
+</body></html>

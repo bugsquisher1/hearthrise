@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, the one shell</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="shell.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:var(--bone0);font:500 var(--t-row)/1.35 var(--sans);-webkit-font-smoothing:antialiased}
+.world{position:absolute;inset:0;background:url(img/bg-party.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background:url(img/bg-party-2560.png) 0 0/2560px 1440px}}
+.world.town{background:url(img/r-party-bg-1920.png) 0 0/1920px 1080px}
+@media (min-width:2400px){.world.town{background:url(img/r-party-bg-2560.png) 0 0/2560px 1440px}}
+.demo{position:absolute;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.demo .grid{display:grid;grid-template-columns:auto 1fr;gap:calc(4*var(--ap)) calc(6*var(--ap));align-items:center}
+.demo .cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--ap))}
+.note{font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.lw-row{display:flex;justify-content:space-between;gap:calc(6*var(--ap))}
+.lw-row b{color:var(--bone1)}
+</style>
+<script>
+const STATE = new URLSearchParams(location.search).get('state') || 'town';
+/* the hunt state passes live rows, the way R-hunt does */
+if (STATE === 'hunt') window.SHELL = {
+  place: { mode: 'hunt', place: 'Meadowbrook Thicket', risk: 'Steady', depth: '4,5', left: '9 h 54 m', plate: 'hunt', active: 'none', purse: '2,840' },
+  plateRows: [
+    { hero: 'aldric', cls: 'view', lv: 'Lv 6', hp: [171, 218], mp: [96, 150], rt: '41', st: 'Targeted', sup: '131 Cooked Shrimp' },
+    { hero: 'brannoc', lv: 'Lv 6', hp: [152, 236], mp: [120, 150], rt: '22', st: 'Targeted, holds the pack' },
+    { hero: 'maela', lv: 'Lv 6', hp: [198, 198], mp: [61, 162], rt: '34<small>heal</small>', st: 'Drinking', sup: '23 Turnip Juice' },
+    { hero: 'tamsin', lv: 'Lv 6', hp: [190, 190], mp: [130, 150], rt: '47', st: 'Bronze Arrows never run out' }],
+  plateFoot: 'Party <b>110</b> damage and <b>34</b> healing a second.',
+};
+if (STATE === 'rail') window.SHELL = { place: { plate: 'rail', active: 'work', roster: 'advanced', view: 'maela', purse: '1,284,600', sub: 'By the hearth', left: '7 h 20 m' }, unread: 3,
+  railRows: [{ hero: 'aldric', lv: 61, hp: [604, 808], mp: [520, 690] }, { hero: 'brannoc', lv: 60, hp: [498, 774], mp: [610, 690] },
+    { hero: 'maela', lv: 60, hp: [740, 740], mp: [730, 730], where: 'town' }, { hero: 'tamsin', lv: 60, hp: [740, 740], mp: [690, 690], warn: true, badge: '3' }] };
+if (STATE === 'none') window.SHELL = { place: { plate: 'none', active: 'social', roster: 'early', purse: '5,200', sub: 'At the gate' } };
+</script>
+<script src="shell.js" data-active="inventory" data-place="Havora" data-sub="By the hearth" data-left="10 h" data-purse="5,200" data-plate="town" data-roster="early" data-view="maela" data-chat="early" data-dot="character"></script>
+</head><body>
+<div class="world" id="world"></div>
+<section class="demo m-window m-steel-frame" id="demo">
+  <div class="r-head"><h2 class="t-title" id="wt">Inventory</h2><span class="r-key" id="wk">B</span>
+    <div class="r-tabs"><span class="on">Bag</span><span>This hunt</span><span>Loot plan <span class="cnt">2</span></span><span class="lock">Storage</span></div>
+    <div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div>
+  <div class="m-rule"></div>
+  <div class="r-line"><p class="t-headline">Maela found a Rare pair of Apprentice Slippers. It is an upgrade.</p><span class="m-btn primary">Equip upgrades</span></div>
+  <div class="cols">
+    <div class="grid">
+      <span class="t-label">Style</span><span class="r-seg"><span>Offensive</span><span class="on">Balanced</span><span>Defensive</span></span>
+      <span class="t-label">Risk</span><span class="r-seg"><span>Careful</span><span class="on">Steady</span><span>Bold</span></span>
+      <span class="t-label">Chase</span><span class="r-seg"><span class="on">On</span><span>Off</span></span>
+      <span class="t-label">If out</span><span class="r-seg off"><span class="on">Buy more</span><span>Come home</span></span>
+      <span></span><span class="note">A locked toggle (the leader picks) keeps its choice in bone, not lit.</span>
+      <span class="t-label">Buttons</span><span style="display:flex;gap:calc(4*var(--ap))"><span class="m-btn">Sell all</span><span class="m-btn is-hover">Lock</span><span class="m-btn is-off">Deposit</span></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:calc(2*var(--ap))">
+      <span class="t-section">A list well</span>
+      <div class="m-list-well">
+        <div class="lw-row on"><span><b>Apprentice Slippers</b> Rare</span><span class="t-num">Level 1</span></div>
+        <div class="lw-row"><span><b>Graypelt Cloak</b></span><span class="t-num">Level 5</span></div>
+        <div class="lw-row"><span><b>Bronze Arrows</b> never run out</span><span class="t-num">free</span></div>
+        <div class="lw-row"><span><b>Cooked Trout</b> 40 in the bag</span><span class="t-num">8 gp</span></div>
+      </div>
+      <p class="note">Rows sit in recessed iron, parted by an engraved line. The open row is raised with a bronze edge.</p>
+    </div>
+  </div>
+</section>
+<script>
+const demo = document.getElementById('demo'), wt = document.getElementById('wt'), wk = document.getElementById('wk');
+if (STATE === 'hunt') demo.remove();
+else if (STATE === 'town') { demo.style.cssText = 'left:var(--sh-left);top:var(--sh-top);width:calc(380*var(--ap))'; document.getElementById('world').classList.add('town'); }
+else if (STATE === 'rail') { demo.classList.add('sh-area'); wt.textContent = 'Work'; wk.textContent = 'G'; document.getElementById('world').classList.add('town'); }
+else { demo.classList.add('sh-area'); wt.textContent = 'Party'; wk.textContent = 'Y'; document.getElementById('world').classList.add('town'); }
+</script>
+</body></html>

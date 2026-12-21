@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: Hunts map (locked)</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="shell.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased;font-family:var(--sans);color:var(--bone0)}
+img{image-rendering:pixelated}
+button{font:inherit;background:none;border:0;color:inherit}
+.world{position:absolute;inset:0;background:url(img/r-map-bg-1920.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background-image:url(img/r-map-bg-2560.png);background-size:2560px 1440px}}
+.num{font-variant-numeric:lining-nums tabular-nums}
+/* the place banner, menu, purse, plate and chat come from shell.js (shell pass, Dec 21) */
+/* window anatomy */
+.win{position:absolute;left:var(--sh-left);right:var(--sh-right);top:var(--sh-top);bottom:var(--sh-bottom);display:flex;flex-direction:column;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(4*var(--ap))}
+.wline{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) 0}
+.wline .t-headline{flex:1}
+/* an iron select: a recessed field with a cut caret */
+.sel{display:flex;align-items:center;justify-content:space-between;gap:calc(3*var(--ap));border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch;
+  padding:calc(1*var(--ap)) calc(3*var(--ap)) calc(1*var(--ap)) calc(4*var(--ap));font:600 var(--t-row)/1.25 var(--sans);color:var(--bone1);white-space:nowrap;min-width:0}
+.sel::after{content:"";flex:none;width:0;height:0;border-left:calc(3*var(--ap)) solid transparent;border-right:calc(3*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid var(--stone4)}
+.step{display:inline-flex;align-items:center;border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch}
+.step i{font:700 var(--t-row)/1 var(--sans);font-style:normal;color:var(--stone4);padding:calc(1*var(--ap)) calc(3*var(--ap))}
+.step b{font:700 var(--t-row)/1.25 var(--sans);color:var(--bone1);padding:0 calc(2*var(--ap));font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.m-btn.sm{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));font-size:var(--t-label)}
+.annot{position:absolute;z-index:20;background:var(--torch1);color:var(--void);font:700 var(--t-meta)/1.3 var(--sans);padding:calc(2*var(--ap)) calc(4*var(--ap));
+  box-shadow:0 0 0 var(--ap) var(--void),calc(2*var(--ap)) calc(2*var(--ap)) 0 var(--void);max-width:calc(190*var(--ap))}
+.annot b{font-weight:800;letter-spacing:.04em}
+
+
+/* palette gaps materials.css does not carry: the chart inks, same values as v2.css */
+:root{--earth1:#3d2a1d;--earth2:#553a26;--earth3:#6e4c30;--cloth1:#5e1a1f;--leaf2:#557a3e}
+.r-tabs.sm{margin-left:0;padding-bottom:calc(2*var(--ap))} .r-tabs .t-meta{margin-left:auto;padding:0 0 calc(3*var(--ap))}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:1fr calc(252*var(--ap));gap:calc(6*var(--ap))}
+.matw{position:relative;min-height:0;display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.matw .m-mat{flex:1;display:flex;min-height:0}
+.sheet{position:relative;flex:1;overflow:hidden;min-height:0}
+.chart{position:absolute;left:50%;width:calc(520*var(--ap));height:calc(430*var(--ap));transform:translateX(-50%)}
+.chart image{image-rendering:pixelated}
+.chart text{font-family:var(--sans);fill:var(--earth1)}
+.chart .t-name{font:700 8.5px var(--head);letter-spacing:.02em}
+.chart .t-lv{font:600 7.5px var(--sans);fill:var(--earth2)}
+.chart .t-town{font:700 10px var(--head)}
+.chart .t-sm{font:600 7.5px var(--sans);fill:var(--earth3)}
+.chart .t-it{font:italic 500 7.5px var(--sans);fill:var(--water1)}
+.chart .t-here{font:700 7.5px var(--sans);fill:var(--earth1)}
+.chart .halo{stroke:var(--bone0);stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.chart .g-far{opacity:.62}
+.chart .g-out{opacity:.75}
+.chart .g-pick .t-name{fill:var(--cloth1);font-size:9.5px}
+/* cartouche and legend, drawn on the parchment */
+.cart{position:absolute;display:flex;flex-direction:column;gap:var(--ap);padding:calc(3*var(--ap)) calc(5*var(--ap));background:var(--bone1);box-shadow:0 0 0 var(--ap) var(--earth3),0 0 0 calc(3*var(--ap)) var(--bone1),0 0 0 calc(4*var(--ap)) var(--earth3)}
+.cart .t-title{color:var(--earth1)}
+.cart .t-meta{color:var(--earth2);font-style:italic}
+.legend{display:flex;align-items:center;gap:calc(8*var(--ap));padding:0 calc(4*var(--ap))}
+.legend .fold{margin-left:auto}
+.legend span{font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4);display:flex;align-items:center;gap:calc(3*var(--ap))}
+.legend i{display:inline-block;width:calc(14*var(--ap));height:calc(5*var(--ap))}
+.legend i.tk{background:var(--bone1) url(img/r-map-legend-ticks.png) 0 0/calc(14*var(--ap)) calc(5*var(--ap));image-rendering:pixelated}
+.legend i.st{height:calc(5*var(--ap));background:var(--bone1) url(img/r-map-legend-strike.png) 0 0/calc(14*var(--ap)) calc(5*var(--ap));image-rendering:pixelated}
+.legend i.fa{height:calc(5*var(--ap));background:var(--bone1);box-shadow:inset 0 0 0 var(--ap) var(--earth5);opacity:.62}
+.legend .fold{color:var(--bone0)}
+.fold u{text-decoration-thickness:var(--ap);text-underline-offset:calc(1*var(--ap))}
+/* the ground ledger: charcoal side panel */
+.side{display:flex;flex-direction:column;gap:calc(4*var(--ap));min-height:0;overflow:hidden}
+.side .blk{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.gtitle{display:flex;flex-direction:column;gap:var(--ap)}
+.gtitle .t-title{font-size:var(--t-headline);letter-spacing:.03em}
+.who{display:grid;grid-template-columns:auto 1fr auto;gap:var(--ap) calc(3*var(--ap));align-items:center}
+.face{width:calc(18*var(--ap));height:calc(17*var(--ap));background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));background-position:calc(-23*var(--ap)) calc(-20*var(--ap))}
+.ok{color:var(--leaf5)}.warn{color:var(--torch1)}.bad{color:var(--blood1)}
+.foes{display:flex;gap:calc(3*var(--ap))}
+.foe{display:flex;flex-direction:column;align-items:center;gap:var(--ap);width:calc(38*var(--ap))}
+.foe img{width:calc(32*var(--ap));height:calc(32*var(--ap));image-rendering:pixelated}
+.foe .t-label{text-align:center;line-height:1.1}
+.rares{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.rr{display:flex;align-items:center;gap:calc(3*var(--ap))}
+.rr .m-socket{width:calc(22*var(--ap));height:calc(22*var(--ap));flex:none}
+.rr .m-socket img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.rr div{display:flex;flex-direction:column}
+.gauge{display:grid;grid-template-columns:repeat(20,1fr);gap:var(--ap);height:calc(8*var(--ap));border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-bar-track.png) 3 fill / calc(2*var(--ap)) stretch;padding:var(--ap)}
+.gauge i{background:var(--iron0);box-shadow:inset 0 var(--ap) 0 var(--iron1)}
+.gauge i.h{background:var(--br2);box-shadow:inset 0 var(--ap) 0 var(--br3),inset 0 calc(-1*var(--ap)) 0 var(--br1)}
+.lockline{padding:calc(3*var(--ap)) calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--blood1);background:var(--raised)}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+</style></head>
+<body>
+<div class="world"></div>
+<script src="shell.js" data-active="hunts" data-place="Havora" data-sub="At the town gate" data-left="10 h" data-purse="5,200" data-plate="rail" data-roster="early"></script><section class="win m-window m-steel-frame">
+  <div class="r-head"><h2 class="t-title">Hunts</h2><span class="r-key">H</span><div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div>
+  <div class="r-tabs sm"><span class="on">Greenhaven</span><span class="">The Barrow March</span><span class="">The Morrow Hills</span><span class="t-meta">Levels 1 to 168</span></div>
+  <div class="r-line"><p class="t-headline">You outgrew this ground at Level 5. Pick a harder one.</p><button class="m-btn primary is-off" disabled>Enter with party</button></div>
+  <div class="body">
+    <div class="matw"><div class="m-mat"><div class="m-parchment sheet"><svg class="chart" width="520" height="430" viewBox="0 0 520 430" shape-rendering="crispEdges">
+<image href="img/map-hill2.png" x="452" y="10" width="24" height="11"/>
+<image href="img/map-hill0.png" x="488" y="16" width="16" height="8"/>
+<image href="img/map-hill0.png" x="436" y="20" width="16" height="8"/>
+<image href="img/map-hill1.png" x="420" y="30" width="16" height="8"/>
+<image href="img/map-hill1.png" x="500" y="30" width="16" height="8"/>
+<image href="img/map-hill0.png" x="344" y="38" width="16" height="8"/>
+<image href="img/map-hill1.png" x="358" y="44" width="16" height="8"/>
+<image href="img/map-hill0.png" x="278" y="46" width="16" height="8"/>
+<image href="img/map-hill2.png" x="159" y="51" width="24" height="11"/>
+<image href="img/map-hill1.png" x="262" y="52" width="16" height="8"/>
+<image href="img/map-hill2.png" x="33" y="53" width="24" height="11"/>
+<image href="img/map-hill2.png" x="57" y="54" width="24" height="11"/>
+<image href="img/map-hill2.png" x="137" y="54" width="24" height="11"/>
+<image href="img/map-hill1.png" x="294" y="54" width="16" height="8"/>
+<image href="img/map-hill2.png" x="89" y="56" width="24" height="11"/>
+<image href="img/map-hill2.png" x="113" y="56" width="24" height="11"/>
+<image href="img/map-hill0.png" x="75" y="58" width="16" height="8"/>
+<image href="img/map-hill0.png" x="177" y="58" width="16" height="8"/>
+<image href="img/map-hill0.png" x="194" y="60" width="16" height="8"/>
+<image href="img/map-hill0.png" x="21" y="61" width="16" height="8"/>
+<image href="img/map-hill0.png" x="4" y="63" width="16" height="8"/>
+<image href="img/map-hill1.png" x="214" y="70" width="16" height="8"/>
+<image href="img/map-hill0.png" x="140" y="74" width="16" height="8"/>
+<image href="img/map-hill0.png" x="30" y="76" width="16" height="8"/>
+<image href="img/map-hill1.png" x="58" y="80" width="16" height="8"/>
+<text x="232" y="66" class="t-sm halo">the Bellstone ridge</text>
+<text x="372" y="12" class="t-sm halo" text-anchor="end">the copper hill</text>
+<image href="img/map-field0.png" x="104" y="200" width="20" height="9"/>
+<image href="img/map-field2.png" x="126" y="200" width="18" height="7"/>
+<image href="img/map-field1.png" x="104" y="211" width="16" height="7"/>
+<image href="img/map-field0.png" x="122" y="210" width="20" height="9"/>
+<image href="img/map-field2.png" x="212" y="206" width="18" height="7"/>
+<image href="img/map-field1.png" x="232" y="206" width="16" height="7"/>
+<image href="img/map-field1.png" x="212" y="215" width="16" height="7"/>
+<image href="img/map-field0.png" x="230" y="216" width="20" height="9"/>
+<image href="img/map-field0.png" x="126" y="276" width="20" height="9"/>
+<image href="img/map-field1.png" x="148" y="276" width="16" height="7"/>
+<image href="img/map-field2.png" x="126" y="287" width="18" height="7"/>
+<image href="img/map-field0.png" x="146" y="286" width="20" height="9"/>
+<image href="img/map-field2.png" x="186" y="282" width="18" height="7"/>
+<image href="img/map-field0.png" x="206" y="282" width="20" height="9"/>
+<image href="img/map-field1.png" x="186" y="292" width="16" height="7"/>
+<image href="img/map-field0.png" x="398" y="338" width="20" height="9"/>
+<image href="img/map-field2.png" x="420" y="338" width="18" height="7"/>
+<image href="img/map-field1.png" x="398" y="349" width="16" height="7"/>
+<image href="img/map-field0.png" x="418" y="348" width="20" height="9"/>
+<image href="img/map-field1.png" x="330" y="340" width="16" height="7"/>
+<image href="img/map-field2.png" x="350" y="340" width="18" height="7"/>
+<rect x="72" y="276" width="26" height="12" fill="var(--water1)"/><rect x="76" y="272" width="18" height="20" fill="var(--water1)"/>
+<path d="M492 124 H490 V126 H488 V128 H486 H484 H482 H480 H478 H476 H474 H472 V126 H470 V124 H468 H466 H464 H462 H460 H458 H456 H454 H452 H450 V126 H448 V128 H446 V130 H444 V132 H442 H440 H438 H436 H434 V134 H432 V136 H430 V138 H428 V140 H426 V142 H424 V144 H422 V146 H420 V148 V150 H418 H416 H414 H412 H410 H408 H406 H404 H402 H400 H398 H396 V152 H394 V154 H392 V156 H390 V158 H388 V160 H386 V162 H384 V164 H382 V166 H380 V168 H378 V170 H376 V172 H374 V174 H372 V176 V178 V180 V182 V184 V186 V188 V190 V192 H370 V194 H368 V196 H366 V198 H364 V200 H362 V202 H360 V204 H358 V206 H356 H354 H352 H350 V208 H348 V210 H346 V212 H344 V214 H342 V216 H340 V218 H338 V220 V222 V224 V226 V228 H336 V230 H334 V232 H332 V234 H330 V236 H328 H326 H324 H322 H320 H318 H316 V238 H314 V240 H312 V242 H310 V244 H308 V246 H306 V248 H304 V250 H302 V252 H300 V254 H298 V256 H296 V258 H294 V260 H292 V262 H290 H288 H286 H284 H282 H280 V264 H278 H276 H274 H272 H270 H268 H266 H264 H262 H260 H258 H256 V262 H254 H252 H250 H248 H246 H244 H242 H240 H238 H236 H234 V264 H232 V266 H230 H228 H226 H224 H222 H220 H218 H216 H214 H212 V264 H210 V262 H208 H206 H204 H202 H200 H198 H196 H194 H192 H190 H188 V264 H186 V266 H184 H182 H180 H178 H176 H174 H172 H170 H168 H166 H164 H162 H160 H158 H156 H154 H152 H150 H148 H146 H144 H142 H140 H138 V268 H136 V270 H134 V272 H132 V274 H130 V276 H128 H126 H124 H122 H120 H118 H116 H114 H112 H110 H108 V278 H106 V280 H104 V282 H102 H100 H98 H96" fill="none" stroke="var(--water1)" stroke-width="3"/>
+<path d="M72 284 H70 V286 H68 V288 H66 V290 H64 V292 H62 V294 H60 V296 H58 V298 H56 H54 H52 H50 H48 V300 H46 H44 H42 H40 H38 H36 H34 H32 H30 H28 H26 H24 H22 H20 H18 V302 H16 V304 H14 V306 H12 H10 H8 H6 H4 H2 H0" fill="none" stroke="var(--water1)" stroke-width="3"/>
+<text x="404" y="196" class="t-it halo">the Meadowbrook</text>
+<image href="img/map-wood-thicket.png" x="236" y="100" width="168" height="124"/>
+<image href="img/map-wood-upstream.png" x="380" y="64" width="124" height="76"/>
+<image href="img/map-wood-west.png" x="6" y="150" width="64" height="80"/>
+<image href="img/map-wood-south.png" x="404" y="356" width="108" height="66"/>
+<image href="img/map-wood-ditch.png" x="14" y="346" width="74" height="66"/>
+<path d="M164 230 V226 V222 V218 V214 V210 V206 V202 V198 V194 V190 H160 V186 H156 V182 H152 V178 H148 V174 H144 V170 H140 V166 H136 H132 H128 H124 H120 H116 H112 H110 H106 V162 H102 V158 H98 V154 H94 V150 H92 V146" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M196 252 H200 V256 H204 V260 H208 V264 H212 V268 H216 V272 H220 V276 H224 V280 H228 V284 H232 V288 H236 V290 H240 H244 H248 H252 H256 H260 H264 V294 H268 V298 H272 V300 H276 H280 H284 H288 H292 H296 H300 H304 H308 H312 H316 H320 H324 H328 H332 H336 H340" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M326 150 H330 V146 H334 V142 H338 V138 H342 V134 H346 V130 H350 V126 H354 V124 H358 H362 H366 H368 H372 V120 H376 V116 H380 V112 H384 V108 H388 V106 H392 H396 H400 H404 H408 H412 H416 H420" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M150 258 H146 V262 H142 V266 H138 V270 H134 V274 H130 V278 H126 V282 H124 V286 V290 V294 V298 V300" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M190 262 H194 V266 H198 V270 H202 V274 H206 V278 H210 V282 H214 V286 H218 V290 V294 V298 V302 V306 V308" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M394 302 H398 V298 H402 V294 H406 V290 H410 V286 H414 V282 H418 V278 H422 V274 H426 V272 H430 H434 H438 H442 H446 H450 H454 V268 H458 V266 H462 H466 H470 H474 H478 H482 H486 H490 H494 H498 H502 H506 H510 H514 H518 H520" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M170 262 V266 V270 V274 V278 V282 V286 V290 V294 V298 V302 V306 V310 V314 V318 V322 V326 V330 V334 V338 V340 H174 V344 H178 V348 H182 V352 H186 V356 H190 V360 V364 V368 V372 V376 V380 V384 V388 V392 V396 V400 V404 V408 V412 V416 V420 V424 V428 V430" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M420 106 H424 V102 H428 V98 H432 V94 H436 V90 H440 V86 H444 V82 H448 V78 H452 V74 V70 V66 V62 V58 V54 V52" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M172 228 V224 V220 V216 V212 V208 V204" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M158 254 H154 V258 H150 V262 H146 V266 H142 V270 H138 V272 H134 H130 H126 V276 H122 V280 H118 V284 H114 V288 H112 V290" fill="none" stroke="var(--bone0)" stroke-width="5"/>
+<path d="M158 254 H154 V258 H150 V262 H146 V266 H142 V270 H138 V272 H134 H130 H126 V276 H122 V280 H118 V284 H114 V288 H112 V290" fill="none" stroke="var(--cloth1)" stroke-width="2.5" stroke-dasharray="5 2"/>
+<text x="516" y="258" class="t-sm halo" text-anchor="end">to the Barrow March</text>
+<text x="196" y="424" class="t-sm halo">south road</text>
+<image href="img/map-mill.png" x="94" y="266" width="15" height="11"/>
+<image href="img/map-bridge.png" x="164" y="262" width="12" height="6"/>
+<image href="img/map-bridge.png" x="226" y="262" width="12" height="6"/>
+<image href="img/map-bridge.png" x="414" y="146" width="12" height="6"/>
+<image href="img/map-farm.png" x="146" y="188" width="15" height="11"/>
+<image href="img/map-farm.png" x="234" y="228" width="15" height="11"/>
+<image href="img/map-farm.png" x="322" y="300" width="15" height="11"/>
+<image href="img/map-farm.png" x="430" y="322" width="15" height="11"/>
+<image href="img/map-farm.png" x="52" y="228" width="15" height="11"/>
+<image href="img/r-map-gallows.png" x="182" y="196" width="9" height="8"/>
+<image href="img/r-map-mine.png" x="452" y="40" width="13" height="6"/>
+<image href="img/map-keep.png" x="159" y="230" width="22" height="18"/>
+<text x="170" y="259" class="t-town halo" text-anchor="middle">Havora</text>
+<g class="g-pick">
+<rect x="95" y="303" width="30" height="30" fill="var(--cloth1)"/>
+<rect x="97" y="305" width="26" height="26" fill="var(--bone0)"/>
+<rect x="99" y="307" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-rat.png" x="102" y="310" width="16" height="16"/>
+<text x="110" y="340" class="t-name halo" text-anchor="middle">Mill Cellar</text>
+<text x="110" y="349" class="t-lv halo" text-anchor="middle">Levels 1 to 4</text>
+<rect x="89" y="351" width="42" height="5" fill="var(--bone1)"/>
+<rect x="90" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="92" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="94" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="96" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="98" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="100" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="102" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="104" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="106" y="352" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="108" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="110" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="112" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="114" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="116" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="118" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="120" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="122" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="124" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="126" y="352" width="1" height="3" fill="var(--earth5)"/>
+<rect x="128" y="352" width="1" height="3" fill="var(--earth5)"/>
+</g>
+<path d="M98 330L122 306" stroke="var(--cloth1)" stroke-width="2"/>
+<g class="g-ok">
+<rect x="215" y="319" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-drain_rat.png" x="218" y="322" width="16" height="16"/>
+<text x="226" y="352" class="t-name halo" text-anchor="middle">The Sewer</text>
+<text x="226" y="361" class="t-lv halo" text-anchor="middle">Levels 5 to 19</text>
+<rect x="239" y="319" width="13" height="11" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>
+<rect x="242" y="321" width="2" height="2" fill="var(--earth1)"/><rect x="241" y="324" width="4" height="4" fill="var(--earth1)"/>
+<text x="247" y="328" class="t-here">9</text>
+</g>
+<g class="g-ok">
+<rect x="293" y="149" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-gray_wolf.png" x="296" y="152" width="16" height="16"/>
+<text x="304" y="182" class="t-name halo" text-anchor="middle">Meadowbrook Thicket</text>
+<text x="304" y="191" class="t-lv halo" text-anchor="middle">Levels 5 to 15</text>
+<rect x="283" y="193" width="42" height="5" fill="var(--bone1)"/>
+<rect x="284" y="194" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="286" y="194" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="288" y="194" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="290" y="194" width="1" height="3" fill="var(--cloth1)"/>
+<rect x="292" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="294" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="296" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="298" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="300" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="302" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="304" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="306" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="308" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="310" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="312" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="314" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="316" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="318" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="320" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="322" y="194" width="1" height="3" fill="var(--earth5)"/>
+<rect x="317" y="149" width="18" height="11" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>
+<rect x="320" y="151" width="2" height="2" fill="var(--earth1)"/><rect x="319" y="154" width="4" height="4" fill="var(--earth1)"/>
+<text x="325" y="158" class="t-here">14</text>
+</g>
+<g class="g-ok">
+<rect x="361" y="283" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-granary_rat.png" x="364" y="286" width="16" height="16"/>
+<text x="372" y="316" class="t-name halo" text-anchor="middle">Wickstead</text>
+<text x="372" y="325" class="t-lv halo" text-anchor="middle">Levels 10 to 18</text>
+<rect x="385" y="283" width="13" height="11" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>
+<rect x="388" y="285" width="2" height="2" fill="var(--earth1)"/><rect x="387" y="288" width="4" height="4" fill="var(--earth1)"/>
+<text x="393" y="292" class="t-here">6</text>
+</g>
+<g class="g-far">
+<rect x="409" y="93" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-carrion_crow.png" x="412" y="96" width="16" height="16"/>
+<text x="434" y="102" class="t-name halo" text-anchor="start">Mosslight Glade</text>
+<text x="434" y="111" class="t-lv halo" text-anchor="start">Levels 16 to 31</text>
+<rect x="389" y="99" width="18" height="11" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>
+<rect x="392" y="101" width="2" height="2" fill="var(--earth1)"/><rect x="391" y="104" width="4" height="4" fill="var(--earth1)"/>
+<text x="397" y="108" class="t-here">11</text>
+</g>
+<g class="g-far">
+<rect x="461" y="47" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-goblin_scavenger.png" x="464" y="50" width="16" height="16"/>
+<text x="458" y="56" class="t-name halo" text-anchor="end">Coppercap Warrens</text>
+<text x="458" y="65" class="t-lv halo" text-anchor="end">Levels 32 to 50</text>
+</g>
+<g class="g-far">
+<rect x="75" y="107" width="22" height="22" fill="var(--bone1)" stroke="var(--earth1)" stroke-width="1"/>
+<image href="img/r-map-seal-banded_deserter.png" x="78" y="110" width="16" height="16"/>
+<text x="86" y="140" class="t-name halo" text-anchor="middle">Bellstone Cut</text>
+<text x="86" y="149" class="t-lv halo" text-anchor="middle">Levels 24 to 35</text>
+<rect x="99" y="107" width="13" height="11" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>
+<rect x="102" y="109" width="2" height="2" fill="var(--earth1)"/><rect x="101" y="112" width="4" height="4" fill="var(--earth1)"/>
+<text x="107" y="116" class="t-here">4</text>
+</g>
+</svg>
+      <div class="cart" style="right:calc(8*var(--ap));bottom:calc(8*var(--ap))"><span class="t-title">Greenhaven</span><span class="t-meta">The country round Havora</span></div>
+    </div></div>
+    <div class="legend"><span><i class="tk"></i>Depth your party last held</span><span><i class="fa"></i>Above your Levels</span><span><i class="st"></i>Outgrown</span><span class="fold m-link"><u>1 more ground from Level 157</u></span></div></div>
+    <aside class="side">
+<div class="gtitle"><span class="t-title">Mill Cellar</span><span class="t-meta">Levels 1 to 4. Rats, slimes and wasps live in the damp cellar under the mill.</span></div>
+<p class="t-row lockline">This ground ends at Level 5, and your whole party outgrew it.</p>
+<div class="blk"><span class="t-section">Your party</span>
+<div class="who"><span class="face" style="background-image:url(img/hero-knight.png)"></span><span class="t-row"><b>Brannoc</b> <span class="t-meta">Level 6</span></span><span class="t-meta bad">Outgrown</span><span class="face" style="background-image:url(img/hero-berserker.png)"></span><span class="t-row"><b>Aldric</b> <span class="t-meta">Level 6</span></span><span class="t-meta bad">Outgrown</span><span class="face" style="background-image:url(img/hero-ranger.png)"></span><span class="t-row"><b>Tamsin</b> <span class="t-meta">Level 6</span></span><span class="t-meta bad">Outgrown</span><span class="face" style="background-image:url(img/hero-druid.png)"></span><span class="t-row"><b>Maela</b> <span class="t-meta">Level 6</span></span><span class="t-meta bad">Outgrown</span></div></div>
+<div class="blk"><span class="t-section">Who lived here</span>
+<div class="foes"><div class="foe"><img src="../../../assets/icons-bundle/pixel/heads/rat.png" alt=""><span class="t-label">Rat<br>Lv 1</span></div><div class="foe"><img src="../../../assets/icons-bundle/pixel/heads/slime.png" alt=""><span class="t-label">Slime<br>Lv 2</span></div><div class="foe"><img src="../../../assets/icons-bundle/pixel/heads/barn_wasp.png" alt=""><span class="t-label">Barn Wasp<br>Lv 3</span></div></div>
+<span class="t-meta">Two packs. You held Depth 9 before you left.</span></div>
+<div class="blk"><span class="t-section">Pick a harder one</span>
+<span class="t-row">Meadowbrook Thicket and the Sewer start at Level 5.</span>
+<div class="lines" style="display:flex;gap:calc(3*var(--ap))"><button class="m-btn sm">Show Meadowbrook Thicket</button><button class="m-btn sm">Show the Sewer</button></div></div>
+<div class="sfoot"><span class="t-meta">New heroes start here. Nothing else ever closes a ground.</span></div></aside>
+  </div>
+</section>
+<script>
+// pan the chart so the picked ground sits in the sheet, clamped to the chart's edges
+(function(){const s=document.querySelector('.sheet'),c=document.querySelector('.chart');
+const ap=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ap'))||2;
+const h=s.clientHeight,ch=430*ap,py=318*ap;let top=h/2-py;top=Math.min(0,Math.max(h-ch,top));if(ch<h)top=(h-ch)/2;c.style.top=top+'px';})();
+</script>
+</body></html>

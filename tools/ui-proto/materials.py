@@ -3,7 +3,7 @@
 # One light: top-left. Every shape is shaded by the same rule (shade()), so steel, iron, brass and
 # parchment all agree on where the light comes from.
 # Output: docs/design/ui-overhaul/img/m-*.png. Slice values are documented in MATERIALS.md.
-import json, math
+import json, math, random
 from PIL import Image
 
 R = json.load(open('/home/user/hearthrise/art/world/palette.json'))['ramps']
@@ -90,33 +90,49 @@ def band_frame(n, rows_tl, rows_br, fill=None, m=None):
 # 48x48, slice 8, edges repeat. Ring order outside in: outline, outer chamfer, broad lit row, 3 face rows
 # (hammered), inner chamfer, inner outline. Corners are mitred with a forge weld along the diagonal.
 N = 80; B = 8
-tl = [K, STL[2], STL[1], STL[0], STL[0], STL[0], IR[0], K]
+# A convex forged bar, 8 art px: on every side the outer row faces out and the inner row faces in, so the top
+# and left sides carry the lit faces and the bottom and right sides the shaded ones (one top-left light).
+tl = [K, STL[3], STL[2], STL[1], STL[1], STL[1], STL[0], K]
 br = [K, IR[0], STL[0], STL[0], STL[0], STL[0], STL[1], K]
 im, p = band_frame(N, tl, br)
-def dent(x, y, size, horiz):
-    # a hammer mark: the cut's top/left wall in shadow, its bottom/right lip catching the light.
-    # size 1: a pick, 2: a blow, 3: a long peen stroke
-    for i in range(size):
-        a, b = (x + i, y) if horiz else (x, y + i)
-        p[a, b] = IR[0]
-        p[a + 1 if not horiz else a, b + 1 if horiz else b] = STL[1]
-    if size > 1:
-        a, b = (x + size, y + 1) if horiz else (x + 1, y + size)
-        p[a, b] = STL[1]
-# placed by hand along each 64 px edge (x/y 8..71), uneven spacing and depth, never mirrored between edges
-TOP = [(11, 3, 2), (19, 5, 1), (30, 4, 3), (44, 3, 1), (52, 4, 2), (63, 5, 1), (68, 3, 2)]
-BOT = [(9, 72, 1), (17, 73, 3), (33, 74, 1), (40, 72, 2), (55, 73, 1), (60, 74, 2)]
-LEF = [(3, 13, 2), (5, 22, 1), (4, 34, 3), (3, 49, 1), (5, 56, 2), (4, 66, 1)]
-RIG = [(74, 10, 1), (73, 18, 2), (75, 31, 1), (72, 41, 3), (74, 58, 2), (73, 69, 1)]
-for (x, y, z) in TOP + BOT: dent(x, y, z, True)
-for (x, y, z) in LEF + RIG: dent(x, y, z, False)
+mrng = random.Random(23)
+# hammer marks: small irregular dents (2 to 5 px blobs) on the face rows 2..5. A dent's top-left wall is in
+# shadow, its floor one step darker than the face, and its bottom-right lip catches the light.
+SHAPES = [[(0, 0), (1, 0), (0, 1)], [(0, 0), (1, 0), (1, 1)], [(0, 0), (0, 1), (1, 1)], [(1, 0), (0, 1), (1, 1)],
+          [(0, 0), (1, 0), (0, 1), (1, 1)], [(1, 0), (0, 1), (1, 1), (2, 1)], [(0, 0)], [(0, 0), (1, 1)]]
+def side_of(x, y):
+    d = {'t': y, 'l': x, 'b': N - 1 - y, 'r': N - 1 - x}
+    return min(d, key=d.get)
+def dent(x0, y0, shape):
+    cells = {(x0 + a, y0 + b) for (a, b) in shape}
+    for (x, y) in cells:
+        s = side_of(x, y)
+        lit = s in 't' 'l'
+        wall = (x - 1, y) not in cells or (x, y - 1) not in cells
+        p[x, y] = (STL[0] if wall else IR[1]) if lit else (IR[0] if wall else IR[0])
+    for (x, y) in cells:
+        q = (x + 1, y + 1)
+        if q not in cells and 2 <= min(q[0], q[1], N - 1 - q[0], N - 1 - q[1]) <= 5:
+            s = side_of(*q)
+            p[q] = STL[2] if s in 't' 'l' else STL[1]
+def marks(edge):
+    # one edge of the 64 px repeat (8..71): 6 to 8 dents at uneven gaps, never on the chamfers
+    t = 9 + mrng.randrange(4)
+    while t < 66:
+        shape = mrng.choice(SHAPES); depth = 2 + mrng.randrange(3)
+        if edge == 't': dent(t, depth, shape)
+        elif edge == 'b': dent(t, N - 1 - depth - 1, shape)
+        elif edge == 'l': dent(depth, t, shape)
+        else: dent(N - 1 - depth - 1, t, shape)
+        t += 6 + mrng.randrange(8)
+for e in 'tblr': marks(e)
 # a single bright catch on the outer chamfer of the top-left corner only (where the light lands)
 p[2, 1] = STL[3]; p[3, 1] = STL[3]; p[1, 2] = STL[3]
 # forge welds on the four mitres: bead pixels along the diagonal through the face rows
 for (cx, cy, sx, sy) in [(0, 0, 1, 1), (N - 1, 0, -1, 1), (0, N - 1, 1, -1), (N - 1, N - 1, -1, -1)]:
     for d in range(2, 7):
         x, y = cx + sx * d, cy + sy * d
-        p[x, y] = IR[0] if d % 2 == 0 else STL[1]
+        p[x, y] = IR[0] if d % 2 == 0 else STL[2]
 save(im, 'm-steel-frame.png')
 
 # HUD plate: the same steel, a 5 px band, bolted at the corners (screen-edge plates hang from rivets). 24x24 slice 5
@@ -136,27 +152,19 @@ save(im, 'm-steel-plate.png')
 # (a hand pixel technique, no gradient), plus sparse long horizontal grain like soot-blackened board.
 N = 128
 im = Image.new('RGBA', (N, N), SH[1]); p = im.load()
-import random
-rng = random.Random(7)
-# Charred board. Grain runs the long way in slow bands (the board's growth rings), a groove is a dark
-# stroke with its lit lower lip one row below (the same top-left light as every other material).
-# Sparse on purpose: at 2 px a stroke every few rows reads as a surface, more reads as noise.
-band = lambda y: (math.sin(2 * math.pi * y / N * 2 + .6) + math.sin(2 * math.pi * y / N * 5 + 2.1) * .5) / 3 + .5
-taken = set()
-for y in range(0, N, 1):
-    if rng.random() > .10 + band(y) * .32: continue
-    x = rng.randrange(N)
-    L = rng.choice([10, 14, 18, 24, 30, 38])
-    cells = [((x + i) % N, y) for i in range(L)]
-    if any(((a + dx) % N, (y + dy) % N) in taken for (a, _) in cells for dx in (-2, 0, 2) for dy in (-2, -1, 0, 1, 2)): continue
-    for i, q in enumerate(cells):
-        taken.add(q)
-        if i == 0 or i == L - 1: continue                 # strokes taper: ends left as base
-        p[q] = SH[0]
-        if rng.random() < .35: p[(q[0], (y + 1) % N)] = SH[2]   # lit lip under part of the groove
-# a few lighter rubbed spots where hands rest, 3-5 px, never a dot screen
-for (x, y) in [(18, 40), (77, 12), (101, 87), (44, 110), (60, 64)]:
-    for i in range(rng.choice([3, 4, 5])): p[((x + i) % N, y)] = SH[2]
+# Charred board, read as tone, never as marks: broad soft patches one ramp step lighter (rubbed) and one darker
+# (soot), each 8 to 30 art px across with a one-pixel dithered rim, so no stroke can sit under a line of text
+# and read as an underscore. Tileable fields (whole wave counts over the tile).
+LIT = [(1, 1, .3, 1), (1, -2, 1.9, .7), (2, 1, 4.1, .4)]
+SOOT = [(1, -1, 2.8, 1), (2, 1, .9, .7), (-1, 2, 5.0, .4)]
+for x in range(N):
+    for y in range(N):
+        f = lowfreq(x, y, N, LIT); g = lowfreq(x, y, N, SOOT); b = bayer(x, y)
+        # a patch is a screen of the next ramp step (25 % at its rim, 50 % in its heart), so it reads as a
+        # change of tone across the board, never as a shape with an edge
+        if f > .72 and b < .5: p[x, y] = SH[2]
+        elif f > .60 and b < .25: p[x, y] = SH[2]
+        elif g > .80 and b < .25: p[x, y] = SH[0]
 save(im, 'm-charcoal.png')
 
 # ---------------------------------------------------------------- 3. recessed iron
@@ -168,6 +176,12 @@ save(im, 'm-iron-well.png')
 # input field: the same cut with a darker floor so typed text reads at full contrast
 im, p = band_frame(12, [K, K, SH[0], SH[0]], [IR[2], IR[1], SH[1], SH[1]], fill=SH[1])
 save(im, 'm-input.png')
+# list well: a deeper recessed iron trough that lists and tables sit in. 16x16, slice 6, fill.
+# Outside in: the surrounding lip (lit on top/left, shaded on bottom/right), the cut outline, the walls
+# (top/left in shadow, bottom/right lit), then an iron floor a step cooler than the charcoal around it.
+im, p = band_frame(16, [IR[2], K, K, SH[0], SH[0], IR[0]], [SH[0], K, IR[2], IR[1], IR[0], IR[0]], fill=IR[0])
+p[0, 15] = SH[1]; p[15, 0] = SH[1]
+save(im, 'm-list-well.png')
 # bar track: 3 px cut, floor shadow[0]. 10x9 slice 3
 im, p = band_frame(10, [K, K, SH[0]], [IR[1], SH[0], SH[0]], fill=SH[0], m=9)
 save(im, 'm-bar-track.png')
@@ -329,25 +343,32 @@ for (x, y) in mask:
     elif d == 2: col = EA[6] if bayer(x, y) < .35 + tan * .5 else BO[0]
     elif d == 3: col = EA[6] if bayer(x, y) < tan * .35 else BO[0]
     p[x, y] = col
+# fibres only in the handled margin (4 to 7 px in from the deckle), never in the writing area
+prng = random.Random(5)
+for (x, y) in sorted(mask):
+    d = min(x, y, N - 1 - x, N - 1 - y)
+    if 4 <= d <= 7 and prng.random() < .045:
+        horiz = (y < S or y >= N - S)
+        for k in range(prng.choice([2, 3])):
+            q = (x + k, y) if horiz else (x, y + k)
+            if q in mask and 4 <= min(q[0], q[1], N - 1 - q[0], N - 1 - q[1]) <= 7: p[q] = EA[6] if k else BO[1]
 # a hard drop shadow (bottom-right, 1 px), from the same light
 for (x, y) in list(mask):
     for (a, b) in [(x + 1, y + 1)]:
         if (a, b) not in mask and 0 <= a < N and 0 <= b < N: p[a, b] = K
 save(im, 'm-parchment.png')
 
-# body tile 64x64: bone[0] base, faint lighter patches (dithered), hand-placed fibres
-N = 64
+# body tile 128x128: the clean writing area. bone[0], with broad pressed patches drawn as a sparse screen of
+# bone[1] (one pixel in eight, never two touching), so the sheet mottles without a single mark that could sit
+# beside a word and read as a hyphen. Fibres live only in the handled margin of m-parchment.png.
+N = 128
 im = Image.new('RGBA', (N, N), BO[0]); p = im.load()
-W = [(1, 0, 1.1, 1), (0, 1, 2.2, .8), (1, 1, .4, .5), (2, 1, 3.0, .3)]
-fib = [(3, 5, 4, 0), (17, 9, 3, 1), (40, 4, 5, 0), (55, 14, 3, 0), (9, 22, 3, 1), (29, 19, 4, 0), (47, 27, 4, 1),
-       (6, 36, 5, 0), (22, 41, 3, 0), (37, 35, 3, 1), (58, 40, 4, 0), (13, 52, 4, 0), (31, 57, 5, 1), (49, 50, 3, 0),
-       (61, 60, 3, 0)]
-for i, (x, y, l, slope) in enumerate(fib):
-    col = (BO[1], EA[6], BO[1], ST[4])[i % 4]
-    for k in range(l):
-        q = ((x + k) % N, (y + (k // 2 if slope else 0)) % N)
-        p[q] = col
-for (x, y) in [(12, 13), (34, 47), (52, 23), (20, 62)]: p[x, y] = BO[1]; p[(x + 1) % N, y] = BO[1]
+W = [(1, 1, 1.1, 1), (1, -1, 2.6, .7), (0, 2, .4, .35)]
+for x in range(N):
+    for y in range(N):
+        f = lowfreq(x, y, N, W); b = bayer(x, y)
+        if f > .70 and b < .125: p[x, y] = BO[1]
+        elif f > .58 and b < .0625: p[x, y] = BO[1]
 save(im, 'm-parchment-tile.png')
 
 # ---------------------------------------------------------------- 7. engraved rule (a groove in charcoal), 4x2 tile

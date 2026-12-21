@@ -1,0 +1,151 @@
+/* Hearth Ironwork, the ONE shell (shell pass, Dec 21). Injected by shell.js; every R- screen includes it.
+   Built on materials.css (load that first). 1 art px = --ap. Every colour is a materials.css token.
+
+   What the shell owns, and the one rule for each (SHELL.md lives in MATERIALS.md, "The shell"):
+   - Top menu, top right: Hunts H, Inventory B, Character C, Work G, Town, Social, Book /, Menu Esc. The key sits on the
+     icon's bottom-right corner, the same on every screen. A group (Town, Social, Menu) has no key of its own.
+   - Place banner, top center, always: the place name, then one line of facts (a hunt: Risk, Depth, Hunting left).
+   - Purse at the right end of the menu.
+   - Party plate, top left, in one of three sizes chosen by the open window, never by the screen:
+       full  (data-plate="hunt" or "town"): the bare world, or a docked window that fits beside it (Inventory, Character)
+       rail  (data-plate="rail"): a wide window is open (Hunts, Hunt prep, Hunt report, Work, Weighhouse, Book, Roads, a return card)
+       none  (data-plate="none"): Party or Heroes is open, since each is the full roster itself
+   - Chat: docked under the full plate, folded to a chip at the foot of the rail, hidden with the plate.
+   - Windows sit in the area the shell leaves: var(--sh-top), var(--sh-left), var(--sh-right), var(--sh-bottom).
+   - Window parts: .r-head (title band), .r-tabs (the one tab style), .r-seg (the one toggle), .r-line (headline row,
+     the one primary at its right end), .r-esc and .r-help chips. */
+
+:root{--sh-top:calc(40*var(--ap));--sh-right:calc(2*var(--ap));--sh-bottom:calc(2*var(--ap));--sh-left:calc(2*var(--ap));
+  --sh-plate:calc(186*var(--ap));--sh-rail:calc(40*var(--ap))}
+body[data-sh-plate="hunt"],body[data-sh-plate="town"]{--sh-left:calc(190*var(--ap))}
+body[data-sh-plate="rail"]{--sh-left:calc(44*var(--ap))}
+.sh-area{position:absolute;left:var(--sh-left);top:var(--sh-top);right:var(--sh-right);bottom:var(--sh-bottom)}
+
+.sh{position:absolute;z-index:8;font-family:var(--sans);color:var(--bone0)}
+.sh img{image-rendering:pixelated}
+.sh .num{font-variant-numeric:lining-nums tabular-nums}
+.sh .sp{flex:1}
+
+/* ---------------------------------------------------------------- top menu and purse */
+.sh-menu{top:0;right:0;display:flex;align-items:stretch;padding:calc(1*var(--ap)) calc(2*var(--ap))}
+.sh-mi{display:flex;flex-direction:column;align-items:center;gap:calc(1*var(--ap));padding:calc(1*var(--ap)) calc(3*var(--ap)) calc(2*var(--ap));position:relative;min-width:calc(24*var(--ap))}
+.sh-mi :is(.ic,.sh-ic){position:relative;width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.sh-mi :is(.ic,.sh-ic) img{width:100%;height:100%}
+.sh-mi :is(.k,.sh-k){position:absolute;right:calc(-6*var(--ap));bottom:calc(-1*var(--ap));min-width:calc(7*var(--ap));text-align:center;
+  font:700 var(--t-key)/1 var(--sans);color:var(--stone4);background:var(--void);padding:0 var(--ap);
+  box-shadow:inset 0 0 0 var(--ap) var(--iron1)}
+.sh-mi :is(.lb,.sh-lb){font:700 var(--t-label)/1.1 var(--lab);color:var(--stone4);white-space:nowrap}
+.sh-mi.on{background:var(--raised);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.sh-mi.on :is(.lb,.sh-lb){color:var(--bone1)} .sh-mi.on :is(.k,.sh-k){color:var(--bone1)}
+.sh-mi :is(.dot,.sh-dot){position:absolute;top:calc(1*var(--ap));right:calc(3*var(--ap));width:calc(4*var(--ap));height:calc(4*var(--ap));background:var(--torch0);box-shadow:0 0 0 var(--ap) var(--void)}
+.sh-purse{display:flex;align-items:center;gap:calc(3*var(--ap));padding:0 calc(4*var(--ap)) 0 calc(6*var(--ap));margin-left:calc(2*var(--ap));
+  box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron1);font:700 var(--t-num-big)/1 var(--sans);color:var(--bone1);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.sh-coin{width:calc(6*var(--ap));height:calc(6*var(--ap));background:var(--gold);box-shadow:inset calc(-1*var(--ap)) calc(-1*var(--ap)) 0 var(--br2),0 0 0 var(--ap) var(--void);flex:none}
+
+/* ---------------------------------------------------------------- place banner, top center */
+.sh-place{top:0;left:50%;transform:translateX(-50%);text-align:center;padding:calc(1*var(--ap)) calc(10*var(--ap)) calc(2*var(--ap));
+  display:flex;flex-direction:column;align-items:center;gap:calc(1*var(--ap));min-width:calc(200*var(--ap))}
+.sh-place h1{font:700 var(--t-display)/1.1 var(--head);color:var(--bone1);letter-spacing:.04em;white-space:nowrap}
+.sh-place :is(.facts,.sh-facts){display:flex;align-items:center;gap:calc(6*var(--ap));font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);white-space:nowrap}
+.sh-place :is(.facts,.sh-facts) b{color:var(--bone1);font-weight:700}
+.sh-place :is(.cut,.sh-cut){width:var(--ap);height:calc(8*var(--ap));background:var(--void);box-shadow:var(--ap) 0 0 var(--iron1)}
+.sh-place :is(.plus,.sh-plus){font:700 var(--t-row)/1 var(--sans);color:var(--bone1);width:calc(11*var(--ap));height:calc(11*var(--ap));display:inline-flex;align-items:center;justify-content:center;padding-bottom:var(--ap);
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch;margin-left:calc(-3*var(--ap))}
+.sh-ladder{display:inline-flex;gap:var(--ap);align-items:flex-end;padding:var(--ap);background:var(--void);box-shadow:inset 0 var(--ap) 0 var(--iron0)}
+.sh-ladder i{width:calc(3*var(--ap));height:calc(5*var(--ap));background:var(--iron0);box-shadow:inset 0 var(--ap) 0 var(--void)}
+.sh-ladder i.on{background:var(--bone0);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--stone3)}
+.sh-ladder i.deep{background:var(--iron2);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--iron1)}
+.sh-ladder i.drop{background:var(--torch0);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--br2)}
+
+/* ---------------------------------------------------------------- party plate (full) */
+.sh-face{width:calc(24*var(--ap));height:calc(24*var(--ap));flex:none;background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));
+  background-position:calc(-21*var(--ap)) calc(-19*var(--ap));image-rendering:pixelated}
+.sh-well{border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(2*var(--ap)) stretch;flex:none;line-height:0;position:relative}
+.sh-f-aldric{background-image:url(img/hero-berserker.png)} .sh-f-brannoc{background-image:url(img/hero-knight.png)}
+.sh-f-maela{background-image:url(img/hero-druid.png)} .sh-f-tamsin{background-image:url(img/hero-ranger.png)}
+.sh-plate{top:0;left:0;width:var(--sh-plate);padding:calc(3*var(--ap)) calc(4*var(--ap))}
+.sh-plate :is(.hd,.sh-hd){display:flex;align-items:baseline;gap:calc(4*var(--ap));padding:0 calc(1*var(--ap)) calc(2*var(--ap))}
+.sh-plate :is(.hd,.sh-hd) .t-label{white-space:nowrap}
+.sh-plate :is(.grp,.sh-grp){font:700 var(--t-section)/1.2 var(--sc);letter-spacing:.07em;color:var(--br3);padding:calc(3*var(--ap)) calc(1*var(--ap)) calc(1*var(--ap));display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.sh-plate :is(.grp,.sh-grp) .t-meta{letter-spacing:0;font-family:var(--sans);font-weight:500}
+.sh-seat{display:grid;grid-template-columns:auto 1fr;gap:0 calc(4*var(--ap));align-items:start;padding:calc(3*var(--ap)) calc(2*var(--ap));position:relative}
+.sh-seat+.sh-seat{box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0)}
+.sh-seat.view{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.sh-seat.hurt{box-shadow:inset calc(2*var(--ap)) 0 0 var(--torch0)}
+.sh-seat :is(.mid,.sh-mid){display:flex;flex-direction:column;gap:calc(1*var(--ap));min-width:0}
+.sh-seat :is(.nm,.sh-nm){display:flex;align-items:baseline;gap:calc(3*var(--ap));white-space:nowrap}
+.sh-seat :is(.nm,.sh-nm) b{font:700 var(--t-row)/1.2 var(--sans);color:var(--bone1)}
+.sh-seat :is(.nm,.sh-nm) :is(.role,.sh-role){font:700 var(--t-label)/1.2 var(--lab);color:var(--stone4)}
+.sh-seat :is(.nm,.sh-nm) :is(.lv,.sh-lv){font:700 var(--t-label)/1 var(--sans);color:var(--stone4)}
+.sh-seat :is(.nm,.sh-nm) :is(.rt,.sh-rt){margin-left:auto;font:700 var(--t-row)/1.2 var(--sans);color:var(--bone1);font-variant-numeric:lining-nums tabular-nums}
+.sh-seat :is(.nm,.sh-nm) :is(.rt,.sh-rt) small{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4);margin-left:var(--ap)}
+.sh-seat .m-bar{height:calc(4*var(--ap))}
+.sh-seat .m-bar.mpb{height:calc(3*var(--ap))}
+.sh-seat .m-bar .t{font-size:var(--t-label)}
+.sh-seat :is(.st2,.sh-st2){display:flex;gap:calc(3*var(--ap));align-items:baseline;min-width:0}
+.sh-seat :is(.st,.sh-st){font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-seat :is(.st,.sh-st) b{color:var(--bone0);font-weight:700}
+.sh-seat :is(.st,.sh-st).warn{color:var(--torch0);font-weight:700}
+.sh-seat :is(.sup,.sh-sup){margin-left:auto;font:700 var(--t-meta)/1.3 var(--sans);color:var(--bone0);white-space:nowrap}
+.sh-seat :is(.show,.sh-show){margin-top:calc(2*var(--ap));display:flex;align-items:center;gap:calc(3*var(--ap))}
+.sh-seat.town .m-bar{height:calc(3*var(--ap))}
+.sh-seat :is(.nm,.sh-nm) :is(.bdg,.sh-bdg){margin-left:auto;display:inline-grid;place-items:center;min-width:calc(8*var(--ap));height:calc(8*var(--ap));padding:0 var(--ap);background:var(--torch0);color:var(--void);font:700 var(--t-label)/1 var(--sans);box-shadow:0 0 0 var(--ap) var(--void)}
+.sh-plate :is(.hd,.sh-hd) .r-key{margin-left:calc(-2*var(--ap))}
+.sh-badge{position:absolute;left:calc(-2*var(--ap));top:calc(-2*var(--ap));display:inline-grid;place-items:center;min-width:calc(8*var(--ap));height:calc(8*var(--ap));padding:0 var(--ap);
+  background:var(--torch0);color:var(--void);font:700 var(--t-label)/1 var(--sans);box-shadow:0 0 0 var(--ap) var(--void);z-index:2}
+.sh-plate :is(.ft,.sh-ft){padding:calc(3*var(--ap)) calc(1*var(--ap)) 0;margin-top:calc(2*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0);
+  font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.sh-plate :is(.ft,.sh-ft) b{color:var(--bone0)}
+
+/* ---------------------------------------------------------------- party plate (rail) */
+.sh-rail{top:0;left:0;bottom:0;width:var(--sh-rail);padding:calc(3*var(--ap)) calc(3*var(--ap));display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--ap))}
+.sh-rail :is(.hd,.sh-hd){display:flex;flex-direction:column;align-items:center;gap:calc(1*var(--ap));padding-bottom:calc(2*var(--ap))}
+.sh-rail :is(.hd,.sh-hd) .t-label{font-size:var(--t-meta)}
+.sh-rail :is(.r1,.sh-r1){display:flex;flex-direction:column;align-items:center;gap:var(--ap);position:relative;padding:calc(1*var(--ap)) 0}
+.sh-rail :is(.r1,.sh-r1).view::before{content:"";position:absolute;left:calc(-3*var(--ap));top:0;bottom:0;width:calc(2*var(--ap));background:var(--br2)}
+.sh-rail :is(.lv,.sh-lv){font:700 var(--t-label)/1 var(--sans);color:var(--bone0);font-variant-numeric:lining-nums tabular-nums}
+.sh-rail :is(.sl,.sh-sl){width:calc(28*var(--ap));height:calc(2*var(--ap));background:var(--void);position:relative}
+.sh-rail :is(.sl,.sh-sl)>i{position:absolute;left:0;top:0;bottom:0}
+.sh-rail :is(.sl,.sh-sl)>.hp{background:var(--blood1)} .sh-rail :is(.sl,.sh-sl)>.mp{background:var(--frost0)}
+.sh-rail :is(.pip,.sh-pip){width:calc(28*var(--ap));height:calc(2*var(--ap));background:var(--leaf4)}
+.sh-rail :is(.pip,.sh-pip).town{background:var(--iron2)} .sh-rail :is(.pip,.sh-pip).warn{background:var(--torch0)}
+.sh-rail :is(.chip,.sh-chip){margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--ap);font:700 var(--t-meta)/1 var(--lab);color:var(--stone4);padding-top:calc(3*var(--ap));
+  box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0);width:100%}
+.sh-rail :is(.chip,.sh-chip) b{color:var(--bone1);font-weight:700}
+
+/* ---------------------------------------------------------------- chat dock */
+.sh-chat{left:0;bottom:0;width:var(--sh-plate);padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.sh-chat :is(.tabs,.sh-tabs){display:flex;gap:calc(5*var(--ap));align-items:baseline;font:700 var(--t-label)/1.4 var(--lab);color:var(--stone4);white-space:nowrap}
+.sh-chat :is(.tabs,.sh-tabs) b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.sh-chat :is(.tabs,.sh-tabs) .t-meta{font-weight:500}
+.sh-chat p{font:500 var(--t-row)/1.35 var(--sans);color:var(--bone0)}
+.sh-chat p :is(.who,.sh-who){font-weight:700;color:var(--bone1)}
+.sh-chat p :is(.ch,.sh-ch){font:700 var(--t-label)/1 var(--lab);color:var(--leaf5);margin-right:var(--ap)}
+
+/* ---------------------------------------------------------------- window parts (used inside any .m-window) */
+/* title band: title, its key, tabs, then help and Esc at the right end */
+.r-head{display:flex;align-items:center;gap:calc(5*var(--ap));padding-bottom:calc(3*var(--ap));min-height:calc(18*var(--ap))}
+.r-head>.t-title{white-space:nowrap}
+.r-head .r-chips{margin-left:auto;display:flex;gap:calc(3*var(--ap));align-items:center}
+.r-esc,.r-help,.r-key{font:700 var(--t-key)/1 var(--sans);color:var(--stone4);padding:var(--ap) calc(2*var(--ap));display:inline-block;white-space:nowrap;
+  box-shadow:inset 0 0 0 var(--ap) var(--iron1),inset 0 calc(-1*var(--ap)) 0 var(--ap) var(--void)}
+.r-help{min-width:calc(9*var(--ap));text-align:center;color:var(--bone0)}
+/* the ONE tab style: words on the band, the open tab bone with a bronze underline cut into the band */
+.r-tabs{display:flex;gap:calc(9*var(--ap));align-self:stretch;align-items:flex-end;margin-left:calc(6*var(--ap))}
+.r-tabs>span,.r-tabs>b,.r-tabs>a{font:700 var(--t-action)/1 var(--lab);letter-spacing:.01em;color:var(--stone4);padding:0 0 calc(3*var(--ap));white-space:nowrap;display:inline-flex;align-items:center;gap:calc(2*var(--ap))}
+.r-tabs>.on{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.r-tabs>.lock{color:var(--stone3)}
+.r-tabs .cnt,.r-tabs .ct{display:inline-block;color:var(--void);background:var(--bone0);padding:0 calc(2*var(--ap));font:700 var(--t-label)/1.2 var(--sans)}
+.r-tabs.sm>span,.r-tabs.sm>b{font-size:var(--t-label)}
+/* the ONE toggle: a segmented switch cut into iron, one lit state with a bronze underline, never gold */
+.r-seg{display:inline-flex;border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch;vertical-align:middle}
+.r-seg>span,.r-seg>b{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--stone4);padding:calc(2*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap));white-space:nowrap;text-align:center;flex:1}
+.r-seg>*+*{box-shadow:inset var(--ap) 0 0 var(--iron0)}
+.r-seg>.on{background:var(--hover);color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2),inset 0 var(--ap) 0 var(--iron1)}
+.r-seg.wide{display:flex}
+.r-seg.off>*{color:var(--stone3)} .r-seg.off>.on{color:var(--bone0);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--iron2)}
+.r-seg small{display:block;font:500 var(--t-meta)/1.2 var(--sans);color:var(--stone4);margin-top:var(--ap)}
+/* the headline row: one plain sentence, then the window's one primary at the right end */
+.r-line{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) 0}
+.r-line>.t-headline{flex:1}
+.r-line>.m-btn.primary{margin-left:auto}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: Return (advanced)</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="shell.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased;font-family:var(--sans);color:var(--bone0)}
+img{image-rendering:pixelated}
+button{font:inherit;background:none;border:0;color:inherit}
+.world{position:absolute;inset:0;background:url(img/r-return-bg-1920.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background-image:url(img/r-return-bg-2560.png);background-size:2560px 1440px}}
+.num{font-variant-numeric:lining-nums tabular-nums}
+/* the place banner, menu, purse, plate and chat come from shell.js (shell pass, Dec 21) */
+/* window anatomy */
+.win{position:absolute;left:var(--sh-left);right:var(--sh-right);top:var(--sh-top);bottom:var(--sh-bottom);display:flex;flex-direction:column;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(4*var(--ap))}
+.wline{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) 0}
+.wline .t-headline{flex:1}
+/* an iron select: a recessed field with a cut caret */
+.sel{display:flex;align-items:center;justify-content:space-between;gap:calc(3*var(--ap));border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch;
+  padding:calc(1*var(--ap)) calc(3*var(--ap)) calc(1*var(--ap)) calc(4*var(--ap));font:600 var(--t-row)/1.25 var(--sans);color:var(--bone1);white-space:nowrap;min-width:0}
+.sel::after{content:"";flex:none;width:0;height:0;border-left:calc(3*var(--ap)) solid transparent;border-right:calc(3*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid var(--stone4)}
+.step{display:inline-flex;align-items:center;border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch}
+.step i{font:700 var(--t-row)/1 var(--sans);font-style:normal;color:var(--stone4);padding:calc(1*var(--ap)) calc(3*var(--ap))}
+.step b{font:700 var(--t-row)/1.25 var(--sans);color:var(--bone1);padding:0 calc(2*var(--ap));font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.m-btn.sm{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));font-size:var(--t-label)}
+.annot{position:absolute;z-index:20;background:var(--torch1);color:var(--void);font:700 var(--t-meta)/1.3 var(--sans);padding:calc(2*var(--ap)) calc(4*var(--ap));
+  box-shadow:0 0 0 var(--ap) var(--void),calc(2*var(--ap)) calc(2*var(--ap)) 0 var(--void);max-width:calc(190*var(--ap))}
+.annot b{font-weight:800;letter-spacing:.04em}
+
+
+.veil{position:absolute;inset:0;background:var(--void);opacity:.55}
+.win{left:calc(50% + 20*var(--ap));right:auto;bottom:auto;top:calc(var(--sh-top) + 4*var(--ap));transform:translateX(-50%);width:calc(720*var(--ap));max-width:calc(100% - 8*var(--ap))}
+.win.small{width:calc(470*var(--ap));top:calc(110*var(--ap))}
+.body{display:grid;grid-template-columns:1fr calc(236*var(--ap));gap:calc(8*var(--ap));align-items:start}
+.small .body{grid-template-columns:1fr}
+.acct{padding:calc(2*var(--ap)) calc(4*var(--ap)) calc(3*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.acct .t-section{display:flex;align-items:center;gap:calc(3*var(--ap))}
+.acct .t-section::after{content:"";flex:1;height:var(--ap);background:var(--earth5);box-shadow:0 var(--ap) 0 var(--bone1)}
+/* the hours ribbon */
+.rib{display:grid;grid-template-columns:calc(40*var(--ap)) 1fr;row-gap:calc(1*var(--ap));align-items:center}
+.rib .who{font:700 var(--t-meta)/1 var(--sans);color:var(--ink)}
+.lane{position:relative;height:calc(9*var(--ap))}
+.lane .seg2{position:absolute;top:calc(2*var(--ap));height:calc(5*var(--ap))}
+.lane .hunt{background:url(img/r-return-hatch.png) 0 0/calc(4*var(--ap)) calc(4*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--ink2),inset 0 calc(-1*var(--ap)) 0 var(--ink2)}
+.lane .walk{background:url(img/r-return-dots.png) 0 50%/calc(2*var(--ap)) calc(2*var(--ap)) repeat-x}
+.lane .wait{top:calc(4*var(--ap));height:var(--ap);background:var(--earth5)}
+.lane .mk{position:absolute;top:var(--ap);width:calc(7*var(--ap));height:calc(7*var(--ap));margin-left:calc(-3*var(--ap));background:var(--bone1) 0 0/100% 100% no-repeat}
+.axis{position:relative;height:calc(10*var(--ap));grid-column:2}
+.axis span{position:absolute;white-space:nowrap;top:0;transform:translateX(-50%);font:700 var(--t-label)/1 var(--sans);color:var(--ink2);font-variant-numeric:lining-nums tabular-nums}
+.axis span::before{content:"";position:absolute;left:50%;top:calc(-3*var(--ap));width:var(--ap);height:calc(2*var(--ap));background:var(--ink2)}
+.key{display:flex;gap:calc(7*var(--ap));flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:calc(2*var(--ap))}
+.key i{width:calc(7*var(--ap));height:calc(7*var(--ap));background:0 0/100% 100% no-repeat;display:inline-block}
+.key i.h{width:calc(12*var(--ap));height:calc(5*var(--ap));background:url(img/r-return-hatch.png) 0 0/calc(4*var(--ap)) calc(4*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--ink2),inset 0 calc(-1*var(--ap)) 0 var(--ink2)}
+.log{display:grid;grid-template-columns:calc(34*var(--ap)) 1fr;gap:calc(1*var(--ap)) calc(5*var(--ap))}
+.log .tm{font:700 var(--t-meta)/1.45 var(--sans);color:var(--ink2);text-align:right;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.log .t-row{line-height:1.4}
+table{border-collapse:collapse;width:100%}
+th{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--ink2);text-align:left;padding:0 calc(3*var(--ap)) calc(1*var(--ap)) 0}
+td{font:500 var(--t-row)/1.3 var(--sans);color:var(--ink);padding:calc(1*var(--ap)) calc(3*var(--ap)) calc(1*var(--ap)) 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth5);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+td.r,th.r{text-align:right}
+th.fd,td.fd{padding-left:calc(5*var(--ap))}
+td b{font-weight:700}
+td .face{width:calc(18*var(--ap));height:calc(17*var(--ap));display:inline-block;vertical-align:middle;margin-right:calc(2*var(--ap));background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));background-position:calc(-24*var(--ap)) calc(-20*var(--ap))}
+.rare{color:var(--water1);font-weight:700}
+.dead{color:var(--blood0);font-weight:700}
+/* the iron side: the plan, live */
+.plan{display:flex;flex-direction:column;gap:calc(5*var(--ap))}
+.plan .blk{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.find{display:flex;gap:calc(4*var(--ap));align-items:flex-start}
+.find .tx{display:flex;flex-direction:column;gap:calc(1*var(--ap))}
+.need{display:flex;align-items:center;gap:calc(3*var(--ap));justify-content:space-between;padding:calc(1*var(--ap)) 0}
+.need .t-row{flex:1}
+.carry{display:flex;flex-direction:column;gap:calc(1*var(--ap))}
+.carry p{padding-left:calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--iron1)}
+.plan .blk.lines{display:grid;grid-template-columns:1fr auto;gap:calc(2*var(--ap)) calc(4*var(--ap));align-items:center}
+.wfoot{display:flex;align-items:center;gap:calc(6*var(--ap));padding-top:calc(7*var(--ap))}
+.wfoot .sp{flex:1}
+.prop{border:calc(2*var(--ap)) dashed var(--torch1);padding:calc(3*var(--ap))}
+</style></head>
+<body>
+<div class="world"></div>
+<div class="veil"></div><script src="shell.js" data-active="none" data-place="Havora" data-sub="By the hearth" data-left="2 h 18 m" data-purse="1,570,300" data-plate="rail" data-roster="advanced" data-view="maela"></script><section class="win m-window m-steel-frame"><i class="m-cap tl"></i><i class="m-cap tr"></i><i class="m-cap bl"></i><i class="m-cap br"></i>
+  <div class="r-head"><h2 class="t-title">While you were away</h2><span class="t-meta">14 h 10 m</span><div class="r-chips"><span class="r-esc">Esc</span></div></div>
+  <div class="m-rule"></div>
+  <div class="r-line"><p class="t-headline">Aldric died on Bold. The rest hunted on until their stamina ran out.</p><button class="m-btn">Rest</button><button class="m-btn primary">Carry on</button></div>
+  <div class="body">
+    <div class="m-parchment acct"><i class="m-clip tl"></i><i class="m-clip tr"></i><i class="m-clip bl"></i><i class="m-clip br"></i>
+<span class="t-section">The hunt, hour by hour</span>
+<div class="rib"><span class="who">Brannoc</span><div class="lane"><i class="seg2 hunt" style="left:0.000%;width:83.769%"></i><i class="seg2 walk" style="left:83.769%;width:1.129%"></i><i class="seg2 wait" style="left:84.898%;width:15.102%"></i><i class="mk" style="left:37.756%;background-image:url(img/r-return-mk-level.png)"></i><i class="mk" style="left:83.769%;background-image:url(img/r-return-mk-end.png)"></i></div><span class="who">Aldric</span><div class="lane"><i class="seg2 hunt" style="left:0.000%;width:44.672%"></i><i class="seg2 wait" style="left:44.672%;width:55.328%"></i><i class="mk" style="left:44.672%;background-image:url(img/r-return-mk-death.png)"></i></div><span class="who">Tamsin</span><div class="lane"><i class="seg2 hunt" style="left:0.000%;width:83.769%"></i><i class="seg2 walk" style="left:83.769%;width:1.129%"></i><i class="seg2 wait" style="left:84.898%;width:15.102%"></i><i class="mk" style="left:47.071%;background-image:url(img/r-return-mk-level.png)"></i><i class="mk" style="left:83.769%;background-image:url(img/r-return-mk-end.png)"></i></div><span class="who">Maela</span><div class="lane"><i class="seg2 hunt" style="left:0.000%;width:83.769%"></i><i class="seg2 walk" style="left:83.769%;width:1.129%"></i><i class="seg2 wait" style="left:84.898%;width:15.102%"></i><i class="mk" style="left:14.679%;background-image:url(img/r-return-mk-level.png)"></i><i class="mk" style="left:64.079%;background-image:url(img/r-return-mk-find.png)"></i><i class="mk" style="left:72.900%;background-image:url(img/r-return-mk-level.png)"></i><i class="mk" style="left:83.769%;background-image:url(img/r-return-mk-end.png)"></i></div><div class="axis"><span style="left:0.000%">0 h</span><span style="left:14.114%">2 h</span><span style="left:28.229%">4 h</span><span style="left:42.343%">6 h</span><span style="left:56.457%">8 h</span><span style="left:70.572%">10 h</span><span style="left:84.686%">12 h</span><span style="left:98.800%">14 h</span></div></div><div class="key t-meta"><span><i class="h"></i>Hunting</span><span><i style="background-image:url(img/r-return-mk-level.png)"></i>Level</span><span><i style="background-image:url(img/r-return-mk-find.png)"></i>Rare find</span><span><i style="background-image:url(img/r-return-mk-death.png)"></i>Death</span><span><i style="background-image:url(img/r-return-mk-end.png)"></i>Hunt ended</span></div>
+<div class="log">
+  <span class="tm">0 h 00 m</span><p class="t-row">Your party left for the Muster Barrows on Bold.</p>
+  <span class="tm">5 h 40 m</span><p class="t-row">The party had climbed from Depth 9 to Depth 14 of 20.</p>
+  <span class="tm">6 h 20 m</span><p class="t-row"><span class="dead">Aldric died</span> to Captain Hask at Depth 14. He had no Blessing, lost 2,127,000 Level XP and dropped to Level 60.</p>
+  <span class="tm"></span><p class="t-row">A death made this hunt safer. The rest hunted on at Steady and held Depth 11.</p>
+  <span class="tm">9 h 05 m</span><p class="t-row">Maela found a <span class="rare">Rare Warlock Sash</span> with Long Rite.</p>
+  <span class="tm">11 h 52 m</span><p class="t-row">Brannoc, Tamsin and Maela ran out of stamina and came home.</p>
+</div>
+<p class="t-meta">Tamsin set a new best here: 268,000 Level XP an hour.</p>
+<span class="t-section">The heroes</span>
+<table><tr><th>Hero</th><th>Level</th><th class="r">Level XP</th><th class="r">Coins</th><th class="r">Supplies</th><th class="r">Gold kept</th><th class="fd">Found</th></tr><tr><td><span class="face" style="background-image:url(img/hero-knight.png)"></span><b>Brannoc</b></td><td>60 to 61</td><td class="r">+2,908,000</td><td class="r">121,400</td><td class="r">58,900</td><td class="r"><b>+62,500</b></td><td class="fd">3 Scarce</td></tr><tr><td><span class="face" style="background-image:url(img/hero-berserker.png)"></span><b>Aldric</b></td><td>61 to <span class="dead">60</span></td><td class="r">−575,000</td><td class="r">66,300</td><td class="r">15,100</td><td class="r"><b>+51,200</b></td><td class="fd">1 Scarce</td></tr><tr><td><span class="face" style="background-image:url(img/hero-ranger.png)"></span><b>Tamsin</b></td><td>61 to 62</td><td class="r">+2,944,000</td><td class="r">131,200</td><td class="r">41,700</td><td class="r"><b>+89,500</b></td><td class="fd">4 Scarce</td></tr><tr><td><span class="face" style="background-image:url(img/hero-druid.png)"></span><b>Maela</b></td><td>60 to 62</td><td class="r">+2,861,000</td><td class="r">109,800</td><td class="r">27,300</td><td class="r"><b>+82,500</b></td><td class="fd"><span class="rare">1 Rare</span>, 3 Scarce</td></tr></table><p class="t-row">All heroes together kept <b class="num">285,700 gp</b>. Aldric's Level XP is after losing 2,127,000 to a death. Auto-pick spent the new talent points for everyone.</p>
+</div>
+    <aside class="plan">
+<div class="blk"><span class="t-section">Best find</span>
+  <div class="find"><div class="m-socket r-rare"><img src="../../../assets/icons-bundle/pixel/items/warlock_belt.png" alt=""></div><div class="tx"><span class="t-row"><b>Rare Warlock Sash</b> for Maela</span>
+  <span class="t-meta">Long Rite, rank 3. +3.5% healing while the party is below 80% health.</span>
+  <span class="t-meta">Against hers: the same armor, plus the Trait.</span></div></div>
+  <button class="m-btn sm">Put it on Maela</button></div>
+<div class="blk"><span class="t-section">Needs you</span>
+  <div class="need"><span class="t-row">Aldric died and lost 2,127,000 Level XP.</span><button class="m-btn sm">Bless, 16,365 gp</button></div>
+  <div class="need"><span class="t-row">Maela has better gear in the bag.</span><button class="m-btn sm">Choose</button></div></div>
+<div class="blk"><span class="t-section">Carry on</span>
+  <div class="carry">
+  <p class="t-row">All four go back to the Muster Barrows on Bold, as one party.</p>
+  <p class="t-row">Brannoc takes 300 Cooked Swordfish from Storage.</p>
+  <p class="t-row">Aldric goes without a Blessing unless you buy one.</p>
+  <p class="t-row">Runs each hero's loot plan first.</p></div></div>
+<div class="blk lines">
+  <span class="t-label">Wear upgrades</span><span class="r-seg "><span class="on">On</span><span class="">Off</span></span>
+  <span class="t-label">Keep going</span><span class="r-seg "><span class="">On</span><span class="on">Off</span></span>
+  <span class="t-label">Out of stamina or supplies</span><span class="r-seg "><span class="on">Rest hunt on</span><span class="">All home</span></span>
+</div>
+<p class="t-row">Brannoc, Tamsin and Maela have stamina for <b class="num">2 h 18 m</b>. Aldric is fully rested.</p></aside>
+  </div>
+  <div class="wfoot"><span class="m-link t-row">Hunt summary</span><span class="m-key">L</span><span class="sp"></span><span class="t-meta">Closing this card marks every line as read.</span></div>
+</section>
+
+</body></html>

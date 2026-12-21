@@ -176,3 +176,5 @@
   .hw-mk-racts { min-width: 0; }
   .hw-mk-facts { margin-bottom: 6px; }
 }
+
+/* ══ IRON · work-market-book — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

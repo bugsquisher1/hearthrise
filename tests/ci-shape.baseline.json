@@ -428,6 +428,8 @@
     "node tools/mutant-gate.mjs node tests/tally-window-pure.mjs --mutate": "client-guards",
     "node tests/type-tokens.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/type-tokens.mjs --mutate": "client-guards",
+    "node tests/ui-skin.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/ui-skin.mjs --selftest": "client-guards",
     "node tests/utc-midnight-shards.mjs": "client-guards",
     "node tests/weapon-glow-draw.mjs": "client-guards",
     "node tests/weapon-glow.mjs": "client-guards",

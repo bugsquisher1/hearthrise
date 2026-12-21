@@ -2500,6 +2500,12 @@ jobs:
         run: |
           node tests/type-tokens.mjs
           node tools/mutant-gate.mjs node tests/type-tokens.mjs --mutate
+      # tests/ui-skin.mjs
+      - name: UI skin - the new interface stays behind its switch, and its windows fit
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/ui-skin.mjs
+          node tools/mutant-gate.mjs node tests/ui-skin.mjs --selftest
       # tests/utc-midnight-shards.mjs
       - name: UTC midnight replay shards - every arm and every proof in exactly one shard, each job within budget
         if: ${{ !cancelled() }}

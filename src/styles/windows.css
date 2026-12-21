@@ -1756,3 +1756,190 @@
 .hw-pips i.is-new { background: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-bg), 0 0 8px var(--gold); }
 /* no room until carry.css comes */
 .hw-co { display: none; }
+
+/* ══ IRON · foundation: THE MATERIALS (Hearth Ironwork; on only under ?ui=iron, src/render/ui-skin.js). Ported from the prototype's
+   docs/design/ui-overhaul/materials.css (MATERIALS.md: what each is for). Art: assets/ui/iron/*.png, one file a slot, procedural until the
+   drawn art replaces the file. Type roles are .mt-* (the game's own .t- names stay today's). ══ */
+/* ------------------------------------------------------------------ materials */
+:root[data-ui="iron"] .m-px,
+:root[data-ui="iron"] [class^="m-"],
+:root[data-ui="iron"] [class*=" m-"] {image-rendering:pixelated}
+/* Forged steel: the outermost structure of a window. Slice 8, edges repeat (hammer marks keep their pixels). */
+:root[data-ui="iron"] .m-steel-frame {border:calc(8*var(--m-ap)) solid transparent;
+  border-image:url('../../assets/ui/iron/steel-frame.png') 8 / calc(8*var(--m-ap)) repeat;background-clip:padding-box}
+/* HUD plate: the same steel, a 5 px band bolted at the corners. Slice 5. */
+:root[data-ui="iron"] .m-steel-plate {border:calc(5*var(--m-ap)) solid transparent;
+  border-image:url('../../assets/ui/iron/steel-plate.png') 5 / calc(5*var(--m-ap)) repeat;background-clip:padding-box}
+/* Charcoal: the body of windows and HUD plates. A 96 art px tile, never stretched. */
+:root[data-ui="iron"] .m-charcoal {background:var(--m-body) url('../../assets/ui/iron/charcoal.png') 0 0/calc(128*var(--m-ap)) calc(128*var(--m-ap)) repeat;color:var(--m-bone-0)}
+:root[data-ui="iron"] .m-window {position:relative}
+:root[data-ui="iron"] .m-window.m-steel-frame,
+:root[data-ui="iron"] .m-window.m-steel-plate {background:var(--m-body) url('../../assets/ui/iron/charcoal.png') 0 0/calc(128*var(--m-ap)) calc(128*var(--m-ap)) repeat;background-clip:padding-box;background-origin:padding-box}
+/* Recessed iron: cut INTO the surface. Slice 4, fill. */
+:root[data-ui="iron"] .m-iron-well {border:calc(4*var(--m-ap)) solid transparent;border-image:url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4*var(--m-ap)) stretch}
+/* List well: a deeper iron trough that lists and tables sit in. Slice 6, fill. Rows inside are parted by an engraved line. */
+:root[data-ui="iron"] .m-list-well {border:calc(6*var(--m-ap)) solid transparent;border-image:url('../../assets/ui/iron/list-well.png') 6 fill / calc(6*var(--m-ap)) stretch;padding:calc(1*var(--m-ap)) calc(2*var(--m-ap))}
+:root[data-ui="iron"] .m-list-well>.lw-row {padding:calc(3*var(--m-ap)) calc(3*var(--m-ap))}
+:root[data-ui="iron"] .m-list-well>.lw-row+.lw-row {box-shadow:inset 0 var(--m-ap) 0 var(--m-void),inset 0 calc(2*var(--m-ap)) 0 var(--m-iron-1)}
+:root[data-ui="iron"] .m-list-well>.lw-row.on {background:var(--m-raised);box-shadow:inset calc(2*var(--m-ap)) 0 0 var(--m-bronze-2)}
+:root[data-ui="iron"] .m-input {border:calc(4*var(--m-ap)) solid transparent;border-image:url('../../assets/ui/iron/input.png') 4 fill / calc(4*var(--m-ap)) stretch;
+  font:500 var(--mt-row)/1.2 var(--m-sans);color:var(--m-bone-1);padding:calc(2*var(--m-ap)) calc(3*var(--m-ap));display:flex;align-items:center;gap:8px}
+:root[data-ui="iron"] .m-input .ph {color:var(--m-stone-3)}
+:root[data-ui="iron"] .m-input .caret {width:var(--m-ap);height:1.1em;background:var(--m-bone-1)}
+/* Socket: 32 art px item in a 4 px cut. Rarity is a ring plus a shape cue (see MATERIALS.md). */
+:root[data-ui="iron"] .m-socket {width:calc(40*var(--m-ap));height:calc(40*var(--m-ap));border:calc(4*var(--m-ap)) solid transparent;
+  border-image:url('../../assets/ui/iron/socket.png') 4 fill / calc(4*var(--m-ap)) stretch;display:grid;place-items:center;position:relative;flex:none}
+:root[data-ui="iron"] .m-socket>img {width:calc(32*var(--m-ap));height:calc(32*var(--m-ap));image-rendering:pixelated}
+:root[data-ui="iron"] .m-socket.r-uncommon {border-image-source:url('../../assets/ui/iron/socket-uncommon.png')}
+:root[data-ui="iron"] .m-socket.r-rare {border-image-source:url('../../assets/ui/iron/socket-rare.png')}
+:root[data-ui="iron"] .m-socket.r-legendary {border-image-source:url('../../assets/ui/iron/socket-legendary.png')}
+:root[data-ui="iron"] .m-socket.r-mythic {border-image-source:url('../../assets/ui/iron/socket-mythic.png')}
+:root[data-ui="iron"] .m-socket.r-unique {border-image-source:url('../../assets/ui/iron/socket-unique.png')}
+:root[data-ui="iron"] .m-socket.is-sel {border-image-source:url('../../assets/ui/iron/socket-selected.png')}
+:root[data-ui="iron"] .m-socket .n {position:absolute;right:calc(-2*var(--m-ap));bottom:calc(-3*var(--m-ap));font:700 var(--mt-label)/1 var(--m-sans);font-variant-numeric:lining-nums tabular-nums;color:var(--m-bone-1);
+  text-shadow:var(--m-ap) 0 0 var(--m-void),calc(-1*var(--m-ap)) 0 0 var(--m-void),0 var(--m-ap) 0 var(--m-void),0 calc(-1*var(--m-ap)) 0 var(--m-void)}
+/* Aged brass: fittings. Caps sit on a steel frame's corners (one per corner, lit for its own corner). */
+:root[data-ui="iron"] .m-cap {position:absolute;width:calc(20*var(--m-ap));height:calc(20*var(--m-ap));background:0 0/100% 100% no-repeat;pointer-events:none;z-index:2}
+:root[data-ui="iron"] .m-cap.tl {left:calc(-9*var(--m-ap));top:calc(-9*var(--m-ap));background-image:url('../../assets/ui/iron/cap-tl.png')}
+:root[data-ui="iron"] .m-cap.tr {right:calc(-9*var(--m-ap));top:calc(-9*var(--m-ap));background-image:url('../../assets/ui/iron/cap-tr.png')}
+:root[data-ui="iron"] .m-cap.bl {left:calc(-9*var(--m-ap));bottom:calc(-9*var(--m-ap));background-image:url('../../assets/ui/iron/cap-bl.png')}
+:root[data-ui="iron"] .m-cap.br {right:calc(-9*var(--m-ap));bottom:calc(-9*var(--m-ap));background-image:url('../../assets/ui/iron/cap-br.png')}
+:root[data-ui="iron"] .m-medallion {width:calc(24*var(--m-ap));height:calc(24*var(--m-ap));background:url('../../assets/ui/iron/medallion.png') 0 0/100% 100%;display:grid;place-items:center;
+  font:700 var(--mt-headline)/1 var(--m-head);color:var(--m-bone-1);padding:0 var(--m-ap) var(--m-ap) 0;flex:none}
+:root[data-ui="iron"] .m-rivet {width:calc(4*var(--m-ap));height:calc(4*var(--m-ap));background:url('../../assets/ui/iron/rivet-brass.png') 0 0/100% 100%;display:inline-block}
+:root[data-ui="iron"] .m-rivet.steel {background-image:url('../../assets/ui/iron/rivet-steel.png')}
+/* Parchment: records only. A deckled sheet, slice 10, edges repeat, body tile 64 art px. */
+:root[data-ui="iron"] .m-parchment {position:relative;border:calc(10*var(--m-ap)) solid transparent;
+  border-image:url('../../assets/ui/iron/parchment.png') 10 / calc(10*var(--m-ap)) repeat;
+  background:url('../../assets/ui/iron/parchment-tile.png') 0 0/calc(128*var(--m-ap)) calc(128*var(--m-ap)) repeat;background-clip:padding-box;
+  color:var(--m-ink);margin:calc(-6*var(--m-ap))}
+:root[data-ui="iron"] .m-parchment>.m-clip {position:absolute;width:calc(12*var(--m-ap));height:calc(12*var(--m-ap));background:0 0/100% 100% no-repeat}
+:root[data-ui="iron"] .m-clip.tl {left:calc(-8*var(--m-ap));top:calc(-8*var(--m-ap));background-image:url('../../assets/ui/iron/clip-tl.png')}
+:root[data-ui="iron"] .m-clip.tr {right:calc(-8*var(--m-ap));top:calc(-8*var(--m-ap));background-image:url('../../assets/ui/iron/clip-tr.png')}
+:root[data-ui="iron"] .m-clip.bl {left:calc(-8*var(--m-ap));bottom:calc(-8*var(--m-ap));background-image:url('../../assets/ui/iron/clip-bl.png')}
+:root[data-ui="iron"] .m-clip.br {right:calc(-8*var(--m-ap));bottom:calc(-8*var(--m-ap));background-image:url('../../assets/ui/iron/clip-br.png')}
+/* Parchment set into the table: an iron mat around it (the Roads, the map) */
+:root[data-ui="iron"] .m-mat {border:calc(4*var(--m-ap)) solid transparent;border-image:url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4*var(--m-ap)) stretch;padding:calc(4*var(--m-ap))}
+:root[data-ui="iron"] .m-mat>.m-parchment {margin:0}
+/* Engraved rule: a groove in charcoal, dark cut over a lit lip */
+:root[data-ui="iron"] .m-rule {height:calc(2*var(--m-ap));background:url('../../assets/ui/iron/rule.png') 0 0/calc(4*var(--m-ap)) calc(2*var(--m-ap)) repeat-x}
+:root[data-ui="iron"] .m-parchment .m-rule {background:none;height:var(--m-ap);box-shadow:0 var(--m-ap) 0 var(--m-bone-1);background-color:var(--m-earth-5)}
+/* ------------------------------------------------------------------ buttons */
+:root[data-ui="iron"] .m-btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;
+  font:700 var(--mt-action)/1 var(--m-lab);letter-spacing:.01em;color:var(--m-bone-1);
+  border:calc(3*var(--m-ap)) solid transparent;border-image:url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3*var(--m-ap)) stretch;
+  padding:calc(3*var(--m-ap)) calc(7*var(--m-ap)) calc(4*var(--m-ap));box-shadow:0 var(--m-ap) 0 var(--m-void);position:relative}
+:root[data-ui="iron"] .m-btn:hover,
+:root[data-ui="iron"] .m-btn.is-hover {border-image-source:url('../../assets/ui/iron/btn-iron-hover.png')}
+:root[data-ui="iron"] .m-btn:active,
+:root[data-ui="iron"] .m-btn.is-down {border-image-source:url('../../assets/ui/iron/btn-iron-down.png');box-shadow:none;transform:translateY(var(--m-ap));color:var(--m-bone-0)}
+:root[data-ui="iron"] .m-btn[disabled],
+:root[data-ui="iron"] .m-btn.is-off {border-image-source:url('../../assets/ui/iron/btn-iron-off.png');color:var(--m-stone-3);box-shadow:none;cursor:default}
+:root[data-ui="iron"] .m-btn.primary {border-width:calc(4*var(--m-ap));border-image:url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4*var(--m-ap)) stretch;color:var(--m-void);
+  padding:calc(3*var(--m-ap)) calc(10*var(--m-ap)) calc(4*var(--m-ap));font-size:calc(var(--mt-action) + 1px)}
+:root[data-ui="iron"] .m-btn.primary:hover,
+:root[data-ui="iron"] .m-btn.primary.is-hover {border-image-source:url('../../assets/ui/iron/btn-primary-hover.png')}
+:root[data-ui="iron"] .m-btn.primary:active,
+:root[data-ui="iron"] .m-btn.primary.is-down {border-image-source:url('../../assets/ui/iron/btn-primary-down.png');color:var(--m-ink)}
+:root[data-ui="iron"] .m-btn.primary[disabled],
+:root[data-ui="iron"] .m-btn.primary.is-off {border-image-source:url('../../assets/ui/iron/btn-primary-off.png');color:var(--m-stone-3)}
+:root[data-ui="iron"] .m-btn:focus-visible,
+:root[data-ui="iron"] .m-btn.is-focus {outline:var(--m-ap) solid var(--m-bone-1);outline-offset:var(--m-ap)}
+:root[data-ui="iron"] .m-link {color:var(--m-bone-1);font-weight:600;text-decoration:underline;text-decoration-color:var(--m-bronze-2);text-decoration-thickness:var(--m-ap);text-underline-offset:4px}
+:root[data-ui="iron"] .m-parchment .m-link {color:var(--m-ink);text-decoration-color:var(--m-bronze-1)}
+:root[data-ui="iron"] .m-key {font:700 var(--mt-key)/1 var(--m-sans);color:var(--m-stone-4);padding:var(--m-ap) calc(2*var(--m-ap));box-shadow:inset 0 0 0 var(--m-ap) var(--m-iron-1),inset 0 calc(-1*var(--m-ap)) 0 var(--m-ap) var(--m-void);display:inline-block}
+/* ------------------------------------------------------------------ bars: a cut iron track, fills drawn as rows (no gradients) */
+:root[data-ui="iron"] .m-bar {position:relative;height:calc(5*var(--m-ap));border:calc(3*var(--m-ap)) solid transparent;
+  border-image:url('../../assets/ui/iron/bar-track.png') 3 fill / calc(3*var(--m-ap)) stretch;box-sizing:content-box}
+:root[data-ui="iron"] .m-bar.thin {height:calc(2*var(--m-ap))}
+:root[data-ui="iron"] .m-bar.big {height:calc(8*var(--m-ap))}
+:root[data-ui="iron"] .m-bar>i {position:absolute;left:0;top:0;bottom:0;display:block}
+:root[data-ui="iron"] .m-bar>.hp {background:var(--m-blood-1);box-shadow:inset 0 calc(-2*var(--m-ap)) 0 var(--m-blood-0)}
+:root[data-ui="iron"] .m-bar>.mp {background:var(--m-frost-0);box-shadow:inset 0 var(--m-ap) 0 var(--m-frost-1),inset 0 calc(-2*var(--m-ap)) 0 var(--m-water-1)}
+:root[data-ui="iron"] .m-bar>.xp {background:var(--m-bronze-3);box-shadow:inset 0 var(--m-ap) 0 var(--m-gold),inset 0 calc(-2*var(--m-ap)) 0 var(--m-bronze-2)}
+:root[data-ui="iron"] .m-bar>.st {background:var(--m-leaf-5);box-shadow:inset 0 var(--m-ap) 0 var(--m-venom),inset 0 calc(-2*var(--m-ap)) 0 var(--m-leaf-4)}
+:root[data-ui="iron"] .m-bar.thin>.mp,
+:root[data-ui="iron"] .m-bar.thin>.xp {box-shadow:inset 0 calc(-1*var(--m-ap)) 0 var(--m-bronze-2)}
+:root[data-ui="iron"] .m-bar.thin>.mp {box-shadow:inset 0 calc(-1*var(--m-ap)) 0 var(--m-water-1)}
+:root[data-ui="iron"] .m-bar .t {position:absolute;inset:calc(-3*var(--m-ap)) 0;display:flex;align-items:center;justify-content:flex-end;padding-right:calc(3*var(--m-ap));
+  font:700 var(--mt-label)/1 var(--m-sans);font-variant-numeric:lining-nums tabular-nums;color:var(--m-bone-1);
+  text-shadow:var(--m-ap) 0 0 var(--m-void),calc(-1*var(--m-ap)) 0 0 var(--m-void),0 var(--m-ap) 0 var(--m-void),0 calc(-1*var(--m-ap)) 0 var(--m-void)}
+/* ------------------------------------------------------------------ type roles */
+:root[data-ui="iron"] .mt-display {font:700 var(--mt-display)/1.1 var(--m-head);color:var(--m-bone-1);letter-spacing:.04em}
+:root[data-ui="iron"] .mt-title {font:700 var(--mt-title)/1.15 var(--m-head);color:var(--m-bone-1);letter-spacing:.04em}
+:root[data-ui="iron"] .mt-section {font:700 var(--mt-section)/1.2 var(--m-sc);color:var(--m-bronze-3);letter-spacing:.07em}
+:root[data-ui="iron"] .mt-headline {font:500 var(--mt-headline)/1.3 var(--m-sans);color:var(--m-bone-1)}
+:root[data-ui="iron"] .mt-body {font:500 var(--mt-body)/1.45 var(--m-sans);color:var(--m-bone-0)}
+:root[data-ui="iron"] .mt-row {font:500 var(--mt-row)/1.35 var(--m-sans);color:var(--m-bone-0)}
+:root[data-ui="iron"] .mt-row b,
+:root[data-ui="iron"] .mt-body b {font-weight:700;color:var(--m-bone-1)}
+:root[data-ui="iron"] .mt-num {font-weight:700;font-variant-numeric:lining-nums tabular-nums;color:var(--m-bone-1)}
+:root[data-ui="iron"] .mt-num-big {font:700 var(--mt-num-big)/1 var(--m-sans);font-variant-numeric:lining-nums tabular-nums;color:var(--m-bone-1)}
+:root[data-ui="iron"] .mt-chased {color:var(--m-gold)}
+:root[data-ui="iron"] .mt-flavor {font:400 var(--mt-flavor)/1.45 var(--m-sans);color:var(--m-stone-4)}
+:root[data-ui="iron"] .mt-meta {font:500 var(--mt-meta)/1.35 var(--m-sans);color:var(--m-stone-4)}
+:root[data-ui="iron"] .mt-label {font:700 var(--mt-label)/1.2 var(--m-lab);color:var(--m-stone-4);letter-spacing:.01em}
+:root[data-ui="iron"] .mt-action {font:700 var(--mt-action)/1 var(--m-lab);letter-spacing:.01em}
+:root[data-ui="iron"] .mt-warn {color:var(--m-torch-0);font-weight:700}
+:root[data-ui="iron"] .mt-up {color:var(--m-leaf-5);font-weight:700}
+:root[data-ui="iron"] .mt-down {color:var(--m-blood-1);font-weight:700}
+/* on parchment the same roles take ink */
+:root[data-ui="iron"] .m-parchment .mt-body,
+:root[data-ui="iron"] .m-parchment .mt-row {color:var(--m-ink)}
+:root[data-ui="iron"] .m-parchment .mt-headline,
+:root[data-ui="iron"] .m-parchment .mt-title,
+:root[data-ui="iron"] .m-parchment .mt-num,
+:root[data-ui="iron"] .m-parchment b {color:var(--m-ink)}
+:root[data-ui="iron"] .m-parchment .mt-section {color:var(--m-bronze-1)}
+:root[data-ui="iron"] .m-parchment .mt-meta,
+:root[data-ui="iron"] .m-parchment .mt-label,
+:root[data-ui="iron"] .m-parchment .mt-flavor {color:var(--m-ink-2)}
+:root[data-ui="iron"] .m-parchment .mt-warn {color:var(--m-ink-red)}
+:root[data-ui="iron"] .m-parchment .mt-up {color:var(--m-leaf-3)}
+:root[data-ui="iron"] .m-parchment .mt-down {color:var(--m-blood-0)}
+
+/* ── the window frame under the switch: every window at once, redrawn or not (owner 2026-12-21: windows over the world in S, M
+   and L, never a full-screen takeover; the sizes are window-manager.js IRON_SIZES). Forged steel, 8 art px, on a charcoal floor
+   that the Window opacity setting still fades; the title is bone in Cinzel, the band ruled by an engraved groove. ── */
+:root[data-ui="iron"] .hs-win {
+  border: calc(8 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/steel-frame.png') 8 / calc(8 * var(--m-ap)) repeat;
+  box-shadow: 0 calc(5 * var(--m-ap)) calc(14 * var(--m-ap)) color-mix(in srgb, var(--m-void) 60%, transparent);
+  color: var(--m-bone-0);
+}
+:root[data-ui="iron"] .hs-win::before {
+  background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
+}
+:root[data-ui="iron"] .hs-win-head {
+  min-height: calc(24 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)) 0 calc(6 * var(--m-ap)); gap: calc(5 * var(--m-ap));
+  background: var(--m-void);
+  border-bottom: 0;
+  box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1), inset 0 calc(-2 * var(--m-ap)) 0 var(--m-void);
+  color: var(--m-bone-1);
+}
+:root[data-ui="iron"] .hs-win-title {
+  font: 700 var(--mt-title) / 1.15 var(--m-head); letter-spacing: .04em; color: var(--m-bone-1);
+}
+:root[data-ui="iron"] .hs-win-head .hs-key { font: 700 var(--mt-key) / 1 var(--m-sans); color: var(--m-stone-4); border: 0; background: none;
+  padding: var(--m-ap) calc(2 * var(--m-ap)); box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1), inset 0 calc(-1 * var(--m-ap)) 0 var(--m-ap) var(--m-void); }
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help) {
+  border: calc(3 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
+  background: none; color: var(--m-bone-1);
+}
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help):hover { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; }
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help):active { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); }
+
+/* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · hunts-party — lane 2: Hunts map, Hunt Prep, Party. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · inventory — lane 4: Inventory, Storage, item tooltips. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */

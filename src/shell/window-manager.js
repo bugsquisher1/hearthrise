@@ -64,6 +64,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
+import { ironWidth, IRON_DOCK_MAX } from './iron-sizes.js';
 
 export const MAX_OPEN = 3;
 export const DOCK_MAX = 0.6;
@@ -131,6 +132,7 @@ export function validateWindowRows(rows) {
     if ((r.home || r.resizable) && r.modal) throw new Error('shell windows: ' + r.id + ' a modal neither sits home nor resizes');
     if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');
     if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
+    if (r.size !== undefined && !['s', 'm', 'l'].includes(r.size)) throw new Error('shell windows: ' + r.id + " size is 's', 'm', 'l' or absent");
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
     if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
@@ -197,6 +199,7 @@ export function createWindowManager(o) {
   const world = o.world;
   const reducedMotion = o.reducedMotion || (() => false);
   const schedule = o.schedule || ((fn, ms) => setTimeout(fn, ms));
+  const iron = o.iron || (() => false);   // the new interface's switch: rows take their `size` (IRON_SIZES)
   const open = [];               // ids, oldest first; the last is the top
   const floating = new Map();    // id -> {x, y} once dragged off the dock
   const leaving = new Set();     // ids sliding out
@@ -222,7 +225,7 @@ export function createWindowManager(o) {
   let returning = false;         // back() is reopening a window: its own way back is kept
 
   const isModal = (id) => rows.get(id).modal === true;
-  const isOver = (id) => rows.get(id).over === true;
+  const isOver = (id) => rows.get(id).over === true || (iron() && rows.get(id).size === 'l');
   /* Do two rows share the dock (either names the other in `beside`)? */
   const besides = (a, b) => (rows.get(a).beside || []).includes(b) || (rows.get(b).beside || []).includes(a);
   const hostOf = (id) => { for (const [h, p] of pages) if (p === id) return h; return null; };
@@ -231,7 +234,7 @@ export function createWindowManager(o) {
   /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: r.width, h: r.height || null };
+    if (!r.resizable) return { w: (iron() && r.size && ironWidth(r.size, world().width)) || r.width, h: r.height || null };
     const s = sized.get(id) || sizeOf(id) || {};
     const wd = world();
     const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
@@ -244,7 +247,7 @@ export function createWindowManager(o) {
   /* The dock's reach for `id`: DOCK_MAX of the World, or the whole World when every window docked beside it is its partner. */
   function dockMax(id) {
     const occ = spans(id);
-    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;
+    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);
   }
 
   /* The other docked windows' occupied spans (right-edge offsets), sorted. A window that lies `over` the dock takes no span. */
@@ -543,7 +546,7 @@ export function createWindowManager(o) {
     const out = [];
     for (let i = 0; i < open.length; i++) {
       const id = open[i], r = rows.get(id);
-      const e = { id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone };
+      const e = { id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: iron() ? r.size || null : null };
       if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
       else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: HOME_BOTTOM, width: width(id), height: r.resizable ? sizeNow(id).h : null });

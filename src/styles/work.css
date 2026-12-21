@@ -157,3 +157,5 @@
 
 /* what the picked job's trade is, under its name (work-jobs.js aboutHtml) */
 .hw-jobs-detail .hw-job-about { display: block; margin: 2px 0 6px; color: var(--ink-2); }
+
+/* ══ IRON · work-market-book — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

@@ -238,3 +238,5 @@
   .hfx-side + .hfx-side { padding-left: 2px; margin-left: 0; border-left: 0; border-top: 2px solid var(--steel-sep); }
   .hfx-side .hh-tool, .hw-cs-faction .hh-tool { min-height: 44px; }
 }
+
+/* ══ IRON · character-talents — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

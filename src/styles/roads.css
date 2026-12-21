@@ -219,3 +219,5 @@
   .rdw-find { min-height: var(--tap); }
 }
 @media (prefers-reduced-motion: reduce) { .rdw-card { transition: none; } }
+
+/* ══ IRON · character-talents — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

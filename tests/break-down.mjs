@@ -22,6 +22,7 @@
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
+import { judge } from './_mutant-verdict.mjs';
 import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { breakParts } from '../src/core/break-down.js';
 import { carryPartsOfGround } from '../src/data/carry-parts.js';
@@ -170,11 +171,9 @@ if (isMain(import.meta.url)) {
     if (!bad) console.log('break-down: ' + Object.keys(TRAITS).length * 3 + ' breaks say what the server gives, under the sale, once, and every refusal keeps the piece');
   } else {
     for (const [code, what, m] of MUTANTS) {
-      let out;
-      try { out = await guard({ words: m.words ? m.words(words) : words, mutate: m.sql }); } catch (e) { out = ['threw ' + e.message]; }
+      const v = await judge(() => guard({ words: m.words ? m.words(words) : words, mutate: m.sql }));
       await closeReplays();
-      const ok = out.some((x) => x.startsWith(code));
-      if (!ok) { bad++; console.error('  ✗ NOT CAUGHT: ' + code + ' ' + what + ' → ' + out.slice(0, 2).join(' | ')); }
+      if (!(v.kind === 'caught' && v.rule === code)) { bad++; console.error('  ✗ NOT CAUGHT: ' + code + ' ' + what + ' → ' + (v.kind === 'caught' ? 'by ' + v.rule : v.kind === 'harness' ? v.why : 'escaped')); }
     }
     if (!bad) console.log('break-down --mutate: ' + MUTANTS.length + ' of ' + MUTANTS.length + ' caught');
   }

@@ -21,7 +21,7 @@
 //   QW-UNIT    A6: a job's quote names its goods ("Makes about 20,878 Turnips")
 //   QW-MINUS   A7: one minus: the formatter's negative and every signed line take the true minus, no hyphen sign in the text tables
 //   QW-CASE    A8: Settings keeps the glossary's "Level XP" and a window's own name inside a sentence
-//   QW-CROP    A9: a field never planted offers "Pick a crop", never "The same crop as before"
+//   QW-CROP    A9: a field never planted offers "Select Crop", never "The same crop as before"
 //   QW-KEYS    A10: Help names no window key on a touch screen or the phone layout
 //   QW-AWAY    B: the return card's short line says of what and why; an invite names the hero as the server spells it; the party line skips a
 //              ground the party outgrew
@@ -107,7 +107,7 @@ async function pure(base) {
     const bill = (o) => Object.assign({ harvest: [], plant: [], water: [], empty: [], seeds: [] }, o);
     is('QW-CROP', [FT.ownCrop(bill({ empty: [{ i: 0, crop: null, why: 'unplanted' }] })), FT.ownCrop(bill({ plant: [{ i: 0, crop: 'turnip' }] })), FT.ownCrop(bill({ harvest: [1] })), FT.ownCrop(null)],
       [false, true, true, false], 'a field never sown, one to replant, one ready, no bill');
-    is('QW-CROP', t('farm.tend_pick_none'), 'Pick a crop', 'the first choice over a field never sown');
+    is('QW-CROP', t('farm.tend_pick_none'), 'Select Crop', 'the first choice over a field never sown');
   }
 
   { // QW-KEYS

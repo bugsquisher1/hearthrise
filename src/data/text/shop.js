@@ -52,7 +52,7 @@ export const SHOP_TEXT = Object.freeze({
   /* PREMIUM, SAID (fit bar D7; src/shell/premium-words.js): the Services tab's block and its status, every figure from the data that grants it */
   premium_head: 'Premium',
   premium_loading: 'Loading Premium…',
-  premium_on_open: 'Premium is active for every hero during the beta.',
+  premium_on_open: 'Active for All Heroes (Beta)',
   premium_on_until: 'On until {when} ({left})',
   premium_left_days: { one: '1 day left', other: '{count} days left' },
   premium_left_hours: '{hours} h left',
@@ -77,7 +77,7 @@ export const SHOP_TEXT = Object.freeze({
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
   bless_cost: 'Cost: {price}.',
   /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
-  bless_why: 'A death on a Bold hunt costs XP. A Blessing reduces that loss and is used up by one death.',
+  bless_why: 'Consumed by one death on a Bold hunt.',
   bless_cost_one: 'Cost: {price}.',
   bless_cost_free: 'Cost: Free.',
   bless_cost_next_free: 'Next Blessing: Free.',
@@ -133,14 +133,13 @@ export const SHOP_TEXT = Object.freeze({
   bless_heroes_ask: { one: 'Bless 1 hero? {cost} Each death uses up one Blessing.', other: 'Bless {count} heroes? {cost} Each death uses up one Blessing.' },
   bless_heroes_done: 'Blessed {count} heroes',
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
-  block_quote: 'Available today: {left}. Each costs more than the last.',
-  block_quote_short: 'Requires {short} more for {hours}.',
-  block_full: 'Stamina full.',
-  block_used: 'Daily limit reached ({max}). Resets at midnight UTC.',
+  block_quote: 'Available Today: {left}',
+  block_quote_short: 'Need {short} more',
+  block_full: 'Stamina Full',
+  block_used: 'Daily Limit Reached ({max}), Resets 00:00 UTC',
   /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block
      while the purse holds it ({price}: the server's quote) */
   goal_head: 'Next Purchase',
-  gear_note: 'Armor trains Defense.',
   goal_block: 'Hunting block ({price})',
   /* the cheapest buy on the whole shelf the purse does not cover yet (next-buy.js shopGoals, designer 2026-12-11): {what} summary.what_price */
   /* the hero's next weapon of its own family, under it the ground that drops it (next-buy.js shopGoals) */
@@ -156,8 +155,14 @@ export const SHOP_TEXT = Object.freeze({
   /* the whole party's next pieces in one press (src/shell/party-outfit.js): {who} the hero or how many, {left} what the purse keeps */
   outfit_party: 'Party Upgrades',
   outfit_one: 'Gear Upgrades',
-  outfit_heroes: '{count} heroes',
-  outfit_words: '{who}. Gold after: {left}',
+  outfit_words: 'Gold After: {left}',
+  outfit_buy: { one: 'Buy 1 Piece for {price}', other: 'Buy {count} Pieces for {price}' },
+  col_item: 'Item',
+  col_each: 'Price Each',
+  row_held: 'In Inventory: {n}',
+  shelf_weapons: 'Weapons',
+  shelf_armor: 'Armor',
+  shelf_jewelry: 'Jewelry',
   outfit_busy: 'Buying {n} of {count}',
   outfit_done: 'Gear bought and equipped: {count}, for {total}',
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
@@ -197,9 +202,9 @@ export const SHOP_TEXT = Object.freeze({
   store_spent: 'Town goods limit reached today',
   store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
-  spare_keeps: 'Never sells equipped gear, Rares or items that would be an upgrade.',
+  spare_keeps: 'Kept: Equipped Gear, Upgrades, Rares',
   sale_cap: 'Max {n} per sale',
-  junk_keeps: { one: 'Sell All Junk keeps {count} Material stack in Inventory.', other: 'Sell All Junk keeps {count} Material stacks in Inventory.' },
+  junk_keeps: { one: 'Kept by Sell All Junk: {count} Material stack', other: 'Kept by Sell All Junk: {count} Material stacks' },
   /* TRADE BETWEEN PLAYERS (1092-market-reserved.sql; 13-market.md 2.10 "list for a friend"): the Weighhouse's Trade tab
      (src/shell/windows/market/offers.js). An offer is a listing from Storage that only the named player sees and can take,
      on the book's own fee and cut. Labels (Tyler 2026-11-14). {name} is always the server's name for a player. */
@@ -313,5 +318,5 @@ export const SHOP_TEXT = Object.freeze({
   swing_mace: 'Mace',
   swing_staff: 'Staff',
   swing_sword: 'Sword',
-  bless_free_until: 'Blessings are free below Level {level}.',
+  bless_free_until: 'Free Below Level {level}',
 });

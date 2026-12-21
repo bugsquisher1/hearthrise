@@ -46,9 +46,9 @@ const pickedOf = (sc) => {
   return sc.pick || (last && offers.includes(last) ? last : offers[0]);
 };
 
-/** "Throw Cinnabar: 2,000 gp". Pure. */
+/** "Throw Cinnabar for 2,000 gp". Pure. */
 export function throwWords(show, price) {
-  return t('town.throw', { label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
+  return t('town.throw', { label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? t('town.for_gold', { gold: gold(price) }) : '' });
 }
 /** What the purse the envelope states is short of a price: 0 when it covers it, or when either isn't known (the server judges). Pure. */
 export const shortOf = (price, purse) => (Number.isSafeInteger(price) && Number.isSafeInteger(purse) && purse < price ? price - purse : 0);
@@ -61,12 +61,15 @@ export function showBlock(cs, verb, price) {
   return needWords(shortOf(price, goldOf(cs)));
 }
 
-/** "Stand a round: 5,000 gp". Pure. */
+/** "Buy a Round for 5,000 gp". Pure. */
 export function roundWords(price) {
-  return t('town.stand_a_round', { gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
+  return t('town.stand_a_round', { gold: Number.isSafeInteger(price) ? t('town.for_gold', { gold: gold(price) }) : '' });
 }
 
-const countLine = (q, noun) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), noun }));
+/* A show's facts as label and value rows (CLAUDE.md §11): one "Label: value" a line of its text row. */
+const factRows = (lines) => '<div class="hv-lead">' + String(lines).split('\n').map((l) => { const i = l.indexOf(': ');
+  return '<p class="hw-row"><span>' + esc(i > 0 ? l.slice(0, i) : '') + '</span> <b>' + esc(i > 0 ? l.slice(i + 2) : l) + '</b></p>'; }).join('') + '</div>';
+const countLine = (q) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay) }));
 
 /* "Queued after: Rat King's Knot" while a named flame holds the fire; what's booked otherwise. */
 function queueLine(sinks) {
@@ -86,7 +89,7 @@ export function renderHavora(ctx) {
     + '<div class="hv-top"><div class="hw-tabs" role="tablist">' + TABS.map((tt, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + esc(tt.id) + '" aria-selected="' + (i === 0) + '">' + esc(tt.label) + '</button>').join('') + '</div>'
     + '<span class="hv-gold"></span></div>'
     + '<section class="hw-pane hv-pane" data-pane="hearth">'
-    + '<p class="hv-lead">' + t('town.lights_the_great_hearth_for_s_thrower', { seconds: whole(SINK_RULES.powder.seconds) }) + '</p>'
+    + factRows(t('town.lights_the_great_hearth_for_s_thrower', { seconds: whole(SINK_RULES.powder.seconds) }))
     + '<div class="hv-powders" role="radiogroup" aria-label="' + t('town.which_powder') + '">' + offers.map((id) => '<button type="button" role="radio" class="hv-powder is-' + esc(id) + '" data-hs-act="pick" data-show="' + esc(id) + '" aria-checked="false"><i class="hv-swatch" aria-hidden="true"></i>' + esc(SHOW_FLAMES[id].label) + '</button>').join('') + '</div>'
     /* why the buy is off stands over it: under it, a phone sheet's foot lay on the line */
     + '<p class="hw-why hv-why" data-of="hearth"></p>'
@@ -97,7 +100,7 @@ export function renderHavora(ctx) {
     + fireHtml()
     + '</section>'
     + '<section class="hw-pane hv-pane" data-pane="round">'
-    + '<p class="hv-lead">' + t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }) + '</p>'
+    + factRows(t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }))
     + '<p class="hw-why hv-why" data-of="round"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="round"></button>'
     + '</section>'
@@ -135,8 +138,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, t('town.noun_powders')) : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, t('town.noun_rounds')) : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */

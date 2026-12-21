@@ -26,7 +26,6 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/farm.js';
 
 const cropName = (id) => (CROPS[id] && CROPS[id].name) || itemName(id);
-const plotList = (is) => listWords(is.map((i) => String(i + 1)), 8);
 
 /** What crop `id` makes, from the data rows: its mana drink, else the Cooking jobs that take it (src/core/trades.js jobRecipes); '' when none does. */
 export function cropMakes(id) {
@@ -63,45 +62,48 @@ export function tendPress(cs, sc) {
   return b && b.work ? { crop: b.pick ? b.pick.crop : null, gold: b.gold } : null;
 }
 
-/* "Uses 2 Turnip Seed you have and buys 1 more for 5 gp", from one seed's counts. */
-function seedWords(seed, held, buy, cost) {
-  if (held > 0 && buy > 0) return t('farm.tend_seed_have_buy', { qty: whole(held), seed: itemNameFor(seed, held), more: whole(buy), gold: gold(cost) });
-  if (held > 0) return t('farm.tend_seed_have', { qty: whole(held), seed: itemNameFor(seed, held) });
-  return buy > 0 ? t('farm.tend_seed_buy', { qty: whole(buy), seed: itemNameFor(seed, buy), gold: gold(cost) }) : '';
+/* One seed's rows: what the field takes from the bag and Storage, what it buys and for how much. Each a [label, value] row. */
+function seedRows(seed, held, buy, cost) {
+  const out = [];
+  if (held > 0) out.push([t('farm.tend_row_seeds'), whole(held) + ' ' + itemNameFor(seed, held)]);
+  if (buy > 0) out.push([t('farm.tend_row_buy'), whole(buy) + ' ' + itemNameFor(seed, buy)], [t('farm.tend_row_cost'), gold(cost)]);
+  return out;
 }
 
-/* The plots that stay empty, one sentence a reason and crop: "Plots 3 and 4 stay empty because Pumpkin needs Farming 50". */
-function emptyWords(empty) {
+/* The plots that stay empty, a row a reason and crop: "Plots 3, 4   Pumpkin: Requires Farming 50" (the warning color, but for a plot never planted). */
+function emptyRows(empty) {
   const by = new Map();
   for (const e of empty) {
     const k = e.why + ':' + (e.crop || '') + ':' + (e.seed || '');
     if (!by.has(k)) by.set(k, { e, is: [] });
     by.get(k).is.push(e.i);
   }
-  return [...by.values()].map(({ e, is }) => t('farm.tend_empty_' + e.why, { count: is.length, plots: plotList(is),
-    ...(e.why === 'level_too_low' || e.why === 'plot_tier_locked' ? { crop: cropName(e.crop), level: e.need === null ? '?' : e.need } : {}),
-    ...(e.why === 'no_seed_for_sale' || e.why === 'cannot_afford' ? { seed: itemName(e.seed || (CROPS[e.crop] && CROPS[e.crop].seed) || '') } : {}) }));
+  return [...by.values()].map(({ e, is }) => [t('farm.tend_row_plots', { count: is.length, plots: is.map((i) => i + 1).join(', ') }),
+    t('farm.tend_why_' + e.why, { ...(e.why === 'level_too_low' || e.why === 'plot_tier_locked' ? { crop: cropName(e.crop), level: e.need === null ? '?' : e.need } : {}),
+      ...(e.why === 'no_seed_for_sale' || e.why === 'cannot_afford' ? { seed: itemName(e.seed || (CROPS[e.crop] && CROPS[e.crop].seed) || '') } : {}) }),
+    e.why === 'unplanted' ? '' : 'is-warn']);
 }
 
+const plotsWord = (n) => t('farm.tend_plots', { count: n });
 function billLines(b) {
   const { all, pick } = b;
   const out = [];
-  if (all.harvest.length) out.push(t('farm.tend_harvest', { count: all.harvest.length }));
+  if (all.harvest.length) out.push([t('farm.tend_row_harvest'), plotsWord(all.harvest.length)]);
   if (pick) {
-    if (pick.plant) out.push(t('farm.tend_plant_pick', { crop: cropName(pick.crop), count: pick.plant }));
+    if (pick.plant) out.push([t('farm.tend_row_plant', { crop: cropName(pick.crop) }), plotsWord(pick.plant)]);
     const seed = CROPS[pick.crop] && CROPS[pick.crop].seed;
-    if (seed && pick.plant) out.push(seedWords(seed, pick.bag + pick.storage, pick.buy, pick.gold));
-    if (pick.water) out.push(t('farm.tend_water', { count: pick.water }));
-    if (pick.empty.length && pick.why) out.push(...emptyWords(pick.empty.map((i) => ({ i, why: pick.why, crop: pick.crop, seed, need: null }))));
+    if (seed && pick.plant) out.push(...seedRows(seed, pick.bag + pick.storage, pick.buy, pick.gold));
+    if (pick.water) out.push([t('farm.tend_row_water'), plotsWord(pick.water)]);
+    if (pick.empty.length && pick.why) out.push(...emptyRows(pick.empty.map((i) => ({ i, why: pick.why, crop: pick.crop, seed, need: null }))));
   } else {
-    if (all.plant.length) out.push(t('farm.tend_plant_own', { count: all.plant.length }));
-    for (const l of all.seeds) out.push(seedWords(l.seed, l.bag + l.storage, l.buy, l.gold));
-    if (all.water.length) out.push(t('farm.tend_water', { count: all.water.length }));
-    out.push(...emptyWords(all.empty));
+    if (all.plant.length) out.push([t('farm.tend_row_replant'), plotsWord(all.plant.length)]);
+    for (const l of all.seeds) out.push(...seedRows(l.seed, l.bag + l.storage, l.buy, l.gold));
+    if (all.water.length) out.push([t('farm.tend_row_water'), plotsWord(all.water.length)]);
+    out.push(...emptyRows(all.empty));
   }
-  /* said only when no other line says what the field waits for */
-  if (!b.work && !out.some(Boolean)) out.push(t('farm.tend_nothing'));
-  return out.filter(Boolean);
+  /* said only when no other row says what the field waits for */
+  if (!b.work && !out.length) out.push(['', t('farm.tend_none')]);
+  return out;
 }
 
 /** Has any plot a crop of its own to go back in? A plot the server would replant, a ready one, or an empty one it names a crop for. A field
@@ -128,7 +130,8 @@ export function patchTend(root, cs, sc, doc) {
   prop(sel, 'disabled', sc.pending);
   const lines = billLines(b);
   rows(sec.querySelector('.hw-tend-bill'), lines.map((l, i) => [i, l]), {
-    key: (x) => x[0], build: () => element(doc, '<li></li>'), patch: (li, x) => text(li, x[1]) });
+    key: (x) => x[0], build: () => element(doc, '<li><span></span> <b></b></li>'),
+    patch: (li, x) => { text(li.querySelector('span'), x[1][0]); text(li.querySelector('b'), x[1][1]); cls(li, 'is-warn', x[1][2] === 'is-warn'); } });
   const go = sec.querySelector('[data-hs-act="tend"]');
   text(go, b.work && b.gold > 0 ? t('farm.tend_go_gold', { gold: gold(b.gold) }) : t('farm.tend_go'));
   prop(go, 'disabled', !b.work || sc.pending);
@@ -147,7 +150,7 @@ export function tendLine(r, why) {
   if (b.xp > 0) s.push(t('farm.tended_xp', { xp: whole(b.xp) }));
   if ((b.bought || []).length) s.push(t('farm.tended_bought', { seeds: listWords(b.bought.map((x) => whole(x.qty) + ' ' + itemNameFor(x.seed, x.qty))), gold: gold(b.gold) }));
   for (const f of b.failed || []) s.push(t('farm.tended_failed_' + f.step, { n: f.i + 1 }), why({ error: f.error }));
-  s.push(...emptyWords((b.empty || []).filter((e) => e.why !== 'unplanted')));
+  s.push(...emptyRows((b.empty || []).filter((e) => e.why !== 'unplanted')).map((r) => r[0] + ': ' + r[1]));
   /* each fact its own sentence, never strung on dots; one alone stands as it is */
   const list = s.filter(Boolean).map(String);
   return list.length < 2 ? list.join('') : list.map((x) => (/[.!?\u2026]$/.test(x) ? x : x + '.')).join(' ');

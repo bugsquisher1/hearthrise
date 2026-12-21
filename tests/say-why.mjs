@@ -543,11 +543,11 @@ export const REASONS = Object.freeze({
   'src/shell/windows/farm-body.js': [
     { cond: '!r.why', words: 'r.why', where: 'the crop row\'s own why' },
     { cond: '!verb', words: 'verb', where: 'the plot says what it needs' },
-    { cond: 'st.farming < up.farming || !afford', words: "t('farm.tier_next", where: 'the tier line names the price and Farming level (OPEN: does not say which is short)' },
+    { cond: 'st.farming < up.farming || !afford', words: "t('farm.tier_row_needs'), t('farm.tier_needs', { level: up.farming })", where: 'the Soil rows name the Farming level the next tier requires, and the press its price (OPEN: does not say which is short)' },
   ],
   /* Tend the field (1017-tend-the-field.sql): off only when the server's bill has nothing to do, and the bill's first line says so */
   'src/shell/windows/farm-tend.js': [
-    { cond: '!b.work', words: "if (!b.work && !out.some(Boolean)) out.push(t('farm.tend_nothing'));", where: 'Tend the field: the bill above it reads "The field needs nothing now.", and every plot it leaves empty says why' },
+    { cond: '!b.work', words: "if (!b.work && !out.length) out.push(['', t('farm.tend_none')]);", where: 'Tend Field: Pending Work above it reads "None", and every plot it leaves empty says why on its row' },
   ],
   'src/shell/windows/configure-action.js': [
     { cond: 'm.range[', words: "prop(num, 'value', String(c.value))", where: 'a step with nowhere to go: the number beside it is at its end' },

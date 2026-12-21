@@ -256,7 +256,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const shutRow = M.sellRowWords(null, 5, 3, true), openRow = M.sellRowWords(null, 5, 3, false);
   /* W17 (QA 2026-12-17, the label sweep dropped the stops) NO TWO LABELS RUN ON: each line holds a dot between what it says */
   const none = M.noneWords({ lastEach: 12, lastAt: 0 }, 2 * 86400000), shutOut = W.blockWords({ locked: true, rules: { minLevel: 10, minSkillLevel: 30 } });
-  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
+  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 gp each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
   ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30. You can still browse.', 'an account under the Level reads ' + JSON.stringify(shutOut));
   const { t: t16 } = await import(pathToFileURL(join(base, 'src/render/player-text.js')).href);
   const reading = t16('market.reading_the_market'), shopSays = t16('market.the_shop_pays', { bid: '5' });

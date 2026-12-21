@@ -50,7 +50,7 @@ export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) 
   .map((h) => ({ slot: h.slot, name: nameOf(h) || '', picks: gearPicksOf(h, upgradeOf(h)) }));
 
 /** The row's words: whose gear it is, and what the purse keeps. */
-export const outfitWords = (plan) => t('shop.outfit_words', { who: plan.names.length > 1 ? t('shop.outfit_heroes', { count: plan.names.length }) : plan.names[0], left: gold(plan.left) });
+export const outfitWords = (plan) => t('shop.outfit_words', { left: gold(plan.left) });
 
 /* The buys of `plan`, one after another; `got` gathers the heroes that hold something new, `tick(n)` says which is out. The first refusal ends it. */
 async function buyEach(plan, heroAt, got, tick) {

@@ -315,11 +315,11 @@ function page(){const R=$('page');R.innerHTML='';const g=pick;if(!g){R.appendChi
  const b=el('div');b.id='pbody';R.appendChild(b);
  if(tab==='overview'){
   b.appendChild(el('div','note',g.about));
-  b.append(HK.sec('Entry Requirements'),HK.row('Level Range',`${g.b[0]}–${g.b[1]}`),HK.row('Party Eligibility',`<span class="${elig===4?'ok':'warn'}">${elig===4?'✓':'!'} ${elig} / 4</span>`),HK.row('Heroes','1–4'),HK.row('Starts at','Depth 1','sub'));
+  b.append(HK.sec('Entry Requirements'),HK.row('Level Range',`${g.b[0]}–${g.b[1]}`),HK.row('Party Eligibility',`<span class="${elig===4?'ok':'warn'}">${elig===4?'✓':'!'} ${elig} / 4</span>`),HK.row('Party','4 Heroes'),HK.row('Starts at','Depth 1','sub'));
   b.append(HK.sec('Risk'));const sg=el('div','seg');for(const k in RISK)sg.appendChild(HK.btn(RISK[k].n,{sel:k===risk,on:()=>setRisk(k)}));b.appendChild(sg);
   const rl=el('div','risk');for(const k in RISK)rl.appendChild(el('span',k===risk?'on':'',RISK[k].line));b.appendChild(rl);
   b.append(HK.sec('Death Penalty'));
-  if(rk.death)b.append(HK.row('Death','Possible'),HK.row('Experience Loss','3%*'),HK.row('Blessings',`<span class="${SC().bless===4?'ok':'warn'}">${SC().bless===4?'✓':'!'} ${SC().bless} / 4</span>`),el('div','note','*Cut by Blessings. A death can take a Level, never below Level 1.'));
+  if(rk.death)b.append(HK.row('Death','Possible'),HK.row('Experience Loss','6% of Level XP*'),HK.row('Skill Loss','6% toward next level'),HK.row('Blessings',`<span class="${SC().bless===4?'ok':'warn'}">${SC().bless===4?'✓':'!'} ${SC().bless} / 4</span>`),el('div','note','*At most 7.5 h of hunting. Blessings cut both. A death can take a Level, never below Level 1.'));
   else b.append(HK.row('Death','Not Possible'),HK.row('Experience Loss','None'),HK.row('Blessings',`${SC().bless} / 4`,'sub'));
   b.append(HK.sec('Hunting Est. per Hero'),HK.row('XP/h',e.xp?fmt(e.xp):'—'),HK.row('Gold/h',e.xp?`<span class="gold">${fmt(e.gp)} gp</span>`:'—'),HK.row('Supply Cost/h',e.xp?`${fmt(e.sup)} gp`:'—'),HK.row('Profit/h',e.xp?`<span class="gold">${fmt(e.gp-e.sup)} gp</span>`:'—'),el('div','note',e.xp?'From the party\'s recent hunts at this Risk.':'Beyond this party\'s reach for now.'));
  } else if(tab==='creatures'){

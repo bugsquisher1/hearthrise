@@ -23,7 +23,7 @@ export const HUNT_CHART = Object.freeze([
     { hunt: 'coppercap_warrens', x: 474, y: 34, head: 'goblin_scavenger', anchor: 'end' },
     { hunt: 'bellstone_cut', x: 86, y: 118, head: 'banded_deserter' },
     { hunt: 'gallowgate', x: 200, y: 170, head: 'body_taker', anchor: 'start' },
-  ].map(Object.freeze)) }),
+  ].map((p) => Object.freeze(p))) }),
   Object.freeze({ region: 'barrow_march', art: 'barrow-march', pins: Object.freeze([
     { hunt: 'hasks_ford', x: 196, y: 110, head: 'banded_pikeman', anchor: 'end' },
     { hunt: 'the_icehouse', x: 292, y: 80, head: 'ice_block', anchor: 'start' },
@@ -35,7 +35,7 @@ export const HUNT_CHART = Object.freeze([
     { hunt: 'the_tanyards', x: 294, y: 176, head: 'pit_rat', anchor: 'start' },
     { hunt: 'lime_kilns', x: 470, y: 330, head: 'kiln_mote', anchor: 'end' },
     { hunt: 'sallow_moss', x: 440, y: 380, head: 'turf_imp', anchor: 'end' },
-  ].map(Object.freeze)) }),
+  ].map((p) => Object.freeze(p))) }),
 ]);
 
 /** The chart row and pin a ground stands on, or null (a ground with no pin is in the list only). Pure. */

@@ -75,7 +75,6 @@ export const MARKET_TEXT = Object.freeze({
   each: '{each} each',
   yours: 'Yours: {qty}',
   s_bag: 'Inventory',
-  this_hero: 'This hero',
   buy_for: 'Buy {qty} for {total}',
   need_more: 'Need {left} more',
   need_gold_have_2: 'Need {total} gold, have {purse}',

@@ -153,7 +153,6 @@ export const TALENTS = {
   'High Tide': 'Wysoki Przypływ',
   'Healing past full health stays as a shield': 'Nadmiar leczenia zostaje jako tarcza',
   'Turning Tide': 'Zwrotny Przypływ',
-  'Healing +#% on low-Health allies · Healing −#% on other allies': 'Leczenie +#% sojuszników z niskim zdrowiem · Leczenie −#% pozostałych sojuszników',
   'Full Spring': 'Pełna Wiosna',
   'Spring Tide: +#% mana to you': 'Wiosenny Przypływ: +#% many dla ciebie',
   'Rising Tide': 'Wzbierający Przypływ',

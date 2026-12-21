@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
- "authored": "4b17cc209b80e94a",
+ "authored": "8b88ebe77ed306cc",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 880,
-  "typed": 36747,
-  "files": 359,
+  "bindings": 882,
+  "typed": 36785,
+  "files": 360,
   "lever": 328,
-  "notLever": 552,
+  "notLever": 554,
   "unclaimed": 0
  },
  "problems": [],
@@ -13361,13 +13361,13 @@
     {
      "file": "src/data/talents.js",
      "line": 347,
-     "text": "[opt('heavy_strike', 'Heavy Strike', '+30% damage · +2 s cooldown', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
+     "text": "[opt('heavy_strike', 'Heavy Strike', 'Damage +30% · Cooldown +2 s', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
      "line": 399,
-     "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · −25% damage', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
+     "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · Damage −25%', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
      "binding": "CLUB_NODES"
     },
     {
@@ -13379,25 +13379,25 @@
     {
      "file": "src/data/talents.js",
      "line": 483,
-     "text": "[opt('aimed_shot', 'Aimed Shot', '+25% damage · +3 mana', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
+     "text": "[opt('aimed_shot', 'Aimed Shot', 'Damage +25% · Mana Cost +3', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
      "binding": "RANGED_NODES"
     },
     {
      "file": "src/data/talents.js",
      "line": 548,
-     "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · −20% damage',",
+     "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · Damage −20%',",
      "binding": "DESTRUCTION_NODES"
     },
     {
      "file": "src/data/talents.js",
      "line": 637,
-     "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Blow: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
+     "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Blow: Bleed Stacks +1', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
      "binding": "MORE_BORDERS"
     },
     {
      "file": "src/data/talents.js",
      "line": 374,
-     "text": "[opt('riposte', 'Riposte', 'After Parry: +4% damage for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
+     "text": "[opt('riposte', 'Riposte', 'After Parry: Damage +4% for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
      "binding": "SWORD_NODES"
     },
     {
@@ -18274,6 +18274,10 @@
   {
    "at": "src/data/tower-art.js#*",
    "why": "Tower art"
+  },
+  {
+   "at": "src/data/hunt-chart.js#*",
+   "why": "the Hunts map (?ui=iron): chart size and pin positions in chart units, drawing only"
   },
   {
    "at": "src/data/titles.js#*",

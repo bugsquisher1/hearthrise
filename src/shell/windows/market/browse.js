@@ -155,7 +155,7 @@ function patchBuy(root, v, page) {
   if (ctx.doc.activeElement !== box) prop(box, 'value', String(plan.qty || ''));
   prop(box, 'disabled', v.off || !!g);
   const sel = buy.querySelector('[data-hs-act="mk-deliver"]');
-  const heroBag = t('market.s_bag', { nameOf: nameOf(cs) || t('market.this_hero') });
+  const heroBag = t('market.s_bag');
   const opt = sel.querySelector('option[value="bag"]');
   text(opt, heroBag);
   prop(sel, 'value', g ? g.deliver : view.deliver);

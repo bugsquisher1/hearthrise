@@ -82,7 +82,7 @@ export function patchRecruits(root, ctx) {
   const name = (first && nameOf(first)) || t('away.your_hero');
   const count = o ? o.slots.length : 0;
   /* the line above the press says why it is off until the first hero reaches the Level (say-why) */
-  text(el.querySelector('.hw-recruits-lead'), !o ? '' : o.ready ? t('heroes.recruits_lead', { count, name, level: o.level }) : t('heroes.recruits_wait', { count, name, at: o.at }));
+  text(el.querySelector('.hw-recruits-lead'), !o ? '' : o.ready ? t('heroes.recruits_lead', { count, level: o.level }) : t('heroes.recruits_wait', { count, name, at: o.at }));
   /* EACH RECRUIT'S WAY (1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): every way a first hero may pick, the
      server's suggestion (the job the company lacks) chosen until the player picks another. Before the press is ready the way is said, not picked. */
   rows(el.querySelector('.hw-recruits-list'), o ? o.slots.map((slot, i) => ({ slot, set: o.sets[i] })) : [], {

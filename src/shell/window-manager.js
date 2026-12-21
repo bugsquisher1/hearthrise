@@ -546,7 +546,7 @@ export function createWindowManager(o) {
     const out = [];
     for (let i = 0; i < open.length; i++) {
       const id = open[i], r = rows.get(id);
-      const e = { id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: iron() ? r.size || null : null };
+      const e = /** @type {Record<string, any>} */ ({ id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: iron() ? r.size || null : null });
       if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: (iron() && r.size && ironWidth(r.size, world().width)) || r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
       else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: HOME_BOTTOM, width: width(id), height: r.resizable ? sizeNow(id).h : null });

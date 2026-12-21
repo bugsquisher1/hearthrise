@@ -235,7 +235,7 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
   text(root.querySelector('.hw-parties-msg'), scratchOf(ctx.character).partyMsg);
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);
-  text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from', { name: summaryOf(ctx.character).name }));
+  text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from'));
   const hero = summaryOf(ctx.character).name;
   for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
     prop(box, 'checked', alertShown(ctx.character, box.getAttribute('data-kind')));

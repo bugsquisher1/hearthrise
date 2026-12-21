@@ -147,7 +147,7 @@ const SURFACES = {
   house: HOUSE,
   jewel: JEWEL,
 };
-/** @type {Record<string, string>} */
+/** @type {Record<string, string | { one: string, other: string }>} */
 const rows = {};
 for (const [surface, table] of Object.entries(SURFACES)) for (const [k, v] of Object.entries(table)) rows[surface + '.' + k] = v;
 

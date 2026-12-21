@@ -1,7 +1,6 @@
 // src/data/text/pt-BR/market.js — src/data/text/market.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const MARKET = {
   hero: 'Herói',
-  this_hero: 'Este herói',
   search_items: 'Buscar',
   storage_empty: 'Depósito vazio',
   bag_empty: 'Bolsa vazia',

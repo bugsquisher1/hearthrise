@@ -38,7 +38,9 @@ import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
-export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP']);
+export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP',
+  'Action',   // the Action Bar, the HUD's own label (as a window's)
+  'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)
 
 /* 8b.1 finding 10 and the lane's sample: each must be some row's form. */
 export const MUST_HAVE = Object.freeze(['depth', 'risk', 'stamina', 'stoke', 'inner flame', 'hearth', 'vows', 'dps', 'hps', 'distance', 'target',
@@ -96,15 +98,23 @@ export function checkPages(rows, words, book) {
 }
 
 /* GL-3 */
+const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'in', 'to', 'at', 'by', 'for', 'with', 'from']);
+const titleCase = (seg) => { const w = seg.trim().split(/\s+/).map((x) => x.replace(/[^A-Za-z]/g, '')).filter((x) => x && !SMALL.has(x));
+  return w.length > 0 && w.every((x) => /^[A-Z]/.test(x)); };
 export function checkLines(rows, lines, names) {
   const forms = new Set(rows.flatMap((r) => r.forms));
   const bad = new Set();
+  const multi = [...forms].filter((f) => f.includes(' '));   // "Talent Points": a word of a two-word form the line says whole
   for (const line of lines) {
+    const low = line.toLowerCase();
     for (const seg of line.split(/[.→·:,()?!]/)) {
+      /* a heading, label or button is title case (CLAUDE.md §11: "Hunt Analyzer", "Spend Talent Points"): its capitals are its case, not
+         game words, so only a segment written in sentence case (a word of four letters or more in lower case) is read */
+      if (titleCase(seg)) continue;
       const words = seg.trim().split(/\s+/).slice(1);
       for (const raw of words) {
         const w = raw.replace(/['’]s$/, '').replace(/[^A-Za-z]/g, '');
-        if (!/^[A-Z]/.test(w) || forms.has(w.toLowerCase()) || names.has(w) || names.has(w.replace(/s$/, '')) || NOT_WORDS.includes(w)) continue;
+        if (!/^[A-Z]/.test(w) || forms.has(w.toLowerCase()) || multi.some((f) => f.split(' ').includes(w.toLowerCase()) && low.includes(f)) || names.has(w) || names.has(w.replace(/s$/, '')) || NOT_WORDS.includes(w)) continue;
         bad.add(w + ' (in "' + line.trim() + '")');
       }
     }
@@ -163,6 +173,7 @@ function selftest() {
     ['GL-2', 'a see that names no page', { rows: GLOSSARY.map((r, i) => (i ? r : { ...r, see: { sec: 'formulas', id: 'no_such_page' } })) }],
     ['GL-2', 'a row the Book has no page for', { words: wordPages().slice(1) }],
     ['GL-3', 'a coach line naming a word with no row', { lines: [...linesOf(), 'Pick a Crossroads on the map'] }],
+    ['GL-3', 'a sentence after a title-case label naming a word with no row', { lines: [...linesOf(), 'Party Roles: one Crossroads for every hunt'] }],
     ['GL-5', 'the Depth row gone', { rows: GLOSSARY.filter((r) => r.id !== 'depth').map((r) => ({ ...r, windows: [] })), windows: [] }],
     ['GL-4', 'a window whose ? is only a sentence', { windows: [{ id: 'planted', label: 'Planted', help: 'windows.help_hunts' }] }],
     ['GL-4', 'a ? that lists nothing', { head: () => '<button type="button" class="hs-help">?</button>' }],

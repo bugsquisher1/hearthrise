@@ -116,7 +116,7 @@ function patchSheet(pane, v, have, source) {
   const ico = sheet.querySelector('.hw-mk-ico');
   if (ico.getAttribute('data-item') !== id) { attr(ico, 'data-item', id); ico.innerHTML = itemIconHtml(ctx.glyphs, id); }
   text(sheet.querySelector('.hw-mk-name'), itemName(id));
-  text(sheet.querySelector('.hw-mk-kind'), whole(have.qty) + (source === 'storage' ? ' ' + t('market.in_storage') : ' ' + t('market.in_s_bag', { nameOf: nameOf(cs) || 'hero' })));
+  text(sheet.querySelector('.hw-mk-kind'), whole(have.qty) + (source === 'storage' ? ' ' + t('market.in_storage') : ' ' + t('market.in_s_bag')));
   const s = sc.known.get(id) || null;
   const shop = shopOf(cs);
   const bid = shop && shop.bids.has(id) ? shop.bids.get(id) : null;
@@ -185,7 +185,7 @@ export function patchSell(v) {
   const lit = !!piecesOf(cs);
   const source = f.source === 'pieces' && !lit ? viewOf(cs).source : f.source || viewOf(cs).source;
   f.source = source;
-  const heroBag = t('market.s_bag', { nameOf: nameOf(cs) || t('market.this_hero') });
+  const heroBag = t('market.s_bag');
   for (const b of pane.querySelectorAll('[data-hs-act="ms-from"]')) {
     attr(b, 'aria-pressed', String(b.getAttribute('data-from') === source));
     prop(b, 'disabled', sc.pending);

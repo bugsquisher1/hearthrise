@@ -65,7 +65,9 @@ const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip t
   + '<span class="ir-find-what"></span><span class="ir-find-who"></span></div></div>'
   + '<div class="ir-lvs" hidden><span class="ir-kick ir-lvs-k"></span><ul class="ir-lvs-l"></ul></div></section>';
 
-/** The moment, the result's head and the headings, painted under the switch; with it off, whatever this added is hidden. */
+/** The moment, the result's head and the headings, painted under the switch; with it off, whatever this added is hidden.
+ * @param {Element} root @param {any} ctx
+ * @param {{ cur: any, name?: string, crew?: any, rares?: any, loot?: any }} v */
 export function patchIronReport(root, ctx, { cur, name, crew, rares, loot }) {
   const on = ironOn(ctx) && !!cur && !cur.train && !cur.live;
   let m = root.querySelector('.ir-moment');

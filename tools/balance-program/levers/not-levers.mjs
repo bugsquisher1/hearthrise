@@ -61,7 +61,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/hunt-motion.js#*', why: 'how a hero stands and swings in the hunt view (clip frames, the engaged hold in ms): display, the engine never reads it' },
   { at: 'src/data/glossary.js#*', why: 'the glossary\'s words and the units its tips print (an hour in ms, the numbers a row\'s words quote): display, read by no fight, purse or clock' },
   { at: 'src/data/panel-alpha.js#*', why: 'panel alpha' }, { at: 'src/data/combat-text.js#*', why: 'combat log length' }, { at: 'src/data/outfits.js#*', why: 'cosmetic outfits and dyes' },
-  { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/titles.js#*', why: 'cosmetic titles' }, { at: 'src/data/honor-roll.js#*', why: 'the honor roll\'s length' },
+  { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/hunt-chart.js#*', why: 'the Hunts map (?ui=iron): chart size and pin positions in chart units, drawing only' }, { at: 'src/data/titles.js#*', why: 'cosmetic titles' }, { at: 'src/data/honor-roll.js#*', why: 'the honor roll\'s length' },
   { at: 'src/data/chat-channels.js#*', why: 'chat limits' }, { at: 'src/data/town-criers.js#*', why: 'town crier timing (words)' }, { at: 'src/data/town-presence.js#*', why: 'who shows in town' },
   { at: 'src/data/account-rules.js#*', why: 'account rules (password length)' },
   { at: 'src/data/report-reasons.js#*', why: 'a player report\'s note length (moderation, no value)' }, { at: 'src/data/hunt-tutorial.js#*', why: 'the tutorial\'s triggers' }, { at: 'src/data/the-path.js#*', why: 'the new-player path\'s steps' },

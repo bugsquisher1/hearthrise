@@ -1,7 +1,6 @@
 // src/data/text/pl-PL/market.js — src/data/text/market.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const MARKET = {
   hero: 'Bohater',
-  this_hero: 'Ten bohater',
   search_items: 'Szukaj przedmiotów',
   storage_empty: 'Magazyn jest pusty',
   bag_empty: 'Torba jest pusta',

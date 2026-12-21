@@ -153,7 +153,6 @@ export const TALENTS = {
   'High Tide': 'Maré Alta',
   'Healing past full health stays as a shield': 'A cura além da vida cheia fica como escudo',
   'Turning Tide': 'Maré que Vira',
-  'Healing +#% on low-Health allies · Healing −#% on other allies': 'Cura +#% em aliados com pouca vida · Cura −#% nos demais aliados',
   'Full Spring': 'Nascente Cheia',
   'Spring Tide: +#% mana to you': 'Maré da Primavera: +#% de mana para você',
   'Rising Tide': 'Maré Crescente',

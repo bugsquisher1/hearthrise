@@ -31,6 +31,8 @@ import { sellPiecesHtml, patchSellPieces, actSellPieces } from './sell-pieces.js
 import { piecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { termsRowsHtml } from './iron.js';
 
 /** The Sell pane's skeleton. */
 export function sellHtml() {
@@ -158,7 +160,10 @@ function patchSheet(pane, v, have, source) {
   const purse = goldOf(cs);
   const fee = rules && qty && ask ? feeOf(rules, qty, ask) : null;
   const shortFee = fee !== null && purse !== null && purse < fee ? t('market.listing_fee', { fee: goldWords(fee) }) : '';
-  text(foot.querySelector('.hw-mk-terms'), rules && fee !== null && !why
+  const termsEl = foot.querySelector('.hw-mk-terms');
+  /* the new interface (?ui=iron) states the terms as label and value rows (B6: every value names its unit and basis); today's line unchanged */
+  if (uiIron(ctx.doc)) termsEl.innerHTML = rules && fee !== null && !why ? termsRowsHtml(rules, qty, ask, fee) : '';
+  else text(termsEl, rules && fee !== null && !why
     ? t('market.listing_fee_kept_if_unsold_cut_per', { fee: goldWords(fee), cutBp: rules.cutBp / 100, rules: payWords(rules, qty, ask), ttlH: Math.round(rules.ttlH / 24) })
     : '');
   /* A sale that pays less than the shop would is the seller's call, and the sheet says so (a 1-gold ask nets 0 after the cut). */
@@ -200,16 +205,20 @@ export function patchSell(v) {
   rows(pane.querySelector('.hw-mk-list'), shown, {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, '<li class="hw-mk-row" role="option" data-hs-act="ms-pick" data-item="' + esc(r.id) + '" tabindex="-1"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span>'
-      + '<span class="hw-line-name"><b>' + esc(itemName(r.id)) + '</b><small></small></span></li>'),
+      + '<span class="hw-line-name"><b>' + esc(itemName(r.id)) + '</b><small></small></span>' + (uiIron(ctx.doc) ? '<b class="hw-mk-n"></b>' : '') + '</li>'),
     patch: (li, r) => {
       const on = f.pick === r.id;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
       text(li.querySelector('small'), withNeed(cs, r.id, sellRowWords(sc.known.get(r.id) || null, shop && shop.bids.has(r.id) ? shop.bids.get(r.id) : null, r.qty, sc.closed)));
+      const n = li.querySelector('.hw-mk-n');
+      if (n) { text(n, whole(r.qty)); attr(li, 'title', itemName(r.id)); }
     },
   });
   text(pane.querySelector('.hw-mk-kept'), !shown.length && !kept.length ? (source === 'storage' ? t('market.storage_empty') : t('market.bag_empty'))
     : keptWords(kept.map((r) => ({ name: itemName(r.id), why: (sc.known.get(r.id) || {}).why }))));
+  /* the new interface keeps it to one line: the whole of it is the line's hover */
+  if (uiIron(ctx.doc)) attr(pane.querySelector('.hw-mk-kept'), 'title', pane.querySelector('.hw-mk-kept').textContent || null);
   cls(pane, 'is-paged', sc.paged && !!f.pick);
   cls(pane, 'is-bare', !shown.length);
   patchSheet(pane, v, f.pick ? [...shown, ...kept].find((r) => r.id === f.pick) : null, source);

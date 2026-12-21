@@ -501,7 +501,7 @@ export const TALENTS = {
   Butcher: 'Rzeźnik',
   'Your critical hits cause Armor Break for # s. In return, you deal #% less damage.': 'Twoje trafienia krytyczne nakładają Rozbity Pancerz na # s. W zamian zadajesz #% mniej obrażeń.',
   'Barbed Arrows': 'Strzały z Zadziorem',
-  'On Hit: Bleed Stacks +# · Per-Target Cooldown # s': 'Przy trafieniu: Ładunki Krwawienia +# · Odnowienie na cel # s',
+  'On Hit: Bleed Stacks +# · Per-Target Cooldown # s': 'Przy trafieniu: Ładunki Krwawienia +# · Czas odnowienia na cel # s',
   Hamstring: 'Podcięcie',
   'Rend: Chill # s': 'Rozprucie: Wychłodzenie # s',
   'Skinner\'s Draw': 'Naciąg Skórnika',

@@ -1033,7 +1033,7 @@ const MUTANTS = [
   ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));', ''],
   ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],
   ['the Party panel does not scroll (HR-2)', 'src/styles/hunt.css', '.hp-party .hh-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }', '.hp-party .hh-panel-body { min-height: 0; overflow: hidden; }'],
-  ['the room is measured from where a slid bar is (HR-3)', 'src/shell/hud-room.js', 'const bars = phone ? els.filter(isBar).map(rel) : barsAtHome();', 'const bars = [];'],
+  ['the room is measured from where a slid bar is (HR-3)', 'src/shell/hud-room.js', 'const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel));', 'const bars = [];'],
   ['Chat at home lies over a panel the player moved (HR-4)', 'src/shell/shell.js', '|| hud.isMoved(id) ||', '||'],
   ['a moved panel lies behind the bar (HR-4)', 'src/shell/hud-room.js', 'if (top !== Math.round(q.top)) e.style.top = top', 'if (false) e.style.top = top'],
   ['a docked window keeps its slot off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return Math.max(DOCK_EDGE, Math.min(r, world().width - width(id) - DOCK_EDGE));', 'return r;'],

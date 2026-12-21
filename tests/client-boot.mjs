@@ -1902,7 +1902,9 @@ const MUTANTS = [
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],
   ['a reload lands on the characters screen again (B-9)', 'src/app/boot.js', '    else if (auth.userId()) startAccount(true);', '    else if (auth.userId()) startAccount(false);'],
   ['a reload over a read the server did not answer waits for ever (B-9)', 'src/app/boot.js', "      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);\n", ''],
-  ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['a fresh tab forgets what the device played last (B-9, critic 12-21 P2-11)', 'src/session/account-session.js', 'return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true });', 'return openOf(this._tab, this.userId, this.config);'],
+  ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */
   ['a hero this tab never opened is missing from the strip again (B-9)', 'src/app/character-strip.js', 'const unopened = o.account.notOpen().filter(', 'const unopened = [].filter('],
   ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot);\n", ''],

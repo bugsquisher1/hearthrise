@@ -133,7 +133,7 @@ export const HUNTS_TEXT = Object.freeze({
   plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
-  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',
+  plan_saved: 'Next hunt: {ground}. It starts when you press Continue.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',

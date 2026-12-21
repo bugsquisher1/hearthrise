@@ -124,13 +124,12 @@ export const HEROES_TEXT = Object.freeze({
   create_name_hint: '3 to 20 characters',   // fits the phone's 200 px form (QA pass 14: "3 to 20 letters or num"); a refusal names the rule whole
   create_go: 'Play',
   create_more: 'More below',
-  /* THE FORM'S ROWS (hero-create.js startRowsHtml; CLAUDE.md §11, facts as label/value rows): the outfit the weapon sets, and the
-     account's starting gold. {gold} the kit's number, formatted */
+  /* the form's rows (hero-create.js startRowsHtml) */
   create_start: 'Outfit',
   create_start_none: 'Set by weapon',
   create_gold: 'Starting Gold',
   create_gold_n: '{gold} gp',
-  /* THE RULE ABOVE THE WEAPON CARDS (how-to-play.js HOW_YOU_FIGHT_ROWS): no class, the weapon held sets the role, weapons change in town */
+  /* how-to-play.js HOW_YOU_FIGHT_ROWS */
   create_class: 'Class',
   create_class_none: 'None',
   create_role: 'Role',
@@ -152,7 +151,7 @@ export const HEROES_TEXT = Object.freeze({
   entering: 'Starting…',
   enter_failed: 'Your hero was created, but the game didn\'t open. Press Play again.',
   /* THE WEAPON PICK (GR-24, chapter 08 section 2.1): a card for each way to fight, none picked for the player */
-  /* never "Fighting Style": that is the Offensive / Balanced / Defensive setting on the bar (prep.stance) */
+  /* never "Fighting Style", the bar's prep.stance */
   create_pick: 'Starting Weapon',
   pick_needed: 'Choose a starting weapon first.',
   bad_set: 'Choose a starting weapon first.',

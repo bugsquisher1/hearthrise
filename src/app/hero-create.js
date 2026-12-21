@@ -92,10 +92,10 @@ export function startWords(set) {
   return OUTFIT_ROWS[outfitFor(set)].label;
 }
 
-/** One label/value row (CLAUDE.md §11: a fact is a row, never a sentence), `cls` its own class. Pure. */
+/** One label/value row. Pure. */
 const factHtml = (label, value, cls = '') => '<div class="hero-fact' + (cls ? ' ' + cls : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
 
-/** The form's rows under the hero: its outfit (the weapon's until one is picked) and the account's starting gold (start-kit.js). Pure. */
+/** The form's rows: the outfit and the starting gold. Pure. */
 export function startRowsHtml(set) {
   return '<dl class="hero-facts">' + factHtml(t('heroes.create_start'), startWords(set), 'hero-note')
     + factHtml(t('heroes.create_gold'), t('heroes.create_gold_n', { gold: whole(START_GOLD) }), 'hero-purse') + '</dl>';
@@ -144,7 +144,6 @@ export function pickCardsHtml(picked) {
     + STARTER_PICKS.map((r) => '<button type="button" class="hero-way" data-hero-set="' + r.set + '" aria-pressed="' + (picked === r.set) + '"'
       /* its accessible name is the weapon and what it does, never the whole card read run together (QA pass 6) */
       + ' aria-label="' + esc(r.name + ', ' + r.does) + '"'
-      /* the rune detail is a tooltip, never a paragraph in the card (iron play-test P1-4) */
       + (r.cost ? ' title="' + esc(r.cost) + '"' : '') + '>'
       + '<b>' + esc(r.name) + '</b>' + (r.mark ? ' <span class="hero-way-mark">' + esc(r.mark) + '</span>' : '')
       + '<span class="hero-way-does">' + esc(r.does) + '</span>' + (r.uses ? '<span class="hero-way-uses">' + esc(r.uses) + '</span>' : '')

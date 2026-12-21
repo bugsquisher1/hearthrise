@@ -40,10 +40,7 @@ import { RECRUITS } from './recruits.js';
 
 const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });
 
-/* THE RULE ABOVE THE CARDS, AS ROWS (CLAUDE.md §11, Tyler 2026-12-21: facts are label/value rows, never a paragraph; iron play-test P1-4
-   read "No classes. Every weapon is yours..." as a paragraph): no class, the weapon held sets the role, and the weapon changes in town.
-   The words are the text table's (src/data/text/heroes.js create_rule_*); each row is [label key, value key]. The starting purse is the
-   form's row (hero-create.js), its number the kit's (start-kit.js START_CURRENCY), never typed here. */
+/* The rule above the cards as rows (CLAUDE.md §11): [label key, value key] in src/data/text/heroes.js; the purse is the kit's number */
 export const HOW_YOU_FIGHT_ROWS = Object.freeze([['create_class', 'create_class_none'], ['create_role', 'create_role_by'], ['create_swap', 'create_swap_when']]);
 export const START_GOLD = START_CURRENCY.gold;
 

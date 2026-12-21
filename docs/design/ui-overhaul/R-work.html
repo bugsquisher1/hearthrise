@@ -2,10 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: the Work window</title>
 <link rel="stylesheet" href="materials.css">
 <!-- R-work: the workshop is a workbench under a tool wall. The trades hang on the wall, the recipe being read is pinned to the bench.
-     States: ?state=early | advanced | short | trades. Real jobs from src/core/trades.js jobRecipes, real words from src/data/text/work.js.
+     States: ?state=early | advanced | short | trades | hover. Real jobs from src/core/trades.js jobRecipes, real words from src/data/text/work.js.
      lane/playtest-loop (Dec 20): a job row reads the trade's own Level ("Cooking 6"), "Needs Cooking 11" while short; the party line over the
      list says a job stops the hunt; How long 1 h / 3 h / All day shows when the day holds more than an hour of the job; a hero who holds the
      material is named with Move to Storage.
+     lane/kit-real-hours (Tyler, Dec 21): a kit's "h of hunting" is the goods over what the company's heroes really used an hour on their
+     last 7 days of hunts (1458-kit-real-hours.sql, the quote read's `use`), the rule (one hero's hour) only for a good they have not hunted
+     with. A hover on the hours says which. `hover` draws the advanced state with that hover open.
      Numbers: batch time = the kind's own work (tradeCatalogue ownUh) over speedPm at the trade Level, fee = jobFee, XP = worked seconds. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -93,6 +96,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .step .m-btn{padding-left:calc(5*var(--ap));padding-right:calc(5*var(--ap))}
 .quote{margin-top:calc(4*var(--ap))}
 .quote p+p{margin-top:calc(1*var(--ap))}
+/* a kit's hours: dotted under, and its hover names where they come from (the company's real hunts, or the rule) */
+.quote{position:relative}
+.hunt{text-decoration:underline dotted var(--br1);text-underline-offset:calc(1.5*var(--ap));cursor:help}
+.qtip{position:absolute;left:0;top:calc(100% + 2*var(--ap));z-index:3;max-width:calc(230*var(--ap));padding:calc(2*var(--ap)) calc(4*var(--ap));background:var(--body)}
+.qtip .t-row{color:var(--bone1)}
 .who{display:flex;align-items:center;gap:calc(5*var(--ap));margin-top:auto;padding-top:calc(4*var(--ap))}
 .who img{flex:none}
 .recipe .warnbox{margin-top:calc(4*var(--ap));padding:calc(3*var(--ap)) calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--ink-red)}
@@ -177,7 +185,8 @@ const D = {
       lead: 'Juice brings back mana on a hunt. 146 juice is about one hour of a hero\'s hunting.',
       takes: [['turnip', '1,752', 'Turnips', 'You have 2,190']], makes: [['turnip_juice', '1,752', 'Turnip Juice', 'You have 12']],
       amount: 12, all: 15, unit: 'Amount in batches',
-      quote: ['Makes <b>1,752 Turnip Juice</b> (12 h of hunting). Takes <b>50 m</b> and costs <b>1,356 gp</b>.',
+      tip: 'A rough guide based on one hero\'s hour of hunting. Once your heroes hunt with these, it follows what they really use.',
+      quote: ['Makes <b>1,752 Turnip Juice</b> (<span class="hunt">12 h of hunting</span>). Takes <b>50 m</b> and costs <b>1,356 gp</b>.',
               '<span class="t-meta">+2,980 Cooking XP. Cooking reaches Level 8.</span>'],
       worth: ['What 12 batches are worth', ['Hunting it covers', 'about 12 h'], ['The same from the bar as Thin Turnip Juice', '10,512 gp'], ['Cooking XP', '2,980']],
       who: 'Maela does it. She stays in Havora until the juice is done.', whoImg: 'Maela' },
@@ -212,12 +221,13 @@ const D = {
         ['cooked_shark', 'Cook Shark', 'Hunt Wyvern Roost first', 'Needs Cooking 71', 'shut']]]],
     more: '4 more jobs to unlock in Cooking',
     recipe: { trade: 'cooking', meta: 'A batch takes 3 m 41 s', name: 'Cook Swordfish',
-      lead: 'Swordfish heals 288 a bite. 36 cooked swordfish is about one hour of a hero\'s hunting.',
+      lead: 'Swordfish heals 288 a bite. Your heroes ate about 118 an hour on this week\'s hunts.',
       takes: [['swordfish', '2,880', 'Swordfish', 'You have 4,212']], makes: [['cooked_swordfish', 'about 2,352', 'Cooked Swordfish', 'You have 9,406']],
       amount: 80, all: 117, unit: 'Amount in batches',
-      quote: ['Makes about <b>2,352 Cooked Swordfish</b> (65 h of hunting). Takes <b>4 h 55 m</b> and costs <b>13,440 gp</b>.',
+      tip: 'Based on your heroes\' hunting over the last 7 days. Together they use about 118 Cooked Swordfish an hour.',
+      quote: ['Makes about <b>2,352 Cooked Swordfish</b> (<span class="hunt">20 h of hunting</span>). Takes <b>4 h 55 m</b> and costs <b>13,440 gp</b>.',
               '<span class="t-meta">A try can miss at Cooking 55. +17,700 Cooking XP.</span>'],
-      worth: ['What 80 batches are worth', ['Hunting it covers', 'about 65 h'], ['The same from the bar as Salted Swordfish', '47,040 gp'], ['Cooking XP', '17,700']],
+      worth: ['What 80 batches are worth', ['Hunting it covers', 'about 20 h'], ['The same from the bar as Salted Swordfish', '47,040 gp'], ['Cooking XP', '17,700']],
       who: 'Tamsin can start this once her catch is collected.', whoImg: 'Tamsin', startOff: true },
     storage: [['Swordfish', '4,212'], ['Cooked Swordfish', '9,406'], ['Goldenroot', '1,380'], ['Lobster', '860'], ['Maple Planks', '6']],
     days: [['Aldric', '3 h 40 m'], ['Brannoc', '1 h 05 m'], ['Maela', '2 h 20 m'], ['Tamsin', '5 h 40 m']],
@@ -246,11 +256,12 @@ Object.assign(D.short, {
       ['imbue_brute_edge', 'Make Brute Edge', 'Hunt The Muster Barrows deeper', 'Artificing 33', 'shut']]]],
   more: '9 more jobs to unlock in Crafting',
   recipe: { trade: 'woodcrafting', meta: 'A batch takes 2 m 22 s', name: 'Fletch Mithril Arrows',
-    lead: 'Tamsin shoots these on a hunt. 1,500 arrows is about one hour of her hunting.',
+    lead: 'Tamsin shoots these on a hunt. She shot about 1,900 an hour this week.',
     takes: [['mithril_arrowheads', '2,000', 'Mithril Arrowheads', 'You have 2,140'], ['maple_plank', '20', 'Maple Planks', 'You have 6', 'short']],
     makes: [['mithril_arrows', 'about 26,800', 'Mithril Arrows', 'You have 3,900']],
     amount: 20, all: 6, unit: 'Amount in batches',
-    quote: ['Makes about <b>26,800 Mithril Arrows</b> (18 h of hunting). Takes <b>47 m</b> and costs <b>5,740 gp</b>.'],
+    tip: 'Based on your heroes\' hunting over the last 7 days. Together they use about 1,900 Mithril Arrows an hour.',
+    quote: ['Makes about <b>26,800 Mithril Arrows</b> (<span class="hunt">14 h of hunting</span>). Takes <b>47 m</b> and costs <b>5,740 gp</b>.'],
     warn: ['<b>Needs 20 Maple Planks, have 6.</b> Start 6 batches now, or make the planks first.',
       ['held', 'Brannoc holds 8'],
       ['Saw Maple Planks', 'Woodcrafting 31. 14 planks take about 25 m. Brannoc is free in 1 h 05 m.'],
@@ -267,6 +278,8 @@ D.short.stations = [
   ['Tamsin', 60, null, 'Free', 0]];
 D.advanced.spans = true;
 D.trades = JSON.parse(JSON.stringify(D.advanced));
+D.hover = JSON.parse(JSON.stringify(D.advanced));
+D.hover.recipe.tipOpen = true;
 D.trades.headline = 'All your heroes share these trade Levels.';
 D.trades.primary = null;
 
@@ -297,7 +310,8 @@ if (S !== 'trades') {
     + '<div class="m-rule" style="margin-top:calc(4*var(--ap))"></div>'
     + '<div class="amount"><span class="t-label">' + r.unit + '</span><div class="step"><button class="m-btn">&minus;</button><span class="m-input">' + r.amount + '</span><button class="m-btn">+</button></div><span class="m-link t-row">All ' + r.all + '</span>'
     + (d.spans ? '<span class="t-label" style="margin-left:auto">How long</span><span class="r-seg"><span>1 h</span><span>3 h</span><span>All day</span></span>' : '') + '</div>'
-    + '<div class="quote">' + r.quote.map((q) => '<p class="t-row">' + q + '</p>').join('') + '</div>'
+    + '<div class="quote">' + r.quote.map((q) => '<p class="t-row">' + q.replace('<span class="hunt">', '<span class="hunt" title="' + (r.tip || '').replace(/"/g, '&quot;') + '">') + '</p>').join('')
+    + (r.tipOpen ? '<div class="qtip m-iron-well"><p class="t-row">' + r.tip + '</p></div>' : '') + '</div>'
     + (r.warn ? '<div class="warnbox"><p class="t-row">' + r.warn[0] + '</p><div class="chain">' + r.warn.slice(1).map(([a, b]) => a === 'held' ? '<p class="t-row held"><b>' + b + '</b><button class="m-btn sm">Move to Storage</button></p>' : '<p class="t-row"><span class="m-link">' + a + '</span> <span class="t-meta">' + b + '</span></p>').join('') + '</div></div>' : '')
     + (r.worth ? '<div class="worth"><span class="t-section">' + r.worth[0] + '</span><div class="kv">' + r.worth.slice(1).map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div></div>' : '')
     + (r.warn ? '' : '<div class="who"><img data-k="1" data-px="2" src="' + HERO[r.whoImg] + '"><p class="t-row">' + r.who + '</p>' + (r.startOff ? '<span style="margin-left:auto" class="t-meta">Start is off until then</span>' : '') + '</div>') + '</div>';

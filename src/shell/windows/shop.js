@@ -300,6 +300,9 @@ export function pieceSales(cs) {
     why: p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null })) };
 }
 
+/** A Rare's line on the Sell tab: its Traits, then its item Level, said only above 0 (critic 2026-12-21 P2-5: a starter base read "Item Level 0"). Pure. */
+export const pieceLine = (p) => [traitWords(p), p.il > 0 ? t('item.piece_item_level', { level: whole(p.il) }) : ''].filter(Boolean).join(' · ');
+
 /* A piece's sale asked for that no longer stands as asked (sold, worn or listed elsewhere, or the server's price moved): asked again. */
 const pieceMoved = (ask, sales) => { const s = sales.pieces.find((x) => x.piece.id === ask.piece); return !s || s.why !== null || s.price !== ask.total; };
 
@@ -315,7 +318,7 @@ function patchPieceSales(root, st, ctx, sales) {
     patch: (li, s) => {
       text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
-      text(li.querySelector('small'), [traitWords(s.piece), s.piece.il > 0 ? t('item.piece_item_level', { level: whole(s.piece.il) }) : ''].filter(Boolean).join(' · '));
+      text(li.querySelector('small'), pieceLine(s.piece));
       const b = li.querySelector('button');
       /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
       text(b, s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));

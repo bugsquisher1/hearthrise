@@ -33,6 +33,8 @@
 //         a town good's press names the count and gold the day still buys ("Sell 16 for 96 gp" of 40) and is off with its why once it buys not one;
 //         a good no town job makes sells whole; the question is that same count, and a day another hero spent meanwhile drops it unsent; the
 //         bag's question and its menu's Sell now say the same. The why names the gold left while there is some: a dear stack is cut first
+//   SH-9  THE NEW INTERFACE'S SHELVES (critic 2026-12-21 P2-5): the gear stands as weapons, armor and jewelry; a Rare's line never says "Item Level 0";
+//         a Rare's Sell asks first (the confirmation names it) and sends nothing on the press
 //   SH-8  ONE PRESS OUTFITS THE PARTY (src/shell/party-outfit.js): each hero's own next pieces, weapons first, inside the purse and the server's
 //         30 calls a minute, each bought by its own hero at the price shown; the first refusal stops it and is the answer
 // ════════════════════════════════════════════════════════════════════════
@@ -48,7 +50,7 @@ async function pure(base) {
   const fails = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const { shopOf } = await imp('src/session/item-sections.js');
-  const { buyFacts, sellFacts, renderShop, scratchOf } = await imp('src/shell/windows/shop.js');
+  const { buyFacts, sellFacts, renderShop, scratchOf, shelfOf, pieceLine } = await imp('src/shell/windows/shop.js');
   const { confirmFor, confirmWords } = await imp('src/shell/windows/inventory/state.js'), { menuHtml } = await imp('src/shell/windows/inventory/menu.js');
   const { runIntent, refusalText } = await imp('src/shell/intent-words.js');
   const { refusalOf } = await imp('src/session/refusal.js');
@@ -215,10 +217,27 @@ async function pure(base) {
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
 
+  /* SH-9 the new interface's shelves group the gear by what it is; a Rare's line says no "Item Level 0"; a Rare's Sell asks before it sells */
+  const shelves = ['iron_sword', 'bronze_rimmed_shield', 'leather_gloves', 'copper_ring'].map((item) => shelfOf({ kind: 'gear', item })).concat(shelfOf(CARROT), shelfOf({ kind: 'tool', item: 'x' }));
+  if (shelves.join() !== 'weapon,weapon,armor,jewelry,seed,tool') fails.push('SH-9 the shelves read ' + shelves.join());
+  const rare = { id: 'p1', base: 'leather_body', rarity: 'rare', traits: [], il: 0 };
+  if (/Item Level/.test(pieceLine(rare)) || !/Item Level 60/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
+  const PID = '22222222-2222-4222-8222-222222222222';
+  const sold = [], rareCs = { slot: 0, read: (k) => (k === 'pieces' ? { pieces: [{ id: PID, base: 'leather_body', slot: 'body', rarity: 'rare', traits: [], il: 0, worn: null, escrow: null, sell: 6465 }], sell_left: 5 } : undefined),
+    edgeIntent: async (verb) => { sold.push(verb); return { ok: true }; } };
+  const nobody = { querySelector: () => null, querySelectorAll: () => [] };
+  try { renderShop.act({ character: rareCs, doc: null, account: { rpc: async (n) => { sold.push(n); return { data: null, error: null }; } } }, nobody, 'sell-piece', { type: 'click' }, { getAttribute: (n) => (n === 'data-piece' ? PID : null) }); } catch { /* the repaint has no window here */ }
+  const asked = scratchOf(rareCs).confirm;
+  if (!asked || asked.piece !== PID || asked.total !== 6465 || sold.length) fails.push('SH-9 a Rare\'s Sell press: asked ' + JSON.stringify(asked) + ', sent ' + JSON.stringify(sold));
+
   return fails;
 }
 
 const MUTANTS = [
+  /* SH-9 */
+  ['the gear stands on one shelf', 'src/shell/windows/shop.js', "(ITEMS[o.item] || {}).type === 'jewelry' ? 'jewelry' :", ''],
+  ['a Rare reads Item Level 0', 'src/shell/windows/shop.js', "p.il > 0 ? t('item.piece_item_level'", "Number.isInteger(p.il) ? t('item.piece_item_level'"],
+  ['a Rare sells on one press', 'src/shell/windows/shop.js', "sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;", "sc.confirm = null; if (s && !s.why) sellPiece(ctx.account, cs, s.piece);"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
@@ -261,5 +280,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, and a Sell stays inside the store\'s day (SH-1 to SH-8)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-9)' })
   .then((code) => process.exit(code));

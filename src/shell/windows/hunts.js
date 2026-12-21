@@ -465,7 +465,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'chart-region') { sc.chartRegion = el.getAttribute('data-region'); repaint(); return true; }
-  if (action === 'far' || action === 'past') { sc[action + 'Open'] = !sc[action + 'Open']; repaint(); return true; }
+  if (action === 'far' || action === 'past') { const k = action === 'far' ? 'farOpen' : 'pastOpen'; sc[k] = !sc[k]; repaint(); return true; }
   if (action === 'hd-tab') { sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action === 'back') { sc.paged = false; repage(); return true; }
   /* "+N more" under a ground's loot: the rest of its rows (display scratch, this ground's only) */

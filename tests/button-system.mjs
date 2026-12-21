@@ -52,7 +52,7 @@ export const CONTROLS = Object.freeze({
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
   // tabs: underlined words under the band
-  'hw-tab': 'tab', 'hpi-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
+  'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hpi-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

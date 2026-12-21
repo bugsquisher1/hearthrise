@@ -72,6 +72,7 @@ export function lootForWords(f) {
 }
 
 /* What a find no hero has a use for is: another weight's armor for its finder `cs`, else spare plain gear, else nothing to say */
+/** @returns {{verdict: string, name?: string} | null} */
 function noUse(cs, id) {
   if (offWeightFor(equipmentOf(cs) || {}, id)) return { verdict: 'weight' };
   return Object.prototype.hasOwnProperty.call(CUT_IDS, baseOfCut(id)) ? { verdict: 'spare' } : null;

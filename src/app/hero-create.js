@@ -166,7 +166,7 @@ export function swatchesHtml(g, at) {
     this step's: art review 2026-11-21 #4, the room is the cards'). Pure. */
 export function howYouFightHtml(picked = null) {
   return '<section class="hero-how" aria-labelledby="hero-how-title"><h2 class="hero-how-title hs-sub" id="hero-how-title">' + t('heroes.create_pick') + '</h2>'
-    + '<dl class="hero-how-lead hero-facts">' + HOW_YOU_FIGHT_ROWS.map(([k, v]) => factHtml(t('heroes.' + k), t('heroes.' + v))).join('') + '</dl>'
+    + '<dl class="hero-how-lead hero-facts">' + HOW_YOU_FIGHT_ROWS.map(([k, v]) => factHtml(t('heroes.create_' + k), t('heroes.create_' + v))).join('') + '</dl>'
     + pickCardsHtml(picked)
     + '<p class="hero-how-more" hidden>' + t('heroes.create_more') + '</p></section>';
 }

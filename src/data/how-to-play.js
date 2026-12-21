@@ -41,7 +41,7 @@ import { RECRUITS } from './recruits.js';
 const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });
 
 /* The rule above the cards as rows (CLAUDE.md §11): [label key, value key] in src/data/text/heroes.js; the purse is the kit's number */
-export const HOW_YOU_FIGHT_ROWS = Object.freeze([['create_class', 'create_class_none'], ['create_role', 'create_role_by'], ['create_swap', 'create_swap_when']]);
+export const HOW_YOU_FIGHT_ROWS = Object.freeze([['class', 'class_none'], ['role', 'role_by'], ['swap', 'swap_when']]);   // heroes.create_<k>
 export const START_GOLD = START_CURRENCY.gold;
 
 /* ── THE WEAPON PICK AT CREATION (GR-24; designer ruling D-1, review/05-designer-rulings.md sections 1.2 and 1.5) ──

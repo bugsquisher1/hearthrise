@@ -129,7 +129,7 @@ export class AccountSession {
    * @param {object} o
    * @param {object} o.auth        createAuth(...) — signed in
    * @param {object} o.server      createServerLink(...) using auth.freshToken / auth.renewToken
-   * @param {object} [o.tab]       the tab store (HearthriseStorage.session); [o.device] the device store, the last heroes played here (lastOpen)
+   * @param {object} [o.tab]       the tab store (HearthriseStorage.session) @param {object} [o.device] the device store (lastOpen)
    * @param {Function} [o.channel] (topic, onMessage, onStatus) => leave
    * @param {object} [o.config]
    * @param {object} [o.timers]    { setTimer, clearTimer, setInterval, clearInterval } for tests

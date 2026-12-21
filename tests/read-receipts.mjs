@@ -8,7 +8,8 @@
 //   node tests/read-receipts.mjs --fold          one file again, without the lines that are gone (after a release, by the Coordinator)
 //   node tests/read-receipts.mjs --selftest
 //
-// A machine can ban a shape (tests/plain-words.mjs). It can't hear a line that no person would say. The reader pass that can was a thing a lane
+// A machine can ban a shape (tests/plain-words.mjs). It can't hear a line in the wrong voice (CLAUDE.md §11: the interface's MMORPG terms and
+// labeled values, the world's narrative voice). The reader is asked to judge exactly that (ASK, rewritten for §11 on 2026-12-21). The reader pass that can was a thing a lane
 // might remember, so it was skipped and the same writing came back. Now a new or reworded line has no receipt, and the release stops on it.
 // THE READER is an agent who wrote none of the lines and is given only what --list prints. The writer never signs their own lines.
 // A receipt is the language and the text, hashed: moving a line or renaming its key needs no new read, changing one word does.
@@ -45,17 +46,26 @@ function receiptsOnDisk() {
 }
 const rows = (/** @type {string[]} */ s) => { const out = []; for (let i = 0; i < s.length; i += 16) out.push(s.slice(i, i + 16).join(' ')); return out.join('\n') + '\n'; };
 
-const ASK = `You play games and you have never seen this one. Below is every new line of text in it. Read each as a player would: out loud, in its own language.
+const ASK = `You are an experienced MMORPG player and you have never seen this game. Below is every new line of text in it, each with its key
+(the key says where it sits: a heading, a label, a button, a tooltip, a message, a character's line, lore). Read each as a player would, in its own
+language. The game has two voices (its rules, CLAUDE.md §11):
+  INTERFACE (headings, labels, buttons, tabs, stat rows, tooltips, errors, system messages): the standard term an experienced RPG player already
+  knows, in title case for headings, labels and buttons ("Entry Requirements", "Death Penalty", "View Talents", "Return to Town"). A fact is a label
+  with a value ("Experience Loss  3%"), never a sentence. No question or narration as a heading, no he, she, his, her, they or their in a label, no
+  "you" in a heading, never "we", no reassurance, no explaining what the screen already shows. A tooltip, warning or message is one short, correct
+  plain-English sentence; a system message is a past-tense fact ("Sold 22 Grayjaw Whisker. +803 gp.").
+  WORLD (names of places, creatures, items, factions, a character's spoken line, lore, item and creature descriptions): concrete, plain English,
+  written with care; personality belongs here. No filler names (Shadow, Void, Ancient, Eternal, Dark, Forgotten), no trailer voice.
 PASS a line only when all of this is true:
-  a person would say it, in those words, to somebody across a table;
+  it is in the right voice for where it sits, and reads as if a professional MMORPG studio wrote it;
   you understand it the first time, without knowing how the game works inside;
   it tells the player something they need or enjoy, and nothing their eyes already told them;
   in Portuguese or Polish, it reads as if it was written in that language, not translated.
-Otherwise FLAG it, say what is wrong, and write the line you would say instead. Being correct is not enough. Being short is not enough.
-Words in {braces} are filled in by the game. A button is one or two words, and that is fine.
+Otherwise FLAG it, say what is wrong, and write the line you would use instead. Being correct is not enough. Being short is not enough.
+Words in {braces} are filled in by the game. A button or label is one to three words, and that is fine.
 Answer every line, one row each, starting with its code:
   <code> PASS
-  <code> FLAG what is wrong | the line you would say
+  <code> FLAG what is wrong | the line you would use
 `;
 
 /** What a verdict file says, held to the lines it was asked about. Pure. */

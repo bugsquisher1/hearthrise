@@ -86,6 +86,7 @@ export const TALENTS = {
   reset_town: 'Reset tylko w mieście',
   spent_label: 'Wydane',
   not_on_bar: 'Poza paskiem akcji',
+  fx_full: 'Na Poziomie {level}: {fx}',
   total_head: 'Efekty talentów (Poziom {level})',
   total_taken: 'Otrzymane obrażenia',
   total_pct: '{value}%',

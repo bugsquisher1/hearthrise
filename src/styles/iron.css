@@ -596,6 +596,61 @@
 :root[data-ui="iron"] .hw-hd-foot .hw-enter-why { font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--m-torch-0); }
 :root[data-ui="iron"] .hw-go.is-picked { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
 :root[data-ui="iron"] .hw-go:hover:not(:disabled) { background: var(--m-hover); }
+/* THE PAGE IN TABS (hunt-detail.js ironPageHtml; critic audit 2026-12-21 P2-1): the name, then Overview, Creatures, Loot and Preparation over one
+   scroll box. The box's scrollbar always shows (a bronze thumb in an iron track), so a page that runs on says so before a wheel is turned. */
+:root[data-ui="iron"] .hw-hunt-detail > .hw-hd-name { flex: none; margin: 0; padding: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .hw-hd-tabs { flex: none; display: flex; gap: calc(8 * var(--m-ap)); margin: calc(3 * var(--m-ap)) calc(8 * var(--m-ap)) 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1); }
+:root[data-ui="iron"] .hw-hd-tab { position: relative; padding: calc(1 * var(--m-ap)) 0 calc(2 * var(--m-ap)); background: none; border: 0; border-bottom: var(--m-ap) solid transparent;
+  font: 600 var(--t-body)/1.2 var(--f-ui); color: var(--m-stone-4); cursor: pointer; white-space: nowrap; }
+:root[data-ui="iron"] .hw-hd-tab:hover { color: var(--m-bone-1); }
+:root[data-ui="iron"] .hw-hd-tab[aria-selected="true"] { color: var(--m-bone-1); border-bottom-color: var(--m-bronze-2); }
+/* a line under Before Entering stops or strips the hunt: the tab that holds it says so in the warning colour, with a square mark */
+:root[data-ui="iron"] .hw-hd-tab[data-tone="warn"] { color: var(--m-torch-0); }
+:root[data-ui="iron"] .hw-hd-tab[data-tone="warn"]::after { content: ''; display: inline-block; width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); margin-left: calc(2 * var(--m-ap)); vertical-align: middle; background: var(--m-torch-0); }
+:root[data-ui="iron"] .hw-hd-page[data-tab] { scrollbar-gutter: stable; overflow-y: scroll; scrollbar-width: thin; scrollbar-color: var(--m-bronze-2) var(--m-void); }
+:root[data-ui="iron"] .hw-hd-page[data-tab]::-webkit-scrollbar { width: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-hd-page[data-tab]::-webkit-scrollbar-track { background: var(--m-void); }
+:root[data-ui="iron"] .hw-hd-page[data-tab]::-webkit-scrollbar-thumb { background: var(--m-bronze-2); }
+:root[data-ui="iron"] .hw-hd-page[data-tab="overview"] > .hw-hd-pane:not([data-pane="overview"]),
+:root[data-ui="iron"] .hw-hd-page[data-tab="creatures"] > .hw-hd-pane:not([data-pane="creatures"]),
+:root[data-ui="iron"] .hw-hd-page[data-tab="loot"] > .hw-hd-pane:not([data-pane="loot"]),
+:root[data-ui="iron"] .hw-hd-page[data-tab="prepare"] > .hw-hd-pane:not([data-pane="prepare"]) { display: none; }
+/* each pane's first head sits under the tabs, not a section's gap below them */
+:root[data-ui="iron"] .hw-hd-pane > .hw-hd-h:first-child, :root[data-ui="iron"] .hw-hd-pane > .hw-hd-head:first-child + .hf { margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-hd-pane > .hw-hd-h:first-child { margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-hd-pane[data-pane="overview"] > .hw-hd-theme { margin: calc(4 * var(--m-ap)) 0 0; }
+/* MORE BELOW (hunt-detail.js patchTabs): a bronze rule on the box's foot edge and a notch pointing down, while the pane runs on past it */
+:root[data-ui="iron"] .hw-hd-more { flex: none; position: relative; height: 0; }
+:root[data-ui="iron"] .hw-hunt-detail.is-more .hw-hd-more { box-shadow: 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-2); }
+:root[data-ui="iron"] .hw-hunt-detail.is-more .hw-hd-more::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  border: calc(4 * var(--m-ap)) solid transparent; border-bottom: 0; border-top-color: var(--m-bronze-2); z-index: 1; }
+/* the advice and the how-to over the list are the list's own tags and the stat block's rows now; a hunt under way still says where it is */
+:root[data-ui="iron"] .hw-hunts-now.is-hint { display: none; }
+/* BEFORE ENTERING AS ROWS (hunt-detail.js beforeRow): the label left in one column, the value beside it, the press that fixes it under the value */
+:root[data-ui="iron"] .hw-before { display: grid; gap: calc(1 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .hw-before-line { display: grid; grid-template-columns: calc(44 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); align-items: baseline; padding: 0;
+  font: 500 var(--t-body)/1.35 var(--f-ui); color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hw-before-line:not(.is-row) > .hw-before-label { display: none; }
+:root[data-ui="iron"] .hw-before-line:not(.is-row) > :is(.hw-before-text, .hw-before-do) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .hw-before-label { color: var(--m-bone-0); }
+:root[data-ui="iron"] .hw-before-text { white-space: pre-line; }
+:root[data-ui="iron"] .hw-before-line.is-row > .hw-before-do { grid-column: 2; }
+:root[data-ui="iron"] .hw-before-line.is-short { color: var(--m-torch-0); }
+:root[data-ui="iron"] .hw-before-line:not(.is-row) { font-size: var(--t-small); color: var(--m-torch-0); }
+:root[data-ui="iron"] .hw-before-take { margin: 0; }
+/* COMPLETION SETTINGS as rows: Wear Upgrades and Keep Going, label left, the pair right */
+:root[data-ui="iron"] .hw-after-wear { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0; margin: calc(3 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hw-after-wear[hidden] { display: none; }
+:root[data-ui="iron"] .hw-after-wear-name { font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hw-after-wear .hh-seg { min-height: 0; padding: calc(1 * var(--m-ap)) calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-after-note { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
+/* THE FOOT IN TWO ROWS (1366: it took 190 of the page's 510 px): the Risk, then the depth, Set as Next Hunt and Enter on one line */
+:root[data-ui="iron"] .hw-hd-foot .hw-stance > .hw-stance-depth { order: 3; flex: 1 1 0; min-width: 0; }
+:root[data-ui="iron"] .hw-hd-foot .hw-plan-here { order: 3; margin-left: auto; }
+:root[data-ui="iron"] .hw-hd-foot .hw-primary { order: 4; margin-left: 0; }
+/* the press once set is its state: pressed, bronze-underlined */
+:root[data-ui="iron"] .hw-hd-foot .hw-plan-here small:empty { display: none; }
+:root[data-ui="iron"] .hw-hd-foot .hw-plan-here[aria-pressed="true"] span { color: var(--m-bronze-3); }
 
 
 /* ── HUNT PREP (size M): three tabs over the one builder (hunt-prep.js IRON_TABS), the Action Bar first ── */
@@ -681,6 +736,14 @@
 :root[data-ui="iron"] .hmap-sheet.is-dragging .hmap-chart { transition: none; }
 :root[data-ui="iron"] .hmap-art { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; pointer-events: none; }
 :root[data-ui="iron"] .hmap-pins { position: absolute; inset: 0; }
+/* the chart's own names (hunt-chart.js marks): the grounds' small caps, quieter, on the art's parchment halo; a river's in its own blue */
+:root[data-ui="iron"] .hmap-marks { position: absolute; inset: 0; pointer-events: none; }
+:root[data-ui="iron"] .hmap-mark { position: absolute; left: calc(var(--pin-x) * var(--m-ap)); top: calc(var(--pin-y) * var(--m-ap)); transform: translate(-50%, -50%); white-space: nowrap;
+  font: 600 var(--t-small)/1 var(--f-display); letter-spacing: .03em; color: var(--m-ink-2);
+  text-shadow: calc(-0.5 * var(--m-ap)) 0 var(--m-bone-0), calc(0.5 * var(--m-ap)) 0 var(--m-bone-0), 0 calc(-0.5 * var(--m-ap)) var(--m-bone-0), 0 calc(0.5 * var(--m-ap)) var(--m-bone-0); }
+:root[data-ui="iron"] .hmap-mark[data-anchor="start"] { transform: translate(0, -50%); }
+:root[data-ui="iron"] .hmap-mark[data-anchor="end"] { transform: translate(-100%, -50%); }
+:root[data-ui="iron"] .hmap-mark[data-ink="water"] { color: var(--m-water-1); }
 :root[data-ui="iron"] .hmap-pin { position: absolute; left: calc((var(--pin-x) - 11) * var(--m-ap)); top: calc((var(--pin-y) - 11) * var(--m-ap)); width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap));
   padding: 0; border: 0; background: none; cursor: pointer; color: var(--m-ink); }
 :root[data-ui="iron"] .hmap-seal { position: absolute; inset: 0;

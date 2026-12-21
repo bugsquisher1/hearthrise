@@ -236,14 +236,23 @@
 :root[data-ui="iron"] .rdi-build .hw-tl-points { grid-area: points; align-self: center; margin: 0; font: 700 var(--t-h2)/1.2 var(--f-ui); color: var(--m-bone-0); }
 :root[data-ui="iron"] .rdi-build .hw-tl-points.is-left { color: var(--m-gold); }
 /* the method: two iron presses, the chosen one seated in bronze; what each does is read only while choosing */
-:root[data-ui="iron"] .rdi-build .hw-tl-ways { grid-area: ways; justify-self: end; display: flex; gap: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way { min-height: 0; padding: calc(3 * var(--m-ap)) calc(7 * var(--m-ap)); color: var(--m-bone-1); background: none;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; border-radius: 0; }
-:root[data-ui="iron"] .rdi-build .hw-tl-way:hover:not([disabled]) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); background: none; box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way b { font: 700 var(--t-lead)/1.1 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"] b { color: var(--m-bronze-3); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way small { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdi-build .hw-tl-ways { grid-area: ways; justify-self: end; display: flex; gap: 0;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(3 * var(--m-ap)) stretch; }
+/* THE TWO WAYS ARE ONE CHOICE (critic audit 2026-12-21 P2-6: two buttons, which one was on unclear): one iron well, each way a segment with a
+   radio mark, the way in force raised, its mark filled in bronze and underlined; neither pressed reads as neither chosen */
+:root[data-ui="iron"] .rdi-build .hw-tl-way { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: baseline;
+  min-height: 0; padding: calc(3 * var(--m-ap)) calc(7 * var(--m-ap)) calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); color: var(--m-bone-1); text-align: left;
+  background: none; border: 0; border-bottom: calc(2 * var(--m-ap)) solid transparent; border-radius: 0; }
+:root[data-ui="iron"] .rdi-build .hw-tl-way::before { content: ''; grid-row: 1 / span 2; align-self: start; margin-top: calc(2 * var(--m-ap)); width: calc(4 * var(--m-ap)); height: calc(4 * var(--m-ap));
+  box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-2); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way + .hw-tl-way { box-shadow: inset var(--m-ap) 0 0 var(--m-iron-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way:hover:not([disabled]) { background: var(--m-hover); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"] { background: var(--m-raised); border-bottom-color: var(--m-bronze-2); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"]::before { background: var(--m-bronze-3); box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-2); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way b { font: 700 var(--t-lead)/1.1 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"] b, :root[data-ui="iron"] .rdi-build .hw-tl-way:hover:not([disabled]) b { color: var(--m-bone-1); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way small { grid-column: 2; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way small[hidden] { display: none; }
 :root[data-ui="iron"] .rdi-build .hw-tl-next { grid-area: next; margin: calc(4 * var(--m-ap)) 0 calc(3 * var(--m-ap)); font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); }
 :root[data-ui="iron"] .rdi-build .hw-tl-when { grid-area: when; margin: 0 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--m-torch-0); }
 /* the skills: a column of rows in a list well; the open one's choices fill the middle */
@@ -267,6 +276,14 @@
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line-name b { font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--m-bone-1); }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line.is-current .hw-line-name b { color: var(--m-bronze-3); }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-tl-says { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
+/* an option's effects one a line (character/talents.js fxRows): a gain in the gain colour, the price in the cost colour, a rule in plain ink */
+:root[data-ui="iron"] .rdi-build .hw-tl-fx { display: block; }
+:root[data-ui="iron"] .rdi-build .hw-tl-fx[data-tone="gain"] { color: var(--m-leaf-5); }
+:root[data-ui="iron"] .rdi-build .hw-tl-fx[data-tone="cost"] { color: var(--m-blood-1); }
+:root[data-ui="iron"] .rdi-build .hw-tl-fx[title] { cursor: help; }
+/* "Not on Action Bar" on its own line under the picks, in the warning colour */
+:root[data-ui="iron"] .rdi-build .hw-tl-head .hw-line-name .hw-tl-off { display: block; font: 600 var(--t-small)/1.25 var(--f-ui); color: var(--m-torch-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-head .hw-line-name .hw-tl-off:empty { display: none; }
 :root[data-ui="iron"] .rdi-build .hw-tl-flag { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-bronze-3); }
 /* every press here is an iron button from the one button system (shell.css, IRON · foundation); Save Route is the one brass press */
 :root[data-ui="iron"] .rdi-build .hw-tl-acts { grid-area: acts; }
@@ -279,7 +296,10 @@
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary::-webkit-details-marker { display: none; }
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary::after { content: ''; flex: 1; height: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/rule.png') 0 0 / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
 :root[data-ui="iron"] .rdi-build .hw-tl-total { margin: 0; padding: 0; }
-:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; border: 0; }
+:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; padding: 1px 0; border: 0; }
+/* a skill's name whole, never cut ("Breaking Stri…" at 1366): its effects take the next line when the two do not fit, one effect a line */
+:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name b { flex: 0 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
+:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name small { margin-left: auto; white-space: pre-line; }
 :root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name { display: contents; }
 :root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name b { font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-0); }
 :root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name small { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); text-align: right; font-variant-numeric: lining-nums tabular-nums; }

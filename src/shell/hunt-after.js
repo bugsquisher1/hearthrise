@@ -61,7 +61,7 @@ export function afterChoices(cs) {
   const options = [];
   const notes = {};
   for (const row of Object.values(AFTER_INDEX)) {
-    if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = t('away.note_wait'); }
+    if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = ''; }   // the select says it (no echo under it)
     else if (row.runs === 'job') {
       if (!doing) continue;
       options.push({ value: row.id, label: t('away.opt_job', { doing }) });

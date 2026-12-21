@@ -11,7 +11,8 @@
 // gates a press. With the switch off this module draws nothing (hunt-detail.js leaves its slot out).
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, attr, element, prop } from '../../render/paint.js';
-import { whole } from '../../render/format.js';
+import { whole, gold } from '../../render/format.js';
+import { blessingsOf } from '../../session/item-sections.js';
 import { t } from '../../render/player-text.js';
 import { fitWords, deathXpPreview, bestXpH } from '../hunt-list.js';
 import { uiIron } from '../../render/ui-skin.js';
@@ -48,6 +49,9 @@ export function groundFacts(v) {
     const blessed = (cut > 0 ? 1 : 0) + others.filter((o) => o.cut > 0).length, all = others.length + 1;
     death.push(['hunts.f_blessings', (blessed === all ? '✓ ' : '') + t('hunts.f_of', { n: blessed, of: all }), blessed === all ? 'ok' : can ? 'warn' : '']);
   } else death.push(['hunts.f_blessing', cut > 0 ? '✓ ' + t('hunts.f_blessing_on') : t('hunts.f_none'), cut > 0 ? 'ok' : can ? 'warn' : '']);
+  /* THE NEXT BLESSING'S PRICE (critic audit 2026-12-21 P1-4: Before Entering said it in a sentence), beside the Blessing row it raises: the server's
+     Blessings section, and only while it costs gold (a free one is the summary's Bless step) */
+  if (v.nextBlessing > 0) death.push(['hunts.f_next_blessing', gold(v.nextBlessing), can ? 'warn' : '']);
   let foot = null;
   if (!can) death.push(['hunts.f_xp_loss', t('hunts.f_none'), '']);
   else {
@@ -102,6 +106,6 @@ export function patchFacts(det, ctx, v) {
    reads (v.bests) as the lines beside it. */
 export function ironFacts(det, ctx, bests, v) {
   if (!uiIron(ctx.doc)) return;
-  const bg = bests && bests.grounds ? bests.grounds[v.r.hunt] : null;
-  patchFacts(det, ctx, { ...v, best: bg ? bestXpH(bg) : null });
+  const bg = bests && bests.grounds ? bests.grounds[v.r.hunt] : null, b = blessingsOf(ctx.character), next = b && Array.isArray(b.tiers) ? b.tiers.find((x) => !x.held) : null;
+  patchFacts(det, ctx, { ...v, best: bg ? bestXpH(bg) : null, nextBlessing: next ? next.price : null });
 }

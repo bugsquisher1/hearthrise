@@ -6,7 +6,10 @@
 // claude/project-thread-f5rq57) and its ground pins. A pin is where a ground sits on the chart (x, y in chart
 // units), which side its name stands (anchor: middle under the seal, start to the right, end to the left), the
 // ink seal drawn from one of its creatures (assets/ui/iron/map/seal-<head>.png), and where its name wraps (wrap:
-// the word count on the first line). A ground with no pin is shown in the list only.
+// the word count on the first line). A ground with no pin is shown in the list only. The chart's own names (a ridge, a river, a road out) are
+// `marks`, set in type over the art (x, y the anchor point in chart units; anchor as a pin's; ink 'water' for a river's name): type, so it
+// reads in the player's language and in the place names' small caps, and a name the sheet's edge would cut is not shown (critic audit
+// 2026-12-21 P2-2: "to the l", "tl"; "south road" in lower case beside the small-caps grounds).
 // Data only: the chart's states (picked, in range, above, outgrown) are the window's (src/shell/windows/hunt-chart.js).
 // ════════════════════════════════════════════════════════════════════════
 
@@ -23,7 +26,13 @@ export const HUNT_CHART = Object.freeze([
     { hunt: 'coppercap_warrens', x: 474, y: 34, head: 'goblin_scavenger', anchor: 'end' },
     { hunt: 'bellstone_cut', x: 86, y: 118, head: 'banded_deserter' },
     { hunt: 'gallowgate', x: 200, y: 170, head: 'body_taker', anchor: 'start' },
-  ].map((p) => Object.freeze(p))) }),
+  ].map((p) => Object.freeze(p))), marks: Object.freeze([
+    { key: 'bellstone_ridge', x: 260, y: 64 },
+    { key: 'copper_hill', x: 517, y: 59, anchor: 'end' },
+    { key: 'meadowbrook', x: 438, y: 194, ink: 'water' },
+    { key: 'to_barrow_march', x: 517, y: 256, anchor: 'end' },
+    { key: 'south_road', x: 212, y: 422 },
+  ].map((m) => Object.freeze(m))) }),
   Object.freeze({ region: 'barrow_march', art: 'barrow-march', pins: Object.freeze([
     { hunt: 'hasks_ford', x: 196, y: 110, head: 'banded_pikeman', anchor: 'end' },
     { hunt: 'the_icehouse', x: 292, y: 80, head: 'ice_block', anchor: 'start' },
@@ -35,7 +44,11 @@ export const HUNT_CHART = Object.freeze([
     { hunt: 'the_tanyards', x: 294, y: 176, head: 'pit_rat', anchor: 'start' },
     { hunt: 'lime_kilns', x: 470, y: 330, head: 'kiln_mote', anchor: 'end' },
     { hunt: 'sallow_moss', x: 440, y: 380, head: 'turf_imp', anchor: 'end' },
-  ].map((p) => Object.freeze(p))) }),
+  ].map((p) => Object.freeze(p))), marks: Object.freeze([
+    { key: 'hasks_river', x: 173, y: 50, ink: 'water' },
+    { key: 'from_havora', x: 3, y: 144, anchor: 'start' },
+    { key: 'pine_slope', x: 84, y: 194 },
+  ].map((m) => Object.freeze(m))) }),
 ]);
 
 /** The chart row and pin a ground stands on, or null (a ground with no pin is in the list only). Pure. */

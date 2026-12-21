@@ -189,11 +189,10 @@ export const AWAY_TEXT = Object.freeze({
   opt_wait: 'Wait in town',
   opt_job: 'Go back to {doing}',
   opt_train: 'Train {skill} at the yard',
-  note_wait: 'Waits in town',
   note_job: 'Works until you stop the job.',
   /* {n} what the bench still had to make, the server's count. */
   note_job_left: 'Makes the last {n}',
-  note_no_job: 'There\'s no job to go back to, so your hero waits in town.',
+  note_no_job: 'No job to resume',
   /* {fee} the yard's fee for an hour at this hero's skill, {hours} its longest stay; both the server's. Each hour is billed whole at its
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
   train_cost: 'Costs {fee} gp an hour, for up to {hours} hours. If you run out of gold, your hero waits in town.',
@@ -263,10 +262,10 @@ export const AWAY_TEXT = Object.freeze({
   again_on: '{press} ({stance})',
 
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
-  line_wear: 'Wear upgrades',
+  line_wear: 'Wear Upgrades',
   line_wear_tip: 'Equips better gear from the bag before each hunt.',
   /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
-  line_keep: 'Keep going',
+  line_keep: 'Keep Going',
   line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground.',
   line_on: 'On',
   line_off: 'Off',

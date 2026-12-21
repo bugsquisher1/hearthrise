@@ -149,6 +149,8 @@ export const TALENTS_TEXT = Object.freeze({
   reset_town: 'Reset (Town Only)',
   spent_label: 'Spent',
   not_on_bar: 'Not on Action Bar',
+  /* an effect's size at full growth, the tooltip of its line at the hero's Level (character/talents.js fxRows) */
+  fx_full: 'At Level {level}: {fx}',
   /* WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The totals are labels and values: the numbers the hunt uses at the hero's Level. */
   total_head: 'Talent Effects (Level {level})',
   total_damage: 'Damage',

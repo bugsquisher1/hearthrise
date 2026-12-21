@@ -116,7 +116,7 @@ export function planHtml() {
   return '<button type="button" class="hh-tool hw-plan-here" data-hs-act="plan-here" aria-pressed="false"><span></span><small></small></button>';
 }
 
-/** Its words: "Hunt here next", or, once the plan holds this ground, "Undo next hunt" (pressed: undo), over when ("When you Carry on"). Off until the server's
+/** Its words: "Set as Next Hunt", or, once the plan holds this ground, "✓ Next Hunt" (pressed again: undo); what it does is its tooltip. Off until the server's
     section has come, while a press is out, and while this hero hunts here already (its last hunt is what the Start repeats). */
 export function patchPlan(det, ctx, o) {
   const b = det.querySelector('[data-hs-act="plan-here"]');
@@ -128,9 +128,11 @@ export function patchPlan(det, ctx, o) {
   attr(b, 'data-hunt', o.hunt);
   attr(b, 'aria-pressed', here ? 'true' : 'false');
   cls(b, 'is-on', here);
-  text(b.querySelector('span'), here ? t('hunts.plan_set') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
-  /* what the press does, in view: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
-  text(b.querySelector('small'), t(here ? 'hunts.plan_goes' : 'hunts.plan_when'));
+  /* ONE STATE ON THE PRESS (critic audit 2026-12-21 P2-3: "Set as Next Hunt" and "Queued for Next Hunt" stood on it together): the action, or once
+     set its state, pressed; what the press does is its tooltip: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
+  text(b.querySelector('span'), here ? t('hunts.plan_is') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
+  text(b.querySelector('small'), '');
+  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : 'hunts.plan_tip'));
   prop(b, 'disabled', !co || o.pending);
 }
 

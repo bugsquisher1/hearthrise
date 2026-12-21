@@ -257,11 +257,12 @@ async function huntsPure(imp) {
   if (worn !== 'medium,,heavy') fails.push('AW-25 the worn weight reads ' + worn);
   /* The list line: the band against the Level in words and a tone; the best, or No best yet. */
   const rows = Object.fromEntries(huntRows().map((r) => [r.hunt, r]));
-  /* A ground past the hero's Level reads Below level; only a ground whose hunt ends at a Level the hero has reached reads Outgrown
-     (hunt-grounds.js endsAtLevel: the Mill Cellar from 5, whose band then reads 1-4; lane/d-first-day-path) */
+  /* A ground past the hero's Level reads Outgrown, the map legend's word (critic audit 2026-12-21 P2-3: one term, three states); only a ground whose
+     hunt ends at a Level the hero has reached is `closed` too (hunt-grounds.js endsAtLevel: the Mill Cellar from 5, whose band then reads 1-4;
+     lane/d-first-day-path). Far above reads Above Level in its own tone */
   const fits = [[rows.mill_cellar, 1], [rows.meadowbrook_thicket, 1], [rows.mosslight_glade, 1], [rows.meadowbrook_thicket, 20], [rows.mill_cellar, 4], [rows.mill_cellar, 5],
-    [rows.mill_cellar, 20], [rows.mill_cellar, null]].map(([r, lv]) => { const f = fitWords(r, lv); return f ? f.tone + ':' + f.words : '-'; }).join('|');
-  if (fits !== 'in:In Range|above:Above Level|far:Far Above Level|below:Below Level|in:In Range|below:Outgrown|below:Outgrown|-') fails.push('AW-25 the band words read ' + fits);
+    [rows.mill_cellar, 20], [rows.mill_cellar, null]].map(([r, lv]) => { const f = fitWords(r, lv); return f ? f.tone + ':' + f.words + (f.closed ? ':closed' : '') : '-'; }).join('|');
+  if (fits !== 'in:In Range|above:Above Level|far:Above Level|below:Outgrown|in:In Range|below:Outgrown:closed|below:Outgrown:closed|-') fails.push('AW-25 the band words read ' + fits);
   const bests = { minMs: 600000, grounds: { mill_cellar: { solo: { xpH: 7141, balanceH: 1859 }, party: { xpH: 9000, balanceH: 10 } } } };
   /* ...a ground the hero is past says no record line at all (blind newcomer audit v0.3.10: the Cellar, outgrown in one ~7 min hunt, read "No record yet") */
   const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true),
@@ -701,24 +702,24 @@ async function checks(overrides, shots, opts) {
           'millrace_sewer::Levels 5–19:above:Above Level:::Heroes: 1–4',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
           'wickstead::Levels 10–18:above:Above Level:::Heroes: 1–4',
-          'mosslight_glade::Levels 16–31:far:Far Above Level:::Heroes: 1–4',
-          'bellstone_cut::Levels 24–35:far:Far Above Level:::Heroes: 1–4',
-          'coppercap_warrens::Levels 32–50:far:Far Above Level:::Heroes: 1–4',
+          'mosslight_glade::Levels 16–31:far:Above Level:::Heroes: 1–4',
+          'bellstone_cut::Levels 24–35:far:Above Level:::Heroes: 1–4',
+          'coppercap_warrens::Levels 32–50:far:Above Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'hasks_ford::Levels 40–52:far:Far Above Level:::Heroes: 1–4',
-          'the_icehouse::Levels 45–54:far:Far Above Level:::Heroes: 1–4',
-          'the_slake::Levels 50–65:far:Far Above Level:::Heroes: 1–4',
-          'muster_barrows::Levels 55–75:far:Far Above Level:::Heroes: 1–4',
-          'pyre_field::Levels 70–90:far:Far Above Level:::Heroes: 1–4',
-          'krells_hold::Levels 85–110:far:Far Above Level:::Heroes: 1–4',
-          'ash_gardens::Levels 90–99:far:Far Above Level:::Heroes: 1–4',
-          'the_tanyards::Levels 95–104:far:Far Above Level:::Heroes: 1–4',
-          'lime_kilns::Levels 104–112:far:Far Above Level:::Heroes: 1–4',
-          'sallow_moss::Levels 118–127:far:Far Above Level:::Heroes: 1–4',
-          'charwood::Levels 136–150:far:Far Above Level:::Heroes: 1–4',
-          'cobalt_delvings::Levels 136–150:far:Far Above Level:::Heroes: 1–4',
-          'gallowgate::Levels 157–168:far:Far Above Level:::Heroes: 1–4'];
+          'hasks_ford::Levels 40–52:far:Above Level:::Heroes: 1–4',
+          'the_icehouse::Levels 45–54:far:Above Level:::Heroes: 1–4',
+          'the_slake::Levels 50–65:far:Above Level:::Heroes: 1–4',
+          'muster_barrows::Levels 55–75:far:Above Level:::Heroes: 1–4',
+          'pyre_field::Levels 70–90:far:Above Level:::Heroes: 1–4',
+          'krells_hold::Levels 85–110:far:Above Level:::Heroes: 1–4',
+          'ash_gardens::Levels 90–99:far:Above Level:::Heroes: 1–4',
+          'the_tanyards::Levels 95–104:far:Above Level:::Heroes: 1–4',
+          'lime_kilns::Levels 104–112:far:Above Level:::Heroes: 1–4',
+          'sallow_moss::Levels 118–127:far:Above Level:::Heroes: 1–4',
+          'charwood::Levels 136–150:far:Above Level:::Heroes: 1–4',
+          'cobalt_delvings::Levels 136–150:far:Above Level:::Heroes: 1–4',
+          'gallowgate::Levels 157–168:far:Above Level:::Heroes: 1–4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
@@ -939,7 +940,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const offered = await afterOf();
         if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
-          || offered.value !== 'wait' || !/^There's no job to go back to, so your hero waits in town\.$/.test(offered.note)) fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
+          || offered.value !== 'wait' || offered.note !== 'No job to resume') fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
         /* the server's choice is the picked one, with what it costs */
         /* no job to go back to: the fuel run was the one job a pointer ran (09-crafting 4.17), and it left with the old Inner Flame skill
            (lane/cloud-retire-flame-skill, 2026-12-05) */
@@ -1233,8 +1234,8 @@ const MUTANTS = [
   ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (false) {'],
   ['the Shop lists supplies again', 'src/data/supply-basics.js', "export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);", "export const SHOP_SOLD_KINDS = Object.freeze(['food', 'drink', 'ammo', 'tool', 'gear', 'seed']);"],
   /* AW-25 Outgrown only past a ground's endsAtLevel (lane/d-first-day-reds): never on every ground under the hero, never lost on the Cellar */
-  ['hunts: AW-25 Outgrown leaks to every ground under the hero', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (level > r.band[1]) return'],
-  ['hunts: AW-25 the Cellar past its exit reads Below level', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (false) return'],
+  ['hunts: AW-25 closed leaks to every ground under the hero', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (level > r.band[1]) return'],
+  ['hunts: AW-25 the Cellar past its exit reads open', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (false) return'],
   ['AW-25 the Cellar\'s band reads past its exit', 'src/shell/hunt-list.js', '  return g && Number.isInteger(g.endsAtLevel) ? [h.band[0], Math.min(h.band[1], g.endsAtLevel - 1)] : h.band.slice();', '  return h.band.slice();'],
   /* AW-65 carry in (Tyler 2026-11-02): the press sends the count the player picked, and only that. */
   ['AW-65 Carry sends the whole stack, not the count picked', 'src/shell/carry-in.js', 'carryIntoHunt(ctx.account, cs, row.id, n)', 'carryIntoHunt(ctx.account, cs, row.id, row.max)'],

@@ -148,7 +148,7 @@ export function mountShell(root, o) {
   /* ── Windows, reconciled by id ── */
   function frame(row) {
     const el = doc.createElement('section');
-    el.className = 'hs-win is-' + row.object + (row.rise ? ' is-rise' : '');   // is-rise: over the bar in town when it needs the room (window-fit.js)
+    el.className = 'hs-win is-' + row.object + (row.rise ? ' is-rise' : '') + (row.size ? ' is-size-' + row.size : '');   // is-rise: over the bar in town when it needs the room; is-size-*: the size class under ?ui=iron (window-fit.js)
     el.setAttribute('data-hs-win', row.id);
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', row.label);

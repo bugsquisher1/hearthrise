@@ -40,6 +40,8 @@
 //         lane/cloud-retire-flame-skill 2026-12-05; before, Tyler live 10-18 "can't bury bones"): Bones
 //         and Big Bones offer no Burn all (their first press is Sell), nothing sends a set_activity,
 //         and the stacks stay the server's, after a reload too
+//   AW-140 THE IRON WELL (?ui=iron; build-thread gate 2026-12-21 08:38 and 08:59): Storage's one well ends on a whole row, scrolls, and
+//         leaves less than a row of the window's cap unused, at 1366x768 and 1920x1080
 //   AW-20 COOK IS A JOB (playtest 10-22: Raw Wolf Meat sold for 1 gp, nothing said it cooks; 09-crafting
 //         4.17: no bench): a raw fish a Cooking job takes offers Cook, which opens the Work window on
 //         that job's row and sends nothing; the bag moves only from the server
@@ -110,7 +112,7 @@ async function checks(overrides, shots, opts) {
       const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
       const W65 = '[data-hs-win="storage"] ';
       const STACK = W65 + '[data-side="bag"] .hw-pocket[data-item="copper_ore"]';
-      const stored = Object.fromEntries(Object.keys(ITEMS).slice(0, 60).map((i) => [i, 3]));
+      const stored = Object.fromEntries(Object.keys(ITEMS).slice(0, 200).map((i) => [i, 3]));
       const bagFull = Object.fromEntries(Object.keys(ITEMS).slice(60, 100).map((i) => [i, 14]));
       const long = (e) => { e.bank = Object.assign({}, stored); e.inventory = Object.assign({}, e.inventory, bagFull, { copper_ore: 14 }); };
       /* The line as a player sees it: its words, in the scrolled body's view or not, and whether it lies on the stack. The bag scrolled into
@@ -493,10 +495,44 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('AW-18q console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
+    if (runs('AW-140')) { // AW-140 the new interface's Storage well ends on a whole row and fills its window
+      const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
+      const stored = Object.fromEntries(Object.keys(ITEMS).slice(0, 200).map((i) => [i, 3]));
+      for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+        const { ctx, page, errors, up } = await open({ viewport, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')),
+          mutateEnv: (e) => { e.bank = Object.assign({}, stored); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 400 }); } });
+        const at = ' at ' + viewport.width + 'x' + viewport.height;
+        if (!up) { fails.push('AW-140 the town did not mount' + at); await ctx.close(); continue; }
+        await openWin(page, 't', 'storage');
+        await page.waitForTimeout(600);
+        const r = await page.evaluate(() => {
+          const win = document.querySelector('.hs-win[data-hs-win="storage"]'), w = win && win.querySelector('.hw-store-bank');
+          if (document.documentElement.getAttribute('data-ui') !== 'iron' || !w) return null;
+          const b = w.getBoundingClientRect(), cs = getComputedStyle(w), floor = b.bottom - parseFloat(cs.borderBottomWidth);
+          const rows = [...w.querySelectorAll('.hw-pocket')].map((li) => li.getBoundingClientRect()).filter((q) => q.height > 0);
+          const rowH = rows.length > 1 ? Math.min(...rows.map((q) => q.top).filter((t) => t > rows[0].top + 1)) - rows[0].top : 0;
+          const cap = parseFloat(win.style.maxHeight) || parseFloat(getComputedStyle(win).maxHeight);
+          return { shown: new Set(rows.filter((q) => q.top >= b.top && q.bottom <= floor + 0.5).map((q) => Math.round(q.top))).size, cut: rows.filter((q) => q.top < floor - 0.5 && q.bottom > floor + 0.5).length, scrolls: w.scrollHeight > w.clientHeight + 1,
+            rowH: Math.round(rowH), left: Math.round(cap - win.offsetHeight), win: win.offsetHeight, cap: Math.round(cap) };
+        });
+        if (process.env.AW140_SAY) console.log('AW-140' + at, JSON.stringify(r));
+        if (!r) fails.push('AW-140 the iron Storage did not draw its well' + at);
+        else {
+          if (!r.scrolls) fails.push('AW-140 CONTROL: the well does not scroll, so this proves nothing' + at + ' ' + JSON.stringify(r));
+          if (r.cut) fails.push('AW-140 the well cuts ' + r.cut + ' pocket(s) in half' + at + ' ' + JSON.stringify(r));
+          if (!(r.rowH > 0) || !(r.left < r.rowH)) fails.push('AW-140 the window leaves a row or more unused under its cap' + at + ' ' + JSON.stringify(r));
+          if (!(r.shown >= 3)) fails.push('AW-140 the well shows fewer than 3 whole rows (gate 08:59)' + at + ' ' + JSON.stringify(r));
+        }
+        if (errors.length) fails.push('AW-140 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+    }
   });
 }
 
 const MUTANTS = [
+  ['AW-140 the iron well forgets its border (gate 08:38)', 'src/shell/windows/storage.js', "end = Math.min(end, Math.floor(cut - top + px('borderBottomWidth') - edge));", 'end = Math.min(end, Math.floor(cut - top - edge));'],
+  ['AW-140 the iron well keeps the room it measured (gate 08:59)', 'src/shell/windows/storage.js', 'const grow = shut ? Math.max(0, Math.floor(cap - frame.offsetHeight)) : 0;', 'const grow = 0;'],
   ['AW-65 a press\'s answer takes its row from the bag (UI audit #4)', 'src/styles/windows.css', '.hw-store > .hh-intent-msg:empty { display: block; visibility: hidden; min-height: calc(1lh + 12px); }\n', ''],
   ['AW-65 the answer stays behind a scrolled bag', 'src/styles/windows.css', '.hs-win .hh-intent-msg:not(:empty, .ca-msg) { position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }', '.hs-win .hh-intent-msg:not(:empty, .ca-msg) { padding: 6px 10px; }'],
   ['AW-65 a result lies on the stack pressed', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', '    if (p.refused) clearOfAnswer(p.el);\n'],

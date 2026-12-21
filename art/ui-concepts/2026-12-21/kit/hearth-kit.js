@@ -63,7 +63,7 @@ function plate2(fr,frT,frB,body,hi,lo,thick,extra){const c=document.createElemen
 /* Drawn coal bed (PixelLab, gen-hud/picks): left heap, right heap, a sparse middle that tiles. HK.coals={l,m,r} images, 24 art px tall */
 function coalStrip(FC,lenPx){const C=HK.coals,c=document.createElement('canvas');c.width=lenPx;c.height=FC+12;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const y=FC+12-24;
  for(let X=C.l.width;X<lenPx-C.r.width;X+=C.m.width)x.drawImage(C.m,X,y);x.drawImage(C.l,0,y);x.drawImage(C.r,lenPx-C.r.width,y);return c.toDataURL()}
-function settle(fr,FC,lenPx,heat,wave){ // coals banked into the two lower corners: a low heap of charred lumps with lit tops that thins out toward the middle.
+function settle(fr,FC,lenPx,heat,wave,clear){ // clear: [[a,b]...] strip px ranges under the health and mana numbers, where coals stay low and nothing rises // coals banked into the two lower corners: a low heap of charred lumps with lit tops that thins out toward the middle.
  // heat (0..1, optional): a trail of coals runs the whole middle, lit from the centre outward as far as heat reaches (the hearth's heat spreading along the bar).
  // wave (0..1.3, optional): a band of golden fire at that distance from the centre, travelling outward (the level-up).
  const UP=12,c=document.createElement('canvas');c.width=lenPx;c.height=FC+UP;const x=c.getContext('2d');const rnd=rng(90211);const band=Math.max(3,Math.floor(FC*0.45)),base=UP+FC-band-Math.floor(FC*0.2)+5;
@@ -83,8 +83,9 @@ function settle(fr,FC,lenPx,heat,wave){ // coals banked into the two lower corne
    else{ // the trail: small coals every few px from the heap to the centre. u is 0 at the centre and 1 at the heaps
     const mid=lenPx/2,gold=(X,w,h)=>{P('#ffd994',X,base-h+1,w,1);if(h>1)P('#f6b45a',X,base-h+2,w,1);P('#ffe9b8',X+Math.floor(w/2),base-h+1,1,1)};
     let gap=3,n=0;while(d<mid-2){d+=Math.floor(gap);const w=3+(rnd()<.5?1:0),X=side?lenPx-d-w:d,u=Math.max(0,(mid-d-w/2)/(mid-L)),tall=rnd()<.4;
-     const inWave=wave!=null&&Math.abs(u-wave)<.2,hot=u<=heat,front=hot&&u>heat-.08,h=hot||inWave?(tall?3:2):(tall?2:1); // lit coals sit taller than cold ones
-     if(inWave){lump(X,w,h+1,2);gold(X,w,h+1);flame(X+Math.floor(w/2)-1,base-h-1,6+Math.floor(rnd()*4))}
+     const inWave=wave!=null&&Math.abs(u-wave)<.2,hot=u<=heat,front=hot&&u>heat-.08,quiet=clear&&clear.some(([a,b])=>X+w>a&&X<b),h=quiet?1:hot||inWave?(tall?3:2):(tall?2:1); // lit coals sit taller than cold ones
+     if(quiet)lump(X,w,1,inWave?2:hot?1:0);
+     else if(inWave){lump(X,w,h+1,2);gold(X,w,h+1);flame(X+Math.floor(w/2)-1,base-h-1,6+Math.floor(rnd()*4))}
      else if(hot){lump(X,w,h,front?1:2);if(!front&&heat>.45&&rnd()<(heat-.4)*1.3)flame(X+Math.floor(w/2)-1,base-h,3+Math.floor(rnd()*(heat>.85?4:2)))}
      else lump(X,w,h,0);
      d+=w;gap=2+rnd()*3;n++}}

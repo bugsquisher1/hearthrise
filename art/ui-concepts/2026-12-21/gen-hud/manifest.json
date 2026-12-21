@@ -432,5 +432,261 @@
   "coal-left": "coal-left-02",
   "coal-right": "coal-right-02",
   "coal-mid": "coal-mid-03 (moved down 1px)"
+ },
+ "medallion_r2": {
+  "takes": [
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/a1-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: thick hammered dark steel with visible hammer facets, small dents and nicks, a bright worn edge at the top left. Four heavy aged bronze clasps on the diagonals, each with one domed rivet. Thin rings: aged bronze with wear. The hearth: dark sooty brick back wall, a black iron grate with two upright firedogs, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, two or three loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2200,
+    "source": "guide/r2/a1.png",
+    "job_id": "311e6d95-4da1-45d1-8862-9dee870c0b28",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/a1.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 0,
+     "middle_line_on_radius_pct": 99,
+     "holes_in_circle_raw": 1
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/a2-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: thick hammered dark steel with visible hammer facets, small dents and nicks, a bright worn edge at the top left. Four heavy aged bronze clasps on the diagonals, each engraved with a simple notch and one domed rivet. Thin rings: aged bronze with wear. The fire leans to the right as if caught by a draught. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two upright firedogs, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2201,
+    "source": "guide/r2/a2.png",
+    "job_id": "a98f5b0f-76c0-4712-803a-250e3aa26015",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/a2.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 1,
+     "middle_line_on_radius_pct": 97,
+     "holes_in_circle_raw": 0
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/b1-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: thick hammered dark steel with visible hammer facets, small dents and nicks, a bright worn edge at the top left. Eight small neat aged bronze clasps, evenly spaced, and a round steel rivet between each pair. Thin rings: aged bronze with wear. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two upright firedogs, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2202,
+    "source": "guide/r2/b1.png",
+    "job_id": "61d5f4c1-8969-498d-8ecc-e2e1065ecf86",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/b1.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 0,
+     "middle_line_on_radius_pct": 100,
+     "holes_in_circle_raw": 0
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/e1-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: thick hammered dark steel with visible hammer facets, small dents and nicks, a bright worn edge at the top left. Four heavy aged bronze clasps on the diagonals. Thin rings: aged bronze with wear. The fire is wide and tall and fills the hearth from side to side. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two upright firedogs, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2208,
+    "source": "guide/r2/e1.png",
+    "job_id": "b91d45b5-5713-43f6-be08-9f6de39a9282",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/e1.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 0,
+     "middle_line_on_radius_pct": 95,
+     "holes_in_circle_raw": 3
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/d1-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: chiselled dark hearthstone blocks set in a circle with tight mortar joints, chipped edges, bound by a thin band of blackened iron and four aged bronze clasps. Thin rings: aged bronze. The disc is a real brick fireplace: a round arch of dark red bricks around a black sooty firebox. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two upright firedogs, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2206,
+    "source": "guide/r2/d1.png",
+    "job_id": "0da504af-3299-4625-99c5-293a7892ab2d",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/d1.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 4,
+     "middle_line_on_radius_pct": 97,
+     "holes_in_circle_raw": 0
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/c1-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: one heavy cast bronze bezel, aged and darkened in the recesses, polished on the raised edge at the top left, with a simple hammered texture and four raised bronze bosses. The two channels are grooves cut into the bronze. The ring around the hearth is dark steel. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two short upright firedogs that stay inside the round hearth and never cross its rim, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2204,
+    "source": "guide/r2/c1.png",
+    "job_id": "8174ac45-31eb-4bd1-930a-95f05fe163cf",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/c1.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 0,
+     "middle_line_on_radius_pct": 94,
+     "holes_in_circle_raw": 0
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/d2-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: chiselled dark hearthstone blocks set in a circle with tight mortar joints, chipped edges, bound by a thin band of blackened iron and four aged bronze clasps. Thin rings: aged bronze. The disc is a real brick fireplace: a round arch of dark red bricks with one larger keystone at the top, around a black sooty firebox. The fire leans to the right as if caught by a draught. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two short upright firedogs that stay inside the round hearth and never cross its rim, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2207,
+    "source": "guide/r2/d2.png",
+    "job_id": "58d94284-b2fc-46c0-be61-a2860f9de119",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/d2.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 18,
+     "middle_line_on_radius_pct": 76,
+     "holes_in_circle_raw": 0
+    }
+   },
+   {
+    "asset": "medallion-r2",
+    "file": "medallion-r2/e2-raw.png",
+    "endpoint": "edit-image-pro-flash",
+    "size": [
+     100,
+     100
+    ],
+    "prompt": "Finish this flat blockout as a handcrafted forged medallion, the centrepiece of a dark fantasy game. Keep every ring, the bronze blocks at the top and bottom, and the disc exactly where they are and exactly the same size. The two dark ring channels stay completely empty, plain flat near-black. Outer ring: thick hammered dark steel with visible hammer facets, small dents and nicks, a bright worn edge at the top left. Four heavy aged bronze clasps on the diagonals. Thin rings: aged bronze with wear. The fire is a wide roaring blaze that fills the hearth from side to side, several tall tongues of different heights twisting together. The hearth: a back wall of large flat dark bricks in clean even courses with thin mortar lines, quiet and low contrast, no speckle, no noise, a black iron grate with two short upright firedogs that stay inside the round hearth and never cross its rim, charred split logs and glowing coals, and a big, generous, living fire: separate curling tongues of flame with forked licking tips of uneven height, pale yellow at the heart, gold, then orange, with deep red edges and dark gaps between the tongues, only two loose sparks above. Not smooth cones, not candle flames. Light from the top left. Pixel art, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no numbers, transparent outside the ring.",
+    "seed": 2209,
+    "source": "guide/r2/e2.png",
+    "job_id": "60c0b7c4-0c63-4fbd-ac58-07739aa2d9f4",
+    "status": "completed",
+    "usage": {
+     "type": "generations",
+     "generations": 6
+    },
+    "gens": 6,
+    "finished": "medallion-r2/e2.png",
+    "check": {
+     "size": "100x100",
+     "channel_pixels": 2336,
+     "channel_pixels_not_dark_in_raw": 6,
+     "middle_line_on_radius_pct": 76,
+     "holes_in_circle_raw": 0
+    }
+   }
+  ],
+  "balance_before": {
+   "gens": 718,
+   "usd": 25
+  },
+  "balance_after": {
+   "gens": 670,
+   "usd": 25
+  },
+  "gens_total": 48,
+  "palette": [
+   "#171918",
+   "#1d2024",
+   "#2a2f36",
+   "#3d434b",
+   "#6a7380",
+   "#8f98a4",
+   "#aeb7c2",
+   "#4a3b24",
+   "#6b5632",
+   "#8f7445",
+   "#b59658",
+   "#e6c986",
+   "#ffe2a6",
+   "#3a160c",
+   "#74211a",
+   "#b24e1e",
+   "#e08a3e",
+   "#f6b45a",
+   "#ffd994",
+   "#ffe9b8"
+  ],
+  "picks": {
+   "medallion-r2-a": "e1",
+   "medallion-r2-b": "c1"
+  },
+  "finish": "palette snap, circle clip, both channels flattened to #171918 (scripted, 0 generations). live-*.png adds sample health, mana and experience arcs for viewing only."
  }
 }

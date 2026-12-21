@@ -628,7 +628,9 @@ const MUTANTS = [
   ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
   ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = [];'],
   ['a switch of heroes forgets the tab (DP-14)', 'src/shell/start-open.js', 'if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);', 'wm.open(w.id);'],
-  ['a switch of heroes opens a summary already seen (DP-14)', 'src/app/world-pane.js', '  if (opts.standing) passEnded(character, crewOf(typeof opts.peers === \'function\' ? opts.peers() : [], character));\n', ''],
+  /* re-pointed 2026-12-21: since the seen report stays shut on a load (attach) as well as on a switch (passEnded), one read of a card's seen mark
+     holds both, and the defect is that read lost */
+  ['a switch of heroes opens a summary already seen (DP-14)', 'src/hunt-view/summary-recorder.js', 'const seenCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.seen === true);', 'const seenCard = () => false;'],
   ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
   ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],

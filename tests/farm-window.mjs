@@ -118,12 +118,15 @@ function sowOn(body, s) {
   s.env.farm_land.plots.push({ i: body.p_plot_idx, crop: body.p_crop, ready: false, ready_in_s: 21600, waterable: true, regrows_left: null, by: 0, by_name: 'Alda', extra: false });
   return { ok: true, plot: body.p_plot_idx, crop: body.p_crop };
 }
-/* FW-10: Farming at the carrot's on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers) */
+/* FW-10: Farming at the carrot's on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers). The live Shop
+   sells gear over the seeds, so the fixture's does too: with no gear the Buy tab is short enough (since its lists lost their standing lines,
+   2026-12-21) that the seed row stood in view without the link's reveal, and the 'seed row out of view' mutant went uncaught. */
+const SHOP_GEAR = ['bronze', 'iron'].flatMap((m, i) => ['helm', 'platebody', 'platelegs', 'boots', 'gauntlets', 'belt'].map((p, j) => ({ offer: 'supply.' + m + '_' + p, item: m + '_' + p, kind: 'gear', price: 20 + 40 * i + j })));
 const SEEDLESS = {
   farm_land: { cap: 2, plot_level: 2, upgrade: null, plots: [] },
   trade_jobs: tradesAt(CARROT_REQ),
   inventory: Object.assign(clone(BASE_ENV.inventory), { turnip_seed: 4 }),
-  shop: Object.assign(clone(BASE_ENV.shop), { offers: BASE_ENV.shop.offers.concat([
+  shop: Object.assign(clone(BASE_ENV.shop), { offers: BASE_ENV.shop.offers.concat(SHOP_GEAR, [
     { offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) }),
 };
 const CLEAR = { ok: true, plot: 1, crop: 'tomato', produce: 'tomato', qty: 3, xp: 4410, regrew: false, withered: false, extra: false, cleared: true, regrows_left: null };

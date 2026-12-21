@@ -564,6 +564,9 @@ function pagesOf(name) {
 }
 
 /* `pages`: the pages to run (null: all) */
+/* WC-1 and WC-3 read the dock, several windows side by side: the player's switch Keep several windows open (src/data/the-path.js
+   STACK_WINDOWS; off by default since Tyler 2026-12-20, one window at a time, which tests/shell-core.mjs W31 plays) */
+const SEVERAL = Object.freeze({ stackWindows: { on: true, at: 1 } });
 async function checks(overrides, pages = null) {
   const fails = [];
   const on = (p) => !pages || pages.has(p);
@@ -572,7 +575,7 @@ async function checks(overrides, pages = null) {
   const browser = await leaseBrowser(chromium);
   try {
     if (on('wide')) { // WC-1, WC-2 on a wide screen (three windows dock side by side inside 60% of the World)
-      const { ctx, page, errors, up } = await enter(browser, base, { width: 2560, height: 1200 });
+      const { ctx, page, errors, up } = await enter(browser, base, { width: 2560, height: 1200 }, SEVERAL);
       if (!up) fails.push('WC-1 the town did not mount');
       else {
         for (const k of ['e', 'r', 'g']) { await page.keyboard.press(k); await settle(page); }
@@ -667,7 +670,7 @@ async function checks(overrides, pages = null) {
     }
 
     if (on('desk')) { // WC-3 no snap; WC-4 right-click; WC-6 at 1440x900
-      const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 });
+      const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 }, SEVERAL);
       if (!up) fails.push('WC-3 the town did not mount');
       else {
         /* Chat stands open at its home from the start (lane/a-chat-opens, CW-12): shut it first, so the steps below open a window

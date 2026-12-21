@@ -206,7 +206,7 @@ const H = HEARTH;
 const HEARTH_NODES = [
   node({ id: 'hearth', kind: 'start', country: H, after: [], n: 'The Great Hearth', tip: 'Where every road starts' }),
   ...road(H, 'mend', 'hearth',
-    [opt('second_wind', 'Second Wind', 'Mend: Healing +60% near fall-back · −20% otherwise', [mod('mend', { nearFallPm: 600, notNearFallPm: -200 })]),
+    [opt('second_wind', 'Second Wind', 'Mend: Healing +60% on low-Health allies · Healing −20% on other allies', [mod('mend', { nearFallPm: 600, notNearFallPm: -200 })]),
       opt('steady_mend', 'Steady Mend', 'Mend heals over 6 s · Healing +25%', [mod('mend', { outPm: 250, hotMs: 6000, hotAll: true })], true),
       opt('shared_mend', 'Shared Mend', 'Mend also heals the nearest ally for 50%', [mod('mend', { alsoPm: 500, alsoPick: 'nearest' })])],
     way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),
@@ -215,7 +215,7 @@ const HEARTH_NODES = [
        plus one pick for the hero who heals itself near fall-back (Bright). The roads Lab read best-vs-suggested inside its 7-14% band */
     [opt('deep_mend', 'Deep Mend', 'Mend: Healing +20% · Mana Cost +3', [mod('mend', { outPm: 200, mana: 3 })]),
       opt('light_mend', 'Light Mend', 'Mend: Mana Cost −40% · Healing −20%', [mod('mend', { manaPm: -400, outPm: -200 })], true),
-      opt('bright_mend', 'Bright Mend', 'Healing Received +6% near fall-back', [healIn(60, 'near_fall')])],
+      opt('bright_mend', 'Bright Mend', 'Healing Received +6% at low Health', [healIn(60, 'near_fall')])],
     way('Warm Hands', 'Mend +5% healing', [mod('mend', { outPm: 50 })])),
   /* THE HAVORA CROSSING (17 section 3): any measured move from any country, one price band harsher; its options are BORROW_VALUES' rows
      that have a Havora band (core/talents.js crossingOptions) */
@@ -227,7 +227,7 @@ const S = 'shield';
 const SHIELD_NODES = [
   ...road(S, 'challenge', 'hearth',
     [opt('long_hold', 'Long Hold', 'Taunt holds 14 s (from 10 s)', [mod('challenge', { holdMs: 4000 })], 'party'),
-      opt('hard_challenge', 'Hard Challenge', 'Damage Taken −6% while you hold a taunt · Casts when solo',
+      opt('hard_challenge', 'Hard Challenge', 'Damage Taken −6% while taunting · Also usable without a party',
         /* "taunted enemy" RULED (the designer, lane/tuning-pass 2026-11-23, 29-tuning-pass.md): every blow at the hero while it holds a taunt, and the
            text says so. A holding tank's blows are its held monsters' in nearly every pull, the ledger is per hero, and a per-attacker step would
            be a second condition a player cannot see on the bar */
@@ -236,7 +236,7 @@ const SHIELD_NODES = [
         [react('challenge_guard_back_row', 'ally_hit', 'cast', { move: 'challenge', row: 'back' })])],
     way('Reaching Call', 'Challenge range +1 tile', [mod('challenge', { tauntRadius: 1 })]),
     [opt('drawing_challenge', 'Drawing Challenge', 'Taunted Stalkers stay for the full taunt', [mod('challenge', { holdAll: true })]),
-      opt('mended', 'Mended', 'Healing Received +6% while you hold a taunt', [healIn(60, 'taunting')], true),
+      opt('mended', 'Mended', 'Healing Received +6% while taunting', [healIn(60, 'taunting')], true),
       /* "recasts": its cooldown is ready again (capped at one cooldown a cycle), and the bar casts it at once while a monster is off the tank */
       opt('echoing_challenge', 'Echoing Challenge', 'Recasts when a taunt ends early · Cooldown +4 s',
         [react('challenge_echo', 'taunt_lost', 'reset', { move: 'challenge', ms: 60000, capMs: 60000 }), mod('challenge', { cdMs: 4000 })])],
@@ -244,7 +244,7 @@ const SHIELD_NODES = [
   ...road(S, 'frost_slam', 'challenge.x1',
     [opt('long_frost', 'Long Frost', 'Chill 6 s (from 4 s) · Cooldown +2 s', [mod('frost_slam', { statusMs: 2000, cdMs: 2000 })], true),
       opt('pinning_frost', 'Pinning Frost', 'Target only · Chill +50%', [mod('frost_slam', { pick: 'target', statusPm: 500 })]),
-      opt('slowing_frost', 'Slowing Frost', 'Chill slows wind-ups 2× · Chill −50% on attacks', [mod('frost_slam', { statusPm: -500, windupSlowPm: 2000 })])],
+      opt('slowing_frost', 'Slowing Frost', 'Chill: Cast Slow ×2 · Chill: Attack Slow −50%', [mod('frost_slam', { statusPm: -500, windupSlowPm: 2000 })])],
     way('Cold Footing', 'Frost Slam usable solo · −30% Chill', [mod('frost_slam', { solo: true, statusPm: -300 })]),
     [opt('cold_ground', 'Cold Ground', 'Frozen ground 4 s · Chills enemies on it', [mod('frost_slam', { ground: 'frozen_ground' })], true),
       /* (lane/roads-countries: Frost Slam lands no blow, so a "−20% damage" cost never bit; the cost is now its Chill's strength) */
@@ -254,9 +254,9 @@ const SHIELD_NODES = [
   ...road(S, 'shelter', 'frost_slam.x1',
     [opt('steady_shelter', 'Steady Shelter', 'Shield −40% · Cooldown −15 s', [mod('shelter', { outPm: -400, cdMs: -15000 })], true),
       opt('deep_shelter', 'Deep Shelter', '2 lowest-health allies only · Shield +80%', [mod('shelter', { limit: 2, pick: 'lowest', outPm: 800 })]),
-      opt('stone_wall', 'Stone Wall', 'Shield +100% on you · −30% on allies', [mod('shelter', { selfPm: 1000, othersPm: -300 })])],
+      opt('stone_wall', 'Stone Wall', 'Shield +100% on self · Shield −30% on allies', [mod('shelter', { selfPm: 1000, othersPm: -300 })])],
     way('Quick Stone', 'Shelter −5 s cooldown', [mod('shelter', { cdMs: -5000 })]),
-    [opt('ready_shelter', 'Ready Shelter', 'Casts when an ally is near fall-back · Cooldown +10 s',
+    [opt('ready_shelter', 'Ready Shelter', 'Casts when an ally is at low Health · Cooldown +10 s',
       [react('shelter_on_near_fall', 'near_fall', 'cast', { move: 'shelter' }), mod('shelter', { cdMs: 10000 })]),
       /* RULED (the designer, lane/tuning-pass 2026-11-23, 29-tuning-pass.md 3.8): a shell stands until a blow spends it, so a longer one is
          nothing; the node is re-worded onto a built piece (the id kept, so the catalogue and the suggested path do not move) */
@@ -279,10 +279,10 @@ const R = 'restoration';
 const RESTORATION_NODES = [
   ...road(R, 'greater_mend', 'hearth',
     [opt('light_mending', 'Light Mending', 'Mana Cost −40% · Healing −25%', [mod('greater_mend', { manaPm: -400, outPm: -250 })]),
-      opt('deep_mending', 'Deep Mending', 'Healing +40% on allies near fall-back', [mod('greater_mend', { nearFallPm: 400 })]),
+      opt('deep_mending', 'Deep Mending', 'Healing +40% on low-Health allies', [mod('greater_mend', { nearFallPm: 400 })]),
       opt('split_mending', 'Split Mending', '30% of the heal also lands on the next lowest-health ally', [mod('greater_mend', { alsoPm: 300, alsoPick: 'lowest' })], true)],
     way('Long Reach', 'Greater Mend range +1 tile', [mod('greater_mend', { range: 1 })]),
-    [opt('thrifty_mending', 'Thrifty Mending', '50% mana back on allies near fall-back', [mod('greater_mend', { manaBackNearPm: 500 })], true),
+    [opt('thrifty_mending', 'Thrifty Mending', 'Mana Refund 50% when healing low-Health allies', [mod('greater_mend', { manaBackNearPm: 500 })], true),
       opt('lingering_mending', 'Lingering Mending', '25% of the heal again over 4 s', [mod('greater_mend', { hotMs: 4000, hotPm: 250 })]),
       opt('reaching_mending', 'Reaching Mending', 'Range +3 tiles', [mod('greater_mend', { range: 3 })])],
     way('Spare Water', 'Greater Mend −2 mana', [mod('greater_mend', { mana: -2 })])),
@@ -291,14 +291,14 @@ const RESTORATION_NODES = [
       opt('tight_circle', 'Tight Circle', 'Allies within 3 tiles only · Healing +40%', [mod('circle_of_renewal', { radius: -5, outPm: 400 })]),
       opt('light_circle', 'Light Circle', 'Mana Cost −40% · Healing −25%', [mod('circle_of_renewal', { manaPm: -400, outPm: -250 })])],
     way('Thin Ring', 'Circle −5 mana', [mod('circle_of_renewal', { mana: -5 })]),
-    [opt('rallying_circle', 'Rallying Circle', 'Healing +30% on allies near fall-back', [mod('circle_of_renewal', { nearFallPm: 300 })]),
+    [opt('rallying_circle', 'Rallying Circle', 'Healing +30% on low-Health allies', [mod('circle_of_renewal', { nearFallPm: 300 })]),
       opt('mana_circle', 'Mana Circle', 'Mana +2% to each ally healed', [mod('circle_of_renewal', { manaToHealedPm: 20 })], true),
-      opt('front_circle', 'Front Circle', 'Healing +15% on the front row · −15% on the back row', [mod('circle_of_renewal', { frontPm: 150, backPm: -150 })])],
+      opt('front_circle', 'Front Circle', 'Healing +15% on front row · Healing −15% on back row', [mod('circle_of_renewal', { frontPm: 150, backPm: -150 })])],
     way('Front Ring', 'Circle: +5% healing on the front row', [mod('circle_of_renewal', { frontPm: 50 })])),
   ...road(R, 'spring_tide', 'circle_of_renewal.x1',
     [opt('ebb_tide', 'Ebb Tide', 'Healing, Cooldown and Mana Cost −50%', [mod('spring_tide', { outPm: -500, cdPm: -500, manaPm: -500 })]),
       opt('high_tide', 'High Tide', 'Healing past full health stays as a shield', [mod('spring_tide', { overShieldPm: 1000 })], true),
-      opt('turning_tide', 'Turning Tide', 'Healing +50% on allies near fall-back · −25% on the rest', [mod('spring_tide', { nearFallPm: 500, notNearFallPm: -250 })])],
+      opt('turning_tide', 'Turning Tide', 'Healing +50% on low-Health allies · Healing −25% on other allies', [mod('spring_tide', { nearFallPm: 500, notNearFallPm: -250 })])],
     way('Full Spring', 'Spring Tide: +2% mana to you', [mod('spring_tide', { manaOnCastPm: 20 })]),
     [opt('rising_tide', 'Rising Tide', 'Cooldown −15 s', [mod('spring_tide', { cdMs: -15000 })], true),
       opt('clearing_tide', 'Clearing Tide', 'Removes 1 harmful effect from each ally healed', [mod('spring_tide', { cleanse: 1 })]),
@@ -316,7 +316,7 @@ const RESTORATION_NODES = [
       opt('fast_sickness', 'Fast Sickness', 'Cooldown −3 s · Damage −20%', [mod('green_sickness', { cdMs: -3000, outPm: -200 })])],
     way('Thin Dose', 'Green Sickness −2 mana', [mod('green_sickness', { mana: -2 })])),
   ...road(R, 'protective_ward', 'green_sickness.x1',
-    [opt('tank_ward', 'Tank Ward', 'Shield +40% · Ally with the most enemies on them only', [mod('protective_ward', { outPm: 400, pick: 'most_held' })], true),
+    [opt('tank_ward', 'Tank Ward', 'Shield +40% · Most-targeted ally only', [mod('protective_ward', { outPm: 400, pick: 'most_held' })], true),
       opt('twin_ward', 'Twin Ward', 'Shields 2 allies · Shield −40% each', [mod('protective_ward', { extra: 1, outPm: -400 })]),
       /* "on recast": the ward may be cast again on an ally holding this healer's own chipped ward, the part left coming back as mana */
       opt('lasting_ward', 'Lasting Ward', 'Unused shield returns as mana on recast · Shield −20%', [mod('protective_ward', { refund: true, outPm: -200 })])],
@@ -346,7 +346,7 @@ const SWORD_NODES = [
   ...road(SW, 'power_strike', 'hearth',
     [opt('heavy_strike', 'Heavy Strike', 'Damage +30% · Cooldown +2 s', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),
       opt('cheap_strike', 'Cheap Strike', 'Mana Cost −40% · Damage −20%', [mod('power_strike', { manaPm: -400, outPm: -200 })]),
-      opt('guard_strike', 'Guard Strike', 'Damage −20% · Damage Taken −4% for 3 s',
+      opt('guard_strike', 'Guard Strike', 'Damage −20% · After Power Strike: Damage Taken −4% for 3 s',
         [mod('power_strike', { outPm: -200 }), step('defense', 11, 'guard_strike', 'cast:power_strike:3000')], 'solo')],
     way('Full Weight', 'Power Strike +5% damage', [mod('power_strike', { outPm: 50 })]),
     [opt('driving_strike', 'Driving Strike', 'Hits again for 25% 2 s later', [react('power_strike_echo', 'hit', 'echo', { of: 'power_strike', pm: 250, ms: 2000 })], true),
@@ -584,8 +584,8 @@ const DESTRUCTION_NODES = [
       opt('quick_barrier', 'Quick Barrier', 'Cooldown −6 s · Shield −30%', [mod('arcane_barrier', { cdMs: -6000, outPm: -300 })], 'solo')],
     way('Thin Ward', 'Arcane Barrier −5 mana', [mod('arcane_barrier', { mana: -5 })]),
     [opt('warding_barrier', 'Warding Barrier', 'Damage Taken −3% while shielded', [step('defense', 8, 'warding_barrier', 'shielded')], true),
-      opt('mana_barrier', 'Mana Barrier', 'Breaks: Mana +4%', [react('barrier_mana', 'shield_break', 'mana', { pm: 40 })]),
-      opt('reforming_barrier', 'Reforming Barrier', 'Breaks: ready 5 s sooner',
+      opt('mana_barrier', 'Mana Barrier', 'Shield Break: Mana +4%', [react('barrier_mana', 'shield_break', 'mana', { pm: 40 })]),
+      opt('reforming_barrier', 'Reforming Barrier', 'Shield Break: Cooldown −5 s',
         [react('barrier_reform', 'shield_break', 'reset', { move: 'arcane_barrier', ms: 5000, capMs: 5000 })], 'solo')],
     way('Second Skin', 'Arcane Barrier +10% shield', [mod('arcane_barrier', { outPm: 100 })])),
   /* THE VOWS (17 section 7): "can't cast" has no seam, so each Focus pays in the other element's damage. Held together their damage
@@ -685,7 +685,7 @@ const MORE_BORDERS = [
       effects: [mod('mend', { outPm: 400, alsoPm: 400, alsoPick: 'lowest' }), step('offense', -8, 'border.destruction_restoration.vow')] }),
   ...border('sword', 'shield', ['turning_cut', 'challenge'],
     [opt('pressing_guard', 'Pressing Guard', 'After Challenge: Damage +4% for 4 s', [step('offense', 11, 'pressing_guard', 'cast:challenge:4000')], true),
-      opt('shield_wall', 'Shield Wall', 'While you hold a taunt: Damage +3%', [step('offense', 8, 'shield_wall', 'taunting')]),
+      opt('shield_wall', 'Shield Wall', 'While Taunting: Damage +3%', [step('offense', 8, 'shield_wall', 'taunting')]),
       opt('covering_strike', 'Covering Strike', 'After Flame Strike: Damage Taken −3% for 4 s', [step('defense', 8, 'covering_strike', 'cast:flame_strike:4000')], 'solo')],
     { n: 'Off Tank', tip: 'While enemies are taunted, you take 6% less damage. In return, you deal 3% less damage.',
       effects: [step('defense', 17, 'off_tank', 'taunting'), step('offense', -8, 'border.sword_shield.vow')] }),

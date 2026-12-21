@@ -153,7 +153,7 @@ import { DRINK_ITEMS } from '../src/data/drinks.js';
 import { ACTION_SET_LIMITS, TARGET_MODES, DEFAULT_TARGET_MODE, HERO_DISTANCE } from '../src/data/rule-subjects.js';
 import { SESSION_LIMITS, END_ORDER, NO_FIGHT_END_MIN, NO_KILL_END_MIN, STAMINA_LOW_MIN, SESSIONS_KEPT, DEATH_XP_LOSS, STAMINA_MAX_MS,
   RESUMABLE_KINDS, RESUME_AFTER_END, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY, ACTION_SET_OPTIONS, VALUE_HEADROOM,
-  DEFAULT_RESUME, EVENT_COPY, GATHER_SHARE, STAMINA_KEEP, coverSellable } from '../src/data/hunt-sessions.js';
+  DEFAULT_RESUME, EVENT_COPY, GATHER_SHARE, coverSellable } from '../src/data/hunt-sessions.js';
 import { CONSUMABLE_RULES, CONSUMABLES } from '../src/data/consumables.js';
 import { ATTACK_KINDS } from '../src/data/condition-metrics.js';
 import { attackItem } from '../src/core/hunt/conditions.js';
@@ -451,7 +451,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1450-rat-king-call-low-hunt-sessions-catalogue (lane/rat-king-call-low, 2026-12-21; Tyler 2026-12-20: "lower rat king so people can farm him early"):
    1404 is staged before it and this forward file carries it whole. hr_boss_calls.boss_level for the Rat King's call reads 16 (was 25), the quote's
    "Level N vs your lowest" line with it. No ground, spawn, bound or end reason moves. EDGE: the hr-accrue carrying the same monsters.js right after. */
-export const OUT_NAME = '1450-rat-king-call-low-hunt-sessions-catalogue.generated.sql';
+/* 1481-stamina-keep-out-hunt-sessions-catalogue (lane/stamina-keep-out, 2026-12-21; Tyler: "remove it"): 1450 is APPLIED history and this forward file
+   carries it whole. stamina_kept leaves the end reasons and hunt_sessions.end_reason's CHECK, stamina_keep_min and _max the limits, stamina_keep the
+   set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
+export const OUT_NAME = '1481-stamina-keep-out-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -683,8 +686,6 @@ export function catalogueRows(src = {}) {
     distance_min: S.distance.min, distance_max: S.distance.max,
     density_min: DENSITY_PICK.min, density_max: DENSITY_PICK.max,
     gather_share_min: GATHER_SHARE.min, gather_share_max: GATHER_SHARE.max,
-    /* The stamina a hunt may leave over (1387's settle proof reads the most). */
-    stamina_keep_min: STAMINA_KEEP.min, stamina_keep_max: STAMINA_KEEP.max,
     party_max: S.partyMax,
     /* The no-fight end's span (hr_hunt_settle_session proves a no_fight end against it). */
     no_fight_min: NO_FIGHT_END_MIN,
@@ -1676,6 +1677,11 @@ begin
     raise exception 'PRECONDITION: apply 2027-02-01-level-curve.generated.sql first (a Level curve function still reads hr_hunt_limits)'; end if;
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%death_xp_base%') then
     raise exception 'PRECONDITION: apply 2027-03-25-death-share.sql first (a hunt body still reads hr_hunt_limits.death_xp_base)'; end if;
+  -- AN END REASON END_ORDER DROPS (1480-stamina-keep-out.sql moved every stamina_kept end to stamina): the CHECK below would refuse the row
+  if exists (select 1 from public.hunt_sessions h where h.end_reason is not null and h.end_reason not in (${endList})) then
+    raise exception 'PRECONDITION: a hunt ended by a reason END_ORDER no longer holds (apply 1480-stamina-keep-out.sql first)'; end if;
+  if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%stamina_keep%') then
+    raise exception 'PRECONDITION: apply 1480-stamina-keep-out.sql first (a hunt body still reads the stamina keep)'; end if;
 end $$;
 --
 -- Server-only: RLS on, NO policy, no client grant (the client reads src/data).

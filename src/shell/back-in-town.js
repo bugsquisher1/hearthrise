@@ -26,6 +26,10 @@
 //             just hunted, by the server's Levels, its Show opening that ground in Hunts. Never the gold press (it points, Hunt again stays),
 //             EXCEPT after a ground outgrown (audit 2026-11-19 L2: the card opened on a greyed Hunt again and this row sat under the sticky
 //             foot): Hunt again can't go, so the next ground is the press over every chore, the summary's foot carrying it as Go to <ground>
+//   work      OUT OF STAMINA, A JOB (Tyler 2026-12-21: "if they come back with zero stamina they can go gather/craft"; playtest loops 8 to 10
+//             quit on a return with nothing to do): a hunt that ended `stamina` while its hero stands idle in town without the stamina for a
+//             hunt (away-party.js rested). Town work uses none, so its press opens Work's Jobs list and, after the chores, it is the gold one:
+//             Hunt again would be refused for want of stamina. The away card's own press says the same (away-party.js nextOf `work`)
 //   tower     THE BURNING TOWER'S FIRST CLIMB (session/tower-sections.js towerWaits): from its Level until the hero has cleared a floor, after the chores,
 //             its press opening the Tower's Climb tab. Never for a seat its leader moves, nor a hero with no stamina for it
 //   again     Hunt again, the summary's own press
@@ -52,7 +56,7 @@ import { moveStorageMany } from '../session/storage-intents.js';
 import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { partyMembershipOf } from '../session/party-sections.js';
+import { partyMembershipOf, assignmentOf } from '../session/party-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
 import { rested } from './away-party.js';
 import { recruitsOf } from '../session/recruit-sections.js';
@@ -122,7 +126,7 @@ function crewOf(cs) {
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
- *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean,
+ *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
@@ -132,6 +136,7 @@ function crewOf(cs) {
  *        needs: what the House's next steps name (bag-model.js upgradeNeeds), which no junk sale takes; sold: the junk this card's sale took with no plan;
  *        free: the hunt's mode takes nothing for a death (the Tower), so no Bless step; ground: the next ground (nextGroundFrom) and the Levels it was read for;
  *        outgrown: the hunt ended `outgrown` (hunt-grounds.js endsAtLevel), so it has no Hunt again and the next ground is the press;
+ *        work: the hunt ended `stamina` and the hero stands idle without the stamina for a hunt, so a job in town is the press;
  *        party: the account still has heroes to make when a ground is outgrown (the Path's first_level_5, designer D-1): Build your party is
  *        the press, and the next ground stays as the second, "Go on alone";
  *        led: the hero sits in a party it does not lead (its leader picks the hunt);
@@ -247,6 +252,8 @@ export function townSteps(o) {
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
+  /* work: out of stamina and idle, a job in town, the press once the chores are done (never beside the climb: that needs stamina) */
+  if (o && o.work) out.push({ id: 'work', count: 1, done: false, title: t('summary.work_title'), words: t('summary.work_words'), verb: t('summary.work_go'), icon: null, glyph: 'uiPickaxe', place: { kind: 'job' } });
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
@@ -272,7 +279,8 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
   return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs), needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
+    work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 
 /* THE CARD A HERO'S FREE BLESSING IS SAID ON TODAY (critic 1 F20): hero -> { day, card }, this page's memory (display only; a reload says it once more). */

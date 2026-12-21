@@ -421,8 +421,6 @@ export function memberSide(mi, ctx) {
         ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
-        /* the stamina its hunts leave over, minutes (hunt-spawn.js heroSetup): only on a hero that keeps some */
-        ...(h.staminaKeep > 0 ? { staminaKeep: h.staminaKeep } : {}),
         /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the moves of another weapon the bar may hold and the build the settle
            grants at every boundary (combat-sim.js syncUnit). Without them here a borrowed move never read its native blow and no build
            reached the engine: both only on a hero that has them */

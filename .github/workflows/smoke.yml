@@ -4592,12 +4592,12 @@ jobs:
         run: |
           node tests/job-took-from.mjs
           node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
-      # tests/stamina-keep.mjs
-      - name: Stamina kept - a hunt leaves the player some, the pick, the settle proof
+      # tests/stamina-runs-out.mjs
+      - name: Stamina runs out - a hunt uses the whole pool, viewed and closed, and the server keeps none back
         if: ${{ !cancelled() }}
         run: |
-          node tests/stamina-keep.mjs
-          node tools/mutant-gate.mjs node tests/stamina-keep.mjs --mutate
+          node tests/stamina-runs-out.mjs
+          node tools/mutant-gate.mjs node tests/stamina-runs-out.mjs --mutate
       # tests/work-blocks.mjs
       - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
         if: ${{ !cancelled() }}

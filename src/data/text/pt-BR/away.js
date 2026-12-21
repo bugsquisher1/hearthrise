@@ -2,7 +2,6 @@
 export const AWAY = {
   your_hero: 'Herói',
   next_stamina: 'Enquanto o Vigor volta, você pode {loops}.',
-  next_kept: 'Você já pode caçar de novo.',
   free_yard: 'treinar no pátio',
   free_work: 'fazer um serviço',
   free_farm: 'cultivar',
@@ -27,8 +26,6 @@ export const AWAY = {
   lead_hunting_party: 'Seu grupo ainda está caçando.',
   lead_stamina_one: 'O Vigor de {name} acabou.',
   lead_stamina_party: 'O Vigor do seu grupo acabou.',
-  lead_stamina_kept_one: '{name} voltou e guardou um pouco de Vigor para você.',
-  lead_stamina_kept_party: 'Seu grupo voltou e guardou um pouco de Vigor para você.',
   lead_hours_one: '{name} caçou o tempo todo.',
   lead_hours_party: 'Seu grupo caçou o tempo todo.',
   lead_died_one: '{name} morreu.',

@@ -160,7 +160,7 @@ function stateOf(a, cs) {
   return h.ended ? (typeof h.endReason === 'string' && h.endReason ? h.endReason : 'ended') : 'hunting';
 }
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
-const SAID = Object.freeze(['hunting', 'stamina', 'stamina_kept', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
+const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
 /* ...and a training session's, which is no hunt (Tyler 2026-11-16; "Pellow ran out of gold for supplies" was said of a hero at the yard). */
 const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out']);
 

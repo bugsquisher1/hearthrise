@@ -161,15 +161,15 @@ function slotTip() {
      <span class="ln">10 s cooldown. Hits monsters around the target.</span>
      <span class="ln">Press to configure. Drag to move it.</span>`);
 }
-function chatEarly() { return `<div class="tabs"><b>Global</b><span>Party</span><span>Clan</span><span>System</span><span>Combat</span><span class="sp"></span><span class="t-meta" style="text-transform:none;letter-spacing:0;white-space:nowrap">214 online</span></div>
+function chatEarly() { return `<div class="tabs"><b>All</b><span>Trade</span><span>Party</span><span>Clan</span><span>System</span><span>Combat</span><span class="sp"></span><span class="t-meta" style="text-transform:none;letter-spacing:0;white-space:nowrap">214 online</span></div>
   <p><span class="ch">Party</span><span class="who">Tamsin:</span> pulling them toward the brook</p>
   <p><span class="who">Wren:</span> anyone for The Sewer after this?</p>
   <p><span class="who">Corra:</span> Grayjaw is up by the old bridge</p>`; }
-function chatAdv() { return `<div class="tabs"><span>Global</span><span>Party</span><span>Clan</span><span>System</span><b>Combat</b></div>
+function chatAdv() { return `<div class="tabs"><span>All</span><span>Trade</span><span>Party</span><span>Clan</span><span>System</span><b>Combat</b></div>
   <p><span class="who">Maela</span> healed Brannoc for 412 with Greater Mend.</p>
   <p><span class="who">Barrow Pikeman</span> hit Brannoc for 96.</p>
   <p><span class="who">Maela</span> drank Goldenroot Tea, 396 mana.</p>`; }
-function chatMulti() { return `<div class="tabs"><span>Global</span><span>Party</span><span>Clan</span><b>System</b><span>Combat</span><span class="sp"></span><span class="t-meta" style="text-transform:none;letter-spacing:0;white-space:nowrap">214 online</span></div>
+function chatMulti() { return `<div class="tabs"><span>All</span><span>Trade</span><span>Party</span><span>Clan</span><b>System</b><span>Combat</span><span class="sp"></span><span class="t-meta" style="text-transform:none;letter-spacing:0;white-space:nowrap">214 online</span></div>
   <p><span class="who">Tamsin</span> has 9 Chalked Fire Runes left for Flame Volley.</p>
   <p><span class="who">Maela</span> started pressing 60 Turnip Juice.</p>
   <p><span class="who">Aldric</span> reached Level 7.</p>`; }
@@ -187,7 +187,7 @@ const chev = (up) => `<i class="chev ${up ? 'up' : ''}"></i>`;
 /* chat, folded to one line in the shell's dock (the shell has no folded dock in full-plate mode, see report) */
 const chatFold = (html) => {
   const d = document.createElement('div'); d.innerHTML = html;
-  const tab = (d.querySelector('.tabs b') || {}).textContent || 'Global';
+  const tab = (d.querySelector('.tabs b') || {}).textContent || 'All';
   const last = d.querySelectorAll('p'); const p = last[last.length - 1];
   return `<div class="cf"><span class="t-label" style="color:var(--bone1)">Chat</span><span class="r-key">Enter</span><span class="t-meta">${tab}</span><b class="cnt">3 new</b><span class="sp"></span><span class="unf">Open${chev(true)}</span></div>
     <p class="cl">${p ? p.innerHTML : ''}</p>`;

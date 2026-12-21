@@ -6,6 +6,10 @@ How to read it. "Live" names the file the feature lives in today (paths under `s
 
 Status words: Kept, Relocated (to where), Hidden (behind what), Simplified, Renamed, Combined, Removed (drawn screen with the feature gone), Introduced (new in the prototype), Mechanically altered (the drawing implies different rules), NOT YET DRAWN (no prototype covers it).
 
+## In-flight lanes folded in (Dec 21)
+
+Tyler asked that the overhaul take in every change other threads are building. Each lane's player-visible changes have a row, a screen and a status in three tables: INFLIGHT-hunt.md (ammo-clear, hunt-bar-redesign, rat-king-call-low, playtest-loop hunt text), INFLIGHT-items.md (inventory-redesign, item-tip-uses, upgrade-compare, ammo socket, caches and cache picks, Give to hero), INFLIGHT-town.md (one-window, chat-redesign, market-wanted, book-party-xp, playtest-loop Work and Return, caches on the Return card). Where a lane and a prototype proposal disagree, the drawing follows the lane and the table names the conflict.
+
 ## Ranked gaps that matter to advanced players
 
 These are Removed, Hidden or NOT YET DRAWN rows, plus the Mechanically altered ones, ranked by how much optimization depth a veteran would lose if the next round shipped as drawn.

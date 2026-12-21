@@ -117,6 +117,15 @@ body.fix{overflow:auto}
 #inv .vdiv{width:1px;height:18px;background:#3d434b;display:inline-block}
 #inv .slot.eq.empty{opacity:.95}
 #inv .slot .sil{position:absolute;inset:0;margin:auto;width:32px;height:32px;image-rendering:pixelated;opacity:.75}
+/* medallion study */
+#study{position:absolute;left:0;right:0;top:0;bottom:calc(var(--crestH) + 40px);z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 30px;background:rgba(8,8,10,.86);overflow:auto}
+#study .srow{text-align:center}#study .stitle{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.12em;color:#8f8676;margin-bottom:6px}
+#study .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#study .card{cursor:pointer;text-align:center;padding:6px 6px 4px;border:2px solid transparent}
+#study .card:hover{border-color:#4a3b24}#study .card.on{border-color:#8f7445}
+#study canvas{width:200px;height:200px;image-rendering:pixelated;display:block}
+#study .cap{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e;margin-top:5px;max-width:200px}
+.nar #study canvas{width:100px;height:100px}.nar #study .cap{max-width:100px;font-size:9px}
 /* the supply bay: a recessed well in the bar. Bronze Rim adds a thin bronze lip like the medallion's trim. Sword Divider is the owner's earlier option, kept to compare */
 .nopost .side .rw{gap:12px}.nar .nopost .side .rw{gap:8px}
 .rim .bay{box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #050607,0 0 0 2px #8f7445,0 0 0 3px #050607,0 -1px 0 2px #b59658,0 2px 0 2px #5e4a2c}
@@ -300,6 +309,7 @@ body.fix{overflow:auto}
   <div id="dock"></div>
   <div id="note"></div>
   <div id="rare" class="hk-panel sel shadow"></div>
+  <div id="study"></div>
   <div id="veil"></div>
   <div id="inv"></div>
   <div id="leave"></div>
@@ -314,6 +324,7 @@ body.fix{overflow:auto}
  <span>Action Rows</span><div><button data-r="0" class="on">One</button><button data-r="1">Two</button></div>
  <span>Window</span><div><button data-w="0" class="on">None</button><button data-w="1">Inventory (B)</button> <b>Dock</b> <button data-dk="free" class="on">Free</button><button data-dk="left">Left</button><button data-dk="right">Right</button></div>
  <span>Drawn Art</span><div><button data-art="m">Medallion</button><button data-art="s">Sockets</button><button data-art="c">Coals</button> <small style="color:#8f8676">off = script-drawn</small></div>
+ <span>Hearth</span><div><button data-h="grate" class="on">Grate</button><button data-h="arch">Brick Arch</button><button data-h="lintel">Stone Lintel</button><button data-h="brazier">Brazier</button><button data-h="forge">Forge Mouth</button> <button id="revStudy">Study</button></div>
  <span>Supply Bay</span><div><button data-d="none" class="on">Recessed</button><button data-d="rim">Bronze Rim</button><button data-d="seam">Ember Seam</button><button data-d="sword">Sword Divider</button></div>
  <span>Health &amp; Mana</span><div><button data-v="0" class="on">Values</button><button data-v="1">Percent</button><button data-v="2">Both</button></div>
  <span>Opacity</span><div><input type="range" id="revOp" min="40" max="100" step="5" value="100" style="width:120px;vertical-align:middle"> <b id="revOpV">100%</b></div>
@@ -459,14 +470,17 @@ function buildHud(){const {k,b,B,d,s,S,t,r:rd,R:Rd,p,P,q,l,L,e,g,u}=PAL;
 /* the medallion, one canvas pixel per art pixel. Outside in: forged steel rim held by four aged-bronze clasps, a bronze fillet,
    the experience channel, a steel fillet, the health (left) and mana (right) channels between bronze keystones, the bronze
    hearth ring, and the hearth itself: brick back, firedogs, logs, coals and flame under the Level numeral. */
-const MD=100;let NOISE=null,DRAWN=false,DRAWN_S=false,DRAWN_C=false,MIMG=null;
-function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,PI=Math.PI,K='#050607';x.clearRect(0,0,MD,MD);
- if(DRAWN&&MIMG){x.imageSmoothingEnabled=false;x.drawImage(MIMG,2,2); // the drawn medallion; arcs go into its two empty channels: wide inner = health left / mana right, thin outer = experience
+const MD=100;let NOISE=null,DRAWN=false,DRAWN_S=false,DRAWN_C=false,MIMG=null;const R2={},R2LIST=[['a1','A1 Steel, Four Clasps'],['a2','A2 Steel, Leaning Fire'],['b1','B1 Eight Clasps'],['c1','C1 Heavy Bronze'],['d1','D1 Brick Arch'],['d2','D2 Keystone Arch'],['e1','E1 Big Blaze'],['e2','E2 Tall Flames']];
+let HEARTH='grate';
+function medalDraw(cv,hp,mp,xp,frame,mode){mode=mode||HEARTH;const x=cv.getContext('2d'),c=(MD-1)/2,PI=Math.PI,K='#050607';x.clearRect(0,0,MD,MD);
+ const IM=mode.startsWith('img:')?R2[mode.slice(4)]:(DRAWN?MIMG:null);
+ if(IM){x.imageSmoothingEnabled=false;const big=IM.width===100;x.drawImage(IM,big?0:2,big?0:2); // a drawn medallion; arcs go into its empty channels: wide inner = health left / mana right, thin outer = experience
+  const [i0,i1,o0,o1]=big?[23.4,32.4,35.6,39.6]:[24.6,31.4,33.6,37.4];
   for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);let col=null;
-   if(r>24.6&&r<31.4){const ang=Math.atan2(Math.abs(dx),dy),g=.2,left=dx<0;if(ang<g||ang>PI-g)continue;const t=(ang-g)/(PI-2*g),fr=left?hp:mp,edge=Math.abs(t-fr)*(PI-2*g)*r;
-    if(t<=fr)col=edge<1.3?(left?'#f0a48c':'#b4d2f2'):r>30.4?(left?'#74211a':'#28507f'):r>29?(left?'#9a2f20':'#3a6eb0'):r>25.6?(left?'#c0452f':'#5b93d6'):(left?'#9a2f20':'#3a6eb0')}
-   else if(r>33.6&&r<37.4){let a=Math.atan2(dx,-dy);if(a<0)a+=PI*2;const f=a/(PI*2),tk=Math.abs(((f*10)+.5)%1-.5)/10*2*PI*r;if(tk<.6)continue;
-    if(f<=xp)col=(xp-f)*2*PI*r<1.6?'#ffe2a6':r>36.4?'#6b5632':r>34.6?'#c9a55c':'#8f7445'}
+   if(r>i0&&r<i1){const ang=Math.atan2(Math.abs(dx),dy),g=.2,left=dx<0;if(ang<g||ang>PI-g)continue;const t=(ang-g)/(PI-2*g),fr=left?hp:mp,edge=Math.abs(t-fr)*(PI-2*g)*r,q=(r-i0)/(i1-i0);
+    if(t<=fr)col=edge<1.3?(left?'#f0a48c':'#b4d2f2'):q>.85?(left?'#74211a':'#28507f'):q>.65?(left?'#9a2f20':'#3a6eb0'):q>.2?(left?'#c0452f':'#5b93d6'):(left?'#9a2f20':'#3a6eb0')}
+   else if(r>o0&&r<o1){let a=Math.atan2(dx,-dy);if(a<0)a+=PI*2;const f=a/(PI*2),tk=Math.abs(((f*10)+.5)%1-.5)/10*2*PI*r;if(tk<.6)continue;const q=(r-o0)/(o1-o0);
+    if(f<=xp)col=(xp-f)*2*PI*r<1.6?'#ffe2a6':q>.75?'#6b5632':q>.25?'#c9a55c':'#8f7445'}
    if(col){x.fillStyle=col;x.fillRect(pX,py,1,1)}}
   return}
  if(!NOISE){const rn=rng(4177);NOISE=[];for(let i=0;i<MD*MD;i++)NOISE.push(rn())}
@@ -495,6 +509,7 @@ function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,PI=
   else if(r>22.4)col=K;
   else if(r>19.4){const n=Math.abs(((a/(PI/6))+.5)%1-.5)*(PI/6)*r;col=n<.7?BZ[4]:bz(nd)}
   else if(r>18.4)col=K;
+  else if(mode!=='grate'){col=hearthPx(mode,Math.round(dx),Math.round(dy),dy,r,nd,frame)}
   else{const X=Math.round(dx),Y=Math.round(dy),cr=Math.floor((Y+40)/4);
    col=((Y+40)%4===0||(X+42+(cr%2)*3)%6===0)?'#0b0908':(Y<-4?'#17120f':'#1e1611');if(r>16.2&&nd>.15)col='#070606';
    if((X===-12||X===12)&&Y>=4&&Y<=14)col=Y===4?'#aeb7c2':Y<7?'#6a7380':'#3a4048';if((X===-11||X===11)&&Y===5)col='#4a515b';
@@ -509,6 +524,58 @@ function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,PI=
      else col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244';if(t<.08&&d>half*.5&&fx!==0)col='#e08a3e'}}}
   x.fillStyle=col;x.fillRect(pX,py,1,1)}}
 
+/* ── the medallion's hearth, four constructions beside the original grate. X,Y integer art px from the disc centre, Y down; the disc is r < 18.4 ── */
+function flameAt(X,dy,base,frame,set){ // set: [[cx,height,width,phase]...]; returns a colour or null. The middle flame (cx 0) burns red at heart
+ const up=base-dy;let col=null;for(const [fx,fh,fw,ph] of set){const h=fh+(((frame+ph)%3)===0?1:0),sw=((frame+ph)%4<2?1:-1)*(up>h*.55?1:0)*(fx===0?1:0)+(fx>0?-1:fx<0?1:0)*(up>h*.6?1:0);
+  if(up<0||up>h)continue;const t=up/h,half=Math.max(0,(fw/2)*Math.pow(1-t,.75)+(t>.85?0:.5)),cx=fx+sw,d=Math.abs(X-cx);if(d>half)continue;
+  if(fx===0){const q=half>0?d/half:1;col=t>.8?'#d2601f':q>.78?'#ffe9b8':q>.55?'#f6a244':q>.3?'#e08a3e':t<.6?(q<.15&&t<.4?'#74211a':'#b24e1e'):'#e08a3e';if(t<.1&&q>.4)col='#f6b45a'}
+  else col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244'}
+ return col}
+function lumps(X,Y,top,frame,lit){const h=Y-top;if(h<0)return null;const L=lit(X);return h<1?(L?((X+frame)%3===0?'#ffd994':'#f6b45a'):'#4d3a33'):h<2?(L?'#e08a3e':'#33231f'):h<3?(L?'#b24e1e':'#261816'):'#3a160c'}
+function hearthPx(mode,X,Y,dy,r,nd,frame){
+ const brick=(Y,X)=>{const cr=Math.floor((Y+40)/4);return ((Y+40)%4===0||(X+42+(cr%2)*3)%6===0)?'#0b0908':(Y<-4?'#17120f':'#1e1611')};
+ const shade=col=>(r>16.2&&nd>.15)?'#070606':col;
+ if(mode==='arch'){ // brick fireplace arch, fire on logs
+  const d=Math.hypot(X,Y-7);let col=brick(Y,X);
+  if(Y>=14)col=Y<16?'#3d434b':'#2a2f36';
+  else if(d<=11.5&&Y>-5){col=Y>10?'#2a120c':'#0b0908';if(Y>12&&(X+Y)%2===0)col='#3a160c'}
+  else if(d<=14.5&&Y>-8){const a=Math.atan2(X,-(Y-7)),k=Math.floor((a+Math.PI)/(Math.PI/7));col=d<12.3?'#2a2f36':(k%2?'#6a7380':'#8f98a4');if(d>13.8)col='#3d434b'}
+  if(Y>=11&&Y<=13&&Math.abs(X)<=8){col=Y===11?'#9a6c3c':Y===12?'#6e4a2a':'#4a3120';if(Math.abs(X)===8)col='#cdbf9a';if((X*3+frame)%7===0&&Y===11)col='#e08a3e'}
+  if(Y>=9&&Y<=10&&Math.abs(X)<=5){col=Y===9?'#9a6c3c':'#6e4a2a';if(Math.abs(X)===5)col='#cdbf9a'}
+  const f=Y<9&&Math.abs(X)<=10?flameAt(X,dy,8.5,frame,[[-5,6,4,1],[5,5,4,2],[0,11,7,0]]):null;return f||shade(col)}
+ if(mode==='lintel'){ // open hearth: stone lintel and jambs, deep firebox, coal bed
+  let col=brick(Y,X);
+  if(Y>=-9&&Y<=-6&&Math.abs(X)<=14)col=((X+20)%6===0)?'#3d434b':Y===-9?'#8f98a4':'#6a7380';
+  else if(Math.abs(X)>=12&&Math.abs(X)<=14&&Y>-6&&Y<14)col=(Y%5===0)?'#3d434b':'#4a515b';
+  else if(Math.abs(X)<12&&Y>-6&&Y<14){col=Y>10?'#1a0c08':'#0b0908';if(Y>11&&(X+Y)%2===0)col='#2a120c'}
+  if(Y>=14)col=Y<16?'#3d434b':'#26201c';
+  const cl=Math.abs(X)<=8&&Y<14?lumps(X,Y,11+((X*5)%3===0?0:1),frame,x=>((x*5+11)%4)!==0):null;if(cl)col=cl;
+  const f=Y<11&&Math.abs(X)<=9?flameAt(X,dy,10.5,frame,[[-4,6,3,1],[4,6,3,2],[0,10,6,0]]):null;return f||shade(col)}
+ if(mode==='brazier'){ // iron brazier bowl on three legs, no wall
+  let col=Y<-4?'#17120f':'#1b1512';if((X*7+Y*11)%13===0)col='#1e1813';
+  const inb=(X*X)/(13*13)+((Y-8)*(Y-8))/(5.5*5.5)<=1&&Y>=8;
+  if(inb){col=Y===8?'#6a7380':Y<10?'#3d434b':Y<12?'#2a2f36':'#1d2024';if(Math.abs(X)>=12&&Y<10)col='#8f98a4'}
+  if((Math.abs(X)===9&&Y>=12&&Y<=15)||(X===0&&Y>=13&&Y<=15))col=Y===15?'#1d2024':'#3d434b';
+  if(Y>=16)col='#1b1512';
+  const cl=Math.abs(X)<=10&&Y<=8?lumps(X,Y,6+((X*3)%2),frame,x=>((x*5+11)%4)!==0):null;if(cl)col=cl;
+  const f=Y<6&&Math.abs(X)<=9?flameAt(X,dy,5.5,frame,[[-5,6,4,1],[5,6,4,2],[0,10,6,0]]):null;return f||shade(col)}
+ if(mode==='forge'){ // forge mouth in coarse stone, glowing bed, one tall flame, sparks
+  const bx=Math.floor((X+24)/6),by=Math.floor((Y+24)/5);let col=((Y+24)%5===0||(X+24+(by%2)*3)%6===0)?'#1d2024':((bx+by)%3===0?'#3d434b':'#2a2f36');
+  const d=Math.hypot(X,Y-6),inm=(d<=12&&Y<=6)||(Math.abs(X)<=12&&Y>6&&Y<=13);
+  if(inm){col='#050607';if(Y>=10){const g=Y-10+((X+Y+frame)%2?0:1);col=g>=3?'#e08a3e':g===2?'#b24e1e':g===1?'#74211a':'#3a160c';if(Y===13)col='#f6b45a'}
+   if(Y<10&&((X*7+Y*3+frame*5)%23===0))col='#ffd994'}
+  else if(d<=13.5&&Y<=8)col='#4a515b';
+  if(Y>=14)col=Y<16?'#3d434b':'#26201c';
+  const f=Y<10&&Math.abs(X)<=5?flameAt(X,dy,9.5,frame,[[0,13,8,0]]):null;return f||shade(col)}
+ return brick(Y,X)}
+
+/* ── medallion study: the five hearths at 4x, click one to set it in the bar ── */
+const HEARTHS=[['grate','Grate'],['arch','Brick Arch'],['lintel','Stone Lintel'],['brazier','Brazier'],['forge','Forge Mouth']];let STUDY=[];
+function study(on){const st=$('study');st.style.display=on?'flex':'none';STUDY=[];if(!on)return;st.innerHTML='';
+ const row=(title,list)=>{const rw=el('div','srow');rw.appendChild(el('div','stitle',title));const cards=el('div','cards');
+  for(const [k,n] of list){const card=el('div','card'+(k===HEARTH?' on':''));const cv=el('canvas');cv.width=cv.height=MD;card.append(cv,el('div','cap',n));card.onclick=()=>{HEARTH=k;live(true);st.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===card));document.querySelectorAll('#bar [data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h===k))};cards.appendChild(card);STUDY.push({cv,k})}
+  rw.appendChild(cards);st.appendChild(rw)};
+ row('Hand-drawn hearths',HEARTHS);row('Generated takes (round two, 48 generations)',R2LIST.map(([k,n])=>['img:'+k,n]))}
 /* ══ party ══ */
 const PL={};
 function status(h){const pips=[];let word='',warn=false;
@@ -749,7 +816,7 @@ let flame=0;
 function live(force){sizeStats();if(AN&&anView==='party'&&(anTab==='session'||anTab==='dealt')&&!AN.matches(':hover')&&(flame%3===0)){const nb=anBody();AN.replaceWith(nb);AN=nb}
  for(const h of HEROES){const p=PL[h.k];if(!p)continue;p.hb.set(h.hp[0]/h.hp[1],vit(h.hp));p.mb.set(h.mp[0]/h.mp[1]);if(p.mx){p.mx[0].textContent=kf(h.dps);p.mx[1].textContent=h.hps>1?kf(h.hps):'\u2013';p.mx[2].textContent=sp2(h.stam);p.mx[3].textContent=sp2(h.eta)}const s=status(h).html;if(s!==p.last){p.st.innerHTML=s;p.last=s}}
  if(!CR)return;const h=CR.h,key=[Math.round(h.hp[0]),Math.round(h.mp[0]),Math.floor(h.xp),flame].join();
- if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);CR.hp.textContent=vitTxt(h.hp);CR.mp.textContent=vitTxt(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';}
+ if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);for(const c of STUDY)medalDraw(c.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame,c.k);CR.hp.textContent=vitTxt(h.hp);CR.mp.textContent=vitTxt(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';}
  for(const r of CR.slots){const left=h.cdl[r.ai],a=h.bar[r.ai];if(left>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*left/a[3])+'px';r.cdn.textContent=Math.ceil(left)}else r.cd.style.display=r.cdn.style.display='none'}
  for(const r of CR.ticks)r.t.classList.toggle('cdn',h.cdl[r.ai]>0);
  for(const r of CR.sups){const su=r.su;if(!su)continue;const store=su.store&&su.q<=0,low=!store&&su.q!=null&&su.q!==Infinity&&su.q<=su.low;r.d.className='sup'+(low?' low':'')+(store?' store':'')+(su.on?' auto':' off');r.d.style.backgroundImage=`url(${low?HP.supLow:store?HP.supStore:HP.sup})`;
@@ -866,7 +933,7 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
   if(DRAWN)MIMG=mi;if(DRAWN_S){HP.sup=sr.src;HP.supLow=sl.src;HP.supStore=sr.src;HP.coin=co.src}if(DRAWN_C)HK.coals={l:cl,m:cm,r:cr}}
  for(const h of heroes(false))sheets[h.k]=await sheet('art/world/heroes/'+h.sheet);sheets.away=await sheet('art/world/heroes/'+OUTFIT.away.sheet);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  if(Q.size)size(Q.size);fit();
- scene(Q.scene==='early'?'early':'adv');if(Q.stats)setMin(Q.stats!=='full');if(Q.rows)setRows(Q.rows==='2');if(Q.party)setPexp(Q.party==='1');if(Q.ctl)setCtl(Q.ctl==='1');if(Q.view){anView='party';stats()}if(Q.tab){anTab=Q.tab;stats()}if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if(Q.vit){vitMode=+Q.vit;live(true)}if(Q.div){divider=Q.div;crest();live(true)}if(Q.inv==='1')inv(true);document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>inv(b.dataset.w==='1'));document.querySelectorAll('#bar [data-dk]').forEach(b=>b.onclick=()=>invDock(b.dataset.dk));if(Q.dock)invDock(Q.dock);document.querySelectorAll('#bar [data-d]').forEach(b=>b.onclick=()=>{divider=b.dataset.d;document.querySelectorAll('#bar [data-d]').forEach(x=>x.classList.toggle('on',x===b));crest();live(true)});document.querySelectorAll('#bar [data-v]').forEach(b=>b.onclick=()=>{vitMode=+b.dataset.v;document.querySelectorAll('#bar [data-v]').forEach(x=>x.classList.toggle('on',x===b));live(true)});const op=$('revOp');op.oninput=()=>{$('revOpV').textContent=op.value+'%';['party','sign','stats','crest','dock','feed'].forEach(id=>{const e=$(id);if(e)e.style.opacity=op.value/100})};if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
+ scene(Q.scene==='early'?'early':'adv');if(Q.stats)setMin(Q.stats!=='full');if(Q.rows)setRows(Q.rows==='2');if(Q.party)setPexp(Q.party==='1');if(Q.ctl)setCtl(Q.ctl==='1');if(Q.view){anView='party';stats()}if(Q.tab){anTab=Q.tab;stats()}if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if(Q.vit){vitMode=+Q.vit;live(true)}if(Q.div){divider=Q.div;crest();live(true)}if(Q.inv==='1')inv(true);await Promise.all(R2LIST.map(([k])=>load(ART+'gen-hud/medallion-r2/'+k+'.png').then(im=>R2[k]=im)));if(Q.hearth){HEARTH=Q.hearth}document.querySelectorAll('#bar [data-h]').forEach(b=>{b.classList.toggle('on',b.dataset.h===HEARTH);b.onclick=()=>{HEARTH=b.dataset.h;document.querySelectorAll('#bar [data-h]').forEach(x=>x.classList.toggle('on',x===b));live(true);if(STUDY.length)study(true)}});$('revStudy').onclick=()=>{const on=$('study').style.display!=='flex';study(on);$('revStudy').classList.toggle('on',on)};if(Q.study==='1'){study(true);$('revStudy').classList.add('on')}document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>inv(b.dataset.w==='1'));document.querySelectorAll('#bar [data-dk]').forEach(b=>b.onclick=()=>invDock(b.dataset.dk));if(Q.dock)invDock(Q.dock);document.querySelectorAll('#bar [data-d]').forEach(b=>b.onclick=()=>{divider=b.dataset.d;document.querySelectorAll('#bar [data-d]').forEach(x=>x.classList.toggle('on',x===b));crest();live(true)});document.querySelectorAll('#bar [data-v]').forEach(b=>b.onclick=()=>{vitMode=+b.dataset.v;document.querySelectorAll('#bar [data-v]').forEach(x=>x.classList.toggle('on',x===b));live(true)});const op=$('revOp');op.oninput=()=>{$('revOpV').textContent=op.value+'%';['party','sign','stats','crest','dock','feed'].forEach(id=>{const e=$(id);if(e)e.style.opacity=op.value/100})};if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
  $('revT').onclick=()=>$('rev').classList.toggle('shut');
  const on=(a,fn)=>document.querySelectorAll('#bar ['+a+']').forEach(b=>b.onclick=()=>fn(b));
  on('data-c',b=>scene(b.dataset.c));on('data-s',b=>setState(b.dataset.s));on('data-m',b=>setMin(b.dataset.m==='1'));on('data-p',b=>setPexp(b.dataset.p==='1'));on('data-k',b=>setCtl(b.dataset.k==='1'));

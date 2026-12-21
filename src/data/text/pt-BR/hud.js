@@ -95,7 +95,7 @@ export const HUD = {
   top_summary: 'Resumo',
   top_leave_aria: 'Sair da caçada',
   risk: 'Risco',
-  risk_after: 'Definido por uma morte nesta caçada',
+  risk_after: 'O risco mudou após uma morte.',
   depth: 'Profundidade',
   depth_value: '{depth} / {of}',
   session: 'Sessão',

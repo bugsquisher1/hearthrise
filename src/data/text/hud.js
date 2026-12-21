@@ -146,7 +146,7 @@ export const HUD_TEXT = Object.freeze({
   steps_depth_aria: 'Depth {depth} of {of}',
   /* THE PLACE BANNER under ?ui=iron (hunt-topbar.js ironTopbar): label and value facts. {depth}, {of} the Danger scale's depth and its band */
   risk: 'Risk',
-  risk_after: 'Set by a death on this hunt',
+  risk_after: 'Risk changed after a death.',
   depth: 'Depth',
   depth_value: '{depth} / {of}',
   session: 'Session',

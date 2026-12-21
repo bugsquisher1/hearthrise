@@ -96,7 +96,7 @@ export const HUD = {
   top_summary: 'Podsumowanie',
   top_leave_aria: 'Opuść polowanie',
   risk: 'Ryzyko',
-  risk_after: 'Ustalone przez śmierć na tym polowaniu',
+  risk_after: 'Ryzyko zmieniło się po śmierci.',
   depth: 'Głębia',
   depth_value: '{depth} / {of}',
   session: 'Sesja',

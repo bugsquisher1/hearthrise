@@ -65,7 +65,7 @@ function coalStrip(FC,lenPx){const C=HK.coals,c=document.createElement('canvas')
  for(let X=C.l.width;X<lenPx-C.r.width;X+=C.m.width)x.drawImage(C.m,X,y);x.drawImage(C.l,0,y);x.drawImage(C.r,lenPx-C.r.width,y);return c.toDataURL()}
 function settle(fr,FC,lenPx,heat,wave,clear){ // clear: [[a,b]...] strip px ranges under the health and mana numbers, where coals stay low and nothing rises // coals banked into the two lower corners: a low heap of charred lumps with lit tops that thins out toward the middle.
  // heat (0..1, optional): a trail of coals runs the whole middle, lit from the centre outward as far as heat reaches (the hearth's heat spreading along the bar).
- // wave (0..1.3, optional): a band of golden fire at that distance from the centre, travelling outward (the level-up).
+ // wave (0..1.1, optional): a band of golden fire at that distance from the centre (0) toward the frame corners (1), travelling outward (the level-up).
  const UP=12,c=document.createElement('canvas');c.width=lenPx;c.height=FC+UP;const x=c.getContext('2d');const rnd=rng(90211);const band=Math.max(3,Math.floor(FC*0.45)),base=UP+FC-band-Math.floor(FC*0.2)+5;
  const P=(col,X,Y,W,H)=>{x.fillStyle=col;x.fillRect(X,Y,W||1,H||1)};
  const lump=(X,w,h,lit)=>{ // one coal: charred foot, red body, lit crown, hot core on the brightest; rounded by trimming the top corners
@@ -78,12 +78,12 @@ function settle(fr,FC,lenPx,heat,wave,clear){ // clear: [[a,b]...] strip px rang
  const flame=(X,y0,h)=>{ // a small tongue of fire rising off a hot coal
    for(let r=0;r<h;r++){const y=y0-r,wv=r<h*0.45?2:1,off=(r%3===2?1:0);P(r<h*0.3?'#ffd994':r<h*0.65?'#f6a244':'#d2601f',X+off,y,wv,1)}};
  for(const side of [0,1]){let d=0;
-   while(d<L){const t=1-d/L,w=2+Math.floor(rnd()*3)+(t>.6?1:0),h=Math.max(1,Math.round(t*t*6.5+rnd()*1.8)),r=rnd(),lit=r<.14?0:r<.55?1:2;const X=side?lenPx-d-w:d;lump(X,w,h,lit);if(lit>1&&t>.55&&rnd()<.7)flame(X+Math.floor(w/2)-1,base-h,3+Math.floor(rnd()*4));d+=w+(t>.45?(rnd()<.25?1:0):Math.floor(rnd()*3))}
+   while(d<L){const t=1-d/L,w=2+Math.floor(rnd()*3)+(t>.6?1:0),h=Math.max(1,Math.round(t*t*6.5+rnd()*1.8)),r=rnd(),lit=r<.14?0:r<.55?1:2;const X=side?lenPx-d-w:d,uw=(lenPx/2-d-w/2)/(lenPx/2),inW=wave!=null&&Math.abs(uw-wave)<.09;lump(X,w,h,inW?2:lit);if(inW){P('#ffd994',X,base-h+1,w,1);P('#ffe9b8',X+Math.floor(w/2),base-h+1,1,1);flame(X+Math.floor(w/2)-1,base-h,5+Math.floor(rnd()*4))}else if(lit>1&&t>.55&&rnd()<.7)flame(X+Math.floor(w/2)-1,base-h,3+Math.floor(rnd()*4));d+=w+(t>.45?(rnd()<.25?1:0):Math.floor(rnd()*3))}
    if(heat==null){let gap=5,n=0;while(d<lenPx*0.46&&n<8){d+=Math.floor(gap);const w=2+(rnd()<.4?1:0),X=side?lenPx-d-w:d;lump(X,w,1,rnd()<.6?1:2);d+=w;gap=gap*(1.6+rnd()*0.5)+3;n++}}
    else{ // the trail: small coals every few px from the heap to the centre. u is 0 at the centre and 1 at the heaps
     const mid=lenPx/2,gold=(X,w,h)=>{P('#ffd994',X,base-h+1,w,1);if(h>1)P('#f6b45a',X,base-h+2,w,1);P('#ffe9b8',X+Math.floor(w/2),base-h+1,1,1)};
-    let gap=3,n=0;while(d<mid-2){d+=Math.floor(gap);const w=3+(rnd()<.5?1:0),X=side?lenPx-d-w:d,u=Math.max(0,(mid-d-w/2)/(mid-L)),tall=rnd()<.4;
-     const inWave=wave!=null&&Math.abs(u-wave)<.2,hot=u<=heat,front=hot&&u>heat-.08,quiet=clear&&clear.some(([a,b])=>X+w>a&&X<b),h=quiet?1:hot||inWave?(tall?3:2):(tall?2:1); // lit coals sit taller than cold ones
+    let gap=3,n=0;while(d<mid-2){d+=Math.floor(gap);const w=3+(rnd()<.5?1:0),X=side?lenPx-d-w:d,u=Math.max(0,(mid-d-w/2)/mid),reach=heat*(mid-L)/mid,tall=rnd()<.4;
+     const inWave=wave!=null&&Math.abs(u-wave)<.09,hot=u<=reach,front=hot&&u>reach-.04,quiet=clear&&clear.some(([a,b])=>X+w>a&&X<b),h=quiet?1:hot||inWave?(tall?3:2):(tall?2:1); // lit coals sit taller than cold ones
      if(quiet)lump(X,w,1,inWave?2:hot?1:0);
      else if(inWave){lump(X,w,h+1,2);gold(X,w,h+1);flame(X+Math.floor(w/2)-1,base-h-1,6+Math.floor(rnd()*4))}
      else if(hot){lump(X,w,h,front?1:2);if(!front&&heat>.45&&rnd()<(heat-.4)*1.3)flame(X+Math.floor(w/2)-1,base-h,3+Math.floor(rnd()*(heat>.85?4:2)))}

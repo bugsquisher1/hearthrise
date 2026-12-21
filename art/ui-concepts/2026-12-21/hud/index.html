@@ -487,12 +487,12 @@ const FIRE=[
  {set:[[-8,9,5,1],[8,8,5,2],[-3,11,4,3],[3,10,4,4],[0,15,8,0]],sparks:1,warm:2},                    // 62-87% tall, vibrant flames
  {set:[[-9,10,6,1],[9,9,6,2],[-4,13,5,3],[4,12,5,4],[0,16,9,0]],sparks:3,warm:4,pal:GOLD}];         // 87-99% roaring golden fire, sparks, the metal hot
 const BURST={set:[[-10,12,7,1],[10,11,7,2],[-5,15,6,3],[5,14,6,4],[0,18,10,0]],sparks:12,warm:4,pal:WHITE,rise:3};
-const ELEN=1.8; // the level-up: 0-0.4 s the four fasteners light in turn, 0.3-0.6 s white-hot burst, to 1.2 s collapse, to 1.8 s the coals rekindle; the bar's wave leaves at 0.45 s
+const ELEN=2.0; // the level-up: 0-0.4 s the four fasteners light in turn, 0.3-0.8 s white-hot burst held, to 1.4 s collapse, to 2.0 s the coals rekindle; the bar's wave leaves at 0.45 s and reaches the corners at 1.55 s
 function fireOf(xp,erupt){
  if(erupt>0){const e=ELEN-erupt;
   if(e<.3)return FIRE[4];
-  if(e<.6)return BURST;
-  if(e<1.2){const k=1-(e-.6)/.6;return {set:[[-7,Math.round(2+7*k),4,1],[7,Math.round(2+6*k),4,2],[0,Math.round(3+12*k),Math.round(3+5*k),0]],sparks:3,warm:Math.round(k*3),pal:k>.5?GOLD:null,rise:3}}
+  if(e<.8)return BURST;
+  if(e<1.4){const k=1-(e-.8)/.6;return {set:[[-7,Math.round(2+7*k),4,1],[7,Math.round(2+6*k),4,2],[0,Math.round(3+12*k),Math.round(3+5*k),0]],sparks:3,warm:Math.round(k*3),pal:k>.5?GOLD:null,rise:3}}
   return FIRE[0]}
  return FIRE[xp<.12?0:xp<.37?1:xp<.62?2:xp<.87?3:4]}
 function litClasp(erupt){if(erupt<=0)return -1;const k=Math.floor((ELEN-erupt)/.1);return k<4?[3,0,1,2][k]:-1} // clockwise from the top-left clasp
@@ -848,9 +848,9 @@ function live(force){sizeStats();if(AN&&anView==='party'&&(anTab==='session'||an
   if(store)r.q.innerHTML=`<i class="coin" style="background-image:url(${HP.coin})"></i>`;else r.q.textContent=su.q==null?'':su.q===Infinity?'\u221e':fmt(su.q);r.q.classList.toggle('inf',su.q===Infinity);
   if(su.cdl>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*su.cdl/su.cd)+'px';r.cdn.textContent=Math.ceil(su.cdl)}else r.cd.style.display=r.cdn.style.display='none'}}
 /* the bar's coals answer the hearth: a trail of coals under the bar lights from the medallion outward as the Level nears; the level-up sends one wave of golden fire to both ends */
-function barFire(){if(!CR||!CR.em)return;const h=CR.h,heat=Math.min(1,Math.round(h.xp/100*25)/25);let wave=null;if(ERUPT>0){const w=(ELEN-ERUPT-.45)/1;if(w>=0&&w<=1.3)wave=Math.round(w*24)/24}
- if(!CR.clear){const er=CR.em.getBoundingClientRect();CR.clear=[CR.hp,CR.mp].map(n=>{const rs=[n.parentNode,...n.parentNode.children].map(x=>x.getBoundingClientRect());const l=Math.min(...rs.map(r=>r.left)),rt=Math.max(...rs.map(r=>r.right));return [Math.floor((l-er.left)/2)-4,Math.ceil((rt-er.left)/2)+4]}).filter(([a,b])=>b>a&&b>0)}
- const key=heat+'|'+(wave==null?'':wave);if(key===CR.fkey)return;CR.fkey=key;CR.clear=null;CR.em.style.backgroundImage=`url(${HK.settle(HK.A.fr,HK.A.FC,CR.len,heat,wave,CR.clear)})`;
+function barFire(){if(!CR||!CR.em)return;const h=CR.h,heat=Math.min(1,Math.round(h.xp/100*25)/25);let wave=null;if(ERUPT>0){const w=(ELEN-ERUPT-.45)/1.1;if(w>=0&&w<=1.08)wave=Math.round(w*30)/30}
+ {const er=CR.em.getBoundingClientRect();CR.clear=[CR.hp,CR.mp].map(n=>{const rs=[n.parentNode,...n.parentNode.children].map(x=>x.getBoundingClientRect());const l=Math.min(...rs.map(r=>r.left)),rt=Math.max(...rs.map(r=>r.right));return [Math.floor((l-er.left)/2)-4,Math.ceil((rt-er.left)/2)+4]}).filter(([a,b])=>b>a&&b>0)}
+ const key=heat+'|'+(wave==null?'':wave);if(key===CR.fkey)return;CR.fkey=key;CR.em.style.backgroundImage=`url(${HK.settle(HK.A.fr,HK.A.FC,CR.len,heat,wave,CR.clear)})`;
  if(CR.hg){const W=CR.len*2;CR.hg.style.width=Math.round(Math.max(60,heat*W*.92))+'px';CR.hg.style.opacity=wave!=null?'1':String(.35+.65*heat);CR.hg.classList.toggle('wave',wave!=null)}}
 function gainXp(x,n){x.xp+=n;if(x.xp>=100){x.xp-=100;x.lv++;levelUp(x)}}
 function levelUp(x){if(CR&&CR.h===x){ERUPT=ELEN;CR.lv.textContent=x.lv;CR.lv.classList.toggle('d3',x.lv>99);live(true)}const [px,py]=at(x);num('lv'+x.k,px,py-70,'Level '+x.lv,'name',x===cur())}

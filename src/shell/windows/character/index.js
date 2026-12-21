@@ -156,7 +156,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], outfit.facingOf(sc), outfit.PREVIEW_SCALE, dyesFor(d.outfit));
     patchGlow(body, ctx, () => renderCharacter.patch(body, ctx));
   } else if (sc.tab === 'titles') {
-    const ti = TITLES.show(paneOf(body, 'titles'), (m) => m.titlesHtml(), () => ctx.refresh('character'));
+    const ti = TITLES.show(paneOf(body, 'titles'), (m) => m.titlesHtml(iron), () => ctx.refresh('character'));
     if (ti) ti.patchTitles(body, ctx, sc);
   }
   else if (sc.tab === 'faction') {

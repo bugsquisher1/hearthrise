@@ -253,7 +253,7 @@ export const TALENTS = {
   start_over_town: 'Resetuj w mieście',
   start_over_ask: 'Potwierdź reset ({price})',
   advanced: 'Pokaż Drogi',
-  tab_build: 'Build',
+  tab_build: 'Konfiguracja',
   tab_roads: 'Drogi',
   ask_lead: '{count} [wolny punkt talentu|wolne punkty talentów|wolnych punktów talentów]',
   ask_later: 'Metodę można zmienić w każdej chwili w Talentach.',

@@ -253,7 +253,7 @@ export const TALENTS = {
   start_over_town: 'Redefinir na cidade',
   start_over_ask: 'Confirmar redefinição ({price})',
   advanced: 'Ver As Estradas',
-  tab_build: 'Build',
+  tab_build: 'Configuração',
   tab_roads: 'As Estradas',
   ask_lead: { one: '1 ponto de talento livre', other: '{count} pontos de talento livres' },
   ask_later: 'O método pode ser mudado a qualquer momento em Talentos.',

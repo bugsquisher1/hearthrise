@@ -45,13 +45,13 @@ export const FACTIONS_TEXT = Object.freeze({
   /* The Faction tab. */
   tab: 'Faction',
   side: 'Side: {side}',
-  side_none: 'You have not chosen a side',
-  neutral_locked: 'You can choose one after you beat Lord Krell.',
-  neutral_open: 'You can choose one now.',
-  press_choose: 'Choose a side',
+  side_none: 'No Faction',
+  neutral_locked: 'Requires Lord Krell Defeated',
+  neutral_open: 'Available Now',
+  press_choose: 'Choose Side',
   standing_head: 'Standing',
   standing: 'Standing: {time}',
-  standing_note: 'Hunt on your side\'s grounds to earn Standing. You keep it if you swap sides.',
+  standing_note: 'Earned on the side\'s hunting grounds. Kept after a swap.',
   swap_head: 'Swap',
   /* during a swap the hero is still on its side: its own grounds pay its standing, the new side's grounds pay swap time only (the
      board's 2026-11-14 Morrow Hills §6, hr_faction_credit; the faction QA 2026-11-19 #3) */
@@ -76,7 +76,7 @@ export const FACTIONS_TEXT = Object.freeze({
   busy_finish: 'Finishing the swap…',
   swap_started: 'Swap to the {side} started',
   swapped: 'Now with the {side}',
-  pieces_head: 'Outfit pieces',
+  pieces_head: 'Outfit Pieces',
   piece_flamebearer: 'Flamebearer',
   piece_flamebearer_shield: 'Hearth Shield',
   piece_flamebearer_light: '{holly}\'s Light',
@@ -84,7 +84,7 @@ export const FACTIONS_TEXT = Object.freeze({
   piece_emberkeeper_lantern: '{harry}\'s Lantern',
   piece_emberkeeper_coal: 'Kept Coal',
   piece_unknown: 'Outfit piece',
-  piece_needs: 'It unlocks at {time} of {side} Standing.',
+  piece_needs: 'Requires {time} of {side} Standing',
   /* The Outfit tab's faction looks (the designer 2026-11-18): a locked outfit's or add-on's requirement, from the server's own number;
      the outfit's one card picks its add-on, each by a short name. */
   look_requires: 'Requires {time} of {side} Standing',

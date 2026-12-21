@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/kit-real-hours, 2026-12-21; Tyler: \"are we updating these numbers as a player is playing over time or is this just a random guess?\"). hr_trade_hour_use(p_user) (owner-only, stable) reads the account's own heroes' hunts of the last 7 days (at most 60 sessions) and answers each good's use an hour of the company's hunting (each hero's goods used over its hours hunted, summed across heroes); hr_trade_job_quotes answers it as `use` beside its recipes (one pinned line). Display only, nothing priced or spent on it. EDGE: none. CLIENT: src/session/job-quotes.js, src/shell/windows/work-jobs.js (works without the file: no `use` reads as the old rule). Numbered 1458 to stay clear of lanes holding 1390-1392 and 1451-1457."
+}

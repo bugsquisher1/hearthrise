@@ -67,6 +67,8 @@ async function jobsRules(base) {
   const lean = { trades: sec.trades, job: null };
   sec.last = { id: 'x', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', settled_at: now, result: { end: 'early', attempts: 2, plain: 2, xp: 1440 } };
   sec.stock = { iron_bar: { fine: 3, master: 1 } };
+  /* the company's real use an hour of its hunting (1458-kit-real-hours.sql): only well-named goods at a positive rate */
+  sec.use = { hours: 3, per_hour: { cooked_swordfish: 60, mana_potion: '10.5', 'Bad Id': 5, turnip_juice: -1, rune_blank: 0 } };
   const seen = { asks: [], answer: () => ({ ok: true, body: quotesAnswer(sec, now, 7) }) };
   const heroOf = (slot = 0) => ({ slot, status: 'live', clock: 0, sections: { trade_jobs: lean }, record: { version: 7 }, now() { return this.clock; }, serverNow() { return Date.parse(now) + this.clock; }, read(k) { return this.sections[k]; }, load: async () => {}, resync: async () => {} });
   const account = { server: { rpc: async (name, args) => { seen.asks.push([name, args]); return seen.answer(name, args); } } };
@@ -79,6 +81,7 @@ async function jobsRules(base) {
   if (!went || JSON.stringify(seen.asks) !== '[["hr_trade_job_quotes",{"p_slot":0}]]') fails.push('AW-J1 the read asked ' + JSON.stringify(seen.asks));
   if (list.loading || list.off || list.rows.map((r) => r.id).join() !== 'meal_b0,bar_b0') fails.push('AW-J1 the Jobs list reads ' + JSON.stringify(list));
   if (!list.last || list.last.plain !== 2 || list.last.xp !== 1440 || !list.stock.iron_bar || list.stock.iron_bar.fine !== 3) fails.push('AW-J1 the last job and the stock read ' + JSON.stringify([list.last, list.stock]));
+  if (JSON.stringify(list.use) !== '{"cooked_swordfish":60,"mana_potion":10.5}') fails.push('AW-J1 the company\'s real use an hour reads ' + JSON.stringify(list.use));
   const [open, shut] = list.rows;
   if (!open || !open.quote || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || open.quote.lenMs !== 4 * 3600000 || !shut || !shut.quote || shut.quote.ok || shut.quote.error !== 'short_inputs')
     fails.push('AW-J1 the quotes read ' + JSON.stringify([open && open.quote, shut && shut.quote]));
@@ -1105,6 +1108,8 @@ const MUTANTS = [
   ['jobs: a quote\'s time names nothing (qa-mid-1211 a)', 'src/data/text/work.js', "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours}.',", "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). {hours}.',"],
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
+  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use) }', 'stock: stockOf(b.stock), use: {} }'],
+  ['jobs: a bad rate is read', 'src/session/job-quotes.js', 'Number.isFinite(n) && n > 0 && n < 1e9', 'Number.isFinite(n)'],
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
   ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level, xp);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level, xp);'],

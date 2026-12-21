@@ -12,9 +12,11 @@
 //                       (the server takes 30 a minute an account: two open tabs stay under it). A record BEHIND the quotes is the
 //                       record's to read (cs.load), once an answer, never a reason to ask again. An ask with no answer in LOST_MS is over
 //   askLastJob(account, cs, job, done)       the result of a job the page saw end elsewhere, read once (the alert centre, the away card)
-//   jobListOf(cs)       { loading, off, why, rows, last, stock }   loading: nothing answered yet and nothing refused. off: the last ask was
+//   jobListOf(cs)       { loading, off, why, rows, last, stock, use }   loading: nothing answered yet and nothing refused. off: the last ask was
 //                       refused or lost (`why`: the server's code, or lost), so every Start is off until the next answer; the list stays
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
+//     use               { <item>: n } the company's real use of each good an hour of its hunting, from its last 7 days of hunts
+//                       (1458-kit-real-hours.sql hr_trade_hour_use); {} for a company that has not hunted. Display only (a kit's hours)
 //     quote             { ok: true, count, countCap, fee, made, ruleMs, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
 //                       or null. count is the SETS the time left fits (1109), made the goods they should make (the server's "about"), ruleMs
 //                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods,
@@ -80,6 +82,14 @@ function lastOf(l, rows) {
     sets: count(r.sets), out: count(r.out) ?? 1, took: placesOf(r.took), back: placesOf(r.back) };
 }
 
+/* THE COMPANY'S REAL USE AN HOUR (1458-kit-real-hours.sql): only goods named well, each a positive finite rate */
+function useOf(o) {
+  const out = {};
+  const per = isObj(o) && isObj(o.per_hour) ? o.per_hour : null;
+  if (per) for (const [k, v] of Object.entries(per)) { const n = typeof v === 'string' ? Number(v) : v; if (id(k) && Number.isFinite(n) && n > 0 && n < 1e9) out[k] = n; }
+  return out;
+}
+
 function stockOf(o) {
   const stock = {};
   if (isObj(o)) for (const [k, v] of Object.entries(o)) if (id(k) && isObj(v)) stock[k] = { fine: count(v.fine) ?? 0, master: count(v.master) ?? 0 };
@@ -123,7 +133,7 @@ function send(account, cs, h, done) {
     if (h.out === seq) h.out = 0;
     if (b && seq > h.took && !(h.version !== null && version !== null && version < h.version)) {
       const rows = rowsOf(b.recipes, ms(b.at)), items = new Set(rows.flatMap((r) => Object.keys(r.inputs)));
-      Object.assign(h, { list: { rows, last: lastOf(b.last, rows), stock: stockOf(b.stock) }, items, until: ms(b.until), version, moved: movedOf(cs, items),
+      Object.assign(h, { list: { rows, last: lastOf(b.last, rows), stock: stockOf(b.stock), use: useOf(b.use) }, items, until: ms(b.until), version, moved: movedOf(cs, items),
         hadJob: !!openJobOf(cs), off: false, why: null, took: seq });
     } else if (!b && seq === h.seq) {
       h.off = true;
@@ -183,7 +193,7 @@ export function askLastJob(account, cs, job, done) {
 export function jobListOf(cs) {
   const h = cs ? HELD.get(cs) : null;
   return h && h.list ? { loading: false, off: h.off, why: h.why, ...h.list }
-    : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {} };
+    : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {}, use: {} };
 }
 
 /** A refused start's own fresh quote: the row's, whole, in place of the one the press was made on. A picked amount goes with it: the

@@ -6,11 +6,11 @@
   "schema change was intended — the diff of this file is the review surface.",
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
- "generated": "2026-12-20",
- "digest": "7c859fd3bae3f342f4a1cb12e0e9e0d6752e205f0fe29cf551422aa14f7b47e3",
+ "generated": "2026-12-21",
+ "digest": "9239252068b7c07e41b09d86661f85d4cc3cb62e8599de007d139eb0e04aed39",
  "counts": {
   "relations": 439,
-  "functions": 1198,
+  "functions": 1199,
   "policies": 127,
   "indexes": 639,
   "triggers": 152,
@@ -1556,6 +1556,7 @@
    "hr_trade_band_rung(p_kind text, p_band integer)",
    "hr_trade_behind_pm(p_steps integer)",
    "hr_trade_fine_pm(p_level integer, p_r integer)",
+   "hr_trade_hour_use(p_user uuid)",
    "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
    "hr_trade_job_busy()",
    "hr_trade_job_close(p_user uuid, p_slot integer, p_at timestamp with time zone, p_early boolean)",

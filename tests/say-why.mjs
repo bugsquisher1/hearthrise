@@ -46,6 +46,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { SHELL_TEXT } from '../src/data/text/shell.js';
 
 const ARGS = process.argv.slice(2);
 const SHOTS = ARGS.includes('--shots') ? ARGS[ARGS.indexOf('--shots') + 1] : null;
@@ -728,7 +729,8 @@ async function screens(overrides) {
             const why = b && b.nextElementSibling && b.nextElementSibling.matches('.hw-mi-why') ? b.nextElementSibling : null;
             return { off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
           });
-          if (!p.off || p.why !== 'The Shop doesn\'t buy your starting kit' || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
+          /* the words are the catalogue's (lane/practice-sell-1gp: the kit sells from the inventory, never by a loot plan) */
+          if (!p.off || !SHELL_TEXT.sell_kit_from_inventory || p.why !== SHELL_TEXT.sell_kit_from_inventory || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
           await shot('plan-kit-sell');
           await page.keyboard.press('Escape');
         }

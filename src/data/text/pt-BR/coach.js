@@ -12,7 +12,7 @@ export const COACH = {
   less: 'Menos',
   no_tips: 'Ocultar dicas',
   tamsins_rats_title: 'Os ratos da Tamsin',
-  tamsins_rats: 'Abra a Contagem (Q) e pressione Aceitar em {label}. A Tamsin paga por abate.',
+  tamsins_rats: 'Abra a Contagem (Q) e pressione Aceitar ao lado de {label}. Tamsin paga por abate.',
   tamsins_task_party: 'Abra a Contagem (Q) e pressione Aceitar ao lado de {label}.',
   tamsins_rats_in: 'Pressione Aceitar em {label}.',
   tamsins_task_party_in: 'Pressione Aceitar em {label}.',

@@ -132,7 +132,7 @@ export const HUNT_TUTORIAL = {
   'At Level #, return to town, gear up and recruit a party.': 'Esta caçada termina no Nível #. Depois, equipe-se na cidade e recrute um grupo.',
   'Open Heroes and recruit # heroes. One holds the monsters, one heals, the rest deal damage.': 'Abra Heróis e recrute # heróis. Um segura os monstros, um cura, os outros causam dano.',
   'Equip another weapon in town to switch style.': 'Equipe outra arma na cidade para trocar de estilo.',
-  'Open Tamsin\'s Tally (Q) and press Take on Giant Rats. Tamsin pays for the kills.': 'Abra a Contagem (Q) e pressione Aceitar em Ratos Gigantes. A Tamsin paga por abate.',
+  'Open Tamsin\'s Tally (Q) and press Take on Giant Rats. Tamsin pays for the kills.': 'Abra a Contagem (Q) e pressione Aceitar ao lado de Ratos Gigantes. Tamsin paga por abate.',
   'Press Take on Giant Rats.': 'Pressione Aceitar em Ratos Gigantes.',
   'Open Hunts, pick the Mill Cellar and press Enter.': 'Abra Caçadas, escolha o Porão do Moinho e pressione Entrar.',
   'Press the Mill Cellar, then Enter.': 'Pressione o Porão do Moinho, depois Entrar.',

@@ -95,7 +95,7 @@ export const COACH = {
   goal_top_up: 'Kliknij + przy wigorze, aby kupić {hours} h za {gold}',
   goal_step_up: 'Lepszy sprzęt: {ground}, Poziom {level}',
   goal_harvest: 'Zbierz na Farmie (J): {crops}',
-  goal_tally: 'Weź zlecenie ze Zleceń Tamsin (Q)',
+  goal_tally: 'Weź zlecenie w oknie Zlecenia Tamsin (Q)',
   goal_deed: 'Kup w Domu: {deed}',
   goal_house: 'Kup Dom (E)',
   goal_work: 'Zbuduj następną pracę w Domu za {gold} (E)',

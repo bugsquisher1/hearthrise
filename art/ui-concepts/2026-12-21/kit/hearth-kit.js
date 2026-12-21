@@ -82,12 +82,12 @@ function settle(fr,FC,lenPx,heat,wave){ // coals banked into the two lower corne
    if(heat==null){let gap=5,n=0;while(d<lenPx*0.46&&n<8){d+=Math.floor(gap);const w=2+(rnd()<.4?1:0),X=side?lenPx-d-w:d;lump(X,w,1,rnd()<.6?1:2);d+=w;gap=gap*(1.6+rnd()*0.5)+3;n++}}
    else{ // the trail: small coals every few px from the heap to the centre. u is 0 at the centre and 1 at the heaps
     const mid=lenPx/2,gold=(X,w,h)=>{P('#ffd994',X,base-h+1,w,1);if(h>1)P('#f6b45a',X,base-h+2,w,1);P('#ffe9b8',X+Math.floor(w/2),base-h+1,1,1)};
-    let gap=4,n=0;while(d<mid-2){d+=Math.floor(gap);const w=2+(rnd()<.4?1:0),X=side?lenPx-d-w:d,u=Math.max(0,(mid-d-w/2)/(mid-L)),tall=rnd()<.3,h=tall?2:1;
-     const inWave=wave!=null&&Math.abs(u-wave)<.14,hot=u<=heat,front=hot&&u>heat-.1;
-     if(inWave){lump(X,w,h+1,2);gold(X,w,h+1);flame(X+Math.floor(w/2)-1,base-h-1,4+Math.floor(rnd()*3))}
-     else if(hot){lump(X,w,h,front?1:2);if(!front&&heat>.72&&rnd()<(heat-.7)*1.6)flame(X+Math.floor(w/2)-1,base-h,2+Math.floor(rnd()*2))}
+    let gap=3,n=0;while(d<mid-2){d+=Math.floor(gap);const w=3+(rnd()<.5?1:0),X=side?lenPx-d-w:d,u=Math.max(0,(mid-d-w/2)/(mid-L)),tall=rnd()<.4;
+     const inWave=wave!=null&&Math.abs(u-wave)<.2,hot=u<=heat,front=hot&&u>heat-.08,h=hot||inWave?(tall?3:2):(tall?2:1); // lit coals sit taller than cold ones
+     if(inWave){lump(X,w,h+1,2);gold(X,w,h+1);flame(X+Math.floor(w/2)-1,base-h-1,6+Math.floor(rnd()*4))}
+     else if(hot){lump(X,w,h,front?1:2);if(!front&&heat>.45&&rnd()<(heat-.4)*1.3)flame(X+Math.floor(w/2)-1,base-h,3+Math.floor(rnd()*(heat>.85?4:2)))}
      else lump(X,w,h,0);
-     d+=w;gap=3+rnd()*3;n++}}
+     d+=w;gap=2+rnd()*3;n++}}
    for(let i=0;i<6;i++){const dx=3+Math.floor(rnd()*L*0.7),X=side?lenPx-dx:dx;x.globalAlpha=.55+rnd()*.4;P(i%2?'#e08a3e':'#ffd994',X,base-7-Math.floor(rnd()*7));x.globalAlpha=1}}
  return c.toDataURL()}
 async function buildPX2(){

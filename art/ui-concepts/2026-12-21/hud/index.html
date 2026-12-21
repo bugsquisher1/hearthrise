@@ -159,6 +159,8 @@ body.fix{overflow:auto}
 #medal{position:absolute;left:50%;bottom:12px;width:200px;height:200px;margin-left:-100px;z-index:6}
 #medal canvas{position:absolute;inset:0;width:200px;height:200px;image-rendering:pixelated;cursor:default;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 #medal .glow{position:absolute;left:62px;top:62px;width:76px;height:76px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 46px 30px at 50% 100%,rgba(255,150,60,.5),rgba(255,120,40,.14) 60%,transparent 100%);animation:glow3 9s infinite ease-in-out}
+#crest .emheat{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:2;mix-blend-mode:screen;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(255,138,48,.42),rgba(255,120,40,.14) 48%,transparent 74%);animation:glow3 19s infinite ease-in-out;transition:width .6s,opacity .6s}
+#crest .emheat.wave{background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(255,196,92,.62),rgba(255,150,50,.2) 50%,transparent 76%);transition:none}
 #medal .lv{position:absolute;left:0;width:200px;top:66px;text-align:center;font:700 32px/1 Cinzel,serif;color:#ffe9b8;text-shadow:2px 0 0 #050607,-2px 0 0 #050607,0 2px 0 #050607,0 -2px 0 #050607,0 0 12px rgba(255,150,60,.5);pointer-events:none}
 #medal .lv.d3{font-size:25px;top:70px}
 #medal .xp{position:absolute;left:0;width:200px;top:-17px;text-align:center;font:700 12px 'Alegreya Sans',sans-serif;color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000;pointer-events:none}
@@ -654,7 +656,7 @@ function pop(anchor,title,rows,fn,extra){closePop();const d=el('div','popl hk-pa
  $('hud').appendChild(d);const st=$('stage').getBoundingClientRect(),b=anchor.getBoundingClientRect();d.style.left=Math.round(b.left-st.left)+'px';d.style.bottom=Math.round(st.bottom-b.top+8)+'px';POP=d;d.from=anchor}
 function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?18:34,G=nar?2:4,W5=5*44+4*G,BAY=(rows2?44:88+G)+(nar?8:14),SW=W5+(divider==='sword'?20:divider==='seam'?12:nar?8:12)+BAY+(nar?10:16),MG=nar?200:204;
  const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+4)+'px');
- const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');{const em=w.win.querySelector('.ember'),gl=w.win.querySelector('.emglow');if(em&&!DRAWN_C)em.style.bottom='-5px';if(gl&&!DRAWN_C)gl.style.bottom=(parseFloat(gl.style.bottom)-5)+'px';if(em&&!DRAWN_C){CR.em=em;CR.len=Math.ceil((X*2+SW*2+MG-2*HK.A.FC*2)/2);CR.fkey=null}}
+ const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');{const em=w.win.querySelector('.ember'),gl=w.win.querySelector('.emglow');if(em&&!DRAWN_C)em.style.bottom='-5px';if(gl&&!DRAWN_C)gl.style.bottom=(parseFloat(gl.style.bottom)-5)+'px';if(em&&!DRAWN_C){CR.em=em;CR.len=Math.ceil((X*2+SW*2+MG-2*HK.A.FC*2)/2);CR.fkey=null;const hg=el('div','emheat');hg.style.bottom=gl?gl.style.bottom:'0';hg.style.height=gl?gl.style.height||'70px':'70px';w.win.appendChild(hg);CR.hg=hg}}
  const sups=kinds=>{const d=el('div','bay'+(rows2?' v':''));kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
  const pb=(label,tip,open)=>{const b=HK.btn(label,{});b.classList.add('popb');b.title=tip;b.onclick=()=>{if(POP&&POP.from===b){closePop();return}open(b)};return b};
  const again=()=>{closePop();crest();live(true)};
@@ -842,7 +844,8 @@ function live(force){sizeStats();if(AN&&anView==='party'&&(anTab==='session'||an
   if(su.cdl>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*su.cdl/su.cd)+'px';r.cdn.textContent=Math.ceil(su.cdl)}else r.cd.style.display=r.cdn.style.display='none'}}
 /* the bar's coals answer the hearth: a trail of coals under the bar lights from the medallion outward as the Level nears; the level-up sends one wave of golden fire to both ends */
 function barFire(){if(!CR||!CR.em)return;const h=CR.h,heat=Math.min(1,Math.round(h.xp/100*25)/25);let wave=null;if(ERUPT>0){const w=(1.4-ERUPT-.1)/.95;if(w>=0&&w<=1.3)wave=Math.round(w*24)/24}
- const key=heat+'|'+(wave==null?'':wave);if(key===CR.fkey)return;CR.fkey=key;CR.em.style.backgroundImage=`url(${HK.settle(HK.A.fr,HK.A.FC,CR.len,heat,wave)})`}
+ const key=heat+'|'+(wave==null?'':wave);if(key===CR.fkey)return;CR.fkey=key;CR.em.style.backgroundImage=`url(${HK.settle(HK.A.fr,HK.A.FC,CR.len,heat,wave)})`;
+ if(CR.hg){const W=CR.len*2;CR.hg.style.width=Math.round(Math.max(60,heat*W*.92))+'px';CR.hg.style.opacity=wave!=null?'1':String(.35+.65*heat);CR.hg.classList.toggle('wave',wave!=null)}}
 function gainXp(x,n){x.xp+=n;if(x.xp>=100){x.xp-=100;x.lv++;levelUp(x)}}
 function levelUp(x){if(CR&&CR.h===x){ERUPT=1.4;CR.lv.textContent=x.lv;CR.lv.classList.toggle('d3',x.lv>99);live(true)}const [px,py]=at(x);num('lv'+x.k,px,py-70,'Level '+x.lv,'name',x===cur())}
 function flashSlot(h,ai){if(!CR||CR.h!==h)return;const r=CR.slots.find(s=>s.ai===ai);if(r){r.s.classList.add('fire');setTimeout(()=>r.s.classList.remove('fire'),260)}

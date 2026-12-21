@@ -944,7 +944,7 @@ async function runTests(M) {
     eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
     /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
     const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
-    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'The Shop sells it for ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp.', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
+    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
     const two = goals({ ...day2, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
@@ -1044,7 +1044,7 @@ async function runTests(M) {
     eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
-    eq(hg && [hg.title, hg.words.startsWith('Buy it in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    eq(hg && [hg.title, hg.words.startsWith('Sold in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
     const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
     eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
@@ -1053,7 +1053,7 @@ async function runTests(M) {
     ok(after && (after.kind === 'gear' || after.kind === 'weapon'), 'the House owned: power leads the card again, ' + JSON.stringify(after && after.title));
     const sg = goals(owned);
     const hall = sg.find((g) => g.kind === 'hall');
-    eq(hall && hall.title, 'Gold covers: Hall work (' + workGold.toLocaleString('en-US') + ' gp)', 'the Shop names the next work the purse covers: ' + JSON.stringify(sg.map((g) => g.title)));
+    eq(hall && hall.title, 'Affordable: Hall work (' + workGold.toLocaleString('en-US') + ' gp)', 'the Shop names the next work the purse covers: ' + JSON.stringify(sg.map((g) => g.title)));
     ok(sg.length <= 3 && sg[0].kind !== 'hall', 'at most three rows, the buy first');
     eq(goals({ ...owned, purse: workGold - 1 }).filter((g) => g.kind === 'hall'), [], 'a work the purse does not cover: no hall row');
     eq(goals({ ...owned, works: null }).filter((g) => g.kind === 'hall'), [], 'no hall_works section: no hall row');

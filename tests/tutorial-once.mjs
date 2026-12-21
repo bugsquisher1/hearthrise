@@ -46,7 +46,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The verbs a Next press opens on (TO-5). A new card whose title is not an action gets its words in src/data/hunt-tutorial.js NEXT_ACTION;
    a new verb is added here, never a past tense or a state ("found", "done", "low", "ready") */
 const NEXT_VERBS = new Set(['Add', 'Burn', 'Try', 'Take', 'Enter', 'Load', 'Collect', 'Spend', 'Buy', 'Get', 'Cook', 'Brew', 'Hunt', 'Equip', 'Deposit', 'Feed', 'Plant',
-  'Pick', 'Eat', 'Move', 'Kill', 'Cash', 'Bless', 'Sell', 'Finish', 'Keep', 'Harvest', 'Drink', 'Build', 'Make', 'Continue']);
+  'Pick', 'Eat', 'Move', 'Kill', 'Cash', 'Bless', 'Sell', 'Finish', 'Keep', 'Harvest', 'Drink', 'Build', 'Make', 'Continue', 'Choose', 'Set', 'Return', 'Recruit', 'Save']);
 
 export async function rules(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
@@ -83,7 +83,7 @@ export async function rules(base) {
     const reader = { read: () => null, record: { residue: { coach: { read: [] } } } };
     const said = (keyless) => (/<span class="hs-coach-text">([^<]*)</.exec(L.coachHtml(reader, rats, false, false, keyless)) || [])[1];
     if (!/\(Q\)/.test(said(false) || '')) fails.push('TO-6 CONTROL: a desktop\'s card names no key: ' + said(false));
-    if (/\(Q\)/.test(said(true) || '(Q)') || !/tally and press Take on/.test(said(true))) fails.push('TO-6 a touch screen\'s card reads ' + JSON.stringify(said(true)));
+    if (/\(Q\)/.test(said(true) || '(Q)') || !/Tally and press Take on/.test(said(true))) fails.push('TO-6 a touch screen\'s card reads ' + JSON.stringify(said(true)));
     const goal = L.coachHtml(reader, { id: 'g', title: 'What next', text: 'x', also: ['Plant a seed on the Farm (J)', 'Level 5 (common)'] }, false, false, true);
     if (/\(J\)/.test(goal) || !/Level 5 \(common\)/.test(goal)) fails.push('TO-6 the goals under More keep a key, or lost words that are none: ' + goal.slice(-160));
     /* ...nor a mouse's press (QA pass 10: "Right-click Liss's tab" on a phone, where it is a hold): the card, the goals under More and the chat's refusal */
@@ -100,7 +100,7 @@ export async function rules(base) {
     if (/\bcoachHtml\(/.test(readFileSync(join(base, 'src/shell/shell.js'), 'utf8'))) fails.push('TO-6 shell.js draws a card that never asks whether the screen has keys');
   }
   const gear = T.HUNT_TUTORIAL.find((r) => r.id === 'equip_upgrades');
-  if (!gear || L.nextPressWords(gear) !== 'Next: Equip upgrades') fails.push('TO-5 the better-gear card\'s Next press reads ' + JSON.stringify(gear && L.nextPressWords(gear)));
+  if (!gear || L.nextPressWords(gear) !== 'Next: Equip Upgrades') fails.push('TO-5 the better-gear card\'s Next press reads ' + JSON.stringify(gear && L.nextPressWords(gear)));
   if (L.nextPressWords(null) !== '') fails.push('TO-5 no step still says ' + JSON.stringify(L.nextPressWords(null)));
   const coach = new AccountCoach(null);
   const a = hero(0, coach), b = hero(1, coach);
@@ -144,7 +144,7 @@ export async function rules(base) {
       setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
     cs.accountCoach = new AccountCoach(null);
     const c8 = ctx(cs, 0), goal0 = L.heldCard(c8);
-    if (!goal0 || goal0.title !== 'What next') fails.push('TO-8 CONTROL: a Level 30 hero in town is shown ' + JSON.stringify(goal0 && goal0.id) + ', not What next');
+    if (!goal0 || goal0.title !== 'Next Steps') fails.push('TO-8 CONTROL: a Level 30 hero in town is shown ' + JSON.stringify(goal0 && goal0.id) + ', not What next');
     else {
       L.actCoach(c8, {}, 'coach-got', { type: 'click', target: null });
       const hid = L.heldCard(ctx(cs, 1000));
@@ -153,7 +153,7 @@ export async function rules(base) {
       if (hid || moved) fails.push('TO-8 Got it on What next: the line ' + (hid ? 'stays (' + hid.id + ')' : 'comes back when its goal moves (' + moved.id + ')'));
       cs.record = { data: Object.assign(cs.record.data, { hunt: { session_id: 'to8-visit-2', hunt_id: 'mill_cellar', ended: true } }), residue: cs.record.residue };
       const next = L.heldCard(ctx(cs, 3000));
-      if (!next || next.title !== 'What next') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
+      if (!next || next.title !== 'Next Steps') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
     }
   }
   /* TO-9 (QA pass 16 B: "Hunt together" on a recruit's tab gathered the three recruits and left the first hero, out hunting, alone): the card
@@ -305,7 +305,7 @@ export async function rules(base) {
     for (const id of run) read.add(id);   // (the run is over minutes before the count is: 4 against 5 to 9, measured)
     const doneF = at(400, { tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] } });
     const owes = T.cardFor(T.currentCard(doneF), doneF);
-    if (!owes || owes.id !== 'tamsin_owes' || !/^Keep hunting\. This hunt ends by itself at Level 5, and Tamsin pays you in town\.$/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
+    if (!owes || owes.id !== 'tamsin_owes' || !/^Keep hunting until Level 5\. Tamsin pays in town\.$/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
       fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
     /* home at Level 5: the recruits card explains itself in town, once the junk is sold */
     const town = { charLevel: 5, levelXp: 3000, huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
@@ -318,7 +318,7 @@ export async function rules(base) {
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
     /* the bar card names Mend and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
     const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
-    if (!add || add.id !== 'add_skill' || !/Press slot 2, an empty one, and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    if (!add || add.id !== 'add_skill' || !/Press the empty slot 2 and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
     const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'mend', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
     if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Mend on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
     /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): Mend is offered

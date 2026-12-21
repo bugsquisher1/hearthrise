@@ -237,7 +237,7 @@ const hero = (slot, o = {}) => {
 /* RC-11 */
 {
   const k = ALERT_INDEX.tally;
-  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes 18,800 gp for their tallies', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 18,800 gp to 4 heroes.', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
 }
 
 /* RC-12 */
@@ -361,8 +361,8 @@ const hero = (slot, o = {}) => {
   check('RC-16', next.text === 'The next hour of training costs 1,500 gp and you have 1,038 gp. A hunt earns the rest.', 'the next step, and why (' + next.text + ')');
   const go = (cs) => { const b = awayBlockOf(cs, pellow); return b.go + ':' + b.label; };
   check('RC-16', go(yard()) === 'hunts:Pick a hunt', 'the yard wants 1,500 gp and 1,038 are there: a hunt, never Train again (' + go(yard()) + ')');
-  check('RC-16', go(yard({ gold: 1600 })) === 'train:Train again', '1,600 gp pays the next hour whatever the reserve: Train again');
-  check('RC-16', go(yard({ gold: 5000 })) === 'train:Train again' && !shortOfGold(pellow, yard({ gold: 5000 })), 'CONTROL: the gold is there again: Train again (' + go(yard({ gold: 5000 })) + ')');
+  check('RC-16', go(yard({ gold: 1600 })) === 'train:Train Again', '1,600 gp pays the next hour whatever the reserve: Train again');
+  check('RC-16', go(yard({ gold: 5000 })) === 'train:Train Again' && !shortOfGold(pellow, yard({ gold: 5000 })), 'CONTROL: the gold is there again: Train again (' + go(yard({ gold: 5000 })) + ')');
   check('RC-16', freeLineOf([at(0, 'Shoota', 'x'), Object.assign({}, pellow, { slot: 1 })], (a) => (a.slot === 1 ? yard() : null)).facts.name === 'Pellow', 'the press is the free hero\'s, never the first slot\'s running job');
   const jobs = [at(1, 'Shoota', 'x'), at(2, 'McGavin', 'y')];
   check('RC-16', freeLineOf(jobs, () => null) === null && nextOf(jobs, () => null).text === 'Everyone is busy. Nothing needs you right now.', 'everyone at work: nothing to do, said');

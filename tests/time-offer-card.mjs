@@ -108,9 +108,9 @@ const ARMS = {
     await c.cs.load();
     const html = card.offerCardHtml(c.cs);
     const buttons = buttonsOf(html);
-    if (js(buttons) !== js(['Open Services', 'Not now'])) p.push('the offered card reads ' + html.slice(0, 200));
+    if (js(buttons) !== js(['Open Services', 'Not Now'])) p.push('the offered card reads ' + html.slice(0, 200));
     /* critic 2026-12-13 C1-F26: the purse covers the House (gold alone, the server's home section), so the card names it before the block */
-    if (!/Your purse covers the House\. Gold can also buy extra hunting time every day\./.test(html) || /filling up/.test(html)) p.push('the card pushes the block over the House: ' + html.slice(0, 300));
+    if (!/Enough gold for the House\. Gold also buys extra hunting time each day\./.test(html) || /filling up/.test(html)) p.push('the card pushes the block over the House: ' + html.slice(0, 300));
     if (!coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) p.push('the coach box shows a tip, not the offer: ' + coach.pointerFor(c.ctx).slice(0, 120));
     /* while the offer owns the coach's box no ring marks a tip's control: neither the icon row's (rowRing) nor the shell's (ringCoach) */
     const tip = HUNT_TUTORIAL.find((k) => k.id === 'to_the_cellar');
@@ -190,7 +190,7 @@ const ARMS = {
     c = await client(base, db, Z);
     const html = shown(c);
     const buttons = buttonsOf(html);
-    if (js(buttons) !== js(['Open Services', 'Not now']) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
+    if (js(buttons) !== js(['Open Services', 'Not Now']) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
       p.push('a week on at 3x the card reads ' + html.slice(0, 200));
       return p;
     }

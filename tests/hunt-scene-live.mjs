@@ -2373,7 +2373,7 @@ const MUTANTS = [
   ['steps drawn at their sub-step stamp over one tile time (LV-2)', 'src/hunt-view/live-engine.js', '    timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);\n', '', /^LV-2/],
   ['the live ask gives up after two tries (LV-7)', 'src/session/live-link.js', '    return Math.min(SESSION_CONFIG.huntPollMs, Math.max(back, until));', '    return this._tries > 2 ? null : SESSION_CONFIG.liveAskMs;', /^LV-7/],
   ['a start point with a new setup is ignored when its world agrees (LV-14)', 'src/session/live-link.js', '      const same = this.engine.sameSetup(body.hunt_live);', '      const same = true;', /^LV-14/],
-  ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) this.liveLink.ask();', ' && false) this.liveLink.ask();', /^LV-14/],
+  ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) {\n        this.liveLink.ask();', ' && this._huntOpen()) {\n        false;', /^LV-14/],
   ["a matching start point's seeds are dropped (LV-8)", 'src/session/live-link.js', 'const v = same ? this._judge({ world_swing: i.world_swing, world_hash: i.world_hash, seeds: body.hunt_live.seeds }) : null;', 'const v = same ? this.engine.check({ world_swing: i.world_swing, world_hash: i.world_hash }) : null;', /^LV-8/],
   ['missed swings are played at once (LV-10)', 'src/session/live-link.js', '    if (!this._catching && this.engine.behindMs(now) > this._tl.delayMs()) {', '    if (false) {', /^LV-10/],
   ['the poll waits for the ordinary poll however short the look-ahead (LV-11)', 'src/session/hunt-poll.js', ', liveLink.refillDelayMs() ?? SESSION_CONFIG.huntPollMs);', ', SESSION_CONFIG.huntPollMs);', /^LV-11/],

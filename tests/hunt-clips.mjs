@@ -21,6 +21,11 @@
 //         the blow's own instant, winds up only while the blow is queued, and ends with its frames; a blow a rebase drops
 //         takes its wind-up with it; a status tick and a heal on a friend move nobody, a follow-through swings nobody; a
 //         fall starts at its kill, never before, and lies as its corpse in a facing the fall has.
+//   HC-7  THE KNIGHT STRIKES WITH THE SWORD (Tyler 2026-12-20: "the animation attacks with the shield more than the sword in some angles"):
+//         its south-east and south-west swings are the a1 r1 sword thrusts (the r2 rolls punched out the shield arm and flung the shield),
+//         and it draws no north-west swing (both rolls punched with an empty hand), so a foe there swings through north or west. The
+//         Dawnward draws none either (both rolls dropped the shield and punched with the bare fist). Its east swing is the 12-20 re-roll
+//         (sword raised and thrust at the foe), not brief 40's, which drew the sword back and shoved the shield out.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -204,6 +209,17 @@ async function rules(M) {
     ok('HC-3', pre && pre.anim !== 'death' && fell && fell.anim === 'death' && fell.frame === 0 && dclip.death.dirs[drawn(fell)]
       && lay && lay.anim === 'corpse' && dclip.corpse.dirs[drawn(lay)] && drawn(lay) === drawn(fell),
       'a fall starts at its kill and lies as its corpse in a facing it has: ' + JSON.stringify([pre && pre.anim, fell && [fell.anim, fell.frame, drawn(fell)], lay && [lay.anim, drawn(lay)]]));
+  }
+  { // HC-7: the knight's swing leads with the sword on every facing it draws
+    const { R10C_PICKS } = await import(pathToFileURL(join(ROOT, 'tools/world-art/clip-picks-2026-12-10c.mjs')).href);
+    const pick = (f) => R10C_PICKS.find((r) => r[1] === 'outfit_knight' && r[2] === 'attack' && r[3] === f);
+    const atk = M.manifests.heroes.sprites.outfit_knight.anims.attack.dirs;
+    for (const f of ['se', 'sw']) ok('HC-7', pick(f) && /-r1$/.test(pick(f)[4]) && atk[f], 'the knight\'s ' + f + ' swing must be the r1 sword thrust, got ' + JSON.stringify(pick(f) && pick(f)[4]));
+    ok('HC-7', !pick('nw') && !atk.nw, 'the knight must draw no north-west swing (both rolls punch with an empty hand), got ' + JSON.stringify(pick('nw') && pick('nw')[4]));
+    const { HUNT_CLIPS } = await import(pathToFileURL(join(ROOT, 'tools/world-art/hunt-clips.mjs')).href);
+    const east = HUNT_CLIPS.find((r) => r.id === 'outfit_knight').clips.attack.dirs.e;
+    ok('HC-7', east && /gen-2026-12-20\/knight-east\//.test(east.dir) && atk.e, 'the knight\'s east swing must be the 12-20 sword strike, not brief 40\'s shield shove, got ' + JSON.stringify(east && east.dir));
+    ok('HC-7', !M.manifests.heroes.sprites.outfit_dawnward.anims.attack.dirs.nw, 'the Dawnward must draw no north-west swing (both rolls punch with the bare fist)');
   }
   return fails;
 }

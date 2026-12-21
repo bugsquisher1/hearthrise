@@ -29,9 +29,11 @@ export const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 const SCRATCH = new WeakMap();   // CharacterSession -> { open: index|null, draft, error, pending, msg }
 /* THE HOST (the Hunt prep builder, windows/hunt-prep/builder.js): while it has Configure action open on one of ITS draft's
-   slots, the window reads and writes that draft instead of the server's bar, and nothing is sent: the builder's Save sends
-   the whole setup as ONE intent later. { bar(): the draft's slots (wire, a copy), set(): the setup's settings-shaped view,
-   write(i, slot|null), move(i, j), after() }. The HUD's own press (openSlot) clears it. */
+   slots, the window reads and writes that draft instead of the server's bar. Configure's Save and Empty slot then save the
+   whole setup at once through the host's save() (the builder's own Save, ONE intent), so the player never saves twice
+   (Tyler 2026-12-20: "it's still making me save action bar changes twice"). { bar(): the draft's slots (wire, a copy),
+   set(): the setup's settings-shaped view, write(i, slot|null), move(i, j), after(), save() }. The HUD's own press
+   (openSlot) clears it. */
 const HOST = new WeakMap();      // CharacterSession -> the host
 
 /** A move the worn weapon (`discipline`, the server's hunt_settings) can't use: the engine drops it (conditions.js heroSlots), so it never fires and spends nothing. */
@@ -337,16 +339,18 @@ export function cancelOpen(cs) {
   closeSlot(cs);
 }
 
-/* A host takes the slot as written and the window closes: the builder's Save sends it later, with the whole setup. */
+/* A host takes the slot as written, the window closes, and the host saves its whole setup (ONE intent, the builder's Save):
+   Configure's Save is the only Save the player presses. */
 function writeToHost(cs, slot, onOk) {
   const h = HOST.get(cs), s = draftOf(cs);
   h.write(s.open, slot);
   closeSlot(cs);
   if (onOk) onOk();
   h.after();
+  if (h.save) h.save();
 }
 
-/** Save the open slot's draft into the server's bar (one intent); the slot closes on ok. Into a host's draft: no intent. */
+/** Save the open slot's draft into the server's bar (one intent); the slot closes on ok. Into a host's draft: written there, then the host saves the setup. */
 export function saveOpen(cs, repaint, onOk) {
   const s = draftOf(cs);
   if (s.open === null || !s.draft) return;
@@ -357,7 +361,7 @@ export function saveOpen(cs, repaint, onOk) {
   sendBar(cs, bar, repaint, () => { closeSlot(cs); if (onOk) onOk(); });
 }
 
-/** Empty the open slot on the server (one intent); the slot closes on ok. In a host's draft: no intent. */
+/** Empty the open slot on the server (one intent); the slot closes on ok. In a host's draft: emptied there, then the host saves the setup. */
 export function emptyOpen(cs, repaint, onOk) {
   const s = draftOf(cs);
   if (s.open === null) return;

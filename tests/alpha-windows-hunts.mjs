@@ -440,6 +440,18 @@ async function prepBuilderRules(base) {
     pick('salted_trout');
     CA.renderConfigureAction.act(ctx, { querySelector: () => null }, 'cfg', { type: 'click', clientX: 0, clientY: 0 }, el({ 'data-x': 'cancel' }));
     if (JSON.stringify(sc2.draft.slots[3]) !== was) fails.push('AW-87 Cancel left slot 4 as ' + JSON.stringify(sc2.draft.slots[3]));
+    /* ONE SAVE (Tyler 2026-12-20: "it's still making me save action bar changes twice"): a slot opened from Hunt prep's grid, a pick, and
+       Configure's own Save sends the setup at once, ONE hr_action_set_options with the pick in slot 4, with no second Save in Hunt prep */
+    const sc3 = scratch();
+    sc3.draft = D.draftFrom(set); sc3.base = D.draftKey(sc3.draft); sc3.draftFor = 0; sc3.view = set; sc3.picked = 0;
+    const gctx = Object.assign({}, ctx, { account: {}, show: () => {}, now: () => 0 });
+    B.actBuilder(gctx, { querySelector: () => null }, sc3, noop, 'b-slot', { type: 'click' }, el({ 'data-slot': '3' }));
+    pick('salted_trout');
+    calls.length = 0;
+    CA.renderConfigureAction.act(gctx, { querySelector: () => null }, 'cfg', { type: 'click', clientX: 0, clientY: 0 }, el({ 'data-x': 'save' }));
+    await settle();
+    const one = sent('hr_action_set_options');
+    if (one.length !== 1 || !one[0][2].slots[3] || one[0][2].slots[3].action.id !== 'salted_trout') fails.push('AW-87 Configure\'s Save from Hunt prep sent ' + JSON.stringify(one.map((c) => c[2].slots[3])) + ' (the change waits for a second Save)');
   }
   /* AW-87 ONE BAR TRUTH (the full-game audit's A26, 2026-11-18: Save left "Not saved: Preset 1" over the bar the hunt reads): a hero in town
      whose bar in use has no setup row saves the bar, then keeps it as that setup under its own name; mid-hunt, past the hero's count, or with
@@ -1225,6 +1237,8 @@ const MUTANTS = [
   ['when the hunt ends: the control is drawn with no section', 'src/shell/windows/hunt-after-pane.js', "  prop(sec, 'hidden', !c);\n", "  prop(sec, 'hidden', false);\n"],
   ['when the hunt ends: a hero with no job is offered one', 'src/shell/hunt-after.js', '      if (!doing) continue;\n', ''],
   ['prep builder: a hosted pick waits for Configure\'s own Save (139 audit B1)', 'src/shell/windows/configure-action.js', '    keepInHost(cs);\n    repaint();\n    return;\n  }', '    repaint();\n    return;\n  }'],
+  ['prep builder: Configure\'s Save from Hunt prep waits for a second Save', 'src/shell/bar-draft.js', '  if (h.save) h.save();\n', ''],
+  ['prep builder: the grid never hands Configure the setup\'s Save', 'src/shell/windows/hunt-prep/grid.js', '    save,\n  };', '  };'],
   ['prep builder: Cancel keeps the hosted pick', 'src/shell/bar-draft.js', '  if (h && s.open !== null) { h.write(s.open, s.was ? JSON.parse(JSON.stringify(s.was)) : null); h.after(); }\n', ''],
   ['prep builder: a refused save still puts the setup on', 'src/shell/windows/hunt-prep/builder.js', '    if (!r.ok) return r;\n', ''],
   ['prep builder: Save leaves the bar in use unsaved as a setup (audit A26)', 'src/shell/windows/hunt-prep/builder.js', '    if (keep) { const k = await cs.savePreset(preset, keep.name);', '    if (false) { const k = await cs.savePreset(preset, keep.name);'],

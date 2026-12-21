@@ -432,6 +432,8 @@ export class AccountSession {
       setTimer: this._timers.setTimer, clearTimer: this._timers.clearTimer, now: this._timers.now, viewed: this.viewed === null || this.viewed === slot });
     /* The storage is the ACCOUNT's (2026-11-27-account-depot.sql): a move on one character re-reads the others. */
     cs.onShared = (kind, from) => this._sharedChanged(kind, from);
+    /* A setup changed mid-hunt reaches the hero ON SCREEN at once when that is a party-mate (character-session.js askLive). */
+    cs.onSetup = (from) => { for (const [s, o] of this._chars) if (s !== from) o.askLive(); };
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
     cs.subscribe((s) => this._notePurse(s));

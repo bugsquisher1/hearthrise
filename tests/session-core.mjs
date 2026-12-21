@@ -39,6 +39,8 @@
 //          character fed by frames sends no hello while the frames come
 //          (never an ask for a start point: no frame carries one, and none counts against it)
 //   BACK-1 a hero switched to, or a page shown again, whose one settle brought nothing asks again within a second
+//   SETUP-PEER a setup saved mid-hunt on a hero not on screen makes the hero on screen ask for a start point at once (its party-mate's
+//          new Target reaches the prediction within the live ask, not a poll later; Tyler 12-20)
 //   HUNT-4 the push is the feed: an unviewed hunter fed a frame every 10 s makes no call; a lost channel brings
 //          the re-read at once (not a whole deferral later), a flapping one asks once, a quiet one keeps its minute
 //   ASK-1  one character sustains at most 6 engine asks a minute (the accrue budget is the ACCOUNT's 30): a
@@ -1847,6 +1849,33 @@ async function rules(M) {
     if (due.length !== 2) return 'a later nudge armed nothing';
     hub.send(topic, { t: 'state', frame: 6, env: env(6, said(4)) });
     return acc.character(1).record.version === 6 || 'a real frame no longer reaches the session (version ' + acc.character(1).record.version + ')';
+  });
+  /* SETUP-PEER (Tyler 12-20: "switched my tank to Highest HP % and it doesn't seem to be doing that"). A setup saved mid-hunt on a
+     hero NOT on screen reaches the hero that is at once: its running prediction asks for a start point (which carries the mate's
+     new setup) within the live ask, not at the next poll's commit 16 s later. */
+  await t('SETUP-PEER', async () => {
+    const open = (v) => env(v, Object.assign(said(4), { hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended: false } }));
+    const srv = fakeServer({ 0: open(5), 1: open(5) });
+    const read = srv.rpc;
+    srv.rpc = async (name, args) => (name === 'hr_action_set_options'
+      ? (srv.calls.push([name, args]), { ok: true, status: 200, body: { ok: true }, closed: false }) : read(name, args));
+    const tm = { setTimer: () => 1, clearTimer: () => {} };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: fakeHub().channel, timers: tm });
+    for (const s of [0, 1]) await acc.open(s);
+    acc.view(0);
+    await new Promise((r) => setImmediate(r));
+    const on = acc.character(0), mate = acc.character(1);
+    if (!on || !mate) return 'CONTROL: the two heroes did not open';
+    /* hero 0's prediction runs, its start point in hand: nothing wanted */
+    on.liveLink.engine.running = () => true; on.liveLink.want = false;
+    const arms = [];
+    const arm = on._poll.arm.bind(on._poll);
+    on._poll.arm = (ms) => { arms.push(ms); arm(ms); };
+    const r = await mate.setHuntOptions(0, { target_mode: 'highest_pct' });
+    if (!r || r.ok !== true) return 'CONTROL: the mate\'s save was refused: ' + JSON.stringify(r);
+    if (on.liveLink.want !== true) return 'the hero on screen did not ask for a start point after its party-mate\'s setup changed';
+    const soonest = Math.min(...arms);
+    return soonest < CFG.SESSION_CONFIG.huntPollMs || 'the start point is asked ' + soonest + ' ms on (the ordinary poll), not at once';
   });
   /* ONE PARTY, EVERY OWN HERO IN IT (QA pass 10 F6: hero 1 pressed Join and the viewed hero 0's party list lacked it for over a minute). */
   await t('PEERS-1', async () => {
@@ -3803,6 +3832,8 @@ const MUTANTS = [
     "if (!(restated && this._take(restated, 'load'))) await afterRefusal(this, ans);", 'await afterRefusal(this, ans);'],
   ['every refusal re-reads', 'src/session/read-gate.js', '    if (wait <= 0) return this._resyncNow();', '    return this._resyncNow();'],
   ['every read is sent on its own', 'src/session/read-gate.js', '    if (!this._out) return this._send();', '    return this._send();'],
+  ['a setup saved mid-hunt never tells the hero on screen', 'src/session/character-session.js', "        if (typeof this.onSetup === 'function') this.onSetup(this.slot);\n", ''],
+  ['the hero on screen asks for its start point only at the next poll', 'src/session/character-session.js', '    if (this.liveLink.want) this._armHuntPoll(false);\n', ''],
   ['a farm action never tells the account', 'src/session/farm-intents.js', "    if (typeof cs.onShared === 'function') cs.onShared('farm', cs.slot);\n", ''],
   ['the account ignores a farm change', 'src/session/account-session.js', "const SHARED_KINDS = new Set(['farm']);", "const SHARED_KINDS = new Set([]);"],
   ['an idle settle replaces the character','src/session/character-session.js', "if (ans.ok && ans.body && ans.body.accrued !== true) return this.load();", ""],

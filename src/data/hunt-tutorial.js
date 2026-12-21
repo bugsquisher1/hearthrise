@@ -354,7 +354,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
   step('first_kill', 'Automatic Combat',
-    'Combat is automatic and continues with the game closed.',
+    'Combat is automatic, even with the game closed.',
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* THE CELLAR'S LESSONS, in order (CELLAR_LESSONS): the HP bar and food, mana and drinks, the bar's order, a slot's rule
      (hands-on: the slot is ringed and its words follow into Configure action), why a slot waits, the loot, and when and why the Cellar ends. */

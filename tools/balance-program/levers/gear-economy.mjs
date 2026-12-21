@@ -697,11 +697,11 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a piece is claimed or bought in town, never by a cell'),
     ev: 'STATED (25-factions.md section 2.4 starting values)' }),
   L('econ.reset-price', 'economy', 'global', 'Talent reset price', {
-    at: [at('src/data/talent-reset.js', '  hoursPm: 500,'), at('src/data/talent-reset.js', '  growthNum: 2,'), at('src/data/talent-reset.js', '  perDay: 16,')],
-    def: 'a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a new hero\'s first and Premium\'s first of the day are free and not counted; perDay is a blast radius',
-    range: '04 section 11: resetHours 0.5 (band 0.25 to 1), resetGrowth 2 (band 1.5 to 3). SQL twin hr_talent_reset_price (1063, generated); the verb hr_talent_reset is DARK until Talents exist',
-    touches: 'a gold sink that grows with Level, once Talents exist', out: [], f: [],
-    tests: [['tests/level-costs.mjs', 'first free, then the wage price x2, Premium\'s daily free, the verb dark']], testReads: ['TALENT_RESET', 'resetPrice'],
+    at: [at('src/data/talent-reset.js', '  hoursPm: 500,'), at('src/data/talent-reset.js', '  growthNum: 2,'), at('src/data/talent-reset.js', '  perDay: 16,'), at('src/data/talent-reset.js', '  freeUntilLevel: 40,')],
+    def: 'every reset under Level freeUntilLevel is free, any number of times, and none is counted; from it a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a hero\'s first ever and Premium\'s first of the day are free and not counted; perDay is a blast radius',
+    range: '04 section 11: resetHours 0.5 (band 0.25 to 1), resetGrowth 2 (band 1.5 to 3). freeUntilLevel 40 is Tyler\'s rule (2026-12-21: "Free until level 40"). SQL twin hr_talent_reset_price (1472, generated), the quote hr_talent_reset_quote (1473)',
+    touches: 'a gold sink that grows with Level, from Level 40', out: [], f: [],
+    tests: [['tests/level-costs.mjs', 'free under Level 40 again and again, then first free, the wage price x2, Premium\'s daily free']], testReads: ['TALENT_RESET', 'resetPrice'],
     perturb: NP('outside-hunt', 'a reset is bought in town, never by a cell'),
     ev: 'STATED (04-math-strategy.md section 11 starting values)' }),
   L('econ.town-sinks', 'economy', 'content', 'Town sinks (powder, rounds, criers, setup slots, colors, the House dummy)', {

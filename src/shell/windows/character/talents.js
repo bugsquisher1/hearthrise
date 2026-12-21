@@ -22,6 +22,7 @@ import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
+import { TALENT_RESET } from '../../../data/talent-reset.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
 import { optionsOf, suggestedPick } from '../../../core/talents.js';
 import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
@@ -201,7 +202,8 @@ function patchGuide(root, sc, v) {
   sc.tlCard = card;
   if (!card) return;
   text(box.querySelector('small'), t('talents.guide_n', { n: g.at + 1, of: list.length }));
-  text(box.querySelector('p'), t('talents.guide_' + card[0]));
+  /* the free reset's Level is the data row's (src/data/talent-reset.js), the same number the server's quote reads (hr_level_costs) */
+  text(box.querySelector('p'), t('talents.guide_' + card[0], { level: TALENT_RESET.freeUntilLevel }));
   text(box.querySelector('[data-hs-act="tl-guide-end"]'), t('talents.guide_skip'));
   prop(box.querySelector('[data-hs-act="tl-guide-end"]'), 'hidden', g.at === list.length - 1);
   text(box.querySelector('[data-hs-act="tl-guide-next"]'), t(g.at === list.length - 1 ? 'talents.guide_done' : 'talents.guide_next'));

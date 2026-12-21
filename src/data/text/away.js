@@ -197,6 +197,7 @@ export const AWAY_TEXT = Object.freeze({
   /* {fee} the yard's fee for an hour at this hero's skill, {hours} its longest stay; both the server's. Each hour is billed whole at its
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
   train_cost: 'Costs {fee} gp an hour, for up to {hours} hours. If you run out of gold, your hero waits in town.',
+  train_cost_open: 'Costs {fee} gp an hour until you stop it. If you run out of gold, your hero waits in town.',
   train_level: 'The yard opens at Level {level}.',
   train_party: 'Leave the party to train.',
   after_hunting: 'You can change this when the hunt ends.',

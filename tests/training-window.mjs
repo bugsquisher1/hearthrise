@@ -201,6 +201,13 @@ async function checks() {
       const home = runLeftOf({ ...tr, run: { ...tr.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
       if (poor.ms !== H / 2 || !poor.gold) fails.push('TR-11 an empty purse half an hour from its paid end reads ' + JSON.stringify(poor));
       if (rich.ms !== 9.5 * H || rich.gold || home.ms !== 9.5 * H || home.gold) fails.push('TR-11 a deep purse or the home dummy reads ' + JSON.stringify({ rich, home }));
+      /* NO LONGEST SESSION (max_hours null, Tyler 2026-12-21): the yard ends when the gold does, however far past 12 hours; a purse that pays
+         past the week's look, and the house dummy, never end by themselves */
+      const open = { ...tr, maxHours: null };
+      const far = runLeftOf(open, { xp, purse: 40000, paidHours: 3 }, 2.5 * H);
+      const deep = runLeftOf(open, { xp, purse: 1e12 }, 2.5 * H), house = runLeftOf({ ...open, run: { ...open.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
+      if (!far || !far.gold || !(far.ms > 9.5 * H)) fails.push('TR-11 an open yard session stops at the old 12 hours: ' + JSON.stringify(far));
+      if (deep !== null || house !== null) fails.push('TR-11 an open session with a deep purse or on the house dummy reads an end: ' + JSON.stringify({ deep, house }));
     }
     /* TR-1 */
     {

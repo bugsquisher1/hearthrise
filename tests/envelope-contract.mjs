@@ -205,9 +205,10 @@ function contract(R, cs, body, tl) {
   const wd = R.TJ.workDayOf(cs);
   need('work_day', !!wd && isNum(wd.capMs) && wd.capMs > 0 && isNum(wd.leftMs) && wd.leftMs <= wd.capMs,
     'workDayOf yields ' + JSON.stringify(wd) + ' from ' + JSON.stringify(body.work_day).slice(0, 200));
-  // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run
+  // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run;
+  // no longest session (1470: max_hours null, Tyler 2026-12-21)
   const tr = R.TR.trainingOf(cs);
-  need('training', !!tr && tr.skills.length === 4 && tr.maxHours > 0 && tr.run === null && tr.quotes.length === 4
+  need('training', !!tr && tr.skills.length === 4 && tr.maxHours === null && tr.run === null && tr.quotes.length === 4
     && tr.quotes.every((q) => Number.isInteger(q.feeH) && q.feeH > 0 && Number.isInteger(q.level))
     && !!tr.dummy && tr.dummy.ladder.length === 4 && Number.isInteger(tr.dummy.nextPrice) && tr.dummy.nextPrice > 0,
     'trainingOf yields ' + JSON.stringify(tr) + ' from ' + JSON.stringify(body.training).slice(0, 200));

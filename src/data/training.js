@@ -23,7 +23,9 @@
 // THE MONEY (2027-04-16-combat-training.sql). The yard charges at the START of each hour, from the account purse, on the server
 // clock: hr_training_start pays the first hour (re-quoted, `quote_changed` if the price the player saw moved), and the settle that
 // lands on each later hour's first instant pays that hour or ends the session `gold_out` there, nothing owed. An hour's fee is
-// feeBase + feePerLevel x the trained skill's level at that instant. A session ends `hours` after maxHours. The house dummy charges
+// feeBase + feePerLevel x the trained skill's level at that instant. A session has no longest length (Tyler 2026-12-21: "I don't want there
+// to be a limit on how long a person can train"): the yard runs until the purse is short or the player stops it, the house dummy until the
+// player stops it. The house dummy charges
 // nothing per hour: its price is a one-time unlock per skill on src/data/gold-sinks.js `house_dummy` (the account's ladder), it
 // needs the account's home at `houseTier` or better, and one hero of the account trains on it at a time.
 //
@@ -66,8 +68,10 @@ export const TRAINING_RULES = Object.freeze({
   feeHoursPm: FEE_HOURS_PM,
   feeBase: wageListPrice(FEE_HOURS_PM.base, 1),
   feePerLevel: wageListPrice(FEE_HOURS_PM.perLevel, 1),
-  /* The longest one session runs; it ends `hours` there. */
-  maxHours: 12,
+  /* The longest one session runs: none (Tyler 2026-12-21, "I don't want there to be a limit on how long a person can train"). The server's
+     hr_training_rules.max_hours is null; the yard buys its next hour at each hour's first instant for as long as the purse pays, and the
+     house dummy (paid once) opens with no hours limit at all. */
+  maxHours: null,
   hourMs: 3600000,
   /* The house dummy wants the account's home at this property tier or better (src/data/homestead-tiers.js PROPERTY_TIERS id). */
   houseTier: 'homestead',

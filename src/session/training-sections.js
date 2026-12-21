@@ -163,20 +163,27 @@ export function yardHoursCovered(skill, xp, xpH, purse, max) {
   return hours;
 }
 
+/* How far ahead the gold count looks when a session has no longest run (display only): past it, the run is "until you stop it". */
+export const YARD_LOOK_HOURS = 168;
+
 /**
  * When the run ends by itself: { ms, gold }, `ms` the time left on the server's clock and `gold` true when the purse runs out before the
- * longest session does. `paidHours` the hours the session has paid (its hours_limit), or null: the hour it stands in. Null without a run. Pure.
+ * longest session does. `paidHours` the hours the session has paid (its hours_limit), or null: the hour it stands in. Null without a run.
+ * NO LONGEST SESSION (tr.maxHours null, Tyler 2026-12-21): the yard ends only when the gold does, so it is the gold's time, or null when
+ * the purse pays past YARD_LOOK_HOURS; the house dummy never ends by itself (null). Pure.
  */
 export function runLeftOf(tr, { xp, purse, paidHours = null }, serverNowMs) {
   const run = tr && tr.run;
-  if (!run || !tr.maxHours || !Number.isFinite(serverNowMs)) return null;
-  const HOUR = TRAINING_RULES.hourMs, gone = Math.max(0, serverNowMs - run.since), most = Math.max(0, tr.maxHours * HOUR - gone);
+  if (!run || !Number.isFinite(serverNowMs)) return null;
+  const open = !tr.maxHours, last = open ? YARD_LOOK_HOURS : tr.maxHours;
+  const HOUR = TRAINING_RULES.hourMs, gone = Math.max(0, serverNowMs - run.since), most = Math.max(0, last * HOUR - gone);
   const q = quoteFor(tr, run.skill);
-  if (run.where !== 'yard' || !q || q.xpH === null || !Number.isSafeInteger(xp) || !Number.isSafeInteger(purse)) return { ms: most, gold: false };
-  const paid = Math.min(tr.maxHours, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
+  if (run.where !== 'yard' || !q || q.xpH === null || !Number.isSafeInteger(xp) || !Number.isSafeInteger(purse)) return open ? null : { ms: most, gold: false };
+  const paid = Math.min(last, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
   const rest = Math.max(0, paid * HOUR - gone);
-  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse, tr.maxHours - paid);
-  return paid + more < tr.maxHours ? { ms: rest + more * HOUR, gold: true } : { ms: most, gold: false };
+  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse, last - paid);
+  if (paid + more < last) return { ms: rest + more * HOUR, gold: true };
+  return open ? null : { ms: most, gold: false };
 }
 
 /** How long the run has gone (ms) at `serverNowMs`; display only, never under 0. */

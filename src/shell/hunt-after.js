@@ -44,7 +44,9 @@ const underYard = (tr) => !!tr.rate && tr.rate.minLevel !== null && tr.rate.leve
 function trainNote(tr, skill, party) {
   const q = tr.quotes.find((x) => x.skill === skill);
   if (party) return t('away.train_party');
-  if (!q || tr.maxHours === null) return '';
+  if (!q) return '';
+  /* no longest session (Tyler 2026-12-21): it runs until the player stops it or the gold runs out */
+  if (!tr.maxHours) return t('away.train_cost_open', { fee: whole(q.feeH) });
   return t('away.train_cost', { fee: whole(q.feeH), hours: tr.maxHours });
 }
 

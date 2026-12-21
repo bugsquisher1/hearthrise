@@ -289,13 +289,17 @@ async function guard(X) {
 
   /* CT-STOP */
   {
-    const S = X.TR.trainingStopMs, H0 = 1000000, hr = T.TRAINING_RULES.hourMs, max = T.TRAINING_RULES.maxHours;
+    /* NO LAST HOUR (Tyler 2026-12-21, "I don't want there to be a limit on how long a person can train"): the yard cuts at every paid
+       hour however many it has paid, and the house (hours_limit null) is never cut */
+    const S = X.TR.trainingStopMs, H0 = 1000000, hr = T.TRAINING_RULES.hourMs;
+    if (T.TRAINING_RULES.maxHours !== null) bad.push('CT-STOP a longest training session is back: ' + T.TRAINING_RULES.maxHours);
     const cases = [
       ['the yard, hour 1', G.TRAINING_GROUNDS.training_yard_melee, { hunt_from_ms: H0, hours_limit: 1 }, H0, H0 + hr],
       ['the yard, hour 5', G.TRAINING_GROUNDS.training_yard_magic, { hunt_from_ms: H0, hours_limit: 5 }, H0 + 4 * hr, H0 + 5 * hr],
-      ['the yard, its last hour', G.TRAINING_GROUNDS.training_yard_melee, { hunt_from_ms: H0, hours_limit: max }, H0, Infinity],
+      ['the yard, hour 12 (once its last)', G.TRAINING_GROUNDS.training_yard_melee, { hunt_from_ms: H0, hours_limit: 12 }, H0 + 11 * hr, H0 + 12 * hr],
+      ['the yard, hour 30', G.TRAINING_GROUNDS.training_yard_ranged, { hunt_from_ms: H0, hours_limit: 30 }, H0 + 29 * hr, H0 + 30 * hr],
       ['a stop the window stands on', G.TRAINING_GROUNDS.training_yard_melee, { hunt_from_ms: H0, hours_limit: 1 }, H0 + hr, Infinity],
-      ['the house', G.TRAINING_GROUNDS.training_house_melee, { hunt_from_ms: H0, hours_limit: max }, H0, Infinity],
+      ['the house', G.TRAINING_GROUNDS.training_house_melee, { hunt_from_ms: H0, hours_limit: null }, H0, Infinity],
       ['a hunting ground', G.HUNT_GROUNDS.mill_cellar, { hunt_from_ms: H0, hours_limit: 1 }, H0, Infinity],
     ];
     for (const [name, g, s, from, want] of cases) if (S(g, s, from) !== want) bad.push('CT-STOP ' + name + ': ' + S(g, s, from) + ', want ' + want);
@@ -342,7 +346,7 @@ const MUTANTS = [
   { name: 'a pick fills the yard', edits: [['src/core/combat-sim.js', 'const pickOf = (ms) => (train || tw ? 0 : picker(ms));', 'const pickOf = (ms) => (tw ? 0 : picker(ms));']], want: /CT-PICK/ },
   { name: 'the dummy walks', edits: [['src/data/monsters.js', '  if (row && row.dummy === true) return 0;   // a training', '  // a training']], want: /CT-ROW/ },
   { name: 'the Bestiary counts the dummy', edits: [['src/data/bestiary.js', '    if (m.dummy === true) continue;\n', '']], want: /CT-ROW/ },
-  { name: 'the yard stops past its last hour', edits: [['src/core/hunt/training.js', ' || hours >= TRAINING_RULES.maxHours', '']], want: /CT-STOP/ },
+  { name: 'the yard stops at 12 hours again', edits: [['src/core/hunt/training.js', '(last !== null && hours >= last)', 'hours >= 12']], want: /CT-STOP/ },
   { name: 'the yard never stops', edits: [['src/core/hunt/training.js', '  return stop > Math.floor(Number(fromMs)) ? stop : Infinity;', '  return Infinity;']], want: /CT-STOP/ },
   { name: 'coin planted on the dummy', edits: [['src/data/monsters.js', 'hp: 1000, atk: 2, aim: 22, evasion: 21, def: 0, xp: 0, gp: [0, 0], drops: [] },', 'hp: 1000, atk: 2, aim: 22, evasion: 21, def: 0, xp: 0, gp: [1, 5], drops: [] },']], want: /CT-ROW/ },
   { name: 'the fee table moves', edits: [['src/data/training.js', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 7 });']], want: /CT-ROW/ },

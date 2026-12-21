@@ -38,6 +38,8 @@ export const TRAINING = {
   max_hours: 'Najdłuższa sesja: {hours} h',
   covers: 'Złota starczy na {hours} z {max} h, opłata z góry co godzinę',
   covers_all: 'Złota starczy na pełne {max} h, opłata z góry co godzinę',
+  covers_open: 'Złota starczy na {hours} h, opłata z góry co godzinę',
+  covers_week: 'Złota starczy na ponad tydzień, opłata z góry co godzinę',
   press_start: 'Zacznij trening',
   busy_stop: 'Zatrzymywanie…',
   started: 'Trening rozpoczęty',

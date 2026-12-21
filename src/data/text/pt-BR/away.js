@@ -140,6 +140,7 @@ export const AWAY = {
   note_job_left: 'Faz as últimas {n} unidades',
   note_no_job: 'Não há serviço para retomar, então seu herói espera na cidade.',
   train_cost: 'Custa {fee} gp por hora, por até {hours} horas. Se o ouro acabar, seu herói espera na cidade.',
+  train_cost_open: 'Custa {fee} gp por hora até você parar. Se o ouro acabar, seu herói espera na cidade.',
   train_level: 'O pátio abre no Nível {level}.',
   train_party: 'Saia do grupo para treinar.',
   after_hunting: 'Você pode mudar isso quando a caçada terminar.',

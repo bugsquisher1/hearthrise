@@ -451,7 +451,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1450-rat-king-call-low-hunt-sessions-catalogue (lane/rat-king-call-low, 2026-12-21; Tyler 2026-12-20: "lower rat king so people can farm him early"):
    1404 is staged before it and this forward file carries it whole. hr_boss_calls.boss_level for the Rat King's call reads 16 (was 25), the quote's
    "Level N vs your lowest" line with it. No ground, spawn, bound or end reason moves. EDGE: the hr-accrue carrying the same monsters.js right after. */
-export const OUT_NAME = '1450-rat-king-call-low-hunt-sessions-catalogue.generated.sql';
+/* 1470-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h, 2026-12-21; Tyler: "I don't want there to be a limit on how long a
+   person can train"): 1450 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null:
+   no longest training session. No ground, spawn or end reason moves. Then 1471-job-then-train.sql (hunt_sessions.hours_limit past 24 for the
+   yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
+export const OUT_NAME = '1470-train-no-limit-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1148,7 +1152,8 @@ function trainingRows(S, groundRowsOut) {
   const skillRate = (k) => { const pm = PM[k]; if (!(whole(pm) && pm >= 1 && pm <= 1000) || !whole(R.xpPerHour * pm / 1000)) throw new Error(`training: ${k}'s rate ${pm} permille is not 1..1000 of a whole XP an hour`); return R.xpPerHour * pm / 1000; };
   if (!(whole(R.hpFloorPm) && R.hpFloorPm >= 1 && R.hpFloorPm < 1000)) throw new Error(`training: hpFloorPm ${R.hpFloorPm} is not 1..999`);
   if (!(whole(R.feeBase) && R.feeBase >= 0 && whole(R.feePerLevel) && R.feePerLevel >= 0 && R.feeBase + R.feePerLevel > 0)) throw new Error('training: the fee is not whole gold, or is nothing');
-  if (!(whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max)) throw new Error(`training: maxHours ${R.maxHours} is not 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
+  /* NO LONGEST SESSION (Tyler 2026-12-21): null, or a whole number of hours inside a session's hours limit */
+  if (!(R.maxHours === null || (whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max))) throw new Error(`training: maxHours ${R.maxHours} is neither null nor 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
   if (R.hourMs !== 3600000) throw new Error('training: an hour is 3600000 ms');
   const home = T.homes.findIndex((h) => h.id === R.houseTier);
   if (home < 1) throw new Error(`training: houseTier ${R.houseTier} is no property tier past the first`);
@@ -1935,6 +1940,10 @@ alter table public.hr_training_rules
   add column if not exists min_level   int check (min_level between 1 and 200),
   add column if not exists boost_pm    int check (boost_pm between 1001 and 10000),
   add column if not exists buy_per_day int check (buy_per_day between 1 and 100);
+-- NO LONGEST SESSION (Tyler 2026-12-21: "I don't want there to be a limit on how long a person can train"): max_hours null is no limit. The
+-- yard's hr_training_hour buys the next hour while the purse pays (its "hours_limit >= max_hours" is null, so it never stops buying), and
+-- hr_training_start opens the house dummy with hours_limit null, so the engine's hours end never fires there.
+alter table public.hr_training_rules alter column max_hours drop not null;
 create table if not exists public.hr_training_grounds (
   hunt_id     text    primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   place       text    not null check (place in ('yard', 'house')),
@@ -1962,7 +1971,7 @@ create table if not exists public.hr_training_gear (
 comment on table public.hr_training_gear is
   'tools/gen-hunt-sessions.mjs from src/data/training.js TRAINING_GEAR: the training items, their skill, hours, bound flag and gold price (lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_rules is
-  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session, the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
+  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session (null: none, Tyler 2026-12-21), the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_grounds is
   'tools/gen-hunt-sessions.mjs from src/data/training.js and hunt-grounds.js TRAINING_GROUNDS: each training ground''s place, trained skill, hourly fee and skill XP an hour (lane/c-combat-training, lane/d-skill-dials). Names no player; character wipe c_no_player.';
 -- KEYED HALLS (boss-halls.js): which room a Hall Key opens, the boss whose kill ends it, the key it spends and its limit. Read by hr_hunt_admit,
@@ -2093,7 +2102,7 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
+  (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours === null ? 'null' : trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values

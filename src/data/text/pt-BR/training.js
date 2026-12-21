@@ -36,6 +36,8 @@ export const TRAINING = {
   max_hours: 'Sessão máxima: {hours} h',
   covers: 'O ouro paga {hours} de {max} h, por hora adiantada',
   covers_all: 'O ouro paga as {max} h inteiras, por hora adiantada',
+  covers_open: 'O ouro paga {hours} h, por hora adiantada',
+  covers_week: 'O ouro paga mais de uma semana, por hora adiantada',
   press_start: 'Começar o treino',
   busy_stop: 'Parando…',
   started: 'Treino iniciado',

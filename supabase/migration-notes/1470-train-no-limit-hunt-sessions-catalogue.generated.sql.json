@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-13w51h, 2026-12-21; Tyler: \"I don't want there to be a limit on how long a person can train\"): the hunt-sessions catalogue whole, 1450 carried; hr_training_rules.max_hours goes nullable and reads null (was 12): no longest training session. No ground, spawn, bound or end reason moves. After 1450, before 1471-job-then-train.sql (hunt_sessions.hours_limit past 24 for the yard). EDGE-ORDER: before (the hr-accrue with the same src/core/hunt/training.js right after 1471)."
+}

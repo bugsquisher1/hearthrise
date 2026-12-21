@@ -62,6 +62,9 @@ import { bootAnswer } from './_boot-answer.mjs';
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const { BAR_ANSWER_MS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-hud.js')).href);
 const { ACTION_SET_LIMITS } = await import(pathToFileURL(join(ROOT, 'src/data/rule-subjects.js')).href);
+/* the rows' words are the Hunt prep text table's (§11 labels), read here so a moved word is not a red */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
+const IN_USE = t('prep.in_use') + ', ', IN_USE_BAR = t('prep.in_use_bar') + ', ';
 const RPCS = ['hr_hunt_preset_rename', 'hr_hunt_preset_delete', 'hr_action_set_rename'];
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
@@ -152,7 +155,7 @@ async function checks(overrides) {
     if (!(await signIn(page, 'http://127.0.0.1:' + port)) || !(await openPrep(page))) throw new Error('the shell or Hunt prep did not open');
     // PN-7 (the fixture's hero is on set 0)
     const use7 = await page.evaluate((sels) => sels.map((sel) => { const li = document.querySelector(sel); return li && { cur: li.classList.contains('is-current'), small: li.querySelector('small').textContent }; }), [ROW(0), ROW(3)]);
-    if (!use7[0] || !use7[0].cur || !/^In use, /.test(use7[0].small) || use7[1].cur || /In use/.test(use7[1].small)) fails.push('PN-7 the setup in use is not marked: ' + JSON.stringify(use7));
+    if (!use7[0] || !use7[0].cur || !use7[0].small.startsWith(IN_USE) || use7[1].cur || use7[1].small.includes(t('prep.in_use'))) fails.push('PN-7 the setup in use is not marked: ' + JSON.stringify(use7));
     await page.click(ROW(3) + ' small');
     await page.waitForTimeout(120);
     if (await page.isVisible(ROW(0) + ' .hw-del') || !(await page.isVisible(ROW(3) + ' .hw-del'))) fails.push('PN-7 Delete is offered on the setup in use (or not on the picked other)');
@@ -168,7 +171,7 @@ async function checks(overrides) {
     }, [ROW(0), ROW(3), ROW(4)]);
     const [on0, same3, bow4] = off8.rows;
     if (!off8.over || !off8.add || !off8.fresh || !off8.why) fails.push('PN-8 with a hunt open New and Use equipped read ' + JSON.stringify(off8));
-    if (!on0 || !on0.use || !/^In use, /.test(on0.small)) fails.push('PN-8 the setup in use offers Use in a hunt: ' + JSON.stringify(on0));
+    if (!on0 || !on0.use || !on0.small.startsWith(IN_USE)) fails.push('PN-8 the setup in use offers Use in a hunt: ' + JSON.stringify(on0));
     if (!same3 || same3.use || /in town/.test(same3.small)) fails.push('PN-8 a setup of the worn weapon type cannot swap in a hunt: ' + JSON.stringify(same3));
     if (!bow4 || !bow4.use || !/\. This setup needs a bow or a crossbow\. You can only equip it in town\.$/.test(bow4.small)) fails.push('PN-8 a setup of another weapon type reads ' + JSON.stringify(bow4));
     await page.click(ROW(3) + ' .hw-use');
@@ -256,9 +259,9 @@ async function checks(overrides) {
     await reload(page);
     await openPrep(page);
     await page.waitForTimeout(300);
-    /* PN-11 none saved is said as one plain sentence, beside a bar that still names its set (Tyler 2026-12-19) */
+    /* PN-11 none saved is said as its one label, beside a bar that still names its set (§11, Tyler 2026-12-21) */
     const noneLine = await page.evaluate(() => ({ line: document.querySelector('.hw-presets-none.is-on')?.textContent || '', bar: document.querySelector('.hb-set .hs-name-t')?.textContent || '' }));
-    if (!noneLine.bar || noneLine.line !== 'You haven\'t saved a setup yet.') fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
+    if (!noneLine.bar || noneLine.line !== t('prep.setups_none')) fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
     // PN-8 back in town: the hunt has ended; setups 0 and 2 exist, so the next is number 1.
     s.env.hunt.ended = true;
     /* the setup in use after a mid-hunt swap: another setup's gear is still on (the server's wearing false) */
@@ -268,7 +271,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     if (await page.isVisible('[data-hs-win="hunt-prep"] .hw-town-only')) fails.push('PN-8 in town the window still says setups change in town');
     const town8 = await page.evaluate((sel) => document.querySelector(sel + ' small').textContent, ROW(0));
-    if (!/^In use \(bar only\), /.test(town8)) fails.push('PN-8 the setup in use after a bar-only swap reads "' + town8 + '"');
+    if (!town8.startsWith(IN_USE_BAR)) fails.push('PN-8 the setup in use after a bar-only swap reads "' + town8 + '"');
     await page.click('[data-hs-win="hunt-prep"] [data-hs-act="new"]');
     await page.waitForTimeout(120);
     await page.fill('[data-hs-win="hunt-prep"] .hw-preset-name', 'Thicket solo');

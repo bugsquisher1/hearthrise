@@ -122,7 +122,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en bar.target_status_ring_chill': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en bar.effect_heal_hp': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en bar.effect_alone': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
-  'en danger.js TRAITS.behind_the_bar.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en talents.js NODE_INDEX.spring_tide.w1.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en talents.js NODE_INDEX.protective_ward.w2.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en talents.js NODE_INDEX.turning_cut.x2.options.0.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],

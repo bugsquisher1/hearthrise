@@ -272,7 +272,11 @@ function patchEntry(li, h, st) {
 export async function dropForAll(account, cs, peers, task) {
   const r = await dropTask(account, cs, task);
   const holds = (o) => !!o && o !== cs && (tallyOf(o) || { held: [] }).held.some((h) => h.task === task);
-  if (r && r.ok) for (const o of (peers || []).filter(holds)) await dropTask(account, o, task);
+  if (!r || !r.ok) return r;
+  for (const o of (peers || []).filter(holds)) {
+    const more = await dropTask(account, o, task);
+    if (!more || !more.ok) return more;
+  }
   return r;
 }
 

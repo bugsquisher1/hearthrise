@@ -4,16 +4,15 @@
 // Say-why (Tyler 2026-10-25, tests/say-why.mjs) keeps the reason on screen beside
 // every control that is off, but on a phone that line is often off the sheet, and a
 // `title` never shows at all (playtest 2026-10-31: "All five Take buttons were greyed
-// with no reason shown"). On a phone or a touch screen a press on a control that is
+// with no reason shown"). A press on a control that is
 // off shows the reason in a bubble beside it: the control's data-off-why, its title,
-// or the why-line of the block it sits in. Off for a press in flight (no reason): no
+// or the why-line of the block it sits in. With a mouse too (playtest loop 24: Tamsin's
+// grey Take "did nothing", its why-line out of the eye's way, a title never seen). Off for a press in flight (no reason): no
 // bubble. Display only; nothing here sends.
 //
 // A browser may keep every event from a disabled control, so the press is read from
 // the point under the finger, at the document, before anything else sees it.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY } from '../render/mobile-query.js';
-
 const WHY_LINES = '.hw-why, .hb-buy-why, .hw-work-why, .hw-slot-why, .hw-fit-need';
 const OFF = 'button:disabled';
 const CLIMB = 4;
@@ -33,7 +32,6 @@ function offWords(b) {
 /** @param {Document} doc  @returns {{destroy(): void}} */
 export function mountOffWhy(doc) {
   const win = doc.defaultView;
-  const phone = win.matchMedia(MOBILE_QUERY);
   let bubble = null, leave = 0;
 
   function hide() { win.clearTimeout(leave); if (bubble) { bubble.remove(); bubble = null; } }
@@ -56,7 +54,6 @@ export function mountOffWhy(doc) {
     return direct || doc.elementsFromPoint(p.clientX, p.clientY).find((x) => x.matches(OFF)) || null;
   }
   function onPress(e) {
-    if (!phone.matches && !doc.documentElement.classList.contains('is-touch')) return;
     const b = offAt(e);
     const words = b ? offWords(b) : '';
     if (words) show(b, words); else hide();

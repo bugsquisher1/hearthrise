@@ -422,6 +422,11 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await page.waitForTimeout(500);
         if (!(await off(page, W + '.ht-row[data-task="glade_poachers"] .ht-take'))) fails.push('TW-5 Take is on while hunting');
         if (sent(s, 'hr_tally_collect').length) fails.push('TW-5 a done task was handed in mid-hunt');
+        /* TW-5b A MOUSE PRESS ON THE GREY TAKE SAYS WHY (playtest loop 24: it "did nothing", the why-line out of the eye's way) */
+        const box = await page.evaluate((q) => { document.querySelector(q).scrollIntoView({ block: 'center' }); const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, W + '.ht-row[data-task="glade_poachers"] .ht-take');
+        await page.mouse.click(box[0], box[1]);
+        const bubble = await page.evaluate(() => { const e = document.querySelector('.hs-off-why'); return e ? e.textContent : null; });
+        if (bubble !== 'You can take more tasks in town.') fails.push('TW-5b a mouse press on the grey Take says ' + JSON.stringify(bubble));
         const hunting = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]'); const why = w.querySelector('.ht-board-why');
           return { why: why.classList.contains('is-on') ? why.querySelector('span').textContent : '', voice: w.querySelector('.ht-voice').textContent,
             done: w.querySelector('.ht-entry[data-task="cellar_giant_rats"] .ht-get').textContent, where: w.querySelector('.ht-entry[data-task="thicket_gray_wolves"] .ht-where').textContent }; });
@@ -1018,6 +1023,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['TW-5b: a mouse press on a grey button says nothing', 'src/shell/off-why.js', '  function onPress(e) {\n', '  function onPress(e) {\n    if (!e.touches && e.pointerType === \'mouse\') return;\n'],
   ['TW-23: the row under the pointer slides after a Take', 'src/shell/windows/tally.js', '  keepHeld(root, sc);\n', ''],
   ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
   ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],

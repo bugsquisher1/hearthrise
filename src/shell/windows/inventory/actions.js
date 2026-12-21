@@ -487,7 +487,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
-    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; repaint(); }
+    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
     return true;
   }
   return false;

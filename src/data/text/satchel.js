@@ -79,7 +79,7 @@ export const SATCHEL_TEXT = Object.freeze({
   or_more: 'or more',
   loot_plan: 'Loot plan',
   this_hunt_in_the_bag: '×{vcount} this hunt, {inBag} in the bag',
-  dispatch_loot_stores_and_sells_by_plan: 'Dispatch loot stores and sells by plan, in town',
+  dispatch_loot_stores_and_sells_by_plan: 'Dispatch Loot stores and sells by plan, in town',
   loading_loot_plans: 'Loading loot plans…',
   inventory: 'Inventory',
   advanced_view: 'Advanced view',

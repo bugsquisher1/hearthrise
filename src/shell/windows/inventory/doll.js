@@ -274,8 +274,10 @@ export function pieceSlotOf(p) {
   return it && it.slot ? expandItemSlot(it.slot)[0] || null : null;
 }
 
-/** The strip of the account's free Trait pieces under the bag (hidden while the server sends none): a press opens the piece's slot line. */
-export function pieceStripHtml() {
+/** The strip of the account's free Trait pieces under the bag (hidden while the server sends none): a press opens the piece's slot line.
+ *  ?ui=iron (play-test 2026-12-21 P0-2: a strip under the bag took a row of it at 1366): a fold in the foot, Rares, opening over the bag. */
+export function pieceStripHtml(iron = false) {
+  if (iron) return '<details class="hs-more hw-piece-strip" hidden><summary class="hh-tool is-link">' + t('bag.piece_strip') + '</summary><div class="hs-more-in"><span class="hw-piece-icons"></span></div></details>';
   return '<div class="hw-piece-strip" hidden><small>' + t('bag.piece_strip') + '</small><span class="hw-piece-icons"></span></div>';
 }
 

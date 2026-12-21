@@ -792,7 +792,13 @@
 :root[data-ui="iron"] .hw-inv-foot > .hw-pick:has(> .hw-pick-why:not(:empty)) > .hw-pick-ways { display: none; }
 :root[data-ui="iron"] .hw-inv-foot > .hw-inv-under { flex: none; margin: 0; }
 :root[data-ui="iron"] .hw-inv-foot .hw-inv-more { margin: 0; }
-:root[data-ui="iron"] .hw-inv-foot .hw-inv-more > .hs-more-in { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--m-ap)); z-index: 3; margin: 0;
+/* the bag's bulk presses (Select Outgrown Gear, Sell All) beside the spaces, P0-2: a line of them under the bag took a row of it */
+:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-tools { flex: none; margin: 0; flex-wrap: nowrap; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-tools > .hh-tool { min-height: 0; max-height: calc(18 * var(--m-ap)); padding-top: var(--m-ap); padding-bottom: var(--m-ap); line-height: 1.1; white-space: nowrap; }
+/* the Rares fold beside Details (P0-2: the strip under the bag took a row of it): its pieces open over the bag, as Details does */
+:root[data-ui="iron"] .hw-inv-foot > .hw-piece-strip:not([hidden]) { display: block; flex: none; margin: 0; }
+:root[data-ui="iron"] .hw-inv-foot > .hw-piece-strip > .hs-more-in > .hw-piece-icons { gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-inv-foot :is(.hw-inv-more, .hw-piece-strip) > .hs-more-in { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--m-ap)); z-index: 3; margin: 0;
   display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap));
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: var(--m-body); }
 
@@ -873,29 +879,28 @@
 :root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: none; }
 :root[data-ui="iron"] .hw-tip-line.is-row + .hw-tip-line.is-row { margin-top: var(--m-ap); }
 
-:root[data-ui="iron"] .hw-store > .hw-find { flex-wrap: wrap; row-gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-find > .hw-search { flex: 1 1 calc(70 * var(--m-ap)); min-width: 0; }
-:root[data-ui="iron"] .hw-store > .hw-find > .hw-sort { margin-left: auto; }
+/* STORAGE, at every size (gate 08:59: 3 whole rows at 1366; play-test 2026-12-21 P2-18: at 1920 the kinds wrapped and left Other alone on a line):
+   the kinds fold into the picker beside the search, and Sort stands on the bank's head line, so the well keeps its rows */
+:root[data-ui="iron"] .hw-store > .hw-cats { display: none; }
+:root[data-ui="iron"] .hw-store .hw-catpick:not(.is-off) { display: block; flex: none; }
+:root[data-ui="iron"] .hw-store { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(3 * var(--m-ap));
+  grid-template-areas: "find find pick" "cats cats cats" "bankh bankh sort" "bank bank bank" "do do do" "more msg msg"; }
+:root[data-ui="iron"] .hw-store:has(> .hw-store-more[open]) { grid-template-areas: "find find pick" "cats cats cats" "bankh bankh sort" "bank bank bank" "do do do" "more more more" "msg msg msg"; }
+:root[data-ui="iron"] .hw-store > .hw-find { display: contents; }
+:root[data-ui="iron"] .hw-store > .hw-find > .hw-search { grid-area: find; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-store > .hw-find > .hw-catpick { grid-area: pick; align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-store > .hw-find > .hw-sort { grid-area: sort; align-self: center; justify-self: end; margin: 0 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-store > .hw-store-bankhead { align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
 
 /* A SHORT WORLD (1366 x 768: the window stands above the action bar): the kinds fold into the picker beside the search, and the
    picked stack's sources keep one line (the tip carries them whole), so the bag keeps rows in view beside the whole stand */
 @media (max-height: 899px) {
-  :root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-cats { display: none; }
-  :root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-catpick:not(.is-off) { display: block; flex: none; }
+  :root[data-ui="iron"] .hw-inv .hw-cats { display: none; }
+  :root[data-ui="iron"] .hw-inv .hw-catpick:not(.is-off) { display: block; flex: none; }
   :root[data-ui="iron"] .hw-inv .hw-pick-ways { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :root[data-ui="iron"] .hw-inv .hw-pick { min-height: 0; }
   :root[data-ui="iron"] .hw-inv .hw-pick-name b { font-size: var(--t-body); }
   :root[data-ui="iron"] .hw-stand-role { display: none; }
-  /* Storage (gate 08:59: 3 whole rows at 1366): the picker stands beside the search and Sort on the head's line, so the well keeps the
-     search's second line */
-  :root[data-ui="iron"] .hw-store { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(3 * var(--m-ap));
-    grid-template-areas: "find find pick" "cats cats cats" "bankh bankh sort" "bank bank bank" "do do do" "more msg msg"; }
-  :root[data-ui="iron"] .hw-store:has(> .hw-store-more[open]) { grid-template-areas: "find find pick" "cats cats cats" "bankh bankh sort" "bank bank bank" "do do do" "more more more" "msg msg msg"; }
-  :root[data-ui="iron"] .hw-store > .hw-find { display: contents; }
-  :root[data-ui="iron"] .hw-store > .hw-find > .hw-search { grid-area: find; margin-bottom: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-store > .hw-find > .hw-catpick { grid-area: pick; align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-store > .hw-find > .hw-sort { grid-area: sort; align-self: center; justify-self: end; margin: 0 0 calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-store > .hw-store-bankhead { align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
 }
 
 :root[data-ui="iron"] .hw-inv .hw-pick-ways, :root[data-ui="iron"] .hw-inv .hw-pick-ways .hs-goto { white-space: normal; text-align: left; }   /* the picked stack's source line wraps (it was cut at 1366) */
@@ -998,6 +1003,10 @@
   font: 500 var(--t-body)/1.6 var(--f-ui); color: var(--m-bone-0); }
 
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */
+/* CONFIGURE ACTION (play-test 2026-12-21 P2-18): no copy of the pick above the column heads; the pick's row is marked in the list and the
+   detail beside it names it, so the heads stand at the top */
+:root[data-ui="iron"] .ca-pinned.is-on { display: none; }
+:root[data-ui="iron"] .ca-pinned.is-on + .ca-runs .ca-head { top: 0; }
 
 /* ── from market.css ── */
 /* ══ IRON · work-market-book — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

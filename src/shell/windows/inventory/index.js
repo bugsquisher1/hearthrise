@@ -32,7 +32,7 @@ import { stateOf, scratchOf } from './state.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { carryHtml } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
-import { toolbarHtml, gridHtml, toolsHtml, pickHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
+import { toolbarHtml, gridHtml, toolsHtml, pickHtml, bagToolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { fitIron } from './fit-iron.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
 import { actInventory, commitSeen, INVENTORY_EVENTS } from './actions.js';
@@ -52,7 +52,7 @@ export function renderInventory(ctx) {
     + '<div class="hw-inv-side"><div class="hw-inv-scroll"><div class="hw-inv-grid" data-hs-act="grid">' + gridHtml() + '</div></div>'
     /* under the bag, about the bag: the armor worn, what it is worth, Advanced view (under ?ui=iron in the foot, folding up over the bag) */
     + (iron ? '' : underHtml())
-    + pieceStripHtml()
+    + (iron ? '' : pieceStripHtml())
     + '<p class="hw-why hw-over"></p>'
     + slotLineHtml() + toolsHtml(g, iron) + advancedHtml() + '</div></div>'
     /* THE FOOT (UI audit 2026-11-18 UI-5: three rows of bag under a stack of lines): the bag's spaces, the gold and Dispatch loot on one line
@@ -61,7 +61,7 @@ export function renderInventory(ctx) {
        spaces, Details, the gold and Dispatch loot while a stack is picked, at one height either way (iron.css) */
     + '<div class="hw-inv-foot">' + (iron ? pickHtml(g, true) : '')
     + '<span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
-    + (iron ? underHtml() : '') + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
+    + (iron ? bagToolsHtml() + pieceStripHtml(true) + underHtml() : '') + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
     + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div>'
     /* Carry over, a page of this window (carry.js): shown alone while a press holds it open */
     + carryHtml() + '</div>';

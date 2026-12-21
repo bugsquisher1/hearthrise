@@ -93,6 +93,10 @@ export function pickHtml(g, iron) {
 }
 
 /** Under both columns: the picked stack's line (but under ?ui=iron, where the foot holds it), the bulk tools and their confirmation. */
+/** The bag's two bulk presses, Select Outgrown and the category's Sell All (patchTools). */
+export const bagToolsHtml = () => '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
+  + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>';
+
 export function toolsHtml(g, iron) {
   return (iron ? '' : pickHtml(g, false))
     + upgradeLineHtml()
@@ -108,9 +112,8 @@ export function toolsHtml(g, iron) {
     + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('satchel.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div>'
-    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>'
+    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses (?ui=iron: in the foot too) */
+    + (iron ? '' : bagToolsHtml())
     + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
 }

@@ -159,3 +159,116 @@
 .hw-jobs-detail .hw-job-about { display: block; margin: 2px 0 6px; color: var(--ink-2); }
 
 /* ══ IRON · work-market-book — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
+/* THE WORK WINDOW, ironwork (lane 6; prototype docs/design/ui-overhaul/P/screens/p-work.js). Size M. One flow: the trades as a tool rail over
+   the board, the jobs in an iron list well, the picked job's order on parchment, where the amount, the time, the cost, the yield and Start
+   stand together (B6). The day's job time is a label and a value in the strip over the board. */
+:root[data-ui="iron"] .hw-trade .hw-tabs { gap: calc(2 * var(--m-ap)); border-bottom: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1); margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-trade .hw-tab { font: 700 var(--mt-label) / 1 var(--m-lab); letter-spacing: .04em; color: var(--m-stone-4); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); border-bottom: calc(var(--m-ap)) solid transparent; }
+:root[data-ui="iron"] .hw-trade .hw-tab[aria-selected="true"] { color: var(--m-bone-1); border-bottom-color: var(--m-bronze-3); }
+/* the day strip: a cut iron band, the running job or the day's time in it, Collect and Stop at its right */
+:root[data-ui="iron"] .hw-jobs > .hw-jobs-now,
+:root[data-ui="iron"] .hw-jobs > .hw-jobs-now:not(.is-on) { height: auto; min-height: calc(18 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  background: none; box-shadow: none; color: var(--m-bone-0); font: 500 var(--mt-row) / 1.3 var(--m-sans); }
+:root[data-ui="iron"] .hw-jobs-now.is-on > .hw-burying-q:first-of-type { color: var(--m-bone-1); font-weight: 700; }
+:root[data-ui="iron"] .hw-jobs-now .hw-work-resets { display: inline; color: var(--m-stone-4); margin-left: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool { font: 700 var(--mt-action) / 1 var(--m-lab); color: var(--m-bone-1); background: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool[data-hs-act="tjob-collect"]:not([disabled]) { border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; color: var(--m-void); }
+:root[data-ui="iron"] .hw-jobs > .hw-jobs-why { font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-torch-0); }
+/* the board: the rail over a list and the order */
+:root[data-ui="iron"] .hw-jobs-board { grid-template-columns: calc(118 * var(--m-ap)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: calc(3 * var(--m-ap)) calc(5 * var(--m-ap));
+  flex-basis: clamp(300px, calc(100vh - 330px), 600px); }
+:root[data-ui="iron"] .hw-jobs-cats.hw-cats { grid-column: 1 / -1; flex-direction: row; gap: calc(var(--m-ap)); padding-top: calc(2 * var(--m-ap));
+  background: url('../../assets/ui/iron/rule.png') 0 100% / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
+:root[data-ui="iron"] .hw-jobs-cat.hw-cat { flex: 1 1 0; justify-content: center; gap: calc(3 * var(--m-ap)); min-height: calc(16 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap));
+  font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-stone-4); background: none; border: 0; border-bottom: calc(var(--m-ap)) solid transparent; }
+:root[data-ui="iron"] .hw-jobs-cat.hw-cat[aria-pressed="true"] { color: var(--m-bone-1); border-bottom-color: var(--m-bronze-3); background: var(--m-raised); }
+:root[data-ui="iron"] .hw-jobs-cat.is-empty { color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-jobs-cat-n { font: 700 var(--mt-label) / 1 var(--m-sans); color: var(--m-bronze-3); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hw-jobs-cats > .hw-work-company { display: none; }
+:root[data-ui="iron"] .hw-jobs-listcol { border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; padding: calc(var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-rows.hw-ledger { border-top: 0; }
+:root[data-ui="iron"] .hw-jpick { min-height: calc(20 * var(--m-ap)); gap: calc(3 * var(--m-ap)); border-bottom: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void); color: var(--m-bone-0); font: 500 var(--mt-meta) / 1.25 var(--m-sans); }
+:root[data-ui="iron"] .hw-jpick:hover { background: var(--m-hover); }
+:root[data-ui="iron"] .hw-jpick-name > b { font: 700 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-bone-1); }
+:root[data-ui="iron"] .hw-jpick-sub { font: 500 var(--mt-meta) / 1.25 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hw-jobs-line.is-picked > .hw-jpick { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
+:root[data-ui="iron"] .hw-jobs-line.is-locked .hw-jpick-name > b { color: var(--m-stone-4); }
+:root[data-ui="iron"] .hw-jobs-line.is-on .hw-jpick-name > b { color: var(--m-gold); }
+:root[data-ui="iron"] .hw-jobs-more { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-side { gap: calc(4 * var(--m-ap)); padding: calc(6 * var(--m-ap)) calc(6 * var(--m-ap)) 0 0; }
+/* THE ORDER: the picked job on a parchment sheet */
+:root[data-ui="iron"] .hw-jobs-detail { position: relative; border: calc(10 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/parchment.png') 10 / calc(10 * var(--m-ap)) repeat;
+  background: url('../../assets/ui/iron/parchment-tile.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat; background-clip: padding-box; color: var(--m-ink); padding: 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-detail:empty { display: none; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { border-bottom: 0; padding: 0; row-gap: calc(3 * var(--m-ap)); color: var(--m-ink); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-name { font: 700 var(--mt-title) / 1.15 var(--m-head); letter-spacing: .03em; color: var(--m-ink); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-lv { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-lv.is-short { color: var(--m-ink-red); }
+/* a trade's standing explanation is the job name's hover, never a paragraph on the sheet (§11: no standing instructions) */
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-about { display: none; }
+:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-inputs { font: 500 var(--mt-meta) / 1.35 var(--m-sans); color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote { font: 700 var(--mt-row) / 1.35 var(--m-sans); color: var(--m-ink); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote a, :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote button { color: var(--m-ink); }
+/* the quote said as rows once the order block shows it: the sentence only for a refusal or a shortfall */
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row.has-order .hw-job-quote { display: none; }
+:root[data-ui="iron"] .hw-order { order: 5; flex: 1 1 100%; display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(5 * var(--m-ap));
+  box-shadow: inset 0 0 0 var(--m-ap) var(--m-earth-5); background: color-mix(in srgb, var(--m-bone-1) 18%, transparent); }
+:root[data-ui="iron"] .hw-order-facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 calc(10 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .hw-order-facts[hidden], :root[data-ui="iron"] .hw-order-terms[hidden], :root[data-ui="iron"] .hw-of[hidden], :root[data-ui="iron"] .hw-ot[hidden] { display: none; }
+:root[data-ui="iron"] .hw-of { display: flex; flex-direction: column; gap: calc(var(--m-ap)); }
+:root[data-ui="iron"] .hw-of > dt { font: 700 var(--mt-label) / 1.2 var(--m-lab); color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-of > dd { margin: 0; font: 700 var(--mt-num-big) / 1.1 var(--m-sans); color: var(--m-ink); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+:root[data-ui="iron"] .hw-of[data-of="hunt"] > dd { text-decoration: underline dotted var(--m-bronze-1); text-underline-offset: 4px; cursor: help; }
+:root[data-ui="iron"] .hw-order-terms { display: grid; grid-template-columns: max-content max-content; justify-content: start; gap: calc(var(--m-ap)) calc(8 * var(--m-ap)); margin: 0;
+  padding-top: calc(3 * var(--m-ap)); box-shadow: inset 0 var(--m-ap) 0 var(--m-earth-5); }
+:root[data-ui="iron"] .hw-ot { display: contents; }
+:root[data-ui="iron"] .hw-ot > dt { font: 700 var(--mt-label) / 1.3 var(--m-lab); color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-ot > dd { margin: 0; font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-ink); }
+:root[data-ui="iron"] .hw-order-then { display: flex; align-items: center; flex-wrap: wrap; gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); box-shadow: inset 0 var(--m-ap) 0 var(--m-earth-5); }
+:root[data-ui="iron"] .hw-order-then[hidden] { display: none; }
+:root[data-ui="iron"] .hw-ot-label { font: 700 var(--mt-label) / 1.3 var(--m-lab); color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-then-seg { display: inline-flex; box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-1); }
+:root[data-ui="iron"] .hw-then-opt.hh-seg { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-ink); background: none; border: 0; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-height: 0; }
+:root[data-ui="iron"] .hw-then-opt.hh-seg[aria-checked="true"] { background: var(--m-ink); color: var(--m-bone-1); }
+/* the amount, its three lengths and Start: one line at the sheet's foot; Start is the window's one brass press */
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-spans { order: 6; flex: 0 0 auto; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-amt { order: 7; margin-left: auto; align-items: center; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-work-go { order: 8; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-one { order: 9; color: var(--m-ink-red); font: 700 var(--mt-meta) / 1.3 var(--m-sans); margin: 0; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-why { order: 10; color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-why > summary { color: var(--m-bronze-1); font: 700 var(--mt-label) / 1.3 var(--m-lab); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-why-say { color: var(--m-ink); }
+:root[data-ui="iron"] .hw-job-spans .hh-seg { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-ink); background: none; border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-1);
+  padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); min-height: 0; }
+:root[data-ui="iron"] .hw-job-spans .hh-seg[aria-pressed="true"] { background: var(--m-ink); color: var(--m-bone-1); }
+:root[data-ui="iron"] .hw-job-count.hh-num { width: calc(30 * var(--m-ap)); text-align: center; font: 700 var(--mt-num-big) / 1 var(--m-sans); font-variant-numeric: lining-nums tabular-nums;
+  color: var(--m-bone-1); background: var(--m-void); border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); }
+:root[data-ui="iron"] .hw-job-unit { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-ink-2); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary { min-width: 0; font: 700 calc(var(--mt-action) + 1px) / 1 var(--m-lab); color: var(--m-void); background: none;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-job-fetch { color: var(--m-ink); }
+/* the bought work under the sheet: an iron band */
+:root[data-ui="iron"] .hw-jobs-side .hw-work-blocks { padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-bone-0); font: 500 var(--mt-row) / 1.3 var(--m-sans); }
+:root[data-ui="iron"] .hw-trade .hh-intent-msg { font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-1); }
+/* the day's time rides the tab row's right end, so the board keeps the window's height (1366×768: the dock above the bar is ~480 px) */
+:root[data-ui="iron"] .hw-trade-list { position: relative; }
+:root[data-ui="iron"] .hw-jobs > .hw-jobs-now,
+:root[data-ui="iron"] .hw-jobs > .hw-jobs-now:not(.is-on) { position: absolute; top: 0; right: 0; left: calc(80 * var(--m-ap)); justify-content: flex-end; min-height: 0; height: calc(15 * var(--m-ap));
+  margin: 0; padding: 0; border: 0; border-image: none; text-align: right; }
+:root[data-ui="iron"] .hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 0 1 auto; }
+:root[data-ui="iron"] .hw-jobs-now:not(.is-on):not(.is-idle) > .hw-work-day { max-width: none; white-space: nowrap; }
+:root[data-ui="iron"] .hw-jobs-now:not(.is-on) > .hw-jobs-last { -webkit-line-clamp: 1; text-align: right; color: var(--m-stone-4); }
+:root[data-ui="iron"] .hw-jobs-now .hh-tool { padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { row-gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-detail .hw-work-top { min-height: 0; }
+:root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-inputs { margin-top: calc(var(--m-ap)); }
+:root[data-ui="iron"] .hw-order { padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-order-terms { gap: 0 calc(8 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-ot > dt, :root[data-ui="iron"] .hw-ot > dd { line-height: 1.25; }
+:root[data-ui="iron"] .hw-jobs-side { padding-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-jobs-board { flex-basis: clamp(300px, calc(100vh - 300px), 620px); }

@@ -11,6 +11,7 @@ import { runIntent } from '../intent-words.js';
 import { text, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/talents.js';
+import { uiIron } from '../../render/ui-skin.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) SCRATCH.set(cs, (s = { pending: false, msg: '' })); return s; };
@@ -39,7 +40,9 @@ renderTalentAsk.patch = function patchTalentAsk(body, ctx) {
 renderTalentAsk.act = function actTalentAsk(ctx, body, action, ev) {
   if (ev.type !== 'click') return false;
   const cs = ctx.character, sc = scratchOf(cs), ask = talentAsk(cs);
-  const go = (way) => { ask.guide = { way, at: 0 }; ctx.wm.close('talent-ask'); ctx.wm.openTab('character', 'talents'); };
+  const go = (way) => { ask.guide = { way, at: 0 }; ctx.wm.close('talent-ask');
+    /* the new interface keeps Talents in its own window (character/index.js IRON_TABS) */
+    if (uiIron(ctx.doc)) ctx.wm.openTab('talents', 'build'); else ctx.wm.openTab('character', 'talents'); };
   if (action === 'ta-later') { ctx.wm.close('talent-ask'); return true; }
   if (sc.pending) return true;
   if (action === 'ta-route') { ask.planning = true; go('route'); return true; }

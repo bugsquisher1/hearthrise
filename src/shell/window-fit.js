@@ -8,7 +8,8 @@
 //      ends above the bottom bar (hud.js dockCap, so a window that grows never moves the bar) only while that leaves
 //      it DOCK_ROOM_PX or more; on a shorter World a window whose content needs more rises over the bar, which stays
 //      where it is, under it (window-manager.js overBar). A row with `rise` (Hunt prep: its own bar sits at its foot) rises
-//      whenever its content needs more, at any height. A floating window is held wholly inside the World.
+//      whenever its content needs more, at any height; so does an M or L window under ?ui=iron (src/render/ui-skin.js). A floating
+//      window is held wholly inside the World.
 //   2. A STICKY FOOT TAKES ITS OWN ROOM. A foot that sticks to a scroll region's bottom (Enter, Save, Send) is measured
 //      out of that region's visible height, so the row it would lie on counts as cut.
 //   3. A WHOLE ROW AT THE FOOT. As it opens (never while the player has it scrolled, nor once they have pressed in it: `kept`) a
@@ -57,6 +58,8 @@ const FLOW_OUT = /sticky|absolute|fixed/;
    rows (2026-12-18: the Shop's gear, tool and seed lists, its Rares and its stacks each went as one row, 130 px of the window and more). */
 const PART = /^(SECTION|ARTICLE|UL|OL|DL)$/;
 
+const ironRoot = (w) => w.ownerDocument.documentElement.getAttribute('data-ui') === 'iron';
+
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {
   const cap = Number(w.getAttribute('data-hs-over'));
@@ -73,7 +76,9 @@ export function fitDocked(layer, bars, gap, hunt = null) {
     else if (w.style.top) w.style.top = '';
     const cap = bars.length ? dockCap({ left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, bars, gap) : null;
     let over = false;
-    const rise = w.classList.contains('is-rise');
+    /* under ?ui=iron an M or L window rises over the bar in town whenever its content needs the room (2026-12-21: at 1366×768 the bag showed
+       two rows above the bar); in a hunt nothing rises, as ever */
+    const rise = w.classList.contains('is-rise') || (ironRoot(w) && /\bis-size-[ml]\b/.test(w.className));
     if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       clearTrims(w);

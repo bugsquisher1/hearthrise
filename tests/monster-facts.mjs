@@ -19,7 +19,7 @@
 //         2026-11-11: "it should just say Max Hit"), the one attack interval, its weakness and elements, every
 //         drop in the row's order with its chance per kill, and the ground it lives on. Every stat is labelled with the game's
 //         own word and nothing more (the approved wiki mock, 11-11): Health, Max Hit, Attack Speed (in seconds),
-//         Damage Type, Weak to, Elements (the Tier row and the harder tiers' line left with the tiers, lane/retire-tier-chain
+//         Damage Type, Weakness, Elemental Damage Taken (the Tier row and the harder tiers' line left with the tiers, lane/retire-tier-chain
 //         2026-11-26: a ground plays its Danger scale step, 12-targets 8.4 item 4). No heading carries a line that explains how
 //         the game works ("shared by the heroes who were there", "In a party, each drop goes to one hero": Tyler 2026-11-11)
 //   MF-3  the creature's name is a real button: focus and Enter open the page (Enter is not taken for Chat)
@@ -87,7 +87,7 @@ function expected(id, hunt) {
     /* Tyler's word, typed here and never read through t(): a text home that drifts from it is red. */
     maxHitLabel: 'Max Hit',
     /* The rest of the stat labels, the approved wiki mock's (11-11), typed here the same way: "It attacks" or "Its damage" is red. */
-    labels: ['hp', 'Health', 'swing', 'Attack Speed', 'deals', 'Damage Type', 'weak', 'Weak to', 'takes', 'Elements'].join(' / '),
+    labels: ['hp', 'Health', 'swing', 'Attack Speed', 'deals', 'Damage Type', 'weak', 'Weakness', 'takes', 'Elemental Damage Taken'].join(' / '),
     /* the page has no Tier row (the tiers retired), so a fact that asks for one is red */
     tierRow: false,
     swing: COMBAT_BALANCE.tickMs / 1000 + ' s',
@@ -242,7 +242,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* Each heading is the heading alone (Tyler 2026-11-11: a line that explains how the game works is cut): a kill's heading carries no "shared by the heroes who were there", and the drops' note is the column's "Chance per
            kill" with no party rule after it. */
         const said = got ? [got.fight, got.kill, got.per].join(' | ') : '';
-        if (got && (got.fight !== t('monster.h_fight') || got.kill !== t('monster.h_kill') || got.per !== 'Chance per kill' || /party|alone|shared|heroes who|each drop goes/i.test(said))) fails.push('MF-2 the page\'s headings read ' + JSON.stringify(said));
+        if (got && (got.fight !== t('monster.h_fight') || got.kill !== t('monster.h_kill') || got.per !== 'Drop Chance' || /party|alone|shared|heroes who|each drop goes/i.test(said))) fails.push('MF-2 the page\'s headings read ' + JSON.stringify(said));
         /* Its creature's link names the ground it stands on, so a monster on two grounds states the numbers of the one it was opened from. */
         const linkTo = await page.evaluate(() => (document.querySelector('[data-hs-win="hunts"] .hw-hd-mon[data-monster="briarcoat_wolf"]') || { getAttribute: () => null }).getAttribute('data-hs-goto'));
         if (linkTo !== 'monster|briarcoat_wolf|meadowbrook_thicket') fails.push('MF-2 the Briarcoat Wolf\'s link does not name its ground: ' + JSON.stringify(linkTo));
@@ -348,7 +348,7 @@ const MUTANTS = [
   ['a creature on a hunt\'s page opens nothing', 'src/shell/windows/hunt-detail.js', "esc(m.id) + '\"' + gotoAttr(factsTarget(m.id, hunt)) + '><span", "esc(m.id) + '\"><span"],
   ['a creature\'s link forgets the ground it stands on', 'src/shell/windows/hunt-detail.js', 'gotoAttr(factsTarget(m.id, hunt))', 'gotoAttr(factsTarget(m.id))'],
   ['the page grows its Tier row back', 'src/shell/windows/monster.js', "    + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')", "    + fact('tier', 'monster.hp') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')"],
-  ['the drops\' note explains the party rule again', 'src/data/text/monster.js', "  per_kill: 'Chance per kill',", "  per_kill: 'Chance per kill. In a party, each drop goes to one hero.',"],
+  ['the drops\' note explains the party rule again', 'src/data/text/monster.js', "  per_kill: 'Drop Chance',", "  per_kill: 'Drop Chance. In a party, each drop goes to one hero.',"],
 ];
 
 async function main() {

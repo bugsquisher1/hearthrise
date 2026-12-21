@@ -7,7 +7,8 @@
 //   node tests/ui-skin.mjs --selftest  each check goes red on a planted defect
 //
 //   US-1  the switch: off unless asked (?ui=iron) or kept on this device; ?ui=off forgets it; a strange value is off
-//   US-2  every CSS rule a sheet adds after its first "IRON ·" mark is scoped :root[data-ui="iron"], so the switch off is today's game
+//   US-2  every CSS rule a sheet adds after its first "IRON ·" mark is scoped :root[data-ui="iron"] (or body[data-ui="iron"], which
+//         mountUiSkin marks with it), so the switch off is today's game
 //   US-3  the sizes: S and M at 1920 and 1366, L the World less its edges, capped; under the switch an L row lies over the dock
 //   US-4  at 1366×768, with the switch on, every window with a size opens no wider than the World less its edges, and Inventory
 //         stands beside Storage at 1920 without closing it
@@ -38,7 +39,7 @@ export function unscoped(css) {
   const body = css.slice(at).replace(/\/\*[\s\S]*?\*\//g, '');
   const out = [];
   for (const m of body.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
-    for (const sel of topLevel(m[1]).map((s) => s.trim()).filter(Boolean)) if (!sel.startsWith(':root[data-ui="iron"]') && !/^(from|to|\d+%)$/.test(sel)) out.push(sel);
+    for (const sel of topLevel(m[1]).map((s) => s.trim()).filter(Boolean)) if (!/^(?::root|body)\[data-ui="iron"\]/.test(sel) && !/^(from|to|\d+%)$/.test(sel)) out.push(sel);
   }
   return out;
 }

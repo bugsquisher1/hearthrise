@@ -600,7 +600,7 @@ const MUTANTS = [
   ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
   ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],
   ['the row redrawn under a held press loses the click (TB-13)', 'src/shell/shell.js', 'else if (!pressHold.holds(el)) markup(', 'else markup('],
-  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', label: 'Hunts', named: true,", "id: 'hunts', label: 'Hunts',"],
+  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', label: 'Hunts', named: true,", "id: 'hunts', size: 'l', label: 'Hunts',"],
   ['a group\'s icon has no word (TB-14)', 'src/shell/launcher.js', "glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label)", 'glyphSvg(ctx.glyphs, g.glyph)'],
   ['a named icon\'s tip hangs over the hunt bar again (TB-14)', 'src/styles/shell.css', "content: attr(data-key); top: 2px;", 'content: attr(data-key);'],
   ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],

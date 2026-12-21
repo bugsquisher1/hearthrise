@@ -715,9 +715,10 @@ body[data-theme="hearthlight"] {
    Every value is a hr-world-56-v2 palette entry (docs/design/ui-overhaul/BUILD-PLAN.md §2, MATERIALS.md). Two parts:
    1. the material ramps (--m-*), read by the materials in windows.css (.m-* classes) and by every lane's own rules;
    2. today's role tokens re-pointed at them, so every window that has not been redrawn yet already wears the new palette.
-   Written on body too: the older blocks set their tokens on body[data-theme="hearthlight"], and this must win there. */
+   Written on body too (mountUiSkin marks both): the older blocks set their tokens on body[data-theme="hearthlight"], and this block, at the
+   same weight and later, wins there. */
 :root[data-ui="iron"],
-:root[data-ui="iron"] body {
+body[data-ui="iron"] {
   /* one art px of the materials (2 CSS px at 100 %, whole device px at 125 and 150 %) */
   --m-ap: var(--art-px);
   --m-void: #0b0a0c; --m-body: #17141a; --m-raised: #231d1f; --m-hover: #2f2723;

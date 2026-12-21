@@ -834,4 +834,25 @@
 @keyframes hs-sending { 50% { outline-color: var(--gold-3); } }
 @media (prefers-reduced-motion: reduce) { .is-sending { animation: none; } }
 
+/* ══ IRON · report-return — the Hunt Report and Hunt Summary presses (lane 3). Presses are painted only in this sheet (tests/button-system.mjs BS-1). ══ */
+/* forged iron, the one decision in brass, a link underlined in bronze */
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link) {
+  height: auto; min-height: 0; font: 700 var(--mt-action) / 1 var(--m-lab); letter-spacing: .01em; color: var(--m-bone-1); text-transform: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
+  background: none; padding: calc(3 * var(--m-ap)) calc(7 * var(--m-ap)) calc(4 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); border-radius: 0;
+}
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link):hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; color: var(--m-bone-1); }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link):disabled { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); box-shadow: none; opacity: 1; }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link) {
+  border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  color: var(--m-void); padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); font-size: calc(var(--mt-action) + 1px);
+}
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link):hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); color: var(--m-void); }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-down.png'); color: var(--m-ink); }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link):disabled { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-link { font: 600 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2);
+  text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
+:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-link.is-primary { color: var(--m-gold); }
+
 /* ══ IRON · hud — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

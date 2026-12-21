@@ -373,25 +373,6 @@
 :root[data-ui="iron"] .haway-carry-line.is-no { color: var(--m-stone-4); }
 :root[data-ui="iron"] .haway-each > summary { font: 700 var(--mt-label) / 1.2 var(--m-sc); letter-spacing: .07em; color: var(--m-bronze-3); cursor: pointer; margin-top: 10px; }
 
-/* THE PRESSES: forged iron, the one decision in brass, a link underlined in bronze */
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link) {
-  height: auto; min-height: 0; font: 700 var(--mt-action) / 1 var(--m-lab); letter-spacing: .01em; color: var(--m-bone-1); text-transform: none;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
-  background: none; padding: calc(3 * var(--m-ap)) calc(7 * var(--m-ap)) calc(4 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); border-radius: 0;
-}
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link):hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; color: var(--m-bone-1); }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool:not(.is-link):disabled { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); box-shadow: none; opacity: 1; }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link) {
-  border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch;
-  color: var(--m-void); padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); font-size: calc(var(--mt-action) + 1px);
-}
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link):hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); color: var(--m-void); }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-down.png'); color: var(--m-ink); }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-primary:not(.is-link):disabled { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-link { font: 600 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2);
-  text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
-:root[data-ui="iron"] :is(.hsum, .haway) .hh-tool.is-link.is-primary { color: var(--m-gold); }
 :root[data-ui="iron"] :is(.hsum-foot, .haway-foot) { background: var(--m-body) url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat;
   box-shadow: inset 0 var(--m-ap) 0 var(--m-void), inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1); }
 :root[data-ui="iron"] :is(.hsum, .haway) .hsum-actions { gap: 10px; align-items: center; }

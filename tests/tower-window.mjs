@@ -286,7 +286,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-    const s = Object.assign({ env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], residue: {}, tower: null, answer: null }, s0);
+    /* the Tower stands beside Havora, its door (TW-13): the player's switch Keep several windows open (src/data/the-path.js STACK_WINDOWS;
+       off by default since Tyler 2026-12-20, one window at a time, which tests/shell-core.mjs W31 plays) */
+    const s = Object.assign({ env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], residue: { stackWindows: { on: true, at: 1 } }, tower: null, answer: null }, s0);
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };

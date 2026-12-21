@@ -248,6 +248,9 @@ const hero = (slot, o = {}) => {
   const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Done in 2 h 10 min. | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
   check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made with its trade XP, or its time left (' + JSON.stringify(rows) + ')');
   check('RC-12', heroesOf(day).length === 5 && heroesOf(day)[4].name === 'Brask' && heroesOf(day)[4].nums === 'Reached Level 9 and earned 1,000 gp.', 'a hunter stands in the same list, with its Levels and gold (' + JSON.stringify(heroesOf(day)[4]) + ')');
+  /* RC-12 NOW (playtest loop 21): a card raised before the return's last settle reads the Level the hero holds now, not its own */
+  const late = heroesOf([day[4]], () => ({ ended: false, level: 10 }))[0];
+  check('RC-12', late.nums === 'Reached Level 10 and earned 1,000 gp.', 'the card reads the Level now (' + JSON.stringify(late) + ')');
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
   check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',
     'one head for the party: the span they share (stamps one pace apart are one), else the player\'s own, the shortest');

@@ -69,7 +69,7 @@ export function resultsOf(list) {
 export function heroesOf(list, nowOf = () => null) {
   const told = new Map(resultsOf(list).rows.map((r) => [r.key, r]));
   return (list || []).filter((a) => a && a.facts).map((a) => ({ slot: a.slot, key: a.key, name: a.facts.name || t('away.your_hero'),
-    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a)), nums: a.work ? '' : numsOf(a.facts, told.get(a.key)) })).sort((x, y) => x.slot - y.slot);
+    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a)), nums: a.work ? '' : numsOf(a.facts, told.get(a.key), nowOf(a)) })).sort((x, y) => x.slot - y.slot);
 }
 
 /* A job: its time left while it runs, else what it made and the trade XP (the server's result, ./away-work.js). */
@@ -86,9 +86,11 @@ function huntSaid(f, now) {
 }
 /* WHAT THE ABSENCE CHANGED, A SENTENCE OF TWO NUMBERS AT MOST (DESIGN_STANDARDS §3 "One headline, one next step"): the Level reached and the gold the
    purse kept, or the skill the yard trained (its XP while no level came). A Level that held is no news. */
-function numsOf(f, r) {
+function numsOf(f, r, now = null) {
   if (!r) return '';
-  const tr = f.train, level = r.from !== null && r.to !== null && r.to !== r.from ? r.to : null, up = level !== null && r.to > r.from, out = [];
+  /* the Level the record holds now, past the card's own (a settle after the card came up) */
+  const to = now && int(now.level) !== null && r.to !== null ? now.level : r.to;
+  const tr = f.train, level = r.from !== null && to !== null && to !== r.from ? to : null, up = level !== null && to > r.from, out = [];
   if (up && r.gold > 0) out.push(t('away.got_level_gold', { level, gold: gold(r.gold) }));
   else {
     if (level !== null) out.push(t(up ? 'away.got_level' : 'away.got_level_lost', { level }));

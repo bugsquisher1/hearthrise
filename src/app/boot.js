@@ -339,8 +339,8 @@ function startApp(win) {
     await showCharacters(null, resume ? account.lastOpen() : null, resume);
   }
 
-  /* `was`: what this tab had open before a reload ({ slots, viewed }): once the roster is read, those heroes reopen and
-     the shown one is shown, with no list drawn; if the shown one does not load (the server no longer holds it), the list.
+  /* `was`: what this tab had open before a reload ({ slots, viewed }; a new tab's, what this device played last, `device`): once the roster is read,
+     those heroes reopen and the shown one is shown, with no list drawn; if the shown one does not load, or a device's comes with a hero to name, the list.
      `returning`: a held session with no tab or device record (R-24 ruled 2026-11-29): an account with exactly ONE hero plays it,
      no press; several heroes, a hero still to be named, none, or one the server will not load, the list. */
   async function showCharacters(note, was, returning = false) {
@@ -372,7 +372,7 @@ function startApp(win) {
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
     /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form itself has no account id to send under) */
     if (!unsure && roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
-    if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;
+    if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;   // a hero to name: the list (R-24)
     if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
     if (a !== account || a.closedGame || seq !== paneSeq) return;
     /* the read it waited for came while a hero was being opened over the old one: drawn from it */

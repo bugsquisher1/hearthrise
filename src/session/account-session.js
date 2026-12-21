@@ -306,8 +306,8 @@ export class AccountSession {
       .map((r) => ({ slot: r.slot, name: r.name, level: r.level, doing: r.doing }));
   }
 
-  /** What this tab had open when it last stood, for this login ({ slots, viewed }); a new tab, what this device played last (critic 2026-12-21 P2-11); or null. */
-  lastOpen() { return openOf(this._tab, this.userId, this.config) || openOf(this._device, this.userId, this.config); }
+  /** What this tab had open when it last stood, for this login ({ slots, viewed }); a new tab, what this device played last ({ ..., device: true }, critic 2026-12-21 P2-11); or null. */
+  lastOpen() { const d = openOf(this._device, this.userId, this.config); return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true }); }
   forgetOpen() { for (const st of [this._tab, this._device]) if (st) st.remove(this.config.openKey); }
 
   /* This tab's open heroes and the shown one, kept in the tab store and the device's for the next load (lastOpen); not while signing out. */

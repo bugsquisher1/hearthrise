@@ -48,6 +48,7 @@ import { afterLeave, disbandParty, leaveParty } from '../../session/party-intent
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element, style } from '../../render/paint.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
@@ -368,7 +369,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
     build: () => element(ctx.doc, memberHtml(ctx.glyphs)),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),
   });
-  style(el.querySelector('.hp-party'), '--hp-nums', r.members.length ? numsWidth(r.members.flatMap(seatFigures)) + 'ch' : null);
+  if (uiIron(ctx.doc)) style(el.querySelector('.hp-party'), '--hp-nums', r.members.length ? numsWidth(r.members.flatMap(seatFigures)) + 'ch' : null);
   patchRecruitRows(el.querySelector('.hp-recruits'), recruitRows(ctx.character, r), ctx.doc);
   const expand = el.querySelector('[data-hs-act="expand"]');
   prop(expand, 'hidden', !r.anyHunting);

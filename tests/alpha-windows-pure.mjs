@@ -271,7 +271,7 @@ async function planRules(base) {
   {
     const { t } = await imp('src/render/player-text.js');
     const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
-    if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Set as Next Hunt' || t('hunts.plan_when') !== 'Starts on ' + t('away.carry_press')) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
+    if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Set as Next Hunt' || !t('hunts.plan_saved', { ground: 'X' }).includes(t('away.carry_press'))) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
   }
   /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
   {
@@ -509,7 +509,7 @@ async function planRules(base) {
   if (/Tamsin/.test(say(sess({ tally: TASK }), { hunt: 'mill_cellar' }))) fails.push('AW-27 a task that counts here is warned about');
   const { heroWords, huntRows } = await imp('src/shell/hunt-list.js');
   const sewer = huntRows().find((r) => r.hunt === 'millrace_sewer');
-  if (heroWords(sewer) !== 'Up to ' + sewer.heroes + ' players can hunt here together.') fails.push('AW-27 the Sewer reads ' + JSON.stringify(heroWords(sewer)));
+  if (heroWords(sewer) !== 'Heroes: 1–' + sewer.heroes) fails.push('AW-27 the Sewer reads ' + JSON.stringify(heroWords(sewer)));
   const { pickWords } = await imp('src/session/tally-sections.js');
   const picked = [['iron_boots', 'Iron Boots'], ['iron_helmet', 'an Iron Helm']].map(([item]) => pickWords({ pick: 'piece', item, qty: 1 }, (id) => ({ iron_boots: 'Iron Boots', iron_helmet: 'Iron Helm' }[id]))).join('|');
   if (picked !== 'Iron Boots|an Iron Helm') fails.push('AW-27 her pick reads ' + picked);

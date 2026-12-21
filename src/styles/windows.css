@@ -1955,15 +1955,6 @@
 :root[data-ui="iron"] :is(.hs-win[data-hs-win="hunts"], .hs-win[data-hs-win="hunt-party"], .hs-win[data-hs-win="hunt-prep"]) :is(.hw-primary, .hh-tool.is-primary):disabled {
   border-image: url('../../assets/ui/iron/btn-primary-off.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; color: var(--m-stone-3);
 }
-/* a text command that stands as a button (Invite, Leave, Sort, Save...): the iron press; a link-styled one stays a link */
-:root[data-ui="iron"] :is(.hs-win[data-hs-win="hunts"], .hs-win[data-hs-win="hunt-party"], .hs-win[data-hs-win="hunt-prep"]) .hh-tool:not(.is-primary):not(.is-link):not(:has(.hs-glyph)) {
-  min-height: 0; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
-  padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)) calc(3 * var(--m-ap)); background: none; color: var(--m-bone-1);
-  font: 700 var(--mt-label) / 1 var(--m-lab); box-shadow: 0 var(--m-ap) 0 var(--m-void);
-}
-:root[data-ui="iron"] :is(.hs-win[data-hs-win="hunts"], .hs-win[data-hs-win="hunt-party"], .hs-win[data-hs-win="hunt-prep"]) .hh-tool:not(.is-primary):not(.is-link):not(:has(.hs-glyph)):hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; }
-:root[data-ui="iron"] :is(.hs-win[data-hs-win="hunts"], .hs-win[data-hs-win="hunt-party"], .hs-win[data-hs-win="hunt-prep"]) .hh-tool:not(.is-primary):not(.is-link):not(:has(.hs-glyph)):disabled { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); opacity: 1; box-shadow: none; }
-:root[data-ui="iron"] :is(.hs-win[data-hs-win="hunts"], .hs-win[data-hs-win="hunt-party"], .hs-win[data-hs-win="hunt-prep"]) .hh-tool.is-link { color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; font-size: var(--mt-label); }
 /* a choice in a group (Risk, Fighting Style): cut into one iron well, the picked one raised and underlined in bronze */
 :root[data-ui="iron"] :is(.hs-win[data-hs-win="hunts"], .hs-win[data-hs-win="hunt-party"], .hs-win[data-hs-win="hunt-prep"]) .hh-segs {
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(3 * var(--m-ap)) stretch; background: none; box-shadow: none; gap: 0;

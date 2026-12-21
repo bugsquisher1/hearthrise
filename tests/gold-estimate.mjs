@@ -131,7 +131,7 @@ const ARMS = {
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line where nobody measured');
     const seats = (n) => ({ id: '11111111-0000-4000-8000-00000000000a', hunt: M, max: 4, open: true, self_seat: 0, leader_seat: 0, members: Array.from({ length: n }, (_, i) => ({ seat: i, name: 'H' + i, level: 63, weapon: 'shield', hunting: false })) });
     const inParty = goldLineOf(X, { ...on('steady'), party: seats(4) }), byItself = goldLineOf(X, { ...on('steady'), party: seats(1) });
-    if (inParty !== 'About 140,000 Level XP and 7,200 gp an hour each, before supplies.' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
+    if (inParty !== 'About 140,000 Level XP and 7,200 gp an hour per hero, before supplies.' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
     return out;
   },
   'GE-REPORT': async (X) => {

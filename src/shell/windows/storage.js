@@ -44,6 +44,7 @@
 // hr_bank_move_many (storage-model.js queuePress, nextBatch). A refusal stops
 // the queue and says why: nothing more is sent on a guess.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../../render/ui-skin.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -83,6 +84,12 @@ const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.m
 /** The skeleton (built once per opening). */
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
+  /* THE NEW INTERFACE (?ui=iron; owner 2026-12-21: "Storage opens beside the bag, never inside it"): Storage is a small window of its own
+     stock, and the bag stands beside it, opened with it (windows.css "IRON · inventory" hides this window's copy of the bag). */
+  if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
+    const view = ctx.doc.defaultView;
+    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
+  }
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'

@@ -322,8 +322,8 @@ function bulk(st, repaint, ask, busy, saidKey) {
 
 /* Deposit the selection: ONE hr_bank_move_many, every stack whole at the server's count. Refused here only for what the
    screen already knows (the chest is at home and the hero is out: the Storage window's own rule). */
-function doDeposit(st, repaint) {
-  const ids = selectedIds(st.sc, st.items);
+function doDeposit(st, repaint, only) {
+  const ids = only ? [only] : selectedIds(st.sc, st.items);
   if (!ids.length) return;
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
@@ -556,6 +556,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'more': if (cur) { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, cur, { x: r.left, y: r.bottom + 4 }, repaint); } return true;
     case 'sell-sel': askSell(st, selectedIds(sc, st.items), t('controls.sell_selected'), repaint); return true;
     case 'deposit-sel': doDeposit(st, repaint); return true;
+    case 'deposit-one': if (cur) doDeposit(st, repaint, cur); return true;   // the new interface's picked-stack Deposit (?ui=iron, index.js)
     case 'lock-sel': doLockMany(st, repaint); return true;
     case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;

@@ -147,8 +147,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en town.which_powder": "question-heading",
   "en town.which_leaderboard_to_read": "question-heading",
   "en town.how_many": "question-heading",
-  "en carry.book": "question-heading",
-  "en carry.short_go": "pronoun-label",
   "en boss-calls.js BOSS_CALL_WORDS.series.confirm": "pronoun-label",
   "en boss-calls.js BOSS_CALL_WORDS.series.confirmOne": "pronoun-label",
   "en boss-calls.js BOSS_CALL_WORDS.warnGuard": "pronoun-label",

@@ -1,0 +1,490 @@
+[
+ {
+  "item": "makers-mark",
+  "direction": "B",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette",
+  "note": "billing test take, no direction palette words",
+  "billing": {
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-00-test.png"
+  ]
+ },
+ {
+  "item": "window-frame",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty ornate game window frame with a title plate and corner fittings, hollow dark centre, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 101
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-01.png"
+  ],
+  "job_id": "8a381900-b048-4619-9adb-662b57352717"
+ },
+ {
+  "item": "window-frame",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty ornate game window frame with a title plate and corner fittings, hollow dark centre, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 101
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-01.png"
+  ],
+  "job_id": "44fbd393-1668-4c9d-bea3-b6b343e75539"
+ },
+ {
+  "item": "window-frame",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty ornate game window frame with a title plate and corner fittings, hollow dark centre, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 101
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-01.png"
+  ],
+  "job_id": "44023b86-5c21-47d5-a7b8-7eadeb3f5f71"
+ },
+ {
+  "item": "window-frame",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty ornate game window frame with a title plate and corner fittings, hollow dark centre, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 102
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-02.png"
+  ],
+  "job_id": "c5ca8917-1a97-404c-bccd-cd2357722cad"
+ },
+ {
+  "item": "window-frame",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty ornate game window frame with a title plate and corner fittings, hollow dark centre, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 102
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-02.png"
+  ],
+  "job_id": "d0225094-7ace-4273-90f3-3d96d71b0408"
+ },
+ {
+  "item": "window-frame",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty ornate game window frame with a title plate and corner fittings, hollow dark centre, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 102
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-02.png"
+  ],
+  "job_id": "08793dd5-7be1-45c8-a882-7befb9bbefce"
+ },
+ {
+  "item": "hud-gauge",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   512,
+   512
+  ],
+  "prompt": "a circular forged gauge for an action RPG HUD: recessed health arc on the left, mana arc on the right, a round centre boss for the level number, a thin outer experience ring, with 4 square ability sockets on each side, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 25
+  },
+  "generations_balance_delta": 25.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-01.png"
+  ],
+  "job_id": "b6eaf5a5-777b-43d6-8c5a-66fc507e2129"
+ },
+ {
+  "item": "hud-gauge",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   512,
+   512
+  ],
+  "prompt": "a circular forged gauge for an action RPG HUD: recessed health arc on the left, mana arc on the right, a round centre boss for the level number, a thin outer experience ring, with 4 square ability sockets on each side, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 25
+  },
+  "generations_balance_delta": 25.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-01.png"
+  ],
+  "job_id": "7bbfa1d7-4054-479f-a3ae-c34ceb37b6e7"
+ },
+ {
+  "item": "hud-gauge",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   512,
+   512
+  ],
+  "prompt": "a circular forged gauge for an action RPG HUD: recessed health arc on the left, mana arc on the right, a round centre boss for the level number, a thin outer experience ring, with 4 square ability sockets on each side, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 25
+  },
+  "generations_balance_delta": 25.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-01.png"
+  ],
+  "job_id": "6aca101b-3d3e-4412-a3e1-0f60cb904840"
+ },
+ {
+  "item": "hud-gauge",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   512,
+   512
+  ],
+  "prompt": "a circular forged gauge for an action RPG HUD: recessed health arc on the left, mana arc on the right, a round centre boss for the level number, a thin outer experience ring, with 4 square ability sockets on each side, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 25
+  },
+  "generations_balance_delta": 25.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-02.png"
+  ],
+  "job_id": "5f72450a-2020-4e71-9589-ddee803b9bd6"
+ },
+ {
+  "item": "hud-gauge",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   512,
+   512
+  ],
+  "prompt": "a circular forged gauge for an action RPG HUD: recessed health arc on the left, mana arc on the right, a round centre boss for the level number, a thin outer experience ring, with 4 square ability sockets on each side, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 25
+  },
+  "generations_balance_delta": 25.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-02.png"
+  ],
+  "job_id": "5be9cb74-2bc2-4350-af98-09f990d30bbb"
+ },
+ {
+  "item": "hud-gauge",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   512,
+   512
+  ],
+  "prompt": "a circular forged gauge for an action RPG HUD: recessed health arc on the left, mana arc on the right, a round centre boss for the level number, a thin outer experience ring, with 4 square ability sockets on each side, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 25
+  },
+  "generations_balance_delta": 25.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-02.png"
+  ],
+  "job_id": "f6d9e7a8-6d43-443b-a3a2-3e870d63cf61"
+ },
+ {
+  "item": "makers-mark",
+  "direction": "A",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "a small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school, palette #171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 301
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-01.png"
+  ],
+  "job_id": "351f1e1c-e11a-4278-a206-1088fdf24880"
+ },
+ {
+  "item": "makers-mark",
+  "direction": "B",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "a small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained, palette #1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 301
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-01.png"
+  ],
+  "job_id": "8355d2d2-957f-40a5-8942-1d92645e748b"
+ },
+ {
+  "item": "makers-mark",
+  "direction": "C",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "a small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps, palette #6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 301
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-01.png"
+  ],
+  "job_id": "bb809ddd-7a82-4e98-9b20-d77ed96a1c1d"
+ },
+ {
+  "item": "makers-mark",
+  "direction": "A",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "a small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school, palette #171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 302
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-02.png"
+  ],
+  "job_id": "0e4fd79a-91d1-499e-a779-d5e38f4be2d1"
+ },
+ {
+  "item": "makers-mark",
+  "direction": "B",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "a small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained, palette #1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 302
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-02.png"
+  ],
+  "job_id": "d676c740-4d81-4da2-9f80-a5bb176c0fb5"
+ },
+ {
+  "item": "makers-mark",
+  "direction": "C",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   64,
+   64
+  ],
+  "prompt": "a small heraldic maker's mark: a hearth arch with a single flame inside, engraved brass, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps, palette #6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 302
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-02.png"
+  ],
+  "job_id": "5821f24e-d3d1-48fc-ac4d-e548328bfc4b"
+ }
+]

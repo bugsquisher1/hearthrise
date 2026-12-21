@@ -59,7 +59,7 @@ body.fix{overflow:auto}
 .ir .k{font-weight:700;font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap}
 .ir.un .n{font-weight:500;color:var(--ink2)}
 .ir:hover{background:rgba(90,60,30,.13)}
-.ir.sel{background:#e2d1a8;box-shadow:inset 4px 0 0 var(--red)}.ir.sel .n{color:var(--red)}
+.ir.sel{background:#dccba2;box-shadow:inset 4px 0 0 var(--red)}.ir.sel .n{color:var(--red)}
 .nar .ir{gap:0 5px}.nar .ir .n{font-size:13px}
 /* page type */
 .h1{font:700 26px/30px Cinzel,serif;letter-spacing:.01em;color:var(--ink);text-wrap:balance}
@@ -90,11 +90,16 @@ body.fix{overflow:auto}
 .nar .rk{font-size:12px}
 /* loot: the Hunts loot row, set on paper */
 .lr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 9px;align-items:center;padding:1px 0;min-height:47px}
+.ip{position:relative;width:44px;height:44px;box-sizing:border-box;border:2px solid var(--ink);background:#d5c296;box-shadow:inset 0 0 0 2px #cdb88d,inset 0 0 0 3px #a8906a;display:flex;align-items:center;justify-content:center}
+.ip img{width:32px;height:32px;image-rendering:pixelated;display:block}.ip:hover{background:#e2d1a8;border-color:var(--red)}.ip.no:hover{background:#d5c296;border-color:var(--ink)}
+.ip u,.ip u i{position:absolute;clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%)}
+.ip u{left:-2px;top:-2px;width:14px;height:14px;background:var(--ink)}.ip u i{inset:2px}
+.nar .ip{width:40px;height:40px;box-shadow:inset 0 0 0 1px #a8906a}
 .lr .ln{font-weight:700;line-height:16px;color:var(--ink)}
 .lr .ls{font-size:12px;line-height:14px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lr .lc{font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
 .nar .lr{gap:0 7px}.nar .lr .ln{font-size:13px;line-height:15px}
-.nar .lr{min-height:44px;padding:0}
+.nar .lr{min-height:44px;padding:0;grid-template-columns:40px minmax(0,1fr) auto}
 .fol{position:absolute;font:700 13px/20px 'Alegreya Sans',sans-serif;color:var(--ink2);display:flex;gap:10px;align-items:center;white-space:nowrap}
 .pt{width:22px;height:20px;image-rendering:pixelated;cursor:pointer;background:var(--arr) center/14px 14px no-repeat}
 .pt.l{transform:scaleX(-1)}.pt:hover{background-image:var(--arrh)}
@@ -119,7 +124,7 @@ td{text-align:right;padding:1px 6px;line-height:20px}
 .short td{line-height:16px;padding-top:0}
 th:first-child,td:first-child{text-align:left}
 td:first-child{font-weight:700}
-tr.me td{color:var(--red);font-weight:700;background:#e2d1a8}
+tr.me td{color:var(--red);font-weight:700;background:#dccba2}
 tr:nth-child(5n) td{border-bottom:1px solid rgba(142,118,81,.55)}
 /* formulas and glossary */
 .fx{font-size:18px;line-height:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0 10px;font-weight:700}
@@ -129,7 +134,7 @@ tr:nth-child(5n) td{border-bottom:1px solid rgba(142,118,81,.55)}
 .fx small{font:500 13px/16px 'Alegreya Sans',sans-serif;color:var(--ink2);flex-basis:100%}
 .gl2{padding:2px 6px 4px 8px;margin-left:-8px}
 .gl2 b{font:700 15px/19px Cinzel,serif}
-.gl2.sel{background:#e2d1a8;box-shadow:inset 4px 0 0 var(--red)}.gl2.sel b{color:var(--red)}
+.gl2.sel{background:#dccba2;box-shadow:inset 4px 0 0 var(--red)}.gl2.sel b{color:var(--red)}
 .gl2 p{margin:0;font-size:14px;line-height:18px;color:var(--ink2)}
 .nar .gl2 p{font-size:13px;line-height:16px}.nar .gl2 b{font-size:14px;line-height:17px}.nar .gl2{padding-bottom:4px;padding-top:2px}
 .blot{display:inline-block;height:12px;vertical-align:-1px;background:var(--blot) 0 0/32px 12px;image-rendering:pixelated}
@@ -206,7 +211,7 @@ function drawBook(cv,W,H,ixW){const w=W>>1,h=H>>1,m=w>>1;cv.width=w;cv.height=h;
  for(let i=0;i<4;i++){const c=i%2?'#8e7651':'#c5b084';r(px0-4+i,py0+4-i,1,py1-py0-1,c);r(px1+3-i,py0+4-i,1,py1-py0-1,c);r(px0-4+i,py1+3-i,px1-px0+8-2*i,1,c)}
  r(px0-5,py0+4,1,py1-py0,'#050607');r(px1+4,py0+4,1,py1-py0,'#050607');r(px0-5,py1+4,px1-px0+10,1,'#050607');
  r(px0,py0,px1-px0,py1-py0,'#cdb88d');r(px0,py0,px1-px0,1,'#dccba2');r(px0,py1-1,px1-px0,1,'#a8906a');
- for(let i=0;i<(px1-px0)*(py1-py0)/34;i++){const k=rnd();r(px0+Math.floor(rnd()*(px1-px0-2)),py0+1+Math.floor(rnd()*(py1-py0-3)),k>.96?2:1,1,k<.55?'#c4ae82':k<.85?'#d5c296':'#bba57b')}
+ for(let i=0;i<(px1-px0)*(py1-py0)/26;i++){const k=rnd();r(px0+Math.floor(rnd()*(px1-px0-2)),py0+1+Math.floor(rnd()*(py1-py0-3)),k>.96?2:1,1,k<.55?'#c4ae82':k<.85?'#d5c296':'#b9a378')}
  for(let i=0;i<4;i++){const c=['#a8906a','#b9a378','#c0aa7e','#c5b084'][i];r(px0+i,py0+i,1,py1-py0-2*i,c);r(px1-1-i,py0+i,1,py1-py0-2*i,c);r(px0+i,py1-1-i,px1-px0-2*i,1,c)}
  for(const [cx,cy] of [[px0+5,py1-6],[px1-6,py0+5],[px1-9,py1-8]])for(let i=0;i<46;i++){const a=rnd()*6.3,d=rnd()*rnd()*18,X=Math.round(cx+Math.cos(a)*d),Y=Math.round(cy+Math.sin(a)*d);if(X>px0&&X<px1&&Y>py0&&Y<py1)r(X,Y,1,1,'#b79f73')}
  const g=['#6b5638','#8a7350','#a08860','#b19a6e','#bca678','#c5af84'];g.forEach((c,i)=>{const s=[1,2,2,3,4,5][i],o=[0,1,3,5,8,12][i];r(m-o-s,py0,s,py1-py0,c);r(m+o,py0,s,py1-py0,c)});r(m-1,py0,2,py1-py0,'#3a2a1c');  // gutter
@@ -219,8 +224,8 @@ function drawBook(cv,W,H,ixW){const w=W>>1,h=H>>1,m=w>>1;cv.width=w;cv.height=h;
 let ANIM=[];
 function drawPlate(id,W,H){const c=C[id],on=known(id),w=W>>1,h=H>>1,cv=mk(W,H);cv.className='plt';cv.style.width=W+'px';cv.style.height=H+'px';const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
  const r=(X,Y,A,B,k)=>{x.fillStyle=k;x.fillRect(X*2,Y*2,A*2,B*2)};const st=on?36:0,gy=h-10-st;
- const draw=f=>{x.clearRect(0,0,W,H);r(0,0,w,h,'#3a2a1c');r(1,1,w-2,h-2,'#d6c49a');r(2,2,w-4,h-4,'#8e7651');r(3,3,w-6,h-6,'#dccba4');const rnd=rng(911);
-  for(let i=0;i<w*h/60;i++)r(4+Math.floor(rnd()*(w-9)),4+Math.floor(rnd()*(h-9)),1,1,'#d2bf93');
+ const draw=f=>{x.clearRect(0,0,W,H);r(0,0,w,h,'#3a2a1c');r(1,1,w-2,h-2,'#cdb88d');r(2,2,w-4,h-4,'#8e7651');r(3,3,w-6,h-6,'#d5c296');const rnd=rng(911);
+  for(let i=0;i<w*h/60;i++)r(4+Math.floor(rnd()*(w-9)),4+Math.floor(rnd()*(h-9)),1,1,'#c9b588');
   const kd=on||!ATLAS.c[c.art].e?'s':'e',s=cut(c.art,kd,f,on?'color':'blot'),a=ATLAS.c[c.art][kd],cx=w>>1,sink=Math.max(0,a[5]||0);
   for(let y=0;y<5;y++){const L=Math.round(a[2]*.62)-y*4+4;if(L>0)for(let X=-L;X<L;X++)if((X+y)%2===0)r(cx+X,gy+1+y-2,1,1,'#8e7651')}
   for(let i=0;i<16;i++){const X=8+Math.floor(rnd()*(w-26)),L=4+Math.floor(rnd()*11);r(X,gy+Math.floor(rnd()*6),L,1,i%3?'#a8906a':'#7a5d3f')}
@@ -228,18 +233,19 @@ function drawPlate(id,W,H){const c=C[id],on=known(id),w=W>>1,h=H>>1,cv=mk(W,H);c
   x.drawImage(s,(cx-(a[2]>>1))*2,(gy+sink-a[3])*2,a[2]*2,a[3]*2);
   if(on){r(6,h-st-1,w-12,1,'#a48b61');const ks=['e','n','a','c'].filter(k=>ATLAS.c[c.art][k]),cw=(W-20)/ks.length;ks.forEach((k,i)=>{const q=cut(c.art,k,0,'ink'),z=Math.min(1,1);const by=H-10,X=Math.round(10+cw*(i+.5)-q.width/2);x.save();x.beginPath();x.rect(8,H-st*2,W-16,st*2-6);x.clip();x.drawImage(q,X,by-q.height*z);x.restore()})}};
  draw(0);ANIM.push(draw);return cv}
-function chart(g,W,H){const p=POS[g];if(!p)return null;const m=p[0]?IMG.m1:IMG.m0;const cv=mk(W,H),x=cv.getContext('2d');cv.className='plt';cv.style.width=W+'px';x.imageSmoothingEnabled=false;x.fillStyle='#3a2a1c';x.fillRect(0,0,W,H);x.fillStyle='#dccba4';x.fillRect(2,2,W-4,H-4);x.fillStyle='#8e7651';x.fillRect(4,4,W-8,H-8);x.fillStyle='#d6c49a';x.fillRect(6,6,W-12,H-12);
+function chart(g,W,H){const p=POS[g];if(!p)return null;const m=p[0]?IMG.m1:IMG.m0;const cv=mk(W,H),x=cv.getContext('2d');cv.className='plt';cv.style.width=W+'px';x.imageSmoothingEnabled=false;x.fillStyle='#3a2a1c';x.fillRect(0,0,W,H);x.fillStyle='#d5c296';x.fillRect(2,2,W-4,H-4);x.fillStyle='#8e7651';x.fillRect(4,4,W-8,H-8);x.fillStyle='#cdb88d';x.fillRect(6,6,W-12,H-12);
  x.save();x.beginPath();x.rect(6,6,W-12,H-12);x.clip();const cl=(o,s,v)=>Math.max(v-s-20,Math.min(20,o)),ox=cl(Math.round(W/2-p[1]*2),m.width,W),oy=cl(Math.round(H/2-p[2]*2),m.height,H);x.drawImage(m,ox,oy);
  if(g!=='havora'){const X=ox+p[1]*2-22,Y=oy+p[2]*2-22;x.fillStyle='#8a2a1e';x.fillRect(X,Y,44,44);x.fillStyle='#f3e9d2';x.fillRect(X+2,Y+2,40,40);x.fillStyle='#8a2a1e';x.fillRect(X+4,Y+4,36,36);x.fillStyle='#efe3c4';x.fillRect(X+6,Y+6,32,32);x.drawImage(ico('h:'+C[ground(g).m[0]].art,'ink'),X+6,Y+6)}
  x.restore();return cv}
 /* ── small builders ── */
+const inkPlate=(id,rr,tip)=>{const s=el('div','ip'+(id?'':' no'));if(id){const m=el('img');m.src=icoUrl('i:'+id);m.alt='';s.appendChild(m)}if(rr){const g=el('u');g.appendChild(el('i')).style.background=`var(--rar-${rr})`;s.appendChild(g)}if(tip)HK.hover(s,tip);return s};
 const row=(l,v)=>el('div','rw',l?`<span>${l}</span><i></i><b>${v}</b>`:`<b style="margin-left:auto">${v}</b>`),h2=(t,s)=>el('div','h2',`<span>${t}</span>${s?`<small>${s}</small>`:''}`);
 const blot=n=>`<span class="blot" style="width:${n}px"></span>`;
 const link=(t,fn)=>{const a=el('span','lnk',t);a.onclick=fn;return a};
 function itemTip(id,c){const i=I[id],rare=i.r&&i.r!=='common';const col={rare:'var(--rar-rare)',uncommon:'var(--rar-uncommon)',legendary:'var(--rar-legendary)',epic:'var(--rar-epic)'}[i.r]||'var(--ink)';
  return HK.tipHtml({icon:icoUrl('i:'+id),px:1,name:i.n,color:col,gem:rare?col:null,sub:(rare?i.r[0].toUpperCase()+i.r.slice(1)+' ':'')+(i.slot||'Material')},(c!=null?HK.tr('Drop Chance',chance(c)):'')+(i.lv&&i.slot?HK.tr('Required Level',i.lv):'')+i.u.map(u=>u==='Shop Sale'?'':HK.tr('Use',u,'sub')).join('')+HK.rule+HK.tr('Value',fmt(i.v)+' gp','gold')+(i.d?`<div style="color:#b4ad9d;margin-top:6px;white-space:normal">${i.d}.</div>`:''))}
 function lootRow(d,sub){const [id,b,c]=d,i=I[id],r=el('div','lr'),rr=['uncommon','rare','legendary'].includes(i.r)?i.r:null;
- r.append(HK.slot({icon:icoUrl('i:'+id),px:1,rarity:rr,tip:()=>itemTip(id,c)}),el('div',null,`<div class="ln">${i.n}</div><div class="ls">${sub||(i.slot?i.slot+(i.lv>1?', Level '+i.lv:''):i.u.map(u=>u.replace('Great Hearth, ','')).join(', '))}</div>`),el('div','lc',chance(c)));return r}
+ r.append(inkPlate(id,rr,()=>itemTip(id,c)),el('div',null,`<div class="ln">${i.n}</div><div class="ls">${sub||(i.slot?i.slot+(i.lv>1?', Level '+i.lv:''):i.u.map(u=>u.replace('Great Hearth, ','')).join(', '))}</div>`),el('div','lc',chance(c)));return r}
 /* ── sections: index margin, left page, right page ── */
 function goTo(sec,id,back){if(!back)V.hist.push([V.sec,V.pick[V.sec]]);const l=LIST[sec](),dir=sec!==V.sec?(SEC.findIndex(s=>s[0]===sec)>SEC.findIndex(s=>s[0]===V.sec)?1:-1):(l.indexOf(id)>=l.indexOf(V.pick[sec])?1:-1);
  const changed=sec!==V.sec||id!==V.pick[sec];V.sec=sec;V.pick[sec]=id;if(sec==='bestiary')V.shut.delete(C[id].h[0][0]);V.show='';if(changed)turn(dir);render();rev()}
@@ -260,7 +266,7 @@ function index(box){box.innerHTML='';const q=V.q.trim().toLowerCase();
  else if(V.sec==='skills')BOOK.skills.forEach(s=>box.appendChild(indexRow({pic:s.id==='level'?null:ico(SK[s.id][1],'color'),n:SK[s.id][0],sel:s.id===V.pick.skills,go:()=>goTo('skills',s.id)})));
  else if(V.sec==='glossary')WORDS.forEach(w=>box.appendChild(indexRow({n:WORD[w][0],sel:w===V.pick.glossary,go:()=>goTo('glossary',w)})));
  else LIST.formulas().forEach(f=>box.appendChild(indexRow({n:FN[f],sel:f===V.pick.formulas,go:()=>goTo('formulas',f)})))}
-function rankBar(k,W){const w=W>>1,cv=mk(w,9);cv.id='rank';cv.style.width=w*2+'px';cv.style.height='18px';const x=cv.getContext('2d'),r=(X,Y,A,B,c)=>{x.fillStyle=c;x.fillRect(X,Y,A,B)};r(0,3,w,5,'#3a2a1c');r(1,4,w-2,3,'#dccba4');
+function rankBar(k,W){const w=W>>1,cv=mk(w,9);cv.id='rank';cv.style.width=w*2+'px';cv.style.height='18px';const x=cv.getContext('2d'),r=(X,Y,A,B,c)=>{x.fillStyle=c;x.fillRect(X,Y,A,B)};r(0,3,w,5,'#3a2a1c');r(1,4,w-2,3,'#d5c296');
  const st=[0,...BOOK.stages.map(s=>s[1])];let f=0;for(let i=1;i<5;i++)if(k>=st[i])f=i;else{f=i-1+(k-st[i-1])/(st[i]-st[i-1]);break}const L=Math.round((w-2)*f/4);r(1,4,L,3,'#8a2a1e');r(1,4,L,1,'#b0493a');for(let i=1;i<5;i++){const X=Math.round(w*i/4)-2;r(X,k>=st[i]?0:1,2,9,'#3a2a1c')}return cv}
 function pageCreature(L,R,W,H){const id=V.pick.bestiary,c=C[id],k=killsOf(id),seal=!k&&V.und==='sealed',sh=$('stage').classList.contains('short');
  L.append(el('div','h1',c.n),el('div','sub',`<span>${c.f}${c.b?', Boss':''}</span><span>Level ${c.lv}</span>`),drawPlate(id,W&~1,(k?(sh?218:300):(sh?176:250))));
@@ -275,7 +281,7 @@ function pageCreature(L,R,W,H){const id=V.pick.bestiary,c=C[id],k=killsOf(id),se
  b.append(h2('Weaknesses'));if(seal)b.append(row(blot(60),blot(40)),row(blot(44),blot(30)));else{const w=c.w&&WEAP[c.w[0]];if(w)b.append(row(w,`+${c.w[1]}% Damage`),row('',`+${c.w[2]}% Accuracy`));c.el.filter(e=>e[1]<0).forEach(e=>b.append(row(EL[e[0]],`+${-e[1]}% Damage`)));if(!w&&!c.el.some(e=>e[1]<0))b.append(row('Weaknesses','None'))}
  const res=c.el.filter(e=>e[1]>0);if(res.length&&!seal){b.append(h2('Resistances'));res.forEach(e=>b.append(row(EL[e[0]],`−${e[1]}% Damage`)))}
  a.append(h2('Rewards per Kill'),row('Experience',v(fmt(c.xp)+' XP',44)),row('Gold',v(c.g[0]===c.g[1]?c.g[0]+' gp':`${fmt(c.g[0])}–${fmt(c.g[1])} gp`,40)));t.append(a,b);R.appendChild(t);
- if(seal){R.appendChild(h2('Loot'));const g=el('div','two');c.dr.slice(0,8).forEach(()=>{const r=el('div','lr');r.append(HK.slot({}),el('div',null,blot(90)),el('div','lc',blot(34)));g.appendChild(r)});R.appendChild(g);return}
+ if(seal){R.appendChild(h2('Loot'));const g=el('div','two');c.dr.slice(0,8).forEach(()=>{const r=el('div','lr');r.append(inkPlate(),el('div',null,blot(90)),el('div','lc',blot(34)));g.appendChild(r)});R.appendChild(g);return}
  const rare=c.dr.filter(d=>['rare','trophy','key'].includes(d[1])),eq=c.dr.filter(d=>!rare.includes(d)&&I[d[0]].slot),mat=c.dr.filter(d=>!rare.includes(d)&&!eq.includes(d));let first=true;
  for(const [n,ds] of [['Rare Drops',rare],['Equipment',eq],['Materials',mat]]){if(!ds.length)continue;R.appendChild(h2(n,first?'Chance per Kill':''));first=false;const g=el('div','two');ds.forEach(d=>g.appendChild(lootRow(d)));R.appendChild(g)}}
 function hunts(g){const b=HK.btn('View in Hunts',{on:()=>toast(`Opens Hunts at ${ground(g).n}.`)});return b}
@@ -295,8 +301,8 @@ const xpT=(rows,h,me)=>{if(me&&!rows.some(r=>r[0]===me))rows=[...rows,...BOOK.ow
 const F=id=>BOOK.formulas.find(f=>f.id===id);
 const KIT={melee:/ (Sword|Hatchet|Hatchets|Mace|Club|Axe|Halberd)$/,ranged:/ (Bow|Crossbow|Quiver)$/,magic:/ (Staff|Wand|Spellbook)$/,defense:/ (Shield|Platebody|Helm|Platelegs)$/},LADDER=['slime','gray_wolf','goblin_scavenger','chief_coppercap'];
 /* a skill's plate: its weapons laid out in ink on one rule; Level shows creatures of rising Level */
-function skillPlate(id,W,H){const cv=mk(W,H),x=cv.getContext('2d');cv.className='plt';cv.style.width=W+'px';x.imageSmoothingEnabled=false;[['#3a2a1c',0],['#d6c49a',2],['#8e7651',4],['#dccba4',6]].forEach(([c,i])=>{x.fillStyle=c;x.fillRect(i,i,W-2*i,H-2*i)});
- const rnd=rng(77);x.fillStyle='#d2bf93';for(let i=0;i<W*H/240;i++)x.fillRect(8+2*Math.floor(rnd()*(W-18)/2),8+2*Math.floor(rnd()*(H-18)/2),2,2);
+function skillPlate(id,W,H){const cv=mk(W,H),x=cv.getContext('2d');cv.className='plt';cv.style.width=W+'px';x.imageSmoothingEnabled=false;[['#3a2a1c',0],['#cdb88d',2],['#8e7651',4],['#d5c296',6]].forEach(([c,i])=>{x.fillStyle=c;x.fillRect(i,i,W-2*i,H-2*i)});
+ const rnd=rng(77);x.fillStyle='#c9b588';for(let i=0;i<W*H/240;i++)x.fillRect(8+2*Math.floor(rnd()*(W-18)/2),8+2*Math.floor(rnd()*(H-18)/2),2,2);
  let ps;if(id==='level')ps=LADDER.filter(i=>W>360||i!=='goblin_scavenger').map(i=>cut(C[i].art,'s',0,'ink'));else{const seen=new Set(),ids=Object.keys(I).filter(i=>{const m=KIT[id].exec(I[i].n);if(!m||!I[i].slot||seen.has(m[1]))return false;seen.add(m[1]);return true}).slice(0,W>360?4:3);ps=ids.map(i=>ico('i:'+i,'color'))}
  const gy=H-30,cw=(W-24)/ps.length;x.fillStyle='#8e7651';x.fillRect(16,gy+6,W-32,2);ps.forEach((p,i)=>x.drawImage(p,Math.round(12+cw*(i+.5)-p.width),gy-(id==='level'?p.height*2-8:p.height*2+8),p.width*2,p.height*2));return cv}
 function pageSkill(L,R,W){const id=V.pick.skills,k=SK[id],lv=id==='level';L.append(el('div','h1',k[0]),el('div','sub',`<span>${lv?'Hero':'Combat Skill'}</span><span></span>`));
@@ -353,7 +359,7 @@ function fit(){const st=$('stage');st.classList.toggle('nar',st.clientWidth<=150
  const tab=(o,hi,f,lo)=>px(8,12,r=>{r(1,0,6,12,'#050607');r(0,1,8,11,'#050607');r(1,1,6,11,f);r(1,1,6,1,hi);r(1,2,1,10,hi);r(6,2,1,10,lo)});
  const arr=c=>px(7,7,r=>{for(let i=0;i<4;i++)r(2+i,i,1,7-2*i,c)});
  const bl=px(16,6,r=>{const n=rng(33);for(let X=0;X<16;X++)for(let y=0;y<6;y++)if(!(y===0||y===5)||n()<.5)r(X,y,1,1,n()<.25?'#5a4330':'#3a2a1c')});
- for(const [n,v] of [['--ltab',tab(0,'#6a3d28','#3b2016','#26130c')],['--ptab',tab(0,'#e2d1a8','#cdb88d','#a8906a')],['--arr',arr('#3a2a1c')],['--arrh',arr('#8a2a1e')],['--blot',bl]])document.documentElement.style.setProperty(n,`url(${v})`);
+ for(const [n,v] of [['--ltab',tab(0,'#6a3d28','#3b2016','#26130c')],['--ptab',tab(0,'#dccba2','#cdb88d','#a8906a')],['--arr',arr('#3a2a1c')],['--arrh',arr('#8a2a1e')],['--blot',bl]])document.documentElement.style.setProperty(n,`url(${v})`);
  if(document.fonts){await Promise.all(['700 20px Cinzel','500 14px "Alegreya Sans"','700 14px "Alegreya Sans"','700 14px "Alegreya Sans SC"'].map(f=>document.fonts.load(f)))}
  reset();const want=Q.pick;if(want&&LIST[V.sec]().includes(want)){V.pick[V.sec]=want;if(V.sec==='bestiary')V.shut.delete(C[want].h[0][0])}else if(V.sec==='bestiary')V.show='known';
  size(V.size);if(Q.show)show(Q.show);if(Q.rev==='0'||innerWidth<1700)$('rev').classList.add('shut');

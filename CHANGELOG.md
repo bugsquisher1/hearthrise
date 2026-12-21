@@ -37,6 +37,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **A beaten boss says what he dropped.** His bar names his own drops, or tells you nothing rare dropped.
 
+**You can farm the Rat King early.** When you call him, he's now Level 16 instead of 25, and his Drain Rats are Level 14. His drops are the same.
+
 **A new hunting ground says Depth 1 pays less.** You learn this before your first hunt there.
 
 ## v0.3.34 — 2026-12-20 (Stick Together)

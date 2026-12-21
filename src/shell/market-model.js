@@ -17,6 +17,7 @@
 //   priceSample(page)     the sales behind a price: how much a number can be trusted
 //   rowWords · noneWords · ageWords · sellRowWords · listingWords · historyWords   the plain-English lines
 // ════════════════════════════════════════════════════════════════════════
+import '../data/text/late/market.js';
 import { ITEMS } from '../data/items.js';
 import { whole } from '../render/format.js';
 import { kindOf } from './bag-model.js';

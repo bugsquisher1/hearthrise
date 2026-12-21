@@ -12,6 +12,7 @@
 // as numbers with their sales count, and the player types the price, until the server's read
 // carries the sample rules. A listing's price then only ever comes from this player's eyes.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';

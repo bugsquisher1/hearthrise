@@ -9,6 +9,7 @@
 // rank, its rarity and a price (market_want_piece_place). My listings holds each Wanted on one line with Cancel, which gives the held
 // gold back (market_want_cancel). ONE KEY PER GESTURE, as every market write: a lost answer keeps its key for the next press.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';

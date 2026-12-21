@@ -11,6 +11,7 @@
 //   wantHold(rules, qty, each)            { held, fee }: what a Wanted holds from the purse and what it costs to post
 //   bidsWords · nobodyWords · wantedLine · placedWords · canceledWords · soldNowWords · sellBidWords
 // ════════════════════════════════════════════════════════════════════════
+import '../data/text/late/market.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';

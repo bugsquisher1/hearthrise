@@ -9,6 +9,7 @@
 // press. The chips are what no other account can steer (market-pieces.js pieceChips): the ask that matches the store, this piece's last.
 // ONE PRESS, ONE KEY: a lost answer keeps the gesture, and the next press resends exactly it (market-intents.js marketPieceList).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';

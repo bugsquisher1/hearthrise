@@ -11,9 +11,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
-import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
+import { huntOf, analyzerOf, sessionClockMs, serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole } from '../../render/format.js';
+import { clock, whole, hoursMinutes } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -74,6 +74,7 @@ function ironTopbar() {
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + '<span class="ht-task" hidden></span>'
     + fact('is-clock', 'hud.session', '<b class="ht-clock" title="' + t('hud.top_clock') + '"></b>')
+    + fact('is-stam', 'hud.hunting_time', '<b class="ht-stam" title="' + t('hud.stamina') + '"></b>')
     + '<span class="ht-wide ht-fee" hidden></span></div></div>'
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
@@ -103,6 +104,10 @@ function patchIron(el, cs, h, train) {
   text(depth, m.depth);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
   const s = !train && h && !h.ended ? groundSteps(cs, h.huntId) : null;
+  /* HUNTING TIME: the day's hours left (the server's stamina, as the action bar's hub reads it), a fact of the hunt while it runs; the hub keeps
+     the buy press beside it (hunt.css hides the hub's own number while the banner shows it) */
+  const st = !train && h && !h.ended ? staminaOf(cs) : null;
+  text(el.querySelector('.ht-stam'), st ? hoursMinutes(st.shownMs) : '');
   cls(el.querySelector('.ht-steps'), 'is-depth', !!s && !(HUNT_GROUNDS[h.huntId] && Number.isInteger(HUNT_GROUNDS[h.huntId].endsAtLevel)));
 }
 

@@ -1142,9 +1142,6 @@ label.st-line { cursor: pointer; }
   border-bottom: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void), inset 0 calc(-2 * var(--m-ap)) 0 var(--m-iron-0); }
 :root[data-ui="iron"] .hh-panel-title { font: 700 var(--mt-section) / 1.2 var(--m-sc); letter-spacing: .07em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .hh-panel-body { padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(3 * var(--m-ap)); font: 500 var(--mt-row) / 1.3 var(--m-sans); }
-:root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg) { font: 700 var(--mt-label) / 1.2 var(--m-lab); color: var(--m-stone-4); border-bottom-color: transparent; }
-:root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg):hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
-:root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg)[aria-pressed="true"] { color: var(--m-bone-1); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-2); }
 
 /* ── Gauges: a cut iron track, fills drawn as rows, the number laid over its right end (prototype .m-bar) ── */
 :root[data-ui="iron"] .hh-gauge { height: calc(4 * var(--m-ap)); overflow: visible; box-sizing: content-box; background: none; box-shadow: none;
@@ -1223,14 +1220,6 @@ label.st-line { cursor: pointer; }
 /* the presses: one compartment, cut from the facts by an engraved groove */
 :root[data-ui="iron"] .ht-tools { display: flex; align-items: center; gap: calc(2 * var(--m-ap)); padding: 0 calc(4 * var(--m-ap));
   box-shadow: inset var(--m-ap) 0 0 var(--m-void), inset calc(2 * var(--m-ap)) 0 0 var(--m-iron-1); }
-:root[data-ui="iron"] .ht-tools > .hh-tool { min-height: 0; font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
-  padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)) calc(2 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); }
-:root[data-ui="iron"] .ht-tools > .hh-tool:hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; }
-:root[data-ui="iron"] .ht-tools > .hh-tool:active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
-:root[data-ui="iron"] .ht-tools > .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bone-1); box-shadow: none; }
-:root[data-ui="iron"] .ht-tools > .hh-tool:disabled { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); opacity: 1; }
-:root[data-ui="iron"] .ht-tools > .hh-tool[hidden] { display: none; }
 :root[data-ui="iron"] .ht-tools > .is-leave[data-sure] { color: var(--m-torch-0); }
 :root[data-ui="iron"] .ht-bar.is-iron .ht-leaving { font: 700 var(--mt-label) / 1 var(--m-sans); color: var(--m-torch-0); }
 :root[data-ui="iron"] .ht-bar.is-iron .hh-intent-msg { position: absolute; top: 100%; left: 0; right: 0; margin-top: calc(6 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap));
@@ -1302,15 +1291,9 @@ label.st-line { cursor: pointer; }
 :root[data-ui="iron"] .hb-label { font: 700 var(--mt-label) / 1.1 var(--m-lab); letter-spacing: .01em; color: var(--m-stone-4); }
 :root[data-ui="iron"] .hb-set { font: 700 var(--mt-row) / 1.1 var(--m-head); letter-spacing: .04em; color: var(--m-bone-1); }
 :root[data-ui="iron"] .hb-set .hs-name-t { color: var(--m-bone-1); }
-:root[data-ui="iron"] .hb-plaque .hh-tool { color: var(--m-stone-4); }
-:root[data-ui="iron"] .hb-plaque .hh-tool:hover:not(:disabled), :root[data-ui="iron"] .hb-plaque.is-open .hb-more { color: var(--m-bone-1); background: var(--m-raised); }
 :root[data-ui="iron"] .hb-plaque :is(.hh-select, .hh-num) { font: 500 var(--mt-label) / 1.1 var(--m-sans); color: var(--m-bone-1); background-color: var(--m-void);
   border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1), inset 0 calc(2 * var(--m-ap)) 0 var(--m-void); }
 :root[data-ui="iron"] .hb-stance { background: var(--m-void); box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-0); }
-:root[data-ui="iron"] .hb-plaque .hh-seg { font: 700 var(--mt-label) / 1.1 var(--m-lab); color: var(--m-stone-4); background: none; border-bottom: 0; box-shadow: none; }
-:root[data-ui="iron"] .hb-plaque .hh-seg:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
-:root[data-ui="iron"] .hb-plaque .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
-  box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
 :root[data-ui="iron"] .hb-pl-fold, :root[data-ui="iron"] :is(.hb-tip, .hb-drop) { background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
   border: calc(5 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(5 * var(--m-ap)) repeat; color: var(--m-bone-0); }
 :root[data-ui="iron"] :is(.hb-tip, .hb-drop) :is(b, .hb-drop-t) { color: var(--m-bone-1); }
@@ -1345,3 +1328,6 @@ label.st-line { cursor: pointer; }
 :root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more) { font: 500 var(--mt-meta) / 1.2 var(--m-sans); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got { font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none; border-radius: 0;
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; box-shadow: 0 var(--m-ap) 0 var(--m-void); }
+
+/* Hunting Time stands in the place banner while a hunt runs (hunt-topbar.js ironTopbar): the hub keeps its hourglass and buy press, not a second number */
+:root[data-ui="iron"] body:has(.ht-bar.is-iron .ht-stam:not(:empty)) .hb-stam-v { display: none; }

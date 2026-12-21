@@ -39,10 +39,23 @@ export function mountUiSkin(win) {
   const { skin, store: keep } = pickUiSkin(win.location && win.location.search, store ? store.get(UI_SKIN_KEY) : null);
   if (store && keep === '') store.remove(UI_SKIN_KEY);
   else if (store && keep) store.set(UI_SKIN_KEY, keep);
+  ironSheet(win.document, skin === 'iron');
   for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
     if (el) { if (skin) el.setAttribute('data-ui', skin); else el.removeAttribute('data-ui'); }
   }
   return skin;
+}
+
+/* The new interface's own stylesheet (src/styles/iron.css), asked for only while the switch is on, so a player with it off downloads none of
+   it; at this module's own release stamp, like every other file the page asks for. */
+const IRON_SHEET = new URL('../styles/iron.css', import.meta.url).href + new URL(import.meta.url).search;
+function ironSheet(doc, on) {
+  const had = doc.querySelector('link[data-ui-sheet="iron"]');
+  if (!on) { if (had) had.remove(); return; }
+  if (had || !doc.head) return;
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet'; link.href = IRON_SHEET; link.setAttribute('data-ui-sheet', 'iron');
+  doc.head.appendChild(link);
 }
 
 /** Is the new interface on in `doc`? */

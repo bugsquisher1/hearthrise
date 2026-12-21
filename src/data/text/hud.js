@@ -121,7 +121,7 @@ export const HUD_TEXT = Object.freeze({
   top_details_word: 'Analyzer',
   top_hunt_word: 'Hunt',
   top_leave_word: 'Leave',
-  top_leave_wide: 'hunt',
+  top_leave_wide: 'Hunt',
   top_summary: 'Summary',
   top_leave_aria: 'Leave Hunt',
   leaving: 'Leaving…',
@@ -158,6 +158,8 @@ export const HUD_TEXT = Object.freeze({
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */
   an_title: 'Hunt Analyzer',
+  /* the row naming what the hero does when this hunt ends (analyzer.js; hunt-after.js thenValue gives the value) */
+  an_after: 'After Hunt',
   an_skill: 'Skill',
   /* the hero line's two numbers (analyzer.js HERO_HTML): Profit/h is premium's, a free hero's is coins and loot */
   an_hero_xp: 'XP/h',

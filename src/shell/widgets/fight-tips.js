@@ -20,6 +20,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { keyLabel } from '../launcher.js';
 import { keylessOn } from '../key-words.js';
+import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
+import { whole } from '../../render/format.js';
 
 const HOLD_MS = 450;
 const READ_MS = 3000;
@@ -43,6 +45,10 @@ export function fightTip(id, val, s) {
   if (id === 'prep') return { name: t('bar.tip_prep'), line: t('bar.tip_prep_line'), key: PREP_KEY };
   if (id === 'more') return { name: t('bar.tip_more'), line: t('bar.tip_more_line') };
   if (id === 'target') return { name: t('prep.target'), line: t('bar.tip_target_line') };
+  /* the fold-out's settings: what each does, here and never as a standing paragraph under it (iron play-test P1-4) */
+  if (id === 'first') return { name: t('bar.first_target'), line: t('bar.tip_first_line') };
+  if (id === 'gold') return { name: t('prep.gold'), line: t('bar.tip_gold_line', { gold: whole(GOLD_FLOOR.max) }) };
+  if (id === 'stamina') return { name: t('prep.stamina'), line: t('bar.tip_stamina_line') };
   /* CHASE (roles.js): on, melee walks to its target and a ranged hero to its Distance; off, at Distance 1 nobody steps, above it the hero backs off */
   if (id === 'chase') {
     const on = !s || s.chase !== false;
@@ -119,7 +125,7 @@ export function fightTipEvent(el, ctx, ev, t0) {
     case 'click': {
       if (st.held) { st.held = false; return true; }
       /* a press that opens something puts the words away; a tap on a setting says what it now does */
-      if (/^(setup|prep|more|target)$/.test(c.getAttribute('data-tip-for'))) { hideFightTip(el); return false; }
+      if (/^(setup|prep|more|target|first|gold|stamina)$/.test(c.getAttribute('data-tip-for'))) { hideFightTip(el); return false; }
       if (now - st.touch < TAP_ECHO_MS) { show(el, ctx, c); clearTimeout(st.off); st.off = setTimeout(() => hideFightTip(el), READ_MS); }
       return false;
     }

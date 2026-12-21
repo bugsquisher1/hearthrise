@@ -16,7 +16,7 @@
 import { rows, text, prop, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
-import { listWords } from '../../render/format.js';
+import { listWords, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -58,7 +58,8 @@ export const pickedWays = (body) => Array.from(body.querySelectorAll('.hw-recrui
     the screen). */
 export function recruitsHtml() {
   return '<section class="hw-recruits" hidden><h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
-    + '<p class="hs-note hw-recruits-lead"></p><ol class="hw-recruits-list"></ol>'
+    + '<p class="hs-note hw-recruits-lead"></p><dl class="hw-recruits-facts" hidden><div><dt>' + esc(t('heroes.recruits_count')) + '</dt><dd data-recruits="count"></dd></div>'
+    + '<div><dt>' + esc(t('heroes.recruits_level')) + '</dt><dd data-recruits="level"></dd></div></dl><ol class="hw-recruits-list"></ol>'
     + '<div class="hw-recruits-do"><button type="button" class="hh-tool is-primary" data-hs-act="recruit-go"></button></div>'
     + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p>'
     + moreHtml('<ul class="hw-recruits-guide">' + ['why', 'roles', 'change', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul>') + '</section>';
@@ -82,7 +83,11 @@ export function patchRecruits(root, ctx) {
   const name = (first && nameOf(first)) || t('away.your_hero');
   const count = o ? o.slots.length : 0;
   /* the line above the press says why it is off until the first hero reaches the Level (say-why) */
-  text(el.querySelector('.hw-recruits-lead'), !o ? '' : o.ready ? t('heroes.recruits_lead', { count, level: o.level }) : t('heroes.recruits_wait', { count, name, at: o.at }));
+  text(el.querySelector('.hw-recruits-lead'), !o || o.ready ? '' : t('heroes.recruits_wait', { count, name, at: o.at }));
+  /* ready: two rows, never a dot chain (iron play-test P1-4) */
+  prop(el.querySelector('.hw-recruits-facts'), 'hidden', !(o && o.ready));
+  text(el.querySelector('[data-recruits="count"]'), o && o.ready ? whole(count) : '');
+  text(el.querySelector('[data-recruits="level"]'), o && o.ready ? whole(o.level) : '');
   /* EACH RECRUIT'S WAY (1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): every way a first hero may pick, the
      server's suggestion (the job the company lacks) chosen until the player picks another. Before the press is ready the way is said, not picked. */
   rows(el.querySelector('.hw-recruits-list'), o ? o.slots.map((slot, i) => ({ slot, set: o.sets[i] })) : [], {

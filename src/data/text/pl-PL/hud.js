@@ -8,6 +8,7 @@ export const HUD = {
   an_close_title: 'Zamknij',
   steps_depth_aria: 'Głębia {depth} z {of}',
   an_title: 'Analiza polowania',
+  an_after: 'Po polowaniu',
   stam_go: 'Kup',
   stam_head: 'Wigor',
   tally: 'Zlecenia',

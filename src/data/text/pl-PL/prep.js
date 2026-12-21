@@ -64,7 +64,6 @@ export const PREP = {
   stamina: 'Wigor do odłożenia',
   stamina_none: 'Brak',
   stamina_hours: '{count} h',
-  stamina_line: 'Polowania kończą się, gdy bohaterom zostanie tyle wigoru, ile tu ustawisz. Dzięki temu mają siły, gdy wrócisz do gry. W drużynie decyduje przywódca.',
   bar: 'Pasek akcji',
   bar_hint: 'Przeciągnij, aby ustalić kolejność użycia.',
   slot_empty: 'Miejsce {n}: puste',

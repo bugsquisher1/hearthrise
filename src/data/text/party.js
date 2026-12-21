@@ -10,7 +10,10 @@ export const PARTY_TEXT = Object.freeze({
   a_member: 'A party member',
   /* ON A DANGER SCALE GROUND (every open ground): a party's bonus is the deeper hold, and depth pays each hero more (12-targets C-6) */
   /* a party's edge on the scale is the depth it holds (12-targets C-6, measured: tests/party-pay.mjs) */
-  depth_pay: 'A party hunts deeper in {place}, so each of you gets more XP and gold.',
+  /* a label and its value, the why in its tooltip (iron play-test P1-4: "...so each of you gets more XP and gold.") */
+  depth_label: 'Party Bonus',
+  depth_pay: 'Higher Depth',
+  depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
   leader_mark: 'Party leader',
@@ -45,7 +48,7 @@ export const PARTY_TEXT = Object.freeze({
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
   invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
   /* the Party window of a full party whose own heroes can make room, before an invite goes out */
-  invite_full: 'Your party is full. Your newest heroes step out when a friend joins.',
+  invite_full: 'Party full. The newest own heroes leave when a friend joins.',
   invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
@@ -55,9 +58,10 @@ export const PARTY_TEXT = Object.freeze({
   rule_tip: 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.',
   /* ONE PRESS BRINGS THE ACCOUNT'S OWN HEROES HOME (src/shell/widgets/party-leave.js, PRIORITY_BOARD 2026-12-11 item 4): under the switch,
      by how many of this account's heroes hunt the party's hunt; the first press arms it */
-  leave_own_both: 'Leave, both',
-  leave_own_three: 'Leave, all three',
-  leave_own_four: 'Leave, all four',
+  /* one word per action (iron play-test P2-17): the top bar's Leave Hunt, with how many own heroes go */
+  leave_own_both: 'Leave Hunt (Both)',
+  leave_own_three: 'Leave Hunt (All 3)',
+  leave_own_four: 'Leave Hunt (All 4)',
   leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
@@ -97,5 +101,4 @@ export const PARTY_TEXT = Object.freeze({
   invited_more: 'Invited: {names} · Hunt: Not Selected',
   /* the Targeted tag's tooltip (targeting.js: no threat meter; shooters.js: a shooter aims at the farthest hero) */
   targeted_why: 'A monster is attacking this hero. It stays on them until they fall, someone hits it, or the tank uses Challenge. Shooters aim at the hero standing farthest away.',
-  you_tag: '(you)',
 });

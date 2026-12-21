@@ -39,7 +39,7 @@ import { rowNeed } from '../gear-gate.js';
 import { ANALYZER_RATE_AFTER_MS } from '../../data/hunt-sessions.js';
 import { glyphSvg } from '../launcher.js';
 import { foldButtonHtml } from '../widget-move.js';
-import { thenWords } from '../hunt-after.js';
+import { thenValue } from '../hunt-after.js';
 import { trainingNowOf } from '../training-now.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
 import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
@@ -163,7 +163,7 @@ export function renderAnalyzer(ctx) {
     + HERO_HTML
     + '<div class="ha-clocks"><span><small>' + t('hud.an_session') + '</small><b data-clock="session"></b></span><span data-premium><small>' + t('hud.an_next') + '</small><b data-clock="next"></b></span></div>'
     + scope
-    + '<p class="ha-then"></p>'
+    + '<p class="ha-then" hidden><small>' + t('hud.an_after') + '</small><b></b></p>'
     + '<div class="ha-tabs" role="tablist">' + TABS.map(([id, label], i) => '<button type="button" role="tab" class="ha-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (premiumTab(id) ? ' data-premium' : '') + '>' + label + '</button>').join('') + '</div>'
     + '<div class="ha-scroll">' + TRAIN_HTML + SECTIONS.map(sectionHtml).join('') + '</div>'
     + '<p class="hs-note ha-more" hidden>' + t('hud.an_more') + '</p></div>';
@@ -305,7 +305,10 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   cls(panel, 'is-alone', !crew || crew.members.length < 2);
   cls(panel, 'is-ended', a.ended);
   /* WHERE THE HERO GOES NEXT (Tyler 2026-11-15, the itinerary): the running hunt's own plan, the server's (../hunt-after.js). */
-  text(panel.querySelector('.ha-then'), a.ended ? '' : thenWords(ctx.character));
+  /* a row, label and value, never a sentence (iron play-test P1-4: "After this, your hero waits in town.") */
+  const then = a.ended ? '' : thenValue(ctx.character);
+  prop(panel.querySelector('.ha-then'), 'hidden', !then);
+  text(panel.querySelector('.ha-then b'), then);
   const since = ctx.character.receivedAt;
   const live = !a.ended && Number.isFinite(since) ? Math.max(0, ctx.now() - since) : 0;
   const sessionMs = sessionClockMs(a, serverNowOf(ctx.character));

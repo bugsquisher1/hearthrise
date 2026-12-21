@@ -258,7 +258,8 @@
 .hw-loot-row .hw-ico { width: max(40px, calc(var(--icon-1) + 4px)); height: max(40px, calc(var(--icon-1) + 4px)); }
 .hw-loot-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 .hw-loot-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hw-loot-name small { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-loot-name small { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-loot-why:empty { display: none; }
 .hw-loot-note { margin: 8px 2px 0; font-size: var(--t-micro); color: var(--ink-3); }
 
 /* ── The context menu: a plain list beside the stack ── */
@@ -1137,7 +1138,11 @@
 .hs-win .hsum-foot > .hh-intent-msg:not(:empty) { position: static; }
 .hw-party-acts { flex-wrap: wrap; }
 .hw-party-next { margin: 8px 0 0; }
-.hw-party-class { margin: 4px 0 0; }
+.hw-party-class { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 0; }
+.hw-party-class[hidden] { display: none; }
+.hw-party-class b { color: var(--ink); }
+/* the hero on screen, marked by its name's ink, never "(you)" (iron play-test P1-4) */
+.hw-seat.is-self .hw-seat-name { color: var(--gold-2); }
 .hw-party-acts .hw-primary { margin-right: auto; }
 .hw-party-acts [hidden] { display: none; }
 /* Who to invite, under the Party window's tabs (party.js), on every tab. */
@@ -1178,6 +1183,13 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden] { display: none; }
+.hw-recruits-lead:empty { display: none; }
+/* the offer as two rows (iron play-test P1-4: "Recruits Available: 3 · Recruit Level 5") */
+.hw-recruits-facts { display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; margin: 0 0 6px; }
+.hw-recruits-facts[hidden] { display: none; }
+.hw-recruits-facts div { display: contents; }
+.hw-recruits-facts dt { color: var(--ink-2); }
+.hw-recruits-facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 /* what the recruits are for, under the press (Tyler 2026-12-18) */
 .hw-recruits-guide { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; padding: 8px 10px 8px 26px; border-left: 2px solid var(--gold); background: var(--bg-1); font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-guide li::marker { color: var(--gold); }

@@ -24,7 +24,6 @@ import { text, attr, prop, cls } from '../../render/paint.js';
 import { answerWithin } from '../bar-draft.js';
 import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
-import { whole } from '../../render/format.js';
 
 /* The server's refusal reads from the one table (src/data/refusal-words.js via intent-words.js refusalText). */
 
@@ -59,18 +58,17 @@ function goldFloorHtml() {
     + ' data-opt="gold_floor" data-hs-act="opt" aria-label="' + t('prep.keep_at_least') + '">';
 }
 
-/** The bar's Gold reserve row: the label, the field and its unit, and the line that says what it does (the prep window's words). */
+/** The bar's Gold reserve row: the label, the field and its unit. What it does is the bar's tooltip (fight-tips.js 'gold'), never a standing
+    paragraph under it (iron play-test P1-4, CLAUDE.md §11). */
 export function goldReserveHtml() {
-  return '<label class="hb-pl-row is-gold"><span class="hb-label">' + t('prep.gold') + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>'
-    + '<p class="hb-pl-note">' + t('prep.gold_line_max', { gold: whole(GOLD_FLOOR.max) }) + '</p>';
+  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + t('prep.gold') + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
 }
 
-/** The bar's Stamina to keep row: whole hours from none to the catalogue's top (STAMINA_KEEP), and the line that says what it does. */
+/** The bar's Stamina to keep row: whole hours from none to the catalogue's top (STAMINA_KEEP); what it does is the tooltip (fight-tips.js). */
 export function staminaKeepHtml() {
   const hours = Array.from({ length: (STAMINA_KEEP.max - STAMINA_KEEP.min) / STAMINA_KEEP.step + 1 }, (_, i) => STAMINA_KEEP.min + i * STAMINA_KEEP.step);
-  return '<label class="hb-pl-row is-stamina"><span class="hb-label">' + t('prep.stamina') + '</span><select class="hh-select" data-opt="stamina_keep" data-hs-act="opt" aria-label="' + t('prep.stamina') + '">'
-    + hours.map((m) => '<option value="' + m + '">' + (m ? t('prep.stamina_hours', { count: m / 60 }) : t('prep.stamina_none')) + '</option>').join('') + '</select></label>'
-    + '<p class="hb-pl-note">' + t('prep.stamina_line') + '</p>';
+  return '<label class="hb-pl-row is-stamina" data-hs-act="tip" data-tip-for="stamina"><span class="hb-label">' + t('prep.stamina') + '</span><select class="hh-select" data-opt="stamina_keep" data-hs-act="opt" aria-label="' + t('prep.stamina') + '">'
+    + hours.map((m) => '<option value="' + m + '">' + (m ? t('prep.stamina_hours', { count: m / 60 }) : t('prep.stamina_none')) + '</option>').join('') + '</select></label>';
 }
 
 /** Patch every [data-opt] control under `root` to the server's settings; off while pending or unknown. */

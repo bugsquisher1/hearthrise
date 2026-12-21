@@ -591,6 +591,8 @@
 :root[data-ui="iron"] .hw-party .hw-seat .hw-seat-state { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-leaf-5); }
 :root[data-ui="iron"] .hw-party .hw-seat :is(.hw-seat-leadpin, .hw-seat-kick):not([hidden]) { display: inline-flex; }
 :root[data-ui="iron"] .hw-party :is(.hw-party-next, .hw-party-lead, .hw-party-class) { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-stone-4); margin: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .hw-party .hw-seat.is-self .hw-seat-name { color: var(--m-gold); }   /* the hero on screen (never "(you)", iron play-test P1-4) */
+:root[data-ui="iron"] .hw-party .hw-party-class b { color: var(--m-bone-0); font-weight: 600; }
 :root[data-ui="iron"] .hw-party .hw-party-next { color: var(--m-bone-0); font-weight: 700; }
 :root[data-ui="iron"] .hw-party .hw-add { gap: calc(4 * var(--m-ap)); align-items: center; }
 :root[data-ui="iron"] .hw-party .hw-invite-in { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/input.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; box-shadow: none;

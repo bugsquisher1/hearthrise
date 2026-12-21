@@ -137,7 +137,7 @@ export const AWAY_TEXT = Object.freeze({
   card_talent_auto: { one: 'spent for {count} hero', other: 'spent for {count} heroes' },
   card_talent_auto_one: 'spent for {name}',
   card_talent_left: { one: '{n} point to spend', other: '{n} points to spend' },
-  card_talent_open: 'Open Talents',
+  card_talent_open: 'View Talents',
   /* the fold the heroes' own blocks stand in once the card has a totals line */
   card_details: 'Details',
   card_best: 'Best find',

@@ -146,7 +146,7 @@ export const HUNT_TUTORIAL = {
   'Press Start on Cook Shrimp.': 'Pressione Começar em Cozinhar Camarão.',
   'Open Hunts, pick The Sewer and press Enter. The party is still hunting there.': 'Abra Caçadas, escolha O Esgoto e pressione Entrar. O grupo ainda está caçando lá.',
   'Press Enter on The Sewer.': 'Pressione Entrar no Esgoto.',
-  'Open Talents and spend Talent Points.': 'Abra Talentos e gaste os Pontos de Talento.',
+  'View Talents and spend Talent Points.': 'Veja os talentos e gaste os Pontos de Talento.',
   'Press Talents and spend Talent Points.': 'Clique em Talentos e gaste os Pontos de Talento.',
   'Open Heroes and recruit # heroes for the party.': 'Abra Heróis e recrute # heróis para o grupo.',
   'The party fell back one Depth to avoid a death. The Risk setting decides when this happens.': 'O grupo recuou uma Profundidade para sobreviver. O Risco define quando isso acontece.',

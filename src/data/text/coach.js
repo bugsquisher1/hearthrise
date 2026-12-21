@@ -14,7 +14,7 @@
 
 export const COACH_TEXT = Object.freeze({
   /* every card's two presses (Tyler 2026-11-11: no tip is mandatory): Got it closes this one, Don't show tips hides them all */
-  got_it: 'Got it',
+  got_it: 'Got It',
   /* the card's own presses, and what a screen reader hears for them (src/shell/launcher-coach.js coachHtml) */
   close: 'Close',
   close_card: 'Close {title}',
@@ -78,7 +78,7 @@ export const COACH_TEXT = Object.freeze({
   add_skill: 'Click {slot} on the Action Bar and add {skill}.',
   add_skill_in: 'Select {skill}, set the rule to HP under {pct}%, then press Save.',
   recruit_town_title: 'Recruit a Party',
-  recruit_town: { one: 'Open Heroes and recruit 1 hero. Recruits join at this hero\'s Level.', other: 'Open Heroes and recruit {count} heroes. Party Roles: one Tank, one Healer, the rest Damage.' },
+  recruit_town: { one: 'Open Heroes and recruit 1 hero. Recruits join at this hero\'s Level.', other: 'Open Heroes and recruit {count} heroes. Party Roles: one Tank, one Healer, the rest DPS.' },
   recruit_town_in: 'One hero holds the monsters, one heals, the rest deal damage. Pick a weapon for each one, then recruit them. Later, any hero can stay in town to gather and craft.',
   next_recruit_town: 'Recruit Heroes',
   go_below: 'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.',
@@ -115,7 +115,7 @@ export const COACH_TEXT = Object.freeze({
      or after a ground joins the Danger scale. */
   /* a Talent point to spend (the `talents` section, 1064-roads-sample.sql): the Character window's Talents tab, then its two ways */
   talent_point_title: 'Talent Point',
-  talent_point: 'Open Talents and spend Talent Points.',
+  talent_point: 'View Talents and spend Talent Points.',
   talent_point_in: 'Press Talents and spend Talent Points.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
@@ -244,17 +244,18 @@ export const COACH_TEXT = Object.freeze({
      says the press AND why, in two short sentences at most. {roles} is the party's jobs, built from the sewer_you_ and sewer_role_ rows. */
   next_sewer: 'Continue Hunting',
   sewer_party_title: 'Party Roles',
-  sewer_party: 'Party Roles: {roles}.',
+  /* the card's title already says Party Roles (iron play-test P2-7: printed twice) */
+  sewer_party: '{roles}',
   sewer_party_any: 'Each hero in a party has a job.',
   sewer_you_tank: 'Tank (this hero)',
-  sewer_you_melee_dps: 'Melee Damage (this hero)',
-  sewer_you_ranger: 'Ranged Damage (this hero)',
-  sewer_you_mage: 'Spell Damage (this hero)',
+  sewer_you_melee_dps: 'Melee DPS (this hero)',
+  sewer_you_ranger: 'Ranged DPS (this hero)',
+  sewer_you_mage: 'Magic DPS (this hero)',
   sewer_you_healer: 'Healer (this hero)',
   sewer_role_tank: 'Tank ({name})',
-  sewer_role_melee_dps: 'Melee Damage ({name})',
-  sewer_role_ranger: 'Ranged Damage ({name})',
-  sewer_role_mage: 'Spell Damage ({name})',
+  sewer_role_melee_dps: 'Melee DPS ({name})',
+  sewer_role_ranger: 'Ranged DPS ({name})',
+  sewer_role_mage: 'Magic DPS ({name})',
   sewer_role_healer: 'Healer ({name})',
   sewer_target_title: 'Target',
   sewer_target: 'The hero hits whatever {tank} is fighting. Change it under Target.',

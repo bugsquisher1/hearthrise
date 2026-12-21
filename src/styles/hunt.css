@@ -156,7 +156,9 @@
 .hp-hold-warn { margin: 4px 0 0; font-size: var(--t-micro); color: var(--red); }
 .hp-hold-warn:empty { display: none; }
 /* "Leave if anyone leaves the hunt or dies" (party-leave.js): the viewer's own row only, under its gauges; it wraps in the phone's 200 px board. */
-.hp-foot { margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
+.hp-foot { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
+.hp-foot[hidden] { display: none; }
+.hp-foot b { font-weight: 600; color: var(--ink-2); }
 .hp-party.is-empty .hp-foot { display: none; }
 .hp-acts { display: flex; gap: 6px; margin-top: 8px; }
 .hp-acts.is-off { display: none; }
@@ -167,7 +169,7 @@
 .hp-say { display: grid; }
 .hp-say > * { grid-area: 1 / 1; }
 .hp-say > .hp-msg:not(:empty) { margin: 8px 0 0; padding-top: 8px; }
-.hp-say > .hp-msg:not(:empty) + .hp-foot { color: transparent; text-shadow: none; transition: none; }
+.hp-say > .hp-msg:not(:empty) + .hp-foot, .hp-say > .hp-msg:not(:empty) + .hp-foot b { color: transparent; text-shadow: none; transition: none; }
 .hp-leave-own.is-kept[hidden] { display: inline-flex; visibility: hidden; }
 /* FOUR HEROES IN VIEW (QA pass 10, 844x390: two, the second's mana cut by a state line, Remove on a row of its own; QA pass 13, 1280x720: the fourth's
    mana and the party's presses cut): where the panel has no room for a seat's four lines (hud-room.js holdSeats; a phone's never has) a seat is its
@@ -229,8 +231,9 @@
 .ha-hero ~ .ha-clocks { font-size: var(--t-micro); color: var(--ink-2); }
 .ha-hero ~ .ha-clocks small { display: inline; margin-right: 6px; }
 /* Where the hero goes after this hunt: one quiet line, gone when there is nothing to say. */
-.ha-then { margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); text-align: center; }
-.ha-then:empty { display: none; }
+.ha-then { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); }
+.ha-then[hidden] { display: none; }
+.ha-then b { font-weight: 600; color: var(--ink); text-align: right; }
 .ha-clocks small { display: block; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .ha-clocks b { font-variant-numeric: lining-nums tabular-nums; }
 .ha-tabs, .hc-tabs { display: flex; gap: 2px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
@@ -346,6 +349,8 @@
 .hb-pl-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-family: var(--f-label); font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-3); }
 .hb-label { flex: none; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .hb-pl-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hb-pl-note.is-fact { display: flex; justify-content: space-between; gap: 8px; }   /* a label and its value (CLAUDE.md §11) */
+.hb-pl-note.is-fact b { font-weight: 600; color: var(--ink); text-align: right; }
 .hb-pl-note.is-target { display: none; }   /* the bar's tooltip says it; a phone's sheet shows it under Target */
 /* The First target (first-target.js): its row and the line naming the ground, gone where the ground offers no choice. */
 .hb-pl-first { display: flex; flex-direction: column; gap: 4px; }

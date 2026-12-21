@@ -96,6 +96,17 @@ function planWords(choice, skill, job) {
   return t('away.then_wait');
 }
 
+/** The running session's plan as a row's value ("Wait in town", "Train Melee at the yard"): the Hunts window's own option words, so one
+    choice reads the same in both places. '' when none runs or the server has not said. Pure. */
+export function thenValue(cs) {
+  const a = huntAfterOf(cs);
+  if (!a || !a.now) return '';
+  const row = AFTER_INDEX[a.now.choice], doing = doingOf(a.job);
+  if (row && row.runs === 'training' && a.now.skill) return t('away.opt_train', { skill: skillName(a.now.skill) });
+  if (row && row.runs === 'job' && doing) return t('away.opt_job', { doing });
+  return t('away.opt_wait');
+}
+
 /** The running session's own plan, or '' when none runs or the server has not said. Pure. */
 export function thenWords(cs) {
   const a = huntAfterOf(cs);

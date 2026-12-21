@@ -112,7 +112,7 @@ export const SHELL = {
   party_full: 'Grupo cheio',
   invite_sent_to: 'Convite enviado para {name}.',
   left_the_party: '{name} saiu do grupo.',
-  setup_limit_reached: 'Limite de Montagens Atingido ({vcount} / {vcount})',
+  setup_limit_reached: 'Limite de Montagens Salvas Atingido ({vcount} / {vcount})',
   a_rare_find: 'Um achado raro',
   found_by: 'Achado de {hero}',
   in: 'em {place}',

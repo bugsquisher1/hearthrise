@@ -34,7 +34,7 @@ export const HUNTS = {
   seat_die_none: 'Morte, {name}: nenhum XP de Nível a perder',
   room_die: 'Morte: Possível',
   room_safe: 'Recuo: Abaixo de {pct}% de Vida (Tanque {tank}%)',
-  room_leader: 'Morte: Só em Ousado',
+  room_leader: 'Morte: Só no Ousado',
   room_warned: 'Grupo avisado',
   seat_lv: '{name} ({level})',
   seats_under_safe: { one: 'Abaixo do Nível {level}: {who}', other: 'Abaixo do Nível {level}: {who}' },

@@ -112,7 +112,7 @@ export const SHELL = {
   party_full: 'Drużyna pełna',
   invite_sent_to: 'Zaproszenie wysłane: {name}.',
   left_the_party: '{name} opuszcza drużynę.',
-  setup_limit_reached: 'Osiągnięto Limit Zestawów ({vcount} / {vcount})',
+  setup_limit_reached: 'Osiągnięto limit zestawów ({vcount} / {vcount})',
   a_rare_find: 'Rzadkie znalezisko',
   found_by: 'Znalazca: {hero}',
   in: '{place:w}',

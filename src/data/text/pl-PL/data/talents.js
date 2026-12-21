@@ -149,7 +149,7 @@ export const TALENTS = {
   '+# Circle of Renewal rank a point': 'Krąg Odnowy: ranga +# za punkt',
   '+# Spring Tide rank': 'Wiosenny Przypływ: ranga +#',
   'Ebb Tide': 'Odpływ',
-  'Healing −#% · Cooldown −#% · Mana Cost −#%': 'Leczenie −#% · Odnowienie −#% · Koszt many −#%',
+  'Healing, Cooldown and Mana Cost −#%': 'Leczenie, odnowienie i koszt many −#%',
   'High Tide': 'Wysoki Przypływ',
   'Healing past full health stays as a shield': 'Nadmiar leczenia zostaje jako tarcza',
   'Turning Tide': 'Zwrotny Przypływ',

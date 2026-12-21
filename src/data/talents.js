@@ -296,7 +296,7 @@ const RESTORATION_NODES = [
       opt('front_circle', 'Front Circle', 'Healing +15% on the front row · −15% on the back row', [mod('circle_of_renewal', { frontPm: 150, backPm: -150 })])],
     way('Front Ring', 'Circle: +5% healing on the front row', [mod('circle_of_renewal', { frontPm: 50 })])),
   ...road(R, 'spring_tide', 'circle_of_renewal.x1',
-    [opt('ebb_tide', 'Ebb Tide', 'Healing −50% · Cooldown −50% · Mana Cost −50%', [mod('spring_tide', { outPm: -500, cdPm: -500, manaPm: -500 })]),
+    [opt('ebb_tide', 'Ebb Tide', 'Healing, Cooldown and Mana Cost −50%', [mod('spring_tide', { outPm: -500, cdPm: -500, manaPm: -500 })]),
       opt('high_tide', 'High Tide', 'Healing past full health stays as a shield', [mod('spring_tide', { overShieldPm: 1000 })], true),
       opt('turning_tide', 'Turning Tide', 'Healing +50% on allies near fall-back · −25% on the rest', [mod('spring_tide', { nearFallPm: 500, notNearFallPm: -250 })])],
     way('Full Spring', 'Spring Tide: +2% mana to you', [mod('spring_tide', { manaOnCastPm: 20 })]),

@@ -149,7 +149,7 @@ export const TALENTS = {
   '+# Circle of Renewal rank a point': '+# grau de Círculo da Renovação por ponto',
   '+# Spring Tide rank': '+# grau de Maré da Primavera',
   'Ebb Tide': 'Maré Vazante',
-  'Healing −#% · Cooldown −#% · Mana Cost −#%': 'Cura −#% · Recarga −#% · Custo de mana −#%',
+  'Healing, Cooldown and Mana Cost −#%': 'Cura, recarga e custo de mana −#%',
   'High Tide': 'Maré Alta',
   'Healing past full health stays as a shield': 'A cura além da vida cheia fica como escudo',
   'Turning Tide': 'Maré que Vira',

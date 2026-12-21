@@ -255,7 +255,7 @@ function tipFails() {
   const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
   for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
     ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4 s. In return, you always take 1.4% more.'],
-    ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
+    ['turning_cut.x1', 'close_turn', 5, 'Damage +1% · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
   const mana = at('turning_cut.w2', null, 5);
@@ -529,8 +529,9 @@ async function checks(overrides, opts = {}) {
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
       const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
-      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip),
-        ...NODE_INDEX['power_strike.x1'].options.map((o) => TALENTS_TEXT['say_' + TALENT_SAYS[o.id]])]];
+      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map(() => ''),
+        /* each option's effects as label/value rows at the hero's Level (CLAUDE.md §11), its words only where it names no number */
+        ...NODE_INDEX['power_strike.x1'].options.map((o) => { const tip = tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip; return /\d/.test(tip) ? tip.split(' · ').join('\n') : TALENTS_TEXT['say_' + TALENT_SAYS[o.id]]; })]];
       if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push((JSON.stringify(said[2].slice(0, 4)) === JSON.stringify(wantSaid[2].slice(0, 4)) && said[2][4] !== wantSaid[2][4] ? 'RW-32' : 'RW-30') + ' the cards say ' + JSON.stringify(said));
       await page.click(W + ' [data-hs-act="rd-clear"]');
       await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');

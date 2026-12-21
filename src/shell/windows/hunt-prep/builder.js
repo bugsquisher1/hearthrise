@@ -291,7 +291,7 @@ function loadBasic(ctx, sc) {
 
 /** The column's presses and changes. Returns true/false when handled, undefined when it is not the column's. */
 export function actBuilder(ctx, body, sc, repaint, action, ev, el) {
-  if (action === 'b-slot') return actGrid(ctx, body, sc, repaint, ev, el);
+  if (action === 'b-slot') return actGrid(ctx, body, sc, repaint, ev, el, () => saveDraft(ctx, sc, repaint, false));
   const d = sc.draft;
   const change = ev.type === 'change', click = ev.type === 'click';
   if (action === 'role' && click) { sc.roleHint = el.getAttribute('data-role'); repaint(); return true; }

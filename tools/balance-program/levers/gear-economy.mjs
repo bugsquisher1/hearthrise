@@ -254,9 +254,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'no roller reads luck until lane/drop-formula (wave 4); the switch inner_flame is off'),
     ev: 'STATED (21 section 1.2; fuelRef ASSUMED until F1)' }),
   L('temper.steps', 'equipment', 'global', 'Temper on steps: ranks by Level, price in hours of wage, the re-seat', {
-    at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
-    def: 'five ranks a gear slot, rank r open at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',
-    range: 'rankEvery 30 to 50, hoursPm 2,000 to 4,000, kitSharePm 300 to 700, carryPm 250 to 500 (21 section 2.2)',
+    at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
+    def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',
+    range: 'rankEvery 30 to 50, firstAt 10 to rankEvery, hoursPm 2,000 to 4,000, kitSharePm 300 to 700, carryPm 250 to 500 (21 section 2.2)',
     touches: 'Temper as a lifelong sink and its +5 steps at Level 200', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
     tests: [['tests/temper-steps.mjs', 'TS-1 to TS-4: ranks, prices, the seat, the gear part']], testReads: ['TEMPER_STEPS'],
     perturb: NP('not-built', 'the switch temper_steps is off and the Temper Kit is not an item; T1 measured with tools/balance-program/candidates/temper-5.json'),

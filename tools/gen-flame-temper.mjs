@@ -36,7 +36,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. hr_item_levels gains the seven at item Level 30; nothing else moves. ORDER: after 1360. */
 /* 1395-banded-armor-flame-temper-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1373 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
-export const OUT_NAME = '1432-junk-cut-flame-temper-catalogue.generated.sql';
+/* 1432-junk-cut-flame-temper-catalogue (lane/hunt-drops-2, 2026-12-20): the five early imbuements (made from band 15) and the items' lists. */
+/* 1454-temper-early-flame-temper-catalogue (lane/temper-early, 2026-12-21): 1432 is staged before it and this forward file carries it whole (and 1402).
+   hr_temper_rules.first_at 15 (a new column) and hr_temper_rank_cap read it: Temper rank 1 opens at Level 15, ranks 2-5 at 80/120/160/200 as before. */
+export const OUT_NAME = '1454-temper-early-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -49,7 +52,7 @@ const BURN_PINS = [[0, 1, 100, 55, 60], [12000, 1, 5000, 55, 55], [18750, 1, 10,
 const STOKE_PINS = [{ keep: 'full' }, { keep: 'two_thirds', own_first: false, buy_per_day: 9999, cap_hours_pm: -5, sell_rest: true },
   { keep: 'off', buy_per_day: 40, cap_hours_pm: 60 }, { keep: 'hot' }, {}];
 const IL_PINS = [1, 20, 60, 80, 100, 120, 200, 400];
-const LEVEL_PINS = [0, 39, 40, 79, 80, 120, 199, 200, 500];
+const LEVEL_PINS = [0, 14, 15, 39, 40, 79, 80, 120, 199, 200, 500];
 /* the imbuement fee at the band (lane/imbue-fee-timer, 21 D-19): no band, the first, each sample row's (45 to 70), and far past them */
 const FEE_BAND_PINS = [0, 1, 20, 45, 50, 55, 69, 70, 71, 100, 120, 200, 400];
 /* the kit a band (lane/tp-server-1): every band's first and last item Level, below the first band and past the last row */
@@ -88,12 +91,14 @@ export function rowsOf(d) {
   const problems = [...d.flameD.validateFlame(), ...d.imbueD.validateImbues()];
   const F = d.flameD.FLAME, T = d.temperD.TEMPER_STEPS, I = d.imbueD.IMBUE, P = d.party.PERSONAL_LOOT, C = d.danger.CARRY, G = d.danger.GEAR_STEPS;
   const whole = (v) => Number.isInteger(v) && v >= 0;
-  for (const k of ['ranks', 'ilPerRank', 'rankEvery', 'hoursPm', 'kitSharePm', 'carryPm', 'kitHoursPm']) if (!(whole(T[k]) && T[k] > 0)) problems.push('TEMPER_STEPS.' + k + ' is not a whole number above 0');
+  for (const k of ['ranks', 'ilPerRank', 'rankEvery', 'firstAt', 'hoursPm', 'kitSharePm', 'carryPm', 'kitHoursPm']) if (!(whole(T[k]) && T[k] > 0)) problems.push('TEMPER_STEPS.' + k + ' is not a whole number above 0');
   if (T.kitSharePm >= 1000) problems.push('TEMPER_STEPS.kitSharePm must leave a fee (under 1000)');
   if (T.carryPm >= 1000) problems.push('TEMPER_STEPS.carryPm must be under 1000: a re-seat costs less than the ranks');
   if (T.ranks * T.ilPerRank !== d.ledger.POWER_LEDGER.temperStepsMax) problems.push('TEMPER_STEPS: ranks x ilPerRank must be the ledger\'s Temper slice (' + d.ledger.POWER_LEDGER.temperStepsMax + ')');
   /* the Temper kits (lane/tp-im-steps): a rank on the first Level a rank opens wears a band that has its kit, so rank 1 is never kits_owed by data */
-  if (!d.tradesC.temperKitAt(T.rankEvery)) problems.push('no Temper kit at item Level ' + T.rankEvery + ', where rank 1 opens');
+  if (T.firstAt > T.rankEvery) problems.push('TEMPER_STEPS.firstAt must be at or under rankEvery: rank 1 never opens later than rank 2 would allow');
+  /* the piece a hero of firstAt wears can be up to wearAhead item Levels over it (the Iron weapons, item Level 20, worn from Level 10) */
+  if (!d.tradesC.temperKitAt(T.firstAt + G.wearAhead)) problems.push('no Temper kit at item Level ' + (T.firstAt + G.wearAhead) + ', the gear worn where rank 1 opens');
   /* THE KIT A BAND, as the server sells it (lane/tp-server-1; 21 D-14): every named kit is an item or a declared new good, it is the face
      src/core/trades.js temperKitAt answers on its band's every item Level, and no two bands share one, so a cheap band's kit can never pay
      for a dear band's rank (hr_temper_kits.item_id is unique for the same reason) */
@@ -230,6 +235,7 @@ create table if not exists public.hr_temper_rules (
   kit_hours_pm int not null check (kit_hours_pm > 0), kit_item text, n_slots int not null check (n_slots > 0), rank_sum int not null check (rank_sum > 0),
   tier_steps int not null check (tier_steps > 0)
 );
+alter table public.hr_temper_rules add column if not exists first_at int check (first_at > 0);
 create table if not exists public.hr_temper_slots (equip_slot text primary key, slot_pm int not null check (slot_pm > 0));
 create table if not exists public.hr_temper_kits (band int primary key check (band > 0), item_id text not null unique);
 create table if not exists public.hr_item_levels (item_id text primary key, item_level int not null check (item_level >= 0));
@@ -270,8 +276,8 @@ delete from public.hr_flame_fuel;
 insert into public.hr_flame_fuel (item_id, band) values
 ${values(r.fuel, (f) => `  ('${f.item}', ${f.band})`)};
 delete from public.hr_temper_rules;
-insert into public.hr_temper_rules (id, ranks, il_per_rank, rank_every, hours_pm, kit_share_pm, carry_pm, kit_hours_pm, n_slots, rank_sum, tier_steps) values
-  (1, ${T.ranks}, ${T.ilPerRank}, ${T.rankEvery}, ${T.hoursPm}, ${T.kitSharePm}, ${T.carryPm}, ${T.kitHoursPm}, ${r.slots.length}, ${(T.ranks * (T.ranks + 1)) / 2}, ${G.tierSteps});
+insert into public.hr_temper_rules (id, ranks, il_per_rank, rank_every, first_at, hours_pm, kit_share_pm, carry_pm, kit_hours_pm, n_slots, rank_sum, tier_steps) values
+  (1, ${T.ranks}, ${T.ilPerRank}, ${T.rankEvery}, ${T.firstAt}, ${T.hoursPm}, ${T.kitSharePm}, ${T.carryPm}, ${T.kitHoursPm}, ${r.slots.length}, ${(T.ranks * (T.ranks + 1)) / 2}, ${G.tierSteps});
 delete from public.hr_temper_slots;
 insert into public.hr_temper_slots (equip_slot, slot_pm) values
 ${values(r.slots, (s) => `  ('${s}', ${G.slotPm[s]})`)};
@@ -466,7 +472,8 @@ $fn$;
 create or replace function public.hr_temper_rank_cap(p_level int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
-begin return (select least(r.ranks, greatest(0, coalesce(p_level, 0)) / r.rank_every) from public.hr_temper_rules r where r.id = 1); end
+begin return (select case when coalesce(p_level, 0) < coalesce(r.first_at, r.rank_every) then 0
+              else least(r.ranks, greatest(1, coalesce(p_level, 0) / r.rank_every)) end from public.hr_temper_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_temper_rank_quote(p_slot text, p_rank int, p_item_level int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$

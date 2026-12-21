@@ -77,8 +77,6 @@ const KEYLESS = Object.freeze({
   hr_clan_name_check: READ, hr_clan_invite_decline: 'revokes one invite: the same no again declines nothing',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
   hr_trade_job_count_quote: READ,
-  /* 1471-job-then-train.sql: sets one column to the skill named, so the same again sets the same */
-  hr_job_then_set: 'sets a skill or none: the same again is the same',
 });
 
 /** A server that journals keys as the chain does, and loses a reply AFTER it acted. `plan` is what happens to each send's reply, in order. */

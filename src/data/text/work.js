@@ -202,10 +202,4 @@ export const WORK_TEXT = Object.freeze({
   ot_stop_v: 'Unworked Fee Refunded',
   ot_hunt: 'Hunting',
   ot_hunt_v: 'Unavailable During Job',
-  then_head: 'On Completion',
-  then_idle: 'Idle',
-  then_train_tip: 'Train {skill} when the job completes on its own. Yard training costs gold each hour. A house dummy is free.',
-  then_saving: 'Saving…',
-  then_set: 'On Completion: Train {skill}',
-  then_cleared: 'On Completion: Idle',
 });

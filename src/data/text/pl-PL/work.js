@@ -149,10 +149,4 @@ export const WORK = {
   ot_stop_v: 'Zwrot opłaty za resztę',
   ot_hunt: 'Polowanie',
   ot_hunt_v: 'Niedostępne w trakcie pracy',
-  then_head: 'Po zakończeniu',
-  then_idle: 'Bezczynność',
-  then_train_tip: 'Trenuj {skill}, gdy praca skończy się sama. Plac kosztuje złoto co godzinę. Kukła w domu jest darmowa.',
-  then_saving: 'Zapisywanie…',
-  then_set: 'Po zakończeniu: trening {skill}',
-  then_cleared: 'Po zakończeniu: bezczynność',
 };

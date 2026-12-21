@@ -40,7 +40,7 @@ import { t } from '../../render/player-text.js';
 import { tradeUnlockLine, tradeLevelLine } from './skills.js';
 import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
 import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js';
-import { orderHtml, patchOrder, actThen } from './work-iron.js';
+import { orderHtml, patchOrder } from './work-iron.js';
 import { uiIron } from '../../render/ui-skin.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
@@ -560,7 +560,6 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
     if (strip) strip.scrollBy({ left: Math.round(strip.clientWidth * 0.75) * (action === 'tjob-cats-back' ? -1 : 1), behavior: 'smooth' });
     return true;
   }
-  if (action === 'tjob-then') return actThen(ctx, el, sc, repaint);
   if (action === 'tjob-pick') { sc.pick = el.getAttribute('data-id'); repaint(); return true; }
   if (action === 'work-go') {
     const id = el.getAttribute('data-id'), w = jobListOf(cs).rows.find((x) => x.id === id);

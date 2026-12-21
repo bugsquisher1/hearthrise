@@ -149,10 +149,4 @@ export const WORK = {
   ot_stop_v: 'Taxa restante devolvida',
   ot_hunt: 'Caçada',
   ot_hunt_v: 'Indisponível durante o trabalho',
-  then_head: 'Ao concluir',
-  then_idle: 'Ocioso',
-  then_train_tip: 'Treinar {skill} quando o trabalho terminar sozinho. O pátio custa ouro por hora. O boneco da casa é grátis.',
-  then_saving: 'Salvando…',
-  then_set: 'Ao concluir: treinar {skill}',
-  then_cleared: 'Ao concluir: ocioso',
 };

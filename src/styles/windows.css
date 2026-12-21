@@ -2135,6 +2135,8 @@
   :root[data-ui="iron"] .hw-stand-role { display: none; }
 }
 
+:root[data-ui="iron"] .hw-inv .hw-pick-ways, :root[data-ui="iron"] .hw-inv .hw-pick-ways .hs-goto { white-space: normal; text-align: left; }   /* the picked stack's source line wraps (it was cut at 1366) */
+
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */

@@ -513,7 +513,7 @@ async function checks(overrides) {
       if (!b.half.wave || b.half.raging || b.half.state !== 'Adds incoming') fails.push('BW-7 at the first line he reads ' + JSON.stringify(b.half));
       /* A boss whose adds shield him says so, on the bar and in the warning; one whose adds don't, never (boss-calls.js isGuarded). */
       if (!b.chief.wave || b.chief.state !== 'Shielded by adds') fails.push('BW-7 the Chief at his first line reads ' + JSON.stringify(b.chief));
-      if (!/summons adds that target non-tanks and shield him until killed\n25% HP/.test(r.warn.chief) || /Challenge/.test(r.warn.chief) || /shield/.test(r.warn.king) || /{guard}/.test(r.warn.king + r.warn.chief)) fails.push('BW-7 the warnings read ' + JSON.stringify(r.warn));
+      if (!/summons adds that target non-tanks and shield the boss until the adds die\n25% HP/.test(r.warn.chief) || /Challenge/.test(r.warn.chief) || /shield/.test(r.warn.king) || /{guard}/.test(r.warn.king + r.warn.chief)) fails.push('BW-7 the warnings read ' + JSON.stringify(r.warn));
       if (b.quarter.wave || !b.quarter.raging || b.quarter.state !== 'Enraged' || b.quarter.fill !== '24%') fails.push('BW-7 under the second line he reads ' + JSON.stringify(b.quarter));
       if (!b.played.raging || b.played.fill !== '24%') fails.push('BW-7 the bar does not read the instant shown: ' + JSON.stringify(b.played));
       if (!b.normal.quiet) fails.push('BW-7 a normal hunt has a boss bar');
@@ -522,7 +522,7 @@ async function checks(overrides) {
       if (!b.haskFull.quiet) fails.push('BW-7 Captain Hask has a bar before anyone hurt him');
       if (b.king.quiet || b.king.name !== 'Rat King' || b.king.state !== '40%' || b.king.fill !== '40%' || b.king.marks !== 0 || b.king.wave || b.king.raging || !b.kingFull.quiet) fails.push('BW-7 the Rat King on his ground reads ' + JSON.stringify([b.king, b.kingFull]));
       if (!b.haskOver.quiet) fails.push('BW-7 a finished hunt at the Barrows still has his bar');
-      const FELL = ['Rat King||40%', 'Rat King||Defeated', 'Rat King||Defeated', 'Rat King|Wins: 3|Defeated', 'quiet', 'Rat King||40%', 'quiet', 'quiet', 'Rat King|Wins: 4|Defeated|Dropped: Grate-Iron Sliver', 'Rat King|Wins: 5|Defeated|Nothing rare dropped this time'];
+      const FELL = ['Rat King||40%', 'Rat King||Defeated', 'Rat King||Defeated', 'Rat King|Wins: 3|Defeated', 'quiet', 'Rat King||40%', 'quiet', 'quiet', 'Rat King|Wins: 4|Defeated|Dropped: Grate-Iron Sliver', 'Rat King|Wins: 5|Defeated|No Rare Drop'];
       if (JSON.stringify(r.fell) !== JSON.stringify(FELL)) fails.push('BW-9 the bar through a kill reads ' + JSON.stringify(r.fell));
       /* BW-8: THE SERIES ONCE IT RUNS. The bar says which fight of how many, the server's count; nothing for one fight's old room, a forged count or any other hunt. */
       if (b.second.series !== 'Fight 3 of 5' || b.second.name !== 'The Rat King') fails.push('BW-8 the bar of a series reads ' + JSON.stringify({ name: b.second.name, series: b.second.series }));

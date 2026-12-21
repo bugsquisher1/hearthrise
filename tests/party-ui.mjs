@@ -1682,7 +1682,7 @@ async function pureRules(M, base) {
     if (stepTwo !== 'Pick a hunt, then press Enter with party. Still waiting on Edrin.') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
     const none = M.PRO.nextStep(M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? Object.assign(andyParty({ hunting: false }), { invited: [] }) : undefined) }),
       { anyHunting: false, isLeader: true, members: [{ seat: 0 }], leaderSeat: 0 });
-    if (none !== 'You\'re a party of one. Invite a player or pick a hunt.') return 'a party of one with no invite out reads ' + JSON.stringify(none);
+    if (none !== 'No other party members.') return 'a party of one with no invite out reads ' + JSON.stringify(none);
     /* the came-home words */
     const left = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: 'Mira' }, 'Tyler');
     const fell = M.AL.cameHomeLine({ endReason: 'party_member_died', endBy: 'Mira' }, 'Tyler');

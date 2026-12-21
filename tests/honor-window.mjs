@@ -182,7 +182,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const pick = async (page, board) => {
     await page.selectOption('[data-hs-win="honor"] select[data-hs-act="board"]', board);
     return wait(page, (b) => { const w = document.querySelector('[data-hs-win="honor"]');
-      return w && w.querySelector('select').value === b && !/Reading the board/.test(w.querySelector('.hr-empty').textContent || '')
+      return w && w.querySelector('select').value === b && !/Loading leaderboard/.test(w.querySelector('.hr-empty').textContent || '')
         && (w.querySelector('.hr-roll:not(.hr-near) > .hr-line') || w.querySelector('.hr-empty.is-on')); }, board);
   };
   try {
@@ -257,7 +257,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       s.refuse = true;
       await page.keyboard.press('z');
       const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="honor"] .hr-empty.is-on');
-        return e && e.textContent && !/Reading the board/.test(e.textContent); });
+        return e && e.textContent && !/Loading leaderboard/.test(e.textContent); });
       const words = await page.evaluate(() => document.querySelector('[data-hs-win="honor"] .hr-empty')?.textContent || '');
       await page.waitForTimeout(1500);
       const n = reads(s).length;

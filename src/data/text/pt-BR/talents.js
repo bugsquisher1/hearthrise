@@ -70,7 +70,7 @@ export const TALENTS = {
   way_ways: { one: '{count} bônus', other: '{count} bônus' },
   requires: 'Requer',
   need: 'uma escolha em {country} ({state})',
-  need_owned: 'você já tem',
+  need_owned: 'obtido',
   next_step: 'Próximo passo: {name}',
   locked: 'Ainda não oferecido',
   auto_on: 'Escolha automática: Ligada',

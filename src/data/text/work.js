@@ -107,7 +107,7 @@ export const WORK_TEXT = Object.freeze({
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'That includes the job time you buy each day.',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
-  job_time_short: 'Needs {need} of job time (you have {left})',
+  job_time_short: 'Needs {need} of job time ({left} left)',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
@@ -121,7 +121,7 @@ export const WORK_TEXT = Object.freeze({
   job_fetched: 'Moved to Storage',
   job_short_item: 'Not enough {item}',
   job_fee: 'Costs {fee}',
-  job_fee_short: 'Costs {fee} (you need {short} more)',
+  job_fee_short: 'Costs {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
   jobs_one: 'Stop the running job first',
   job_day_used: 'No job time left today',

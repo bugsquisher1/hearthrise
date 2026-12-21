@@ -194,7 +194,7 @@ export const BAG_TEXT = Object.freeze({
   break_ask_suit: 'This suits {name}. Break it down for {parts}?',
   break_part: '{count} {name}',
   breaking: 'Breaking down…',
-  broke: 'You got {parts}',
+  broke: 'Received {parts}',
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',

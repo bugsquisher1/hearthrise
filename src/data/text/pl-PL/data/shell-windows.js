@@ -24,7 +24,7 @@ export const SHELL_WINDOWS = {
   'The Great Hearth': 'Wielkie Palenisko',
   'Hearth Chest': 'Skrzynia Paleniska',
   'Hunt prep': 'Przygotowanie polowania',
-  'While you were away': 'Podczas twojej nieobecności',
+  'Offline Progress': 'Postęp offline',
   'Configure action': 'Ustaw akcję',
   Defeated: 'Porażka',
   'Hero Limit Reached': 'Osiągnięto limit bohaterów',

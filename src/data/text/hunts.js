@@ -41,7 +41,7 @@ export const HUNTS_TEXT = Object.freeze({
 
   /* The band, and a ground above the hero. */
   band: 'Levels {lo}–{hi}',
-  band_you: 'Levels {lo}–{hi} (you: {level})',
+  band_you: 'Levels {lo}–{hi} (hero: {level})',
   /* Three lines (Tyler 2026-11-14): "{n} Levels under" / "Higher risk, better loot" / "Death: −6% Level XP" */
   above_level: 'Higher risk, better loot',
   far_above_level: 'Much higher risk, better loot',
@@ -139,7 +139,7 @@ export const HUNTS_TEXT = Object.freeze({
   head_before: 'Before Entering',
   head_party: 'Party',
   rares_per: 'chance per kill of its creature',
-  per_kill_alone: 'chance per kill when you hunt alone',
+  per_kill_alone: 'chance per kill, solo',
   per_kill_party: 'chance per kill in a party of {n} (each drop goes to one hero)',
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
@@ -159,7 +159,7 @@ export const HUNTS_TEXT = Object.freeze({
   alone_left: '{names} will stay in town. Bring them to hunt together.',
   /* Bold at the ground's floor Level: a death takes a Level, under the floor */
   bold_floor: 'Bold: a death drops {who} under Level {level}',
-  bold_floor_you: 'Bold: a death drops you under Level {level}',
+  bold_floor_you: 'Bold: a death drops the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
   lead_party: 'Pick a hunt, then press Enter with party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
@@ -191,7 +191,7 @@ export const HUNTS_TEXT = Object.freeze({
   party_bring: 'Bring {name}',
   /* every hero of this account in town and in no party, in one press (hunt-detail.js, party-intents.js bringOwnHeroes) */
   party_bring_all: 'Bring all',
-  bringing_all: 'Bringing your heroes…',
+  bringing_all: 'Bringing heroes…',
   joined_all: '{names} joined the party',
   go_on_now: 'on now',
   go_puts_on: 'Enter equips {setup} first',
@@ -243,7 +243,7 @@ export const HUNTS_TEXT = Object.freeze({
   telling: 'Notifying party…',
   party_warned: 'Your party was warned. Press again to go.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
-  party_not_warned: 'Your party wasn\'t warned. {why}',
+  party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */

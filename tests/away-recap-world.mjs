@@ -415,7 +415,7 @@ try {
     step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt again',
       !!summary && /Ground outgrown at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
       && await q.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w.querySelector('[data-hs-act="again"]'), go = w.querySelector('[data-hs-act="next-ground"]');
-        return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit your party'
+        return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit Party'
           && !!w.querySelector('.hsum-step[data-step="ground"] [data-hs-act="town"]'); }),
       summary);
     await q.close();

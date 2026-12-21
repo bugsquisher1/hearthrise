@@ -315,7 +315,7 @@ async function pure(base) {
     S.slots[5] = { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: false, why: 'store_off', count: null };
     S.slots[7] = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [], join: 'and', usable: false, count: 3 };
     const want = [
-      [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+      [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
       [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
       [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
       [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],

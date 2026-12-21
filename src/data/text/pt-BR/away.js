@@ -193,7 +193,7 @@ export const AWAY = {
   carry_task: 'Aceitou a tarefa da Tamsin.',
   carry_joins: '{name} entra no grupo de {partner} depois desta caçada.',
   carry_seated: 'Entrou no grupo de {partner}.',
-  needs_head: 'Precisam de você',
+  needs_head: 'Alertas',
   needs_more: { one: 'Mais {count}', other: 'Mais {count}' },
   needs_outgrown: '{name} já passou do nível de {ground}.',
   card_xp_net: 'depois de perder {xp} numa morte',

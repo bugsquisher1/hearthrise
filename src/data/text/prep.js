@@ -127,7 +127,7 @@ export const PREP_TEXT = Object.freeze({
   swapping: 'Swapping bar…',
   bar_swapped: 'I swapped your action bar. Your gear stays the same.',
   put_on: 'Setup equipped',
-  replaced: 'Replaced {name} with your worn gear and bar',
+  replaced: 'Replaced {name} with the worn gear and bar',
   deleting: 'Deleting…',
   deleted: 'Deleted {name}',
   renaming: 'Renaming…',
@@ -150,7 +150,7 @@ export const PREP_TEXT = Object.freeze({
      Cooked Shark no slot named, and the hunt bought store Lobster) */
   carry_note: 'You only use what\'s on your action bar.',
   carry_none: 'Nothing to carry in',
-  carry_line: '{have} in your bag, {inHunt} in this hunt',
+  carry_line: '{have} in bag, {inHunt} in this hunt',
   carry_press: 'Carry {n}',
   put_on_bar: 'Put on the bar',
   putting_on_bar: 'Putting it on the bar…',
@@ -176,10 +176,10 @@ export const PREP_TEXT = Object.freeze({
   blessings_all: 'Blessings: {of} / {of} (−{pct}% XP loss on death)',
   /* How long the gold lasts (readiness.js): the gold, and the analyzer's supply spend an hour on the running hunt or, in town, the last one. */
   /* BEFORE YOU GO's own lines (src/shell/hunt-go.js). {left} "2 h 5 min"; {gold} "500 gp"; {setup} a setup's name. */
-  go_bare_food: 'Your HP only comes back between fights',
+  go_bare_food: 'HP regenerates only between fights',
   /* the store buys the food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2) */
   go_cook: 'Cook {n} {item} in Work',
-  go_bare_drink: 'Your mana only comes back between fights',
+  go_bare_drink: 'Mana regenerates only between fights',
   go_no_cast: 'Nothing to cast',
   go_no_tamsin: 'Your Tamsin tasks don\'t count here. They count {counts}.',
   go_no_food_drink: 'Food and drink: none',

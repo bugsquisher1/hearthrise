@@ -50,7 +50,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_side: 'Sidegrade for {name}',
   for_side_trade: 'Sidegrade for {name}: {trade}',
   for_later: '{name} grows into it',
-  for_weight: 'Not your armor type',
+  for_weight: 'Other Armor Weight',
   for_spare: 'Spare',
   /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
   for_held: '{use}, held by {holder}',
@@ -111,7 +111,7 @@ export const SUMMARY_TEXT = Object.freeze({
   name_glow: 'Weapon glow',
   glow_words: 'Cosmetic. It shows on any weapon.',
   name_work: 'Hall work',
-  work_words: 'Changes how your hall looks in town',
+  work_words: 'Changes the hall\'s look in town',
   name_ring: 'Key Ring',
   ring_words: 'Keys off the bag',
   buy_refill_words: '+{time} of stamina',
@@ -127,7 +127,7 @@ export const SUMMARY_TEXT = Object.freeze({
      the second press. {level} the Level the recruits arrive at (the row's title has their count) */
   party_line: 'Recruit Level {level}',
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
-  party_go: 'Recruit your party',
+  party_go: 'Recruit Party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
   alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */

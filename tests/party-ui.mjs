@@ -544,7 +544,7 @@ async function pureRules(M, base) {
   await t('AL-MERGE', async () => {
     const heroes = [0, 1, 2, 3].map((slot) => ({ slot, read: () => undefined }));
     const titles = heroes.map((h) => ({ key: 'title:warden:' + h.slot, kind: 'title', action: 'titles', button: 'Open Titles', slot: h.slot, session: null, text: 'New title for H' + h.slot }));
-    const other = { key: 'k-other', kind: 'work', action: 'bag', button: 'Open your inventory', slot: 1, session: null, text: 'Job done' };
+    const other = { key: 'k-other', kind: 'work', action: 'bag', button: 'Open Inventory', slot: 1, session: null, text: 'Job done' };
     const press = async (act, viewed) => {
       const gone = [], tabs = [], went = [];
       const ctx = { character: heroes[viewed], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
@@ -3246,7 +3246,7 @@ const PURE_MUTANTS = [
   ['an alert fires on every read', 'src/shell/alerts.js', '    if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;\n', ''],
   ['the shown ids are not kept for the next visit', 'src/shell/alerts.js', "    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });\n", ''],
   ['a switched-off kind still alerts', 'src/shell/alerts.js', '    if (!alertShown(cs, c.kind)) return false;\n', ''],
-  ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open your inventory', share: 'Share' })", ", button: 'Open your inventory' })"],
+  ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open Inventory', share: 'Share' })", ", button: 'Open Inventory' })"],
   ['the rare alert forgets where it was found', 'src/shell/alerts.js', 'place: huntName(h.huntId),', 'place: null,'],
   ['the card names no hero', 'src/shell/share-card.js', "f.hero && { text: t('shell.found_by', { hero: f.hero }),", "false && { text: t('shell.found_by', { hero: f.hero }),"],
   ['the icon is smoothed to a fractional scale', 'src/shell/share-card.js', 'size: icon * iconScale });', 'size: icon * iconScale + 3 });'],

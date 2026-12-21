@@ -44,7 +44,7 @@ export const PARTY = {
   split_risk: '{name} poprowadzi drużynę, więc wszyscy będą polować z tym samym ryzykiem: {risk}.',
   split_bold: '{name} poprowadzi drużynę, więc wszyscy będą polować z ryzykiem „Śmiałe”. Uwaga: bohaterowie mogą wtedy zginąć.',
   split_go: 'Zaproś wszystkich',
-  invite_all_title: 'Zbierz wszystkich swoich bohaterów w jednej drużynie',
+  invite_all_title: 'Zaproś wszystkich bohaterów z konta',
   invite_all_going: 'Zapraszanie…',
   invite_all_again: 'Naciśnij „Zaproś wszystkich” jeszcze raz, aby wyruszyć.',
   split_going: 'Wracają do miasta, żeby się spotkać. Potem wyruszą razem.',

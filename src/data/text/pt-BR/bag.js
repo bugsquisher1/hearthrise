@@ -142,7 +142,7 @@ export const BAG = {
   break_ask_suit: 'Serve para {name}. Desmontar e receber {parts}?',
   break_part: '{count} {name}',
   breaking: 'Desmontando…',
-  broke: 'Você recebeu {parts}',
+  broke: 'Recebido: {parts}',
   piece_give_to: 'Dar para {name}',
   piece_give_ask: 'Dar para {name}?',
   piece_given_to: 'Agora está com {name}',

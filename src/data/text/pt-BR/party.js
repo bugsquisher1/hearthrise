@@ -44,7 +44,7 @@ export const PARTY = {
   split_risk: '{name} vai liderar, então todos caçam no risco {risk}.',
   split_bold: '{name} vai liderar, então todos caçam no risco Ousado, em que os heróis podem morrer.',
   split_go: 'Convidar todos',
-  invite_all_title: 'Coloque todos os seus heróis em um só grupo',
+  invite_all_title: 'Convidar todos os heróis da conta',
   invite_all_going: 'Convidando…',
   invite_all_again: 'Aperte “Convidar todos” de novo para partir.',
   split_going: 'Eles estão voltando para se encontrar na cidade. Depois saem para caçar juntos.',

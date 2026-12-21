@@ -81,7 +81,7 @@ export const PARTY_TEXT = Object.freeze({
   split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',
   split_go: 'Invite all',
   /* the top bar's Invite all (character-strip.js): what it does, its press under way, and the second press a Bold leader asks for */
-  invite_all_title: 'Put all your heroes in one party',
+  invite_all_title: 'Invite every hero on the account',
   invite_all_going: 'Inviting…',
   invite_all_again: 'Press “Invite all” again to go.',
   split_going: 'They are walking home to meet up. Then they go back out together.',

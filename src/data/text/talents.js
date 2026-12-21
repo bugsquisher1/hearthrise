@@ -125,7 +125,7 @@ export const TALENTS_TEXT = Object.freeze({
   way_ways: Object.freeze({ one: '{count} bonus', other: '{count} bonuses' }),
   requires: 'Requires',
   need: 'a choice in {country} ({state})',
-  need_owned: 'you have it',
+  need_owned: 'owned',
   away: Object.freeze({ one: '{count} point away', other: '{count} points away' }),
   vow_need: 'Level {level}',
   next_step: 'Next step: {name}',

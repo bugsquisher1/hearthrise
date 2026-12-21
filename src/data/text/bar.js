@@ -19,17 +19,17 @@ export const BAR_TEXT = Object.freeze({
   /* WHAT EACH FIGHT CONTROL DOES, one line each in the bar's tooltip (src/shell/widgets/fight-tips.js; the owner's first hour, 2026-12-18). A
      fighting style's line is its numbers (prep.stance_more). Distance is in tiles; "melee" is a hero whose weapon reaches the next tile only. */
   tip_setup: 'Setup',
-  tip_setup_line: 'Your saved bar and fight settings. Press to rename it.',
+  tip_setup_line: 'Saved bar and fight settings. Press to rename.',
   tip_prep: 'Hunt prep',
   tip_prep_line: 'Build, save and switch setups',
   tip_more: 'More fight settings',
   tip_more_line: 'Gold to keep and effects',
   tip_target_line: 'Which monster to attack first',
-  tip_chase_melee: 'Chase is on, so your hero walks up to its target.',
-  tip_chase_ranged: 'Chase is on, so your hero walks up to its Distance from the target.',
-  tip_chase_away: 'Chase is off, so your hero steps away when a monster gets close.',
-  tip_chase_hold: 'Chase is off, so your hero holds its spot in a fight.',
-  tip_distance_ranged: 'How many tiles your hero keeps from its target.',
+  tip_chase_melee: 'Chase on: the hero walks up to its target.',
+  tip_chase_ranged: 'Chase on: the hero closes to its Distance from the target.',
+  tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',
+  tip_chase_hold: 'Chase off: the hero holds position in a fight.',
+  tip_distance_ranged: 'Tiles the hero keeps from its target.',
   tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
   tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
@@ -133,8 +133,8 @@ export const BAR_TEXT = Object.freeze({
   type_food: 'Food that restores health',
   restores_mana: 'Restores {amount} mana',
   restores_health: 'Restores {amount} health',
-  type_loaded: 'Shoots the ammo you have loaded',
-  type_ammo: 'Ammo, used up as you shoot',
+  type_loaded: 'Shoots the loaded ammo',
+  type_ammo: 'Ammo, consumed per shot',
 
   /* WHAT ONE USE COSTS, its one line (Tyler 2026-11-08, "Yes, cost line only"; src/shell/cast-facts.js costLine): the mana, then
      the rune, food, drink or shot the next use spends, at the store's price, as many as you have, or none left. */
@@ -206,7 +206,7 @@ export const BAR_TEXT = Object.freeze({
   store_level: 'The store rune is too high for you. Pick a lower one.',
   store_level_named: '{name} requires {needs}. Pick a lower rune.',
   server_refused: 'Can\'t use now',
-  mana_short: 'Needs {mana} mana (you have {have})',
+  mana_short: 'Needs {mana} mana ({have} available)',
   none_in_hunt: 'None in this hunt. {waiting}',
   none_left: 'You\'re out of {item}. Your next food or drink slot takes over.',
   /* in town with a later slot of its kind (action-facts.js none_town): no alarm, a new hero's own juice waits there */

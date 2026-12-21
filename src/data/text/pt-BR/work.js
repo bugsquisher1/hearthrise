@@ -71,7 +71,7 @@ export const WORK = {
   jobs_more: 'Mais {n} serviços para liberar',
   jobs_working: 'Trabalhando',
   job_quote_rule: 'Isso inclui o tempo de serviço que você compra todo dia.',
-  job_time_short: 'Requer {need} de tempo de serviço (você tem {left})',
+  job_time_short: 'Requer {need} de tempo de serviço (restam {left})',
   job_needs: 'Requer {trade} {level}',
   job_needs_have: 'Requer {trade} {level}, agora {have}',
   job_band_at: 'Cace em {ground} primeiro',

@@ -104,7 +104,7 @@ async function checks(overrides, shots) {
       const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold to keep/], ['target', null, /attack first/],
         /* a stance's line is its Hunt prep stat row (§11): the tip's <b> name and <p> line join in textContent, so the row is matched as it ends */
         ['stance', 'offensive', lineRe(t('prep.stance_more', { dealt: 10, taken: 10 }))], ['stance', 'balanced', lineRe(t('prep.stance_balanced'))], ['stance', 'defensive', lineRe(t('prep.stance_less', { dealt: 10, taken: 15 }))],
-        ['chase', null, /Chase is on, so your hero walks up/], ['distance', null, /A melee hero fights next to its target/]];
+        ['chase', null, /Chase on: the hero walks up/], ['distance', null, /A melee hero fights next to its target/]];
       const sent = () => s.calls.filter((c) => c.name === 'hr_action_set_options').length;
       for (const [id, val, re] of want) {
         if (phone && id === 'target') continue;

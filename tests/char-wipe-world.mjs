@@ -163,7 +163,7 @@ async function main() {
     await shot(page, 'new-hero');
     const screen = await page.evaluate(() => ({ summary: !!document.querySelector('[data-hs-win="hunt-summary"]'), death: !!document.querySelector('[data-hs-win="death"]'), text: document.body.innerText }));
     const moved = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]'); return w ? w.style.transform || '' : ''; });
-    step('WW-6 the old name is free and a new hero in slot 0 gets the first card a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.id === control.id && !screen.summary && !screen.death && !/While you were away/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
+    step('WW-6 the old name is free and a new hero in slot 0 gets the first card a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.id === control.id && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
       JSON.stringify({ control, mine, screen: { ...screen, text: screen.text.slice(0, 300) }, moved }));
 
     /* WW-7 */

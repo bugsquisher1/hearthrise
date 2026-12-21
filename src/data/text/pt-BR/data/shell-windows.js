@@ -24,7 +24,7 @@ export const SHELL_WINDOWS = {
   'The Great Hearth': 'A Grande Fogueira',
   'Hearth Chest': 'Baú da Fogueira',
   'Hunt prep': 'Preparação',
-  'While you were away': 'Enquanto você estava fora',
+  'Offline Progress': 'Progresso Offline',
   'Configure action': 'Configurar ação',
   'Defeated': 'Derrotado',
   'Hero Limit Reached': 'Limite de heróis atingido',

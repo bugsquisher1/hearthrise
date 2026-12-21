@@ -53,7 +53,7 @@ export const THE_PATH = Object.freeze([
     'Depth 1 of 20. Each deeper Depth gives more per kill.', 'depth'),
   /* the first Roads point (17 section 13: a point from Level 2), its coach card hunt-tutorial.js talent_point */
   row('talents', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['opensAt'])), ['talents'], FB11_TALENTS, 'account',
-    'Level 2: first Talent point. Spend it with Plan Route or Auto-Assign.', 'talent_point'),
+    'Level 2: first Talent point, spent on the talent map.', 'talent_point'),
   row('first_leave', event('first_leave', 4), ['end_card', 'hunt-summary', 'blessings', 'loot_plan'], null, 'account',
     'Rats task complete. Gear reward waiting at Tamsin.'),
   /* the recruit press (Tyler RD-Q6 a, 2026-11-22; src/data/recruits.js, 1053-recruits.sql): the company comes in one press at Level 5 */

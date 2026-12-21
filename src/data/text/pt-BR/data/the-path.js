@@ -3,7 +3,7 @@ export const THE_PATH = {
   'Open Hunts and pick the Mill Cellar.': 'Abra Caçadas e escolha o Porão do Moinho.',
   'Combat is automatic. Open an Action Bar slot to change it.': 'O combate é automático. Abra um espaço da Barra de Ações para mudá-lo.',
   'Depth # of #. Each deeper Depth gives more per kill.': 'Profundidade # de #. Cada Profundidade a mais rende mais por abate.',
-  'Level #: first Talent point. Spend it with Plan Route or Auto-Assign.': 'Nível #: primeiro ponto de Talento. Gaste com Planejar rota ou Escolha automática.',
+  'Level #: first Talent point, spent on the talent map.': 'Nível #: primeiro ponto de Talento, gasto no mapa de talentos.',
   'Rats task complete. Gear reward waiting at Tamsin.': 'Tarefa dos ratos concluída. Recompensa em equipamento com a Tamsin.',
   '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.': '{Name} já é forte demais para o Porão do Moinho. Três recrutas estão prontos para entrar, e o Esgoto pede um grupo.',
   'Level #: Meadowbrook Thicket unlocks.': 'Nível #: Matagal de Meadowbrook desbloqueado.',

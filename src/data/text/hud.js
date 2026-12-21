@@ -40,17 +40,17 @@ export const HUD_TEXT = Object.freeze({
   food_store: '{price} each',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_town */
-  where_hunt: 'your hunt bag',
-  where_town: 'your bag and Storage',
+  where_hunt: 'the hunt bag',
+  where_town: 'the bag and Storage',
   food_title: 'Food in {where}: {n}, mostly {item}.',
   /* in town a food the bar names counts the bag plus this hero's share of Storage (vitals-hub.js foodStockOf, 1197) */
-  food_title_town: 'Food in your bag and your share of Storage: {n}, mostly {item}.',
-  food_store_title: 'No food in {where}. Your bar buys {item} for {price} each.',
-  food_store_town_title: 'No food in {where}. Your bar buys {item} for about {price} each, depending on Depth.',
-  food_none_title: 'No food in {where}, and no store food on your bar.',
+  food_title_town: 'Food in the bag and Storage share: {n}, mostly {item}.',
+  food_store_title: 'No food in {where}. The bar buys {item} for {price} each.',
+  food_store_town_title: 'No food in {where}. The bar buys {item} for about {price} each, depending on Depth.',
+  food_none_title: 'No food in {where}, and no store food on the bar.',
   /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
-  food_idle: 'You have {item} in {where}, but it isn\'t on your bar.',
-  food_buys: 'Your bar buys {item} for {price} each.',
+  food_idle: '{item} is in {where} but not on the Action Bar.',
+  food_buys: 'The bar buys {item} for {price} each.',
   /* the bar buys store food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2): a press to Work on that job */
   food_cook: 'Cook {n} {item}',
   /* ...and the line it stands on, on the welcome back card */
@@ -61,7 +61,7 @@ export const HUD_TEXT = Object.freeze({
   stam_head: 'Stamina',
   /* {cap} the day: the cap plus today's bought blocks (stamina-buy.js staminaNowWords); past it, the cap it rests over (QA pass 15) */
   stam_now: '{left} of {cap}',
-  stam_now_over: '{left} left. Your day is {cap} plus what you bought.',
+  stam_now_over: '{left} left. Daily cap {cap}, plus bought time.',
   stam_premium: 'Premium: +{hours} h stamina cap',
   stam_premium_on: 'Premium: {day} h hunting day',
   stam_premium_left: 'Premium: {day} h hunting day ({left})',
@@ -138,7 +138,7 @@ export const HUD_TEXT = Object.freeze({
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
   depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
-  leave_failed: 'You\'re still on the hunt. {why}',
+  leave_failed: 'Still on the hunt. {why}',
   /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
   task_line: '{label} {n} of {of}',
   task_done: '{label} done',

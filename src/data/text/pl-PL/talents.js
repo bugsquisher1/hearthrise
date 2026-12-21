@@ -70,7 +70,7 @@ export const TALENTS = {
   way_ways: '{count} [premia|premie|premii]',
   requires: 'Wymaga',
   need: 'wybór ({country}, {state})',
-  need_owned: 'już masz',
+  need_owned: 'posiadane',
   next_step: 'Następny krok: {name}',
   locked: 'Jeszcze niedostępne',
   auto_on: 'Automatyczny wybór: wł.',

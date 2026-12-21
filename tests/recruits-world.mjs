@@ -57,7 +57,7 @@ try {
   await p.page.waitForTimeout(800);
   const foot = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
     return b && { text: b.textContent, gold: b.classList.contains('is-primary'), go: b.getAttribute('data-hs-goto') }; });
-  step('RW-2 the end card\'s gold press is Recruit your party, to All characters', !!foot && foot.text === 'Recruit your party' && foot.gold && /^characters\|/.test(foot.go || ''), JSON.stringify(foot));
+  step('RW-2 the end card\'s gold press is Recruit your party, to All characters', !!foot && foot.text === 'Recruit Party' && foot.gold && /^characters\|/.test(foot.go || ''), JSON.stringify(foot));
   await p.shot('end-card');
 
   // RW-3 All characters holds the press

@@ -58,7 +58,7 @@ try {
   await page.waitForTimeout(2000);
   const sum = await page.evaluate(() => document.querySelector('.hsum-card').innerText.replace(/\s+/g, ' '));
   const lead = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')].filter((b) => b.offsetParent).map((b) => b.textContent));
-  step('NS-3 the end card: Recruit your party, and the Sewer named', JSON.stringify(lead) === '["Recruit your party"]' && /Sewer/.test(sum), JSON.stringify(lead) + ' ' + sum.slice(0, 300));
+  step('NS-3 the end card: Recruit your party, and the Sewer named', JSON.stringify(lead) === '["Recruit Party"]' && /Sewer/.test(sum), JSON.stringify(lead) + ' ' + sum.slice(0, 300));
   await p.shot('end-card');
 
   presses = 0;

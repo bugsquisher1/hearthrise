@@ -283,7 +283,7 @@ export const AWAY_TEXT = Object.freeze({
   carry_seated: 'Joined {partner}\'s party.',
 
   /* "NEEDS YOU" (designer D-2 section 2.3): one row a kind, three shown, the rest counted. src/shell/needs-you.js. */
-  needs_head: 'Needs you',
+  needs_head: 'Alerts',
   needs_more: { one: '{count} more', other: '{count} more' },
   needs_outgrown: '{name} outgrew {ground}.',
   /* the top of a Danger-scale ground (src/shell/needs-you/outgrown.js, lane/r10): a label, the next open ground on the scale, a Go button */

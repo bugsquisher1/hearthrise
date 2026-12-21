@@ -198,7 +198,7 @@ export const AWAY = {
   carry_task: 'Przyjęto zlecenie Tamsin.',
   carry_joins: '{name} po tym polowaniu dołącza do drużyny, w której jest {partner}.',
   carry_seated: 'Dołączono do drużyny ({partner}).',
-  needs_head: 'Wymaga uwagi',
+  needs_head: 'Alerty',
   needs_more: 'jeszcze {count}',
   needs_outgrown: '{name} ma już za wysoki Poziom na łowisko {ground}.',
   card_xp_net: 'po odjęciu {xp} za śmierć',

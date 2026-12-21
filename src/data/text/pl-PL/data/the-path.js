@@ -3,7 +3,7 @@ export const THE_PATH = {
   'Open Hunts and pick the Mill Cellar.': 'Otwórz Polowania i wybierz Piwnicę Młyna.',
   'Combat is automatic. Open an Action Bar slot to change it.': 'Walka jest automatyczna. Otwórz miejsce na Pasku akcji, aby ją zmienić.',
   'Depth # of #. Each deeper Depth gives more per kill.': 'Głębia # z #. Każda kolejna Głębia daje więcej za zabójstwo.',
-  'Level #: first Talent point. Spend it with Plan Route or Auto-Assign.': 'Poziom #: pierwszy punkt Talentu. Wydaj go przez Zaplanuj trasę lub Autowybór.',
+  'Level #: first Talent point, spent on the talent map.': 'Poziom #: pierwszy punkt Talentu, wydawany na mapie talentów.',
   'Rats task complete. Gear reward waiting at Tamsin.': 'Zlecenie na szczury ukończone. Nagroda w sprzęcie czeka u Tamsin.',
   '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.': '{Name}: Piwnica Młyna to już za mało. Trzech rekrutów czeka, by dołączyć, a Kanały wymagają drużyny.',
   'Level #: Meadowbrook Thicket unlocks.': 'Poziom #: odblokowuje Gąszcz Meadowbrook.',

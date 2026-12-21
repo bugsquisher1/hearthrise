@@ -49,6 +49,10 @@ async function run(base) {
   ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped. You got the fee back.', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
   ok('PG-6', JW.nothingMadeWords({ ...none, attempts: 2, plain: 2, xp: 40 }) === '' && JW.nothingMadeWords(null) === '', 'a job that worked a set loses its made line');
   ok('PG-6', read('src/shell/windows/work-jobs.js').includes("job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last',"), 'the Work window does not draw it');
+  /* PG-LV (playtest loop 20): an open job's row reads the trade's own Level, not the one that opens the job */
+  ok('PG-LV', JW.rowLevelWords('woodcutting', 1, 8, false) === 'Woodcutting 8', 'an open job reads ' + JSON.stringify(JW.rowLevelWords('woodcutting', 1, 8, false)));
+  ok('PG-LV', JW.rowLevelWords('cooking', 11, 3, true) === 'Needs Cooking 11', 'a short job reads ' + JSON.stringify(JW.rowLevelWords('cooking', 11, 3, true)));
+  ok('PG-LV', read('src/shell/windows/work-jobs.js').includes('rowLevelWords(r.trade, r.rLevel, tradeLevelOf(cs, r.trade), lvShort)'), 'the Work window does not read the trade\'s Level');
   /* PG-7 */
   const b = { tiers: [1] };
   ok('PG-7', SV.blessAllWhy(b, 0, { msg: 'Blessed', pending: false }, false) === '', 'one Blessing reads Blessed twice');
@@ -62,6 +66,7 @@ const MUTANTS = [
   ['a party of one reads One block', 'src/shell/widgets/stamina-buy.js', "q.party ? 'hud.stam_quote_one'", "false ? 'hud.stam_quote_one'"],
   ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.refunded) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.refunded) ? 'work.job_last_none'"],
   ['the window skips the stopped-job line', 'src/shell/windows/work-jobs.js', "nothingMadeWords(last) || t('work.job_last',", "t('work.job_last',"],
+  ['an open job reads its opening Level again', 'src/shell/job-words.js', "(Number.isSafeInteger(have) ? have : need)", 'need'],
   ['Blessed twice', 'src/shell/windows/services.js', "  return why && why === sc.msg ? '' : why;", '  return why;'],
 ];
 

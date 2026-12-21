@@ -159,6 +159,11 @@ function bandWords(band, inputs) {
   return g ? t('work.job_band_at', { ground: g.name }) : t('work.job_band');
 }
 
+/** A job row's Level line: "Needs Cooking 11" while short, else the trade's own Level ("Woodcutting 8", the server's, all heroes share it),
+    never the job's opening Level (playtest loop 20: "Woodcutting 1" beside a Woodcutting 8 read as the trade's Level). Pure. */
+export const rowLevelWords = (trade, need, have, short) => (short ? t('work.row_level', { skill: tradeName(trade), level: need })
+  : tradeName(trade) + ' ' + (Number.isSafeInteger(have) ? have : need));
+
 const needsWords = (trade, need, have) => (Number.isInteger(have) ? t('work.job_needs_have', { trade: tradeName(trade), level: whole(need), have: whole(have) })
   : t('work.job_needs', { trade: tradeName(trade), level: whole(need) }));
 

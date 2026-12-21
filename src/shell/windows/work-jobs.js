@@ -14,7 +14,7 @@
 //               why it is shut (the trade Level, the band's depth record, the day used, the materials). Start sends exactly that quote.
 // Buttons are off while a press is in flight, while a job runs, and wherever the quote is a refusal; the server re-checks all of it.
 // ════════════════════════════════════════════════════════════════════════
-import { tradeJobsOf, placesOf } from '../../session/trade-sections.js';
+import { tradeJobsOf, placesOf, tradeLevelOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
@@ -31,7 +31,7 @@ import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
 import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
-import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
+import { rowLevelWords, shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -405,9 +405,9 @@ function patchRow(cs, li, r, sc, v) {
   cls(li, 'is-locked', !(q && q.ok) || poor);
   /* the running job's own row reads as on (the line above has its Stop) */
   cls(li, 'is-on', !!v.job && v.job.recipe === r.id);
-  /* the trade and the Level that opens the job: "Cooking 1" once it is met, "Needs Cooking 11" in bold while it is short */
+  /* the trade's own Level once the job is open ("Cooking 8"), "Needs Cooking 11" in bold while it is short (rowLevelWords) */
   const lvShort = !!q && q.error === 'rung_locked', lv = li.querySelector('.hw-work-lv');
-  text(lv, lvShort ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
+  text(lv, rowLevelWords(r.trade, r.rLevel, tradeLevelOf(cs, r.trade), lvShort));
   cls(lv, 'is-short', lvShort);
 }
 

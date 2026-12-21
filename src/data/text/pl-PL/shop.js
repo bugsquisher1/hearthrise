@@ -113,7 +113,6 @@ export const SHOP = {
   goal_where_house: 'Sprzedawane w Domu',
   outfit_party: 'Ulepszenia drużyny',
   outfit_one: 'Ulepszenia ekwipunku',
-  outfit_heroes: 'Bohaterowie: {count}',
   outfit_words: 'Złoto Potem: {left}',
   outfit_buy: 'Kup {count} [element|elementy|elementów] za {price}',
   col_item: 'Przedmiot',

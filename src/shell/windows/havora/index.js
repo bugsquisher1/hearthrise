@@ -69,7 +69,7 @@ export function roundWords(price) {
 /* A show's facts as label and value rows (CLAUDE.md §11): one "Label: value" a line of its text row. */
 const factRows = (lines) => '<div class="hv-lead">' + String(lines).split('\n').map((l) => { const i = l.indexOf(': ');
   return '<p class="hw-row"><span>' + esc(i > 0 ? l.slice(0, i) : '') + '</span> <b>' + esc(i > 0 ? l.slice(i + 2) : l) + '</b></p>'; }).join('') + '</div>';
-const countLine = (q, noun) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), noun }));
+const countLine = (q) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay) }));
 
 /* "Queued after: Rat King's Knot" while a named flame holds the fire; what's booked otherwise. */
 function queueLine(sinks) {
@@ -138,8 +138,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, t('town.noun_powders')) : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, t('town.noun_rounds')) : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */

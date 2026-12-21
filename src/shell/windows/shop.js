@@ -122,7 +122,7 @@ export function renderShop() {
     + '<section class="hw-pane" data-pane="buy">'
     + '<h3 class="hw-ledger-head hw-goal-head">' + esc(t('shop.goal_head')) + '</h3><ul class="hw-ledger hw-goal" aria-label="' + esc(t('shop.goal_head')) + '"></ul>'
     /* the new interface (?ui=iron): one shelf at a time, the quantity picked once for it, the price in one column (critic 2026-12-21 P2-5) */
-    + '<div class="hw-shelves" role="tablist" hidden>' + SHELVES.map(([shelf, head]) => '<button type="button" role="tab" class="hw-shelf" data-hs-act="shelf" data-kind="' + shelf + '">'
+    + '<div class="hw-shelves" role="tablist" hidden>' + SHELVES.map(([shelf, head]) => '<button type="button" role="tab" class="hw-cat hw-shelf" data-hs-act="shelf" data-kind="' + shelf + '">'
       + esc(head) + ' <small></small></button>').join('') + '</div>'
     + '<div class="hw-qtybar" hidden><span class="hw-qtybar-l">' + esc(t('town.how_many')) + '</span><span class="hw-qtybar-n"></span></div>'
     + '<p class="hw-buy-cols" hidden><span>' + esc(t('shop.col_item')) + '</span><span>' + esc(t('shop.col_each')) + '</span></p>'

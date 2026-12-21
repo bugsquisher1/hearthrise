@@ -284,7 +284,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         /* in Details, a press away (Tyler 2026-12-19) */
         if (await page.isVisible(W + '.hw-farm-shared')) fails.push('FW-7 the Farm opens with Details open');
         if (await page.isVisible(W + '.hs-more > summary')) await page.click(W + '.hs-more > summary');
-        if (!(await shown(page, W + '.hw-farm-shared')) || !/^All your heroes share this land and one Farming Level\. Any of them can harvest any plot\.$/.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
+        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared by All Heroes: Plots and Farming Level$/.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
         const drawn = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.getAttribute('data-plot')));
         if (drawn.join() !== '0,1,3') fails.push('FW-7 the field draws plots ' + JSON.stringify(drawn) + ', want 0,1 and the extra 3');
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');
@@ -361,7 +361,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const head = await txt(page, W + '.hw-sow.is-on .hw-sow-head');
         const top1 = (await view(sow)).top;
         const gone = await page.evaluate(() => window.__sowGone);
-        if (head !== 'Plant in plot 3' || gone || top1 !== top0) fails.push('FW-9 after a plant the picker reads ' + JSON.stringify(head) + ' (want "Plant in plot 3"), hid ' + gone + ' time(s), scroll ' + top0 + ' -> ' + top1);
+        if (head !== 'Plot 3' || gone || top1 !== top0) fails.push('FW-9 after a plant the picker reads ' + JSON.stringify(head) + ' (want "Plot 3"), hid ' + gone + ' time(s), scroll ' + top0 + ' -> ' + top1);
         const all = W + '.hw-seeds li[data-crop="carrot"] [data-hs-act="sowall"]';
         const label = await txt(page, all);
         if (label !== 'Plant 2 empty plots' || !(await shown(page, all))) fails.push('FW-9 the sweep reads ' + JSON.stringify(label));

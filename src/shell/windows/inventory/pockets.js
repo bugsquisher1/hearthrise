@@ -19,7 +19,6 @@ import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
-import { ITEMS } from '../../../data/items.js';
 import { dec } from '../../../data/lang.js';
 import { useMarkOf } from '../../item-use.js';
 
@@ -36,13 +35,15 @@ export function pocketHtml(id, glyphs, act) {
   const mark = useMarkOf(id);
   return '<li class="hw-pocket is-' + kindOf(id) + '"' + (mark ? ' data-use="' + mark.key + '"' : '') + ' role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(nameWithTraits(id)) + '">'
     + '<span class="hw-ico">' + itemIconHtml(glyphs, id) + '</span>'
-    + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small><small class="hw-barkey hw-need"></small></li>';
+    + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small></li>';
 }
 
-/** What this hero is short of to wear the pocket's item (gear-gate.js rowNeed): its number in the corner, the words (", Requires Level 10") for its name. */
+/** What this hero is short of to wear the pocket's item (gear-gate.js rowNeed): the whole pocket dims under a red wash (windows.css
+    .hw-pocket.is-short), the words (", Requires Level 10") go with its name and its card. A red Level number in the corner, beside the gold bar key
+    and the count, read as a count ("10" on an Iron Helm: ten helms; inventory review 2026-12-20). */
 export function patchNeed(li, cs, id) {
   const need = rowNeed(cs, id);
-  text(li.querySelector('.hw-need'), need ? String(ITEMS[id].reqLv) : '');
+  cls(li, 'is-short', !!need);
   return need ? ', ' + need : '';
 }
 

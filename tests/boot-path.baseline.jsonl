@@ -351,3 +351,7 @@
 {"id":"fb28f07d","on":"2026-12-20","move":{"town":{"gzipBytes":1510}},"why":"v0.3.35: item-tip-uses' Rare and Signature rims and the sealed cache band, playtest loop 13"}
 {"id":"4545765a","on":"2026-12-20","move":{"sign-in":{"gzipBytes":153},"town":{"gzipBytes":524}},"why":"v0.3.34: three lanes merged together: the alert number's hover and click, Invite all in the top bar, the trade's hours to its next job. Each measured its own growth alone"}
 {"id":"d299b2ef","on":"2026-12-20","move":{"town":{"gzipBytes":78}},"why":"lane/peer-setup-now: a party-mate's setup saved mid-hunt makes the hero on screen ask for its start point at once (account-session onSetup, character-session askLive)"}
+{"id":"4a9640e8","on":"2026-12-20","move":{"sign-in":{"gzipBytes":873},"town":{"gzipBytes":2501}},"why":"item hover redesign: use-color tokens and card CSS (sign-in, +0.8 KB) and item-use.js marking every material's use (town, +2.4 KB)"}
+{"id":"ed5f7551","on":"2026-12-20","move":{"town":{"gzipBytes":101}},"why":"sealed cache use mark for the hunt-drops caches (town, ~0.1 KB)"}
+{"id":"fcd2c58a","on":"2026-12-20","move":{"sign-in":{"gzipBytes":220},"town":{"gzipBytes":203}},"why":"Rares and Signatures stand out in the bag (Tyler 12-20): rim, glow and Signature shimmer CSS (+0.2 KB)"}
+{"id":"5b522460","on":"2026-12-20","move":{"sign-in":{"gzipBytes":147},"town":{"gzipBytes":1203}},"why":"inventory redesign on item-tip-uses + upgrade-compare: kinds pick, dimmed short pockets, pinned bag, weaker-pieces fold, their words in three languages"}

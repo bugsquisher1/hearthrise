@@ -225,7 +225,7 @@ export function upgradeWords(plan, names = 2, gains = 1) {
 
 
 /* each style's own lines in the compare (bag-model.js STATS): its accuracy, its damage, its skill */
-export const STYLE_LINES = Object.freeze({ melee: [t('shell.melee_accuracy'), t('shell.melee_damage'), t('bag.stat_melee_plus')],
+const STYLE_LINES = Object.freeze({ melee: [t('shell.melee_accuracy'), t('shell.melee_damage'), t('bag.stat_melee_plus')],
   ranged: [t('shell.ranged_accuracy'), t('shell.ranged_damage'), t('bag.stat_ranged_plus')], magic: [t('shell.magic_accuracy'), t('shell.magic_damage'), t('bag.stat_magic_plus')] });
 
 /**

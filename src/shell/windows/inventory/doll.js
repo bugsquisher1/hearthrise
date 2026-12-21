@@ -18,8 +18,6 @@
 // `equipment`.
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../data/items.js';
-import { FAMILY_SKILL } from '../../../data/skills.js';
-import { STYLE_LINES } from '../../upgrade-plan.js';
 import { joinWords } from '../../../data/lang.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
 import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';
@@ -41,7 +39,7 @@ import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
-import { gold } from '../../../render/format.js';
+import { gold, whole } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
 import { tradingShut } from '../market-door.js';
@@ -137,7 +135,10 @@ export function slotLineHtml() {
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + rerollLineHtml()
     + '<p class="hw-fits-shared"></p><ul class="hw-fits hw-bag-fits"></ul>'
-    + '<button type="button" class="hh-tool hw-fits-more" data-hs-act="fits-more" hidden></button><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
+    /* WEAKER PIECES FOLD AWAY (inventory review 2026-12-20: a sword slot listed every worse sword with a full Equip, so the list read as a wall
+       of equal choices): what only loses against the worn piece stands behind one line that counts it, a press away */
+    + '<details class="hs-more hw-worse" hidden><summary class="hh-tool is-link"></summary><ul class="hw-fits hw-bag-worse"></ul></details>'
+    + '<p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
 }
 
 /** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"
@@ -148,6 +149,10 @@ export function fitDeltaHtml(delta, same, traits) {
   if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);
   return moves || esc(t(same ? 'bag.same_as_worn' : 'bag.no_change'));
 }
+
+/** Is bag fit `f` only worse than the piece worn (every stat it moves goes down)? An empty slot, a copy of the worn piece and a piece with any
+    gain are never weaker: they stay in view. Pure. */
+export const weakerFit = (f, worn) => !!worn && f.id !== worn && f.delta.length > 0 && f.delta.every((d) => d.delta < 0);
 
 /** WHY A BAG FIT ROW'S EQUIP IS OFF, or '' (it may go): a copy of the very piece worn there changes nothing (C1-F18: its Equip read live),
     then an unmet need, the line's lock and the hunt's rule, each already in words. Pure. */
@@ -165,32 +170,23 @@ export function fitsFor(slot, bag, eq, level) {
   return fits.map((f) => ({ ...f, delta: compare(f.id, eq[slot] || null, hero) }));
 }
 
-/* A weapon's style (skills.js FAMILY_SKILL), null for any other piece. */
-const styleOfId = (id) => (id && ITEMS[id] && ITEMS[id].weaponType ? FAMILY_SKILL[ITEMS[id].weaponType] || null : null);
 const moveKey = (d) => d.text + ' ' + d.label;
 
 /**
  * THE SLOT'S BAG LIST, SORTED INTO WHAT IS WORTH A LOOK (Tyler 2026-12-20, "wtf is this?": a Bramble Blade hero's weapon list was seven rows each
- * ending "−40% Damage to Plant monsters", practice weapons beside real choices, and greyed Equips explained last in small type).
+ * ending "−40% Damage to Plant monsters"; inventory review 2026-12-20: every worse sword stood with a full Equip, a wall of equal choices).
  *   shared  a loss EVERY row makes (the worn piece's bane or resistance, given up by any swap): said once over the list, taken off each row
- *   top     the rows a press can wear now that gain something in the hero's own style, in sortFits' order
- *   rest    the others (nothing gained, another style's weapon, or a press that is off), folded under "Show N more"
- * `fits`: fitsFor's rows; `worn`: the slot's piece; `offOf(id)`: why its press is off, '' when it may go. Pure.
+ *   top     the rows that gain anything against the worn piece (or fill an empty slot), in sortFits' order
+ *   worse   the rows that only lose (weakerFit, judged before the shared loss comes off), folded under "N weaker pieces"
+ * `fits`: fitsFor's rows; `worn`: the slot's piece. Pure.
  */
-export function fitGroups(fits, worn, offOf) {
+export function fitGroups(fits, worn) {
   const keys = fits.length > 1 ? fits.map((f) => new Set(f.delta.filter((d) => d.delta < 0).map(moveKey))) : [];
   const shared = keys.length ? fits[0].delta.filter((d) => d.delta < 0 && keys.every((k) => k.has(moveKey(d)))) : [];
   const gone = new Set(shared.map(moveKey));
-  const mine = styleOfId(worn);
-  const other = new Set(['melee', 'ranged', 'magic'].filter((x) => mine && x !== mine).flatMap((x) => STYLE_LINES[x]));
-  const top = [], rest = [];
-  for (const f of fits) {
-    const row = { ...f, delta: f.delta.filter((d) => !gone.has(moveKey(d))) };
-    const st = styleOfId(f.id);
-    const good = !offOf(f.id) && !(mine && st && st !== mine) && row.delta.some((d) => d.delta > 0 && !other.has(d.label));
-    (good ? top : rest).push(row);
-  }
-  return { shared, top, rest };
+  const top = [], worse = [];
+  for (const f of fits) (weakerFit(f, worn) ? worse : top).push({ ...f, delta: f.delta.filter((d) => !gone.has(moveKey(d))) });
+  return { shared, top, worse };
 }
 
 /** Patch the worn slots from the server's `equipment`. A slot with a choice Equip upgrades leaves to the player (upgrade-plan.js `choices`) carries a
@@ -278,17 +274,12 @@ export function patchSlotLine(root, st, ctx) {
     const rule = hunt ? huntWearWhy(st.cs, sc.slot, f.id) : '';
     return [f.id, { said: short || rule, off: fitOffWhy({ copy: f.id === worn, need: short, lockWhy: locked ? lockWhy : '', rule }) }];
   }));
-  const { shared, top, rest } = fitGroups(all, worn, (id) => why.get(id).off);
-  /* the folded rows open by the press under the list, for this slot only; with nothing worth a look they stand folded all the same */
-  const open = sc.fitsMore === sc.slot;
-  const fits = open ? top.concat(rest) : top;
+  const { shared, top, worse: weaker } = fitGroups(all, worn);
   /* the shared loss read as what the worn piece gives now ("+40% Damage to Plant monsters"), which any swap gives up */
   text(line.querySelector('.hw-fits-shared'), shared.length ? t('bag.fits_shared_loss', { what: joinWords(shared.map((d) => moveKey({ ...d, text: d.text.replace(/^[−+]/, (c) => (c === '+' ? '−' : '+')) }))) }) : '');
-  const more = line.querySelector('.hw-fits-more');
-  prop(more, 'hidden', !rest.length);
-  text(more, open ? t('bag.fits_fewer') : t('bag.fits_more', { count: rest.length }));
-  /* its own name: the Imbue block's and the Rares' lists stand over it and are .hw-fits too (first session 2026-12-17: no slot listed the bag's pieces) */
-  rows(line.querySelector('.hw-bag-fits'), fits, {
+  /* its own name: the Imbue block's and the Rares' lists stand over it and are .hw-fits too (first session 2026-12-17: no slot listed the bag's pieces).
+     A piece that only loses against the worn one goes in the folded list under it (weakerFit), the rest stay in view, best first. */
+  const fitRows = {
     key: (f) => f.id,
     /* why a press is off stands right under the name, before the numbers (Tyler 2026-12-20: it read last, in small type) */
     build: (f) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(f.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, f.id) + '</span>'
@@ -305,7 +296,12 @@ export function patchSlotLine(root, st, ctx) {
       prop(li.querySelector('button'), 'disabled', sc.pending || locked || !!w.off);
       attr(li.querySelector('button'), 'data-off-why', w.off || null);
     },
-  });
+  };
+  rows(line.querySelector('.hw-bag-fits'), top, fitRows);
+  rows(line.querySelector('.hw-bag-worse'), weaker, fitRows);
+  const worse = line.querySelector('.hw-worse');
+  prop(worse, 'hidden', !weaker.length);
+  text(worse.querySelector('summary'), weaker.length ? t('bag.weaker_pieces', { count: weaker.length, n: whole(weaker.length) }) : '');
   /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */
   const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null, eq });
   patchCarry(root, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });

@@ -59,7 +59,9 @@ export function menuHtml(ctx, st, id) {
     const why = planBlock(id, v, bids) || (st.rules ? '' : t('bag.plans_loading'));
     return item('m-rule', w, !!st.rules && !why, ' data-rule="' + v + '" aria-pressed="' + (rule === v) + '"', why);
   };
-  for (const [group, words] of [['plan', t('bag.loot_plan')], ['pickup', t('bag.on_pickup')]]) {
+  /* the plan's head names the press that runs it (inventory review 2026-12-20: "Sell now" over a "Loot plan" holding another "Sell" read as two
+     sales; this Sell waits for Dispatch loot) */
+  for (const [group, words] of [['plan', t('bag.on_dispatch')], ['pickup', t('bag.on_pickup')]]) {
     h += '<span class="hw-menu-sub">' + words + '</span><span class="hw-menu-rules" role="group" aria-label="' + words + '">'
       + LOOT_CHOICES.filter((c) => c[2] === group).map(choice).join('') + '</span>';
   }

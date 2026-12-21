@@ -18,6 +18,11 @@
 --   role wears, any of the ground's where it drops none), parts, bench, coin. One cache in `trait_one_in` offers a rank 1 Trait piece of the
 --   ground in the gear offer's place (in the first other that is not coin where gear was not drawn), uniform over hr_cache_traits. Nothing of
 --   an offer is the client's to name.
+-- A PICK WORTH MAKING (lane/cache-picks, blind player 2026-12-20: the first pick felt weak): where a gear row is an UPGRADE for a hero of
+--   the opener's company (hr_cache_upgrade_for: worn by the hero's role, its Level met, nothing worn in its slot or a plain piece of a lower
+--   item Level, never over a worn Trait piece), the gear offer is always drawn and is such a row, the opener's own first; the other offers
+--   are drawn from the other kinds. Coin is then offered less often, never more: no gold is added. A bench row the opener's Level cannot use
+--   yet (an imbuement of a higher band) is drawn only where the ground has no other.
 -- ONE OPEN OFFER A HERO: the next cache waits (offer_open) until the last is answered. The offer stands until then; it is never redrawn.
 -- BY PLAN (hr_cache_open_many): a stack whose loot rule is an open plan (hr_cache_plans) is opened without asking, at most press_max a press:
 --   each cache is drawn as above, a Trait piece is taken if offered, else the plan's first kind. Same fee, same draw, same odds.
@@ -113,14 +118,26 @@ create or replace function public.hr_cache_draw(p_user uuid, p_slot int, p_item 
 returns jsonb language plpgsql volatile set search_path = public, pg_catalog as $fn$
 declare
   g public.hr_cache_grounds%rowtype; t public.hr_cache_terms%rowtype; v_key text; v_kinds text[]; v_at int := 0; v_one jsonb; v_out jsonb := '[]'::jsonb; v_trait jsonb;
+  v_up jsonb; v_lv int;
 begin
   -- GROUND-CACHES (1438-ground-caches.sql §2): one cache's offers, drawn here and nowhere else: gen_random_uuid() is the server's
   -- cryptographic source. Null for an item that is no cache, so a press fails closed.
   select * into g from public.hr_cache_grounds c where c.item_id = p_item;
   select * into t from public.hr_cache_terms where id;
   if g.item_id is null or t.id is null then return null; end if;
-  select array_agg(d.k) into v_kinds from (select x.k from (select distinct c.kind as k from public.hr_cache_rows c where c.cache = p_item union all select 'coin') x
-                                            order by gen_random_uuid() limit t.offers) d;
+  -- a gear row that is an upgrade for a hero of the company, the opener's own first: then the gear offer always stands, and is it
+  v_key := public.hr_hunt_weapon_of(p_user, p_slot);
+  select jsonb_build_object('kind', 'gear', 'item', u.item_id, 'qty', u.qty) into v_up
+    from (select c.item_id, c.qty, public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys) as hero
+            from public.hr_cache_rows c where c.cache = p_item and c.kind = 'gear') u
+   where u.hero is not null order by (u.hero = p_slot) desc, gen_random_uuid() limit 1;
+  if v_up is not null then
+    select array['gear'] || coalesce(array_agg(d.k), '{}') into v_kinds from (select x.k from (select distinct c.kind as k from public.hr_cache_rows c
+                                            where c.cache = p_item and c.kind <> 'gear' union all select 'coin') x order by gen_random_uuid() limit t.offers - 1) d;
+  else
+    select array_agg(d.k) into v_kinds from (select x.k from (select distinct c.kind as k from public.hr_cache_rows c where c.cache = p_item union all select 'coin') x
+                                              order by gen_random_uuid() limit t.offers) d;
+  end if;
   if public.hr_flag_on('trait_pieces') and ('x' || substr(md5(gen_random_uuid()::text), 1, 8))::bit(32)::bigint % t.trait_one_in = 0 then
     select jsonb_build_object('kind', 'trait', 'trait', c.trait_id, 'rank', 1, 'slot', c.slot, 'base', c.base) into v_trait
       from public.hr_cache_traits c where c.cache = p_item order by gen_random_uuid() limit 1;
@@ -128,19 +145,38 @@ begin
   -- the Trait piece stands where the gear was drawn, else where the first offer that is not coin was
   if v_trait is not null then
     v_at := coalesce(array_position(v_kinds, 'gear'), (select min(x.i)::int from unnest(v_kinds) with ordinality x(k, i) where x.k <> 'coin'), 1); end if;
-  v_key := public.hr_hunt_weapon_of(p_user, p_slot);
+  v_lv := public.hr_level_of(p_user, p_slot);
   for i in 1 .. array_length(v_kinds, 1) loop
     if i = v_at then v_one := v_trait;
     elsif v_kinds[i] = 'coin' then v_one := jsonb_build_object('kind', 'coin', 'qty', g.coin);
+    elsif v_kinds[i] = 'gear' and v_up is not null then v_one := v_up;
     else
       select jsonb_build_object('kind', c.kind, 'item', c.item_id, 'qty', c.qty) into strict v_one from public.hr_cache_rows c
        where c.cache = p_item and c.kind = v_kinds[i]
-       order by (c.kind <> 'gear' or v_key = any (c.keys)) desc, gen_random_uuid() limit 1;
+       order by (c.kind <> 'gear' or v_key = any (c.keys)) desc,
+                (c.kind <> 'bench' or not exists (select 1 from public.hr_imbue_rules r where r.item_id = c.item_id and r.band > v_lv)) desc,
+                gen_random_uuid() limit 1;
     end if;
     v_out := v_out || jsonb_build_array(v_one);
   end loop;
   return v_out;
 end $fn$;
+
+-- the hero of p_user's company (p_slot first, then by slot) for whom gear row p_item is an upgrade, or null: a hero whose role wears it
+-- (hr_hunt_weapon_of among the row's keys), whose Level meets it, and who wears in one of its equip slots nothing, or a plain piece of a
+-- lower item Level. A slot wearing a Trait piece is never offered over (the Rare is kept: core/upgrade-pick.js weighs it whole).
+create or replace function public.hr_cache_upgrade_for(p_user uuid, p_slot int, p_item text, p_keys text[])
+returns int language sql stable set search_path = public, pg_catalog as $fn$
+  select h.slot from public.player_state h
+   where h.user_id = p_user and public.hr_hunt_weapon_of(p_user, h.slot) = any (p_keys)
+     and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null
+     and exists (select 1 from public.hr_item_slots s join public.hr_item_levels l on l.item_id = s.item_id
+                  where s.item_id = p_item
+                    and not exists (select 1 from public.trait_pieces tp where tp.user_id = p_user and tp.worn_slot = h.slot and tp.worn_equip_slot = s.equip_slot)
+                    and coalesce((select wl.item_level from public.player_equipment pe join public.hr_item_levels wl on wl.item_id = pe.item_id
+                                   where pe.user_id = p_user and pe.slot = h.slot and pe.equip_slot = s.equip_slot), -1) < l.item_level)
+   order by (h.slot = p_slot) desc, h.slot limit 1
+$fn$;
 
 create or replace function public.hr_cache_piece(p_user uuid, p_slot int, p_item text, p_offer jsonb, p_instance uuid, p_unit int)
 returns uuid language plpgsql set search_path = public, pg_catalog as $fn$
@@ -220,7 +256,7 @@ end $fn$;
 do $mig$
 declare v_sig text;
 begin
-  foreach v_sig in array array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
+  foreach v_sig in array array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_upgrade_for(uuid,integer,text,text[])', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
                                'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)', 'public.hr_cache_replayed(text,uuid,integer,uuid,text)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
   end loop;
@@ -612,7 +648,7 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from unnest(array['anon', 'service_role']) g(r), unnest(array['public.hr_cache_quote(integer)', 'public.hr_cache_open(integer,text,bigint,uuid)',
        'public.hr_cache_pick(integer,uuid,integer,uuid)', 'public.hr_cache_open_many(integer,text,bigint,uuid)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
-     or exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
+     or exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_cache_draw(uuid,integer,text)', 'public.hr_cache_upgrade_for(uuid,integer,text,text[])', 'public.hr_cache_piece(uuid,integer,text,jsonb,uuid,integer)',
        'public.hr_cache_quote_of(uuid,integer)', 'public.hr_cache_day_left(uuid)', 'public.hr_cache_enter(text,uuid,integer,uuid,text)', 'public.hr_cache_replayed(text,uuid,integer,uuid,text)']) f(s) where has_function_privilege(g.r, f.s, 'execute'))
      or has_table_privilege('authenticated', 'public.cache_offers', 'select') or has_table_privilege('authenticated', 'public.cache_days', 'select') then
     raise exception 'VERIFY(e): a verb, a helper or a table is reachable by the wrong role'; end if;

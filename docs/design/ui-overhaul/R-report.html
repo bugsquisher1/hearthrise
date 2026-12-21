@@ -42,6 +42,9 @@
 .lw-row .s{text-align:right;color:var(--stone4);font:500 var(--t-meta)/1.25 var(--sans);white-space:nowrap}
 .lw-row .s.warn,.warn{color:var(--torch0) !important;font-weight:700}
 .lw-row .g{color:var(--gold)}
+/* the analyzer reads like a ledger (lane/hunt-bar-redesign 97cc395ee): gains green, spend red (bold 18 px, the loss red's floor) */
+.lw-row .n.up{color:var(--leaf5)} .lw-row .n.down{color:var(--blood1);font-size:var(--t-body)}
+.xpnote{margin:0;color:var(--bone0) !important}
 .lw-row img{width:32px;height:32px}
 .lw-row small{display:block;font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4)}
 .lw-row.prem>*{color:var(--stone3)}
@@ -112,6 +115,7 @@ const EARLY = {
     [IT + 'cooked_shrimp.png', 'Cooked Shrimp', 'from bag, 131 left', 9, 'lasts about 3 h 20 m'],
     [IT + 'turnip_juice.png', 'Turnip Juice', 'from bag, 24 left', 6, 'lasts about 56 m'],
     [IT + 'chalked_rupture_rune.png', 'Chalked Rupture Rune', 'from bag, 86 left, then the rune shop', 52, 'lasts about 24 m', true],
+    [IT + 'cooked_trout.png', 'Cooked Trout', '40 in the bag', 0, 'not on the bar, never eaten', true],
   ],
   loot: [
     [IT + 'raw_wolf_meat.png', 'Raw Wolf Meat', 21, '84', 'keep', 'Keep'], [IT + 'bones.png', 'Bones', 30, '60', 'sell', 'Sell'],
@@ -121,7 +125,7 @@ const EARLY = {
   lootLine: 'Worth <b>1,850</b> if you sold it all today. Your loot plan runs in town.',
   bar: RH.bars.aldric6, used: [[9, 31, 'h'], [6, null], [14, 69, 'h'], [41, 38, 'd'], [52, 27, 'd'], [0, null, null, 'requires Melee 12']],
   word: 'safe', wordT: 'Safe', risk: ['Aldric’s lowest health <b>61%</b> (Gray Wolf)', 'Never under 25% health', 'Held <b>Depth 4 of 20</b> on Steady, the deepest you reached', 'The party never fell back'],
-  ledger: ['Party healing: Maela 72%, Mend 18%, Cooked Shrimp 10%', 'Damage taken: Brannoc 58%, Aldric 31%, Tamsin 7%, Maela 4%', 'Each hero’s Level XP for a kill depends on their own Level'],
+  ledger: ['Party healing: Maela 72%, Mend 18%, Cooked Shrimp 10%', 'Damage taken: Brannoc 58%, Aldric 31%, Tamsin 7%, Maela 4%', 'XP/h counts toward each hero’s own next Level. Lower-Level heroes need less XP, so their XP/h shows lower, but they level up sooner.'],
   primary: 'Tune the bar',
 };
 const ADV = {
@@ -139,6 +143,7 @@ const ADV = {
     [IT + 'carved_water_rune.png', 'Carved Water Rune', 'from bag, 214 left, then the rune shop', 1180, 'lasts about 29 m', true],
     [IT + 'carved_poison_rune.png', 'Carved Poison Rune', 'from bag, 188 left', 410, 'lasts about 1 h 14 m'],
     [IT + 'carved_earth_rune.png', 'Carved Earth Rune', 'from bag, 96 left', 160, 'lasts about 1 h 37 m'],
+    [IT + 'cooked_lobster.png', 'Cooked Lobster', '60 in the bag', 0, 'not on the bar, never eaten', true],
   ],
   loot: [
     [IT + 'bones.png', 'Bones', 312, '624', 'sell', 'Sell'], [IT + 'bone_chips.png', 'Bone Chips', 260, '1,040', 'sell', 'Sell'], [IT + 'big_bones.png', 'Big Bones', 54, '1,620', 'dep', 'Deposit'],
@@ -154,10 +159,10 @@ const ADV = {
 };
 /* the Tally page's figures, as rows (the same numbers the old one-sheet report drew) */
 EARLY.plaques = [['Level XP an hour', '112,600'], ['Coins and loot an hour', '10,400']];
-EARLY.totals = [['Session', '14 m 20 s'], ['Monsters killed', '141'], ['Level XP', '26,900'], ['Coins', '640'], ['Unsold loot value', '1,850'], ['Supplies bought', '0'], ['Supplies bought per hour', '0']];
+EARLY.totals = [['Session', '14 m 20 s'], ['Monsters killed', '141'], ['Level XP', '26,900', 'up'], ['Coins', '640', 'up'], ['Unsold loot value', '1,850', 'up'], ['Supplies bought', '0'], ['Supplies bought per hour', '0']];
 EARLY.prem = [['Profit and profit an hour', 'Premium'], ['Base Level XP an hour, no bonuses', 'Premium'], ['Next level in', 'Premium']];
 ADV.plaques = [['Party profit an hour', '58,920'], ['Level XP an hour, each hero', '232,000']];
-ADV.totals = [['Monsters killed', '1,486'], ['Level XP', '621,000'], ['Coins', '9,870'], ['Unsold loot value', '35,200'], ['Supplies bought', '1,170'], ['Profit', '43,900', 'g'], ['Base Level XP an hour, no bonuses', '202,300'], ['Next level in', '2 h 26 m']];
+ADV.totals = [['Monsters killed', '1,486'], ['Level XP', '621,000', 'up'], ['Coins', '9,870', 'up'], ['Unsold loot value', '35,200', 'up'], ['Supplies bought', '1,170', 'down'], ['Profit', '43,900', 'g'], ['Base Level XP an hour, no bonuses', '202,300'], ['Next level in', '2 h 26 m']];
 ADV.prem = [];
 
 const PAGE = { early: 'Tally', advanced: 'Tally', bar: 'What the bar did', supplies: 'Supplies and loot', taken: 'Taken', dealt: 'Dealt', training: 'Training' }[STATE] || 'Tally';
@@ -182,7 +187,7 @@ P['Tally'] = () => {
     <div class="lines">${D.risk.slice(2).map((l) => `<span>${l}</span>`).join('')}</div>`;
   const shares = well('ledger', D.ledger.map((l) => `<div class="lw-row" style="grid-template-columns:1fr"><span>${l}</span></div>`));
   const note = D.premium ? '' : `<p class="t-meta">The Training, Taken and Dealt pages come with Premium too. Every other number on this board is free for every hero.</p>`;
-  return D.partyRows ? `<div class="cols two"><div class="col">${plaques}${hero}<div class="sec"><span class="t-section">Shares</span><span class="t-meta">The party</span></div>${shares}</div><div class="col">${close}${totals}</div></div>`
+  return D.partyRows ? `<div class="cols two"><div class="col">${plaques}${hero}<p class="t-meta xpnote">XP/h counts toward each hero’s own next Level. Lower-Level heroes need less XP, so their XP/h shows lower, but they level up sooner.</p><div class="sec"><span class="t-section">Shares</span><span class="t-meta">The party</span></div>${shares}</div><div class="col">${close}${totals}</div></div>`
     : `<div class="cols two"><div class="col">${plaques}${totals}</div><div class="col">${close}${shares}${prem}${note}</div></div>`;
 };
 P['What the bar did'] = () => {

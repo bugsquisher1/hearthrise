@@ -31,6 +31,7 @@ const S = {
         <p><span>21:12</span><span><b>Maela</b> drank Turnip Juice.</span></p>
         <p><span>21:11</span><span><b>Aldric</b> reached Level 6.</span></p></div>` + slipFoot(),
     hero: 'aldric', lv: 6, xp: 45, xpline: '<b>45%</b> to Level 7', setup: 'Thicket axes', bar: RH.bars.aldric6,
+    vit: { hp: [171, 218], mp: [96, 150], mpR: '+2.4/s', stamPct: 99 },
     style: 'Offensive', target: 'Nearest', first: 'None', chase: 'On', dist: 1, leader: true, keep: '500',
     extra: () => tipBox('right:calc(3*var(--ap));bottom:calc(122*var(--ap))', `<span class="t-row"><b>Distance</b></span><span class="ln">Distance is for ranged heroes. A melee hero fights next to its target.</span>`),
     chat: chatEarly,
@@ -51,6 +52,7 @@ const S = {
         <p><span>23:11</span><span><b>Brannoc</b> holds four Barrow Pikemen.</span></p>
         <p><span>23:08</span><span><b>Maela</b> cast Spring Tide. It healed 1,120.</span></p></div>` + slipFoot(),
     hero: 'maela', lv: 60, xp: 71, xpline: '<b>71%</b> to Level 61', setup: 'Barrows healer', bar: RH.bars.maela60,
+    vit: { hp: [702, 740], mp: [455, 730], mpR: '+9.8/s', stamPct: 73 },
     style: 'Balanced', target: 'Follow the leader', first: 'None', chase: 'On', dist: 5, leader: false, keep: '20,000',
     extra: () => slotTip(),
     chat: chatAdv,
@@ -72,7 +74,9 @@ const S = {
       <div class="log"><p><span>21:22</span><span><b>Aldric</b> reached Level 7.</span></p>
         <p><span>21:21</span><span>A pack fell. Wolf Pelt and Bones.</span></p>
         <p><span>21:19</span><span>Two heroes hold <b>Depth 3</b>. Four held 5.</span></p></div>` + slipFoot(),
-    hero: 'aldric', lv: 7, xp: 12, xpline: '<b>12%</b> to Level 8', setup: 'Thicket axes', bar: RH.bars.aldric6.map((s, k) => k === 5 ? s : s),
+    hero: 'aldric', lv: 7, xp: 12, xpline: '<b>12%</b> to Level 8', setup: 'Thicket axes', bar: RH.bars.aldric6,
+    vit: { hp: [188, 226], mp: [110, 156], mpR: '+2.6/s', stamPct: 92 }, own: 'Eat my 40 Cooked Trout',
+    depthTip: 'Your party goes deeper after two fights in a row where nobody drops under 45% HP. It is 60% of the way to Depth 4.',
     style: 'Offensive', target: 'Nearest', first: 'Dire Gray', chase: 'On', dist: 1, leader: true, keep: '500',
     chat: chatMulti,
   },
@@ -91,9 +95,30 @@ const S = {
         <p><span>21:16</span><span>The party climbed to <b>Depth 5</b>.</span></p>
         <p><span>21:15</span><span>A pack fell. Bones and a <b>Pup Milk Tooth</b>.</span></p></div>` + slipFoot(),
     hero: 'aldric', lv: 6, xp: 83, xpline: '<b>83%</b> to Level 7', setup: 'Thicket axes', bar: RH.bars.aldric6,
+    vit: { hp: [204, 218], mp: [88, 150], mpR: '+2.4/s', stamPct: 98 },
     style: 'Offensive', target: 'Nearest', first: 'None', chase: 'On', dist: 1, leader: true, keep: '500',
     alert: `<div class="hud alert m-window m-steel-plate"><i class="pip"></i><p><b>Maela</b> has <span class="warn">6 Turnip Juice</span> left. Her drink slot sends her home when they run out, in about 4 minutes.</p><span class="x">×</span>
       <div class="acts"><span class="m-btn primary">Carry 40 into this hunt</span><span class="t-meta">Maela has 40 Turnip Juice in her backpack.</span><span class="sp"></span><span class="m-link t-meta">Change the slot</span></div></div>`,
+    chat: chatEarly,
+  },
+  /* lane/ammo-clear: Tamsin's pick on the bar is what she shoots. Her Ammo socket shows the main shot, the store's Iron Arrows at 4 for 1 gp */
+  ranger: {
+    ground: 'Meadowbrook Thicket', risk: 'Steady', depth: [9, 10], left: '8 h 37 m', clock: '1 h 22 m in', purse: '9,410',
+    roll: () => `<div class="hd"><span class="t-section">Your party</span><span class="t-meta">Aldric leads</span><span class="sp"></span><span class="t-label">a second</span></div>`
+      + RH.seat('aldric', { lv: 'Lv 12', hp: [248, 262], mp: [150, 210], rt: '74', st: 'Targeted', sup: '96 Cooked Shrimp' })
+      + RH.seat('brannoc', { lv: 'Lv 12', hp: [231, 284], mp: [188, 210], rt: '38', st: 'Targeted, holds the pack' })
+      + RH.seat('maela', { lv: 'Lv 12', hp: [238, 238], mp: [121, 222], rt: '61<small>heal</small>', st: 'Healing', sup: '41 Turnip Juice' })
+      + RH.seat('tamsin', { cls: 'view', lv: 'Lv 12', hp: [226, 244], mp: [140, 210], rt: '83', st: 'Shooting', sup: 'Iron Arrows from the store' }),
+    slip: () => slipHead('1 h 22 m') + `<span class="t-section">An hour</span><div class="big"><div><span class="t-label">Level XP</span><b>168,200</b></div><div><span class="t-label">Coins and loot</span><b>14,900</b></div></div>
+      <div class="tally"><span>Monsters killed</span><span>702</span><span>Level XP</span><span>229,900</span><span>Coins</span><span>2,980</span><span>Unsold loot value</span><span>17,400</span><span>Supplies bought</span><span>310</span></div>
+      <div class="m-rule"></div>
+      <div class="log"><p><span>22:41</span><span>A pack fell. Wolf Pelt and Bones.</span></p>
+        <p><span>22:40</span><span><b>Tamsin</b> bought Plain Iron Arrows, 4 for 1 gp.</span></p></div>` + slipFoot(),
+    hero: 'tamsin', lv: 12, xp: 38, xpline: '<b>38%</b> to Level 13', setup: 'Thicket bow', bar: RH.bars.tamsin12,
+    vit: { hp: [226, 244], mp: [140, 210], mpR: '+3.4/s', stamPct: 86 },
+    ammo: { i: RH.SU + 'plain_iron_arrows.png', say: '4 for 1 gp' },
+    sockTip: ['.cs.ammo', `<span class="t-row"><b>Ammo</b></span><span class="ln">Your hero shoots <b>Plain Iron Arrows</b> from the store. 1 gp buys 4 shots.</span><span class="ln">Press to pick your ammo and when to switch.</span>`],
+    style: 'Offensive', target: 'Nearest', first: 'None', chase: 'Off', dist: 4, leader: false, keep: '500',
     chat: chatEarly,
   },
   fellback: {
@@ -112,6 +137,8 @@ const S = {
         <p><span>21:26</span><span>Five wolves came at once at Depth 7.</span></p>
         <p><span>21:24</span><span>The party climbed to <b>Depth 7</b>.</span></p></div>` + slipFoot(),
     hero: 'aldric', lv: 7, xp: 31, xpline: '<b>31%</b> to Level 8', setup: 'Thicket axes', bar: RH.bars.aldric6.map((s, k) => k === 2 ? Object.assign({}, s, { cd: 5.2, share: .86, firing: false }) : s),
+    vit: { hp: [149, 226], hpR: '+4/s regen', mp: [70, 156], mpR: '+2.6/s', stamPct: 97 },
+    depthWord: 'steadying',
     style: 'Offensive', target: 'Nearest', first: 'None', chase: 'On', dist: 1, leader: true, keep: '500',
     alert: `<div class="hud alert m-window m-steel-plate"><i class="pip"></i><p>A Dire Gray took <b>Brannoc</b> to 22% health. Steady pulled the party back to <b>Depth 5</b>, and nobody died.</p><span class="x">×</span>
       <div class="acts"><span class="t-meta">Steady falls back under 25% health. Bold waits until 8%, and can die.</span><span class="sp"></span><span class="m-link t-meta">Hunt report</span></div></div>`,
@@ -187,18 +214,35 @@ if (OPEN.includes('slip')) {
     ${lg ? `<p class="last"><span>${lg.children[0].textContent}</span><span>${lg.children[1].innerHTML}</span></p>` : ''}</div>`);
 }
 
-/* the belt: one page of ten pockets in full, the other page as a row of small pockets so nothing in use is hidden */
-const all = Array.from({ length: 20 }, (_, k) => s.bar[k] || (k === s.bar.length ? '+' : null));
-const page = OPEN.includes('page2') ? 1 : 0;
-const shown = all.slice(page * 10, page * 10 + 10), other = all.slice((1 - page) * 10, (1 - page) * 10 + 10);
-const otherUsed = other.some((x) => x && x !== '+');
-const mini = (x, no) => !x || x === '+' ? `<i class="mp-e"><span>${no}</span></i>`
-  : `<i class="mpk ${x.gl === '!' ? 'bang' : ''}"><img src="${x.i}" alt="">${x.cd ? `<i class="mcd" style="height:${Math.round(100 * x.share)}%"></i>` : ''}</i>`;
-const pages = `<div class="pages"><span class="${page === 0 ? 'on' : ''}">1–10</span><span class="${page === 1 ? 'on' : ''}">11–20</span></div>`;
+/* THE BELT, as the live bar after lane/hunt-bar-redesign (97cc395ee) with lane/ammo-clear's Ammo socket (3ef10693c):
+   vitals (four bars, numbers inside) | Food and Drink sockets with the swap between them, and the Ammo socket for a hero that
+   shoots | the moves, in the order the hero tries them, nine columns of two, numbered in that order, each wait said in a band
+   across the slot's foot | the fight panel with the setup and the door to Hunt prep. No pages: the grid shows every move. */
+const sp = RH.split(s.bar);
+const V = s.vit;
+const pct = (a) => Math.round(100 * a[0] / a[1]);
+const vit = `<div class="vit">
+  <div class="vb"><div class="m-bar big"><i class="hp" style="width:${pct(V.hp)}%"></i></div><span class="in"><span class="k">HP</span><b class="num">${V.hp[0]}/${V.hp[1]}</b><span class="sp"></span><span class="r num">${V.hpR || ''}</span></span></div>
+  <div class="vb"><div class="m-bar big"><i class="mp" style="width:${pct(V.mp)}%"></i></div><span class="in"><span class="k">MP</span><b class="num">${V.mp[0]}/${V.mp[1]}</b><span class="sp"></span><span class="r num">${V.mpR || ''}</span></span></div>
+  <div class="vb"><div class="m-bar big"><i class="xp" style="width:${s.xp}%"></i></div><span class="in"><span class="k">Lv</span><b class="num">${s.lv}</b><span class="sp"></span><span class="r num">${s.xp}%</span></span></div>
+  <div class="vb"><div class="m-bar big"><i class="st" style="width:${V.stamPct}%"></i></div><span class="in"><i class="hg"></i><b class="num">${s.left}</b><span class="sp"></span><span class="plus">+</span></span></div></div>`;
+const fi = sp.rows.food[0], di = sp.rows.drink[0];
+const firstKind = fi === undefined ? 'drink' : di === undefined ? 'food' : fi < di ? 'food' : 'drink';
+const both = fi !== undefined && di !== undefined;
+const more = (k) => { const n = sp.rows[k].length - 1; return n > 0 ? `+${n} backup${n > 1 ? 's' : ''}` : ''; };
+const sockOf = (k, i) => i === undefined ? RH.sock(k, null) : RH.sock(k, s.bar[i], { first: both && firstKind === k, rank: both ? (firstKind === k ? 1 : 2) : 0, n: s.bar[i].n,
+  when: (s.sockSay && s.sockSay[k]) || RH.socketWhen(s.bar[i]), cls: s.sockSay && s.sockSay[k] ? 'wait' : '', more: more(k) });
+const ammo = s.ammo ? RH.sock('ammo', { i: s.ammo.i }, { when: s.ammo.say, cls: 'ammo', n: s.ammo.n }) : '';
+const own = s.own ? `<span class="own">${s.own}</span>` : '';
+const cons = `<div class="cons ${s.own ? 'has-own' : ''}"><div class="pair">${sockOf('food', fi)}<span class="swap" title="Swap which goes first"><i>›</i><i>‹</i></span>${sockOf('drink', di)}${ammo}</div>${own}</div>`;
+/* the empties shown: as many as exist, up to 18 cells, always one kept for the next pick when there is one (action-bar.js room) */
+const filled = sp.moves.length, empties = sp.all.filter((x) => !x).length, cells = Math.min(filled + empties, Math.max(18, filled + 1));
+const grid = `<div class="grid" style="grid-template-columns:repeat(${Math.max(9, Math.ceil(cells / 2))},auto)">${Array.from({ length: cells }, (_, k) => RH.move(k < filled ? sp.moves[k][0] : null, k + 1, k === filled)).join('')}</div>`;
 const fightOpen = OPEN.includes('fight');
 const riskSeg = ['Careful', 'Steady', 'Bold'].map((r) => `<span class="${r === s.risk ? 'on' : ''}">${r}</span>`).join('');
+const stamSeg = ['None', '1 h', '2 h', '3 h', '4 h'].map((r) => `<span class="${r === (s.stamKeep || '2 h') ? 'on' : ''}">${r}</span>`).join('');
 const drawer = fightOpen ? `<div class="drawer m-window m-steel-plate">
-  <div class="hd"><span class="t-section">${H.name}'s fight</span><span class="sp"></span><span class="t-meta">Bar order is priority</span></div>
+  <div class="hd"><span class="t-section">${H.name}'s fight</span><span class="sp"></span><span class="t-meta">Moves are tried in order</span></div>
   <div class="og">
     <span class="t-label">Style</span><span class="r-seg">${['Offensive', 'Balanced', 'Defensive'].map((x) => `<span class="${x === s.style ? 'on' : ''}">${x}</span>`).join('')}</span>
     <span class="t-label">Target</span><span class="pair"><span class="sel">${s.target}</span></span>
@@ -207,28 +251,46 @@ const drawer = fightOpen ? `<div class="drawer m-window m-steel-plate">
       <span class="t-label">Distance</span><span class="step"><span>−</span><b>${s.dist}</b><span>+</span></span></span>
     <span class="t-label">Risk</span><span class="pair"><span class="r-seg ${s.leader ? '' : 'off'}">${riskSeg}</span></span>
     <span class="note">${s.leader ? 'The party’s Risk. A change applies from the next hunt.' : 'Aldric leads, so he picks the Risk.'}</span>
+    <span class="t-label">Gold to keep</span><span class="pair"><span class="m-input gold num">${s.keep}</span><span class="t-meta">gp</span></span>
+    <span class="t-label">Stamina to keep</span><span class="pair"><span class="r-seg ${s.leader ? '' : 'off'}">${stamSeg}</span></span>
+    <span class="note">Hunts end with this much stamina left, so you can play when you come back. In a party, the leader decides.</span>
   </div>
-  <div class="ft"><span class="t-meta">Gold to keep <b style="color:var(--bone1)" class="num">${s.keep}</b></span><span class="m-link t-meta">More</span><span class="sp"></span><span class="m-btn sm">Leave hunt</span></div>${STATE === 'orders' ? distTip : ''}</div>` : '';
-const minis = otherUsed ? `<div class="minis"><span class="t-label">${page === 0 ? '11–20' : '1–10'}</span>${other.map((x, k) => mini(x, (1 - page) * 10 + k + 1)).join('')}</div>`
-  : `<div class="minis none"><span class="t-meta">Slots 11–20 are empty</span></div>`;
-$(`<div class="hud belt m-window m-steel-plate">${drawer}
-  <div class="rowline">${pages}${shown.map((x, k) => RH.pocket(x, page * 10 + k + 1)).join('')}
-    <div class="door ${fightOpen ? 'open' : ''}"><span class="t-label">Fight${chev(!fightOpen)}</span><b>${s.style}</b><span>${s.target === 'Follow the leader' ? 'With leader' : s.target}</span></div>
-    <div class="charm"><span class="t-label">Charm</span><div class="m-socket"></div></div></div>
-  <div class="strip"><div class="m-medallion">${s.lv}</div><div class="who"><b>${H.name}</b><span class="t-label">${H.role}</span></div>
-    <div class="xp"><div class="m-bar thin"><i class="xp" style="width:${s.xp}%"></i></div><span class="t-meta">${s.xpline}</span></div>
-    ${minis}<span class="sp"></span>
-    <div class="setup"><span class="t-label">Setup</span><span class="nm">${s.setup}</span></div>
-    <span class="m-btn sm">Hunt prep<span class="k-cap">P</span></span></div></div>`);
+  <div class="ft"><span class="m-link t-meta">Effects</span><span class="sp"></span><span class="m-btn sm">Leave hunt</span></div>${STATE === 'orders' ? distTip : ''}</div>` : '';
+const side = `<div class="side"><div class="door ${fightOpen ? 'open' : ''}"><span class="t-label">Fight${chev(!fightOpen)}</span><b>${s.style}</b><span>${s.target === 'Follow the leader' ? 'With leader' : s.target}</span></div>
+  <div class="setup"><span class="nm">${s.setup}</span></div><span class="m-btn sm">Hunt prep<span class="k-cap">P</span></span></div>`;
+$(`<div class="hud belt m-window m-steel-plate">${drawer}<div class="rowline">${vit}${cons}${grid}${side}</div></div>`);
+/* WHY DEPTH HOLDS (lane/hunt-bar-redesign hunt-topbar.js depthWhy): "steadying" beside the Depth after a fall back, the line on hover */
+if (s.depthWord || s.depthTip) addEventListener('DOMContentLoaded', () => setTimeout(() => {
+  const dep = [...document.querySelectorAll('.sh-place span')].find((e) => /^Depth/.test(e.textContent));
+  if (dep && s.depthWord) dep.insertAdjacentHTML('beforeend', ` <span class="steady">· ${s.depthWord}</span>`);
+  if (dep && s.depthTip) { const r = dep.getBoundingClientRect(); $(`<div class="tip m-window m-steel-plate deptip" style="left:${Math.round(r.left)}px;top:${Math.round(r.bottom + 10)}px">${s.depthTip}</div>`); dep.classList.add('hov'); }
+}, 0));
 if (s.alert) $(s.alert);
 if (s.extra) $(s.extra());
-/* a slot's tooltip stands over its own pocket */
-const tipEl = document.querySelector('#hud > .tip'), slotNo = STATE === 'bar2' ? 17 : 0;
+/* a slot's tooltip stands over its own pocket (placed once the shell has set the plate, which moves the belt) */
+addEventListener('load', () => setTimeout(placeTips, 0));
+function placeTips() {
+const tipEl = document.querySelector('#hud > .tip:not(.deptip)'), slotNo = STATE === 'bar2' ? 15 : 0;
 if (tipEl && slotNo) {
   const pk = [...document.querySelectorAll('.belt .pk')].find((e) => (e.querySelector('.no') || {}).textContent == slotNo);
   const r = pk.getBoundingClientRect(), t = tipEl.getBoundingClientRect();
   tipEl.style.left = Math.round(r.left + r.width / 2 - t.width / 2) + 'px';
   tipEl.style.bottom = Math.round(innerHeight - r.top + 6) + 'px';
 }
+/* a socket's hover stands over the socket */
+if (s.sockTip) {
+  const el = document.querySelector('.belt ' + s.sockTip[0]);
+  $(`<div class="tip m-window m-steel-plate stip">${s.sockTip[1]}</div>`);
+  const t = document.querySelector('.stip'), r = el.getBoundingClientRect(), w = t.getBoundingClientRect().width;
+  t.style.left = Math.round(r.left + r.width / 2 - w / 2) + 'px'; t.style.bottom = Math.round(innerHeight - r.top + 6) + 'px';
+  el.classList.add('hov');
+}
+}
+/* the analyzer reads like a ledger (lane/hunt-bar-redesign): gains in green, spend in red */
+document.querySelectorAll('.tally span:nth-child(odd)').forEach((k) => {
+  const v = k.nextElementSibling; if (!v) return;
+  if (/^(Level XP|Coins|Unsold loot value|Coins and loot value|Profit)$/.test(k.textContent)) v.classList.add('gain');
+  if (/^Supplies bought$/.test(k.textContent) && v.textContent !== '0') v.classList.add('loss');
+});
 </script>
 </body></html>

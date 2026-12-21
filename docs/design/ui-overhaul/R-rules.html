@@ -148,10 +148,37 @@ const ADV = {
     <span class="t-meta">Greater Mend heals the lowest-health ally. It is in slots 2, 3, 8 and 15.</span></div>`,
   status: 'Not saved yet. Save sends the whole slot to the server.',
 };
-const D = STATE === 'early' ? EARLY : ADV;
+/* lane/ammo-clear (3ef10693c, 1390): the ammo you pick is the ammo you shoot, your own first and then the store; the gear ammo only
+   when nothing on the bar can fire. The Ammo tab prices every row as the gold of 100 shots, so Iron (1 gp for 4) reads cheaper than Steel. */
+const AMMO = Object.assign({}, EARLY, {
+  ground: 'Meadowbrook Thicket', depth: [9, 10], left: '8 h 37 m', purse: '9,410', hero: 'Tamsin', lv: 'Level 12', bar: RH.bars.tamsin12, sel: 7, off: [],
+  headline: 'Tamsin tries these slots in order and uses the first one that is ready.',
+  setups: [['Thicket bow', 'Shortbow, 8 slots', true]], basic: 'Bow', fights: 'You fight with your Shortbow.',
+  style: 'Offensive', styleLine: 'You deal 10% more damage and take 10% more.', dist: 4,
+  tab: 'Ammo', rank: 'Slot 8, tried after slot 7', sortLine: 'Weakest first',
+  sentence: `<span class="glue">Shoot with</span><span class="tok">Iron Arrows</span><span class="glue">. Your own first, then the store.</span>`,
+  addc: 'Add a condition, 0 of 3',
+  warns: [['Your gear ammo, <b>Bronze Arrows</b>, fires only when no other ammo on your bar can fire.', false], ['Steel Arrows in slot 7 wait for <b>Ranged 19</b>, so Iron is what she shoots.', true]],
+  carry: 'You carry no <b>Iron Arrows</b>. The store sells them, <b>4 for 1 gp</b>.', carryBtn: null,
+  ignoreLine: 'This slot fires at every monster.',
+  supply: `<div class="sec"><span class="t-section">When this runs out</span></div><div class="opts">
+    <div class="opt"><i class="box on"></i><span>Buy <b>Plain Iron Arrows</b> from the store, 1 gp for 4 shots</span></div>
+    <div class="opt"><i class="box"></i><span>Leave the hunt</span></div></div>`,
+  table: () => `<div class="tbl" style="grid-template-columns:1fr auto auto auto">
+    <span class="h">Ammo</span><span class="h r">Damage</span><span class="h r">g / 100 shots</span><span class="h r">Carried</span>
+    ${[[IT + 'bronze_arrows.png', 'Gear ammo: Bronze Arrows', '—', '—', '—'], [IT + 'bronze_arrows.png', 'Bronze Arrows', '+2', 'Free', '×50'],
+       [SU + 'plain_iron_arrows.png', 'Iron Arrows', '+3', '25', 'store', 'pick'], [SU + 'plain_steel_arrows.png', 'Steel Arrows <small class="t-meta">Ranged 19</small>', '+5', '50', 'store', 'dim'],
+       [SU + 'plain_mithril_arrows.png', 'Mithril Arrows <small class="t-meta">Ranged 39</small>', '+8', '100', 'store', 'dim']].map(([i, n, d, g, c, k]) =>
+       `<span class="${k || ''}"><img src="${i}" alt="">${n}</span><span class="r ${k || ''}">${d}</span><span class="r ${k || ''}">${g}</span><span class="r ${k || ''}">${c}</span>`).join('')}
+  </div>
+  <div class="cmp"><span class="t-section">Iron Arrows against Steel Arrows</span>
+    <span><span class="t-down">−2 damage</span> a shot</span><span><span class="t-up">25 gp less</span> for 100 shots</span><span class="t-meta">Iron for easy packs, Steel for a boss with a condition on its slot.</span></div>`,
+  status: 'Saved. The server confirmed slot 8.',
+});
+const D = STATE === 'early' ? EARLY : STATE === 'ammo' ? AMMO : ADV;
 if (D.world) document.getElementById('world').classList.add(D.world);
 
-window.SHELL = { place: { place: D.ground, depth: D.depth[0] + ',' + D.depth[1], left: D.left, purse: D.purse, roster: D === EARLY ? 'early' : 'advanced', view: D === EARLY ? 'aldric' : 'maela' } };
+window.SHELL = { place: { place: D.ground, depth: D.depth[0] + ',' + D.depth[1], left: D.left, purse: D.purse, roster: D === ADV ? 'advanced' : 'early', view: D === EARLY ? 'aldric' : D === AMMO ? 'tamsin' : 'maela' } };
 
 /* the rack */
 const all = Array.from({ length: 20 }, (_, k) => D.bar[k] || (k === D.bar.length ? '+' : null));
@@ -184,7 +211,9 @@ $(`<section class="win m-window m-steel-frame">
         <span class="t-label">Target</span><span><span class="sel">${D.target}</span></span>
         <span class="t-label">First</span><span><span class="sel">${D.first}</span></span><span class="note">First target on ${D.firstGround}</span>
         <span class="t-label">Chase</span><span style="display:flex;gap:calc(3*var(--ap));align-items:center"><span class="r-seg"><span class="on">On</span><span>Off</span></span><span class="step"><span>−</span><b>${D.dist}</b><span>+</span></span></span>
-        <span class="t-label">Keep</span><span style="display:flex;gap:calc(3*var(--ap));align-items:center"><span class="m-input gold">${D.keep}</span><span class="t-meta">gp</span><span class="sp"></span><span class="m-link t-meta">Effects</span></span><span class="note">${D.goldLine}</span>
+        <span class="t-label">Gold to keep</span><span style="display:flex;gap:calc(3*var(--ap));align-items:center"><span class="m-input gold">${D.keep}</span><span class="t-meta">gp</span><span class="sp"></span><span class="m-link t-meta">Effects</span></span><span class="note">${D.goldLine}</span>
+        <span class="t-label full">Stamina to keep</span><span class="r-seg full" style="justify-self:start">${['None', '1 h', '2 h', '3 h', '4 h'].map((x) => `<span class="${x === '2 h' ? 'on' : ''}">${x}</span>`).join('')}</span>
+        <span class="note">Hunts end with this much stamina left, so you can play when you come back. In a party, the leader decides.</span>
       </div>
     </div>
 
@@ -199,12 +228,12 @@ $(`<section class="win m-window m-steel-frame">
         <div class="slipwrap"><div class="m-parchment order"><i class="m-clip tl"></i><i class="m-clip tr"></i>
           <span class="t-section">The order</span><div class="sent">${D.sentence}</div><span class="addc">${D.addc}</span></div></div>
         ${D.warns.map(([w, hot]) => `<div class="warnline">${hot ? '<i class="pip"></i>' : ''}<span>${w}</span></div>`).join('')}
-        <div class="warnline"><span>${D.carry}</span><span class="sp"></span><span class="m-btn sm">${D.carryBtn}</span></div>
+        <div class="warnline"><span>${D.carry}</span><span class="sp"></span>${D.carryBtn ? `<span class="m-btn sm">${D.carryBtn}</span>` : ''}</div>
       </div>
     </div>
 
     <div class="col">
-      <div class="sec"><span class="t-section">${D.tab}</span><span class="t-meta">Cheapest per point first</span></div>
+      <div class="sec"><span class="t-section">${D.tab}</span><span class="t-meta">${D.sortLine || 'Cheapest per point first'}</span></div>
       ${D.table()}
       <div class="m-rule"></div>
       ${D.supply}

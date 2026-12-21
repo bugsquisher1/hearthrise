@@ -152,3 +152,74 @@ p.cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tip .warn{color:var(--torch0);font-weight:700;font-size:var(--t-row)}
 .hov{outline:var(--ap) solid var(--bone1);outline-offset:calc(-1*var(--ap))}
 .charm{display:flex;flex-direction:column;align-items:center;gap:var(--ap)}
+
+/* ---------- the live bar (in-flight fold, Dec 21): lane/hunt-bar-redesign 97cc395ee + lane/ammo-clear 3ef10693c.
+   Vitals | Food and Drink (+ Ammo) sockets | the moves in try order, 9 columns of 2 | the fight panel. The belt centres in the
+   room the party plate leaves, so it never runs under the chat dock. */
+.belt{left:calc(var(--sh-left) + (100% - var(--sh-left)) / 2);padding:calc(3*var(--ap)) calc(4*var(--ap))}
+.belt>.rowline{gap:calc(4*var(--ap));align-items:stretch}
+.vit{width:calc(90*var(--ap));display:flex;flex-direction:column;justify-content:center;gap:calc(2*var(--ap))}
+.vb{position:relative}
+.vb .m-bar.big{height:calc(9*var(--ap))}
+.vb .in{position:absolute;inset:0;display:flex;align-items:center;gap:calc(3*var(--ap));padding:0 calc(5*var(--ap));white-space:nowrap;
+  font:700 var(--t-label)/1 var(--sans);color:var(--bone1);
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.vb .in .k{color:var(--bone0);font-family:var(--lab)}
+.vb .in .r{font-weight:500;color:var(--bone0)}
+.vb .in .hg{width:calc(4*var(--ap));height:calc(6*var(--ap));flex:none;background:var(--bone0);
+  clip-path:polygon(0 0,100% 0,100% 15%,60% 50%,100% 85%,100% 100%,0 100%,0 85%,40% 50%,0 15%)}
+.vb .in .plus{color:var(--void);background:var(--gold);text-shadow:none;padding:0 calc(2*var(--ap));line-height:1.15;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--br2)}
+/* the sockets: a bay cut off from the moves by an iron seam each side */
+.cons{display:flex;flex-direction:column;gap:calc(2*var(--ap));padding:0 calc(4*var(--ap));
+  box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron0),inset calc(-1*var(--ap)) 0 0 var(--void),inset calc(-2*var(--ap)) 0 0 var(--iron0)}
+.cons .pair{display:flex;align-items:flex-start;gap:calc(1*var(--ap))}
+.cs{width:calc(56*var(--ap));display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;line-height:1.1}
+.cs .m-socket{margin-bottom:calc(1*var(--ap))}
+.cs .rk{position:absolute;left:calc(1*var(--ap));top:calc(1*var(--ap));font:700 var(--t-label)/1 var(--sans);color:var(--stone4);z-index:2;
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.cs.first .rk{color:var(--gold)}
+.cs .n{right:calc(1*var(--ap));bottom:calc(1*var(--ap))}
+.cs .k{font:700 var(--t-label)/1.15 var(--lab);color:var(--stone4)}
+.cs .w{font:700 var(--t-label)/1.15 var(--sans);color:var(--bone1);white-space:nowrap}
+.cs .more{font:500 var(--t-label)/1.15 var(--sans);color:var(--stone4);white-space:nowrap}
+.cs.wait .w{color:var(--torch0)}
+.cs.empty .glyph{font:700 var(--t-row)/1 var(--sans);color:var(--stone3)}
+.cs.empty .w{color:var(--torch0)}
+.cs.ammo{margin-left:calc(3*var(--ap));padding-left:calc(3*var(--ap));box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron0)}
+.cs.hov .m-socket{border-image-source:url(img/m-socket-selected.png)}
+.swap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(12*var(--ap));height:calc(24*var(--ap));margin-top:calc(8*var(--ap));flex:none;
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch;font:700 var(--t-row)/.8 var(--sans);color:var(--bone0)}
+.swap i{font-style:normal}
+.cons .own{font:700 var(--t-label)/1.15 var(--sans);color:var(--gold);text-align:center;padding:var(--ap) calc(3*var(--ap)) calc(2*var(--ap));
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch}
+.cons.has-own .cs .k,.cons.has-own .cs .w,.cons.has-own .cs .more{display:none}
+/* the moves: every slot in view, numbered in the order the hero tries them */
+.grid{display:grid;grid-auto-rows:auto;gap:calc(2*var(--ap))}
+.grid .pk .no{left:calc(4*var(--ap));top:calc(3*var(--ap))}
+.grid .pk.empty .no{display:none}
+/* WHY A SLOT WAITS, SAID ON IT: a band across the slot's foot, a word or two (the hover keeps the sentence) */
+.pk .say{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:var(--ap) 0 calc(1*var(--ap));text-align:center;background:var(--void);
+  box-shadow:inset 0 var(--ap) 0 var(--iron1);font:700 var(--t-label)/1 var(--sans);letter-spacing:-.01em;color:var(--torch0)}
+.pk .say.off{background:var(--blood0);box-shadow:inset 0 var(--ap) 0 var(--blood1);color:var(--bone1)}
+.pk.has-say.wait>img{opacity:.6}
+.pk.has-say .n{bottom:auto;top:calc(-3*var(--ap))}
+.pk.lock::after{top:40%}
+/* the fight panel: the door, the setup's name, the way to Hunt prep */
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:calc(2*var(--ap));padding-left:calc(2*var(--ap))}
+.side .door{margin-left:0;flex:1}
+.side .setup .nm{font:700 var(--t-label)/1.1 var(--sans);color:var(--bone1);text-decoration:underline dotted var(--iron2);text-decoration-thickness:var(--ap);text-underline-offset:4px;white-space:nowrap}
+.side .m-btn.sm{white-space:nowrap;justify-content:center}
+.drawer .m-input.gold{min-width:calc(30*var(--ap));justify-content:flex-end;font-weight:700}
+.tally .gain{color:var(--leaf5) !important}
+.tally .loss{color:var(--blood1) !important;font-size:var(--t-body)}
+.sh-place .steady{color:var(--torch0);font-weight:700}
+.deptip{max-width:calc(200*var(--ap))}
+/* 2560: chrome grows 1.5x and type 1.33x, so nine columns of 40 art px pockets would run past the room right of the plate.
+   The grid's pockets keep the icon at a whole 2x (64 px) in a tighter cut. */
+@media (min-width:2400px){
+  .grid .m-socket.pk{width:calc(64px + 8*var(--ap));height:calc(64px + 8*var(--ap))}
+  .grid .m-socket.pk>img{width:64px;height:64px}
+  .grid .pk .cd{max-height:64px}
+  .vit{width:calc(70*var(--ap))}
+  .cs{width:calc(50*var(--ap))}
+}

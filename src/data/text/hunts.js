@@ -193,16 +193,17 @@ export const HUNTS_TEXT = Object.freeze({
   stance_bold: 'Bold',
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
-  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
-  stance_line_careful: 'No Death · Low Depth',
-  stance_line_steady: 'No Death · Medium Depth',
-  stance_line_bold: 'Death Possible · Max Depth',
+  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between;
+     each part as short as the old "Can't die" (a phone's foot holds the three Risks, Set as Next Hunt and Enter on one row: phone-touch PH-52, PH-25) */
+  stance_line_careful: 'No Death · Shallow',
+  stance_line_steady: 'No Death · Deeper',
+  stance_line_bold: 'Lethal · Deepest',
   /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'No Death · Retreats Early',
+  stance_under_careful: 'No Death · Retreats',
   stance_under_steady: 'No Death · Safe Depth',
-  stance_under_bold: 'Death Possible · Max Depth',
+  stance_under_bold: 'Lethal · Deepest',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Death Possible · Pushes to Max Depth',
+  stance_top_bold: 'Lethal · Top Depth',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',

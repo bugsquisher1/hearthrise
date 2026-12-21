@@ -1276,8 +1276,10 @@ async function startOpen(browser, base) {
 /* CW-8d (see the head). */
 async function asideInHunt(browser, base) {
   const fails = [];
-  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt */
-  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 768, asked: true }]) {
+  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt. This fixture's panel
+     has no leader's rows and its foot ("Supplies are paid per hero.", 2026-12-21) is one line, not two, so its column runs out of room 16 px
+     lower than the game QA played: 752 px plays the cramped column QA met at 768 (the CONTROL below holds it under 160 px) */
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 752, asked: true }]) {
     const tag = vp.width + 'x' + vp.height;
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await ctx.newPage();
@@ -1421,7 +1423,9 @@ async function fullParty(browser, base, shots) {
     /* the tips start folded in this fixture: the player presses the tab (Chat is open and asked for, so the column has no room) */
     const tab = await page.$('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]');
     if (tab) { await tab.click({ timeout: 3000 }).catch(() => fails.push('CW-8c a press on the folded tip did not land')); await page.waitForTimeout(500); }
-    await page.setViewportSize({ width: 1280, height: 800 });   // a Steam Deck: the analyzer stands under the hunt bar, beside the strip
+    /* a Steam Deck's width: the analyzer stands under the hunt bar, beside the strip; 784 px high, not 800, as the panel's foot is one line (see CW-8d's
+       1366x752): the column keeps under 120 px below the four-seat panel, so the card has no room in it (the CONTROL below) */
+    await page.setViewportSize({ width: 1280, height: 784 });
     await page.waitForTimeout(900);
     const cards = await page.evaluate(() => {
       const host = document.querySelector('[data-hs-widget="hunt-topbar"]');

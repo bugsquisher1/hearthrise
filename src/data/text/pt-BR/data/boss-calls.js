@@ -40,7 +40,7 @@ export const BOSS_CALLS = {
   'Paid {stamina} min of stamina': 'Pago: {stamina} min de Vigor',
   'Out of stamina for another fight (refills hour for hour in town)': 'Sem Vigor para outra luta (volta hora por hora na cidade)',
   'Out of gold for another fight': 'Sem ouro para outra luta',
-  ' and shield the boss until killed': ' e protegem o chefe até morrer',
+  ' and shield the boss until the adds die': ' e protegem o chefe até morrer',
   'Cancel': 'Cancelar',
   'Calling {boss} out…': 'Chamando {boss}…',
   '{Boss} answers, party on the way': '{Boss} responde, grupo a caminho',

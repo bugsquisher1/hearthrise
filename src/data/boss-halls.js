@@ -128,7 +128,7 @@ export const BOSS_HALL_WORDS = Object.freeze({
   /* {whose} in the line above: this hero's own key, or the seat's the server names (any seat's key opens the hall) */
   whose: Object.freeze({ own: 'your', seat: '{name}\'s' }),
   /* the same label as a called room's (boss-calls.js warnGuard): what his adds do, never a move to turn off */
-  warnGuard: ' and shield the boss until killed',
+  warnGuard: ' and shield the boss until the adds die',
   /* WHAT WINS (lane/d-march-balance, the v0.2.132 re-play: 0 of 6 on the bars a party is handed). A hall that names a store food (`storeFloor`)
      says it, and its bar line (`words.bars`, label style), under the key line; {food} the store food. A bar under it is told in red by the
      one weak-food rule, naming the slot (src/shell/weak-food.js, the ground pages' own sentence; boss-hall-pane.js foodShortWords).

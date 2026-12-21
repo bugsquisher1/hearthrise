@@ -160,7 +160,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
   /* A boss whose adds shield him (monsters.js phases.guardPm): the warning's {guard}, empty for one whose adds don't. */
   /* NO PER-BOSS CHALLENGE ADVICE (Tyler 2026-11-14: "the player should decide whether or not challenge should be on"; lane/d-march-balance re-fit
      the Chief and Krell so Challenge on and off are both fair, measured in their rows). The label says what the adds do, nothing to turn off. */
-  warnGuard: ' and shield the boss until killed',
+  warnGuard: ' and shield the boss until the adds die',
   cancel: 'Cancel',
   /* The status line while the call is out, and once he answers (alone: no party walks in with you). */
   calling: 'Calling {boss} out…',

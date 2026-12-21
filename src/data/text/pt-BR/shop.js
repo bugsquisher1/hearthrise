@@ -169,7 +169,7 @@ export const SHOP = {
   offer_qty_max: 'Máx.: {have}',
   offer_not_tradeable: 'Não pode ser trocado com jogadores',
   offer_press: 'Oferecer {qty} a {each} cada',
-  offer_terms: 'Taxa: {fee} de ouro, retida se recusarem. A Casa da Balança fica com {cut}% se aceitarem. Só o destinatário vê a oferta. Sem aceite, o item volta ao Depósito após {days} dias.',
+  offer_terms: 'Taxa: {fee} de ouro, não devolvida em caso de recusa. A Casa da Balança fica com {cut}% quando a oferta é aceita. Só o destinatário vê a oferta. Sem aceite, o item volta ao Depósito após {days} dias.',
   offer_take_short: 'Requer {need} de ouro',
   offer_sent: 'Oferta de {qty} {item} enviada para {name}',
   offer_taken: 'Oferta aceita: {qty} {item} de {name}',

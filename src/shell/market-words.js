@@ -31,9 +31,13 @@ export function notListableWords(why) {
  */
 export function keptWords(kept) {
   if (!kept.length) return '';
+  return t('market.stacks_here_cant_be_sold_to_other', { count: kept.length, kept: whole(kept.length) });
+}
+/** ...and why, by the server's reason, a sentence a reason (the count line's hover: critic 2026-12-21 P1-8, the whole list was cut by an ellipsis). */
+export function keptWhy(kept) {
   const byWhy = new Map();
   for (const k of kept) { const said = WHY_NOT[k.why] || t('market.not_tradeable'); byWhy.set(said, [...(byWhy.get(said) || []), k.name]); }
-  return t('market.stacks_here_cant_be_sold_to_other', { count: kept.length, kept: whole(kept.length), x: Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ') });
+  return Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ');
 }
 
 /* the market's engine verbs and the Trade tab's two writes (src/session/offer-intents.js names them on a refusal) */

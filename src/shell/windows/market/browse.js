@@ -14,7 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, attr, prop, style, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { whole } from '../../../render/format.js';
+import { whole, gold } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
@@ -23,6 +23,7 @@ import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
 import { kindWords, sourcesOf, flavourOf } from '../../item-lore.js';
+import { uiIron } from '../../../render/ui-skin.js';
 import { refusalText } from '../../intent-words.js';
 import { notListableWords } from '../../market-words.js';
 import { marketBuy, marketCancel } from '../../../session/market-intents.js';
@@ -52,7 +53,7 @@ export function browseHtml(ctx) {
     + '<section class="hw-mk-page" aria-label="' + t('market.the_picked_item') + '"><div class="hw-hd-page">'
     + '<div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3><p class="hw-hd-band hw-mk-kind"></p></div></div>'
     + '<p class="hw-mk-price"></p>'
-    + '<h4 class="hw-hd-h">' + t('market.for_sale') + '</h4><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
+    + '<h4 class="hw-hd-h">' + t('market.for_sale') + '</h4><p class="hw-mk-asks-cols"><span>' + esc(t('market.price_each')) + '</span><span>' + esc(t('shop.offer_qty')) + '</span></p><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
     + '<h4 class="hw-hd-h hw-mk-line-h">' + t('market.the_last_30_days') + '</h4><div class="hw-mk-line" role="img"></div><p class="hs-note hw-mk-line-note"></p>'
     + '<h4 class="hw-hd-h hw-mk-sales-h">' + t('market.last_sales') + '</h4><ul class="hw-mk-sales"></ul>'
     + '<p class="hw-mk-lore"></p>'
@@ -107,11 +108,14 @@ function floorWarning(ctx, left) {
 
 function patchAsks(root, ctx, sc, page, off) {
   const asks = page ? page.asks : [];
+  /* the two columns' heads (Price Each, Quantity), under the new interface while the book has asks */
+  prop(root.querySelector('.hw-mk-asks-cols'), 'hidden', !uiIron(ctx.doc) || !asks.length);
   rows(root.querySelector('.hw-mk-asks'), asks, {
     key: (a) => String(a.each),
     build: () => element(ctx.doc, '<li class="hw-mk-ask"><b class="hw-mk-ask-p"></b><span class="hw-mk-ask-n"></span><span class="hw-mk-ask-own"></span></li>'),
     patch: (li, a) => {
-      text(li.querySelector('.hw-mk-ask-p'), t('market.each', { each: whole(a.each) }));
+      /* under the new interface the column head says "Price Each", so the value is the price alone */
+      text(li.querySelector('.hw-mk-ask-p'), uiIron(ctx.doc) ? gold(a.each) : t('market.each', { each: whole(a.each) }));
       text(li.querySelector('.hw-mk-ask-n'), whole(a.qty));
       const mine = a.listings.filter((l) => l.mine);
       const own = li.querySelector('.hw-mk-ask-own');
@@ -213,7 +217,8 @@ function patchPage(root, v) {
   /* its name, and a named piece's Trait (a Tower weapon: piece-words.js nameWithTraits); its row's hover card says what the Trait does */
   text(root.querySelector('.hw-mk-name'), nameWithTraits(id));
   text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
-  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
+  /* each its own sentence: the flavor line had no stop of its own and ran into "Dropped by" (critic 2026-12-21 P1-8) */
+  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).map((x) => (/[.!?]$/.test(x) ? x : x + '.')).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;
   const s = page ? page.item : sc.known.get(id) || null;
   const sample = page ? priceSample(page) : null;

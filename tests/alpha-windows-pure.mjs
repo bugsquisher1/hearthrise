@@ -1131,7 +1131,7 @@ async function itemTruthRules(base) {
   const { usesOf, sourcesOf, kindWords, saleWords, wherePlaces } = await imp('src/shell/item-lore.js');
   const whereToGet = (id) => wherePlaces(id).map((x) => x.words).join(' · ');
   const { kindOf, lootToSell, lootSale, lootKept, upgradeNeeds, isStartKit } = await imp('src/shell/bag-model.js');
-  const { notListableWords, keptWords } = await imp('src/shell/market-words.js');
+  const { notListableWords, keptWords, keptWhy } = await imp('src/shell/market-words.js');
   const { beforeLines } = await imp('src/shell/hunt-go.js');
   const { nextUnlock } = await imp('src/data/skill-unlocks.js');
   const { ITEM_DESC } = await imp('src/data/item-descriptions.js');
@@ -1195,8 +1195,10 @@ async function itemTruthRules(base) {
   if (!/Farming \d+ · Dropped by .* at Mill Cellar/.test(whereToGet('wheat'))) fails.push('AW-60 Wheat\'s source reads ' + whereToGet('wheat'));
   /* THE WEIGHHOUSE SAYS WHY, by the server's reason. */
   if (!/starting kit/.test(notListableWords('start_kit')) || !/own use only/.test(notListableWords('no_value')) || !/own use only/.test(notListableWords('no_shop_price'))) fails.push('AW-60 the Weighhouse says ' + notListableWords('start_kit') + ' / ' + notListableWords('no_value'));
-  const keptLine = keptWords([{ name: 'Cooked Shrimp', why: 'start_kit' }, { name: 'Chalked Earth Rune', why: 'no_value' }, { name: 'Bronze Arrows', why: 'no_value' }]);
-  if (!/^3 stacks here can't be sold to other players\. Cooked Shrimp: starting kit\. Chalked Earth Rune and Bronze Arrows: not bought by the shop/.test(keptLine)) fails.push('AW-60 the Sell tab says ' + keptLine);
+  const keptRows = [{ name: 'Cooked Shrimp', why: 'start_kit' }, { name: 'Chalked Earth Rune', why: 'no_value' }, { name: 'Bronze Arrows', why: 'no_value' }];
+  const keptLine = keptWords(keptRows), keptSaid = keptWhy(keptRows);
+  if (keptLine !== 'Not Tradeable: 3 Stacks') fails.push('AW-60 the Sell tab says ' + keptLine);
+  if (!/^Cooked Shrimp: starting kit\. Chalked Earth Rune and Bronze Arrows: not bought by the shop/.test(keptSaid)) fails.push('AW-60 the Sell tab\'s hover says ' + keptSaid);
   /* "... has not priced this yet" reads as an unfinished game: nowhere in the client. */
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(join(d, e.name))) : e.name.endsWith('.js') ? [join(d, e.name)] : []));
   for (const f of walk(join(base, 'src'))) if (/has not priced this yet/.test(readFileSync(f, 'utf8'))) fails.push('AW-60 ' + f.slice(base.length) + ' still says "has not priced this yet"');

@@ -888,8 +888,8 @@ const ARMS = {
 
   'TS-WINDOW': async (db, X) => {
     const out = [];
-    if (X.HW.throwWords('cinnabar', 2000) !== 'Throw Cinnabar: 2,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 2000));
-    if (X.HW.roundWords(5000) !== 'Buy a Round: 5,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(5000));
+    if (X.HW.throwWords('cinnabar', 2000) !== 'Throw Cinnabar for 2,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 2000));
+    if (X.HW.roundWords(5000) !== 'Buy a Round for 5,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(5000));
     const html = X.HW.renderHavora({});
     for (const id of ['hearth', 'round', 'works']) if (!html.includes('data-tab="' + id + '"')) out.push('the window has no ' + id + ' tab');
     /* ONLY THE FLAME CHANGES COLOR, so the Hearth tab says so, with the rules row's own seconds */

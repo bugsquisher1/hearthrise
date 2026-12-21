@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-21",
- "digest": "f7c6d3bc3cda3a2973226b811c5f86316ee2f17c8a31ceeb29836e15283d8eb2",
+ "digest": "ac8c8e2ecf057cd5e0ddf479c6da20df00d517d1038104b73c75f4afc7d83720",
  "counts": {
   "relations": 446,
-  "functions": 1208,
+  "functions": 1209,
   "policies": 127,
   "indexes": 648,
   "triggers": 152,
@@ -616,6 +616,7 @@
    "hr_cache_quote(p_slot integer)",
    "hr_cache_quote_of(p_user uuid, p_slot integer)",
    "hr_cache_replayed(p_verb text, p_user uuid, p_slot integer, p_idem uuid, p_key text)",
+   "hr_cache_upgrade_for(p_user uuid, p_slot integer, p_item text, p_keys text[])",
    "hr_canon_display_name(p_name text)",
    "hr_carry_day_done(p_user uuid)",
    "hr_carry_fee(p_steps integer, p_item_level integer)",

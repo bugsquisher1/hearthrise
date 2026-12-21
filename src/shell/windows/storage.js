@@ -186,21 +186,30 @@ function snapWells(root, phone) {
   if (wells.some((w) => w.scrollTop > 0)) return;
   for (const w of wells) if (w.style.maxHeight) w.style.maxHeight = '';
   if (phone || wells.length < (iron ? 1 : 2)) return;
+  /* THE IRON WELL FILLS ITS WINDOW (build-thread gate 08:59: at 1366 it kept 2 rows in a window 39 px short of its cap): the well is folded
+     shut to read what the window holds without it, so its floor is wherever the window's cap lets it reach, and it keeps every row whole above it */
+  const frame = iron ? root.closest('.hs-win') : null;
+  const cap = frame ? parseFloat(frame.style.maxHeight) || parseFloat(root.ownerDocument.defaultView.getComputedStyle(frame).maxHeight) : NaN;
+  const shut = Number.isFinite(cap) ? wells.map((w) => { w.style.maxHeight = '0px'; return w.offsetHeight; }) : null;
+  const grow = shut ? Math.max(0, Math.floor(cap - frame.offsetHeight)) : 0;
   let end = Infinity;
-  for (const w of wells) {
-    if (w.scrollHeight <= w.clientHeight + 1) continue;
-    const top = w.getBoundingClientRect().top, foot = top + w.clientTop + w.clientHeight;
-    let cut = foot;
-    for (const li of w.querySelectorAll('.hw-pocket')) {
-      const q = li.getBoundingClientRect();
-      if (q.height > 0 && q.top < foot - 0.5 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
-    }
+  wells.forEach((w, i) => {
+    if (!shut && w.scrollHeight <= w.clientHeight + 1) return;
     const cs = iron ? root.ownerDocument.defaultView.getComputedStyle(w) : null;
     const px = (k) => (cs ? parseFloat(cs[k]) || 0 : 0);
+    const top = w.getBoundingClientRect().top;
+    const foot = shut ? top + shut[i] + grow - px('borderBottomWidth') : top + w.clientTop + w.clientHeight;
+    let cut = Infinity;
+    for (const li of w.querySelectorAll('.hw-pocket')) {
+      const q = li.getBoundingClientRect();
+      if (q.height > 0 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
+    }
+    if (!Number.isFinite(cut)) { if (!shut) cut = foot; else return; }   // every row fits under the cap: the well takes its own height
     /* the box's height to the cut and its own foot, less what max-height leaves out on a content-box well */
     const edge = cs && cs.boxSizing === 'content-box' ? px('paddingTop') + px('borderTopWidth') + px('paddingBottom') + px('borderBottomWidth') : 0;
     end = Math.min(end, Math.floor(cut - top + px('borderBottomWidth') - edge));
-  }
+  });
+  if (shut) for (const w of wells) w.style.maxHeight = '';
   if (Number.isFinite(end)) for (const w of wells) w.style.maxHeight = end + 'px';
 }
 

@@ -13,6 +13,7 @@ def put(rel, base=repo, pre='r/'):
     if not os.path.exists(src): print('missing', rel); return
     dst = os.path.join(out, pre + rel); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy(src, dst)
 for f in re.findall(r"assets/fonts/([\w.-]+)", kitcss): put('assets/fonts/' + f)
+for f in ['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-48x24','coal-mid-32x24','coal-right-48x24']: put('gen-hud/picks/'+f+'.png', here, 'a/')
 put('window-frame/B4-01.png', here, 'a/'); put('title-plate/B4-01.png', here, 'a/'); put('assets/icons/gold.svg')
 for p in re.findall(r"'((?:hearthfire|pixel)/[\w/]+)'", kitjs + html): put('assets/icons-bundle/' + p + '.png')
 meta = {}

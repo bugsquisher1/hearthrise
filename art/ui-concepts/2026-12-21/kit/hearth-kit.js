@@ -60,6 +60,9 @@ function sock2(lipL,lipD,wall,floor,vi,glow,tex){const rnd=rng(31+vi*97);return 
   if(tex){for(let i=0;i<5+vi;i++){const x=4+Math.floor(rnd()*14),y=5+Math.floor(rnd()*13);r(x,y,1,1,tex[i%2])}r(4,18,15,1,tex[2]);r(18,4,1,15,tex[2])}})}  // tex: a faint grain on the floor and a lighter inner edge at the bottom and right, so an empty socket reads as pressed metal, not a hole
 function plate2(fr,frT,frB,body,hi,lo,thick,extra){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');const r=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
   r(1,0,10,12,'#050607');r(0,1,12,10,'#050607');r(1,1,10,10,fr);r(2,1,8,1,frT);r(2,10,8,1,thick||frB);r(2,9,8,1,frB);r(2,2,8,7,body);r(2,2,8,1,hi);r(3,2,2,1,body);r(2,8,8,1,lo);r(7,3,2,1,hi);if(extra)extra(r);return c.toDataURL()}
+/* Drawn coal bed (PixelLab, gen-hud/picks): left heap, right heap, a sparse middle that tiles. HK.coals={l,m,r} images, 24 art px tall */
+function coalStrip(FC,lenPx){const C=HK.coals,c=document.createElement('canvas');c.width=lenPx;c.height=FC+12;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const y=FC+12-24;
+ for(let X=C.l.width;X<lenPx-C.r.width;X+=C.m.width)x.drawImage(C.m,X,y);x.drawImage(C.l,0,y);x.drawImage(C.r,lenPx-C.r.width,y);return c.toDataURL()}
 function settle(fr,FC,lenPx){ // coals banked into the two lower corners: a low heap of charred lumps with lit tops that thins out toward the middle
  const UP=12,c=document.createElement('canvas');c.width=lenPx;c.height=FC+UP;const x=c.getContext('2d');const rnd=rng(90211);const band=Math.max(3,Math.floor(FC*0.45)),base=UP+FC-band-Math.floor(FC*0.2)+5;
  const P=(col,X,Y,W,H)=>{x.fillStyle=col;x.fillRect(X,Y,W||1,H||1)};
@@ -131,7 +134,7 @@ HK.boot=async function(o){o=o||{};if(o.root!=null)ROOT=o.root;if(o.art!=null)ART
 HK.window=function(o){const A=HK.A,W=o.w,H=o.h;const win=el('div','win vC vR vP'+(o.cls?' '+o.cls:''));win.style.width=W+'px';win.style.height=H+'px';
  const fr=el('div','frame');fr.style.borderWidth=A.FC*S+'px';fr.style.borderImage=`url(${A.clean}) ${A.FC} fill / ${A.FC*S}px round`;fr.style.filter='none';win.appendChild(fr);
  if(o.fire!==false){const len=Math.ceil((W-2*A.FC*S)/S);const em=el('div','ember flick steady hot');em.style.left=em.style.right=A.FC*S+'px';em.style.bottom='0';em.style.height=(A.FC+12)*S+'px';
-  em.style.backgroundImage=`url(${settle(A.fr,A.FC,len)})`;em.style.backgroundSize=`${len*S}px ${(A.FC+12)*S}px`;em.style.backgroundRepeat='no-repeat';em.style.zIndex=3;
+  em.style.backgroundImage=`url(${HK.coals?coalStrip(A.FC,len):settle(A.fr,A.FC,len)})`;em.style.backgroundSize=`${len*S}px ${(A.FC+12)*S}px`;em.style.backgroundRepeat='no-repeat';em.style.zIndex=3;
   const gl=el('div','emglow');gl.style.left=gl.style.right=Math.round(A.FC*S*0.4)+'px';gl.style.bottom=Math.round(A.FC*S*0.35)+'px';if(H<200)gl.style.height=Math.round(H*0.55)+'px';win.append(gl,em)}
  if(o.title&&o.plate!==false){const pl=el('div','plate');pl.textContent=o.title;pl.style.height=A.ph*S+'px';pl.style.top=-Math.round(A.ph*S*0.35)+'px';pl.style.borderWidth=`0 ${A.TC*S}px`;pl.style.borderImage=`url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*S}px stretch`;pl.style.padding='0 10px';win.appendChild(pl)}
  const cs=el('div','ctrls rail');cs.style.top='2px';cs.style.right=(A.FC*S-2)+'px';const ctl={};

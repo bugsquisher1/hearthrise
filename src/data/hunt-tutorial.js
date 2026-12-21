@@ -346,7 +346,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */
   step('load_shot', 'No Ammunition',
-    'Put arrows on your bar from the bag.',
+    'Load arrows from the bag onto the Action Bar.',
     'inventory', { kind: 'shot_ready' }, { when: [IN_TOWN, { kind: 'no_shot' }],
       hooks: ['[data-hs-win="inventory"] .hw-pocket[data-item="{shot}"]', '[data-hs-win="inventory"] .hw-pick[data-item="{shot}"] [data-hs-act="primary"]'] }),
   step('load_shot_hunt', 'No Ammunition',
@@ -354,7 +354,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
   step('first_kill', 'Automatic Combat',
-    'Your hero fights by itself. Watch, or close the game and it keeps hunting.',
+    'Combat is automatic and continues with the game closed.',
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* THE CELLAR'S LESSONS, in order (CELLAR_LESSONS): the HP bar and food, mana and drinks, the bar's order, a slot's rule
      (hands-on: the slot is ringed and its words follow into Configure action), why a slot waits, the loot, and when and why the Cellar ends. */
@@ -368,7 +368,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */
   step('first_level', 'Leveling',
-    'Each kill gives XP and fills the ring around your Level. Every Level makes your hero tougher.',
+    'Kills grant XP. The ring around the Level shows progress. Each Level raises health and mana.',
     'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true, when: [{ kind: 'untaught', card: 'cellar_hp' }] }),
   /* (at the first Level or not at all: once the Cellar's run has begun it is never brought back, in the hunt or in town. Played 2026-12-19:
      it stood again at minute 5, Level 4, after the last lesson) */
@@ -456,11 +456,11 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Cook more food to save gold.',
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }] }),
   step('first_drink', 'Brewing Drinks',
-    'Brew your own drinks to save gold.',
+    'Brew drinks in town to save gold.',
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'drank' }] }),
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
   step('fight_settings', 'Heavy Damage Taken',
-    'Set your bar\'s Fighting style to Defensive.',
+    'Set Fighting Style to Defensive.',
     'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
@@ -540,12 +540,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Press the crossed-out spell and pick the store\'s rune.',
     'action_bar', orGotIt({ kind: 'rune_ready' }), { gotIt: true, when: [LESSON, { kind: 'rune_struck' }], hooks: ['[data-hs-win="configure-action"] .ca-rs[data-store="{store}"]'] }),
   step('food_when', 'Food Timing',
-    'Press the food slot and set how low your HP gets before your hero eats.',
+    'Press the food slot and set the HP threshold for eating.',
     'action_bar', orGotIt({ kind: 'food_cond' }), { gotIt: true, when: [SPENDING_FOOD, { kind: 'food_slot' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
   /* NOT A LESSON OF THE THICKET'S ALONE (playtest loop 3, 2026-12-20): a four in the Sewer never met it, and bought food over 146 free Shrimp) */
   /* Was "Order matters": the lesson is what it costs, not slot arithmetic (first-hour play 2026-10-31). */
   step('food_order', 'Food Priority',
-    'Move your own food ahead of store food.',
+    'Move carried food ahead of store food.',
     'action_bar', orGotIt({ kind: 'food_order' }), { gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD, { kind: 'food_order_bad' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
   /* A SPELL IS A CHOICE (designer 2026-10-29, lane/a-starter-bars; 2026-11-05 for the bow and the axes): a melee hero's default bar
      holds no rune spell (Flame Strike and Rend each measured against the first grounds, rule-subjects.js; the bow's holds Flame Volley

@@ -219,7 +219,7 @@ export const COACH = {
   add_skill_in: 'Selecione {skill}, defina a regra como PV abaixo de {pct}% e clique em Salvar.',
   recruit_town_title: 'Recrute um grupo',
   recruit_town: { one: 'Abra Heróis e recrute 1 herói. Recrutas começam no Nível do herói selecionado.', other: 'Abra Heróis e recrute {count} heróis. Funções: um Tanque, um Curandeiro e os demais de DPS.' },
-  recruit_town_in: 'Um herói segura os monstros, um cura, os outros causam dano. Escolha uma arma para cada recruta e pressione Recrutar. Mais tarde, qualquer herói pode ficar na cidade para coletar e fabricar.',
+  recruit_town_in: 'Funções do grupo: um Tanque, um Curandeiro, o resto DPS. Escolha uma arma para cada recruta.',
   next_recruit_town: 'Recrute heróis',
   go_below: 'Abra Caçadas, escolha O Esgoto e pressione Entrar com o grupo. Os monstros de lá são mais difíceis, feitos para um grupo de quatro.',
   go_below_in: 'Pressione Entrar com o grupo. Os monstros daqui são mais difíceis, feitos para um grupo de quatro.',

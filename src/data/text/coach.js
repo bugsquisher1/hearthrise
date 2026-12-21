@@ -79,7 +79,7 @@ export const COACH_TEXT = Object.freeze({
   add_skill_in: 'Select {skill}, set the rule to HP under {pct}%, then press Save.',
   recruit_town_title: 'Recruit a Party',
   recruit_town: { one: 'Open Heroes and recruit 1 hero. Recruits join at this hero\'s Level.', other: 'Open Heroes and recruit {count} heroes. Party Roles: one Tank, one Healer, the rest DPS.' },
-  recruit_town_in: 'One hero holds the monsters, one heals, the rest deal damage. Pick a weapon for each one, then recruit them. Later, any hero can stay in town to gather and craft.',
+  recruit_town_in: 'Party Roles: one Tank, one Healer, the rest DPS. Choose a weapon for each recruit.',
   next_recruit_town: 'Recruit Heroes',
   go_below: 'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.',
   go_below_in: 'Press Enter with party. The monsters here are harder and made for a party of four.',
@@ -98,7 +98,7 @@ export const COACH_TEXT = Object.freeze({
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
   keep_hunting: 'Hunt here until Level {end}. Next Hunting Ground: {next}.',
-  brook: 'Hunt here until Level {level}, then recruit your party.',
+  brook: 'Hunt here until Level {level}, then recruit a party.',
   /* Tamsin's wolves */
   tamsins_task: 'Open Tamsin\'s Tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
@@ -270,13 +270,13 @@ export const COACH_TEXT = Object.freeze({
   sewer_aggro_title: 'Monster Targeting',
   sewer_aggro: 'Kobolds shoot the farthest hero. Lower Distance or let the tank Challenge.',
   sewer_analyzer_title: 'Hunt Analyzer',
-  sewer_analyzer: 'It shows XP, gold and supplies per hour for free. Premium adds Training, Taken, Dealt and Party.',
+  sewer_analyzer: 'XP, gold and supplies per hour are free. Premium adds Training, Taken, Dealt and Party.',
   sewer_away_title: 'Offline Hunting',
   sewer_away: 'The party keeps hunting with the game closed, until stamina or supplies run out.',
   /* TOWN WORK, FOUND IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: nobody found Work in 85 minutes). Twenty minutes into the
      first Sewer hunt one hero comes home to cook while the rest hunt on; the cooked food goes back down with it. */
   sewer_work_title: 'Town Work',
-  sewer_work: 'Press Leave hunt on one hero. The rest hunt on.',
+  sewer_work: 'Press Leave Hunt on one hero. The party continues hunting.',
   next_sewer_work: 'Cook Food in Town',
   cook_food_title: 'Cook Food',
   cook_food: 'Open Work, go to Jobs and start Cook Shrimp. Cooked food saves gold.',

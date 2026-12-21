@@ -28,7 +28,7 @@ export const SHELL_WINDOWS = {
   'Configure action': 'Ustaw akcję',
   Defeated: 'Porażka',
   'Hero Limit Reached': 'Osiągnięto limit bohaterów',
-  Inspect: 'Podgląd',
+  Inspect: 'Inspekcja',
   Settings: 'Ustawienia',
   'Share Plan': 'Udostępnij plan',
   'Monster facts': 'Dane o potworach',

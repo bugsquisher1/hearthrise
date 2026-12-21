@@ -175,8 +175,8 @@ const CLAIMS = {
     const WHO = "Liss is still hunting in The Rat King's Hall, Tess is away and A member has no stamina left";
     const c = await M.BI.callOut(account, cs, call.id, 1, 100), h = await M.BI.openHall(account, cs, hall.id);
     const said = [M.HU.roomRefused(M.CP.callRefusal(c, call), c), M.HU.roomRefused(M.HP.hallRefusal(h, hall), h)];
-    if (said[0] !== 'Your party isn\'t ready. You weren\'t charged. ' + WHO + '.') out.push('RW7 a call the party was not ready for reads ' + JSON.stringify(said[0]));
-    if (said[1] !== 'Your party isn\'t ready. Nothing was used. ' + WHO + '.') out.push('RW7 a hall the party was not ready for reads ' + JSON.stringify(said[1]));
+    if (said[0] !== 'Party not ready. Nothing was charged. ' + WHO + '.') out.push('RW7 a call the party was not ready for reads ' + JSON.stringify(said[0]));
+    if (said[1] !== 'Party not ready. Nothing was used. ' + WHO + '.') out.push('RW7 a hall the party was not ready for reads ' + JSON.stringify(said[1]));
     if (M.HU.roomRefused('Party leader only', { error: 'call_leader', seats }) !== 'Party leader only') out.push('RW7 another refusal names seats');
     if (M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) }) !== 'Nobody went in. Tess is away.') out.push('RW7 the party start reads ' + JSON.stringify(M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) })));
     /* 1205-full-bag-stays-home.sql (fast-forward round 3 pass G): a seat at its bag cap holds the Start back, by name */

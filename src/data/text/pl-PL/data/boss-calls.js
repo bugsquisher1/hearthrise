@@ -94,7 +94,7 @@ export const BOSS_CALLS = {
   'The price changed. You weren\'t charged.': 'Cena się zmieniła. Nic nie płacisz.',
   'That call isn\'t available. You weren\'t charged.': 'To wyzwanie jest niedostępne. Nic nie płacisz.',
   'You don\'t have enough gold. You weren\'t charged.': 'Masz za mało złota. Nic nie płacisz.',
-  'Your party isn\'t ready. You weren\'t charged.': 'Twoja drużyna nie jest gotowa. Nic nie płacisz.',
+  'Party not ready. Nothing was charged.': 'Drużyna nie jest gotowa. Nic nie pobrano.',
   'Your party is still hunting. You weren\'t charged.': 'Twoja drużyna wciąż poluje. Nic nie płacisz.',
   Kingstooth: 'Królewski Ząb',
   'Cauldron Lid': 'Pokrywa Kotła',

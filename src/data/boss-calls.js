@@ -228,7 +228,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     quote_changed: 'The price changed. You weren\'t charged.',
     call_unknown: 'That call isn\'t available. You weren\'t charged.',
     insufficient_gold: 'You don\'t have enough gold. You weren\'t charged.',
-    not_ready: 'Your party isn\'t ready. You weren\'t charged.',
+    not_ready: 'Party not ready. Nothing was charged.',
     party_hunting: 'Your party is still hunting. You weren\'t charged.',
   }),
 });

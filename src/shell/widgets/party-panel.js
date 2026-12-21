@@ -47,7 +47,7 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
-import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, element, style } from '../../render/paint.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
@@ -104,8 +104,8 @@ function patchMember(el, m, party, glyphs) {
   prop(kick, 'hidden', !party.canKick || m.seat === party.selfSeat);
   patchKick(kick, m, party.sc);
   markPlayer(el, seatPlayer(party.people, m, party.selfSeat));
-  patchGauge(el.querySelector('.is-hp'), m.hp, m.hpMax, m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax));
-  patchGauge(el.querySelector('.is-mana'), m.mana, m.manaMax, m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax));
+  patchGauge(el.querySelector('.is-hp'), m.hp, m.hpMax, seatFigures(m)[0]);
+  patchGauge(el.querySelector('.is-mana'), m.mana, m.manaMax, seatFigures(m)[1]);
   text(el.querySelector('.hp-dps'), short(m.dps));
   text(el.querySelector('.hp-dealt'), short(m.dealt));
   text(el.querySelector('.hp-hps'), short(m.hps));
@@ -329,6 +329,18 @@ function backAct(ctx, sc, repaint, btn) {
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
 
+/** A seat's HP and MP as its gauges say them ("214 / 219", a dash unknown). Pure. */
+const seatFigures = (m) => [m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax), m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax)];
+
+/** THE SEAT NUMBERS' COLUMN (critic 2026-12-21 P2-9: the HP and MP figures stood on their bars): its width in ch for the widest figure on the
+    plate, a digit one ch (tabular figures), a space, slash, comma or dash half of one, in half-ch steps. The new interface stands the figures
+    in a column this wide beside the bars (iron.css --hp-nums), so every bar keeps one length and none moves as a figure changes. Pure. */
+export function numsWidth(figures) {
+  let w = 0;
+  for (const f of figures) { const s = String(f), d = (s.match(/\d/g) || []).length; w = Math.max(w, d + (s.length - d) / 2); }
+  return Math.ceil(w * 2) / 2;
+}
+
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
 export function renderPartyPanel() {
   return panelHtml('hp-party', t('widgets.party'),
@@ -356,6 +368,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
     build: () => element(ctx.doc, memberHtml(ctx.glyphs)),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),
   });
+  style(el.querySelector('.hp-party'), '--hp-nums', r.members.length ? numsWidth(r.members.flatMap(seatFigures)) + 'ch' : null);
   patchRecruitRows(el.querySelector('.hp-recruits'), recruitRows(ctx.character, r), ctx.doc);
   const expand = el.querySelector('[data-hs-act="expand"]');
   prop(expand, 'hidden', !r.anyHunting);

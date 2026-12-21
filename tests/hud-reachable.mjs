@@ -873,8 +873,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     /* HR-14: what the bar can say at its longest, on the real page (the numbers are the projection's: here the widest digits of the widest real figures,
        a Level 200 Tank's HP and a Level 200 healer's mana, the store's dearest food with room for a third digit, the stamina of a 12 h day). */
     const NAME24 = 'Boss killing setup num 2';
-    const SAYS = [{}, { '.is-food .hb-socket-k': 'Food: 44 gp' }, { '.is-food .hb-socket-k': 'Food ×1,888' },
-      { '[data-v="hp"]': '2,888/2,888', '[data-v="mana"]': '2,888/2,888', '[data-r="hp"]': '+188/s regen', '[data-r="mana"]': '+18.8/s', '.is-food .hb-socket-k': 'Food: 248 gp', '.hb-stam-v': '12:59h' }];
+    const SAYS = [{}, { '.is-food .hb-socket-k': '44 gp each' }, { '.is-food .hb-socket-k': 'Food ×1,888' },
+      { '[data-v="hp"]': '2,888/2,888', '[data-v="mana"]': '2,888/2,888', '[data-r="hp"]': '+188/s regen', '[data-r="mana"]': '+18.8/s', '.is-food .hb-socket-k': '248 gp each', '.hb-stam-v': '12:59h' }];
     if (run('HR-14')) for (const [w, h] of [[1014, 652], [1024, 768], [1280, 720], [922, 423], [844, 390]]) {
       const at = w + 'x' + h, phone = h < 541;
       const { ctx, page, up, s } = await open((env) => { env.hunt_settings.presets[0].name = NAME24; env.hunt_settings.store = env.hunt_settings.store.filter((b) => b.id !== 'salted_shrimp').concat({ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 12, mana: 0, price: 44 }); }, { width: w, height: h });
@@ -913,7 +913,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (got.small.length) fails.push(what + ': words under 12 px: ' + got.small.join(', '));
         if (!phone && got.over.length) fails.push(what + ': the hub\'s words reach the slots: ' + got.over.join(', '));
         if (got.cut.length) fails.push(what + ': cut with no full reading: ' + got.cut.join(', '));
-        if (!Object.keys(says).length && got.food !== 'Food: 44 gp') fails.push('HR-14 CONTROL ' + at + ': out of own food the socket reads ' + JSON.stringify(got.food));
+        if (!Object.keys(says).length && got.food !== '44 gp each') fails.push('HR-14 CONTROL ' + at + ': out of own food the socket reads ' + JSON.stringify(got.food));
       }
       if (!phone && new Set(widths).size !== 1) fails.push('HR-14 ' + at + ': the bar is ' + widths.join(', ') + ' px wide by what it says');
       await ctx.close();

@@ -34,6 +34,11 @@ import { huntGains } from '../hud-predict.js';
 import { ownPartyOut, leaveOwnParty } from '../../session/party-home.js';
 import { leaveOwnWord } from './party-leave.js';
 import { uiIron } from '../../render/ui-skin.js';
+import { huntReportOf } from '../../session/report-sections.js';
+import { depthFacts } from '../../hunt-view/hunt-report.js';
+import { causeLine } from '../hunt-report.js';
+import { HUNT_REPORT } from '../../data/hunt-report.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
@@ -72,6 +77,7 @@ function ironTopbar() {
     + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
     + fact('is-depth', 'hud.depth', '<b class="ht-depth"></b>')
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
+    + fact('is-fell', 'hud.fell_back', '<b class="ht-fell"></b>')
     + '<span class="ht-task" hidden></span>'
     + fact('is-clock', 'hud.session', '<b class="ht-clock" title="' + t('hud.top_clock') + '"></b>')
     + fact('is-stam', 'hud.hunting_time', '<b class="ht-stam" title="' + t('hud.stamina') + '"></b>')
@@ -95,8 +101,21 @@ export function ironMarks(cs, hunt) {
   const at = p ? depthOf(hunt, p.step) : null;
   return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }) } : { risk: '', after: false, depth: '' };
 }
+/** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
+    the server's report counts them (1057-danger-falls.sql; the report keeps the last HUNT_REPORT.fallsMax, so that many reads "12+") and the
+    Hunt Report's own cause line for the fact's tooltip; null with none, or off the Danger scale. Pure. */
+export function fellOf(cs, hunt) {
+  const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
+  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step, from: p.from }) : null;
+  if (!f || !f.n) return null;
+  const crew = partyMembershipOf(cs);
+  return { count: f.n >= HUNT_REPORT.fallsMax ? t('hud.fell_back_more', { n: f.n }) : String(f.n), why: causeLine(f, !!crew && crew.seats.length > 1) };
+}
 function patchIron(el, cs, h, train) {
   const m = !train && h && !h.ended ? ironMarks(cs, h.huntId) : ironMarks(null, null);
+  const fell = !train && h && !h.ended ? fellOf(cs, h.huntId) : null, fb = el.querySelector('.ht-fell');
+  text(fb, fell ? fell.count : '');
+  attr(fb.parentElement, 'title', fell ? fell.why : null);
   const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
   text(mark, m.risk);
   attr(mark, 'title', m.after ? t('hud.risk_after') : tipOf('depth'));

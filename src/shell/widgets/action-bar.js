@@ -342,6 +342,7 @@ function setPanel(ctx, el, open) {
   if (off) { off(); PANEL.delete(el); }
   cls(plaque, 'is-open', open);
   attr(plaque.querySelector('.hb-more'), 'aria-expanded', String(open));
+  if (typeof ctx.place === 'function') ctx.place();   // a panel in its column ends above it while open (hud-room.js BAR_FOLD)
   if (!open) return;
   const doc = ctx.doc, sheet = plaque.querySelector('.hb-pl-more');
   /* The phone's sheet (position: fixed, hunt.css) sits inside the World like a window sheet (never over the top

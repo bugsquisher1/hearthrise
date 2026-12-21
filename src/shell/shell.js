@@ -138,7 +138,7 @@ export function mountShell(root, o) {
     account: opts.account || null,
     alerts: opts.alerts || null,
     goTo: opts.goTo || null,
-    isPhone: () => phoneMq.matches, reducedMotion,
+    isPhone: () => phoneMq.matches, reducedMotion, place: () => placeWidgets(),   // place: a widget that grew without a resize (the fight panel's fold, hud-room.js BAR_FOLD) asks for a pass
     now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };

@@ -34,9 +34,10 @@ export const HUD_TEXT = Object.freeze({
   charm: 'Charm',
   charm_empty: 'Charm socket: empty',
   /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
-     ring (QA pass 11), and the socket's tooltip says which food and that the price is each. One shape in town too: its price is the hero's Level's and a
-     hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */
-  food_store: 'Food: {price}',
+     ring (QA pass 11), under the store food's own face, and the socket's tooltip says which food. "each" says what the price is (critic 2026-12-21
+     P2-14: "Food: 3 gp" read as a cost of nothing in particular). One shape in town too: its price is the hero's Level's and a hunt charges its
+     depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */
+  food_store: '{price} each',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_town */
   where_hunt: 'your hunt bag',
@@ -151,6 +152,9 @@ export const HUD_TEXT = Object.freeze({
   depth_value: '{depth} / {of}',
   session: 'Session',
   hunting_time: 'Hunting Time',
+  /* this hunt's fall backs on the Danger scale, a count (hunt-topbar.js fellOf); the report keeps the last 12, so 12 reads {n}+ */
+  fell_back: 'Fell Back',
+  fell_back_more: '{n}+',
   purse: 'Gold',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
   leave_again: 'Press again to leave',

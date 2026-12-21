@@ -129,9 +129,15 @@
 :root[data-ui="iron"] .hp-lead .hs-glyph { width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); }
 :root[data-ui="iron"] .hp-role { grid-row: 1; grid-column: 3; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hp-lead[hidden] + .hp-lv, :root[data-ui="iron"] .hp-lv { grid-row: 1; grid-column: 4; margin: 0; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hp-main > .hh-gauge { grid-column: 1 / -1; height: calc(4 * var(--m-ap)); margin-top: calc(1 * var(--m-ap)); }
+/* A SEAT'S NUMBERS IN THEIR OWN COLUMN (critic 2026-12-21 P2-9: on the bar, the fill showed between the digits): each bar ends short of the
+   seat's right edge and its HP or MP stands right-aligned in the column it leaves, never over a fill. The column is as wide as the widest
+   figure on the plate (party-panel.js numsWidth sets --hp-nums), so the bars keep one length. */
+:root[data-ui="iron"] .hp-main > .hh-gauge { grid-column: 1 / -1; height: calc(4 * var(--m-ap)); margin: calc(1 * var(--m-ap)) calc(var(--hp-nums, 7.5ch) + 3 * var(--m-ap)) 0 0;
+  font-size: var(--t-small); }
 :root[data-ui="iron"] .hp-main > .hh-gauge.is-mana { height: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hp-main > .hh-gauge > .hh-gauge-text { line-height: 1; font-size: var(--t-small); }
+:root[data-ui="iron"] .hp-main > .hh-gauge > .hh-gauge-text { inset: calc(-3 * var(--m-ap)) auto; left: calc(100% + 6 * var(--m-ap)); width: var(--hp-nums, 7.5ch); padding: 0;
+  line-height: 1; font-size: var(--t-small); color: var(--m-bone-1); text-shadow: none; }
+:root[data-ui="iron"] .hp-main > .hh-gauge.is-mana > .hh-gauge-text { color: var(--m-bone-0); }
 :root[data-ui="iron"] .hp-main > .hh-gauge.is-hp { grid-row: 2; }
 :root[data-ui="iron"] .hp-main > .hh-gauge.is-mana { grid-row: 3; }
 :root[data-ui="iron"] .hp-state { grid-row: 4; grid-column: 1 / 4; order: 0; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
@@ -251,6 +257,8 @@
 :root[data-ui="iron"] .hb-pl-fold, :root[data-ui="iron"] :is(.hb-tip, .hb-drop) { background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
   border: calc(5 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(5 * var(--m-ap)) repeat; color: var(--m-bone-0); }
 :root[data-ui="iron"] :is(.hb-tip, .hb-drop) :is(b, .hb-drop-t) { color: var(--m-bone-1); }
+/* the fold-out held short of a panel in its column scrolls its own rows (hud-room.js BAR_FOLD) */
+:root[data-ui="iron"] .hb-pl-fold { overflow-y: auto; overscroll-behavior: contain; }
 :root[data-ui="iron"] :is(.hb-tip p, .hb-pl-note, .hb-pl-head) { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-bone-0); }
 :root[data-ui="iron"] .hb-tip .is-warn { color: var(--m-torch-0); }
 :root[data-ui="iron"] .hb-plaque .hh-intent-msg { background: var(--m-void); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-torch-0); }
@@ -269,9 +277,11 @@
 :root[data-ui="iron"] .is-tight .hp-main > .hh-gauge { grid-area: auto; grid-column: 1 / -1; height: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-tight .hp-main > .hh-gauge.is-hp { grid-row: 2; }
 :root[data-ui="iron"] .is-tight .hp-main > .hh-gauge.is-mana { grid-row: 3; height: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .is-tight .hp-main > .hh-gauge > .hh-gauge-text { line-height: 1; font-size: var(--t-small); }
 :root[data-ui="iron"] .is-thin .hp-main > .hh-gauge.is-mana { height: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-tight :is(.hp-turn, .hp-stats) { grid-column: 1 / -1; }
+/* If One Falls: the two choices share the well's whole width, each on one line */
+:root[data-ui="iron"] .hp-rule-picks { display: flex; }
+:root[data-ui="iron"] .hp-rule-picks > .hh-seg { flex: 1 1 auto; padding: 0 calc(2 * var(--m-ap)); white-space: nowrap; }
 
 /* ── THE COACH'S CARD (launcher-coach.js) wears the same plate: its title in small caps, its words in the reading face, its press an iron button ── */
 :root[data-ui="iron"] .hs-pointer { background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
@@ -285,6 +295,53 @@
 
 /* Hunting Time stands in the place banner while a hunt runs (hunt-topbar.js ironTopbar): the hub keeps its hourglass and buy press, not a second number */
 :root[data-ui="iron"] body:has(.ht-bar.is-iron .ht-stam:not(:empty)) .hb-stam-v { display: none; }
+
+/* ── THE ANALYZER'S LISTS (critic 2026-12-21 P2-10: "Cooked Shrimp (o…", and the top row sliced under the tabs once sections were open): a row is
+   the item's face, its name (whole, wrapping under itself), its count and its value; how long a stack lasts takes the line under the name. A
+   list the wheel scrolls stops on a whole row. ── */
+:root[data-ui="iron"] .ha-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: baseline; min-height: 0; padding-block: var(--m-ap); }
+:root[data-ui="iron"] .ha-ico { grid-area: 1 / 1 / 3 / 2; align-self: center; margin-right: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ha-name { grid-area: 1 / 2; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+:root[data-ui="iron"] .ha-count { grid-area: 1 / 3; margin-left: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ha-val { grid-area: 1 / 4; margin-left: calc(3 * var(--m-ap)); text-align: right; }
+:root[data-ui="iron"] .ha-eta { grid-area: 2 / 2 / 3 / 5; font-size: var(--t-small); }
+:root[data-ui="iron"] .ha-scroll { scroll-snap-type: y mandatory; }
+/* (a section snaps at its own top, where its rule is: the list's first stop is 0, so at its top it is unscrolled and ends on a whole row, analyzer.js snapRows) */
+:root[data-ui="iron"] .ha-scroll :is(.ha-sec, .ha-stats > dt, .ha-line, .ha-later, .ha-none, .ha-train-level) { scroll-snap-align: start; }
+
+/* ── A LAPTOP'S HUNT (critic 2026-12-21 P1-2: at 1366x768 the Party plate, a two-line banner, the coach strip and the Analyzer left about a third
+   of the World to the fight, and Chat and the players-online line, pushed out of their corner, stood in the middle of it). Under 900 px tall
+   the HUD packs to the room the fight needs: the banner is one line (the name beside its facts; the Depth ladder's pips leave it, its
+   Depth N / 20 says the same, and Hunting Time goes back beside the hub's hourglass), the Party plate is the width of today's with its seats
+   packed (its foot clears Chat's corner), and the Analyzer's figures and rules tighten. A 1920x1080 screen keeps the full HUD. ── */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .ht-place { flex-direction: row; align-items: baseline; gap: calc(6 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); }
+  :root[data-ui="iron"] .ht-bar.is-iron .ht-ground { font-size: var(--t-h2); line-height: 1.2; white-space: nowrap; }
+  :root[data-ui="iron"] .ht-bar.is-iron .ht-steps.is-depth { display: none; }
+  :root[data-ui="iron"] .ht-facts > .is-stam { display: none; }
+  :root[data-ui="iron"] body:has(.ht-bar.is-iron .ht-stam:not(:empty)) .hb-stam-v { display: revert; }
+  :root[data-ui="iron"] .ht-tools { padding: 0 calc(3 * var(--m-ap)); }
+  /* the Party plate: a seat's three lines with no gap between them; the party's Leave press is the banner's (the same press, said twice) */
+  :root[data-ui="iron"] .hp-party { width: 264px; }
+  :root[data-ui="iron"] .hp-party .hh-panel-body { padding: var(--m-ap) calc(2 * var(--m-ap)) calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-tight .hp-m { padding: var(--m-ap); gap: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-tight :is(.hp-name, .hp-lv, .hp-state) { line-height: 1.1; }
+  :root[data-ui="iron"] .is-tight .hp-kick { min-height: 0; line-height: 1.1; }
+  :root[data-ui="iron"] .is-tight .hp-main { row-gap: 0; }
+  :root[data-ui="iron"] .is-tight .hp-main > .hh-gauge { margin-top: 0; }
+  :root[data-ui="iron"] body:has(.ht-bar.is-iron) .hp-party .hp-leave-own { display: none; }
+  :root[data-ui="iron"] .hp-rule-label { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .hp-foot { margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .hp-acts { margin-top: calc(2 * var(--m-ap)); }
+  /* the Analyzer: its figure pair at the panel title's size, its rules and gaps halved */
+  :root[data-ui="iron"] .ha-analyzer .hh-panel-body { padding: var(--m-ap) calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .ha-hero { margin-bottom: calc(2 * var(--m-ap)); padding-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .ha-big b { font-size: var(--t-h2); }
+  :root[data-ui="iron"] :is(.ha-clocks, .ha-then, .ha-main > .ha-scope, .ha-tabs) { margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] :is(.ha-tab, .ha-fold) { min-height: calc(12 * var(--m-ap)); }
+  /* the coach's strip under the banner: closer to it, and its words at the reading face's tight leading */
+  :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) { top: calc(100% + 3 * var(--m-ap)); padding-block: 0; line-height: 1.25; }
+}
 
 /* ── from windows.css ── */
 /* ══ IRON · foundation: THE MATERIALS (Hearth Ironwork; on only under ?ui=iron, src/render/ui-skin.js). Ported from the prototype's

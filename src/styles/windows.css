@@ -2050,6 +2050,67 @@
 :root[data-ui="iron"] .hw-go:hover:not(:disabled) { background: var(--m-hover); }
 
 
+/* ── HUNT PREP (size M): three tabs over the one builder (hunt-prep.js IRON_TABS), the Action Bar first ── */
+:root[data-ui="iron"] .hpb[data-iron-tab] { grid-template-columns: minmax(0, 1fr); }
+:root[data-ui="iron"] .hpb[data-iron-tab] > .hpi-tabs { grid-column: 1 / -1; }
+:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-right { padding-left: 0; box-shadow: none; }
+:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-left { position: static; padding-right: 0; }
+:root[data-ui="iron"] .hpb[data-iron-tab]:not([data-iron-tab="setups"]) .hpb-left,
+:root[data-ui="iron"] .hpb[data-iron-tab="setups"] .hpb-right,
+:root[data-ui="iron"] .hpb[data-iron-tab="bar"] :is(.hpb-plays-box, .hpb-edit > .hpb-three, .hpb-more),
+:root[data-ui="iron"] .hpb[data-iron-tab="tactics"] :is(.hpb-barhead, .hpb-gridwrap, .hpb-carry, .hpb-under) { display: none; }
+/* Tactics opens the fold that holds the gold reserve and the roles: on its own tab nothing needs hiding behind Details */
+:root[data-ui="iron"] .hpb[data-iron-tab="tactics"] .hpb-more > summary { display: none; }
+:root[data-ui="iron"] .hpb[data-iron-tab="tactics"] .hpb-more > .hs-more-in { display: block; }
+/* the bar: ten sockets a row at 1366 in an M window (800 px), cut into one list well */
+:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-gridwrap { width: auto; border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-grid { padding: calc(2 * var(--m-ap)); grid-template-columns: repeat(10, 64px); gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hpb[data-iron-tab] :is(.hpb-grid .hb-slot) { width: 100%; height: auto; aspect-ratio: 1; }
+:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-barhead h3 { visibility: hidden; }
+:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-gridwrap { width: max-content; }
+:root[data-ui="iron"] .hpi-tabs { align-items: baseline; }
+:root[data-ui="iron"] .hpi-setup { margin-left: auto; font: 700 var(--mt-row) / 1 var(--m-sans); color: var(--m-bone-1); white-space: nowrap; }
+:root[data-ui="iron"] .hpi-setup small { font: 500 var(--mt-meta) / 1 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hpb-barhead small { font: 500 var(--mt-meta) / 1 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hpb .hpb-three > div > p, :root[data-ui="iron"] :is(.hpb-plays p, .hpb-roles p) { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hpb-set { border-left: 0; }
+:root[data-ui="iron"] .hpb-set:hover { background: var(--m-hover); }
+:root[data-ui="iron"] .hpb-set.is-picked { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
+:root[data-ui="iron"] .hpb-set .hw-line-name b { font: 700 var(--mt-row) / 1.25 var(--m-sans); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hpb-set.is-picked .hw-line-name b { color: var(--m-bone-1); }
+:root[data-ui="iron"] .hpb-set .hw-line-name small { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hpb-sets { border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .hpb-foot { background: var(--m-void); box-shadow: inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1); border-top: 0; }
+:root[data-ui="iron"] .hpb-ready b { font: 700 var(--mt-meta) / 1.3 var(--m-sans); }
+:root[data-ui="iron"] .hpb-ready.is-ready b { color: var(--m-leaf-5); }
+:root[data-ui="iron"] .hpb-ready:not(.is-ready) b { color: var(--m-torch-0); }
+
+/* ── PARTY (size M): the seats as a roster of four standing places, each a recessed iron well ── */
+:root[data-ui="iron"] .hw-party .hw-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); padding: calc(3 * var(--m-ap)); margin: 0 0 calc(4 * var(--m-ap));
+  background: var(--m-void); border: 0; box-shadow: none; }
+:root[data-ui="iron"] .hw-party .hw-seat { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: calc(2 * var(--m-ap)); min-height: 0; position: relative; text-align: center;
+  padding: calc(5 * var(--m-ap)) calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; box-shadow: none; }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-roleglyph { width: calc(24 * var(--m-ap)); height: calc(24 * var(--m-ap)); display: grid; place-items: center; color: var(--m-bone-1);
+  background: url('../../assets/ui/iron/medallion.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-roleglyph .hs-glyph { width: calc(12 * var(--m-ap)); height: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-line-name { flex: none; display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-line-name b { font: 700 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-bone-1); display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-seat-lead { color: var(--m-gold); }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-line-name small { font: 500 var(--mt-meta) / 1.25 var(--m-sans); color: var(--m-stone-4); white-space: normal; }
+:root[data-ui="iron"] .hw-party .hw-seat .hw-seat-state { font: 700 var(--mt-label) / 1.2 var(--m-lab); color: var(--m-leaf-5); }
+:root[data-ui="iron"] .hw-party .hw-seat :is(.hw-seat-leadpin, .hw-seat-kick):not([hidden]) { display: inline-flex; }
+:root[data-ui="iron"] .hw-party :is(.hw-party-next, .hw-party-lead, .hw-party-class) { font: 500 var(--mt-meta) / 1.35 var(--m-sans); color: var(--m-stone-4); margin: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .hw-party .hw-party-next { color: var(--m-bone-0); font-weight: 700; }
+:root[data-ui="iron"] .hw-party .hw-add { gap: calc(4 * var(--m-ap)); align-items: center; }
+:root[data-ui="iron"] .hw-party .hw-invite-in { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/input.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; box-shadow: none;
+  font: 500 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-bone-1); padding: calc(1 * var(--m-ap)) calc(3 * var(--m-ap)); min-height: 0; }
+:root[data-ui="iron"] .hw-party .hw-invite-in::placeholder { color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-party .hw-invites { border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .hw-party .hw-invites:empty { display: none; }
+:root[data-ui="iron"] .hw-party .hw-invites .hw-line + .hw-line { box-shadow: var(--hp-groove); }
+:root[data-ui="iron"] .hw-party .hw-invites .hw-line-name b { font: 700 var(--mt-row) / 1.25 var(--m-sans); color: var(--m-bone-1); }
+:root[data-ui="iron"] .hw-party .hw-invites .hw-line-name small { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
+
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · inventory — lane 4: Inventory, Storage, item tooltips. Only this lane writes between this line and the next IRON mark. ══ */

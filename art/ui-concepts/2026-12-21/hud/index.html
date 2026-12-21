@@ -312,7 +312,7 @@ body.fix{overflow:auto}
  <span>Combat Controls</span><div><button data-k="0" class="on">Hidden</button><button data-k="1">Shown</button></div>
  <span>Action Rows</span><div><button data-r="0" class="on">One</button><button data-r="1">Two</button></div>
  <span>Window</span><div><button data-w="0" class="on">None</button><button data-w="1">Inventory (B)</button> <b>Dock</b> <button data-dk="free" class="on">Free</button><button data-dk="left">Left</button><button data-dk="right">Right</button></div>
- <span>Art</span><div><button data-art="drawn" class="on">Drawn</button><button data-art="script">Script</button></div>
+ <span>Drawn Art</span><div><button data-art="m">Medallion</button><button data-art="s">Sockets</button><button data-art="c">Coals</button> <small style="color:#8f8676">off = script-drawn</small></div>
  <span>Supply Bay</span><div><button data-d="none" class="on">Recessed</button><button data-d="rim">Bronze Rim</button><button data-d="seam">Ember Seam</button><button data-d="sword">Sword Divider</button></div>
  <span>Health &amp; Mana</span><div><button data-v="0" class="on">Values</button><button data-v="1">Percent</button><button data-v="2">Both</button></div>
  <span>Opacity</span><div><input type="range" id="revOp" min="40" max="100" step="5" value="100" style="width:120px;vertical-align:middle"> <b id="revOpV">100%</b></div>
@@ -456,7 +456,7 @@ function buildHud(){const {k,b,B,d,s,S,t,r:rd,R:Rd,p,P,q,l,L,e,g,u}=PAL;
 /* the medallion, one canvas pixel per art pixel. Outside in: forged steel rim held by four aged-bronze clasps, a bronze fillet,
    the experience channel, a steel fillet, the health (left) and mana (right) channels between bronze keystones, the bronze
    hearth ring, and the hearth itself: brick back, firedogs, logs, coals and flame under the Level numeral. */
-const MD=100;let NOISE=null,DRAWN=true,MIMG=null;
+const MD=100;let NOISE=null,DRAWN=false,DRAWN_S=false,DRAWN_C=false,MIMG=null;
 function medalDraw(cv,hp,mp,xp,frame){const x=cv.getContext('2d'),c=(MD-1)/2,PI=Math.PI,K='#050607';x.clearRect(0,0,MD,MD);
  if(DRAWN&&MIMG){x.imageSmoothingEnabled=false;x.drawImage(MIMG,2,2); // the drawn medallion; arcs go into its two empty channels: wide inner = health left / mana right, thin outer = experience
   for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);let col=null;
@@ -562,7 +562,7 @@ function pop(anchor,title,rows,fn,extra){closePop();const d=el('div','popl hk-pa
  $('hud').appendChild(d);const st=$('stage').getBoundingClientRect(),b=anchor.getBoundingClientRect();d.style.left=Math.round(b.left-st.left)+'px';d.style.bottom=Math.round(st.bottom-b.top+8)+'px';POP=d;d.from=anchor}
 function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?18:34,G=nar?2:4,W5=5*44+4*G,BAY=(rows2?44:88+G)+(nar?8:14),SW=W5+(divider==='sword'?20:divider==='seam'?12:nar?8:12)+BAY+(nar?10:16),MG=nar?200:204;
  const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+4)+'px');
- const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');{const em=w.win.querySelector('.ember'),gl=w.win.querySelector('.emglow');if(em&&!DRAWN)em.style.bottom='-5px';if(gl&&!DRAWN)gl.style.bottom=(parseFloat(gl.style.bottom)-5)+'px'}
+ const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');{const em=w.win.querySelector('.ember'),gl=w.win.querySelector('.emglow');if(em&&!DRAWN_C)em.style.bottom='-5px';if(gl&&!DRAWN_C)gl.style.bottom=(parseFloat(gl.style.bottom)-5)+'px'}
  const sups=kinds=>{const d=el('div','bay'+(rows2?' v':''));kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
  const pb=(label,tip,open)=>{const b=HK.btn(label,{});b.classList.add('popb');b.title=tip;b.onclick=()=>{if(POP&&POP.from===b){closePop();return}open(b)};return b};
  const again=()=>{closePop();crest();live(true)};
@@ -854,9 +854,9 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
   target(focus()||mobs[foc]);requestAnimationFrame(draw)}
  requestAnimationFrame(draw)}
 
-(async()=>{await HK.boot({art:'../'});buildHud();const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));DRAWN=Q.art!=='script';document.querySelectorAll('#bar [data-art]').forEach(b=>{b.classList.toggle('on',(b.dataset.art==='script')!==DRAWN);b.onclick=()=>{const q=new URLSearchParams(location.hash.slice(1));q.set('art',b.dataset.art);location.hash=q.toString();location.reload()}});
- if(DRAWN){const G=f=>load(ART+'gen-hud/picks/'+f+'.png');const [mi,sr,sl,co,cl,cm,cr]=await Promise.all(['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-48x24','coal-mid-32x24','coal-right-48x24'].map(G));
-  MIMG=mi;HP.sup=sr.src;HP.supLow=sl.src;HP.supStore=sr.src;HP.coin=co.src;HK.coals={l:cl,m:cm,r:cr}}
+(async()=>{await HK.boot({art:'../'});buildHud();const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));const artQ=(Q.art||'');DRAWN=artQ.includes('m');DRAWN_S=artQ.includes('s');DRAWN_C=artQ.includes('c');document.querySelectorAll('#bar [data-art]').forEach(b=>{b.classList.toggle('on',artQ.includes(b.dataset.art));b.onclick=()=>{const q=new URLSearchParams(location.hash.slice(1));const k=b.dataset.art;q.set('art',artQ.includes(k)?artQ.replace(k,''):artQ+k);location.hash=q.toString();location.reload()}});
+ if(DRAWN||DRAWN_S||DRAWN_C){const G=f=>load(ART+'gen-hud/picks/'+f+'.png');const [mi,sr,sl,co,cl,cm,cr]=await Promise.all(['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-48x24','coal-mid-32x24','coal-right-48x24'].map(G));
+  if(DRAWN)MIMG=mi;if(DRAWN_S){HP.sup=sr.src;HP.supLow=sl.src;HP.supStore=sr.src;HP.coin=co.src}if(DRAWN_C)HK.coals={l:cl,m:cm,r:cr}}
  for(const h of heroes(false))sheets[h.k]=await sheet('art/world/heroes/'+h.sheet);sheets.away=await sheet('art/world/heroes/'+OUTFIT.away.sheet);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  if(Q.size)size(Q.size);fit();
  scene(Q.scene==='early'?'early':'adv');if(Q.stats)setMin(Q.stats!=='full');if(Q.rows)setRows(Q.rows==='2');if(Q.party)setPexp(Q.party==='1');if(Q.ctl)setCtl(Q.ctl==='1');if(Q.view){anView='party';stats()}if(Q.tab){anTab=Q.tab;stats()}if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if(Q.vit){vitMode=+Q.vit;live(true)}if(Q.div){divider=Q.div;crest();live(true)}if(Q.inv==='1')inv(true);document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>inv(b.dataset.w==='1'));document.querySelectorAll('#bar [data-dk]').forEach(b=>b.onclick=()=>invDock(b.dataset.dk));if(Q.dock)invDock(Q.dock);document.querySelectorAll('#bar [data-d]').forEach(b=>b.onclick=()=>{divider=b.dataset.d;document.querySelectorAll('#bar [data-d]').forEach(x=>x.classList.toggle('on',x===b));crest();live(true)});document.querySelectorAll('#bar [data-v]').forEach(b=>b.onclick=()=>{vitMode=+b.dataset.v;document.querySelectorAll('#bar [data-v]').forEach(x=>x.classList.toggle('on',x===b));live(true)});const op=$('revOp');op.oninput=()=>{$('revOpV').textContent=op.value+'%';['party','sign','stats','crest','dock','feed'].forEach(id=>{const e=$(id);if(e)e.style.opacity=op.value/100})};if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();

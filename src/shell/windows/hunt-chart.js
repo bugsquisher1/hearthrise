@@ -23,7 +23,7 @@ export function chartHtml() {
     + '<nav class="hmap-tabs" role="tablist">' + HUNT_CHART.map((c) => '<button type="button" role="tab" class="hmap-tab" data-hs-act="chart-region" data-region="' + c.region + '">'
       + esc(t('hunts.region_' + c.region)) + '</button>').join('') + '</nav>'
     + '<div class="hmap-sheet"><div class="hmap-chart"><img class="hmap-art" alt="" draggable="false">'
-    + '<div class="hmap-pins"></div></div></div>'
+    + '<div class="hmap-marks" aria-hidden="true"></div><div class="hmap-pins"></div></div></div>'
     + '<p class="hmap-legend"><span class="hmap-key is-in">' + esc(t('hunts.fit_in')) + '</span><span class="hmap-key is-above">' + esc(t('hunts.fit_above'))
     + '</span><span class="hmap-key is-out">' + esc(t('hunts.fit_outgrown')) + '</span></p></section>';
 }
@@ -42,8 +42,8 @@ function pinHtml(p, r) {
 function inkOf(r, level) {
   const fit = fitWords(r, level);
   if (!fit) return 'in';
-  if (fit.tone === 'below') return Number.isInteger(r.endsAt) && level >= r.endsAt ? 'out' : 'below';
-  return fit.tone === 'in' ? 'in' : 'above';
+  /* the legend's three: every ground under the hero is Outgrown, as the list says (hunt-list.js fitWords) */
+  return fit.tone === 'below' ? 'out' : fit.tone === 'in' ? 'in' : 'above';
 }
 
 /** The region shown: the one pressed, else the picked ground's, else the first. */
@@ -67,6 +67,13 @@ export function patchChart(root, sc, list, level, folded = new Set()) {
   attr(box.querySelector('.hmap-art'), 'src', ART + chart.art + '.png');
   const all = chart.pins.filter((p) => byHunt.has(p.hunt)), open = all.filter((p) => !folded.has(p.hunt) && p.hunt !== sc.pick);
   const pins = open.length ? all.filter((p) => !folded.has(p.hunt)) : all;
+  /* the chart's own names (hunt-chart data `marks`), redrawn with the region */
+  const marks = box.querySelector('.hmap-marks');
+  if (marks.getAttribute('data-region') !== region) {
+    markup(marks, (chart.marks || []).map((m) => '<span class="hmap-mark" data-anchor="' + (m.anchor || 'middle') + '"' + (m.ink ? ' data-ink="' + m.ink + '"' : '')
+      + ` style="--pin-x:${m.x};--pin-y:${m.y}">` + esc(t('hunts.map_' + m.key)) + '</span>').join(''));
+    attr(marks, 'data-region', region);
+  }
   const host = box.querySelector('.hmap-pins');
   markup(host, pins.map((p) => pinHtml(p, byHunt.get(p.hunt))).join(''));
   for (const el of host.querySelectorAll('.hmap-pin')) {
@@ -94,6 +101,12 @@ export function patchChart(root, sc, list, level, folded = new Set()) {
     dy = clearEdges(dy, sh, ch, spans.map((p) => ({ on: p.on, s: p.y })));
   }
   style(drawn, 'transform', 'translate(' + dx + 'px,' + dy + 'px)');
+  const at = drawn.getBoundingClientRect();
+  for (const el of drawn.querySelectorAll('.hmap-mark, .hmap-pin')) {
+    const b = [el, ...el.children].map((c) => c.getBoundingClientRect());
+    el.hmSpan = [Math.min(...b.map((r) => r.left)) - at.left, Math.min(...b.map((r) => r.top)) - at.top, Math.max(...b.map((r) => r.right)) - at.left, Math.max(...b.map((r) => r.bottom)) - at.top];
+  }
+  fitMarks(drawn, dx, dy, sw, sh);
   dragOnce(sheet, drawn, sc, key, () => [sw, sh, cw, ch]);
   prop(box, 'hidden', false);
 }
@@ -115,9 +128,21 @@ function dragOnce(sheet, drawn, sc, key, sizes) {
     const x = clamp(st.from.ox + e.clientX - st.from.x, sw, cw), y = clamp(st.from.oy + e.clientY - st.from.y, sh, ch);
     sc.mapPan = { key: st.key, x, y };
     drawn.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    fitMarks(drawn, x, y, sw, sh);
   });
   const end = () => { st.from = null; sheet.classList.remove('is-dragging'); };
   sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+}
+
+/* A chart name, or a ground's pin, that the sheet's edge would cut is not shown at all (its span in the chart, measured as it was drawn, against
+   the sheet at offset dx, dy): where no pan clears every pin (clearEdges), the one left straddling the edge goes, never "WICK" (critic audit
+   2026-12-21 P2-2). The picked ground always shows; the list names every ground, and a drag brings a hidden one in. */
+function fitMarks(drawn, dx, dy, sw, sh) {
+  if (!drawn) return;
+  for (const el of drawn.querySelectorAll('.hmap-mark, .hmap-pin')) {
+    const s = el.hmSpan, cut = !el.classList.contains('is-picked') && (!s || !sw || s[0] + dx < 0 || s[2] + dx > sw || s[1] + dy < 0 || s[3] + dy > sh);
+    el.style.visibility = cut ? 'hidden' : '';
+  }
 }
 
 /* The offset nearest `d` (whole px, inside the chart's edges) that leaves no span straddling the sheet's edge and keeps the picked span in

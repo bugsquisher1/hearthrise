@@ -86,6 +86,7 @@ export const TALENTS = {
   reset_town: 'Redefinir na cidade',
   spent_label: 'Gastos',
   not_on_bar: 'Fora da barra de ações',
+  fx_full: 'No Nível {level}: {fx}',
   total_head: 'Efeitos dos talentos (Nível {level})',
   total_taken: 'Dano recebido',
   total_pct: '{value}%',

@@ -93,13 +93,15 @@ export const HUNTS_TEXT = Object.freeze({
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
   far_hide: { one: 'Hide {count} ground from Level {level}', other: 'Hide {count} grounds from Level {level}' },
+  /* ...and the outgrown, behind their own line (?ui=iron, hunt-fold.js pastWords) */
+  past_more: { one: '{count} Outgrown Ground', other: '{count} Outgrown Grounds' },
+  past_hide: { one: 'Hide {count} Outgrown Ground', other: 'Hide {count} Outgrown Grounds' },
 
   /* Where the hero stands, and who may come. */
+  /* the three the map's legend says too (hunt-list.js fitWords): far above keeps its own tone, and every ground under the hero is Outgrown, a
+     ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5) too, which the server refuses */
   fit_above: 'Above Level',
-  fit_far: 'Far Above Level',
-  fit_below: 'Below Level',
   fit_in: 'In Range',
-  /* a ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the server refuses it */
   fit_outgrown: 'Outgrown',
   heroes_up_to: 'Heroes: 1–{max}',
   heroes_one: 'Heroes: 1',
@@ -111,6 +113,13 @@ export const HUNTS_TEXT = Object.freeze({
   head_lives: 'Enemies',
   head_drops: 'Drops',
   head_mats: 'Loot',
+  /* THE PAGE IN TABS (?ui=iron, hunt-detail.js ironPageHtml): the tabs, and the Loot tab's two heads (no head repeats its tab) */
+  tab_overview: 'Overview',
+  tab_creatures: 'Creatures',
+  tab_loot: 'Loot',
+  tab_prepare: 'Preparation',
+  head_gear: 'Equipment',
+  head_materials: 'Materials',
   /* the loot rows past the first few (hunt-detail.js LOOT_SHOWN): {count} more, the press that lists them */
   loot_more: { one: '+{count} more', other: '+{count} more' },
   head_rares: 'Rare Drops',
@@ -118,10 +127,10 @@ export const HUNTS_TEXT = Object.freeze({
   head_go_as: 'Loadout',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Set as Next Hunt',
-  /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
-  plan_when: 'Queued for Next Hunt',
-  plan_goes: 'Next Hunt',
-  plan_set: 'Undo next hunt',
+  /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
+  plan_is: '✓ Next Hunt',
+  plan_tip: 'Carry on goes here next. Nothing starts now.',
+  plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',
@@ -228,7 +237,7 @@ export const HUNTS_TEXT = Object.freeze({
   est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
   est_each: ' per hero',
   /* the recommendation with both its numbers, over the list */
-  advice: 'Recommended: {ground} · Est. {xp} XP/h, {gold} gp/h{each}',
+  advice: 'Recommended: {ground} ({xp} XP/h, {gold} gp/h{each})',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
@@ -262,6 +271,15 @@ export const HUNTS_TEXT = Object.freeze({
   map_label: 'Hunting Grounds Map',
   region_greenhaven: 'Greenhaven',
   region_barrow_march: 'The Barrow March',
+  /* the chart's own names (src/data/hunt-chart.js marks): places of the world, so title case like the grounds */
+  map_bellstone_ridge: 'Bellstone Ridge',
+  map_copper_hill: 'Copper Hill',
+  map_meadowbrook: 'The Meadowbrook',
+  map_to_barrow_march: 'To the Barrow March',
+  map_south_road: 'South Road',
+  map_hasks_river: 'Hask\'s River',
+  map_from_havora: 'From Havora',
+  map_pine_slope: 'The Pine Slope',
   f_head_entry: 'Entry Requirements',
   f_head_death: 'Death Penalty',
   f_head_hunting: 'Hunting',
@@ -275,6 +293,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_blessing: 'Blessing',
   f_blessings: 'Blessings',
   f_blessing_on: 'Active',
+  f_next_blessing: 'Next Blessing',
   f_none: 'None',
   f_xp_loss: 'Experience Loss',
   f_xp: '{xp} XP',

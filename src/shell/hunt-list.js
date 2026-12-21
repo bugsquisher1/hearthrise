@@ -416,10 +416,12 @@ export function bestLine(bests, hunt, past = false, est = null) {
  */
 export function fitWords(r, level) {
   if (!Number.isInteger(level)) return null;
-  /* A GROUND THIS HERO HAS OUTGROWN (its endsAt: the server refuses it, 2027-05-28-cellar-outgrown.sql) */
-  if (Number.isInteger(r.endsAt) && level >= r.endsAt) return { words: t('hunts.fit_outgrown'), tone: 'below' };
-  if (rangeWords(r, level)) return r.band[0] - level < FAR_UNDER_LEVELS ? { words: t('hunts.fit_above'), tone: 'above' } : { words: t('hunts.fit_far'), tone: 'far' };
-  return level > r.band[1] ? { words: t('hunts.fit_below'), tone: 'below' } : { words: t('hunts.fit_in'), tone: 'in' };
+  /* THREE WORDS, the map's legend's own (critic audit 2026-12-21 P2-3: the legend said three states and the list five): In Range, Above Level
+     (far above keeps its own tone, the warning colour's), Outgrown for every ground under the hero. A ground whose hunt ends at a Level this hero
+     has reached (its endsAt: the server refuses it, 2027-05-28-cellar-outgrown.sql) is `closed` too: Enter says so beside it (outgrownWords) */
+  if (Number.isInteger(r.endsAt) && level >= r.endsAt) return { words: t('hunts.fit_outgrown'), tone: 'below', closed: true };
+  if (rangeWords(r, level)) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ? 'above' : 'far' };
+  return level > r.band[1] ? { words: t('hunts.fit_outgrown'), tone: 'below' } : { words: t('hunts.fit_in'), tone: 'in' };
 }
 
 /** Who may come: "Players: 1 to 4" on every ground, or "Players: 1". No ground is solo or party (Tyler 2026-11-08, 2026-12-12). */

@@ -37,6 +37,7 @@
     const sit = def && def.situations ? '<span class="g"><b>' + def.title + ':</b>' + def.situations.map(([id, l]) => '<button data-sit="' + id + '" class="' + (front.s.sit === id ? 'on' : '') + '">' + l + '</button>').join('') + '</span>' : '';
     $('#dev').innerHTML = '<span class="g"><b>Hero</b><button data-stage="early" class="' + (G.stage === 'early' ? 'on' : '') + '">New (Level 6)</button><button data-stage="advanced" class="' + (G.stage === 'advanced' ? 'on' : '') + '">Veteran (Level 60)</button></span>'
       + '<span class="g"><b>Where</b><button data-scene="town" class="' + (G.scene === 'town' ? 'on' : '') + '">Town</button><button data-scene="hunt" class="' + (G.scene === 'hunt' ? 'on' : '') + '">On a hunt</button></span>'
+      + '<span class="g"><b>Art</b>' + [['0', 'Current'], ['a', 'A Forged Steel'], ['b', 'B Hearth and Ember'], ['c', 'C Hearthstone']].map((x) => '<button data-dir="' + x[0] + '" class="' + ((G.dir || '0') === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</span>'
       + '<span class="g"><b>Screen</b><button data-size="1920" class="' + (G.size === '1920' ? 'on' : '') + '">1920 \u00d7 1080</button><button data-size="1366" class="' + (G.size === '1366' ? 'on' : '') + '">1366 \u00d7 768</button></span>'
       + (G.scene === 'hunt' && P.H ? '<span class="g"><b>Hunt</b><button data-low="0" class="' + (P.H.low ? '' : 'on') + '">Normal</button><button data-low="1" class="' + (P.H.low ? 'on' : '') + '">Low Supplies</button></span>' : '') + sit + '<span class="sp"></span><span>Prototype. Press the menu icons, drag windows by their title, press ? for help text.</span>';
   }
@@ -45,6 +46,7 @@
     if (b.dataset.stage) { G.stage = b.dataset.stage; G.wins.forEach((w) => { w.s = init(P.screens[w.id]); }); }
     if (b.dataset.scene) G.scene = b.dataset.scene;
     if (b.dataset.size) G.size = b.dataset.size;
+    if (b.dataset.dir) { G.dir = b.dataset.dir; P.dirLink(); }
     if (b.dataset.low) P.H.low = b.dataset.low === '1';
     if (b.dataset.sit) { const w = G.wins.slice().sort((a, b2) => b2.z - a.z)[0]; w.s = init(P.screens[w.id], b.dataset.sit); }
     save(); P.all();
@@ -109,7 +111,7 @@
       + (tabs ? '<nav class="r-tabs">' + tabs.map(([id, l, n]) => '<span data-tab="' + id + '" class="' + (w.s.tab === id ? 'on' : '') + '">' + l + (n ? ' <i class="cnt">' + n + '</i>' : '') + '</span>').join('') + '</nav>' : '')
       + '<span class="sp"></span>' + (def.before ? '<button class="hb" data-before="1" title="Show this screen as it was before this pass">Before</button>' : '') + (def.help ? '<button class="hb" data-help="1">?</button>' : '') + '<button class="hb" data-x="1" title="Close (Esc)">\u00d7</button>';
     const keep = w.shadow.querySelector('.scroll'); const sc = keep ? keep.scrollTop : 0;
-    w.shadow.innerHTML = '<link rel="stylesheet" href="../materials.css"><link rel="stylesheet" href="../shell.css"><style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}img{image-rendering:pixelated}[data-act]{cursor:pointer}'
+    w.shadow.innerHTML = '<link rel="stylesheet" href="../materials.css"><link rel="stylesheet" href="../shell.css">' + (G.dir && G.dir !== '0' ? '<link rel="stylesheet" href="../dir-' + G.dir + '.css">' : '') + '<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}img{image-rendering:pixelated}[data-act]{cursor:pointer}'
       + '.pad{padding:calc(4*var(--ap)) calc(6*var(--ap)) calc(6*var(--ap))}.hl{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) 0}.hl .t-headline{flex:1}.warn{color:var(--torch0);font-weight:700}.good{color:var(--leaf5);font-weight:700}.kv{display:grid;grid-template-columns:1fr auto;gap:calc(1.5*var(--ap)) calc(6*var(--ap));align-items:baseline}.kv .v{text-align:right}'
       + (def.css || '') + '</style>' + def.render(c) + (w.help ? '<div class="pw-help"><h3>Help</h3>' + def.help + '</div>' : '');
     const k2 = w.shadow.querySelector('.scroll'); if (k2) k2.scrollTop = sc;
@@ -170,6 +172,7 @@
     });
     window.addEventListener('resize', fit);
   }
+  P.dirLink = () => { let l = document.getElementById('dirlink'); if (!l) { l = document.createElement('link'); l.id = 'dirlink'; l.rel = 'stylesheet'; document.head.appendChild(l); } if (G.dir && G.dir !== '0') l.href = '../dir-' + G.dir + '.css'; else l.removeAttribute('href'); };
   P.boot = () => {
     G.view = G.view || 'maela';
     stage().innerHTML = '<div id="hudlayer"></div><div id="winlayer"></div>';

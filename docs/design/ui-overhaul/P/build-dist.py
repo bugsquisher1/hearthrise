@@ -10,10 +10,10 @@ if out.exists(): shutil.rmtree(out)
 src = {}
 for f in ['index.html', 'p-shell.css', 'p-hunt.css', 'p-data.js', 'p-shell.js'] + ['screens/' + p.name for p in sorted((here / 'screens').glob('*.js'))]:
     t = (here / f).read_text()
-    t = t.replace('../../../../assets/icons-bundle/pixel/', 'icons/').replace('../materials.css', 'materials.css').replace('../shell.css', 'shell.css').replace('../img/', 'img/').replace('../before/', 'before/')
+    t = t.replace('../../../../assets/icons-bundle/pixel/', 'icons/').replace('../materials.css', 'materials.css').replace('../shell.css', 'shell.css').replace('../dir-', 'dir-').replace('../img/', 'img/').replace('../before/', 'before/')
     if f.startswith('screens/'): t = t.replace('url(img/', 'url(img/')
     src[f] = t; (out / f).write_text(t)
-for f in ['materials.css', 'shell.css', 'ds-fonts.css']:
+for f in ['materials.css', 'shell.css', 'ds-fonts.css', 'dir-a.css', 'dir-b.css', 'dir-c.css']:
     t = (root / f).read_text().replace('../../../assets/fonts/', 'fonts/'); src[f] = t; (out / f).write_text(t)
 blob = '\n'.join(src.values()); toks = set(re.findall(r'[A-Za-z0-9_\-\.]+', blob))
 pref = [t for t in toks if t.endswith('-') and len(t) >= 4] + ['sh-f-', 'm-']

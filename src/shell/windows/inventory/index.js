@@ -29,6 +29,7 @@ import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { carryHtml } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
@@ -36,20 +37,23 @@ import { advancedHtml, patchAdvanced } from './advanced.js';
 import { actInventory, commitSeen, INVENTORY_EVENTS } from './actions.js';
 import { t } from '../../../render/player-text.js';
 import { moreHtml } from '../../more.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { standHtml, patchStand } from './stand.js';
 
 /** The skeleton (built once per opening). */
 export function renderInventory(ctx) {
   const g = ctx.glyphs;
   if (ctx.character) commitSeen(ctx.character);
+  const iron = uiIron(ctx.doc);   // the new interface (?ui=iron): the hero stands between the sockets, the picked stack can be stored alone
   return '<div class="hw-inv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '">'
     + toolbarHtml(g)
-    + '<div class="hw-inv-cols">' + dollHtml(g)
+    + '<div class="hw-inv-cols">' + dollHtml(g, iron ? standHtml() : '')
     + '<div class="hw-inv-side"><div class="hw-inv-scroll"><div class="hw-inv-grid" data-hs-act="grid">' + gridHtml() + '</div></div>'
     /* under the bag, about the bag: the armor worn, what it is worth, Advanced view */
     + '<div class="hw-inv-under">' + moreHtml(weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + t('satchel.advanced_view') + '</label>', 'hw-inv-more') + '</div>'
     + pieceStripHtml()
     + '<p class="hw-why hw-over"></p>'
-    + slotLineHtml() + toolsHtml(g) + advancedHtml() + '</div></div>'
+    + slotLineHtml() + toolsHtml(g, iron) + advancedHtml() + '</div></div>'
     /* THE FOOT (UI audit 2026-11-18 UI-5: three rows of bag under a stack of lines): the bag's spaces, the gold and Dispatch loot on one line
        under both columns, why Dispatch is off under it, so the grid takes the window's height */
     + '<div class="hw-inv-foot"><span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
@@ -193,6 +197,7 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchTools(root, st, ctx);
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
+  if (root.querySelector('.hw-stand')) patchIron(root, st, ctx);
   fitNow(root);
   if (root.classList.contains('is-carry')) { backToLine(root, st); return; }
   keepPickClear(root, st);
@@ -200,6 +205,19 @@ renderInventory.patch = function patchInventory(body, ctx) {
   backToLine(root, st);
   if (!st.sc.menu) closeFloatMenu(ctx.doc, st.sc.menuOwner || null);   // its own menu only: a world or chat menu stays open
 };
+
+/* THE NEW INTERFACE'S PARTS (?ui=iron only; their markup exists only then): the stand's hero, and Deposit for the picked stack alone
+   (the prototype's one-press store, owner 2026-12-21: Storage stands beside the bag, so the bag's own grid no longer repeats inside it).
+   Deposit shows in town only, for a stack that is in the bag and not locked; the server's own rules still judge the press. */
+function patchIron(root, st, ctx) {
+  patchStand(root, st.cs, ctx.doc);
+  const b = root.querySelector('[data-hs-act="deposit-one"]');
+  if (!b) return;
+  const h = huntOf(st.cs), id = st.sc.cursor;
+  const on = !!(id && st.qty.has(id) && !(h && !h.ended) && !(st.rules && st.rules.locked.has(id)) && st.sc.tab === 'bag');
+  prop(b, 'hidden', !on);
+  prop(b, 'disabled', !!st.sc.pending);
+}
 
 /* CARRY OVER SHUT: the slot line is back where the press was, and the press has the hand again (keys and readers go on from there). */
 function backToLine(root, st) {

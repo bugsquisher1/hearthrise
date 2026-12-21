@@ -82,8 +82,9 @@ export function gridHtml() {
 }
 
 /** Under both columns: the picked stack's line, the bulk tools and their confirmation. */
-export function toolsHtml(g) {
+export function toolsHtml(g, iron) {
   return '<div class="hw-pick"><span class="hw-pick-ico"></span><span class="hw-pick-name"><b></b><small></small></span>'
+    + (iron ? '<button type="button" class="hh-tool hw-store-one" data-hs-act="deposit-one" hidden>' + t('controls.deposit') + '</button>' : '')
     + '<button type="button" class="hw-primary" data-hs-act="primary"></button>'
     + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="' + t('satchel.more_for_this_item') + '">' + glyphSvg(g, 'uiPlus') + '</button>'
     /* why its press is off stands IN the picked line, so it pins with it on a phone (QA pass 16, 844x390: Equip greyed mid-hunt, its reason under the fold) */

@@ -6,7 +6,11 @@
      lane/playtest-loop (Dec 20): a job row reads the trade's own Level ("Cooking 6"), "Needs Cooking 11" while short; the party line over the
      list says a job stops the hunt; How long 1 h / 3 h / All day shows when the day holds more than an hour of the job; a hero who holds the
      material is named with Move to Storage.
-     Numbers: batch time = the kind's own work (tradeCatalogue ownUh) over speedPm at the trade Level, fee = jobFee, XP = worked seconds. -->
+     Numbers: batch time = the kind's own work (tradeCatalogue ownUh) over speedPm at the trade Level, fee = jobFee, XP = worked seconds.
+     Tyler (Dec 21): the fee line says plainly that the gold is taken at the start and the unused part comes back on Stop; and a switch
+     "Train {skill} when the job completes" (server: 1471-job-then-train.sql, player_state.job_then_train via hr_job_then_set, the job_then
+     section). It is the hero's, kept until turned off, and a station whose job will hand over to training says so. Training has no longest
+     session: the yard runs until Stop or the gold runs out, the house dummy until Stop. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased}
@@ -131,6 +135,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .held{display:flex;align-items:center;gap:calc(4*var(--ap))}
 .held b{color:var(--ink)}
 .m-btn.sm{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));font-size:var(--t-label)}
+/* the fee's terms, under the quote: one plain sentence, bronze rule at its left like a margin note on the recipe */
+.terms{margin-top:calc(1*var(--ap));padding-left:calc(3*var(--ap));box-shadow:inset var(--ap) 0 0 var(--br1)}
+/* THEN TRAIN (Tyler, Dec 21): the one toggle (.r-seg Off / On), then the skill it trains, then what that costs */
+.then{display:flex;align-items:center;gap:calc(4*var(--ap));margin-top:calc(2*var(--ap));flex-wrap:wrap}
+.who .wcol{display:flex;flex-direction:column;min-width:0}
+.then .t-row b{color:var(--ink)}
+.then .r-seg{min-width:calc(46*var(--ap))}
+.then .m-input{padding:calc(1*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap));font:700 var(--t-label)/1.2 var(--lab)}
+.then .t-meta{flex-basis:100%;margin-top:calc(-1*var(--ap))}
+.st .next{color:var(--stone4)}
+@media (min-width:2400px){.then{margin-top:calc(2*var(--ap))}}
 </style>
 <script>window.SHELL = { place: {} };</script>
 <script src="shell.js" data-active="work" data-place="Havora" data-sub="By the hearth" data-plate="rail"></script></head>
@@ -179,6 +194,8 @@ const D = {
       amount: 12, all: 15, unit: 'Amount in batches',
       quote: ['Makes <b>1,752 Turnip Juice</b> (12 h of hunting). Takes <b>50 m</b> and costs <b>1,356 gp</b>.',
               '<span class="t-meta">+2,980 Cooking XP. Cooking reaches Level 8.</span>'],
+      terms: 'The 1,356 gp is taken when the job starts. Stop it early and you get back the part not worked.',
+      then: { on: false, skill: 'Magic', locked: 'Training opens at Level 10. Until then Maela waits in Havora when the job is done.' },
       worth: ['What 12 batches are worth', ['Hunting it covers', 'about 12 h'], ['The same from the bar as Thin Turnip Juice', '10,512 gp'], ['Cooking XP', '2,980']],
       who: 'Maela does it. She stays in Havora until the juice is done.', whoImg: 'Maela' },
     storage: [['Turnips', '2,190'], ['Turnip Juice', '12'], ['Raw Shrimp', '438'], ['Copper Ore', '14'], ['Blank Runes', '40']],
@@ -195,7 +212,7 @@ const D = {
     primary: 'Collect',
     stations: [
       ['Aldric', 60, 'Smelt Rune Bars', '3 h 40 m left', 38],
-      ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left', 74],
+      ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left. Then trains Defense.', 74],
       ['Maela', 60, 'Brew Goldenroot Tea', '2 h 20 m left', 56],
       ['Tamsin', 60, 'Catch Swordfish', 'Done. 3,564 in Storage so far.', 100, 'done']],
     sections: [
@@ -217,6 +234,8 @@ const D = {
       amount: 80, all: 117, unit: 'Amount in batches',
       quote: ['Makes about <b>2,352 Cooked Swordfish</b> (65 h of hunting). Takes <b>4 h 55 m</b> and costs <b>13,440 gp</b>.',
               '<span class="t-meta">A try can miss at Cooking 55. +17,700 Cooking XP.</span>'],
+      terms: 'The 13,440 gp is taken when the job starts. Stop it early and you get back the part not worked.',
+      then: { on: true, skill: 'Ranged', note: 'Tamsin trains on your house dummy until you stop her. It costs nothing an hour.' },
       worth: ['What 80 batches are worth', ['Hunting it covers', 'about 65 h'], ['The same from the bar as Salted Swordfish', '47,040 gp'], ['Cooking XP', '17,700']],
       who: 'Tamsin can start this once her catch is collected.', whoImg: 'Tamsin', startOff: true },
     storage: [['Swordfish', '4,212'], ['Cooked Swordfish', '9,406'], ['Goldenroot', '1,380'], ['Lobster', '860'], ['Maple Planks', '6']],
@@ -251,6 +270,8 @@ Object.assign(D.short, {
     makes: [['mithril_arrows', 'about 26,800', 'Mithril Arrows', 'You have 3,900']],
     amount: 20, all: 6, unit: 'Amount in batches',
     quote: ['Makes about <b>26,800 Mithril Arrows</b> (18 h of hunting). Takes <b>47 m</b> and costs <b>5,740 gp</b>.'],
+    terms: 'The 5,740 gp is taken when the job starts. Stop it early and you get back the part not worked.',
+    /* the shortfall box takes the who row's place in this state, and the Train switch with it (it sits in the who row) */
     warn: ['<b>Needs 20 Maple Planks, have 6.</b> Start 6 batches now, or make the planks first.',
       ['held', 'Brannoc holds 8'],
       ['Saw Maple Planks', 'Woodcrafting 31. 14 planks take about 25 m. Brannoc is free in 1 h 05 m.'],
@@ -262,7 +283,7 @@ Object.assign(D.short, {
 });
 D.short.stations = [
   ['Aldric', 60, 'Smelt Rune Bars', '3 h 40 m left', 38],
-  ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left', 74],
+  ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left. Then trains Defense.', 74],
   ['Maela', 60, 'Brew Goldenroot Tea', '2 h 20 m left', 56],
   ['Tamsin', 60, null, 'Free', 0]];
 D.advanced.spans = true;
@@ -289,6 +310,9 @@ if (S !== 'trades') {
     + rows.map(([ic, nm, sub, lvr, cl]) => '<div class="row ' + (cl || '') + '"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-meta">' + sub + '</span></span><span class="t-meta lvr">' + lvr + '</span></div>').join('')).join('')
     + '<p class="t-meta more">' + d.more + '</p>';
   const r = d.recipe;
+  const thenHtml = (r) => (r.then ? '<div class="then"><span class="r-seg' + (r.then.locked ? ' off' : '') + '"><span' + (r.then.on ? '' : ' class="on"') + '>Off</span><span' + (r.then.on ? ' class="on"' : '') + '>On</span></span>'
+      + '<span class="t-row">Train</span><span class="m-input">' + r.then.skill + ' &#9662;</span><span class="t-row">when the job completes</span>'
+      + '<span class="t-meta">' + (r.then.locked || (r.then.on ? r.then.note : 'Off. ' + r.whoImg + ' waits in Havora when the job is done.')) + '</span></div>' : '');
   const it = (a) => '<div class="it"><div class="m-socket' + (a[4] ? '' : '') + '"><img src="' + IT(a[0]) + '"></div><div class="k"><span class="t-num-big">' + a[1] + '</span><span class="t-row">' + a[2] + '</span><span class="t-meta"' + (a[4] ? ' style="color:var(--ink-red);font-weight:700"' : '') + '>' + a[3] + '</span></div></div>';
   const recipe = '<div class="recipe m-parchment" data-fit="recipe"><i class="m-clip tl"></i><i class="m-clip tr"></i>'
     + '<div class="top"><img src="' + EMB[r.trade] + '"><span class="t-section">' + NAME[r.trade] + ' ' + d.levels[r.trade] + '</span><span class="t-meta">' + r.meta + '</span></div>'
@@ -298,9 +322,11 @@ if (S !== 'trades') {
     + '<div class="amount"><span class="t-label">' + r.unit + '</span><div class="step"><button class="m-btn">&minus;</button><span class="m-input">' + r.amount + '</span><button class="m-btn">+</button></div><span class="m-link t-row">All ' + r.all + '</span>'
     + (d.spans ? '<span class="t-label" style="margin-left:auto">How long</span><span class="r-seg"><span>1 h</span><span>3 h</span><span>All day</span></span>' : '') + '</div>'
     + '<div class="quote">' + r.quote.map((q) => '<p class="t-row">' + q + '</p>').join('') + '</div>'
+    + (r.terms ? '<p class="t-meta terms">' + r.terms + '</p>' : '')
+
     + (r.warn ? '<div class="warnbox"><p class="t-row">' + r.warn[0] + '</p><div class="chain">' + r.warn.slice(1).map(([a, b]) => a === 'held' ? '<p class="t-row held"><b>' + b + '</b><button class="m-btn sm">Move to Storage</button></p>' : '<p class="t-row"><span class="m-link">' + a + '</span> <span class="t-meta">' + b + '</span></p>').join('') + '</div></div>' : '')
     + (r.worth ? '<div class="worth"><span class="t-section">' + r.worth[0] + '</span><div class="kv">' + r.worth.slice(1).map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div></div>' : '')
-    + (r.warn ? '' : '<div class="who"><img data-k="1" data-px="2" src="' + HERO[r.whoImg] + '"><p class="t-row">' + r.who + '</p>' + (r.startOff ? '<span style="margin-left:auto" class="t-meta">Start is off until then</span>' : '') + '</div>') + '</div>';
+    + (r.warn ? '' : '<div class="who"><img data-k="1" data-px="2" src="' + HERO[r.whoImg] + '"><div class="wcol"><p class="t-row">' + r.who + (r.startOff ? ' <span class="t-meta">Start is off until then.</span>' : '') + '</p>' + thenHtml(r) + '</div></div>') + '</div>';
   const side = '<div class="side" data-fit="side">'
     + '<div class="panel m-iron-well"><span class="t-section">In Storage</span><div class="kv">' + d.storage.map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div><p class="t-meta" style="margin-top:calc(2*var(--ap))">The goods go to Storage, shared by every hero.</p><div class="m-rule" style="margin:calc(3*var(--ap)) 0"></div><p class="t-row">' + d.last + '</p></div>'
     + '<div class="panel m-iron-well"><span class="t-section">Job time left today</span>'

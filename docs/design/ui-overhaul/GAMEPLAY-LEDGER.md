@@ -40,6 +40,8 @@ Status words:
 | M27 | Map view of grounds with road labels | H-map | Presentation only | The ground set, bands and regions are real. |
 | M28 | Gold shown in the top bar | all H | Presentation only | The account purse. |
 | M-items-1 | "Give to <hero>" in the item menu moves a stack from one of your heroes' bags to another's in one press | R-inventory (menu) | Approved (Tyler OK'd the middle-game plan, Dec 21). Its thread builds the verb | No live verb. Live moves items between heroes only through Storage (deposit, then withdraw) or gives a Rare to a friend who was in the hunt (inventory/piece-give.js). The middle-game plan adds one server verb. Questions: town only, both heroes idle, whole stacks, locked stacks. A cross-hero item move is an inventory write, so it joins the pre-EA Security list. INFLIGHT-items.md |
+| M-work-1 | "Train {skill} when the job completes": an Off/On switch and a skill in the Work recipe's who row; a station whose job hands over says "Then trains Defense." Training has no longest session (the yard runs until Stop or the gold runs out, the house dummy until Stop) | R-work (early, advanced) | Approved (Tyler, Dec 21: "a toggle in the work menu that says 'Train X skill when job completes'. And I don't want there to be a limit on how long a person can train"; "add it to the new UI") | Server built and STAGED on claude/project-thread-13w51h: 1470 (max_hours null), 1471-job-then-train.sql (player_state.job_then_train, hr_job_then_set, section job_then, the server opens the session when a job ends by itself, done or the day's work used; a Stop trains nothing). House dummy when owned and free, else the yard at its hourly price. Below Level 10 or in a party the hero waits, as training rules say. Not in today's Work window. |
+| M-work-2 | The job's fee terms said under the quote: "The {fee} gp is taken when the job starts. Stop it early and you get back the part not worked." | R-work (all Jobs states) | Approved (Tyler, Dec 21: "make it clear that it will cost gold and they will be refunded if stopped early") | Presentation of the live rule (hr_trade_job_close refunds the fee of every set never attempted, trade_fee_refund). Jobs keep their length up front. |
 
 ## 2. Placeholder content and invented numbers
 
@@ -135,7 +137,7 @@ Status words:
 
 ## Counts
 
-- Invented mechanics: 28 rows. 17 need Tyler's gameplay approval (M1 to M10, M13 to M19), 11 are presentation.
+- Invented mechanics: 28 rows. 17 need Tyler's gameplay approval (M1 to M10, M13 to M19), 11 are presentation. Approved since: M-items-1, M-work-1, M-work-2.
 - Placeholder content: 35 rows. 30 to replace, 5 kept as real.
 - Renamed terms: 20 rows. 2 need approval (R1, R2), 16 presentation, 2 kept.
 - Quality of life: 22 rows. 3 need approval (Q15, Q17, Q19, all repeats of M rows), 19 presentation.

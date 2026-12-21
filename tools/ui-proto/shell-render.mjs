@@ -13,7 +13,7 @@ const JOBS = [
   ...Q('R-inventory.html', ['early', 'advanced', 'full', 'hunt', 'storage', 'lootplan', 'search', 'upgrades', 'slot', 'ammo', 'cache', 'menu']),
   ...Q('R-character.html', ['early', 'advanced', 'traits', 'deaths']),
   ...Q('R-heroes.html', ['early', 'advanced', 'unopened']),
-  ...Q('R-work.html', ['early', 'advanced', 'short', 'trades']),
+  ...Q('R-work.html', ['early', 'advanced', 'short', 'trades', 'hover']),
   ...Q('R-market.html', ['browse', 'sell', 'mine', 'wanted']),
   ...Q('R-bestiary.html', ['early', 'unslain', 'advanced', 'formulas']),
   ...['party-early', 'party-advanced', 'party-supply', 'return-early', 'return-advanced', 'return-proposal', 'return-quiet',

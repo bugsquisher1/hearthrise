@@ -157,6 +157,8 @@ const LOOK_ROWS = [row({
   type: 'toggle',
   default: STACK_WINDOWS.defaultOn,
   bind: Object.freeze({ store: 'switch', field: STACK_WINDOWS.field, sw: STACK_WINDOWS }),
+  /* a phone shows one sheet at a time whatever the switch says, so it is not offered there (critic audit 2026-12-21) */
+  visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),
 })];
 
 /* ── Effects (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"; src/data/fx-alpha.js): one slider per

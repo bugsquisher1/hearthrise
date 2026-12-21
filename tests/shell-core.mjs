@@ -483,6 +483,23 @@ async function runTests(mods) {
     many.wm.open('character'); many.wm.open('skills-trade');
     eq(many.wm.openIds(), ['character', 'skills-trade'], 'the switch Keep several windows open leaves the dock its own rules');
   });
+  t('W31b one window at a time keeps the way back (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings): Esc, the X and the key again bring back what a window replaced, pairs whole', () => {
+    const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character'); wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts did not take Character\'s place');
+    ok(wm.handleKey(key('Escape')), 'Esc on Hunts did nothing');
+    eq(wm.openIds(), ['character'], 'Esc on Hunts did not bring Character back');
+    ok(wm.handleKey(key('Escape')), 'Esc on Character did nothing');
+    eq(wm.openIds(), [], 'Esc on Character brought something back or opened a menu');
+    wm.open('inventory'); wm.open('character'); wm.open('wiki'); wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts did not take the Book\'s place');
+    wm.dismiss('hunts');
+    eq(wm.openIds(), ['wiki'], 'the X on Hunts did not bring the Book back');
+    wm.toggle('wiki');
+    eq(wm.openIds(), ['inventory', 'character'], 'shutting the Book did not bring back the bag and Character together');
+    wm.open('hunts'); wm.clearWay();
+    eq(wm.openIds(), [], 'the way into a hunt brought a replaced window back over the fight');
+  });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
     wm.open('shop');
@@ -2316,6 +2333,8 @@ const MUTANTS = [
   { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },
   { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
   { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
+  { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
+  { test: 'W31b', file: WM_FILE, from: '      if (gone.length && !returning) tookPlace.set(id, gone);', to: '      if (gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },
   { test: 'W19', file: WM_FILE, from: '    try { close(id); openWindow(to); }', to: '    try { close(id); }' },

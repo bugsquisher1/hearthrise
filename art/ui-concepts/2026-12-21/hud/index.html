@@ -99,7 +99,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 #resv .g{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center}
 #resv .g span{font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#resv .g b{font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf;text-align:right;white-space:nowrap}
 #resv .g .hk-bar{height:10px}
-#stats .foot{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+#stats .foot{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 #stats.min .full{display:none}
 
 /* ── loot, combat and chat, lower left: no frame ── */
@@ -314,7 +314,7 @@ function bar(){$('crest').style.display=barMode==='crest'?'block':'none';$('rail
 /* ══ session tally and reserves ══ */
 let statsMin=false;
 function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin?'min':'';const low=state==='low',pad=HK.A.FC*S+6;
- const w=HK.window({title:'Hunt Statistics',w:394,h:statsMin?pad*2+56:pad*2+232,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.onclick=()=>{statsMin=!statsMin;stats()};const b=w.body;
+ const w=HK.window({title:'Hunt Statistics',w:416,h:statsMin?pad*2+56:pad*2+236,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.onclick=()=>{statsMin=!statsMin;stats()};const b=w.body;
  const t=el('div');t.id='tally';t.innerHTML=`<div class="two"><div><div class="lbl">Experience / Hour</div><div class="big num">110,800</div></div><div><div class="lbl">Net Profit / Hour</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>
   <div class="three full"><div><span class="lbl">Loot Value</span><b class="num gold" id="s-lv"></b></div><div><span class="lbl">Supply Cost</span><b class="num" id="s-su"></b></div><div><span class="lbl">Slain</span><b class="num" id="s-sl"></b></div></div>`;b.appendChild(t);
  const r=el('div','full');r.id='resv';r.appendChild(HK.sec('Reserves'));const g=el('div','g');

@@ -202,10 +202,6 @@ export const LEVER_MOVES = Object.freeze({
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],
   'econ.faction-stock': [['+sink.other', 'a paid hall or mount piece is gold out, once a company, priced at its top Level (src/data/factions.js stockPrice)']],
   'econ.clans': [['~gold.day', 'clan fees and gifts move gold between accounts, and no formula in the register writes it']],
-  /* GROUND CACHES (src/data/ground-caches.js CACHE, 1438-ground-caches.sql; lane/hunt-drops-3): opened in town, so no formula in the register writes them */
-  'cache.price': [['~gold.day', 'the coin offer (coinHoursPm) and the shop\'s price for a sealed cache (saleHoursPm) are gold in, the fee (feeHoursPm) gold out (hr_cache_pick, hr_cache_open)'],
-    ['+sink.other', 'opening a cache burns feeHoursPm / 1000 hours of the ground\'s wage, a price held only in SQL (hr_cache_open)'],
-    ['~drop.items', 'a ground drops its sealed cache once every everyHours hunted hours a hero (fewer as it rises), and an opening offers `parts` parts or `kits` Temper kits']],
   'econ.offline-cap': [['+stamina', 'the cap on the hours a hunt runs unwatched, and no formula in the register writes it']],
   /* GEAR IN STEPS (src/data/gear-steps.js, lane/g-gear-steps): no formula in the register writes the step model yet */
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],
@@ -235,6 +231,9 @@ export const LEVER_MOVES = Object.freeze({
   'imbue.rules': [['+gear.special', 'an imbuement is 2 steps on its cell in the consumable slice (power-ledger.js), once the fight reads its condition'], ['+sink.other', 'the apply fee and the parts are burned']],
   'carry.price': [['+sink.other', 'parts and a fee in hours of wage a Trait step, burned (carry-over.js carryQuote)']],
   'reroll.price': [['+sink.other', 'a fee in hours of wage by the Trait\'s rank, growing with each reroll of the piece, burned (group-sinks.js rerollFee)']],
+  /* (lane/hunt-drops-3) the ground caches: one about every everyHours a hero, opened in town for a fee, one of its offers kept */
+  'cache.price': [['+sink.other', 'opening a cache burns feeHoursPm of the ground\'s wage (ground-caches.js CACHE, priced by the server from 1437)'],
+    ['~gold.day', 'the coin offer (coinHoursPm) and the sealed sale (saleHoursPm) pay hours of wage, as often as the pace (everyHours) lands one']],
   'guide.price': [['+sink.other', 'a fee in hours of wage a share, growing with each share, burned (group-sinks.js guideFee)']],
   'loot.pity': [['~drop.base', 'pity keeps the long-run Rare rate the stated one and narrows the spread between heroes (personal-loot.js)']],
   'gear.ground-tier': [['+gear.tier', 'a scale ground drops one base item Level (danger.js DANGER_GROUNDS gearLevel); a tier up is the next ground\'s base']],

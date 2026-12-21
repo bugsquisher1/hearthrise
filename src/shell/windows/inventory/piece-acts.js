@@ -24,7 +24,8 @@ export const PIECE_ACTS = new Set(['wear-piece', 'wear-piece-on', 'sell-piece', 
 export const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || null;
 
 /** Wear a free piece in `slot`: ONE hr_piece_wear, unless the server's sections already say it would be refused (gear-gate.js). The slot
-    carries the pending mark until the answer's envelope lands; the doll shows the piece only from it. */
+    carries the pending mark until the answer's envelope lands; the doll shows the piece only from it.
+    @returns {undefined} */
 function wearPieceIn(st, slot, id, send, say) {
   const sc = st.sc, p = freePiece(st, id);
   if (sc.pending || !p) return;
@@ -36,7 +37,8 @@ function wearPieceIn(st, slot, id, send, say) {
 }
 
 /** EQUIP ON THE HERO IT SUITS (doll.js pieceSuitWords): the same ONE hr_piece_wear, sent for that hero of the account, who must be in town as
-    for any wear; the server's refusal is said as its own. The viewed hero's row answers. */
+    for any wear; the server's refusal is said as its own. The viewed hero's row answers.
+    @returns {undefined} */
 function wearPieceOn(st, id, send, say) {
   const sc = st.sc, p = freePiece(st, id);
   const suit = p && st.account && typeof st.account.characters === 'function' ? pieceGoesOn(st.account.characters(), p, st.cs) : null;
@@ -49,7 +51,8 @@ function wearPieceOn(st, id, send, say) {
 }
 
 /** Sell a free piece to the store: the first press says the server's price, the second sends ONE hr_piece_sell at it (a Rare is never
-    sold unasked, Tyler 2026-10-14). The piece leaves the screen only with the answer's envelope. */
+    sold unasked, Tyler 2026-10-14). The piece leaves the screen only with the answer's envelope.
+    @returns {undefined} */
 function sellPieceAt(st, repaint, id, send) {
   const sc = st.sc, p = freePiece(st, id);
   if (sc.pending || !p || p.sell === null) return;
@@ -60,7 +63,8 @@ function sellPieceAt(st, repaint, id, send) {
 }
 
 /** Break a free piece down: the first press names the parts, the second sends ONE hr_piece_break. The piece leaves and the parts arrive only with
-    the answer's envelope. */
+    the answer's envelope.
+    @returns {undefined} */
 function breakPieceAt(st, repaint, id, send) {
   const sc = st.sc, p = freePiece(st, id), parts = p ? breakParts(p) : null;
   if (sc.pending || !parts) return;

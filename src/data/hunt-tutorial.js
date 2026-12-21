@@ -664,8 +664,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     t('coach.bless'),
     'services', { kind: 'any', of: [{ kind: 'blessed' }, READ] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'can_die' }, { kind: 'at_free' }, { kind: 'unblessed' }],
       hooks: TO_BLESS }),
-  /* THE WEIGHHOUSE AT LEVEL 5 (market release 1, 2026-12-20): the Thicket's floor, past the first hour (coach-rest.js FIRST_HOUR_BELOW), when
-     a hero's first Rares and stacks start to matter. Two sentences, what it is and why it beats the shop: a player's Wanted pays more. */
+  /* THE WEIGHHOUSE AT LEVEL 5 (market release 1, 2026-12-20): past the first hour (coach-rest.js FIRST_HOUR_BELOW), as the first Rares land */
   step('weighhouse', 'The Weighhouse is open',
     'Players buy and sell here. A Wanted from another player pays more than the shop.',
     'market', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'market_open', below: WANT_BELOW }] }),

@@ -2392,7 +2392,7 @@ const MUTANTS = [
     'const onScreen = drawnAt !== null && tt - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
   ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '    if (had && had.key === o.key) { had.scene.show(o); return had.scene; }\n', '', /^LV-18/],
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
-  ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
+  ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene-timing.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
   ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
   ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],

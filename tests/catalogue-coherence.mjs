@@ -1029,9 +1029,9 @@ async function mutate() {
   await planted('a job reads as open with no ground that opens its band', 'C11b', 'runewood_plank', [['src/data/catalogue-coherence.js', 'j.output && j.band <= deepest && !m.has', 'j.output && !m.has'], SHUT]);
   await planted('a band\'s job goods leave the staged list', 'C11a', 'cobalt_bar', [['src/data/catalogue-coherence.js', '    ...stagedJobGoods(),\n', ''], SHUT]);
   /* C18 — Junk's rule, each clause */
-  run('a Junk drop\'s words promise a smelter again', 'C18a gold_ore', () => { DESC_PLANT = { ...ITEM_DESC, gold_ore: 'Gleaming gold ore, smelted into bars for fine jewelry' }; return { restore: () => { DESC_PLANT = null; } }; });
-  run('Raw Wolf Meat says cook it, and nothing cooks it', 'C18a raw_wolf_meat', () => { DESC_PLANT = { ...ITEM_DESC, raw_wolf_meat: 'A tough cut of raw wolf meat. Cook it first' }; return { restore: () => { DESC_PLANT = null; } }; });
-  run('Tamsin pays Slime Gel again', 'C18b Tamsin\'s cellar_giant_rats pays slime_gel', () => { TALLY_PLANT = TALLY_TASKS.map((x, i) => (i ? x : { ...x, materials: [{ item: 'slime_gel', qty: 4 }] })); return { restore: () => { TALLY_PLANT = null; } }; });
+  run('a Junk drop\'s words promise a smelter again', 'C18a nibbs_ore', () => { DESC_PLANT = { ...ITEM_DESC, nibbs_ore: 'A lump of blue cobalt ore, smelted into bars for fine jewelry' }; return { restore: () => { DESC_PLANT = null; } }; });
+  run('a burnt meal says cook it, and nothing cooks it', 'C18a burnt_food', () => { DESC_PLANT = { ...ITEM_DESC, burnt_food: 'It\'s burned black. Cook it again over the fire' }; return { restore: () => { DESC_PLANT = null; } }; });
+  run('Tamsin pays Giant Rat Hide, which only sells', 'C18b Tamsin\'s cellar_giant_rats pays giant_rat_hide', () => { TALLY_PLANT = TALLY_TASKS.map((x, i) => (i ? x : { ...x, materials: [{ item: 'giant_rat_hide', qty: 4 }] })); return { restore: () => { TALLY_PLANT = null; } }; });
   run('the Bear Claw is Junk again (a Rare with no job)', 'C18c bear_claw', () => { TRASH_PLANT = [...VENDOR_TRASH, 'bear_claw']; return { restore: () => { TRASH_PLANT = null; } }; });
   run('a keepsake no table drops', 'C18c stale KEEPSAKES row bear_claw', () => { KEEP_PLANT = [...KEEPSAKES, 'bear_claw']; return { restore: () => { KEEP_PLANT = null; } }; });
   run('the Junk list is empty (the rule judges nothing)', 'C18 only 0', () => { TRASH_PLANT = []; return { restore: () => { TRASH_PLANT = null; } }; });

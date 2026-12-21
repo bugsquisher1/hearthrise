@@ -40,7 +40,6 @@ import { sourceQuery } from '../lib/version-stamp.mjs';
 import { sustainTotals, noteSustainEvent, readSustainWindow, sustainSummary } from './sustain-reads.mjs';
 /* the worn Traits as the server projects them (a named piece's own with the pieces'), shared with the browser twin */
 import { seatTraitsOf } from './worn-traits.mjs';
-import { playedRows } from './played-rows.mjs';
 
 /* the settle's cut: 10 s alone, 30 s for a party (the tracked HP is re-anchored on the engine's at every cut; a
    party pays for every cut: about +40% an hour at 10 s, measured) */
@@ -65,23 +64,6 @@ function secretOf(seed, seg) {
   let h = 2166136261 >>> 0;
   for (const c of 'bal:' + seed + ':' + seg) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   return String(-4611686018427387904n + BigInt(h));
-}
-
-/**
- * EVERY MONSTER ROW A WHAT-IF MUST REACH, id -> the distinct row objects (played-rows.mjs, which says why): the catalogue's and each
- * ground's own copy, in both module instances, as worker.mjs reads them.
- */
-export async function monsterRows(root) {
-  const u = (p) => pathToFileURL(join(root, p)).href;
-  const v = sourceQuery(root);
-  const { HUNT_GROUNDS } = await import(u('src/data/hunt-grounds.js'));
-  const out = new Map();
-  for (const q of new Set([v, ''])) {
-    const { MONSTERS } = await import(u('src/data/monsters.js') + q);
-    const { huntPlayOf } = await import(u('src/core/hunt/play-rows.js') + q);
-    playedRows({ MONSTERS, HUNT_GROUNDS, huntPlayOf }, out);
-  }
-  return out;
 }
 
 export async function loadCellRunner(root) {

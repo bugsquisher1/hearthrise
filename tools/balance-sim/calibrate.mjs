@@ -18,6 +18,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join, dirname, resolve } from 'node:path';
 import { isMain } from '../../tests/_is-main.mjs';
+import { sourceQuery } from '../lib/version-stamp.mjs';
+import { monsterRowsOf } from '../lib/monster-copies.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FIXTURE = join(ROOT, 'tests', 'fixtures', 'balance-calibration.json');
@@ -174,10 +176,13 @@ export function compare(s, sim) {
  * every row; answers the undo. "+10% HP and damage" is { hp: 1.1, atk: 1.1 } (atk is the row's blow AND its to-hit, as STAT_FORMULA writes it).
  */
 export async function scaleMonsters(mult) {
-  /* every row the engine plays, each once (cell.mjs monsterRows: a ground's own copy since its sealed cache, and the catalogue) */
-  const { monsterRows } = await import('./cell.mjs');
+  const { BUILD } = await import(u('src/build-info.js'));
+  const tables = [(await import(u('src/data/monsters.js') + sourceQuery(ROOT))).MONSTERS, (await import(u('src/data/monsters.js'))).MONSTERS];
+  /* every row a fight reads: the catalogue's and each ground's own copy (tools/lib/monster-copies.mjs), each once */
+  const rowsOf = await monsterRowsOf(ROOT, [sourceQuery(ROOT), ''], tables);
+  const rows = new Set(tables.flatMap((T) => Object.keys(T)).flatMap((id) => rowsOf(id)));
   const undo = [];
-  for (const rows of (await monsterRows(ROOT)).values()) for (const row of rows) for (const [k, m] of Object.entries(mult || {})) {
+  for (const row of rows) for (const [k, m] of Object.entries(mult || {})) {
     if (!(m > 0) || m === 1 || row[k] === undefined) continue;
     const was = row[k], now = Array.isArray(was) ? was.map((x) => Math.round(x * m)) : Math.max(1, Math.round(was * m));
     try { row[k] = now; undo.push(() => { row[k] = was; }); } catch (e) { throw new Error('calibrate: a monster row is frozen, the what-if cannot reach it (' + k + ')'); }

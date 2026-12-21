@@ -16,7 +16,7 @@
 //   v3resolved  Balance Lab v3: three of the matrix's live cells (a hammer at 110 with uniques and rungs, a PROJECTED Mage at 400, a four
 //             at 30), resolved by cell.mjs resolveOnly and played by the v3 bundle, answer what the matrix's worker does
 //   v3order   a v3 lab that already played a cell's ground as written plays the cell's monster what-if all the same, and the run
-//             after it is the first again (each ground's own copy of a row, tools/balance-sim/played-rows.mjs)
+//             after it is the first again (each ground's own copy of a row, tools/lib/monster-copies.mjs)
 //   v3knobs   a v3 lab created with knobs (one read at a blow, one the monster rows are written from) plays what the scratch copy plays
 //   v3regen   the rows the v3 lab re-writes from the formula are the rows matrix-regen.mjs writes, field for field
 //   v3metrics the page's live metrics (lab-v3.mjs liveMetrics) are the matrix's (matrix-metrics.mjs cellMetrics) on the same answer
@@ -203,7 +203,7 @@ const CHECKS = {
   },
   /* v3: a cell's monster what-if, played in a lab that already played the cell's ground as written. Since every open ground carries its
      sealed cache (1438) a ground plays its own copy of each row, built once, so a what-if written on the catalogue row alone reached no fight
-     once the copy stood (played-rows.mjs). The CONTROL refuses a ground that plays the catalogue itself (nothing there to miss); the mutant
+     once the copy stood (tools/lib/monster-copies.mjs). The CONTROL refuses a ground that plays the catalogue itself (nothing there to miss); the mutant
      plays the cell with no what-if. */
   v3order(m) {
     const cell = V3.cellOf(0), g = cell.resolved.ground;

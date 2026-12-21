@@ -29,7 +29,7 @@ const ALL = /** @type {const} */ (['en', 'pt-BR', 'pl-PL']);
 /* a value that moves: {from} → {to}, 3 → 4, or the arrow alone between two drawn values */
 const CHANGE = /^[^→]*(?:\{\w+\}|[\d.,]+)%? → (?:\{\w+\}|[\d.,]+)[^→]*$|^\s*→\s*$/;
 
-/** @type {{ id: string, why: string, instead: string, hit: Partial<Record<string, (s: string) => boolean>>, bad: [string, string][], good: [string, string][] }[]} */
+/** @type {{ id: string, why: string, instead: string, hit: Partial<Record<string, (s: string, card: boolean) => boolean>>, bad: ([string, string] | [string, string, string])[], good: [string, string][] }[]} */
 export const RULES = [
   { id: 'arrow-trail', why: 'A trail of arrows is a map for a machine. A person says where to go.', instead: 'Put the setting where it is changed, as a labeled row: Risk   Steady.',
     hit: each((s) => /→/.test(s) && !CHANGE.test(s)),
@@ -79,7 +79,29 @@ export const RULES = [
     hit: { en: has(['we', "we're", "we've", "we'll", "we'd", 'our', 'ours', 'ourselves']) },
     bad: [['en', "We're sorry, something went wrong."], ['en', 'Our servers are busy.']],
     good: [['en', 'Under maintenance. Back at {time}.']] },
+  /* CARDS, TOOLTIPS AND LABELS NEVER NARRATE AT THE PLAYER (Tyler 2026-12-21, on the Talents guide's "1 of 3: These are your weapon's skills.
+     The recommended picks are already chosen, and each one says the Level you get it."). A guide, lesson or coach card, a tooltip and a label:
+     every one of them in English, and the cards and tooltips in Portuguese and Polish too. An error or a warning that truly needs the player
+     in it is named in ALLOW, with why. */
+  { id: 'second-person', why: 'A guide or coach card, a tooltip or a label never narrates at the player ("your", "you\'re", "you\'ll"). CLAUDE.md §11: onboarding is terse and professional.',
+    instead: 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.',
+    hit: { en: (s, card) => (card || isLabel(s)) && YOU.en.test(s), 'pt-BR': (s, card) => card && YOU['pt-BR'].test(s), 'pl-PL': (s, card) => card && YOU['pl-PL'].test(s) },
+    bad: [['en', 'These are your weapon\'s skills. The recommended picks are already chosen, and each one says the Level you get it.', 'talents.guide_auto_1'],
+      ['en', 'Press Save route when you\'re happy with it.', 'talents.guide_route_3'], ['en', 'Brew your own drinks to save gold.', 'hunt-tutorial.js HUNT_TUTORIAL.33.text'],
+      ['en', 'Hunt here until Level {level}, then recruit your party.', 'coach.brook'], ['en', 'Your hero fights by itself.', 'the-path.js THE_PATH.1.line'],
+      ['en', 'You\'ll get 1 point each Level.', 'glossary.tip_roads'], ['en', 'Open your inventory'], ['en', 'Needs you'],
+      ['pt-BR', 'Estas são as habilidades da sua arma.', 'talents.guide_auto_1'], ['pl-PL', 'To umiejętności twojej broni.', 'talents.guide_auto_1']],
+    good: [['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
+      ['en', 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.']] },
 ];
+/* second person, in each language's own words */
+const YOU = Object.freeze({ en: any(['you', 'your', 'yours', 'yourself', "you're", 'you’re', "you'll", 'you’ll', "you've", 'you’ve', "you'd"]),
+  'pt-BR': any(['você', 'vocês', 'seu', 'sua', 'seus', 'suas', 'contigo']), 'pl-PL': any(['ty', 'twój', 'twoja', 'twoje', 'twoi', 'twojego', 'twojej', 'twoim', 'twoją', 'twoich', 'cię', 'ciebie', 'tobie', 'tobą']) });
+/* a guide, lesson or coach card, or a tooltip, by where it sits: the coach's table, the Talents guide, the hunt tutorial's and the Path's
+   rows and every tip_ row. A Portuguese or Polish data sentence carries its English as its id, so it is a card when its
+   English is one (cardsOf). */
+const CARD = /^(?:coach\.|talents\.guide_|hunt-tutorial\.js |the-path\.js |[\w-]+\.tip_)/;
+const cardsOf = (/** @type {{ lang: string, id: string, text: string }[]} */ words) => new Set(words.filter((w) => w.lang === 'en' && CARD.test(w.id)).map((w) => '"' + w.text.slice(0, 70) + '"'));
 /* a label, heading or button: no full stop, no clause after one, at most seven words */
 function isLabel(s) { const t = s.trim(); return !/[.!?:]['"”)]?$/.test(t) && !/[.!?] /.test(t) && t.split(/\s+/).length <= 7; }
 function each(f) { return Object.fromEntries(ALL.map((l) => [l, f])); }
@@ -90,6 +112,40 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en factions.said_venn_join': ['we-voice', 'Venn speaks for the company: a character in the world, the narrative voice (CLAUDE.md §11)'],
   'en factions.said_holly_swap': ['we-voice', 'Holly speaks for her vigil: a character in the world'],
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
+  /* second-person: a line that names the player because it must, each by name (Tyler 2026-12-21: errors and warnings keep the sentence they need) */
+  'en clan.invite_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
+  'en clan.removed_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
+  'en shop.offer_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
+  'en shop.offer_alert_many.one': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
+  'en shop.offer_alert_many.other': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
+  'en bar.target_party_shield': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en bar.target_status_ring_chill': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en bar.effect_heal_hp': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en bar.effect_alone': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en danger.js TRAITS.behind_the_bar.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en talents.js NODE_INDEX.spring_tide.w1.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en talents.js NODE_INDEX.protective_ward.w2.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en talents.js NODE_INDEX.turning_cut.x2.options.0.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en talents.js NODE_INDEX.rend.x2.options.2.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en talents.js NODE_INDEX.rend.w4.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
+  'en shop.piece_yours': ['second-person', 'an ownership marker beside the player\'s own entry'],
+  'en market.yours': ['second-person', 'an ownership marker beside the player\'s own entry'],
+  'en town.you': ['second-person', 'an ownership marker beside the player\'s own entry'],
+  'en sinks.reroll_current': ['second-person', 'an ownership marker beside the player\'s own entry'],
+  'en shell.party_of': ['second-person', 'a clause the code joins into the sentence before it, not a label'],
+  'en shell.not_in_a_party': ['second-person', 'a clause the code joins into the sentence before it, not a label'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.party_invite.hunt_open': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.party_join.hunt_open': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.trade_job.bad_recipe': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.clan.already_member': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.clan.cannot_invite_self': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.friend_link.own_link': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.friend_link.used': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_WORDS.not_friend': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_WORDS.own_report': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_WORDS.recruits_taken': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_WORDS.bad_slots': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en refusal-words.js REFUSAL_WORDS.not_own_party': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
 }));
 
 /* OWED: lines CLAUDE.md §11's rules (question-heading, pronoun-label, your-heading) found on 2026-12-21, each to be re-worded by the UI
@@ -99,8 +155,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en bar.tip_target_line": "question-heading",
   "en bar.runes_when": "question-heading",
   "en bar.setup_when": "question-heading",
-  "en hud.where_hunt": "your-heading",
-  "en hud.an_scope": "question-heading",
   "en hud-widgets.js HUD_WIDGETS.2.about": "question-heading",
   "en talents.js NODE_INDEX.hearth.tip": "question-heading",
 
@@ -113,10 +167,10 @@ export async function owedTexts(root = ROOT) {
 
 /** Every hit in `words`, and every ALLOW row that excuses nothing. Pure. */
 export function judge(words, allow = ALLOW, owed = allow === ALLOW ? OWED : {}) {
-  const out = [], used = new Set(), paid = new Set();
+  const out = [], used = new Set(), paid = new Set(), cards = cardsOf(words);
   for (const w of words) for (const r of RULES) {
     const f = r.hit[w.lang];
-    if (!f || !f(w.text)) continue;
+    if (!f || !f(w.text, CARD.test(w.id) || cards.has(w.id))) continue;
     const key = w.lang + ' ' + w.id;
     if (allow[key] && allow[key][0] === r.id) { used.add(key); continue; }
     if (owed[key] === r.id) { paid.add(key); continue; }
@@ -151,13 +205,17 @@ async function selftest() {
   say(words.length > 25000 && ALL.every((l) => words.filter((w) => w.lang === l).length > 8000), `it reads the whole game in three languages (${words.length} lines)`);
   say(!hits.length, `the real words are green (${hits.length} hits)`);
   for (const r of RULES) {
-    for (const [lang, text] of r.bad) say(judge([...words.slice(0, 50), { lang, id: 'planted.line', text }], {}).some((h) => h.rule === r.id && h.id === 'planted.line'), `${r.id} catches ${lang} ${JSON.stringify(text)}`);
+    for (const [lang, text, at = 'planted.line'] of r.bad) say(judge([...words.slice(0, 50), { lang, id: at, text }], {}).some((h) => h.rule === r.id && h.id === at), `${r.id} catches ${lang} ${JSON.stringify(text)}`);
     for (const [lang, text] of r.good) say(!judge([{ lang, id: 'x', text }], {}).some((h) => h.rule === r.id), `${r.id} passes ${lang} ${JSON.stringify(text)}`);
   }
   /* CLAUDE.md §11's own examples: the operational voice (labels, rows, a system message) and the narrative voice (a character's line) */
   for (const text of ['Entry Requirements', 'Level Range', '5–15', 'Party Eligibility', '✓ 4 / 4', 'Death Penalty', 'Blessings', 'Experience Loss', '3%*',
     '* of the experience required for the level', 'View Talents', 'Return to Town', 'Buy / Sell', 'Sold 22 Grayjaw Whisker. +803 gp.', 'Listing created. Fee 9 gp.',
     'Rats took over my mill, so now I pay people to hunt.']) say(!judge([{ lang: 'en', id: 'x', text }], {}).length, 'a line CLAUDE.md §11 holds up passes every rule: ' + text);
+  /* a translated data sentence is a card when its English is one: the Path's line in Portuguese with "seu" is red, the same words elsewhere are not */
+  const PATH_EN = { lang: 'en', id: 'the-path.js THE_PATH.1.line', text: 'Combat is automatic.' }, PT = (id) => ({ lang: 'pt-BR', id, text: 'Seu herói luta sozinho.' });
+  say(judge([PATH_EN, PT('"Combat is automatic."')], {}).some((h) => h.rule === 'second-person' && h.lang === 'pt-BR') && !judge([PATH_EN, PT('"Some other line."')], {}).length,
+    'second-person reads a translated Path line as a card, and only that one');
   say(judge([], { 'en gone.row': ['stiff', 'x'] }).length === 1, 'an ALLOW row that excuses nothing is red');
   say(judge([], {}, { 'en gone.row': 'question-heading' }).length === 1, 'an OWED row whose line is fixed or gone is red');
   say(judge([{ lang: 'en', id: 'x.y', text: 'Who can go' }], {}, { 'en x.y': 'question-heading' }).length === 0 && judge([{ lang: 'en', id: 'x.z', text: 'Who can go' }], {}, { 'en x.y': 'question-heading' }).some((h) => h.id === 'x.z'), 'OWED excuses only its own line: a new one is red');

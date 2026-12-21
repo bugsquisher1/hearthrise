@@ -123,7 +123,7 @@ export const SHELL = {
   round_in_progress_not_charged_retry_in: 'Kolejka jeszcze trwa, więc nic nie płacisz. Spróbuj za {x} s.',
   requires_level_level: 'Wymaga Poziomu {need} ({heroName}: Poziom {level})',
   this_hero_2: 'ten bohater',
-  max_letters_yours: 'Maks. {max} [litera|litery|liter] (masz: {n})',
+  max_letters_yours: 'Maks. {max} [litera|litery|liter] (wpisano: {n})',
   daily_limit_crier_lines_per_account: 'Dzisiejszy limit to {perDay} [ogłoszenie|ogłoszenia|ogłoszeń] Herolda na konto. Kolejne będą o północy UTC.',
   crier_busy_not_charged_retry_in_s: 'Herold jest zajęty, więc nic nie płacisz. Spróbuj za {x} s.',
   the_works: 'Prace Miejskie',

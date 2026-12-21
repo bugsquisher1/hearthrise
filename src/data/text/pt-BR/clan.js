@@ -67,7 +67,7 @@ export const CLAN = {
   link_wait: 'Carregando link…',
   link_none: 'Nenhum link disponível',
   strip_count: { one: '1 outro grupo está caçando em {ground}', other: '{count} outros grupos estão caçando em {ground}' },
-  strip_own: { one: 'Seu grupo está em {ground}', other: '{count} grupos estão em {ground}, incluindo os seus' },
+  strip_own: { one: 'Grupo em {ground}', other: '{count} grupos em {ground}, incluindo este' },
   strip_party: '{name}, grupo de {size}',
   strip_tag: '[{tag}] {name}, grupo de {size}',
   quiet_label: 'Aparecer offline',

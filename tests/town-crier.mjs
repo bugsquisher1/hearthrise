@@ -326,7 +326,7 @@ const ARMS = {
     const want = [
       [{ error: 'crier_word' }, 'That word isn\'t allowed. You weren\'t charged.'],
       [{ error: 'crier_link' }, 'Web addresses aren\'t allowed. You weren\'t charged.'],
-      [{ error: 'crier_long', n: 133, max: 120 }, 'Max 120 letters (yours: 133)'],
+      [{ error: 'crier_long', n: 133, max: 120 }, 'Max 120 letters (133 entered)'],
       [{ error: 'crier_limit', perDay: 5 }, 'You\'ve used all 5 Crier lines for today. More come at midnight UTC.'],
       [{ error: 'crier_busy', waitS: 12 }, 'The Crier is busy, and you weren\'t charged. Try again in 12 s.'],
       [{ error: 'crier_off' }, 'The Crier is off duty. You weren\'t charged.'],

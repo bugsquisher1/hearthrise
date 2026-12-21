@@ -68,7 +68,7 @@ export const CLAN = {
   link_wait: 'Wczytywanie linku…',
   link_none: 'Link niedostępny',
   strip_count: '{count} [inna drużyna poluje|inne drużyny polują|innych drużyn poluje] {ground:w}',
-  strip_own: '[Twoja drużyna jest|{count} drużyny są|{count} drużyn jest] {ground:w}[|, w tym twoja|, w tym twoja]',
+  strip_own: '[Drużyna jest|{count} drużyny są|{count} drużyn jest] {ground:w}[|, w tym ta|, w tym ta]',
   strip_party: '{name}, drużyna: {size}',
   strip_tag: '[{tag}] {name}, drużyna: {size}',
   quiet_label: 'Pokazuj jako offline',

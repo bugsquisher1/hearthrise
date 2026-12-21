@@ -173,7 +173,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
   danger: Object.freeze({
     label: 'Warnings',
     under: '{Boss}: Level {bossLevel} vs. lowest hero Level {lowest}. Likely defeat.',
-    tank: 'No tank (bring a hero with a sword and a shield)',
+    tank: 'No tank. Bring a hero with a sword and a shield.',
     healer: 'No healer. Bring one, or stock the best food.',
     food: Object.freeze({ one: 'No food on 1 hero\'s bar', other: 'No food on {n} heroes\' bars' }),
   }),

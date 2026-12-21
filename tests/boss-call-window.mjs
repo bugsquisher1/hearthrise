@@ -143,7 +143,7 @@ async function checks(overrides) {
       const { ctx, page, errors, s } = await open({}, QUOTE({ seats: 1, alone: true }));
       if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 50 gp.') fails.push('BW-1 alone reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== false) fails.push('BW-1 alone, the press is off');
-      if ((await txt(page, '.hw-call-press')) !== 'Call out the Rat King') fails.push('BW-1 the press reads ' + JSON.stringify(await txt(page, '.hw-call-press')));
+      if ((await txt(page, '.hw-call-press')) !== 'Call Out the Rat King') fails.push('BW-1 the press reads ' + JSON.stringify(await txt(page, '.hw-call-press')));
       /* BW-10 THE CONFIRM OPENS IN VIEW (QA audit 2026-11-18 N3: it opened under the press, below the page's fold and cut by the Enter foot): the page
          scrolled just far enough to show the press at its foot, as a player reads down to it, a press opens the warning and its confirm stands in the page's box */
       await page.evaluate(() => { const box = document.querySelector('.hw-hd-page'), b = document.querySelector('.hw-call-press');
@@ -158,7 +158,7 @@ async function checks(overrides) {
       if (lone || await shown(page, '.hw-call-note-alone') || /Recommended: \d+\+ players/.test(await txt(page, '.hw-call-warn') || '')) fails.push('BW-1 alone, the warning reads a player-count line: ' + JSON.stringify(lone));
       const warned = await txt(page, '.hw-call-warn') || '';
       if (!/Cost: 50 gp a fight, win or lose/.test(warned) || !/50% HP: summons adds that target non-tanks/.test(warned)) fails.push('BW-1 alone, the warning reads ' + JSON.stringify(warned));
-      if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call him out once') fails.push('BW-1 one fight\'s confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
+      if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call Out Once') fails.push('BW-1 one fight\'s confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
       await press(page, '[data-hs-act="call-go"]', 'BW-1');
       await page.waitForTimeout(500);
       const calls = sent(s, 'hr_boss_call');
@@ -217,7 +217,7 @@ async function checks(overrides) {
       await page.waitForTimeout(150);
       const five = await facts(page);
       if (five.count !== 'Fights: 5' || five['f-total'] !== 'Total: 10.5 min of stamina, 257 gp') fails.push('BW-2 at five fights the warning reads ' + JSON.stringify({ count: five.count, total: five['f-total'] }));
-      if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call him out 5 times') fails.push('BW-2 five fights\' confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
+      if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call Out 5 Times') fails.push('BW-2 five fights\' confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
       if (sent(s, 'hr_boss_call').length) fails.push('BW-2 moving the slider sent something');
       await press(page, '[data-hs-act="call-no"]', 'BW-2');
       await page.waitForTimeout(150);
@@ -243,7 +243,7 @@ async function checks(overrides) {
       if (got !== '7' || f.count !== 'Fights: 7') fails.push('BW-2 a top of 7 let the slider reach ' + got + ' and reads ' + JSON.stringify(f.count));
       if (f['f-cost'] !== 'Cost: no gold' || f['f-total'] !== 'Total: 14.5 min of stamina') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify({ cost: f['f-cost'], total: f['f-total'] }));
       const heroes = await page.evaluate(() => { const e = document.querySelector('.hw-call-f-heroes'); return e && e.offsetParent !== null ? e.textContent : null; });
-      if (heroes !== 'Your 2 heroes: each pays its own stamina') fails.push('BW-2 two of this account\'s heroes read ' + JSON.stringify(heroes));
+      if (heroes !== 'Heroes: 2. Stamina cost applies to each hero.') fails.push('BW-2 two of this account\'s heroes read ' + JSON.stringify(heroes));
       await ctx.close();
     }
     /* BW-11: NATURAL WINS BEFORE THE CALL (2027-05-05-entry-gates.sql; Tyler 2026-11-18: "you have to beat the boss in the hunting ground X times before
@@ -312,9 +312,9 @@ async function checks(overrides) {
       const { ctx, page, s } = await open(PARTY(0), QUOTE({ danger: WEAK }));
       const d = await dropsOf(page);
       const want = [['Rat Tail', 'every win'], ['Kingstooth', '1.23% a win'], ['Rat King\'s Crown', '0.14% a win']];
-      if (d.head !== 'A win can drop' || JSON.stringify(d.rows) !== JSON.stringify(want)) fails.push('BW-9 the drops read ' + JSON.stringify(d) + ', want the server\'s three rows and odds');
-      const wantDanger = ['The Rat King: Level 25 vs your lowest Level 12 (expect to lose)', 'No tank (bring a hero with a sword and a shield)',
-        'No healer (bring one, or your best food on every bar)', 'No food on 1 hero\'s bar'];
+      if (d.head !== 'Possible Drops' || JSON.stringify(d.rows) !== JSON.stringify(want)) fails.push('BW-9 the drops read ' + JSON.stringify(d) + ', want the server\'s three rows and odds');
+      const wantDanger = ['The Rat King: Level 25 vs. lowest hero Level 12. Likely defeat.', 'No tank. Bring a hero with a sword and a shield.',
+        'No healer. Bring one, or stock the best food.', 'No food on 1 hero\'s bar'];
       const before = await dangerOf(page);
       if (JSON.stringify(before) !== JSON.stringify(wantDanger)) fails.push('BW-9 a weak party reads ' + JSON.stringify(before) + ' before the press');
       await press(page, '[data-hs-act="call-warn"]', 'BW-9');
@@ -484,12 +484,12 @@ async function checks(overrides) {
       want('BW-6', 'addsMage', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 0\n.*Turning Blow, Fireball/);
       want('BW-6', 'addsHealer', /^Lost with adds alive, boss at 41% HP\nHeals cast: 2\n/);
       want('BW-6', 'addsTank', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 1\n/);
-      want('BW-6', 'chiefAdds', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 3\nTip: Kill his adds first, heal whoever they attack$/);
+      want('BW-6', 'chiefAdds', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 3\nTip: Kill the adds first and heal the heroes under attack$/);
       want('BW-6', 'chiefEnrage', /^Lost with the boss enraged at 23% HP\nFood eaten: 2\nTip: Better tank armor, earlier food, faster heals$/);
       want('BW-6', 'chiefEnrageCh', /^Lost with the boss enraged at 23% HP\nChallenge casts: 3\n/);
       want('BW-6', 'krellEnrage', /^Lost with the boss enraged at 23% HP\nChallenge casts: 4\nTip: Better tank armor, earlier food, faster heals$/);
       want('BW-6', 'krellEnrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 5\nTip: .*faster heals$/);
-      want('BW-6', 'krellAdds', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 2\nTip: Kill his adds first/);
+      want('BW-6', 'krellAdds', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 2\nTip: Kill the adds first/);
       /* NO LINE TELLS A PLAYER TO TURN CHALLENGE ON OR OFF (Tyler 2026-11-14: "the player should decide whether or not challenge should be on") */
       for (const [k, x] of Object.entries(l)) if (/Challenge (off|on)|off your tank|Keep Challenge|Take Challenge/.test(x || '')) fails.push('BW-6 ' + k + ' tells the player what to do with Challenge: ' + JSON.stringify(x));
       if (/Challenge/.test(l.enrageTank || '')) fails.push('BW-6 the King, whose rats shield nothing, is asked about Challenge in his enrage: ' + JSON.stringify(l.enrageTank));
@@ -570,7 +570,7 @@ const MUTANTS = [
   { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
   { name: 'a room with no tank is not told', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.tank) out.push(W.tank);\n', to: '', want: /BW-9/ },
   { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (d.under > 0 && d.lowest !== null) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
-  { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-calls.js', from: "    tank: 'No tank (bring a hero with a sword and a shield)',", to: "    tank: 'No tank (bring one with Challenge on)',", want: /BW-9/ },
+  { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-calls.js', from: "    tank: 'No tank. Bring a hero with a sword and a shield.',", to: "    tank: 'No tank. Bring one with Challenge on.',", want: /BW-9/ },
   { name: 'a room that holds is warned anyway', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.healer) out.push(W.healer);\n', to: '  out.push(W.healer);\n', want: /BW-9/ },
   /* THE SERIES ONCE IT RUNS */
   { name: 'the bar never says which fight', file: 'src/shell/widgets/boss-bar.js', from: "h.call ? BOSS_CALL_WORDS.series.now.replace('{fight}', String(h.call.fight)).replace('{fights}', String(h.call.fights)) : ''", to: "''", want: /BW-8/ },

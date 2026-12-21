@@ -207,9 +207,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* one rule id a line (tests/_mutant-verdict.mjs ruleOf): a fifth row is the unshaped one drawn (HP-6), else the places (HP-1) */
         if (got !== want) fails.push((r.lines.length > 4 ? 'HP-6' : 'HP-1') + ' the roll reads "' + got + '", the server said "' + want + '"');
         const tags = r.lines.map((l) => l.name + ':' + (l.tag || '-') + (l.viewed ? '*' : '')).join(' ');
-        if (tags !== 'Wennet:Same account Osric:- Maela:- Tyler:You*') fails.push('HP-1 the marks read ' + tags);
+        if (tags !== 'Wennet:Same Account Osric:- Maela:- Tyler:You*') fails.push('HP-1 the marks read ' + tags);
         if (r.title !== 'Level' || r.count !== '4 heroes on this board' || r.fresh !== 'Updated 3 minutes ago') fails.push('HP-1 the heading reads ' + JSON.stringify([r.title, r.count, r.fresh]));
-        if (r.you !== 'Rank: 4th of 4' || r.next !== 'Next up: Maela, 30,999 XP ahead') fails.push('HP-1 the standing reads ' + JSON.stringify([r.you, r.next]));
+        if (r.you !== 'Rank: 4th of 4' || r.next !== 'Next Rank: Maela, 30,999 XP ahead') fails.push('HP-1 the standing reads ' + JSON.stringify([r.you, r.next]));
         if (r.near.length) fails.push('HP-1 a hero on the top list is drawn twice (the rows around it)');
       }
       if (shots) await page.screenshot({ path: join(shots, 'honor-desktop.png') });
@@ -220,7 +220,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (!(await pick(page, 'total_level'))) fails.push('HP-3 Total level never drew');
       const t = await readRoll(page);
       if (t.lines.length !== 25 || t.lines.some((l) => l.viewed)) fails.push('HP-3 the top 25 is ' + t.lines.length + ' rows (viewed marked: ' + t.lines.some((l) => l.viewed) + ')');
-      if (t.you !== 'Rank: 27th of 40' || t.next !== 'Next up: Corwin, 4 levels ahead') fails.push('HP-3 off the top the standing reads ' + JSON.stringify([t.you, t.next]));
+      if (t.you !== 'Rank: 27th of 40' || t.next !== 'Next Rank: Corwin, 4 levels ahead') fails.push('HP-3 off the top the standing reads ' + JSON.stringify([t.you, t.next]));
       if (t.near.map((l) => l.place + ' ' + l.name + (l.viewed ? '*' : '')).join(', ') !== '26th Corwin, 27th Tyler*, 28th Dunstan') fails.push('HP-3 the rows around the hero read ' + JSON.stringify(t.near));
       if (t.fresh !== 'Updated just now') fails.push('HP-3 the stamp reads ' + t.fresh);
       const n0 = reads(s).length;
@@ -236,18 +236,18 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const g = await readRoll(page);
       if (g.lines.map((l) => l.place + ' ' + l.name + ' ' + l.value + ' ' + l.tag + (l.viewed ? '*' : '')).join(', ') !== '1st Osric 12,000 gp , 2nd Wennet 9,000 gp You*') fails.push('HP-GOLD the roll reads ' + JSON.stringify(g.lines));
       if (g.count !== '2 accounts on this board') fails.push('HP-GOLD the count reads ' + g.count);
-      if (g.you !== 'Rank: 2nd of 2, led by Wennet' || g.next !== 'Next up: Osric\'s account, 3,000 gp ahead') fails.push('HP-GOLD the standing reads ' + JSON.stringify([g.you, g.next]));
-      if (await page.evaluate(() => document.querySelector('[data-hs-win="honor"] .hr-you h3').textContent) !== 'Account standing') fails.push('HP-GOLD the section is not named for the account');
+      if (g.you !== 'Rank: 2nd of 2, led by Wennet' || g.next !== 'Next Rank: Osric\'s account, 3,000 gp ahead') fails.push('HP-GOLD the standing reads ' + JSON.stringify([g.you, g.next]));
+      if (await page.evaluate(() => document.querySelector('[data-hs-win="honor"] .hr-you h3').textContent) !== 'Account Rank') fails.push('HP-GOLD the section is not named for the account');
       if (!(await pick(page, 'trade:mining'))) fails.push('HP-TRADE Mining never drew');
       const m = await readRoll(page);
       if (m.lines.map((l) => [l.place, l.name, l.value, l.xp, l.tag].join(' ') + (l.viewed ? '*' : '')).join(', ') !== '1st Osric Level 14 52,000 XP , 2nd Wennet Level 11 40,000 XP You*') fails.push('HP-TRADE the roll reads ' + JSON.stringify(m.lines));
-      if (m.title !== 'Mining' || m.count !== '2 accounts on this board' || m.you !== 'Rank: 2nd of 2, led by Wennet' || m.next !== 'Next up: Osric\'s account, 12,000 XP ahead') fails.push('HP-TRADE the words read ' + JSON.stringify([m.title, m.count, m.you, m.next]));
+      if (m.title !== 'Mining' || m.count !== '2 accounts on this board' || m.you !== 'Rank: 2nd of 2, led by Wennet' || m.next !== 'Next Rank: Osric\'s account, 12,000 XP ahead') fails.push('HP-TRADE the words read ' + JSON.stringify([m.title, m.count, m.you, m.next]));
       if (shots) await page.screenshot({ path: join(shots, 'honor-mining-desktop.png') });
       const heads = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="honor"] select optgroup')).map((o) => o.label + ':' + o.children.length).join(' '));
       if (heads !== 'Hunting:2 Fighting:4 Gathering:4 Crafting:5 Town:2') fails.push('HP-TRADE the picker is headed ' + heads);
       if (!(await pick(page, 'trade_total'))) fails.push('HP-TRADE the trades\' total never drew');
       const tt = await readRoll(page);
-      if (tt.lines.map((l) => l.value + l.xp).join() !== 'Total level 31,Total level 30' || tt.next !== 'Next up: Osric\'s account, 1 level ahead') fails.push('HP-TRADE the total reads ' + JSON.stringify([tt.lines, tt.next]));
+      if (tt.lines.map((l) => l.value + l.xp).join() !== 'Total Level 31,Total Level 30' || tt.next !== 'Next Rank: Osric\'s account, 1 level ahead') fails.push('HP-TRADE the total reads ' + JSON.stringify([tt.lines, tt.next]));
       if (await pick(page, 'level')) fails.push(...await pressName(page, s, shots && join(shots, 'honor-inspect-desktop.png')));
       if (errors.length) fails.push('HP-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

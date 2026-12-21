@@ -56,3 +56,21 @@ Critic's ranking (independent): A, then B, then C. None approvable as drawn. App
 - "Grey" vs "Gray": American spelling in all copy.
 - Real busts (48x48) for portraits. Head crops for now.
 - Phone (922x423) not drawn yet.
+
+## Where things stand (Dec 21, handover)
+
+Phase: refinement pass done (Tyler's ten points of Dec 20 5:22 PM Chicago), in-flight lanes folded in. Tyler approved the general direction for refinement, NOT production. Nothing in src/ has changed. Next step waits on Tyler's review of the refined screens.
+
+Where things live (all on lane/ui-overhaul-proto):
+- Screens: R-*.html in this folder, shared shell.css/shell.js, materials.css, MATERIALS.html. Render all with `/opt/node24/bin/node tools/ui-proto/shell-render.mjs [filter]` from the repo root (1920 and 2560 into shots/). Chromium executablePath is set in that script.
+- Records: PARITY.md (live feature vs prototype), INFLIGHT-hunt.md / INFLIGHT-items.md / INFLIGHT-town.md (other lanes folded in, conflicts named), GAMEPLAY-LEDGER.md (gameplay changes needing Tyler's OK, apart from the look), MATERIALS.md (materials and type scale), CRITIQUE-R.md (independent critique, 15 fixes, all done), ASSETS.md, BUILD-PLAN.md (production lanes F1-F4, S1-S14, not started).
+- Art and data scripts: tools/ui-proto/ (content-pack.mjs pulls real data from src/data).
+- Tyler's viewer: artifact "Hearthrise UI refinement screens" (claude.ai/artifact/G5zEFtnqkcS3gLMcaERScq) built from the shots, copies in the project files folder ui-overhaul/refine/.
+
+Open items:
+1. Tyler's review of the refined set and the GAMEPLAY-LEDGER rows (3 touch money). Give to hero is approved with the middle-game plan.
+2. Placeholder art still procedural: forged-steel frame, charcoal and parchment textures, portraits (sprite crops, busts needed), bestiary plates. Epic rarity has no palette ramp. Lane use colors (item-tip-uses) and chat channel colors are mapped to the nearest palette ramp, needs an art call.
+3. Rulings needed: 17 px running-text floor overrides ART_DIRECTION's 14.5 px; bone titles with bronze/brass fittings vs CLAUDE.md §7 "Charcoal & Gold only"; names Roads (live Talents), Trades (live Skills tab), Book.
+4. Known flaws: Roads torch rays weak at 1920, leader line can cross art; Hunts map at 2560 uses 2x art in a 3x frame with empty margins; Havora picture small at 2560 on Heroes; hunt slot hover says Slot 17 where the grid says 15; "Needs 3+ hurt allies" wraps over the icon.
+5. Lane clashes flagged to the release: ammo-clear's Ammo socket vs hunt-bar-redesign removing Charm; inventory-redesign "N weaker pieces" vs upgrade-compare "Show N more".
+6. Re-check the in-flight lanes when they land (hunt-bar-redesign was WIP at 97cc395ee) and redraw if their final words changed.

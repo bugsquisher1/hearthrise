@@ -188,7 +188,7 @@ export const WORK_TEXT = Object.freeze({
   why_shop: 'Shop Price per 100',
   why_bid: 'Sell Price per 100',
   why_feeds: 'Used In',
-  why_hunt: 'Hunting Time per 100',
+  why_hunt: 'Hunt Duration per 100',
   of_output: 'Output',
   of_duration: 'Duration',
   of_cost: 'Cost',

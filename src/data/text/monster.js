@@ -68,7 +68,7 @@ export const MONSTER_TEXT = Object.freeze({
   band_trophy: 'Trophy',
   band_always: 'Always',
   ix_head: 'Bestiary',
-  ix_slain: 'Slain {slain} / {total}',
+  ix_slain: 'Killed {slain} / {total}',
   ix_band: 'Level {lo}–{hi}',
   ix_level: 'Lv {level}',
   ix_boss: 'Lv {level} Boss',

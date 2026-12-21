@@ -27,7 +27,7 @@ export const SHARE_TEXT = Object.freeze({
   part_ground: 'Ground',
   part_risk: 'Risk',
   part_wear_upgrades: 'Equip Upgrades',
-  part_if_one_falls: 'Out of stamina or supplies',
+  part_if_one_falls: 'Out of Stamina or Supplies',
   part_build: 'Talents',
   build_points: Object.freeze({ one: '1 point', other: '{count} points' }),
   build_past: 'Above Hero Level',

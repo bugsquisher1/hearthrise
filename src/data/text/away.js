@@ -59,7 +59,7 @@ export const AWAY_TEXT = Object.freeze({
   lead_hours_party: 'Your party hunted the full time.',
   lead_died_one: '{name} died.',
   lead_died_party: 'Your heroes died.',
-  lead_died_rest: '{name} died. The rest hunt on.',
+  lead_died_rest: '{name} died. The party continues hunting.',
   lead_heals_out_one: '{name} ran out of food and came home.',
   lead_heals_out_party: 'Your party ran out of food and came home.',
   lead_ammo_out_one: '{name} ran out of ammo and came home.',
@@ -171,7 +171,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'Open Party and find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".',
+  next_party: 'In Party, set "Out of Stamina or Supplies" to "Continue Hunting".',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',
@@ -272,10 +272,10 @@ export const AWAY_TEXT = Object.freeze({
   /* ONE label for the one rule, on the party's switch and the plan code's row (1093-party-rule.sql: the leader's line is the party's). It names
      what the rule answers, the two ends a company meets every day (game designer, lane/d-tower-dials 2026-12-11: "If one comes home" read as
      if a Leave sent all home, and "runs out" said of a hero reads as one running off); party.rule_tip names the rest */
-  line_falls: 'Out of stamina or supplies',
-  line_hunt_on: 'The rest hunt on',
-  line_all_home: 'All come home',
-  line_mixed: 'Set hero by hero',
+  line_falls: 'Out of Stamina or Supplies',
+  line_hunt_on: 'Continue Hunting',
+  line_all_home: 'Return Together',
+  line_mixed: 'Set per Hero',
   carry_wore: 'Equipped {items}.',
   carry_wear_refused: 'Gear unchanged.',
   carry_task: 'Took Tamsin\'s task.',
@@ -333,7 +333,7 @@ export const AWAY_TEXT = Object.freeze({
   /* ...while every hero is still out: the rows are the hunt on now */
   ir_now: 'Current Hunt',
   ir_ground: 'Hunting Ground',
-  ir_time: 'Hunting Time',
+  ir_time: 'Stamina',
   ir_none: 'None',
   ir_first: 'First to Return',
   ir_stamina: 'Stamina',

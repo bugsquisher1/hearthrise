@@ -143,7 +143,7 @@ const hero = (slot, o = {}) => {
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina.', 'same reason twice: said once');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'outgrown' }) })) === 'Hale ran out of stamina. Yeva outgrew the ground.', 'different reasons: a sentence a hero');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. Hale ran out of stamina.', 'a death beside another end is never hidden (critic audit 2026-12-11)');
-  check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. The rest hunt on.', 'a death while the rest hunt on: named, with the rest');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. The party continues hunting.', 'a death while the rest hunt on: named, with the rest');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting.', 'still hunting');
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP) */
   const fell = { reason: 'died', hunt: TOWER_RULES.hunt };

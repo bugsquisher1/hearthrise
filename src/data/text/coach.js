@@ -40,7 +40,7 @@ export const COACH_TEXT = Object.freeze({
   hearth_in: 'Press Burn All to raise drop luck.',
   next_hearth: 'Burn Remains at the Hearth',
   tamsin_owes_title: 'Task Complete',
-  tamsin_owes: 'All {count} {label} slain. Press Leave Hunt. Tamsin pays in town.',
+  tamsin_owes: 'All {count} {label} killed. Press Leave Hunt. Tamsin pays in town.',
   /* ...on a ground that ends by itself ({end}: its Level): stay, nothing to press (Tyler 2026-12-19, one trip) */
   tamsin_stay: 'Keep hunting until Level {end}. Tamsin pays in town.',
   /* THE MILL CELLAR'S LESSONS (Tyler 2026-12-19; hunt-tutorial.js CELLAR_LESSONS). Lessons, as the Sewer's: two short sentences at most, each

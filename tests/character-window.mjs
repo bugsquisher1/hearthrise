@@ -260,7 +260,7 @@ async function checks(overrides, shots) {
         if (level !== 'Level 21') fails.push('CW-2 the level reads ' + JSON.stringify(level));
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="character"]').textContent);
         for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
-        if (!/7 of 119 creatures slain/.test(words)) fails.push('CW-2 the bestiary line is missing');
+        if (!/7 of 119 creatures killed/.test(words)) fails.push('CW-2 the bestiary line is missing');
         const combatSkills = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill-name')).map((b) => b.textContent));
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
         /* CW-6b (Tyler 10-19: "Oak Wand (staff)"): a wand reads (wand), a staff (staff), a spellbook (spellbook). Gear is

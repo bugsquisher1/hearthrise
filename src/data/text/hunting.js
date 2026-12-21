@@ -56,7 +56,9 @@ export const HUNTING_TEXT = Object.freeze({
   level: 'Level {level}',
   no_finished_hunts_yet: 'No finished hunts yet',
   just_now: 'Just now',
-  top_loot: 'Loot Acquired',
+  top_loot: 'Loot',
+  /* the report's moment when its find is a Rare piece (hunt-summary-iron.js, away-iron.js) */
+  rare_drop: 'Rare Drop',
   supplies_used: 'Supply Consumption',
   what_happened: 'Events',
   earlier_hunts: 'Hunt History',

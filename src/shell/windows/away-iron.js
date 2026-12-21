@@ -117,7 +117,7 @@ export function patchIronAway(root, ctx, { list, best }) {
   if (best) {
     const item = best.piece || best.id, key = best.piece ? best.piece.id : best.id, sock = find.querySelector('.ir-sock');
     if (sock.getAttribute('data-ico') !== key) { attr(sock, 'data-ico', key); sock.innerHTML = itemIconHtml(ctx.glyphs, item); sock.className = 'm-socket ir-sock ' + (RING[standingOf(item)] || 'r-uncommon'); }
-    text(find.querySelector('.ir-kick'), [t('hunting.top_loot'), best.piece ? standingWord(best.piece) : ''].filter(Boolean).join('  ·  '));
+    text(find.querySelector('.ir-kick'), [t(best.piece ? 'hunting.rare_drop' : 'hunting.top_loot'), best.piece ? standingWord(best.piece) : ''].filter(Boolean).join('  ·  '));
     /* a loot find says what it asks of the hero who found it while short (QA pass 13 QX-NEED), as the card's own find does */
     const finder = best.a ? (ctx.peers().find((p) => p.slot === best.a.slot) || null) : null;
     text(find.querySelector('.ir-find-name'), best.piece ? pieceName(best.piece) : finder ? withNeed(finder, best.id, itemName(best.id)) : itemName(best.id));

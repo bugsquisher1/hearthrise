@@ -53,7 +53,7 @@ async function pure(base) {
   { // QW-SUP
     const W = await imp('src/shell/hunt-report.js');
     is('QW-SUP', [W.earnedLine({ goldH: 4812, wasteH: 0 }), W.ledgerLines({ sup: [[1, 0]] })[0], t('hud.an_supplies_cost'), t('hud.an_supplies_h')],
-      ['Coins and loot per hour: 4,812. Supplies bought per hour: 0.', 'Supplies bought per hour at Depth 1: 0', 'Supplies bought', 'Supplies bought per hour'], 'the gold an hour of supplies');
+      ['Coins and loot per hour: 4,812. Supplies bought per hour: 0.', 'Supplies bought per hour at Depth 1: 0', 'Supplies Bought', 'Supplies Bought/h'], 'the gold an hour of supplies');
   }
 
   { // QW-HELP

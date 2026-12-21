@@ -52,7 +52,7 @@ export const PARTY_TEXT = Object.freeze({
   invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
-  rule_read: 'Out of stamina or supplies ({name} picks)',
+  rule_read: 'Out of Stamina or Supplies (Set by {name})',
   /* the rule's other ends, in the seat and summary words (gold_out, rule, outgrown: hunt-sessions.js "All come home answers"), then the
      ends that send only that hero home under either line (LEAVES_ALONE, ENDS_ALONE) */
   rule_tip: 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.',
@@ -94,7 +94,7 @@ export const PARTY_TEXT = Object.freeze({
   seat_home: 'Back in town',
   /* a full bag is that hero's own end, never the party's (lane/bag-full-party): "Wren: Bag full · The rest hunt on" */
   seat_bag: 'Bag full',
-  seat_end_rest: '{member}: {why}. The rest hunt on.',
+  seat_end_rest: '{member}: {why}. The party continues hunting.',
   seat_end_alone: '{member}: {why}. {name} hunts on alone.',
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */
   invited_wait: 'Invited: {names} · Awaiting Reply',

@@ -127,7 +127,7 @@ export const WORK = {
   why_shop: 'Preço na loja por 100',
   why_bid: 'Valor de venda por 100',
   why_feeds: 'Usado em',
-  why_hunt: 'Tempo de caçada por 100',
+  why_hunt: 'Duração na Caçada por 100',
   job_now: '{name}: faltam {left}',
   jobs_one: 'Pare primeiro o serviço em andamento',
   day_left: 'Tempo de trabalho restante: {left}',

@@ -43,7 +43,7 @@ export const REFUSAL_WORDS = {
   'You have no job time left today. It resets at midnight UTC.': 'Na dziś skończył ci się czas pracy. Odnowi się o północy UTC.',
   'No job running': 'Żadna praca nie trwa',
   'Not enough materials': 'Za mało materiałów',
-  'Shop doesn\'t buy starting kit': 'Sklep nie kupuje sprzętu na start',
+  'Sell it from your inventory': 'Sprzedaj z ekwipunku',
   'Dispatch loot works in town': 'Rozdziel łupy działa w mieście',
   'Party full': 'Drużyna pełna',
   'Not enough left': 'Zostało za mało',

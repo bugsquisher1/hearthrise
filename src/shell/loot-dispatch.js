@@ -50,7 +50,7 @@ const WORDS = new Map(LOOT_CHOICES.map(([v, w]) => [v, w]));
 /** The words for a rule the server holds (no rule = Keep in bag). */
 export const planWords = (rule) => WORDS.get(rule || 'keep') || WORDS.get('keep');
 
-/* The hero's starting kit may be deposited but takes no Sell plan (hr_loot_plan_refusal 'start_kit': no gold from the kit). */
+/* The hero's starting kit may be deposited but takes no Sell plan (hr_loot_plan_refusal 'start_kit'): its practice pieces sell for 1 gp by hand. */
 const MOVES = new Set(['deposit', 'sell']);
 const OPENS = new Set(['open_gear', 'open_parts', 'open_coin']);
 
@@ -61,7 +61,7 @@ const OPENS = new Set(['open_gear', 'open_parts', 'open_coin']);
 export function planBlock(id, plan, bids, held = true) {
   if (OPENS.has(plan)) return cacheGroundOf(id) ? '' : t('bag.plan_cache_only');
   if (!MOVES.has(plan)) return '';
-  if (plan === 'sell' && isStartKit(id)) return t('shell.shop_doesnt_buy_starting_kit');
+  if (plan === 'sell' && isStartKit(id)) return t('shell.sell_kit_from_inventory');
   if (plan === 'sell' && held && bids && !bids.has(id)) return t('shell.shop_wont_buy_this');
   return '';
 }

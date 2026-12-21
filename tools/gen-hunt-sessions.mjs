@@ -451,11 +451,14 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1450-rat-king-call-low-hunt-sessions-catalogue (lane/rat-king-call-low, 2026-12-21; Tyler 2026-12-20: "lower rat king so people can farm him early"):
    1404 is staged before it and this forward file carries it whole. hr_boss_calls.boss_level for the Rat King's call reads 16 (was 25), the quote's
    "Level N vs your lowest" line with it. No ground, spawn, bound or end reason moves. EDGE: the hr-accrue carrying the same monsters.js right after. */
-/* 1451-junk-cut-hunt-sessions-catalogue (lane/hunt-drops-2, 2026-12-20; was 1434, renumbered past 1450 on lane/v0336): 1450 is staged before it and this forward file carries it whole. The drop
+/* 1459-junk-cut-hunt-sessions-catalogue (lane/hunt-drops-2, 2026-12-20; was 1434, renumbered on lane/v0336 past 1450 and every file that goes before the engine): 1450 is staged before it and this forward file carries it whole. The drop
    bounds lose the 14 cut junk Commons, the shop bids the new meals. AFTER THE ENGINE, once the old one has drained. */
-/* 1452-ground-caches-hunt-sessions-catalogue (lane/hunt-drops-3, 2026-12-20; was 1436, renumbered past 1451 on lane/v0336): 1451 is staged before it and this forward file carries it whole. Each open
-   ground's drop bounds hold its cache as personal loot. AFTER THE ENGINE with 1451, whose cut bounds it carries. */
-export const OUT_NAME = '1452-ground-caches-hunt-sessions-catalogue.generated.sql';
+/* 1460-ground-caches-hunt-sessions-catalogue (lane/hunt-drops-3, 2026-12-20; was 1436, renumbered on lane/v0336): 1459 is staged before it and this forward file carries it whole. Each open
+   ground's drop bounds hold its cache as personal loot. AFTER THE ENGINE with 1459, whose cut bounds it carries. */
+/* 1461-practice-sell-hunt-sessions-catalogue (lane/practice-sell-1gp, 2026-12-20; Tyler: sell the practice items for 1 gp each; was 1391, renumbered on lane/v0336): 1460 is staged before it and this
+   forward file carries it whole. The practice pieces bid 1 gp each (hr_hunt_vendor_value), so the Shop's Sell tab offers them; no ground,
+   spawn, bound or end reason moves. ORDER: after 1458 and 1460. AFTER THE ENGINE with 1459 and 1460, whose bounds it carries. */
+export const OUT_NAME = '1461-practice-sell-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -25,7 +25,7 @@ import { refusalWords, purseShort, needGoldWords } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { traitRules } from '../../piece-words.js';
-import { TRAITS } from '../../../data/traits.js';
+import { traitSeat } from '../../../render/source-names.js';
 import { CACHE } from '../../../data/ground-caches.js';
 import { imbueJobLine } from '../../imbue-words.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -58,7 +58,7 @@ export function cacheOffWhy(st, c, item) {
 function offerWords(o, st, heroes) {
   if (o.kind === 'coin') return { head: gold(o.qty), rule: t('sinks.cache_kind_coin') };
   if (o.kind === 'trait') {
-    const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = TRAITS[o.trait] && TRAITS[o.trait].best ? TRAITS[o.trait].best.seat : null;
+    const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = traitSeat(o.trait);
     return { head: t('sinks.cache_piece', { item: itemName(o.base) }),
       rule: [r.head + (r.text ? ': ' + r.text : ''), SEATS.has(seat) ? t('sinks.cache_seat_' + seat) : ''].filter(Boolean).join('. ') };
   }

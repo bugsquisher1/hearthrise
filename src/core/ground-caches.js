@@ -81,7 +81,7 @@ export function cacheRowsOf(id, bidOf) {
   for (const p of carryPartsOfGround(id)) rows.push({ kind: 'parts', item: p, qty: CACHE.parts, keys: null });
   for (const [item, qty] of Object.entries(benchOf(id, wagePrice(CACHE.feeHoursPm, step), bidOf)).sort()) rows.push({ kind: 'bench', item, qty, keys: null });
   const traits = [];
-  for (const [slot, ids] of Object.entries(d.maxRank >= 1 ? rollableCells(ground) : {})) for (const trait of ids) {
+  for (const [slot, ids] of Object.entries(d.maxRank >= 1 ? rollableCells(ground, GEAR_STEPS.traitSlots, TRAITS) : {})) for (const trait of ids) {
     const list = bases[slot] || [], seat = TRAITS[trait].best.seat, mine = list.filter((b) => fitsSeat(ITEMS[b], slot, seat));
     for (const base of mine.length ? mine : list) traits.push({ trait, slot, base, seat });
   }

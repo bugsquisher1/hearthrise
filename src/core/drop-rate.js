@@ -30,7 +30,6 @@
 import { DANGER_GROUNDS, DEPTHS } from '../data/danger.js';
 import { DROP_HOURS, chanceOf, roundChance } from '../data/drop-hours.js';
 import { MONSTERS } from '../data/monsters.js';
-import { GEAR_STEPS, TRAITS } from '../data/gear-steps.js';
 import { ITEMS } from '../data/items.js';
 import { PLAIN_PIECES } from '../data/base-drops.js';
 import { pullRows } from '../data/hunt-grounds.js';
@@ -127,9 +126,10 @@ export function traitSlotsDropped(ground, traitSlots, monsters = MONSTERS, items
   return [...out].sort();
 }
 
-/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots it drops a piece of that hold a Trait whose home it is. */
-export function rollableCells(ground, traits = TRAITS) {
-  const slots = traitSlotsDropped(ground, GEAR_STEPS.traitSlots);
+/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots (`traitSlots`, gear-steps.js) it drops a piece of that hold a Trait
+    (`traits`, gear-steps.js TRAITS) whose home it is. The caller hands both: this file does not import the Traits (gear-steps GS-6). */
+export function rollableCells(ground, traitSlots, traits) {
+  const slots = traitSlotsDropped(ground, traitSlots);
   const out = {};
   for (const s of slots) {
     const ids = Object.keys(traits).filter((id) => traits[id].source === ground.id && traits[id].slot === s).sort();

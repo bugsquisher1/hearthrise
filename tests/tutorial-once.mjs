@@ -307,13 +307,14 @@ export async function rules(base) {
     const owes = T.cardFor(T.currentCard(doneF), doneF);
     if (!owes || owes.id !== 'tamsin_owes' || !/^Keep hunting until Level 5\. Tamsin pays in town\.$/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
       fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
-    /* home at Level 5: the recruits card explains itself in town, once the junk is sold */
+    /* home at Level 5: the recruits card explains itself in town, once the junk is sold: the press outside Heroes, the roles once inside it, and no
+       standing instruction (iron play-test 2026-12-21: "Party Roles" printed on both lines, with "Choose a weapon for each recruit") */
     const town = { charLevel: 5, levelXp: 3000, huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
       recruits: { ready: true, count: 3 }, roster: [{ slot: 0, level: 5, name: 'Wren', open: true, hunting: false }], tally: { held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] } };
     const seen = [];
     let said = null;
     for (let i = 0; i < 3; i++) { const c = T.currentCard(town); if (!c) break; seen.push(c.id); if (c.id === 'recruit_town') { const r = T.cardFor(c, town); said = r.text + ' / ' + r.textIn; } town.read.add(c.id); town.hid.add(c.id); }
-    if (!/recruit 3 heroes/.test(said || '') || !/Later, any hero can stay in town/.test(said || '')) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
+    if (!/recruit 3 heroes/.test(said || '') || (said.match(/Party Roles/g) || []).length !== 1 || !/^Party Roles: /.test(said.split(' / ')[1] || '') || /Choose a weapon/.test(said)) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
     const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4 }));
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
     /* the bar card names Mend and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */

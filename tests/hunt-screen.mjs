@@ -953,7 +953,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         const fx = FIXTURE.hunt_analyzer.hero;
         const wantLines = Object.entries(fx.xp).filter(([k]) => k !== 'level').sort((x, y) => y[1] - x[1])
-          .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + ' an hour',
+          .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + '/h',
             /* …and its next level in, as the server sent it (eta_h hours; a maxed skill's 0 says nothing). */
             fx.skills[k].eta_h > 0 ? 'next level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
         const wantTotal = Object.entries(fx.xp).filter(([k]) => k !== 'level').reduce((t, [, v]) => t + v, 0).toLocaleString('en-US');
@@ -1647,7 +1647,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await page.waitForTimeout(300);
         const want = [
-          [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+          [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
           [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
           [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
           [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],

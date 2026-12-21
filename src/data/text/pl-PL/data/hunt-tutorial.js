@@ -130,7 +130,7 @@ export const HUNT_TUTORIAL = {
   'Recruit a Party': 'Zrekrutuj drużynę',
   'Recruit Heroes': 'Zrekrutuj bohaterów',
   'At Level #, return to town, gear up and recruit a party.': 'To polowanie kończy się na Poziomie #. Potem załóż lepszy sprzęt w mieście i zrekrutuj drużynę.',
-  'Open Heroes and recruit # heroes. Party Roles: one Tank, one Healer, the rest DPS.': 'Otwórz okno Bohaterowie i zrekrutuj # bohaterów. Skład drużyny: jeden tank, jeden uzdrowiciel, reszta to DPS.',
+  'Open Heroes and recruit # heroes.': 'Otwórz okno Bohaterowie i zrekrutuj # bohaterów.',
   'Equip another weapon in town to switch style.': 'Aby zmienić styl, załóż w mieście inną broń.',
   'Open Tamsin\'s Tally (Q) and press Take on Giant Rats. Tamsin pays for the kills.': 'Otwórz Zlecenia Tamsin (Q) i kliknij Weź przy zleceniu „Wielkie Szczury”. Tamsin płaci za każdego zabitego potwora.',
   'Press Take on Giant Rats.': 'Kliknij Weź przy zleceniu: Wielkie Szczury.',

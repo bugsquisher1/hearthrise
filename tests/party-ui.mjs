@@ -1166,7 +1166,7 @@ async function pureRules(M, base) {
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
       W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Party full. When a friend joins, the most recently added heroes of this account step out.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
+    const want = ['', 'Party full. A joining friend replaces the newest hero.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
       'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });

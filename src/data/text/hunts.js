@@ -66,9 +66,9 @@ export const HUNTS_TEXT = Object.freeze({
   seat_die_none: 'Death, {name}: No Level XP to lose',
   /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
      (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
-  room_die: 'Can die (no fall back)',
-  room_safe: 'You fall back under {pct}% health ({tank}% for the tank), so nobody dies',
-  room_leader: 'Can die only on Bold',
+  room_die: 'Death: Possible',
+  room_safe: 'Fall Back: Below {pct}% Health (Tank {tank}%)',
+  room_leader: 'Death: Bold Only',
   room_warned: 'Party warned',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',

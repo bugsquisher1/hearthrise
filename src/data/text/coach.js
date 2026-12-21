@@ -78,8 +78,9 @@ export const COACH_TEXT = Object.freeze({
   add_skill: 'Click {slot} on the Action Bar and add {skill}.',
   add_skill_in: 'Select {skill}, set the rule to HP under {pct}%, then press Save.',
   recruit_town_title: 'Recruit a Party',
-  recruit_town: { one: 'Open Heroes and recruit 1 hero. Recruits join at this hero\'s Level.', other: 'Open Heroes and recruit {count} heroes. Party Roles: one Tank, one Healer, the rest DPS.' },
-  recruit_town_in: 'Party Roles: one Tank, one Healer, the rest DPS. Choose a weapon for each recruit.',
+  recruit_town: { one: 'Open Heroes and recruit 1 hero. Recruits join at this hero\'s Level.', other: 'Open Heroes and recruit {count} heroes.' },
+  /* inside Heroes the card says the roles once (iron play-test: the town line and this one both printed them, with a standing instruction) */
+  recruit_town_in: 'Party Roles: one Tank, one Healer, the rest DPS.',
   next_recruit_town: 'Recruit Heroes',
   go_below: 'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.',
   go_below_in: 'Press Enter with party. The monsters here are harder and made for a party of four.',

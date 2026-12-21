@@ -187,7 +187,7 @@ export function refusalText(r, cs) {
   if (r && r.error === 'hearth_busy' && Number.isInteger(r.waitS)) {
     return t('shell.great_hearth_busy_try_again_in_min', { x: Math.max(1, Math.ceil(r.waitS / 60)) });
   }
-  /* A new setup past this hero's limit (hr_setup_locked sends the count; nothing is for sale): "This hero's 5 setup slots are full. Delete one to save a new setup." */
+  /* A new setup past this hero's limit (hr_setup_locked sends the count; nothing is for sale): "Setup Limit Reached (5 / 5)" */
   if (r && r.error === 'setup_locked' && r.figures && Number.isInteger(r.figures.slots)) {
     return setupFullWords(r.figures.slots);
   }

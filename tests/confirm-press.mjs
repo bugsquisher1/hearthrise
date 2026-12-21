@@ -812,11 +812,11 @@ async function checks(overrides, shots, opts = {}) {
         if (room.threw) fails.push('HARNESS CP-ROOM threw: ' + room.threw);
         else for (const k of ['call', 'hall']) {
           const r = room[k], hunt = room.rooms[k], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-          const want = ['Can die (no fall back)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 / 1 (−50% XP loss on death)']
+          const want = ['Death: Possible', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 / 1 (−50% XP loss on death)']
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['You fall back under 45% health (31% for the tank), so nobody dies'], steady = ['You fall back under 25% health (17% for the tank), so nobody dies'];
+          const careful = ['Fall Back: Below 45% Health (Tank 31%)'], steady = ['Fall Back: Below 25% Health (Tank 17%)'];
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);
@@ -830,7 +830,7 @@ async function checks(overrides, shots, opts = {}) {
           /* the pick: one intent, moved only by the server's own section; the one it stands on sends nothing */
           if (!eq(r.press.sent, [['hr_hunt_room_risk_set', hunt, 'steady']]) || r.press.after !== 'bold' || r.press.note) fails.push('CP-ROOM the ' + k + '\'s Steady press sent ' + JSON.stringify(r.press.sent) + ', the pick reads ' + r.press.after);
           if (r.same.sent.length) fails.push('CP-ROOM the ' + k + '\'s standing Risk pressed again sent ' + JSON.stringify(r.same.sent));
-          if (!eq(r.member.lines, ['Can die only on Bold']) || !r.member.off || r.member.picked !== '' || r.member.note2 !== 'Risk set by party leader') fails.push('CP-ROOM a member at the ' + k + ' reads ' + JSON.stringify([r.member.lines, r.member.off, r.member.picked, r.member.note2]));
+          if (!eq(r.member.lines, ['Death: Bold Only']) || !r.member.off || r.member.picked !== '' || r.member.note2 !== 'Risk set by party leader') fails.push('CP-ROOM a member at the ' + k + ' reads ' + JSON.stringify([r.member.lines, r.member.off, r.member.picked, r.member.note2]));
         }
         if (!room.threw && !room.seated) fails.push('CP-ROOM CONTROL: the second hero is in no party');
         /* CP-PAID: the analyzer's lines are what was paid */

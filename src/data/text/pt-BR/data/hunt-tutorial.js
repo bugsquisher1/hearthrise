@@ -130,7 +130,7 @@ export const HUNT_TUTORIAL = {
   'Recruit a Party': 'Recrute um grupo',
   'Recruit Heroes': 'Recrute heróis',
   'At Level #, return to town, gear up and recruit a party.': 'Esta caçada termina no Nível #. Depois, equipe-se na cidade e recrute um grupo.',
-  'Open Heroes and recruit # heroes. Party Roles: one Tank, one Healer, the rest DPS.': 'Abra Heróis e recrute # heróis. Funções: um Tanque, um Curandeiro e os demais de DPS.',
+  'Open Heroes and recruit # heroes.': 'Abra Heróis e recrute # heróis.',
   'Equip another weapon in town to switch style.': 'Equipe outra arma na cidade para trocar de estilo.',
   'Open Tamsin\'s Tally (Q) and press Take on Giant Rats. Tamsin pays for the kills.': 'Abra a Contagem (Q) e pressione Aceitar ao lado de Ratos Gigantes. Tamsin paga por abate.',
   'Press Take on Giant Rats.': 'Pressione Aceitar em Ratos Gigantes.',

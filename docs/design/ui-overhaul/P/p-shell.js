@@ -38,13 +38,14 @@
     $('#dev').innerHTML = '<span class="g"><b>Hero</b><button data-stage="early" class="' + (G.stage === 'early' ? 'on' : '') + '">New (Level 6)</button><button data-stage="advanced" class="' + (G.stage === 'advanced' ? 'on' : '') + '">Veteran (Level 60)</button></span>'
       + '<span class="g"><b>Where</b><button data-scene="town" class="' + (G.scene === 'town' ? 'on' : '') + '">Town</button><button data-scene="hunt" class="' + (G.scene === 'hunt' ? 'on' : '') + '">On a hunt</button></span>'
       + '<span class="g"><b>Screen</b><button data-size="1920" class="' + (G.size === '1920' ? 'on' : '') + '">1920 \u00d7 1080</button><button data-size="1366" class="' + (G.size === '1366' ? 'on' : '') + '">1366 \u00d7 768</button></span>'
-      + sit + '<span class="sp"></span><span>Prototype. Press the menu icons, drag windows by their title, press ? for help text.</span>';
+      + (G.scene === 'hunt' && P.H ? '<span class="g"><b>Hunt</b><button data-low="0" class="' + (P.H.low ? '' : 'on') + '">Going well</button><button data-low="1" class="' + (P.H.low ? 'on' : '') + '">Tea running low</button></span>' : '') + sit + '<span class="sp"></span><span>Prototype. Press the menu icons, drag windows by their title, press ? for help text.</span>';
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('#dev button'); if (!b) return;
     if (b.dataset.stage) { G.stage = b.dataset.stage; G.wins.forEach((w) => { w.s = init(P.screens[w.id]); }); }
     if (b.dataset.scene) G.scene = b.dataset.scene;
     if (b.dataset.size) G.size = b.dataset.size;
+    if (b.dataset.low) P.H.low = b.dataset.low === '1';
     if (b.dataset.sit) { const w = G.wins.slice().sort((a, b2) => b2.z - a.z)[0]; w.s = init(P.screens[w.id], b.dataset.sit); }
     save(); P.all();
   });
@@ -125,8 +126,8 @@
       w.el = document.createElement('section'); w.el.innerHTML = '<header class="pw-head"></header><div class="pw-body"></div>'; w.el.dataset.id = id;
       w.shadow = $('.pw-body', w.el).attachShadow({ mode: 'open' });
       $('#winlayer').appendChild(w.el);
-      w.shadow.addEventListener('click', (e) => { const a = e.target.closest('[data-act]'); if (!a) return; const d2 = P.screens[id]; const f = d2.on && d2.on[a.dataset.act]; if (f) { f(ctxOf(w), a, e); } });
-      w.shadow.addEventListener('input', (e) => { const a = e.target.closest('[data-in]'); if (!a) return; const d2 = P.screens[id]; const f = d2.on && d2.on[a.dataset.in]; if (f) f(ctxOf(w), a, e); });
+      w.shadow.addEventListener('click', (e) => { const a = e.target.closest('[data-act]'); if (!a) return; const d2 = P.screens[id]; const f = d2.on && d2.on[a.dataset.act]; if (f) { f.call(d2.on, ctxOf(w), a, e); } });
+      w.shadow.addEventListener('input', (e) => { const a = e.target.closest('[data-in]'); if (!a) return; const d2 = P.screens[id]; const f = d2.on && d2.on[a.dataset.in]; if (f) f.call(d2.on, ctxOf(w), a, e); });
     }
     if (opts) Object.assign(w.s, opts);
     w.z = ++G.z; w.el.className = 'pw m-window m-steel-frame sz-' + def.size; hud(); place(w); P.wins(); dev();
@@ -173,6 +174,6 @@
     G.view = G.view || 'maela';
     stage().innerHTML = '<div id="hudlayer"></div><div id="winlayer"></div>';
     wire(); P.all();
-    const want = (location.hash || '').slice(1); if (want && P.screens[want]) P.open(want);
+    const want = (location.hash || '').slice(1); P.open(want && P.screens[want] ? want : 'inventory');
   };
 })();

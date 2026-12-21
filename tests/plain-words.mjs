@@ -125,8 +125,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en heroes.recruits_head": "your-heading",
   "en hud.where_hunt": "your-heading",
   "en hud.an_scope": "question-heading",
-  "en hunts.hall_your_party": "your-heading",
-  "en hunts.depth_how": "question-heading",
   "en monster.h_homes": "question-heading",
   "en monster.h_kill": "question-heading",
   "en report.risk_head": "question-heading",

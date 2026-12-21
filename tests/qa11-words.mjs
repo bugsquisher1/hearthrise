@@ -104,8 +104,8 @@ async function pure(base) {
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Shallow"], ['bold', 30, 'Can die · Deepest'], ['bold', 60, 'Can die · Deepest'],
-      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Deeper"], ['careful', null, "Can't die · Shallow"]];
+    const reads = [['careful', 54, 'No Death · Backs Off'], ['careful', 55, 'No Death · Shallow'], ['bold', 30, 'Death Possible · Deepest'], ['bold', 60, 'Death Possible · Deepest'],
+      ['steady', 30, 'No Death · Safe Depth'], ['steady', 60, 'No Death · Deeper'], ['careful', null, 'No Death · Shallow']];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 

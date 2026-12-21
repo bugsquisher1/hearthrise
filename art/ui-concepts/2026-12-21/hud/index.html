@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Hunting HUD: fifth pass</title>
+<title>Hunting HUD: sixth pass</title>
+<!--
+PROTOTYPE DATA. Everything below is simulated for the concept and must never reach production code:
+- Scenes (SC): names, Levels, depth, risk, elapsed, XP/h, XP gained, kills, gold, supply cost, bought supplies, gold reserve,
+  online count, event plate, damage-taken shares (tk) and damage types (el2) are hand-picked example numbers.
+- Heroes: HP, mana, XP, damage, stamina, next-level ETA, DPS/HPS accumulators, bars and supply counts are stand-ins.
+  Yeva (owned by "Rook") and the away Tamsin (Work in Havora) are stand-ins for other-player and away-hero cards.
+- Hero scope in the Hunt Analyzer divides party totals by four (q(), tally()). Live uses per-hero server data.
+- Supplies: priceOf() prices, the store/shop switch, cooldowns and effects are stand-ins; live reads hr_hunt_basic_supplies.
+- The fight (step/act/mobAct), damage numbers, loot drops and creature Levels are scripted; nothing talks to the server.
+- Training rows, skill Levels, boss phases and the Tally task are examples.
+-->
 <link rel="stylesheet" href="../kit/hearth-kit.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
@@ -9,6 +20,7 @@ body.fix{overflow:auto}
 #world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 /* the review panel: not part of the design */
 #rev{position:absolute;top:330px;left:14px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;opacity:.92;white-space:nowrap}
+#rev b{color:#efe6cf;font-weight:700}
 #rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
 #rev button.on{background:#8f7445;color:#111;border-color:#b59658}
 #bar{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;background:rgba(8,8,10,.88);padding:6px 8px;border-radius:6px;margin-top:4px}
@@ -80,7 +92,9 @@ body.fix{overflow:auto}
 .side.r .rl{justify-content:flex-end}
 .side .rl .gap{width:5px}
 .stp{display:flex;align-items:center;gap:4px}.stp b{min-width:14px;text-align:center;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
-.bay{position:relative;display:flex;gap:4px;align-self:flex-end;margin-bottom:16px;padding:6px 7px 6px;background:linear-gradient(#0a0b0d,#111317 30%,#15181c);box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #2b2f35,0 1px 0 #050607}
+.bay{position:relative;display:flex;gap:4px;align-self:flex-end;margin-bottom:16px;padding:6px 7px 6px;}
+.bay.v{flex-direction:column}
+.bay{background:linear-gradient(#0a0b0d,#111317 30%,#15181c);box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #2b2f35,0 1px 0 #050607}
 .bay::before,.bay::after{content:'';position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;background:#8f7445;box-shadow:0 0 0 1px #050607;display:none}
 .post{align-self:stretch;width:8px;margin-bottom:2px;background:linear-gradient(90deg,#2d2416,#b59658 35%,#8f7445 60%,#3a2e1c);box-shadow:0 0 0 1px #050607;position:relative}
 .post::before{content:'';position:absolute;left:2px;right:2px;top:4px;bottom:4px;background:repeating-linear-gradient(#e6c986 0 2px,transparent 2px 12px);opacity:.9}
@@ -172,8 +186,8 @@ body.fix{overflow:auto}
 .anb .tb .h{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e!important}
 .anb .lt{display:grid;grid-template-columns:22px 1fr 56px 84px;column-gap:8px;row-gap:1px;align-items:center;font:500 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
 .anb .lt img{width:20px;height:20px}.anb .lt span{text-align:right;color:#cbc3b2}.anb .lt b{text-align:right;color:#e3c77e}
-#stats .rw2{display:flex;justify-content:space-between;align-items:center;margin-top:4px;white-space:nowrap;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2}
-#stats.min #resv .g{margin-top:8px;padding-top:7px;border-top:2px solid #24272c}#stats .anb{margin-bottom:2px}
+#stats .rw2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:5px;margin-top:6px;white-space:nowrap;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+#stats.min #resv .g{margin-top:7px;padding-top:6px;border-top:2px solid #24272c}#stats.min #tally .big{font-size:22px}#stats.min .scope .cap{font-size:11px}#stats .anb{margin-bottom:2px}
 
 /* ── loot, combat and chat, lower left: no frame ── */
 #feed{left:14px;bottom:14px;width:268px;font:500 14px/1.35 'Alegreya Sans',sans-serif;color:#e6dcbc}
@@ -204,6 +218,7 @@ body.fix{overflow:auto}
 #dock{right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 #dock .pres{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 5px #000;white-space:nowrap;cursor:default}
 #dock .pres .ev{color:#ffd994}#dock .pres .ev small{font:500 12px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin-left:6px}
+.nar #dock .pres{flex-direction:row;align-items:baseline;gap:12px;font-size:12px}.nar #dock .pres .ev small{font-size:11px}
 #dock .pres .on i{display:inline-block;width:6px;height:6px;background:#9cc27a;box-shadow:0 0 0 2px #050607;margin-right:7px;vertical-align:1px}
 .dkp{position:relative;display:grid;grid-template-columns:repeat(3,52px);gap:4px;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;padding:2px;image-rendering:pixelated}
 .dkp .dk{position:relative;width:52px;height:52px;background-size:100% 100%;cursor:pointer}
@@ -243,7 +258,8 @@ body.fix{overflow:auto}
 .nar #feed{width:222px}
 .nar .plq{width:222px}
 .nar #crest{left:244px;transform:none}
-.nar .anb{min-height:146px}.nar .anb .stat{font-size:13px;line-height:1.4}
+.nar .anb{min-height:130px}
+.nar .ant{margin:5px 0 4px}.nar .ant span{padding:3px 6px 4px;font-size:12px}.nar #stats .sh{margin:5px 0 2px}.nar #stats .scope{margin-bottom:5px}.nar #stats .foot{margin-top:5px;gap:4px}.nar #stats .foot .pbtn{padding:0 5px 1px;font-size:12px;letter-spacing:.03em}.nar #stats .rw2{margin-top:3px;row-gap:3px}.nar #stats .stat span{font-size:12px}.nar #stats .stat b{font-size:13px}.nar #resv .g span,.nar #resv .g b{font-size:13px}.nar .anb .stat{font-size:13px;line-height:1.4}
 .nar .bay{gap:2px;padding:5px 5px}.nar .side .rw{gap:6px}.nar .wing .slots,.nar .wing .tk{gap:2px}
 </style></head>
 <body>
@@ -269,6 +285,8 @@ body.fix{overflow:auto}
  <span>Analyzer</span><div><button data-m="1" class="on">Compact</button><button data-m="0">Expanded</button></div>
  <span>Combat Controls</span><div><button data-k="0" class="on">Hidden</button><button data-k="1">Shown</button></div>
  <span>Action Rows</span><div><button data-r="0" class="on">One</button><button data-r="1">Two</button></div>
+ <span>Health &amp; Mana</span><div><button data-v="0" class="on">Values</button><button data-v="1">Percent</button><button data-v="2">Both</button></div>
+ <span>Opacity</span><div><input type="range" id="revOp" min="40" max="100" step="5" value="100" style="width:120px;vertical-align:middle"> <b id="revOpV">100%</b></div>
  <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
 </div></div>
 </div>
@@ -346,7 +364,7 @@ const DAY_M=600;let BAG={};
 let view=0,state='normal',tgt=0,sty=0,sheets={},rows2=false,lootTotal=0,supUsed=0,slain=0,feedTab='loot',unread=2,rareT=0;
 const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.round(R(a,b));
 const dur=m=>Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0')+' m',span=m=>m<60?m+' m':dur(m);
-const vit=v=>fmt(Math.round(v[0]))+' / '+fmt(v[1]);
+const vit=v=>fmt(Math.round(v[0]))+' / '+fmt(v[1]);const pct=v=>Math.round(v[0]/v[1]*100)+'%';const vitTxt=v=>vitMode===1?pct(v):vitMode===2?vit(v)+' \u00b7 '+pct(v):vit(v);
 
 /* ══ script-drawn pieces for this screen. All are concept placeholders for drawn art. ══ */
 const HP={};
@@ -499,7 +517,7 @@ function pop(anchor,title,rows,fn,extra){closePop();const d=el('div','popl hk-pa
 function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?24:34,G=nar?2:4,W5=5*44+4*G,BAY=88+G+(nar?10:14),SW=W5+8+BAY+(nar?12:16),MG=204;
  const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+4)+'px');
  const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');
- const sups=kinds=>{const d=el('div','bay');kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
+ const sups=kinds=>{const d=el('div','bay'+(rows2?' v':''));kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
  const pb=(label,tip,open)=>{const b=HK.btn(label,{});b.classList.add('popb');b.title=tip;b.onclick=()=>{if(POP&&POP.from===b){closePop();return}open(b)};return b};
  const again=()=>{closePop();crest();live(true)};
  const wing=(side,from)=>{const d=el('div','wing '+side),tk=el('div','tk');d.appendChild(tk);
@@ -511,7 +529,7 @@ function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={
  const cb=pb(chase?'Chase':'Distance '+dist,'Chase or Keep Distance',b=>{const sp=el('div','stp','<span class="lbl">Distance</span>'),v=el('b','num',dist),mk=(im,dl)=>{const c=el('span','cell');c.style.backgroundImage=`url(${im})`;c.onclick=()=>{dist=Math.max(1,Math.min(8,dist+dl));chase=false;v.textContent=dist;b.textContent='Distance '+dist;POP.querySelectorAll('.o').forEach((o,i)=>o.classList.toggle('on',i===1))};return c};sp.append(mk(HP.minus,-1),v,mk(HP.plus,1));
   pop(b,'Movement',[{t:'Chase',on:chase},{t:'Keep Distance',on:!chase}],i=>{chase=i===0;again()},sp)});
  const railL=[pb(TARGETS[tgt],'Target',b=>pop(b,'Target',TARGETS.map((t,i)=>({t,on:i===tgt})),i=>{tgt=i;again()})),pb(STYLES[sty],'Fighting Style',b=>pop(b,'Fighting Style',STYLES.map((t,i)=>({t,on:i===sty})),i=>{sty=i;again()})),cb];
- const railR=[pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()}))];
+ const hide=el('span','cell');hide.style.backgroundImage=`url(${HP.down})`;hide.title='Hide Combat Controls';hide.onclick=()=>setCtl(false);const railR=[pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()})),hide];
  w.body.append(side('l',railL,[sups(['food','drink']),el('div','post'),wing('l',0)]),side('r',railR,[wing('r',5),el('div','post'),sups(['ammo','charm'])]));
  const m=el('div');m.id='medal';const cv=el('canvas');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);const xp=el('div','xp num');CR.xp=xp;
  const n2=h.bar.length>10?h.bar.length-10:0,tog=el('span','cell tog');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Second Row':'Second Row'+(n2?' \u00b7 '+n2+' Active':'');tog.onclick=()=>setRows(!rows2);
@@ -524,7 +542,7 @@ function setCtl(v){ctl=v;sync('data-k',v?'1':'0');crest();live(true)}
 function setRows(v){rows2=v;document.querySelectorAll('#bar [data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='1')===v));crest();live(true)}
 
 /* ══ hunt statistics: compact and expanded ══ */
-let statsMin=true,AN=null;const fold={session:false,supplies:false};
+let statsMin=true,AN=null,vitMode=0;const fold={session:false,supplies:false};
 function seg(opts,ci,fn){const d=el('div','seg');opts.forEach((o,i)=>d.appendChild(HK.btn(o,{sel:i===ci,on:()=>fn(i)})));return d}
 function lootHtml(){return Object.keys(BAG).sort((x,y)=>BAG[y]*ITEMS[y][2]-BAG[x]*ITEMS[x][2]).map(k=>`<img src="${IC(ITEMS[k][0])}" alt=""><div${ITEMS[k][3]?' style="color:var(--rar-rare);font-weight:700"':''}>${ITEMS[k][1]}</div><span>\u00d7${fmt(BAG[k])}</span><b>${fmt(BAG[k]*ITEMS[k][2])} gp</b>`).join('')}
 function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=>hs.reduce((a,x)=>a+x.stat[k],0),d=el('div','anb num');
@@ -546,7 +564,7 @@ function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=
  else d.appendChild(el('div','lt',lootHtml()));
  return d}
 function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin?'min':'';const low=state==='low',pad=HK.A.FC*S+6,h=HEROES[view],P=anView==='party';
- const nar=$('stage').classList.contains('nar');const w=HK.window({title:'Hunt Analyzer',w:416,h:400,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.title=statsMin?'Expand':'Compact';w.ctl.minimize.onclick=()=>setMin(!statsMin);const b=w.body;
+ const nar=$('stage').classList.contains('nar');const w=HK.window({title:'Hunt Analyzer',w:nar?364:372,h:400,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.title=statsMin?'Expand':'Compact';w.ctl.minimize.onclick=()=>setMin(!statsMin);const b=w.body;
  /* scope first: every number below is this hero's or the whole party's */
  const sc=el('div','scope');sc.appendChild(seg([h.n,'Party'],P?1:0,i=>{anView=i?'party':'hero';stats()}));sc.appendChild(el('span','cap num',`Next Level<b>${span(P?Math.min(...HEROES.map(x=>x.eta)):h.eta)}</b>`));b.appendChild(sc);
  const t=el('div');t.id='tally';t.innerHTML=`<div class="two"><div><div class="lbl">${P?'Party ':''}XP/h</div><div class="big num">${fmt(P?SC.xph:Math.round(SC.xph/4))}</div></div><div><div class="lbl">${P?'Party ':''}Profit/h</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>`;b.appendChild(t);
@@ -562,9 +580,10 @@ function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin
   g.append(el('span',null,'Stamina'),b1,el('b','num',dur(ht)),buy);r.appendChild(g);
   if(firstH!==h||P){const fo=HK.row('Runs Out First',`<span class="num">${firstH.n}, ${span(firstH.stam)}</span>`,'sub');fo.classList.add('full');r.appendChild(fo)}
   if(!statsMin){const rate=Math.round(supUsed/(SC.el/60));r.append(HK.row('Supply Cost/h',`<span class="num">${fmt(P?rate:Math.round(rate/4))} gp</span>`),HK.row('Supplies Purchased',`<span class="num">${fmt(P?SC.bought+storeSpent:Math.round((SC.bought+storeSpent)/4))} gp</span>`),HK.row('Gold Reserve',`<span class="num">${fmt(SC.floor)} gp</span>`));r.lastChild.title='Gold the hunt never spends on supplies. Loot sells first to cover purchases.';
-   const r2=el('div','rw2 full','<span>If One Runs Out</span>');r2.title='When a hero runs out of stamina. Set by the party leader.';r2.appendChild(seg(['Continue Hunting','Return Together'],together,i=>{together=i;stats()}));r.appendChild(r2)}}
- const f=el('div','foot');const rp=HK.btn('Hunt Report',{on:()=>report(true)});rp.title='Hunt Report (L)';const hp=HK.btn('Hunt Prep');hp.classList.add('full');f.append(rp,hp,HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f);b.appendChild(r);host.appendChild(w.win);
- w.win.style.height=(b.scrollHeight+pad*2)+'px';tally()}
+   const r2=el('div','rw2 full','<span>When a Hero Runs Out of Stamina</span>');r2.title='Set by the party leader.';const sg=seg(['Continue Hunting','Return Together'],together,i=>{together=i;stats()});sg.style.marginLeft='auto';r2.appendChild(sg);r.appendChild(r2)}}
+ if(!statsMin){const f=el('div','foot');const rp=HK.btn('Hunt Report',{on:()=>report(true)});rp.title='Hunt Report (L)';f.append(rp,HK.btn('Hunt Prep'),HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f)}b.appendChild(r);host.appendChild(w.win);
+ STW={win:w.win,body:b,pad};sizeStats();tally()}
+let STW=null;function sizeStats(){if(!STW)return;STW.win.style.height='0px';STW.win.style.height=(STW.body.scrollHeight+STW.pad*2)+'px'}
 function setMin(v){statsMin=v;document.querySelectorAll('#bar [data-m]').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===v));stats()}
 function tally(){let pr=Math.round((lootTotal+SC.gold-supUsed)/(SC.el/60));if(anView!=='party')pr=Math.round(pr/4);const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('s-pr',fmt(pr))}
 
@@ -591,7 +610,7 @@ function logc(cls,s,n,v){clog.push([cls,s,n,v]);if(clog.length>30)clog.shift();i
 const NAV=[['inventory','Inventory','B'],['character','Character','C'],['talents','Talents',''],['map','Hunts','H'],['bestiary','Book','/'],['work','Work','G']];
 const GROUPS={Town:[['Shop','V'],['The Weighhouse','M'],['Storage','T'],['Tally','Q'],['Havora','X'],['The Great Hearth',''],['Farm','J'],['House','E'],['Training Yard',''],['The Burning Tower','']],
  Social:[['Party','Y','4 / 4'],['Chat','Enter',''],['Friends','N','3 Online'],['Clan','','12 Online'],['Leaderboards','Z','']],
- Menu:[['Heroes','O'],['Hunt Prep','P'],['Hunt Report','L'],['HUD Layout','U'],['Settings','Esc'],['Report a Problem','F'],['Share Plan','']]};
+ Menu:[['Heroes','O'],['Hunt Prep','P'],['Hunt Report','L'],['Leave Hunt','Backspace'],['HUD Layout','U'],['Settings','Esc'],['Report a Problem','F'],['Share Plan','']]};
 function dock(){const d=$('dock');d.innerHTML='';const pr=el('div','pres');if(SC.event)pr.appendChild(el('span','ev',`${SC.event[0]}<small>${SC.event[1]}</small>`));
  const on=el('span','on',`<i></i>${fmt(SC.online)} Online`);HK.hover(on,()=>HK.tipHtml({name:'Players Online',sub:fmt(SC.online)+' Heroes Active'},HK.tr('Hunting',96)+HK.tr('In Town',71)+HK.tr('Working',47)));pr.appendChild(on);d.appendChild(pr);
  const pn=el('div','dkp shadow');NAV.forEach(([k,n,key])=>{const s=el('div','dk');if(key)s.id='dk-'+key;s.style.backgroundImage=`url(${HP.ds})`;s.innerHTML=`<img src="${HP.nav[k]}" alt="${n}">${key?`<kbd>${key}</kbd>`:''}<span class="tg hk-panel">${n}</span>`;
@@ -622,10 +641,10 @@ function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(
 
 /* ══ live values: bars, medallion, cooldowns, supplies ══ */
 let flame=0;
-function live(force){if(AN&&anView==='party'&&(anTab==='session'||anTab==='dealt')&&!AN.matches(':hover')&&(flame%3===0)){const nb=anBody();AN.replaceWith(nb);AN=nb}
+function live(force){sizeStats();if(AN&&anView==='party'&&(anTab==='session'||anTab==='dealt')&&!AN.matches(':hover')&&(flame%3===0)){const nb=anBody();AN.replaceWith(nb);AN=nb}
  for(const h of HEROES){const p=PL[h.k];if(!p)continue;p.hb.set(h.hp[0]/h.hp[1],vit(h.hp));p.mb.set(h.mp[0]/h.mp[1]);if(p.mx){p.mx[0].textContent=kf(h.dps);p.mx[1].textContent=h.hps>1?kf(h.hps):'\u2013';p.mx[2].textContent=sp2(h.stam);p.mx[3].textContent=sp2(h.eta)}const s=status(h).html;if(s!==p.last){p.st.innerHTML=s;p.last=s}}
  if(!CR)return;const h=CR.h,key=[Math.round(h.hp[0]),Math.round(h.mp[0]),Math.floor(h.xp),flame].join();
- if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);CR.hp.textContent=vit(h.hp);CR.mp.textContent=vit(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';}
+ if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);CR.hp.textContent=vitTxt(h.hp);CR.mp.textContent=vitTxt(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';}
  for(const r of CR.slots){const left=h.cdl[r.ai],a=h.bar[r.ai];if(left>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*left/a[3])+'px';r.cdn.textContent=Math.ceil(left)}else r.cd.style.display=r.cdn.style.display='none'}
  for(const r of CR.ticks)r.t.classList.toggle('cdn',h.cdl[r.ai]>0);
  for(const r of CR.sups){const su=r.su;if(!su)continue;const store=su.store&&su.q<=0,low=!store&&su.q!=null&&su.q!==Infinity&&su.q<=su.low;r.d.className='sup'+(low?' low':'')+(store?' store':'')+(su.on?' auto':' off');r.d.style.backgroundImage=`url(${low?HP.supLow:store?HP.supStore:HP.sup})`;
@@ -740,7 +759,7 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
 (async()=>{await HK.boot({art:'../'});buildHud();const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
  for(const h of heroes(false))sheets[h.k]=await sheet('art/world/heroes/'+h.sheet);sheets.away=await sheet('art/world/heroes/'+OUTFIT.away.sheet);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  if(Q.size)size(Q.size);fit();
- scene(Q.scene==='early'?'early':'adv');if(Q.stats)setMin(Q.stats!=='full');if(Q.rows)setRows(Q.rows==='2');if(Q.party)setPexp(Q.party==='1');if(Q.ctl)setCtl(Q.ctl==='1');if(Q.view){anView='party';stats()}if(Q.tab){anTab=Q.tab;stats()}if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
+ scene(Q.scene==='early'?'early':'adv');if(Q.stats)setMin(Q.stats!=='full');if(Q.rows)setRows(Q.rows==='2');if(Q.party)setPexp(Q.party==='1');if(Q.ctl)setCtl(Q.ctl==='1');if(Q.view){anView='party';stats()}if(Q.tab){anTab=Q.tab;stats()}if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if(Q.vit){vitMode=+Q.vit;live(true)}document.querySelectorAll('#bar [data-v]').forEach(b=>b.onclick=()=>{vitMode=+b.dataset.v;document.querySelectorAll('#bar [data-v]').forEach(x=>x.classList.toggle('on',x===b));live(true)});const op=$('revOp');op.oninput=()=>{$('revOpV').textContent=op.value+'%';['party','sign','stats','crest','dock','feed'].forEach(id=>{const e=$(id);if(e)e.style.opacity=op.value/100})};if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
  $('revT').onclick=()=>$('rev').classList.toggle('shut');
  const on=(a,fn)=>document.querySelectorAll('#bar ['+a+']').forEach(b=>b.onclick=()=>fn(b));
  on('data-c',b=>scene(b.dataset.c));on('data-s',b=>setState(b.dataset.s));on('data-m',b=>setMin(b.dataset.m==='1'));on('data-p',b=>setPexp(b.dataset.p==='1'));on('data-k',b=>setCtl(b.dataset.k==='1'));

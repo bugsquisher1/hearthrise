@@ -85,7 +85,7 @@ export const SATCHEL_TEXT = Object.freeze({
   advanced_view: 'Advanced view',
   bag_spaces_used: 'Bag spaces used',
   bag_full_sell_or_deposit_to_make_room: 'Bag full: sell or deposit to make room',
-  of_spaces: 'Spaces {used} / {cap}',
+  of_spaces: 'Slots {used} / {cap}',
   all_selected_are_locked_nothing_sold: 'Everything you selected is locked, so nothing was sold.',
   no_shop_price_yet: 'No shop price yet',
   sell: 'Sell {itemName}?',

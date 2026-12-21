@@ -15,7 +15,7 @@ export const PANES = {
   level_2: '{name}, Poziom {level}',
   gold_2: '{gold} złota',
   game_master: 'Mistrz Gry',
-  value: 'Cena w sklepie',
+  value: 'Cena sprzedaży',
   how_many: 'Ile',
   no_blocked_players: 'Brak zablokowanych graczy',
   unblock: 'Odblokuj',

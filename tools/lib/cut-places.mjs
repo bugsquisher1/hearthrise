@@ -94,6 +94,10 @@ export const EXEMPT = {
   'hr_kill_credit_log.target': 'a monster; the kill credit\'s audit log, never a credit',
   'hr_tick_shadow.would_items': 'a shadow settle\'s would-be numbers, never applied',
   'hr_tick_probe.input': 'a probe\'s recorded input, never applied',
+  'cache_offers.item_id': 'the cache spent at its open (taken with its fee), never handed back: the pick credits only an offer drawn from '
+    + 'it, through hr_apply, which refuses an unknown item (1438-ground-caches.sql)',
+  'market_wanted.item_id': 'an item order holds gold, never goods: a fill credits only what a seller hands in from what it holds, and '
+    + 'hr_market_expire\'s unlistable sweep refunds an order whose item the catalogue no longer lists (1457-market-wanted.sql)',
 };
 
 /** Every classified column, `table.column` -> disposition. */

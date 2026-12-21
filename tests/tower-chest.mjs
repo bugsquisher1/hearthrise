@@ -38,7 +38,8 @@
 //               go into Storage; a hero short of gold is refused and gets no ring; while the Tower is hidden a hand-made unlock_buy is
 //               refused feature_off with the purse untouched; a key withdrawn from Storage into a FULL bag lands on the ring (bag_full
 //               without one)
-//   TCH-OPEN    the open on a real hero: a key's chance is the base x its warmth x its stoke, the warmth grows by a dry key and caps at 50x (a sure weapon),
+//   TCH-OPEN    the open on a real hero: a key's chance is the base x its warmth x its stoke, the warmth grows by a dry key and caps at 50x (a sure weapon;
+//               the server's cap read on a key under 2%, where it binds before the 100% clamp),
 //               a weapon cools it to nothing; a stoke multiplies the chance and burns its Cinders from the bag, then Storage, net of what
 //               the press paid; a press short of Cinders stokes what they cover; the saved default stokes a key sent with none; the
 //               haul is the key's row; every move journalled
@@ -617,6 +618,11 @@ async function openArm(db, M) {
     await db.query("insert into public.chest_warmth (user_id, slot, key_family, dry) values ($1, 0, 'tower', 26) on conflict (user_id, slot, key_family) do update set dry = excluded.dry", [UID]);
     for (let i = 0; i < 3; i++) await open(db, 'platinum', 1, 0);
     out.capRows = (await opensOf(db)).slice(-3);
+    /* ...and where the cap binds: at 50x every key in the data is sure at the cap, so least(1000000, …) hides an uncapped warmth on
+       every real key (lane/tower-pays). The server's chance is pure in its base, so a key under 2% (half the cap's sure base), well past
+       the cap, is the only place the cap shows; the data's answer is the want. */
+    out.capProbe = { base: Math.floor(1000000 / M.CH.CHEST_LUCK.warmthCapPm / 2), dry: Math.ceil((M.CH.CHEST_LUCK.warmthCapPm - 1000) / M.CH.CHEST_LUCK.warmthStepPm) + 20 };
+    out.capProbe.got = Number(await one(db, 'select public.hr_chest_chance_ppm($1, $2, 0)', [out.capProbe.base, out.capProbe.dry]));
     /* (3) A WEAPON COOLS IT: a Bronze Key three times stoked at 50 dry keys is a sure thing (160 x 3 x 3.3 > 100%) */
     await db.query("insert into public.chest_warmth (user_id, slot, key_family, dry) values ($1, 0, 'tower', 50) on conflict (user_id, slot, key_family) do update set dry = excluded.dry", [UID]);
     await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'tower_cinders', 600) on conflict (user_id, slot, item_id) do update set qty = 600", [UID]);
@@ -679,6 +685,11 @@ async function openArm(db, M) {
       || M.CH.chestChancePpm(P, 27, 0) >= 1000000 || M.CH.chestChancePpm(P, 28, 0) !== 1000000 || M.CH.chestChancePpm(P, 80, 0) !== 1000000) {
     bad.push(`TCH-OPEN the cap: warmth ${r.capRows.map((x) => x.dry)} read ${r.capRows.map((x) => x.chance_ppm)} ppm (sure at 28 dry keys)`);
   }
+  const cp = r.capProbe, L = M.CH.CHEST_LUCK;
+  const cpWant = M.CH.chestChancePpm({ weaponPm: cp.base }, cp.dry, 0);
+  if (!(cp.base >= 1 && cpWant < 1000000 && cp.base * (1000 + cp.dry * L.warmthStepPm) > cpWant)) {
+    bad.push(`TCH-OPEN the cap CONTROL: a ${cp.base} pm key at ${cp.dry} dry keys does not reach the cap below a sure key (want ${cpWant}), so the probe proves nothing`);
+  } else if (cp.got !== cpWant) bad.push(`TCH-OPEN the cap: a ${cp.base} pm key at ${cp.dry} dry keys reads ${cp.got} ppm on the server, the data's ${cpWant} (the cap is ${L.warmthCapPm / 1000}x)`);
   /* (3) a sure weapon, in the bag, of the family worn or another key family, and the Hearth cold after it */
   const sw = r.sure && r.sure.opens && r.sure.opens[0];
   if (!sw || sw.chance_ppm !== 1000000 || !sw.weapon || sw.stokes !== 3) bad.push('TCH-OPEN a sure Bronze Key answered ' + JSON.stringify(r.sure).slice(0, 300));

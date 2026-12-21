@@ -46,7 +46,7 @@ export const MONSTER = {
   band_key: 'Klucz',
   band_always: 'Zawsze',
   ix_head: 'Bestiariusz',
-  ix_slain: 'Zabite {slain} / {total}',
+  ix_slain: 'Zabito: {slain} / {total}',
   ix_band: 'Poziom {lo}–{hi}',
   ix_level: 'Poz. {level}',
   ix_boss: 'Poz. {level} Boss',

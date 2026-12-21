@@ -1352,7 +1352,7 @@ async function panelLeftovers(base) {
     const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
     if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
-    if (line !== 'In a Party: 4 / 4\nInvite: right-click a player or a hero tab.' || !/\nInvite: Invite button/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
+    if (line !== 'In a Party: 4 / 4\nRight-click a player or a hero tab to invite.' || !/\nTo invite, tap Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* QA pass 11 A14: a full party has nobody to invite, "Uses 2 Bronze Bar" took no plural, one name typed twice answered "Name taken", and the rename line
        ran its price into the purse */
     if (CW.partiesLine(4, 4, false, true) !== 'In a Party: 4 / 4') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));

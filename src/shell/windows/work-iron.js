@@ -13,6 +13,7 @@
 import { text, cls, attr, prop } from '../../render/paint.js';
 import { whole, gold, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { t } from '../../render/player-text.js';
 import { itemNameFor } from '../widgets/bits.js';
 
@@ -20,7 +21,8 @@ const fact = (k, label) => '<div class="hw-of" data-of="' + k + '"><dt>' + esc(t
 const term = (k, label, value) => '<div class="hw-ot" data-ot="' + k + '"><dt>' + esc(t(label)) + '</dt><dd>' + esc(t(value)) + '</dd></div>';
 
 /** The order block's skeleton, built once with the picked job's card. */
-export function orderHtml() {
+export function orderHtml(doc) {
+  if (!doc || !uiIron(doc)) return '';
   return '<div class="hw-order">'
     + '<dl class="hw-order-facts">' + fact('out', 'work.of_output') + fact('time', 'work.of_duration') + fact('cost', 'work.of_cost') + fact('hunt', 'work.of_supply') + '</dl>'
     + '<dl class="hw-order-terms">' + term('fee', 'work.ot_fee', 'work.ot_fee_v') + term('stop', 'work.ot_stop', 'work.ot_stop_v') + term('hunt', 'work.ot_hunt', 'work.ot_hunt_v') + '</dl>'
@@ -62,4 +64,12 @@ export function patchOrder(cs, li, s, v, use, est, kit) {
   prop(holdRow, 'hidden', !open || !v.holdWords);
   attr(holdRow, 'title', v.holdWords || null);
   prop(box.querySelector('.hw-order-terms'), 'hidden', !open);
+}
+
+/** The card's iron parts, on every patch of the picked row (nothing under the switch off): the order block, and the card's own line keeps only
+    why a running job shuts Start, since the order's Hunting row says the hold. */
+export function patchIronRow(cs, li, s, v, use, goods) {
+  if (!li.querySelector('.hw-order')) return;
+  patchOrder(cs, li, s, v, use, goods, goods !== null);
+  text(li.querySelector('.hw-job-one'), v.job ? t('work.jobs_one') : '');
 }

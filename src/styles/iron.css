@@ -1213,7 +1213,9 @@
 :root[data-ui="iron"] .hsum > :is(.hsum-h-past, .hsum-past) { order: 100; }
 :root[data-ui="iron"] .hsum-card > .hsum-town .hw-ledger-head.is-on { margin-top: 4px; }
 /* four Levels gained stand two by two beside the find, so the moment stays short enough for Town Tasks to show under it */
-:root[data-ui="iron"] .ir-moment.is-both .ir-lvs-l { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root[data-ui="iron"] .ir-moment.is-both:has(.ir-lv:nth-child(3)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+:root[data-ui="iron"] .ir-moment.is-both .ir-lvs-l { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+:root[data-ui="iron"] .ir-moment .ir-lv small { white-space: nowrap; }
 :root[data-ui="iron"] .ir-moment .ir-lv .m-medallion { flex: none; }
 /* who found it, as a label and a name */
 :root[data-ui="iron"] .ir-find-who { display: flex; gap: 8px; align-items: baseline; }

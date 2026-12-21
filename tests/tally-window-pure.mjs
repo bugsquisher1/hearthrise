@@ -242,7 +242,7 @@ async function pure(base) {
     /* what a new task would get of today's pay (playtest loop 11): the last one said, then none; the lesson held counts for nothing */
     const h = (task) => ({ task }), say = (held, paidToday) => M.TW.takeWhyOf(Object.assign({}, open, { weight: 'heavy', held, paidToday }), false, null);
     const spent = [say([h('glade_poachers')], 1), say([h('glade_poachers')], 2), say([h('cellar_giant_rats')], 2), say([h('cellar_giant_rats')], 1)];
-    if (spent[0] !== 'She pays for one more task today.' || !/^You've taken today's three paid tasks/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
+    if (spent[0] !== 'She\'ll only pay for one more task today, counting the ones you\'re already carrying.' || !/^You've taken today's three paid tasks/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
     if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));

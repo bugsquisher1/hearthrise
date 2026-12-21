@@ -208,6 +208,9 @@ async function planRules(base) {
     const spent = [false, true].map((o) => useBlock({ read: () => null }, { chest: {} }, { heldAll: 0 }, o)).join('|');
     if (spent !== 'You don\'t have this key|That was your last key') fails.push('AW-PURE the chest with no key left says ' + spent);
     /* keys on the other heroes are said (playtest loop 14: "That was your last key" with 3 held) */
+    /* AW-CIN (playtest loop 22): a saved stoke the Cinders cannot pay holds Use with the reason, before the server refuses it */
+    const cin = useBlock({ read: () => null }, { chest: { cindersAll: 100 } }, { heldAll: 1, ready: true, stokesDefault: 3, stokes: [{ n: 3, cost: 600 }] });
+    if (cin !== 'You need 600 Cinders for that, but you have 100. Pick fewer stokes above.') fails.push('AW-CIN Use with stokes the Cinders cannot pay reads ' + JSON.stringify(cin));
     const others = useBlock({ read: () => null }, { chest: { families: [{ family: 'tower', held: 3 }] } }, { heldAll: 0, family: 'tower' }, true);
     if (others !== 'This hero has no more keys. Your other heroes hold 3.') fails.push('AW-PURE the other heroes\' keys read ' + others);
     const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
@@ -1701,6 +1704,7 @@ async function playtestRules(base) {
 }
 
 const MUTANTS = [
+  ['AW-CIN: Use stands on stokes the Cinders cannot pay', 'src/shell/windows/tower-chest.js', 'Number.isSafeInteger(c.cindersAll) && c.cindersAll < st.cost', 'false'],
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */

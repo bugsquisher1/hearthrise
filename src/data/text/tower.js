@@ -88,6 +88,7 @@ export const TOWER_TEXT = Object.freeze({
   stoke_cost: '{cost} Cinders',
   stoke_option: '{label}: {cost} Cinders',
   stoke_short: 'Not enough Cinders',
+  off_cinders: 'You need {cost} Cinders for that, but you have {have}. Pick fewer stokes above.',
   chance_head: 'Chance',
   /* a key slot's base weapon chance (QA gate 2026-11-17: a bare "16%" said nothing) */
   weapon_chance: 'Weapon chance: {pct}',

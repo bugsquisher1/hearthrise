@@ -46,7 +46,7 @@ export const TALLY = {
   board_hunting: 'Você pega mais tarefas na cidade.',
   board_full: 'Você já tem {n} tarefas. Termine ou abandone uma antes.',
   board_spent: 'Você já pegou as {n} tarefas pagas de hoje. A Tamsin só paga por uma nova depois que o dia reiniciar.',
-  board_last: 'Ela paga mais uma tarefa hoje.',
+  board_last: 'Além das tarefas que você tem, ela paga mais uma hoje.',
   board_after_reset: 'A Tamsin já pagou tudo por hoje. Aceite uma tarefa agora e ela paga depois do reinício.',
   far_ask: 'Esta está muito acima do seu Nível. Pressione de novo para aceitar.',
   take_held_why: 'Você já tem esta tarefa',

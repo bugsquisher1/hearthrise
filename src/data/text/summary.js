@@ -207,7 +207,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_bag_full: 'The bag filled up',
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
-  end_stamina_kept: 'Came home with stamina to spare',
+  end_stamina_kept: 'Came home early to keep your stamina, just as your "Stamina to keep" setting says',
   end_hours: 'Hunted the full time',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',

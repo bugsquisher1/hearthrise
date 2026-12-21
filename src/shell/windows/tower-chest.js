@@ -122,6 +122,9 @@ export function useBlock(cs, tw, k, opened = false) {
   if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');
   const f = familyRow(tw, k);
   if (f && f.openedWeek >= f.maxWeek) return t('tower.off_week', { max: f.maxWeek });
+  /* THE SAVED STOKES THIS PURSE CANNOT BURN (playtest loop 22: x3 picked on one hero stood on the next, and Use was refused "Not enough Cinders") */
+  const st = k.stokesDefault ? stokeRow(k, k.stokesDefault) : null;
+  if (st && Number.isSafeInteger(c.cindersAll) && c.cindersAll < st.cost) return t('tower.off_cinders', { have: whole(c.cindersAll), cost: whole(st.cost) });
   return '';
 }
 

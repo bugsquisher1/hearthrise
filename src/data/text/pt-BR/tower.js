@@ -77,6 +77,7 @@ export const TOWER = {
   stoke_head: 'Atiçar',
   stoke_cost: '{cost} Brasas',
   stoke_option: '{label}: {cost} Brasas',
+  off_cinders: 'Você precisa de {cost} Brasas para isso, mas só tem {have}. Escolha um número menor acima.',
   stoke_short: 'Brasas insuficientes',
   chance_head: 'Chance',
   weapon_chance: 'Chance de arma: {pct}',

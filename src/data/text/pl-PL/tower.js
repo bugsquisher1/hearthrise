@@ -77,6 +77,7 @@ export const TOWER = {
   stoke_head: 'Podsycanie',
   stoke_cost: '{cost} Żaru',
   stoke_option: '{label}: {cost} Żaru',
+  off_cinders: 'Potrzebujesz {cost} Żaru, a masz tylko {have}. Wybierz mniej.',
   stoke_short: 'Za mało Żaru',
   chance_head: 'Szansa',
   weapon_chance: 'Szansa na broń: {pct}',

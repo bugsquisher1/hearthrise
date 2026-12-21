@@ -64,7 +64,7 @@ export const TALLY_TEXT = Object.freeze({
   /* on every board row while her day's pay is used up: a task taken now is paid after the reset (critic 1 F8) */
   /* the tasks this hero holds already take today's last pay, or all but one (tally.js takeWhyOf) */
   board_spent: 'You\'ve taken today\'s {n} paid tasks. Tamsin pays for a new one after the daily reset.',
-  board_last: 'She pays for one more task today.',
+  board_last: 'She\'ll only pay for one more task today, counting the ones you\'re already carrying.',
   board_after_reset: 'Tamsin is done paying for today. Take a task now and she pays after the reset.',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
   board_far: 'Far above your Level',

@@ -12,31 +12,31 @@
 
 export const SHARE_TEXT = Object.freeze({
   /* the window's two halves */
-  head_yours: 'Your code',
-  head_paste: 'Paste a code',
+  head_yours: 'Share Code',
+  head_paste: 'Import Code',
   none: 'Nothing to share yet',
   copy: 'Copy',
   copied: 'Copied',
   copy_failed: 'Select the code to copy it',
-  read: 'Read code',
-  use: 'Use this plan',
+  read: 'Read Code',
+  use: 'Apply Plan',
   using: 'Saving…',
   used: Object.freeze({ one: '1 change saved', other: '{count} changes saved' }),
-  nothing: 'Already your plan',
+  nothing: 'No changes',
   /* the editor's rows: a part, what the code holds, and the hero's own beside it */
   part_ground: 'Ground',
   part_risk: 'Risk',
-  part_wear_upgrades: 'Wear upgrades',
-  part_if_one_falls: 'Out of stamina or supplies',
+  part_wear_upgrades: 'Equip Upgrades',
+  part_if_one_falls: 'Out of Stamina or Supplies',
   part_build: 'Talents',
   build_points: Object.freeze({ one: '1 point', other: '{count} points' }),
-  build_past: 'Past your Level',
-  now: 'Now: {value}',
-  now_none: 'Now: none',
+  build_past: 'Above Level',
+  now: 'Current: {value}',
+  now_none: 'Current: None',
   /* why a row is not sent */
   state_same: 'Same',
-  state_closed: 'Not open yet',
-  state_no_ground: 'Needs a ground',
+  state_closed: 'Locked',
+  state_no_ground: 'Requires a Ground',
   state_unread: 'Loading…',
   /* a pasted code that is refused (src/core/plan-code.js CODE_ERRORS) */
   err_code_empty: 'Paste a code first',
@@ -50,7 +50,7 @@ export const SHARE_TEXT = Object.freeze({
   err_bad_build: 'Talents not connected',
 
   /* THE WHAT'S NEW CARD: the fresh line (a returning account only), the lead, then one label a feature */
-  news_head: 'What\'s new in {version}',
+  news_head: 'New in {version}',
   news_got_it: 'Got it',
   news_030_fresh: 'Your heroes came with you into this version. Hunts, gear and prices work differently now, so look over each hero before you hunt.',
   news_030_lead: 'Hunts now run on Risk. Three recruits join your company, and your heroes work trades between hunts.',
@@ -65,7 +65,7 @@ export const SHARE_TEXT = Object.freeze({
   news_031_imbue: 'Imbue: your worn weapon, body armor and helmet',
   news_031_loot: 'Loot: each hero rolls its own drops',
   /* the open beta's card, after the wipe of 2026-12-18 */
-  news_beta_fresh: 'I wiped every hero for the open beta. Your account made it. Your loot did not.',
+  news_beta_fresh: 'Every hero was reset for the open beta. Accounts were kept. Loot was not.',
   news_beta_lead: 'Everyone starts at Level 1 with a cellar full of rats. Nobody wiped the rats.',
   news_beta_languages: 'Languages: English, Português and Polski',
   news_beta_bugs: 'Bugs: report one in Settings, under Help',

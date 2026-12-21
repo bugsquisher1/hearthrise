@@ -50,9 +50,9 @@ export const TOWN_TEXT = Object.freeze({
     auto_spent_heroes: 'Talent points spent for {count} heroes',
   }),
   tally: Object.freeze({
-    follow: 'Auto-accept the party leader\'s Tally tasks',
+    follow: 'Auto-Accept Leader\'s Tasks',
     ask: '{who} took {task}. Take it too?',
-    ask_someone: 'Your party',
+    ask_someone: 'A party member',
     /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
     ask_heroes: '{who} took {task}. Should {heroes} take it too?',
     /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
@@ -60,7 +60,7 @@ export const TOWN_TEXT = Object.freeze({
     own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
     own_full: '{who} took {task}. It goes to {heroes} when there is room.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
-    paid_heroes: 'Tamsin paid {count} heroes {gold} for their tallies',
+    paid_heroes: 'Tamsin paid {gold} to {count} heroes',
   }),
   wiki: Object.freeze({
     loading: 'Loading the Book…',

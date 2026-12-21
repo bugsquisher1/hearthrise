@@ -134,8 +134,8 @@ export const TALENTS_TEXT = Object.freeze({
 
   /* THE STANDING RULE (lane/r-ui-roads-2, 1069): ONE toggle on the tab and the map's band, its state in its own label (lane/talents-ux,
      QA pass 18 P2-1/P2-2: the same words spent on one screen and toggled on the other, and neither said On or Off), and its answer */
-  auto_on: 'Auto-pick: On',
-  auto_off: 'Auto-pick: Off',
+  auto_on: 'Auto-Assign: On',
+  auto_off: 'Auto-Assign: Off',
   /* RESET (the map's band, src/shell/windows/talents/index.js; 1063 hr_talent_reset): its price is the server's quote; the ask names it */
   reset: 'Reset',
   reset_at: 'Reset ({price})',
@@ -198,9 +198,9 @@ export const TALENTS_TEXT = Object.freeze({
   view_all: 'All Weapons',
   sheet: 'Guide',
   guide: 'One talent point per Level.',
-  next_point: 'Next point',
+  next_point: 'Next Point',
   choice_name: '{move} choice {n}',
-  open_tip: 'Spare Points: unlocks after every choice is made. No point limit.',
+  open_tip: 'Spare Points unlock once every choice is made and have no point limit.',
   choice_tip: 'Choose 1 of 3 ways to change {move}.',
   vow_tip: 'A strong effect with a drawback.',
   borrow_tip: 'Use 1 skill from another weapon.',

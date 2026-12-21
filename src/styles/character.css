@@ -271,6 +271,7 @@
   font: 700 var(--mt-section) / 1.2 var(--m-sc); letter-spacing: .03em; color: var(--m-bronze-3); white-space: nowrap; }
 :root[data-ui="iron"] .hw-cs-sheet.is-iron :is(.hw-cs-head.is-on, .hw-skill-head)::after { content: ''; flex: 1; height: calc(2 * var(--m-ap));
   background: url('../../assets/ui/iron/rule.png') 0 0 / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-head.hw-cs-xhead.is-on { white-space: normal; }
 :root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-head.is-on ~ .hw-cs-head.is-on,
 :root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-bhead.is-on { margin-top: calc(5 * var(--m-ap)); }
 /* the rows: label left, value right, one fact a row, values on one right edge */

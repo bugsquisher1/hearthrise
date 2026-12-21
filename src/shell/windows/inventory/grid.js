@@ -316,13 +316,16 @@ function patchHuntPane(root, st, ctx) {
   rows(pane.querySelector('.hw-loot'), loot, {
     key: (l) => l.item,
     build: (l) => element(ctx.doc, '<li class="hw-loot-row" data-hs-act="loot-row" data-item="' + esc(l.item) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span>'
-      + '<span class="hw-loot-name"><b>' + esc(itemName(l.item)) + '</b><small></small></span>'
+      /* two labeled counts side by side, never "×1 this hunt, 1 in the bag" (iron play-test P1-4), then what holds a plan off */
+      + '<span class="hw-loot-name"><b>' + esc(itemName(l.item)) + '</b><small><span class="hw-loot-got"></span><span class="hw-loot-held"></span><span class="hw-loot-why"></span></small></span>'
       + '<select class="hh-select" data-hs-act="rule" data-item="' + esc(l.item) + '" data-rule-item="' + esc(l.item) + '" aria-label="' + t('satchel.loot_plan') + '">' + RULE_OPTIONS + '</select></li>'),
     patch: (li, l) => {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
       const offWhy = [...new Set(LOOT_CHOICES.map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
-      text(li.querySelector('small'), withNeed(st.cs, l.item, t('satchel.this_hunt_in_the_bag', { vcount: whole(l.count), inBag: whole(inBag) })) + (offWhy ? '. ' + offWhy : ''));
+      text(li.querySelector('.hw-loot-got'), t('satchel.loot_got', { vcount: whole(l.count) }));
+      text(li.querySelector('.hw-loot-held'), t('satchel.loot_held', { inBag: whole(inBag) }));
+      text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy].filter(Boolean).join('. '));
       const sel = li.querySelector('select');
       if (st.rules) prop(sel, 'value', st.rules.loot[l.item] || 'keep');
       prop(sel, 'disabled', st.sc.pending || !st.rules);

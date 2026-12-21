@@ -40,10 +40,10 @@ import { FIST_LINE } from './fists.js';
    A role sets no HP or mana: those come from the character's Level and armour
    (src/core/vitals.js, CORE_MODEL.md §3). */
 export const HUNT_ROLES = Object.freeze({
-  tank: Object.freeze({ label: 'Melee (shield)', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),
-  melee_dps: Object.freeze({ label: 'Melee', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),
-  ranger: Object.freeze({ label: 'Ranger', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),
-  mage: Object.freeze({ label: 'Mage', melee: false, range: 7, tank: false, speed: 3200, peel: 0,
+  tank: Object.freeze({ label: 'Tank', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),
+  melee_dps: Object.freeze({ label: 'Melee DPS', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),
+  ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),
+  mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,
     basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),
   healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,
     basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),

@@ -91,7 +91,9 @@ export const WIDGETS_TEXT = Object.freeze({
   party: 'Party',
   dps_and_hps: 'DPS and HPS',
   not_in_a_party: 'Not in a party.',
-  supplies_each_hero_pays_their_own: 'Supplies are paid per hero.',
+  /* the party board's foot row (party-panel.js), a label and its value (iron play-test P1-4: "Supplies are paid per hero.") */
+  party_supplies: 'Supplies',
+  party_supplies_paid: 'Paid per hero',
   distance_in_tiles: 'Distance (Tiles)',
   closer: 'Closer',
   farther: 'Farther',

@@ -85,12 +85,15 @@ export function partyRowWords(party) {
   return t(party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(party.hunt) });
 }
 
-/** The Parties line: how many heroes are in a party, then how to invite, as two rows on a line break (CLAUDE.md §11: a count is a row). `full`: this
-    hero's party holds every seat, so there is nobody to invite (QA pass 11 A14: "Invite: right-click…" at 4 of 4). Pure. */
+/** The Parties line: how many heroes are in a party (CLAUDE.md §11: a count is a row). On a phone, with no pointer to hover, how to invite is a
+    second row; on a desktop it is the line's tooltip (partiesTip), never a standing instruction (iron play-test P1-4). `full`: this hero's party
+    holds every seat, so there is nobody to invite (QA pass 11 A14: "Invite: right-click…" at 4 of 4). Pure. */
 export function partiesLine(inParty, total, phone, full = false) {
   const count = inParty ? t('heroes.parties_some', { count: inParty, total }) : t('heroes.parties_none');
-  return full ? count : count + '\n' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
+  return full || !phone ? count : count + '\n' + t('heroes.parties_how_phone');
 }
+/** ...and the desktop line's tooltip: how to invite, or none for a full party or a phone. Pure. */
+export const partiesTip = (phone, full = false) => (full || phone ? null : t('heroes.parties_how'));
 
 export function renderCharacters(ctx) {
   return '<div class="hw-command">'
@@ -232,6 +235,7 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
   const inParty = peers.filter((cs) => summaryOf(cs).party).length;
   const seats = (partyMembershipOf(ctx.character) || { seats: [] }).seats;
   text(root.querySelector('.hw-parties-line'), partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone()), seats.length >= PARTY.maxSize));
+  attr(root.querySelector('.hw-parties-line'), 'title', partiesTip(!!(ctx.isPhone && ctx.isPhone()), seats.length >= PARTY.maxSize));
   text(root.querySelector('.hw-parties-msg'), scratchOf(ctx.character).partyMsg);
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);

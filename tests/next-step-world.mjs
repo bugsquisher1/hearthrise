@@ -67,7 +67,7 @@ try {
   await page.waitForTimeout(5000);
   const seated = (await sql(`select count(*)::int as n from public.hunt_party_members`))[0].n;
   const msg = await page.evaluate(() => document.querySelector('.hw-recruits-msg')?.textContent || '');
-  step('NS-4 one recruit press seats all four in one party', seated === 4 && /joined your party/.test(msg), seated + ' ' + msg);
+  step('NS-4 one recruit press seats all four in one party', seated === 4 && /joined the party/.test(msg), seated + ' ' + msg);
   await p.shot('recruited');
 
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});

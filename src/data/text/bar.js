@@ -37,8 +37,12 @@ export const BAR_TEXT = Object.freeze({
   first_target: 'First target',
   first_target_none: 'None',
   first_target_on: 'First target on {ground}',
-  first_target_note_on: 'In {ground}, you attack {monster} first.',
-  first_target_note_off: 'You have no first target in {ground}.',
+  /* the row under it: the ground the pick is kept for */
+  first_target_ground: 'Ground',
+  /* THE FOLD-OUT'S TOOLTIPS (fight-tips.js): what each setting does, said on a hover, never a standing paragraph (iron play-test P1-4) */
+  tip_first_line: 'Attacked before the Target order. Saved for each ground.',
+  tip_gold_line: 'Store supplies stop at this much gold, and the hunt ends when supplies run out. Maximum {gold} gp.',
+  tip_stamina_line: 'A hunt ends with this much stamina left. In a party, the party leader sets it.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
   first_target_unknown: 'Still connecting…',
 

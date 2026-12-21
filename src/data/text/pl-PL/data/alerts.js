@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/data/alerts.js — sentences the game's data holds (src/data/alerts.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const ALERTS = {
   'Hunt ended': 'Polowanie zakończone',
-  'Open Talents': 'Otwórz Talenty',
+  'View Talents': 'Pokaż talenty',
   Join: 'Dołącz',
   Decline: 'Odrzuć',
   Take: 'Weź',

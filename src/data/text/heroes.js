@@ -79,6 +79,7 @@ export const HEROES_TEXT = Object.freeze({
   parties_some: 'In a Party: {count} / {total}',
   parties_none: 'In a Party: None',
   parties_how_phone: 'To invite, tap Invite or press and hold a name.',
+  /* the Parties line's tooltip on a desktop (characters.js): never a standing line under it (iron play-test P1-4) */
   parties_how: 'Right-click a player or a hero tab to invite.',
   sending: 'Sending…',
   invite_failed: 'The invite didn\'t go through. Try again.',
@@ -112,7 +113,7 @@ export const HEROES_TEXT = Object.freeze({
   strip_alert_hero: { one: '{name}: 1 alert', other: '{name}: {count} alerts' },
 
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
-  create_title: 'Create your hero',
+  create_title: 'Create Hero',
   create_preview: 'Hero',
   create_preview_in: 'Hero in the {outfit}',
   /* a region's colors, one radio group (the arrows pick): {region} Head, Body, Legs or Feet */
@@ -123,9 +124,18 @@ export const HEROES_TEXT = Object.freeze({
   create_name_hint: '3 to 20 characters',   // fits the phone's 200 px form (QA pass 14: "3 to 20 letters or num"); a refusal names the rule whole
   create_go: 'Play',
   create_more: 'More below',
-  /* {outfit} the starting outfit, {parts} the parts the colors change ("hood and tunic") */
-  create_start: 'Starting outfit: {outfit}',
-  create_start_none: 'Outfit: set by the weapon',
+  /* the form's rows (hero-create.js startRowsHtml) */
+  create_start: 'Outfit',
+  create_start_none: 'Set by weapon',
+  create_gold: 'Starting Gold',
+  create_gold_n: '{gold} gp',
+  /* how-to-play.js HOW_YOU_FIGHT_ROWS */
+  create_class: 'Class',
+  create_class_none: 'None',
+  create_role: 'Role',
+  create_role_by: 'Set by weapon',
+  create_swap: 'Weapon Change',
+  create_swap_when: 'Any time in town',
   /* a color region's legend: the part it dyes on the outfit shown (hero-create.js regionWords). A region that outfit leaves as drawn is not
      offered at all (QA pass 16 A: "Legs: Pants (hidden)"), as on the Outfit tab: regionShown */
   create_region_part: '{region}: {part}',
@@ -141,9 +151,10 @@ export const HEROES_TEXT = Object.freeze({
   entering: 'Starting…',
   enter_failed: 'Your hero was created, but the game didn\'t open. Press Play again.',
   /* THE WEAPON PICK (GR-24, chapter 08 section 2.1): a card for each way to fight, none picked for the player */
-  create_pick: 'Fighting Style',
-  pick_needed: 'Pick how this hero fights first',
-  bad_set: 'Pick how this hero fights first',
+  /* never "Fighting Style", the bar's prep.stance */
+  create_pick: 'Starting Weapon',
+  pick_needed: 'Choose a starting weapon first.',
+  bad_set: 'Choose a starting weapon first.',
   /* THE RECRUITS (1053-recruits.sql; Tyler RD-Q6 a 2026-11-22): one hero first, then ONE press makes the rest of the company at the first hero's
      Level, each in a job the company lacks (src/shell/windows/recruits-pane.js, in All characters). {name} the first hero, {count} the recruits,
      {level} the Level they arrive at, {at} the Level the press opens at, {names} the recruits made */
@@ -151,21 +162,23 @@ export const HEROES_TEXT = Object.freeze({
   /* WHAT THE RECRUITS ARE FOR (Tyler 2026-12-18, a fresh account on live: "the creation of your next 3 characters need to be HEAVILY
      explained"): under the press, the same whether they are ready or still to come (recruits-pane.js) */
   recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Sewer, is built for a party.',
-  recruits_roles: 'A strong party has one hero holding the monsters (Sword and shield), one healing (Staff) and two dealing damage. Pick how each recruit fights.',
+  recruits_roles: 'A strong party has one hero holding the monsters (Sword and Shield), one healing (Staff) and two dealing damage. Pick how each recruit fights.',
   /* any hero equips any weapon in town (how-to-play.js HOW_YOU_FIGHT_LEAD) */
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
   recruits_work: 'Between hunts, every hero can also work a trade in town, like mining, fishing, farming or cooking. Open Work to start one. Trade Levels are shared by all your heroes.',
   recruits_next: 'Then open Hunts and take your party to the Sewer.',
   recruits_wait: { one: '{name} Lv. {at}: +{count} Recruit', other: '{name} Lv. {at}: +{count} Recruits' },
-  recruits_lead: 'Recruits Available: {count} · Recruit Level {level}',
+  /* two rows, never a dot chain (iron play-test P1-4) */
+  recruits_count: 'Recruits Available',
+  recruits_level: 'Recruit Level',
   recruits_name: 'Name (optional)',
   /* each recruit's way, a pick of the six (1214-recruit-way-pick.sql) */
-  recruits_way: 'Fighting Style',
+  recruits_way: 'Starting Weapon',
   recruits_go: { one: 'Recruit 1 hero', other: 'Recruit {count} heroes' },
   recruiting: 'Recruiting…',
-  recruits_done: '{names} joined you. They\'re waiting in town.',
+  recruits_done: 'Recruited: {names}',
   /* the same press seated them in the first hero's party (recruits-pane.js) */
-  recruits_partied: '{names} joined your party',
+  recruits_partied: '{names} joined the party',
 
   /* The Character window's sheet (src/shell/windows/character/sheet.js): its combat numbers wait on the engine's answer, and an
      ask that never settles says so with Retry (QA pass 8). */

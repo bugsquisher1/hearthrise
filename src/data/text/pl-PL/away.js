@@ -102,7 +102,7 @@ export const AWAY = {
   card_talent_auto: 'wydane u {count} [bohatera|bohaterów|bohaterów]',
   card_talent_auto_one: 'wydane: {name}',
   card_talent_left: '{n} [punkt|punkty|punktów] do wydania',
-  card_talent_open: 'Otwórz Talenty',
+  card_talent_open: 'Pokaż talenty',
   card_details: 'Szczegóły',
   card_best: 'Najlepsze znalezisko',
   card_still: 'Wciąż poluje',

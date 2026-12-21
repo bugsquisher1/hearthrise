@@ -55,6 +55,7 @@ import { markPlayer } from '../context-menu.js';
 import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
+import { ownPartyOut } from '../../session/party-home.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
 import { foldOpen, setFold } from '../hud-folds.js';
@@ -349,7 +350,7 @@ export function renderPartyPanel() {
     '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ul class="hp-fallen" hidden></ul><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
-    + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>' + t('widgets.supplies_each_hero_pays_their_own') + '</p></div>');
+    + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden><span>' + t('widgets.party_supplies') + '</span><b>' + t('widgets.party_supplies_paid') + '</b></p></div>');
 }
 
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
@@ -389,7 +390,10 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   patchRule(el, ruleView(r), sc.pending);
-  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);
+  /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
+     does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
+  const own = leaveOwnView(ctx.account, ctx.character);
+  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);
   /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up */
   cls(el.querySelector('.hp-leave-own'), 'is-kept', r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
 };

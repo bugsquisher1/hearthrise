@@ -23,11 +23,12 @@ import { answerWithin } from '../bar-draft.js';
 import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 
-/** The row (built once): the label, the select (its options follow the ground) and the line naming the ground. */
+/** The row (built once): the label, the select (its options follow the ground) and a row naming the ground the pick is kept for (a label and
+    a value, never a sentence: CLAUDE.md §11). What the pick does is the bar's tooltip (fight-tips.js 'first'). */
 export function firstTargetHtml() {
-  return '<div class="hb-pl-first" hidden><label class="hb-pl-row is-first"><span class="hb-label">' + esc(t('bar.first_target')) + '</span>'
+  return '<div class="hb-pl-first" hidden><label class="hb-pl-row is-first" data-hs-act="tip" data-tip-for="first"><span class="hb-label">' + esc(t('bar.first_target')) + '</span>'
     + '<select class="hh-select" data-hs-act="first-target" aria-label="' + esc(t('bar.first_target')) + '"></select></label>'
-    + '<p class="hb-pl-note"></p></div>';
+    + '<p class="hb-pl-note is-fact"><span class="hb-label">' + esc(t('bar.first_target_ground')) + '</span><b class="hb-pl-val"></b></p></div>';
 }
 
 /** THE HERO'S GROUND, the one a setting or a card is about: the open hunt's, else the Hunts window's pick, else the last hunt's;
@@ -81,11 +82,8 @@ export function patchFirstTarget(root, ctx) {
   /* the server's pick, in flight too: the one chosen shows only once the re-read envelope says so (CLAUDE.md §6) */
   if (v !== null) prop(sel, 'value', v);
   attr(sel, 'aria-label', t('bar.first_target_on', { ground: huntName(hunt) }));
-  const named = v ? kinds.find((k) => k.id === v) : null;
-  /* off with no pick from the server (no `hunt_target_kind` section): the line under it says so, never a silent grey select */
-  text(box.querySelector('.hb-pl-note'), v === null ? t('bar.first_target_unknown')
-    : named ? t('bar.first_target_note_on', { ground: huntName(hunt), monster: named.name })
-    : t('bar.first_target_note_off', { ground: huntName(hunt) }));
+  /* off with no pick from the server (no `hunt_target_kind` section): the row says so, never a silent grey select */
+  text(box.querySelector('.hb-pl-val'), v === null ? t('bar.first_target_unknown') : huntName(hunt));
 }
 
 /**

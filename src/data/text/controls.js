@@ -118,7 +118,7 @@ export const CONTROLS_TEXT = Object.freeze({
   disband: 'Disband',
   dispatch_loot: 'Dispatch Loot',
   hunt_again: 'Hunt again',
-  open_bag: 'Open bag',
+  open_bag: 'Open Inventory',
   expand: 'Expand',
   expand_bag: 'Expand bag',
   details: 'Details',

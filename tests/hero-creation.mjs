@@ -132,32 +132,34 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (/data-hs-act="refill"/.test(windows.prep())) out.push('H-C3 Hunt prep still offers a refill');
   if (/restock/i.test(windows.summary())) out.push('H-C3 the hunt summary still offers Restock');
   // H-C4 THE PICK (GR-24; designer D-1): the step says no class is locked and the weapon in hand sets how the hero fights, then one
-  // card a starter set (STARTER_PICKS), none picked for the player, the Club marked "Good first hero"; every role and starter weapon covered.
+  // card a starter set (STARTER_PICKS), none picked for the player, the Club marked "Recommended"; every role and starter weapon covered.
+  // The rule is rows, never a paragraph (CLAUDE.md §11; iron play-test P1-4): Class None, Role Set by weapon, Weapon Change Any time in town.
   const how = howHtml();
-  if (!/no classes/i.test(how) || !/the one in hand sets how this hero fights/i.test(how) || !/every weapon is yours/i.test(how))
-    out.push('H-C4 the creation step does not say the weapon, not a class, sets how the hero fights');
+  const ruleRows = [...((/<dl class="hero-how-lead[^"]*">(.*?)<\/dl>/.exec(how) || [])[1] || '').matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => m[1] + '=' + m[2]).join('|');
+  if (ruleRows !== 'Class=None|Role=Set by weapon|Weapon Change=Any time in town')
+    out.push('H-C4 the creation step does not say, as rows, that the weapon, not a class, sets how the hero fights: ' + JSON.stringify(ruleRows));
   if (/nothing to pick/i.test(how)) out.push('H-C4 the creation step still says there is nothing to pick (M-02: the player picks a way to fight)');
   for (const r of STARTER_PICKS) if (!how.includes('data-hero-set="' + r.set + '"') || !how.includes(r.name)) out.push(`H-C4 the creation step leaves out ${r.name}`);
   /* QA pass 6: each way's button carries its own accessible name (its weapon) */
   for (const r of STARTER_PICKS) if (!new RegExp('data-hero-set="' + r.set + '"[^>]*aria-label="' + r.name + '[^"]*"').test(how)) out.push(`H-C4 the ${r.name} button has no accessible name`);
   if (/aria-pressed="true"/.test(how)) out.push('H-C4 a way to fight is picked for the player before they pick');
-  if (!/data-hero-set="club"[^>]*>.*?Good first hero/.test(how)) out.push('H-C4 the Club does not carry the Good first hero mark');
+  if (!/data-hero-set="club"[^>]*>.*?Recommended/.test(how)) out.push('H-C4 the Club does not carry the Recommended mark');
   /* QA pass 8: the Staff card said a bare "Uses runes" beside "Uses mana and drinks"; it names what the rune is for, like the wand's */
   const staff = STARTER_PICKS.find((r) => r.set === 'healer');
   if (!staff || /^Uses runes/.test(staff.cost || '') || !/^Heals use Water runes/.test(staff.cost || '')) out.push('H-C4 the Staff card cost reads ' + JSON.stringify(staff && staff.cost));
   /* H-C5 (QA audit 2026-11-18 N8): "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran two lines together, and its numbers were
      typed in the copy. The lead ends its last sentence, and the step says nothing of slots: that is the Characters screen's line (art review 2026-11-21 #4). */
-  const lead = (/<p class="hero-how-lead">([^<]*)<\/p>/.exec(how) || [])[1] || '';
-  if (!lead || !/\.$/.test(lead.trim())) out.push('H-C5 the lead runs on, no sentence end: ' + JSON.stringify(lead));
   if (/Hero slots|slot/i.test(how)) out.push('H-C5 the step types a hero-slot count of its own: ' + JSON.stringify(how.slice(0, 200)));
   for (const p of howValidate()) out.push('H-C4 ' + p);
-  /* H-C6 (audit 2026-11-18 A14): what a way does and what it uses stand apart, a separator between them, read aloud as
-     "Holds monsters off the party · Uses food", then its mark, its honest tag and its cost line, each its own words */
+  /* H-C6 (audit 2026-11-18 A14): what a way does and what it uses stand apart, each its own line (never a dot chain, iron play-test P1-4), then
+     its mark and its honest tag; the cost line is the card's tooltip, never a paragraph in it */
   for (const r of STARTER_PICKS) {
     const row = (new RegExp('<button[^>]*data-hero-set="' + r.set + '"[^>]*>(.*?)</button>').exec(how) || [])[1] || '';
     const aloud = row.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
-    const want = [r.name, r.mark, r.uses ? r.does + ' · ' + r.uses : r.does, r.tag, r.cost].filter(Boolean).join(' ');
+    const want = [r.name, r.mark, r.does, r.uses, r.tag].filter(Boolean).join(' ');
     if (aloud !== want) out.push('H-C6 the ' + r.name + ' card reads aloud as ' + JSON.stringify(aloud));
+    const tip = (new RegExp('<button[^>]*data-hero-set="' + r.set + '"[^>]*?(?: title="([^"]*)")?>').exec(how) || [])[1] || null;
+    if (tip !== (r.cost ? r.cost : null)) out.push('H-C6 the ' + r.name + ' card\'s tooltip reads ' + JSON.stringify(tip) + ', want its cost line');
   }
   /* every account hunts as a four (blind newcomer audit v0.3.10): no card frames its way as a lone hero's ("Best in a party. Slow alone.") */
   for (const r of STARTER_PICKS) if (/alone|solo/i.test([r.does, r.uses, r.tag, r.mark, r.cost].filter(Boolean).join(' '))) out.push('H-C6 the ' + r.name + ' card frames a lone hero: ' + JSON.stringify(r.tag));
@@ -311,18 +313,20 @@ const DATA_MUTANTS = {
   shop_sells_food: { why: 'the session keeps a food offer a server still sends', run: () => checkClient({ shop: (cs) => ({ offers: cs.read('shop').offers, bids: new Map() }) }) },
   summary_restock: { why: 'the hunt summary offers Restock again', run: () => checkClient({ windows: { ...WINDOWS, summary: () => renderHuntSummary() + '<button data-hs-act="restock">Restock</button>' } }) },
   creation_silent_on_styles: { why: 'the creation step says nothing about how you fight', run: () => checkClient({ howHtml: () => '' }) },
-  styles_read_as_a_menu: { why: 'the lead says there is nothing to pick again (M-02)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('No classes.', 'No classes, nothing to pick.') }) },
+  styles_read_as_a_menu: { why: 'the rule rows say there is nothing to pick again (M-02)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('<dd>None</dd>', '<dd>None, nothing to pick</dd>') }) },
   pick_line_kept: { why: 'a pick leaves the pick-first line up', run: () => checkClient({ afterPick: (l) => l }) },
   style_row_dropped: { why: 'the Staff (Healer) card leaves the pick', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<button[^>]*data-hero-set="healer"[^>]*>.*?<\/button>/, '') }) },
   way_picked_for_the_player: { why: 'a way is picked before the player picks (GR-24)', run: () => checkClient({ howHtml: () => howYouFightHtml('club') }) },
   /* N8 (QA audit 2026-11-18) */
-  slots_run_on: { why: 'the step types a slot count of its own at the end of the lead', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/town\.<\/p>/, 'town. Hero slots: 4, all 4 play at once</p>') }) },
+  slots_run_on: { why: 'the step types a slot count of its own at the end of the lead', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('in town</dd>', 'in town. Hero slots: 4, all 4 play at once</dd>') }) },
   /* A14 (audit 2026-11-18) */
   outfit_named_before_pick: { why: 'the step names the Plate Harness before any weapon is picked (R-20)', run: () => checkClient({ start: (set) => 'Starting outfit: ' + (set ? 'Fur Wraps' : 'Plate Harness') }) },
   hidden_part_offered: { why: 'the step offers a color for a part the outfit shown leaves as drawn (QA pass 16 A)', run: () => checkClient({ shown: () => true,
     howHtmlOf: (set) => colorsHtml(BASE_DEFAULT_COLORS, set).replace(/<fieldset class="hero-region" hidden>/g, '<fieldset class="hero-region">') }) },
   dead_pickers: { why: 'a region legend says only its name on an outfit it does not dye (R-20)', run: () => checkClient({ region: (g) => g[0].toUpperCase() + g.slice(1) }) },
-  style_uses_run_on: { why: 'a style\'s use runs on after what it does', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<span class="hh-sep">.*?<\/span> <\/span>/g, ' ') }) },
+  style_uses_run_on: { why: 'a style\'s use runs on after what it does, a dot chain again', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<\/span><span class="hero-way-uses">/g, ' · ') }) },
+  /* iron play-test P1-4: the rune paragraph back inside the card */
+  cost_in_the_card: { why: 'the rune line is a paragraph in the card again', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/ title="([^"]*)">(.*?)<\/button>/g, '>$2<span class="hero-way-cost">$1</span></button>') }) },
   /* QA pass 14 */
   every_color_a_stop: { why: 'every color is a Tab stop again (72 Tabs to Enter town)', run: () => checkClient({ swatches: (g, at) => swatchesHtml(g, at).replace(/tabindex="-1"/g, 'tabindex="0"') }) },
   arrows_do_nothing: { why: 'the arrows move nothing in a color group', run: () => checkClient({ rove: () => -1 }) },

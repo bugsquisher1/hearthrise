@@ -83,7 +83,6 @@ export const PREP_TEXT = Object.freeze({
   stamina: 'Stamina to keep',
   stamina_none: 'None',
   stamina_hours: '{count} h',
-  stamina_line: 'Hunts end with this much stamina left, so you can play when you come back. In a party, the leader decides.',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action Bar',

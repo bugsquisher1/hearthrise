@@ -63,7 +63,6 @@ export const PREP = {
   stamina: 'Vigor a guardar',
   stamina_none: 'Nenhum',
   stamina_hours: '{count} h',
-  stamina_line: 'As caçadas terminam com este Vigor sobrando, para você jogar quando voltar. No grupo, quem lidera decide.',
   bar: 'Barra de Ação',
   bar_hint: 'Arraste para reordenar por prioridade.',
   slot_empty: 'Espaço {n}: vazio',

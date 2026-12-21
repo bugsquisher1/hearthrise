@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/data/alerts.js — sentences the game's data holds (src/data/alerts.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const ALERTS = {
   'Hunt ended': 'A caçada terminou',
-  'Open Talents': 'Abrir Talentos',
+  'View Talents': 'Ver talentos',
   'Join': 'Entrar',
   'Decline': 'Recusar',
   'Take': 'Aceitar',

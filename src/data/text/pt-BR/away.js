@@ -102,7 +102,7 @@ export const AWAY = {
   card_talent_auto: { one: 'gastos em {count} herói', other: 'gastos em {count} heróis' },
   card_talent_auto_one: 'gastos em {name}',
   card_talent_left: { one: '{n} ponto para gastar', other: '{n} pontos para gastar' },
-  card_talent_open: 'Abrir Talentos',
+  card_talent_open: 'Ver talentos',
   card_details: 'Detalhes',
   card_best: 'Melhor achado',
   card_still: 'Ainda caçando',

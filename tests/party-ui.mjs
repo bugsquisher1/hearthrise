@@ -1166,7 +1166,7 @@ async function pureRules(M, base) {
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
       W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Your party is full. Your newest heroes step out when a friend joins.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
+    const want = ['', 'Party full. The newest own heroes leave when a friend joins.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
       'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
@@ -1256,14 +1256,16 @@ async function pureRules(M, base) {
     const four = [0, 1, 2, 3].map((n) => mk(n, true, own));
     const acct = { userId: UID, characters: () => four };
     const words = [0, 3].map((i) => shown(acct, four[i]));
-    if (words.join('|') !== 'Leave, all four|Leave, all four') return 'an own four reads ' + JSON.stringify(words) + ' on the leader and a seat';
-    /* ...drawn on the party board itself */
-    const board = fakeDom();
-    M.PP.renderPartyPanel.patch(board.el, { character: four[0], account: acct, doc: board.doc, glyphs: {} });
-    const bb = board.el.querySelector('[data-hs-act="leave-own"]');
-    if (bb.hidden || bb.textContent !== 'Leave, all four') return 'the party board draws ' + JSON.stringify([bb.hidden, bb.textContent]);
+    if (words.join('|') !== 'Leave Hunt (All 4)|Leave Hunt (All 4)') return 'an own four reads ' + JSON.stringify(words) + ' on the leader and a seat';
+    /* ...on the party board itself only where the hunt bar's Leave Hunt does not already take them all (iron play-test P2-17: printed twice):
+       on "All come home" the bar says it, on "The rest hunt on" the board's press is the only one */
+    const boardOf = (heroes) => { const board = fakeDom(); M.PP.renderPartyPanel.patch(board.el, { character: heroes[0], account: { userId: UID, characters: () => heroes }, doc: board.doc, glyphs: {} });
+      const bb = board.el.querySelector('[data-hs-act="leave-own"]'); return bb.hidden ? '-' : bb.textContent; };
+    if (boardOf(four) !== '-') return 'the party board prints the hunt bar\'s press again: ' + JSON.stringify(boardOf(four));
+    const restFour = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
+    if (boardOf(restFour) !== 'Leave Hunt (All 4)') return 'on The rest hunt on the party board draws ' + JSON.stringify(boardOf(restFour));
     const pair = [mk(0, true, own), mk(1, true, own), mk(2, false, own), mk(3, false, own)];
-    if (shown({ userId: UID, characters: () => pair }, pair[1]) !== 'Leave, both') return 'two of four out reads ' + shown({ userId: UID, characters: () => pair }, pair[1]);
+    if (shown({ userId: UID, characters: () => pair }, pair[1]) !== 'Leave Hunt (Both)') return 'two of four out reads ' + shown({ userId: UID, characters: () => pair }, pair[1]);
     const lone = [mk(0, true, own), mk(1, false, own), mk(2, false, own), mk(3, false, own)];
     if (shown({ userId: UID, characters: () => lone }, lone[0]) !== '-') return 'one own hero out still shows the press';
     /* a friend's party: two own seats out and two of the friend's, "Leave, both", and the press never asks for the friend's seats */
@@ -1271,7 +1273,7 @@ async function pureRules(M, base) {
     const mine = [mk(0, true, mixed), mk(1, true, mixed)];
     const macct = { userId: UID, characters: () => mine };
     const sc = {};
-    if (shown(macct, mine[0], sc) !== 'Leave, both') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
+    if (shown(macct, mine[0], sc) !== 'Leave Hunt (Both)') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
     /* the first press arms and sends nothing; the second sends each own Leave once */
     let paints = 0;
     const repaint = () => { paints++; };
@@ -1299,7 +1301,7 @@ async function pureRules(M, base) {
     /* ...and on the line "The rest hunt on" it takes its one hero, as the coach's "Send one to cook" teaches */
     const rest = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
     bars.push(await bar({ userId: UID, characters: () => rest }, rest[0]));
-    if (bars[0] !== 'Leave, all four|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
+    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
     return true;
   });
 
@@ -2208,7 +2210,7 @@ async function pureRules(M, base) {
     const scale = Object.values(HUNT_GROUNDS).filter((x) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, x.id));
     if (scale.length < 5) return 'CONTROL: only ' + scale.length + ' scale grounds found';
     for (const g of scale) for (const roles of [['tank', 'melee_dps'], ['tank', 'ranger', 'mage', 'healer'], ['mage', 'mage', 'mage', 'mage'], [null, 'ranger']]) {
-      const said = L(roles, g.hunt), want = 'A party hunts deeper in ' + M.PS.huntName(g.hunt) + ', so each of you gets more XP and gold.';
+      const said = L(roles, g.hunt), want = 'Higher Depth in ' + M.PS.huntName(g.hunt);
       if (said !== want) return JSON.stringify(roles) + ' on ' + g.id + ' reads ' + JSON.stringify(said) + ', want ' + JSON.stringify(want);
       if (/Classes|vs solo|Mix /.test(said)) return g.id + ' still reads the class line';
     }
@@ -2218,14 +2220,14 @@ async function pureRules(M, base) {
       return M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs));
     };
     const shown = tab([seat(0, 'shield'), seat(1, 'ranged')], 'mill_cellar');
-    if (shown !== 'A party hunts deeper in ' + M.PS.huntName('mill_cellar') + ', so each of you gets more XP and gold.') return 'in town the tab reads ' + JSON.stringify(shown);
+    if (shown !== 'Higher Depth in ' + M.PS.huntName('mill_cellar')) return 'in town the tab reads ' + JSON.stringify(shown);
     if (tab([seat(0, 'shield', true), seat(1, 'ranged', true)], 'mill_cellar') !== '') return 'the line stayed once the party hunts';
     /* QA pass 15 B: a party past the Cellar's exit Level was told to hold deeper in the Cellar */
     const past = tab([seat(0, 'shield', false, 6), seat(1, 'ranged', false, 6)], 'mill_cellar');
-    if (!/^A party hunts deeper in /.test(past) || past.includes(M.PS.huntName('mill_cellar'))) return 'a party that outgrew its last ground reads ' + JSON.stringify(past);
+    if (!/^Higher Depth in /.test(past) || past.includes(M.PS.huntName('mill_cellar'))) return 'a party that outgrew its last ground reads ' + JSON.stringify(past);
     if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a party line';
     const fresh = tab([seat(0, 'shield'), seat(1, 'wand')], null);
-    return (fresh && /^A party hunts deeper in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
+    return (fresh && /^Higher Depth in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
   });
 
   /* PR-TRUTH (blind panel 2026-11-01): what the server knows, said. A swapped weapon changes the role, the class line and the panel; a friend's
@@ -2236,8 +2238,8 @@ async function pureRules(M, base) {
       members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: w1, hunting: false }, { seat: 1, name: 'Wrenna', level: 6, weapon: w2, hunting: false }] });
     const look = (p) => { const cs = { read: (k) => (k === 'party' ? p : undefined) }; return [M.PP.rosterOf(cs).members.map((m) => m.role).join(), M.PS.partyMembershipOf(cs).seats.map((s) => s.role).join(), M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs))]; };
     const before = look(party('shield', 'shield')), after = look(party('shield', 'ranged'));
-    if (before[0] !== 'tank,tank' || before[2] !== 'A party hunts deeper in Meadowbrook Thicket, so each of you gets more XP and gold.') return 'two shields read ' + JSON.stringify(before);
-    const thicketSaid = 'A party hunts deeper in Meadowbrook Thicket, so each of you gets more XP and gold.';
+    if (before[0] !== 'tank,tank' || before[2] !== 'Higher Depth in Meadowbrook Thicket') return 'two shields read ' + JSON.stringify(before);
+    const thicketSaid = 'Higher Depth in Meadowbrook Thicket';
     if (after[0] !== 'tank,ranger' || after[1] !== 'tank,ranger' || after[2] !== thicketSaid) return 'a swap to a bow reads ' + JSON.stringify(after) + ', the measured line is ' + JSON.stringify(thicketSaid);
     /* (2) WHY A FRIEND CAME HOME, on both surfaces. */
     const why = (r, by, w) => M.AL.cameHomeLine({ endReason: r, endBy: by, endWhy: w }, 'Wrenna');
@@ -3078,7 +3080,7 @@ async function pageRules(overrides, shots) {
           const v = await page.evaluate((q) => {
             const sel = document.querySelector(q + '.hw-tab[aria-selected="true"]');
             const seats = Array.from(document.querySelectorAll(q + '.hw-seat')).map((li) => ({ name: li.querySelector('.hw-seat-name').textContent,
-              lead: !li.querySelector('.hw-seat-lead').hidden, where: li.querySelector('.hw-seat-state').textContent, shown: li.getBoundingClientRect().height > 0 }));
+              lead: !li.querySelector('.hw-seat-lead').hidden, self: li.classList.contains('is-self'), where: li.querySelector('.hw-seat-state').textContent, shown: li.getBoundingClientRect().height > 0 }));
             const leave = document.querySelector(q + '[data-hs-act="leave"]');
             const lr = leave && leave.getBoundingClientRect();
             const pick = document.querySelector(q + '[data-hs-act="party-hunts"]');
@@ -3088,12 +3090,12 @@ async function pageRules(overrides, shots) {
               memberPicks: !!pick && pick.getBoundingClientRect().width > 0,
               leave: !!leave && !leave.hidden && !leave.disabled && lr.width > 0 && leave.textContent === 'Leave party' };
           }, P);
-          const names = v.seats.map((x) => x.name + (x.lead ? '*' : '') + ':' + x.where).join('|');
-          if (v.tab !== 'party' || names !== 'Tyler*:In town|Mira (you):In town' || !v.seats.every((x) => x.shown) || !v.leave || v.memberPicks
+          const names = v.seats.map((x) => x.name + (x.lead ? '*' : '') + (x.self ? '@' : '') + ':' + x.where).join('|');
+          if (v.tab !== 'party' || names !== 'Tyler*:In town|Mira@:In town' || !v.seats.every((x) => x.shown) || !v.leave || v.memberPicks
             || v.next !== 'Hunt Selection: Awaiting Tyler') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
           /* PR-CLASS on the page: the fixture's shield and bow, on the party's Sewer row (2 heroes of 2 classes). */
           {
-            const said = 'A party hunts deeper in The Sewer, so each of you gets more XP and gold.';
+            const said = 'Party BonusHigher Depth in The Sewer';
             if (v.classLine !== said) fails.push('UI-9 [' + tag + '] the class line reads ' + JSON.stringify(v.classLine) + ', the measured line is ' + JSON.stringify(said));
           }
           await shot('party-town');
@@ -3293,10 +3295,12 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave sends on the first press', 'src/shell/widgets/party-leave.js', '  if (!sc.leaveOwnArmed) {\n', '  if (false) {\n'],
   ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
+  /* iron play-test P2-17: the board never prints the hunt bar's Leave Hunt (All 4) a second time */
+  ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own', 'own'],
   ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', '  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ?', '  const r = false ?'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
-  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);\n', ''],
+  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);\n', ''],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
@@ -3366,6 +3370,8 @@ const PURE_MUTANTS = [
   ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return t('shell.nobody_went_in', { waits });", "  if (waits) return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
+  /* iron play-test P1-4: the Party window marks the hero on screen, never "(you)" after its name (UI-9, on the page) */
+  ['the Party window marks no hero as the one on screen', 'src/shell/windows/party-roster.js', "      cls(li, 'is-self', m.seat === r.selfSeat);\n", ''],
   /* UI-5 is judged on the page alone (the Hunts window's ground page): this mutant sat in PURE_MUTANTS, where no rule reads that note,
      since lane one-kind-of-hunt moved UI-5 off the pure catalogue table onto the page (run 49064774189 in-page-13: NOT caught) */
   ['a ground\'s page says a player count again (UI-5, one kind of hunt)', 'src/shell/windows/hunt-detail.js', "  text(note, said);\n  prop(note, 'hidden', !said);", "  text(note, said || 'Recommended: 2+ players');\n  prop(note, 'hidden', false);"],

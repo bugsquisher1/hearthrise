@@ -96,7 +96,9 @@ body.fix{overflow:auto}
 .bay.v{flex-direction:column}
 .bay{background:linear-gradient(#0a0b0d,#111317 30%,#15181c);box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #2b2f35,0 1px 0 #050607}
 .bay::before,.bay::after{content:'';position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;background:#8f7445;box-shadow:0 0 0 1px #050607;display:none}
-/* the divider between a supply bay and the slots: a sword stood on its pommel, blade up */
+/* the supply bay: a recessed well in the bar. Bronze Rim adds a thin bronze lip like the medallion's trim. Sword Divider is the owner's earlier option, kept to compare */
+.nopost .side .rw{gap:12px}.nar .nopost .side .rw{gap:8px}
+.rim .bay{box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #050607,0 0 0 2px #8f7445,0 0 0 3px #050607,0 -1px 0 2px #b59658,0 2px 0 2px #5e4a2c}
 .post{align-self:stretch;width:20px;background-repeat:no-repeat;background-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .sup{position:relative;width:44px;height:44px;background-size:100% 100%;image-rendering:pixelated;cursor:pointer}
 .sup img{position:absolute;left:6px;top:6px;width:32px;height:32px;pointer-events:none}
@@ -285,7 +287,7 @@ body.fix{overflow:auto}
  <span>Analyzer</span><div><button data-m="1" class="on">Compact</button><button data-m="0">Expanded</button></div>
  <span>Combat Controls</span><div><button data-k="0" class="on">Hidden</button><button data-k="1">Shown</button></div>
  <span>Action Rows</span><div><button data-r="0" class="on">One</button><button data-r="1">Two</button></div>
- <span>Divider</span><div><button data-d="sword" class="on">Sword</button><button data-d="poker">Fire Iron</button><button data-d="strap">Belt Strap</button></div>
+ <span>Supply Bay</span><div><button data-d="none" class="on">Recessed</button><button data-d="rim">Bronze Rim</button><button data-d="sword">Sword Divider</button></div>
  <span>Health &amp; Mana</span><div><button data-v="0" class="on">Values</button><button data-v="1">Percent</button><button data-v="2">Both</button></div>
  <span>Opacity</span><div><input type="range" id="revOp" min="40" max="100" step="5" value="100" style="width:120px;vertical-align:middle"> <b id="revOpV">100%</b></div>
  <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
@@ -398,16 +400,6 @@ function buildHud(){const {k,b,B,d,s,S,t,r:rd,R:Rd,p,P,q,l,L,e,g,u}=PAL;
  /* dock socket and six navigation icons, 20 art pixels each */
  const ds=(a,b2)=>px(26,26,r=>{r(0,0,26,26,k);r(1,1,24,24,'#5e4a2c');r(1,1,24,1,a);r(1,1,1,24,b2);r(1,24,24,1,'#3a2e1c');r(24,1,1,24,'#4a3b24');r(2,2,22,22,k);r(3,3,20,20,'#14171a');r(3,3,20,2,'#0a0b0d');r(3,3,1,20,'#0d0e10');r(3,22,20,1,'#22262b')});
  HP.ds=ds('#b59658','#8f7445');HP.dsH=ds('#ffe2a6','#e6c986');
- /* a fire iron stood in the coals: wrought iron, curled handle, the tip still glowing */
- HP.poker=H=>px(10,H,r=>{const K='#050607',I='#3a4048',Ih='#6a7380',Id='#1d2024';
-  r(2,0,6,1,K);r(1,1,8,1,K);r(1,2,1,3,K);r(8,2,1,3,K);r(2,1,6,1,I);r(2,2,1,3,I);r(7,2,1,3,Ih);r(3,2,4,1,Id);r(2,5,6,1,K);r(3,5,4,1,I);r(4,2,2,2,K);
-  r(3,6,1,H-10,K);r(6,6,1,H-10,K);r(4,6,1,H-10,I);r(5,6,1,H-10,Ih);r(2,Math.floor(H*0.4),6,2,K);r(3,Math.floor(H*0.4),4,2,'#b59658');r(3,Math.floor(H*0.4),4,1,'#e6c986');
-  r(3,H-4,4,1,K);r(2,H-3,6,1,K);r(3,H-3,4,1,'#b24e1e');r(2,H-2,6,1,'#e08a3e');r(3,H-2,4,1,'#ffd994');r(2,H-1,6,1,'#74211a')});
- /* a belt strap with a bronze buckle: the pouches hang from it */
- HP.strap=H=>px(10,H,r=>{const K='#050607',L='#4f3520',Le='#6b4a2a',Ld='#3a2616';
-  r(2,0,6,H,K);r(3,0,4,H,L);r(3,0,1,H,Le);r(6,0,1,H,Ld);for(let y=3;y<H-2;y+=4){r(4,y,1,1,Ld);r(5,y+2,1,1,Ld)}
-  const by=Math.min(9,Math.floor(H*0.22));r(1,by,8,1,K);r(1,by+6,8,1,K);r(1,by,1,7,K);r(8,by,1,7,K);r(2,by+1,6,5,'#b59658');r(2,by+1,6,1,'#e6c986');r(2,by+5,6,1,'#6b5632');r(3,by+2,4,3,L);r(4,by+2,1,4,'#e6c986');r(4,by+1,1,1,K);
-  r(3,H-6,4,1,K);r(3,H-5,4,2,'#8f7445');r(3,H-5,4,1,'#e6c986');r(3,H-3,4,1,K)});
  HP.sword=H=>px(10,H,r=>{const K='#050607',Lt='#d7dde4',Md='#aeb7c2',Dk='#6a7380';
   r(4,0,2,1,K);r(3,1,4,1,K);r(4,1,1,1,Lt);r(5,1,1,1,Md);r(3,2,1,H-12,K);r(6,2,1,H-12,K);r(4,2,1,H-12,Lt);r(5,2,1,H-12,Md);r(5,Math.floor(H*0.35),1,Math.floor(H*0.3),Dk);
   r(0,H-11,1,1,K);r(9,H-11,1,1,K);r(0,H-10,1,1,'#e6c986');r(9,H-10,1,1,'#e6c986');r(1,H-10,8,1,K);r(0,H-9,10,1,'#b59658');r(1,H-9,8,1,'#e6c986');r(0,H-8,10,1,'#b59658');r(0,H-7,10,1,'#6b5632');r(0,H-6,10,1,K);
@@ -530,7 +522,7 @@ function supSock(h,kind){const su=h.sup[kind],d=el('div','sup');const rec={d,su,
 function closePop(){if(POP){POP.remove();POP=null}}
 function pop(anchor,title,rows,fn,extra){closePop();const d=el('div','popl hk-panel shadow');d.appendChild(el('div','ph',title));rows.forEach((r,i)=>{const o=el('div','o'+(r.on?' on':''),r.t);o.onclick=()=>fn(i);d.appendChild(o)});if(extra)d.appendChild(extra);
  $('hud').appendChild(d);const st=$('stage').getBoundingClientRect(),b=anchor.getBoundingClientRect();d.style.left=Math.round(b.left-st.left)+'px';d.style.bottom=Math.round(st.bottom-b.top+8)+'px';POP=d;d.from=anchor}
-function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?18:34,G=nar?2:4,W5=5*44+4*G,BAY=(rows2?44:88+G)+(nar?8:14),SW=W5+20+BAY+(nar?10:16),MG=nar?200:204;
+function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?18:34,G=nar?2:4,W5=5*44+4*G,BAY=(rows2?44:88+G)+(nar?8:14),SW=W5+(divider==='sword'?20:nar?8:12)+BAY+(nar?10:16),MG=nar?200:204;
  const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+4)+'px');
  const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');
  const sups=kinds=>{const d=el('div','bay'+(rows2?' v':''));kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
@@ -546,8 +538,8 @@ function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={
   pop(b,'Movement',[{t:'Chase',on:chase},{t:'Keep Distance',on:!chase}],i=>{chase=i===0;again()},sp)});
  const railL=[pb(TARGETS[tgt],'Target',b=>pop(b,'Target',TARGETS.map((t,i)=>({t,on:i===tgt})),i=>{tgt=i;again()})),pb(STYLES[sty],'Fighting Style',b=>pop(b,'Fighting Style',STYLES.map((t,i)=>({t,on:i===sty})),i=>{sty=i;again()})),cb];
  const hide=el('span','cell');hide.style.backgroundImage=`url(${HP.down})`;hide.title='Hide Combat Controls';hide.onclick=()=>setCtl(false);const railR=[pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()})),hide];
- const post=()=>{const d=el('div','post');const Hh=rows2?51:27;d.style.backgroundImage=`url(${HP[divider](Hh)})`;d.style.backgroundSize=`20px ${Hh*2}px`;return d};
- w.body.append(side('l',railL,[sups(['food','drink']),post(),wing('l',0)]),side('r',railR,[wing('r',5),post(),sups(['ammo','charm'])]));
+ const post=()=>{if(divider!=='sword')return '';const d=el('div','post');const Hh=rows2?51:27;d.style.backgroundImage=`url(${HP[divider](Hh)})`;d.style.backgroundSize=`20px ${Hh*2}px`;return d};
+ w.body.append(side('l',railL,[sups(['food','drink']),post(),wing('l',0)].filter(Boolean)),side('r',railR,[wing('r',5),post(),sups(['ammo','charm'])].filter(Boolean)));w.win.classList.toggle('rim',divider==='rim');w.win.classList.toggle('nopost',divider!=='sword');
  const m=el('div');m.id='medal';const cv=el('canvas');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);const xp=el('div','xp num');CR.xp=xp;
  const n2=h.bar.length>10?h.bar.length-10:0,tog=el('span','cell tog');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Second Row':'Second Row'+(n2?' \u00b7 '+n2+' Active':'');tog.onclick=()=>setRows(!rows2);
  const tg2=el('span','cell tog b');tg2.style.backgroundImage=`url(${HP.ctl})`;tg2.title=ctl?'Hide Combat Controls':'Combat Controls';tg2.onclick=()=>setCtl(!ctl);
@@ -559,7 +551,7 @@ function setCtl(v){ctl=v;sync('data-k',v?'1':'0');crest();live(true)}
 function setRows(v){rows2=v;document.querySelectorAll('#bar [data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='1')===v));crest();live(true)}
 
 /* ══ hunt statistics: compact and expanded ══ */
-let statsMin=true,AN=null,vitMode=0,divider='sword';const fold={session:false,supplies:false};
+let statsMin=true,AN=null,vitMode=0,divider='none';const fold={session:false,supplies:false};
 function seg(opts,ci,fn){const d=el('div','seg');opts.forEach((o,i)=>d.appendChild(HK.btn(o,{sel:i===ci,on:()=>fn(i)})));return d}
 function lootHtml(){return Object.keys(BAG).sort((x,y)=>BAG[y]*ITEMS[y][2]-BAG[x]*ITEMS[x][2]).map(k=>`<img src="${IC(ITEMS[k][0])}" alt=""><div${ITEMS[k][3]?' style="color:var(--rar-rare);font-weight:700"':''}>${ITEMS[k][1]}</div><span>\u00d7${fmt(BAG[k])}</span><b>${fmt(BAG[k]*ITEMS[k][2])} gp</b>`).join('')}
 function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=>hs.reduce((a,x)=>a+x.stat[k],0),d=el('div','anb num');

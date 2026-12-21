@@ -64,7 +64,9 @@
     { id: 'gold', n: 2000, name: '2,000 gp', why: 'Gold, straight to your purse.', short: 'the 2,000 gp' }];
   const PLAN = { keep: 'Keep', deposit: 'Store', sell: 'Sell', ignore: 'Leave it' };
   const nm = (it) => C[it.id][0], kind = (it) => C[it.id][1], price = (it) => C[it.id][2] * it.c;
-  const cur = (c) => (c.s.tab === 'storage' ? c.s.data.store : c.s.data.bag);
+  const cur = (c) => c.s.data.bag;
+  /* Storage is one shared pile, shown in its own window beside the bag (owner, Dec 21) */
+  const STORE = {}; const storeOf = (stage) => STORE[stage] || (STORE[stage] = JSON.parse(JSON.stringify(DATA[stage].store)));
   const plan = (c) => { const bag = c.s.data.bag, dep = bag.filter((i) => i.plan === 'deposit' && !i.lock), sell = bag.filter((i) => i.plan === 'sell' && !i.lock); return { dep, sell, gp: sell.reduce((a, i) => a + price(i), 0) }; };
   const upOf = (c) => c.s.data.bag.find((i) => i.up);
   const pocket = (it, i, sel) => '<div class="pk m-socket' + (it.r ? ' r-' + it.r : '') + (sel ? ' is-sel' : '') + '" data-act="pick" data-i="' + i + '" title="' + nm(it) + '"><img src="' + ICON(it.id) + '">'
@@ -74,12 +76,12 @@
 
   P.screen({
     id: 'inventory', title: 'Inventory', key: 'B', size: 'm',
-    before: (c) => 'R-inventory-' + (c.s.sit === 'trunk' ? 'cache' : c.s.tab === 'storage' ? 'storage' : c.s.tab === 'hunt' ? 'hunt' : c.stage === 'early' ? 'early' : 'advanced'),
+    before: (c) => 'R-inventory-' + (c.s.sit === 'trunk' ? 'cache' : c.s.tab === 'hunt' ? 'hunt' : c.stage === 'early' ? 'early' : 'advanced'),
     situations: [['bag', 'Back from a hunt'], ['trunk', 'Open a trunk']],
     sub: (c) => P.NAME[c.view],
-    tabs: (c) => [['bag', 'Bag'], ['storage', 'Storage']].concat(P.G.scene === 'hunt' ? [['hunt', 'This hunt']] : []),
-    init(stage, sit) { const s = { data: JSON.parse(JSON.stringify(DATA[stage])), sel: 0, kind: 'All', q: '', tab: 'bag' }; if (sit === 'trunk') { if (stage !== 'early') s.data.bag.unshift(B('cache_meadowbrook_thicket')); s.trunk = { pick: -1 }; } return s; },
-    help: '<p>The mark on a pocket says what Dispatch loot will do with it. A coin sells it, a chest stores it, a padlock means nothing bulk ever takes it.</p><p>Dispatch loot never sells a Rare and never touches a locked stack. Food, drinks and runes stay in the bag.</p><p>Storage is shared by all your heroes. Dispatch loot works in town.</p>',
+    tabs: (c) => (P.G.scene === 'hunt' ? [['bag', 'Bag'], ['hunt', 'This hunt']] : null),
+    init(stage, sit) { const s = { data: JSON.parse(JSON.stringify(DATA[stage])), sel: 0, kind: 'All', q: '', tab: 'bag' }; s.data.store = storeOf(stage); if (sit === 'trunk') { if (stage !== 'early') s.data.bag.unshift(B('cache_meadowbrook_thicket')); s.trunk = { pick: -1 }; } return s; },
+    help: '<p>The mark on a pocket says what Dispatch loot will do with it. A coin sells it, a chest stores it, a padlock means nothing bulk ever takes it.</p><p>Dispatch loot never sells a Rare and never touches a locked stack. Food, drinks and runes stay in the bag.</p><p>Storage is shared by all your heroes and opens beside the bag. Dispatch loot and Storage work in town.</p>',
     css: `
 .top{display:flex;align-items:center;gap:calc(6*var(--ap));min-height:calc(24*var(--ap));margin-bottom:calc(3*var(--ap))}
 .top .t-headline{flex:1}
@@ -183,6 +185,7 @@
         right = '<div class="bar"><label class="m-input"><input data-in="q" placeholder="Search items" value="' + s.q + '"></label>' + ['All', 'Gear', 'Supplies', 'Materials'].map((g) => '<span class="chip ' + (s.kind === g ? 'on' : '') + '" data-act="kind" data-g="' + g + '">' + g + '</span>').join('') + '</div>'
           + '<div class="grid scroll"' + (s.confirm ? ' style="display:none"' : '') + '>' + (cells || '<p class="t-meta" style="grid-column:1/-1;padding:12px;color:var(--stone4)">Nothing here matches.</p>') + '</div>' + det
           + '<div class="foot"><span class="t-meta" style="color:var(--stone4)">' + (st ? P.fmt(list.length) + ' stacks in Storage' : '<b style="color:var(--bone1)">' + list.length + '</b> of ' + D.cap + ' spaces') + '</span><span class="sp"></span>'
+          + '<button class="m-btn sm" data-act="storage" ' + (town ? '' : 'disabled title="Storage is in town"') + '>' + (P.G.wins.some((w) => w.id === 'storage') ? 'Close Storage' : 'Open Storage') + '</button>'
           + (!st && up && pl.dep.length + pl.sell.length && !s.confirm ? '<button class="m-btn sm" data-act="dispatch" ' + (town ? '' : 'disabled') + '>Dispatch loot</button>' : '') + '</div>';
       }
       return '<div class="pad' + (c.compact ? ' compact' : '') + '"><div class="top"><span class="t-headline">' + head + '</span>' + prim + '</div><div class="cols">' + stand + '<div>' + right + '</div></div></div>';
@@ -197,7 +200,8 @@
       plan(c, el) { const it = cur(c)[c.s.sel]; it.plan = el.dataset.p === 'keep' ? '' : el.dataset.p; c.redraw(); },
       lock(c) { const it = cur(c)[c.s.sel]; it.lock = !it.lock; c.redraw(); },
       sell(c) { const s = c.s, bag = s.data.bag, it = bag[s.sel]; if (s.sure !== s.sel) { s.sure = s.sel; c.redraw(); return; } c.d.gold += price(it); bag.splice(s.sel, 1); s.sure = -1; s.sel = Math.min(s.sel, bag.length - 1); c.toast('Sold ' + nm(it) + ' for ' + P.fmt(price(it)) + ' gp.'); P.all(); },
-      deposit(c) { const s = c.s, bag = s.data.bag, it = bag[s.sel]; const t = s.data.store.find((x) => x.id === it.id); if (t) t.c += it.c; else s.data.store.push(B(it.id, it.c)); bag.splice(s.sel, 1); s.sel = Math.min(s.sel, bag.length - 1); c.toast(P.fmt(it.c) + ' ' + nm(it) + ' went to Storage.'); c.redraw(); },
+      deposit(c) { const s = c.s, bag = s.data.bag, it = bag[s.sel]; const t = s.data.store.find((x) => x.id === it.id); if (t) t.c += it.c; else s.data.store.push(B(it.id, it.c)); bag.splice(s.sel, 1); s.sel = Math.min(s.sel, bag.length - 1); c.toast(P.fmt(it.c) + ' ' + nm(it) + ' went to Storage.'); P.all(); },
+      storage(c) { c.open('storage'); P.all(); },
       take(c) { const s = c.s, it = s.data.store[s.sel]; s.data.store.splice(s.sel, 1); const t = s.data.bag.find((x) => x.id === it.id); if (t) t.c += it.c; else s.data.bag.push(it); s.sel = 0; c.toast(P.fmt(it.c) + ' ' + nm(it) + ' moved to ' + P.NAME[c.view] + '\u2019s bag.'); c.redraw(); },
       equip(c) { const s = c.s, bag = s.data.bag, it = bag[s.sel], old = s.data.eq[it.up.slot]; s.data.eq[it.up.slot] = B(it.id, 1, { r: it.r }); bag.splice(s.sel, 1, B(old.id, 1, { plan: 'sell' })); c.toast(P.NAME[c.view] + ' put on the ' + nm(it) + '. The old one is in the bag, marked to sell.'); c.redraw(); },
       equipUp(c) { c.s.tab = 'bag'; c.s.kind = 'All'; c.s.q = ''; c.s.sel = c.s.data.bag.indexOf(upOf(c)); this.equip(c); },
@@ -212,6 +216,42 @@
         s.trunk = null; s.sel = 0; c.toast('You kept ' + pk.short + '.'); P.all(); },
       rule(c, el) { const r = c.s.data.loot[+el.dataset.i], p = el.dataset.p, n = C[r[0]][0]; if (r[2] === p) return; r[2] = p;
         c.s.chg = '<b style="color:var(--bone1)">' + n + ':</b> ' + (p === 'ignore' ? P.NAME[c.view] + ' leaves it on the ground from the next kill. The ' + (r[1] || 'ones') + ' she already carries stay in the bag.' : p === 'sell' ? 'Dispatch loot will sell it, the ' + r[1] + ' she carries now included. Nothing happens until you press Dispatch loot in town.' : p === 'deposit' ? 'Dispatch loot will store it, the ' + r[1] + ' she carries now included. Nothing happens until you press Dispatch loot in town.' : 'It stays in her bag. Dispatch loot will not touch it.'); c.redraw(); },
+    },
+  });
+
+  /* STORAGE: its own small window that opens beside the bag, so both are in view and a stack moves across with one press. */
+  P.screen({
+    id: 'storage', title: 'Storage', size: 's', before: () => 'R-inventory-storage',
+    sub: (c) => P.fmt(storeOf(c.stage).length) + ' stacks, shared by all four heroes',
+    init() { return { sel: -1, q: '' }; },
+    help: '<p>Storage is one pile shared by all your heroes. It has no limit.</p><p>Press a stack, then take it. To store something, press it in the bag and press Store, or let Dispatch loot do it.</p><p>Storage is in town. On a hunt it is closed.</p>',
+    css: `
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.bar .m-input{flex:1}.bar input{width:100%;background:none;border:0;outline:0;color:var(--bone1);font:500 var(--t-row)/1.2 var(--sans)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,80px);gap:4px;padding:6px;max-height:360px;overflow:auto;justify-content:start}
+.pk{width:80px;height:80px;position:relative;cursor:pointer}.pk img{width:64px;height:64px}.pk .n{position:absolute;right:4px;bottom:2px;font:700 15px/1 var(--sans);color:var(--bone1);text-shadow:0 0 2px #000,0 0 2px #000}
+.one{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px}.one p{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0)}.one b{color:var(--bone1)}
+.m-btn.sm{font-size:var(--t-label);padding:2px 10px 4px}
+`,
+    render(c) {
+      const s = c.s, st = storeOf(c.stage), town = P.G.scene !== 'hunt', it = st[s.sel];
+      if (!town) return '<div class="pad"><p class="t-headline">Storage is in town. It opens again when the party is home.</p></div>';
+      const shown = st.map((x, i) => [x, i]).filter(([x]) => !s.q || nm(x).toLowerCase().includes(s.q.toLowerCase()));
+      return '<div class="pad"><div class="bar"><label class="m-input"><input data-in="q" placeholder="Search Storage" value="' + s.q + '"></label></div>'
+        + '<div class="grid m-list-well scroll">' + shown.map(([x, i]) => '<div class="pk m-socket' + (i === s.sel ? ' is-sel' : '') + '" data-act="pick" data-i="' + i + '" title="' + nm(x) + '"><img src="' + ICON(x.id) + '"><span class="n">' + P.fmt(x.c) + '</span></div>').join('') + '</div>'
+        + '<div class="one">' + (it ? '<p><b>' + P.fmt(it.c) + ' ' + nm(it) + '</b></p>' + (it.c > 1 ? '<button class="m-btn sm" data-act="take" data-n="' + Math.min(100, Math.ceil(it.c / 2)) + '">Take ' + P.fmt(Math.min(100, Math.ceil(it.c / 2))) + '</button>' : '') + '<button class="m-btn primary" data-act="take" data-n="' + it.c + '">Take ' + (it.c > 1 ? 'all' : 'it') + ' to ' + P.NAME[c.view] + '\u2019s bag</button>' : '<p>Press a stack to take it. To store one, press it in the bag.</p>') + '</div></div>';
+    },
+    after(c) { if (c.s.focusQ) { const i = c.root.querySelector('input[data-in=q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } c.s.focusQ = 0; } },
+    on: {
+      pick(c, el) { c.s.sel = +el.dataset.i; c.redraw(); },
+      q(c, el) { c.s.q = el.value; c.s.sel = -1; c.s.focusQ = 1; c.redraw(); },
+      take(c, el) {
+        const st = storeOf(c.stage), it = st[c.s.sel], n = Math.min(+el.dataset.n, it.c);
+        if (!P.G.wins.some((w) => w.id === 'inventory')) P.open('inventory', {});
+        const bag = P.G.wins.find((w) => w.id === 'inventory').s.data.bag, t = bag.find((x) => x.id === it.id && !x.r);
+        if (t) t.c += n; else bag.push(B(it.id, n));
+        it.c -= n; if (!it.c) { st.splice(c.s.sel, 1); c.s.sel = -1; }
+        c.toast(P.fmt(n) + ' ' + nm(it) + ' moved to ' + P.NAME[c.view] + '\u2019s bag.'); P.all();
+      },
     },
   });
 })();

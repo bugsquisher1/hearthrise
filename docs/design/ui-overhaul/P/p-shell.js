@@ -104,7 +104,7 @@
     const def = P.screens[w.id], c = ctxOf(w);
     const tabs = def.tabs ? def.tabs(c) : null, sub = def.sub ? def.sub(c) : '';
     w.el.className = 'pw m-window m-steel-frame sz-' + def.size + (w.z === G.z ? ' front' : '');
-    w.el.style.zIndex = w.z; if (def.size !== 'l') { w.el.style.left = w.x + 'px'; w.el.style.top = w.y + 'px'; }
+    w.el.style.zIndex = w.z; if (def.size !== 'l') { w.el.style.left = w.x + 'px'; w.el.style.top = w.y + 'px'; w.el.style.maxHeight = Math.max(240, SIZES[G.size][1] - w.y - 8) + 'px'; } else w.el.style.maxHeight = '';
     $('.pw-head', w.el).innerHTML = '<h2>' + def.title + '</h2>' + (sub ? '<span class="sub">' + sub + '</span>' : '')
       + (tabs ? '<nav class="r-tabs">' + tabs.map(([id, l, n]) => '<span data-tab="' + id + '" class="' + (w.s.tab === id ? 'on' : '') + '">' + l + (n ? ' <i class="cnt">' + n + '</i>' : '') + '</span>').join('') + '</nav>' : '')
       + '<span class="sp"></span>' + (def.before ? '<button class="hb" data-before="1" title="Show this screen as it was before this pass">Before</button>' : '') + (def.help ? '<button class="hb" data-help="1">?</button>' : '') + '<button class="hb" data-x="1" title="Close (Esc)">\u00d7</button>';

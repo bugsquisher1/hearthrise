@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---- windows */
 .pw{position:absolute;z-index:20;display:flex;flex-direction:column;max-height:calc(var(--H) - var(--top) - 8px)}
 .pw.sz-s{width:560px}.pw.sz-m{width:880px}.pw.sz-l{left:calc(var(--rail) + 8px)!important;right:8px;top:var(--top)!important;bottom:8px;max-height:none}
-.compact .pw.sz-s{width:480px}.compact .pw.sz-m{width:800px}
+.compact .pw.sz-s{width:456px}.compact .pw.sz-m{width:800px}
 .pw.front{z-index:30}
 .pw-head{display:flex;align-items:center;gap:calc(5*var(--ap));padding:calc(2*var(--ap)) calc(6*var(--ap)) 0;cursor:grab;min-height:calc(20*var(--ap));
   box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--void),inset 0 calc(-2*var(--ap)) 0 var(--iron0)}

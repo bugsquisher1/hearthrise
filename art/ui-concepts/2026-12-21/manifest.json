@@ -486,5 +486,499 @@
    "C-02.png"
   ],
   "job_id": "5821f24e-d3d1-48fc-ac4d-e548328bfc4b"
+ },
+ {
+  "item": "controls",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of UI controls: primary button, secondary button, destructive button, selected tab and unselected tab, checkbox, radio, slider, scrollbar, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-01.png"
+  ],
+  "job_id": "d603391b-eaf4-4392-9d21-311431662037"
+ },
+ {
+  "item": "controls",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of UI controls: primary button, secondary button, destructive button, selected tab and unselected tab, checkbox, radio, slider, scrollbar, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-01.png"
+  ],
+  "job_id": "42c94dce-8e00-4fee-a0b5-9786c23a903e"
+ },
+ {
+  "item": "controls",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of UI controls: primary button, secondary button, destructive button, selected tab and unselected tab, checkbox, radio, slider, scrollbar, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-01.png"
+  ],
+  "job_id": "9c48aa56-320e-4b0b-9cfa-6dec3438ffcf"
+ },
+ {
+  "item": "controls",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of UI controls: primary button, secondary button, destructive button, selected tab and unselected tab, checkbox, radio, slider, scrollbar, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-02.png"
+  ],
+  "job_id": "c0bdcf77-9b44-41e6-8d5c-8e6367de6dba"
+ },
+ {
+  "item": "controls",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of UI controls: primary button, secondary button, destructive button, selected tab and unselected tab, checkbox, radio, slider, scrollbar, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-02.png"
+  ],
+  "job_id": "e1ea07af-eeec-4ee3-8406-f5fafd917199"
+ },
+ {
+  "item": "controls",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of UI controls: primary button, secondary button, destructive button, selected tab and unselected tab, checkbox, radio, slider, scrollbar, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-02.png"
+  ],
+  "job_id": "f7cb5055-4682-43f2-b8b7-6d6078909df6"
+ },
+ {
+  "item": "sockets",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of item sockets: equipment slot, inventory slot, round ability frame, small passive frame, talent node, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-01.png"
+  ],
+  "job_id": "81e1d72c-da57-46f0-959b-3aabb5961f0c"
+ },
+ {
+  "item": "sockets",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of item sockets: equipment slot, inventory slot, round ability frame, small passive frame, talent node, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-01.png"
+  ],
+  "job_id": "02d7d44e-2b2c-421e-a9ec-4f0c6ba38de2"
+ },
+ {
+  "item": "sockets",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of item sockets: equipment slot, inventory slot, round ability frame, small passive frame, talent node, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 201
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-01.png"
+  ],
+  "job_id": "3dbce05d-5a9e-4ee0-b0d2-47091d7d7af8"
+ },
+ {
+  "item": "sockets",
+  "direction": "A",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of item sockets: equipment slot, inventory slot, round ability frame, small passive frame, talent node, Forged Steel style: blackened iron, forged steel, weathered steel, aged bronze accents; riveted steel bands, hammered surface, square rivet plates at corners, recessed sockets; restrained, old-school. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#171918 blackened iron, #303432 forged steel, #515653 weathered steel, #927044 aged bronze",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "A-02.png"
+  ],
+  "job_id": "bf221558-bf46-427d-8be3-f46a05cf8728"
+ },
+ {
+  "item": "sockets",
+  "direction": "B",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of item sockets: equipment slot, inventory slot, round ability frame, small passive frame, talent node, Hearth and Ember style: warm charcoal and blackened iron, aged brass fillets and corner brackets, a thin line of glowing coals along the bottom inner edge only; hearth arch and ember motifs, restrained. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#1c1815 warm charcoal, blackened iron, #9c7438 aged brass, #d47836 coals",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B-02.png"
+  ],
+  "job_id": "6b4d092d-c2cc-4925-877b-947d20d11e79"
+ },
+ {
+  "item": "sockets",
+  "direction": "C",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "a sheet of item sockets: equipment slot, inventory slot, round ability frame, small passive frame, talent node, Hearthstone and Ledger style: carved warm grey stone slabs like a great stone hearth, mortar joints, chiselled bevels, iron cramps at corners, soot-dark interior, aged parchment panels with iron clasps. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "color_palette": "#6a6865 #8a867d #aaa49a warm grey stone, #161412 soot interior, #c9bb98 aged parchment",
+   "seed": 202
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "C-02.png"
+  ],
+  "job_id": "4e8d70f4-d0f9-4aa8-b5dd-fae682afd048"
+ },
+ {
+  "item": "materials",
+  "direction": "aged_parchment_with_subtle_stains_and_darker_edges",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: aged parchment with subtle stains and darker edges, no dots, no noise pattern. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 401
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "aged_parchment_with_subtle_stains_and_darker_edges-01.png"
+  ],
+  "job_id": "d86f3396-e9ec-4ff2-851b-dd0f27ae2a1b"
+ },
+ {
+  "item": "materials",
+  "direction": "aged_parchment_with_subtle_stains_and_darker_edges",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: aged parchment with subtle stains and darker edges, no dots, no noise pattern. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 402
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "aged_parchment_with_subtle_stains_and_darker_edges-02.png"
+  ],
+  "job_id": "8eebeda0-f4aa-471d-a3c3-71507214da46"
+ },
+ {
+  "item": "materials",
+  "direction": "blackened_hammered_iron",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: blackened hammered iron. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 401
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "blackened_hammered_iron-01.png"
+  ],
+  "job_id": "8509e85b-9a5d-4fd4-a483-636d0d9de210"
+ },
+ {
+  "item": "materials",
+  "direction": "blackened_hammered_iron",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: blackened hammered iron. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 402
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "blackened_hammered_iron-02.png"
+  ],
+  "job_id": "2fa25a65-c2a0-4bcc-a248-1abf01f2d8d5"
+ },
+ {
+  "item": "materials",
+  "direction": "weathered_bronze",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: weathered bronze. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 401
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "weathered_bronze-01.png"
+  ],
+  "job_id": "205ce2b1-e477-49ab-8a4a-82a3e7cea1e0"
+ },
+ {
+  "item": "materials",
+  "direction": "weathered_bronze",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: weathered bronze. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 402
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "weathered_bronze-02.png"
+  ],
+  "job_id": "308dd669-3dd5-4d97-8163-1149bd0bd6ec"
+ },
+ {
+  "item": "materials",
+  "direction": "dark_leather",
+  "endpoint": "generate-image-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "seamless tileable material texture tile: dark leather. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no glow, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": false,
+   "seed": 401
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "dark_leather-01.png"
+  ],
+  "job_id": "e873659c-dd11-4534-95d3-56cfe065298a"
  }
 ]

@@ -49,7 +49,7 @@ export const BOSS_CALLS = {
   'Warnings': 'Avisos',
   '{Boss}: Level {bossLevel} vs. lowest hero Level {lowest}. Likely defeat.': '{Boss}: Nível {bossLevel} contra Nível {lowest} do herói mais fraco. Derrota provável.',
   'No tank. Bring a hero with a sword and a shield.': 'Sem tanque. Leve um herói com espada e escudo.',
-  'No healer. Bring one, or stock the best food.': 'Sem curandeiro. Leve um ou leve a melhor comida.',
+  'No healer. Bring one, or stock the best food.': 'Sem curandeiro. Leve um ou abasteça-se com a melhor comida.',
   'No food on # hero\'s bar': 'Sem comida na barra de # herói',
   'No food on {n} heroes\' bars': 'Sem comida na barra de {n} heróis',
   '{name} wins: {have}/{need}': 'Vitórias contra {name}: {have}/{need}',

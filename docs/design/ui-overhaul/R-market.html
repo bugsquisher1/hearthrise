@@ -2,7 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: the Weighhouse (Market)</title>
 <link rel="stylesheet" href="materials.css">
 <!-- R-market: the market is the Weighhouse, a weighmaster's counter with a brass balance. Live listings and prices sit in iron. Only your own
-     ledger of trades is parchment. States: ?state=browse | sell | mine | wanted (wanted is a PROPOSAL: buy offers do not exist live).
+     ledger of trades is parchment. States: ?state=browse | sell | mine | wanted. Wanted orders are real on lane/market-wanted (1390-market-wanted.sql, staged for the big release,
+     a money surface on the pre-EA Security list): the wanted state is Browse on an item nobody sells, with the lane's Wanted form; sell leads with a
+     player's Wanted; mine lists the account's Wanted over its listings. Words from that lane's src/data/text/market.js.
      Structure from src/shell/windows/market/*.js, words from src/data/text/market.js. Every price on this page is a placeholder. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -137,6 +139,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 /* a window as tall as its content */
 .win.fit{bottom:auto}
 .win.fit .foot{margin-top:calc(5*var(--ap))}
+.lead{margin-top:calc(5*var(--ap));padding:calc(3*var(--ap)) calc(5*var(--ap));box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2);background:var(--raised)}
+.wh{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.t-headline.want{font-size:var(--t-row);font-weight:700;color:var(--bone1)}
 /* proposal */
 .proposal{display:flex;gap:calc(5*var(--ap));align-items:center;padding:calc(3*var(--ap)) calc(5*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--torch0)}
 .proposal b{color:var(--torch0);font:700 var(--t-row)/1.3 var(--sans);white-space:nowrap}
@@ -152,18 +157,19 @@ const S = new URLSearchParams(location.search).get('state') || 'browse';
 const IT = (id) => '../../../assets/icons-bundle/pixel/items/' + id + '.png';
 const TABS = ['Browse', 'Sell', 'Trade', 'My listings', 'History'];
 const KINDS = ['All', 'Gear', 'Food', 'Drinks', 'Ammo and runes', 'Junk', 'Materials', 'Valuables', 'Other', 'Rares'];
-const on = { browse: 'Browse', sell: 'Sell', mine: 'My listings', wanted: 'Wanted' }[S];
-const purse = { browse: '3,842,150', sell: '48,620', mine: '3,842,150', wanted: '3,842,150' }[S];
+const on = { browse: 'Browse', sell: 'Sell', mine: 'My listings', wanted: 'Browse' }[S];
+const purse = { browse: '3,842,150', sell: '48,620', mine: '3,842,150', wanted: '48,620' }[S];
 SHELL.place.purse = purse; SHELL.place.roster = (purse).split(',').length > 2 ? 'advanced' : 'early';
 const HL = {
   browse: 'Grave Dust sells from 14 gold each today.',
-  sell: 'Your 22 Grayjaw Whiskers would bring about 836 gold here.',
-  mine: 'Four of your listings are up. 1,800 runes sold today.',
-  wanted: 'Proposal only. Players could post what they want to buy.' }[S];
-const PRIM = { browse: 'Buy 2,000 for 28,000', sell: 'List 22 for 40 each', wanted: 'Post the order' }[S];
+  sell: 'Your 22 Grayjaw Whiskers would bring about 929 gold here.',
+  mine: 'Two Wanted and four listings are up. 1,800 runes sold today.',
+  wanted: '2 players want this, up to 9,000 each.' }[S];
+/* one primary a window: on an item nobody sells it is the Wanted form's own press, at the foot */
+const PRIM = { browse: 'Buy 2,000 for 28,000', sell: 'List 22 for 44 each' }[S];
 const h = [];
 h.push('<div class="r-head"><h1 class="t-title">The Weighhouse</h1><span class="r-key">M</span><div class="r-tabs">'
-  + TABS.concat(S === 'wanted' ? ['Wanted'] : []).map((t) => '<span class="' + (t === on ? ' on' : '') + '">' + t + (t === 'Wanted' ? ' <span class="prop">Proposal</span>' : '') + '</span>').join('')
+  + TABS.map((t) => '<span class="' + (t === on ? ' on' : '') + '">' + t + '</span>').join('')
   + '</div><span class="sp"></span><span class="t-meta rules">' + (S === 'sell' ? '0 of 12 listings up, 0 of 20 listed today.' : '4 of 12 listings up, 3 of 20 listed today.') + '</span><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
 h.push('<div class="hl desk"><div class="greet"><img data-ap="1" src="img/r-market-balance.png" alt=""><div><p class="t-headline">' + HL + '</p><p class="t-meta">Aldous Pell keeps the counter. Sellers and buyers stay nameless here.</p></div></div>' + (PRIM ? '<button class="m-btn primary">' + PRIM + '</button>' : '') + '</div>');
 
@@ -216,19 +222,21 @@ if (S === 'sell') {
     + '<p class="t-meta">1 stack here can\'t be sold to other players. It came with the starting kit.</p>'
     + '<div class="m-iron-well" style="padding:calc(3*var(--ap)) calc(5*var(--ap))"><span class="t-section">Your listings</span><p class="t-row" style="margin-top:calc(1*var(--ap))">Nothing listed yet. A listing lasts 7 days, then anything unsold goes back to Storage.</p></div></div>'
     + '<div class="col"><div class="page m-iron-well" data-fit="page"><div class="ph"><div class="m-socket is-sel"><img src="' + IT('grayjaw_whisker') + '"><span class="n">22</span></div><div class="k"><h2 class="t-title">Grayjaw Whisker</h2><p class="t-row">In Maela\'s bag. Old Grayjaw drops one about every 3 h 30 m of hunting.</p></div></div>'
-    + '<div class="slate" style="margin-top:calc(4*var(--ap))"><span class="chalk-h">On the board for whiskers</span><div class="tbl" style="grid-template-columns:repeat(3,1fr);margin-top:calc(1*var(--ap))"><span class="hd">The shop pays</span><span class="hd">Lowest now</span><span class="hd">Last sold</span>'
+    + '<p class="t-headline want" style="margin-top:calc(3*var(--ap))">A player wants this for 44 each. The shop pays 18.</p>'
+    + '<div class="slate" style="margin-top:calc(3*var(--ap))"><span class="chalk-h">On the board for whiskers</span><div class="tbl" style="grid-template-columns:repeat(3,1fr);margin-top:calc(1*var(--ap))"><span class="hd">The shop pays</span><span class="hd">Lowest now</span><span class="hd">Last sold</span>'
     + '<span class="t-num-big">18</span><span class="t-num-big">41</span><span class="t-num-big">40</span><span class="t-meta">each</span><span class="t-meta">each, 64 for sale</span><span class="t-meta">each, 2 h ago</span></div></div>'
     + '<div class="yard"><img class="hang" src="img/r-market-hanger.png" alt=""><div class="bar"></div>'
     + '<div class="tk" style="left:22%"><img src="img/r-market-tick-bone.png" alt=""><span class="t-meta">Shop pays 18</span></div>'
     + '<div class="tk up" style="left:79%"><img src="img/r-market-tick-iron.png" alt=""><span class="t-meta">Lowest now 41</span></div>'
-    + '<div class="po" style="left:76%"><img src="img/r-market-poise.png" alt=""><span class="t-row"><b>Your ask 40</b></span></div></div>'
-    + '<div class="cols"><div>' + '<div class="form" style="margin-top:0"><span class="t-label">Price each</span><div class="line"><span class="m-input t-num">40</span><button class="m-btn sm">Suggested 40</button><button class="m-btn sm">Last price 38</button></div>'
+    + '<div class="tk up" style="left:88%"><img src="img/r-market-tick-bone.png" alt=""><span class="t-meta">Wanted 44</span></div>'
+    + '<div class="po" style="left:88%"><img src="img/r-market-poise.png" alt=""><span class="t-row"><b>Your ask 44</b></span></div></div>'
+    + '<div class="cols"><div>' + '<div class="form" style="margin-top:0"><span class="t-label">Price each</span><div class="line"><span class="m-input t-num">44</span><button class="m-btn sm">Suggested 40</button><button class="m-btn sm">Last price 38</button></div>'
     + '<span class="t-label">How many</span><div class="line"><span class="m-input t-num">22</span><button class="m-btn sm">Half</button><button class="m-btn sm">All 22</button></div></div>'
-    + '<div class="fee m-iron-well"><div class="kv"><span class="t-row">22 at 40 each</span><span class="t-row t-num r">880</span><span class="t-row">Listing fee, kept if unsold</span><span class="t-row t-num r">-9</span><span class="t-row">Cut, 4% of each sale</span><span class="t-row t-num r">-35</span><span class="t-row"><b>Net for all 22</b></span><span class="t-num-big r t-chased">836</span></div></div></div>'
+    + '<div class="fee m-iron-well"><div class="kv"><span class="t-row">22 to the Wanted at 44 each</span><span class="t-row t-num r">968</span><span class="t-row">Listing fee, none on what sells at once</span><span class="t-row t-num r">0</span><span class="t-row">Cut, 4% of each sale</span><span class="t-row t-num r">-39</span><span class="t-row"><b>Net for all 22</b></span><span class="t-num-big r t-chased">929</span></div></div></div>'
     + '<div><span class="t-section">Last sales of Grayjaw Whiskers</span><div class="tbl" style="grid-template-columns:1fr auto">'
     + [['12 at 40 each', '2 h ago'], ['30 at 41 each', '5 h ago'], ['8 at 39 each', '9 h ago'], ['20 at 40 each', '1 day ago'], ['15 at 42 each', '1 day ago'], ['40 at 38 each', '2 days ago']].map(([a, b]) => '<span class="t-row t-num">' + a + '</span><span class="t-meta r">' + b + '</span>').join('')
     + '</div><p class="t-meta" style="margin-top:calc(3*var(--ap))">Usually 40 each. 9 sales this week.</p></div></div>'
-    + '<div class="foot"><p class="t-meta">Listed for 7 days. Unsold whiskers go back to Storage.</p><span class="sp"></span></div>'
+    + '<div class="foot"><p class="t-meta">At 44 all 22 sell to the Wanted at once. Any left over is listed for 7 days.</p><span class="sp"></span></div>'
     + '</div></div></div>');
 }
 if (S === 'mine') {
@@ -237,10 +245,13 @@ if (S === 'mine') {
     ['mithril_whetstone', 'Mithril Whetstones', '180 of 300 left, 64 each', '6 days left. Received 7,373.', 40],
     ['urn_shard', 'Urn Shards', '20 of 60 left, 230 each', 'Under an hour left. Received 8,832.', 67],
     ['barrowking_mantle', 'Barrow-King\'s Mantle', '1 of 1 left, 185,000', 'A Rare piece. 6 days left.', 0]];
-  h.push('<div class="body"><div class="col mine"><div class="list m-iron-well" data-fit="mine" style="flex:none">' + L.map(([ic, nm, a, b, pct]) => '<div class="row"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-row">' + a + '</span><span class="t-meta">' + b + '</span><div class="m-bar thin"><i style="width:' + pct + '%"></i></div></span><button class="m-btn sm">Cancel</button></div>').join('') + '</div>'
+  const WM = [['maple_plank', 'Buying 400 of 500 Maple Planks, up to 415 each. 6 days left.'], ['warlock_belt', 'Buying a Rare Belt with Long Rite at rank II or better, up to 120,000. 3 days left.']];
+  h.push('<div class="body"><div class="col mine"><div class="wh"><span class="t-section">Wanted</span><span class="t-meta">2 of 20</span></div><div class="list m-iron-well" style="flex:none">' + WM.map(([ic, tx]) => '<div class="row"><img src="' + IT(ic) + '"><span class="n"><span class="t-row">' + tx + '</span></span><button class="m-btn sm">Cancel</button></div>').join('') + '</div>'
+    + '<span class="t-section">For sale</span><div class="list m-iron-well" data-fit="mine" style="flex:none">' + L.map(([ic, nm, a, b, pct]) => '<div class="row"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-row">' + a + '</span><span class="t-meta">' + b + '</span><div class="m-bar thin"><i style="width:' + pct + '%"></i></div></span><button class="m-btn sm">Cancel</button></div>').join('') + '</div>'
     + '<div class="m-iron-well" style="padding:calc(3*var(--ap)) calc(5*var(--ap))"><span class="t-section">Your limits</span><div class="tbl" style="grid-template-columns:1fr auto"><span class="t-row">Listings up</span><span class="t-row t-num r">4 of 12</span><span class="t-row">Listed today</span><span class="t-row t-num r">3 of 20</span><span class="t-row">Listing fee</span><span class="t-row r">1%, kept if unsold</span><span class="t-row">Cut per sale</span><span class="t-row r">4%</span></div></div></div>'
     + '<div class="col"><div class="ledger m-parchment" data-fit="ledger"><i class="m-clip tl"></i><i class="m-clip tr"></i><div style="display:flex;align-items:baseline;gap:12px"><h2>Your ledger</h2><span class="t-meta">History, kept 30 days</span></div><div class="m-rule" style="margin-top:calc(2*var(--ap))"></div><div class="lg">'
     + '<span class="t-section day">Today</span>'
+    + '<span class="t-meta">15:02</span><span class="t-row">Bought 100 Maple Planks for your Wanted at 412 each.</span><span class="t-row r mk out">-41,200</span>'
     + '<span class="t-meta">14:20</span><span class="t-row">Sold 1,800 Carved Rupture Runes at 22 each.</span><span class="t-row r mk in">+38,016</span>'
     + '<span class="t-meta">11:05</span><span class="t-row">Bought 2,000 Grave Dust at 14 each, sent to Storage.</span><span class="t-row r mk out">-28,000</span>'
     + '<span class="t-meta">09:40</span><span class="t-row">Listed 300 Mithril Whetstones at 64 each, fee 192.</span><span class="t-row r"><span class="m-link">List again</span></span>'
@@ -260,20 +271,33 @@ if (S === 'mine') {
     + '</div><p class="t-meta" style="margin-top:auto;padding-top:calc(3*var(--ap))">This week: sold 254,368 gold of goods, bought 220,000.</p></div></div></div>');
 }
 if (S === 'wanted') {
-  const W = [
-    ['maple_plank', 'Maple Planks', '400 wanted at 420 each', '6 days left. You hold 6.'],
-    ['alpha_fang', 'Alpha Fang', '1 wanted at 9,500', '2 days left. You hold none.'],
-    ['grave_dust', 'Grave Dust', '5,000 wanted at 13 each', '4 days left. You hold 1,140.'],
-    ['urn_shard', 'Urn Shards', '30 wanted at 220 each', '1 day left. You hold 20.']];
-  const Wt = [['alpha_fang', 'Alpha Fang', 'Tell me under 9,000', 'Lowest now 11,200'], ['maple_plank', 'Maple Plank', 'Tell me under 400', 'Lowest now 412'], ['mithril_platelegs', 'Mithril Platelegs, any Rare', 'Tell me when one is listed', 'None for sale']];
-  h.push('<div class="proposal"><b>Proposal, not in the game.</b><span class="t-row">Buy offers were closed at the database. A Wanted board would be a new money surface for the Security review. The watchlist would need a server field per account.</span></div>');
-  h.push('<div class="body"><div class="col"><span class="t-section">Wanted by other players</span><div class="list m-iron-well mine" data-fit="wanted">' + W.map(([ic, nm, a, b]) => '<div class="row"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-row">' + a + '</span><span class="t-meta">' + b + '</span></span><button class="m-btn sm">Fill</button></div>').join('') + '</div></div>'
-    + '<div class="col"><span class="t-section">Your watchlist</span><div class="m-iron-well mine" style="padding:calc(2*var(--ap)) calc(3*var(--ap))">' + Wt.map(([ic, nm, a, b]) => '<div class="row"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-meta">' + a + '</span></span><span class="t-meta">' + b + '</span></div>').join('') + '</div>'
-    + '<span class="t-section">Post what you want</span><div class="m-iron-well" style="padding:calc(4*var(--ap)) calc(5*var(--ap))"><div class="form" style="margin:0"><span class="t-label">Item</span><div class="line"><span class="m-input" style="width:calc(120*var(--ap));justify-content:flex-start">Maple Plank</span></div><span class="t-label">How many</span><div class="line"><span class="m-input t-num">500</span></div><span class="t-label">Price each</span><div class="line"><span class="m-input t-num">415</span><span class="t-meta">Lowest ask now 412</span></div></div>'
-    + '<div class="foot"><p class="t-meta">207,500 gold would be held by the Weighhouse until the order fills or ends.</p><span class="sp"></span></div></div></div></div>');
+  /* Browse on an item nobody sells (lane/market-wanted browse.js wantLead): the bids line, the lead and its next step, the Wanted form at the foot */
+  const rows = [
+    ['bones', 'Bones', 'From 3 each, 52,400 for sale', 'Sold 4 min ago'],
+    ['alpha_fang', 'Alpha Fang', 'None for sale', '2 players want it', 'on'],
+    ['big_bones', 'Big Bones', 'From 22 each, 3,900 for sale', 'Sold 1 h ago'],
+    ['gray_dewclaw', 'Gray Dewclaw', 'From 25 each, 1,240 for sale', 'Sold 30 min ago'],
+    ['grayjaw_whisker', 'Grayjaw Whisker', 'From 41 each, 64 for sale', 'Sold 2 h ago'],
+    ['wolf_pelt', 'Wolf Pelt', 'From 9 each, 14,800 for sale', 'Sold 20 min ago'],
+    ['dire_hackle', 'Dire Gray Neck Fur', 'From 95 each, 310 for sale', 'Sold 4 h ago'],
+    ['den_knot', 'Den Knot', 'From 140 each, 22 for sale', 'Sold 1 day ago']];
+  h.push('<div class="body">' + left(rows, 'Valuables', 'Lowest price')
+    + '<div class="col"><div class="page m-iron-well" data-fit="page"><div class="ph"><div class="m-socket"><img src="' + IT('alpha_fang') + '"></div><div class="k"><h2 class="t-title">Alpha Fang</h2>'
+    + '<p class="t-row">A valuable. Old Grayjaw drops one now and then in Meadowbrook Thicket.</p><p class="t-meta">Sell it at the shop.</p></div>'
+    + '<div class="shop"><span class="t-label">The shop pays</span><span class="t-num-big">180</span><span class="t-meta">Yours: none</span></div></div>'
+    + '<div class="lead"><p class="t-headline">Nobody is selling Alpha Fangs yet.</p><p class="t-row">Post a Wanted. It fills the moment one is listed, even while you\'re away.</p></div>'
+    + '<div class="cols"><div><div class="t-section">Last sales</div><div class="tbl" style="grid-template-columns:1fr auto">'
+    + [['1 at 8,800', '6 days ago'], ['1 at 9,400', '11 days ago'], ['2 at 8,500 each', '19 days ago']].map(([a, b]) => '<span class="t-row t-num">' + a + '</span><span class="t-meta r">' + b + '</span>').join('') + '</div>'
+    + '<p class="t-meta" style="margin-top:calc(3*var(--ap))">4 sold in the last 30 days.</p></div>'
+    + '<div><div class="t-section">Your Wanted</div><div class="form" style="margin-top:calc(2*var(--ap))"><span class="t-label">How many</span><div class="line"><span class="m-input t-num">2</span></div>'
+    + '<span class="t-label">Most you\'ll pay each</span><div class="line"><span class="m-input t-num">9,500</span></div></div>'
+    + '<p class="t-row" style="margin-top:calc(4*var(--ap))">19,000 gold is held until it fills, and posting costs 190 gold.</p>'
+    + '</div></div>'
+    + '<div class="foot"><span class="sp"></span><button class="m-btn">Buy instead</button><button class="m-btn primary">Post a Wanted for 2 at 9,500 each</button></div>'
+    + '</div></div></div>');
 }
 document.getElementById('win').innerHTML = h.join('');
-if (S === 'sell' || S === 'wanted') document.getElementById('win').classList.add('fit');
+if (S === 'sell') document.getElementById('win').classList.add('fit');
 const AP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ap')) || 2;
 for (const im of document.querySelectorAll('img[data-ap]')) { const f = () => { im.style.width = im.naturalWidth * AP + 'px'; im.style.height = im.naturalHeight * AP + 'px'; }; im.complete ? f() : im.addEventListener('load', f); }
 for (const im of document.querySelectorAll('img[data-px]')) { const f = () => { im.style.width = im.naturalWidth * (+im.dataset.px) + 'px'; im.style.height = im.naturalHeight * (+im.dataset.px) + 'px'; }; im.complete ? f() : im.addEventListener('load', f); }

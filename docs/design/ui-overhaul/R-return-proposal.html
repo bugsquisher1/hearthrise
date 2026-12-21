@@ -76,6 +76,11 @@ td .face{width:calc(18*var(--ap));height:calc(17*var(--ap));display:inline-block
 .plan .blk.lines{display:grid;grid-template-columns:1fr auto;gap:calc(2*var(--ap)) calc(4*var(--ap));align-items:center}
 .wfoot{display:flex;align-items:center;gap:calc(6*var(--ap));padding-top:calc(7*var(--ap))}
 .wfoot .sp{flex:1}
+.qfind{display:flex;align-items:center;gap:calc(4*var(--ap));margin-top:calc(4*var(--ap));padding:calc(2*var(--ap)) 0}
+.qfind .m-socket{width:calc(24*var(--ap));height:calc(24*var(--ap));display:flex;align-items:center;justify-content:center}
+.qfind .m-socket img{width:32px;height:32px}
+@media (min-width:2400px){.qfind .m-socket img{width:64px;height:64px}}
+.qfind .sp{flex:1}
 .prop{border:calc(2*var(--ap)) dashed var(--torch1);padding:calc(3*var(--ap))}
 </style></head>
 <body>
@@ -107,6 +112,7 @@ td .face{width:calc(18*var(--ap));height:calc(17*var(--ap));display:inline-block
   <button class="m-btn sm">Put them on Tamsin</button></div>
 <div class="blk"><span class="t-section">Needs you</span>
   <div class="need"><span class="t-row">Maela ran out of food.</span><button class="m-btn sm">Cook in Work</button></div>
+  <div class="need"><span class="t-row">4 heroes have no Blessing. It's free until Level 30.</span><button class="m-btn sm">Bless all</button></div>
   <div class="need"><span class="t-row">Your party is ready for Wickstead.</span><button class="m-btn sm">Go</button></div>
   <div class="need"><span class="t-row">Maela has 6 talent points.</span><button class="m-btn sm">Open Talents</button></div></div>
 <div class="blk"><span class="t-section">Dispatch loot and hunt again</span>

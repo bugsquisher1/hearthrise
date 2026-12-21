@@ -5,7 +5,7 @@ const DIR = '/home/user/hearthrise/docs/design/ui-overhaul/';
 const Q = (file, states) => states.map((s) => [file, s ? 'state=' + s : '', file.replace('.html', '') + (s ? '-' + s : '')]);
 const ONE = (file) => [[file, '', file.replace('.html', '')]];
 const JOBS = [
-  ...Q('SHELL.html', ['hunt', 'town', 'rail', 'none']),
+  ...Q('SHELL.html', ['hunt', 'town', 'rail', 'none', 'pair', 'settings']),
   ...ONE('MATERIALS.html'),
   ...Q('R-hunt.html', ['early', 'orders', 'advanced', 'bar2', 'multi', 'low', 'fellback']),
   ...Q('R-report.html', ['early', 'advanced', 'bar', 'supplies', 'taken', 'dealt', 'training']),
@@ -15,7 +15,7 @@ const JOBS = [
   ...Q('R-heroes.html', ['early', 'advanced', 'unopened']),
   ...Q('R-work.html', ['early', 'advanced', 'short', 'trades']),
   ...Q('R-market.html', ['browse', 'sell', 'mine', 'wanted']),
-  ...Q('R-bestiary.html', ['early', 'unslain', 'advanced']),
+  ...Q('R-bestiary.html', ['early', 'unslain', 'advanced', 'formulas']),
   ...['party-early', 'party-advanced', 'party-supply', 'return-early', 'return-advanced', 'return-proposal', 'return-quiet',
     'map-early', 'map-advanced', 'map-locked', 'roads-early', 'roads-advanced', 'roads-taken', 'roads-brannoc'].flatMap((n) => ONE('R-' + n + '.html')),
 ];

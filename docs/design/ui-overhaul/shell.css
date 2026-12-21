@@ -122,6 +122,38 @@ body[data-sh-plate="rail"]{--sh-left:calc(44*var(--ap))}
 .sh-chat p :is(.who,.sh-who){font-weight:700;color:var(--bone1)}
 .sh-chat p :is(.ch,.sh-ch){font:700 var(--t-label)/1 var(--lab);color:var(--leaf5);margin-right:var(--ap)}
 
+/* THE CHAT BOX (lane/chat-redesign, Tyler 2026-12-20): bare, no title band. The tab strip is the top edge: the chat glyph, the tabs
+   (All first, no Global tab), the x. The plate is see-through at rest (the World reads through the void at .6) and near solid under the
+   pointer or the caret (.is-on). Edge grips on the top, right and top-right corner (the bottom-left is anchored). The field's channel
+   button sits left of the field, in that channel's ink; no Send (Enter sends). Channel inks are palette values: the lane's own tokens
+   (sage, sky, moss, heather) are not in hr-world-56, so the nearest ramp stands in (INFLIGHT-town.md). */
+.sh-cbox{--c-trade:#86b4b4;--c-party:var(--frost0);--c-clan:var(--venom);--c-system:var(--gold);--c-whisper:#dcae86;
+  background:rgba(11,10,12,.6)!important;padding:0 calc(4*var(--ap)) calc(3*var(--ap));gap:calc(1*var(--ap))}
+.sh-cbox.is-on{background:var(--body) url(img/m-charcoal.png) 0 0/calc(128*var(--ap)) calc(128*var(--ap)) repeat!important}
+.sh-cbar{display:flex;align-items:center;gap:calc(4*var(--ap));margin:0 calc(-4*var(--ap));padding:calc(2*var(--ap)) calc(4*var(--ap)) calc(1*var(--ap));
+  box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--iron1),0 var(--ap) 0 var(--void)}
+.sh-cglyph{flex:none;width:calc(8*var(--ap));height:calc(7*var(--ap));background:var(--br3);
+  clip-path:polygon(calc(1*var(--ap)) 0,calc(7*var(--ap)) 0,calc(7*var(--ap)) calc(1*var(--ap)),100% calc(1*var(--ap)),100% calc(4*var(--ap)),calc(7*var(--ap)) calc(4*var(--ap)),calc(7*var(--ap)) calc(5*var(--ap)),calc(4*var(--ap)) calc(5*var(--ap)),calc(2*var(--ap)) 100%,calc(2*var(--ap)) calc(5*var(--ap)),calc(1*var(--ap)) calc(5*var(--ap)),calc(1*var(--ap)) calc(4*var(--ap)),0 calc(4*var(--ap)),0 calc(1*var(--ap)),calc(1*var(--ap)) calc(1*var(--ap)))}
+.sh-ctabs{flex:1;display:flex;gap:calc(5*var(--ap));align-items:baseline;font:700 var(--t-label)/1.5 var(--lab);color:var(--stone4);white-space:nowrap;min-width:0}
+.sh-ctabs b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.sh-cx{flex:none;font:700 var(--t-body)/1 var(--sans);color:var(--stone4)}
+.sh-clog{display:flex;flex-direction:column;gap:calc(1*var(--ap));padding-top:calc(1*var(--ap))}
+.sh-cbox .sh-clog p{font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0);text-shadow:0 var(--ap) 0 var(--void)}
+.sh-clog time{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4);font-variant-numeric:lining-nums tabular-nums}
+.sh-cbox .sh-clog .sh-ch{font:700 var(--t-label)/1 var(--lab);margin-right:0}
+.sh-clog p.sys{color:var(--c-system)}
+.sh-cbox :is(.sh-ch,.sh-cto).c-trade{color:var(--c-trade)} .sh-cbox :is(.sh-ch,.sh-cto).c-party{color:var(--c-party)} .sh-cbox :is(.sh-ch,.sh-cto).c-clan{color:var(--c-clan)}
+.sh-cbox :is(.sh-ch,.sh-cto).c-system{color:var(--c-system)} .sh-cbox :is(.sh-ch,.sh-cto).c-whisper{color:var(--c-whisper)} .sh-cbox .sh-cto.c-global{color:var(--bone0)}
+.sh-cfield{display:flex;align-items:stretch;margin-top:calc(1*var(--ap));border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch}
+.sh-cto{flex:none;font:700 var(--t-label)/1 var(--lab);padding:calc(2*var(--ap)) calc(3*var(--ap));box-shadow:inset calc(-1*var(--ap)) 0 0 var(--iron1);display:flex;align-items:center;gap:calc(2*var(--ap))}
+.sh-cto::after{content:"";border-left:calc(2*var(--ap)) solid transparent;border-right:calc(2*var(--ap)) solid transparent;border-top:calc(2*var(--ap)) solid currentColor}
+.sh-cin{flex:1;font:500 var(--t-row)/1 var(--sans);color:var(--stone3);padding:calc(2*var(--ap)) calc(3*var(--ap));white-space:nowrap;overflow:hidden}
+/* resize grips: three lit pixels each, cut into the plate's edge */
+.sh-grip{position:absolute;width:calc(1*var(--ap));height:calc(1*var(--ap));background:var(--iron3);pointer-events:none}
+.sh-grip.t{top:calc(-3*var(--ap));left:50%;box-shadow:calc(-3*var(--ap)) 0 0 var(--iron3),calc(3*var(--ap)) 0 0 var(--iron3)}
+.sh-grip.r{right:calc(-4*var(--ap));top:50%;box-shadow:0 calc(-3*var(--ap)) 0 var(--iron3),0 calc(3*var(--ap)) 0 var(--iron3)}
+.sh-grip.tr{right:calc(-2*var(--ap));top:calc(-2*var(--ap));box-shadow:calc(-2*var(--ap)) 0 0 var(--iron3),0 calc(2*var(--ap)) 0 var(--iron3)}
+
 /* ---------------------------------------------------------------- window parts (used inside any .m-window) */
 /* title band: title, its key, tabs, then help and Esc at the right end */
 .r-head{display:flex;align-items:center;gap:calc(5*var(--ap));padding-bottom:calc(3*var(--ap));min-height:calc(18*var(--ap))}

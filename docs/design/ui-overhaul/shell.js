@@ -47,10 +47,29 @@
     early: { lv: [6, 6, 6, 6], hp: [218, 236, 198, 190], mp: [150, 150, 162, 150] },
     advanced: { lv: [61, 60, 60, 60], hp: [808, 774, 740, 740], mp: [690, 690, 730, 690] },
   };
+  /* THE CHAT BOX (lane/chat-redesign, Tyler 2026-12-20): bare, no title band. The tab strip is its top edge (glyph, tabs, x), All first
+     and gathering every channel, each line marked with its channel's word in that channel's ink (Global goes unmarked). No Global tab.
+     The field's channel button sits left of it (/g /t /p /c move it). No Send on desktop: Enter sends. The plate is see-through at rest.
+     Words from src/data/chat-channels.js (CHAT_TABS, CHANNEL_MARK) and src/data/text/social.js. Lines are placeholders. */
   const CHAT = {
-    early: { tab: 'Global', online: '214 online', lines: [['Party', 'Tamsin', 'pulling them toward the brook'], [null, 'Wren', 'anyone for The Sewer after this?'], [null, 'Corra', 'Grayjaw is up by the old bridge']] },
-    advanced: { tab: 'Global', online: '1,032 online', lines: [['Party', 'Brannoc', 'holding at 14, pikes are thick'], [null, 'Isolde', 'Weighhouse has Mithril Bars under 900'], [null, 'Garrow', 'clan run to the Barrows at 9']] },
+    early: { to: 'party', ph: 'Message the party\u2026', lines: [['party', '14:02', 'Tamsin', 'pulling them toward the brook'], ['global', '14:03', 'Wren', 'anyone for The Sewer after this?'],
+      ['trade', '14:05', 'Corra', 'selling 40 Gray Dewclaws, 25 each'], ['system', '14:06', null, 'Maela found a Rare pair of Apprentice Slippers.']] },
+    advanced: { to: 'party', ph: 'Message the party\u2026', clan: true, lines: [['party', '21:40', 'Brannoc', 'holding at 14, pikes are thick'], ['trade', '21:41', 'Isolde', 'buying Mithril Bars, up to 900 each'],
+      ['clan', '21:44', 'Garrow', 'Barrows run at 9, bring Fire'], ['global', '21:45', 'Petra', 'who sells Ash Wolf pelts?']] },
   };
+  const MARK = { global: '', trade: 'Trade', party: 'Party', clan: 'Clan', system: 'System', whisper: 'Whisper' };
+  /* the box as a function, so a page that writes its own lines (R-hunt) can call window.shChat(lines, {tab, to, ph, clan}) */
+  function chatBox(lines, o) {
+    o = o || {};
+    const tabs = ['All', 'Trade', 'Party'].concat(o.clan ? ['Clan'] : []).concat(['System', 'Combat']);
+    const on = o.tab || 'All';
+    const to = o.to || 'party';
+    return `<div class="sh-cbar"><i class="sh-cglyph"></i><span class="sh-ctabs">${tabs.map((t) => t === on ? `<b>${t}</b>` : `<span>${t}</span>`).join('')}</span><span class="sh-cx">\u00d7</span></div>
+      <div class="sh-clog">${lines.map(([ch, tm, who, t]) => `<p class="${ch === 'system' ? 'sys' : ''}"><time>${tm}</time> ${MARK[ch] ? `<span class="sh-ch c-${ch}">${MARK[ch]}</span> ` : ''}${who ? `<span class="sh-who">${who}:</span> ` : ''}${t}</p>`).join('')}</div>
+      <div class="sh-cfield"><span class="sh-cto c-${to}">${MARK[to] || 'Global'}</span><span class="sh-cin">${o.ph || 'Message the party\u2026'}</span></div>
+      <i class="sh-grip t"></i><i class="sh-grip r"></i><i class="sh-grip tr"></i>`;
+  }
+  window.shChat = chatBox;
 
   let S = {}, plate = 'none', roster = 'early', view = 'aldric';
   function settle() {
@@ -117,8 +136,7 @@
         ${rows}${S.plateFoot ? `<div class="sh-ft">${S.plateFoot}</div>` : ''}</aside>`);
       if ((A.chat || 'early') !== 'none') {
         const C = CHAT[A.chat] || CHAT.early;
-        out.push(`<aside class="sh sh-chat m-window m-steel-plate">${S.chat || `<div class="sh-tabs"><b>${C.tab}</b><span>Party</span><span>Clan</span><span>System</span><span>Combat</span><span class="sp"></span><span class="t-meta">${C.online}</span></div>
-          ${C.lines.map(([ch, who, t]) => `<p>${ch ? `<span class="sh-ch">${ch}</span>` : ''}<span class="sh-who">${who}:</span> ${t}</p>`).join('')}`}</aside>`);
+        out.push(`<aside class="sh sh-chat sh-cbox m-window m-steel-plate">${S.chat || chatBox(C.lines, C)}</aside>`);
       }
     } else if (plate === 'rail') {
       const R = ROSTER[roster], rows = S.railRows || ORDER.map((h, i) => ({ hero: h, lv: R.lv[i], hp: [R.hp[i], R.hp[i]], mp: [R.mp[i], R.mp[i]], where: 'town' }));

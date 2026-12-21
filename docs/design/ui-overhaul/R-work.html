@@ -3,6 +3,9 @@
 <link rel="stylesheet" href="materials.css">
 <!-- R-work: the workshop is a workbench under a tool wall. The trades hang on the wall, the recipe being read is pinned to the bench.
      States: ?state=early | advanced | short | trades. Real jobs from src/core/trades.js jobRecipes, real words from src/data/text/work.js.
+     lane/playtest-loop (Dec 20): a job row reads the trade's own Level ("Cooking 6"), "Needs Cooking 11" while short; the party line over the
+     list says a job stops the hunt; How long 1 h / 3 h / All day shows when the day holds more than an hour of the job; a hero who holds the
+     material is named with Move to Storage.
      Numbers: batch time = the kind's own work (tradeCatalogue ownUh) over speedPm at the trade Level, fee = jobFee, XP = worked seconds. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -124,6 +127,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .tr .top{display:flex;align-items:baseline;gap:10px}
 .tr .top .t-meta{margin-left:auto}
 .tr .m-bar{margin:calc(1.5*var(--ap)) 0}
+.holds{color:var(--bone0);padding:calc(1*var(--ap)) calc(2*var(--ap)) calc(2*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised);margin-bottom:calc(1*var(--ap))}
+.held{display:flex;align-items:center;gap:calc(4*var(--ap))}
+.held b{color:var(--ink)}
+.m-btn.sm{padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));font-size:var(--t-label)}
 </style>
 <script>window.SHELL = { place: {} };</script>
 <script src="shell.js" data-active="work" data-place="Havora" data-sub="By the hearth" data-plate="rail"></script></head>
@@ -143,7 +150,7 @@ const D = {
   early: {
     purse: '48,620', lv: 6,
     levels: { mining: 5, woodcutting: 3, fishing: 5, farming: 6, cooking: 6, smithing: 4, woodcrafting: 2, artificing: 1, runecutting: 2 },
-    cat: 'all', pick: 'Maela',
+    cat: 'all', pick: 'Maela', holds: 'Your party can\'t hunt while Maela works.',
     headline: 'Maela is free. Pick a job for her.',
     day: 'Maela has <b class="t-num">6 h 10 m</b> of job time left today.<br><span class="t-meta">Next reset at 18:00.</span>',
     primary: 'Start 12 batches',
@@ -154,17 +161,17 @@ const D = {
       ['Tamsin', 6, 'Catch Shrimp', '2 h 05 m left', 30]],
     sections: [
       ['Ready now', '', [
-        ['turnip_juice', 'Press Turnip Juice', '1 h 02 m for 1,695 gp', 'Cooking 1', 'on'],
-        ['cooked_shrimp', 'Cook Shrimp', '12 m for 339 gp', 'Cooking 1'],
-        ['turnip', 'Pull Turnips', '6 h 10 m, free', 'Farming 1'],
-        ['shrimp', 'Catch Shrimp', '6 h 10 m, free', 'Fishing 1'],
-        ['copper_ore', 'Mine Copper Ore', '6 h 10 m, free', 'Mining 1'],
-        ['bronze_bar', 'Smelt Bronze Bars', '24 m, free', 'Smithing 1']]],
+        ['turnip_juice', 'Press Turnip Juice', '1 h 02 m for 1,695 gp', 'Cooking 6', 'on'],
+        ['cooked_shrimp', 'Cook Shrimp', '12 m for 339 gp', 'Cooking 6'],
+        ['turnip', 'Pull Turnips', '6 h 10 m, free', 'Farming 6'],
+        ['shrimp', 'Catch Shrimp', '6 h 10 m, free', 'Fishing 5'],
+        ['copper_ore', 'Mine Copper Ore', '6 h 10 m, free', 'Mining 5'],
+        ['bronze_bar', 'Smelt Bronze Bars', '24 m, free', 'Smithing 4']]],
       ['Favorites', '<span class="prop">Proposal</span>', [
-        ['coarse_whetstone', 'Grind Coarse Whetstones', '<span class="short">Needs 2 Bronze Bars, have 0</span>', 'Smithing 1']]],
+        ['coarse_whetstone', 'Grind Coarse Whetstones', '<span class="short">Needs 2 Bronze Bars, have 0</span>', 'Smithing 4']]],
       ['Next to unlock', '', [
         ['carrot_juice', 'Press Carrot Juice', 'About 2 h 20 m of work away', 'Needs Cooking 11', 'shut'],
-        ['imbue_fire_ward', 'Make Fire Ward', 'Hunt Hask\'s Ford first', 'Artificing 21', 'shut']]]],
+        ['imbue_fire_ward', 'Make Fire Ward', 'Hunt Hask\'s Ford first', 'Needs Artificing 21', 'shut']]]],
     more: '33 more jobs to unlock',
     recipe: { trade: 'cooking', meta: 'A batch takes 4 m', name: 'Press Turnip Juice',
       lead: 'Juice brings back mana on a hunt. 146 juice is about one hour of a hero\'s hunting.',
@@ -193,16 +200,16 @@ const D = {
       ['Tamsin', 60, 'Catch Swordfish', 'Done. 3,564 in Storage so far.', 100, 'done']],
     sections: [
       ['Ready now', '', [
-        ['cooked_swordfish', 'Cook Swordfish', '4 h 55 m for 13,440 gp', 'Cooking 51', 'on'],
-        ['goldenroot_tea', 'Brew Goldenroot Tea', '2 h 50 m for 6,580 gp', 'Cooking 41'],
-        ['cooked_lobster', 'Cook Lobster', '3 h 10 m for 9,120 gp', 'Cooking 41'],
-        ['pumpkin_cider', 'Brew Pumpkin Cider', '2 h 45 m for 7,150 gp', 'Cooking 31']]],
+        ['cooked_swordfish', 'Cook Swordfish', '4 h 55 m for 13,440 gp', 'Cooking 55', 'on'],
+        ['goldenroot_tea', 'Brew Goldenroot Tea', '2 h 50 m for 6,580 gp', 'Cooking 55'],
+        ['cooked_lobster', 'Cook Lobster', '3 h 10 m for 9,120 gp', 'Cooking 55'],
+        ['pumpkin_cider', 'Brew Pumpkin Cider', '2 h 45 m for 7,150 gp', 'Cooking 55']]],
       ['Favorites', '<span class="prop">Proposal</span>', [
-        ['emberfruit_cordial', 'Brew Emberfruit Cordial', '<span class="short">Needs 22 Emberfruit, have 0</span>', 'Cooking 51'],
-        ['mithril_arrows', 'Fletch Mithril Arrows', '<span class="short">Needs 20 Maple Planks, have 6</span>', 'Woodcrafting 31']]],
+        ['emberfruit_cordial', 'Brew Emberfruit Cordial', '<span class="short">Needs 22 Emberfruit, have 0</span>', 'Cooking 55'],
+        ['mithril_arrows', 'Fletch Mithril Arrows', '<span class="short">Needs 20 Maple Planks, have 6</span>', 'Woodcrafting 36']]],
       ['Next to unlock', '', [
         ['cooked_frostfin', 'Cook Frostfin', 'About 120 h of work away', 'Needs Cooking 61', 'shut'],
-        ['cooked_shark', 'Cook Shark', 'Hunt Wyvern Roost first', 'Cooking 71', 'shut']]]],
+        ['cooked_shark', 'Cook Shark', 'Hunt Wyvern Roost first', 'Needs Cooking 71', 'shut']]]],
     more: '4 more jobs to unlock in Cooking',
     recipe: { trade: 'cooking', meta: 'A batch takes 3 m 41 s', name: 'Cook Swordfish',
       lead: 'Swordfish heals 288 a bite. 36 cooked swordfish is about one hour of a hero\'s hunting.',
@@ -220,23 +227,23 @@ const D = {
 };
 D.short = JSON.parse(JSON.stringify(D.advanced));
 Object.assign(D.short, {
-  cat: 'Crafting', pick: 'Tamsin',
+  cat: 'Crafting', pick: 'Tamsin', holds: 'Your party can\'t hunt while Tamsin works.',
   headline: 'Tamsin needs more Maple Planks for this many arrows.',
   day: 'Tamsin has <b class="t-num">5 h 40 m</b> of job time left today.<br><span class="t-meta">Bought today 1 of 4. Next reset at 18:00.</span>',
   primary: 'Start 6 batches',
   sections: [
     ['Ready now', '', [
-      ['mithril_arrows', 'Fletch Mithril Arrows', '<span class="short">Needs 20 Maple Planks, have 6</span>', 'Woodcrafting 31', 'on'],
-      ['maple_plank', 'Saw Maple Planks', '5 h 40 m, free', 'Woodcrafting 31'],
-      ['willow_plank', 'Saw Willow Planks', '5 h 40 m, free', 'Woodcrafting 21'],
-      ['steel_arrows', 'Fletch Steel Arrows', '1 h 20 m for 22,500 gp', 'Woodcrafting 21'],
-      ['imbue_fire_edge', 'Make Fire Edge', '2 h 10 m for 31,200 gp', 'Artificing 31'],
-      ['imbue_mana_leech', 'Make Mana Leech', '1 h 30 m for 18,900 gp', 'Artificing 21']]],
+      ['mithril_arrows', 'Fletch Mithril Arrows', '<span class="short">Needs 20 Maple Planks, have 6</span>', 'Woodcrafting 36', 'on'],
+      ['maple_plank', 'Saw Maple Planks', '5 h 40 m, free', 'Woodcrafting 36'],
+      ['willow_plank', 'Saw Willow Planks', '5 h 40 m, free', 'Woodcrafting 36'],
+      ['steel_arrows', 'Fletch Steel Arrows', '1 h 20 m for 22,500 gp', 'Woodcrafting 36'],
+      ['imbue_fire_edge', 'Make Fire Edge', '2 h 10 m for 31,200 gp', 'Artificing 33'],
+      ['imbue_mana_leech', 'Make Mana Leech', '1 h 30 m for 18,900 gp', 'Artificing 33']]],
     ['Favorites', '<span class="prop">Proposal</span>', [
-      ['iron_arrows', 'Fletch Iron Arrows', '50 m for 9,800 gp', 'Woodcrafting 11']]],
+      ['iron_arrows', 'Fletch Iron Arrows', '50 m for 9,800 gp', 'Woodcrafting 36']]],
     ['Next to unlock', '', [
       ['rune_arrows', 'Fletch Rune Arrows', 'About 18 h of work away', 'Needs Woodcrafting 41', 'shut'],
-      ['imbue_brute_edge', 'Make Brute Edge', 'Hunt The Muster Barrows deeper', 'Artificing 31', 'shut']]]],
+      ['imbue_brute_edge', 'Make Brute Edge', 'Hunt The Muster Barrows deeper', 'Artificing 33', 'shut']]]],
   more: '9 more jobs to unlock in Crafting',
   recipe: { trade: 'woodcrafting', meta: 'A batch takes 2 m 22 s', name: 'Fletch Mithril Arrows',
     lead: 'Tamsin shoots these on a hunt. 1,500 arrows is about one hour of her hunting.',
@@ -245,6 +252,7 @@ Object.assign(D.short, {
     amount: 20, all: 6, unit: 'Amount in batches',
     quote: ['Makes about <b>26,800 Mithril Arrows</b> (18 h of hunting). Takes <b>47 m</b> and costs <b>5,740 gp</b>.'],
     warn: ['<b>Needs 20 Maple Planks, have 6.</b> Start 6 batches now, or make the planks first.',
+      ['held', 'Brannoc holds 8'],
       ['Saw Maple Planks', 'Woodcrafting 31. 14 planks take about 25 m. Brannoc is free in 1 h 05 m.'],
       ['Chop Maple Logs', 'Woodcutting 31. You have 0 Maple Logs.'],
       ['The Weighhouse', 'Maple Planks sell from 412 gp each.']],
@@ -257,6 +265,7 @@ D.short.stations = [
   ['Brannoc', 60, 'Cook Swordfish', '1 h 05 m left', 74],
   ['Maela', 60, 'Brew Goldenroot Tea', '2 h 20 m left', 56],
   ['Tamsin', 60, null, 'Free', 0]];
+D.advanced.spans = true;
 D.trades = JSON.parse(JSON.stringify(D.advanced));
 D.trades.headline = 'All your heroes share these trade Levels.';
 D.trades.primary = null;
@@ -276,7 +285,7 @@ if (S !== 'trades') h.push('<div class="wall"><div class="rail"></div><div class
   + GROUPS.map(([g, trades]) => '<div class="grp' + (d.cat === g || d.cat === 'all' ? ' on' : '') + '"><div class="tools">' + trades.map((t) => '<div class="tool"><div class="hang"><img src="' + EMB[t] + '"></div><span class="cap"><span class="tn">' + NAME[t] + '</span><span class="lv">' + d.levels[t] + '</span></span></div>').join('') + '</div><span class="gname">' + g + '</span></div>').join('')
   + '</div><p class="t-meta note">All your heroes share these trade Levels.<br>Pick a group to show its jobs.</p></div>');
 if (S !== 'trades') {
-  const list = d.sections.map(([title, tag, rows]) => '<div class="sec"><span class="t-section">' + title + '</span>' + (tag ? '<span class="t-meta">' + tag + '</span>' : '') + '</div>'
+  const list = (d.holds ? '<p class="t-row holds">' + d.holds + '</p>' : '') + d.sections.map(([title, tag, rows]) => '<div class="sec"><span class="t-section">' + title + '</span>' + (tag ? '<span class="t-meta">' + tag + '</span>' : '') + '</div>'
     + rows.map(([ic, nm, sub, lvr, cl]) => '<div class="row ' + (cl || '') + '"><img src="' + IT(ic) + '"><span class="n"><b class="t-row">' + nm + '</b><span class="t-meta">' + sub + '</span></span><span class="t-meta lvr">' + lvr + '</span></div>').join('')).join('')
     + '<p class="t-meta more">' + d.more + '</p>';
   const r = d.recipe;
@@ -286,9 +295,10 @@ if (S !== 'trades') {
     + '<h2>' + r.name + '</h2><p class="t-flavor lead">' + r.lead + '</p>'
     + '<div class="tm"><div class="side"><span class="t-label">Takes</span><div class="items" style="flex-direction:column;align-items:flex-start">' + r.takes.map(it).join('') + '</div></div><span class="arrow">&rarr;</span><div class="side"><span class="t-label">Makes</span>' + r.makes.map(it).join('') + '</div></div>'
     + '<div class="m-rule" style="margin-top:calc(4*var(--ap))"></div>'
-    + '<div class="amount"><span class="t-label">' + r.unit + '</span><div class="step"><button class="m-btn">&minus;</button><span class="m-input">' + r.amount + '</span><button class="m-btn">+</button></div><span class="m-link t-row">All ' + r.all + '</span></div>'
+    + '<div class="amount"><span class="t-label">' + r.unit + '</span><div class="step"><button class="m-btn">&minus;</button><span class="m-input">' + r.amount + '</span><button class="m-btn">+</button></div><span class="m-link t-row">All ' + r.all + '</span>'
+    + (d.spans ? '<span class="t-label" style="margin-left:auto">How long</span><span class="r-seg"><span>1 h</span><span>3 h</span><span>All day</span></span>' : '') + '</div>'
     + '<div class="quote">' + r.quote.map((q) => '<p class="t-row">' + q + '</p>').join('') + '</div>'
-    + (r.warn ? '<div class="warnbox"><p class="t-row">' + r.warn[0] + '</p><div class="chain">' + r.warn.slice(1).map(([a, b]) => '<p class="t-row"><span class="m-link">' + a + '</span> <span class="t-meta">' + b + '</span></p>').join('') + '</div></div>' : '')
+    + (r.warn ? '<div class="warnbox"><p class="t-row">' + r.warn[0] + '</p><div class="chain">' + r.warn.slice(1).map(([a, b]) => a === 'held' ? '<p class="t-row held"><b>' + b + '</b><button class="m-btn sm">Move to Storage</button></p>' : '<p class="t-row"><span class="m-link">' + a + '</span> <span class="t-meta">' + b + '</span></p>').join('') + '</div></div>' : '')
     + (r.worth ? '<div class="worth"><span class="t-section">' + r.worth[0] + '</span><div class="kv">' + r.worth.slice(1).map(([a, b]) => '<span class="t-row">' + a + '</span><span class="t-row t-num v">' + b + '</span>').join('') + '</div></div>' : '')
     + (r.warn ? '' : '<div class="who"><img data-k="1" data-px="2" src="' + HERO[r.whoImg] + '"><p class="t-row">' + r.who + '</p>' + (r.startOff ? '<span style="margin-left:auto" class="t-meta">Start is off until then</span>' : '') + '</div>') + '</div>';
   const side = '<div class="side" data-fit="side">'

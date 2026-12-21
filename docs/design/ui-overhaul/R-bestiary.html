@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="materials.css">
 <!-- R-bestiary: the bestiary is a hunter's field guide, an open book set in iron. Facts from src/shell/monster-facts.js (dumped by
      tools/ui-proto/r-screens-data.mjs). Field-guide plates drawn from the world sprites by tools/ui-proto/r_bestiary_plates.py (a procedural stand-in for an artist pass).
-     States: ?state=early | unslain | advanced. Kill counts are placeholders. The Kill marks block is a PROPOSAL. -->
+     States: ?state=early | unslain | advanced | formulas (the Formulas page Level XP in a party, lane/book-party-xp, Dec 20). Kill counts are placeholders. The Kill marks block is a PROPOSAL. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased}
@@ -76,6 +76,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .unslain{margin-top:calc(2*var(--ap));padding:calc(2*var(--ap)) calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--ink)}
 .prop2{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--ink2);box-shadow:inset 0 0 0 var(--ap) var(--ink2);padding:2px 6px 3px}
 @media (min-width:2400px){ .mr{padding:calc(.5*var(--ap)) calc(2*var(--ap))} .gh{margin-top:calc(2*var(--ap))} .two{margin-top:calc(3*var(--ap))} .drops{margin-top:calc(3*var(--ap))} }
+.mr.fl{grid-template-columns:1fr;padding:calc(2*var(--ap)) calc(3*var(--ap))}
+.fx-rule{display:flex;flex-direction:column;gap:calc(2*var(--ap));margin-top:calc(4*var(--ap));max-width:calc(380*var(--ap))}
+.fx-rule p{color:var(--ink);font-size:var(--t-body);line-height:1.45}
+.fx-rule p.last{font-weight:700}
+.fx-ex{max-width:calc(380*var(--ap));color:var(--ink)}
+.fx{max-width:calc(440*var(--ap));margin-top:calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.fx-h{display:grid;grid-template-columns:calc(40*var(--ap)) 1fr calc(56*var(--ap)) calc(46*var(--ap)) calc(46*var(--ap));gap:calc(5*var(--ap));align-items:center}
+.fx-h .t-row{color:var(--ink)} .fx-h .t-num{text-align:right}
+.fx-h.hd .k{font:700 var(--t-label)/1.2 var(--lab);color:var(--ink2);text-align:right}
+.fx-bar{height:calc(5*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--ink2)}
+.fx-bar i{display:block;height:100%;background:var(--ink2)}
 </style>
 <script>window.SHELL = { place: {} };</script>
 <script src="shell.js" data-active="book" data-place="Havora" data-sub="By the hearth" data-plate="rail"></script></head>
@@ -114,10 +125,10 @@ const E = {
     drops: [['grave_dust', 'Grave Dust', 'common', '30%', 'Used in Runecutting and Artificing'], ['urn_shard', 'Urn Shard', 'uncommon', '8%', 'Used in Artificing, carries Traits over'], ['mithril_platelegs', 'Mithril Platelegs', 'scarce', '4.8%', 'Worn in the pants slot'],
       ['snakeskin_pants', 'Snakeskin Chaps', 'scarce', '4.8%', 'Worn in the pants slot'], ['warlock_pants', 'Warlock Robe Bottom', 'scarce', '4.8%', 'Worn in the pants slot'], ['maple_staff', 'Maple Staff', 'scarce', '4.8%', 'Worn in the weapon slot'],
       ['maple_wand', 'Maple Wand', 'rare', '0.33%', 'Worn in the weapon slot'], ['maple_spellbook', 'Maplebound Spellbook', 'rare', '0.33%', 'Worn in the offhand slot']] } };
-const cfg = { early: ['gray_wolf', EARLY_IDX, 7, 'Wickstead and 19 more grounds. 87 creatures not slain yet.'], unslain: ['grayjaw', EARLY_IDX, 7, 'Wickstead and 19 more grounds. 87 creatures not slain yet.'],
+const cfg = { early: ['gray_wolf', EARLY_IDX, 7, 'Wickstead and 19 more grounds. 87 creatures not slain yet.'], formulas: ['gray_wolf', EARLY_IDX, 7, ''], unslain: ['grayjaw', EARLY_IDX, 7, 'Wickstead and 19 more grounds. 87 creatures not slain yet.'],
   advanced: ['cairn_wight', ADV_IDX, 61, 'Mill Cellar to Coppercap Warrens: 36 of 37 slain. The Slake: 4 of 4. Later grounds: 9 of 34.'] }[S];
 const e = E[cfg[0]];
-const HL = { early: 'Your company has slain 3,412 Gray Wolves.', unslain: 'Old Grayjaw lives in the Thicket, but your company has not slain one yet.', advanced: 'Your company has slain 18,240 Cairn Wights.' }[S];
+const HL = { formulas: 'A Level 15 and a Level 19 take about the same time per Level.', early: 'Your company has slain 3,412 Gray Wolves.', unslain: 'Old Grayjaw lives in the Thicket, but your company has not slain one yet.', advanced: 'Your company has slain 18,240 Cairn Wights.' }[S];
 const h = [];
 h.push('<div class="r-head"><h1 class="t-title">Book</h1><span class="r-key">/</span><div class="r-tabs"><span class="">Chronicle</span><span class=" on">Bestiary</span><span class="">Skills</span><span class="">Grounds</span><span class="">Formulas</span></div><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
 h.push('<div class="hl"><p class="t-headline">' + HL + '</p><span class="m-link t-row">Open its ground in Hunts</span></div>');
@@ -143,6 +154,35 @@ const page = '<div class="pg"><div class="idxhead"><h2>' + e.name + '</h2><span 
   + e.drops.map(([ic, nm, b, c, u]) => '<img src="' + IT(ic) + '"><span class="t-row nm">' + nm + '</span><span class="t-meta">' + BAND[b] + '</span><span class="t-row t-num r">' + c + '</span><span class="t-meta">' + u + '</span>').join('') + '</div></div>';
 h.push('<div class="book m-mat"><div class="m-parchment"><div class="pg" data-fit="index"><div class="idxhead"><h2>Field guide</h2></div><div class="done"><span class="t-row"><b>' + cfg[2] + ' of 99</b> creatures slain</span><div class="inkbar"><i style="width:' + Math.round(cfg[2] / 99 * 100) + '%"></i></div></div>'
   + '<div class="toggle"><span class="on">By ground</span><span>By family</span><span>Not slain yet</span></div><div class="idx">' + idx + '<p class="t-meta fold">' + cfg[3] + '</p></div></div><div class="gutter"></div>' + page.replace('<div class="pg">', '<div class="pg" data-fit="entry">') + '</div></div>');
+
+/* THE FORMULAS PAGE, Level XP in a party (lane/book-party-xp a47cc8c7b, Tyler 2026-12-20: "explain it in the book. so everyone can understand it").
+   Words: src/data/text/wiki.js party_xp_*, filled by src/shell/wiki-model.js formulaPages (kills 140, party 1.15, step 0.7%, Mosslight Glade at its
+   reference depth, a party of 4: Level 15 needs 82,792 XP over 1 h 51 m and gets 91 a kill; Level 19 needs 138,900 over 2 h 25 m and gets 124). */
+if (S === 'formulas') {
+  h.length = 0;
+  h.push('<div class="r-head"><h1 class="t-title">Book</h1><span class="r-key">/</span><div class="r-tabs"><span>Chronicle</span><span>Bestiary</span><span>Skills</span><span>Grounds</span><span class="on">Formulas</span></div><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
+  h.push('<div class="hl"><p class="t-headline">' + HL + '</p></div>');
+  const F = ['Hit chance', 'Max Hit', 'Monster hit chance', 'Monster Max Hit', 'Level XP', 'Combat skill XP', 'The cost of a death', 'Level XP in a party'];
+  const W = ['Every kill pays each hero a slice of that hero\'s own next Level.',
+    'The slice is the XP to your next Level, spread over the hours that Level should take at 140 kills an hour.',
+    'Holding deeper pays 0.7% more a step. A hero under the ground\'s best Level gets a few steps more, one past its band a few less.',
+    'In a party the slice is split between the heroes alive at the kill, then × 1.15 for hunting together.',
+    'Every hero is paid for every kill, whoever lands the blow.',
+    'So a lower hero gets less XP a kill, but needs less for its Level: every hero takes about the same time per Level.'];
+  /* the two heroes drawn to one scale: the XP each Level needs as an ink bar, its hours and its XP a kill beside it */
+  const hero = (lv, need, w, hrs, kill) => '<div class="fx-h"><span class="t-row"><b>Level ' + lv + '</b></span><div class="fx-bar"><i style="width:' + w + '%"></i></div>'
+    + '<span class="t-row t-num">' + need + ' XP</span><span class="t-row t-num">' + hrs + '</span><span class="t-row t-num"><b>' + kill + '</b> a kill</span></div>';
+  h.push('<div class="book m-mat"><div class="m-parchment"><div class="pg" data-fit="index"><div class="idxhead"><h2>Formulas</h2></div>'
+    + '<div class="idx" style="margin-top:calc(4*var(--ap))">' + F.map((n) => '<div class="mr fl' + (n === 'Level XP in a party' ? ' on' : '') + '"><span class="t-row nm">' + n + '</span></div>').join('') + '</div></div>'
+    + '<div class="gutter"></div><div class="pg" data-fit="entry"><div class="idxhead"><h2>Level XP in a party</h2></div>'
+    + '<div class="fx-rule">' + W.map((w, i) => '<p class="t-row' + (i === W.length - 1 ? ' last' : '') + '">' + w + '</p>').join('') + '</div>'
+    + '<span class="t-section" style="margin-top:calc(6*var(--ap));display:block">Worked example</span>'
+    + '<p class="t-row fx-ex" style="margin-top:calc(1*var(--ap))">On Mosslight Glade at its usual depth, in a party of 4: a Level 15 hero needs 82,792 XP, meant to take 1 h 51 m, and gets 91 XP a kill. A Level 19 hero needs 138,900 XP, meant to take 2 h 25 m, and gets 124.</p>'
+    + '<div class="fx"><div class="fx-h hd"><span></span><span></span><span class="k">To the next Level</span><span class="k">Meant to take</span><span class="k">Level XP</span></div>'
+    + hero(15, '82,792', 60, '1 h 51 m', 91) + hero(19, '138,900', 100, '2 h 25 m', 124) + '</div>'
+    + '<p class="t-meta" style="color:var(--ink2);margin-top:calc(3*var(--ap))">Same party, same kills. Each hero reaches the next Level in about two hours.</p>'
+    + '</div></div></div>');
+}
 document.getElementById('win').innerHTML = h.join('');
 SHELL.place.purse = S === 'advanced' ? '3,842,150' : '48,620'; SHELL.place.roster = (S === 'advanced' ? '3,842,150' : '48,620').split(',').length > 2 ? 'advanced' : 'early';
 const AP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ap')) || 2;

@@ -54,6 +54,11 @@ td .face{width:calc(18*var(--ap));height:calc(17*var(--ap));display:inline-block
 .plan .blk.lines{display:grid;grid-template-columns:1fr auto;gap:calc(2*var(--ap)) calc(4*var(--ap));align-items:center}
 .wfoot{display:flex;align-items:center;gap:calc(6*var(--ap));padding-top:calc(7*var(--ap))}
 .wfoot .sp{flex:1}
+.qfind{display:flex;align-items:center;gap:calc(4*var(--ap));margin-top:calc(4*var(--ap));padding:calc(2*var(--ap)) 0}
+.qfind .m-socket{width:calc(24*var(--ap));height:calc(24*var(--ap));display:flex;align-items:center;justify-content:center}
+.qfind .m-socket img{width:32px;height:32px}
+@media (min-width:2400px){.qfind .m-socket img{width:64px;height:64px}}
+.qfind .sp{flex:1}
 .prop{border:calc(2*var(--ap)) dashed var(--torch1);padding:calc(3*var(--ap))}
 """
 
@@ -89,7 +94,7 @@ def window(st):
   <div class="body">
     <div class="m-parchment acct">{clips}{st['acct']}</div>
     {side}
-  </div>
+  </div>{st.get('extra','')}
   <div class="wfoot">{st['foot']}</div>
 </section>{st.get('annot','')}"""
 
@@ -130,6 +135,7 @@ def early_side(proposal=False):
   <button class="m-btn sm">Put them on Tamsin</button></div>
 <div class="blk"><span class="t-section">Needs you</span>
   <div class="need"><span class="t-row">Maela ran out of food.</span><button class="m-btn sm">Cook in Work</button></div>
+  <div class="need"><span class="t-row">4 heroes have no Blessing. It's free until Level 30.</span><button class="m-btn sm">Bless all</button></div>
   <div class="need"><span class="t-row">Your party is ready for Wickstead.</span><button class="m-btn sm">Go</button></div>
   <div class="need"><span class="t-row">Maela has 6 talent points.</span><button class="m-btn sm">Open Talents</button></div></div>
 <div class="blk"><span class="t-section">{'Carry on' if not proposal else 'Dispatch loot and hunt again'}</span>
@@ -205,11 +211,14 @@ QUIET_ACCT = f"""
 <span class="t-section">Still hunting the Muster Barrows</span>
 {table([('knight','Brannoc','61','+492,000','20,800','10,100','+10,700','Nothing rare'),
         ('berserker','Aldric','61','+505,000','22,600','5,300','+17,300','Nothing rare'),
-        ('ranger','Tamsin','62','+511,000','23,900','7,600','+16,300','Nothing rare'),
+        ('ranger','Tamsin','62','+511,000','23,900','7,600','+16,300','Barrow Urn'),
         ('druid','Maela','62','+478,000','19,200','4,900','+14,300','Nothing rare')],
        'Holding Depth 10 of 20 on Steady. Fell back twice. Nobody died.')}
 """
-QUIET = dict(small=True, away='2 h 05 m', headline='Nothing needs you yet. There\'s stamina for another 5 h 40 m of hunting.',
+QUIET_FIND = ('<div class="qfind"><div class="m-socket"><img src="img/r-return-cache-muster_barrows.png" alt=""></div>'
+  '<span class="t-label">Best find</span><span class="t-row"><b>Barrow Urn</b></span><span class="t-meta">Tamsin</span>'
+  '</div>')
+QUIET = dict(small=True, extra=QUIET_FIND, away='2 h 05 m', headline='Nothing needs you yet. There\'s stamina for another 5 h 40 m of hunting.',
              press='<button class="m-btn primary">OK</button>', acct=QUIET_ACCT,
              foot='<span class="m-link t-row">Hunt summary</span><span class="m-key">L</span><span class="sp"></span><span class="t-meta">Your party keeps hunting while you\'re away.</span>')
 

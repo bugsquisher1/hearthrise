@@ -412,7 +412,7 @@ const MUTANTS = [
   ['a band ignores the kind\'s own rung', 'KR-RUNG', 'src/core/trades.js', 'Math.max(kind.opens, Math.min(', 'Math.max(1, Math.min('],
   ['a band past the ladder opens past the last rung', 'KR-RUNG', 'src/core/trades.js', 'Math.min(TRADE_PM.rungCount, Math.max(0,', 'Math.min(99, Math.max(0,'],
   ['an input face with no door', 'KR-SOURCE', 'src/data/trades.js', "shaft: Object.freeze(['normal_plank', 'oak_plank',", "shaft: Object.freeze(['normal_shaft', 'oak_plank',"],
-  ['a hunted input face with no door', 'KR-SOURCE', 'src/data/job-faces.js', "remains: Object.freeze(['bones', 'bones'", "remains: Object.freeze(['cellar_dust', 'bones'"],
+  ['a hunted input face with no door', 'KR-SOURCE', 'src/data/job-faces.js', "remains: Object.freeze(['bones', 'bones'", "remains: Object.freeze(['small_fang', 'bones'"],
   ['the store sells at the hero\'s own band', 'KR-STORE', 'src/core/trades.js', 'bandStep(bandOf(heroStep)) - TRADE_PM.storeLag', 'bandStep(bandOf(heroStep))'],
   ['the store sells at the crafted price', 'KR-STORE', 'src/core/trades.js',
     'BigInt(TRADE_PM.storeCeiling) * big(kind.workUh) * BigInt(TRADE_PM.townWageShare) * BigInt(wage(storeStep(heroStep))) * 1000n',

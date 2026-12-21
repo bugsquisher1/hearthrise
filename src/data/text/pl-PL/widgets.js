@@ -23,8 +23,6 @@ export const WIDGETS = {
   no_weapon: 'Brak broni',
   how_many: 'Ile',
   slot: 'Miejsce {i}',
-  slots_1_to_5_and_11_to_15_slot_1_tried: 'Miejsca od 1 do 5 i od 11 do 15, miejsce 1 sprawdzane jako pierwsze',
-  slots_6_to_10_and_16_to_20: 'Miejsca od 6 do 10 i od 16 do 20',
   more_slots: 'Więcej miejsc',
   fight_settings: 'Ustawienia walki',
   setup: 'Zestaw',

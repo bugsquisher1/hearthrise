@@ -526,8 +526,11 @@ export function createCanvasBackend(o) {
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
     const rise = stackFloats(floats.map((d) => d.box), laid.map(({ box }) => ({ l: box.l, r: box.r, t: box.t - 2, b: box.b })));
+    /* NEVER UNDER THE TOP (cache tester 2026-12-20: "Greater Mend", "Juice" drawn clipped under the top bar and the panels): a float that
+       would rise past the World's top edge, or into the strip a docked window covers (the camera inset), stops just under it */
+    const ceil = Math.round((inset.top + 4) * dpr);
     floats.forEach(({ f, face, x, k, px, box }, i) => {
-      const y = box.b - rise[i];
+      const y = Math.max(box.b - rise[i], ceil + (box.b - box.t));
       ctx.globalAlpha = f.alpha;
       const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
       if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }

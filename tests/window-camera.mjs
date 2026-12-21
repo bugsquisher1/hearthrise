@@ -619,7 +619,7 @@ async function checks(overrides, pages = null) {
           /* WC-5 (Tyler, v0.2.6): the centred Configure action modal floats over the World: with three
              windows docked, opening it and closing it close no window and leave the camera and hero alone. */
           const mc0 = await camera(page), mh0 = await hero(page);
-          await press(page, '.hb-slot[data-slot="2"]');
+          await press(page, '.hb-slot[data-slot="2"]:not([hidden]), .hb-socket[data-slot="2"]');
           if (!(await wait(page, () => document.querySelector('[data-hs-win="configure-action"]:not(.is-leaving)'), null, 3000))) fails.push('WC-5 a bar slot did not open Configure action');
           else {
             await settle(page);

@@ -22,6 +22,8 @@ import { t } from '../../render/player-text.js';
 import { trainingNowOf } from '../training-now.js';
 import { patchTowerBar } from './tower-bar.js';
 import { dangerOf, depthOf } from '../../session/danger-sections.js';
+import { depthAt } from '../../core/bands.js';
+import { RISKS, DANGER_GROUNDS } from '../../data/danger.js';
 import { HOTKEYS } from '../../data/hunt-hud.js';
 import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -105,7 +107,9 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
-  text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
+  const why = !train && h && !h.ended ? depthWhy(ctx.character, h.huntId) : null;
+  text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') + (why && why.word ? ' · ' + why.word : '') : '');
+  attr(el.querySelector('.ht-mark'), 'title', why ? tipOf('depth') + ' ' + why.line : tipOf('depth'));
   text(el.querySelector('.ht-at'), train ? ' ' + train.at : '');
   const ms = sessionClockMs(a, now);
   const left = !!train && train.leftMs !== null;
@@ -173,6 +177,25 @@ export function depthMark(cs, hunt) {
   const at = p ? depthOf(hunt, p.step) : null;
   /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
   return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
+}
+
+/** WHY DEPTH HOLDS (playtests 2026-12-20: parties sat at Depth 1 for 7 to 13 minutes and the screen never said why): { word, line } or null
+    off the scale. After a fall back the party steadies for the server's `cool` fights first (danger.js pullEnds), the one time the bar says a
+    word; else the line says what moves it (two fights in a row with nobody under the Risk's clean line, RISKS cleanPm) and how far this
+    Depth is climbed, from the server's step over the Depth's own steps (bands.js depthAt). Display only. */
+export function depthWhy(cs, hunt) {
+  const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
+  const at = p ? depthOf(hunt, p.step) : null;
+  if (!at) return null;
+  if (p.cool > 0) return { word: t('hud.depth_steady'), line: t('hud.depth_why_cool', { count: p.cool, n: whole(p.cool) }) };
+  if (at.depth >= at.of) return { word: '', line: t('hud.depth_why_top') };
+  /* the Depth's own steps, found by halving (depthAt climbs with the step): its first, and its last under the next Depth's first */
+  const first = (want, a, b) => { while (a < b) { const m = Math.floor((a + b) / 2); if ((depthAt(hunt, m) || 0) >= want) b = m; else a = m + 1; } return a; };
+  const top = Math.max(p.step + 1, (DANGER_GROUNDS[hunt] && DANGER_GROUNDS[hunt].topStep) || p.step + 1);
+  const lo = first(at.depth, 0, p.step), hi = first(at.depth + 1, p.step, top) - 1;
+  const pct = Math.floor((100 * (p.step - lo)) / (hi - lo + 1));
+  const rule = RISKS[p.risk] || RISKS[p.from];
+  return { word: '', line: t('hud.depth_why', { pct: rule ? rule.cleanPm / 10 : 50, done: pct, next: at.depth + 1 }) };
 }
 
 /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's

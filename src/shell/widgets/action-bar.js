@@ -30,19 +30,20 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BAR_SLOTS } from '../../data/hunt-hud.js';
 import { ABILITIES } from '../../data/abilities.js';
-import { huntOf, settingsOf, wireSlot } from '../../session/hunt-sections.js';
+import { huntOf, huntBagOf, settingsOf, wireSlot } from '../../session/hunt-sections.js';
 import { text, cls, attr, element, keyedChild, prop, style } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { glyphSvg, keyLabel } from '../launcher.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { actionIconHtml } from './bits.js';
-import { hubHtml, patchHub } from './vitals-hub.js';
+import { actionIconHtml, itemName } from './bits.js';
+import { hubHtml, patchHub, foodOf } from './vitals-hub.js';
+import { socketsHtml, patchSockets, patchAmmo, consumeRows, socketed, slotCountOf, socketTipLines, firstPlan, ownFirstPlan } from './consume-sockets.js';
 import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js';
 import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin } from '../bar-draft.js';
-import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
+import { actionName, hoverLines, conflictsOf } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
-import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
+import { suppliesSince, carriedNow } from '../hud-predict.js';
 import { resetConfigureView } from '../windows/configure-action-door.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { DRAG_TYPE } from '../windows/inventory/actions.js';
@@ -58,6 +59,7 @@ import { dec } from '../../data/lang.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const SLOT_DRAG = 'application/x-hr-bar-slot';
+const EMPTY = Object.freeze({ empty: true });
 const LONG_PRESS_MS = 450;
 const KINDS = new Set(Object.keys(ATTACK_KINDS));
 const PRESS = new WeakMap();   // the bar element -> { timer, held }
@@ -104,9 +106,24 @@ function patchCooldown(li, s, casts, now) {
 
 function slotHtml(i) {
   return '<li class="hb-slot is-empty" data-slot="' + i + '" data-hs-act="slot" role="button" tabindex="0" aria-label="' + t('widgets.slot', { i: i + 1 }) + '">'
-    + '<span class="hb-slot-ico"></span><small class="hb-n">' + (i + 1) + '</small><small class="hb-count"></small><b class="hb-warn" aria-hidden="true">!</b>'
-    + '<span class="hb-why" aria-hidden="true"></span><small class="hb-cap" aria-hidden="true"><span class="hb-cap-wide"></span><span class="hb-cap-short"></span></small><span class="hb-plus" aria-hidden="true"></span>'
+    + '<span class="hb-slot-ico"></span><small class="hb-n"></small><small class="hb-count"></small>'
+    + '<span class="hb-say" aria-hidden="true"><span class="hb-why"></span><small class="hb-say-t"></small><small class="hb-say-s"></small></span><span class="hb-plus" aria-hidden="true"></span>'
     + '<span class="hb-cd" aria-hidden="true"><i class="hb-cd-ember"></i><b class="hb-cd-s"></b></span></li>';
+}
+
+/* WHY IT WAITS, IN A WORD OR TWO ON THE SLOT (Tyler 2026-12-20: "this needs to explain better WHY it has the exclamation point"): every
+   mark the slot wears says its reason in the band across its foot; the hover keeps the whole sentence (slot-waits.js, action-facts.js). */
+const SAY = Object.freeze({ unknown: 'bar.say_cant_use', inactive: 'bar.say_cant_use', server: 'bar.say_cant_use', weapon: 'bar.say_weapon', skill: 'bar.say_skill',
+  runes_out: 'bar.say_none_left', rune: 'bar.say_none_left', stock: 'bar.say_none_left', none_left: 'bar.say_none_left', none_town: 'bar.say_none_left',
+  ammo: 'bar.say_no_ammo', rune_level: 'bar.say_level', store_level: 'bar.say_level', store_off: 'bar.say_store_off', mana: 'bar.say_low_mana',
+  ignored: 'bar.say_skips', food_weak: 'bar.say_weak_food', holding: 'bar.say_holding', party_only: 'bar.party_only' });
+export function sayOf(why) {
+  if (!why) return '';
+  if (why.cap) return why.cap.skill.length <= 7 ? t('bar.row_need_level', why.cap) : t('bar.slot_need_level', why.cap);
+  if (/^(wait|never)_enemies_in_aoe$/.test(why.code) && why.need) return t('bar.say_foes', { n: parseInt(why.need, 10) });
+  if (/^(wait|never)_allies_below$/.test(why.code) && why.need) return t('bar.say_hurt', { n: parseInt(why.need, 10) });
+  if (/^never_/.test(why.code)) return t('bar.say_never');
+  return SAY[why.code] ? t(SAY[why.code]) : '';
 }
 
 /* THE DOOR TO HUNT PREP (Tyler 2026-11-17: "how do i access the hunt prep"; its icon left the top bar on 11-16). Beside the setup's
@@ -122,20 +139,15 @@ function prepDoorHtml(g) {
 /** The skeleton (built once). */
 export function renderActionBar(ctx) {
   const g = ctx.glyphs;
-  /* Each row of ten splits round the hub: its first half on the left, its second on the right. */
-  const half = BAR_SLOTS.cols / 2;
-  const side = (right) => {
-    let h = '';
-    for (let r = 0; r < BAR_SLOTS.rows; r++) for (let c = 0; c < half; c++) h += slotHtml(r * BAR_SLOTS.cols + c + (right ? half : 0));
-    return h;
-  };
-  /* The hub comes first and the slots after it in the markup: a desktop orders them slots | hub | slots (hunt.css),
-     a phone keeps the hub at the bar's left and runs the twenty slots as one block of two rows (its own bar). */
+  let slots = '';
+  for (let i = 0; i < SLOTS; i++) slots += slotHtml(i);
+  /* Vitals | Food and Drink | the moves, in the order the engine tries them | the fight panel (Tyler 2026-12-20, after his reference bar).
+     The grid draws every slot but the two the sockets show; each slot's place on screen is its place in the bar's order (patch). */
   return '<div class="hb-bar" role="group" aria-label="' + t('widgets.action_bar') + '">'
     + hubHtml(g)
+    + socketsHtml(g)
     + '<div class="hb-grid">'
-    + '<ol class="hb-slots" aria-label="' + t('widgets.slots_1_to_5_and_11_to_15_slot_1_tried') + '">' + side(false) + '</ol>'
-    + '<ol class="hb-slots" aria-label="' + t('widgets.slots_6_to_10_and_16_to_20') + '">' + side(true) + '</ol></div>'
+    + '<ol class="hb-slots" aria-label="' + t('bar.slots_label') + '">' + slots + '</ol></div>'
     + '<button type="button" class="hb-page" data-hs-act="slot-page" aria-label="' + t('widgets.more_slots') + '" hidden></button>'
     /* THE FIGHT PANEL (Tyler 10-19 and 10-25: "Not having it there is dangerous for the player"): the setup, its
        target, stance, chase and distance sit ON the bar's right, always in view; each control is ONE intent and
@@ -167,7 +179,7 @@ export function renderActionBar(ctx) {
     + '</div>';
 }
 
-function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
+function patchSlot(li, s, ctx, n, conflict, why) {
   const key = s.empty ? '' : s.action.type + ':' + s.action.id;
   if (li.getAttribute('data-item') !== key) {
     attr(li, 'data-item', key);
@@ -176,11 +188,9 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
     keyedChild(li.querySelector('.hb-slot-ico'), key, () => element(ctx.doc, actionIconHtml(ctx.glyphs, s.action)));
     attr(li, 'draggable', s.empty ? null : 'true');
   }
-  /* The count: the server's own count for a slot naming one item (a store item has none); the loaded ammo's is the bag's. Either less the
-     uses the screen has played since that save (../hud-predict.js; display only). */
-  const n = s.empty || s.action.type === 'ability' ? null : Number.isInteger(s.count) && !KINDS.has(s.action.id) ? stockNow(s.count, used, s.action.id) : carried(s.action, bag);
-  /* WHY it cannot fire (slot-waits.js slotWhy): struck when the server would not fire it, a glyph either way. A `rest` reason
-     is words only: the slot looks as it always does (a food slot at full health is not broken). */
+  /* WHY it cannot fire (slot-waits.js slotWhy): struck when the server would not fire it, dimmed when it waits, and either way its reason
+     in a word or two across its foot. A `rest` reason is words only: the slot looks as it always does (a food at full health is not broken).
+     A slot an earlier one always beats (action-facts.js conflictsOf) says "Never fires". */
   const seen = why && !why.rest ? why : null;
   cls(li, 'is-empty', s.empty);
   cls(li, 'is-off', !!seen && seen.strike);
@@ -188,13 +198,16 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
   cls(li, 'is-blocked', !!conflict);
   const g = li.querySelector('.hb-why');
   if (g.getAttribute('data-for') !== (seen ? seen.code : '')) { g.innerHTML = seen ? glyphSvg(ctx.glyphs, seen.glyph) : ''; attr(g, 'data-for', seen ? seen.code : ''); }
-  /* A LOCK SAYS WHAT OPENS IT, on the slot ("Melee 5"; its level alone where the skill's name does not fit): the padlock named it to a screen
-     reader only (the owner's first hour, 2026-12-18). */
-  const cap = seen && seen.cap ? seen.cap : null;
-  cls(li, 'has-cap', !!cap);
-  text(li.querySelector('.hb-cap-wide'), cap ? (cap.skill.length <= 7 ? t('bar.row_need_level', cap) : t('bar.slot_need_level', cap)) : '');
-  text(li.querySelector('.hb-cap-short'), cap ? t('bar.slot_need_level', cap) : '');
-  text(li.querySelector('.hb-count'), n ? whole(n) : (seen && seen.need) || '');
+  const say = conflict && !(seen && seen.strike) ? t('bar.say_never') : sayOf(seen);
+  cls(li, 'has-say', !!say);
+  cls(li, 'has-cap', !!(seen && seen.cap));
+  text(li.querySelector('.hb-say-t'), say);
+  /* a slot too narrow for its words (a phone's 36 px, a 1024 screen) says "Lv 5" for a Level it waits for, else the reason's own glyph
+     (a weapon, an empty pouch); the hover and a long press say the words (FE-1) */
+  const short = seen && seen.cap && !(conflict && !seen.strike) ? t('bar.slot_need_level', seen.cap) : seen ? '' : say;
+  text(li.querySelector('.hb-say-s'), short);
+  cls(li, 'has-short', !!short);
+  text(li.querySelector('.hb-count'), n ? whole(n) : '');
   attr(li, 'aria-label', t('widgets.slot_2', { li: li.getAttribute('data-slot') * 1 + 1, actionName: s.empty ? t('widgets.empty_press_to_configure') : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? t('widgets.never_fires') : '') }));
 }
 
@@ -204,16 +217,22 @@ function factsNow(cs) {
   return { ...whyFacts(cs), bag: carriedNow(cs, since), used: since?.used };
 }
 
-/* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). */
-function tipHtml(i, ctx) {
+/* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). A socket's
+   (`kind`) leads with its own lines: which of food and drink goes first, the wait they share, its backups (consume-sockets.js). */
+function tipHtml(i, ctx, kind) {
   const set = settingsOf(ctx.character);
-  const s = set && set.slots[i];
+  const all = set ? Array.from({ length: SLOTS }, (_, k) => set.slots[k] || { empty: true }) : [];
+  const idle = kind === 'food' ? foodOf(carriedNow(ctx.character), set).idle : null;
+  const where = huntBagOf(ctx.character) ? t('hud.where_hunt') : t('hud.where_town');
+  const head = kind ? socketTipLines(kind, all, consumeRows(all), idle ? t('hud.food_idle', { where, item: itemName(idle.id) }) : null).map((l) => '<p>' + esc(l) + '</p>').join('') : '';
+  const s = set && Number.isInteger(i) ? set.slots[i] : null;
+  if (kind && (!s || s.empty)) return '<b>' + t('bar.socket_' + kind) + '</b>' + head;
   if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
   const facts = factsNow(ctx.character);
   const lines = hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
-  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + t('widgets.slot', { i: i + 1 }) + '</small>'
-    + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('');
+  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + (kind ? t('bar.socket_' + kind) : t('widgets.slot', { i: i + 1 })) + '</small>'
+    + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('') + (head ? '<hr>' + head : '');
 }
 
 /* THE SLOTS' PAGE PRESS (phone playtest 2026-10-31: at 667 px slots 5-10 and 15-20 read as gone, a swipe nobody tries): on
@@ -245,11 +264,14 @@ function pageSlots(el) {
 const TIP_SAYS = new WeakMap();
 function showTip(el, li, ctx) {
   const tip = el.querySelector('.hb-tip');
-  const i = Number(li.getAttribute('data-slot'));
+  const slot = li.getAttribute('data-slot');
+  const i = slot === null ? null : Number(slot);
+  const kind = li.getAttribute('data-kind');
   hideFightTip(el);
-  const says = tipHtml(i, ctx);
+  const says = tipHtml(i, ctx, kind);
+  const key = kind ? 'socket-' + kind : String(i);
   if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) { TIP_SAYS.set(tip, says); tip.innerHTML = says; }
-  attr(tip, 'data-for', String(i));
+  attr(tip, 'data-for', key);
   cls(tip, 'is-on', true);
   /* Its own width (wider on a phone, hunt.css), centred on the slot and kept inside the bar. */
   const bar = el.querySelector('.hb-bar').getBoundingClientRect(), r = li.getBoundingClientRect(), w = tip.offsetWidth;
@@ -272,14 +294,34 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const now = ctx.now();
   /* Read once for the whole bar; each slot's reason comes from these (slot-waits.js). */
   const facts = factsNow(cs);
-  /* A CALM BAR (Tyler's bar ruling, lane/ux-reveal): empty slots are quiet, and only the NEXT empty one (the first in priority order)
-     shows a soft '+'. Every empty slot still shows its '+' under the pointer or the focus (hunt.css .hb-slot.is-next). */
-  const next = slots.findIndex((x) => !x || x.empty);
+  const countOf = (i) => slotCountOf(slots[i] || EMPTY, facts.bag, facts.used, KINDS);
+  const rows = consumeRows(slots);
+  const inSockets = socketed(rows);
+  patchSockets(el, ctx, slots, rows, { why: (i) => slotWhy(slots[i], facts), say: sayOf, count: countOf, store: s ? s.store : [], idle: foodOf(carriedNow(cs), s).idle });
+  const ammo = patchAmmo(el, ctx, s);
+  /* THE GRID IN THE ENGINE'S ORDER (Tyler 2026-12-20: "I can see so much so easily"): the filled slots first, in bar order, then the empty
+     ones; the two the sockets show are not drawn twice. Each slot keeps its own index (data-slot), so a drag still names the real slot. A
+     CALM BAR (Tyler's bar ruling, lane/ux-reveal): empty slots are quiet, only the first shows a soft '+' (hunt.css .hb-slot.is-next). */
+  const shown = [];
+  const full = (i) => !!slots[i] && !slots[i].empty;
+  for (let i = 0; i < SLOTS; i++) if (full(i) && !inSockets.has(i)) shown.push(i);
+  const filled = shown.length;
+  /* nine columns of two rows: the empties past them stay hidden (a socket left empty would push a tenth column and the bar off a 1280
+     screen, HR-1), always one kept for the next pick */
+  const room = Math.max((BAR_SLOTS.cols - (ammo ? 2 : 1)) * BAR_SLOTS.rows, filled + 1);
+  for (let i = 0; i < SLOTS; i++) if (!full(i) && shown.length < room) shown.push(i);
+  const place = new Map(shown.map((i, k) => [i, k]));
+  const list = el.querySelector('.hb-slots');
+  style(list, 'grid-template-columns', 'repeat(' + Math.max(BAR_SLOTS.cols - 1, Math.ceil(shown.length / BAR_SLOTS.rows)) + ', auto)');
   for (const li of el.querySelectorAll('.hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));
     const sl = slots[i] || { empty: true };
-    patchSlot(li, sl, wires[i], ctx, facts.bag, facts.used, conflicts.get(i), slotWhy(sl, facts));
-    cls(li, 'is-next', i === next);
+    const k = place.has(i) ? place.get(i) : -1;
+    prop(li, 'hidden', k < 0);
+    style(li, 'order', String(k));
+    text(li.querySelector('.hb-n'), k >= 0 && k < filled ? String(k + 1) : '');
+    patchSlot(li, sl, ctx, countOf(i), conflicts.get(i), slotWhy(sl, facts));
+    cls(li, 'is-next', k === filled);
     patchCooldown(li, sl, casts, now);
   }
   const set = s && s.presets.find((p) => p.preset === s.preset);
@@ -291,7 +333,11 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);
   patchFightTip(el, ctx);
   const tip = el.querySelector('.hb-tip.is-on:not(.is-fight)');
-  if (tip) { const li = el.querySelector('.hb-slot[data-slot="' + tip.getAttribute('data-for') + '"]'); if (li) showTip(el, li, ctx); }
+  if (tip) {
+    const f = tip.getAttribute('data-for');
+    const li = f.startsWith('socket-') ? el.querySelector('.hb-socket[data-kind="' + f.slice(7) + '"]') : el.querySelector('.hb-slot[data-slot="' + f + '"]');
+    if (li) showTip(el, li, ctx);
+  }
 };
 
 renderActionBar.events = Object.freeze(['dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'focusin', 'focusout']);
@@ -411,7 +457,7 @@ function renameSet(ctx, el, ev, hit) {
   return true;
 }
 
-/* THE AMMO SOCKET'S PRESS (vitals-hub.js patchAmmo; Tyler 2026-12-20): the hero's ammo slot, the first ammo slot on the bar with no
+/* THE AMMO SOCKET'S PRESS (consume-sockets.js patchAmmo; Tyler 2026-12-20): the hero's ammo slot, the first ammo slot on the bar with no
    condition (the pick that fires when no rule holds), else any ammo slot, else the next empty slot opened as an ammo pick. */
 function ammoSlotOf(s) {
   const at = (ok) => s.slots.findIndex((x) => x && !x.empty && x.action.type === 'attack_with_item' && ok(x));
@@ -423,7 +469,7 @@ function ammoSlotOf(s) {
   return e >= 0 ? e : null;
 }
 
-function openOn(ctx, i, kind) {
+function openOn(ctx, i, kind = null) {
   openSlot(ctx.character, i, kind);
   resetConfigureView(ctx.character);
   ctx.show('configure-action');
@@ -468,6 +514,24 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
     else if (d && x === 'insert') runDrop(ctx, el, (b) => insertPlan(b, d.from, d.to));
     return;
   }
+  /* THE FOOD AND DRINK SOCKETS (consume-sockets.js): the hover says its order and backups; a press opens Configure action on the row it
+     shows, or, empty, on the first empty slot at Food & drink; the swap sends ONE bar intent, nothing moves until the server's bar does. */
+  if (action === 'socket-swap') { if (ev.type === 'click') runDrop(ctx, el, firstPlan); return; }
+  if (action === 'socket-own') { const id = hit.getAttribute('data-item'); if (ev.type === 'click' && id) runDrop(ctx, el, (b) => ownFirstPlan(b, id)); return; }
+  if (action === 'socket') {
+    if (ev.type === 'mouseover') showTip(el, hit, ctx);
+    else if (ev.type === 'mouseout') { if (!hit.contains(ev.relatedTarget)) hideTip(el); }
+    else if (ev.type === 'focusin') showTip(el, hit, ctx);
+    else if (ev.type === 'focusout') hideTip(el);
+    else if (ev.type === 'click') {
+      hideTip(el);
+      const at = hit.getAttribute('data-slot');
+      const bar = serverBar(ctx.character);
+      const i = at !== null ? Number(at) : bar ? bar.findIndex((x) => !x) : -1;
+      if (i >= 0) openOn(ctx, i, 'food');
+    }
+    return;
+  }
   if (action !== 'slot') return;
   const i = Number(hit.getAttribute('data-slot'));
   const press = PRESS.get(el) || { timer: null, held: false };
@@ -475,6 +539,9 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   switch (ev.type) {
     case 'mouseover': showTip(el, hit, ctx); return;
     case 'mouseout': if (!hit.contains(ev.relatedTarget)) hideTip(el); return;
+    /* the keyboard reads what a hover does (the header's promise; the reviewer 2026-12-20) */
+    case 'focusin': if (hit.matches(':focus-visible')) showTip(el, hit, ctx); return;
+    case 'focusout': hideTip(el); return;
     case 'pointerdown':
       press.held = false;
       if (ev.pointerType === 'touch') press.timer = setTimeout(() => { press.held = true; showTip(el, hit, ctx); }, LONG_PRESS_MS);

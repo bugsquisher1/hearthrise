@@ -184,6 +184,43 @@ export const BAR_TEXT = Object.freeze({
   party_only: 'Party only',
   party_only_alone: 'Only works in a party. Alone it does nothing.',
 
+  /* WHY A SLOT WAITS, ON THE SLOT (Tyler 2026-12-20: a mark must say why): one or two words in a band across the slot's foot; the hover keeps the
+     whole sentence. One row per reason (action-facts.js reasonOf, slot-waits.js); {n} is the count a wait needs. */
+  say_cant_use: 'Can\'t use',
+  say_weapon: 'Wrong weapon',
+  say_skill: 'Skill too low',
+  say_none_left: 'None left',
+  say_no_ammo: 'No ammo',
+  say_level: 'Level too low',
+  say_store_off: 'Ends the hunt',
+  say_low_mana: 'Low mana',
+  say_foes: '{n}+ monsters',
+  say_hurt: 'Needs {n}+ hurt allies',
+  say_skips: 'Skips this foe',
+  say_weak_food: 'Weak food',
+  say_holding: 'Not needed',
+  say_never: 'Never fires',
+  /* THE FOOD AND DRINK SOCKETS (Tyler 2026-12-20: "food on the left and drink on the right where you set the conditions in there"): the first food
+     row and the first drink row of the bar, each with its count and when it is used; the badge says which the hero tries first. */
+  slots_label: 'Your moves, in the order your hero tries them',
+  socket_food: 'Food',
+  socket_drink: 'Drink',
+  socket_food_none: 'Pick a food',
+  socket_drink_none: 'Pick a drink',
+  socket_hp_under: 'HP under {n}%',
+  socket_mana_under: 'Mana under {n}%',
+  socket_any_time: 'When needed',
+  socket_each: '{price} each',
+  socket_more: { one: '+{n} backup', other: '+{n} backups' },
+  socket_swap: 'Swap which goes first',
+  socket_food_first: 'Food goes first. Your hero drinks when it doesn\'t need to eat.',
+  socket_drink_first: 'Drink goes first. While a drink is still working, food goes first, so your hero can still eat.',
+  socket_shared: 'Food and drink share one {s}-second wait, so your hero uses one at a time.',
+  socket_backups: 'When it runs out, these take over in order: {items}.',
+  socket_use_own: 'Eat my {n} {item}',
+  socket_use_own_tip: 'Your hero carries {item} but your bar doesn\'t use it. Press to eat it first, before any food you buy.',
+  socket_empty_tip: 'Nothing set. Press to pick one and when to use it.',
+
   /* Why a slot cannot fire now. */
   waiting: { one: 'You have {n} in your backpack. Press to carry it in.', other: 'You have {n} in your backpack. Press to carry them in.' },
   waiting_item: { one: 'You have {n} {item} in your backpack. Press to carry it in.', other: 'You have {n} {item} in your backpack. Press to carry them in.' },

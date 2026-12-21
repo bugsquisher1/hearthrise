@@ -225,7 +225,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag. */
   const bag = carriedOf(cs);
   const v = viewOf(cs);
-  const tab = v.tab || (d.action.id || d.action.type === 'attack_with_item' ? tabOf(d.action) : LAST_TAB.get(cs) || 'spells');
+  const tab = v.tab || (d.action.id || d.action.type === 'attack_with_item' ? tabOf(d.action) : s.tab || LAST_TAB.get(cs) || 'spells');
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */
   const facts = { bag, store: set.store, skills: skillsOf(cs), set, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo };
   const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });

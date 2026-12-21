@@ -338,7 +338,7 @@
 .char-place:empty { display: none; }
 .char-place .world-chrome { min-height: 0; gap: 12px; }
 /* the switch first, so it never moves under the pointer when the name beside it changes ("Havora" / "Your Home") */
-.char-place .world-scenes { order: -1; margin-left: 0; gap: 4px; }
+.char-place .world-scenes { order: -1; margin-left: 0; gap: 0; }
 .char-place .world-scene { min-height: 34px; min-width: 64px; padding: 0 12px; }
 .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place { display: none; }
 /* A TIGHT STRIP (character-strip.js fitDoing): the heroes' names take the room of the place's name */

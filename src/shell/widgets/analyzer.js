@@ -52,7 +52,10 @@ import { foldOpen, setFold } from '../hud-folds.js';
    everything else; the Session sections under them start folded (../hud-folds.js). Profit an hour is premium's row (rates.balance), so a
    free hero's second number is coins and loot an hour, named so. Before the server's rate window both read a dash and say when. */
 const HERO_HTML = '<div class="ha-hero"><span class="ha-big"><b data-hero="xp"></b><small>' + esc(t('hud.an_hero_xp')) + '</small></span>'
-  + '<span class="ha-big"><b data-hero="profit"></b><small data-hero-label></small></span><p class="ha-hero-note"></p></div>';
+  + '<span class="ha-big"><b data-hero="profit"></b><small data-hero-label></small></span>'
+  /* why a party's heroes read different XP/h (Tyler 12-20: his Level 15 read less than a Level 19 beside him): a kill pays each hero a share
+     of their OWN next Level (danger.js levelShareAt), and a low Level needs fewer hours, so less XP still levels sooner */
+  + '<p class="ha-xp-note">' + esc(t('hud.an_hero_xp_note')) + '</p><p class="ha-hero-note"></p></div>';
 function patchHero(panel, v, premium) {
   const ph = v.rated ? v.perHour : null;
   const profit = ph ? (premium ? ph.balance : ph.goldAndLoot) : null;

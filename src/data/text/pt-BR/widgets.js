@@ -23,8 +23,6 @@ export const WIDGETS = {
   no_weapon: 'Sem arma',
   how_many: 'Quantas unidades',
   slot: 'Espaço {i}',
-  slots_1_to_5_and_11_to_15_slot_1_tried: 'Espaços 1 a 5 e 11 a 15, o espaço 1 é tentado primeiro',
-  slots_6_to_10_and_16_to_20: 'Espaços 6 a 10 e 16 a 20',
   more_slots: 'Mais espaços',
   fight_settings: 'Ajustes de luta',
   setup: 'Montagem',

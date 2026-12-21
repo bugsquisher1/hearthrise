@@ -40,6 +40,7 @@
 //               badge in the type, each at a whole scale with smoothing off, and none of them with the web face's fillText; the
 //               floats it draws touch none of the others (an ability's words and a heavy blow start a tile apart, 40 ms apart); a
 //               blow over a nameless monster beside the hero draws clear of the hero's name and title
+//   WT-CEIL     a float risen past the World's top edge (or the strip a docked window covers) stops just under it, whole (cache tester 12-20)
 //   WT-PREVIEW  the hero preview's name stands over the head at the preview's scale or the largest whole one it fits, never under the
 //               floor; a name too long even there ends in an ellipsis inside the canvas; no name, no head, a letter it lacks: none
 // Exit: 0 green · 1 red (--mutate: tests/_mutant-verdict.mjs).
@@ -364,6 +365,16 @@ async function pure(base) {
       const blow = rectOf('77', 'bold'), named = [rectOf('Marlow', 'plate'), rectOf('the Wolfer', 'plate')];
       if (!blow || !named[0] || !named[1]) fails.push('WT-STACK CONTROL the blow beside the hero, or the hero\'s name and title, not drawn');
       else if (named.some((q) => blow.l < q.r && blow.r > q.l && blow.t < q.b && blow.b > q.t)) fails.push('WT-STACK a blow beside the hero prints on its name: ' + JSON.stringify([blow, named]));
+      /* WT-CEIL (cache tester 2026-12-20: "Greater Mend", "Juice" drawn clipped under the top bar): a float risen past the World's top
+         edge stops just under it, whole */
+      const high = Object.assign({}, state, { units: [Object.assign({}, state.units[0], { badge: 0 })],
+        floats: [{ text: 'Juice', kind: 'ability', x: 2, y: -40, age: 100, life: 1000 }] });
+      log.draws.length = 0;
+      cb.sync(high);
+      await new Promise((r) => setTimeout(r, 0));
+      const juice = rectOf('Juice', 'plate');
+      if (!juice) fails.push('WT-CEIL CONTROL the float far over the top was not drawn');
+      else if (juice.t < 4) fails.push('WT-CEIL a float risen past the top is drawn at ' + juice.t + ', cut by the World\'s top edge');
     }
   }
 
@@ -413,6 +424,7 @@ async function sheet(out) {
 }
 
 const MUTANTS = [
+  ['WT-CEIL a float rises past the World\'s top edge again', 'src/world/render/canvas-backend.js', '      const y = Math.max(box.b - rise[i], ceil + (box.b - box.t));', '      const y = box.b - rise[i];'],
   ['WT-FACES a glyph row a column short', 'src/data/world/world-type.js', "A: '.###. #...# #...# ##### #...# #...# #...#',", "A: '.###. #...# #...# #### #...# #...# #...#',"],
   ['WT-FACES a figure off the baseline', 'src/data/world/world-type.js', "1: '.#. ##. .#. .#. .#. .#. ###',", "1: '.#. ##. .#. .#. .#. ### ...',"],
   ['WT-COVER a letter names use dropped', 'src/data/world/world-type.js', "        k: '#... #... #..# #.#. ##.. #.#. #..#',\n", ''],
@@ -430,7 +442,7 @@ const MUTANTS = [
   ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold')", 'typed = false'],
   ['WT-STACK floats print over each other', 'src/world/core/plates.js', '      for (const q of laid) if (b.l < q.r && b.r > q.l && b.t - d < q.b && b.b - d > q.t) { d = b.b - q.t; moved = true; }\n', ''],
   ['WT-STACK the oldest float keeps its spot', 'src/world/core/plates.js', 'ageOf(i) - ageOf(j) || j - i', 'ageOf(j) - ageOf(i) || i - j'],
-  ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', '      const y = box.b - rise[i];', '      const y = box.b;'],
+  ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', '      const y = Math.max(box.b - rise[i], ceil + (box.b - box.t));', '      const y = Math.max(box.b, ceil + (box.b - box.t));'],
   ['WT-STACK floats print over the names (qa-late-1211 a)', 'src/world/core/plates.js', 'const laid = plates.map((q) => ({ l: q.l, r: q.r, t: q.t, b: q.b })), up', 'const laid = [], up'],
   ['WT-STACK the World lays the floats with no names', 'src/world/render/canvas-backend.js', 'const rise = stackFloats(floats.map((d) => d.box), laid.map(', 'const rise = stackFloats(floats.map((d) => d.box), [].map('],
   ['WT-BUDGET the World draws every float (qa-mid-1211 g)', 'src/world/render/canvas-backend.js', 'const floats = budgetFloats(list.floats || []).map((f) => {', 'const floats = (list.floats || []).map((f) => {'],

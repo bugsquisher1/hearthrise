@@ -38,6 +38,7 @@
 //       Sell (never a locked stack, the kit or a stack with no bid, one sale's worth of lines); Deposit names the plan's
 //       Deposit stacks with their worth; Bless names the tiers not on, only while the purse covers the next; a step with
 //       nothing to do is not listed, and nothing to do at all lists nothing; a FREE Blessing is said on one card a day (critic 1 F20)
+//       (and on the card the steps come right after the hero's own result, before a party's table: cache tester 12-20)
 //   T2  ONE GOLD PRESS: the first open step is the card's gold press, else Hunt again
 //   T3  DONE STAYS: a step pressed on this card that now has nothing left reads Done with the title it was pressed with; one
 //       with something left is open again
@@ -1508,6 +1509,10 @@ async function runTests(M) {
     /* the window folds the crew in and presses through it */
     const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
     ok(win.includes("if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }"), 'the summary does not go to that hero');
+    /* BACK IN TOWN BEFORE THE PARTY'S TABLE (cache tester 2026-12-20, seen twice: a party of 4's table pushed the steps and their Equip under the
+       sticky foot, a blank gap over the presses): the hero's own result, its reason, then the steps, then the party's lines */
+    const sk = (await import(pathToFileURL(join(M.ROOT, 'src/shell/windows/hunt-summary.js')).href)).renderHuntSummary();
+    ok(sk.indexOf('class="hres"') < sk.indexOf('class="hsum-town"') && sk.indexOf('class="hsum-town"') < sk.indexOf('class="hsum-party"'), 'Back in town does not come before the party\'s table');
     ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, s,'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
        the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
@@ -1663,6 +1668,7 @@ const MUTANTS = [
   { test: 'L2', file: RECORDER, from: "      stampStart(cs, s);\n      return;\n", to: "      return;\n" },
   { test: 'L2', file: SUMMARIES, from: "lvFrom: level(v.lvFrom), lvTo: level(v.lvTo),", to: "lvFrom: null, lvTo: level(v.lvTo)," },
   { test: 'L2', file: RESIDUE, from: "  huntStart: sanitizeHuntStart, ", to: "  huntStartGone: sanitizeHuntStart, " },
+  { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: "    + resultHtml() + '<p class=\"hsum-reason\"></p>", to: "    + partyResultHtml() + resultHtml() + '<p class=\"hsum-reason\"></p>" },
   /* Back in town (T1..T4) */
   { test: 'T1', file: TOWN, from: "rules.loot[r.id] === rule && !rules.locked.has(r.id) &&", to: "rules.loot[r.id] === rule &&" },
   { test: 'T1', file: TOWN, from: " && !(rule === 'sell' && isStartKit(r.id))", to: '' },

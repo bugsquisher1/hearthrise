@@ -3,8 +3,6 @@
 export const WIDGETS_TEXT = Object.freeze({
   slot: 'Slot {i}',
   action_bar: 'Action bar',
-  slots_1_to_5_and_11_to_15_slot_1_tried: 'Slots 1 to 5 and 11 to 15, slot 1 tried first',
-  slots_6_to_10_and_16_to_20: 'Slots 6 to 10 and 16 to 20',
   more_slots: 'More slots',
   fight_settings: 'Fight settings',
   setup: 'Setup',

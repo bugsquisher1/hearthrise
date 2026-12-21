@@ -873,8 +873,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     /* HR-14: what the bar can say at its longest, on the real page (the numbers are the projection's: here the widest digits of the widest real figures,
        a Level 200 Tank's HP and a Level 200 healer's mana, the store's dearest food with room for a third digit, the stamina of a 12 h day). */
     const NAME24 = 'Boss killing setup num 2';
-    const SAYS = [{}, { '.is-food .hb-socket-k': 'Food: 44 gp' }, { '.is-food .hb-socket-k': 'Food ×1,888' },
-      { '[data-v="hp"]': '2,888/2,888', '[data-v="mana"]': '2,888/2,888', '[data-r="hp"]': '+188/s regen', '[data-r="mana"]': '+18.8/s', '.is-food .hb-socket-k': 'Food: 248 gp', '.hb-stam-v': '12:59h' }];
+    /* the redesign (Tyler 12-20): the food is the Food socket beside the hub, its price on the socket's line, its stock in its corner */
+    const SAYS = [{}, { '.is-food .hb-socket-when': '444 gp each · When needed' }, { '.is-food .hb-socket-c': '1,888' },
+      { '[data-v="hp"]': '2,888/2,888', '[data-v="mana"]': '2,888/2,888', '[data-r="hp"]': '+188/s regen', '[data-r="mana"]': '+18.8/s', '.is-food .hb-socket-when': '248 gp each · HP under 60%', '.hb-stam-v': '12:59h' }];
     if (run('HR-14')) for (const [w, h] of [[1014, 652], [1024, 768], [1280, 720], [922, 423], [844, 390]]) {
       const at = w + 'x' + h, phone = h < 541;
       const { ctx, page, up, s } = await open((env) => { env.hunt_settings.presets[0].name = NAME24; env.hunt_settings.store = env.hunt_settings.store.filter((b) => b.id !== 'salted_shrimp').concat({ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 12, mana: 0, price: 44 }); }, { width: w, height: h });
@@ -889,7 +890,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const got = await page.evaluate((words) => {
           for (const [q, v] of Object.entries(words)) document.querySelector('.hb-bar ' + q).textContent = v;
           const bar = document.querySelector('.hb-bar'), b = bar.getBoundingClientRect(), small = [], over = [], cut = [];
-          const sides = Array.from(bar.querySelectorAll('.hb-slots')).map((x) => x.getBoundingClientRect()).sort((p, q) => p.left - q.left);
+          const hub = bar.querySelector('.hb-hub').getBoundingClientRect(), next = bar.querySelector('.hb-cons').getBoundingClientRect();
           for (const el of bar.querySelectorAll('*')) {
             if (!el.getClientRects().length || el.closest('svg, .hb-tip, .hb-buy, .hb-drop, .hb-pl-more, .hh-intent-msg')) continue;
             const cs = getComputedStyle(el);
@@ -898,14 +899,14 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
               if (parseFloat(cs.fontSize) < 12) small.push(n.textContent.trim());
               const r = document.createRange(); r.selectNodeContents(n);
               const q = r.getBoundingClientRect();
-              if (el.closest('.hb-hub') && (q.left < sides[0].right - 0.5 || q.right > sides[1].left + 0.5)) over.push(n.textContent.trim());
+              if (el.closest('.hb-hub') && (q.left < hub.left - 0.5 || q.right > Math.min(hub.right, next.left) + 0.5)) over.push(n.textContent.trim());
             }
             if (/hidden|clip/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1 && el.textContent.trim() && !el.matches('.hb-grid')) {
               const tip = el.closest('[title]');
               if (!tip || !tip.title.includes(el.textContent.trim())) cut.push(el.textContent.trim());
             }
           }
-          return { left: b.left, right: b.right, w: Math.round(b.width), food: bar.querySelector('.is-food .hb-socket-k').textContent, small, over, cut, page: document.documentElement.scrollWidth > innerWidth + 1 };
+          return { left: b.left, right: b.right, w: Math.round(b.width), food: bar.querySelector('.is-food .hb-socket-when').textContent, small, over, cut, page: document.documentElement.scrollWidth > innerWidth + 1 };
         }, says);
         widths.push(got.w);
         const what = 'HR-14 ' + at + ' saying ' + JSON.stringify(Object.values(says));
@@ -913,7 +914,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (got.small.length) fails.push(what + ': words under 12 px: ' + got.small.join(', '));
         if (!phone && got.over.length) fails.push(what + ': the hub\'s words reach the slots: ' + got.over.join(', '));
         if (got.cut.length) fails.push(what + ': cut with no full reading: ' + got.cut.join(', '));
-        if (!Object.keys(says).length && got.food !== 'Food: 44 gp') fails.push('HR-14 CONTROL ' + at + ': out of own food the socket reads ' + JSON.stringify(got.food));
+        if (!Object.keys(says).length && !got.food.startsWith('44 gp each')) fails.push('HR-14 CONTROL ' + at + ': out of own food the socket reads ' + JSON.stringify(got.food));
       }
       if (!phone && new Set(widths).size !== 1) fails.push('HR-14 ' + at + ': the bar is ' + widths.join(', ') + ' px wide by what it says');
       await ctx.close();
@@ -1060,9 +1061,10 @@ const MUTANTS = [
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    if (open && !up) dismissAll(ctx);\n', ''],
   ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],
-  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px);', 'grid-template-columns: auto 120px auto;'],
-  ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', ''],
+  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', '.hb-hub { flex: none; align-self: stretch; width: clamp(140px, 15vw - 52px, 192px); container: hb-hub / inline-size;', '.hb-hub { flex: none; align-self: stretch; width: auto;'],
+  ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-say, .hb-xp, .hb-say-t, .hb-say-s { font-size-adjust: var(--f-ui-aspect); }', ''],
   ['a phone\'s bar runs to the screen\'s edge (HR-14)', 'src/styles/hunt.css', 'max-width: calc(100vw - 18px); border-width', 'max-width: calc(100vw - 8px); border-width'],
+  ['an empty socket pushes a tenth column of slots and the bar off the screen (HR-14)', 'src/shell/widgets/action-bar.js', '  const room = Math.max((BAR_SLOTS.cols - 1) * BAR_SLOTS.rows, filled + 1);', '  const room = SLOTS;'],
   ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', '  if (set) tipName(nm, set.name);', ''],
   ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],

@@ -31,12 +31,8 @@ export const HUD_TEXT = Object.freeze({
   level: 'Level',
   level_to_next: 'Level {level}: {pct}% to {next}',
   stamina: 'Stamina: hunting time left',
-  charm: 'Charm',
-  charm_empty: 'Charm socket: empty',
-  /* THE AMMO SOCKET (src/shell/widgets/vitals-hub.js patchAmmo): what a hero that shoots shoots when no condition holds. Short, so it fits
-     beside the ring; the tooltip says it whole. {price} is the server's, {n} the shots one buy gives. */
-  ammo_free: 'Ammo: free',
-  ammo_n: 'Ammo ×{n}',
+  /* THE AMMO SOCKET (src/shell/widgets/consume-sockets.js patchAmmo, beside Drink): what a hero that shoots shoots when no condition
+     holds. Short, so it fits under the socket; the tooltip says it whole. {price} is the server's, {n} the shots one buy gives. */
   ammo_store: '{n} for {price}',
   ammo_none: 'No ammo',
   ammo_free_title: 'Your hero shoots {item}. They\'re free and never run out.',
@@ -44,23 +40,11 @@ export const HUD_TEXT = Object.freeze({
   ammo_store_title: 'Your hero shoots {item} from the store. {price} buys {n} shots.',
   ammo_none_title: 'Your hero has no ammo, so they can\'t attack.',
   ammo_press: 'Press to pick your ammo and when to switch.',
-  /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
-     ring (QA pass 11), and the socket's tooltip says which food and that the price is each. One shape in town too: its price is the hero's Level's and a
-     hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */
-  food_store: 'Food: {price}',
-  food_n: 'Food ×{n}',
-  /* the socket's tooltip: {where} is where_hunt or where_town */
+  /* the Food socket's hover: {where} is where_hunt or where_town */
   where_hunt: 'your hunt bag',
   where_town: 'your bag and Storage',
-  food_title: 'Food in {where}: {n}, mostly {item}.',
-  /* in town a food the bar names counts the bag plus this hero's share of Storage (vitals-hub.js foodStockOf, 1197) */
-  food_title_town: 'Food in your bag and your share of Storage: {n}, mostly {item}.',
-  food_store_title: 'No food in {where}. Your bar buys {item} for {price} each.',
-  food_store_town_title: 'No food in {where}. Your bar buys {item} for about {price} each, depending on Depth.',
-  food_none_title: 'No food in {where}, and no store food on your bar.',
   /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
   food_idle: 'You have {item} in {where}, but it isn\'t on your bar.',
-  food_buys: 'Your bar buys {item} for {price} each.',
   /* the bar buys store food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2): a press to Work on that job */
   food_cook: 'Cook {n} {item}',
   /* ...and the line it stands on, on the welcome back card */
@@ -146,6 +130,11 @@ export const HUD_TEXT = Object.freeze({
   hunting: 'Hunting',
   last_hunt: 'Last hunt: {ground}',
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */
+  /* why Depth holds (hunt-topbar.js depthWhy): the word beside the depth after a fall back, and the depth's hover line; {count} fights */
+  depth_steady: 'steadying',
+  depth_why_cool: Object.freeze({ one: 'Your party retreated, so it stays at this Depth for 1 more fight before it goes deeper again.', other: 'Your party retreated, so it stays at this Depth for {n} more fights before it goes deeper again.' }),
+  depth_why: 'Your party goes deeper after two fights in a row where nobody drops under {pct}% HP. It is {done}% of the way to Depth {next}.',
+  depth_why_top: 'This is as deep as this area goes.',
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
   depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
   leave_failed: 'You\'re still on the hunt. {why}',
@@ -164,6 +153,7 @@ export const HUD_TEXT = Object.freeze({
   an_skill: 'Skill',
   /* the hero line's two numbers (analyzer.js HERO_HTML): Profit/h is premium's, a free hero's is coins and loot */
   an_hero_xp: 'XP/h',
+  an_hero_xp_note: 'XP/h counts toward each hero\'s own next Level. Lower-Level heroes need less XP, so their XP/h shows lower, but they level up sooner.',
   an_hero_profit: 'Profit/h',
   an_hero_loot: 'Coins + loot/h',
   an_hero_later: 'Rates after {min} min',

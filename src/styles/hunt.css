@@ -104,11 +104,18 @@
 .is-folded > .hp-party:has(.hp-fallen:not([hidden])) { box-shadow: inset 4px 0 0 var(--red); }
 .hp-party .hh-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .hp-party.is-empty .hh-empty { display: block; }
-.hp-members { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.hp-m { display: flex; gap: 8px; align-items: flex-start; }
-.hp-portrait { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--bg-1); border: 2px solid var(--line); color: var(--ink-2); }
-.hp-m.is-self .hp-portrait { border-color: var(--gold); color: var(--gold-2); }
-.hp-portrait .hs-glyph { width: 20px; height: 20px; }
+.hp-members { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; }
+/* A SEAT READS AT A GLANCE (Tyler 2026-12-20, after his reference party list): the role's small glyph before the name instead of a portrait
+   column, the bars the row's full width, a hairline between seats. */
+.hp-m { position: relative; display: flex; gap: 0; align-items: flex-start; padding: 1px 0; }
+.hp-m:first-child { padding-top: 0; }
+.hp-m:last-child { padding-bottom: 0; }
+.hp-m + .hp-m { border-top: 1px solid var(--steel-sep); }
+.hp-portrait { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; display: grid; place-items: center; color: var(--ink-3); }
+.hp-m.is-self .hp-portrait { color: var(--gold-2); }
+.hp-portrait .hs-glyph { width: 16px; height: 16px; }
+.hp-m:first-child .hp-portrait { top: 2px; }
+.hp-main > .hp-line:first-child { padding-left: 22px; }
 .hp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .hp-line { display: flex; align-items: baseline; gap: 6px; }
 .hp-name { flex: 0 1 auto; min-width: 4em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -119,7 +126,7 @@
 .hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }
 /* WHAT A SEAT IS DOING READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove in the 170 px column): the role and
    Remove keep their line, the state takes its own under them and wraps there */
-.hp-state { color: var(--ink-2); order: 1; flex: 1 0 100%; }
+.hp-state { color: var(--ink-2); order: 1; flex: 0 0 auto; max-width: 100%; margin-left: auto; }
 /* A SEAT KEEPS ITS HEIGHT (Tyler 2026-12-19: the panel grew and shrank with every Targeted and Eating, and moved what stands under it): the
    state's line, and a tank's turn while the hunt has turns, are there empty or not, one line each, the whole words on hover; Remove takes
    no height of its own, so the viewer's row is as tall as the others */
@@ -137,6 +144,8 @@
 .hp-lead.is-on { display: inline-flex; }
 .hp-lead .hs-glyph { width: 14px; height: 14px; }
 .hp-stats { display: none; grid-template-columns: auto 1fr auto 1fr; gap: 0 6px; margin: 2px 0 0; font-size: var(--t-micro); }
+.hp-stats .hp-dps, .hp-stats .hp-dealt { color: var(--gold-2); }
+.hp-stats .hp-hps, .hp-stats .hp-healed { color: var(--green); }
 .hp-party.is-expanded .hp-stats { display: grid; }
 .hp-stats dt { color: var(--ink-3); }
 .hp-stats dd { margin: 0; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
@@ -222,12 +231,14 @@
 .ha-big b { font-size: var(--t-num); line-height: 1.05; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .ha-big b.is-loss { color: var(--red); }
 .ha-big small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; white-space: nowrap; }
+.ha-xp-note { grid-column: 1 / -1; margin: 6px 0 0; font-size: var(--t-micro); line-height: 1.3; color: var(--ink-3); text-align: center; }
 .ha-hero-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-3); text-align: center; }
 .ha-hero-note:empty { display: none; }
 .ha-analyzer.is-training .ha-hero { display: none; }
 /* the clocks under it: one quiet line, label beside its number */
 .ha-hero ~ .ha-clocks { font-size: var(--t-micro); color: var(--ink-2); }
-.ha-hero ~ .ha-clocks small { display: inline; margin-right: 6px; }
+.ha-hero ~ .ha-clocks small { display: block; margin: 0 0 1px; }
+.ha-hero ~ .ha-clocks b { font-size: var(--t-small); color: var(--ink); }
 /* Where the hero goes after this hunt: one quiet line, gone when there is nothing to say. */
 .ha-then { margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); text-align: center; }
 .ha-then:empty { display: none; }
@@ -237,6 +248,21 @@
 /* The analyzer's tabs and sections part on the steel separator (2 px, one art px). */
 .ha-tabs { border-bottom: 2px solid var(--steel-sep); }
 .ha-tabs .ha-tab { margin-bottom: -2px; padding: 0 4px; }
+/* THE ANALYZER READS LIKE A LEDGER (Tyler 2026-12-20: "why is ours so janky and hard to read?", after his reference): the tabs are pressed
+   plates, each section heads with a band, every number right-aligned and coloured by what it does to the hunt: what it earned in green, what
+   it spent in red, a count in plain ink. */
+.ha-analyzer .ha-tabs { gap: 3px; padding-bottom: 6px; border-bottom: 0; }
+.ha-analyzer .ha-tabs .ha-tab { flex: 1 1 0; min-width: 0; margin: 0; padding: 0 2px; letter-spacing: 0; background: var(--bg-1); box-shadow: var(--steel-well); border: 0; }
+.ha-analyzer .ha-tabs .ha-tab[aria-selected="true"] { background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--gold-3); }
+.ha-analyzer .ha-sec { border-top: 0; margin-top: 4px; }
+.ha-analyzer .ha-sec-head { background: var(--bg-2); }
+.ha-analyzer .ha-fold { padding: 0 6px; color: var(--ink); }
+.ha-analyzer .ha-sec-body { padding: 4px 6px 0; }
+.ha-analyzer .ha-stats { gap: 4px 8px; }
+.ha-stats dd:is([data-stat="levelXp"], [data-stat="eventXp"], [data-stat="gold"], [data-stat="lootValue"], [data-stat="balance"], [data-stat^="perHour."], [data-stat="trainingXp"]) { color: var(--green); }
+.ha-stats dd:is([data-stat="waste"], [data-stat="perHour.waste"]) { color: var(--hud-hp-ink); }
+.ha-sec[data-sec="supplies"] .ha-val { color: var(--hud-hp-ink); }
+.ha-sec[data-sec="loot"] .ha-val { color: var(--green); }
 .ha-tab { flex: 1; min-height: 30px; margin-bottom: -1px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-3); font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); letter-spacing: .04em; cursor: pointer; }
 .hc-tabs .ha-tab { flex: none; }
 .ha-tab:hover { color: var(--ink); }
@@ -267,7 +293,7 @@
 .ha-stats[hidden] { display: none; }
 .ha-stats dt { color: var(--ink-2); }
 .ha-stats dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-.ha-stats dd.is-loss { color: var(--red); }
+.ha-stats dd.is-loss, .ha-stats dd[data-stat^="perHour."].is-loss { color: var(--red); }
 .ha-list { margin: 0 0 6px; padding: 0; list-style: none; }
 .ha-line { display: flex; align-items: center; gap: 6px; min-height: 32px; }
 .ha-ico:empty, .ha-eta:empty { display: none; }
@@ -285,23 +311,24 @@
    start beside the bar, and a slot's menu opens up into its column (lane/a-chat-opens). */
 .hs-widget:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on) { z-index: 6; }
 .hs-shell:not(:has(.hs-win:not(.is-leaving):is(:not(.is-home), .is-over))) > .hs-hud:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on) { z-index: 7; }
+/* the stamina panel the player just opened stands over Chat at its home even with a window open: the vitals sit at the bar's left now,
+   right over Chat's home (AW-108) */
+.hs-shell > .hs-hud:has(.hb-buy.is-on:not([hidden])) { z-index: 7; }
 /* THE BAR IS ONE FORGED OBJECT (Tyler 10-22, 10-25: keep the layout, a smooth ring, the fight
    controls back on the right, more gold, bigger icons). A 6-art-px iron plate (bar-plate.png, tools/make-hud-bar-art.mjs)
    with a gold rule along its top edge (--steel-rule, a window heading's rule); the slots are wells sunk into it
    (--steel-well, one art px deep). The plate is opaque so the world never reads through the wells.
    A DESKTOP NEVER GIVES WAY TO THE PHONE (Tyler 10-25): the phone has its own arrangement under the phone query. */
 .hb-bar { position: relative; display: flex; align-items: center; gap: 4px; padding: 2px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
-/* Slots | hub | slots | fight panel: the markup puts the hub first (the phone's order), the desktop orders it between. */
+/* Vitals | Food and Drink | the moves | fight panel (Tyler 2026-12-20, after his reference bar), in the markup's order. */
 .hb-grid { display: contents; }
-.hb-grid > .hb-slots:first-child { order: 1; }
-.hb-hub { order: 2; }
-.hb-grid > .hb-slots:last-child { order: 3; }
-.hb-plaque { order: 4; }
 /* THE SLOT SIZE (Tyler 10-25: "making the icons a bit bigger so people can see what they are"): a 32 px pixel icon at
    x2 (64 px, whole-number scale, ART_DIRECTION §3) in a 68 px well, so the bar spends its width on the art. 42 px at 1024,
    68 from 1280 (a Steam Deck), beside the hub's one width; the icon inside snaps to a whole scale of its 32 art px. */
-.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, clamp(40px, 10.15625vw - 62px, 68px)); grid-auto-rows: clamp(40px, 10.15625vw - 62px, 68px); gap: 4px; }
-.hb-slot { position: relative; display: grid; place-items: center; cursor: pointer; background: var(--bg-2); box-shadow: var(--steel-well); }
+.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(9, auto); grid-auto-rows: auto; gap: 4px; }
+.hb-slot { position: relative; display: grid; place-items: center; width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); cursor: pointer; background: var(--bg-2); box-shadow: var(--steel-well); }
+.hb-slot[hidden] { display: none; }
+.hb-slot { container: hb-slot / inline-size; }
 .hb-slot:hover { background: var(--bg-3); }
 .hb-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hb-slot.is-drop { outline: 2px solid var(--gold); outline-offset: -2px; }
@@ -312,8 +339,6 @@
 /* Gold where it earns its place: the slot's number is brass (it is the priority order); the count stays white (data). */
 .hb-slot .hb-n { top: 3px; left: 4px; color: var(--gold-3); }
 .hb-count { z-index: 2; bottom: 3px; right: 4px; color: var(--ink); font-size: var(--t-small); }   /* over a cooling veil (QA pass 7: the seconds hid "2+") */
-.hb-warn { display: none; position: absolute; top: 3px; right: 5px; font-size: var(--t-small); line-height: 1; color: var(--gold-2); paint-order: stroke; -webkit-text-stroke: 3px var(--bg-0); }
-.hb-slot.is-blocked .hb-warn { display: block; }
 /* An empty well is a quiet dark hole (Tyler's bar ruling, lane/ux-reveal): its gold '+', a pixel cross (2 px strokes, the x2 grid), shows
    softly only on the NEXT empty slot (.is-next, action-bar.js) and fully on any empty slot under the pointer or the focus. */
 .hb-plus { display: none; position: relative; width: 18px; height: 18px; }
@@ -365,24 +390,19 @@
 /* The status line floats above the panel: a message coming or going never shifts a control under the pointer. */
 .hb-plaque .hh-intent-msg { position: absolute; left: 0; right: 0; bottom: calc(100% + 20px); margin: 0; padding: 2px 6px; font-size: var(--t-micro); background: var(--world-hud-bg); pointer-events: none; }
 .hb-plaque .hh-intent-msg:empty { display: none; }
-/* Why a slot cannot fire: a small glyph on the slot, its words first in the tooltip (action-facts.js reasonOf). */
-/* Above the struck slot's red line (.hb-slot.is-off::after). */
-.hb-why { position: absolute; z-index: 1; left: 3px; bottom: 3px; width: 22px; height: 22px; display: grid; place-items: center; pointer-events: none; }
-.hb-why:not(:empty) { background: var(--bg-0); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--steel); }
-.hb-why .hs-glyph { width: 16px; height: 16px; color: var(--gold-2); }
-/* A locked slot's level on a line of its own under a 32 px icon ("Melee 5"); a slot under 60 px (a phone's 36) says "Lv 5"
-   over the struck icon's foot, in the padlock's place. */
-.hb-slot { container: hb-slot / inline-size; }
-.hb-slot .hb-cap { display: none; z-index: 1; left: 2px; right: 2px; bottom: 4px; text-align: center; white-space: nowrap; color: var(--gold-2); }
-.hb-slot.has-cap .hb-cap { display: block; }
-.hb-cap-wide { display: none; }
-@container hb-slot (min-width: 60px) {
-  .hb-cap-wide { display: block; }
-  .hb-cap-short { display: none; }
-  .has-cap > .hb-why { left: auto; right: 2px; top: 2px; bottom: auto; }
-  .has-cap > .hb-slot-ico { height: calc(100% - 20px); align-self: start; }
-  .has-cap .hh-icon { width: round(down, 100% - 28px, var(--icon-step)); height: round(down, 100% - 4px, var(--icon-step)); }
-}
+/* WHY A SLOT WAITS, SAID ON IT (Tyler 2026-12-20: "this needs to explain better WHY it has the exclamation point"): a dark band across
+   the slot's foot with the reason in a word or two ("Never fires", "2+ monsters", "Melee 5"); the hover keeps the whole sentence
+   (action-facts.js reasonOf, slot-waits.js). The reason's glyph stays in the markup for the tests and screen readers, not on screen:
+   one mark, and it is words. The count moves to the top corner while the band shows. */
+.hb-say { display: none; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; min-height: 16px; padding: 1px 1px 2px; place-items: center; background: var(--world-hud-bg); box-shadow: inset 0 1px 0 var(--steel-sep); pointer-events: none; }
+.hb-slot.has-say .hb-say { display: grid; }
+.hb-why { display: none; }
+.hb-why > * { display: block; width: 100%; height: 100%; }
+.hb-say-s { display: none; }
+:is(.hb-say-t, .hb-say-s) { position: static; font-size: var(--t-micro); font-weight: 700; line-height: 1; text-align: center; color: var(--gold-2); overflow-wrap: anywhere; -webkit-text-stroke: 0; }
+.hb-slot:is(.is-off, .is-blocked) :is(.hb-say-t, .hb-say-s) { color: var(--hud-hp-ink); }
+.hb-slot.has-say .hb-count { bottom: auto; top: 3px; }
+.hb-slot.is-blocked .hb-slot-ico { opacity: .45; }
 .hb-slot.is-wait .hb-slot-ico { opacity: .6; }
 /* A cooling slot (the sim's ember): a veil, an ember rising from the bottom as the cooldown runs out, the seconds left. */
 .hb-cd { display: none; position: absolute; inset: 2px; background: var(--hud-cool-veil); pointer-events: none; }
@@ -404,44 +424,29 @@
 .hb-tip .is-setup { color: var(--ink-3); }
 .hb-tip .is-warn { color: var(--gold-2); }
 
-/* ── The vitals hub (vitals-hub.js): HP and Food | the ring over stamina | MP and Charm ──
-   One width whatever it says (QA pass 11: "Food: 4 gp each" pushed the bar off a 1024 screen), 79 px a side for its longest words, its type at the UI
-   face's size in any fallback face. */
-.hb-hub { display: grid; grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px); grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 2px; row-gap: 2px; align-self: stretch; justify-items: center; }
-/* THE RING (Tyler 10-25: "the circle just needs to be smoothed out"; his call overrides the pixel-only rule for it):
-   one smooth vector ring on its own 120-unit grid (vitals-hub.js), flat token colours, no ticks, no glow, no gradient.
-   Steel bezel, a dark gauge channel with HP filling red up its left and mana blue up its right, the XP ring filling
-   gold from the top, and the inner disc the words sit in. */
-.hb-medal { grid-area: medal; align-self: start; position: relative; width: 120px; height: 120px; }
-.hb-arcs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.hb-ring-bezel { fill: var(--bg-2); stroke: var(--steel-btn); stroke-width: 2; }
-.hb-ring-channel { fill: none; stroke: var(--bg-0); stroke-width: 10; }
-.hb-arc-track { fill: none; stroke: var(--steel-sep); stroke-width: 8; }
-.hb-arc { fill: none; stroke-width: 8; stroke-linecap: butt; }
-.hb-arc.is-hp { stroke: var(--hud-fill-hp); }
-.hb-arc.is-mana { stroke: var(--hud-mana-ink); }
-.hb-ring-xp { fill: none; stroke: var(--steel-sep); stroke-width: 5; }
-.hb-arc.is-xp { stroke: var(--gold-2); stroke-width: 5; }
-.hb-ring-disc { fill: var(--bg-0); }
-/* The words fit the disc for the widest they get ("XP 99%" under a 3-digit Level) in the widest fallback face, not only
-   the one on screen: the wide XP line sits low where the disc is narrow, so the stack rides 4 px above centre (the short
-   "Lv" above has the room) and the Level number's line box hugs its lining digits (PH-8, HS-27: v0.2.57 red when the
-   10-25 curve put a 2-digit percent on the fixture). */
-.hb-medal-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; padding-bottom: 8px; pointer-events: none; }
-.hb-lv-k, .hb-xp { font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
-.hb-xp-k { font-style: normal; }
-.hb-lv { font-family: var(--f-display); font-weight: 700; font-size: var(--t-num); line-height: .8; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
-/* "HP" over its number over its regen, beside the ring's upper half and toward it. */
-.hb-read { display: flex; flex-direction: column; line-height: 1.15; font-variant-numeric: lining-nums tabular-nums; align-self: start; }
-.hb-read.is-hp { grid-area: hp; align-items: flex-end; justify-self: end; }
-.hb-read.is-mana { grid-area: mp; align-items: flex-start; justify-self: start; }
-.hb-read-k { font-size: var(--t-micro); font-weight: 700; color: var(--ink-3); }
-.hb-read-v { font-size: var(--t-micro); font-weight: 700; }
-.hb-read.is-hp .hb-read-v { color: var(--hud-hp-ink); }
-.hb-read.is-mana .hb-read-v { color: var(--hud-mana-ink); }
-.hb-read-r { font-size: var(--t-micro); color: var(--ink-3); }
-.hb-stam { grid-area: stam; align-self: end; display: flex; align-items: center; gap: 4px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
-.hb-stam .hs-glyph { width: 14px; height: 14px; color: var(--ink-3); }
+/* ── The vitals (vitals-hub.js): four bars with their numbers inside, as the reference bar Tyler pointed at (2026-12-20) ──
+   HP, mana, the Level filling to the next, and the day's hunting time; one width whatever they say (QA pass 11: four-figure HP
+   pushed the bar off a 1024 screen), the type at the UI face's size in any fallback face. */
+.hb-hub { flex: none; align-self: stretch; width: clamp(140px, 15vw - 52px, 192px); container: hb-hub / inline-size; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.hb-vit { position: relative; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px; background: var(--bg-0); box-shadow: var(--steel-well); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.hb-vit-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 0; background: var(--ink-3); pointer-events: none; }
+.hb-vit.is-hp .hb-vit-fill { background: var(--hud-fill-hp); }
+.hb-vit.is-mana .hb-vit-fill { background: var(--gem); }
+.hb-vit.is-xp .hb-vit-fill { background: var(--gold-3); }
+.hb-vit.is-stam .hb-vit-fill { background: var(--hud-fill-stamina); }
+.hb-vit > :not(.hb-vit-fill) { position: relative; }
+.hb-vit :is(b, small, span) { paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
+.hb-read { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; line-height: 1; }
+.hb-read-k { font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); }
+.hb-read-v { font-size: var(--t-small); font-weight: 700; color: var(--ink); }
+.hb-read-r { margin-left: auto; font-size: var(--t-micro); color: var(--ink-2); }
+.hb-level { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
+.hb-lv-k { font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); }
+.hb-lv { font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); color: var(--gold-2); }
+.hb-xp { margin-left: auto; font-size: var(--t-micro); font-weight: 700; color: var(--ink); line-height: 1; }
+.hb-stam { flex: 1; display: flex; align-items: center; gap: 5px; font-size: var(--t-micro); color: var(--ink); line-height: 1; }
+.hb-stam-v { font-size: var(--t-small); }
+.hb-stam .hs-glyph { width: 14px; height: 14px; color: var(--ink-2); }
 /* THE STAMINA "+" (Tyler 10-25, stamina-buy.js): a small sunk well with a gold pixel cross after the timer (the bar's "+"
    language: press it to add). Its press target is 36 px; the -8 px margin keeps the line at the well's 20 px. */
 .hb-stam-buy { position: relative; width: 36px; height: 36px; margin: -8px -8px -8px -4px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
@@ -472,18 +477,58 @@
 .hb-buy .hb-buy-premium { display: none; color: var(--ink-3); }
 .hb-buy .hb-buy-premium.is-on { display: block; }
 .hb-buy-go { align-self: stretch; margin-top: 4px; min-height: 34px; }
-.hb-socket { display: flex; flex-direction: column; align-items: center; gap: 2px; align-self: end; }
+/* ── THE FOOD AND DRINK SOCKETS (consume-sockets.js; Tyler 2026-12-20: "food on the left and drink on the right") ──
+   Two wells the slots' size with a frame of their own, the swap between them; under each, its name and when it is used (or why it waits).
+   The badge in the corner is the order the hero tries them: gold on the one that goes first. */
+.hb-cons { flex: none; align-self: stretch; display: flex; align-items: flex-start; gap: 2px; padding: 0 6px; border-left: var(--art-2) solid transparent; border-right: var(--art-2) solid transparent; border-image: url('../../assets/ui/bar-socket.png') 2 / 0 var(--art-2) stretch; image-rendering: pixelated; }
+.hb-socket { position: relative; flex: none; width: calc(clamp(40px, 10.15625vw - 62px, 68px) + clamp(8px, 5vw - 50px, 34px)); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.hb-socket-ico { width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); display: grid; place-items: center; background: var(--bg-2); box-shadow: var(--steel-well), inset 0 0 0 1px var(--gold-3); }
+.hb-socket:hover .hb-socket-ico { background: var(--bg-3); }
+.hb-socket:focus-visible { outline: none; }
+.hb-socket:focus-visible .hb-socket-ico { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
+.hb-socket.is-empty .hb-socket-ico { background: var(--bg-1); box-shadow: var(--steel-well); }
+.hb-socket-ico .hh-icon.is-glyph .hs-glyph, .hb-socket-ico .hs-glyph { width: 40%; height: 40%; color: var(--ink-3); }
+.hb-socket.is-off .hb-socket-ico > * { opacity: .35; }
+.hb-socket.is-wait .hb-socket-ico > * { opacity: .6; }
+.hb-socket-n, .hb-socket-c { position: absolute; font-size: var(--t-small); font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; paint-order: stroke; -webkit-text-stroke: 3px var(--bg-0); }
+.hb-socket-n { top: 3px; left: calc(clamp(8px, 2.5vw - 6px, 34px) / 2 + 3px); color: var(--ink-2); }
+.hb-socket.is-first .hb-socket-n { color: var(--gold-2); }
+.hb-socket-c { top: calc(clamp(40px, 10.15625vw - 62px, 68px) - 16px); right: calc(clamp(8px, 2.5vw - 6px, 34px) / 2 + 3px); color: var(--ink); }
+.hb-socket-say { display: flex; flex-direction: column; align-items: center; gap: 1px; max-width: 100%; line-height: 1.1; text-align: center; }
+.hb-socket-k { font-family: var(--f-label); font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-3); }
+.hb-socket-when { font-size: var(--t-micro); font-weight: 700; color: var(--ink); }
+.hb-socket-more { font-size: var(--t-micro); color: var(--ink-3); }
+.hb-socket-more:empty { display: none; }
+.hb-socket.is-off .hb-socket-when { color: var(--hud-hp-ink); }
+.hb-socket.is-wait .hb-socket-when, .hb-socket.is-empty .hb-socket-when { color: var(--gold-2); }
+.hb-swap { flex: none; align-self: flex-start; width: 22px; min-width: 0; min-height: 0; height: 40px; margin-top: calc(clamp(40px, 10.15625vw - 62px, 68px) / 2 - 20px); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--bg-1); box-shadow: var(--steel-well); }
+.hb-swap > i { font-style: normal; font-family: var(--f-ui); font-size: var(--t-lead); font-weight: 700; line-height: .7; color: var(--gold-3); }
+.hb-swap:hover { background: var(--bg-3); }
+.hb-swap:hover > i { color: var(--gold-2); }
+.hb-swap[hidden] { visibility: hidden; display: flex; }
+/* a slot under 60 px says its reason on one line, cut at its edge (the hover has the sentence) */
+/* a hub under 176 px (a 1280 screen) keeps the regen to the hover: "+188/s regen" beside four-figure HP would run into the sockets (HR-14) */
+@container hb-hub (max-width: 175px) {
+  .hb-read-r { display: none; }
+}
+@container hb-slot (max-width: 59px) {
+  .hb-say-s { white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .hb-say-t { display: none; }
+  .hb-say-s { display: block; }
+  .hb-slot:not(.has-short) .hb-say-s { display: none; }
+  .hb-slot:not(.has-short) .hb-why { display: block; width: 14px; height: 14px; color: var(--gold-2); }
+  .hb-slot:not(.has-short):is(.is-off, .is-blocked) .hb-why { color: var(--hud-hp-ink); }
+}
+.hb-cons { position: relative; }
+/* own food the bar doesn't use: a gold press under the two sockets, in the bar (over the World it hid under Chat at its home), standing in
+   for their lines until the food is on the bar; the sockets' hover keeps when each is used */
+.hb-cons { flex-wrap: wrap; align-content: flex-start; }
+.hb-socket-own { order: 9; flex: 1 0 100%; width: 0; min-height: 28px; margin-top: 4px; padding: 2px 6px; white-space: normal; line-height: 1.15; color: var(--gold-2); box-shadow: inset 0 0 0 1px var(--gold-3); }
+.hb-cons:has(.hb-socket-own:not([hidden])) .hb-socket-say { display: none; }
+.hb-socket-own[hidden] { display: none; }
+/* THE AMMO SOCKET (consume-sockets.js patchAmmo; lane/ammo-clear): beside Drink for a hero that shoots, none for one that doesn't */
 .hb-socket[hidden] { display: none; }
-.hb-socket.is-food { grid-area: food; }
-.hb-socket.is-charm, .hb-socket.is-ammo { grid-area: charm; }
-/* THE AMMO SOCKET (vitals-hub.js patchAmmo): a press, so it reads as one; struck through when the hero has nothing to shoot */
-.hb-socket.is-ammo { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
-.hb-socket.is-ammo:hover .hb-socket-ico, .hb-socket.is-ammo:focus-visible .hb-socket-ico { box-shadow: var(--steel-well), inset 0 0 0 1px var(--gold); }
-.hb-socket.is-ammo.is-dry .hb-socket-k { color: var(--hud-hp-ink); }
-.hb-socket-ico { width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
-.hb-socket-ico .hh-icon.is-glyph .hs-glyph, .hb-socket-ico > .hs-glyph { width: 40%; height: 40%; color: var(--ink-3); }
-.hb-socket-k { font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
-.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }
+.hb-read, .hb-socket-say, .hb-xp, .hb-say-t, .hb-say-s { font-size-adjust: var(--f-ui-aspect); }
 
 /* ── Configure action: ONE slot as one sentence, its items as a sorted table (art direction 2026-10-21) ──
    One gold accent per state (the picked row, Save); warnings gold-2 text; refusals red text and outline;
@@ -850,7 +895,6 @@ label.st-line { cursor: pointer; }
   /* The phone's plate is the window frame (frame-iron.png, 4 art px = 8 px): the desktop's 12 px plate costs height a
      375 px screen does not have. */
   .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
-  .hb-hub, .hb-grid > .hb-slots:first-child, .hb-grid > .hb-slots:last-child { order: 0; }
   .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; padding-right: 1px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   .hb-grid::-webkit-scrollbar { display: none; }
   /* The slots' page press (action-bar.js): only where ten columns do not fit; a gold chevron, the bar's "+" gold. */
@@ -859,41 +903,52 @@ label.st-line { cursor: pointer; }
   .hb-page.is-back::before { content: '\2039'; }
   .hb-plaque { order: 2; flex-shrink: 100; }
   /* The hub never gives way; the setup name truncates first (the plaque shrinks a hundred times faster), then the slots swipe. */
-  .hb-slots { grid-template-columns: repeat(5, 36px); grid-auto-rows: 36px; gap: 2px; flex: none; }
-  .hb-slot { scroll-snap-align: start; }
+  .hb-slots { gap: 2px; flex: none; }
+  .hb-slot { width: 36px; height: 36px; scroll-snap-align: start; }
   .hb-slot .hb-n { top: 1px; left: 2px; font-size: var(--t-micro); }
   .hb-count { bottom: 1px; right: 2px; font-size: var(--t-micro); }
   /* a 36 px slot: the seconds sit in its top right corner, clear of the count in the bottom one (QA pass 7) */
   .hb-cd-s { place-items: start end; padding: 1px 3px 0 0; font-size: var(--t-small); }
-  .hb-warn { top: 1px; right: 3px; font-size: var(--t-micro); }
   .hb-plus { width: 10px; height: 10px; }
   .hb-plus::before { left: 4px; height: 10px; }
   .hb-plus::after { top: 4px; width: 10px; }
-  .hb-why { left: 1px; bottom: 1px; width: 18px; height: 18px; }
-  .hb-why .hs-glyph { width: 14px; height: 14px; }
-  .hb-slot.has-cap .hb-why { display: none; }
-  .hb-slot .hb-cap { bottom: 1px; }
+  /* a 36 px slot: the reason's band is one short line over the icon's foot (the hover and a long press say the rest) */
+  .hb-say { min-height: calc(var(--t-micro) + 1px); padding: 0; }
+  .hb-say-t { display: none; }
+  .hb-say-s { display: block; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
+  .hb-slot:not(.has-short) .hb-say-s { display: none; }
+  .hb-slot:not(.has-short) .hb-why { display: block; width: 14px; height: 14px; color: var(--gold-2); }
+  .hb-slot:not(.has-short):is(.is-off, .is-blocked) .hb-why { color: var(--hud-hp-ink); }
+  .hb-slot.has-say .hb-slot-ico { height: 100%; }
+  .hb-slot.has-say .hb-count { top: 1px; }
   .hb-slot.is-off::after { top: calc(50% - 1px); height: 2px; }
-  /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
-     and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
-  .hb-hub { flex: none; grid-template-columns: 72px auto; grid-template-rows: repeat(5, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food" "medal ammo"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
-  .hb-medal { width: 72px; height: 72px; align-self: center; }
-  .hb-lv-k, .hb-xp-k { display: none; }
-  /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */
-  .hb-medal-in { padding-bottom: 0; }
-  /* Level 999 in Cinzel at --t-lead ran 1.5 px past the 72 px ring's disc (phone-touch PH-7, the shipped faces): one step down keeps three digits inside. */
-  .hb-lv { font-size: var(--t-body); }
-  .hb-read { flex-direction: row; gap: 4px; }
-  .hb-read.is-hp, .hb-read.is-mana { align-items: baseline; justify-self: start; align-self: auto; }
-  .hb-read-r { display: none; }
-  .hb-stam { align-self: auto; justify-self: start; line-height: 1.15; }
+  /* The vitals: the same four bars, thinner, their regen lines off; the Food and Drink sockets as two 36 px wells, each saying when it is
+     used (or why it waits) under it. */
+  .hb-hub { width: 124px; gap: 2px; align-self: center; }
+  .hb-vit { height: 17px; padding: 0 4px; gap: 4px; }
+  .hb-read-r, .hb-xp-k { display: none; }
+  .hb-read-v, .hb-lv, .hb-stam-v { font-size: var(--t-micro); }
+  .hb-stam .hs-glyph { width: 12px; height: 12px; }
+  .hb-stam-buy { width: 30px; height: 30px; margin: -7px -6px -7px -4px; }
+  .hb-stam-buy > i { width: 16px; height: 16px; }
+  .hb-stam-buy > i::before { left: 7px; top: 4px; height: 8px; }
+  .hb-stam-buy > i::after { left: 4px; top: 7px; width: 8px; }
   .hb-buy-go, .hb-buy .hh-tool { min-height: 40px; }
-  .hb-socket.is-charm { display: none; }
-  .hb-socket.is-food { flex-direction: row; align-self: auto; line-height: 1.15; }
-  .hb-socket.is-food .hb-socket-ico { display: none; }
-  /* the Ammo socket is a fifth line under Food, its words only (a hero that shoots nothing has none, and the row takes no room) */
-  .hb-socket.is-ammo { grid-area: ammo; flex-direction: row; align-self: auto; line-height: 1.15; min-height: 0; }
-  .hb-socket.is-ammo .hb-socket-ico { display: none; }
+  .hb-cons { align-self: center; padding: 0 3px; gap: 0; }
+  .hb-socket { width: 40px; gap: 1px; }
+  .hb-socket-ico { width: 36px; height: 36px; }
+  .hb-socket-n, .hb-socket-c { font-size: var(--t-micro); }
+  .hb-socket-n { top: 1px; left: 3px; }
+  .hb-socket-c { top: 22px; right: 3px; }
+  .hb-socket-k, .hb-socket-more { display: none; }
+  /* when it is used is the long press's; the line shows only a reason it waits, in one short line */
+  .hb-socket:not(.is-off, .is-wait, .is-empty) .hb-socket-when { display: none; }
+  /* an empty socket's glyph is its ask (the long press says "Pick a drink"); a reason it waits wraps to two short lines */
+  .hb-socket.is-empty .hb-socket-when { display: none; }
+  .hb-socket-when { max-width: 44px; line-height: 1; overflow-wrap: anywhere; }
+  .hb-swap { width: 16px; height: 36px; margin-top: 0; gap: 0; }
+  .hb-swap > i { font-size: var(--t-small); }
+  .hb-slot.has-say .hb-count { display: none; }
   /* The fight panel in two rows of thumb-sized controls: stance and Chase; the setup corner (its name, the saved
      setups, the sliders) and distance. */
   .hb-plaque { width: auto; align-self: center; display: grid; grid-template-columns: minmax(clamp(46px, calc((100vw - 667px) * .5), 64px), auto) auto auto auto auto; grid-template-rows: 36px 36px; gap: 3px 2px; grid-template-areas: "stance stance stance stance chase" "set prep more dist dist"; padding-left: 4px; }

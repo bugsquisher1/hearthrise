@@ -87,13 +87,14 @@ async function checks(overrides, shots) {
       await page.waitForTimeout(400);
       /* FE-1 */
       const cap = await page.evaluate(() => {
-        const li = document.querySelector('.hb-slot[data-slot="1"]'), seen = Array.from(li.querySelectorAll('.hb-cap span')).find((x) => x.getClientRects().length);
+        /* the redesign (Tyler 12-20): the reason is a band across the slot's foot, in words, never over the icon's upper half */
+        const li = document.querySelector('.hb-slot[data-slot="1"]'), seen = Array.from(li.querySelectorAll('.hb-say-t, .hb-say-s')).find((x) => x.getClientRects().length);
         if (!seen) return null;
         const b = li.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(seen);
         const r = g.getBoundingClientRect(), i = li.querySelector('.hh-icon').getBoundingClientRect();
-        return { words: seen.textContent, inside: r.left >= b.left && r.right <= b.right && r.bottom <= b.bottom, under: r.top >= i.bottom - 1, px: parseFloat(getComputedStyle(seen).fontSize) };
+        return { words: seen.textContent, inside: r.left >= b.left && r.right <= b.right && r.bottom <= b.bottom && seen.scrollWidth <= seen.clientWidth + 1, under: r.top >= i.top + i.height / 2, px: parseFloat(getComputedStyle(seen).fontSize) };
       });
-      if (!cap || cap.words !== (phone ? 'Lv 5' : 'Melee 5') || !cap.inside || cap.px < 12 || (!phone && !cap.under)) fails.push('FE-1 [' + tag + '] a locked slot does not print its level: ' + JSON.stringify(cap));
+      if (!cap || cap.words !== (phone ? 'Lv 5' : 'Melee 5') || !cap.inside || cap.px < 12 || !cap.under) fails.push('FE-1 [' + tag + '] a locked slot does not print its level: ' + JSON.stringify(cap));
       await shot(page, '1-slot-caption-' + tag);
       /* FE-4 */
       const end = await page.evaluate(() => { const x = document.querySelector('.ht-end'), b = x.closest('.ht-bar').getBoundingClientRect(), q = x.getBoundingClientRect(); return { words: x.textContent, seen: q.width > 0, inside: q.left >= b.left && q.right <= b.right, bar: Math.round(b.height) }; });
@@ -186,7 +187,8 @@ async function checks(overrides, shots) {
 }
 
 const MUTANTS = [
-  ['FE-1 the padlock says nothing again', 'src/shell/widgets/action-bar.js', "cap ? (cap.skill.length <= 7 ?", "cap ? (true ? '' : true ?"],
+  ['FE-1 the padlock says nothing again', 'src/shell/widgets/action-bar.js', "  if (why.cap) return why.cap.skill.length <= 7 ?", "  if (why.cap) return '';\n  if (false) return why.cap.skill.length <= 7 ?"],
+  ['FE-1 a phone\'s padlock runs "Melee 5" off its slot', 'src/styles/hunt.css', "  .hb-say-t { display: none; }\n  .hb-say-s { display: block; white-space: nowrap;", "  .hb-say-s { display: none; }\n  .hb-say-t { display: block; white-space: nowrap;"],
   ['FE-2 the fight controls say nothing', 'src/shell/widgets/fight-tips.js', "case 'mouseover': if (", "case 'mouseover': if (false && "],
   ['FE-2 a hold changes the setting', 'src/shell/widgets/fight-tips.js', '{ st.held = false; return true; }', '{ st.held = false; return false; }'],
   ['FE-3 a new hero reads every locked move', 'src/shell/windows/configure-action.js', 'const more = !v.all &&', 'const more = false &&'],

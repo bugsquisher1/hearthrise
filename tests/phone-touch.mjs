@@ -337,7 +337,7 @@ const { ABILITIES } = await import(pathToFileURL(join(ROOT, 'src/data/abilities.
 
 /* PH-1 on a desktop: every tab whole (no head or cell wraps), every locked row says what it needs and an open one nothing. */
 async function configureDesk(page, tag, fails, discipline) {
-  await page.click('.hb-slot[data-slot="2"]');
+  await page.click('.hb-slot[data-slot="2"]:not([hidden]), .hb-socket[data-slot="2"]');
   if (!(await wait(page, () => { const f = document.querySelector('[data-hs-win="configure-action"] .ca'); return f && !f.classList.contains('is-empty'); }))) { fails.push('PH-1 [' + tag + '] a bar slot did not open Configure action'); return null; }
   let spells = null;
   for (const tab of ['ammo', 'food', 'spells']) {
@@ -379,14 +379,14 @@ async function listGetsHeight(page, tag, want, fails) {
 
 /* The audit's own view: in town at 922x423, three whole rows as the sheet opens. */
 async function configureTownFits(page, tag, fails) {
-  await page.click('.hb-slot[data-slot="2"]');
+  await page.click('.hb-slot[data-slot="2"]:not([hidden]), .hb-socket[data-slot="2"]');
   if (!(await wait(page, () => { const f = document.querySelector('[data-hs-win="configure-action"] .ca'); return f && !f.classList.contains('is-empty'); }))) { fails.push('PH-1 [' + tag + '] a bar slot did not open Configure action in town'); return; }
   await page.waitForTimeout(300);
   await listGetsHeight(page, tag + ' in town', 3, fails);
 }
 
 async function configureFits(page, tag, fails) {
-  await page.click('.hb-slot[data-slot="2"]');
+  await page.click('.hb-slot[data-slot="2"]:not([hidden]), .hb-socket[data-slot="2"]');
   if (!(await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-rank')))) { fails.push('PH-1 [' + tag + '] a bar slot did not open Configure action'); return; }
   /* A press on a slot opens this, and a player may have meant to use it: the foot says the hero does it alone, clear of its buttons (QA 2026-11-04). Every icon at a whole pixel scale (28 px drew 0.875x). */
   const foot = await page.evaluate(() => { const p = document.querySelector('.ca-self'), r = p && p.getBoundingClientRect(), b = document.querySelector('.ca-foot [data-x="clear"]').getBoundingClientRect();
@@ -823,9 +823,11 @@ async function barFits(page, tag, fails) {
   await page.mouse.move(g.left + g.width / 2, g.top + g.height / 2);
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(240, 0); await page.waitForTimeout(40); }
   await page.waitForTimeout(250);
-  const last = await page.evaluate(() => ['9', '19'].map((n) => { const s = document.querySelector('.hb-slot[data-slot="' + n + '"]'); const r = window.__r(s), g = window.__r('.hb-grid');
-    return !!r && window.__onScreen(r) && window.__hits(s) && r.left >= g.left - 0.5 && r.right <= g.right + 0.5; }));
-  if (last.some((x) => !x)) fails.push('PH-7 [' + tag + '] slots 10 and 20 cannot be reached by a swipe over the slots: ' + JSON.stringify(last));
+  /* the last column by place (the grid stands in the engine's order, the bar redesign 12-20), not slots 10 and 20 by index */
+  const last = await page.evaluate(() => { const list = document.querySelector('.hb-slots'), cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    return [cols - 1, 2 * cols - 1].map((k) => { const s = Array.from(list.querySelectorAll('.hb-slot')).find((x) => !x.hidden && Number(x.style.order) === k); const r = s && window.__r(s), g = window.__r('.hb-grid');
+    return !!r && window.__onScreen(r) && window.__hits(s) && r.left >= g.left - 0.5 && r.right <= g.right + 0.5; }); });
+  if (last.some((x) => !x)) fails.push('PH-7 [' + tag + '] the last column of slots cannot be reached by a swipe over the slots: ' + JSON.stringify(last));
 }
 
 /* ── PH-8 ── THE PHONE'S BAR NEVER COSTS THE DESKTOP (Tyler 10-25: "I don't want to sacrifice shit on desktop for mobile
@@ -835,7 +837,7 @@ async function barFits(page, tag, fails) {
    medallion (its clock ticks and stepped bezel) is left. */
 const DESK_BAR = `(() => {
   const bar = document.querySelector('.hb-bar').getBoundingClientRect();
-  const icons = Array.from(document.querySelectorAll('.hb-slot[data-item] .hh-icon')).map((i) => Math.round(i.getBoundingClientRect().width) + 'x' + Math.round(i.getBoundingClientRect().height));
+  const icons = Array.from(document.querySelectorAll('.hb-slot[data-item]:not([hidden]) .hh-icon')).map((i) => Math.round(i.getBoundingClientRect().width) + 'x' + Math.round(i.getBoundingClientRect().height));
   const ctl = Array.from(document.querySelectorAll('.hb-plaque [data-opt]:not([data-opt="gold_floor"]), .hb-plaque .hb-more, .hb-plaque .hb-prep, .hb-set .hs-name, .hb-stam-buy'));
   return { inside: bar.left >= 0 && bar.right <= innerWidth && bar.bottom <= innerHeight, icons, n: ctl.length,
     hidden: ctl.filter((c) => !(window.__onScreen(window.__r(c)) && window.__hits(c))).map((c) => c.getAttribute('data-opt') || c.className) };
@@ -1197,8 +1199,11 @@ async function barBesideSheet(page, tag, fails) {
   if (!bag.cats.length || cut.length) fails.push('PH-33b [' + tag + '] the bag\'s categories run out of the sheet: ' + JSON.stringify(cut.length ? cut : bag.cats));
   if (tag !== '667x375' && bag.rows < 2) fails.push('PH-33b [' + tag + '] the bag opens with ' + bag.rows + ' whole row(s) of pockets above its foot');
   const read = () => page.evaluate(() => { const sheet = window.__r('[data-hs-win="inventory"]'), bar = window.__r('.hb-bar'), grid = window.__r('.hb-grid'), press = document.querySelector('.hb-page');
-    const slots = Array.from(document.querySelectorAll('.hb-slot')), shown = slots.filter((e) => { const r = window.__r(e); return r.left >= grid.left - 0.5 && r.right <= grid.right + 0.5; });
-    return { sheet: sheet.left, bar: bar.right, n: slots.length, shown: shown.map((e) => Number(e.getAttribute('data-slot'))), dead: shown.filter((e) => !window.__hits(e)).length,
+    /* the grid in the engine's order (the bar redesign, Tyler 12-20): the slots the Food and Drink sockets show, and the empties past nine
+       columns, are hidden, so the slots are the shown ones by their place (CSS order) */
+    const all = Array.from(document.querySelectorAll('.hb-slot')), slots = all.filter((e) => !e.hidden).sort((p, q) => Number(p.style.order) - Number(q.style.order));
+    const shown = slots.filter((e) => { const r = window.__r(e); return r.left >= grid.left - 0.5 && r.right <= grid.right + 0.5; });
+    return { sheet: sheet.left, bar: bar.right, n: all.length, vis: slots.length, shown: shown.map((e) => Number(e.getAttribute('data-slot'))), dead: shown.filter((e) => !window.__hits(e)).length,
       cut: grid.right < window.__r(slots[slots.length - 1]).right - 0.5 || grid.left > window.__r(slots[0]).left + 0.5, press: !!press && press.getClientRects().length > 0 && window.__hits(press) }; });
   const a = await read();
   if (a.n !== 20) { fails.push('PH-33 [' + tag + '] CONTROL: the bar has ' + a.n + ' slots'); return; }
@@ -1210,7 +1215,7 @@ async function barBesideSheet(page, tag, fails) {
     else { await page.click('.hb-page', { timeout: 2500 }).catch(() => null); await page.waitForTimeout(300); const b = await read(); for (const i of b.shown) seen.add(i);
       if (b.dead || b.bar > b.sheet + 0.5) fails.push('PH-33 [' + tag + '] after the page press ' + b.dead + ' slots on screen take no press'); }
   }
-  if (seen.size !== 20) fails.push('PH-33 [' + tag + '] beside the sheet only ' + seen.size + ' of 20 slots can be reached');
+  if (seen.size !== a.vis) fails.push('PH-33 [' + tag + '] beside the sheet only ' + seen.size + ' of the ' + a.vis + ' slots shown can be reached');
   /* PH-35: the bag's foot is in reach as the sheet opens and at its end */
   const foot = () => page.evaluate(() => { const f = document.querySelector('[data-hs-win="inventory"] .hw-inv-foot'), g = f && f.querySelector('.hw-gold');
     return { on: !!f && window.__onScreen(window.__r(f)), hits: !!g && window.__hits(g), r: f ? JSON.stringify(window.__r(f)) : null }; });
@@ -1699,13 +1704,21 @@ async function inviteByPress(o, tag, fails) {
 async function slotPage(page, tag, fails) {
   const on = await page.evaluate(() => { const b = document.querySelector('.hb-page'); return !!b && b.getClientRects().length > 0 && window.__hits(b); });
   if (!on) { fails.push('PH-13 [' + tag + '] slots 10 and 20 are cut and nothing on screen says so'); return; }
-  const at = (n) => page.evaluate((i) => { const s = document.querySelector('.hb-slot[data-slot="' + i + '"]'), g = window.__r('.hb-grid'), r = window.__r(s); return window.__onScreen(r) && window.__hits(s) && r.left >= g.left - 0.5 && r.right <= g.right + 0.5; }, n);
+  /* the grid stands in the engine's order (the bar redesign, Tyler 12-20): a slot's place is its CSS order, not its index; `k` a place, -1 and
+     -2 the last of the top and the bottom row */
+  const at = (k) => page.evaluate((k) => {
+    const list = document.querySelector('.hb-slots'), cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    const want = k === -1 ? cols - 1 : k === -2 ? 2 * cols - 1 : k === -3 ? cols : k;
+    const s = Array.from(list.querySelectorAll('.hb-slot')).find((x) => !x.hidden && Number(x.style.order) === want);
+    const g = window.__r('.hb-grid'), r = s && window.__r(s);
+    return !!r && window.__onScreen(r) && window.__hits(s) && r.left >= g.left - 0.5 && r.right <= g.right + 0.5;
+  }, k);
   await page.click('.hb-page', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(200);
-  if (!(await at(9)) || !(await at(19))) fails.push('PH-13 [' + tag + '] the press does not bring slots 10 and 20 on screen');
+  if (!(await at(-1)) || !(await at(-2))) fails.push('PH-13 [' + tag + '] the press does not bring the last column of slots on screen');
   await page.click('.hb-page', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(200);
-  if (!(await at(0)) || !(await at(10))) fails.push('PH-13 [' + tag + '] a second press does not bring slots 1 and 11 back');
+  if (!(await at(0)) || !(await at(-3))) fails.push('PH-13 [' + tag + '] a second press does not bring the first column back');
 }
 async function chatFoot(page, tag, fails) {
   await pressBar(page, 'chat').catch(() => null);
@@ -2387,11 +2400,11 @@ async function characterTabs(page, tag, fails) {
 async function townBarWords(page, tag, fails) {
   const m = await page.evaluate(() => {
     const s = document.querySelector('.hb-slot[data-item="consume:turnip_juice"]');
-    return { slot: s ? { off: s.classList.contains('is-off'), label: s.getAttribute('aria-label') } : null, food: (document.querySelector('.is-food .hb-socket-k') || {}).textContent };
+    return { slot: s ? { off: s.classList.contains('is-off'), label: s.getAttribute('aria-label') } : null, food: (document.querySelector('.is-food .hb-socket-when') || {}).textContent };
   });
   if (!m.slot) fails.push('PH-45 [' + tag + '] CONTROL: no Turnip Juice slot on the bar');
   else if (m.slot.off || /Out of/.test(m.slot.label) || !/You have no Turnip Juice in your bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
-  if (!/^Food: \d[\d,]* gp$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
+  if (!/^\d[\d,]* gp each\b/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
 }
 
 /* ── PH-42 ── The Work sheet's first press stands in the sheet unscrolled: a job's Start with work left, the block's Buy with the day spent. */
@@ -3228,7 +3241,7 @@ async function moreShots(open, shot) {
         await h.page.click('.ht-bar [data-hs-act="details"]').catch(() => null);
         await h.page.waitForTimeout(300);
       }
-      await h.page.click('.hb-slot[data-slot="2"]');
+      await h.page.click('.hb-slot[data-slot="2"]:not([hidden]), .hb-socket[data-slot="2"]');
       await h.page.waitForTimeout(500);
       await shot(h.page, 'configure-open-' + tag);
     }
@@ -3356,10 +3369,10 @@ const MUTANTS = [
   ['PH-7 the slots never give way, so the panel runs off a small phone', 'src/styles/hunt.css', '  .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; padding-right: 1px; overflow-x: auto;', '  .hb-grid { order: 1; display: flex; gap: 2px; min-width: max-content; overflow-x: visible;'],
   ['PH-7 the phone stance folds away', 'src/styles/hunt.css', '  .hb-pl-row.is-stance { grid-area: stance; min-height: 0; }', '  .hb-pl-row.is-stance { display: none; }'],
   ['PH-7 the stamina + takes no press', 'src/styles/hunt.css', '.hb-stam-buy { position: relative; width: 36px;', '.hb-stam-buy { pointer-events: none; position: relative; width: 36px;'],
-  ['PH-7 the phone ring carries the desktop words', 'src/styles/hunt.css', '  .hb-lv-k, .hb-xp-k { display: none; }', '  .hb-lv-k, .hb-xp-k { }'],
+  ['PH-7 the phone\'s bars carry the desktop words', 'src/styles/hunt.css', '  .hb-read-r, .hb-xp-k { display: none; }', '  .hb-read-r, .hb-xp-k { }'],
   ['PH-8 the slot icons stay x1 on a desktop', 'src/styles/hunt.css', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, var(--icon-step)); height: round(down, 100% - 4px, var(--icon-step)); }', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: 32px; height: 32px; }'],
-  ['PH-8 the ring is the pixel medallion again', 'src/styles/hunt.css', '.hb-medal { grid-area: medal; align-self: start; position: relative; width: 120px; height: 120px; }', '.hb-medal { grid-area: medal; align-self: start; position: relative; width: 120px; height: 120px; background: url(../../assets/ui/bar-medal.png) center / 100% 100% no-repeat; }'],
-  ['PH-8 the ring words run onto the ring', 'src/styles/hunt.css', 'justify-content: center; gap: 1px; line-height: 1;', 'justify-content: center; gap: 12px; line-height: 1;'],
+  ['PH-8 the hub is a pixel plate again', 'src/styles/hunt.css', '.hb-hub { flex: none; align-self: stretch; width: clamp(140px, 15vw - 52px, 192px); container: hb-hub / inline-size; display: flex;', '.hb-hub { flex: none; align-self: stretch; width: clamp(140px, 15vw - 52px, 192px); container: hb-hub / inline-size; background: url(../../assets/ui/bar-medal.png) center / 100% 100% no-repeat; display: flex;'],
+  ['PH-8 the bars\' words run out of their bars', 'src/styles/hunt.css', '.hb-read { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px;', '.hb-read { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; margin-left: 200px;'],
   ['PH-8 the stance folds away on a desktop', 'src/styles/hunt.css', '.hb-stance { display: flex; width: 100%; }', '.hb-stance { display: none; width: 100%; }'],
   ['PH-9 the block sends a price of its own', 'src/shell/widgets/stamina-buy.js', "cs.buyTime('hunt', q.price)", "cs.buyTime('hunt', q.price + 1)"],
   ['PH-9 a premium hero is told what premium adds, not its day', 'src/shell/premium-words.js', "  if (!p.active) return t('hud.stam_premium',", "  if (true) return t('hud.stam_premium',"],
@@ -3452,7 +3465,7 @@ const MUTANTS = [
   ['PH-27 the card under the hunt bar keeps its presses on the title\'s row', 'src/styles/shell.css', '  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n', '  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n'],
   ['PH-27 the card under the hunt bar stays narrow', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { width: min(320px, 100%); }\n', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { width: min(200px, 100%); }\n'],
   ['PH-27 no tip says the words go on', 'src/styles/shell.css', 'linear-gradient(to bottom left, var(--gold-2) 50%, transparent 50%) no-repeat right 7px bottom 2px / 5px 6px,\n      linear-gradient(to bottom right, var(--gold-2) 50%, transparent 50%) no-repeat right 2px bottom 2px / 5px 6px;', 'none;'],
-  ['PH-7 the ring\'s XP grows past the disc', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', '.hb-xp { font-size-adjust: .7; }'],
+  ['PH-7 the Level bar\'s XP grows past its end', 'src/styles/hunt.css', '.hb-read, .hb-socket-say, .hb-xp, .hb-say-t, .hb-say-s { font-size-adjust: var(--f-ui-aspect); }', '.hb-xp { font-size-adjust: 1.4; }'],
   ['PH-26 a wide font pans the tabs', 'src/styles/hunt.css', '  .ha-analyzer .ha-tabs .ha-tab { font-size-adjust: var(--f-ui-aspect); }\n', ''],
   ['PH-27 a wide font cuts a card', 'src/styles/shell.css', '  .hs-pointer:not(.is-min) > .hs-coach-text { font-size-adjust: var(--f-ui-aspect); }\n', ''],
   /* RETIRED 2026-11-21 (FB-5, run 44959863591): "a wide font cuts How you fight". Since D-1's six cards the ways run on in a scrolled step with
@@ -3500,7 +3513,7 @@ const MUTANTS = [
   /* QA pass 16 */
   ['PH-44 the off Equip\'s why stands under the pinned line', 'src/shell/windows/inventory/grid.js', "'</button>'\n    /* why its press is off", "'</button></div>'\n    /* why its press is off"],
   ['PH-45 a new hero\'s own juice is struck in town', 'src/shell/action-facts.js', "      if (!hero && !packed && laterOfKind(sl, set)) return", "      if (false) return"],
-  ['PH-45 the town\'s food price wears a sign', 'src/shell/widgets/vitals-hub.js', "t('hud.food_store', { price: gold(store.price) })", "(huntBagOf(cs) ? '' : '~') + t('hud.food_store', { price: gold(store.price) })"],
+  ['PH-45 the town\'s food price wears a sign', 'src/shell/widgets/consume-sockets.js', "st ? t('bar.socket_each', { price: gold(st.price) })", "st ? '~' + t('bar.socket_each', { price: gold(st.price) })"],
   /* the fast-forward playtest */
   ['PH-46 the bag\'s foot stays stuck over a picked item\'s Equip', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky;', '[data-hs-win="inventory"] .hw-inv > .hw-inv-foot { position: sticky;'],
   ['PH-47 the Shop\'s answer sticks over the list on a phone', 'src/styles/windows.css', '  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }\n', ''],

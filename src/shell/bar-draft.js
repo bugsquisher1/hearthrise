@@ -45,7 +45,7 @@ export function moveOffWeapon(discipline, abilityId) {
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, error: null, pending: false, msg: '', tab: null }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -55,10 +55,12 @@ export function serverBar(cs) {
   return set ? Array.from({ length: SLOTS }, (_, i) => wireSlot(set.slots[i])) : null;
 }
 
-/** Open slot `i` for editing: the draft starts as the server's slot (or a blank one). The HUD's own path: no host. */
-export function openSlot(cs, i, kind) {
+/** Open slot `i` for editing: the draft starts as the server's slot (or a blank one). The HUD's own path: no host. `kind` 'ammo' opens an
+    EMPTY slot as an ammo pick (the Ammo socket); 'food' opens it on Food & drink (the Food and Drink sockets); a filled slot opens on its own. */
+export function openSlot(cs, i, kind = null) {
   HOST.delete(cs);
   openSlotFrom(cs, i, serverBar(cs), kind);
+  draftOf(cs).tab = kind === 'food' ? 'food' : null;
 }
 
 /** Open slot `i` of a builder's draft (the host's bar) for editing: Save and Empty slot write back to the host, nothing is sent. */
@@ -78,6 +80,7 @@ function openSlotFrom(cs, i, bar, kind) {
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.error = null;
   s.msg = '';
+  s.tab = null;
 }
 
 /** The bar the open slot belongs to, in the wire shape: the host's draft, else the server's bar. */

@@ -1061,5 +1061,163 @@
    "B3-01.png"
   ],
   "job_id": "5a9cce72-4328-4b93-a285-25822d43be38"
+ },
+ {
+  "item": "window-frame",
+  "direction": "B4",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "the same window frame as the concept image but with SMALLER, more compact aged bronze corner brackets (about 20 percent smaller), thin blackened iron border, interior a cool dark charcoal with a very subtle texture, and along the bottom inner edge only a few small irregular clusters of dim glowing coals with gaps between them, not an even row; no title plate. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "seed": 1001,
+   "color_palette": "cool charcoal #141619 and #1a1d21 interior, blackened iron #23252a, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in a few coals",
+   "concept_image": "<game art: window-frame/B3-01.png (concept)>"
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B4-01.png"
+  ],
+  "job_id": "f59aa32f-2cb1-42ef-b21f-7e7b24dbdf55"
+ },
+ {
+  "item": "title-plate",
+  "direction": "B4",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   48
+  ],
+  "prompt": "a long slim horizontal empty title plate: a thin aged bronze rim around a dark charcoal inset, with very simple small squared end caps, no scrolls, no flourishes; the long middle plain and uniform so it can stretch. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "seed": 1002,
+   "color_palette": "cool charcoal #141619 and #1a1d21 interior, blackened iron #23252a, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in a few coals",
+   "concept_image": "<game art: title-plate/B3-01.png (concept)>"
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B4-01.png"
+  ],
+  "job_id": "003e116f-4f6f-404f-a59b-0772dc259278"
+ },
+ {
+  "item": "window-controls",
+  "direction": "close",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   32,
+   32
+  ],
+  "prompt": "a small square window close button: aged bronze rim, dark charcoal face, a simple bronze X cross, palette cool charcoal #141619 and #1a1d21 interior, blackened iron #23252a, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in a few coals. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 1003
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "close-01.png"
+  ],
+  "job_id": "e3e19446-a807-4d34-b5ab-faded2a4ae55"
+ },
+ {
+  "item": "window-controls",
+  "direction": "minimize",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   32,
+   32
+  ],
+  "prompt": "a small square window minimize button: aged bronze rim, dark charcoal face, a simple short bronze horizontal bar, palette cool charcoal #141619 and #1a1d21 interior, blackened iron #23252a, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in a few coals. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 1003
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "minimize-01.png"
+  ],
+  "job_id": "cdd8c08d-d527-4641-87ca-e4d47b27fe1a"
+ },
+ {
+  "item": "window-controls",
+  "direction": "pin",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   32,
+   32
+  ],
+  "prompt": "a small square window pin button: aged bronze rim, dark charcoal face, a small bronze pushpin, palette cool charcoal #141619 and #1a1d21 interior, blackened iron #23252a, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in a few coals. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 1003
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "pin-01.png"
+  ],
+  "job_id": "b0f2ffd0-fda5-43cd-a05f-06b525fdf95a"
+ },
+ {
+  "item": "slot",
+  "direction": "inventory",
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   48
+  ],
+  "prompt": "one empty square inventory slot seen straight on: a thin blackened iron rim with tiny aged bronze corner pins, a recessed cool dark charcoal well, palette cool charcoal #141619 and #1a1d21 interior, blackened iron #23252a, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in a few coals. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "no_background": true,
+   "seed": 1004
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generations_balance_delta": 5.0,
+  "usd_delta": 0.0,
+  "files": [
+   "inventory-01.png"
+  ],
+  "job_id": "5b807eea-ea34-48ed-9daf-45c97004868f"
  }
 ]

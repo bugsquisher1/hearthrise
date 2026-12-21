@@ -44,8 +44,8 @@ input.search{outline:none}
 #tip{position:fixed;z-index:60;pointer-events:none;display:none;min-width:220px;max-width:280px;image-rendering:pixelated}
 #tip .t-name{font-weight:700}
 #tip .row{display:flex;justify-content:space-between;gap:16px}
-#tip .neg{color:#c97a6a}
-#tip .pos{color:#9cc27a}
+#tip .neg{color:#b8776a}
+#tip .pos{color:#8fa87a}
 
 /* ════ A · CURRENT ════ */
 

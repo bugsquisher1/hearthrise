@@ -51,12 +51,13 @@ function buildPX(){
 }
 const SILSRC={helmet:'hearthfire/armour/steel_helm',cape:'hearthfire/items/houndskin_cloak',body:'hearthfire/armour/steel_platebody',belt:'hearthfire/armour/steel_belt',pants:'hearthfire/armour/steel_platelegs',boots:'hearthfire/armour/steel_boots',necklace:'hearthfire/items/spidersilk_choker',earrings:'hearthfire/items/spidereye_studs',gloves:'hearthfire/armour/steel_gauntlets',ring1:'hearthfire/items/banded_signet',ring2:'hearthfire/items/banded_signet',ammo:'hearthfire/weapons/bronze_arrows',weapon:'hearthfire/weapons/steel_sword',shield:'pixel/items/dawn_shield'};
 function rng(seed){let r=seed;return()=>{r=(r*16807)%2147483647;return r/2147483647}}
-function sock2(lipL,lipD,wall,floor,vi,glow){const rnd=rng(31+vi*97);return px(22,22,r=>{r(0,0,22,22,'#050607');
+function sock2(lipL,lipD,wall,floor,vi,glow,tex){const rnd=rng(31+vi*97);return px(22,22,r=>{r(0,0,22,22,'#050607');
   r(1,1,20,20,lipD);r(1,1,20,1,lipL);r(1,1,1,20,lipL);r(20,1,1,1,lipD);r(1,20,1,1,lipD);           // raised lip: lit top and left
   r(2,2,18,18,'#020303');r(3,19,17,1,wall);r(19,3,1,17,wall);                                         // inner wall: dark top and left, lit bottom and right
   r(3,3,16,16,floor[1]);r(3,3,16,2,floor[0]);r(3,3,2,16,floor[0]);r(4,18,15,1,floor[2]);              // floor in shadow under the top-left wall
   for(let i=0;i<2+vi;i++){const t=1+Math.floor(rnd()*18);if(rnd()<.5)r(t,1,1,1,lipD);else r(1,t,1,1,lipD)}  // wear on the lit edge
-  const c=4+Math.floor(rnd()*13);r(c,5+Math.floor(rnd()*11),1,1,floor[0]);if(glow)r(3,19,17,1,glow)})}
+  const c=4+Math.floor(rnd()*13);r(c,5+Math.floor(rnd()*11),1,1,floor[0]);if(glow)r(3,19,17,1,glow);
+  if(tex){for(let i=0;i<5+vi;i++){const x=4+Math.floor(rnd()*14),y=5+Math.floor(rnd()*13);r(x,y,1,1,tex[i%2])}r(4,18,15,1,tex[2]);r(18,4,1,15,tex[2])}})}  // tex: a faint grain on the floor and a lighter inner edge at the bottom and right, so an empty socket reads as pressed metal, not a hole
 function plate2(fr,frT,frB,body,hi,lo,thick,extra){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');const r=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
   r(1,0,10,12,'#050607');r(0,1,12,10,'#050607');r(1,1,10,10,fr);r(2,1,8,1,frT);r(2,10,8,1,thick||frB);r(2,9,8,1,frB);r(2,2,8,7,body);r(2,2,8,1,hi);r(3,2,2,1,body);r(2,8,8,1,lo);r(7,3,2,1,hi);if(extra)extra(r);return c.toDataURL()}
 function settle(fr,FC,lenPx){ // coals banked into the two lower corners: a low heap of charred lumps with lit tops that thins out toward the middle
@@ -78,9 +79,10 @@ function settle(fr,FC,lenPx){ // coals banked into the two lower corners: a low 
  return c.toDataURL()}
 async function buildPX2(){
  PX.s2=[0,1,2].map(i=>sock2('#3d434b','#171a1e','#2a2f36',['#0b0d10','#11141a','#171b21'],i));
- PX.s2Empty=[0,1,2].map(i=>sock2('#2a2e34','#111316','#1b1e23',['#08090b','#0c0e11','#0f1114'],i));
+ PX.s2Empty=[0,1,2].map(i=>sock2('#343a42','#141619','#272c33',['#0a0c0f','#10131a','#161a20'],i,null,['#191e25','#13171d','#1e242c']));
+ PX.s2EmptyHover=sock2('#8f7445','#3a3326','#3a4048',['#10131a','#181d24','#1f252d'],0,'#6b5632',['#242a32','#1c2128','#2a313a']);
  PX.s2Eq=[0,1,2].map(i=>sock2('#a88a52','#4a3b24','#3a3326',['#0b0d10','#11141a','#171b21'],i));
- PX.s2EqEmpty=[0,1,2].map(i=>sock2('#6b5632','#2f271a','#262119',['#08090b','#0c0e11','#0f1114'],i));
+ PX.s2EqEmpty=[0,1,2].map(i=>sock2('#6b5632','#2f271a','#2a2520',['#0a0c0f','#10131a','#161a20'],i,null,['#191e25','#13171d','#221f1a']));
  PX.s2Hover=sock2('#e0c078','#6b5632','#4a3d28',['#0e1114','#161a20','#1d2229'],0,'#8f7445');
  PX.b2=plate2('#6b5632','#b59658','#4a3b24','#1f2329','#2f353d','#171a1e','#2f271a');
  PX.b2Hover=plate2('#8f7445','#e6c986','#5e4a2c','#252a31','#3a414b','#1b1f24','#3a2f1f');
@@ -142,7 +144,7 @@ HK.slot=function(o){o=o||{};const size=o.size||44;const s=el('div','slot sock'+(
  const vi=(HK.n++)%3,base=o.eq?(o.icon?PX.s2Eq[vi]:PX.s2EqEmpty[vi]):(o.icon?PX.s2[vi]:PX.s2Empty[vi]);s.style.backgroundImage=`url(${base})`;
  if(o.icon){const im=el('img','icon');im.src=o.icon;if(o.px)im.style.imageRendering='pixelated';s.appendChild(im);if(o.q!=null&&o.q!=='')s.appendChild(el('span','q',typeof o.q==='number'?fmt(o.q):o.q));
   s.addEventListener('mouseenter',()=>s.style.backgroundImage=`url(${PX.s2Hover})`);s.addEventListener('mouseleave',()=>s.style.backgroundImage=`url(${base})`)}
- else if(o.sil){const im=el('img','sil');im.src=o.sil;im.alt='';s.appendChild(im)}
+ else{if(o.sil){const im=el('img','sil');im.src=o.sil;im.alt='';s.appendChild(im)}s.addEventListener('mouseenter',()=>s.style.backgroundImage=`url(${PX.s2EmptyHover})`);s.addEventListener('mouseleave',()=>s.style.backgroundImage=`url(${base})`)}
  if(o.tip)HK.hover(s,o.tip);return s};
 HK.btn=function(label,o){o=o||{};const b=el('span','pbtn'+(o.sel?' sel':'')+(o.off?' off':''),label);if(o.on)b.onclick=o.on;return b};
 HK.sec=function(t){return el('div','sec',t)};

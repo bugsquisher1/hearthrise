@@ -48,6 +48,7 @@ import { moveStorageMany, lockItems, giveItem } from '../../../session/storage-i
 import { storeAwayWords } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
+import { demandOf } from '../../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
 import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, handsKey, foodToBar, loadsAmmo } from './state.js';
@@ -116,6 +117,7 @@ export function bagTipOpts(st, id) {
     level: heroLevel(st.cs),
     equipment: st.eq,
     ground: heroGroundOf(st.cs),
+    want: demandOf(st.cs, id),
   };
 }
 

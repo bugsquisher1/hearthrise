@@ -157,6 +157,9 @@ declare
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */
     'market_piece_listings', 'market_piece_sales',
+    /* a Wanted order (1457-market-wanted.sql): the row IS gold held out of a purse this file empties, so it goes in the same TRUNCATE (a
+       cancel or the sweep after it would hand pre-wipe gold to a post-wipe account, threat model #12) */
+    'market_wanted',
     /* each hunt's frozen flame luck and the Remains its settles burned (1074-inner-flame-luck.sql): a hunt of heroes the wipe clears;
        hunt_flame keys on hunt_sessions, so it goes in the same TRUNCATE */
     'hunt_flame',

@@ -36,11 +36,14 @@ import { advancedHtml, patchAdvanced } from './advanced.js';
 import { actInventory, commitSeen, INVENTORY_EVENTS } from './actions.js';
 import { t } from '../../../render/player-text.js';
 import { moreHtml } from '../../more.js';
+import { demandOpened, askDemand } from '../../market-demand.js';
+import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 
 /** The skeleton (built once per opening). */
 export function renderInventory(ctx) {
   const g = ctx.glyphs;
   if (ctx.character) commitSeen(ctx.character);
+  demandOpened(ctx.character, 'bag');
   return '<div class="hw-inv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '">'
     + toolbarHtml(g)
     + '<div class="hw-inv-cols">' + dollHtml(g)
@@ -182,6 +185,8 @@ renderInventory.patch = function patchInventory(body, ctx) {
   const st = stateOf(ctx), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('inventory') : null;
   if (want === 'bag' || want === 'hunt') st.sc.tab = want;   // the tab the last hero's bag stood on (../../start-open.js)
   if (st.unmarked && st.loaded && st.items.length) commitSeen(st.cs, st.items.map((r) => r.id));
+  /* what other players want of the bag and the free Rares: one read an opening (market-demand.js) */
+  if (st.loaded) askDemand(st.cs, 'bag', st.items.map((r) => r.id), piecesOf(st.cs) ? freePiecesOf(st.cs).map((p) => p.id) : []);
   const root = body.querySelector('.hw-inv');
   patchToolbar(root, st, ctx);
   patchDoll(root, st, ctx);

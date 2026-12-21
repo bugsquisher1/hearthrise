@@ -752,6 +752,7 @@
   "hunt_sessions",
   "market_listings",
   "market_piece_listings",
+  "market_wanted",
   "party",
   "party_guide_shares",
   "party_guides",
@@ -1267,7 +1268,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 294,
+   "replay": 298,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2843,6 +2844,12 @@
    "class": "restore_only",
    "wiped_at_cutover": true,
    "note": "Completed market sales: the receipt of what a trade moved and the ONLY place both accounts of a trade are named (2027-01-12-market-account.sql: no client role can read it; Security follows the value here). Pruned at 180 days by hr-market-sales-prune. EA WIPE: wiped with the listings and the purses.",
+   "replay": 0
+  },
+  "market_wanted": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE — an ESCROW OF GOLD (1457-market-wanted.sql, Market release 1): a Wanted order, one row an order (the ACCOUNT; the posting hero as provenance; an item, or a piece's slot, rarity, rank and Traits; the units wanted and left; the max price; held = qty_left x max_each; the fee burned; the expiry). The held gold left the account's purse to create the row and leaves it only to a seller (a fill) or back to the purse (a cancel, the sweep), so losing it destroys that gold with no second copy anywhere: it is on player_value_tables, and a restore carries it with account_wallet. Written only by the want verbs, the fills of hr_market_place / hr_market_piece_list / hr_loot_dispatch, and hr_market_expire; no client role can read it. On the character wipe's c_wipe with the purses (the same TRUNCATE).",
    "replay": 0
   },
   "party": {

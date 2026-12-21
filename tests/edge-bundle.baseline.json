@@ -1253,6 +1253,11 @@
         "bytes": 4082875,
         "on": "2026-12-20",
         "why": "v0.3.35: Fine pieces, eighteen Traits and the banded armor in the item and drop tables the engine reads, and the kept stamina"
+      },
+      {
+        "bytes": 4109827,
+        "on": "2026-12-21",
+        "why": "v0.3.36 server set on lane/v0336: the junk cut's meats and early imbuements in the item, trade and imbue tables (+4.2 KB), the ground caches in the item and drop tables (+10.3 KB), the Tower's first-gold rows and chest odds (+1.0 KB), Temper's first_at (+0.4 KB), and Wanted orders' five market verbs in market.js, request.js, intents.js and index.ts (+11.0 KB), measured per merge"
       }
     ]
   }

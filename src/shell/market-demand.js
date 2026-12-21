@@ -4,8 +4,10 @@
 // The bag and Storage tips say when another player's Wanted pays more than the shop: "A player wants this for 9,000. The shop pays 310."
 // ONE batched read per window opening (market_wants for the stacks, market_piece_wants for the Rares, 50 ids a read), kept a minute for
 // the hero, and never polled: a window marks its opening (demandOpened, in its skeleton) and its next paint asks for what it shows
-// (askDemand). A hero under the Weighhouse's Level asks nothing (the server would refuse it). A refused or lost read waits before the
-// next opening asks again. Display only: the tip prices nothing, and a sale is still the server's (the Sell sheet, a Dispatch).
+// (askDemand). A hero under the Weighhouse's Level asks nothing (the server would refuse it), nor one whose market the server said is
+// closed (windows/market-door.js tradingShut: the page's market watch or the window read the rules, or a read was refused market_closed;
+// local-world smoke, set v0.3.36: every bag opening was a 409). A refused or lost read waits before the next opening asks again.
+// Display only: the tip prices nothing, and a sale is still the server's (the Sell sheet, a Dispatch).
 //   demandOpened(cs, kind) · askDemand(cs, kind, ids, pieceIds) · demandOf(cs, id) · pieceDemandOf(cs, pid)
 //   wantsOf(raw) · pieceWantsOf(raw)   the two reads' rows · demandWords(each, bid) the tip's line · toPlayersWords(raw, bids) Dispatch's line
 // The town reads this module (the tips, Dispatch loot), so it never imports the market window's own (market-model.js, market-wanted.js).
@@ -18,6 +20,7 @@ import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
 import { count, isObj } from './market-news.js';
+import { noteTrading, tradingShut } from './windows/market-door.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -52,11 +55,15 @@ function marketOpen(cs) {
   return marketOpenFor(lv ? lv.level : null, benchLevelOf(cs));
 }
 
-async function readAll(book, map, ids, read, parse) {
+async function readAll(cs, book, map, ids, read, parse) {
   for (let i = 0; i < ids.length; i += CHUNK) {
     const part = ids.slice(i, i + CHUNK);
     const r = await read(part);
-    if (!r || !r.ok) { book.wait = Date.now() + REFUSED_WAIT_MS; return; }
+    if (!r || !r.ok) {
+      book.wait = Date.now() + REFUSED_WAIT_MS;
+      if (r && r.error === 'market_closed') noteTrading(cs, false);
+      return;
+    }
     const got = parse(r.body), at = Date.now();
     for (const id of part) map.set(id, { v: got.get(id) || null, at });
   }
@@ -71,12 +78,12 @@ export function askDemand(cs, kind, ids, pieceIds) {
   if (!s || !s.has(kind)) return Promise.resolve();
   s.delete(kind);
   const book = bookOf(cs), now = Date.now();
-  if (now < book.wait || !marketOpen(cs)) return Promise.resolve();
+  if (now < book.wait || !marketOpen(cs) || tradingShut(cs)) return Promise.resolve();
   const stale = (map) => (list) => [...new Set(list || [])].filter((id) => { const e = map.get(id); return !e || now - e.at > FRESH_MS; }).slice(0, CHUNK * CHUNKS);
   const items = stale(book.items)(ids), pieces = stale(book.pieces)(pieceIds);
   const out = [];
-  if (items.length) out.push(readAll(book, book.items, items, (part) => marketWants(cs, part), wantsOf));
-  if (pieces.length) out.push(readAll(book, book.pieces, pieces, (part) => marketPieceWants(cs, part), pieceWantsOf));
+  if (items.length) out.push(readAll(cs, book, book.items, items, (part) => marketWants(cs, part), wantsOf));
+  if (pieces.length) out.push(readAll(cs, book, book.pieces, pieces, (part) => marketPieceWants(cs, part), pieceWantsOf));
   return Promise.all(out);
 }
 

@@ -25,10 +25,10 @@ body.black #world{display:none}
 .win .frame{position:absolute;inset:0;pointer-events:none;border-style:solid}
 .win .ember{position:absolute;pointer-events:none;background-repeat:repeat-x;mix-blend-mode:screen;filter:brightness(1.9) saturate(1.3);opacity:0}
 .win .ember.flick{animation:flick 7s infinite steps(1)}
-@keyframes flick3{0%,100%{opacity:.85}30%{opacity:1}33%{opacity:.8}36%{opacity:1}60%{opacity:.78}74%{opacity:.95}}
-.win .ember.flick.steady.hot{animation-name:flick3}
-.win .emglow{position:absolute;height:120px;pointer-events:none;z-index:2;mix-blend-mode:screen;background:radial-gradient(ellipse 230px 84px at 0% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%),radial-gradient(ellipse 230px 84px at 100% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%);animation:glow3 5s infinite ease-in-out}
-@keyframes glow3{0%,100%{opacity:.85}35%{opacity:1}55%{opacity:.78}80%{opacity:.95}}
+@keyframes flick3{0%,100%{opacity:.93}17%{opacity:1}29%{opacity:.9}46%{opacity:.97}58%{opacity:.88}71%{opacity:1}86%{opacity:.94}}
+.win .ember.flick.steady.hot{animation:flick3 17s infinite ease-in-out}
+.win .emglow{position:absolute;height:120px;pointer-events:none;z-index:2;mix-blend-mode:screen;background:radial-gradient(ellipse 230px 84px at 0% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%),radial-gradient(ellipse 230px 84px at 100% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%);animation:glow3 23s infinite ease-in-out}
+@keyframes glow3{0%,100%{opacity:.9}13%{opacity:1}31%{opacity:.84}44%{opacity:.95}63%{opacity:.8}79%{opacity:.98}91%{opacity:.87}}
 @keyframes flick2{0%,100%{opacity:.55}30%{opacity:.8}33%{opacity:.6}36%{opacity:.85}60%{opacity:.5}74%{opacity:.75}}
 .win .ember.flick.steady{animation-name:flick2;filter:none;mix-blend-mode:normal}
 @keyframes flick{0%{opacity:0}38%{opacity:.5}41%{opacity:.12}44%{opacity:.55}52%{opacity:0}78%{opacity:.35}83%{opacity:0}100%{opacity:0}}
@@ -149,8 +149,10 @@ input.search{outline:none}
 #tip.tR .row.sub>span:last-child{font-weight:500;color:#e6dcbc}#tip.tR .row .gold{color:#e3c77e!important}
 #tip.tR .rule{height:2px;background:#24272c;margin:6px 0}
 /* ════ REFINED 2: additions on top of C Refined ════ */
+.vP .hname{position:absolute;top:2px;text-align:center;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#e6dcbc;pointer-events:none}
+.vP .foot .vdiv{width:1px;height:16px;background:#3b3f45;box-shadow:1px 0 0 #0b0c0d;margin:0 2px}
 .vP .slot img.sil{position:absolute;left:6px;top:6px;width:32px;height:32px;image-rendering:pixelated;pointer-events:none;opacity:.9}
-.vP .tab{font-size:13px;letter-spacing:.03em;padding:6px 6px 8px;color:#bdb5a5}.vP .tab.on{color:#f4e8c8}.vP .tab .n{color:#9a9386;margin-left:5px}
+.vP .tab{font-size:13px;letter-spacing:.03em;padding:6px 6px 8px;color:#bdb5a5}.vP .tab.on{color:#f4e8c8}.vP .tab .n{color:#b4ad9d;margin-left:5px}
 .vP .sec{letter-spacing:.1em;color:#c9ab6e}
 .vP .stat{font-size:14px;line-height:1.5;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}.vP .stat b{color:#efe6cf}
 .vP .foot .coin{font-variant-numeric:lining-nums tabular-nums;color:#efe6cf}.vP .foot .cnt{color:#ada697}
@@ -304,7 +306,7 @@ async function buildPX2(){
   r(6,8,2,1,'#050607');r(36,9,1,1,'#050607');r(27,10,2,1,'#1a1c1f');                                         // chips in the rim
   row(6,9,2,(X,Y,W)=>r(X,Y,W,1,'#2a2d30'));row(6,6,1,(X,Y,W)=>r(X,Y,W,1,'#191b1e'))});                      // contact shadow
  PX.sil={};for(const k in SILSRC){try{const im=await load(ROOT+'assets/icons-bundle/'+SILSRC[k]+'.png');const a=document.createElement('canvas');a.width=a.height=16;const ax=a.getContext('2d');ax.drawImage(im,0,0,16,16);const d=ax.getImageData(0,0,16,16).data;const on=(X,Y)=>X>=0&&Y>=0&&X<16&&Y<16&&d[(Y*16+X)*4+3]>110;
-   PX.sil[k]=px(16,16,r=>{for(let Y=0;Y<16;Y++)for(let X=0;X<16;X++)if(on(X,Y))r(X,Y,1,1,(!on(X,Y-1)||!on(X-1,Y))?'#050607':(!on(X,Y+1)||!on(X+1,Y))?'#2c323a':'#1c2026')})}catch(e){}}
+   PX.sil[k]=px(16,16,r=>{for(let Y=0;Y<16;Y++)for(let X=0;X<16;X++)if(on(X,Y))r(X,Y,1,1,(!on(X,Y-1)||!on(X-1,Y))?'#050607':(!on(X,Y+1)||!on(X+1,Y))?'#3d4651':'#272c33')})}catch(e){}}
 }
 function setSkin(p2){const rs=document.documentElement.style,u=x=>`url(${x})`;if(!PX.btn)return;
  rs.setProperty('--b-rest',u(p2?PX.b2:PX.btn));rs.setProperty('--b-hover',u(p2?PX.b2Hover:PX.btnHover));rs.setProperty('--b-down',u(p2?PX.b2Down:PX.btnDown));rs.setProperty('--b-sel',u(p2?PX.b2Sel:PX.btnSel));rs.setProperty('--b-off',u(p2?PX.b2Off:PX.btnOff));
@@ -361,8 +363,8 @@ function render(){
  // doll
  const dollWrap=el('div');dollWrap.style.display='flex';dollWrap.style.gap='14px';dollWrap.style.marginTop='8px';
  const doll=el('div','doll');doll.style.width=(5*slot+4*gap)+'px';doll.style.height=(DR*slot+(DR-1)*gap)+'px';
- const hero=el('canvas','hero');hero.width=64;hero.height=64;const hs=3;hero.style.width=hero.style.height=(64*hs)+'px';
- hero.style.left=((5*slot+4*gap)/2-32*hs)+'px';hero.style.top=((5*slot+4*gap)/2-32*hs-6)+'px';if(R){const pd=el('img','hero');pd.src=P2?PX.ped2:PX.ped;pd.style.width=(44*hs)+'px';pd.style.height=(15*hs)+'px';pd.style.left=((5*slot+4*gap)/2-22*hs)+'px';pd.style.top=(parseFloat(hero.style.top)+51*hs)+'px';doll.appendChild(pd)}doll.appendChild(hero);HERO_CANVAS=hero;
+ const hero=el('canvas','hero');hero.width=64;hero.height=64;const hs=P2?4:3;hero.style.width=hero.style.height=(64*hs)+'px';
+ hero.style.left=((5*slot+4*gap)/2-32*hs)+'px';hero.style.top=((5*slot+4*gap)/2-32*hs-6-(P2?12:0))+'px';if(R){const pd=el('img','hero');pd.src=P2?PX.ped2:PX.ped;pd.style.width=(44*hs)+'px';pd.style.height=(15*hs)+'px';pd.style.left=((5*slot+4*gap)/2-22*hs)+'px';pd.style.top=(parseFloat(hero.style.top)+51*hs)+'px';doll.appendChild(pd)}doll.appendChild(hero);HERO_CANVAS=hero;if(P2){const nm=el('div','hname','Aldwin');nm.style.left=(slot+gap)+'px';nm.style.width=(3*slot+2*gap)+'px';doll.appendChild(nm)}
  for(const [k,l0] of SLOTS){const [cx,cy]=(P2?DOLL2:DOLL)[k];const l=P2?NAME2[k]:l0;const it=DATA.equipped[k];const s=mkSlot(it,l,slot,v,R,k);s.style.position='absolute';s.style.left=cx*(slot+gap)+'px';s.style.top=cy*(slot+gap)+'px';doll.appendChild(s)}
  dollWrap.appendChild(doll);
  if(v==='C'){const sp=el('div');sp.style.flex='1';sp.style.paddingTop='4px';
@@ -378,7 +380,7 @@ function render(){
  right.appendChild(grid);
  const foot=el('div','foot');foot.style.gridColumn='1 / span 2';
  foot.innerHTML=`<span class="coin"><img src="${ART_SET.gold}" alt=""> ${fmt(DATA.gold)}</span><span style="color:var(--ink-3)">${DATA.bag.length} / ${DATA.bagSize}</span><span style="flex:1"></span><input class="search" placeholder="Search"><span class="btn">Sort</span><span class="btn">Sell Junk</span>`;
- if(R){foot.innerHTML=`<span class="coin"><img src="${ART_SET.gold}" alt=""> ${fmt(DATA.gold)}</span><span class="cnt">Slots ${DATA.bag.length} / ${DATA.bagSize}</span><span style="flex:1"></span><label class="swell"><i></i><input class="search" placeholder="Search"></label><span class="pbtn${sorted?' sel':''}" id="bsort">${P2?'Sort by Value':'Sort: Value'}</span><span class="pbtn${DATA.bag.some(b=>b.kind==='junk')?'':' off'}">Sell Junk</span>`;
+ if(R){foot.innerHTML=`<span class="coin"><img src="${ART_SET.gold}" alt=""> ${fmt(DATA.gold)}</span>${P2?'<i class="vdiv"></i>':''}<span class="cnt">Slots ${DATA.bag.length} / ${DATA.bagSize}</span><span style="flex:1"></span><label class="swell"><i></i><input class="search" placeholder="Search"></label><span class="pbtn${sorted?' sel':''}" id="bsort">${P2?'Sort by Value':'Sort: Value'}</span><span class="pbtn${DATA.bag.some(b=>b.kind==='junk')?'':' off'}">Sell Junk</span>`;
    const inp=foot.querySelector('input');inp.value=query;inp.oninput=()=>{query=inp.value.toLowerCase();render();const n=document.querySelector('.swell input');n.focus();n.setSelectionRange(n.value.length,n.value.length)};foot.querySelector('#bsort').onclick=()=>{sorted=!sorted;render()}}
  inner.append(left,right,foot);win.appendChild(inner);st.appendChild(win);
  document.getElementById('states').style.display=R?'flex':'none';

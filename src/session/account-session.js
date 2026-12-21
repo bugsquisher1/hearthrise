@@ -66,6 +66,7 @@ import { stripView, glanceStorage } from './glance.js';
 import { backOnline, back } from './page-away.js';
 import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf, accountLimitOf, huntOpenIn } from './roster-read.js';
 import { newIdem } from './catch-up.js';
+export { accountLimitOf };   // the server's play-at-once limit from a read (roster-read.js), on this module's surface as before
 import { bootOf } from './boot-read.js';
 import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';

@@ -87,6 +87,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/state.js',
   /* a Rare's Give asks once (1267-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
   'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/state.js',
+  /* a free piece's Sell and Break ask first (1072-piece-verbs.sql), on the Inventory's scratch (st.sc.sellPiece / breakPiece; moved out of actions.js) */
+  'src/shell/windows/inventory/piece-acts.js': 'src/shell/windows/inventory/state.js',
 });
 const ASKS = /\b(?:paysFirst|asksFirst)\(|\basking = [^;]*Words\(|class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
 export function sweep(read, files) {

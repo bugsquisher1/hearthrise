@@ -3300,7 +3300,7 @@ const PURE_MUTANTS = [
   ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', '  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ?', '  const r = false ?'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
-  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);\n', ''],
+  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);\n', ''],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],

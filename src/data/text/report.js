@@ -84,8 +84,8 @@ export const REPORT_TEXT = Object.freeze({
   /* THE RULES BLOCK */
   rules_head: 'Ability Usage',
   fired: { one: '{what} used once', other: '{what} used {n} times' },
-  fired_dealt: { one: '{what} used once, for {pct}% of your damage', other: '{what} used {n} times, for {pct}% of your damage' },
-  fired_healed: { one: '{what} used once, for {pct}% of your healing', other: '{what} used {n} times, for {pct}% of your healing' },
+  fired_dealt: { one: '{what} used once, for {pct}% of damage dealt', other: '{what} used {n} times, for {pct}% of damage dealt' },
+  fired_healed: { one: '{what} used once, for {pct}% of healing done', other: '{what} used {n} times, for {pct}% of healing done' },
   never: '{what} never used ({why})',
   why_never_true: 'condition never met',
   why_mana: 'not enough mana',

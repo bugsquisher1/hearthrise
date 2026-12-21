@@ -45,9 +45,9 @@ async function pure(base) {
     const r = { rules: [['e1', 'power_strike', 0, 40, '', 'd', 400], ['d_food', 'salted_trout', 1, 499, '', 'h', 30], ['d_drink', 'thin_turnip_juice', 2, 0, 'never_true', '', -1]] };
     const sup = [['salted_shrimp', 'store', 483], ['salted_trout', 'store', 16]];
     const said = W.rulesLines(r, null, sup).map((l) => l.text);
-    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times, for 40% of your damage', 'Salted Trout used 16 times, for 3% of your healing', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
-    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a card with no supplies to read');
-    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a slot that ate its own food alone');
+    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times, for 40% of damage dealt', 'Salted Trout used 16 times, for 3% of healing done', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
+    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of healing done', 'a card with no supplies to read');
+    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of healing done', 'a slot that ate its own food alone');
   }
 
   { // QW-SUP

@@ -25,6 +25,7 @@ import { spanWords } from '../after-hunt.js';
 import { resultsOf, READY_MS } from '../away-party.js';
 import { lootForWords } from '../loot-for.js';
 import { carryPlanFor } from '../carry-on.js';
+import { withNeed } from '../gear-gate.js';
 import { ironOn } from './hunt-summary-iron.js';
 import { awayNowOf } from '../away-recap.js';
 import { goldWords } from '../away-party.js';
@@ -114,7 +115,9 @@ export function patchIronAway(root, ctx, { list, best }) {
     const item = best.piece || best.id, key = best.piece ? best.piece.id : best.id, sock = find.querySelector('.ir-sock');
     if (sock.getAttribute('data-ico') !== key) { attr(sock, 'data-ico', key); sock.innerHTML = itemIconHtml(ctx.glyphs, item); sock.className = 'm-socket ir-sock ' + (RING[standingOf(item)] || 'r-uncommon'); }
     text(find.querySelector('.ir-kick'), [t('hunting.top_loot'), best.piece ? standingWord(best.piece) : ''].filter(Boolean).join('  ·  '));
-    text(find.querySelector('.ir-find-name'), best.piece ? pieceName(best.piece) : itemName(best.id));
+    /* a loot find says what it asks of the hero who found it while short (QA pass 13 QX-NEED), as the card's own find does */
+    const finder = best.a ? (ctx.peers().find((p) => p.slot === best.a.slot) || null) : null;
+    text(find.querySelector('.ir-find-name'), best.piece ? pieceName(best.piece) : finder ? withNeed(finder, best.id, itemName(best.id)) : itemName(best.id));
     text(find.querySelector('.ir-find-what'), best.piece ? traitRules(best.piece).map((x) => x.text).filter(Boolean)[0] || '' : best.use ? lootForWords(best.use) : '');
     text(find.querySelector('.ir-find-who'), best.a && best.a.facts && best.a.facts.name && !best.use ? best.a.facts.name : '');
   }

@@ -20,6 +20,7 @@ import { pieceName, traitRules, standingWord } from '../piece-words.js';
 import { standingOf } from '../item-standing.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { spanWords } from '../after-hunt.js';
+import { withNeed } from '../gear-gate.js';
 
 export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
 
@@ -83,7 +84,8 @@ export function patchIronReport(root, ctx, { cur, name, crew, rares, loot }) {
     const sock = find.querySelector('.ir-sock'), key = typeof best.item === 'string' ? best.item : best.item.id;
     if (sock.getAttribute('data-ico') !== key) { attr(sock, 'data-ico', key); sock.innerHTML = itemIconHtml(ctx.glyphs, best.item); sock.className = 'm-socket ir-sock ' + ringOf(best.item); }
     text(find.querySelector('.ir-kick'), [t('hunting.top_loot'), best.kick].filter(Boolean).join('  ·  '));
-    text(find.querySelector('.ir-find-name'), best.name);
+    /* a loot find says what it asks of the hero on screen while short (QA pass 13 QX-NEED), as the card's own loot rows do */
+    text(find.querySelector('.ir-find-name'), typeof best.item === 'string' ? withNeed(ctx.character, best.item, best.name) : best.name);
     text(find.querySelector('.ir-find-what'), best.what);
     text(find.querySelector('.ir-find-who'), best.who);
   }

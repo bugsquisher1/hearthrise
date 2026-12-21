@@ -1674,6 +1674,12 @@ jobs:
         run: |
           node tests/cut-sweep.mjs
           node tools/mutant-gate.mjs node tests/cut-sweep.mjs --mutate
+      # tests/item-give.mjs
+      - name: Item give — a stack moves between two of one account's heroes in one call
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/item-give.mjs
+          node tools/mutant-gate.mjs node tests/item-give.mjs --selftest
       # tests/level-curve.mjs
       - name: Level hours, shard 1 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}

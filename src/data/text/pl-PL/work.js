@@ -131,7 +131,7 @@ export const WORK = {
   why_cost_free: 'Tylko czas pracy',
   why_shop: 'Cena w sklepie za 100',
   why_bid: 'Cena sprzedaży za 100',
-  why_feeds: 'Używane w',
+  why_feeds: 'Zastosowanie',
   why_hunt: 'Czas polowania na 100 szt.',
   day_resets: ' Reset: {at}',
   block_members: 'Przy pracy: {list}. Najpierw przerwij ich prace.',

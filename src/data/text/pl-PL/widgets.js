@@ -96,7 +96,7 @@ export const WIDGETS = {
   dps_and_hps: 'DPS i HPS',
   not_in_a_party: 'Bez drużyny.',
   party_supplies: 'Zapasy',
-  party_supplies_paid: 'Płatne za bohatera',
+  party_supplies_paid: 'Opłata od każdego bohatera',
   distance_in_tiles: 'Dystans (pola)',
   follow: 'Podążaj: {name}',
   put_on_pieces: 'Założono {n} [przedmiot|przedmioty|przedmiotów].',

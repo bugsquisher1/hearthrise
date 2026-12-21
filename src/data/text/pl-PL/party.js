@@ -60,5 +60,5 @@ export const PARTY = {
   invited_wait: 'Zaproszeni: {names} · Oczekiwanie na odpowiedź',
   invited_more: 'Zaproszeni: {names} · Polowanie: nie wybrano',
   targeted_why: 'Potwór atakuje tego bohatera. Będzie go bił, dopóki bohater nie padnie, ktoś nie trafi potwora albo tank nie użyje Wyzwania. Strzelające potwory celują w bohatera, który stoi najdalej.',
-  invite_full: 'Drużyna pełna. Gdy dołączy znajomy, odchodzą najnowsi własni bohaterowie.',
+  invite_full: 'Drużyna pełna. Gdy dołączy znajomy, ostatnio dodani bohaterowie z tego konta zwalniają miejsce.',
 };

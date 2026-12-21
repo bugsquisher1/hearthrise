@@ -82,7 +82,7 @@ export const SATCHEL = {
   or_more: 'lub więcej',
   loot_got: 'Zdobyto {vcount}',
   loot_held: 'W torbie {inBag}',
-  dispatch_loot_stores_and_sells_by_plan: 'Rozdziel łupy odkłada i sprzedaje według planu, w mieście',
+  dispatch_loot_stores_and_sells_by_plan: 'W mieście „Rozdziel łupy” odkłada i sprzedaje każdy przedmiot według planu łupów',
   inventory: 'Ekwipunek',
   advanced_view: 'Widok zaawansowany',
   bag_spaces_used: 'Zajęte miejsca w torbie',

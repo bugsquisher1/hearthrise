@@ -127,7 +127,7 @@ export const PREP_TEXT = Object.freeze({
   swapping: 'Swapping bar…',
   bar_swapped: 'I swapped your action bar. Your gear stays the same.',
   put_on: 'Setup equipped',
-  replaced: 'Replaced {name} with the worn gear and bar',
+  replaced: 'Saved equipped gear and Action Bar to {name}',
   deleting: 'Deleting…',
   deleted: 'Deleted {name}',
   renaming: 'Renaming…',
@@ -169,8 +169,8 @@ export const PREP_TEXT = Object.freeze({
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.
      `_free` while the next one costs nothing, `_cost` once it has a price, the bare row if the server hasn't said which. */
-  blessings_none: 'Blessings: none (Shop, Services)',
-  blessings_none_cost: 'Blessings: none. Next: {price} (Shop, Services)',
+  blessings_none: 'Blessings: None (Shop › Services)',
+  blessings_none_cost: 'Blessings: None. Next: {price} (Shop › Services)',
   blessings_some: 'Blessings: {on} / {of} (−{pct}% XP loss on death)',
   blessings_some_cost: 'Blessings: {on} / {of} (−{pct}% XP loss on death). Next: {price}',
   blessings_all: 'Blessings: {of} / {of} (−{pct}% XP loss on death)',

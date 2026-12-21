@@ -26,7 +26,7 @@ export const FARM = {
   tier_head: 'Ziemia',
   purse: 'Złoto: {gold}',
   land_room: 'Grządki: {used} / {count}',
-  land_extra: 'Dodatkowe Grządki: {count} (jeden zbiór)',
+  land_extra: 'Dodatkowe Grządki: {count} (na jeden zbiór)',
   plot_aria_ready: '{crop}, gotowe',
   plot_aria_growing: '{crop}, rośnie',
   plot_aria_empty: 'Pusta grządka {n}: posadź nasiono',

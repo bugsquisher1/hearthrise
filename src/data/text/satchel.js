@@ -81,7 +81,7 @@ export const SATCHEL_TEXT = Object.freeze({
   /* a This Hunt row's two counts, each a label and its number (inventory/grid.js) */
   loot_got: 'Looted {vcount}',
   loot_held: 'In Bag {inBag}',
-  dispatch_loot_stores_and_sells_by_plan: 'Dispatch Loot stores and sells by plan, in town',
+  dispatch_loot_stores_and_sells_by_plan: 'In town, Dispatch Loot stores and sells each item by its loot plan',
   loading_loot_plans: 'Loading loot plans…',
   inventory: 'Inventory',
   advanced_view: 'Advanced view',

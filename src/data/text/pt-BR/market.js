@@ -58,7 +58,7 @@ export const MARKET = {
   premium_rewards: 'recompensas Premium',
   these_cant_be_sold_to_other_players: 'Estes itens não podem ser vendidos a outros jogadores{whynot}',
   not_tradeable: 'não negociável',
-  stacks_here_cant_be_sold_to_other: { one: 'Não Negociável: {kept} Pilha', other: 'Não Negociável: {kept} Pilhas' },
+  stacks_here_cant_be_sold_to_other: { one: 'Não Negociável: {kept} Pilha', other: 'Não Negociáveis: {kept} Pilhas' },
   requires_level_or_a_bench_skill_at: 'Requer Nível {minLevel} ou uma habilidade de bancada em {minSkill}',
   not_enough_left: 'Quantidade insuficiente',
   below_the_shop_price: 'Abaixo do preço da loja',

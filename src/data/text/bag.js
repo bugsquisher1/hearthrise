@@ -107,7 +107,7 @@ export const BAG_TEXT = Object.freeze({
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },
   /* beside "No loot plans set" (shop.dispatch_none_set): what a plan is and where one is set, and the press that opens the Inventory */
-  store_plan_what: 'Give an item a loot plan in your Inventory, and Dispatch Loot will sell it or store it for you.',
+  store_plan_what: 'Dispatch Loot sells or stores each item by its loot plan, set in Inventory.',
   store_plan_open: 'Open Inventory',
   store_dispatch_tip: 'Deposits and sells each stack as planned',
   /* DEPOSIT ALL MATERIALS (audit 2026-11-18 A8): one press for every Material stack that fits; {n} the stacks it names now */

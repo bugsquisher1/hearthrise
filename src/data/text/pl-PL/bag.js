@@ -171,6 +171,6 @@ export const BAG = {
   store_press_all: 'Przenosi wszystko',
   store_help_touch_all: 'Dotknij stosu, aby przenieść całość. Przytrzymaj, aby wybrać ile.',
   store_help_mouse_all: 'Kliknij stos, aby przenieść całość. Prawy przycisk wybiera ile.',
-  store_plan_what: 'Ustaw przedmiotowi plan łupów w Ekwipunku, a „Rozdziel łupy” sprzeda go lub odłoży za ciebie.',
+  store_plan_what: '„Rozdziel łupy” sprzedaje lub odkłada każdy przedmiot według planu łupów ustawionego w Ekwipunku.',
   store_plan_open: 'Otwórz Ekwipunek',
 };

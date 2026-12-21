@@ -24,7 +24,7 @@ export const SETTINGS = {
   'XP, gold and loot of the current hunt': 'XP, złoto i łupy bieżącego polowania',
   'Kills counted for Tamsin\'s tasks': 'Zabicia zaliczone do zadań Tamsin',
   'A boss\'s HP during the fight': 'HP bossa podczas walki',
-  'What the hero uses in a hunt, and when': 'Czego bohater używa na polowaniu i kiedy',
+  'Hunt supplies, spells and use conditions': 'Zapasy, zaklęcia i warunki użycia na polowaniu',
   'HUD Layout': 'Układ interfejsu',
   'Damage dealt over monsters': 'Zadane obrażenia nad potworami',
   'Show damage dealt over monsters during a hunt.': 'Pokazuj zadane obrażenia nad potworami podczas polowania.',

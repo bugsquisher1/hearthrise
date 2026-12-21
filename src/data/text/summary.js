@@ -50,7 +50,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_side: 'Sidegrade for {name}',
   for_side_trade: 'Sidegrade for {name}: {trade}',
   for_later: '{name} grows into it',
-  for_weight: 'Other Armor Weight',
+  for_weight: 'Wrong Armor Weight',
   for_spare: 'Spare',
   /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
   for_held: '{use}, held by {holder}',
@@ -125,7 +125,7 @@ export const SUMMARY_TEXT = Object.freeze({
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
      the second press. {level} the Level the recruits arrive at (the row's title has their count) */
-  party_line: 'Recruit Level {level}',
+  party_line: 'Recruits Start at Level {level}',
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit Party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */

@@ -114,7 +114,7 @@ async function main() {
     step('no one-press chip reads market history (review change 5)', !chips.some((c) => /Lowest|Last sold/.test(c)), chips.join('|'));
     if (floor > 1) {
       await seller.page.fill(WIN + ' [data-hs-act="ms-ask"]', '1');
-      step('under the shop\'s bid the press is off and says why', await waitWin(seller, /Minimum price: [\d,]+ each/), await winText(seller));
+      step('under the shop\'s bid the press is off and says why', await waitWin(seller, /Minimum Price: [\d,]+( gp)? each/), await winText(seller));
       step('the press is off', await seller.page.$eval(WIN + ' [data-hs-act="ms-list"]', (b) => b.disabled), 'on');
     }
     /* Three lots of one each: one to sell (through a lost answer), one to cancel, one to expire. */

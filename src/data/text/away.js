@@ -171,7 +171,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'In Party, set "Out of Stamina or Supplies" to "Continue Hunting".',
+  next_party: 'Set "Out of Stamina or Supplies" to "Continue Hunting" in the Party window.',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',
@@ -262,10 +262,10 @@ export const AWAY_TEXT = Object.freeze({
   again_on: '{press} ({stance})',
 
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
-  line_wear: 'Wear Upgrades',
+  line_wear: 'Equip Upgrades',
   line_wear_tip: 'Equips better gear from the bag before each hunt.',
   /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
-  line_keep: 'Keep Going',
+  line_keep: 'Continue Hunting',
   line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground.',
   line_on: 'On',
   line_off: 'Off',

@@ -278,7 +278,7 @@ const MUTANTS = [
   ['the reader invents a home', 'src/session/home-sections.js', "  const h = read(cs, 'home');\n", "  const h = read(cs, 'home') || { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Home', tier: 1, need: 0, gold: 1, items: {} }], rooms: [] };\n"],
   ['the room rung goes to the wrong verb', 'src/session/home-intents.js', "cs.edgeIntent('unlock_buy', { offer, shown: shownGold })", "cs.edgeIntent('shop_buy', { offer, qty: 1, shown: shownGold })"],
   ['the Storage is not counted (the bag alone pays)', 'src/shell/windows/house.js', 'const inStorage = stored ? stored.get(it.id) || 0 : null;', 'const inStorage = null;'],
-  ['the head still says the hero pays from their own gold and bag', 'src/data/text/house.js', "  head_note: 'All your heroes share this house.", "  head_note: 'This house is for one hero."],
+  ['the head still says the hero pays from their own gold and bag', 'src/data/text/house.js', "  head_note: 'Shared by All Heroes',", "  head_note: 'One Hero Only',"],
   ['the confirmation breaks on its own words', 'src/shell/windows/house.js', '    const who = nameOf(cs);\n', ''],
   ['a chest past the next one is listed', 'src/shell/windows/house.js', 'chests.chests.filter((c) => c.built || (chests.next && chests.next.chest === c.chest))', 'chests.chests'],
   ['the refusal drops the server\'s counts', 'src/session/refusal.js', '    counts: countsOf(named),\n', '    counts: null,\n'],

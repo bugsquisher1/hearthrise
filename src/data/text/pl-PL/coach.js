@@ -219,7 +219,7 @@ export const COACH = {
   add_skill_in: 'Wybierz {skill}, ustaw warunek „HP poniżej {pct}%” i kliknij Zapisz.',
   recruit_town_title: 'Zrekrutuj drużynę',
   recruit_town: { one: 'Otwórz okno Bohaterowie i zrekrutuj 1 bohatera. Rekruci dołączają na poziomie tego bohatera.', other: 'Otwórz okno Bohaterowie i zrekrutuj {count} [bohatera|bohaterów|bohaterów]. Skład drużyny: jeden tank, jeden uzdrowiciel, reszta to DPS.' },
-  recruit_town_in: 'Role w drużynie: jeden Tank, jeden Uzdrowiciel, reszta DPS. Wybierz broń dla każdego rekruta.',
+  recruit_town_in: 'Skład drużyny: jeden tank, jeden uzdrowiciel, reszta to DPS. Wybierz broń dla każdego rekruta.',
   next_recruit_town: 'Zrekrutuj bohaterów',
   go_below: 'Otwórz Polowania, wybierz Kanały i kliknij Wejdź z drużyną. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
   go_below_in: 'Kliknij Wejdź z drużyną. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',

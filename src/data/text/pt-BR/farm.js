@@ -26,7 +26,7 @@ export const FARM = {
   tier_head: 'Terra',
   purse: 'Ouro: {gold}',
   land_room: { one: 'Canteiros: {used} / {count}', other: 'Canteiros: {used} / {count}' },
-  land_extra: { one: 'Canteiros Extras: {count} (uma colheita)', other: 'Canteiros Extras: {count} (uma colheita)' },
+  land_extra: { one: 'Canteiro Extra: {count} (válido por uma colheita)', other: 'Canteiros Extras: {count} (válidos por uma colheita)' },
   plot_aria_ready: '{crop}, no ponto',
   plot_aria_growing: '{crop}, crescendo',
   plot_aria_empty: 'Canteiro {n} vazio: plante uma semente',

@@ -63,7 +63,7 @@ export const WORK = {
   job_amount: 'Ilość',
   job_amount_batches: 'Liczba partii',
   job_unit_batches: 'Partie',
-  job_unit_times: 'Razy',
+  job_unit_times: 'Powtórzenia',
   job_batch: 'Partia to {per} {item}',
   job_quote: 'Daje {count} {item:acc}. Trwa {hours} i kosztuje {fee}.',
   job_quote_free: 'Daje {count} {item:acc}. Trwa {hours}.',

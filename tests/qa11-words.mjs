@@ -67,7 +67,7 @@ async function pure(base) {
     const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
     const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
     if (said[0] !== 'Can die (no fall back)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 \/ 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
-    if (!/^Blessings: none\. Next: 900 gp \(Shop, Services\)$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
+    if (!/^Blessings: None\. Next: 900 gp \(Shop › Services\)$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
     /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
     if (safe.join(' / ') !== 'You fall back under 45% health (31% for the tank), so nobody dies / You fall back under 25% health (17% for the tank), so nobody dies') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));

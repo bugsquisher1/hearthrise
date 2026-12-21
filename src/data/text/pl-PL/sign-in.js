@@ -18,7 +18,7 @@ export const SIGN_IN = { src: {
   'Join the Discord': 'Dołącz do Discorda',
   'Signed up': 'Zapisano',
   'Hearthrise is invite only, and this account isn\'t on the list yet.': 'Hearthrise jest tylko na zaproszenie, a tego konta nie ma jeszcze na liście.',
-  'Send this account ID to the inviter': 'Wyślij to ID konta osobie zapraszającej',
+  'Send this Account ID to the player who sent the invite': 'Wyślij to ID konta graczowi, który wysłał zaproszenie',
   'Privacy Policy': 'Polityka prywatności',
   'legal/PRIVACY_POLICY.md': 'legal/pl-PL/PRIVACY_POLICY.md',
   'Terms of Service': 'Regulamin',

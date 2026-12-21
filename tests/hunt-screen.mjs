@@ -459,7 +459,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.hover(P + ' .is-gold .hb-label');
         const note = await page.evaluate((p) => { const n = document.querySelector('.hb-tip.is-on p'), under = document.querySelector(p + ' .is-gold + .hb-pl-note');
           return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize), under: !!under } : { under: !!under }; }, P);
-        if (note.t !== 'Store supplies stop at this much gold, and the hunt ends when supplies run out. Maximum ' + GOLD_FLOOR.max.toLocaleString('en-US') + ' gp.' || !(note.px >= 12) || note.under) fails.push('HS-27 the gold to keep says what it does nowhere, or as a standing paragraph: ' + JSON.stringify(note));
+        if (note.t !== 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum ' + GOLD_FLOOR.max.toLocaleString('en-US') + ' gp.' || !(note.px >= 12) || note.under) fails.push('HS-27 the gold to keep says what it does nowhere, or as a standing paragraph: ' + JSON.stringify(note));
         await page.click(P + ' .hb-pl-head [data-hs-act="panel"]');
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');

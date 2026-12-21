@@ -44,13 +44,13 @@ export const HUD_TEXT = Object.freeze({
   where_town: 'the bag and Storage',
   food_title: 'Food in {where}: {n}, mostly {item}.',
   /* in town a food the bar names counts the bag plus this hero's share of Storage (vitals-hub.js foodStockOf, 1197) */
-  food_title_town: 'Food in the bag and Storage share: {n}, mostly {item}.',
-  food_store_title: 'No food in {where}. The bar buys {item} for {price} each.',
-  food_store_town_title: 'No food in {where}. The bar buys {item} for about {price} each, depending on Depth.',
-  food_none_title: 'No food in {where}, and no store food on the bar.',
+  food_title_town: 'Food in the bag and the hero\'s share of Storage: {n}, mostly {item}.',
+  food_store_title: 'No food in {where}. The Action Bar buys {item} for {price} each.',
+  food_store_town_title: 'No food in {where}. The Action Bar buys {item} for about {price} each, depending on Depth.',
+  food_none_title: 'No food in {where}, and no store food on the Action Bar.',
   /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
   food_idle: '{item} is in {where} but not on the Action Bar.',
-  food_buys: 'The bar buys {item} for {price} each.',
+  food_buys: 'The Action Bar buys {item} for {price} each.',
   /* the bar buys store food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2): a press to Work on that job */
   food_cook: 'Cook {n} {item}',
   /* ...and the line it stands on, on the welcome back card */

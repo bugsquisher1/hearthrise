@@ -50,12 +50,12 @@ export const THE_PATH = Object.freeze([
     'Combat is automatic. Open an Action Bar slot to change it.'),
   /* the first hunt on the scale: the HUD's "Depth 1 of 20" (20 section 3.1), its coach card hunt-tutorial.js depth */
   row('depth', level(HUNTS('mill_cellar')), ['hunts'], ON_SCALE('mill_cellar'), 'account',
-    'Depth 1 of 20. Each deeper Depth gives more per kill.', 'depth'),
+    'Depth 1 of 20. Rewards per kill increase with Depth.', 'depth'),
   /* the first Roads point (17 section 13: a point from Level 2), its coach card hunt-tutorial.js talent_point */
   row('talents', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['opensAt'])), ['talents'], FB11_TALENTS, 'account',
-    'Level 2: first Talent point, spent on the talent map.', 'talent_point'),
+    'Level 2: first Talent point, spent in the Talents window.', 'talent_point'),
   row('first_leave', event('first_leave', 4), ['end_card', 'hunt-summary', 'blessings', 'loot_plan'], null, 'account',
-    'Rats task complete. Gear reward waiting at Tamsin.'),
+    'Giant Rat task complete. Collect the gear reward from Tamsin.'),
   /* the recruit press (Tyler RD-Q6 a, 2026-11-22; src/data/recruits.js, 1053-recruits.sql): the company comes in one press at Level 5 */
   row('first_level_5', event('first_level_5', 5), ['characters', 'hero_strip', 'party_plan', 'storage'],
     ref('src/data/recruits.js', 'RECRUITS', undefined, ['live']), 'account',
@@ -69,7 +69,7 @@ export const THE_PATH = Object.freeze([
   row('rest_plan', event('party_hunt_10min', 6), ['skills-trade', 'rest_plan', 'farm', 'house'], FB6_REST, 'account',
     'When Stamina runs out, heroes switch to town work.'),
   row('safe_to_close', event('party_hunt_15min', 6), ['safe_to_close'], null, 'account',
-    'The party hunts offline for about {hours} more hours, then switches to town work. Return in about {back} hours.'),
+    'Offline hunting continues for about {hours} more hours, followed by town work.'),
   row('wickstead', level(HUNTS('wickstead')), ['hunts'], null, 'hero', 'Level 8: Wickstead unlocks.'),
   /* gear drops since the bench cut (09-crafting 4.13): the Graypelt Cloak is a Gray Wolf's Rare row, the Houndskin Cloak a drop too */
   row('graypelt_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'graypelt_cloak', ['reqLv'])), ['hunts'], null, 'hero',
@@ -96,7 +96,7 @@ export const THE_PATH = Object.freeze([
     ['town_crier'], FB12_SOCIAL, 'account', 'The Town Crier is open.'),
   row('weapon_tags', event('weapon_tags', null), ['weapon_tags'], null, 'account', 'Each weapon says if it\'s good alone or best in a party.'),
   row('weighhouse', event('first_stamina_end', 10), ['market'], FB9_MARKET, 'account', 'The Weighhouse is open.'),
-  row('hunt_report', event('first_leave', 4), ['hunt-summary'], FB7_REPORT, 'account', 'Rats task complete. Gear reward waiting at Tamsin.'),
+  row('hunt_report', event('first_leave', 4), ['hunt-summary'], FB7_REPORT, 'account', 'Giant Rat task complete. Collect the gear reward from Tamsin.'),
 ]);
 
 /* SHOW EVERY WINDOW (02-architecture.md 8b.2 item 2): the player's switch, kept for every hero (src/session/player-switch.js). On, the top

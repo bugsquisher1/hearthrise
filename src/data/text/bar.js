@@ -26,7 +26,7 @@ export const BAR_TEXT = Object.freeze({
   tip_more_line: 'Gold to keep and effects',
   tip_target_line: 'Which monster to attack first',
   tip_chase_melee: 'Chase on: the hero walks up to its target.',
-  tip_chase_ranged: 'Chase on: the hero closes to its Distance from the target.',
+  tip_chase_ranged: 'Chase on: the hero moves within the set Distance of the target.',
   tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',
   tip_chase_hold: 'Chase off: the hero holds position in a fight.',
   tip_distance_ranged: 'Tiles the hero keeps from its target.',
@@ -40,8 +40,8 @@ export const BAR_TEXT = Object.freeze({
   /* the row under it: the ground the pick is kept for */
   first_target_ground: 'Ground',
   /* THE FOLD-OUT'S TOOLTIPS (fight-tips.js): what each setting does, said on a hover, never a standing paragraph (iron play-test P1-4) */
-  tip_first_line: 'Attacked before the Target order. Saved for each ground.',
-  tip_gold_line: 'Store supplies stop at this much gold, and the hunt ends when supplies run out. Maximum {gold} gp.',
+  tip_first_line: 'This creature is attacked first, ahead of the Target order. Saved for each ground.',
+  tip_gold_line: 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum {gold} gp.',
   tip_stamina_line: 'A hunt ends with this much stamina left. In a party, the party leader sets it.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
   first_target_unknown: 'Still connecting…',

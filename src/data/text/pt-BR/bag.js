@@ -36,7 +36,7 @@ export const BAG = {
   selected: '{count} selecionados',
   selected_worth: '{count} selecionados, valem {worth}',
   selected_worth_unpriced: '{count} selecionados, valem {worth}, {unpriced} sem preço',
-  select_outgrown: 'Selecionar equipamento superado ({count})',
+  select_outgrown: 'Selecionar Equipamento Superado ({count})',
   select_outgrown_tip: 'Equipamento de categoria igual ou menor que a do item equipado no mesmo espaço',
   confirm_rares: 'Raros: {count}',
   confirm_super_rares: 'Super Raros: {count}',
@@ -172,5 +172,5 @@ export const BAG = {
   store_press_all: 'Mover tudo',
   store_help_touch_all: 'Toque em uma pilha para mover tudo. Segure para escolher quantos.',
   store_help_mouse_all: 'Clique em uma pilha para mover tudo. Botão direito escolhe quantos.',
-  store_plan_what: 'Dê a um item um plano de espólio no Inventário, e Despachar espólios vai vendê-lo ou guardá-lo para você.',
+  store_plan_what: '“Despachar espólios” vende ou guarda cada item conforme o plano de espólio definido no Inventário.',
 };

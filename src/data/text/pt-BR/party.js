@@ -4,7 +4,7 @@ export const PARTY = {
   room_hunt: 'Escolher uma caçada',
   leader_mark: 'Líder do grupo',
   a_member: 'Um membro do grupo',
-  depth_label: 'Bônus de grupo',
+  depth_label: 'Bônus de Grupo',
   depth_pay: 'Profundidade maior em {place}',
   depth_tip: 'Um grupo segura uma Profundidade maior que um herói sozinho, e cada herói ganha mais XP e ouro.',
   recruit_at: { one: '{count} recruta entra no Nível {n}', other: '{count} recrutas entram no Nível {n}' },
@@ -60,5 +60,5 @@ export const PARTY = {
   invited_wait: 'Convidados: {names} · Aguardando Resposta',
   invited_more: 'Convidados: {names} · Caçada: Não Escolhida',
   targeted_why: 'Um monstro está atacando este herói. Ele fica no herói até cair, até alguém bater nele ou até o tanque usar Desafio. Atiradores miram no herói mais distante.',
-  invite_full: 'Grupo cheio. Os heróis próprios mais novos saem quando um amigo entra.',
+  invite_full: 'Grupo cheio. Quando um amigo entra, os heróis desta conta adicionados por último saem.',
 };

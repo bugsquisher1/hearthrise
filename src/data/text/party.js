@@ -48,7 +48,7 @@ export const PARTY_TEXT = Object.freeze({
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
   invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
   /* the Party window of a full party whose own heroes can make room, before an invite goes out */
-  invite_full: 'Party full. The newest own heroes leave when a friend joins.',
+  invite_full: 'Party full. When a friend joins, the most recently added heroes of this account step out.',
   invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */

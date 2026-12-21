@@ -705,7 +705,7 @@ const MUTANTS = [
   ['WD-MARKET the window is wrapped', 'src/shell/window-door.js', 'if (waits) el.innerHTML = win()(ctx);', "if (waits) el.innerHTML = '<div>' + win()(ctx) + '</div>';"],
   ['WD-MARKET a lost child is never asked for again', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],
   ['WD-MARKET a failed fetch still reads Loading', 'src/shell/body-loader.js', "t(failed ? 'controls.load_failed' : loading)", 't(loading)'],
-  ['WD-SHUT a tab asked for outlives its window', 'src/shell/window-manager.js', '    if (!opening) tabWanted.delete(id);', '    void opening;'],
+  ['WD-SHUT a tab asked for outlives its window', 'src/shell/window-manager.js', '    if (!opening) { tabWanted.delete(id); tabShown.delete(id); }', '    if (!opening) { tabShown.delete(id); }'],
   ['WD-SHUT the stack asked for outlives its tab', 'src/shell/windows/market/state.js', "if (stack && want === 'sell')", 'if (stack)'],
   ['WD-ASK the Market holds its asks under another window\'s name', 'src/shell/windows/market/state.js', "holdAsks('market', {", "holdAsks('weighhouse', {"],
   ['WD-TOWER the door draws no window once its code came', 'src/shell/window-door.js', '    win().patch(el, ctx);\n', ''],

@@ -264,7 +264,7 @@ export const TALENTS = {
   guide_route_1: 'Estas são as habilidades da sua arma. Abra uma para ver as 2 escolhas dela.',
   guide_route_2: 'Em cada escolha, fique com 1 de 3 jeitos de mudar a habilidade. O Nível ao lado mostra quando você a recebe.',
   guide_route_3: 'Pressione Salvar rota quando estiver tudo certo. Você ganha 1 ponto por Nível, e ele vai para a próxima escolha, mesmo enquanto você está fora.',
-  guide_auto_1: 'Estas são as habilidades da sua arma. As escolhas recomendadas já estão feitas, e cada uma mostra o Nível em que você a recebe.',
+  guide_auto_1: 'Você pode seguir a rota recomendada, e seus pontos são colocados para você enquanto caça. Ou pode escolher os seus. Dá para refazer tudo na cidade quando quiser, de graça até o Nível {level}.',
   guide_auto_2: 'Você ganha 1 ponto por Nível. Ele é gasto para você, mesmo enquanto você está fora. Esta linha mostra o que vem a seguir.',
   guide_auto_3: 'Quer escolher por conta própria? Pressione Planejar uma rota quando quiser, até durante uma caçada.',
   plan_own: 'Sua rota',

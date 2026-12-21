@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4b17cc209b80e94a",
+ "authored": "ea898d2519298ff7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 880,
-  "typed": 36747,
+  "typed": 36748,
   "files": 359,
   "lever": 328,
   "notLever": 552,
@@ -16915,26 +16915,32 @@
    "sites": [
     {
      "file": "src/data/talent-reset.js",
-     "line": 25,
+     "line": 28,
      "text": "hoursPm: 500,",
      "binding": "TALENT_RESET"
     },
     {
      "file": "src/data/talent-reset.js",
-     "line": 27,
+     "line": 30,
      "text": "growthNum: 2,",
      "binding": "TALENT_RESET"
     },
     {
      "file": "src/data/talent-reset.js",
-     "line": 31,
+     "line": 34,
      "text": "perDay: 16,",
+     "binding": "TALENT_RESET"
+    },
+    {
+     "file": "src/data/talent-reset.js",
+     "line": 36,
+     "text": "freeUntilLevel: 40,",
      "binding": "TALENT_RESET"
     }
    ],
-   "definition": "a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a new hero's first and Premium's first of the day are free and not counted; perDay is a blast radius",
-   "range": "04 section 11: resetHours 0.5 (band 0.25 to 1), resetGrowth 2 (band 1.5 to 3). SQL twin hr_talent_reset_price (1063, generated); the verb hr_talent_reset is DARK until Talents exist",
-   "touches": "a gold sink that grows with Level, once Talents exist",
+   "definition": "every reset under Level freeUntilLevel is free, any number of times, and none is counted; from it a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a hero's first ever and Premium's first of the day are free and not counted; perDay is a blast radius",
+   "range": "04 section 11: resetHours 0.5 (band 0.25 to 1), resetGrowth 2 (band 1.5 to 3). freeUntilLevel 40 is Tyler's rule (2026-12-21: \"Free until level 40\"). SQL twin hr_talent_reset_price (1464, generated), the quote hr_talent_reset_quote (1465)",
+   "touches": "a gold sink that grows with Level, from Level 40",
    "outcomes": [],
    "formulas": [],
    "reach": {
@@ -16947,7 +16953,7 @@
     "asserts": [
      {
       "file": "tests/level-costs.mjs",
-      "what": "first free, then the wage price x2, Premium's daily free, the verb dark",
+      "what": "free under Level 40 again and again, then first free, the wage price x2, Premium's daily free",
       "reads": [
        "TALENT_RESET",
        "resetPrice"
@@ -16955,9 +16961,10 @@
      }
     ],
     "mentions": [
-     "tests/level-costs.mjs"
+     "tests/level-costs.mjs",
+     "tests/roads-window.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 2,
     "verdict": "asserted"
    },
    "perturb": {
@@ -21848,10 +21855,11 @@
   "src/data/talent-reset.js#TALENT_RESET": {
    "pin": "count",
    "keys": [
+    "freeUntilLevel",
     "hoursPm",
     "perDay"
    ],
-   "typed": 2,
+   "typed": 3,
    "bindings": 1
   },
   "src/data/gold-sinks.js#SINK_RULES": {

@@ -531,11 +531,23 @@ async function checks(overrides, opts = {}) {
       /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
-      const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
-      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map(() => ''),
-        /* each option's effects as label/value rows at the hero's Level (CLAUDE.md §11), its words only where it names no number */
-        ...NODE_INDEX['power_strike.x1'].options.map((o) => { const tip = tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip; return /\d/.test(tip) ? tip.split(' · ').join('\n') : TALENTS_TEXT['say_' + TALENT_SAYS[o.id]]; })]];
-      if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push((JSON.stringify(said[2].slice(0, 4)) === JSON.stringify(wantSaid[2].slice(0, 4)) && said[2][4] !== wantSaid[2][4] ? 'RW-32' : 'RW-30') + ' the cards say ' + JSON.stringify(said));
+      /* each option's effects as label/value rows at the hero's Level (CLAUDE.md §11), its words only where it names no number: a numbers
+         line wrong is RW-30, a words line wrong RW-32. challenge.x1 holds both kinds (power_strike.x1 names numbers only since 12-21). */
+      const optSaid = (id) => NODE_INDEX[id].options.map((o) => { const tip = tipAt(NODE_INDEX[id], o, LEVEL).tip, nums = /\d/.test(tip);
+        return { small: nums ? '' : tip, says: nums ? tip.split(' · ').join('\n') : TALENT_SAYS[o.id] ? TALENTS_TEXT['say_' + TALENT_SAYS[o.id]] : '', rule: nums ? 'RW-30' : 'RW-32' }; });
+      const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1'), await cardOf('challenge.x1')];
+      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle]];
+      if (JSON.stringify(said.slice(0, 2)) !== JSON.stringify(wantSaid)) fails.push('RW-30 the rank stones say ' + JSON.stringify(said.slice(0, 2)));
+      for (const [k, id] of [[2, 'power_strike.x1'], [3, 'challenge.x1']]) {
+        const rows = optSaid(id), n = rows.length, got = said[k];
+        if (got.length !== 1 + 2 * n) fails.push('RW-30 the ' + id + ' card reads ' + JSON.stringify(got));
+        rows.forEach((w, i) => {
+          if (got[1 + i] !== w.small) fails.push('RW-30 ' + id + ' option ' + (i + 1) + '\'s rule line reads ' + JSON.stringify(got[1 + i]) + ', want ' + JSON.stringify(w.small));
+          if (got[1 + n + i] !== w.says) fails.push(w.rule + ' ' + id + ' option ' + (i + 1) + ' says ' + JSON.stringify(got[1 + n + i]) + ', want ' + JSON.stringify(w.says));
+        });
+      }
+      if (!optSaid('challenge.x1').some((w) => w.rule === 'RW-32') || !optSaid('power_strike.x1').some((w) => w.rule === 'RW-30')) fails.push('RW-30 CONTROL: the two cards no longer hold a words option and a numbers option');
+      if (said[2][0] !== 'Choose 1 of 3 ways to change Power Strike.' || /30%/.test(said[2][4] || '')) fails.push('RW-30 the power_strike.x1 card reads ' + JSON.stringify(said[2]));
       await page.click(W + ' [data-hs-act="rd-clear"]');
       await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
@@ -968,7 +980,7 @@ async function checks(overrides, opts = {}) {
 const MUTANTS = [
   { name: 'the Reset question says nothing of the points it leaves', file: 'src/shell/windows/talents/index.js', from: "text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');", to: "", want: /RW-31/ },
   /* RW-30 (club playthrough 2026-12-18): a tip at the hero's Level, a rank stone's own line */
-  { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: "tipWords(n, o, level)", to: 'o.tip', want: /RW-30/ },
+  { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: 'const rows = effectRows(n, o, level);', to: 'const rows = effectRows(n, o, 200);', want: /RW-30/ },
   { name: 'a tip is read at full size', file: 'src/shell/talent-tips.js', from: 'now = grownAt(n, pick, level)', to: 'now = grownAt(n, pick, FULL)', want: /RW-30/ },
   /* lane/talent-map-clear (Tyler 2026-12-19) */
   { name: 'a choice says its numbers only', file: 'src/shell/windows/talents/card.js', from: "TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''", to: "''", want: /RW-32/ },

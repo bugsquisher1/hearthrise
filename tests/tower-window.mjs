@@ -100,6 +100,8 @@ import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
 import { bootAnswer } from './_boot-answer.mjs';
+/* the words a door head or tip label should read, from the text table (§11 labels move; the rule is the row, not its wording) */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
 /* the reveal's frame lays the chest's frame centred on its foot (tools/world-art/tower-art.mjs): CSS px from the reveal's left to the chest's */
 const REVEAL_IN = (TOWER_ART.CHEST_AT.x - TOWER_ART.REVEAL_AT.x) * SCALE;
 
@@ -565,7 +567,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
           })() };
       });
       const v = await afterOf();
-      if (!v || !v.shown || v.head !== 'When the hunt ends' || v.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
+      if (!v || !v.shown || v.head !== t('away.when_ends') || v.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
         || v.value !== 'train:melee' || v.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
         fails.push('TW-11 the Climb\'s door reads ' + JSON.stringify(v));
       /* ONE RULE OVER THE DOOR (v0.2.141 gate: the last shown stat row's divider stood 4 px over the foot's own rule): the last row the Climb's
@@ -1118,9 +1120,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.waitForTimeout(200);
         if ((await strip()) !== 'Use') fails.push('TW-9 the bundle\'s strip offers ' + JSON.stringify(await strip()));
         await page.hover(POCKET);
-        await wait(page, () => /Used for/.test(document.querySelector('.hw-tip.is-on')?.textContent || ''), null, 3000);
-        const used = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-tip.is-on .hw-tip-line')).map((p) => p.textContent).find((x) => x.startsWith('Used for')) || '');
-        if (used !== 'Used forUnlocks the Key Warden outfit for this hero') fails.push('TW-9 the bundle\'s tip reads ' + JSON.stringify(used));
+        const USED = t('panes.used_for');
+        await wait(page, (u) => (document.querySelector('.hw-tip.is-on')?.textContent || '').includes(u), USED, 3000);
+        const used = await page.evaluate((u) => Array.from(document.querySelectorAll('.hw-tip.is-on .hw-tip-line')).map((p) => p.textContent).find((x) => x.startsWith(u)) || '', USED);
+        if (used !== USED + 'Unlocks the Key Warden outfit for this hero') fails.push('TW-9 the bundle\'s tip reads ' + JSON.stringify(used));
         /* the menu: the first Use asks again on its own line and the menu stays; the second sends the one intent */
         await page.click(POCKET, { button: 'right' });
         await wait(page, () => document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'), null, 3000);

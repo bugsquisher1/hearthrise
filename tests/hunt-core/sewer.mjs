@@ -1183,7 +1183,7 @@ const cases = {
     /* in a party a leaver takes the others home (Tyler 10-22; party panel 11-03: the card did not say so on a member's screen) */
     const cashRow = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'leave_cellar');
     const inParty = M.tut.cardFor(cashRow, { charLevel: 5, inParty: true }), alone = M.tut.cardFor(cashRow, { charLevel: 5, inParty: false });
-    if (inParty.text !== 'Warn the party, then leave the hunt.' || /party/.test(alone.text)) return 'the Cash in card reads ' + JSON.stringify([inParty.text, alone.text]);
+    if (inParty.text !== 'Tell the party in chat, then press Leave Hunt.' || /party/.test(alone.text)) return 'the Cash in card reads ' + JSON.stringify([inParty.text, alone.text]);
     /* the card stays up while the hero levels on: it names the goal reached, never a Level that goes stale */
     const later = M.tut.cardFor(cashRow, { charLevel: 6, inParty: false });
     if (/Level \d/.test(later.text)) return 'Cash in on a Level 6 hero reads ' + JSON.stringify(later.text);

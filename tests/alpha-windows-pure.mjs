@@ -1703,7 +1703,7 @@ const MUTANTS = [
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id);', ' || TEMPER_SPENDS.has(id);'],
   ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
-  ['a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
+  ['ff6: a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],

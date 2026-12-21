@@ -264,7 +264,7 @@ export const TALENTS = {
   guide_route_1: 'To umiejętności twojej broni. Otwórz jedną, aby zobaczyć jej 2 wybory.',
   guide_route_2: 'Przy każdym wyborze weź 1 z 3 sposobów zmiany umiejętności. Poziom obok mówi, kiedy ją dostaniesz.',
   guide_route_3: 'Gdy wszystko pasuje, kliknij Zapisz trasę. Każdy Poziom daje 1 punkt, który trafia w następny wybór, nawet gdy cię nie ma.',
-  guide_auto_1: 'To umiejętności twojej broni. Polecane wybory są już zaznaczone, a przy każdym widać Poziom, na którym go dostaniesz.',
+  guide_auto_1: 'Umiejętności twojej broni stają się silniejsze, gdy zdobywasz Poziomy. Każdego wyboru dokonaliśmy już za ciebie. Poziom obok wyboru mówi, kiedy twój bohater go dostanie.',
   guide_auto_2: 'Każdy Poziom daje 1 punkt. Wydaje się sam, nawet gdy cię nie ma. Ta linia mówi, co będzie następne.',
   guide_auto_3: 'Wolisz wybierać samodzielnie? Kliknij Zaplanuj trasę w dowolnej chwili, nawet na polowaniu.',
   plan_own: 'Twoja trasa',

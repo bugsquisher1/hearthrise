@@ -51,7 +51,7 @@ export const TALENTS_TEXT = Object.freeze({
   guide_route_1: 'These are your weapon\'s skills. Open one to see its 2 choices.',
   guide_route_2: 'At each choice, pick 1 of 3 ways to change the skill. The Level next to your pick says when you get it.',
   guide_route_3: 'Press Save route when you\'re happy with it. You get 1 point each Level, and it goes to your next pick, even while you\'re away.',
-  guide_auto_1: 'These are your weapon\'s skills. The recommended picks are already chosen, and each one says the Level you get it.',
+  guide_auto_1: 'Your weapon\'s skills get stronger as you level up. We already made each choice for you. The Level next to a choice is when your hero gets it.',
   guide_auto_2: 'You get 1 point each Level. It\'s spent for you, even while you\'re away. This line says what comes next.',
   guide_auto_3: 'Want to choose for yourself? Press Plan a route any time, even in a hunt.',
   /* the busy and done lines of a press */

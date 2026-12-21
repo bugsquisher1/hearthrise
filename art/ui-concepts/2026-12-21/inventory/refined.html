@@ -27,6 +27,8 @@ body.black #world{display:none}
 .win .ember.flick{animation:flick 7s infinite steps(1)}
 @keyframes flick3{0%,100%{opacity:.85}30%{opacity:1}33%{opacity:.8}36%{opacity:1}60%{opacity:.78}74%{opacity:.95}}
 .win .ember.flick.steady.hot{animation-name:flick3}
+.win .emglow{position:absolute;height:120px;pointer-events:none;z-index:2;mix-blend-mode:screen;background:radial-gradient(ellipse 230px 84px at 0% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%),radial-gradient(ellipse 230px 84px at 100% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%);animation:glow3 5s infinite ease-in-out}
+@keyframes glow3{0%,100%{opacity:.85}35%{opacity:1}55%{opacity:.78}80%{opacity:.95}}
 @keyframes flick2{0%,100%{opacity:.55}30%{opacity:.8}33%{opacity:.6}36%{opacity:.85}60%{opacity:.5}74%{opacity:.75}}
 .win .ember.flick.steady{animation-name:flick2;filter:none;mix-blend-mode:normal}
 @keyframes flick{0%{opacity:0}38%{opacity:.5}41%{opacity:.12}44%{opacity:.55}52%{opacity:0}78%{opacity:.35}83%{opacity:0}100%{opacity:0}}
@@ -264,7 +266,7 @@ function sock2(lipL,lipD,wall,floor,vi,glow){const rnd=rng(31+vi*97);return px(2
 function plate2(fr,frT,frB,body,hi,lo,thick,extra){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');const r=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
   r(1,0,10,12,'#050607');r(0,1,12,10,'#050607');r(1,1,10,10,fr);r(2,1,8,1,frT);r(2,10,8,1,thick||frB);r(2,9,8,1,frB);r(2,2,8,7,body);r(2,2,8,1,hi);r(3,2,2,1,body);r(2,8,8,1,lo);r(7,3,2,1,hi);if(extra)extra(r);return c.toDataURL()}
 function settle(fr,FC,lenPx){ // coals banked into the two lower corners: a low heap of charred lumps with lit tops that thins out toward the middle
- const UP=4,c=document.createElement('canvas');c.width=lenPx;c.height=FC+UP;const x=c.getContext('2d');const rnd=rng(90211);const band=Math.max(3,Math.floor(FC*0.45)),base=UP+FC-band-Math.floor(FC*0.2)+5;
+ const UP=12,c=document.createElement('canvas');c.width=lenPx;c.height=FC+UP;const x=c.getContext('2d');const rnd=rng(90211);const band=Math.max(3,Math.floor(FC*0.45)),base=UP+FC-band-Math.floor(FC*0.2)+5;
  const P=(col,X,Y,W,H)=>{x.fillStyle=col;x.fillRect(X,Y,W||1,H||1)};
  const lump=(X,w,h,lit)=>{ // one coal: charred foot, red body, lit crown, hot core on the brightest; rounded by trimming the top corners
    const top=base-h+1,body=lit?['#e08a3e','#b24e1e','#7c2c14','#55200f','#3a160c']:['#4d3a33','#33231f','#261816','#1f1312','#1f1312'];
@@ -272,11 +274,13 @@ function settle(fr,FC,lenPx){ // coals banked into the two lower corners: a low 
    if(lit>1){const cx=X+1+Math.floor(rnd()*Math.max(1,w-2));P('#ffd994',cx,top,1,1);if(h>1)P('#f6b45a',cx,top+1,1,1);if(w>3&&h>2)P('#f6b45a',cx+(cx>X+1?-1:1),top+1,1,1)}
    if(lit&&h>2&&rnd()<.5)P('#2a120c',X+Math.floor(rnd()*w),top+2,1,1);
    if(lit>0){x.globalAlpha=lit>1?.2:.1;P('#ff9a3c',X,top-1,w,1);x.globalAlpha=1}};
- const L=Math.min(72,Math.floor(lenPx*0.18));
+ const L=Math.min(120,Math.floor(lenPx*0.27));
+ const flame=(X,y0,h)=>{ // a small tongue of fire rising off a hot coal
+   for(let r=0;r<h;r++){const y=y0-r,wv=r<h*0.45?2:1,off=(r%3===2?1:0);P(r<h*0.3?'#ffd994':r<h*0.65?'#f6a244':'#d2601f',X+off,y,wv,1)}};
  for(const side of [0,1]){let d=0;
-   while(d<L){const t=1-d/L,w=2+Math.floor(rnd()*3)+(t>.6?1:0),h=Math.max(1,Math.round(t*t*4.2+rnd()*1.6)),r=rnd(),lit=r<.18?0:r<.62?1:2;const X=side?lenPx-d-w:d;lump(X,w,h,lit);d+=w+(t>.45?(rnd()<.25?1:0):Math.floor(rnd()*3))}
-   let gap=5,n=0;while(d<lenPx*0.4&&n<6){d+=Math.floor(gap);const w=2+(rnd()<.4?1:0),X=side?lenPx-d-w:d;lump(X,w,1,rnd()<.6?1:2);d+=w;gap=gap*(1.6+rnd()*0.5)+3;n++}
-   for(let i=0;i<3;i++){const dx=4+Math.floor(rnd()*L*0.8),X=side?lenPx-dx:dx;x.globalAlpha=.75;P(i?'#e08a3e':'#ffd994',X,base-5-Math.floor(rnd()*3));x.globalAlpha=1}}
+   while(d<L){const t=1-d/L,w=2+Math.floor(rnd()*3)+(t>.6?1:0),h=Math.max(1,Math.round(t*t*6.5+rnd()*1.8)),r=rnd(),lit=r<.14?0:r<.55?1:2;const X=side?lenPx-d-w:d;lump(X,w,h,lit);if(lit>1&&t>.55&&rnd()<.7)flame(X+Math.floor(w/2)-1,base-h,3+Math.floor(rnd()*4));d+=w+(t>.45?(rnd()<.25?1:0):Math.floor(rnd()*3))}
+   let gap=5,n=0;while(d<lenPx*0.46&&n<8){d+=Math.floor(gap);const w=2+(rnd()<.4?1:0),X=side?lenPx-d-w:d;lump(X,w,1,rnd()<.6?1:2);d+=w;gap=gap*(1.6+rnd()*0.5)+3;n++}
+   for(let i=0;i<6;i++){const dx=3+Math.floor(rnd()*L*0.7),X=side?lenPx-dx:dx;x.globalAlpha=.55+rnd()*.4;P(i%2?'#e08a3e':'#ffd994',X,base-7-Math.floor(rnd()*7));x.globalAlpha=1}}
  return c.toDataURL()}
 async function buildPX2(){
  PX.s2=[0,1,2].map(i=>sock2('#3d434b','#171a1e','#2a2f36',['#0b0d10','#11141a','#171b21'],i));
@@ -337,7 +341,7 @@ function render(){
  win.appendChild(fr);
  // embers: A even row flickers as one; B/C the art's own irregular coals with a slow flicker
  const em=el('div','ember flick');em.style.left=A.FC*S+'px';em.style.right=A.FC*S+'px';em.style.bottom='0';em.style.height=A.FC*S+'px';
- if(v==='A'){em.style.backgroundImage=`url(${A.ember})`;em.style.backgroundSize=`auto ${A.FC*S}px`}else{const len=Math.ceil((W-2*A.FC*S)/S);em.style.backgroundImage=`url(${P2?settle(A.fr,A.FC,len):scatter(A.fr,A.FC,len,v==='C'?11:5)})`;em.style.backgroundSize=`${len*S}px ${A.FC*S}px`;em.style.backgroundRepeat='no-repeat';em.classList.add('steady')}if(v==='C')em.style.animationDuration='11s';if(P2){em.classList.add('hot');em.style.height=(A.FC+4)*S+'px';em.style.backgroundSize=`${Math.ceil((W-2*A.FC*S)/S)*S}px ${(A.FC+4)*S}px`;em.style.zIndex=3}win.appendChild(em);
+ if(v==='A'){em.style.backgroundImage=`url(${A.ember})`;em.style.backgroundSize=`auto ${A.FC*S}px`}else{const len=Math.ceil((W-2*A.FC*S)/S);em.style.backgroundImage=`url(${P2?settle(A.fr,A.FC,len):scatter(A.fr,A.FC,len,v==='C'?11:5)})`;em.style.backgroundSize=`${len*S}px ${A.FC*S}px`;em.style.backgroundRepeat='no-repeat';em.classList.add('steady')}if(v==='C')em.style.animationDuration='11s';if(P2){em.classList.add('hot');em.style.height=(A.FC+12)*S+'px';em.style.backgroundSize=`${Math.ceil((W-2*A.FC*S)/S)*S}px ${(A.FC+12)*S}px`;em.style.zIndex=3;const gl=el('div','emglow');gl.style.left=gl.style.right=A.FC*S+'px';gl.style.bottom=Math.round(A.FC*S*0.35)+'px';win.appendChild(gl)}win.appendChild(em);
  // title plate
  const pl=el('div','plate');pl.textContent='Inventory';pl.style.height=A.ph*S+'px';pl.style.top=(v==='C'? -Math.round(A.ph*S*0.35) : -Math.round(A.ph*S/2))+'px';
  pl.style.borderWidth=`0 ${A.TC*S}px`;pl.style.borderImage=`url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*S}px stretch`;pl.style.padding='0 10px';win.appendChild(pl);

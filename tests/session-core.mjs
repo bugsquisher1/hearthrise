@@ -298,6 +298,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
   'src/session/party-intents.js': { rule: 12 },
+  /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
+  'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
@@ -358,6 +360,11 @@ const ASKVIA_RULE_CALLS = Object.freeze([
     mod.askReroll(quoting({ ok: true, why: null, trait: 'first_rank', rank: 1, fee: 5, shows: 2, offer: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
     await new Promise((r) => setTimeout(r, 0));
     return ['11111111-1111-4111-8111-111111111111'];
+  }],
+  ['src/session/ground-caches.js', 'openCache', 'hr_cache_open', async (cs, mod) => {
+    mod.askCaches(quoting({ ok: true, caches: { cache_mill_cellar: { fee: 5, coin: 1 } }, offer: null, day: { done: 0, max: 3 }, press: 5 }), cs, true, null);
+    await new Promise((r) => setTimeout(r, 0));
+    return ['cache_mill_cellar'];
   }],
   ['src/session/party-guide.js', 'hireGuide', 'hr_guide_hire', async (cs, mod) => {
     const seat = (n) => ({ seat: n, name: 'Seat' + n, level: 60, weapon: 'blade' }), read = cs.read.bind(cs);
@@ -3552,6 +3559,7 @@ const MUTANTS = [
   ['a refused faction press is not re-read (A20)', 'src/session/faction-intents.js', '      await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)\n', ''],
   ['a new askVia call site goes unclassified (REFUSE-ASKVIA)', 'src/session/town-intents.js',
     'export function readSinks(account, cs) {', "export const unclassifiedAsk = (account, cs) => askVia(cs, 'x', async () => ({ ok: true }));\nexport function readSinks(account, cs) {"],
+  ['a refused cache press keeps the stale bag (REFUSE-ASKVIA, lane/hunt-drops-3)', 'src/session/ground-caches.js', '    await afterRefusal(cs, ans);\n', ''],
   ['a dropped network is read as a refusal (lane/a-quote-changed)', 'src/session/refusal.js',
     "  return (ans.ok === true || ans.status === 409) && ans.body.error !== 'rate_limited';", "  return ans.body.error !== 'rate_limited';"],
   ['a refused training start keeps the stale fee (lane/a-quote-changed)', 'src/session/training-intents.js',

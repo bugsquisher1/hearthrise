@@ -71,19 +71,19 @@ body.fix{overflow:auto}
 #note{left:50%;top:150px;transform:translateX(-50%);display:none;background:rgba(8,8,10,.86);padding:5px 10px;border-radius:6px;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;white-space:nowrap}
 
 /* ── the action bar: supplies, five actions, medallion, five actions, supplies ── */
-#crest{left:50%;bottom:30px;transform:translateX(-50%)}
+#crest{left:50%;bottom:14px;transform:translateX(-50%)}
 #crest .body{display:flex;align-items:flex-end;justify-content:space-between}
 .side{display:flex;flex-direction:column;align-items:flex-end}.side.r{align-items:flex-start}
+.side .rw{gap:8px}
 .side .rw{display:flex;align-items:flex-end}
 .side .rl{height:34px;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .side.r .rl{justify-content:flex-end}
 .side .rl .gap{width:5px}
 .stp{display:flex;align-items:center;gap:4px}.stp b{min-width:14px;text-align:center;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
-.sups{position:absolute;top:100%;left:calc(50% - 18px);transform:translateX(-50%);margin-top:7px;z-index:5;display:flex;gap:4px;padding:5px 6px 8px;background:linear-gradient(#2b2520,#1a1613 70%,#15120f);border-radius:0 0 7px 7px;box-shadow:0 0 0 1px #050607,inset 0 1px 0 #6b5632,inset 1px 0 0 #3a2e1c,inset -1px 0 0 #3a2e1c,0 2px 0 #3a2e1c,0 3px 0 #050607,0 6px 8px rgba(0,0,0,.45)}
-.sups::before,.sups::after{content:'';position:absolute;bottom:3px;width:4px;height:4px;background:#b59658;box-shadow:0 0 0 1px #050607}
-.sups::before{left:4px}.sups::after{right:4px}
-.wing.r .sups{left:calc(50% + 18px)}
-.sups .pl{position:absolute;left:0;right:0;top:-12px;text-align:center;font:700 9px 'Alegreya Sans SC',sans-serif;letter-spacing:.14em;color:#8f7445;pointer-events:none;display:none}
+.bay{position:relative;display:flex;gap:4px;align-self:flex-end;margin-bottom:16px;padding:6px 7px 6px;background:linear-gradient(#0a0b0d,#111317 30%,#15181c);box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #2b2f35,0 1px 0 #050607}
+.bay::before,.bay::after{content:'';position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;background:#8f7445;box-shadow:0 0 0 1px #050607;display:none}
+.post{align-self:stretch;width:8px;margin-bottom:2px;background:linear-gradient(90deg,#2d2416,#b59658 35%,#8f7445 60%,#3a2e1c);box-shadow:0 0 0 1px #050607;position:relative}
+.post::before{content:'';position:absolute;left:2px;right:2px;top:4px;bottom:4px;background:repeating-linear-gradient(#e6c986 0 2px,transparent 2px 12px);opacity:.9}
 .sup{position:relative;width:44px;height:44px;background-size:100% 100%;image-rendering:pixelated;cursor:pointer}
 .sup img{position:absolute;left:6px;top:6px;width:32px;height:32px;pointer-events:none}
 .sup img.gl{image-rendering:pixelated}
@@ -133,7 +133,8 @@ body.fix{overflow:auto}
 
 /* ── hunt statistics, right: the approved window ── */
 #stats{right:14px;top:14px}
-#stats .body{display:flex;flex-direction:column}
+#stats .body{display:flex;flex-direction:column}#stats .body>*{flex:none}
+.ant .fo{width:12px;height:12px;background-size:100% 100%;image-rendering:pixelated;opacity:.8;cursor:pointer;align-self:center;margin:0 4px 2px 2px}.ant .fo:hover{opacity:1}
 #tally .two{display:grid;grid-template-columns:1fr 1fr}
 #tally .two>div+div{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b;padding-left:10px}
 #tally .big{font:700 24px/1.1 'Alegreya Sans',sans-serif;color:#f4ecd6;white-space:nowrap}
@@ -142,6 +143,16 @@ body.fix{overflow:auto}
 #tally .three{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;margin-top:6px;padding-top:5px;border-top:2px solid #24272c}
 #tally .three b{display:block;font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
 #stats .sec{margin:9px 0 3px}
+#stats .sh{display:flex;align-items:center;gap:8px;margin:8px 0 3px;cursor:pointer;user-select:none}
+#stats .sh .lbl{flex:1;border-bottom:1px solid #3d434b;padding-bottom:3px;display:flex;align-items:center;gap:8px}
+#stats .sh .lbl i{display:inline-block;width:12px;height:12px;background-size:100% 100%;image-rendering:pixelated;opacity:.8}
+#stats .sh .lbl small{font:500 12px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#8f8676;text-transform:none;margin-left:auto}
+#stats .sh:hover .lbl{color:#ffe2a6}
+#stats .scope{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#stats .scope .cap{font:500 12px 'Alegreya Sans',sans-serif;color:#a39b8a}#stats .scope .cap b{color:#efe6cf;font-weight:700;margin-left:5px}
+#stats .stat span{font-size:13px;font-weight:500;color:#b4ad9d}#stats .stat b{font-size:14px;color:#efe6cf}
+#stats .stat.sub span,#stats .stat.sub b{font-size:12px;font-weight:500;color:#8f8676}
+#stats.min .scope{margin-bottom:4px}#stats.min .scope .seg .pbtn{border-width:6px;padding:0 6px 1px;font-size:11px;line-height:14px}
 #resv .g{display:grid;grid-template-columns:auto 1fr auto 22px;column-gap:10px;row-gap:3px;align-items:center}
 #resv .g span{font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#resv .g b{font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf;text-align:right;white-space:nowrap}
 #resv .g .hk-bar{height:10px}
@@ -150,11 +161,11 @@ body.fix{overflow:auto}
 .seg{display:flex;gap:4px}
 #stats .va{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 #stats .va .nx{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2}#stats .va .nx b{color:#efe6cf;margin-left:6px}
-.ant{display:flex;border-bottom:1px solid #3d434b;margin:6px 0 5px}
+.ant{display:flex;border-bottom:1px solid #3d434b;margin:8px 0 5px}
 .ant span{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:3px 9px 5px;cursor:pointer;position:relative}
 .ant span.on{color:#f4e8c8}
 .ant span.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent)}
-.anb{height:170px;overflow:hidden}
+.anb{min-height:170px}
 .anb .tb{display:grid;row-gap:2px;column-gap:8px;font:500 13px/17px 'Alegreya Sans',sans-serif;margin-bottom:6px}
 .anb .tb span{text-align:right;font-weight:700;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .anb .tb span.l{text-align:left;font-weight:500;color:#cbc3b2}
@@ -162,7 +173,7 @@ body.fix{overflow:auto}
 .anb .lt{display:grid;grid-template-columns:22px 1fr 56px 84px;column-gap:8px;row-gap:1px;align-items:center;font:500 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
 .anb .lt img{width:20px;height:20px}.anb .lt span{text-align:right;color:#cbc3b2}.anb .lt b{text-align:right;color:#e3c77e}
 #stats .rw2{display:flex;justify-content:space-between;align-items:center;margin-top:4px;white-space:nowrap;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2}
-#stats.min #resv .g{margin-top:7px;padding-top:6px;border-top:2px solid #24272c}
+#stats.min #resv .g{margin-top:8px;padding-top:7px;border-top:2px solid #24272c}#stats .anb{margin-bottom:2px}
 
 /* ── loot, combat and chat, lower left: no frame ── */
 #feed{left:14px;bottom:14px;width:268px;font:500 14px/1.35 'Alegreya Sans',sans-serif;color:#e6dcbc}
@@ -231,8 +242,9 @@ body.fix{overflow:auto}
 .nar #feed .ln{grid-template-columns:20px 1fr 28px 58px;column-gap:5px}
 .nar #feed{width:222px}
 .nar .plq{width:222px}
-.nar .anb{height:146px}.nar .anb .stat{font-size:13px;line-height:1.4}
-.nar .sups{gap:2px;padding:4px 4px 7px}.nar .wing .slots,.nar .wing .tk{gap:2px}
+.nar #crest{left:244px;transform:none}
+.nar .anb{min-height:146px}.nar .anb .stat{font-size:13px;line-height:1.4}
+.nar .bay{gap:2px;padding:5px 5px}.nar .side .rw{gap:6px}.nar .wing .slots,.nar .wing .tk{gap:2px}
 </style></head>
 <body>
 <div id="stage">
@@ -252,7 +264,7 @@ body.fix{overflow:auto}
 </div>
 <div id="rev"><button id="revT">Review</button><div id="bar">
  <span>Scenario</span><div><button data-c="early">Early Game</button><button data-c="adv" class="on">Experienced</button></div>
- <span>State</span><div><button data-s="normal" class="on">Hunting</button><button data-s="low">Store Supply</button><button data-s="rare">Rare Drop</button></div>
+ <span>State</span><div><button data-s="normal" class="on">Hunting</button><button data-s="low">Buying Drinks</button><button data-s="rare">Rare Drop</button></div>
  <span>Party Cards</span><div><button data-p="0" class="on">Compact</button><button data-p="1">Expanded</button></div>
  <span>Analyzer</span><div><button data-m="1" class="on">Compact</button><button data-m="0">Expanded</button></div>
  <span>Combat Controls</span><div><button data-k="0" class="on">Hidden</button><button data-k="1">Shown</button></div>
@@ -432,7 +444,7 @@ function status(h){const pips=[];let word='',warn=false;
  const tn=mobs.filter(q=>q.st==='fight'&&q.tg===h.k).length;
  if(h.k==='brannoc'||tn)pips.push(['threat',h.k==='brannoc'?'Tanking':'Targeted',tn?'\u00d7'+tn:'']);
  if(h.ward>0)pips.push(['ward','Warded',Math.ceil(h.ward)+' s']);
- if(state==='low'&&h.k==='maela'){word='Store Supply';pips.push(['low',h.sup.drink.n+' from the store, '+priceOf('drink')+' gp each',''])}
+ if(state==='low'&&h.k==='maela'){word='Buying Drinks';pips.push(['low','Buying '+h.sup.drink.n+' from the shop, '+priceOf('drink')+' gp each',''])}
  else if(h.busy>0)word=h.busyW;
  else if(h.mp[0]/h.mp[1]<.4){word='Low Mana';warn=true;pips.push(['mana','Mana Below 40%',''])}
  return {html:(word?`<span${warn?' class="warn"':''}>${word}</span>`:'')+pips.map(p=>`<i style="background-image:url(${HP.pip[p[0]]})" title="${p[1]}"></i>${p[2]?`<em>${p[2]}</em>`:''}`).join('')}}
@@ -441,7 +453,7 @@ function bust(sh){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=sh.f
  for(let y=top;y<top+12;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){a=Math.min(a,X);b=Math.max(b,X)}
  const c=el('canvas');c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-10,top-2,20,20,0,0,20,20);return c}
 function party(){const p=$('party');p.innerHTML='';for(const k in PL)delete PL[k];
- const hd=el('div','hd','<span class="lbl">Party</span>');const tg=el('span','cell');tg.style.backgroundImage=`url(${pexp?HP.up:HP.down})`;tg.title=pexp?'Compact Cards':'Expanded Cards';tg.onclick=()=>setPexp(!pexp);hd.appendChild(tg);p.appendChild(hd);
+ const hd=el('div','hd','<span class="lbl">Party</span>');const tg=el('span','cell');tg.style.backgroundImage=`url(${pexp?HP.up:HP.down})`;tg.title=pexp?'Hide Details':'Show Details';tg.onclick=()=>setPexp(!pexp);hd.appendChild(tg);p.appendChild(hd);
  const card=(h,i)=>{const A=h.away,on=A?away===h:(!away&&i===view);const q=el('div','plq hk-panel shadow'+(on?' sel':'')+(pexp?' x':'')+(h.owner?' oth':'')+(A?' away':''));
   const po=el('div','port');po.style.backgroundImage=`url(${on?PX.s2Eq[0]:PX.s2[0]})`;po.append(bust(sheets[A?'away':h.k]),el('b','num',h.lv));q.appendChild(po);
   const r=el('div');const top=el('div','top',`<span class="nm">${h.n}${h.owner?`<small>${h.owner}</small>`:''}</span>`);const st=el('span','st');top.appendChild(st);r.appendChild(top);
@@ -479,18 +491,18 @@ function supSock(h,kind){const su=h.sup[kind],d=el('div','sup');const rec={d,su,
  if(!su){d.style.backgroundImage=`url(${HP.supOff})`;const g=el('img','gl');g.src=HP.gl[kind];g.alt='';d.appendChild(g);HK.hover(d,()=>HK.tipHtml({name:SUPK[kind],sub:'Empty'},''));return rec}
  const im=el('img');im.src=IC(su.ic);im.alt='';d.appendChild(im);rec.q=el('span','q num');rec.cd=el('div','cd');rec.cdn=el('div','cdn num');rec.cd.style.display=rec.cdn.style.display='none';d.append(rec.q,rec.cd,rec.cdn);
  d.onclick=()=>{su.on=su.on?0:1;crest();live(true)};
- HK.hover(d,()=>HK.tipHtml({icon:IC(su.ic),name:su.n,sub:SUPK[kind]},HK.tr('Effect',su.eff,'sub')+HK.tr('Carried',su.q==null?'Worn':su.q===Infinity?'Unlimited':fmt(su.q))+(su.store?HK.tr(su.q>0?'Then From Store':'From Store',priceOf(kind)+' gp each'+(su.bought?' \u00b7 '+fmt(su.bought)+' bought':''),su.q>0?'sub':''):su.q!=null&&su.q!==Infinity?HK.tr('From Store','Off','sub'):'')+(su.cd?HK.tr('Cooldown',su.cd+' s'):'')+HK.rule+HK.tr('Auto-Use',su.on?'On':'Off','sub')+HK.tr('Use When',su.cond,'sub')+(su.next==='None'?'':HK.tr('Then',su.next,'sub'))));
+ HK.hover(d,()=>HK.tipHtml({icon:IC(su.ic),name:su.n,sub:SUPK[kind]},HK.tr('Effect',su.eff,'sub')+HK.tr('Carried',su.q==null?'Worn':su.q===Infinity?'Unlimited':fmt(su.q))+(su.store?HK.tr('When Empty',(su.q>0?'Buy from the shop, ':'Buying from the shop, ')+priceOf(kind)+' gp each'+(su.bought?' \u00b7 '+fmt(su.bought)+' bought':''),su.q>0?'sub':''):su.q!=null&&su.q!==Infinity?HK.tr('When Empty','Stop','sub'):'')+(su.cd?HK.tr('Cooldown',su.cd+' s'):'')+HK.rule+HK.tr('Auto Use',su.on?'On':'Off','sub')+HK.tr('Use When',su.cond,'sub')+(su.next==='None'?'':HK.tr('Then',su.next,'sub'))));
  return rec}
 function closePop(){if(POP){POP.remove();POP=null}}
 function pop(anchor,title,rows,fn,extra){closePop();const d=el('div','popl hk-panel shadow');d.appendChild(el('div','ph',title));rows.forEach((r,i)=>{const o=el('div','o'+(r.on?' on':''),r.t);o.onclick=()=>fn(i);d.appendChild(o)});if(extra)d.appendChild(extra);
  $('hud').appendChild(d);const st=$('stage').getBoundingClientRect(),b=anchor.getBoundingClientRect();d.style.left=Math.round(b.left-st.left)+'px';d.style.bottom=Math.round(st.bottom-b.top+8)+'px';POP=d;d.from=anchor}
-function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?24:34,G=nar?2:4,W5=5*44+4*G,SW=W5+(nar?34:44),MG=204;
- const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+34)+'px');
+function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?24:34,G=nar?2:4,W5=5*44+4*G,BAY=88+G+(nar?10:14),SW=W5+8+BAY+(nar?12:16),MG=204;
+ const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+4)+'px');
  const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');
- const sups=kinds=>{const d=el('div','sups');kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
+ const sups=kinds=>{const d=el('div','bay');kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
  const pb=(label,tip,open)=>{const b=HK.btn(label,{});b.classList.add('popb');b.title=tip;b.onclick=()=>{if(POP&&POP.from===b){closePop();return}open(b)};return b};
  const again=()=>{closePop();crest();live(true)};
- const wing=(side,from,kinds)=>{const d=el('div','wing '+side),tk=el('div','tk');d.appendChild(tk);d.appendChild(sups(kinds));
+ const wing=(side,from)=>{const d=el('div','wing '+side),tk=el('div','tk');d.appendChild(tk);
   if(rows2){const g2=el('div','slots');for(let i=0;i<5;i++){const [sl,rec]=slotFor(h,10+from+i);g2.appendChild(sl);if(rec)CR.slots.push(rec)}d.appendChild(g2)}
   else for(let i=0;i<5;i++){const ai=10+from+i,t=el('i');if(h.bar[ai]){t.className='on';t.title=h.bar[ai][1];CR.ticks.push({t,ai})}tk.appendChild(t)}
   const g=el('div','slots');for(let i=0;i<5;i++){const [sl,rec]=slotFor(h,from+i);g.appendChild(sl);if(rec)CR.slots.push(rec)}d.appendChild(g);return d};
@@ -499,9 +511,8 @@ function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={
  const cb=pb(chase?'Chase':'Distance '+dist,'Chase or Keep Distance',b=>{const sp=el('div','stp','<span class="lbl">Distance</span>'),v=el('b','num',dist),mk=(im,dl)=>{const c=el('span','cell');c.style.backgroundImage=`url(${im})`;c.onclick=()=>{dist=Math.max(1,Math.min(8,dist+dl));chase=false;v.textContent=dist;b.textContent='Distance '+dist;POP.querySelectorAll('.o').forEach((o,i)=>o.classList.toggle('on',i===1))};return c};sp.append(mk(HP.minus,-1),v,mk(HP.plus,1));
   pop(b,'Movement',[{t:'Chase',on:chase},{t:'Keep Distance',on:!chase}],i=>{chase=i===0;again()},sp)});
  const railL=[pb(TARGETS[tgt],'Target',b=>pop(b,'Target',TARGETS.map((t,i)=>({t,on:i===tgt})),i=>{tgt=i;again()})),pb(STYLES[sty],'Fighting Style',b=>pop(b,'Fighting Style',STYLES.map((t,i)=>({t,on:i===sty})),i=>{sty=i;again()})),cb];
- const stm=el('span','stm num',`<i style="background-image:url(${HP.pip.stam})"></i><span></span>`);stm.title='Stamina';const buy=el('span','cell');buy.style.backgroundImage=`url(${HP.plus})`;buy.title='Buy Stamina';const sw=el('span');sw.style.cssText='display:flex;align-items:center;gap:7px';sw.append(stm,buy);CR.stm=stm.lastChild;
- const railR=[pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()})),sw];
- w.body.append(side('l',railL,[wing('l',0,['food','drink'])]),side('r',railR,[wing('r',5,['ammo','charm'])]));
+ const railR=[pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()}))];
+ w.body.append(side('l',railL,[sups(['food','drink']),el('div','post'),wing('l',0)]),side('r',railR,[wing('r',5),el('div','post'),sups(['ammo','charm'])]));
  const m=el('div');m.id='medal';const cv=el('canvas');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);const xp=el('div','xp num');CR.xp=xp;
  const n2=h.bar.length>10?h.bar.length-10:0,tog=el('span','cell tog');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Second Row':'Second Row'+(n2?' \u00b7 '+n2+' Active':'');tog.onclick=()=>setRows(!rows2);
  const tg2=el('span','cell tog b');tg2.style.backgroundImage=`url(${HP.ctl})`;tg2.title=ctl?'Hide Combat Controls':'Combat Controls';tg2.onclick=()=>setCtl(!ctl);
@@ -513,7 +524,7 @@ function setCtl(v){ctl=v;sync('data-k',v?'1':'0');crest();live(true)}
 function setRows(v){rows2=v;document.querySelectorAll('#bar [data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='1')===v));crest();live(true)}
 
 /* ══ hunt statistics: compact and expanded ══ */
-let statsMin=true,AN=null;
+let statsMin=true,AN=null;const fold={session:false,supplies:false};
 function seg(opts,ci,fn){const d=el('div','seg');opts.forEach((o,i)=>d.appendChild(HK.btn(o,{sel:i===ci,on:()=>fn(i)})));return d}
 function lootHtml(){return Object.keys(BAG).sort((x,y)=>BAG[y]*ITEMS[y][2]-BAG[x]*ITEMS[x][2]).map(k=>`<img src="${IC(ITEMS[k][0])}" alt=""><div${ITEMS[k][3]?' style="color:var(--rar-rare);font-weight:700"':''}>${ITEMS[k][1]}</div><span>\u00d7${fmt(BAG[k])}</span><b>${fmt(BAG[k]*ITEMS[k][2])} gp</b>`).join('')}
 function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=>hs.reduce((a,x)=>a+x.stat[k],0),d=el('div','anb num');
@@ -522,10 +533,10 @@ function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=
  const notAtk=a=>HEAL1[a[0]]||HEALALL[a[0]]||WARD[a[0]]||CALL[a[0]],WT=[26,20,15,12,9,6];
  if(anTab==='session'){
   if(P)d.appendChild(tbl('1.1fr .7fr .7fr 1.2fr 1fr',['Hero','DPS','HPS','Damage Taken','Next Level'],HEROES.map(x=>[x.n,kf(x.dps),x.hps>1?kf(x.hps):'\u2013',fmt(Math.round(x.stat.taken)),sp2(x.eta)])));
-  else d.append(HK.row('XP Gained',fmt(SC.xpg)),HK.row('XP/h Before Bonuses',fmt(Math.round(SC.xph/1.2))));
-  d.append(HK.row('Kills',fmt(slain)));if(!P)d.append(HK.row('Gold',fmt(SC.gold)+' gp'));
-  d.append(HK.row('Loot Value','<span class="gold">'+fmt(lootTotal)+' gp</span>'),HK.row('Supply Cost',fmt(supUsed)+' gp'));
-  d.append(HK.row('Profit','<span class="gold">'+fmt(lootTotal+SC.gold-supUsed)+' gp</span>'))}
+  else d.append(HK.row('XP Gained',fmt(Math.round(SC.xpg/4))),HK.row('Base XP/h',fmt(Math.round(SC.xph/4/1.2))));
+  const q=v=>P?v:Math.round(v/4);d.append(HK.row('Kills',fmt(q(slain))));if(!P)d.append(HK.row('Gold',fmt(q(SC.gold))+' gp'));
+  d.append(HK.row('Loot Value','<span class="gold">'+fmt(q(lootTotal))+' gp</span>'),HK.row('Supply Cost',fmt(q(supUsed))+' gp'));
+  d.append(HK.row('Profit','<span class="gold">'+fmt(q(lootTotal+SC.gold-supUsed))+' gp</span>'))}
  else if(anTab==='training'){const rows=[];hs.forEach(x=>SKILL[x.role].forEach((sk,j)=>rows.push([(P?x.n+', ':'')+sk,x.lv+(j?-2:4),fmt(Math.round(SC.xph*(j?.006:.017))),sp2(95+j*210+x.eta%60)])));d.appendChild(tbl('1.5fr .6fr 1fr 1fr',['Skill','Level','XP/h','Next Level'],rows))}
  else if(anTab==='taken'){const T=sum('taken');d.appendChild(tbl('1.5fr 1fr .6fr',['Creature','Damage','Share'],sh(SC.tk.map(([k,w])=>[MOB[k].n,w]),T)));d.appendChild(tbl('1.5fr 1fr .6fr',['Damage Type','Damage','Share'],sh(SC.el2,T)))}
  else if(anTab==='dealt'){const T=sum('dmg');
@@ -535,19 +546,27 @@ function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=
  else d.appendChild(el('div','lt',lootHtml()));
  return d}
 function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin?'min':'';const low=state==='low',pad=HK.A.FC*S+6,h=HEROES[view],P=anView==='party';
- const nar=$('stage').classList.contains('nar');const w=HK.window({title:'Hunt Analyzer',w:416,h:statsMin?pad*2+132:pad*2+(nar?462:486),controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.title=statsMin?'Expand':'Compact';w.ctl.minimize.onclick=()=>setMin(!statsMin);const b=w.body;
- const t=el('div');t.id='tally';t.innerHTML=`<div class="two"><div><div class="lbl">XP/h</div><div class="big num">${fmt(SC.xph)}</div></div><div><div class="lbl">Profit/h</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>`;b.appendChild(t);
- if(!statsMin){const va=el('div','va');va.appendChild(seg([h.n,'Party'],P?1:0,i=>{anView=i?'party':'hero';stats()}));va.appendChild(el('span','nx num',`Next Level<b>${span(P?Math.min(...HEROES.map(x=>x.eta)):h.eta)}</b>`));b.appendChild(va);
-  const tabs=el('div','ant');[['session','Session'],['training','Training'],['taken','Taken'],['dealt','Dealt'],['loot','Loot']].forEach(([k,n])=>{const sp=el('span',anTab===k?'on':null,n);sp.onclick=()=>{anTab=k;stats()};tabs.appendChild(sp)});b.appendChild(tabs);AN=anBody();b.appendChild(AN)}else AN=null;
- const r=el('div');r.id='resv';const sec=HK.sec('Stamina & Supplies');sec.classList.add('full');r.appendChild(sec);const g=el('div','g');
- const ht=P?Math.min(...HEROES.map(x=>x.stam)):h.stam,firstH=HEROES.reduce((a,x)=>x.stam<a.stam?x:a,HEROES[0]);const b1=HK.bar('xp',ht/DAY_M);const buy=el('span','cell');buy.style.backgroundImage=`url(${HP.plus})`;buy.title='Buy Stamina';
- g.append(el('span',null,'Stamina'),b1,el('b','num',dur(ht)),buy);r.appendChild(g);
- const ends=HK.row('Hunt Ends',`<span class="num">${P||firstH!==h?firstH.n+', ':''}${span(ht)}</span>`);ends.classList.add('full');ends.title='Stamina runs out first. Gold ends a hunt only when the purse would drop below the gold floor and no loot is left to sell.';r.appendChild(ends);
- if(!statsMin){const rate=Math.round(supUsed/(SC.el/60));r.append(HK.row('Supply Cost/h',`<span class="num">${fmt(rate)} gp</span>`),HK.row('Store Buys',`<span class="num">${fmt(SC.bought+storeSpent)} gp</span>`),HK.row('Gold Floor',`<span class="num">${fmt(SC.floor)} gp</span>`));r.lastChild.title='The hunt keeps this much gold in the purse. Loot sells to cover store buys first.';
-  const r2=el('div','rw2 full','<span>If One Runs Out</span>');r2.title='When a hero runs out of stamina. Set by the party leader.';r2.appendChild(seg(['Party Hunts On','All Return'],together,i=>{together=i;stats()}));r.appendChild(r2)}
- const f=el('div','foot');const rp=HK.btn('Report',{on:()=>report(true)});rp.title='Hunt Report (L)';const hp=HK.btn('Hunt Prep');hp.classList.add('full');f.append(rp,hp,HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f);b.appendChild(r);host.appendChild(w.win);tally()}
+ const nar=$('stage').classList.contains('nar');const w=HK.window({title:'Hunt Analyzer',w:416,h:400,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.title=statsMin?'Expand':'Compact';w.ctl.minimize.onclick=()=>setMin(!statsMin);const b=w.body;
+ /* scope first: every number below is this hero's or the whole party's */
+ const sc=el('div','scope');sc.appendChild(seg([h.n,'Party'],P?1:0,i=>{anView=i?'party':'hero';stats()}));sc.appendChild(el('span','cap num',`Next Level<b>${span(P?Math.min(...HEROES.map(x=>x.eta)):h.eta)}</b>`));b.appendChild(sc);
+ const t=el('div');t.id='tally';t.innerHTML=`<div class="two"><div><div class="lbl">${P?'Party ':''}XP/h</div><div class="big num">${fmt(P?SC.xph:Math.round(SC.xph/4))}</div></div><div><div class="lbl">${P?'Party ':''}Profit/h</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>`;b.appendChild(t);
+ const head=(key,title,note)=>{const d=el('div','sh');d.innerHTML=`<span class="lbl"><i style="background-image:url(${fold[key]?HP.down:HP.up})"></i>${title}${note?`<small>${note}</small>`:''}</span>`;d.onclick=()=>{fold[key]=!fold[key];stats()};return d};
+ if(!statsMin){
+  const tabs=el('div','ant');const fo=el('i','fo');fo.style.backgroundImage=`url(${fold.session?HP.down:HP.up})`;fo.title=fold.session?'Show':'Hide';fo.onclick=()=>{fold.session=!fold.session;stats()};tabs.appendChild(fo);
+  [['session','Session'],['training','Training'],['taken','Taken'],['dealt','Dealt'],['loot','Loot']].forEach(([k,n])=>{const sp=el('span',anTab===k?'on':null,n);sp.onclick=()=>{anTab=k;fold.session=false;stats()};tabs.appendChild(sp)});b.appendChild(tabs);
+  if(!fold.session){AN=anBody();b.appendChild(AN)}else AN=null}else AN=null;
+ const r=el('div');r.id='resv';
+ const ht=P?Math.min(...HEROES.map(x=>x.stam)):h.stam,firstH=HEROES.reduce((a,x)=>x.stam<a.stam?x:a,HEROES[0]);
+ if(!statsMin)r.appendChild(head('supplies','Stamina & Supplies',fold.supplies?dur(ht):null));
+ if(statsMin||!fold.supplies){const g=el('div','g');const b1=HK.bar('xp',ht/DAY_M);const buy=el('span','cell');buy.style.backgroundImage=`url(${HP.plus})`;buy.title='Buy Stamina';
+  g.append(el('span',null,'Stamina'),b1,el('b','num',dur(ht)),buy);r.appendChild(g);
+  if(firstH!==h||P){const fo=HK.row('Runs Out First',`<span class="num">${firstH.n}, ${span(firstH.stam)}</span>`,'sub');fo.classList.add('full');r.appendChild(fo)}
+  if(!statsMin){const rate=Math.round(supUsed/(SC.el/60));r.append(HK.row('Supply Cost/h',`<span class="num">${fmt(P?rate:Math.round(rate/4))} gp</span>`),HK.row('Supplies Purchased',`<span class="num">${fmt(P?SC.bought+storeSpent:Math.round((SC.bought+storeSpent)/4))} gp</span>`),HK.row('Gold Reserve',`<span class="num">${fmt(SC.floor)} gp</span>`));r.lastChild.title='Gold the hunt never spends on supplies. Loot sells first to cover purchases.';
+   const r2=el('div','rw2 full','<span>If One Runs Out</span>');r2.title='When a hero runs out of stamina. Set by the party leader.';r2.appendChild(seg(['Continue Hunting','Return Together'],together,i=>{together=i;stats()}));r.appendChild(r2)}}
+ const f=el('div','foot');const rp=HK.btn('Hunt Report',{on:()=>report(true)});rp.title='Hunt Report (L)';const hp=HK.btn('Hunt Prep');hp.classList.add('full');f.append(rp,hp,HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f);b.appendChild(r);host.appendChild(w.win);
+ w.win.style.height=(b.scrollHeight+pad*2)+'px';tally()}
 function setMin(v){statsMin=v;document.querySelectorAll('#bar [data-m]').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===v));stats()}
-function tally(){const pr=Math.round((lootTotal+SC.gold-supUsed)/(SC.el/60));const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('s-pr',fmt(pr))}
+function tally(){let pr=Math.round((lootTotal+SC.gold-supUsed)/(SC.el/60));if(anView!=='party')pr=Math.round(pr/4);const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('s-pr',fmt(pr))}
 
 /* ══ loot, combat, chat ══ */
 let loot=[],clog=[],chat=[],popMode=0;const POPM=['All','Valuables','Rare Only','Hidden'];
@@ -606,7 +625,7 @@ let flame=0;
 function live(force){if(AN&&anView==='party'&&(anTab==='session'||anTab==='dealt')&&!AN.matches(':hover')&&(flame%3===0)){const nb=anBody();AN.replaceWith(nb);AN=nb}
  for(const h of HEROES){const p=PL[h.k];if(!p)continue;p.hb.set(h.hp[0]/h.hp[1],vit(h.hp));p.mb.set(h.mp[0]/h.mp[1]);if(p.mx){p.mx[0].textContent=kf(h.dps);p.mx[1].textContent=h.hps>1?kf(h.hps):'\u2013';p.mx[2].textContent=sp2(h.stam);p.mx[3].textContent=sp2(h.eta)}const s=status(h).html;if(s!==p.last){p.st.innerHTML=s;p.last=s}}
  if(!CR)return;const h=CR.h,key=[Math.round(h.hp[0]),Math.round(h.mp[0]),Math.floor(h.xp),flame].join();
- if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);CR.hp.textContent=vit(h.hp);CR.mp.textContent=vit(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';if(CR.stm)CR.stm.textContent=span(h.stam)}
+ if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);CR.hp.textContent=vit(h.hp);CR.mp.textContent=vit(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';}
  for(const r of CR.slots){const left=h.cdl[r.ai],a=h.bar[r.ai];if(left>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*left/a[3])+'px';r.cdn.textContent=Math.ceil(left)}else r.cd.style.display=r.cdn.style.display='none'}
  for(const r of CR.ticks)r.t.classList.toggle('cdn',h.cdl[r.ai]>0);
  for(const r of CR.sups){const su=r.su;if(!su)continue;const store=su.store&&su.q<=0,low=!store&&su.q!=null&&su.q!==Infinity&&su.q<=su.low;r.d.className='sup'+(low?' low':'')+(store?' store':'')+(su.on?' auto':' off');r.d.style.backgroundImage=`url(${low?HP.supLow:store?HP.supStore:HP.sup})`;

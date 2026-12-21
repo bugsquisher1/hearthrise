@@ -117,6 +117,7 @@ export const MORE_WORDS = {
   'Reinforced': 'Reforçado',
   'Fitted': 'Ajustado',
   'True': 'Certeiro',
+  'Hunt Analyzer': 'Analisador de caçada',
   'Hunt analyzer': 'Analisador de caçada',
   'Alerts': 'Alertas',
   'Menu icons': 'Ícones do menu',

@@ -641,6 +641,12 @@ async function runTests(M) {
     /* fit bar C2 (critic audit 2026-12-11, phone: the second reload left an empty Summary bar): an unclosed summary opens again on every load */
     ok(M.REC.takeFresh(cs2), 'the unclosed summary opens again after a reload');
     ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
+    /* critic iron-play P2-12: once it has been on screen it no longer opens by itself on a load, and its way back (the hunt bar) stays */
+    const seen = await reload(cs);
+    M.REC.summarySeen(seen);
+    const after = await reload(seen);
+    ok(!M.REC.takeFresh(after), 'a summary already on screen does not open again on the next load');
+    ok(!M.REC.summaryDone(after, 'sess-9'), '...and keeps its way back until it is closed');
     /* a switch to a hero whose hunt had already ended opens nothing, seen or not (playtest loop 5: the four heroes' cards, one a press) */
     const passed = await reload(cs);
     const mate = await reload(cs);
@@ -727,13 +733,14 @@ async function runTests(M) {
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
     eq(steps({ rules: { locked: new Set(['sticky_core', 'wolf_pelt']), loot: rules.loot } }).steps.map((s) => s.id), ['equip', 'sell', 'bless'], 'a locked Deposit stack is not a step');
-    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'It\'s free below Level 30.'], 'Bless names the tiers not on');
+    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'Free below Level 30'], 'Bless names the tiers not on');
     /* ONE LINE ON WHAT A BLESSING DOES (L03, retention R6), from the server's tier rows: each tier's permille counts the ones under it, so the top
        tier's is the cut with all of them on */
     const said = { tiers: [{ tier: 1, price: 0, held: false, permille: 250 }, { tier: 2, price: 0, held: false, permille: 500 }, { tier: 3, price: 0, held: false, permille: 750 }], freeUntil: 30 };
-    eq(steps({ blessings: said }).steps[3].words, 'A Blessing cuts the XP a death costs by 75%. One death uses it up. It\'s free below Level 30.', 'Bless says what a Blessing does');
+    /* ...as the row's hover, the price its one fact (critic iron-play P1-4: three sentences under one row) */
+    eq([steps({ blessings: said }).steps[3].words, steps({ blessings: said }).steps[3].tip], ['Free below Level 30', 'A Blessing cuts the XP a death costs by 75%. One death uses it up.'], 'Bless says what a Blessing does');
     eq(steps({ blessings: { ...said, tiers: said.tiers.map((x) => ({ ...x, price: 1000, held: x.tier === 1 })) }, purse: 5000 }).steps[3].words,
-      'A Blessing cuts the XP a death costs by 75%. One death uses it up. It costs 2,000 gp.', '...and what the ones not on cost');
+      'Cost 2,000 gp', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */
     const one = steps({ blessings: { tiers: [{ tier: 1, price: 0, held: false, permille: 750 }], freeUntil: 30 } }).steps.find((s) => s.id === 'bless');
     eq(one && [one.title, one.verb], ['Not blessed', 'Bless'], 'one Blessing reads Not blessed, its press Bless');
@@ -748,7 +755,7 @@ async function runTests(M) {
     /* Bless only while the purse covers the next tier (the server prices each); a purse not read reads as enough */
     const dear = { tiers: [{ tier: 1, price: 500, held: true }, { tier: 2, price: 900, held: false }, { tier: 3, price: 1400, held: false }], freeUntil: null };
     eq(steps({ blessings: dear, purse: 100 }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'short of the next Blessing, no Bless step');
-    eq(steps({ blessings: dear, purse: 900 }).steps[3].title + ' · ' + steps({ blessings: dear, purse: 900 }).steps[3].words, 'Bless II and III · It costs 2,300 gp.', 'the purse covers the next');
+    eq(steps({ blessings: dear, purse: 900 }).steps[3].title + ' · ' + steps({ blessings: dear, purse: 900 }).steps[3].words, 'Bless II and III · Cost 2,300 gp', 'the purse covers the next');
     eq(steps({ blessings: dear, purse: null }).steps.length, 4, 'a purse not read yet is not a refusal');
     /* after a hunt whose death costs nothing (the Tower: QA gate 2026-11-17, the climb's card upsold Bless I/II/III) there is no Bless step */
     eq(steps({ free: true }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'no Bless step after a free-death mode');
@@ -1218,7 +1225,7 @@ async function runTests(M) {
       'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
-    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Your hero outgrew this ground at Level 5, so the hunt ended by itself', 'an outgrown Cellar names its Level');
+    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Ground outgrown at Level 5', 'an outgrown Cellar names its Level');
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
@@ -1233,17 +1240,17 @@ async function runTests(M) {
       'outgrown with chores open: the next ground is the press, named for the foot, and every chore is still listed');
     eq(chores(false).primary, 'equip', 'CONTROL: any other end keeps the first chore as the press');
     /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a, 1053-recruits.sql): the Cellar outgrown with the server's recruit
-       press ready says the Path's own line word for word, its press opens All characters (the press is there), and the next ground stays as the
-       second press, "Go on alone"; a later ground says the summary's line with the recruits' Level */
+       press ready says the recruits' Level as a fact (critic iron-play P1-4), its press opens All characters (the press is there), and the next
+       ground stays as the second press, "Go on alone" */
     const partyCard = (o) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
-      ['party', '3 recruits ready', 'Brenna is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.', 'Recruit your party', 'navProfile',
+      ['party', '3 recruits ready', 'Recruit Level 5', 'Recruit your party', 'navProfile',
         { kind: 'recruits' }, 'Hunt on at Meadowbrook Thicket'],
       'the first Level 5 with the recruits ready: Recruit your party, then Go on alone');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
-      'Brenna outgrew Meadowbrook Thicket. 3 recruits are ready at Level 8, and the Sewer is best with a party.', 'a later ground says the recruits\' Level');
+      'Recruit Level 8', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
     /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: a lone hero's Go on alone opened Hunts on the Thicket, and Tamsin's
        wolves, Sell and Bless never had a turn): its press is "Go", a walk through town, never a link straight to Hunts; the plain Next ground
@@ -1623,8 +1630,9 @@ async function load(base) {
 
 const MUTANTS = [
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
-  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
-  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: '{ if (!seenCard(cs, s.id)) a.fresh = s.id; return; }' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: 'return f !== null && f !== a.passed;', to: 'return f !== null;' },
   { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */

@@ -368,5 +368,19 @@ const hero = (slot, o = {}) => {
   check('RC-16', freeLineOf(jobs, () => null) === null && nextOf(jobs, () => null).text === 'Everyone is busy. Nothing needs you right now.', 'everyone at work: nothing to do, said');
 }
 
+/* RC-17 THE RETURN CARD'S NEXT HUNT WHILE THE PARTY STILL HUNTS (critic iron-play P2-16: "Hunting Time  None" in the warning color beside four
+   heroes with over 4 h of stamina): the rows are the hunt on now, its time the least stamina among the hunters, the first of them out named */
+{
+  const { nextHuntOf } = await import('../src/shell/windows/away-iron.js');
+  const hunting = [{ name: 'Brannoch', ms: 4.3 * H, busy: 'hunt' }, { name: 'Yeva', ms: 4.2 * H, busy: 'hunt' }, { name: 'Joss', ms: 4.4 * H, busy: 'hunt' }];
+  const n = nextHuntOf(hunting);
+  check('RC-17', n.now === true && n.timeMs === 4.2 * H && n.first === 'Yeva', 'every hero hunting: the hunt on now, 4.2 h, Yeva first out (' + JSON.stringify([n.now, n.timeMs, n.first]) + ')');
+  check('RC-17', n.rows.every((r) => r.st === 'busy'), 'each hunter still reads Hunting');
+  const home = nextHuntOf(hunting.map((h) => ({ ...h, busy: '' })));
+  check('RC-17', home.now === false && home.first === 'Yeva' && home.timeMs === 4.2 * H, 'CONTROL: all home, the next hunt as before');
+  const spent = nextHuntOf([{ name: 'Brannoch', ms: 0, busy: '' }, { name: 'Yeva', ms: 1000, busy: '' }]);
+  check('RC-17', spent.timeMs === null && !spent.now, 'CONTROL: nobody with stamina to go reads None (the warning stays for that)');
+}
+
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }
 console.log('return-card: green');

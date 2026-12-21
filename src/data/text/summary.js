@@ -27,7 +27,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* The hunt on now (src/hunt-view/summary-recorder.js liveSummaryOf): its card's time line, and its row under Earlier hunts. */
   live_when: 'In progress, started {time}',
   live_row: 'In progress',
-  town_head: 'Back in town',
+  town_head: 'Town Tasks',
   done: 'Done',
   /* The one press of each row: the glossary's words (src/data/text/controls.js: Equip, Sell, Deposit); Bless is the Services tab's own word. */
   bless: 'Bless',
@@ -52,6 +52,8 @@ export const SUMMARY_TEXT = Object.freeze({
   for_later: '{name} grows into it',
   for_weight: 'Not your armor type',
   for_spare: 'Spare',
+  /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
+  for_held: '{use}, held by {holder}',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',
@@ -70,8 +72,8 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_on: 'Blessed',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
   bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
-  bless_free: 'It\'s free below Level {level}.',
-  bless_cost: 'It costs {total}.',
+  bless_free: 'Free below Level {level}',
+  bless_cost: 'Cost {total}',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
   /* every buy is {what}, a name and its price, so the Shop's Saving for row (shop.goal_save) names the same thing (designer 2026-12-11, lane/gold-economy) */
@@ -122,9 +124,8 @@ export const SUMMARY_TEXT = Object.freeze({
   /* ...and after a ground outgrown, the card's gold press (audit 2026-11-19 L2), on the summary's foot and the away card: it opens that ground in Hunts */
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
-     the second press. {name} the hero, {ground} the ground outgrown, {count} the recruits, {level} the Level they arrive at */
-  party_line: { one: '{name} outgrew {ground}. {count} recruit is ready at Level {level}, and the Sewer is best with a party.',
-    other: '{name} outgrew {ground}. {count} recruits are ready at Level {level}, and the Sewer is best with a party.' },
+     the second press. {level} the Level the recruits arrive at (the row's title has their count) */
+  party_line: 'Recruit Level {level}',
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
@@ -152,7 +153,7 @@ export const SUMMARY_TEXT = Object.freeze({
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
   /* A RARE FOUND (QA pass 18 P2-5: a Trait piece sat as one icon in the bag and nothing told it): its row under Top loot, the standing
      ("Rare") over its name and Traits, what each Trait does under it; a mate's find in the same party hunt names who found it. */
-  rare_by: '{standing} · {name}',
+  rare_by: '{standing}, found by {name}',
 
   /* WHY THE HUNT ENDED (src/hunt-view/summary-model.js END_WORDS, one per END_ORDER name): labels on the end card. */
   end_died: 'Died',
@@ -183,7 +184,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_party_member_left: 'A party member left',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Your hero outgrew this ground at Level {level}, so the hunt ended by itself',
+  end_outgrown: 'Ground outgrown at Level {level}',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',
   end_ammo_out: 'Ran out of ammo',
@@ -246,4 +247,6 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_supplies: 'Supplies −{gold}',
   ir_level_up: 'Level Up',
   ir_level: 'Level {from} → {to}',
+  /* the hero whose roll found the moment's Rare (trait_pieces.found_slot), a label beside the name */
+  ir_found_by: 'Found By',
 });

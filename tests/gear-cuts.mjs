@@ -174,6 +174,12 @@ export function check(o) {
   const sale = (heroes) => o.spare(tank, bag7, { locked: new Set(), loot: {} }, shop7, heroes).lines.map((l) => l.item).join();
   if (sale([tank]) !== HOOD + ',bronze_helm') out.push('GC-7 Hollis alone sells ' + sale([tank]) + ', want the old hood and the Bronze Helm, never the hood of his own tier');
   if (sale([tank, bram]) !== HOOD) out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want the old hood alone');
+  /* GC-6 A MATE'S USE SAYS WHO HOLDS IT (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done, since Equip upgrades puts on
+     only what a hero's own bag holds): Hollis's find a bare-headed Bram would wear reads as held by Hollis; Hollis's own use reads as before */
+  const held = o.top([tank, bram], [['bronze_helm', 1]]).map((x) => x.use);
+  if (held.join() !== 'Upgrade for Bram, held by Hollis') out.push('GC-6 a find for a mate reads ' + JSON.stringify(held) + ', want it held by Hollis');
+  const own = o.top([bram, tank], [['bronze_helm', 1]]).map((x) => x.use);
+  if (own.join() !== 'Upgrade for Bram') out.push('GC-6 (CONTROL) the holder\'s own use reads ' + JSON.stringify(own));
   return out;
 }
 
@@ -205,6 +211,7 @@ const MUTANTS = [
   ['GC-5', 'the tied slots stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'choose') }; }; }],
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],
   ['GC-6', 'Top loot keeps the card\'s order, Junk at its head', (o) => { o.top = (h, loot) => loot.map(([it, n]) => ({ it, n, use: '' })); }],
+  ['GC-6', 'a mate\'s use read as if the holder could put it on', (o) => { o.top = (h, loot) => topLoot(h, loot).map((x) => ({ ...x, use: x.use.replace(/, held by .*$/, '') })); }],
   ['GC-6', 'the bag\'s Rare chip holds sell-only drops', (o) => { o.cats = BAG_CATS.map(([id, l]) => [id, id === 'rare' ? 'Rare' : l]); }],
 ];
 

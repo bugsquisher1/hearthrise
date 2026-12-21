@@ -1297,7 +1297,7 @@
 :root[data-ui="iron"] .ir-find-name { font: 700 var(--t-h2)/1.15 var(--f-display); letter-spacing: .02em; color: var(--m-ink); }
 :root[data-ui="iron"] .ir-find-what { font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--m-ink-2); }
 :root[data-ui="iron"] .ir-find-who { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-ink); }
-:root[data-ui="iron"] .ir-find-what:empty, :root[data-ui="iron"] .ir-find-who:empty { display: none; }
+:root[data-ui="iron"] .ir-find-what:empty { display: none; }
 :root[data-ui="iron"] .ir-lvs-l { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 14px; }
 :root[data-ui="iron"] .ir-lv { display: flex; align-items: center; gap: 8px; }
 :root[data-ui="iron"] .ir-lv .m-medallion { color: var(--m-gold); }
@@ -1387,14 +1387,29 @@
 :root[data-ui="iron"] .hsum-loot > li + li:nth-child(2) { box-shadow: none; }
 /* the end card reads result first: the head, why it ended, the moment, the figures, then the party's rows and the rest in their own order */
 :root[data-ui="iron"] .hsum-card > * { order: 10; }
+/* ...and the next step is the loudest thing (critic iron-play P1-6): Town Tasks and its one gold press stand right under the moment, over the
+   figures and the party's rows, in the first view at 1366x768; Hunt History closes the card over its foot (hunt-summary-iron.js moves it in) */
 :root[data-ui="iron"] .hsum-card > .hsum-head { order: 0; }
 :root[data-ui="iron"] .hsum-card > .hsum-reason { order: 1; }
 :root[data-ui="iron"] .hsum-card > .ir-moment { order: 2; }
-:root[data-ui="iron"] .hsum-card > .ir-res-head { order: 3; }
-:root[data-ui="iron"] .hsum-card > .hres { order: 4; }
-:root[data-ui="iron"] .hsum-card > .hsum-party { order: 5; }
+:root[data-ui="iron"] .hsum-card > .hsum-town { order: 3; }
+:root[data-ui="iron"] .hsum-card > .ir-res-head { order: 4; }
+:root[data-ui="iron"] .hsum-card > .hres { order: 5; }
+:root[data-ui="iron"] .hsum-card > .hsum-party { order: 6; }
+:root[data-ui="iron"] .hsum-card > :is(.hsum-h-past, .hsum-past) { order: 98; }
 :root[data-ui="iron"] .hsum-card > .hsum-foot { order: 99; }
 :root[data-ui="iron"] .hsum > :is(.hsum-h-past, .hsum-past) { order: 100; }
+:root[data-ui="iron"] .hsum-card > .hsum-town .hw-ledger-head.is-on { margin-top: 4px; }
+/* four Levels gained stand two by two beside the find, so the moment stays short enough for Town Tasks to show under it */
+:root[data-ui="iron"] .ir-moment.is-both:has(.ir-lv:nth-child(3)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+:root[data-ui="iron"] .ir-moment.is-both .ir-lvs-l { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+:root[data-ui="iron"] .ir-moment .ir-lv small { white-space: nowrap; }
+:root[data-ui="iron"] .ir-moment .ir-lv .m-medallion { flex: none; }
+/* who found it, as a label and a name */
+:root[data-ui="iron"] .ir-find-who { display: flex; gap: 8px; align-items: baseline; }
+:root[data-ui="iron"] .ir-find-who[hidden] { display: none; }
+:root[data-ui="iron"] .ir-find-who .ir-who-k { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-ink-2); }
+:root[data-ui="iron"] .ir-find-who b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-ink); }
 :root[data-ui="iron"] .hsum .ir-res-head[hidden] { display: none; }
 :root[data-ui="iron"] .hsum .ir-res-head { margin-top: 6px; }
 :root[data-ui="iron"] .hsum-reason { color: var(--m-bone-1); font-weight: 600; }

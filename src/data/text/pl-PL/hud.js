@@ -94,7 +94,7 @@ export const HUD = {
   top_details_word: 'analiza',
   top_leave_word: 'Opuść',
   top_leave_wide: 'polowanie',
-  top_summary: 'Podsumowanie',
+  top_summary: 'Raport',
   top_leave_aria: 'Opuść polowanie',
   risk: 'Ryzyko',
   risk_after: 'Ryzyko zmieniło się po śmierci.',

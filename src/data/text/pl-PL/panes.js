@@ -3,7 +3,7 @@ export const PANES = {
   in_town: 'W mieście',
   level: 'Poziom',
   gold: 'Złoto',
-  hunt_summary: 'Podsumowanie polowania',
+  hunt_summary: 'Raport z Polowania',
   ok: 'OK',
   loot_plan: 'Plan łupów',
   on_pickup: 'Po podniesieniu',

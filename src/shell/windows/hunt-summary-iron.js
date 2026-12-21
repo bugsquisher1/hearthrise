@@ -62,7 +62,7 @@ export function levelUpsOf(crew, cur, name) {
 
 const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip tl"></i><i class="m-clip tr"></i><i class="m-clip bl"></i><i class="m-clip br"></i>'
   + '<div class="ir-find" hidden><span class="m-socket ir-sock"></span><div class="ir-find-t"><span class="ir-kick"></span><b class="ir-find-name"></b>'
-  + '<span class="ir-find-what"></span><span class="ir-find-who"></span></div></div>'
+  + '<span class="ir-find-what"></span><span class="ir-find-who"><span class="ir-who-k"></span><b></b></span></div></div>'
   + '<div class="ir-lvs" hidden><span class="ir-kick ir-lvs-k"></span><ul class="ir-lvs-l"></ul></div></section>';
 
 /** The moment, the result's head and the headings, painted under the switch; with it off, whatever this added is hidden.
@@ -70,6 +70,9 @@ const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip t
  * @param {{ cur: any, name?: string, crew?: any, rares?: any, loot?: any }} v */
 export function patchIronReport(root, ctx, { cur, name, crew, rares, loot }) {
   const on = ironOn(ctx) && !!cur && !cur.train && !cur.live;
+  /* HUNT HISTORY above the foot (critic iron-play P1-6: it sat under the foot, out of the card): moved into the card once, before its foot */
+  const card = ironOn(ctx) ? root.querySelector('.hsum-card') : null;
+  if (card) for (const el of [root.querySelector('.hsum-h-past'), root.querySelector('.hsum-past')]) if (el && el.parentNode !== card) card.insertBefore(el, card.querySelector('.hsum-foot'));
   let m = root.querySelector('.ir-moment');
   if (!m && on) { m = element(ctx.doc, MOMENT); root.querySelector('.hsum-head').after(m); }
   if (m) prop(m, 'hidden', !on);
@@ -89,7 +92,8 @@ export function patchIronReport(root, ctx, { cur, name, crew, rares, loot }) {
     /* a loot find says what it asks of the hero on screen while short (QA pass 13 QX-NEED), as the card's own loot rows do */
     text(find.querySelector('.ir-find-name'), typeof best.item === 'string' ? withNeed(ctx.character, best.item, best.name) : best.name);
     text(find.querySelector('.ir-find-what'), best.what);
-    text(find.querySelector('.ir-find-who'), best.who);
+    /* the hero who found it, labelled (P1-6: a bare name under the find read as who it is for); in a party the viewed hero's own find too */
+    whoRow(find.querySelector('.ir-find-who'), best.who || (crew && crew.length > 1 && best.kick ? name || '' : ''));
   }
   const ups = levelUpsOf(crew, cur, name), lvs = m.querySelector('.ir-lvs');
   prop(lvs, 'hidden', !ups.length);
@@ -101,6 +105,13 @@ export function patchIronReport(root, ctx, { cur, name, crew, rares, loot }) {
   });
   cls(m, 'is-both', !!best && ups.length > 0);
   prop(m, 'hidden', !best && !ups.length);
+}
+
+/** The finder's row on the moment: "Found By" and the hero's name, or nothing. */
+export function whoRow(el, who) {
+  prop(el, 'hidden', !who);
+  text(el.querySelector('.ir-who-k'), who ? t('summary.ir_found_by') : '');
+  text(el.querySelector('b'), who || '');
 }
 
 /** The window's name under the switch ("Hunt Report"); null keeps the row's. */

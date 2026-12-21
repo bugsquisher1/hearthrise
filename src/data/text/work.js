@@ -82,8 +82,8 @@ export const WORK_TEXT = Object.freeze({
   job_amount: 'Amount',
   /* ...and what it counts, under the box (QA pass 16 A: "143" beside "Makes about 20,878" had no unit): a kit's batches, any other row's times */
   job_amount_batches: 'Amount in batches',
-  job_unit_batches: 'batches',
-  job_unit_times: 'times',
+  job_unit_batches: 'Batches',
+  job_unit_times: 'Times',
   /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
   job_batch: 'A batch is {per} {item}',
   /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
@@ -123,7 +123,7 @@ export const WORK_TEXT = Object.freeze({
   job_fee: 'Costs {fee}',
   job_fee_short: 'Costs {fee} (you need {short} more)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'A hero does one job at a time. Stop this one first.',
+  jobs_one: 'Stop the running job first',
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
@@ -132,7 +132,7 @@ export const WORK_TEXT = Object.freeze({
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
   job_last: 'Last job: {made} {name} in Storage (+{xp} {trade} XP)',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */
-  job_last_none: 'Last job: {name} stopped. You got the fee back.',
+  job_last_none: 'Last job: {name} stopped, fee refunded',
   job_last_none_bare: 'Last job: {name} stopped',
   job_last_fine: '{n} Fine',
   job_last_master: '{n} Master',
@@ -194,6 +194,9 @@ export const WORK_TEXT = Object.freeze({
   of_cost: 'Cost',
   of_supply: 'Hunting Supply',
   of_none: 'None',
+  /* the running job, picked (work-iron.js patchRun): its time left and what it already put in Storage */
+  ir_left: 'Time Left',
+  ir_stored: 'In Storage',
   of_supply_real: 'Party Use (7 Days): {n} {item} per Hunting Hour',
   of_supply_est: 'Estimated Use (1 Hero): {n} {item} per Hunting Hour',
   ot_fee: 'Fee',

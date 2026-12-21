@@ -534,7 +534,7 @@ async function pureRules(M, base) {
     const party = () => [at(0, X), at(1, X)], alone = () => [at(0, null), at(1, null)];
     const got = [door(party(), run), door(alone(), run), door(alone(), own), door(party(), Object.assign({}, run, { pending: true })),
       await press(party(), run), await press(alone(), run)];
-    const want = ['Hunt summary', 'Hunt summary', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
+    const want = ['Hunt Report', 'Hunt Report', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
     return JSON.stringify(got) === JSON.stringify(want) || 'a run\'s end line reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 

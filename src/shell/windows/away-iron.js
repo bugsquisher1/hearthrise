@@ -26,7 +26,7 @@ import { resultsOf, READY_MS } from '../away-party.js';
 import { lootForWords } from '../loot-for.js';
 import { carryPlanFor } from '../carry-on.js';
 import { withNeed } from '../gear-gate.js';
-import { ironOn } from './hunt-summary-iron.js';
+import { ironOn, whoRow } from './hunt-summary-iron.js';
 import { awayNowOf } from '../away-recap.js';
 import { goldWords } from '../away-party.js';
 
@@ -38,19 +38,22 @@ const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-legendary', signature
  * (READY_MS) is First to Return, and its stamina is the party's hunting time. Returns { rows, first, timeMs, ground }.
  */
 export function nextHuntOf(heroes) {
-  const free = heroes.filter((h) => !h.busy), busy = heroes.filter((h) => h.busy);
+  /* EVERY HERO STILL HUNTING (critic iron-play P2-16: "Hunting Time  None" in the warning color beside four heroes with 4 h of stamina): the rows
+     are about the hunt on now, its time the least stamina among the hunters and the first of them out its First to Return; `now` says so */
+  const now = heroes.length > 0 && heroes.every((h) => h.busy === 'hunt');
+  const free = heroes.filter((h) => now || !h.busy), busy = heroes.filter((h) => !now && h.busy);
   const byMs = free.slice().sort((a, b) => (a.ms ?? -1) - (b.ms ?? -1));
-  const ready = byMs.filter((h) => h.ms !== null && h.ms >= READY_MS);
+  const ready = byMs.filter((h) => h.ms !== null && (now || h.ms >= READY_MS));
   const first = ready.length ? ready[0] : null;
   const status = (h) => (h.busy === 'hunt' ? 'busy' : h.busy === 'work' ? 'work' : h.ms === null || h.ms < READY_MS ? 'rest' : h.short ? 'short' : 'ready');
   const out = byMs.concat(busy).map((h) => ({ name: h.name, ms: h.ms, st: status(h), first: h === first }));
   const ground = (heroes.find((h) => h.hunt) || {}).hunt || null;
-  return { rows: out, first: first ? first.name : null, timeMs: first ? first.ms : null, ground };
+  return { rows: out, first: first ? first.name : null, timeMs: first ? first.ms : null, ground, now };
 }
 
 const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip tl"></i><i class="m-clip tr"></i><i class="m-clip bl"></i><i class="m-clip br"></i>'
   + '<div class="ir-find" hidden><span class="m-socket ir-sock"></span><div class="ir-find-t"><span class="ir-kick"></span><b class="ir-find-name"></b>'
-  + '<span class="ir-find-what"></span><span class="ir-find-who"></span></div></div>'
+  + '<span class="ir-find-what"></span><span class="ir-find-who"><span class="ir-who-k"></span><b></b></span></div></div>'
   + '<div class="ir-lvs" hidden><span class="ir-kick ir-lvs-k"></span><ul class="ir-lvs-l"></ul></div></section>';
 const PARTY = '<section class="ir-party" hidden><h4 class="hw-ledger-head is-on ir-party-h"></h4><table class="ir-roster ir-party-t"><thead><tr><th scope="col"></th><th scope="col"></th>'
   + '<th scope="col" class="is-num"></th><th scope="col" class="is-num"></th></tr></thead><tbody></tbody></table></section>';
@@ -119,7 +122,7 @@ export function patchIronAway(root, ctx, { list, best }) {
     const finder = best.a ? (ctx.peers().find((p) => p.slot === best.a.slot) || null) : null;
     text(find.querySelector('.ir-find-name'), best.piece ? pieceName(best.piece) : finder ? withNeed(finder, best.id, itemName(best.id)) : itemName(best.id));
     text(find.querySelector('.ir-find-what'), best.piece ? traitRules(best.piece).map((x) => x.text).filter(Boolean)[0] || '' : best.use ? lootForWords(best.use) : '');
-    text(find.querySelector('.ir-find-who'), best.a && best.a.facts && best.a.facts.name && !best.use ? best.a.facts.name : '');
+    whoRow(find.querySelector('.ir-find-who'), best.a && best.a.facts && best.a.facts.name && !best.use ? best.a.facts.name : '');
   }
   const ups = resultsOf(list).rows.filter((r) => r.from !== null && r.to !== null && r.to > r.from), lvs = m.querySelector('.ir-lvs');
   prop(lvs, 'hidden', !ups.length);
@@ -134,7 +137,7 @@ export function patchIronAway(root, ctx, { list, best }) {
   /* NEXT HUNT: who leaves first, why and when */
   const n = nextHuntOf(heroesFor(ctx, list));
   prop(nx, 'hidden', !n.rows.length);
-  text(nx.querySelector('.ir-next-h'), t('away.ir_next'));
+  text(nx.querySelector('.ir-next-h'), t(n.now ? 'away.ir_now' : 'away.ir_next'));
   const ground = nx.querySelector('.ir-ground'), time = nx.querySelector('.ir-time'), first = nx.querySelector('.ir-first');
   prop(ground, 'hidden', !n.ground);
   text(ground.querySelector('dt'), t('away.ir_ground'));

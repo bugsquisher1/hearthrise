@@ -202,7 +202,7 @@ const ARMS = {
     if (!same(await stock(db, uid), { bag: 0, storage: 2 * PER })) p.push('after the stop the bag and Storage hold ' + js(await stock(db, uid)) + ', want every set in Storage');
     const list = await P.read();
     const line = list.last ? C.WJ.lastLineOf(null, list.last, list.rows) : null;
-    const want = 'Last job: Cook Shrimp stopped. You got the fee back. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage). '
+    const want = 'Last job: Cook Shrimp stopped, fee refunded. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage). '
       + 2 * PER + ' Raw Shrimp back in Storage.';
     if (line !== want) p.push('the last line reads ' + js(line) + ', want ' + js(want));
     return p;

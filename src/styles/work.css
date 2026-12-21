@@ -260,4 +260,12 @@
 :root[data-ui="iron"] .hw-order-terms { gap: 0 calc(8 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-ot > dt, :root[data-ui="iron"] .hw-ot > dd { line-height: 1.25; }
 :root[data-ui="iron"] .hw-jobs-side { padding-top: calc(4 * var(--m-ap)); }
+/* critic iron-play P1-7: no empty outline when another job runs; the running job's card is its progress and its Stop, never a refusal */
+:root[data-ui="iron"] .hw-order[hidden], :root[data-ui="iron"] .hw-order-run[hidden], :root[data-ui="iron"] .hw-work-go[hidden] { display: none; }
+:root[data-ui="iron"] .hw-order-run { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); align-items: center; }
+:root[data-ui="iron"] .hw-order-run > .hw-order-facts { grid-column: 1 / -1; }
+:root[data-ui="iron"] .hw-order-bar { min-width: 0; }
+:root[data-ui="iron"] .hw-order-bar > i { width: 0; }
+/* ...and the Hunting row is the cost of the whole day it starts on, so it is said in the warning color */
+:root[data-ui="iron"] .hw-ot[data-ot="hunt"] > :is(dt, dd) { color: var(--m-ink-red); font-weight: 700; }
 :root[data-ui="iron"] .hw-jobs-board { flex-basis: clamp(300px, calc(100vh - 300px), 620px); }

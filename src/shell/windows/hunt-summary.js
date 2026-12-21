@@ -427,9 +427,10 @@ function patchTown(root, ctx, sc, town) {
       const want = s.done ? 'done' : s.icon ? 'item:' + s.icon : s.glyph || 'shield';
       if (ico.getAttribute('data-ico') !== want) { ico.setAttribute('data-ico', want); ico.innerHTML = s.done ? glyphSvg(ctx.glyphs, 'uiCheck') : s.icon ? itemIconHtml(ctx.glyphs, s.icon) : glyphSvg(ctx.glyphs, s.glyph || 'uiShield'); }
       text(el.querySelector('b'), s.title);
-      text(el.querySelector('small'), s.words);
+      text(el.querySelector('small'), s.words); attr(el, 'title', s.tip || null);   // a step's explanation is its hover (Bless: what one does)
       const btn = el.querySelector('button');
-      prop(btn, 'hidden', s.done);
+      /* ...and under the new interface the foot's gold press is never said twice on its own row (critic iron-play P1-6: Recruit your party twice) */
+      prop(btn, 'hidden', s.done || (ironOn(ctx) && (s.id === 'party' || s.id === 'ground') && town.primary === s.id));
       prop(btn, 'disabled', sc.pending);
       text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
       /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */

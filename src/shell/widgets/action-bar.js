@@ -208,7 +208,7 @@ function patchSlot(li, s, ctx, n, conflict, why) {
   text(li.querySelector('.hb-say-s'), short);
   cls(li, 'has-short', !!short);
   text(li.querySelector('.hb-count'), n ? whole(n) : '');
-  attr(li, 'aria-label', t('widgets.slot_2', { li: li.getAttribute('data-slot') * 1 + 1, actionName: s.empty ? t('widgets.empty_press_to_configure') : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? t('widgets.never_fires') : '') }));
+  attr(li, 'aria-label', t('widgets.slot_2', { li: (li.style.order === '' ? li.getAttribute('data-slot') * 1 : Number(li.style.order)) + 1, actionName: s.empty ? t('widgets.empty_press_to_configure') : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? t('widgets.never_fires') : '') }));
 }
 
 /* The bar's facts, the hero's stock as the screen plays it (../hud-predict.js: the saved bag less the uses played since; display only). */
@@ -219,7 +219,7 @@ function factsNow(cs) {
 
 /* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). A socket's
    (`kind`) leads with its own lines: which of food and drink goes first, the wait they share, its backups (consume-sockets.js). */
-function tipHtml(i, ctx, kind) {
+function tipHtml(i, ctx, kind, place = i) {
   const set = settingsOf(ctx.character);
   const all = set ? Array.from({ length: SLOTS }, (_, k) => set.slots[k] || { empty: true }) : [];
   const idle = kind === 'food' ? foodOf(carriedNow(ctx.character), set).idle : null;
@@ -227,11 +227,11 @@ function tipHtml(i, ctx, kind) {
   const head = kind ? socketTipLines(kind, all, consumeRows(all), idle ? t('hud.food_idle', { where, item: itemName(idle.id) }) : null).map((l) => '<p>' + esc(l) + '</p>').join('') : '';
   const s = set && Number.isInteger(i) ? set.slots[i] : null;
   if (kind && (!s || s.empty)) return '<b>' + t('bar.socket_' + kind) + '</b>' + head;
-  if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
+  if (!s || s.empty) return '<b>' + t('widgets.slot', { i: place + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
   const facts = factsNow(ctx.character);
   const lines = hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
-  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + (kind ? t('bar.socket_' + kind) : t('widgets.slot', { i: i + 1 })) + '</small>'
+  return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + (kind ? t('bar.socket_' + kind) : t('widgets.slot', { i: place + 1 })) + '</small>'
     + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('') + (head ? '<hr>' + head : '');
 }
 
@@ -268,7 +268,8 @@ function showTip(el, li, ctx) {
   const i = slot === null ? null : Number(slot);
   const kind = li.getAttribute('data-kind');
   hideFightTip(el);
-  const says = tipHtml(i, ctx, kind);
+  /* the slot by the number the grid shows it under (its place, CSS order), never its index: the overhaul review read "Slot 17" on the 15th */
+  const says = tipHtml(i, ctx, kind, li.style.order === '' ? i : Number(li.style.order));
   const key = kind ? 'socket-' + kind : String(i);
   if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) { TIP_SAYS.set(tip, says); tip.innerHTML = says; }
   attr(tip, 'data-for', key);

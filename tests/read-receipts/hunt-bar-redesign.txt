@@ -1,8 +1,8 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
--o48QCrj 0EFwlWh1 2hdZHB-V 3Ft3PHNX 3yTOoLdY 4dJujQwe 5pezjlt- 5rMtlKA5 5yMaKgBX 6QcxW2_g 7937x0M2 7RpmHXuQ 8jZ9z47M 8v7C3MlL 93_o_7S7 95fkbDzP
-9J2tseft 9ajAo4e9 9x2V3Yi3 AQoRRO8Z CEbyfbJF CR4FjRnC CW8NZE_x CdUyxe5u E7Dbq-ru Eet67YJe FGuf6SqW FdZ28xiI GGL1uFl3 Gmtr6epI GpoTTPGr Gwxh9r-p
-HCunTFcD HmbCu6yE I0LRFXqW IkljKCbL IlyZSfIO JBjZpIBq JFk97IOE K7g9LvRk KRLr9zSz M-xgj3iC Mud2XR6i N20UHAp9 OCjzLU0V OK-RHal9 OjJf8vs- OotlbddM
-TFTGJHHK TQ9SLnx_ TpZhjCIf Ts9o3S2A Tz5rp32p UPKLqldQ UU-eH63b V8CLr6Nw W08HiXJ1 XbTEJ3Wq YcIkLzjj YeWSyZ9A ZjNqDIEJ _B-vHBqb _aMf_uUx _bIKgzkc
-_gtGM73C _rzSmuvP aOHWlxug aigSO6kh amotop9d bN7-JFXU bh63wZYE bn5FJ8ze cDtTo2ks cncJcFf8 dYRNN92K djb2_mvW e8twRG6F fD2eC9zh iD2Wu6dN iE71ZzCb
-kNXrDUwK kinpSz93 kzmqFbwR nJ1030jC ngJfj8yj oLA5sow5 pMJOiCMJ qICzLEe- r1wfO3o7 rXMVxaC- s2MamKdu sl_tAxdg uIVSMeBA uKH-CyLM vQJ-NlbE vdrkcLud
-vqnGllCp vt11e6xK w1RXR-K3 x39KjABr xDuYAEe7 xKFvI5dM yG_k92aY ynpgMMQR zRMPZ_Jx ztTwtdBs
+-o48QCrj 0EFwlWh1 2hdZHB-V 3Ft3PHNX 3yTOoLdY 4dJujQwe 5pezjlt- 5qKx9kow 5rMtlKA5 5yMaKgBX 6QcxW2_g 7937x0M2 7RpmHXuQ 8jZ9z47M 8v7C3MlL 93_o_7S7
+95fkbDzP 9J2tseft 9ajAo4e9 9x2V3Yi3 AQoRRO8Z CEbyfbJF CR4FjRnC CW8NZE_x CdUyxe5u E7Dbq-ru Eet67YJe FGuf6SqW FdZ28xiI GGL1uFl3 Gmtr6epI GpoTTPGr
+Gwxh9r-p HCunTFcD HmbCu6yE I0LRFXqW IkljKCbL IlyZSfIO JBjZpIBq JFk97IOE K7g9LvRk KRLr9zSz Lm2oI79x M-xgj3iC MJGlA_IE Mud2XR6i N20UHAp9 OCjzLU0V
+OK-RHal9 OjJf8vs- OotlbddM TFTGJHHK TQ9SLnx_ TpZhjCIf Ts9o3S2A Tz5rp32p UPKLqldQ UU-eH63b V8CLr6Nw W08HiXJ1 XbTEJ3Wq YcIkLzjj YeWSyZ9A ZjNqDIEJ
+_B-vHBqb _aMf_uUx _bIKgzkc _gtGM73C _rzSmuvP aOHWlxug aigSO6kh amotop9d bN7-JFXU bh63wZYE bn5FJ8ze cDtTo2ks cncJcFf8 dYRNN92K djb2_mvW e8twRG6F
+ejI6m4L4 fD2eC9zh iD2Wu6dN iE71ZzCb kNXrDUwK kinpSz93 kzmqFbwR nJ1030jC ngJfj8yj oLA5sow5 pMJOiCMJ qICzLEe- r1wfO3o7 rXMVxaC- s2MamKdu sl_tAxdg
+uIVSMeBA uKH-CyLM vQJ-NlbE vdrkcLud vqnGllCp vt11e6xK w1RXR-K3 x39KjABr xDuYAEe7 xKFvI5dM yG_k92aY ynpgMMQR zRMPZ_Jx ztTwtdBs

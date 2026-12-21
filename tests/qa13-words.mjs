@@ -36,7 +36,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 /* The files that draw an item's icon and need no line of their own: the word by word reason. */
 const NO_ROW = Object.freeze({
   'src/shell/widgets/bits.js': 'the icon itself',
-  'src/shell/widgets/vitals-hub.js': 'the food in the bar',
+  'src/shell/widgets/consume-sockets.js': 'the ammo the bar shoots (its pick in Configure action says what one asks)',
   'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',

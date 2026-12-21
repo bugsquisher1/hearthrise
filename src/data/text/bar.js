@@ -195,7 +195,7 @@ export const BAR_TEXT = Object.freeze({
   say_store_off: 'Ends the hunt',
   say_low_mana: 'Low mana',
   say_foes: '{n}+ monsters',
-  say_hurt: 'Needs {n}+ hurt allies',
+  say_hurt: '{n}+ hurt allies',
   say_skips: 'Skips this foe',
   say_weak_food: 'Weak food',
   say_holding: 'Not needed',

@@ -130,7 +130,7 @@ export const BAR = {
   say_store_off: 'Kończy polowanie',
   say_low_mana: 'Mało many',
   say_foes: '{n}+ potworów',
-  say_hurt: 'Czeka na {n}+ rannych',
+  say_hurt: '{n}+ rannych',
   say_skips: 'Pomija ten cel',
   say_weak_food: 'Słabe jedzenie',
   say_holding: 'Niepotrzebne',

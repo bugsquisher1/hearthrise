@@ -130,7 +130,7 @@ export const BAR = {
   say_store_off: 'Encerra a caçada',
   say_low_mana: 'Pouca mana',
   say_foes: '{n}+ monstros',
-  say_hurt: 'Precisa de {n}+ feridos',
+  say_hurt: '{n}+ feridos',
   say_skips: 'Pula este alvo',
   say_weak_food: 'Comida fraca',
   say_holding: 'Não precisa',

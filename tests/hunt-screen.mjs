@@ -1689,7 +1689,18 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.waitForTimeout(300);
         const short = await why(9);
         const need = await page.evaluate(() => document.querySelector('.hb-slot[data-slot="9"] .hb-say-t').textContent);
-        if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.off || !short.wait || !short.glyph || need !== 'Needs 3+ hurt allies') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short) + ', its corner ' + JSON.stringify(need));
+        /* at most two lines over the icon (the UI overhaul's review 12-21: "Needs 3+ hurt allies" took three) */
+        const lines = await page.evaluate(() => { const e = document.querySelector('.hb-slot[data-slot="9"] .hb-say-t'); return e.getClientRects().length ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0; });
+        if (lines > 2) fails.push('HS-20 the group heal\'s reason takes ' + lines + ' lines over its icon');
+        /* a slot's hover names it by the number the grid shows (the UI overhaul's review 12-21: "Slot 17" on the 15th) */
+        const named = await page.evaluate(() => Array.from(document.querySelectorAll('.hb-slot:not([hidden])')).filter((li) => li.querySelector('.hb-n').textContent).map((li) => {
+          li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+          const n = document.querySelector('.hb-tip .hb-tip-n'), says = n ? n.textContent : '';
+          li.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+          return says === 'Slot ' + li.querySelector('.hb-n').textContent ? null : li.querySelector('.hb-n').textContent + ' hovers as ' + JSON.stringify(says);
+        }).filter(Boolean));
+        if (named.length) fails.push('HS-20 a slot\'s hover names another number than the grid: ' + named.join('; '));
+        if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.off || !short.wait || !short.glyph || need !== '3+ hurt allies') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short) + ', its corner ' + JSON.stringify(need));
         await sweep('the bar with a slot waiting on a party');
         delete S.slots[9];
         delete S.role; delete S.discipline;
@@ -2388,6 +2399,8 @@ const MUTANTS = [
   ['the phone bar keeps the whole panel (HS-22)', 'src/styles/hunt.css', '  .hb-pl-more { position: fixed;', '  .hb-pl-more { display: contents; } .hb-xx { position: fixed;'],
   ['the desktop bar keeps the settings form open (HS-12)', 'src/styles/hunt.css', 'transform: translateY(8px); visibility: hidden;', 'transform: translateY(8px); visibility: visible;'],
   ['the phone hub keeps the desktop\'s tall bars (HS-22)', 'src/styles/hunt.css', '  .hb-vit { height: 17px; padding: 0 4px; gap: 4px; }', '  .hb-vit { height: 26px; padding: 0 4px; gap: 4px; }'],
+  ['a slot\'s hover names it by its index, not the grid\'s number (HS-20)', 'src/shell/widgets/action-bar.js', "tipHtml(i, ctx, kind, li.style.order === '' ? i : Number(li.style.order));", 'tipHtml(i, ctx, kind);'],
+  ['the group heal\'s reason runs to three lines over its icon (HS-20)', 'src/data/text/bar.js', "say_hurt: '{n}+ hurt allies',", "say_hurt: 'Needs {n}+ hurt allies in the party',"],
   ['the world HUD stays under the alerts while a tooltip is open (HS-22)', 'src/styles/hunt.css', '.hb-buy.is-on) { z-index: 7; }', '.hb-buy.is-on) { z-index: 2; }'],
   ['the phone alerts dock on the left, over the Party panel (HS-22)', 'src/data/hud-widgets.js', "phone: Object.freeze({ anchor: 'br', dx: 4, dy: 104 }),", "phone: Object.freeze({ anchor: 'bl', dx: 4, dy: 160 }),"],
   ['the phone alerts draw over an open window (HS-22)', 'src/styles/hunt.css', '  :root:has(.hs-win.is-modal:not(.is-leaving)) .hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],

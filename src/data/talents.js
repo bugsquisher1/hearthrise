@@ -640,7 +640,7 @@ const MORE_BORDERS = [
     { n: 'Butcher', tip: 'Your critical hits cause Armor Break for 6 s. In return, you deal 3% less damage.',
       effects: [react('butcher_break', 'crit', 'status', { status: 'armor_break' }), step('offense', -8, 'border.club_dual_axe.vow')] }),
   ...border('dual_axe', 'ranged', ['rend', 'raking_shot'],
-    [opt('barbed_arrows', 'Barbed Arrows', 'Hits: Bleed Stacks +1 · Once per 4 s per target',
+    [opt('barbed_arrows', 'Barbed Arrows', 'On Hit: Bleed Stacks +1 · Per-Target Cooldown 4 s',
       [react('barbed_bleed', 'hit', 'status', { status: 'bleed', clockMs: 4000, per: 'target' })], true),
       opt('hamstring', 'Hamstring', 'Rend: Chill 2 s', [react('rend_chill', 'hit', 'status', { of: 'rend', status: 'chill', ms: 2000 })], 'solo'),
       opt('skinners_draw', 'Skinner\'s Draw', 'Kills: Mana +3%', [react('skinner_mana', 'kill', 'mana', { pm: 30 })])],

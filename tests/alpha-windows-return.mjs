@@ -863,7 +863,9 @@ async function checks(overrides, shots, opts) {
           return { buy: b ? rect('.hb-buy.is-on') : null, alert: rect('[data-hs-widget="alerts"] .hw-alert-list'), online: rect('.hs-online'), on: [...on] };
         });
         const shut = await plates();
-        await page.evaluate(() => document.querySelector('.hb-stam-buy').click());
+        /* the panel as wide as a long translation draws it (the bar redesign, Tyler 12-20: its narrower hub opens the panel further left, clear of
+           the players-online line at 1440x900), so a plate still stands where it opens */
+        await page.evaluate(() => { document.querySelector('.hb-buy').style.minWidth = '480px'; document.querySelector('.hb-stam-buy').click(); });
         await wait(page, () => document.querySelector('.hb-buy.is-on'), null, 3000);
         await page.waitForTimeout(500);
         const opened = await plates();

@@ -307,12 +307,15 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   for (let i = 0; i < SLOTS; i++) if (full(i) && !inSockets.has(i)) shown.push(i);
   const filled = shown.length;
   /* nine columns of two rows: the empties past them stay hidden (a socket left empty would push a tenth column and the bar off a 1280
-     screen, HR-1), always one kept for the next pick */
-  const room = Math.max((BAR_SLOTS.cols - (ammo ? 2 : 1)) * BAR_SLOTS.rows, filled + 1);
+     screen, HR-1; the Ammo socket takes one more), always one kept for the next pick.
+     A phone keeps only the empties that close its last column: beside a town sheet it shows two columns, and nine of them took three pages
+     to page through (PH-33). */
+  const phone = typeof ctx.isPhone === 'function' && ctx.isPhone();
+  const room = phone ? Math.ceil((filled + 1) / BAR_SLOTS.rows) * BAR_SLOTS.rows : Math.max((BAR_SLOTS.cols - (ammo ? 2 : 1)) * BAR_SLOTS.rows, filled + 1);
   for (let i = 0; i < SLOTS; i++) if (!full(i) && shown.length < room) shown.push(i);
   const place = new Map(shown.map((i, k) => [i, k]));
   const list = el.querySelector('.hb-slots');
-  style(list, 'grid-template-columns', 'repeat(' + Math.max(BAR_SLOTS.cols - 1, Math.ceil(shown.length / BAR_SLOTS.rows)) + ', auto)');
+  style(list, 'grid-template-columns', 'repeat(' + Math.max(phone ? 1 : BAR_SLOTS.cols - (ammo ? 2 : 1), Math.ceil(shown.length / BAR_SLOTS.rows)) + ', auto)');
   for (const li of el.querySelectorAll('.hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));
     const sl = slots[i] || { empty: true };

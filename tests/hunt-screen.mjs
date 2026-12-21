@@ -2227,7 +2227,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         } else fails.push('HS-22 ' + tag + ' a bar slot did not open Configure action');
         /* A slot's tooltip draws over the alert stack beside it (v0.2.23 gate P2a): every point where the two meet is the tooltip's. */
         /* a real hover: whatever covers the slot takes it (then no tooltip, and the rule says so) */
-        await page.hover('.hb-slot[data-slot="8"]', { timeout: 3000 }).catch(() => {});
+        /* the last slot the phone bar shows (the bar redesign, Tyler 12-20: a phone keeps only the empties that close its last column, so slot 8
+           is not drawn), the one nearest the alerts */
+        const lastShown = await page.evaluate(() => { const s = Array.from(document.querySelectorAll('.hb-slot:not([hidden])')).sort((p, q) => Number(q.style.order) - Number(p.style.order))[0]; return s ? s.getAttribute('data-slot') : '8'; });
+        await page.hover('.hb-slot[data-slot="' + lastShown + '"]', { timeout: 3000 }).catch(() => {});
         await page.waitForTimeout(300);
         if (!town) await wait(page, () => document.querySelector('.hb-tip').classList.contains('is-on'));
         const tipOver = await page.evaluate(() => {

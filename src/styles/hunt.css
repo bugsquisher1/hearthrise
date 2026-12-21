@@ -126,7 +126,7 @@
 .hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }
 /* WHAT A SEAT IS DOING READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove in the 170 px column): the role and
    Remove keep their line, the state takes its own under them and wraps there */
-.hp-state { color: var(--ink-2); order: 1; flex: 0 0 auto; max-width: 100%; margin-left: auto; }
+.hp-state { color: var(--ink-2); order: 1; flex: 1 0 100%; }
 /* A SEAT KEEPS ITS HEIGHT (Tyler 2026-12-19: the panel grew and shrank with every Targeted and Eating, and moved what stands under it): the
    state's line, and a tank's turn while the hunt has turns, are there empty or not, one line each, the whole words on hover; Remove takes
    no height of its own, so the viewer's row is as tall as the others */
@@ -182,7 +182,7 @@
    mana and the party's presses cut): where the panel has no room for a seat's four lines (hud-room.js holdSeats; a phone's never has) a seat is its
    role mark, name, Level and Remove on one line, its HP with what it is doing on the bar, and its mana under it */
 .is-tight .hh-panel-body { padding-top: 4px; }
-.is-tight .hp-members { gap: 3px; }
+.is-tight .hp-members { gap: 0; }
 .is-tight .hp-m { position: relative; }
 .is-tight .hp-portrait { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border: 0; background: none; }
 .is-tight .hp-portrait .hs-glyph { width: 16px; height: 16px; }
@@ -232,6 +232,7 @@
 .ha-big b.is-loss { color: var(--red); }
 .ha-big small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; white-space: nowrap; }
 .ha-xp-note { grid-column: 1 / -1; margin: 6px 0 0; font-size: var(--t-micro); line-height: 1.3; color: var(--ink-3); text-align: center; }
+/* a phone's analyzer has no room for three lines over its numbers: the line is the XP figure's hover (analyzer.js), its long press */
 .ha-hero-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-3); text-align: center; }
 .ha-hero-note:empty { display: none; }
 .ha-analyzer.is-training .ha-hero { display: none; }
@@ -259,6 +260,16 @@
 .ha-analyzer .ha-fold { padding: 0 6px; color: var(--ink); }
 .ha-analyzer .ha-sec-body { padding: 4px 6px 0; }
 .ha-analyzer .ha-stats { gap: 4px 8px; }
+/* A PHONE'S ANALYZER KEEPS ITS ROWS (PH-49, PH-51: at 750x342 beside the party its Totals showed two rows): the note is the clock's title,
+   the clock's word stands beside its time, and the bands sit close. */
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .ha-xp-note { display: none; }
+  .ha-hero ~ .ha-clocks small { display: inline; margin: 0 4px 0 0; }
+  .ha-analyzer .ha-tabs { padding-bottom: 2px; }
+  .ha-analyzer .ha-sec { margin-top: 0; }
+  .ha-analyzer .ha-sec-body { padding-top: 0; }
+  .ha-analyzer .ha-stats { gap: 0 8px; }
+}
 .ha-stats dd:is([data-stat="levelXp"], [data-stat="eventXp"], [data-stat="gold"], [data-stat="lootValue"], [data-stat="balance"], [data-stat^="perHour."], [data-stat="trainingXp"]) { color: var(--green); }
 .ha-stats dd:is([data-stat="waste"], [data-stat="perHour.waste"]) { color: var(--hud-hp-ink); }
 .ha-sec[data-sec="supplies"] .ha-val { color: var(--hud-hp-ink); }

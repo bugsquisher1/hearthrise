@@ -1700,6 +1700,13 @@ async function inviteByPress(o, tag, fails) {
   if (!(await wait(page, () => { const m = document.querySelector('.hw-parties-msg'); return m && m.textContent && !/Sending/.test(m.textContent); }, null, 4000))) fails.push('PH-12 [' + tag + '] Invite\'s answer says nothing');
 }
 
+/* A FULL BAR (the bar redesign, Tyler 12-20): a phone shows only the empties that close its last column, so the fixture's five slots fit and
+   no press shows; the rules that page past the edge (PH-7 swipe, PH-13, PH-30) read a bar of twenty filled slots, which runs off it. */
+function fullBar(env) {
+  const fill = env.hunt_settings.slots.filter((x) => x && x.action && x.action.type === 'ability');
+  env.hunt_settings.slots = env.hunt_settings.slots.map((x, i) => x || Object.assign(structuredClone(fill[i % fill.length]), { conditions: [] }));
+}
+
 /* ── PH-13 ── The slots' page press, and the chat's input on the sheet. */
 async function slotPage(page, tag, fails) {
   const on = await page.evaluate(() => { const b = document.querySelector('.hb-page'); return !!b && b.getClientRects().length > 0 && window.__hits(b); });
@@ -2747,7 +2754,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const vp of run('bar') ? PHONES : []) { // PH-7
       const tag = tagOf(vp);
-      const o = await open(vp, HUNT, (env) => { env.hunt_settings.presets[0].name = 'Preset 1'; }); // a new hero's own setup's name
+      const o = await open(vp, HUNT, (env) => { env.hunt_settings.presets[0].name = 'Preset 1'; fullBar(env); }); // a new hero's own setup's name
       if (!o.up) { fails.push('PH-7 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
       await shot(o.page, 'bar-' + tag);
       await barFits(o.page, tag, fails);
@@ -2875,7 +2882,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const vp of run('slots') ? [{ width: 667, height: 375 }] : []) { // PH-13
       const tag = tagOf(vp);
-      const o = await open(vp, HUNT);
+      const o = await open(vp, HUNT, fullBar);
       if (!o.up) { fails.push('PH-13 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
       await slotPage(o.page, tag, fails);
       await done(o, tag);
@@ -3317,6 +3324,9 @@ const MUTANTS = [
   ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '.is-tight .hp-line.is-sub { display: contents; }\n', ''],
   ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }\n', ''],
+  ['PH-38 the seats keep a gap beside their hairline (the bar redesign, Tyler 12-20)', 'src/styles/hunt.css', '.is-tight .hp-members { gap: 0; }', '.is-tight .hp-members { gap: 3px; }'],
+  ['PH-33 a phone keeps nine columns of empty slots (the bar redesign, Tyler 12-20)', 'src/shell/widgets/action-bar.js', '  const room = phone ? ', '  const room = false ? '],
+  ['PH-49 a phone\'s analyzer keeps the desktop\'s stacked clocks and wide bands', 'src/styles/hunt.css', '  .ha-analyzer .ha-sec-body { padding-top: 0; }\n  .ha-analyzer .ha-stats { gap: 0 8px; }\n', ''],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
   ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
   ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],

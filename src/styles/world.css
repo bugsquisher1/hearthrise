@@ -59,11 +59,11 @@
 }
 
 /* ONE SWITCH, NOT TWO BUTTONS (cache tester 2026-12-20: "Town" next to Home "does nothing visible in town", read as a second door beside
-   the Town menu): the two halves join in one frame, the scene shown is the lit half and no press, only the other half is one */
+   the Town menu): the two halves join in one frame, the scene shown is the lit half (a press on it changes nothing), the other half the one press */
 .world-scenes { gap: 0; }
 .world-scene + .world-scene { border-left-width: 0; }
 .world-scene.active + .world-scene, .world-scene:has(+ .world-scene.active) { border-color: var(--gold); }
-.world-scene.active { cursor: default; pointer-events: none; }
+.world-scene.active { cursor: default; }
 
 .world-scene[hidden] { display: none; }
 

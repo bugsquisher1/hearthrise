@@ -40,6 +40,7 @@ import { sourceQuery } from '../lib/version-stamp.mjs';
 import { sustainTotals, noteSustainEvent, readSustainWindow, sustainSummary } from './sustain-reads.mjs';
 /* the worn Traits as the server projects them (a named piece's own with the pieces'), shared with the browser twin */
 import { seatTraitsOf } from './worn-traits.mjs';
+import { playedRows } from './played-rows.mjs';
 
 /* the settle's cut: 10 s alone, 30 s for a party (the tracked HP is re-anchored on the engine's at every cut; a
    party pays for every cut: about +40% an hour at 10 s, measured) */
@@ -67,30 +68,18 @@ function secretOf(seed, seg) {
 }
 
 /**
- * EVERY MONSTER ROW A WHAT-IF MUST REACH, id -> the distinct row objects: the catalogue's (both module instances, as worker.mjs reads them)
- * and the rows the engine plays, through its one door (src/core/hunt/play-rows.js huntPlayOf) on every ground. Since every open ground
- * carries its sealed cache (1438-ground-caches.sql), huntPlayOf answers a ground's OWN copy of its monsters' rows, built once a ground, so a
- * what-if on the catalogue alone reached no fight (balance-calibration --mutate, run 50818132047: four monster drifts missed). A ground's
- * table shares every other monster's row with the catalogue, hence one entry per row. A frozen row in a ground's table is a derived one (a
- * keyed hall's boss on its formula) that a what-if on its base never reached, and stays out; a frozen catalogue row is kept, so a write
- * to it throws loudly as before.
+ * EVERY MONSTER ROW A WHAT-IF MUST REACH, id -> the distinct row objects (played-rows.mjs, which says why): the catalogue's and each
+ * ground's own copy, in both module instances, as worker.mjs reads them.
  */
 export async function monsterRows(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   const v = sourceQuery(root);
   const { HUNT_GROUNDS } = await import(u('src/data/hunt-grounds.js'));
   const out = new Map();
-  const add = (T, derived) => {
-    for (const [id, row] of Object.entries(T || {})) {
-      if (!row || typeof row !== 'object' || (derived && Object.isFrozen(row))) continue;
-      if (!out.has(id)) out.set(id, new Set());
-      out.get(id).add(row);
-    }
-  };
   for (const q of new Set([v, ''])) {
-    add((await import(u('src/data/monsters.js') + q)).MONSTERS, false);
+    const { MONSTERS } = await import(u('src/data/monsters.js') + q);
     const { huntPlayOf } = await import(u('src/core/hunt/play-rows.js') + q);
-    for (const g of Object.keys(HUNT_GROUNDS)) add(huntPlayOf(g).monsters, true);
+    playedRows({ MONSTERS, HUNT_GROUNDS, huntPlayOf }, out);
   }
   return out;
 }

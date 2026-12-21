@@ -15,6 +15,8 @@
 //   protocol  the worker's own message handler (play, then summary) answers what runCell answers
 //   v3resolved  Balance Lab v3: three of the matrix's live cells (a hammer at 110 with uniques and rungs, a PROJECTED Mage at 400, a four
 //             at 30), resolved by cell.mjs resolveOnly and played by the v3 bundle, answer what the matrix's worker does
+//   v3order   a v3 lab that already played a cell's ground as written plays the cell's monster what-if all the same, and the run
+//             after it is the first again (each ground's own copy of a row, tools/balance-sim/played-rows.mjs)
 //   v3knobs   a v3 lab created with knobs (one read at a blow, one the monster rows are written from) plays what the scratch copy plays
 //   v3regen   the rows the v3 lab re-writes from the formula are the rows matrix-regen.mjs writes, field for field
 //   v3metrics the page's live metrics (lab-v3.mjs liveMetrics) are the matrix's (matrix-metrics.mjs cellMetrics) on the same answer
@@ -115,7 +117,12 @@ const V3 = await (async () => {
   const cellOf = (i) => ({ key: keys[i], tier: meta[i].tier, projected: meta[i].stretch === 'PROJECTED' ? { floor: projectedFloor(meta[i].L) } : null,
     resolved: resolved.results[jobs[i].id + ':r'], whatIf: jobs[i].whatIf || null, hours: jobs[i].cell.hours, seedBase: 0 });
   const roster = Object.entries((await imp('src/data/balance-sheet.js')).GROUND_ROSTER).flatMap(([, r]) => Object.keys(r));
+  /* the game's own door to a ground's rows (a ground with its own table plays copies of the catalogue's) */
+  const { huntPlayOf } = await imp('src/core/hunt/play-rows.js'), { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
+  const MONSTERS = (await imp('src/data/monsters.js')).MONSTERS;
+  const ownTable = (g) => { const t = huntPlayOf(g).monsters; return !!t && t !== MONSTERS; };
   return { eng, D, MM, keys, meta, cellOf, plain: jobs.map((j) => plain.results[j.id]), patched, KNOBS, scratchMonsters, roster: [...new Set(roster)],
+    MONSTERS, ownTable, monstersOn: (g) => monstersOn(HUNT_GROUNDS[g]),
     FORMULA_FIELDS: (await imp('tools/gen-ground-stats.mjs')).FORMULA_FIELDS };
 })();
 
@@ -192,6 +199,21 @@ const CHECKS = {
       if (m) cell.resolved = cell.resolved.temper ? { ...cell.resolved, temper: null } : { ...cell.resolved, bar: cell.resolved.bar && cell.resolved.bar.map((b) => b.slice(1)) };
       if (shape(lab.playRun(cell)) !== shape(V3.plain[i])) return V3.keys[i] + ': the v3 bundle and the matrix\'s worker answer different numbers';
     }
+    return null;
+  },
+  /* v3: a cell's monster what-if, played in a lab that already played the cell's ground as written. Since every open ground carries its
+     sealed cache (1438) a ground plays its own copy of each row, built once, so a what-if written on the catalogue row alone reached no fight
+     once the copy stood (played-rows.mjs). The CONTROL refuses a ground that plays the catalogue itself (nothing there to miss); the mutant
+     plays the cell with no what-if. */
+  v3order(m) {
+    const cell = V3.cellOf(0), g = cell.resolved.ground;
+    if (!V3.ownTable(g)) return V3.keys[0] + ': ' + g + ' plays the catalogue itself, so this check reaches no ground\'s own rows (pick a cell on one that does)';
+    const lab = V3.eng.create({});
+    const plain = shape(lab.playRun(cell));
+    const ids = [...V3.monstersOn(g)].filter((id) => V3.MONSTERS[id]);
+    const harder = { ...cell, whatIf: { monsters: Object.fromEntries(ids.map((id) => [id, { hp: V3.MONSTERS[id].hp * 4, xp: V3.MONSTERS[id].xp * 4 }])) } };
+    if (shape(lab.playRun(m ? cell : harder)) === plain) return V3.keys[0] + ': its monsters at 4x HP and XP on ' + g + ' played as written (the what-if reached no fight)';
+    if (shape(lab.playRun(cell)) !== plain) return V3.keys[0] + ': the run after the what-if is not the first (a row was not put back)';
     return null;
   },
   /* v3: a knob the bundle is created with moves the fight exactly as the matrix's scratch copy with that knob written in (a formula knob too) */

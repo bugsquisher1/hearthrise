@@ -512,14 +512,16 @@ async function checks(overrides, shots, opts) {
           const rows = [...w.querySelectorAll('.hw-pocket')].map((li) => li.getBoundingClientRect()).filter((q) => q.height > 0);
           const rowH = rows.length > 1 ? Math.min(...rows.map((q) => q.top).filter((t) => t > rows[0].top + 1)) - rows[0].top : 0;
           const cap = parseFloat(win.style.maxHeight) || parseFloat(getComputedStyle(win).maxHeight);
-          return { cut: rows.filter((q) => q.top < floor - 0.5 && q.bottom > floor + 0.5).length, scrolls: w.scrollHeight > w.clientHeight + 1,
+          return { shown: new Set(rows.filter((q) => q.top >= b.top && q.bottom <= floor + 0.5).map((q) => Math.round(q.top))).size, cut: rows.filter((q) => q.top < floor - 0.5 && q.bottom > floor + 0.5).length, scrolls: w.scrollHeight > w.clientHeight + 1,
             rowH: Math.round(rowH), left: Math.round(cap - win.offsetHeight), win: win.offsetHeight, cap: Math.round(cap) };
         });
+        if (process.env.AW140_SAY) console.log('AW-140' + at, JSON.stringify(r));
         if (!r) fails.push('AW-140 the iron Storage did not draw its well' + at);
         else {
           if (!r.scrolls) fails.push('AW-140 CONTROL: the well does not scroll, so this proves nothing' + at + ' ' + JSON.stringify(r));
           if (r.cut) fails.push('AW-140 the well cuts ' + r.cut + ' pocket(s) in half' + at + ' ' + JSON.stringify(r));
           if (!(r.rowH > 0) || !(r.left < r.rowH)) fails.push('AW-140 the window leaves a row or more unused under its cap' + at + ' ' + JSON.stringify(r));
+          if (!(r.shown >= 3)) fails.push('AW-140 the well shows fewer than 3 whole rows (gate 08:59)' + at + ' ' + JSON.stringify(r));
         }
         if (errors.length) fails.push('AW-140 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
         await ctx.close();

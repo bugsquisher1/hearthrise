@@ -597,7 +597,6 @@ export const MORE_WORDS = {
   'Training Bow': 'Łuk Treningowy',
   'Training Wand': 'Różdżka Treningowa',
   'Training Shield': 'Tarcza Treningowa',
-  'Your Home': 'Twój Dom',
   '{name}: {pool} up to {pct}, {guard}': '{name}: {pool} do {pct}, {guard}',
   '{name}: no HP or mana, {guard}': '{name}: bez zdrowia i many, {guard}',
   '{name} armor': '{name} pancerz',
@@ -650,8 +649,5 @@ export const MORE_WORDS = {
   'Spam or scam': 'Spam lub oszustwo',
   Cheating: 'Oszukiwanie',
   'Something else': 'Coś innego',
-  'Your Farmstead': 'Twoje Gospodarstwo',
-  'Your Keep': 'Twoja Twierdza',
-  'Your Manor': 'Twój Dwór',
   'slot order': 'kolejność miejsc',
 };

@@ -5,7 +5,7 @@
 // own door, and a formal garden of gravel walks to the east. What the rooms add comes from src/data/world/house-layouts.js.
 export default Object.freeze({
   id: 'home_manor',
-  name: 'Your Manor',
+  name: 'Manor',
   kind: 'home',
   hunts: Object.freeze([]),
   outdoor: true,

@@ -208,7 +208,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     hunt_open: 'Storage is in town, so nothing moved.',
     bank_full: 'Storage is full, so nothing moved.',
     bag_full: 'Your bag is full, so nothing was taken out.',
-    item_locked: 'One of them is locked, so nothing moved.',
+    item_locked: 'A locked item blocked the move. Nothing moved.',
     too_many_items: 'That\'s too many stacks. Pick fewer.',
   }),
   item_lock_many: Object.freeze({
@@ -393,7 +393,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_friend: 'Not on your friends list',
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'No gifts left today',
-  receive_day_cap: 'They have had 3 gifts today',
+  receive_day_cap: 'Recipient gift limit reached (3 a day)',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
   signature: 'A Signature cannot be carried over',
   no_trait: 'No Trait to carry over',
@@ -430,7 +430,7 @@ export const REFUSAL_WORDS = Object.freeze({
   swap_open: 'Swap already under way',
   swap_cooldown: 'Changed sides too recently',
   no_swap: 'No swap under way',
-  swap_short: 'Swap needs more hunting on their grounds',
+  swap_short: 'Swap requires more hunting on the faction\'s grounds',
   piece_owned: 'Already owned',
   /* 1068-faction-company.sql: a closed piece, a paid piece pressed as a claim, a free piece pressed as a buy */
   piece_closed: 'Not on offer',
@@ -595,7 +595,7 @@ export const REFUSAL_WORDS = Object.freeze({
   kits_owed: 'No Tempering Salts for this metal yet',
   nothing_to_seat: 'Nothing to re-seat',
   two_handed: 'That weapon takes two hands. Take off what\'s in your other hand first.',
-  would_confiscate: 'This hero is busy. Stop what they\'re doing first.',
+  would_confiscate: 'This hero is busy. Stop the current activity first.',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */
   stamina_full: 'Stamina full',
   block_limit: 'You\'ve bought all the stamina you can today. More comes at midnight UTC.',
@@ -687,7 +687,7 @@ export const REFUSAL_WORDS = Object.freeze({
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
   outgrown: 'You\'ve outgrown this ground. Pick a harder one.',
-  activity_running: 'This hero is busy. Stop what they\'re doing first.',
+  activity_running: 'This hero is busy. Stop the current activity first.',
   /* A hero at a trade job does nothing else (1073 hr_trade_job_busy; 1080-job-busy-truth.sql: every hunt door says so by name). */
   trade_job_open: 'This hero is at a job. Stop the job first.',
   same_hunt: 'Already hunting there',

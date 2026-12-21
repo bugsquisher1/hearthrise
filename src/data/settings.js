@@ -179,7 +179,7 @@ const SOUND_ROWS = [row({
 
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */
 const LAYOUT_ROW = row({
-  id: 'ui.hudWindow', category: 'interface', label: 'HUD layout',
+  id: 'ui.hudWindow', category: 'interface', label: 'HUD Layout',
   help: 'Fade a panel, put back one you moved, or reset them all.',
   type: 'action', open: 'hud',
 });
@@ -213,7 +213,7 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
   help: 'Read your hero\'s story so far, then every skill, hunting ground and formula.',
   type: 'action', open: 'wiki',
 }), row({
-  id: 'help.report', category: 'help', label: 'Report a problem',
+  id: 'help.report', category: 'help', label: 'Report a Problem',
   help: 'Tell the team what went wrong.',
   type: 'action', open: 'report',
 }), row({

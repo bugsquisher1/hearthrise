@@ -136,10 +136,11 @@ export function bestOf(list, piecesOf = () => [], useOf = null) {
       for (const id of Array.isArray(a.facts.finds) ? a.facts.finds : a.facts.best ? [a.facts.best] : []) {
         if (typeof id !== 'string' || !id) continue;
         const use = useOf(id) || null;
-        const r = use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
+        /* a sealed cache leads the plain finds: it waits for an Open in town (blind player 2026-12-20: the card never named the barrel) */
+        const r = ITEMS[id] && ITEMS[id].type === 'cache' ? -1 : use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
         if (r === null || r > rank || (r === rank && worth(id) <= worth(top.id))) continue;
         rank = r;
-        top = { id, piece: null, a, use: r === SELLS_HIGH ? null : use };
+        top = { id, piece: null, a, use: r === SELLS_HIGH || r < 0 ? null : use };
       }
     }
     return top;

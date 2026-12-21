@@ -24,6 +24,8 @@
 //              on a nullable column, a stand-in never through a foreign key, `fk` only where a key cascades or clears).
 //   AP-GRACE   the client's words agree with the server: src/data/account-rules.js ACCOUNT_GRACE_DAYS, ACCOUNT_DELETE_WORD and
 //              ACCOUNT_EXPORTS_PER_DAY against hr_account_grace() and the two verbs' bodies.
+//   AP-EXPORT-ROW an account that has stood in town downloads its data and its town row comes out whole (1463-export-whole-row.sql:
+//              town_positions has a column named x, the export's row alias, and the download answered 400 on live, 2026-12-21).
 //   AP-WORLD   three accounts in one party out hunting, the leaver leading it, a Market listing of its own and another seller's held
 //              for it. A request while its hero hunts is refused (hunt_open) and moves nothing. After its own Leave the request goes
 //              through: its hero walks home as the Leave set it, its seat and lead WAIT (a sweep leaves them too) until that hunt has
@@ -180,6 +182,24 @@ const ARMS = {
     if (!req.includes(`p_confirm is distinct from '${R.ACCOUNT_DELETE_WORD}'`)) bad.push(`AP-GRACE the server does not ask for the word ${R.ACCOUNT_DELETE_WORD}`);
     const exp = String(await one(db, `select prosrc from pg_proc where oid = 'public.hr_account_export()'::regprocedure`));
     if (!exp.includes(`c_day constant int := ${R.ACCOUNT_EXPORTS_PER_DAY};`)) bad.push(`AP-GRACE the server's daily export count is not ${R.ACCOUNT_EXPORTS_PER_DAY}`);
+    return bad;
+  },
+
+  /* An account that has stood in town downloads its data (live 2026-12-21: town_positions has a column x, the export's row alias). */
+  async 'AP-EXPORT-ROW'(db) {
+    const bad = [], Z = '7a110000-0000-4000-8000-0000000000e5';
+    await inTx(db, async () => {
+      const map = await one(db, 'select map_id from public.hr_town_maps order by map_id limit 1');
+      if (!map) throw new Error('HARNESS: no town map on the chain');
+      await db.query(`insert into auth.users (id, email) values ($1, 'ap-export-row@invalid.test')`, [Z]);
+      await db.query(`insert into public.town_positions (user_id, slot, map_id, x, y, gx, gy, dir) values ($1, 0, $2, 7, 9, 1, 2, 's')`, [Z, map]);
+      let xp;
+      try { xp = await as(db, Z, 'select public.hr_account_export()'); } catch (e) { xp = { raised: e.message }; }
+      const town = xp && xp.ok === true && xp.tables && xp.tables.town_positions;
+      if (!town || town.length !== 1 || town[0].x !== 7 || town[0].y !== 9 || 'user_id' in town[0]) {
+        bad.push('AP-EXPORT-ROW an account standing in town could not download its data: ' + JSON.stringify(xp && xp.ok ? town : xp).slice(0, 200));
+      }
+    });
     return bad;
   },
 
@@ -884,7 +904,9 @@ const MUTANTS = [
   { name: 'held_listing_kept', arm: 'AP-WORLD', want: /the job answered|held for the leaver/, fn: 'public.hr_account_purge(uuid)',
     find: 'where l.reserved_for = p_user order by 1 loop', replace: 'where false order by 1 loop' },
   { name: 'export_names_others', arm: 'AP-WORLD', want: /export names the leaver/, fn: 'public.hr_account_export()',
-    find: 'public.hr_account_export_scrub(to_jsonb(x) - $2, $1)', replace: 'to_jsonb(x)' },
+    find: 'public.hr_account_export_scrub(to_jsonb(x.*) - $2, $1)', replace: 'to_jsonb(x.*)' },
+  { name: 'export_row_is_a_column', arm: 'AP-EXPORT-ROW', want: /could not download its data/, fn: 'public.hr_account_export()',
+    find: 'to_jsonb(x.*) - $2', replace: 'to_jsonb(x) - $2' },
   { name: 'door_open', arm: 'AP-WORLD', want: /door let a leaving account/, fn: 'public.hr_access_check()',
     find: "    if v_rpc in ('hr_account_keep', 'hr_account_delete_request', 'hr_account_export') then return; end if;", replace: '    return;' },
   { name: 'oldest_due_first', arm: 'AP-STARVE', want: /held the queue/, fn: 'public.hr_account_purge_arm()',

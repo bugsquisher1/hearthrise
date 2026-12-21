@@ -74,6 +74,7 @@ function harness(WMmod, opts) {
     reducedMotion: () => env.reduced,
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
+    stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
   });
   const events = [];
   wm.subscribe((e) => events.push(e));
@@ -335,7 +336,7 @@ async function runTests(mods) {
     const make = (phone) => {
       const picks = [];
       const wm = WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => ({ width: 1440, height: 860 }), reducedMotion: () => false,
-        schedule: (fn) => fn(), keep: (id, open) => picks.push(id + ':' + open) });
+        schedule: (fn) => fn(), keep: (id, open) => picks.push(id + ':' + open), stack: () => true });
       return { wm, picks };
     };
     const { wm, picks } = make(false);
@@ -454,6 +455,50 @@ async function runTests(mods) {
     for (const id of ['hunt-party', 'skills-trade']) eq(L.find((p) => p.id === id).right, before[id], id + ' moved under Hunts');
     over.wm.open('friends');
     ok(over.wm.isOpen('hunts') && over.wm.isOpen('friends'), 'a window opened over Hunts made room by closing Hunts: ' + over.wm.openIds());
+  });
+  t('W31 one window at a time (Tyler 2026-12-20: "opening windows is cluttering"): a new window takes the place of the open one, a beside pair stays, Chat and pop-ups are never closed, Back returns', () => {
+    const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character'); wm.open('skills-trade');
+    eq(wm.openIds(), ['skills-trade'], 'two windows the table does not pair stayed open together on a screen with room for both');
+    wm.open('inventory'); wm.open('storage');
+    eq(wm.openIds(), ['inventory', 'storage'], 'the bag and Storage are a pair');
+    wm.open('shop');
+    eq(wm.openIds(), ['inventory', 'shop'], 'the Shop takes Storage\'s place beside the bag');
+    wm.open('character');
+    eq(wm.openIds(), ['inventory', 'character'], 'Character takes the Shop\'s place beside the bag');
+    wm.open('inspect');
+    eq(wm.openIds(), ['character', 'inspect'], 'Inspect pairs with Character, and the bag leaves (one partner at most)');
+    wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts lay over windows the table does not pair with it');
+    wm.open('chat'); wm.open('away');
+    eq(wm.openIds(), ['hunts', 'chat', 'away'], 'Chat or a pop-up closed the window under it');
+    wm.close('away'); wm.open('wiki');
+    eq(wm.openIds(), ['chat', 'wiki'], 'Chat is part of the screen: a new window never closes it');
+    wm.close('wiki');
+    wm.open('hunts');
+    wm.from('hunts', () => wm.goTo('shop', { tab: 'services' }));
+    eq(wm.openIds(), ['chat', 'shop'], 'a window opened from inside Hunts takes its place');
+    ok(wm.back('shop') && wm.openIds().join() === 'chat,hunts', 'Back from the Shop did not bring Hunts back: ' + wm.openIds());
+    const many = harness(WM, { windows: SW, width: 2560 });
+    many.wm.open('character'); many.wm.open('skills-trade');
+    eq(many.wm.openIds(), ['character', 'skills-trade'], 'the switch Keep several windows open leaves the dock its own rules');
+  });
+  t('W31b one window at a time keeps the way back (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings): Esc, the X and the key again bring back what a window replaced, pairs whole', () => {
+    const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character'); wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts did not take Character\'s place');
+    ok(wm.handleKey(key('Escape')), 'Esc on Hunts did nothing');
+    eq(wm.openIds(), ['character'], 'Esc on Hunts did not bring Character back');
+    ok(wm.handleKey(key('Escape')), 'Esc on Character did nothing');
+    eq(wm.openIds(), [], 'Esc on Character brought something back or opened a menu');
+    wm.open('inventory'); wm.open('character'); wm.open('wiki'); wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts did not take the Book\'s place');
+    wm.dismiss('hunts');
+    eq(wm.openIds(), ['wiki'], 'the X on Hunts did not bring the Book back');
+    wm.toggle('wiki');
+    eq(wm.openIds(), ['inventory', 'character'], 'shutting the Book did not bring back the bag and Character together');
+    wm.open('hunts'); wm.clearWay();
+    eq(wm.openIds(), [], 'the way into a hunt brought a replaced window back over the fight');
   });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
@@ -889,7 +934,7 @@ async function runTests(mods) {
   t('W15c Chat opens where the player put it (Tyler 2026-12-19: Enter opened it bottom right): after a close, a reload and a phone turn, held on screen; Reset sends it home', () => {
     const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', startsOpen: 'chatOpen', typing: true }, { id: 'bag', label: 'Bag', key: 'b', width: 400 }];
     let kept = null, phone = false, size = { width: 1920, height: 1000 };
-    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept });
+    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept, stack: () => true });
     const at = (wm, id = 'chat') => { const e = wm.layout().find((x) => x.id === id); return [e.x, e.y, e.bottom]; };
     const wm = make();
     wm.handleKey(key('Enter'));
@@ -1816,6 +1861,41 @@ async function runTests(mods) {
       centre.destroy();
     });
 
+    /* R3w THE RETURN WAITS FOR ITS OWN READ (Tyler 2026-12-20, live: four heroes 2 h 48 min on Mosslight Glade, the server's 949 kills and ~37,800 gp
+       each; the card said Pontiac "Reached Level 19 and earned 27,409 gp" and the other three ~1,050 gp and no Level). The page was hidden, so each
+       hero's record was the one it held when it hid; shown again, a hero's first event before its catch-up landed judged the whole absence
+       against the hunt's first minutes. Judged only from an envelope applied after the page was shown, every hero tells the same absence. */
+    t('R3w a page hidden hours judges each hero from its catch-up, never from the record it held when it hid', () => {
+      const party = ['Fingerguns', 'Pontiac'].map((name, slot) => {
+        const env = { name, level: { xp: XP57, level: 57, into: 0, need: 1 },
+          hunt: { session_id: 's-' + slot, hunt_id: 'mosslight_glade', ended: false, session: {}, hero: {}, pose: { units: [] } },
+          hunt_analyzer: { hero: { kills: 30, coins: 1300, waste: 250 } } };
+        return Object.assign(heroOf(env, { s: 's-' + slot, at: T0, xp: XP57, lv: 57, h: 'mosslight_glade', gold: 0, sp: 0, kills: 0 }, T0 + 5 * MIN), { slot, receivedAt: 1000 });
+      });
+      const centre = AL.createAlertCenter({ viewed: 0, character: (s) => party[s], characters: () => party, subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
+      const say = (cs) => { for (const fn of cs.subs) fn(cs, 'changed'); };
+      const card = () => centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot).map((a) => [a.slot, a.facts.gold]);
+      /* as on the live page: the player looked at another window first (no stamp is renewed then), and the tab then hid */
+      centre.attend(false);
+      centre.leaving({ hidden: true });
+      /* the viewed hero streams a few seconds on (awayAfterMs) */
+      party[0].receivedAt = 1100;
+      say(party[0]);
+      /* 2 h 48 min on the page is shown: the server's clock is now, every record still the one held at the hide */
+      for (const cs of party) cs.serverNow = () => T0 + 168 * MIN;
+      centre.shown();
+      for (const cs of party) say(cs);
+      eq(card(), [], 'a hero was judged from the record it held when the page hid');
+      /* each catch-up lands: the whole absence */
+      party.forEach((cs, i) => {
+        cs.env = Object.assign({}, cs.env, { level: { xp: XP57 + 9000, level: 57, into: 0, need: 1 }, hunt_analyzer: { hero: { kills: 949, coins: 37800 + i, waste: 2520 } } });
+        cs.receivedAt = 9000 + i;
+        say(cs);
+      });
+      eq(card(), [[0, 35280], [1, 35281]], 'every hero tells the whole absence from its catch-up');
+      centre.destroy();
+    });
+
     /* R7 (audit 2026-11-18 A17): a fuel run watched to its end said what it burned. The runs retired with the old Inner Flame skill
        (lane/cloud-retire-flame-skill, 2026-12-05): a pointer the server still names from before says nothing, running or ended. */
     t('R7 a retired fuel run\'s pointer, watched to its end, raises no town line', () => {
@@ -2196,7 +2276,7 @@ const MUTANTS = [
   { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count > 0)", to: "if (!(x.count > 0)" },
   /* live audit 2026-12-07 (lane/audit-ui-1208) */
   { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
-  { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
+  { test: 'W41', file: 'src/shell/window-rows.js', from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
   { test: 'W42', file: 'src/shell/widgets/hunt-topbar.js', from: '!train && !!h && !!h.ended', to: 'false' },
   { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
   { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
@@ -2244,11 +2324,17 @@ const MUTANTS = [
   { test: 'W17', file: WH_FILE, from: "    + (help ? '<button type=\"button\" class=\"hs-help\"", to: "    + (false ? '<button type=\"button\" class=\"hs-help\"" },
   { test: 'W17', file: WH_FILE, from: "  const key = row.key && !row.noShortcut && !touch ?", to: '  const key = row.key ?' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: "help: 'windows.help_shop', ", to: '' },
-  { test: 'W17', file: WM_FILE, from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
+  { test: 'W17', file: 'src/shell/window-rows.js', from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
   { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return world().width * DOCK_MAX;' },
   { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * DOCK_MAX;' },
   { test: 'W18', file: WM_FILE, from: '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', to: '' },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
+  { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
+  { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },
+  { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
+  { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
+  { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
+  { test: 'W31b', file: WM_FILE, from: '      if (gone.length && !returning) tookPlace.set(id, gone);', to: '      if (gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },
   { test: 'W19', file: WM_FILE, from: '    try { close(id); openWindow(to); }', to: '    try { close(id); }' },

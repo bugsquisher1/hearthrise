@@ -71,9 +71,10 @@ export function checkData({ items = ITEMS, inv = START_INVENTORY, eq = START_EQU
       if (!owned.has(id)) out.push(`H-D2 ${set}: ${id} is not in the start kit`);
       const it = items[id];
       if (!it) { out.push(`H-D2 ${set}: ${id} is not an item`); continue; }
-      /* A new character mints no gold: the kit is worth nothing to the trader. It is not bound (Tyler 2026-10-23: no
-         gear binds), so a kit piece may move through Storage like any gear; the reopen Security review lists it. */
-      if (Number(it.v) !== 0 || vendorPriceOf(items, id) !== 0) out.push(`H-D3 ${id} is worth ${it.v} and sells for ${vendorPriceOf(items, id)}`);
+      /* A new character mints next to no gold: each kit piece sells for exactly 1 gp (Tyler 2026-12-20, "allow players to sell
+         the practice items for 1 gp each"), never more. It is not bound (Tyler 2026-10-23: no gear binds), so a kit piece may
+         move through Storage like any gear; the reopen Security review lists it. */
+      if (Number(it.v) !== 1 || vendorPriceOf(items, id) !== 1) out.push(`H-D3 ${id} is worth ${it.v} and sells for ${vendorPriceOf(items, id)}, not 1 gp`);
     }
     const weapon = ids.map((id) => items[id]).find((it) => it && it.slot === 'weapon');
     /* the set's off-hand worn beside its weapon (Tyler 2026-10-23: the SHIELD makes the tank) */
@@ -302,7 +303,7 @@ export async function checkServer(mutant) {
 // ── data / client mutants (in memory) ──────────────────────────────────────
 const DATA_MUTANTS = {
   kit_missing_crossbow: { why: 'the crossbow leaves the kit', run: (sql) => checkData({ sql, inv: Object.fromEntries(Object.entries(START_INVENTORY).filter(([k]) => k !== 'practice_crossbow')) }) },
-  kit_sells: { why: 'a practice item is worth gold', run: (sql) => checkData({ sql, items: Object.assign({}, ITEMS, { practice_staff: Object.assign({}, ITEMS.practice_staff, { v: 80 }) }) }) },
+  kit_sells: { why: 'a practice item sells for more than 1 gp', run: (sql) => checkData({ sql, items: Object.assign({}, ITEMS, { practice_staff: Object.assign({}, ITEMS.practice_staff, { v: 80 }) }) }) },
   hatchets_tank: { why: 'the hatchets play the tank', run: (sql) => checkData({ sql, items: Object.assign({}, ITEMS, { practice_hatchets: Object.assign({}, ITEMS.practice_hatchets, { weaponType: 'shield' }) }) }) },
   /* Tyler 2026-10-23: the SHIELD makes the tank; a kit sword read without its shield plays Melee damage */
   sword_set_no_shield: { why: 'the sword set is read without its shield', run: (sql) => checkData({ sql, items: Object.assign({}, ITEMS, { practice_shield: Object.assign({}, ITEMS.practice_shield, { offhand: 'buckler' }) }) }) },

@@ -66,7 +66,7 @@ export { observeSessions };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ITEM = /^[a-z0-9_]{1,64}$/;
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
-const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore']);
+const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin']);
 export { frameTopic };   // the push channel's topic rule lives in frame-channel.js
 
 export class CharacterSession {
@@ -182,6 +182,15 @@ export class CharacterSession {
     if (deferred && !this.liveLink.want) this._poll.defer(ms); else this._poll.arm(ms);   // a frame brings no start point: an ask for one waits for none
   }
 
+  /** Another hero of the account changed its setup mid-hunt (AccountSession onSetup): a hunt this one predicts asks for a start point
+      at once, which carries that hero's new setup if it fights beside this one (live-link.js sameSetup restarts; a running engine
+      only: live-link.js ask). */
+  askLive() {
+    if (this._closed || !this._huntOpen()) return;
+    this.liveLink.ask();
+    if (this.liveLink.want) this._armHuntPoll(false);
+  }
+
   /** Shown or not (AccountSession.view). Viewed again it asks ONE settle at once (the server's state, a start point). */
   setViewed(on) {
     if (this._closed || this._viewed === (on !== false)) return;
@@ -265,8 +274,13 @@ export class CharacterSession {
     if (this._closed) return { ok: false, error: 'closed' };
     return this.intents.track('action_set_options', async () => {
       const ans = await this._server.rpc('hr_action_set_options', { p_slot: this.slot, p_preset: preset, p_opts: opts, p_idem: newIdem() });
-      /* Mid-hunt the next settle runs the new setup: the live view asks for a start point carrying it at once (r10). */
-      if (ans.ok && ans.body && ans.body.ok === true && this._huntOpen()) this.liveLink.ask();
+      /* Mid-hunt the next settle runs the new setup: the live view asks for a start point carrying it at once (r10), and so does the
+         hero ON SCREEN when it is another of the account (onSetup, AccountSession): a party-mate's view runs this hero's old setup
+         until a commit names it stale (peersStale), up to a whole poll later (Tyler 12-20: the tank's new Target "took a bit"). */
+      if (ans.ok && ans.body && ans.body.ok === true && this._huntOpen()) {
+        this.liveLink.ask();
+        if (typeof this.onSetup === 'function') this.onSetup(this.slot);
+      }
       return this._settled(ans);
     });
   }

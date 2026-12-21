@@ -17,6 +17,7 @@
 //                     it but this window, nothing spends it.
 // Every count a pocket shows, and every action reads (`items`, `qty`), is the server's: a fuel run's spend shows on the next settle.
 // ════════════════════════════════════════════════════════════════════════
+import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
 import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
@@ -155,6 +156,8 @@ export function primaryOf(st, id) {
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', t('prep.put_on_bar')];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
   if (namedFuelOf(id)) return ['hearth', t('hearth.burn')];
+  /* a ground's cache opens in town, its panel under the line (cache.js) */
+  if (cacheGroundOf(id)) return ['cache', t('bag.open_cache')];
   /* an outfit's bundle is USED (QA gate 2026-11-17: the strip offered only Sell for the Key Warden); once the server says the hero owns the
      outfit, the bundle is kept to sell or trade and Sell is its press */
   if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];

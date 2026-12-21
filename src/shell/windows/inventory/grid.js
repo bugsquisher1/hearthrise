@@ -29,7 +29,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { primaryOf, confirmWords, sellCatIds, huntLoot, eatBlock, sameAsWorn } from './state.js';
-import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
+import { LOOT_CHOICES, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
@@ -47,6 +47,7 @@ import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
+import { cacheLineHtml } from './slot-doors.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
 const RULE_OPTIONS = '<optgroup label="Loot plan">' + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
@@ -88,6 +89,7 @@ export function toolsHtml(g) {
     + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="' + t('satchel.more_for_this_item') + '">' + glyphSvg(g, 'uiPlus') + '</button>'
     /* why its press is off stands IN the picked line, so it pins with it on a phone (QA pass 16, 844x390: Equip greyed mid-hunt, its reason under the fold) */
     + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p></div><p class="hw-pick-ways"></p>'
+    + cacheLineHtml()
     + upgradeLineHtml()
     + '<div class="hw-burying" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="bury-stop">' + t('controls.stop') + '</button></div>'
     /* the selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands */
@@ -308,12 +310,14 @@ function patchHuntPane(root, st, ctx) {
     patch: (li, l) => {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
-      const offWhy = [...new Set(LOOT_CHOICES.map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
+      const offWhy = [...new Set(choicesFor(l.item).map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
       text(li.querySelector('small'), withNeed(st.cs, l.item, t('satchel.this_hunt_in_the_bag', { vcount: whole(l.count), inBag: whole(inBag) })) + (offWhy ? '. ' + offWhy : ''));
       const sel = li.querySelector('select');
       if (st.rules) prop(sel, 'value', st.rules.loot[l.item] || 'keep');
       prop(sel, 'disabled', st.sc.pending || !st.rules);
-      for (const o of sel.options) { const why = planBlock(l.item, o.value, bids, inBag > 0); prop(o, 'disabled', !!why); attr(o, 'title', why || null); }
+      /* the open plans stand on a cache's row alone (loot-dispatch.js choicesFor) */
+      const mine = new Set(choicesFor(l.item).map((c) => c[0]));
+      for (const o of sel.options) { const why = planBlock(l.item, o.value, bids, inBag > 0); prop(o, 'hidden', !mine.has(o.value)); prop(o, 'disabled', !!why || !mine.has(o.value)); attr(o, 'title', why || null); }
       /* a stack that only pays coin (what Sell all junk sells): the row the coach's "Decide once" rings, never the
          Bones a skill trains on (played 2026-10-25: the first row, Bones, was ringed for "Sell at the shop") */
       attr(sel, 'data-coin', coin.has(l.item) ? '' : null);

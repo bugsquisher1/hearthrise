@@ -264,8 +264,8 @@ export const TALENTS = {
   guide_route_1: 'To umiejętności twojej broni. Otwórz jedną, aby zobaczyć jej 2 wybory.',
   guide_route_2: 'Przy każdym wyborze weź 1 z 3 sposobów zmiany umiejętności. Poziom obok mówi, kiedy ją dostaniesz.',
   guide_route_3: 'Gdy wszystko pasuje, kliknij Zapisz trasę. Każdy Poziom daje 1 punkt, który trafia w następny wybór, nawet gdy cię nie ma.',
-  guide_auto_1: 'To umiejętności twojej broni. Polecane wybory są już zaznaczone, a przy każdym widać Poziom, na którym go dostaniesz.',
-  guide_auto_2: 'Każdy Poziom daje 1 punkt. Wydaje się sam, nawet gdy cię nie ma. Ta linia mówi, co będzie następne.',
-  guide_auto_3: 'Wolisz wybierać samodzielnie? Kliknij Zaplanuj trasę w dowolnej chwili, nawet na polowaniu.',
+  guide_auto_1: 'Możesz trzymać się polecanej trasy, a punkty będą dodawane za ciebie podczas polowania. Możesz też wybrać własne. W mieście zawsze możesz je zresetować, za darmo do Poziomu {level}.',
+  guide_auto_2: 'Każdy nowy Poziom daje twojemu bohaterowi 1 punkt. Gra wydaje go za ciebie, nawet gdy cię nie ma. Zaznaczona linia pokazuje, na co pójdzie następny punkt.',
+  guide_auto_3: 'Chcesz wybierać sam? Kliknij Zaplanuj trasę. Możesz to zmienić w każdej chwili, nawet podczas polowania.',
   plan_own: 'Twoja trasa',
 };

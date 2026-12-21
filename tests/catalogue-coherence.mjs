@@ -134,7 +134,7 @@ import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
   itemSources, itemUses, skillConsumers, deadEffectKinds, obtainableItemIds,
-  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
+  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER, RETIRED_DROPS,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
@@ -452,11 +452,15 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   const awaiting = new Set(AWAITING_ROSTER);
   const staleAwait = AWAITING_ROSTER.filter((id) => !ITEMS[id] || src.has(id));
   if (staleAwait.length) fails.push(`C1 stale AWAITING_ROSTER row(s) — the id gained a source or left ITEMS, delete the row: ${staleAwait.join(', ')}`);
-  const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !PENDING_SOURCE[id]);
+  /* RETIRED_DROPS: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
+  const retired = new Set(RETIRED_DROPS);
+  const staleRetired = RETIRED_DROPS.filter((id) => !ITEMS[id] || src.has(id));
+  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
+  const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !retired.has(id) && !PENDING_SOURCE[id]);
   const stalePendingSource = Object.keys(PENDING_SOURCE).filter((id) => !ITEMS[id] || src.has(id));
   if (stalePendingSource.length) fails.push(`C1 stale PENDING_SOURCE row(s) — the id gained a source or left ITEMS, delete the row: ${stalePendingSource.join(', ')}`);
   if (noSource.length) fails.push(`C1 ${noSource.length} item(s) with NO SOURCE (no drop, node, recipe, shop, reward or coded grant): ${noSource.join(', ')}`);
-  const noUse = ids.filter((id) => !uses.has(id) && !PENDING_USE[id] && !awaiting.has(id));
+  const noUse = ids.filter((id) => !uses.has(id) && !PENDING_USE[id] && !awaiting.has(id) && !retired.has(id));
   if (noUse.length) fails.push(`C2 ${noUse.length} item(s) with NO USE (nothing spends, wears, eats, plants or redeems them): ${noUse.join(', ')}`);
   const staleUse = Object.keys(PENDING_USE).filter((id) => !ITEMS[id] || uses.has(id));
   if (staleUse.length) fails.push(`C2 stale PENDING_USE row(s) — the gap is closed, delete the row: ${staleUse.join(', ')}`);
@@ -508,7 +512,7 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   // C7 — the Collection Log counts what can be got, and that is everything.
   const ob = obtainableItemIds();
   const pendingSrc = Object.keys(PENDING_SOURCE).filter((id) => ITEMS[id] && !src.has(id)).length;
-  if (ob.size + awaiting.size + pendingSrc !== ids.length) fails.push(`C7 obtainableItemIds() has ${ob.size} of ${ids.length} items (${awaiting.size} awaiting the roster, ${pendingSrc} pending a source) — the Collection Log would be unfinishable`);
+  if (ob.size + awaiting.size + pendingSrc + retired.size !== ids.length) fails.push(`C7 obtainableItemIds() has ${ob.size} of ${ids.length} items (${awaiting.size} awaiting the roster, ${pendingSrc} pending a source, ${retired.size} retired drops) — the Collection Log would be unfinishable`);
   // C8 — armour climbs.
   fails.push(...armourLadderFails());
   // C9 — the start kit's farm plots are the first property rung's (designer 2026-10-22: the kit made 4 plot rows
@@ -797,6 +801,11 @@ async function mutate() {
     const at = SHOP_OFFERS.findIndex((o) => o.id === 'property.manor');
     const [row] = SHOP_OFFERS.splice(at, 1);
     return { restore: () => { SHOP_OFFERS.splice(at, 0, row); } };
+  });
+  run('a retired drop back on a body', 'C1', () => {
+    const row = { id: 'rat_tail', ch: 0.5, band: 'common' };
+    MONSTERS.drain_rat.drops.push(row);
+    return { restore: () => { MONSTERS.drain_rat.drops.pop(); } };
   });
   run('an item with no source', 'C1', () => {
     ITEMS.__mut_orphan = { n: 'Orphan', v: 1, type: 'weapon', slot: 'weapon' };

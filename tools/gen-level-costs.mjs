@@ -8,7 +8,7 @@
 // (hunt-sessions.js DEATH_HOURS, blessings.js BLESSING, talent-reset.js TALENT_RESET). This writes the server's one-row catalogue and
 // the SQL twins, with a self-check that pins each twin to the JS at the Levels below:
 //   hr_level_costs                       one row: death_hours_pm, bless_cut_pm, bless_hours_pm, bless_free_until, reset_hours_pm,
-//                                        reset_growth_num, reset_growth_den, reset_per_day
+//                                        reset_growth_num, reset_growth_den, reset_per_day, reset_free_until (1472: added if missing)
 //   hr_death_hours_xp(L, pm)             ceil(death_hours_pm x pm / 1e6 x the hours table's Level XP an hour at L): the hours price
 //                                        (action-rules.js levelHourXp: the Level's XP over hr_danger_hours_for), ROUNDED UP, so the
 //                                        engine's float floor never passes it
@@ -17,7 +17,8 @@
 //                                        of its progress, never a level (unchanged). The settle's bound (hr_hunt_apply_member (6))
 //   hr_blessing_price(tier, L)           RESTATED: the one Blessing (tier 1): 0 under bless_free_until, else ceil(bless_hours_pm x
 //                                        hr_wage(L) / 1000); any other tier null
-//   hr_talent_reset_price(L, paid)       ceil(reset_hours_pm x hr_wage(L) x num^paid / (1000 x den^paid)), null at reset_per_day
+//   hr_talent_reset_price(L, paid)       0 under reset_free_until whatever paid is (Tyler 2026-12-21: "Free until level 40"), else
+//                                        ceil(reset_hours_pm x hr_wage(L) x num^paid / (1000 x den^paid)), null at reset_per_day
 //
 // THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; new rows are a new sequence file (OUT_NAME).
 //
@@ -43,11 +44,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hours and the hour prices at those Levels) are this forward file */
 /* 1225-level-costs-four-from-ten (claude/project-thread-2wizpg, 2026-12-12, v0.3.10): 1211 is APPLIED (v0.3.9); same rows, its self-check on the
    1224 LEVEL_CURVE, so it runs after 1224. */
-export const OUT_NAME = '1225-level-costs-four-from-ten.generated.sql';
+/* 1472-talent-reset-free-level-costs (lane/talent-reset-free, 2026-12-21; Tyler: "Free until level 40"): 1225 is APPLIED (v0.3.10); the row
+   gains reset_free_until (TALENT_RESET.freeUntilLevel) and the reset's twin answers 0 under it. Before 1473-talent-reset-free.sql, whose
+   quote reads the column. */
+export const OUT_NAME = '1472-talent-reset-free-level-costs.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
-/* the Levels each twin is pinned at: the free line either side, the death's crossover (62 on the old hours table, 64 since the formula overhaul: 63 and 70 hold its two sides), the
-   Danger scale's measured Levels, the 20-400 checkpoints, past them, and the last step */
-export const PIN_LEVELS = Object.freeze([1, 5, 10, 20, 29, 30, 31, 50, 60, 61, 62, 63, 70, 100, 200, 400, 1000, 2000, 4000]);
+/* the Levels each twin is pinned at: the Blessing's free line either side (29, 30, 31), the reset's (39, 40), the death's crossover (62 on the
+   old hours table, 64 since the formula overhaul: 63 and 70 hold its two sides), the Danger scale's measured Levels, the 20-400
+   checkpoints, past them, and the last step */
+export const PIN_LEVELS = Object.freeze([1, 5, 10, 20, 29, 30, 31, 39, 40, 50, 60, 61, 62, 63, 70, 100, 200, 400, 1000, 2000, 4000]);
 
 async function load(root) {
   const q = sourceQuery(root);
@@ -86,7 +91,7 @@ export function rowsOf(d) {
       throw new Error('gen-level-costs: a death at Level ' + L + ' (' + d.levelDeathLoss(x) + ' XP) costs less than one XP short of it (' + d.levelDeathLoss(x - 1) + ')'); }
   }
   const row = { deathHoursPm: hoursPm, blessCutPm: B.cutPm, blessHoursPm: B.hoursPm, blessFreeUntil: B.freeUntilLevel,
-    resetHoursPm: R.hoursPm, resetGrowthNum: R.growthNum, resetGrowthDen: R.growthDen, resetPerDay: R.perDay };
+    resetHoursPm: R.hoursPm, resetGrowthNum: R.growthNum, resetGrowthDen: R.growthDen, resetPerDay: R.perDay, resetFreeUntil: R.freeUntilLevel };
   const sharePm = Math.round(d.DEATH_XP_LOSS * 1000);
   const deathPins = [];
   for (const L of PIN_LEVELS) {
@@ -123,19 +128,23 @@ export function buildSql(r) {
 -- WHAT (lane/level-costs, backend-architect, 2026-11-22; Tyler 2026-11-22: per-hero costs read the wage at the hero's LEVEL; 02 sections
 -- 1b and 6, 04 sections 5 and 11): the numbers the server reads, so none is typed twice.
 --   hr_level_costs          1 row, rewritten whole: a death's ${R.deathHoursPm / 1000} hours, the Blessing's ${R.blessCutPm / 10}% cut at ${R.blessHoursPm / 1000} hours of wage
---                           (free under Level ${R.blessFreeUntil}), a reset at ${R.resetHoursPm / 1000} hours of wage x ${R.resetGrowthNum}/${R.resetGrowthDen} a paid reset that day (${R.resetPerDay} a day at most).
+--                           (free under Level ${R.blessFreeUntil}), a reset at ${R.resetHoursPm / 1000} hours of wage x ${R.resetGrowthNum}/${R.resetGrowthDen} a paid reset that day (${R.resetPerDay} a day at most),
+--                           every reset free under Level ${R.resetFreeUntil} (reset_free_until, added if missing: Tyler 2026-12-21, "Free until level 40").
 --   hr_death_hours_xp       NEW, internal: the hours price of a death at a Level and a strength (permille of the full rule), rounded up.
 --   hr_death_xp_mode_max    RESTATED, internal: the settle's bound on a death (hr_hunt_apply_member (6)): Level, the lesser of the share
 --                           and the hours; a skill, the share of its progress (unchanged). At 1000 the full price, at 0 nothing.
 --   hr_blessing_price       RESTATED, internal: the one Blessing's price at a Level (tier 1; any other tier null).
---   hr_talent_reset_price   NEW, internal: a paid Talent reset's price at a Level, given the resets paid that day (null at the cap).
--- READERS: hr_hunt_apply_member (the death bound), 1063-level-costs.sql (the Blessing's section, buy and take; the dark reset verb).
--- ORDER: 1063 in its name, before 1063-level-costs.sql. Idempotent: the table is made if missing and its row rewritten whole, the
--- functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
+--   hr_talent_reset_price   RESTATED, internal: a Talent reset's price at a Level, given the resets paid that day: 0 under
+--                           reset_free_until whatever that count is, else the wage price (null at the cap).
+-- READERS: hr_hunt_apply_member (the death bound), 1063-level-costs.sql (the Blessing's section, buy and take), hr_talent_reset_quote
+-- (1063-level-costs.sql; 1473-talent-reset-free.sql reads reset_free_until).
+-- ORDER: the sequence in its name; the quote that reads the new column comes after it. Idempotent: the table is made if missing, the
+-- column added if missing and the row rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit
+-- (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. A catalogue table, RLS on, no policy, no grant to any client role; every twin revoked from every
--- client role. hr_death_xp_mode_max may only shrink a debit: it bounds what the engine proposes, it never adds one.
--- REVERSIBLE: restate hr_death_xp_mode_max from 2027-04-23-session-modes.sql and hr_blessing_price from 2027-02-10-settle-plan-cache
--- .generated.sql (with the three tier rows put back), then drop the new functions and the table (after 1063-level-costs.sql's readers).
+-- client role. hr_death_xp_mode_max may only shrink a debit: it bounds what the engine proposes, it never adds one. A reset priced 0
+-- under the free Level is a gold sink not taken, never gold paid out.
+-- REVERSIBLE: the previous forward file of this generator restates every twin; reset_free_until is dropped after its readers.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -162,14 +171,16 @@ create table if not exists public.hr_level_costs (
   reset_growth_num int not null check (reset_growth_num >= 1),
   reset_growth_den int not null check (reset_growth_den >= 1),
   reset_per_day    int not null check (reset_per_day between 1 and 64),
+  reset_free_until int not null default 0 check (reset_free_until >= 0),
   check (reset_growth_num >= reset_growth_den)
 );
+alter table public.hr_level_costs add column if not exists reset_free_until int not null default 0 check (reset_free_until >= 0);
 alter table public.hr_level_costs enable row level security;
 revoke all on public.hr_level_costs from public, anon, authenticated, service_role;
 comment on table public.hr_level_costs is '${OUT_NAME}: the per-hero costs by Level, one row (src/data through tools/gen-level-costs.mjs).';
 delete from public.hr_level_costs;
-insert into public.hr_level_costs (id, death_hours_pm, bless_cut_pm, bless_hours_pm, bless_free_until, reset_hours_pm, reset_growth_num, reset_growth_den, reset_per_day)
-  values (true, ${R.deathHoursPm}, ${R.blessCutPm}, ${R.blessHoursPm}, ${R.blessFreeUntil}, ${R.resetHoursPm}, ${R.resetGrowthNum}, ${R.resetGrowthDen}, ${R.resetPerDay});
+insert into public.hr_level_costs (id, death_hours_pm, bless_cut_pm, bless_hours_pm, bless_free_until, reset_hours_pm, reset_growth_num, reset_growth_den, reset_per_day, reset_free_until)
+  values (true, ${R.deathHoursPm}, ${R.blessCutPm}, ${R.blessHoursPm}, ${R.blessFreeUntil}, ${R.resetHoursPm}, ${R.resetGrowthNum}, ${R.resetGrowthDen}, ${R.resetPerDay}, ${R.resetFreeUntil});
 
 -- ── §2 THE DEATH'S TWINS (internal) ──────────────────────────────────────────
 create or replace function public.hr_death_hours_xp(p_level int, p_pm int)
@@ -217,13 +228,16 @@ end $fn$;
 
 create or replace function public.hr_talent_reset_price(p_level int, p_paid int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
-declare c public.hr_level_costs%rowtype; v_num numeric; v_den numeric;
+declare c public.hr_level_costs%rowtype; v_num numeric; v_den numeric; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- LEVEL-COSTS (${OUT_NAME}; src/core/wage.js resetPrice): reset_hours_pm of an hour of the wage at the hero's Level x
+  -- LEVEL-COSTS (${OUT_NAME}; src/core/wage.js resetPrice): 0 under reset_free_until, whatever p_paid is (every reset there is free
+  -- and none is a paid one: Tyler 2026-12-21, "Free until level 40"); else reset_hours_pm of an hour of the wage at the hero's Level x
   -- (growth_num / growth_den) ^ p_paid (the resets paid that server day, 0 for the first), rounded up; null at the day's cap.
   select * into c from public.hr_level_costs where id;
-  if not found or p_paid is null or p_paid < 0 or p_paid >= c.reset_per_day then return null; end if;
-  v_num := c.reset_hours_pm::numeric * public.hr_wage(p_level) * power(c.reset_growth_num::numeric, p_paid);
+  if not found or p_paid is null or p_paid < 0 then return null; end if;
+  if v_l < c.reset_free_until then return 0; end if;
+  if p_paid >= c.reset_per_day then return null; end if;
+  v_num := c.reset_hours_pm::numeric * public.hr_wage(v_l) * power(c.reset_growth_num::numeric, p_paid);
   v_den := 1000::numeric * power(c.reset_growth_den::numeric, p_paid);
   return div(v_num + v_den - 1, v_den)::bigint;
 end $fn$;
@@ -249,8 +263,8 @@ declare v_r record; v_p bigint;
 begin
   if (select count(*) from public.hr_level_costs) <> 1
      or (select death_hours_pm || ':' || bless_cut_pm || ':' || bless_hours_pm || ':' || bless_free_until || ':' || reset_hours_pm || ':'
-                || reset_growth_num || ':' || reset_growth_den || ':' || reset_per_day from public.hr_level_costs)
-        is distinct from '${[R.deathHoursPm, R.blessCutPm, R.blessHoursPm, R.blessFreeUntil, R.resetHoursPm, R.resetGrowthNum, R.resetGrowthDen, R.resetPerDay].join(':')}' then
+                || reset_growth_num || ':' || reset_growth_den || ':' || reset_per_day || ':' || reset_free_until from public.hr_level_costs)
+        is distinct from '${[R.deathHoursPm, R.blessCutPm, R.blessHoursPm, R.blessFreeUntil, R.resetHoursPm, R.resetGrowthNum, R.resetGrowthDen, R.resetPerDay, R.resetFreeUntil].join(':')}' then
     raise exception 'VERIFY(a): hr_level_costs is not the data''s row'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
               where has_table_privilege(g.r, 'public.hr_level_costs', 'select')
@@ -315,6 +329,7 @@ async function selftest() {
   plant('a reset cheaper than the one before it', (d) => { d.TALENT_RESET.growthNum = 1; d.TALENT_RESET.growthDen = 2; });
   plant('a reset of no price', (d) => { d.TALENT_RESET.hoursPm = 0; });
   plant('a day of resets whose last passes a safe integer', (d) => { d.TALENT_RESET.perDay = 64; d.TALENT_RESET.growthNum = 3; });
+  plant('a reset free line that is no whole Level', (d) => { d.TALENT_RESET.freeUntilLevel = 39.5; });
   plant('a Blessing whose last-step price passes a safe integer', (d) => { d.BLESSING.hoursPm = 1e9; });
   plant('a death price that falls as Level XP grows', (d) => { const f = base.levelDeathLoss; d.levelDeathLoss = (x, s) => (base.charXpForLevel(200) === x ? 0 : f(x, s)); });
   if (base.validateBlessing(base.BLESSING).length || base.validateReset(base.TALENT_RESET).length) bites.push('the shipped rows are refused');
@@ -322,7 +337,7 @@ async function selftest() {
   for (const k of ['VERIFY(c)', 'VERIFY(d)', 'VERIFY(e)', 'hr_death_hours_xp', 'hr_death_xp_mode_max', 'hr_blessing_price', 'hr_talent_reset_price']) {
     if (!sql.includes(k)) bites.push('the file does not carry ' + k); }
   if (bites.length) { console.error('gen-level-costs --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-level-costs --selftest: 10 refusals bite, every twin is pinned');
+  console.log('gen-level-costs --selftest: 11 refusals bite, every twin is pinned');
 }
 
 if (isMain(import.meta.url)) {

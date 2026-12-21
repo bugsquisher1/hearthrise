@@ -1271,6 +1271,12 @@ jobs:
         run: |
           node tests/market-pieces-edge.mjs
           node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
+      # tests/market-wanted-db.mjs
+      - name: Market Wanted orders - an order rests, fills both ways, Dispatch sells into it, cancel and expiry refund (1457)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-wanted-db.mjs
+          node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-42 ── client boot --mutate, shard 2 of 3 (see in-page-41): 21.2 + 2.2 + 0.9 = 24.3; x2 = 49, 51 like its siblings.
@@ -1674,6 +1680,12 @@ jobs:
         run: |
           node tests/cut-sweep.mjs
           node tools/mutant-gate.mjs node tests/cut-sweep.mjs --mutate
+      # tests/item-give.mjs
+      - name: Item give — a stack moves between two of one account's heroes in one call
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/item-give.mjs
+          node tools/mutant-gate.mjs node tests/item-give.mjs --selftest
       # tests/level-curve.mjs
       - name: Level hours, shard 1 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}
@@ -2253,6 +2265,12 @@ jobs:
         run: |
           node tests/gold-sinks-client.mjs
           node tools/mutant-gate.mjs node tests/gold-sinks-client.mjs --mutate
+      # tests/ground-caches-client.mjs
+      - name: Ground caches in the browser - the read, Open off until the server confirms, the open plans a cache's alone
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/ground-caches-client.mjs
+          node tools/mutant-gate.mjs node tests/ground-caches-client.mjs --mutate
       # tests/ground-dressing.mjs
       - name: Ground dressing - no floor repeats one tile, every ground dressed, clustered, on legal cells, never on a step
         if: ${{ !cancelled() }}
@@ -2768,6 +2786,14 @@ jobs:
         run: |
           node tests/flame-settle-db.mjs
           node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
+      # tests/ground-caches-db.mjs
+      - name: Ground caches - opened, picked, opened by plan, every refusal (1438)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-ground-caches.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
+          node tests/ground-caches-db.mjs
+          node tools/mutant-gate.mjs node tests/ground-caches-db.mjs --mutate
       # tests/party-guide-db.mjs
       - name: The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1369)
         if: ${{ !cancelled() }}
@@ -7486,6 +7512,12 @@ jobs:
         run: |
           node tests/market-pieces-window.mjs
           node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
+      # tests/market-wanted-window.mjs
+      - name: Wanted on the Weighhouse - post, fill at once, rest, cancel, sell into a bid, the demand tags and Dispatch's line
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-wanted-window.mjs
+          node tools/mutant-gate.mjs node tests/market-wanted-window.mjs --mutate
       # tests/window-rules.mjs
       - name: Window rules - every window opened, read and pressed, on a desktop and a phone
         if: ${{ !cancelled() }}
@@ -7559,7 +7591,7 @@ jobs:
           node tests/hunt-restock-race.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
       # tests/market-race.mjs
-      - name: Market and store races - two buyers, a cancel, the sweep, a give, the day caps and the store's day at once (PostgreSQL 17)
+      - name: Market and store races - two buyers, a cancel, the sweep, a give, the day caps, the store's day and Wanted orders at once (PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: |
           node tests/market-race.mjs

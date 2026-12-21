@@ -64,7 +64,7 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { sellPiece } from '../../session/piece-intents.js';
-import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
+import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
 
 /* the Wardrobe tab, loaded the first time it is shown (./wardrobe.js; the town's boot path stays as it was) */
@@ -262,7 +262,7 @@ function patchPieceSales(root, st, ctx, sales) {
     patch: (li, s) => {
       text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
-      text(li.querySelector('small'), [traitWords(s.piece), Number.isInteger(s.piece.il) ? t('item.piece_item_level', { level: whole(s.piece.il) }) : ''].filter(Boolean).join(' · '));
+      text(li.querySelector('small'), [traitWords(s.piece), levelWords(s.piece)].filter(Boolean).join(' · '));
       const b = li.querySelector('button');
       /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
       text(b, s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));

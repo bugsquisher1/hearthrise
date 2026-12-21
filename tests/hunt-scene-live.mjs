@@ -2110,8 +2110,9 @@ async function nodeRules(M) {
     const SID = 'lv_squall_mark', SPELL = { n: 'Test Squall', shape: 'group', range: 6, windupMs: 2000, cdMs: 6000, hitPm: 300, element: 'frost' };
     const kinds = [...new Set(LM.HG.huntGroundOf('mill_cellar').ground.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((x) => x.monster || x)))]
       .filter((k) => LM.ENGINE_MONSTERS[k]);
-    const tables = [LM.ENGINE_MONSTERS, LM.MONSTERS, M.MONSTERS];
-    const keep = kinds.map((k) => tables.map((t) => [Object.prototype.hasOwnProperty.call(t[k], 'spells'), t[k].spells]));
+    /* every copy of each row once: the three tables and the engine's ground copies (hunt-live rowsOf) */
+    const rows = kinds.map((k) => LIVE_H.rowsOf(LM, k, [LM.ENGINE_MONSTERS, LM.MONSTERS, M.MONSTERS]));
+    const keep = rows.map((rs) => rs.map((r) => [Object.prototype.hasOwnProperty.call(r, 'spells'), r.spells]));
     LM.ENGINE_SPELLS[SID] = SPELL;
     /* the spells are this rule's subject: the switch on, whichever way the row ships */
     const wasLive = LM.ENGINE_SPELL_SWITCH.live;
@@ -2120,7 +2121,7 @@ async function nodeRules(M) {
        past each; the stagger's own rules are hunt-live LV-STAGGER and hunt-core monster-spells first-cast-staggered */
     const wasSpan = LM.ENGINE_SPELL_STAGGER.spanPm;
     LM.ENGINE_SPELL_STAGGER.spanPm = 0;
-    for (const k of kinds) for (const t of tables) t[k].spells = [SID];
+    for (const rs of rows) for (const r of rs) r.spells = [SID];
     try {
       /* THE WINDUPS, browser closed (the world does not depend on who watches): each cast's [spell, spell_end) */
       const srv = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)]);
@@ -2152,7 +2153,7 @@ async function nodeRules(M) {
       delete LM.ENGINE_SPELLS[SID];
       LM.ENGINE_SPELL_SWITCH.live = wasLive;
       LM.ENGINE_SPELL_STAGGER.spanPm = wasSpan;
-      kinds.forEach((k, i) => tables.forEach((t, j) => { const [had, v] = keep[i][j]; if (had) t[k].spells = v; else delete t[k].spells; }));
+      rows.forEach((rs, i) => rs.forEach((r, j) => { const [had, v] = keep[i][j]; if (had) r.spells = v; else delete r.spells; }));
     }
   }
   { // LV-37 A PEER THAT FIGHTS OTHERWISE NOW, VIEWED (tests/hunt-live.mjs LV-PULL, lane/d-flat-party-xp: a peer's Melee level gained near
@@ -2372,7 +2373,7 @@ const MUTANTS = [
   ['steps drawn at their sub-step stamp over one tile time (LV-2)', 'src/hunt-view/live-engine.js', '    timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);\n', '', /^LV-2/],
   ['the live ask gives up after two tries (LV-7)', 'src/session/live-link.js', '    return Math.min(SESSION_CONFIG.huntPollMs, Math.max(back, until));', '    return this._tries > 2 ? null : SESSION_CONFIG.liveAskMs;', /^LV-7/],
   ['a start point with a new setup is ignored when its world agrees (LV-14)', 'src/session/live-link.js', '      const same = this.engine.sameSetup(body.hunt_live);', '      const same = true;', /^LV-14/],
-  ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) this.liveLink.ask();', ' && false) this.liveLink.ask();', /^LV-14/],
+  ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) {\n        this.liveLink.ask();', ' && this._huntOpen()) {\n        false;', /^LV-14/],
   ["a matching start point's seeds are dropped (LV-8)", 'src/session/live-link.js', 'const v = same ? this._judge({ world_swing: i.world_swing, world_hash: i.world_hash, seeds: body.hunt_live.seeds }) : null;', 'const v = same ? this.engine.check({ world_swing: i.world_swing, world_hash: i.world_hash }) : null;', /^LV-8/],
   ['missed swings are played at once (LV-10)', 'src/session/live-link.js', '    if (!this._catching && this.engine.behindMs(now) > this._tl.delayMs()) {', '    if (false) {', /^LV-10/],
   ['the poll waits for the ordinary poll however short the look-ahead (LV-11)', 'src/session/hunt-poll.js', ', liveLink.refillDelayMs() ?? SESSION_CONFIG.huntPollMs);', ', SESSION_CONFIG.huntPollMs);', /^LV-11/],

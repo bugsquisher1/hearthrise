@@ -58,6 +58,8 @@ export const SUMMARY = {
   for_later: '{name}: przyda się później',
   for_weight: 'Nie twój rodzaj zbroi',
   for_spare: 'Zbędne',
+  cache_found: 'Otwórz w mieście i weź jedno z trzech znalezisk',
+  found_by: 'Znalezisko: {name}',
   sell_words: 'Z planem Sprzedaj: {names}',
   always: 'Zawsze to sprzedawaj',
   always_words: 'Ustaw Sprzedaj: {names}',

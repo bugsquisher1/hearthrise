@@ -13,7 +13,7 @@
 // mutant-anchors: src/data/tower.js, supabase/migrations/1375-tower-first-gold.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
 //
 //   TCH-DATA    the table is the formulas' (first landings 40 / 80 / 120 / 140 where the floor's Level reaches the weapons' item Level, odds 16 / 8 / 4 / 2%
-//               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +4% of base a dry key to 3x at 50);
+//               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +175% of base a dry key to 50x at 28: lane/tower-pays);
 //               the design's warmth table read back through src/data/chests.js; the server's chance (hr_chest_chance_ppm) and the data's
 //               (chestChancePpm) agree on every key, warmth 0..60 and stoke 0..3; the open table (keyForLanding: the top row open-ended);
 //               the salts are the Temper kit of the highest gear tier at or under each key's weapons (the coherence pass's C4); the catalogue rows
@@ -38,7 +38,7 @@
 //               go into Storage; a hero short of gold is refused and gets no ring; while the Tower is hidden a hand-made unlock_buy is
 //               refused feature_off with the purse untouched; a key withdrawn from Storage into a FULL bag lands on the ring (bag_full
 //               without one)
-//   TCH-OPEN    the open on a real hero: a key's chance is the base x its warmth x its stoke, the warmth grows by a dry key and caps at 3x,
+//   TCH-OPEN    the open on a real hero: a key's chance is the base x its warmth x its stoke, the warmth grows by a dry key and caps at 50x (a sure weapon),
 //               a weapon cools it to nothing; a stoke multiplies the chance and burns its Cinders from the bag, then Storage, net of what
 //               the press paid; a press short of Cinders stokes what they cover; the saved default stokes a key sent with none; the
 //               haul is the key's row; every move journalled
@@ -121,7 +121,7 @@ const opensOf = (db) => q(db, 'select n, key_id, stokes, cinders_spent, dry, cha
 /* ── TCH-DATA ─────────────────────────────────────────────────────────────── */
 async function dataArm(db, M) {
   const bad = [];
-  const { CHEST_KEYS: K, CHEST_LUCK: L, KEY_FAMILIES: KF, chestChancePpm, keyForLanding, keySalts, validateChests, stokeCost } = M.CH;
+  const { CHEST_KEYS: K, CHEST_LUCK: L, KEY_FAMILIES: KF, chestChancePpm, warmthPm, keyForLanding, keySalts, validateChests, stokeCost } = M.CH;
   const by = Object.fromEntries(K.map((k) => [k.id, k]));
   /* Tyler's numbers (2026-11-14) */
   const rows = K.map((k) => `${k.id}@${k.from}=${k.weaponPm}`).join(',');
@@ -132,7 +132,7 @@ async function dataArm(db, M) {
   const gen = K.map((k, i) => `${k.id}@${firstAt(20 * k.weaponTier)}=${Math.round(160 / 2 ** i)}`).join(',');
   if (rows !== gen || rows !== 'bronze@40=160,silver@80=80,gold@120=40,platinum@140=20') bad.push('TCH-DATA the key table reads ' + rows + ' (the formulas: ' + gen + ')');
   if (JSON.stringify(L.stokes) !== JSON.stringify([{ pm: 1700, keys: 3 }, { pm: 2500, keys: 7 }, { pm: 3300, keys: 12 }])) bad.push('TCH-DATA the stokes read ' + JSON.stringify(L.stokes));
-  if (L.warmthStepPm !== 40 || L.warmthCapPm !== 3000 || L.ownPm !== 500) bad.push(`TCH-DATA the warmth is ${L.warmthStepPm} a dry key to ${L.warmthCapPm}, own ${L.ownPm}`);
+  if (L.warmthStepPm !== 1750 || L.warmthCapPm !== 50000 || L.ownPm !== 500) bad.push(`TCH-DATA the warmth is ${L.warmthStepPm} a dry key to ${L.warmthCapPm}, own ${L.ownPm}`);
   /* the key families (Tyler 2026-11-16): every Tower key in one family, the Catacombs' in their own (lane/c-catacombs); six opened a week each;
      a held limit of at least a week's opens; each behind its own switch */
   if (K.some((k) => k.family !== 'tower') || Object.keys(KF).sort().join(',') !== 'catacomb,tower' || Object.values(KF).some((x) => x.opensPerWeek !== 6 || !(x.heldMax >= x.opensPerWeek))
@@ -146,12 +146,13 @@ async function dataArm(db, M) {
   const other = [...K, { ...K[3], id: 'deep_wing', family: 'catacomb', item: 'deep_wing_key', from: 10 }];
   if (keyForLanding(150, other).id !== 'platinum' || keyForLanding(40, other).id !== 'bronze') bad.push('TCH-DATA the open table read another family\'s row for a Tower landing');
   if (!validateChests(K.map((k, j) => (j === 1 ? { ...k, family: 'arena' } : k))).some((x) => x.includes('is no key family'))) bad.push('TCH-DATA the table let a key of no family load');
-  /* the design's warmth table (the board's §5 "(a) The Hearth's warmth"), in hundredths of a percent */
-  const table = { bronze: [1600, 1920, 2240, 2880, 3840, 4800], silver: [800, 960, 1120, 1440, 1920, 2400], gold: [400, 480, 560, 720, 960, 1200], platinum: [200, 240, 280, 360, 480, 600] };
+  /* the warmth table (lane/tower-pays 2026-12-21, the middle-game plan: a Bronze key's weapon by the fourth key; was the board's §5 "(a)" +4% to 3x),
+     in hundredths of a percent, at 0, 1, 2, 3, 10 and 28 dry keys (28: the cap, 50x) */
+  const table = { bronze: [1600, 4400, 7200, 10000, 10000, 10000], silver: [800, 2200, 3600, 5000, 10000, 10000], gold: [400, 1100, 1800, 2500, 7400, 10000], platinum: [200, 550, 900, 1250, 3700, 10000] };
   for (const [id, want] of Object.entries(table)) {
-    const got = [0, 5, 10, 20, 35, 50].map((d) => chestChancePpm(by[id], d, 0) / 100);
+    const got = [0, 1, 2, 3, 10, 28].map((d) => chestChancePpm(by[id], d, 0) / 100);
     if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`TCH-DATA ${id}'s warmth reads ${got}, the design's ${want}`);
-    if (chestChancePpm(by[id], 80, 0) !== chestChancePpm(by[id], 50, 0)) bad.push(`TCH-DATA ${id}'s warmth does not cap at 50`);
+    if (warmthPm(80) !== warmthPm(28) || warmthPm(27) >= warmthPm(28)) bad.push(`TCH-DATA ${id}'s warmth does not cap at 28`);
   }
   /* the stoke table's prices (the design's 150 / 350 / 600 ... 1,800 / 4,200 / 7,200) */
   const prices = K.map((k) => [1, 2, 3].map((s) => stokeCost(k, s)).join('/')).join(' ');
@@ -196,7 +197,7 @@ async function oddsArm(db, M) {
   const bad = [];
   const FAMS = M.CH.WEAPON_FAMILY_KEYS;
   const by = Object.fromEntries(M.CH.CHEST_KEYS.map((k) => [k.id, k]));
-  const cells = [['bronze', 0, 0], ['silver', 0, 0], ['gold', 0, 0], ['platinum', 0, 0], ['platinum', 50, 3], ['silver', 12, 1]];
+  const cells = [['bronze', 0, 0], ['silver', 0, 0], ['gold', 0, 0], ['platinum', 0, 0], ['platinum', 5, 3], ['silver', 1, 1]];
   for (const [id, dry, st] of cells) {
     const chance = M.CH.chestChancePpm(by[id], dry, st);
     for (const own of ['bow', null]) {
@@ -345,7 +346,7 @@ async function firstArm(db, M) {
   const rows = (await q(db, 'select landing, gold::int from public.hr_tower_first_gold order by landing')).map((r) => r.landing + '=' + r.gold).join(',');
   const data = TOWER_FIRST_GOLD.map((r) => r.landing + '=' + r.gold).join(',');
   if (rows !== data) bad.push(`TCH-FIRST the server pays ${rows}, the data says ${data}`);
-  if (TOWER_FIRST_GOLD.some((r) => r.landing % 10 || M.CH.keyForLanding(r.landing))) bad.push('TCH-FIRST a paid landing is no landing, or a key waits there already');
+  if (TOWER_FIRST_GOLD.some((r, i) => r.landing % 10 || (i && r.gold <= TOWER_FIRST_GOLD[i - 1].gold))) bad.push('TCH-FIRST a paid landing is no landing, or pays no more than the one under it');
   const paid = async () => q(db, "select (meta->>'landing')::int as l, gold::int as g from public.player_ledger where user_id = $1 and intent = 'tower_first' order by 1", [UID]);
   for (const door of ['closed', 'viewed']) {
     const r = await H.inTx(db, async () => {
@@ -612,8 +613,8 @@ async function openArm(db, M) {
     out.warm = [];
     for (let i = 0; i < 12; i++) out.warm.push(await open(db, 'platinum', 1, 0));
     out.warmRows = await opensOf(db);
-    /* (2) THE CAP: the Hearth at 49 dry keys, three more */
-    await db.query("insert into public.chest_warmth (user_id, slot, key_family, dry) values ($1, 0, 'tower', 49) on conflict (user_id, slot, key_family) do update set dry = excluded.dry", [UID]);
+    /* (2) THE CAP: the Hearth at 26 dry keys, three more (a Platinum Key is sure at 28, the cap: lane/tower-pays) */
+    await db.query("insert into public.chest_warmth (user_id, slot, key_family, dry) values ($1, 0, 'tower', 26) on conflict (user_id, slot, key_family) do update set dry = excluded.dry", [UID]);
     for (let i = 0; i < 3; i++) await open(db, 'platinum', 1, 0);
     out.capRows = (await opensOf(db)).slice(-3);
     /* (3) A WEAPON COOLS IT: a Bronze Key three times stoked at 50 dry keys is a sure thing (160 x 3 x 3.3 > 100%) */
@@ -674,9 +675,9 @@ async function openArm(db, M) {
   if (!(w.length === 12 && w[w.length - 1].chance_ppm > w[0].chance_ppm)) bad.push(`TCH-OPEN the warmth did not grow over 12 dry keys: ${w.map((x) => x.chance_ppm)}`);
   /* (2) the cap */
   const capWant = r.capRows.map((row) => M.CH.chestChancePpm(P, row.dry, 0));
-  if (r.capRows[0].dry !== 49 || JSON.stringify(r.capRows.map((x) => x.chance_ppm)) !== JSON.stringify(capWant) || capWant.some((c) => c > 3 * P.weaponPm * 1000)
-      || (!r.capRows[0].weapon && r.capRows[1].chance_ppm !== 3 * P.weaponPm * 1000)) {
-    bad.push(`TCH-OPEN the cap: warmth ${r.capRows.map((x) => x.dry)} read ${r.capRows.map((x) => x.chance_ppm)} ppm (3x is ${3 * P.weaponPm * 1000})`);
+  if (r.capRows[0].dry !== 26 || JSON.stringify(r.capRows.map((x) => x.chance_ppm)) !== JSON.stringify(capWant) || capWant.some((c) => c > 1000000)
+      || M.CH.chestChancePpm(P, 27, 0) >= 1000000 || M.CH.chestChancePpm(P, 28, 0) !== 1000000 || M.CH.chestChancePpm(P, 80, 0) !== 1000000) {
+    bad.push(`TCH-OPEN the cap: warmth ${r.capRows.map((x) => x.dry)} read ${r.capRows.map((x) => x.chance_ppm)} ppm (sure at 28 dry keys)`);
   }
   /* (3) a sure weapon, in the bag, of the family worn or another key family, and the Hearth cold after it */
   const sw = r.sure && r.sure.opens && r.sure.opens[0];
@@ -1017,7 +1018,7 @@ const MUTANTS = [
   { name: 'a landing pays every climb', arm: 'first', want: /^TCH-FIRST three climbs/, fn: 'public.hr_tower_first_pay()',
     find: "  if tg_op = 'UPDATE' then v_from := coalesce(old.best_landing, 0); end if;\n  if coalesce(new.best_landing, 0) <= v_from then return null; end if;", replace: '' },
   { name: 'the data and the server pay different gold', arm: 'first', want: /^TCH-FIRST the server pays/, file: 'src/data/tower.js',
-    from: 'landing: 20, gold: 2500', to: 'landing: 20, gold: 2600' },
+    from: 'landing: 20, gold: 7000', to: 'landing: 20, gold: 7100' },
   { name: 'the chance ignores the warmth', arm: 'data', want: /^TCH-DATA the server's chance/, fn: 'public.hr_chest_chance_ppm(integer,integer,integer)',
     find: 'least(greatest(coalesce(p_dry, 0), 0)::bigint * l.warmth_step_pm, l.warmth_cap_pm - 1000)', replace: '0' },
   { name: 'the warmth has no cap', arm: 'open', want: /^TCH-OPEN the cap/, fn: 'public.hr_chest_chance_ppm(integer,integer,integer)',
@@ -1102,7 +1103,7 @@ const MUTANTS = [
     from: '  if (a && a.id === id && now - a.at <= ARM_MS) { sc.bundleArm = null; return true; }', to: '  if (true) { sc.bundleArm = null; return true; }' },
   { name: 'the data\'s Silver coat chance moves', arm: 'outfit', want: /^TCH-OUTFIT the coat's chances/, file: 'src/data/chests.js',
     from: 'pm: Object.freeze({ bronze: 2, silver: 3, gold: 4, platinum: 5,', to: 'pm: Object.freeze({ bronze: 2, silver: 6, gold: 4, platinum: 5,' },
-  { name: 'the data\'s warmth cap moves', arm: 'data', want: /^TCH-DATA/, file: 'src/data/chests.js', from: '  warmthCapPm: 3000,', to: '  warmthCapPm: 2500,' },
+  { name: 'the data\'s warmth cap moves', arm: 'data', want: /^TCH-DATA/, file: 'src/data/chests.js', from: '  warmthCapPm: 50000,', to: '  warmthCapPm: 40000,' },
   { name: 'the data\'s Platinum odds move', arm: 'data', want: /^TCH-DATA/, file: 'src/data/chests.js',
     from: "export const KEY_ODDS = Object.freeze({ firstPm: 160, fallPm: 500 });", to: "export const KEY_ODDS = Object.freeze({ firstPm: 160, fallPm: 600 });" },
   { name: 'a key opens a band early', arm: 'data', want: /^TCH-DATA/, file: 'src/data/chests.js',

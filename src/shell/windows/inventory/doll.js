@@ -34,6 +34,7 @@ import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { equipWord } from './state.js';
 import { showTip } from '../item-tip.js';
+import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
@@ -451,6 +452,8 @@ export function dollTip(ctx, st, el, action) {
   const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
   showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
     bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece, free: action !== 'slot' && !!piece,
+    /* another player's Wanted this free piece would fill (market-demand.js), never a worn one's */
+    want: piece && action !== 'slot' ? pieceDemandOf(st.cs, piece.id) : null,
     /* a worn slot's Temper and imbuement, the server's (item-tip.js) */
     ...(action === 'slot' ? { temper: (temperStepsOf(st.cs) || {})[slot] || null, imbue: (imbuesOf(st.cs) || {})[slot] || null } : {}) });
 }

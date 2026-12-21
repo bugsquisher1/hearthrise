@@ -474,14 +474,18 @@ export function createHuntScene(o) {
   /* THE LEVEL-UP MOMENT (designer 2026-10-22: Levels 2 to 5 changed one number in the medallion and
      nothing else). When the SERVER's Level for the viewed hero rises, "Level N" rises over the hero, in
      the Level XP gold, bigger and slower than a "+XP". The first Level seen is the baseline, so a mount,
-     a reload or a switch of character never plays one; it is the server's number, never predicted. */
+     a reload or a switch of character never plays one; it is the server's number, never predicted.
+     The same rise rings the level-up chime (Tyler 2026-12-20: "no level up ding?"). The engine sends no
+     `level` event, so the cue is raised here, from the server's Level, whatever the float toggle says. */
   let lastLevel = null;
   function levelMoment(now) {
     const lv = read.level;
     if (!Number.isInteger(lv)) return;
     const up = lastLevel !== null && lv > lastLevel;
     lastLevel = lv;
-    if (!up || read.viewed === null || !read.shown('level', false)) return;
+    if (!up || read.viewed === null) return;
+    huntCue({ type: 'level', u: read.viewed, skill: 'level', level: lv }, { start: now, now, drawnAt, read, isHero, isBoss, kindOf });
+    if (!read.shown('level', false)) return;
     const p = tl.positionAt(read.viewed, now);
     if (p) floats.push({ text: t('battle.level_3', { lv }), kind: 'xp', unit: read.viewed, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
   }

@@ -258,6 +258,9 @@ export const HUNTS_TEXT = Object.freeze({
   on_way: 'Heading to {ground}',
   hall_party_tip: 'Party: ',
   /* THE NEW INTERFACE'S STAT BLOCK (?ui=iron, src/shell/windows/hunt-facts.js; CLAUDE.md §11: label and value rows) */
+  map_label: 'Hunting Grounds Map',
+  region_greenhaven: 'Greenhaven',
+  region_barrow_march: 'The Barrow March',
   f_head_entry: 'Entry Requirements',
   f_head_death: 'Death Penalty',
   f_head_hunting: 'Hunting',

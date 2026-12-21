@@ -510,6 +510,27 @@ async function planRules(base) {
   const { heroWords, huntRows } = await imp('src/shell/hunt-list.js');
   const sewer = huntRows().find((r) => r.hunt === 'millrace_sewer');
   if (heroWords(sewer) !== 'Heroes: 1–' + sewer.heroes) fails.push('AW-27 the Sewer reads ' + JSON.stringify(heroWords(sewer)));
+  /* AW-27M THE HUNTS MAP (new interface, src/data/hunt-chart.js): every pin is a ground the list holds, once, inside the chart, its seal
+     and its region's chart drawn on disk, and the window's region follows the pick until a tab is pressed (hunt-chart.js chartRegionOf). */
+  { const { HUNT_CHART, CHART, chartPinOf } = await imp('src/data/hunt-chart.js');
+    const { chartRegionOf } = await imp('src/shell/windows/hunt-chart.js');
+    const { existsSync } = await import('node:fs');
+    const grounds = new Set(huntRows().map((r) => r.hunt)), seen = new Set();
+    for (const c of HUNT_CHART) {
+      if (!existsSync('assets/ui/iron/map/' + c.art + '.png')) fails.push('AW-27M the ' + c.region + ' chart has no art');
+      for (const p of c.pins) {
+        if (!grounds.has(p.hunt)) fails.push('AW-27M a pin names no ground: ' + p.hunt);
+        if (seen.has(p.hunt)) fails.push('AW-27M a ground is pinned twice: ' + p.hunt);
+        seen.add(p.hunt);
+        if (!(p.x >= 0 && p.x <= CHART.w && p.y >= 0 && p.y <= CHART.h)) fails.push('AW-27M ' + p.hunt + ' stands off its chart');
+        if (!existsSync('assets/ui/iron/map/seal-' + p.head + '.png')) fails.push('AW-27M ' + p.hunt + ' has no seal ' + p.head);
+      }
+    }
+    if (seen.size < 18) fails.push('AW-27M the map pins only ' + seen.size + ' grounds');
+    if (chartPinOf('the_slake').chart.region !== 'barrow_march' || chartPinOf('no_such_ground') !== null) fails.push('AW-27M chartPinOf answers wrong');
+    if (chartRegionOf({ pick: 'the_slake' }) !== 'barrow_march' || chartRegionOf({ pick: 'the_slake', chartRegion: 'greenhaven' }) !== 'greenhaven'
+      || chartRegionOf({ pick: null }) !== HUNT_CHART[0].region) fails.push('AW-27M the shown region does not follow the pick and the tab');
+  }
   const { pickWords } = await imp('src/session/tally-sections.js');
   const picked = [['iron_boots', 'Iron Boots'], ['iron_helmet', 'an Iron Helm']].map(([item]) => pickWords({ pick: 'piece', item, qty: 1 }, (id) => ({ iron_boots: 'Iron Boots', iron_helmet: 'Iron Helm' }[id]))).join('|');
   if (picked !== 'Iron Boots|an Iron Helm') fails.push('AW-27 her pick reads ' + picked);

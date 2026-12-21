@@ -75,7 +75,9 @@ import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { moveOf } from '../party-move.js';
 import { uiIron } from '../../render/ui-skin.js';
+import { chartHtml, patchChart } from './hunt-chart.js';
 import { patchFacts } from './hunt-facts.js';
+import { pickByKey } from './hunt-keys.js';
 
 const SCRATCH = new WeakMap();
 /* `paged`: on a phone, the picked ground's page is open in place of the list. */
@@ -213,6 +215,7 @@ export function renderHunts(ctx) {
   return '<div class="hw-hunts">'
     + '<p class="hs-note hw-hunts-now"></p>'
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
+    + (ctx && uiIron(ctx.doc) ? chartHtml() : '')   /* THE HUNTS MAP between the list and the page, new interface only (hunt-chart.js) */
     /* The page scrolls in its own box and Enter stands below it (windows.css), never over the lineup or the drops. */
     + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '"><div class="hw-hd-page">' + detailHtml(!!ctx && uiIron(ctx.doc))
     + '<p class="hw-hunt-pack"></p>' + goHtml() + callHtml() + hallHtml() + '</div>'
@@ -357,6 +360,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
       });
     },
   });
+  if (uiIron(ctx.doc)) patchChart(root, sc, list, level, new Set(shut ? far.filter((r) => r.hunt !== sc.pick).map((r) => r.hunt) : []));
   /* The line the window opens on stands in view: it can be the last on the list (openingPick). */
   if (sc.shown !== sc.pick) { sc.shown = sc.pick; revealInWindow(root.querySelector('.hw-hunt[data-hunt="' + sc.pick + '"]')); }
   const r = list.find((x) => x.hunt === sc.pick) || null;
@@ -472,9 +476,10 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     /* Another ground's page opens at its top, not where the last one was scrolled to. */
     const page = body.querySelector('.hw-hd-page');
     if (sc.pick !== hunt && page && page.scrollTop) page.scrollTop = 0;
-    sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; repage();
+    sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
     return true;
   }
+  if (action === 'chart-region') { sc.chartRegion = el.getAttribute('data-region'); repaint(); return true; }
   if (action === 'far') { sc.farOpen = !sc.farOpen; repaint(); return true; }
   if (action === 'back') { sc.paged = false; repage(); return true; }
   /* "+N more" under a ground's loot: the rest of its rows (display scratch, this ground's only) */
@@ -579,23 +584,6 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   }
   return false;
 };
-
-/* A key on the list's picked line: another line is picked by the same press a click makes, and keeps the focus; Enter is the page's Enter
-   (its confirm asks as it does for a click), held or not, never Chat's. */
-const STEP = Object.freeze({ ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity });
-function pickByKey(body, ev, el) {
-  if (ev.altKey || ev.ctrlKey || ev.metaKey) return false;
-  if (ev.key === 'Enter') {
-    const go = body.querySelector('.hw-hunt-enter');
-    if (!ev.repeat && go && !go.disabled && go.getClientRects().length) { go.focus({ preventScroll: true }); go.click(); }
-    return true;
-  }
-  if (!(ev.key in STEP)) return false;
-  const lines = Array.from(body.querySelectorAll('.hw-hunt:not([hidden])')), at = lines.indexOf(el);
-  const to = lines[Math.max(0, Math.min(lines.length - 1, at + STEP[ev.key]))];
-  if (to && to !== el) { to.click(); to.focus(); }
-  return true;
-}
 
 /* The DOM events beyond click and change: the Call out series' slider follows the thumb (boss-call-pane.js; shell.js onExtra routes only
    the types a renderer names); a key on the list's line. */

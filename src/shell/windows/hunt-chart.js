@@ -1,0 +1,111 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/hunt-chart.js — THE HUNTS MAP under the new interface (?ui=iron, src/render/ui-skin.js).
+//
+// The region's chart (src/data/hunt-chart.js) between the ground list and the picked ground's page: an ink seal a
+// ground, its name and Level band, in one of four inks (picked, in range, above the hero, outgrown). A pin is the
+// list's own press (data-hs-act="pick", hunts.js), so the map and the list pick the same way and the page beside
+// them answers either. The region tabs follow the pick until one is pressed; the sheet pans so the picked ground
+// stands in view (the chart is drawn at one art px a chart unit, --m-ap, so it is whole device px at every zoom).
+// Nothing here is a number the client authors: the band and the fit are the list's (hunt-list.js fitWords).
+// ════════════════════════════════════════════════════════════════════════
+import { HUNT_CHART, CHART, chartPinOf } from '../../data/hunt-chart.js';
+import { text, attr, cls, prop, style, markup } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
+import { fitWords } from '../hunt-list.js';
+
+const ART = 'assets/ui/iron/map/';
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/** The map's skeleton: the region tabs, then the sheet the chart pans in. */
+export function chartHtml() {
+  return '<section class="hmap" aria-label="' + esc(t('hunts.map_label')) + '">'
+    + '<nav class="hmap-tabs" role="tablist">' + HUNT_CHART.map((c) => '<button type="button" role="tab" class="hmap-tab" data-hs-act="chart-region" data-region="' + c.region + '">'
+      + esc(t('hunts.region_' + c.region)) + '</button>').join('') + '</nav>'
+    + '<div class="hmap-sheet"><div class="hmap-chart"><img class="hmap-art" alt="" draggable="false">'
+    + '<div class="hmap-pins"></div></div></div>'
+    + '<p class="hmap-legend"><span class="hmap-key is-in">' + esc(t('hunts.fit_in')) + '</span><span class="hmap-key is-above">' + esc(t('hunts.fit_above'))
+    + '</span><span class="hmap-key is-out">' + esc(t('hunts.fit_outgrown')) + '</span></p></section>';
+}
+
+/* One pin: the seal at the ground's spot, the name and band on the side its anchor names. */
+function pinHtml(p, r) {
+  const words = String(r.name).split(' '), cut = p.wrap && p.wrap < words.length ? p.wrap : words.length;
+  const name = esc(words.slice(0, cut).join(' ')) + (cut < words.length ? '<br>' + esc(words.slice(cut).join(' ')) : '');
+  return '<button type="button" class="hmap-pin" data-hs-act="pick" data-hunt="' + esc(p.hunt) + '" data-anchor="' + (p.anchor || 'middle') + '"'
+    + ' style="--x:' + p.x + ';--y:' + p.y + '">'
+    + '<span class="hmap-seal"><img src="' + ART + 'seal-' + esc(p.head) + '.png" alt="" draggable="false"></span>'
+    + '<span class="hmap-label"><b class="hmap-name">' + name + '</b><small class="hmap-lv">' + esc(t('hunts.level_band', { lo: r.band[0], hi: r.band[1] })) + '</small></span></button>';
+}
+
+/* The ink a pin takes from the list's own fit words. */
+function inkOf(r, level) {
+  const fit = fitWords(r, level);
+  if (!fit) return 'in';
+  if (fit.tone === 'below') return Number.isInteger(r.endsAt) && level >= r.endsAt ? 'out' : 'below';
+  return fit.tone === 'in' ? 'in' : 'above';
+}
+
+/** The region shown: the one pressed, else the picked ground's, else the first. */
+export function chartRegionOf(sc) {
+  if (sc.chartRegion && HUNT_CHART.some((c) => c.region === sc.chartRegion)) return sc.chartRegion;
+  const at = sc.pick ? chartPinOf(sc.pick) : null;
+  return at ? at.chart.region : HUNT_CHART[0].region;
+}
+
+/** Paint the map for the list as the window holds it (rows from hunts.js), the hero's Level and the pick. A ground the list folds away
+    (`folded`) stays off the chart unless its region holds nothing else, so a region far above the hero still shows its country. */
+export function patchChart(root, sc, list, level, folded = new Set()) {
+  const box = root.querySelector('.hmap');
+  if (!box) return;
+  const region = chartRegionOf(sc), chart = HUNT_CHART.find((c) => c.region === region);
+  const byHunt = new Map(list.map((r) => [r.hunt, r]));
+  for (const b of box.querySelectorAll('.hmap-tab')) {
+    const on = b.getAttribute('data-region') === region;
+    attr(b, 'aria-selected', String(on)); cls(b, 'is-on', on);
+  }
+  attr(box.querySelector('.hmap-art'), 'src', ART + chart.art + '.png');
+  const all = chart.pins.filter((p) => byHunt.has(p.hunt)), open = all.filter((p) => !folded.has(p.hunt) && p.hunt !== sc.pick);
+  const pins = open.length ? all.filter((p) => !folded.has(p.hunt)) : all;
+  const host = box.querySelector('.hmap-pins');
+  markup(host, pins.map((p) => pinHtml(p, byHunt.get(p.hunt))).join(''));
+  for (const el of host.querySelectorAll('.hmap-pin')) {
+    const r = byHunt.get(el.getAttribute('data-hunt')), on = sc.pick === r.hunt;
+    attr(el, 'data-ink', inkOf(r, level));
+    cls(el, 'is-picked', on);
+    attr(el, 'aria-pressed', String(on));
+  }
+  /* the sheet pans so the picked ground stands in view (whole px, clamped to the chart's edges) */
+  const sheet = box.querySelector('.hmap-sheet'), drawn = box.querySelector('.hmap-chart'), pick = chart.pins.find((p) => p.hunt === sc.pick);
+  const sw = sheet.clientWidth || 0, sh = sheet.clientHeight || 0, cw = drawn.offsetWidth || 0, ch = drawn.offsetHeight || 0, u = cw / CHART.w;
+  const fx = pick ? pick.x * u : cw / 2, fy = pick ? pick.y * u : ch / 2;
+  /* ...or where the player dragged it, until the region or the pick changes */
+  const key = region + '|' + sc.pick, held = sc.mapPan && sc.mapPan.key === key ? sc.mapPan : null;
+  const place = (room, size, want) => (room >= size ? Math.floor((room - size) / 2) : Math.round(Math.min(0, Math.max(room - size, want))));
+  const dx = place(sw, cw, held ? held.x : sw / 2 - fx), dy = place(sh, ch, held ? held.y : sh / 2 - fy);
+  style(drawn, 'transform', 'translate(' + dx + 'px,' + dy + 'px)');
+  dragOnce(sheet, drawn, sc, key, () => [sw, sh, cw, ch]);
+  prop(box, 'hidden', false);
+}
+
+/* DRAG TO PAN: the chart is larger than its sheet at most sizes, so a press-and-drag on the parchment moves it (a pin still takes
+   a plain press). Display only: the offset lives in the window's scratch and resets when the region or the pick changes. */
+function dragOnce(sheet, drawn, sc, key, sizes) {
+  if (sheet.hmapDrag) { sheet.hmapDrag.key = key; return; }
+  const st = sheet.hmapDrag = { key, from: null };
+  sheet.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('.hmap-pin')) return;
+    const m = /translate\((-?\d+)px,\s*(-?\d+)px\)/.exec(drawn.style.transform || '') || [0, 0, 0];
+    st.from = { x: e.clientX, y: e.clientY, ox: +m[1], oy: +m[2] };
+    sheet.setPointerCapture(e.pointerId); sheet.classList.add('is-dragging');
+  });
+  sheet.addEventListener('pointermove', (e) => {
+    if (!st.from) return;
+    const [sw, sh, cw, ch] = sizes(), clamp = (v, room, size) => (room >= size ? Math.floor((room - size) / 2) : Math.round(Math.min(0, Math.max(room - size, v))));
+    const x = clamp(st.from.ox + e.clientX - st.from.x, sw, cw), y = clamp(st.from.oy + e.clientY - st.from.y, sh, ch);
+    sc.mapPan = { key: st.key, x, y };
+    drawn.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  });
+  const end = () => { st.from = null; sheet.classList.remove('is-dragging'); };
+  sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+}

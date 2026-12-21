@@ -86,6 +86,9 @@
 //         bag's; the Shop's lines hold the art in a 44 px well; every item icon in Inventory, Storage and the Shop
 //         draws its 32 px art at exactly 1x (a whole scale, never 1.25x / 1.5x); counts and shop prices at 16 px. At
 //         922x423 (a phone) every well, count and line is what it was (36 px, 14.5 px).
+//   AW-141 THE IRON INVENTORY IN A HUNT (?ui=iron; play-test 2026-12-21 P0-2, P1-3): at 1366x768 and 1920x1080 the whole worn set and 3 or more
+//         whole bag rows stand in view, Slots is not under the doll, the window stands off the action bar, Dispatch Loot is not offered (a town
+//         press) and the Rares fold sits in the foot; opening Details or picking a stack moves neither the bag nor the doll
 //   AW-34 ARMOR WEIGHTS (Tyler 2026-10-25, src/data/armour-weights.js): the Inventory's "Armor worn" line counts the
 //         SERVER's equipment (2 plate, 1 leather, 1 cloth -> "2 heavy (+9.3% max HP) · 1 medium · 1 light (+5.8% max
 //         mana)", re-read when an envelope takes a piece off); a worn plate helmet's tooltip names its weight and its
@@ -311,8 +314,68 @@ async function pure() {
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot }) => {
+  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
+    if (runs('AW-141')) { // AW-141 the iron Inventory in a hunt keeps the worn set and three bag rows (first, behind runs(): no other mutant walks it)
+      const RARE = '44444444-4444-4444-8444-444444444444';
+      for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+        const at = ' at ' + viewport.width + 'x' + viewport.height;
+        const { ctx, page, errors, up } = await open({ viewport, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')),
+          mutateEnv: (e) => { e.state = Object.assign({}, e.state, { bank_cap: 100 }); e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 }; } });
+        if (!up || !(await openWin(page, 'b', 'inventory'))) { fails.push('AW-141 the hunt\'s Inventory did not open' + at); await ctx.close(); continue; }
+        await page.waitForTimeout(600);
+        const read = () => page.evaluate(() => {
+          const win = document.querySelector('[data-hs-win="inventory"]');
+          if (document.documentElement.getAttribute('data-ui') !== 'iron' || !win) return null;
+          const shown = (el) => {
+            let top = 0, bottom = innerHeight;
+            for (let a = el.parentElement; a; a = a.parentElement) {
+              if (getComputedStyle(a).overflowY !== 'visible') { const b = a.getBoundingClientRect(); top = Math.max(top, b.top + a.clientTop); bottom = Math.min(bottom, b.top + a.clientTop + a.clientHeight); }
+              if (a === win) break;
+            }
+            const q = el.getBoundingClientRect();
+            return q.height > 0 && q.top >= top - 0.5 && q.bottom <= bottom + 0.5;
+          };
+          const meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+          const slots = [...win.querySelectorAll('.hw-doll .hw-slot')], box = win.querySelector('.hw-inv-scroll'), b = box.getBoundingClientRect(), floor = b.top + box.clientTop + box.clientHeight;
+          const lis = [...win.querySelectorAll('.hw-pockets > li')].map((li) => li.getBoundingClientRect()).filter((q) => q.height > 0);
+          const cap = win.querySelector('.hw-inv-foot .hw-captext'), doll = win.querySelector('.hw-doll').getBoundingClientRect(), bar = document.querySelector('[data-hs-widget="action-bar"]');
+          const rares = win.querySelector('.hw-inv-foot > .hw-piece-strip');
+          return { n: slots.length, lost: slots.filter((s) => !shown(s)).map((s) => s.getAttribute('data-slot')),
+            rows: new Set(lis.filter((q) => q.top >= b.top - 0.5 && q.bottom <= floor + 0.5).map((q) => Math.round(q.top))).size,
+            cut: lis.filter((q) => q.top < floor - 0.5 && q.bottom > floor + 0.5).length, scrolls: box.scrollHeight > box.clientHeight + 1,
+            slotsSeen: !!cap && cap.getClientRects().length > 0 && shown(cap) && !meet(cap.getBoundingClientRect(), doll), dollH: Math.round(doll.height),
+            bagH: box.clientHeight, footH: Math.round(win.querySelector('.hw-inv-foot').getBoundingClientRect().height),
+            overBar: !!bar && meet(win.getBoundingClientRect(), bar.getBoundingClientRect()), dispatch: [...win.querySelectorAll('[data-hs-act="dispatch"]')].some((d) => d.getClientRects().length > 0),
+            rares: !!rares && rares.getClientRects().length > 0 && !win.querySelector('.hw-inv-side .hw-piece-strip'), picked: !!win.querySelector('.hw-inv-foot > .hw-pick.is-on') };
+        });
+        const rest = await read();
+        if (process.env.AW141_SAY) console.log('AW-141' + at, JSON.stringify(rest));
+        if (!rest) { fails.push('AW-141 the iron Inventory did not draw' + at); await ctx.close(); continue; }
+        if (!rest.scrolls) fails.push('AW-141 CONTROL: the bag does not scroll, so its rows prove nothing' + at + ' ' + JSON.stringify(rest));
+        if (rest.n !== 14 || rest.lost.length) fails.push('AW-141 a worn slot is cut in a hunt (P0-2)' + at + ': ' + JSON.stringify(rest));
+        if (rest.rows < 3 || rest.cut) fails.push('AW-141 the bag shows fewer than 3 whole rows in a hunt (P0-2)' + at + ': ' + JSON.stringify(rest));
+        if (!rest.slotsSeen) fails.push('AW-141 Slots is hidden or under the doll (P1-3)' + at + ': ' + JSON.stringify(rest));
+        if (rest.overBar) fails.push('AW-141 the Inventory lies over the action bar (P1-1)' + at);
+        if (rest.dispatch) fails.push('AW-141 Dispatch Loot is offered in a hunt (P2-15: a town press)' + at);
+        if (!rest.rares) fails.push('AW-141 the Rares fold is not in the foot (P0-2: a strip under the bag takes a row)' + at + ': ' + JSON.stringify(rest));
+        const press = async (sel, rule) => { const why = await pressBlock(page, sel); if (why) { fails.push(rule + ' could not press ' + sel + ': ' + why + at); return false; } await page.click(sel); await page.waitForTimeout(400); return true; };
+        if (await press('[data-hs-win="inventory"] .hw-inv-more > summary', 'AW-141')) {
+          const d = await read();
+          if (d.rows !== rest.rows || d.bagH !== rest.bagH || d.lost.length || d.dollH !== rest.dollH) fails.push('AW-141 Details takes the bag\'s rows or the doll (P1-3)' + at + ': ' + JSON.stringify({ rest, d }));
+          await page.click('[data-hs-win="inventory"] .hw-inv-more > summary');
+          await page.waitForTimeout(300);
+        }
+        if (await press('[data-hs-win="inventory"] .hw-pockets > li.hw-pocket[data-item]', 'AW-141')) {
+          const k = await read();
+          if (!k.picked) fails.push('AW-141 a picked stack does not stand in the foot' + at + ': ' + JSON.stringify(k));
+          if (k.rows !== rest.rows || k.bagH !== rest.bagH || k.footH !== rest.footH || k.lost.length || k.dollH !== rest.dollH) fails.push('AW-141 a pick takes the bag\'s rows or the doll (P1-3)' + at + ': ' + JSON.stringify({ rest, k }));
+        }
+        if (shots) await shot(page, 'iron-hunt-inventory-' + viewport.width + 'x' + viewport.height);
+        if (errors.length) fails.push('AW-141 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+    }
     { // AW-1 AW-2 AW-3 AW-4
       const { ctx, page, errors, s, up } = await open();
       if (!up) fails.push('AW-1 the shell did not mount for the fixture character');
@@ -1066,6 +1129,12 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
+  ['AW-141 the doll keeps its x1 stand whatever the room (P0-2)', 'src/shell/windows/inventory/fit-iron.js', '  const fit = dollFit(room, heights);', "  const fit = 'x1';"],
+  ['AW-141 the foot grows with a pick (P1-3)', 'src/styles/iron.css', '.hw-inv-foot { position: relative; flex-wrap: nowrap; height: calc(20 * var(--m-ap)); box-sizing: content-box;', '.hw-inv-foot { position: relative; flex-wrap: nowrap; box-sizing: content-box;'],
+  ['AW-141 the pick stands under the bag again (P1-3)', 'src/shell/windows/inventory/grid.js', '  return (iron ? \'\' : pickHtml(g, false))', '  return pickHtml(g, false)'],
+  ['AW-141 the Rares strip stands under the bag again (P0-2)', 'src/shell/windows/inventory/index.js', "    + (iron ? '' : pieceStripHtml())", '    + pieceStripHtml()'],
+  ['AW-141 Dispatch Loot is offered in a hunt (P2-15)', 'src/shell/windows/inventory/grid.js', 'gone = iron ? !!(h && !h.ended) : unplanned;', 'gone = unplanned;'],
   ['AW-32b the item menu says Sell twice', 'src/shell/windows/inventory/menu.js', "h += item('m-sell', t('controls.sell_now'),", "h += item('m-sell', t('controls.sell'),"],
   /* UI audit 2026-11-18 #4: Storage's two containers side by side */
   ['AW-33 Storage stacks its two grids again', 'src/styles/windows.css', '.hw-store { flex: 1 1 auto; min-height: 0; display: grid;', '.hw-store { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;'],

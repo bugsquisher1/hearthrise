@@ -1,81 +1,116 @@
-# R-party: the Party window (Y). The muster at the town gate: the order of march on the left, and each hero standing in an
-# iron stall with their kit laid out in front of them, front of the march to the back. States: early, advanced, supply.
+# R-party: the Party window (Y). The party mustered at the town gate in marching order. The four heroes stand on a strip of the
+# gate itself, front of the march on the left, and under each one is their stall: who they are, the kit they carry and how long it
+# lasts, and their orders in one plain line. The orders are edited on ONE shared bench under the stalls (the selected hero's
+# Setup, Style, Target, First target, Chase, Distance, If out and Keeps), opened by that hero's Orders button, so the window reads
+# as a roster, not a form. The order of march (next hunt, Risk, Depth, party rules) stands on the left. States: early, advanced,
+# supply. Art: img/r-party-gate.png from r_party_art.py.
 import sys; sys.path.insert(0, '/home/user/hearthrise/tools/ui-proto')
 from r_pm_shell import page, shell, socket, seg, A
 OUT = '/home/user/hearthrise/docs/design/ui-overhaul/'
 S = 'supplies/'; I = 'items/'; Hd = 'heads/'
 
 CSS = r"""
-.body{flex:1;min-height:0;display:grid;grid-template-columns:calc(206*var(--ap)) minmax(0,1fr);gap:calc(6*var(--ap))}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:calc(200*var(--ap)) minmax(0,1fr);gap:calc(8*var(--ap))}
 /* the order of march: engraved charcoal, no well, sections divided by cut rules */
 .march{display:flex;flex-direction:column;gap:calc(4*var(--ap));min-height:0;padding-right:calc(2*var(--ap));justify-content:space-between}
 .march .blk{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
-.march .m-rule{margin:calc(1*var(--ap)) 0}
 .ground{display:flex;gap:calc(4*var(--ap));align-items:center}
-.ground .m-socket{width:calc(36*var(--ap));height:calc(36*var(--ap))}
 .ground .gn{display:flex;flex-direction:column;gap:calc(1*var(--ap))}
 .ground .t-title{font-size:var(--t-headline);letter-spacing:.03em}
 .risk{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2*var(--ap))}
-.risk .m-btn{flex-direction:column;gap:calc(1*var(--ap));padding:calc(2*var(--ap)) calc(2*var(--ap)) calc(3*var(--ap));white-space:normal}
+.risk .m-btn{position:relative;flex-direction:column;gap:calc(1*var(--ap));padding:calc(2*var(--ap)) calc(2*var(--ap)) calc(3*var(--ap));white-space:normal}
 .risk .m-btn small{font:500 var(--t-meta)/1.15 var(--sans);letter-spacing:0;color:var(--stone4);text-transform:none}
 .risk .m-btn.is-down{border-image-source:url(img/m-btn-iron-down.png);transform:none;color:var(--bone1)}
 .risk .m-btn.is-down::after{content:"";position:absolute;left:0;right:0;bottom:calc(-1*var(--ap));height:calc(2*var(--ap));background:var(--br2)}
 .risk .m-btn.is-down small{color:var(--bone0)}
-/* the Depth gauge: 20 cut notches, the held one marked by a brass pointer */
+/* the Depth gauge: 20 cut notches, the held ones filled in brass */
 .gauge{position:relative;display:grid;grid-template-columns:repeat(20,1fr);gap:var(--ap);height:calc(10*var(--ap));border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-bar-track.png) 3 fill / calc(2*var(--ap)) stretch;padding:var(--ap)}
 .gauge i{background:var(--iron0);box-shadow:inset 0 var(--ap) 0 var(--iron1)}
 .gauge i.h{background:var(--br2);box-shadow:inset 0 var(--ap) 0 var(--br3),inset 0 calc(-1*var(--ap)) 0 var(--br1)}
 .gscale{display:flex;justify-content:space-between}
 .depthline{display:flex;align-items:baseline;gap:calc(3*var(--ap))}
 .lab2{display:flex;justify-content:space-between;align-items:baseline}
-.rules .seg{display:flex}
 .foot{display:flex;flex-wrap:wrap;gap:calc(3*var(--ap))}
-/* the lockers */
-.right{display:flex;flex-direction:column;min-height:0;gap:calc(2*var(--ap))}
-.risk .m-btn{position:relative}
-.order{display:flex;align-items:center;gap:calc(4*var(--ap));padding-right:calc(4*var(--ap))}
-.order .line{flex:1;height:calc(2*var(--ap));background:url(img/m-rule.png) 0 0/calc(4*var(--ap)) calc(2*var(--ap)) repeat-x}
-.order .arrow{width:0;height:0;border-top:calc(3*var(--ap)) solid transparent;border-bottom:calc(3*var(--ap)) solid transparent;border-right:calc(4*var(--ap)) solid var(--iron2)}
-.lockers{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(4*var(--ap))}
-.lk{display:flex;flex-direction:column;gap:calc(3*var(--ap));min-height:0;padding:calc(2*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap))}
-.lk.m-iron-well{border-width:calc(4*var(--ap))}
+.aside{display:flex;gap:calc(3*var(--ap));align-items:center}
+.aside .face{width:calc(20*var(--ap));height:calc(20*var(--ap));background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));background-position:calc(-22*var(--ap)) calc(-20*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--iron0);flex:none;background-color:var(--void)}
+
+/* ---- the muster: the gate strip, the stalls, the orders bench */
+.right{display:flex;flex-direction:column;min-height:0;gap:0}
+/* the gate strip: the town gate at world scale (1 art px a world px), the heroes standing in front of it in marching order */
+.gate{position:relative;height:calc(52*var(--ap));flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(4*var(--ap));
+  background:var(--void) url(img/r-party-gate.png) 50% 100%/calc(720*var(--ap)) calc(71*var(--ap)) no-repeat;image-rendering:pixelated;
+  box-shadow:inset 0 0 0 calc(2*var(--ap)) var(--void),inset 0 0 0 calc(3*var(--ap)) var(--iron1)}
+.gate .spot{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.gate .sprite{width:calc(64*var(--ap));height:calc(64*var(--ap));margin-bottom:calc(-2*var(--ap));background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated}
+/* each spot's own floor shadow, a flat ellipse of soot under the feet */
+.gate .spot::before{content:"";position:absolute;bottom:calc(3*var(--ap));left:50%;width:calc(22*var(--ap));height:calc(5*var(--ap));margin-left:calc(-11*var(--ap));background:var(--void);opacity:.45;border-radius:50%}
+.gate .pen{position:absolute;top:calc(4*var(--ap));left:calc(4*var(--ap));display:flex;align-items:center;gap:calc(2*var(--ap));padding:calc(1*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap));
+  background:var(--iron0);box-shadow:inset 0 0 0 var(--ap) var(--void),inset 0 0 0 calc(2*var(--ap)) var(--iron2);font:700 var(--t-label)/1 var(--lab);color:var(--bone0);white-space:nowrap}
+.gate .pen.lead{box-shadow:inset 0 0 0 var(--ap) var(--void),inset 0 0 0 calc(2*var(--ap)) var(--br1);color:var(--br3)}
+.gate .pen.fr{color:var(--frost1)}
+.gate .pen b{font:700 var(--t-label)/1 var(--sans);color:var(--stone4)}
+.gate .front{position:absolute;right:calc(5*var(--ap));top:calc(5*var(--ap));font:700 var(--t-label)/1 var(--lab);color:var(--bone0);background:var(--iron0);
+  padding:calc(1*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--void)}
+.march-arrow{position:absolute;left:calc(-4*var(--ap));top:50%;margin-top:calc(-5*var(--ap));width:0;height:0;border-top:calc(5*var(--ap)) solid transparent;border-bottom:calc(5*var(--ap)) solid transparent;border-right:calc(5*var(--ap)) solid var(--br2)}
+
+.lockers{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(4*var(--ap));margin-top:calc(3*var(--ap))}
+.lk{display:flex;flex-direction:column;gap:calc(3*var(--ap));min-height:0;padding:calc(2*var(--ap)) calc(3*var(--ap)) calc(2*var(--ap));position:relative}
 .lk.view{border-image-source:url(img/m-socket-selected.png)}
-.top{display:flex;gap:calc(4*var(--ap));align-items:flex-end}
-.fig{width:calc(34*var(--ap));height:calc(48*var(--ap));flex:none;background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));background-position:calc(-15*var(--ap)) calc(-13*var(--ap));
-  box-shadow:inset 0 calc(-3*var(--ap)) 0 var(--raised),inset 0 calc(-4*var(--ap)) 0 var(--void)}
-.idc{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.idc{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
 .nm{display:flex;align-items:center;gap:calc(3*var(--ap))}
 .nm .m-medallion{width:calc(18*var(--ap));height:calc(18*var(--ap));font-size:var(--t-row)}
 .nm b{font:700 var(--t-headline)/1 var(--sans);color:var(--bone1)}
-.nm .tag{margin-left:auto}
-.role{display:flex;gap:calc(3*var(--ap));align-items:baseline}
+.nm .rd{margin-left:auto;font:700 var(--t-label)/1 var(--lab);color:var(--leaf5);white-space:nowrap}
+.nm .rd.warn{color:var(--torch0)}
+.role{font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role b{font:700 var(--t-label)/1 var(--lab);color:var(--bone0);margin-right:calc(2*var(--ap))}
 .lk .m-bar{height:calc(4*var(--ap))}
 .lk .m-bar.thin{height:calc(2*var(--ap))}
 .lk .m-bar .t{font-size:var(--t-label)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:calc(1*var(--ap)) calc(4*var(--ap));align-items:center}
-.kv .t-label{white-space:nowrap}
-.duo{display:flex;gap:calc(3*var(--ap));align-items:center;justify-content:space-between}
-.sup{display:flex;flex-direction:column;gap:calc(1*var(--ap))}
+/* the kit: what the hero carries, in sockets, each with how long it lasts */
+.kit{display:flex;flex-direction:column;gap:calc(1*var(--ap))}
 .cell{display:flex;gap:calc(4*var(--ap));align-items:center}
 .cell .tx{display:flex;flex-direction:column;min-width:0}
-.cell .tx .t-row{white-space:nowrap}
-.cell .tx .t-meta{line-height:1.25}
+.cell .tx .t-row{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .tx .t-meta{line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell.warn .m-socket{border-image-source:url(img/m-socket-selected.png)}
 .cell.warn .t-warn{display:block;font-size:var(--t-meta);line-height:1.25}
 .cell .m-socket.empty img{opacity:.35}
-.status{display:flex;align-items:center;gap:calc(3*var(--ap));min-height:calc(15*var(--ap));padding-top:calc(2*var(--ap));box-shadow:inset 0 calc(1*var(--ap)) 0 var(--iron0);margin-top:auto;font:600 var(--t-row)/1.2 var(--sans)}
-.status .ok{color:var(--leaf5);font-weight:700}
-.status .m-btn{margin-left:auto}
-.lead{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--br3)}
-.friend{color:var(--frost1)}
-.lk.fr .note{display:flex;flex-direction:column;gap:calc(3*var(--ap))}
-.lk.fr .acts{display:flex;flex-wrap:wrap;gap:calc(3*var(--ap))}
-.aside{display:flex;gap:calc(3*var(--ap));align-items:center}
-.aside .face{width:calc(20*var(--ap));height:calc(20*var(--ap));background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));background-position:calc(-22*var(--ap)) calc(-14*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--iron0);flex:none}
+/* the orders: one plain line and the Orders press that opens the bench */
+.ord{margin-top:auto;display:flex;flex-direction:column;gap:calc(2*var(--ap));padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0)}
+.ord .oh{display:flex;align-items:center;gap:calc(3*var(--ap))}
+.ord .oh .t-label{white-space:nowrap}
+.ord .oh .st{font:700 var(--t-row)/1.2 var(--sans);color:var(--bone1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ord .oh .m-btn{margin-left:auto;flex:none}
+.ord .ol{font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4)}
+.ord .ol b{color:var(--bone0);font-weight:700}
+.m-btn.fold::after{content:"";width:0;height:0;border-left:calc(3*var(--ap)) solid transparent;border-right:calc(3*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid var(--stone4)}
+.m-btn.fold.is-down{transform:none;color:var(--bone1)}
+.m-btn.fold.is-down::after{border-top:0;border-bottom:calc(3*var(--ap)) solid var(--br3)}
+.fix{display:flex;align-items:center;gap:calc(3*var(--ap));font:700 var(--t-row)/1.2 var(--sans)}
+.fix .m-btn{margin-left:auto}
+/* a friend's stall */
+.lk.fr .note{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.lk.fr .acts{display:flex;flex-wrap:wrap;gap:calc(3*var(--ap));margin-top:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:calc(1*var(--ap)) calc(4*var(--ap));align-items:baseline}
+/* the orders bench: one shared editing strip for the hero whose Orders are open. A notch points up at that hero's stall. */
+.bench{position:relative;flex:none;margin-top:calc(6*var(--ap));display:grid;grid-template-columns:calc(76*var(--ap)) minmax(0,1fr);gap:calc(5*var(--ap));align-items:center;
+  padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap))}
+.bench::before{content:"";position:absolute;top:calc(-8*var(--ap));left:var(--notch);width:0;height:0;margin-left:calc(-6*var(--ap));
+  border-left:calc(6*var(--ap)) solid transparent;border-right:calc(6*var(--ap)) solid transparent;border-bottom:calc(6*var(--ap)) solid var(--br2)}
+.bench .bt{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.bench .bt .t-section{white-space:nowrap}
+.bench .bt .t-meta{line-height:1.3}
+.bench .ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1.6fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:calc(3*var(--ap)) calc(4*var(--ap));align-items:center}
+.bench .ctl>.t-label{white-space:nowrap;text-align:right}
+.bench .duo{display:flex;gap:calc(3*var(--ap));align-items:center}
+.bench .gp{display:flex;align-items:center;gap:calc(2*var(--ap))}
+.bench .gp .t-meta{white-space:nowrap}
+@media (min-width:2400px){.lockers.tight .lk.full .ol{display:none}.gate{height:calc(44*var(--ap))}.kit{gap:0}.idc{gap:calc(1*var(--ap))}.lk{gap:calc(2*var(--ap))}.ord{padding-top:calc(2*var(--ap))}.bench{grid-template-columns:calc(64*var(--ap)) minmax(0,1fr)}}
 """
 
-def fig(sprite):
-    return f'<div class="fig" style="background-image:url(img/hero-{sprite}.png)"></div>'
+def sprite(name):
+    return f'<div class="sprite" style="background-image:url(img/hero-{name}.png)"></div>'
 
 def cell(c):
     cls = 'cell' + (' warn' if c.get('warn') else '')
@@ -86,57 +121,80 @@ def cell(c):
     elif c.get('lasts'): lines += f'<span class="t-meta">{c["lasts"]}</span>'
     return f'<div class="{cls}">{sock}<div class="tx">{lines}</div></div>'
 
-def locker(h):
+TGT = {'Nearest': 'goes for the nearest', 'Lowest HP': 'goes for the lowest HP', 'Follow the leader': 'follows the leader',
+       'Highest HP %': 'goes for the highest HP %', 'Strongest': 'goes for the strongest'}
+
+def orders_line(h):
+    chase = f'chases up to {h["dist"]}' if h['chase'] else f'holds at {h["dist"]}'
+    first = f', <b>{h["first"]}</b> first' if h.get('first') and h['first'] != 'None' else ''
+    out = 'buys more when out' if h.get('empty', 'Buy more') == 'Buy more' else 'comes home when out'
+    return f'<b>{h["style"]}</b>, {TGT[h["target"]]}{first}, {chase}, {out}.'
+
+def locker(h, open_id):
     if h.get('friend'): return friend(h)
-    lead = '<span class="lead tag">Leads</span>' if h.get('lead') else ''
     hp = h['hp']
-    styles = ['Offensive', 'Balanced', 'Defensive']
-    status = h.get('status') or '<span class="ok">Ready</span>'
-    return f"""<section class="lk m-iron-well{' view' if h.get('view') else ''}">
-  <div class="top">{fig(h['sprite'])}
-    <div class="idc">
-      <div class="nm"><span class="m-medallion">{h['level']}</span><b>{h['name']}</b>{lead}</div>
-      <div class="role"><span class="t-label">{h['role']}</span><span class="t-meta">{h.get('tagline','')}</span></div>
-      <div class="m-bar"><i class="hp" style="width:{h.get('hpPct',100)}%"></i><span class="t">{hp}</span></div>
-      <div class="m-bar thin"><i class="mp" style="width:{h.get('mpPct',100)}%"></i></div>
-    </div>
+    rd = h.get('ready') or '<span class="rd">Ready</span>'
+    is_open = h['name'] == open_id
+    fix = f'<div class="fix">{h["fix"]}</div>' if h.get('fix') else ''
+    return f"""<section class="lk m-iron-well{' view' if h.get('view') else ''}{' full' if len(h['sup']) >= 4 else ''}">
+  <div class="idc">
+    <div class="nm"><span class="m-medallion">{h['level']}</span><b>{h['name']}</b>{rd}</div>
+    <div class="role"><b>{h['role']}</b>{h.get('tagline','')}</div>
+    <div class="m-bar"><i class="hp" style="width:{h.get('hpPct',100)}%"></i><span class="t">{hp}</span></div>
+    <div class="m-bar thin"><i class="mp" style="width:{h.get('mpPct',100)}%"></i></div>
   </div>
-  <div class="kv">
-    <span class="t-label">Setup</span><span class="sel">{h['setup']}</span>
-    <span class="t-label">Style</span>{seg(styles, h['style'], 'wide')}
-    <span class="t-label">Target</span><span class="sel">{h['target']}</span>
-    <span class="t-label">Chase</span><span class="duo">{seg(['On', 'Off'], 'On' if h['chase'] else 'Off')}<span class="step"><i>−</i><b>{h['dist']}</b><i>+</i></span></span>
-    <span class="t-label">If out</span>{seg(['Buy more', 'Come home'], h.get('empty','Buy more'), 'wide')}
+  <div class="kit">{''.join(cell(c) for c in h['sup'])}</div>
+  {fix}
+  <div class="ord">
+    <div class="oh"><span class="t-label">Setup</span><span class="st">{h['setup']}</span><button class="m-btn sm fold{' is-down' if is_open else ''}">Orders</button></div>
+    <p class="ol">{orders_line(h)}{'' if h.get('fix') else ' Keeps ' + h['keeps'] + ' gp.'}</p>
   </div>
-  <div class="t-meta">{h['setupline']}</div>
-  <div class="sup">
-    {''.join(cell(c) for c in h['sup'])}
-  </div>
-  <div class="status">{status}</div>
 </section>"""
 
 def friend(h):
     return f"""<section class="lk fr m-iron-well">
-  <div class="top">{fig(h['sprite'])}
-    <div class="idc">
-      <div class="nm"><span class="m-medallion">{h['level']}</span><b>{h['name']}</b><span class="lead tag friend">Friend</span></div>
-      <div class="role"><span class="t-label">{h['role']}</span><span class="t-meta">Online</span></div>
-      <div class="m-bar"><i class="hp" style="width:100%"></i><span class="t">{h['hp']}</span></div>
-      <div class="m-bar thin"><i class="mp" style="width:100%"></i></div>
-    </div>
+  <div class="idc">
+    <div class="nm"><span class="m-medallion">{h['level']}</span><b>{h['name']}</b><span class="rd">Ready</span></div>
+    <div class="role"><b>{h['role']}</b>Online now</div>
+    <div class="m-bar"><i class="hp" style="width:100%"></i><span class="t">{h['hp']}</span></div>
+    <div class="m-bar thin"><i class="mp" style="width:100%"></i></div>
   </div>
   <div class="note">
-    <p class="t-body">{h['name']}'s player sets this hero's setup, fighting style and supplies.</p>
-    <p class="t-row">{h['risk']}</p>
+    <p class="t-body">{h['name']}'s player sets this hero's setup, style and supplies.</p>
+    <p class="t-row t-warn">{h['risk']}</p>
     <p class="t-meta">{h['blessing']}</p>
   </div>
   <div class="note">
-    <span class="t-label">Seen by the party</span>
-    <div class="kv"><span class="t-label">Damage</span><span class="t-row num">{h['dps']}</span><span class="t-label">Joined</span><span class="t-row">{h['joined']}</span></div>
+    <span class="t-section">Seen by the party</span>
+    <div class="kv"><span class="t-label">Damage</span><span class="t-row num">{h['dps']}</span><span class="t-label">Joined</span><span class="t-row">{h['joined']}</span><span class="t-label">Supplies</span><span class="t-row">Their own</span></div>
   </div>
   <div class="acts"><button class="m-btn sm">Inspect</button><button class="m-btn sm">Hand the lead</button><button class="m-btn sm">Remove</button></div>
-  <div class="status"><span class="ok">Ready</span><span class="t-meta">Their supplies are their own.</span></div>
 </section>"""
+
+def bench(h, idx):
+    return f"""<section class="bench m-iron-well" style="--notch:calc({idx * 25 + 12.5}% )">
+  <div class="bt"><span class="t-section">{h['name']}'s orders</span><span class="t-row"><span class="m-link">Hunt prep</span> <span class="m-key">P</span></span></div>
+  <div class="ctl">
+    <span class="t-label">Setup</span><span class="sel">{h['setup']}</span>
+    <span class="t-label">Style</span>{seg(['Offensive', 'Balanced', 'Defensive'], h['style'], 'wide')}
+    <span class="t-label">Target</span><span class="sel">{h['target']}</span>
+    <span class="t-label">First target</span><span class="sel">{h.get('first', 'None')}</span>
+    <span class="t-label">If out</span>{seg(['Buy more', 'Come home'], h.get('empty', 'Buy more'), 'wide')}
+    <span class="t-label">Chase</span><span class="duo">{seg(['On', 'Off'], 'On' if h['chase'] else 'Off')}<span class="t-label">Distance</span><span class="step"><i>−</i><b>{h['dist']}</b><i>+</i></span></span>
+    <span class="t-label">Keeps</span><span class="gp"><span class="step"><b>{h['keeps']}</b></span><span class="t-meta">gp in the bag</span></span>
+    <span></span><span class="t-meta">Saved in this setup. The bar and gear are in Hunt prep.</span>
+  </div>
+</section>"""
+
+def gate(heroes):
+    pos = ['Front', '2nd', '3rd', 'Back']
+    spots = []
+    for i, h in enumerate(heroes):
+        if h.get('lead'): pen = f'<span class="pen lead">{pos[i]}, leads</span>'
+        elif h.get('friend'): pen = f'<span class="pen fr">{pos[i]}, friend</span>'
+        else: pen = f'<span class="pen">{pos[i]}</span>'
+        spots.append(f'<div class="spot">{pen}{sprite(h["sprite"])}</div>')
+    return f'<div class="gate">{"".join(spots)}</div>'
 
 def march(m):
     risks = [('Careful', "Can't die,", 'shallow'), ('Steady', "Can't die,", 'deeper'), ('Bold', 'Can die,', 'deepest')]
@@ -177,6 +235,12 @@ def march(m):
 
 def window(st):
     tabs = f'<div class="r-tabs"><span class="on">Your party</span><span>Invites{st.get("invites","")}</span></div>'
+    hs = st['heroes']
+    op = st.get('open')
+    bn = ''
+    if op:
+        idx = next(i for i, h in enumerate(hs) if h['name'] == op)
+        bn = bench(hs[idx], idx)
     return f"""<section class="win m-window m-steel-frame">
   <div class="r-head"><h2 class="t-title">Party</h2><span class="r-key">Y</span>{tabs}<div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div>
   <div class="m-rule"></div>
@@ -184,8 +248,9 @@ def window(st):
   <div class="body">
     {march(st['march'])}
     <div class="right">
-      <div class="order"><span class="t-label">Front of the march</span><i class="arrow"></i><span class="line"></span><span class="t-label">Back</span></div>
-      <div class="lockers">{''.join(locker(h) for h in st['heroes'])}</div>
+      {gate(hs)}
+      <div class="lockers{' tight' if op else ''}">{''.join(locker(h, op) for h in hs)}</div>
+      {bn}
     </div>
   </div>
 </section>"""
@@ -193,35 +258,31 @@ def window(st):
 # ------------------------------------------------------------------ content
 def early_heroes():
     return [
-     dict(name='Brannoc', sprite='knight', level=6, role='Melee (shield)', tagline='Holds the pack', hp='236 / 236', lead=True,
-          setup='Thicket shield', style='Balanced', target='Nearest', chase=True, dist='1 tile',
-          setupline='Keeps 1,000 gp.',
+     dict(name='Brannoc', sprite='knight', level=6, role='Tank', tagline='Bronze Sword and Shield', hp='236 / 236', lead=True,
+          setup='Thicket shield', style='Balanced', target='Nearest', first='Gray Wolf', chase=True, dist='1 tile', keeps='1,000',
           sup=[dict(icon=I+'cooked_trout.png', n=40, name='Cooked Trout', then='then Salted Trout, 8 gp each', lasts='lasts about 3 h'),
                dict(icon=I+'turnip_juice.png', n=30, name='Turnip Juice', then='then Thin Turnip Juice, 6 gp', lasts='lasts about 4 h'),
                dict(icon=I+'chalked_fire_rune.png', n=120, name='Chalked Fire Rune', then='for Flame Strike', lasts='lasts about 2 h 40 m')]),
-     dict(name='Aldric', sprite='berserker', level=6, role='Melee', tagline='Two hatchets', hp='214 / 214',
-          setup='Thicket axes', style='Offensive', target='Follow the leader', chase=True, dist='1 tile',
-          setupline='Keeps 1,000 gp.',
+     dict(name='Aldric', sprite='berserker', level=6, role='Melee', tagline='Practice Hatchets', hp='214 / 214',
+          setup='Thicket axes', style='Offensive', target='Follow the leader', chase=True, dist='1 tile', keeps='1,000',
           sup=[dict(icon=I+'cooked_trout.png', n=36, name='Cooked Trout', then='then Salted Trout, 8 gp each', lasts='lasts about 2 h 50 m'),
                dict(icon=I+'turnip_juice.png', n=24, name='Turnip Juice', then='then Thin Turnip Juice, 6 gp', lasts='lasts about 3 h 30 m'),
                dict(icon=I+'chalked_rupture_rune.png', n=150, name='Chalked Rupture Rune', then='for Rend', lasts='lasts about 3 h')]),
      dict(name='Tamsin', sprite='ranger', level=6, role='Ranger', tagline='Shortbow', hp='196 / 196',
-          setup='Thicket bow', style='Balanced', target='Follow the leader', chase=True, dist='3 tiles',
-          setupline='Keeps 1,000 gp.',
+          setup='Thicket bow', style='Balanced', target='Follow the leader', chase=True, dist='3 tiles', keeps='1,000',
           sup=[dict(icon=I+'cooked_trout.png', n=28, name='Cooked Trout', then='then Salted Trout, 8 gp each', lasts='lasts about 2 h 40 m'),
                dict(icon=I+'turnip_juice.png', n=20, name='Turnip Juice', then='then Thin Turnip Juice, 6 gp', lasts='lasts about 3 h'),
                dict(icon=I+'bronze_arrows.png', n='', name='Bronze Arrows', then='never run out', lasts='free with every bow'),
                dict(icon=I+'chalked_fire_rune.png', n=90, name='Chalked Fire Rune', then='for Flame Volley', lasts='lasts about 2 h 20 m')]),
      dict(name='Maela', sprite='druid', level=6, role='Healer', tagline='Apprentice Staff', hp='188 / 188', view=True,
-          setup='Thicket healer', style='Balanced', target='Follow the leader', chase=True, dist='5 tiles',
-          setupline='Keeps 1,000 gp.',
+          setup='Thicket healer', style='Balanced', target='Follow the leader', first='None', chase=True, dist='5 tiles', keeps='1,000',
           sup=[dict(icon=I+'cooked_trout.png', n=22, name='Cooked Trout', then='then Salted Trout, 8 gp each', lasts='lasts about 2 h 30 m'),
                dict(icon=I+'turnip_juice.png', n=60, name='Turnip Juice', then='then Thin Turnip Juice, 6 gp', lasts='lasts about 2 h 10 m'),
                dict(icon=I+'chalked_water_rune.png', n=200, name='Chalked Water Rune', then='for Greater Mend', lasts='lasts about 2 h 50 m')]),
     ]
 
 EARLY = dict(
-  headline='Your party is ready for Meadowbrook Thicket.',
+  headline='Your party is ready for Meadowbrook Thicket.', open='Maela',
   march=dict(ground='Meadowbrook Thicket', head='gray_wolf', band='Levels 5–15. Your party is Level 6.',
              est='On Steady, about 110,000 Level XP and 10,000 gp an hour each, before supplies.',
              risk='Steady', riskwho='Brannoc picks', riskline='Changes apply from the next hunt.', depth=4,
@@ -233,19 +294,22 @@ def supply_heroes():
     hs = early_heroes()
     b, a, t, m = hs
     b['sup'][0] = dict(icon=S+'salted_shrimp.png', n=40, name='Salted Shrimp', warn='Heals only 72 of 236 HP. Use Salted Trout.')
-    b['status'] = '<span class="t-warn">Weak food</span><button class="m-btn sm">Open Hunt prep</button>'
-    a['sup'][2] = dict(icon=I+'chalked_rupture_rune.png', n=12, name='Chalked Rupture Rune', then='for Rend', warn='Lasts about 9 m, then Aldric comes home.')
+    b['ready'] = '<span class="rd warn">Weak food</span>'
+    b['fix'] = '<span class="t-meta">Swap it on Hunt prep.</span><button class="m-btn sm">Open Hunt prep</button>'
+    a['sup'][2] = dict(icon=I+'chalked_rupture_rune.png', n=12, name='Chalked Rupture Rune', then='for Rend', warn='Lasts about 9 m, then he comes home.')
     a['empty'] = 'Come home'
-    a['status'] = '<span class="t-warn">Runes for 9 m</span><button class="m-btn sm">Withdraw 180</button>'
+    a['ready'] = '<span class="rd warn">Runes for 9 m</span>'
+    a['fix'] = '<span class="t-meta">180 in Storage.</span><button class="m-btn sm">Withdraw 180</button>'
     m['sup'][1] = dict(icon=I+'turnip_juice.png', n=0, name='Turnip Juice', empty=True, then='140 in Storage', warn='Store juice from the start, 6 gp each.')
-    m['status'] = '<span class="t-warn">No own drink</span><button class="m-btn sm">Withdraw 140</button>'
+    m['ready'] = '<span class="rd warn">No own drink</span>'
+    m['fix'] = '<span class="t-meta">140 in Storage.</span><button class="m-btn sm">Withdraw 140</button>'
     return hs
 
 SUPPLY = dict(EARLY)
-SUPPLY.update(headline='Aldric has runes for about 9 minutes. Then the whole party comes home.', heroes=supply_heroes())
+SUPPLY.update(headline='Aldric has runes for about 9 minutes. Then the whole party comes home.', heroes=supply_heroes(), open='Aldric')
 
 ADV = dict(
-  headline='Your party is ready for the Muster Barrows on Bold.',
+  headline='Your party is ready for the Muster Barrows on Bold.', open='Tamsin',
   invites='<span class="cnt">1</span>',
   march=dict(ground='The Muster Barrows', head='barrow_pikeman', band='Levels 55–75. Your party is Level 60 to 62.',
              est='On Bold, about 230,000 Level XP and 16,000 gp an hour each, before supplies.',
@@ -254,9 +318,8 @@ ADV = dict(
              leadline='Brannoc leads. The leader walks in front and picks the hunt.',
              aside='<div class="aside"><span class="face" style="background-image:url(img/hero-berserker.png)"></span><span class="t-meta">Aldric stepped out to make room for Hale.</span></div>'),
   heroes=[
-     dict(name='Brannoc', sprite='knight', level=61, role='Melee (shield)', tagline='Holds the pack', hp='812 / 812', lead=True,
-          setup='Barrows shield', style='Defensive', target='Nearest', chase=True, dist='1 tile',
-          setupline='Keeps 20,000 gp. Blessed.',
+     dict(name='Brannoc', sprite='knight', level=61, role='Tank', tagline='Mithril Sword and Shield', hp='812 / 812', lead=True,
+          setup='Barrows shield', style='Defensive', target='Nearest', first='Barrow Pikeman', chase=True, dist='1 tile', keeps='20,000',
           sup=[dict(icon=I+'cooked_swordfish.png', n=260, name='Cooked Swordfish', then='then Salted Swordfish, 20 gp', lasts='lasts about 5 h'),
                dict(icon=I+'pumpkin_cider.png', n=180, name='Pumpkin Cider', then='then Thin Pumpkin Cider, 45 gp', lasts='lasts about 6 h'),
                dict(icon=I+'carved_ice_rune.png', n=640, name='Carved Ice Rune', then='for Frost Slam', lasts='lasts about 7 h'),
@@ -264,16 +327,15 @@ ADV = dict(
      dict(friend=True, name='Hale', sprite='sweeps_coat', level=62, role='Mage', hp='701 / 701', dps='1,240 a second', joined='Today at 18:05',
           risk='You picked Bold, so Hale can die here.', blessing='Hale has no Blessing.'),
      dict(name='Tamsin', sprite='ranger', level=61, role='Ranger', tagline='Maple Bow', hp='705 / 705',
-          setup='Barrows bow', style='Offensive', target='Lowest HP', chase=False, dist='5 tiles',
-          setupline='Keeps 20,000 gp. No Blessing.',
+          setup='Barrows bow', style='Offensive', target='Lowest HP', first='Cairn Wight', chase=False, dist='5 tiles', keeps='20,000',
+          ready='<span class="rd warn">No Blessing</span>',
+          fix='<span class="t-meta">She can die on Bold.</span><button class="m-btn sm">Bless 16,365 gp</button>',
           sup=[dict(icon=I+'cooked_swordfish.png', n=180, name='Cooked Swordfish', then='then Salted Swordfish, 20 gp', lasts='lasts about 4 h'),
                dict(icon=I+'pumpkin_cider.png', n=150, name='Pumpkin Cider', then='then Thin Pumpkin Cider, 45 gp', lasts='lasts about 5 h'),
                dict(icon=I+'mithril_arrows.png', n='3,800', name='Mithril Arrows', then='then the store, 2 gp for 2', lasts='lasts about 1 h 20 m'),
-               dict(icon=I+'carved_fire_rune.png', n=500, name='Carved Fire Rune', then='for Flame Volley', lasts='lasts about 6 h')],
-          status='<span class="t-warn">Can die, no Blessing</span><button class="m-btn sm">Bless 16,365 gp</button>'),
+               dict(icon=I+'carved_fire_rune.png', n=500, name='Carved Fire Rune', then='for Flame Volley', lasts='lasts about 6 h')]),
      dict(name='Maela', sprite='druid', level=60, role='Healer', tagline='Maple Staff', hp='690 / 690', view=True,
-          setup='Barrows healer', style='Balanced', target='Follow the leader', chase=True, dist='5 tiles',
-          setupline='Keeps 20,000 gp. Blessed.',
+          setup='Barrows healer', style='Balanced', target='Follow the leader', chase=True, dist='5 tiles', keeps='20,000',
           sup=[dict(icon=I+'cooked_swordfish.png', n=200, name='Cooked Swordfish', then='then Salted Swordfish, 20 gp', lasts='lasts about 6 h'),
                dict(icon=I+'goldenroot_tea.png', n=400, name='Goldenroot Tea', then='then Thin Goldenroot Tea, 78 gp', lasts='lasts about 3 h 40 m'),
                dict(icon=I+'carved_water_rune.png', n=900, name='Carved Water Rune', then='for Greater Mend and Spring Tide', lasts='lasts about 5 h'),

@@ -14,23 +14,30 @@ CSS = r"""
 .matw{position:relative;min-height:0;display:flex;flex-direction:column;gap:calc(3*var(--ap))}
 .matw .m-mat{flex:1;display:flex;min-height:0}
 .sheet{position:relative;flex:1;overflow:hidden;min-height:0}
-.chart{position:absolute;left:50%;width:calc(520*var(--ap));height:calc(430*var(--ap));transform:translateX(-50%)}
+.chart{position:absolute;left:50%;width:calc(520*var(--cs));height:calc(430*var(--cs));transform:translateX(-50%)}
+/* the chart is a drawn document at its own whole scale: 2 px a chart unit at both sizes, so at 2560 the whole country fits
+   the sheet with no ground cut at an edge. Its lettering still follows the 2560 type table (x4/3). */
+:root{--cs:2px}
 .chart image{image-rendering:pixelated}
 .chart text{font-family:var(--sans);fill:var(--earth1)}
 .chart .t-name{font:700 8.5px var(--head);letter-spacing:.02em}
 .chart .t-lv{font:600 7.5px var(--sans);fill:var(--earth2)}
 .chart .t-town{font:700 10px var(--head)}
 .chart .t-sm{font:600 7.5px var(--sans);fill:var(--earth3)}
-.chart .t-it{font:italic 500 7.5px var(--sans);fill:var(--water1)}
+.chart .t-it{font:700 7.5px var(--sans);fill:var(--water1);letter-spacing:.12em}
 .chart .t-here{font:700 7.5px var(--sans);fill:var(--earth1)}
 .chart .halo{stroke:var(--bone0);stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
 .chart .g-far{opacity:.62}
 .chart .g-out{opacity:.75}
 .chart .g-pick .t-name{fill:var(--cloth1);font-size:9.5px}
+.chart.k2 .t-name{font-size:11.3px}.chart.k2 .t-lv,.chart.k2 .t-sm,.chart.k2 .t-it,.chart.k2 .t-here{font-size:10px}.chart.k2 .t-town{font-size:13.3px}
+.chart.k2 .g-pick .t-name{font-size:12.6px}.chart.k2 .halo{stroke-width:4px}
+/* two copies of the chart, each laid out for its own lettering size; the page shows the one that matches the screen */
+.chart.k2{display:none} @media (min-width:2400px){.chart.k1{display:none}.chart.k2{display:block}}
 /* cartouche and legend, drawn on the parchment */
 .cart{position:absolute;display:flex;flex-direction:column;gap:var(--ap);padding:calc(3*var(--ap)) calc(5*var(--ap));background:var(--bone1);box-shadow:0 0 0 var(--ap) var(--earth3),0 0 0 calc(3*var(--ap)) var(--bone1),0 0 0 calc(4*var(--ap)) var(--earth3)}
 .cart .t-title{color:var(--earth1)}
-.cart .t-meta{color:var(--earth2);font-style:italic}
+.cart .t-meta{color:var(--earth2);font-weight:600;letter-spacing:.03em}
 .legend{display:flex;align-items:center;gap:calc(8*var(--ap));padding:0 calc(4*var(--ap))}
 .legend .fold{margin-left:auto}
 .legend span{font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4);display:flex;align-items:center;gap:calc(3*var(--ap))}
@@ -65,10 +72,22 @@ CSS = r"""
 """
 
 SCRIPT = """<script>
-// pan the chart so the picked ground sits in the sheet, clamped to the chart's edges
-(function(){const s=document.querySelector('.sheet'),c=document.querySelector('.chart');
-const ap=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ap'))||2;
-const h=s.clientHeight,ch=430*ap,py=PICKY*ap;let top=h/2-py;top=Math.min(0,Math.max(h-ch,top));if(ch<h)top=(h-ch)/2;c.style.top=top+'px';})();
+// pan the chart so the picked ground sits in the sheet, clamped to the chart's edges, then nudged so no ground pin is cut by the sheet edge
+// size each label slip to the lettering it carries (measured, so it fits both type sizes)
+function slips(){for(const p of document.querySelectorAll('rect.plate')){const g=p.parentNode;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const t of g.querySelectorAll('text.t-name,text.t-lv')){const b=t.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height);}
+  for(const r of g.querySelectorAll('rect[height="3"]')){const b=r.getBBox();y1=Math.max(y1,b.y+b.height);}
+  p.setAttribute('x',Math.floor(x0-3));p.setAttribute('y',Math.floor(y0));p.setAttribute('width',Math.ceil(x1-x0+6));p.setAttribute('height',Math.ceil(y1-y0+2));}}
+function pan(){slips();const s=document.querySelector('.sheet'),c=[...document.querySelectorAll('.chart')].find((e)=>getComputedStyle(e).display!=='none');
+const ap=2,pins=[...c.querySelectorAll('g[class^=g-]')].map((g)=>{const b=g.getBBox();return [b.y*ap,(b.y+b.height)*ap,b.x*ap,(b.x+b.width)*ap];});
+const fit=(lo,len,size,want,i0,i1)=>{if(size<len)return Math.round((len-size)/4)*2;let best=null;
+  let bs=0;for(let t=0;t>=len-size;t-=2){if(pins.some((p)=>p[i0]+t<0&&p[i1]+t>0||p[i0]+t<len&&p[i1]+t>len))continue;
+    const sc=pins.filter((p)=>p[i1]+t<=0||p[i0]+t>=len).length*1e5+Math.abs(t-want);if(best===null||sc<bs){best=t;bs=sc;}}
+  return best===null?Math.round(Math.min(0,Math.max(len-size,want))/2)*2:best;};
+const h=s.clientHeight,w=s.clientWidth;
+c.style.top=fit(0,h,430*ap,h/2-PICKY*ap,0,1)+'px';
+c.style.left=fit(0,w,520*ap,w/2-PICKX*ap,2,3)+'px';c.style.transform='none';}
+pan();addEventListener('load',pan);document.fonts.ready.then(pan);
 </script>"""
 
 def face(s): return f'<span class="face" style="background-image:url(img/hero-{s}.png)"></span>'
@@ -122,7 +141,7 @@ EARLY_SIDE = f"""
 
 EARLY = dict(region='Greenhaven', tabnote='Levels 1 to 168',
   headline='Meadowbrook Thicket suits your party best: about 110,000 Level XP and 10,000 gp an hour each.',
-  press='<button class="m-btn primary">Enter with party</button>', svg=C.greenhaven('thicket'), picky=160,
+  press='<button class="m-btn primary">Enter with party</button>', svg=C.greenhaven('thicket') + C.greenhaven('thicket', k=4/3), picky=160, pickx=304,
   cart=('Greenhaven', 'The country round Havora'), fold='<u>1 more ground from Level 157</u>', side=EARLY_SIDE)
 
 # ------------------------------------------------------------------ locked: the Mill Cellar, outgrown
@@ -141,7 +160,7 @@ LOCK_SIDE = f"""
 
 LOCKED = dict(region='Greenhaven', tabnote='Levels 1 to 168',
   headline='You outgrew this ground at Level 5. Pick a harder one.',
-  press='<button class="m-btn primary is-off" disabled>Enter with party</button>', svg=C.greenhaven('cellar'), picky=318, cartpos='right:calc(8*var(--ap));bottom:calc(8*var(--ap))',
+  press='<button class="m-btn primary is-off" disabled>Enter with party</button>', svg=C.greenhaven('cellar') + C.greenhaven('cellar', k=4/3), picky=318, pickx=110, cartpos='right:calc(8*var(--ap));bottom:calc(8*var(--ap))',
   cart=('Greenhaven', 'The country round Havora'), fold='<u>1 more ground from Level 157</u>', side=LOCK_SIDE)
 
 # ------------------------------------------------------------------ advanced: the Barrow March, the Muster Barrows
@@ -163,7 +182,7 @@ ADV_SIDE = f"""
 
 ADV = dict(region='The Barrow March', tabnote='Levels 40 to 127',
   headline='The Muster Barrows suits your party best: about 230,000 Level XP and 16,000 gp an hour each.',
-  press='<button class="m-btn primary">Enter with party</button>', svg=C.barrow('muster'), picky=242,
+  press='<button class="m-btn primary">Enter with party</button>', svg=C.barrow('muster') + C.barrow('muster', k=4/3), picky=242, pickx=128,
   cart=('The Barrow March', "Lord Krell's country"), cartpos='left:calc(8*var(--ap));bottom:calc(8*var(--ap))', fold='<u>Hide 6 grounds from Level 85</u>', side=ADV_SIDE)
 
 STATES = {'early': (EARLY, '5,200', '10 h', 'Havora', 'At the town gate'),
@@ -171,5 +190,5 @@ STATES = {'early': (EARLY, '5,200', '10 h', 'Havora', 'At the town gate'),
           'advanced': (ADV, '1,284,600', '11 h 40 m', 'Havora', 'At the town gate')}
 for k, (st, purse, left, place, sub) in STATES.items():
     body = shell(active='hunts', place=place, sub=sub, left=left, purse=purse, plate='rail', roster='advanced' if k == 'advanced' else 'early') + window(st)
-    open(OUT + f'R-map-{k}.html', 'w').write(page('Hearth Ironwork, refinement: Hunts map (' + k + ')', 'r-map-bg', CSS, body, SCRIPT.replace('PICKY', str(st['picky']))))
+    open(OUT + f'R-map-{k}.html', 'w').write(page('Hearth Ironwork, refinement: Hunts map (' + k + ')', 'r-map-bg', CSS, body, SCRIPT.replace('PICKY', str(st['picky'])).replace('PICKX', str(st['pickx']))))
 print('ok')

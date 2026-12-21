@@ -21,8 +21,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .hl .greet{flex:1} .hl>.m-btn.primary{margin-left:auto}
 
 /* THE WEIGHHOUSE: a weighmaster's counter. Live listings and prices stay in iron; only the ledger of your own trades is parchment. */
-.greet{display:flex;align-items:center;gap:calc(5*var(--ap))}
-.greet img{image-rendering:pixelated}
+/* Aldous Pell's counter: an oak counter top runs the width of the window, the brass balance stands on it */
+:root{--slate:#3a3a3e;--stone1:#4f4e52;--earth1:#3d2a1d}
+.hl.desk{position:relative;align-items:flex-end;padding:calc(2*var(--ap)) 0 calc(12*var(--ap));margin:0 calc(-7*var(--ap));padding-left:calc(7*var(--ap));padding-right:calc(7*var(--ap));
+  background:url(img/r-market-counter.png) 0 100%/calc(32*var(--ap)) calc(12*var(--ap)) repeat-x;image-rendering:pixelated}
+.hl.desk>*{image-rendering:auto}
+.hl.desk>.m-btn.primary{margin-bottom:calc(3*var(--ap))}
+.greet{display:flex;align-items:flex-end;gap:calc(7*var(--ap))}
+.greet img{image-rendering:pixelated;display:block;margin-bottom:calc(-1*var(--ap))}
+.greet>div{padding-bottom:calc(4*var(--ap))}
 .rules{white-space:nowrap}
 .body{flex:1;min-height:0;display:grid;grid-template-columns:36fr 64fr;gap:calc(7*var(--ap));margin-top:calc(3*var(--ap))}
 .col{display:flex;flex-direction:column;min-height:0;gap:calc(3*var(--ap))}
@@ -49,13 +56,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .tbl .r{text-align:right}
 .tbl .hd{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--stone4)}
 .tbl .cheap{color:var(--bone1);font-weight:700}
-/* the 30-day line: chalk on slate, one flat bar a day it sold */
-.slate{margin-top:calc(2*var(--ap));padding:calc(3*var(--ap)) calc(4*var(--ap)) calc(2*var(--ap))}
-.bars{height:calc(48*var(--ap));display:flex;align-items:flex-end;gap:var(--ap)}
-.bars i{flex:1;background:var(--stone4);box-shadow:inset 0 var(--ap) 0 var(--bone1)}
-.bars i.none{background:none;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--iron1)}
-.bars i.today{background:var(--br3);box-shadow:inset 0 var(--ap) 0 var(--gold)}
-.axis{display:flex;justify-content:space-between;margin-top:calc(1.5*var(--ap))}
+/* the slate: Pell chalks the day's prices and the month's tallies on a board in an oak frame */
+.slate{margin-top:calc(2*var(--ap));border:calc(6*var(--ap)) solid transparent;border-image:url(img/r-market-slate.png) 6 / calc(6*var(--ap)) stretch;
+  background:var(--slate) url(img/r-market-haze.png) 0 0/calc(64*var(--ap)) calc(64*var(--ap)) repeat;background-clip:padding-box;image-rendering:pixelated;padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap))}
+.slate>*{image-rendering:auto}
+.chalk-h{font:700 var(--t-section)/1.2 var(--sc);letter-spacing:.07em;color:var(--bone0)}
+.slate .t-meta{color:var(--stone4)}
+.board{display:grid;grid-template-columns:auto 1fr 1fr;gap:calc(1*var(--ap)) calc(8*var(--ap));align-items:baseline;margin-top:calc(2*var(--ap))}
+.board .r{text-align:right}
+.board .hd{font:700 var(--t-label)/1.2 var(--lab);color:var(--stone4)}
+.board .v{font:600 var(--t-row)/1.35 var(--sans);color:var(--bone0);font-variant-numeric:lining-nums tabular-nums}
+.board .v.big{font-weight:700;font-size:var(--t-num-big,22px);color:var(--bone1)}
+.board .low{box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--bone0)}
+.tally{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(1*var(--ap)) calc(2*var(--ap));margin-top:calc(2*var(--ap))}
+.tally .d{display:flex;flex-direction:column;gap:calc(1*var(--ap));padding:calc(1*var(--ap)) calc(2*var(--ap)) calc(2*var(--ap));min-height:calc(23*var(--ap))}
+.tally .d b{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone0);font-variant-numeric:lining-nums tabular-nums}
+.tally .d span{display:flex;flex-wrap:wrap;gap:var(--ap) calc(2*var(--ap))}
+.tally .d img{image-rendering:pixelated;display:block}
+.tally .d.none b{color:var(--stone3);font-weight:500}
+.tally .d.today{box-shadow:inset 0 0 0 var(--ap) var(--bone0)}
+.tally .d.today b{color:var(--bone1)}
+.tkey{display:flex;justify-content:space-between;margin-top:calc(2*var(--ap))}
 .buy{margin-top:calc(4*var(--ap));padding:calc(4*var(--ap)) calc(5*var(--ap));display:grid;grid-template-columns:auto 1fr auto;gap:calc(3*var(--ap)) calc(6*var(--ap));align-items:center}
 .buy .chips{display:flex;gap:calc(2*var(--ap));align-items:center;flex-wrap:wrap}
 .buy .m-input{width:calc(44*var(--ap));justify-content:flex-end;font-variant-numeric:lining-nums tabular-nums}
@@ -68,6 +89,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .form{display:grid;grid-template-columns:auto 1fr;gap:calc(3*var(--ap)) calc(8*var(--ap));align-items:center;margin-top:calc(4*var(--ap))}
 .form .line{display:flex;gap:calc(3*var(--ap));align-items:center;flex-wrap:wrap}
 .form .m-input{width:calc(44*var(--ap));justify-content:flex-end}
+/* the steelyard: a brass bar hung from the balance, notched every 8 art px. Your ask is the sliding weight. Shop and lowest ask are ticks */
+.yard{position:relative;height:calc(58*var(--ap));margin:calc(6*var(--ap)) calc(14*var(--ap)) 0}
+.yard .bar{position:absolute;left:calc(6*var(--ap));right:0;top:calc(20*var(--ap));height:calc(7*var(--ap));background:url(img/r-market-yard.png) 0 0/calc(8*var(--ap)) calc(7*var(--ap)) repeat-x;image-rendering:pixelated}
+.yard .hang{position:absolute;left:0;top:calc(9*var(--ap));width:calc(9*var(--ap));height:calc(12*var(--ap));image-rendering:pixelated}
+.yard .po{position:absolute;top:calc(24*var(--ap));display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
+.yard .po img{width:calc(15*var(--ap));height:calc(21*var(--ap));image-rendering:pixelated}
+.yard .po span{margin-top:calc(1*var(--ap));white-space:nowrap}
+.yard .tk{position:absolute;top:calc(27*var(--ap));display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
+.yard .tk img{width:calc(5*var(--ap));height:calc(9*var(--ap));image-rendering:pixelated}
+.yard .tk span{margin-top:calc(2*var(--ap));white-space:nowrap}
+.yard .tk.up{top:auto;bottom:calc(32*var(--ap));flex-direction:column-reverse}
+.yard .tk.up img{transform:scaleY(-1)}
+.yard .tk.up span{margin:0 0 calc(1*var(--ap))}
+.yard .ends{position:absolute;left:calc(6*var(--ap));right:0;top:calc(28*var(--ap));display:flex;justify-content:space-between}
 /* the price beam: where your ask sits between the shop's bid and the market */
 .beam{position:relative;height:calc(46*var(--ap));margin:calc(6*var(--ap)) calc(14*var(--ap)) 0}
 .beam .track{position:absolute;left:0;right:0;top:calc(22*var(--ap));height:calc(3*var(--ap));background:var(--br1);box-shadow:inset 0 var(--ap) 0 var(--br3),0 var(--ap) 0 var(--void)}
@@ -92,6 +127,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .lg{display:grid;grid-template-columns:auto 1fr auto;gap:calc(2*var(--ap)) calc(6*var(--ap));align-items:baseline;margin-top:calc(3*var(--ap))}
 .lg .r{text-align:right;white-space:nowrap}
 .lg .day{grid-column:1/-1;margin-top:calc(2*var(--ap))}
+/* ruled like a counting-house ledger: a hairline under every entry, a red margin rule before the times */
+.lg{row-gap:0;column-gap:0;position:relative;padding-left:calc(4*var(--ap))}
+.lg>span:not(.day):not(.r){padding-right:calc(6*var(--ap))!important}
+.lg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--ap);background:var(--ink-red)}
+.lg>span:not(.day){padding:calc(1.5*var(--ap)) 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth5)}
 .mk{font-weight:700}
 .mk.in{color:var(--leaf3)} .mk.out{color:var(--ink)}
 /* a window as tall as its content */
@@ -99,8 +139,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .win.fit .foot{margin-top:calc(5*var(--ap))}
 /* proposal */
 .proposal{display:flex;gap:calc(5*var(--ap));align-items:center;padding:calc(3*var(--ap)) calc(5*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--torch0)}
-.proposal b{color:var(--torch0)}
-@media (min-width:2400px){ .row{padding:calc(1.5*var(--ap)) calc(2*var(--ap))} .bars{height:calc(28*var(--ap))} .cols{margin-top:calc(3*var(--ap))} }
+.proposal b{color:var(--torch0);font:700 var(--t-row)/1.3 var(--sans);white-space:nowrap}
+@media (min-width:2400px){ .row{padding:calc(1.5*var(--ap)) calc(2*var(--ap))} .cols{margin-top:calc(3*var(--ap))} .tally .d{min-height:0;padding-bottom:0} .tally{gap:0 calc(2*var(--ap))} .slate{padding:calc(2*var(--ap)) calc(5*var(--ap))} }
 </style>
 <script>window.SHELL = { place: {} };</script>
 <script src="shell.js" data-active="town" data-place="Havora" data-sub="The Weighhouse" data-plate="rail"></script></head>
@@ -125,7 +165,7 @@ const h = [];
 h.push('<div class="r-head"><h1 class="t-title">The Weighhouse</h1><span class="r-key">M</span><div class="r-tabs">'
   + TABS.concat(S === 'wanted' ? ['Wanted'] : []).map((t) => '<span class="' + (t === on ? ' on' : '') + '">' + t + (t === 'Wanted' ? ' <span class="prop">Proposal</span>' : '') + '</span>').join('')
   + '</div><span class="sp"></span><span class="t-meta rules">' + (S === 'sell' ? '0 of 12 listings up, 0 of 20 listed today.' : '4 of 12 listings up, 3 of 20 listed today.') + '</span><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
-h.push('<div class="hl"><div class="greet"><img data-ap="1" src="img/r-market-beam.png"><div><p class="t-headline">' + HL + '</p><p class="t-meta">Aldous Pell, weighmaster. Sellers and buyers stay nameless here.</p></div></div>' + (PRIM ? '<button class="m-btn primary">' + PRIM + '</button>' : '') + '</div>');
+h.push('<div class="hl desk"><div class="greet"><img data-ap="1" src="img/r-market-balance.png" alt=""><div><p class="t-headline">' + HL + '</p><p class="t-meta">Aldous Pell keeps the counter. Sellers and buyers stay nameless here.</p></div></div>' + (PRIM ? '<button class="m-btn primary">' + PRIM + '</button>' : '') + '</div>');
 
 const left = (rows, kind, sort, q) => '<div class="col"><div class="find"><span class="m-input">' + (q ? q : '<span class="ph">Search items</span>') + '<i class="caret"></i></span><span class="m-input" style="flex:none">' + sort + '</span><button class="m-btn">Refresh</button></div>'
   + '<div class="kinds">' + KINDS.map((k) => '<span class="chip' + (k === kind ? ' on' : '') + '">' + k + '</span>').join('') + '</div>'
@@ -147,18 +187,20 @@ if (S === 'browse') {
     ['dire_hackle', 'Dire Gray Neck Fur', 'From 95 each, 310 for sale', 'Sold 4 h ago']];
   const asks = [['14', '3,200', '44,800'], ['15', '4,100', '61,500'], ['16', '900', '14,400'], ['18', '120', '2,160']];
   const days = [15,15,16,null,15,14,15,16,16,17,null,16,15,15,14,14,null,15,15,16,15,14,14,15,null,14,14,15,14,14];
-  const max = 18;
+  // chalk marks a day, each mark 500 sold (Pell rounds): 83 marks, about the 41,280 sold this month
+  const vol =  [3,4,2,0,3,5,4,2,3,1,0,2,3,4,6,5,0,3,4,2,3,5,4,3,0,4,3,3,2,2];
+  const marks = (n) => { const o = []; while (n > 0) { const k = Math.min(5, n); o.push('<img data-ap="1" src="img/r-market-tally-' + k + '.png" alt="">'); n -= k; } return o.join(''); };
   const sales = [['1,200', '15', '12 min ago'], ['800', '14', '40 min ago'], ['2,000', '15', '2 h ago'], ['350', '16', '3 h ago'], ['3,000', '14', '5 h ago'], ['600', '15', '8 h ago'], ['1,500', '15', '11 h ago'], ['240', '16', '1 day ago']];
   h.push('<div class="body">' + left(rows, 'Materials', 'Lowest price')
     + '<div class="col"><div class="page m-iron-well" data-fit="page"><div class="ph"><div class="m-socket"><img src="' + IT('grave_dust') + '"></div><div class="k"><h2 class="t-title">Grave Dust</h2>'
     + '<p class="t-row">A material. Drops from Cairn Wight, 3 kills in 10, in The Muster Barrows.</p><p class="t-meta">Used in Runecutting for Carved runes, and in Artificing for Fire Edge.</p></div>'
     + '<div class="shop"><span class="t-label">The shop pays</span><span class="t-num-big">6</span><span class="t-meta">Yours: 1,140 in Storage</span></div></div>'
-    + '<div class="cols"><div><span class="t-section">For sale</span><div class="tbl" style="grid-template-columns:1fr 1fr 1fr"><span class="hd">Each</span><span class="hd r">How many</span><span class="hd r">All of them</span>'
-    + asks.map(([p, q, t], i) => '<span class="t-row t-num' + (i ? '' : ' cheap') + '">' + p + ' gold</span><span class="t-row t-num r">' + q + '</span><span class="t-row t-num r">' + t + '</span>').join('') + '</div>'
+    + '<div class="cols"><div><div class="slate"><span class="chalk-h">On the board today</span><div class="board"><span class="hd">Each</span><span class="hd r">How many</span><span class="hd r">All of them</span>'
+    + asks.map(([p, q, t], i) => '<span class="v' + (i ? '' : ' big low') + '">' + p + ' gold</span><span class="v r">' + q + '</span><span class="v r">' + t + '</span>').join('') + '</div></div>'
     + '<div class="t-section" style="margin-top:calc(5*var(--ap))">Last sales</div><div class="tbl" style="grid-template-columns:1fr auto auto">'
     + sales.map(([q, p, w]) => '<span class="t-row t-num">' + q + ' at ' + p + ' each</span><span class="t-meta r">' + w + '</span><span></span>').join('') + '</div></div>'
-    + '<div><span class="t-section">The last 30 days</span><div class="slate m-iron-well"><div class="bars">' + days.map((v, i) => v === null ? '<i class="none" style="height:100%"></i>' : '<i class="' + (i === days.length - 1 ? 'today' : '') + '" style="height:' + Math.round((v - 10) / (max - 10) * 100) + '%"></i>').join('') + '</div>'
-    + '<div class="axis"><span class="t-meta">30 days ago</span><span class="t-meta">Today</span></div></div>'
+    + '<div><div class="slate"><span class="chalk-h">The last 30 days</span><div class="tally">' + days.map((v, i) => v === null ? '<div class="d none"><b>none</b></div>' : '<div class="d' + (i === days.length - 1 ? ' today' : '') + '"><b>' + v + '</b><span>' + marks(vol[i]) + '</span></div>').join('') + '</div>'
+    + '<div class="tkey"><span class="t-meta">Oldest first. The number is that day\'s usual price.</span><span class="t-meta">Each mark is 500 sold.</span></div></div>'
     + '<p class="t-row" style="margin-top:calc(3*var(--ap))">41,280 sold on 25 days, from 14 to 17 each.</p><p class="t-meta">Usually 15 each. 31 sales this week.</p>'
     + '<div class="t-section" style="margin-top:calc(5*var(--ap))">Your buy plan</div><div class="tbl" style="grid-template-columns:1fr auto"><span class="t-row">2,000 from the listings at 14</span><span class="t-row t-num r">28,000</span><span class="t-meta">1,200 more at 14 stay listed</span><span></span></div><p class="t-meta" style="margin-top:calc(2*var(--ap))">If a listing sells first, the buy stops and the page updates before more gold moves.</p></div></div>'
     + '<div class="buy m-iron-well"><span class="t-label">How many</span><div class="chips"><button class="m-btn sm">1</button><button class="m-btn sm">10</button><button class="m-btn sm">100</button><button class="m-btn sm">Max affordable</button><button class="m-btn sm">All</button><span class="m-input">2,000</span></div>'
@@ -174,12 +216,12 @@ if (S === 'sell') {
     + '<p class="t-meta">1 stack here can\'t be sold to other players. It came with the starting kit.</p>'
     + '<div class="m-iron-well" style="padding:calc(3*var(--ap)) calc(5*var(--ap))"><span class="t-section">Your listings</span><p class="t-row" style="margin-top:calc(1*var(--ap))">Nothing listed yet. A listing lasts 7 days, then anything unsold goes back to Storage.</p></div></div>'
     + '<div class="col"><div class="page m-iron-well" data-fit="page"><div class="ph"><div class="m-socket is-sel"><img src="' + IT('grayjaw_whisker') + '"><span class="n">22</span></div><div class="k"><h2 class="t-title">Grayjaw Whisker</h2><p class="t-row">In Maela\'s bag. Old Grayjaw drops one about every 3 h 30 m of hunting.</p></div></div>'
-    + '<div class="tbl" style="grid-template-columns:repeat(3,1fr);margin-top:calc(5*var(--ap))"><span class="hd">The shop pays</span><span class="hd">Lowest now</span><span class="hd">Last sold</span>'
-    + '<span class="t-num-big">18</span><span class="t-num-big">41</span><span class="t-num-big">40</span><span class="t-meta">each</span><span class="t-meta">each, 64 for sale</span><span class="t-meta">each, 2 h ago</span></div>'
-    + '<div class="beam"><div class="track"></div><div class="zone" style="left:30%;width:41%"></div>'
-    + '<div class="tk" style="left:6%"><img src="img/r-market-tick-bone.png"><span class="t-meta">Shop 18</span></div>'
-    + '<div class="tk up" style="left:73%"><img src="img/r-market-tick-iron.png"><span class="t-meta">Lowest now 41</span></div>'
-    + '<div class="tk" style="left:70%"><img src="img/r-market-tick-brass.png"><span class="t-row"><b>Your ask 40</b></span></div></div>'
+    + '<div class="slate" style="margin-top:calc(4*var(--ap))"><span class="chalk-h">On the board for whiskers</span><div class="tbl" style="grid-template-columns:repeat(3,1fr);margin-top:calc(1*var(--ap))"><span class="hd">The shop pays</span><span class="hd">Lowest now</span><span class="hd">Last sold</span>'
+    + '<span class="t-num-big">18</span><span class="t-num-big">41</span><span class="t-num-big">40</span><span class="t-meta">each</span><span class="t-meta">each, 64 for sale</span><span class="t-meta">each, 2 h ago</span></div></div>'
+    + '<div class="yard"><img class="hang" src="img/r-market-hanger.png" alt=""><div class="bar"></div>'
+    + '<div class="tk" style="left:22%"><img src="img/r-market-tick-bone.png" alt=""><span class="t-meta">Shop pays 18</span></div>'
+    + '<div class="tk up" style="left:79%"><img src="img/r-market-tick-iron.png" alt=""><span class="t-meta">Lowest now 41</span></div>'
+    + '<div class="po" style="left:76%"><img src="img/r-market-poise.png" alt=""><span class="t-row"><b>Your ask 40</b></span></div></div>'
     + '<div class="cols"><div>' + '<div class="form" style="margin-top:0"><span class="t-label">Price each</span><div class="line"><span class="m-input t-num">40</span><button class="m-btn sm">Suggested 40</button><button class="m-btn sm">Last price 38</button></div>'
     + '<span class="t-label">How many</span><div class="line"><span class="m-input t-num">22</span><button class="m-btn sm">Half</button><button class="m-btn sm">All 22</button></div></div>'
     + '<div class="fee m-iron-well"><div class="kv"><span class="t-row">22 at 40 each</span><span class="t-row t-num r">880</span><span class="t-row">Listing fee, kept if unsold</span><span class="t-row t-num r">-9</span><span class="t-row">Cut, 4% of each sale</span><span class="t-row t-num r">-35</span><span class="t-row"><b>Net for all 22</b></span><span class="t-num-big r t-chased">836</span></div></div></div>'

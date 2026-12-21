@@ -56,19 +56,41 @@ img{image-rendering:pixelated}
 .find p{font:500 var(--t-row)/1.35 var(--sans)}
 .find p b.rare{color:var(--frost1)}
 
-/* ---------- bottom: the belt (the 20-slot priority bar) */
-.belt{bottom:0;left:50%;transform:translateX(-50%);padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(2*var(--ap))}
-.strip{display:flex;align-items:center;gap:calc(5*var(--ap));padding-bottom:calc(2*var(--ap))}
-.strip .who{display:flex;flex-direction:column;gap:0;white-space:nowrap}
+/* ---------- bottom: the belt (the 20-slot priority bar). One page of ten pockets at full size, the other page as
+   small pockets under it, so every slot in use stays in sight. The Fight door folds the fight orders into the belt. */
+.belt{bottom:0;left:50%;transform:translateX(-50%);padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.strip{display:flex;align-items:center;gap:calc(5*var(--ap));padding-top:calc(1*var(--ap))}
+.strip .m-medallion{width:calc(20*var(--ap));height:calc(20*var(--ap));font-size:var(--t-row)}
+.strip .who{display:flex;align-items:baseline;gap:calc(3*var(--ap));white-space:nowrap}
 .strip .who b{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone1)}
-.strip .xp{flex:1;display:flex;flex-direction:column;gap:var(--ap)}
-.strip .xp .m-bar{height:calc(3*var(--ap))}
+.strip .xp{width:calc(96*var(--ap));display:flex;align-items:center;gap:calc(3*var(--ap))}
+.strip .xp .m-bar{height:calc(3*var(--ap));flex:1}
+.strip .xp .t-meta{white-space:nowrap}
 .strip .xp .t-meta b{color:var(--bone1)}
-.strip .setup{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.strip .setup{display:flex;align-items:baseline;gap:calc(3*var(--ap));white-space:nowrap}
 .strip .setup .nm{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone1);text-decoration:underline dotted var(--iron2);text-decoration-thickness:var(--ap);text-underline-offset:4px}
-.rows{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
-.rowline{display:flex;gap:calc(2*var(--ap));align-items:center}
-.rowline .ord{width:calc(9*var(--ap));font:700 var(--t-label)/1 var(--lab);color:var(--stone3);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;letter-spacing:.01em}
+.rowline{display:flex;gap:calc(2*var(--ap));align-items:stretch}
+.pages{display:flex;flex-direction:column;gap:calc(1*var(--ap));justify-content:center;margin-right:calc(1*var(--ap))}
+.pages>span{flex:1;display:grid;place-items:center;width:calc(26*var(--ap));font:700 var(--t-label)/1.05 var(--sans);text-align:center;color:var(--stone3);
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch;padding:0 var(--ap)}
+.pages>span.on{color:var(--bone1);background:var(--hover);border-image-source:url(img/m-btn-iron-down.png);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.pages>span:not(.on){color:var(--stone3)}
+.door{display:flex;flex-direction:column;justify-content:center;gap:calc(1*var(--ap));padding:0 calc(5*var(--ap));min-width:calc(52*var(--ap));margin-left:calc(2*var(--ap));
+  border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(3*var(--ap)) stretch;white-space:nowrap}
+.door .t-label{color:var(--stone4)} .door b{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone1)} .door>span:last-child{font:500 var(--t-meta)/1.15 var(--sans);color:var(--bone0)}
+.door.open{border-image-source:url(img/m-btn-iron-down.png)}
+.charm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ap)}
+.charm .m-socket{width:calc(26*var(--ap));height:calc(26*var(--ap))}
+.minis{display:flex;align-items:center;gap:calc(1*var(--ap));padding-left:calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron0)}
+.minis>.t-label{margin-right:calc(2*var(--ap));white-space:nowrap}
+.minis>.t-meta{white-space:nowrap}
+.mpk,.mp-e{position:relative;width:calc(32px + 4*var(--ap));height:calc(32px + 4*var(--ap));display:grid;place-items:center;flex:none;
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-socket.png) 4 fill / calc(2*var(--ap)) stretch}
+.mpk>img{width:32px;height:32px}  /* the icon at 1x on both sizes: an integer scale */
+.mpk .mcd{position:absolute;left:0;right:0;top:0;background:var(--void);opacity:.72}
+.mpk.bang{border-image-source:url(img/m-socket-selected.png)}
+.mpk.bang::after{content:"!";position:absolute;right:calc(-2*var(--ap));top:calc(-3*var(--ap));font:700 var(--t-label)/1 var(--sans);color:var(--void);background:var(--torch0);padding:0 var(--ap);box-shadow:0 0 0 var(--ap) var(--void)}
+.mp-e>span{font:700 var(--t-label)/1 var(--sans);color:var(--stone2)}
 .pk{position:relative}
 .pk .no{position:absolute;left:calc(5*var(--ap));top:calc(4*var(--ap));font:700 var(--t-label)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--stone4);z-index:2;
   text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
@@ -87,15 +109,34 @@ img{image-rendering:pixelated}
   text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
 .pk.firing{border-image-source:url(img/m-socket-selected.png)}
 
-/* ---------- bottom right: the hero's fight orders */
-.orders{right:0;bottom:0;width:calc(206*var(--ap));padding:calc(3*var(--ap)) calc(6*var(--ap)) calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
-.orders .hd{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+/* ---------- the fight drawer: folded into the belt's Fight door, it opens upward from the belt's right end */
+.drawer{position:absolute;right:calc(-5*var(--ap));bottom:calc(100% - 1*var(--ap));width:calc(218*var(--ap));padding:calc(3*var(--ap)) calc(6*var(--ap)) calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap));z-index:3}
+.drawer .hd{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
 .og{display:grid;grid-template-columns:auto 1fr;gap:calc(3*var(--ap)) calc(5*var(--ap));align-items:center}
 .og>.t-label{white-space:nowrap}
 .og .pair{display:flex;align-items:center;gap:calc(4*var(--ap));flex-wrap:nowrap}
 .og .note{grid-column:2;font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);margin-top:calc(-2*var(--ap))}
-.orders .ft{display:flex;align-items:center;gap:calc(5*var(--ap));padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0)}
+.drawer .ft{display:flex;align-items:center;gap:calc(5*var(--ap));padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0)}
 
+/* ---------- folds: one chevron glyph, the unfold word beside it */
+.chev{display:inline-block;width:0;height:0;border:calc(2*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid currentColor;border-bottom:0;margin-left:calc(2*var(--ap));vertical-align:middle}
+.chev.up{border-top:0;border-bottom:calc(3*var(--ap)) solid currentColor}
+.unf{font:700 var(--t-label)/1 var(--lab);color:var(--stone4);white-space:nowrap;padding:var(--ap) calc(3*var(--ap)) calc(2*var(--ap));
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch}
+/* folded slip */
+.slip.fold{width:calc(176*var(--ap));gap:calc(2*var(--ap));padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap))}
+.slip.fold .hd{align-items:center}
+.slip.fold .one{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.slip.fold .one b{margin-left:auto;font:700 var(--t-num-big)/1.1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--gold)}
+.slip.fold .one b.wait{color:var(--stone4);font-size:var(--t-row)}
+.slip.fold .last{display:grid;grid-template-columns:calc(24*var(--ap)) 1fr;gap:calc(2*var(--ap));font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0)}
+.slip.fold .last>span:first-child{color:var(--stone3);font:700 var(--t-label)/1.5 var(--sans);font-variant-numeric:lining-nums tabular-nums}
+.slip.fold .last b{color:var(--bone1)} .slip.fold .last .warn{color:var(--torch0);font-weight:700}
+/* folded chat line (inside the shell's dock) */
+.cf{display:flex;align-items:center;gap:calc(4*var(--ap));white-space:nowrap}
+.cf .cnt{font:700 var(--t-label)/1 var(--sans);color:var(--void);background:var(--bone0);padding:var(--ap) calc(2*var(--ap))}
+.cf.end{margin-top:calc(1*var(--ap))}
+p.cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- alert line and the moment card */
 .alert{top:calc(42*var(--ap));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap)) calc(6*var(--ap));width:calc(300*var(--ap));flex-wrap:wrap;row-gap:calc(3*var(--ap))}
 .alert p{flex:1 1 calc(260*var(--ap));padding-right:calc(8*var(--ap))}

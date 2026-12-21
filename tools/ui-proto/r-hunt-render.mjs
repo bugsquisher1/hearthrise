@@ -3,8 +3,8 @@
 import { chromium } from '/home/user/hearthrise/node_modules/playwright/index.mjs';
 const DIR = '/home/user/hearthrise/docs/design/ui-overhaul/';
 const JOBS = [
-  ['R-hunt', ['early', 'advanced', 'multi', 'low', 'fellback']],
-  ['R-report', ['early', 'advanced', 'taken', 'training']],
+  ['R-hunt', ['early', 'orders', 'advanced', 'bar2', 'multi', 'low', 'fellback']],
+  ['R-report', ['early', 'advanced', 'bar', 'supplies', 'taken', 'dealt', 'training']],
   ['R-rules', ['early', 'advanced']],
 ];
 const f = process.argv[2] || '';

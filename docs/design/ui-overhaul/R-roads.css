@@ -158,3 +158,32 @@ img{image-rendering:pixelated;display:block}
 .tip .act .t-meta{color:var(--stone4)}
 .lb.pl{text-shadow:var(--ap) 0 0 var(--bone0),calc(-1*var(--ap)) 0 0 var(--bone0),0 var(--ap) 0 var(--bone0),0 calc(-1*var(--ap)) 0 var(--bone0)}
 .taken .tk .t-label:last-child{color:var(--stone4)}
+
+/* ---------------------------------------------------------------- fix round 2 (Dec 21): milestones, the docked panel, the leader */
+.wb{grid-template-columns:1fr calc(250*var(--ap));position:relative}
+.lead{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}
+/* labels: a name on the chart is a row size, owned names in their country's ink */
+.lb.pk{font:600 var(--t-row)/1.1 var(--sans)}
+.lb.vw{font:700 var(--t-row)/1.1 var(--lab)}
+.lb.own{font-weight:700}
+.lb.ghost{color:var(--ink3);font-weight:500}
+.focus.big{width:calc(40*var(--ap));height:calc(40*var(--ap))}
+/* the docked panel: the chosen stone's card, at the top of the side, never on the chart */
+.side{gap:calc(4*var(--ap))}
+.side .dock{position:relative;left:auto;top:auto;width:auto;flex:none;z-index:auto}
+.side .dock .say{font-size:var(--t-row)}
+.side .dock .op{padding:calc(3*var(--ap)) 0 calc(2*var(--ap))}
+.side .dock .op.on{padding-left:calc(5*var(--ap))}
+.stabs{margin-left:0;gap:calc(10*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised);padding-top:calc(2*var(--ap))}
+.tb{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:calc(3*var(--ap));overflow:hidden}
+.nx{display:flex;justify-content:space-between;align-items:baseline;font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4)}
+.nx b{font-weight:700;color:var(--bone1);font-variant-numeric:lining-nums tabular-nums}
+.key p .sp{width:calc(34*var(--ap))}
+.rr>img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.pr{padding:calc(1*var(--ap)) 0}
+.tip .op p b.in{display:inline;font-weight:700;color:var(--bone1)}
+.tb{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--iron1) transparent}
+.tb.more{-webkit-mask-image:linear-gradient(to bottom,black calc(100% - 14*var(--ap)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - 14*var(--ap)),transparent)}
+.pr span:empty{display:none}
+.lb{z-index:5}
+.focus.fresh img{visibility:hidden}

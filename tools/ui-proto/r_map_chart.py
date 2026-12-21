@@ -188,15 +188,26 @@ def pin(g):
     s.append(f'<image href="img/r-map-seal-{g["head"]}.png" x="{x-8}" y="{y-8}" width="16" height="16"/>')
     if st == 'out':
         s.append(f'<path d="M{x-12} {y+12}L{x+12} {y-12}" stroke="var(--cloth1)" stroke-width="2"/>')
-    ty = y + 22
+    # K is the lettering scale of this copy of the chart (1 at 1920, 4/3 at 2560): line steps grow with the type, the art does not
+    k = K; nh = (9.5 if st == 'pick' else 8.5) * k
+    names = g['name'].split('|')
+    ty = round(y + (15 if st == 'pick' else 13) + nh, 1)
     anchor = g.get('anchor', 'middle')
     tx = x + (0 if anchor == 'middle' else (-14 if anchor == 'end' else 14))
-    if anchor != 'middle': ty = y - 2
-    s.append(f'<text x="{tx}" y="{ty}" class="t-name halo" text-anchor="{anchor}">{g["name"]}</text>')
-    s.append(f'<text x="{tx}" y="{ty+9}" class="t-lv halo" text-anchor="{anchor}">{g["lv"]}</text>')
+    if anchor != 'middle': ty = round(y - 2 - (len(names) - 1) * nh / 2, 1)
+    if st == 'pick' or g.get('plate'):
+        # the picked ground's name sits on a vellum slip, so it reads cleanly over woods or water (a chart label plate)
+        cw = max(len(n) for n in names) * nh * .74 + 8; lw = len(g['lv']) * 4.1 * k + 6; pw = max(cw, lw)
+        px = tx - pw / 2 if anchor == 'middle' else (tx - pw + 3 if anchor == 'end' else tx - 3)
+        ph = len(names) * nh + 9 * k + (7 if g.get('depth') else 3)
+        s.append(f'<rect class="plate" x="{round(px)}" y="{round(ty - nh)}" width="{round(pw)}" height="{round(ph)}" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>')
+    for i, nm in enumerate(names):
+        s.append(f'<text x="{tx}" y="{round(ty + i*nh, 1)}" class="t-name halo" text-anchor="{anchor}">{nm}</text>')
+    ty = round(ty + (len(names) - 1) * nh, 1)
+    s.append(f'<text x="{tx}" y="{round(ty+9*k, 1)}" class="t-lv halo" text-anchor="{anchor}">{g["lv"]}</text>')
     if g.get('depth'):
         bx = tx - 20 if anchor == 'middle' else (tx - 40 if anchor == 'end' else tx)
-        by = ty + 12
+        by = round(ty + 9*k + 3)
         s.append(f'<rect x="{bx-1}" y="{by-1}" width="42" height="5" fill="var(--bone1)"/>')
         for i in range(20):
             c = 'var(--cloth1)' if i < g['depth'] else 'var(--earth5)'
@@ -206,18 +217,21 @@ def pin(g):
         an = g.get('anchor', 'middle')
         if an == 'start': hx_, hy = x - 13 - (8 + 5*len(str(g['here']))), y - 5
         elif an == 'end': hx_, hy = x + 13, y - 5
-        s.append(f'<rect x="{hx_}" y="{hy}" width="{8 + 5*len(str(g["here"]))}" height="11" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>')
+        if g.get('hxy'): hx_, hy = g['hxy']
+        s.append(f'<rect x="{hx_}" y="{hy}" width="{round(8 + 5*k*len(str(g["here"])))}" height="{round(11*k)}" fill="var(--bone1)" stroke="var(--earth3)" stroke-width="1"/>')
         # a little standing figure in ink, then the count
         s.append(f'<rect x="{hx_+3}" y="{hy+2}" width="2" height="2" fill="var(--earth1)"/><rect x="{hx_+2}" y="{hy+5}" width="4" height="4" fill="var(--earth1)"/>')
-        s.append(f'<text x="{hx_+8}" y="{hy+9}" class="t-here">{g["here"]}</text>')
+        s.append(f'<text x="{hx_+8}" y="{round(hy+9*k)}" class="t-here">{g["here"]}</text>')
     s.append('</g>')
     return '\n'.join(s)
 
+K = 1
 def frame(W, H):
-    return f'<svg class="chart" width="{W}" height="{H}" viewBox="0 0 {W} {H}" shape-rendering="crispEdges">'
+    return f'<svg class="chart {"k2" if K > 1 else "k1"}" width="{W}" height="{H}" viewBox="0 0 {W} {H}" shape-rendering="crispEdges">'
 
 # ---------------------------------------------------------------- Greenhaven
-def greenhaven(pick='thicket', out=None, hide=('gallow',)):
+def greenhaven(pick='thicket', out=None, hide=('gallow',), k=1):
+    global K; K = k
     W, HH = 520, 430
     sv = [frame(W, HH)]
     rr = random.Random(5); ridge = []; x = 4
@@ -226,50 +240,50 @@ def greenhaven(pick='thicket', out=None, hide=('gallow',)):
         ridge.append((x, 50 + rr.randint(0, 6) if big else 58 + rr.randint(0, 8), 2 if big else rr.randint(0, 1)))
         x += (18 if big else 11) + rr.randint(0, 6)
     ridge += [(30, 76, 0), (58, 80, 1), (140, 74, 0), (214, 70, 1)]
-    copper = [(452, 10, 2), (436, 20, 0), (488, 16, 0), (420, 30, 1), (500, 30, 1)]
-    low = [(262, 52, 1), (278, 46, 0), (294, 54, 1), (344, 38, 0), (358, 44, 1)]
+    copper = [(486, 4, 2), (504, 18, 0), (496, 30, 1)]
+    low = [(262, 52, 1), (278, 46, 0), (294, 54, 1)]
     for x, y, v in sorted(ridge + copper + low, key=lambda h: h[1]):
         sv.append(stamp(f'map-hill{v}', x, y))
     sv.append('<text x="232" y="66" class="t-sm halo">the Bellstone ridge</text>')
-    sv.append('<text x="372" y="12" class="t-sm halo" text-anchor="end">the copper hill</text>')
+    sv.append('<text x="516" y="61" class="t-sm halo" text-anchor="end">the copper hill</text>')
     fields = [(104,200,0),(126,200,2),(104,211,1),(122,210,0),(212,206,2),(232,206,1),(212,215,1),(230,216,0),
               (126,276,0),(148,276,1),(126,287,2),(146,286,0),(186,282,2),(206,282,0),(186,292,1),
               (398,338,0),(420,338,2),(398,349,1),(418,348,0),(330,340,1),(350,340,2)]
     for x, y, v in fields: sv.append(stamp(f'map-field{v}', x, y))
     sv.append('<rect x="72" y="276" width="26" height="12" fill="var(--water1)"/><rect x="76" y="272" width="18" height="20" fill="var(--water1)"/>')
-    brook = [(492, 124), (474, 128), (452, 124), (436, 132), (420, 150), (398, 150), (380, 168), (372, 192), (352, 206), (338, 228), (318, 236), (300, 254),
+    brook = [(500, 146), (474, 148), (452, 144), (436, 150), (420, 156), (398, 154), (380, 168), (372, 192), (352, 206), (338, 228), (318, 236), (300, 254),
              (282, 262), (258, 264), (236, 262), (214, 266), (190, 262), (170, 266), (140, 266), (110, 276), (96, 282)]
     sv.append(f'<path d="{stepped(brook, 2)}" fill="none" stroke="var(--water1)" stroke-width="3"/>')
     sv.append(f'<path d="{stepped([(72,284),(50,298),(20,300),(0,306)],2)}" fill="none" stroke="var(--water1)" stroke-width="3"/>')
     sv.append('<text x="404" y="196" class="t-it halo">the Meadowbrook</text>')
-    woods = [('thicket', 236, 100, 168, 124, 140, 11, [(40, 50, 100, 96)]), ('upstream', 380, 64, 124, 76, 40, 12, [(24, 14, 124, 76)]),
+    woods = [('thicket', 236, 100, 168, 124, 140, 11, [(36, 46, 132, 100)]), ('upstream', 380, 64, 124, 76, 40, 12, [(24, 14, 124, 76)]),
              ('west', 6, 150, 64, 80, 26, 13, []), ('south', 404, 356, 108, 66, 34, 14, []), ('ditch', 14, 346, 74, 66, 18, 15, [])]
     for name, x, y, w, h, n, seed, holes in woods:
         MS.wood(name, w, h, n, seed, holes); sv.append(stamp(f'map-wood-{name}', x, y))
-    roads = [[(164, 230), (164, 190), (110, 166), (92, 146)], [(196, 252), (260, 290), (340, 300)], [(326, 150), (368, 124), (420, 106)],
+    roads = [[(164, 230), (164, 190), (110, 166), (92, 146)], [(196, 252), (260, 290), (340, 300)], [(326, 150), (360, 130), (376, 96), (436, 92)],
              [(150, 258), (124, 300)], [(190, 262), (218, 308)], [(394, 302), (450, 272), (520, 266)], [(170, 262), (170, 340), (190, 430)],
-             [(420, 106), (452, 52)], [(172, 228), (172, 204)]]
+             [(444, 84), (470, 48)], [(172, 228), (172, 204)]]
     for r in roads: sv.append(f'<path d="{stepped(r, 4)}" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>')
-    routes = {'thicket': [(190, 236), (224, 212), (252, 194), (272, 178), (288, 168)], 'cellar': [(158, 254), (130, 272), (112, 290)]}
+    routes = {'thicket': [(190, 236), (224, 212), (252, 194), (272, 176), (286, 166)], 'cellar': [(158, 254), (130, 272), (112, 290)]}
     if pick in routes:
         sv.append(f'<path d="{stepped(routes[pick], 4)}" fill="none" stroke="var(--bone0)" stroke-width="5"/>')
         sv.append(f'<path d="{stepped(routes[pick], 4)}" fill="none" stroke="var(--cloth1)" stroke-width="2.5" stroke-dasharray="5 2"/>')
     sv.append('<text x="516" y="258" class="t-sm halo" text-anchor="end">to the Barrow March</text>')
     sv.append('<text x="196" y="424" class="t-sm halo">south road</text>')
-    sv.append(stamp('map-mill', 94, 266)); sv.append(stamp('map-bridge', 164, 262)); sv.append(stamp('map-bridge', 226, 262)); sv.append(stamp('map-bridge', 414, 146))
+    sv.append(stamp('map-mill', 94, 266)); sv.append(stamp('map-bridge', 164, 262)); sv.append(stamp('map-bridge', 226, 262)); sv.append(stamp('map-bridge', 414, 152))
     for x, y in [(146, 188), (234, 228), (322, 300), (430, 322), (52, 228)]: sv.append(stamp('map-farm', x, y))
     sv.append(stamp('r-map-gallows', 182, 196))
-    sv.append(stamp('r-map-mine', 452, 40))
+    sv.append(stamp('r-map-mine', 494, 42))
     hx_, hy = 170, 246
     sv.append(stamp('map-keep', hx_ - 11, hy - 16))
-    sv.append(f'<text x="{hx_}" y="{hy+13}" class="t-town halo" text-anchor="middle">Havora</text>')
+    sv.append(f'<text x="{hx_-14}" y="{hy-2}" class="t-town halo" text-anchor="end">Havora</text>')
     G = {
      'cellar':  dict(x=110, y=318, name='Mill Cellar', lv='Levels 1 to 4', head='rat', state='out', depth=9),
      'sewer':   dict(x=226, y=330, name='The Sewer', lv='Levels 5 to 19', head='drain_rat', state='ok', here=9),
-     'thicket': dict(x=304, y=160, name='Meadowbrook Thicket', lv='Levels 5 to 15', head='gray_wolf', state='ok', depth=4, here=14),
+     'thicket': dict(x=300, y=158, name='Meadowbrook|Thicket', plate=1, lv='Levels 5 to 15', head='gray_wolf', state='ok', depth=4, here=14),
      'wick':    dict(x=372, y=294, name='Wickstead', lv='Levels 10 to 18', head='granary_rat', state='ok', here=6),
-     'moss':    dict(x=420, y=104, name='Mosslight Glade', lv='Levels 16 to 31', head='carrion_crow', state='far', here=11, anchor='start'),
-     'copper':  dict(x=472, y=58, name='Coppercap Warrens', lv='Levels 32 to 50', head='goblin_scavenger', state='far', anchor='end'),
+     'moss':    dict(x=452, y=92, name='Mosslight|Glade', lv='Levels 16 to 31', head='carrion_crow', state='far', here=11),
+     'copper':  dict(x=474, y=34, name='Coppercap Warrens', lv='Levels 32 to 50', head='goblin_scavenger', state='far', anchor='end'),
      'bell':    dict(x=86, y=118, name='Bellstone Cut', lv='Levels 24 to 35', head='banded_deserter', state='far', here=4),
      'gallow':  dict(x=200, y=170, name='Gallowgate', lv='Levels 157 to 168', head='body_taker', state='far', anchor='start'),
     }
@@ -287,7 +301,8 @@ def greenhaven(pick='thicket', out=None, hide=('gallow',)):
     return '\n'.join(sv)
 
 # ---------------------------------------------------------------- the Barrow March
-def barrow(pick='muster'):
+def barrow(pick='muster', k=1):
+    global K; K = k
     W, HH = 520, 430
     sv = [frame(W, HH)]
     rr = random.Random(9)
@@ -309,7 +324,7 @@ def barrow(pick='muster'):
     sv.append(stamp('r-map-pines', 24, 200))
     sv.append('<text x="84" y="196" class="t-sm halo" text-anchor="middle">the pine slope</text>')
     # roads: from Havora in the west to the Ford, the Ford to the Hold, down to the barrows and the Pyre Field
-    roads = [[(0, 150), (60, 150), (120, 140), (200, 140), (222, 140)], [(230, 140), (300, 136), (372, 130), (430, 124)],
+    roads = [[(0, 150), (60, 150), (120, 140), (200, 140), (222, 140)], [(230, 140), (290, 158), (380, 158), (392, 148)], [(412, 130), (430, 124)],
              [(140, 140), (132, 200), (132, 262)], [(150, 300), (196, 332), (240, 352)], [(430, 134), (430, 176), (410, 210)],
              [(430, 134), (472, 168), (500, 230), (488, 290)], [(470, 318), (476, 360), (462, 396)]]
     for r in roads: sv.append(f'<path d="{stepped(r, 4)}" fill="none" stroke="var(--earth2)" stroke-width="1.5" stroke-dasharray="3 2"/>')
@@ -333,17 +348,17 @@ def barrow(pick='muster'):
     sv.append(stamp('r-map-vats', 300, 222))
     sv.append(stamp('map-bridge', 312, 212))
     # the Lime Kilns, and Sallow Moss in the south east
-    for x, y in [(448, 334), (466, 342)]: sv.append(stamp('r-map-kiln', x, y))
+    for x, y in [(488, 340), (500, 350)]: sv.append(stamp('r-map-kiln', x, y))
     for x, y in [(418, 392), (444, 402), (470, 388), (494, 404), (430, 414)]: sv.append(stamp('r-map-marsh', x, y))
     G = {
-     'ford':    dict(x=196, y=110, name='Hask\'s Ford', lv='Levels 40 to 52', head='banded_pikeman', state='ok', depth=16, here=5, anchor='end'),
+     'ford':    dict(x=196, y=110, name='Hask\'s Ford', lv='Levels 40 to 52', head='banded_pikeman', state='ok', depth=16, here=5, anchor='end', hxy=(185, 84)),
      'ice':     dict(x=292, y=80, name='The Icehouse', lv='Levels 45 to 54', head='ice_block', state='ok', depth=13, here=3, anchor='start'),
-     'slake':   dict(x=372, y=256, name='The Slake', lv='Levels 50 to 65', head='greened_pikeman', state='ok', depth=12, here=12),
-     'muster':  dict(x=128, y=242, name='The Muster Barrows', lv='Levels 55 to 75', head='barrow_pikeman', state='ok', depth=11, here=21, anchor='start'),
+     'slake':   dict(x=372, y=256, name='The Slake', lv='Levels 50 to 65', head='greened_pikeman', state='ok', depth=12, here=12, anchor='start', hxy=(366, 230)),
+     'muster':  dict(x=128, y=242, name='The Muster Barrows', lv='Levels 55 to 75', head='barrow_pikeman', state='ok', depth=11, here=21, anchor='start', hxy=(119, 259)),
      'pyre':    dict(x=236, y=316, name='The Pyre Field', lv='Levels 70 to 90', head='charred_pikeman', state='far', here=8, anchor='start'),
      'hold':    dict(x=402, y=140, name='Krell\'s Hold', lv='Levels 85 to 110', head='farmhand', state='far', anchor='end'),
      'ash':     dict(x=496, y=222, name='The Ash Gardens', lv='Levels 90 to 99', head='ash_briar', state='far', anchor='end'),
-     'tan':     dict(x=294, y=176, name='The Tanyards', lv='Levels 95 to 104', head='pit_rat', state='far', anchor='end'),
+     'tan':     dict(x=294, y=176, name='The Tanyards', lv='Levels 95 to 104', head='pit_rat', state='far', anchor='start'),
      'kilns':   dict(x=470, y=330, name='Lime Kilns', lv='Levels 104 to 112', head='kiln_mote', state='far', anchor='end'),
      'moss':    dict(x=440, y=380, name='Sallow Moss', lv='Levels 118 to 127', head='turf_imp', state='far', anchor='end'),
     }

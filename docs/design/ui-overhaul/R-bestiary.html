@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: the Bestiary</title>
 <link rel="stylesheet" href="materials.css">
 <!-- R-bestiary: the bestiary is a hunter's field guide, an open book set in iron. Facts from src/shell/monster-facts.js (dumped by
-     tools/ui-proto/r-screens-data.mjs). Creature plates cropped from the world atlases by tools/ui-proto/r-screens-art.py.
+     tools/ui-proto/r-screens-data.mjs). Field-guide plates drawn from the world sprites by tools/ui-proto/r_bestiary_plates.py (a procedural stand-in for an artist pass).
      States: ?state=early | unslain | advanced. Kill counts are placeholders. The Kill marks block is a PROPOSAL. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -45,19 +45,28 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-
 .fold{padding:calc(2*var(--ap)) calc(2*var(--ap)) 0}
 /* the entry */
 .ent{display:grid;grid-template-columns:auto 1fr;gap:calc(4*var(--ap)) calc(10*var(--ap));margin-top:calc(3*var(--ap))}
-.plate{width:calc(112*var(--ap));height:calc(92*var(--ap));display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(6*var(--ap));position:relative;box-shadow:inset 0 0 0 var(--ap) var(--ink2)}
-.plate::after{content:'';position:absolute;left:calc(8*var(--ap));right:calc(8*var(--ap));bottom:calc(5*var(--ap));height:var(--ap);background:var(--ink2)}
-.plate img{image-rendering:pixelated;position:relative;z-index:1}
-.platewrap{display:flex;flex-direction:column;gap:calc(1.5*var(--ap));align-items:center}
+/* a field-guide plate: a 128x100 art px drawing (tools/ui-proto/r_bestiary_plates.py) tipped into the page, with its caption under it */
+.plate{width:calc(128*var(--ap));height:calc(100*var(--ap));box-shadow:calc(1*var(--ap)) calc(1*var(--ap)) 0 var(--earth5)}
+.plate img{display:block;width:calc(128*var(--ap));height:calc(100*var(--ap));image-rendering:pixelated}
+.platewrap{display:flex;flex-direction:column;gap:calc(2*var(--ap));align-items:flex-start}
+.cap{display:flex;flex-direction:column;gap:2px;max-width:calc(128*var(--ap))}
+.cap .no{font:700 var(--t-label)/1.2 var(--lab);color:var(--ink2);letter-spacing:.01em}
+.cap .t-meta{color:var(--ink2)}
 .facts{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:calc(1*var(--ap)) calc(8*var(--ap));align-items:baseline}
 .kv .k{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--ink2)}
 .slain{display:flex;align-items:baseline;gap:12px}
 .slain .t-num-big{color:var(--ink)}
-.ladder{display:grid;grid-template-columns:auto repeat(4,1fr);gap:calc(1*var(--ap)) calc(3*var(--ap));align-items:center;margin-top:calc(1*var(--ap))}
-.ladder .st{display:flex;flex-direction:column;padding:calc(1*var(--ap)) calc(3*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--earth5)}
-.ladder .st.got{box-shadow:inset 0 0 0 var(--ap) var(--ink);background:rgba(168,132,87,.35)}
-.ladder .st b{color:var(--ink)}
+.ladder{display:grid;grid-template-columns:calc(62*var(--ap)) 1fr;gap:calc(1*var(--ap)) calc(4*var(--ap));align-items:center;margin-top:calc(2*var(--ap))}
+/* the trail: a ruled ink line with four notches. Inked solid as far as the company has come, dotted beyond */
+.trail{position:relative;height:calc(26*var(--ap));margin:0 calc(10*var(--ap)) 0 calc(4*var(--ap))}
+.trail .ln{position:absolute;left:0;right:0;top:calc(12*var(--ap));height:var(--ap);background:url(img/r-bestiary-dash.png) 0 0/calc(4*var(--ap)) var(--ap) repeat-x;image-rendering:pixelated}
+.trail .ink{position:absolute;left:0;top:calc(11*var(--ap));height:calc(3*var(--ap));background:var(--ink)}
+.trail .st{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.trail .st b{font:700 var(--t-label)/1.15 var(--lab);color:var(--ink2)}
+.trail .st i{width:calc(5*var(--ap));height:calc(5*var(--ap));margin:calc(1*var(--ap)) 0;background:var(--bone1);box-shadow:inset 0 0 0 var(--ap) var(--ink2);transform:rotate(45deg)}
+.trail .st.got b{color:var(--ink)} .trail .st.got i{background:var(--ink);box-shadow:none}
+.trail .st .t-meta{line-height:1.1;color:var(--ink2)}
 .two{display:grid;grid-template-columns:auto auto 1fr;gap:calc(10*var(--ap));margin-top:calc(4*var(--ap))}
 .drops{margin-top:calc(4*var(--ap));display:grid;grid-template-columns:32px 1.3fr .7fr auto 1.4fr;gap:calc(1*var(--ap)) calc(5*var(--ap));align-items:center}
 .drops img{width:32px;height:32px;image-rendering:pixelated}
@@ -88,18 +97,18 @@ const ADV_IDX = [
   ['The Muster Barrows', 'Levels 55 to 75', [['barrow_pikeman', 'Barrow Pikeman', 57, '41,602'], ['cairn_wight', 'Cairn Wight', 60, '18,240'], ['barrow_knight', 'Barrow Knight', 66, '12,975'], ['captain_hask', 'Captain Hask, boss', 75, '38']]],
   ['The Pyre Field', 'Levels 70 to 90', [['charred_pikeman', 'Charred Pikeman', 70, '220'], ['lurcher', 'Ash Wolf', 72, null], ['stoker', 'Stoker', 74, null]]]];
 const E = {
-  gray_wolf: { name: 'Gray Wolf', kind: 'Mammal, Level 8', art: 'gray_wolf', slain: '3,412', where: [['Meadowbrook Thicket', 'Levels 5 to 15, common']],
+  gray_wolf: { plate: 5, name: 'Gray Wolf', kind: 'Mammal, Level 8', art: 'gray_wolf', slain: '3,412', where: [['Meadowbrook Thicket', 'Levels 5 to 15, common']],
     hp: '19', hit: '21', speed: '2.0 s', type: 'Physical', weak: 'Bows and crossbows: +20% damage, +15% accuracy', el: '15% less from Fire', xp: '38', gold: '2 to 6 gp',
     mark: [['Gray Wolf', 'trophy', 3412, [['Quarry', 2500], ['Stalker', 5000], ['Slayer', 10000], ['Nemesis', 20000]]], ['Mammals', 'class', 7883, [['Studied', 25], ['Marked', 100], ['Hunter', 500], ['Banesworn', 2000]]]],
     drops: [['raw_wolf_meat', 'Raw Wolf Meat', 'common', '37.5%', 'Sell it at the shop'], ['bones', 'Bones', 'common', '37.5%', 'Used in Runecutting and Artificing'], ['gray_dewclaw', 'Gray Dewclaw', 'uncommon', '6%', 'Used to carry Traits over'],
       ['bronze_helm', 'Bronze Helm', 'scarce', '0.68%', 'Worn in the helmet slot'], ['leather_helmet', 'Leather Hood', 'scarce', '0.68%', 'Worn in the helmet slot'], ['apprentice_helmet', 'Apprentice Hat', 'scarce', '0.68%', 'Worn in the helmet slot'],
       ['graypelt_cloak', 'Graypelt Cloak', 'rare', '0.07%', 'Worn in the cape slot'], ['leather_belt', 'Leather Belt', 'rare', '0.05%', 'Worn in the belt slot'], ['apprentice_belt', 'Apprentice Sash', 'rare', '0.05%', 'Worn in the belt slot']] },
-  grayjaw: { name: 'Old Grayjaw', kind: 'Mammal, Level 15', art: 'grayjaw', ink: true, slain: null, where: [['Meadowbrook Thicket', 'Levels 5 to 15, rare']],
+  grayjaw: { plate: 8, name: 'Old Grayjaw', kind: 'Mammal, Level 15', art: 'grayjaw', ink: true, slain: null, where: [['Meadowbrook Thicket', 'Levels 5 to 15, rare']],
     hp: '38', hit: '21', speed: '2.0 s', type: 'Physical', weak: 'Bows and crossbows: +20% damage, +15% accuracy', el: '15% less from Fire', xp: '112', gold: '4 to 13 gp',
     mark: [['Mammals', 'class', 7883, [['Studied', 25], ['Marked', 100], ['Hunter', 500], ['Banesworn', 2000]]]],
     drops: [['wolf_pelt', 'Wolf Pelt', 'common', 'Always', 'Used in the House'], ['bones', 'Bones', 'common', 'Always', 'Used in Runecutting and Artificing'], ['grayjaw_whisker', 'Grayjaw Whisker', 'uncommon', '11.2%', 'Sell it at the shop'],
       ['alpha_fang', 'Alpha Fang', 'rare', '0.23%', 'Sell it at the shop'], ['grayjaws_ruff', 'Grayjaw\'s Ruff', 'rare', '0.23%', 'Worn in the cape slot']] },
-  cairn_wight: { name: 'Cairn Wight', kind: 'Undead, Level 60', art: 'cairn_wight', slain: '18,240', where: [['The Muster Barrows', 'Levels 55 to 75, uncommon']],
+  cairn_wight: { plate: 46, name: 'Cairn Wight', kind: 'Undead, Level 60', art: 'cairn_wight', slain: '18,240', where: [['The Muster Barrows', 'Levels 55 to 75, uncommon']],
     hp: '207', hit: '136', speed: '2.0 s', type: 'Physical', weak: 'Bows and crossbows: +20% damage, +15% accuracy', el: '15% less from Fire<br>25% more from Ice<br>50% more from Poison', xp: '1,189', gold: '16 to 49 gp',
     mark: [['Cairn Wight', 'trophy', 18240, [['Quarry', 2500], ['Stalker', 5000], ['Slayer', 10000], ['Nemesis', 20000]]], ['Undead', 'class', 162400, [['Studied', 25], ['Marked', 100], ['Hunter', 500], ['Banesworn', 2000]]]],
     drops: [['grave_dust', 'Grave Dust', 'common', '30%', 'Used in Runecutting and Artificing'], ['urn_shard', 'Urn Shard', 'uncommon', '8%', 'Used in Artificing, carries Traits over'], ['mithril_platelegs', 'Mithril Platelegs', 'scarce', '4.8%', 'Worn in the pants slot'],
@@ -114,10 +123,15 @@ h.push('<div class="r-head"><h1 class="t-title">Book</h1><span class="r-key">/</
 h.push('<div class="hl"><p class="t-headline">' + HL + '</p><span class="m-link t-row">Open its ground in Hunts</span></div>');
 const idx = cfg[1].map(([g, lv, rows]) => '<div class="gh"><span class="t-section">' + g + '</span><span class="t-meta">' + lv + '</span></div>'
   + rows.map(([id, nm, l, k]) => '<div class="mr' + (k ? '' : ' un') + (id === cfg[0] ? ' on' : '') + '"><img src="' + HEAD(id, !k) + '"><span class="t-row nm">' + nm + ' <span class="t-meta">Level ' + l + '</span></span><span class="t-meta r">' + (k ? k + ' slain' : 'Not slain yet') + '</span></div>').join('')).join('');
-const ladder = (m) => '<div class="ladder"><span class="t-row" style="min-width:calc(60*var(--ap))"><b>' + m[0] + '</b><br><span class="t-meta">' + m[2].toLocaleString('en-US') + ' slain</span></span>'
-  + m[3].map(([n, at]) => '<div class="st' + (m[2] >= at ? ' got' : '') + '"><b class="t-row">' + n + '</b><span class="t-meta">' + at.toLocaleString('en-US') + '</span></div>').join('') + '</div>';
+// notches sit at even steps along the trail; the solid ink runs to the company's place between the last notch passed and the next
+const ladder = (m) => { const st = m[3], n = st.length; let k = 0; while (k < n && m[2] >= st[k][1]) k++;
+  const pos = (i) => (i + 0.5) / n * 100; const lo = k ? st[k - 1][1] : 0, hi = k < n ? st[k][1] : lo;
+  const at = k >= n ? 100 : (k ? pos(k - 1) : 0) + (pos(k) - (k ? pos(k - 1) : 0)) * (m[2] - lo) / (hi - lo);
+  return '<div class="ladder"><span class="t-row"><b>' + m[0] + '</b><br><span class="t-meta">' + m[2].toLocaleString('en-US') + ' slain</span></span>'
+  + '<div class="trail"><span class="ln"></span><span class="ink" style="width:' + at.toFixed(1) + '%"></span>'
+  + st.map(([nm, a], i) => '<span class="st' + (m[2] >= a ? ' got' : '') + '" style="left:' + pos(i) + '%"><b>' + nm + '</b><i></i><span class="t-meta">' + a.toLocaleString('en-US') + '</span></span>').join('') + '</div></div>'; };
 const page = '<div class="pg"><div class="idxhead"><h2>' + e.name + '</h2><span class="t-row" style="color:var(--ink2)">' + e.kind + '</span></div>'
-  + '<div class="ent"><div class="platewrap"><div class="plate"><img data-k="2" src="img/r-bestiary-' + e.art + (e.ink ? '-ink' : '') + '.png"></div><span class="t-label">' + (e.ink ? 'Drawn from hunters\' accounts' : 'As your hunters saw it') + '</span></div>'
+  + '<div class="ent"><div class="platewrap"><div class="plate"><img src="img/r-bestiary-plate-' + e.art + (e.ink ? '-ink' : '') + '.png" alt=""></div><div class="cap"><span class="no">Plate ' + e.plate + '. ' + e.name + '</span><span class="t-meta">' + (e.ink ? 'Sketched from hunters\' accounts' : 'Drawn as your hunters saw it') + '</span></div></div>'
   + '<div class="facts"><span class="t-section">Where it lives</span>' + e.where.map(([g, w]) => '<p class="t-row"><span class="m-link">' + g + '</span> ' + w + '</p>').join('')
   + '<span class="t-section" style="margin-top:calc(2*var(--ap))">Your company</span>'
   + (e.slain ? '<div class="slain"><span class="t-num-big">' + e.slain + '</span><span class="t-row">slain</span></div>' : '<div class="unslain"><p class="t-row">Not slain yet. Its picture fills in after the first kill.</p></div>')

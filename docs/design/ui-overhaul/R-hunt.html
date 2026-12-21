@@ -21,9 +21,9 @@ const S = {
       + RH.seat('brannoc', { lv: 'Lv 6', hp: [152, 236], mp: [120, 150], rt: '22', st: 'Targeted, holds the pack' })
       + RH.seat('maela', { lv: 'Lv 6', hp: [198, 198], mp: [61, 162], rt: '34<small>heal</small>', st: 'Drinking', sup: '23 Turnip Juice' })
       + RH.seat('tamsin', { lv: 'Lv 6', hp: [190, 190], mp: [130, 150], rt: '47', st: 'Bronze Arrows never run out' })
-      + rollFoot('Party <b>110</b> damage and <b>34</b> healing a second.'),
+      /* the party's total a second moved into the This hunt slip (fold fix) */,
     slip: () => slipHead('6 m 02 s') + `<span class="t-section">An hour</span><div class="big"><div><span class="t-label">Level XP</span><b class="wait">After 10 min</b></div><div><span class="t-label">Coins and loot</span><b class="wait">After 10 min</b></div></div>
-      <div class="tally"><span>Monsters killed</span><span>58</span><span>Level XP</span><span>11,560</span><span>Coins</span><span>204</span><span>Unsold loot value</span><span>690</span><span>Supplies bought</span><span>0</span><span>Profit</span><span>894</span></div>
+      <div class="tally"><span>Monsters killed</span><span>58</span><span>Level XP</span><span>11,560</span><span>Coins</span><span>204</span><span>Unsold loot value</span><span>690</span><span>Supplies bought</span><span>0</span><span>Profit</span><span>894</span><span>Party a second</span><span>110 damage, 34 healing</span></div>
       <p class="t-meta">Profit an hour and the Training, Taken and Dealt tabs come with Premium.</p>
       <div class="m-rule"></div>
       <div class="log"><p><span>21:14</span><span>The party climbed to <b>Depth 4</b>.</span></p>
@@ -42,9 +42,9 @@ const S = {
       + RH.seat('brannoc', { lv: 'Lv 60', hp: [498, 774], mp: [610, 690], rt: '141', st: 'Targeted, holds the pack' })
       + RH.seat('maela', { cls: 'view', lv: 'Lv 60', hp: [702, 740], mp: [455, 730], rt: '268<small>heal</small>', st: 'Healing', sup: '112 Goldenroot Tea' })
       + RH.seat('tamsin', { lv: 'Lv 60', hp: [740, 740], mp: [690, 690], rt: '356', st: 'Shooting', sup: '1,840 Mithril Arrows' })
-      + rollFoot('Party <b>809</b> damage and <b>268</b> healing a second.'),
+      /* the party's total a second moved into the This hunt slip (fold fix) */,
     slip: () => slipHead('2 h 41 m') + `<span class="t-section">An hour</span><div class="big"><div><span class="t-label">Level XP</span><b>231,400</b></div><div><span class="t-label">Profit</span><b>16,360</b></div></div>
-      <div class="tally"><span>Monsters killed</span><span>1,486</span><span>Level XP</span><span>621,000</span><span>Coins and loot value</span><span>45,070</span><span>Supplies bought</span><span>1,170</span><span>Next level in</span><span>2 h 26 m</span></div>
+      <div class="tally"><span>Monsters killed</span><span>1,486</span><span>Level XP</span><span>621,000</span><span>Coins and loot value</span><span>45,070</span><span>Supplies bought</span><span>1,170</span><span>Next level in</span><span>2 h 26 m</span><span>Party a second</span><span>809 damage, 268 healing</span></div>
       <div class="m-rule"></div>
       <div class="find"><div class="m-socket r-rare"><img src="${IT}maple_wand.png" alt=""></div><p><b class="rare">Maple Wand</b> dropped. Nobody here fights with a wand, so your loot plan sells it in town. <span class="m-link">Loot plan</span></p></div>
       <div class="log"><p><span>23:12</span><span>The party climbed to <b>Depth 14</b>.</span></p>
@@ -147,34 +147,88 @@ function chatMulti() { return `<div class="tabs"><span>Global</span><span>Party<
   <p><span class="who">Maela</span> started pressing 60 Turnip Juice.</p>
   <p><span class="who">Aldric</span> reached Level 7.</p>`; }
 
+/* ---------------------------------------------------------------- folds
+   Critique fix 4: the scene comes first. The fight panel, the "This hunt" slip, chat and the bar's second page are
+   folded by default, each one press from open. A state may open one fold to show it is reachable. */
+const OPEN = { orders: ['fight'], bar2: ['page2'], multi: ['chat'], fellback: ['slip'] }[STATE] || [];
+const BASE = { orders: 'early', bar2: 'advanced' }[STATE];
+const s = Object.assign({}, S[BASE || STATE]);
+s.extra = STATE === 'bar2' ? slotTip : null;
+const distTip = `<div class="tip m-window m-steel-plate" style="right:calc(100% + 3*var(--ap));top:calc(62*var(--ap));width:calc(150*var(--ap))"><span class="t-row"><b>Distance</b></span><span class="ln">Distance is for ranged heroes. A melee hero fights next to its target.</span></div>`;
+const chev = (up) => `<i class="chev ${up ? 'up' : ''}"></i>`;
+
+/* chat, folded to one line in the shell's dock (the shell has no folded dock in full-plate mode, see report) */
+const chatFold = (html) => {
+  const d = document.createElement('div'); d.innerHTML = html;
+  const tab = (d.querySelector('.tabs b') || {}).textContent || 'Global';
+  const last = d.querySelectorAll('p'); const p = last[last.length - 1];
+  return `<div class="cf"><span class="t-label" style="color:var(--bone1)">Chat</span><span class="r-key">Enter</span><span class="t-meta">${tab}</span><b class="cnt">3 new</b><span class="sp"></span><span class="unf">Open${chev(true)}</span></div>
+    <p class="cl">${p ? p.innerHTML : ''}</p>`;
+};
+const chatOpen = (html) => html + `<div class="cf end"><span class="sp"></span><span class="unf">Fold${chev(false)}</span></div>`;
+
 /* ---------------------------------------------------------------- build */
-const s = S[STATE];
 if (s.world) document.getElementById('world').classList.add(s.world);
 window.SHELL = { place: { place: s.ground, risk: s.risk, depth: s.depth.concat(s.drop ? [s.drop] : []).join(','), left: s.left, purse: s.purse, view: s.hero },
-  plateHtml: s.roll(), chat: s.chat() };
-$(`<div class="hud slip m-window m-steel-plate" style="top:calc(35*var(--ap))">${s.slip()}</div>`);
+  plateHtml: s.roll(), chat: OPEN.includes('chat') ? chatOpen(s.chat()) : chatFold(s.chat()) };
 const H = RH.heroes[s.hero];
-$(`<div class="hud belt m-window m-steel-plate">
-  <div class="strip"><div class="m-medallion">${s.lv}</div><div class="who"><b>${H.name}</b><span class="t-label">${H.role}</span></div>
-    <div class="xp"><div class="m-bar thin"><i class="xp" style="width:${s.xp}%"></i></div><span class="t-meta">${s.xpline}</span></div>
-    <div class="setup"><span class="t-label">Setup</span><span class="nm">${s.setup}</span></div>
-    <span class="m-btn sm">Hunt prep<span class="k-cap">P</span></span>
-    <div class="charm"><span class="t-label">Charm</span><div class="m-socket" style="width:calc(22*var(--ap));height:calc(22*var(--ap))"></div></div></div>
-  ${RH.belt(s.bar)}</div>`);
+
+/* "This hunt": folded, it is a tab under the menu with the one rate that matters and the newest line of the log */
+if (OPEN.includes('slip')) {
+  $(`<div class="hud slip m-window m-steel-plate" style="top:calc(35*var(--ap))">${s.slip()}</div>`);
+} else {
+  const tmp = document.createElement('div'); tmp.innerHTML = s.slip();
+  const t = tmp.querySelector('.hd .t-meta.num').textContent;
+  const big = tmp.querySelector('.big>div'); const lab = big.querySelector('.t-label').textContent, val = big.querySelector('b');
+  const lg = tmp.querySelector('.log p');
+  $(`<div class="hud slip fold m-window m-steel-plate" style="top:calc(35*var(--ap))">
+    <div class="hd"><h2 class="t-section">This hunt</h2><span class="t-meta num">${t}</span><span class="sp"></span><span class="unf">Open${chev(false)}</span></div>
+    <div class="one"><span class="t-label">${lab} an hour</span><b class="${val.className}">${val.textContent}</b></div>
+    ${lg ? `<p class="last"><span>${lg.children[0].textContent}</span><span>${lg.children[1].innerHTML}</span></p>` : ''}</div>`);
+}
+
+/* the belt: one page of ten pockets in full, the other page as a row of small pockets so nothing in use is hidden */
+const all = Array.from({ length: 20 }, (_, k) => s.bar[k] || (k === s.bar.length ? '+' : null));
+const page = OPEN.includes('page2') ? 1 : 0;
+const shown = all.slice(page * 10, page * 10 + 10), other = all.slice((1 - page) * 10, (1 - page) * 10 + 10);
+const otherUsed = other.some((x) => x && x !== '+');
+const mini = (x, no) => !x || x === '+' ? `<i class="mp-e"><span>${no}</span></i>`
+  : `<i class="mpk ${x.gl === '!' ? 'bang' : ''}"><img src="${x.i}" alt="">${x.cd ? `<i class="mcd" style="height:${Math.round(100 * x.share)}%"></i>` : ''}</i>`;
+const pages = `<div class="pages"><span class="${page === 0 ? 'on' : ''}">1–10</span><span class="${page === 1 ? 'on' : ''}">11–20</span></div>`;
+const fightOpen = OPEN.includes('fight');
 const riskSeg = ['Careful', 'Steady', 'Bold'].map((r) => `<span class="${r === s.risk ? 'on' : ''}">${r}</span>`).join('');
-$(`<div class="hud orders m-window m-steel-plate">
+const drawer = fightOpen ? `<div class="drawer m-window m-steel-plate">
   <div class="hd"><span class="t-section">${H.name}'s fight</span><span class="sp"></span><span class="t-meta">Bar order is priority</span></div>
   <div class="og">
     <span class="t-label">Style</span><span class="r-seg">${['Offensive', 'Balanced', 'Defensive'].map((x) => `<span class="${x === s.style ? 'on' : ''}">${x}</span>`).join('')}</span>
     <span class="t-label">Target</span><span class="pair"><span class="sel">${s.target}</span></span>
-    <span class="t-label">First</span><span class="pair"><span class="sel">${s.first}</span><span class="t-meta">here</span></span>
+    <span class="t-label">First</span><span class="pair"><span class="sel">${s.first}</span><span class="t-meta">on this ground</span></span>
     <span class="t-label">Chase</span><span class="pair"><span class="r-seg"><span class="${s.chase === 'On' ? 'on' : ''}">On</span><span class="${s.chase === 'Off' ? 'on' : ''}">Off</span></span>
       <span class="t-label">Distance</span><span class="step"><span>−</span><b>${s.dist}</b><span>+</span></span></span>
     <span class="t-label">Risk</span><span class="pair"><span class="r-seg ${s.leader ? '' : 'off'}">${riskSeg}</span></span>
     <span class="note">${s.leader ? 'The party’s Risk. A change applies from the next hunt.' : 'Aldric leads, so he picks the Risk.'}</span>
   </div>
-  <div class="ft"><span class="t-meta">Gold to keep <b style="color:var(--bone1)" class="num">${s.keep}</b></span><span class="m-link t-meta">More</span><span class="sp"></span><span class="m-btn sm">Leave hunt</span></div></div>`);
+  <div class="ft"><span class="t-meta">Gold to keep <b style="color:var(--bone1)" class="num">${s.keep}</b></span><span class="m-link t-meta">More</span><span class="sp"></span><span class="m-btn sm">Leave hunt</span></div>${STATE === 'orders' ? distTip : ''}</div>` : '';
+const minis = otherUsed ? `<div class="minis"><span class="t-label">${page === 0 ? '11–20' : '1–10'}</span>${other.map((x, k) => mini(x, (1 - page) * 10 + k + 1)).join('')}</div>`
+  : `<div class="minis none"><span class="t-meta">Slots 11–20 are empty</span></div>`;
+$(`<div class="hud belt m-window m-steel-plate">${drawer}
+  <div class="rowline">${pages}${shown.map((x, k) => RH.pocket(x, page * 10 + k + 1)).join('')}
+    <div class="door ${fightOpen ? 'open' : ''}"><span class="t-label">Fight${chev(!fightOpen)}</span><b>${s.style}</b><span>${s.target === 'Follow the leader' ? 'With leader' : s.target}</span></div>
+    <div class="charm"><span class="t-label">Charm</span><div class="m-socket"></div></div></div>
+  <div class="strip"><div class="m-medallion">${s.lv}</div><div class="who"><b>${H.name}</b><span class="t-label">${H.role}</span></div>
+    <div class="xp"><div class="m-bar thin"><i class="xp" style="width:${s.xp}%"></i></div><span class="t-meta">${s.xpline}</span></div>
+    ${minis}<span class="sp"></span>
+    <div class="setup"><span class="t-label">Setup</span><span class="nm">${s.setup}</span></div>
+    <span class="m-btn sm">Hunt prep<span class="k-cap">P</span></span></div></div>`);
 if (s.alert) $(s.alert);
 if (s.extra) $(s.extra());
+/* a slot's tooltip stands over its own pocket */
+const tipEl = document.querySelector('#hud > .tip'), slotNo = STATE === 'bar2' ? 17 : 0;
+if (tipEl && slotNo) {
+  const pk = [...document.querySelectorAll('.belt .pk')].find((e) => (e.querySelector('.no') || {}).textContent == slotNo);
+  const r = pk.getBoundingClientRect(), t = tipEl.getBoundingClientRect();
+  tipEl.style.left = Math.round(r.left + r.width / 2 - t.width / 2) + 'px';
+  tipEl.style.bottom = Math.round(innerHeight - r.top + 6) + 'px';
+}
 </script>
 </body></html>

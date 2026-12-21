@@ -348,6 +348,7 @@ def halo(im, col):
     return out
 
 def sprite(kind, state, country='hearth', c2=None, move=None):
+    if kind in ('vow', 'border'): return big_sprite(kind, state, country, c2)
     cc = COUNTRY[country]
     if kind == 'vow':
         rows = grid(SPR['vow_up'] if state == 'owned' else SPR['vow_down'])
@@ -561,6 +562,154 @@ def mark(country):
 if __name__ == '__main__' and False:
     pass
 
+
+# ------------------------------------------------------------------ the milestones: 32x32 landmarks (fix round 2, Dec 21)
+# A vow is a raised banner on a cairn, the banner in its country's heraldry (the country's mark on a bone field, a bordure in
+# the country's colours). A border town is a small walled town with a gate, each tower flying one of its two countries.
+# Drawn in symbols, then coloured per state, one light from the top left.
+#   K outline (country ink)  k map ink  F bordure  H bordure light  Z field  z field light  E field shade
+#   O stone  o stone light  Q stone shade  q stone dark  X gate dark  I iron  R roof  r roof light  P wood  p wood light
+#   B brass  b brass light  G second country  g second country light  S cast shadow on the paper
+def _blank(w=32, h=32): return [['.'] * w for _ in range(h)]
+def _rect(g, x0, y0, x1, y1, ch):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if 0 <= y < len(g) and 0 <= x < len(g[0]): g[y][x] = ch
+def _stone(g, x0, y0, x1, y1):
+    """one lit stone: dark outline, light top-left, shade bottom-right, rounded corners."""
+    _rect(g, x0, y0, x1, y1, 'k')
+    _rect(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, 'O')
+    for x in range(x0 + 1, x1): g[y0 + 1][x] = 'o'
+    for y in range(y0 + 1, y1): g[y][x0 + 1] = 'o'
+    for x in range(x0 + 2, x1): g[y1 - 1][x] = 'Q'
+    for y in range(y0 + 2, y1): g[y][x1 - 1] = 'Q'
+    for (x, y) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)): g[y][x] = '.'
+
+def vow_grid(raised=True):
+    g = _blank()
+    # the cairn: six stones, stacked, under the pole
+    for s in ((0, 26, 6, 30), (6, 26, 12, 30), (12, 27, 17, 30), (2, 22, 8, 26), (8, 22, 13, 26), (4, 18, 10, 22)):
+        _stone(g, *s)
+    for x in range(3, 20): g[31][x] = 'S'
+    for y in range(27, 31): g[y][18] = 'S'
+    # the pole, wood lit on its left, a brass knob
+    for y in range(2, 19): g[y][6] = 'k'; g[y][7] = 'p'; g[y][8] = 'P'; g[y][9] = 'k'
+    _rect(g, 6, 0, 9, 1, 'k'); g[0][7] = 'b'; g[0][8] = 'B'; g[1][7] = 'B'; g[1][8] = 'B'; g[0][6] = '.'; g[0][9] = '.'
+    if not raised:
+        # furled: the cloth wound round the pole's upper half
+        for y in range(3, 16):
+            w = 2 if y < 6 or y > 12 else 3
+            for x in range(10, 10 + w): g[y][x] = 'F'
+            g[y][10 + w] = 'K'
+            g[y][10] = 'H' if y % 3 else 'F'
+        g[2][10] = 'K'; g[2][11] = 'K'; g[16][10] = 'K'; g[16][11] = 'K'
+        return g
+    # the banner, hung from a brass rod, a swallowtail foot
+    for x in range(9, 31): g[2][x] = 'k'
+    g[2][30] = 'B'
+    def inside(x, y):
+        if not (10 <= x <= 29 and 3 <= y <= 26): return False
+        if y >= 22 and abs(x - 19.5) < (y - 21) * 1.6: return False
+        return True
+    for y in range(3, 27):
+        for x in range(10, 30):
+            if not inside(x, y): continue
+            edge = any(not inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge: g[y][x] = 'K'; continue
+            bord = any(not inside(x + dx, y + dy) for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)))
+            if bord: g[y][x] = 'H' if (y <= 4 or x <= 11) else 'F'
+            else: g[y][x] = 'z' if (y == 5 or x == 12) else ('E' if (x == 27 or y >= 21) else 'Z')
+    return g
+
+def town_grid():
+    g = _blank()
+    # houses behind the wall: a gabled roof and a chimney over the curtain
+    for y in range(5, 13):
+        half = y - 5
+        for x in range(15 - half, 17 + half):
+            if 9 <= x <= 22: g[y][x] = 'K' if (x == 15 - half or x == 16 + half) else ('r' if x < 16 else 'R')
+    _rect(g, 19, 5, 20, 8, 'k'); g[5][19] = 'k'
+    # the two towers
+    for (x0, x1) in ((1, 8), (23, 30)):
+        _rect(g, x0, 7, x1, 28, 'k')
+        _rect(g, x0 + 1, 8, x1 - 1, 27, 'O')
+        for y in range(8, 28): g[y][x0 + 1] = 'o'; g[y][x1 - 1] = 'Q'
+        for x in range(x0 + 1, x1): g[8][x] = 'o'
+        for k_ in range(0, 4):   # merlons
+            mx = x0 + k_ * 2 + (0 if k_ < 3 else 1)
+        for mx in (x0, x0 + 3, x0 + 6):
+            _rect(g, mx, 4, mx + 1, 7, 'k'); g[5][mx] = 'o'; g[6][mx] = 'o'
+            if mx + 1 <= x1: g[5][mx + 1] = 'O'; g[6][mx + 1] = 'O'
+        sx = (x0 + x1) // 2
+        for y in range(14, 18): g[y][sx] = 'X'
+        for y in range(21, 24): g[y][sx] = 'X'
+        # a course line across the stone
+        for x in range(x0 + 2, x1 - 1): g[19][x] = 'Q'
+    # the curtain wall
+    _rect(g, 8, 13, 23, 28, 'k'); _rect(g, 9, 14, 22, 27, 'O')
+    for x in range(9, 23): g[14][x] = 'o'
+    for y in range(14, 28): g[y][9] = 'o'
+    for mx in (10, 13, 16, 19):
+        _rect(g, mx, 11, mx + 1, 13, 'k'); g[12][mx] = 'o'; g[12][mx + 1] = 'O'
+    for x in range(10, 22, 4):
+        for y in (18, 24): g[y][x] = 'Q'; g[y][x + 1] = 'Q'
+    # the gate: a round-topped arch, a raised portcullis
+    def arch(x, y): return 12 <= x <= 19 and 19 <= y <= 27 and not (y == 19 and x in (12, 13, 18, 19)) and not (y == 20 and x in (12, 19))
+    for y in range(18, 29):
+        for x in range(11, 21):
+            if arch(x, y): g[y][x] = 'X'
+            elif any(arch(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) and g[y][x] != '.': g[y][x] = 'q'
+    for x in (13, 15, 16, 18):
+        for y in range(20, 24): g[y][x] = 'I'
+    for x in range(12, 20): g[20][x] = 'I' if arch(x, 20) else g[20][x]
+    for x in range(12, 20): g[23][x] = 'I' if arch(x, 23) else g[23][x]
+    # a flag on each tower: the first country left, the second right
+    for (px, ch, chl, dirx) in ((4, 'F', 'H', 1), (26, 'G', 'g', 1)):
+        for y in range(0, 5): g[y][px] = 'k'
+        for y in range(0, 3):
+            for x in range(px + 1, px + 5):
+                g[y][x] = 'K' if (y == 2 or x == px + 4) else (chl if y == 0 else ch)
+    for x in range(3, 32): g[29][x] = 'S'
+    for y in range(9, 29): g[y][31] = 'S'
+    return g
+
+def big_colors(state, cc, c2):
+    c2 = c2 or cc
+    if state == 'owned':
+        return dict(K=cc['ink'], k=EA[0], F=cc['mid'], H=cc['lite'], Z=BO[0], z=BO[1], E=EA[5], O=ST[3], o=ST[4], Q=ST[2], q=ST[1],
+                    X=SH[1], I=IR[2], R=CL[1], r=BL[0], P=EA[2], p=EA[4], B=BR[2], b=BR[3], G=c2['mid'], g=c2['lite'], S=EA[4])
+    if state == 'open':
+        return dict(K=EA[0], k=EA[0], F=BO[1], H=BO[1], Z=BO[1], z=BO[1], E=BO[1], O=BO[1], o=BO[1], Q=EA[5], q=EA[4],
+                    X=EA[3], I=EA[4], R=EA[5], r=BO[1], P=EA[4], p=EA[5], B=EA[3], b=EA[4], G=BO[1], g=BO[1], S=EA[5])
+    if state == 'plan':
+        return dict(K=BR[0], k=BR[0], F=BR[2], H=BR[3], Z=BR[3], z=BR[3], E=BR[2], O=BR[3], o=BR[3], Q=BR[2], q=BR[1],
+                    X=BR[1], I=BR[2], R=BR[2], r=BR[3], P=BR[1], p=BR[2], B=BR[1], b=BR[2], G=BR[2], g=BR[3], S=EA[5])
+    return dict(K=EA[5], k=EA[5], X=EA[5], I=None, S=None)
+
+def big_sprite(kind, state, country, c2=None):
+    """a 32x32 milestone (+1 px halo ring): kind vow | border."""
+    cc = COUNTRY[country]; cb = COUNTRY[c2] if c2 else None
+    g = vow_grid(raised=(state != 'locked')) if kind == 'vow' else town_grid()
+    rows = [''.join(r) for r in g]
+    im = render(rows, big_colors(state, cc, cb))
+    if kind == 'vow' and state in ('owned', 'open', 'plan'):
+        # the country's mark on the field: in its own inks when sworn, a ghost of it when not
+        mk = mark(country); m = mk.load(); p = im.load()
+        ghost = {'open': EA[5], 'plan': BR[1]}.get(state)
+        for y in range(16):
+            for x in range(16):
+                if m[x, y][3] and rows[5 + y][12 + x] in 'ZzE':
+                    p[12 + x, 5 + y] = m[x, y] if state == 'owned' else ghost
+        if cb and state == 'owned':   # a vow for two weapons: the field split, the second country's bordure on the right
+            for y in range(3, 27):
+                for x in range(20, 30):
+                    if rows[y][x] in 'FH': p[x, y] = cb['mid'] if rows[y][x] == 'F' else cb['lite']
+    if state == 'open': im = halo_no_shadow(im, rows, BO[1])
+    elif state == 'plan': im = halo_no_shadow(im, rows, BR[2])
+    else: im = pad1(im)
+    return im
+BIG_ANCHOR = {'vow': (9, 30), 'border': (17, 25)}   # where the node stands in the sprite (after the 1 px pad)
+
 # ------------------------------------------------------------------ the layout: every node's place, art px, the Great Hearth at (0, 0)
 S = 24                      # one road step
 RING_R = 40                 # Mend's ring road round the hearth
@@ -618,7 +767,7 @@ def layout(nodes):
         first = moves[0] + '.x1'; a = at(TRUNK0 + 3 * S)[1]
         vows = [n['id'] for n in nodes if n['kind'] == 'vow' and n['country'] == ctry and not n['countries']]
         for j, v in enumerate(vows):
-            u = unit(a - side0 * (34 + 38 * j)); rr = S * (1.9 if j % 2 == 0 else 2.6); pos[v] = (pos[first][0] + u[0] * rr, pos[first][1] + u[1] * rr)
+            u = unit(a - side0 * (30 + 40 * j)); rr = S * (2.3 if j % 2 == 0 else 3.4); pos[v] = (pos[first][0] + u[0] * rr, pos[first][1] + u[1] * rr)
     # borders: a town between its two countries' first crossroads, its hybrid crossroads and hybrid vow beyond it
     for n in nodes:
         if n['kind'] != 'border': continue
@@ -631,6 +780,28 @@ def layout(nodes):
         pos[n['id']] = (ux * rr, uy * rr)
         pos[base + '.x'] = (ux * (rr + S * 1.3), uy * (rr + S * 1.3))
         pos[base + '.vow'] = (ux * (rr + S * 2.6), uy * (rr + S * 2.6))
+    # the vows are 32 px milestones: each stands round its country's first crossroads where its banner meets the least
+    # (every other stone, the road signs beside each road's second step, the vows already raised)
+    others = [q for k, q in pos.items() if not (k.startswith('vow.'))]
+    for k, q in list(pos.items()):
+        if k.endswith('.r2'):
+            others.append((q[0] + 10, q[1] - 12)); others.append((q[0] - 10, q[1] - 12)); others.append((q[0], q[1] + 12))
+    segs = [(pos[a], pos[n['id']]) for n in nodes for a in n['after'] if a in pos and n['id'] in pos and not n['id'].startswith('vow.')]
+    placed = []
+    for ctry in roads:
+        if ctry == 'hearth': continue
+        first = roads[ctry][0] + '.x1'; hub = pos[first]
+        for v in [n['id'] for n in nodes if n['kind'] == 'vow' and n['country'] == ctry and not n['countries']]:
+            best = None
+            for deg in range(0, 360, 8):
+                for rr in (S * 2.2, S * 2.8, S * 3.4):
+                    u = unit(deg); x, y = hub[0] + u[0] * rr, hub[1] + u[1] * rr
+                    pts = [(x + dx, y + dy) for dx in (-8, 2, 12, 20) for dy in (-26, -14, -2)]   # the banner and cairn's footprint
+                    d1 = min(math.hypot(px - q[0], py - q[1]) for px, py in pts for q in others + placed)
+                    d2 = min(seg_dist((px, py), a_, b_) for px, py in pts for a_, b_ in segs if abs(a_[0] - x) < 140 and abs(a_[1] - y) < 140) if segs else 99
+                    sc = min(d1, d2 + 2) - rr * 0.08
+                    if best is None or sc > best[0]: best = (sc, (x, y))
+            pos[v] = best[1]; placed += [(best[1][0] + dx, best[1][1] + dy) for dx in (-6, 6, 16) for dy in (-24, -10, 2)]
     return pos
 # the two borders that cross the ring (their countries are not neighbours): where their towns stand
 CHORD = {'border.restoration_sword': (-70, 360), 'border.destruction_shield': (-40, 456)}
@@ -761,8 +932,13 @@ TERRAIN = {   # country -> [(stamp, weight)], and the stamp colours
     'dual_axe': ([('tree', 5)], dict(K=BR[1], H=LF[5], F=LF[4], D=BR[1], P=EA[3])),
     'ranged': ([('tree', 4), ('willow', 1)], dict(K=MO[0], H=LF[5], F=MO[1], D=MO[0], P=EA[3])),
 }
+def lighter(col):
+    for r in P.values():
+        if col in r: return r[min(len(r) - 1, r.index(col) + 1)]
+    return col
 def stamp(name, cmap):
-    return render(grid(STAMP[name]), cmap)
+    # the ground recedes behind the roads (fix round 2): every terrain ink one step lighter along its own ramp
+    return render(grid(STAMP[name]), {k: lighter(v) for k, v in cmap.items()})
 
 def line_pts(a, b):
     x0, y0 = int(round(a[0])), int(round(a[1])); x1, y1 = int(round(b[0])), int(round(b[1]))
@@ -939,18 +1115,32 @@ def compose(d, pos, extra_clear=()):
         return 'dim' if 'dim' in (va, vb) else 'locked'
     order = {'dim': 0, 'locked': 0, 'open': 1, 'owned': 2, 'plan': 3}
     edges = sorted([(a, n['id']) for n in nodes for a in n['after'] if a in pos], key=lambda e: order[road_state(*e)])
+    ribbon = []
     for a, b in edges:
         st = road_state(a, b); nb = by[b]
         ctry = nb['country'] or 'hearth'
-        if nb['countries']: ctry = 'border'
-        col = COUNTRY[ctry]['ink'] if ctry in COUNTRY else EA[0]
-        if a == 'hearth' or b.startswith('mend.'): col = EA[0] if ctry == 'hearth' else col
-        if st == 'owned' and b == d.get('justTaken'): ink.line(pos[a], pos[b], COUNTRY[ctry]['lite'], width=2)
-        elif st == 'owned': ink.line(pos[a], pos[b], col, width=2)
+        if nb['countries']: ctry = nb['countries'][0]
+        cc = COUNTRY[ctry]
+        if st == 'owned': ribbon.append((pos[a], pos[b], cc, b == d.get('justTaken')))
         elif st == 'plan': ink.line(pos[a], pos[b], BR[1], width=2, dash=(4, 2))
         elif st == 'open': ink.line(pos[a], pos[b], EA[4], width=1)
         elif st == 'locked': ink.line(pos[a], pos[b], EA[5], width=1, dash=(2, 2))
         else: ink.line(pos[a], pos[b], EA[5], width=1, dash=(1, 4))
+    # the owned ribbon: a cast shadow down-right, a 3 px band in the country's ink, a lit core (the just-taken road in torch light)
+    pts_of = [(line_pts(a, b), cc, fresh) for a, b, cc, fresh in ribbon]
+    for pts, cc, fresh in pts_of:
+        for x, y in pts:
+            for dx, dy in ((2, 1), (1, 2), (2, 2)):
+                if ink.get(x + dx, y + dy) not in [c_ for c_ in (cc['ink'], cc['mid'], cc['lite'])]: ink.put(x + dx, y + dy, EA[4])
+    for pts, cc, fresh in pts_of:
+        for x, y in pts:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1): ink.put(x + dx, y + dy, cc['ink'])
+    for pts, cc, fresh in pts_of:
+        for x, y in pts:
+            ink.put(x, y - 1, TO[1] if fresh else cc['lite']); ink.put(x - 1, y, TO[1] if fresh else cc['lite'])
+    for pts, cc, fresh in pts_of:
+        for x, y in pts: ink.put(x, y, TO[0] if fresh else cc['mid'])
     # 5. landmarks
     heads = []
     for n in nodes:
@@ -970,9 +1160,26 @@ def compose(d, pos, extra_clear=()):
         if kind == 'hybrid' and not c2: kind = 'crossroads'
         im = sprite(kind, st, ctry, c2=c2)
         x, y = pos[i]
-        if kind in ANCHOR_BASE: ax, ay = im.width // 2, im.height - 4
+        if kind in BIG_ANCHOR: ax, ay = BIG_ANCHOR[kind]
+        elif kind in ANCHOR_BASE: ax, ay = im.width // 2, im.height - 4
         else: ax, ay = im.width // 2, im.height // 2
-        ink.clear_disc(x, y, 3 if kind in ('rank', 'open') else 5)
+        if st != 'owned': ink.clear_disc(x, y, 3 if kind in ('rank', 'open') else 5)
+        if st == 'owned' and kind in ('crossroads', 'hybrid', 'waystone'):
+            # an owned choice or bonus stands on a paved yard: it reads as a place on the road, not a dot
+            for yy in range(-3, 4):
+                for xx in range(-11, 12):
+                    e = (xx / 11.5) ** 2 + (yy / 3.6) ** 2
+                    if e > 1: continue
+                    col = EA[2] if e > .62 else (EA[4] if (xx + 2 * yy) % 5 == 0 or yy >= 2 else (BO[1] if yy == -2 else EA[5]))
+                    ink.put(int(x) + xx, int(y) + yy, col)
+        if i == d.get('justTaken'):
+            # the moment of taking: torch-lit rays round the stone, drawn on the paper
+            for k in range(8):
+                u = unit(k * 45 - 90)
+                for r in (12, 13, 14, 15, 16, 17, 18, 19):
+                    if k % 2 and r > 16: continue
+                    px_, py_ = int(round(x + u[0] * r)), int(round(y - 6 + u[1] * r))
+                    ink.put(px_, py_, TO[1] if r < 15 else TO[0]); ink.put(px_ + 1, py_ + 1, BR[1])
         ink.paste(im, x - ax, y - ay)
     for m, (hx, hy, st) in head_places(d, pos, vis).items():
         im = sprite('head', st if st != 'plan' else 'open', by[m + '.r1']['country'], move=m)
@@ -1009,7 +1216,7 @@ MOVES = {'mend': 'Mend', 'greater_mend': 'Greater Mend', 'circle_of_renewal': 'C
          'shelter': 'Shelter', 'power_strike': 'Power Strike', 'flame_strike': 'Flame Strike', 'parry': 'Parry', 'turning_cut': 'Turning Blow',
          'precision_shot': 'Precision Shot', 'frost_lance': 'Frost Lance', 'rend': 'Rend', 'stagger': 'Stagger', 'gash': 'Gash'}
 # art px a character takes at 1920 (the widest case: at 2560 type grows 1.33x while the art grows 1.5x)
-CHW = {'mv': 5.2, 'pk': 4.4, 'ws': 3.9, 'vw': 4.6, 'pl': 5.6, 'ctry': 11.5}
+CHW = {'mv': 5.2, 'pk': 4.7, 'ws': 3.9, 'vw': 4.9, 'pl': 5.6, 'ctry': 11.5}
 def pick_of(n):
     for o in n.get('options') or []:
         if o['id'] == n['owned']: return o
@@ -1046,8 +1253,9 @@ def node_box(n, p):
     if k in ('rank',): return (x - 4, y - 4, x + 4, y + 4)
     if k == 'open': return (x - 6, y - 6, x + 6, y + 6)
     if k in ('crossroads', 'hybrid', 'waystone'): return (x - 8, y - 14, x + 8, y + 4)
-    if k == 'vow': return (x - 4, y - 21, x + 12, y + 3)
-    if k in ('border', 'start', 'crossing'): return (x - 12, y - 10, x + 12, y + 10)
+    if k == 'vow': return (x - 9, y - 30, x + 23, y + 2)
+    if k == 'border': return (x - 17, y - 25, x + 16, y + 7)
+    if k in ('start', 'crossing'): return (x - 12, y - 10, x + 12, y + 10)
     return (x - 4, y - 4, x + 4, y + 4)
 def overlap(a, b): return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 def labels_for(d, pos, vis, view):
@@ -1075,11 +1283,11 @@ def labels_for(d, pos, vis, view):
         if o != 'x': cands = [o]
         elif n['kind'] == 'vow':
             hub = pos[n['after'][0]]; right = x >= hub[0] - 4
-            cands = [(14, -12, 'l'), (-6, -12, 'r'), (4, -23, 'cb'), (4, 6, 'ct')] if right else [(-6, -12, 'r'), (14, -12, 'l'), (4, -23, 'cb'), (4, 6, 'ct')]
+            cands = [(26, -14, 'l'), (-11, -14, 'r'), (7, -32, 'cb'), (7, 4, 'ct')] if right else [(-11, -14, 'r'), (26, -14, 'l'), (7, -32, 'cb'), (7, 4, 'ct')]
         elif n['kind'] in ('crossroads', 'hybrid', 'waystone'):
             cands = [(10, -6, 'l'), (-10, -6, 'r'), (0, -16, 'cb'), (0, 6, 'ct'), (10, 6, 'l'), (-10, 6, 'r')]
         elif n['kind'] == 'border':
-            cands = [(0, 11, 'ct'), (0, -12, 'cb'), (14, 0, 'l'), (-14, 0, 'r')]
+            cands = [(0, 9, 'ct'), (0, -27, 'cb'), (19, -9, 'l'), (-19, -9, 'r')]
         else:
             cands = [(8, 0, 'l'), (-8, 0, 'r'), (0, -7, 'cb'), (0, 7, 'ct')]
         best = None
@@ -1105,12 +1313,12 @@ def label_box(L):
 # each state's view: where the pane is centred, where the country names and places stand, label moves, the card's place
 COUNTRY_AT_MAELA = {'restoration': (372, -222), 'shield': (60, -262), 'destruction': (330, 128), 'sword': (-236, -156)}
 VIEW = {
-    'early': dict(center=(196, -72), countries=dict(COUNTRY_AT_MAELA, shield=(-70, -150)), places=[(0, 16, 'ct', 'The Great Hearth'), (-33, 75, 'ct', 'The Havora crossing')],
+    'early': dict(center=(40, -84), countries=dict(restoration=(236, -236), shield=(-60, -250), destruction=(200, 128), sword=(-236, -136)), places=[(0, 16, 'ct', 'The Great Hearth'), (-16, 72, 'l', 'The Havora crossing')],
                   at={'greater_mend.x1': (-6, -26, 'cb'), 'greater_mend.w1': (8, 2, 'l')}),
-    'advanced': dict(center=(440, -84), countries=COUNTRY_AT_MAELA, places=[(0, 16, 'ct', 'The Great Hearth'), (-33, 75, 'ct', 'The Havora crossing')], at={}),
-    'taken': dict(center=(440, -84), countries=COUNTRY_AT_MAELA, places=[(0, 16, 'ct', 'The Great Hearth'), (-33, 75, 'ct', 'The Havora crossing')], at={}),
-    'brannoc': dict(center=(-70, -130), countries={'shield': (-220, -262), 'sword': (-330, -70), 'restoration': (140, 10)},
-                    places=[], at={'power_strike.open': None, 'power_strike.x2': (-10, 0, 'r')}),
+    'advanced': dict(center=(440, -84), countries=COUNTRY_AT_MAELA, places=[(0, 16, 'ct', 'The Great Hearth'), (-16, 72, 'l', 'The Havora crossing')], at={}),
+    'taken': dict(center=(440, -84), countries=COUNTRY_AT_MAELA, places=[(0, 16, 'ct', 'The Great Hearth'), (-16, 72, 'l', 'The Havora crossing')], at={}),
+    'brannoc': dict(center=(-190, -170), countries={'shield': (-220, -262), 'sword': (-330, -70), 'restoration': (140, 10)},
+                    places=[], at={'power_strike.open': None, 'power_strike.x2': (-10, 0, 'r'), 'border.sword_shield.vow': (7, -32, 'cb')}),
 }
 def view_clear(view, labels):
     boxes = [label_box(L) for L in labels]
@@ -1143,6 +1351,12 @@ def main():
             q[cx + sx * k, cy] = EA[0]; q[cx, cy + sy * k] = EA[0]
             if k < 5: q[cx + sx * (k + 1), cy + sy] = BO[1]; q[cx + sx, cy + sy * (k + 1)] = BO[1]
     save(fb, 'r-roads-focus.png')
+    fb = Image.new('RGBA', (40, 40), T); q = fb.load()   # the same corner ticks round a 32 px milestone
+    for (cx, cy, sx, sy) in ((0, 0, 1, 1), (39, 0, -1, 1), (0, 39, 1, -1), (39, 39, -1, -1)):
+        for k in range(8):
+            q[cx + sx * k, cy] = EA[0]; q[cx, cy + sy * k] = EA[0]
+            if k < 7: q[cx + sx * (k + 1), cy + sy] = BO[1]; q[cx + sx, cy + sy * (k + 1)] = BO[1]
+    save(fb, 'r-roads-focus-big.png')
     for h, f in (('aldric', 'berserker'), ('brannoc', 'knight'), ('maela', 'druid'), ('tamsin', 'ranger')):
         # the heroes' own sprites (approved art, not redrawn): a 20 px bust for the window's hero switch
         Image.open(OUT + 'hero-' + f + '.png').convert('RGBA').crop((22, 20, 42, 40)).save(OUT + 'r-roads-face-' + h + '.png')

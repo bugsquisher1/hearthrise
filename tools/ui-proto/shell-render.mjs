@@ -7,8 +7,8 @@ const ONE = (file) => [[file, '', file.replace('.html', '')]];
 const JOBS = [
   ...Q('SHELL.html', ['hunt', 'town', 'rail', 'none']),
   ...ONE('MATERIALS.html'),
-  ...Q('R-hunt.html', ['early', 'advanced', 'multi', 'low', 'fellback']),
-  ...Q('R-report.html', ['early', 'advanced', 'taken', 'training']),
+  ...Q('R-hunt.html', ['early', 'orders', 'advanced', 'bar2', 'multi', 'low', 'fellback']),
+  ...Q('R-report.html', ['early', 'advanced', 'bar', 'supplies', 'taken', 'dealt', 'training']),
   ...Q('R-rules.html', ['early', 'advanced']),
   ...Q('R-inventory.html', ['early', 'advanced', 'full', 'hunt', 'storage', 'lootplan', 'search']),
   ...Q('R-character.html', ['early', 'advanced', 'traits', 'deaths']),

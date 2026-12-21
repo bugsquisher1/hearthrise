@@ -170,6 +170,9 @@ export const SUMMARY_TEXT = Object.freeze({
   party_col_gold: 'Gold',
   /* a run ground's column (qa-mid-1211 e): where each hero's own run ended, or that it still runs */
   party_col_floor: 'Floor',
+  /* under the party table when a row's gold is below zero (src/shell/party-result.js partyGoldNote) */
+  party_gold_loss: 'Gold is the coins found, less the food and potions bought for this hunt.',
+  party_gold_loss_tower: 'Gold is the coins found, less the food and potions bought for this climb. The Tower pays its floor gold only on a hero\'s first climb.',
   party_col_room: 'Room',
   party_climbing: 'Climbing',
   party_descending: 'Descending',

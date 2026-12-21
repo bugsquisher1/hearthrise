@@ -183,7 +183,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
 
 /** The skeleton (built once per opening): her board is asked for afresh. */
 export function renderTally(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; sc.hold = null; }
   return '<div class="hw-tally">'
     + '<header class="ht-say"><b class="ht-who"></b><span class="ht-day"><span class="ht-day-paid"></span>' + sepHtml('ht-day-sep', true) + '<span class="ht-day-new"></span></span><p class="ht-voice"></p></header>'
     /* A PRESS'S ANSWER STANDS OVER THE TALLIES IT CHANGED (QA pass 9: "Taken: Giant Rats" stuck to the foot over her board's rows): in the
@@ -335,6 +335,28 @@ function patchPick(root, st) {
   text(root.querySelector('.ht-rule'), t('tally.rule_worn'));
 }
 
+/* THE ROW UNDER THE POINTER STAYS PUT (playtest loop 23: a Take grew her tallies above the board, every row slid down, and the next press
+   took the wrong task): the row below the pressed one is held where it stood while the answer and her new board repaint, for HOLD_MS. */
+const HOLD_MS = 5000;
+function holdNext(el) {
+  const li = el.closest('.ht-row'), next = li && li.nextElementSibling;
+  return next ? { task: next.getAttribute('data-task'), y: next.getBoundingClientRect().top, until: Date.now() + HOLD_MS } : null;
+}
+function scrollerOf(n) {
+  const view = n.ownerDocument.defaultView;
+  for (; n; n = n.parentElement) if (/auto|scroll/.test(view.getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight) return n;
+  return null;
+}
+function keepHeld(root, sc) {
+  const h = sc.hold;
+  if (!h) return;
+  if (Date.now() > h.until) { sc.hold = null; return; }
+  const li = Array.from(root.querySelectorAll('.ht-row')).find((x) => x.getAttribute('data-task') === h.task);
+  const box = li ? scrollerOf(root) : null;
+  const d = li ? li.getBoundingClientRect().top - h.y : 0;
+  if (box && Math.abs(d) >= 1) box.scrollTop += d;
+}
+
 renderTally.patch = function patchTally(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
@@ -392,6 +414,7 @@ renderTally.patch = function patchTally(body, ctx) {
   cls(root.querySelector('.ht-wait'), 'is-on', !sc.board);
   text(root.querySelector('.ht-wait'), sc.board ? '' : t('tally.board_loading'));
   patchPick(root, st);
+  keepHeld(root, sc);
   /* the box reads the server's column only; off and still until the server has sent it (fail safe) */
   const party = tallyPartyOf(cs);
   const follow = root.querySelector('[data-hs-act="follow"]');
@@ -461,6 +484,7 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
     const lv = levelOf(cs);
     if (offer && farAbove(offer, lv ? lv.level : null) && sc.farAsk !== task) { sc.farAsk = task; sc.msg = t('tally.far_ask'); repaint(); return true; }
     sc.farAsk = null;
+    sc.hold = holdNext(el);
     const row = tallyTask(task);
     const first = tally.weight ? null : suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role);
     const counts = countsWords(task, huntName(row ? row.hunt : null));

@@ -157,6 +157,11 @@ async function pure(base) {
     const paid = partyHero(0, [0, 1, 2, 3], [], { tower: tower(Object.assign(out(0, 29), { first_gold: 3500 })) });
     const first = M.PR.partyResultRows(paid, Object.assign(card(0, 10 * MIN), { gold: -20 }), [paid, ...heroes.slice(1)], (o) => cards[o.slot] || []).map((r) => r.gold).join();
     if (first !== '3480,0,0,') fails.push('PU-4 the first floors\' gold reads ' + first);
+    /* PU-LOSS (playtest loop 23): a row below zero says why under the table, on the Tower with its first-climb rule; none at or above zero */
+    const loss = [{ gold: -81 }, { gold: 20 }], even = [{ gold: 0 }, { gold: null }];
+    const notes = [M.PR.partyGoldNote(loss, 'Floor'), M.PR.partyGoldNote(loss, ''), M.PR.partyGoldNote(even, 'Floor')];
+    if (!/^Gold is the coins found, less the food and potions bought for this climb\. The Tower pays its floor gold only on a hero's first climb\.$/.test(notes[0])
+      || !/bought for this hunt\.$/.test(notes[1]) || notes[2] !== '') fails.push('PU-LOSS the loss lines read ' + JSON.stringify(notes));
     const said = rows.map((r) => [r.name, r.spot, r.xp === null ? '–' : r.xp].join(':')).join(' ');
     if (said !== 'Brenna:30:2841 Ferrin:30:2841 Alma:34:2841 Rhea:on:–') fails.push('PU-4 a climb\'s rows read ' + said + ', want every hero with its own floor (Rhea still climbing)');
     if (M.PR.partySpotHead(TOWER) !== 'Floor' || M.PR.partySpotHead('unmarked_bone_wing') !== 'Room') fails.push('PU-4 the run column heads read ' + M.PR.partySpotHead(TOWER) + ' / ' + M.PR.partySpotHead('unmarked_bone_wing'));
@@ -190,6 +195,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['PU-LOSS: a loss row says nothing under the table', 'src/shell/party-result.js', 'if (!list.some((r) => r.gold !== null && r.gold < 0)) return \'\';', 'return \'\';'],
   ['a second climb starts at the wall', 'src/shell/windows/tower.js', '  if (!Number.isInteger(level)) return', '  if (true) return'],
   ['the Tower names only the leader\'s food', 'src/shell/windows/tower.js', "const best = idleSupplies(h, carriedOf(h) || [])", "const best = idleSupplies(h, [])"],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],

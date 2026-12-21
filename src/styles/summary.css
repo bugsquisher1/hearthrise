@@ -50,6 +50,8 @@
 .hsum-party-t tr.is-self th { color: var(--gold-2); }
 .hsum-party-t td.is-up { color: var(--gold-2); }
 .hsum-party-t tr.is-ally th, .hsum-party-t tr.is-ally td { color: var(--ink-3); font-weight: 400; }
+.hsum-party-note { margin: 6px 0 0; font-size: var(--t-small); color: var(--ink-2); }
+.hsum-party-note[hidden] { display: none; }
 .hres-level { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 8px; }
 .hres-level[hidden] { display: none; }
 .hres-lv { font-size: var(--t-h2); font-weight: 800; line-height: 1.15; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }

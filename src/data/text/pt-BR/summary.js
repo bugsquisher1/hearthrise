@@ -118,6 +118,8 @@ export const SUMMARY = {
   ended_in: 'A caçada de {name} em {ground} terminou. {why}',
   party_ended: 'O grupo terminou: {why}',
   party_col_floor: 'Andar',
+  party_gold_loss: 'O ouro é o que você achou em moedas, menos a comida e as poções compradas para esta caçada.',
+  party_gold_loss_tower: 'O ouro é o que você achou em moedas, menos a comida e as poções compradas para esta subida. A Torre só paga o ouro dos andares na primeira subida de cada herói.',
   party_col_room: 'Sala',
   party_climbing: 'Subindo',
   party_descending: 'Descendo',

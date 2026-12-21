@@ -88,12 +88,20 @@ export function partySpotHead(hunt) {
   return !run ? '' : t(run.family === 'catacomb' ? 'summary.party_col_room' : 'summary.party_col_floor');
 }
 
+/** WHY A ROW READS A LOSS (playtest loop 23: a second climb read minus gold on every row, and nothing said why): under the table when a row's gold
+    is below zero, the line that says the column is coins less the supplies bought, and on the Tower that its floor gold pays a first climb only.
+    `head`: partySpotHead's. Pure. */
+export function partyGoldNote(list, head = '') {
+  if (!list.some((r) => r.gold !== null && r.gold < 0)) return '';
+  return t(head === t('summary.party_col_floor') ? 'summary.party_gold_loss_tower' : 'summary.party_gold_loss');
+}
+
 /** The block's skeleton, at the top of the card. */
 export function partyResultHtml() {
   return '<section class="hsum-party" hidden><h4 class="hw-ledger-head is-on">' + t('summary.party_head') + '</h4>'
     + '<table class="hsum-party-t"><thead><tr><th scope="col">' + t('summary.party_col_hero') + '</th><th scope="col">' + t('summary.party_col_level') + '</th>'
     + '<th scope="col" class="is-num hsum-party-spot" hidden></th>'
-    + '<th scope="col" class="is-num">' + t('summary.party_col_xp') + '</th><th scope="col" class="is-num">' + t('summary.party_col_gold') + '</th></tr></thead><tbody></tbody></table></section>';
+    + '<th scope="col" class="is-num">' + t('summary.party_col_xp') + '</th><th scope="col" class="is-num">' + t('summary.party_col_gold') + '</th></tr></thead><tbody></tbody></table><p class="hsum-party-note" hidden></p></section>';
 }
 
 /** A row's Level cell: "5 → 6", "6", or a dash only when no Level is known. A hero whose start stamp was never taken (one not on screen
@@ -111,6 +119,9 @@ export function patchPartyResult(el, doc, list, head = '') {
   const spotHead = el.querySelector('.hsum-party-spot');
   prop(spotHead, 'hidden', !head);
   text(spotHead, head);
+  const note = partyGoldNote(list, head), noteEl = el.querySelector('.hsum-party-note');
+  prop(noteEl, 'hidden', !note);
+  text(noteEl, note);
   rows(el.querySelector('tbody'), list, {
     key: (r) => String(r.seat),
     build: () => element(doc, '<tr><th scope="row"></th><td></td><td class="is-num hsum-party-spot"></td><td class="is-num"></td><td class="is-num"></td></tr>'),

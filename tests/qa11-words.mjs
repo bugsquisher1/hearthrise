@@ -200,6 +200,10 @@ async function pure(base) {
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));
     /* QA blind 12-11: the first deed is the House itself, so it is not bought "in the House" */
+    /* GEAR-WIELD (playtest loop 23: "Iron Sword" told to a club before the server named a role): the weapon in hand picks the family */
+    const gearSaid = (weapon) => { const c = nextGoal({ charLevel: 9, role: null, weapon, skillLevel: 9, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 1 }, huntId: 'x' });
+      return (c ? [c.text].concat(c.also || []) : []).find((l) => /^Next gear/.test(l)) || ''; };
+    if (/Sword/.test(gearSaid('practice_club')) || /Sword/.test(gearSaid('iron_warhammer'))) fails.push('GEAR-WIELD a club hero is told ' + JSON.stringify([gearSaid('practice_club'), gearSaid('iron_warhammer')]));
     const deedGoal = (name) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 9000, roster: [], visited: new Set(), huntId: 'x', home: { next: { name, gold: 100, items: [] } } }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (/the House in the House/.test(deedGoal('House')) || !/Buy the House/.test(deedGoal('House')) || !/Buy the Cellar in the House/.test(deedGoal('Cellar'))) fails.push('QW-UNIT the deed goal reads ' + JSON.stringify([deedGoal('House'), deedGoal('Cellar')]));
     /* playtest loop 16: "Buy the Farmstead" with no Copper Ore or Planks; a deed is named only once its materials are held, Storage's too */
@@ -229,6 +233,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['GEAR-WIELD: with no role the next gear forgets the weapon in hand', 'src/data/hunt-tutorial.js', 'const keep = worn || facts.weapon ?', 'const keep = worn ?'],
   ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Deepest'", "stance_line_bold: 'Can die · High pay'"],
   ['QW-UNIT a deed is named without its materials', 'src/data/hunt-tutorial.js', '  if (deed && deed.items.some((x) => held(x.id) < x.qty)) return null;\n', ''],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],

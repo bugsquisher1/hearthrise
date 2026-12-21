@@ -1663,9 +1663,9 @@ export function nextGoal(facts) {
      (skill-unlocks.js: reachable only) and the role wears; with no role from the server yet, every such piece. */
   const role = ROLE_SKILL[facts.role] ? facts.role : null;
   /* A PIECE THE HERO CAN GET AND WIELD (QA pass 16 B, 12-targets 24.6: "Iron Sword" told to a club, "Klappa's Klub" with no word of where): a weapon
-     of the family in the hero's hands, and the line names the ground that drops it */
+     of the family in the hero's hands (with no role yet too: playtest loop 23), and the line names the ground that drops it */
   const worn = role ? (id) => wornByRole(id, role) : null;
-  const keep = worn ? (id) => worn(id) && wieldsLike(id, facts.weapon) : null;
+  const keep = worn || facts.weapon ? (id) => (!worn || worn(id)) && wieldsLike(id, facts.weapon) : null;
   const gear = nextUnlocks(LEVEL_REQ, facts.charLevel, keep);
   if (gear) {
     /* (gear drops: no bench makes a piece since the cut, so the line never says "made in") */

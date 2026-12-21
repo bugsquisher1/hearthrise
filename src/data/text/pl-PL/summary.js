@@ -118,6 +118,8 @@ export const SUMMARY = {
   ended_in: '{name}: koniec polowania {ground:w}. {why}',
   party_ended: 'Koniec drużyny: {why}',
   party_col_floor: 'Piętro',
+  party_gold_loss: 'Złoto to znalezione monety minus jedzenie i mikstury kupione na to polowanie.',
+  party_gold_loss_tower: 'Złoto to znalezione monety minus jedzenie i mikstury kupione na tę wspinaczkę. Wieża płaci złoto za piętra tylko przy pierwszej wspinaczce bohatera.',
   party_col_room: 'Komnata',
   party_climbing: 'Wspinaczka',
   party_descending: 'Schodzenie',

@@ -363,6 +363,12 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (cl.length !== 1 || Object.keys(cl[0].body).sort().join() !== 'p_idem,p_slot' || cl[0].body.p_slot !== 0) fails.push('TW-2 the visit sent ' + JSON.stringify(cl.map((c) => c.body)));
         if ((await txt(page, W + '.hh-intent-msg')) !== 'Tamsin paid for 1 task') fails.push('TW-2 after the visit the line reads ' + JSON.stringify(await txt(page, W + '.hh-intent-msg')));
         // TW-3: Take
+        /* TW-23 THE NEXT ROW STAYS UNDER THE POINTER (playtest loop 23: the take grew her tallies above, the board slid, the next press took
+           the wrong task): the server's answer holds the task, so her tallies grow and the row leaves her board, and the row below stays put */
+        const topOf = (task) => page.evaluate((q) => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="' + q + '"]'); return li ? li.getBoundingClientRect().top : null; }, task);
+        const nextBefore = await topOf('wickstead_turncoats');
+        s.env.tally = clone(TALLY3);
+        s.board = Object.assign(clone(BOARD), { tally: clone(TALLY3), board: BOARD.board.map((r) => (r.task === 'glade_poachers' ? Object.assign(clone(r), { held: true }) : r)) });
         await press(page, W + '.ht-row[data-task="glade_poachers"] .ht-take', 'TW-3');
         await page.waitForTimeout(60);
         if (!(await off(page, W + '[data-hs-act="weight"]'))) fails.push('TW-3 a control stayed on while the take was in flight');
@@ -370,6 +376,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const tk = sent(s, 'hr_tally_accept');
         if (tk.length !== 1 || tk[0].body.p_task !== 'glade_poachers' || tk[0].body.p_slot !== 0 || tk[0].body.p_weight !== null
           || Object.keys(tk[0].body).sort().join() !== 'p_idem,p_slot,p_task,p_weight') fails.push('TW-3 Take sent ' + JSON.stringify(tk.map((c) => c.body)));
+        const grown = await wait(page, () => document.querySelectorAll('[data-hs-win="tally"] .ht-entry').length === 3 && !document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'), null, 4000);
+        await page.waitForTimeout(150);
+        const nextAfter = await topOf('wickstead_turncoats');
+        if (!grown || nextBefore === null || nextAfter === null || Math.abs(nextAfter - nextBefore) > 2) fails.push('TW-23 after a Take the next row moved from ' + nextBefore + ' to ' + nextAfter + ' px (her tallies grown: ' + grown + ')');
         // TW-6: the HUD and the hunt list
         const hud = await page.evaluate(() => [...document.querySelectorAll('.hs-tally-row span:first-child')].map((e) => e.textContent));
         if (!hud.includes('Gray Wolves 112/200')) fails.push('TW-6 the HUD tally reads ' + JSON.stringify(hud));
@@ -1008,6 +1018,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['TW-23: the row under the pointer slides after a Take', 'src/shell/windows/tally.js', '  keepHeld(root, sc);\n', ''],
   ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
   ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],
   /* The mutants planted where no page is needed (her words, the stylesheet `content:` text, the section reader, the Take's body, the

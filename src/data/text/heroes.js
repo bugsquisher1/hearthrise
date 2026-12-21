@@ -156,7 +156,7 @@ export const HEROES_TEXT = Object.freeze({
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
   recruits_work: 'Between hunts, every hero can also work a trade in town, like mining, fishing, farming or cooking. Open Work to start one. Trade Levels are shared by all your heroes.',
   recruits_next: 'Then open Hunts and take your party to the Sewer.',
-  recruits_wait: { one: '+{count} Recruit at {name} Lv. {at}', other: '+{count} Recruits at {name} Lv. {at}' },
+  recruits_wait: { one: '{name} Lv. {at}: +{count} Recruit', other: '{name} Lv. {at}: +{count} Recruits' },
   recruits_lead: 'Recruits Available: {count} · Recruit Level {level}',
   recruits_name: 'Name (optional)',
   /* each recruit's way, a pick of the six (1214-recruit-way-pick.sql) */

@@ -34,7 +34,7 @@
 //               the switch on inside the arm's rolled-back transaction
 //               the first is free, the next is the JS price at the hero's Level, a wrong price is quote_changed, the one after costs
 //               the JS x growth, Premium's first of the day is free and not counted (the next still at one paid), a replay charges nothing
-//   LC-RESET-FREE FREE UNTIL LEVEL 40 (Tyler 2026-12-21; 1465-talent-reset-free.sql), as the signed-in client presses it: one Level under
+//   LC-RESET-FREE FREE UNTIL LEVEL 40 (Tyler 2026-12-21; 1473-talent-reset-free.sql), as the signed-in client presses it: one Level under
 //               the line, the section's quote is free 'level' at 0; five resets on five keys are each free 'level', charge nothing and leave
 //               the day's paid count at 0; a press that names a price is quote_changed; a replayed key writes nothing; with Premium on, a
 //               reset there is still 'level' and Premium's free one is still there at the line. AT the line, the rule as before: the first
@@ -411,7 +411,7 @@ const MUTANTS = [
     find: 'and not v_prem_used then', repl: 'then' },
   { arm: 'LC-RESET', name: 'a press at a stale price is charged the server\'s new one (no quote_changed)', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
     find: 'if v_price <> p_price then', repl: 'if false then' },
-  /* FREE UNTIL LEVEL 40 (1464, 1465): the twin's free line, the quote's, the line one Level off, and Premium's free one used up under it */
+  /* FREE UNTIL LEVEL 40 (1472, 1473): the twin's free line, the quote's, the line one Level off, and Premium's free one used up under it */
   { arm: 'LC-TWINS', name: 'the twin charges under the free Level', fn: 'public.hr_talent_reset_price(integer,integer)',
     find: 'if v_l < c.reset_free_until then return 0; end if;', repl: 'perform 1;' },
   { arm: 'LC-RESET-FREE', name: 'no free reset under the Level (the quote)', fn: 'public.hr_talent_reset_quote(uuid,integer)',

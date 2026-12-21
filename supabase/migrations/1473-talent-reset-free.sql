@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1465-talent-reset-free.sql — EVERY TALENT RESET IS FREE UNTIL LEVEL 40
+-- supabase/migrations/1473-talent-reset-free.sql — EVERY TALENT RESET IS FREE UNTIL LEVEL 40
 --   (lane/talent-reset-free, backend-architect, 2026-12-21; Tyler 2026-12-21: "You can stay on the recommended path and it will
 --   automatically add points while you're hunting, or you can choose your own. This is always available to be reset. Free until level 40").
 --
--- STATUS: supabase/migration-notes/1465-talent-reset-free.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1464-talent-reset-free-level-costs.generated.sql (the column this reads, hr_level_costs.reset_free_until, and the twin
+-- STATUS: supabase/migration-notes/1473-talent-reset-free.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: after 1472-talent-reset-free-level-costs.generated.sql (the column this reads, hr_level_costs.reset_free_until, and the twin
 --   hr_talent_reset_price that answers 0 under it). One transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --   EDGE: none (the engine prices no reset). CLIENT: any order (src/session/talent-sections.js reads the new label; an older client reads
 --   it as no label and still shows the price 0 as Free).
@@ -47,12 +47,12 @@ do $mig$
 declare v_md5 text;
 begin
   if not exists (select 1 from pg_attribute where attrelid = 'public.hr_level_costs'::regclass and attname = 'reset_free_until' and not attisdropped) then
-    raise exception 'PRECONDITION: apply 1464-talent-reset-free-level-costs.generated.sql first (hr_level_costs.reset_free_until)'; end if;
+    raise exception 'PRECONDITION: apply 1472-talent-reset-free-level-costs.generated.sql first (hr_level_costs.reset_free_until)'; end if;
   if to_regprocedure('public.hr_talent_reset(integer,bigint,uuid)') is null or to_regprocedure('public.hr_talent_reset_price(integer,integer)') is null
      or to_regclass('public.player_talent_resets') is null then
     raise exception 'PRECONDITION: the reset verb and its twin first (1063-level-costs.sql, 1064-roads-sample.sql)'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_talent_reset_quote(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('253aff7a13d4c0287843713322ab9d35', 'c5732b8fab2617d1e2ec238b344929ad') then
+  if v_md5 is null or v_md5 not in ('253aff7a13d4c0287843713322ab9d35', '4187c69bfe4bf7e6d29e93b9fe466250') then
     raise exception 'PIN: hr_talent_reset_quote is neither the image this file was written against nor its own (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
@@ -63,7 +63,7 @@ declare c public.hr_level_costs%rowtype; v_lv int; v_ever bigint; v_paid int; v_
 begin
   -- LEVEL-COSTS (1063-level-costs.sql): the next Talent reset as the server prices it (src/core/wage.js resetPrice). Free: a hero's
   -- first ever, then with Premium its first of the server day (not counted); else reset_hours x wage(L) x growth ^ (paid today).
-  -- TALENT-RESET-FREE (1465-talent-reset-free.sql; Tyler 2026-12-21, "Free until level 40"): under reset_free_until EVERY reset is free
+  -- TALENT-RESET-FREE (1473-talent-reset-free.sql; Tyler 2026-12-21, "Free until level 40"): under reset_free_until EVERY reset is free
   -- ('level'), any number of times. It is read FIRST, so it never uses up Premium's free one of the day and never meets the day's cap; the
   -- verb journals it talent_reset:free, so it never adds to the paid count either.
   if not exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot) then return null; end if;
@@ -112,8 +112,8 @@ end $mig$;
 -- (g) BACK UNDER 40 (a death took a Level): free 'level' again, and the day's paid count does not move.
 do $chk$
 declare
-  c_u constant uuid := '000000c1-0000-4000-a000-000014650001';
-  k   constant text := '000000c1-0000-4000-b000-00001465';
+  c_u constant uuid := '000000c1-0000-4000-a000-000014730001';
+  k   constant text := '000000c1-0000-4000-b000-00001473';
   v jsonb; q jsonb; v_p0 bigint; v_p1 bigint; v_w bigint;
 begin
   -- (a)
@@ -135,7 +135,7 @@ begin
   update public.hr_talent_rules set live = true where id;
   update public.hr_flags set enabled = false where key = 'beta_premium';
   insert into auth.users (id) values (c_u) on conflict (id) do nothing;
-  insert into public.hr_access_allowlist (user_id, note) values (c_u, '1465 §4 probe') on conflict (user_id) do nothing;
+  insert into public.hr_access_allowlist (user_id, note) values (c_u, '1473 §4 probe') on conflict (user_id) do nothing;
   perform set_config('request.jwt.claim.sub', c_u::text, true);
   v := public.hr_create_character(0);
   if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character(0) refused: %', v - 'envelope'; end if;

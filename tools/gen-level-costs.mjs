@@ -8,7 +8,7 @@
 // (hunt-sessions.js DEATH_HOURS, blessings.js BLESSING, talent-reset.js TALENT_RESET). This writes the server's one-row catalogue and
 // the SQL twins, with a self-check that pins each twin to the JS at the Levels below:
 //   hr_level_costs                       one row: death_hours_pm, bless_cut_pm, bless_hours_pm, bless_free_until, reset_hours_pm,
-//                                        reset_growth_num, reset_growth_den, reset_per_day, reset_free_until (1464: added if missing)
+//                                        reset_growth_num, reset_growth_den, reset_per_day, reset_free_until (1472: added if missing)
 //   hr_death_hours_xp(L, pm)             ceil(death_hours_pm x pm / 1e6 x the hours table's Level XP an hour at L): the hours price
 //                                        (action-rules.js levelHourXp: the Level's XP over hr_danger_hours_for), ROUNDED UP, so the
 //                                        engine's float floor never passes it
@@ -44,10 +44,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hours and the hour prices at those Levels) are this forward file */
 /* 1225-level-costs-four-from-ten (claude/project-thread-2wizpg, 2026-12-12, v0.3.10): 1211 is APPLIED (v0.3.9); same rows, its self-check on the
    1224 LEVEL_CURVE, so it runs after 1224. */
-/* 1464-talent-reset-free-level-costs (lane/talent-reset-free, 2026-12-21; Tyler: "Free until level 40"): 1225 is APPLIED (v0.3.10); the row
-   gains reset_free_until (TALENT_RESET.freeUntilLevel) and the reset's twin answers 0 under it. Before 1465-talent-reset-free.sql, whose
+/* 1472-talent-reset-free-level-costs (lane/talent-reset-free, 2026-12-21; Tyler: "Free until level 40"): 1225 is APPLIED (v0.3.10); the row
+   gains reset_free_until (TALENT_RESET.freeUntilLevel) and the reset's twin answers 0 under it. Before 1473-talent-reset-free.sql, whose
    quote reads the column. */
-export const OUT_NAME = '1464-talent-reset-free-level-costs.generated.sql';
+export const OUT_NAME = '1472-talent-reset-free-level-costs.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each twin is pinned at: the Blessing's free line either side (29, 30, 31), the reset's (39, 40), the death's crossover (62 on the
    old hours table, 64 since the formula overhaul: 63 and 70 hold its two sides), the Danger scale's measured Levels, the 20-400
@@ -137,7 +137,7 @@ export function buildSql(r) {
 --   hr_talent_reset_price   RESTATED, internal: a Talent reset's price at a Level, given the resets paid that day: 0 under
 --                           reset_free_until whatever that count is, else the wage price (null at the cap).
 -- READERS: hr_hunt_apply_member (the death bound), 1063-level-costs.sql (the Blessing's section, buy and take), hr_talent_reset_quote
--- (1063-level-costs.sql; 1465-talent-reset-free.sql reads reset_free_until).
+-- (1063-level-costs.sql; 1473-talent-reset-free.sql reads reset_free_until).
 -- ORDER: the sequence in its name; the quote that reads the new column comes after it. Idempotent: the table is made if missing, the
 -- column added if missing and the row rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit
 -- (CLAUDE.md §2).

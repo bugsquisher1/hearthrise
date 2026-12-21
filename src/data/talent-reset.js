@@ -17,7 +17,7 @@
 // Level has had its first. A reset moves points and never adds one; the gold is burned (a sink that grows with Level).
 //
 // THE RULE: src/core/wage.js resetPrice. The server's copy: hr_level_costs (tools/gen-level-costs.mjs), its twin hr_talent_reset_price,
-// the quote hr_talent_reset_quote (1465-talent-reset-free.sql: free under the Level first, labelled 'level') and the verb hr_talent_reset
+// the quote hr_talent_reset_quote (1473-talent-reset-free.sql: free under the Level first, labelled 'level') and the verb hr_talent_reset
 // (1063-level-costs.sql, opened by 1064-roads-sample.sql), which charges the quote under the hero's lock and refuses in a hunt.
 //
 // PURE ESM. Data only.

@@ -1672,7 +1672,7 @@ async function playtestRules(base) {
   /* AW-85 */
   const { talentsSectionOf } = await imp('src/session/talent-sections.js');
   const sec = (o) => ({ live: true, level: 20, nodes: {}, auto: null, ...o });
-  /* 'level': every reset under the free Level (1465-talent-reset-free.sql); a label the server never sends reads as none */
+  /* 'level': every reset under the free Level (1473-talent-reset-free.sql); a label the server never sends reads as none */
   const rq = [sec({ reset: { available: true, price: 1200, free: null } }), sec({ reset: { available: true, price: 0, free: 'first' } }), sec({ reset: { available: false, why: 'reset_limit', price: null } }),
     sec({ reset: { available: true, price: 0, free: 'level' } }), sec({ reset: { available: true, price: 0, free: 'gift' } })]
     .map((s) => JSON.stringify(talentsSectionOf(s).reset));

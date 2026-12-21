@@ -82,7 +82,17 @@ export function patchChart(root, sc, list, level, folded = new Set()) {
   /* ...or where the player dragged it, until the region or the pick changes */
   const key = region + '|' + sc.pick, held = sc.mapPan && sc.mapPan.key === key ? sc.mapPan : null;
   const place = (room, size, want) => (room >= size ? Math.floor((room - size) / 2) : Math.round(Math.min(0, Math.max(room - size, want))));
-  const dx = place(sw, cw, held ? held.x : sw / 2 - fx), dy = place(sh, ch, held ? held.y : sh / 2 - fy);
+  let dx = place(sw, cw, held ? held.x : sw / 2 - fx), dy = place(sh, ch, held ? held.y : sh / 2 - fy);
+  /* no ground is cut by the sheet's edge: a pin half in view moves wholly in or wholly out (the prototype's rule), the pick always in */
+  if (!held) {
+    const at = drawn.getBoundingClientRect(), spans = Array.from(host.querySelectorAll('.hmap-pin')).map((el) => {
+      const b = [el, ...el.children].map((c) => c.getBoundingClientRect());
+      return { on: el.classList.contains('is-picked'), x: [Math.min(...b.map((r) => r.left)) - at.left, Math.max(...b.map((r) => r.right)) - at.left],
+        y: [Math.min(...b.map((r) => r.top)) - at.top, Math.max(...b.map((r) => r.bottom)) - at.top] };
+    });
+    dx = clearEdges(dx, sw, cw, spans.map((p) => ({ on: p.on, s: p.x })));
+    dy = clearEdges(dy, sh, ch, spans.map((p) => ({ on: p.on, s: p.y })));
+  }
   style(drawn, 'transform', 'translate(' + dx + 'px,' + dy + 'px)');
   dragOnce(sheet, drawn, sc, key, () => [sw, sh, cw, ch]);
   prop(box, 'hidden', false);
@@ -108,4 +118,21 @@ function dragOnce(sheet, drawn, sc, key, sizes) {
   });
   const end = () => { st.from = null; sheet.classList.remove('is-dragging'); };
   sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+}
+
+/* The offset nearest `d` (whole px, inside the chart's edges) that leaves no span straddling the sheet's edge and keeps the picked span in
+   view; `d` itself when none does better. A few passes, since moving one pin in can push another onto the far edge. */
+function clearEdges(d, room, size, spans) {
+  if (room >= size || !spans.length) return d;
+  const ok = (v) => v <= 0 && v >= room - size, cut = (v) => spans.filter((p) => (p.s[0] + v < 0 && p.s[1] + v > 0) || (p.s[0] + v < room && p.s[1] + v > room));
+  const seen = (v) => spans.every((p) => !p.on || (p.s[0] + v >= 0 && p.s[1] + v <= room));
+  let best = d;
+  for (let pass = 0; pass < 4 && cut(best).length; pass++) {
+    const tries = [];
+    for (const p of cut(best)) tries.push(-p.s[0], room - p.s[1], -p.s[1], room - p.s[0]);
+    const fits = tries.map(Math.round).filter((v) => ok(v) && seen(v)).sort((a, b) => cut(a).length - cut(b).length || Math.abs(a - d) - Math.abs(b - d));
+    if (!fits.length) break;
+    best = fits[0];
+  }
+  return best;
 }

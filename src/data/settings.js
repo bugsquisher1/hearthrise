@@ -198,7 +198,7 @@ const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
 /* ── Controls: every window's key, then the shell's own (display only: hunts play themselves) ── */
 const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && w.key).map((w) => row({
   id: 'key.' + w.id, category: 'controls', label: 'Open ' + w.label,
-  help: 'Press this key to open or close the ' + w.label + ' window.',
+  help: 'Opens or closes ' + w.label + '.',
   type: 'hotkey', key: w.key,
 })).concat(HOTKEYS.map((k, i) => row(Object.assign({
   id: 'key.shell' + i, category: 'controls', label: k.does,

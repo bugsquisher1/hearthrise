@@ -214,7 +214,7 @@ export const TALENTS = {
   say_heal_needy: 'Cura maior em aliados com pouca vida. Cura menor nos demais.',
   say_cleanse: 'Também remove 1 efeito nocivo de cada aliado curado.',
   say_heal_slow: 'Cura aumentada. Recarga maior.',
-  say_sick_long: 'O aumento de dano sofrido pelos inimigos dura mais. Dano reduzido.',
+  say_sick_long: 'O aumento de dano sofrido pelos inimigos dura mais. Dano causado reduzido.',
   say_sick_one: 'Apenas um alvo. Dobra o dano extra sofrido pelo alvo.',
   say_drain: 'Parte do dano cura o aliado com menos vida.',
   say_sick_weak: 'Inimigos afetados também causam menos dano.',

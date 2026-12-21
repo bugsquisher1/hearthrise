@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Flatten one concept page (hud or work) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work <out dir>
+The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
+import sys, os, re, json, shutil
+page, out = sys.argv[1], sys.argv[2]
+here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.path.join(here, '../../..'))
+html = open(os.path.join(here, page, 'index.html')).read()
+kitjs = open(os.path.join(here, 'kit/hearth-kit.js')).read(); kitcss = open(os.path.join(here, 'kit/hearth-kit.css')).read()
+shutil.rmtree(out, ignore_errors=True); os.makedirs(out + '/kit')
+def put(rel, base=repo, pre='r/'):
+    src = os.path.join(base, rel)
+    if not os.path.exists(src): print('missing', rel); return
+    dst = os.path.join(out, pre + rel); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy(src, dst)
+for f in re.findall(r"assets/fonts/([\w.-]+)", kitcss): put('assets/fonts/' + f)
+put('window-frame/B4-01.png', here, 'a/'); put('title-plate/B4-01.png', here, 'a/'); put('assets/icons/gold.svg')
+for p in re.findall(r"'((?:hearthfire|pixel)/[\w/]+)'", kitjs + html): put('assets/icons-bundle/' + p + '.png')
+meta = {}
+for s in re.findall(r"sheet:'(\w+)'", html): meta['art/world/heroes/' + s] = 1
+for s in re.findall(r"sheet\('([\w/-]+)'\)", html): meta[s] = 1
+for s in meta: put(s + '.png'); meta[s] = json.load(open(os.path.join(repo, s + '.json')))
+for s in re.findall(r"load\(ROOT\+'([\w/.-]+)'\)", html): put(s)
+for a in re.findall(r"AB\('(\w+)'\)|\['(\w+)','[^']+',\d+,\d+,[01]\]", html): put('assets/icons-bundle/pixel/abilities/' + (a[0] or a[1]) + '.png')
+for a in re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','Requires", html):
+    for x in a:
+        if x: put('assets/icons-bundle/pixel/items/' + x + '.png')
+for a in re.findall(r"'((?:r-)?work-\w+|bg-hearth)'", html): put('docs/design/ui-overhaul/img/' + a + '.png')
+html = html.replace('../kit/', 'kit/').replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})")
+html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window.HK_META=' + json.dumps(meta, separators=(',', ':')) + '</script>\n<script src="kit/hearth-kit.js"></script>')
+open(out + '/index.html', 'w').write(html)
+open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
+open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
+n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')

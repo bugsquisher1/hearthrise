@@ -98,7 +98,7 @@ async function pure(base) {
     const { SETTINGS } = await imp('src/data/settings.js');
     const help = (id) => (SETTINGS.find((r) => r.id === id) || {}).help || '';
     is('QW-CASE', [help('float.xp.regular'), help('float.dealt.boss'), help('key.tally')],
-      ['Show Level XP gained over monsters during a hunt.', 'Show damage dealt over bosses during a hunt.', 'Opens or closes Tamsin\'s Tally.'], 'Settings\' help');
+      ['Show Level XP gained over monsters during a hunt.', 'Show damage dealt over bosses during a hunt.', 'Opens or closes Tamsin\'s Tally window.'], 'Settings\' help');
     if (SETTINGS.some((r) => /level xp|tamsin's|\bhud\b/.test(r.help || ''))) fails.push('QW-CASE a Settings line lowers a glossary word or a name');
   }
 

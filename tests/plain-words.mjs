@@ -108,7 +108,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en tally.board_loading": "pronoun-label",
   "en tally.ask_someone": "your-heading",
   "en account.data_title": "your-heading",
-  "en bag.putting_away": "pronoun-label",
   "en bar.tip_target_line": "question-heading",
   "en bar.runes_when": "question-heading",
   "en bar.setup_when": "question-heading",

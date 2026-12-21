@@ -246,7 +246,7 @@ export const SHOP = {
   dispatch_unsold: 'Nada foi vendido',
   dispatch_unsold_why: 'Nada foi vendido: {why}',
   store_left: 'Limite de produtos da cidade: restam {gold} hoje',
-  bless_why: 'Consumida ao morrer em uma caçada na postura Ousado.',
+  bless_why: 'Consumida ao morrer em uma caçada na postura Ousada.',
   cancel_note: 'Cancelar devolve os itens, mas não a taxa de anúncio.',
   cancel_ask: 'Cancelar este anúncio? Os itens voltam para: {where}. A taxa de anúncio não é devolvida.',
   cancel_ask_fee: 'Cancelar este anúncio? Os itens voltam para: {where}. A taxa de {fee} não é devolvida.',

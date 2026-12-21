@@ -81,7 +81,7 @@ export const SATCHEL = {
   or_more: 'ou mais',
   loot_got: 'Coletado {vcount}',
   loot_held: 'Na Bolsa {inBag}',
-  dispatch_loot_stores_and_sells_by_plan: 'Na cidade, “Despachar espólios” guarda e vende cada item conforme o plano de espólio',
+  dispatch_loot_stores_and_sells_by_plan: 'Na cidade, “Despachar Espólios” guarda ou vende cada item conforme o plano de espólio.',
   inventory: 'Inventário',
   advanced_view: 'Visão avançada',
   bag_spaces_used: 'Espaços usados na bolsa',

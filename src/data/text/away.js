@@ -222,9 +222,9 @@ export const AWAY_TEXT = Object.freeze({
   /* CARRY ON (Tyler RULED 27-1, 2026-11-20; src/shell/carry-on.js, 1024-carry-on.sql): the return card's one press for the whole account, and
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}
      "40 Cooked Swordfish, 20 Mana Potion", {gold} a gold figure. One hero a line, short sentences, no semicolons. */
-  carry_press: 'Carry on',
+  carry_press: 'Continue',
   /* fewer go than are free: {n} heroes of the {free} in town with no job */
-  carry_press_some: 'Carry on ({n} of {free})',
+  carry_press_some: 'Continue ({n} of {free} Heroes)',
   carry_head: 'Back to last hunt',
   /* {ground} with the Risk it would play in brackets, none off the scale or where another account's hunt picks it */
   carry_go: '{name}: {ground}',

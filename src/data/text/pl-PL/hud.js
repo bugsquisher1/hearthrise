@@ -38,7 +38,7 @@ export const HUD = {
   where_hunt: 'w torbie polowania',
   where_town: 'w torbie i Magazynie',
   food_title: 'Jedzenie {where}: {n}, głównie {item}.',
-  food_title_town: 'Jedzenie w torbie i w przydziale bohatera z Magazynu: {n}, głównie {item}.',
+  food_title_town: 'Jedzenie bohatera (torba i przydział z Magazynu): {n}, głównie {item}.',
   food_store_title: 'Brak jedzenia {where}. Pasek akcji kupuje {item:acc} po {price} za sztukę.',
   food_store_town_title: 'Brak jedzenia {where}. Pasek akcji kupuje {item:acc} po około {price} za sztukę, zależnie od Głębi.',
   food_none_title: 'Brak jedzenia {where}, a na Pasku akcji nie ma jedzenia ze sklepu.',

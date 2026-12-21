@@ -27,7 +27,7 @@ export const GLOSSARY = {
   word_defense: 'Obrona',
   tip_defense: 'Potwory częściej chybiają. Rozwija się dzięki ciosom przyjętym w pancerzu.',
   word_roads: 'Talenty',
-  tip_roads: 'Od Poziomu {level} każdy Poziom daje 1 punkt do wydania na mapie talentów, z 3 opcjami do wyboru.',
+  tip_roads: 'Od Poziomu {level} każdy Poziom daje 1 punkt talentu. Każdy wybór na mapie talentów ma 3 opcje.',
   word_vows: 'Przysięgi',
   tip_vows: 'Duża premia w określonych warunkach, za cenę niewielkiej stałej kary. Pierwsza Przysięga odblokowuje się na Poziomie {level}.',
   word_temper: 'Hart',
@@ -49,7 +49,7 @@ export const GLOSSARY = {
   word_slot_order: 'Kolejność miejsc',
   tip_slot_order: 'Bohater najpierw sprawdza miejsce 1, potem 2, i używa pierwszego, które jest gotowe. Ataki, zaklęcia i jedzenie wybiera osobno.',
   word_condition: 'Warunek',
-  tip_condition: 'Warunek użycia miejsca. Przy kilku warunkach wybierz, czy muszą być spełnione wszystkie, czy wystarczy jeden.',
+  tip_condition: 'Warunek użycia slotu. Przy kilku warunkach wybierz, czy muszą być spełnione wszystkie, czy wystarczy jeden.',
   word_runes: 'Runy',
   tip_runes: 'Niektóre zaklęcia zużywają runy, a zaznaczone idą pierwsze. Gdy się skończą, miejsce kupuje w sklepie z runami albo bohater opuszcza polowanie.',
 };

@@ -170,7 +170,7 @@ export const PREP_TEXT = Object.freeze({
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.
      `_free` while the next one costs nothing, `_cost` once it has a price, the bare row if the server hasn't said which. */
   blessings_none: 'Blessings: None (Shop › Services)',
-  blessings_none_cost: 'Blessings: None. Next: {price} (Shop › Services)',
+  blessings_none_cost: 'Blessings: None. Next Blessing: {price} (Shop › Services)',
   blessings_some: 'Blessings: {on} / {of} (−{pct}% XP loss on death)',
   blessings_some_cost: 'Blessings: {on} / {of} (−{pct}% XP loss on death). Next: {price}',
   blessings_all: 'Blessings: {of} / {of} (−{pct}% XP loss on death)',

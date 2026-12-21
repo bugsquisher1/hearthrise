@@ -11,7 +11,7 @@ export const THE_PATH = {
   'Level #: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.': 'Nível #: escolha um Risco para o Esgoto. Firme é o padrão. Só é possível morrer no Ousado.',
   'Party ready for The Sewer.': 'Grupo pronto para o Esgoto.',
   'When Stamina runs out, heroes switch to town work.': 'Quando o Vigor acaba, os heróis passam ao trabalho na cidade.',
-  'Offline hunting continues for about {hours} more hours, followed by town work.': 'Caça offline restante: cerca de {hours} h. Depois, trabalho na cidade.',
+  'Offline hunting continues for about {hours} more hours, followed by town work.': 'Caçada offline restante: cerca de {hours} h. Depois, trabalho na cidade.',
   'Level #: Wickstead unlocks.': 'Nível #: Wickstead desbloqueado.',
   'Level #: Graypelt Cloak. Dropped by gray wolves in the Thicket.': 'Nível #: Manto de Pele Cinza. Cai dos lobos cinzentos no Matagal.',
   'All heroes returned to town.': 'Todos os heróis voltaram à cidade.',

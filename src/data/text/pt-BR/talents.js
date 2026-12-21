@@ -265,10 +265,10 @@ export const TALENTS = {
   guide_skip: 'Pular',
   guide_again: 'Ajuda',
   guide_route_1: 'Habilidades da Arma. Cada habilidade tem 2 escolhas. Abra uma habilidade para vê-las.',
-  guide_route_2: 'Cada escolha oferece 3 opções, cada uma com o Nível de desbloqueio.',
-  guide_route_3: '“Salvar rota” guarda o plano. Cada Nível concede 1 ponto, gasto na próxima escolha, inclusive offline.',
+  guide_route_2: 'Cada escolha oferece 3 opções.',
+  guide_route_3: 'Cada Nível concede 1 ponto, gasto na próxima escolha da rota salva, inclusive offline.',
   guide_auto_1: 'Habilidades da Arma. As escolhas recomendadas vêm pré-selecionadas. Cada uma mostra o Nível de desbloqueio.',
   guide_auto_2: 'Cada Nível concede 1 ponto, gasto automaticamente, inclusive offline.',
-  guide_auto_3: '“Planejar rota” define as escolhas manualmente, a qualquer momento, inclusive durante uma caçada.',
+  guide_auto_3: 'Use “Planejar rota” para definir as escolhas manualmente a qualquer momento, inclusive durante uma caçada.',
   plan_own: 'Rota atual',
 };

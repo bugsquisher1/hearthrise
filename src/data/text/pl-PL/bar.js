@@ -12,7 +12,7 @@ export const BAR = {
   first_target: 'Pierwszy cel',
   first_target_on: 'Pierwszy cel {ground:w}',
   first_target_ground: 'Teren',
-  tip_first_line: 'Ten potwór jest atakowany jako pierwszy, przed resztą kolejności celów. Zapisane dla każdego łowiska.',
+  tip_first_line: 'Ten potwór jest atakowany przed pozostałymi celami. Ustawienie zapisywane osobno dla każdego łowiska.',
   tip_gold_line: 'Przy tej ilości złota sklep przestaje sprzedawać zapasy, a polowanie kończy się, gdy zapasy się skończą. Maksimum {gold} gp.',
   tip_stamina_line: 'Polowanie kończy się, gdy Wigor spadnie do tej wartości. W drużynie ustala ją lider.',
   first_target_unknown: 'Wciąż łączę…',

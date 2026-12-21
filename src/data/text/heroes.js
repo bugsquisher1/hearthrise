@@ -162,7 +162,7 @@ export const HEROES_TEXT = Object.freeze({
   /* WHAT THE RECRUITS ARE FOR (Tyler 2026-12-18, a fresh account on live: "the creation of your next 3 characters need to be HEAVILY
      explained"): under the press, the same whether they are ready or still to come (recruits-pane.js) */
   recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Sewer, is built for a party.',
-  recruits_roles: 'Recommended party: 1 Tank (Sword and Shield), 1 Healer (Staff), 2 DPS. Choose a weapon for each recruit.',
+  recruits_roles: 'Recommended party: 1 Tank (Sword and Shield), 1 Healer (Staff), 2 DPS.',
   /* any hero equips any weapon in town (how-to-play.js HOW_YOU_FIGHT_LEAD) */
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
   recruits_work: 'Between hunts, every hero can also work a trade in town, like mining, fishing, farming or cooking. Open Work to start one. Trade Levels are shared by all your heroes.',

@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-20",
+ "generated": "2026-12-21",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -2576,7 +2576,7 @@
   },
   "hr_tower_first_gold": {
    "class": "seeded",
-   "replay": 3,
+   "replay": 10,
    "note": "1375-tower-first-gold.sql: the gold a hero's first clear of Burning Tower landing 10, 20 and 30 pays, once for good; the twin of src/data/tower.js TOWER_FIRST_GOLD (tests/tower-chest.mjs TCH-FIRST). Empty, a first climb pays nothing and no error says so. Rebuilt from repo, never restored."
   },
   "hr_tower_floors": {

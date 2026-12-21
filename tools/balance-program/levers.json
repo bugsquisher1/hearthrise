@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
- "authored": "2be9007ca3147308",
+ "authored": "4081875d8dadf1ff",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 884,
-  "typed": 36688,
+  "typed": 36702,
   "files": 361,
   "lever": 329,
   "notLever": 555,
@@ -6752,13 +6752,13 @@
     },
     {
      "file": "src/data/tower.js",
-     "line": 190,
+     "line": 200,
      "text": "export const CATACOMB_RULES = Object.freeze({",
      "binding": "CATACOMB_RULES"
     },
     {
      "file": "src/data/tower.js",
-     "line": 93,
+     "line": 103,
      "text": "export const TOWER_MIXES = Object.freeze([",
      "binding": "TOWER_MIXES"
     }
@@ -6822,14 +6822,14 @@
    "sites": [
     {
      "file": "src/data/tower.js",
-     "line": 84,
+     "line": 87,
      "text": "export const TOWER_FIRST_GOLD = Object.freeze([",
      "binding": "TOWER_FIRST_GOLD"
     }
    ],
-   "definition": "the gold a hero's FIRST clear of landing 10, 20 and 30 pays the account, once for good (the server's twin is hr_tower_first_gold, 1375-tower-first-gold.sql): 8,500 gp a hero in all",
-   "range": "whole gp, rising by landing; a four to landing 20 earns 14,000 gp, under one Level 10 weapon (playtest loop 3, 2026-12-20)",
-   "touches": "a Level 10 party's first evening; nothing after Floor 30",
+   "definition": "the gold a hero's FIRST clear of each landing 10 to 100 pays the account, once for good (the server's twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql): landing F pays F / 40 hours of wage(F), 236,400 gp a hero in all",
+   "range": "whole gp, rising by landing (3,400 at 10 to 48,000 at 100); Floor 40 about one hour of a hero's wage (lane/tower-pays, 2026-12-21)",
+   "touches": "a party's climbs from Level 10 to about 75, a step of gold at each landing",
    "outcomes": [
     "netPerH",
     "storePerH"
@@ -11021,14 +11021,14 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 166,
-     "text": "warmthStepPm: 40,",
+     "line": 168,
+     "text": "warmthStepPm: 1750,",
      "binding": "CHEST_LUCK"
     },
     {
      "file": "src/data/chests.js",
-     "line": 167,
-     "text": "warmthCapPm: 3000,",
+     "line": 169,
+     "text": "warmthCapPm: 50000,",
      "binding": "CHEST_LUCK"
     }
    ],
@@ -11084,19 +11084,19 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 130,
+     "line": 132,
      "text": "export const CHEST_KEYS = Object.freeze([",
      "binding": "CHEST_KEYS"
     },
     {
      "file": "src/data/chests.js",
-     "line": 83,
+     "line": 85,
      "text": "export const KEY_FAMILIES = Object.freeze({",
      "binding": "KEY_FAMILIES"
     },
     {
      "file": "src/data/chests.js",
-     "line": 119,
+     "line": 121,
      "text": "export const KEY_ODDS = Object.freeze({ firstPm: 160, fallPm: 500 });",
      "binding": "KEY_ODDS"
     }
@@ -20680,7 +20680,7 @@
     "gold",
     "landing"
    ],
-   "typed": 5,
+   "typed": 19,
    "bindings": 1
   },
   "src/data/bosses.js#BOSS_KINDS": {

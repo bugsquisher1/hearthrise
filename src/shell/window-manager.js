@@ -6,6 +6,9 @@
 //            floated window (dragged by its head) leaves the dock. The dock never
 //            covers more than DOCK_MAX of the World: opening one that would cross
 //            it closes the oldest docked window. At most MAX_OPEN open in all.
+//   one      ONE WINDOW AT A TIME (Tyler 2026-12-20): opening a window closes the others but its newest `beside` partner;
+//            Chat (startsOpen) and the modals are never closed by it. The way back (back) returns to the window it replaced.
+//            The player's switch (o.stack, Settings Keep several windows open) turns it off: the dock rules below then hold.
 //   slots    a docked window keeps its SLOT (its offset from the right edge) for
 //            as long as it is open: focusing, opening or closing another window
 //            never moves or resizes it (Tyler 10-18: an X press that re-sorted the
@@ -189,6 +192,7 @@ function pressesControl(ev) {
  * @param {(el:Element) => boolean} [o.byHand]  did a pointer press, not a key, leave the focus on this control?
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
+ * @param {() => boolean} [o.stack]  true: windows stay open side by side (MAX_OPEN, the dock); false (default): one at a time, a `beside` pair at most
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
  */
 export function createWindowManager(o) {
@@ -213,6 +217,7 @@ export function createWindowManager(o) {
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const byHand = o.byHand || (() => false);
+  const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
   const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
@@ -332,6 +337,15 @@ export function createWindowManager(o) {
     if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);
     drop(id, true);
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
+    /* ONE WINDOW AT A TIME (Tyler 2026-12-20: "opening windows is cluttering, allow only certain windows open at once (ones you may need
+       to look at both at the same time)"): a window opened by the player takes the place of what is open, keeping only its newest
+       partner from the coexistence table (`beside`: the bag and Storage, the Shop or Character). Chat (startsOpen, part of the
+       screen) and the modals stay; a window opened from inside another keeps its way back (back), so nothing is lost. */
+    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {
+      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);
+      const partner = others.filter((x) => besides(id, x)).pop();
+      for (const x of others) if (x !== partner) close(x);
+    }
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
     /* ...nor one sliding out (QA pass 13: B, Escape, C, Escape, H in a breath closed Chat, the oldest) */

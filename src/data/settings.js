@@ -54,7 +54,7 @@ import { SOUND_ON } from './sounds.js';
 import { SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
 import { LANGUAGES, LANGUAGE_PICK } from './lang.js';
-import { SHOW_EVERY_WINDOW } from './the-path.js';
+import { SHOW_EVERY_WINDOW, STACK_WINDOWS } from './the-path.js';
 
 export const SETTING_TYPES = Object.freeze(['toggle', 'choice', 'slider', 'hotkey', 'action', 'note']);
 export const SETTING_SCOPES = Object.freeze(['residue', 'server']);
@@ -148,6 +148,15 @@ const LOOK_ROWS = [row({
   type: 'toggle',
   default: SHOW_EVERY_WINDOW.defaultOn,
   bind: Object.freeze({ store: 'switch', field: SHOW_EVERY_WINDOW.field, sw: SHOW_EVERY_WINDOW }),
+}), row({
+  /* SEVERAL WINDOWS (Tyler 2026-12-20, src/data/the-path.js): the player's switch, kept for every hero; off, one window at a time */
+  id: 'ui.stackWindows',
+  category: 'interface',
+  label: STACK_WINDOWS.label,
+  help: 'Opening a window leaves the others open. Off, a new window takes the place of the last one.',
+  type: 'toggle',
+  default: STACK_WINDOWS.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: STACK_WINDOWS.field, sw: STACK_WINDOWS }),
 })];
 
 /* ── Effects (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"; src/data/fx-alpha.js): one slider per

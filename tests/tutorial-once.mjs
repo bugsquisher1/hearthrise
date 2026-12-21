@@ -46,7 +46,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The verbs a Next press opens on (TO-5). A new card whose title is not an action gets its words in src/data/hunt-tutorial.js NEXT_ACTION;
    a new verb is added here, never a past tense or a state ("found", "done", "low", "ready") */
 const NEXT_VERBS = new Set(['Add', 'Burn', 'Try', 'Take', 'Enter', 'Load', 'Collect', 'Spend', 'Buy', 'Get', 'Cook', 'Brew', 'Hunt', 'Equip', 'Deposit', 'Feed', 'Plant',
-  'Pick', 'Eat', 'Move', 'Kill', 'Cash', 'Bless', 'Sell', 'Finish', 'Keep', 'Harvest', 'Drink', 'Build', 'Make', 'Continue', 'Choose', 'Set', 'Return', 'Recruit', 'Save']);
+  'Pick', 'Eat', 'Move', 'Kill', 'Cash', 'Bless', 'Sell', 'Finish', 'Keep', 'Harvest', 'Drink', 'Build', 'Make', 'Continue', 'Choose', 'Set', 'Return', 'Recruit', 'Save', 'Craft']);
 
 export async function rules(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
@@ -237,8 +237,8 @@ export async function rules(base) {
     if (lesson(31) || lesson(900)) fails.push('TO-15 with every lesson read one still stands');
     read.clear();
     const hp = cards.cellar_hp, mana = cards.cellar_mana, rule = cards.cellar_rule;
-    if (!hp || hp.text !== 'Your hero eats Cooked Shrimp from slot 3 when HP drops under 60%. Food is how a hero heals in a hunt.' || hp.barSlot !== 2) fails.push('TO-15 Food heals you reads ' + JSON.stringify(hp && [hp.text, hp.barSlot]));
-    if (!mana || mana.text !== 'Power Strike spends 6 mana each use. Your hero drinks Thin Turnip Juice from slot 4 when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
+    if (!hp || hp.text !== 'Cooked Shrimp in slot 3 is eaten when HP drops under 60%. Food is the main source of healing in a hunt.' || hp.barSlot !== 2) fails.push('TO-15 Food heals you reads ' + JSON.stringify(hp && [hp.text, hp.barSlot]));
+    if (!mana || mana.text !== 'Power Strike spends 6 mana each use. Thin Turnip Juice in slot 4 is used when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
     if (!rule || !/^Press slot 3 to see its rule/.test(rule.text) || !/HP under 60%/.test(rule.textIn || '') || rule.barSlot !== 2) fails.push('TO-15 Every slot has a rule reads ' + JSON.stringify(rule && [rule.text, rule.textIn]));
     /* NOTHING TO PRESS: on screen its time, the shell reads a lesson for the player (coach-lessons.js); off screen the time starts again */
     {
@@ -318,7 +318,7 @@ export async function rules(base) {
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
     /* the bar card names Mend and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
     const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
-    if (!add || add.id !== 'add_skill' || !/Press the empty slot 2 and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
     const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'mend', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
     if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Mend on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
     /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): Mend is offered
@@ -362,7 +362,7 @@ export async function rules(base) {
     for (const sec of [0, 10, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
       /* the moments: the Target pressed at 31 s, the Distance at 61 s, the first fall back at 241 s */
       const c = lessonAt(sec, { ...(sec >= 31 ? { targetMode: 'nearest' } : {}), ...(sec >= 61 ? { distance: 2 } : {}), ...(sec >= 241 ? { falls: 1 } : {}) });
-      if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'You hit up close, Cade holds the monsters, Tess heals and Wyn shoots from the back.') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
+      if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'Party Roles: Melee Damage (this hero), Tank (Cade), Healer (Tess) and Ranged Damage (Wyn).') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
         if (c.id === 'sewer_target' && !/^Target sets which monster/.test(c.text)) fails.push('TO-10 Follow the tank reads ' + JSON.stringify(c.text));
         if (c.id === 'sewer_bars' && (!/^Press Tess's tab/.test(c.text) || !c.hooks.includes('.char-tab[data-slot="2"]'))) fails.push('TO-10 Every hero has a bar reads ' + JSON.stringify(c) + ', want the healer\'s tab rung'); }
     }

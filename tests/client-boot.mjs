@@ -97,7 +97,8 @@
 //        that slot with the typed name, the picked colours and the set plays it. A RELOAD REOPENS
 //        THE TAB'S HEROES (designer 10-30 #8: a hero picked once is never re-picked):
 //        the shown hero is shown again and the other plays beside it, nothing pressed;
-//        a fresh tab lists both heroes by name; once the server no longer holds the
+//        a fresh tab reopens the heroes the device played last (critic 12-21 P2-11), a device
+//        with no record lists both heroes by name; once the server no longer holds the
 //        shown hero a reload falls back to the characters screen. EVERY HERO IN THE
 //        STRIP (Andy 2026-11-09: "refreshed ... only showed 3 chars"): a reload of a
 //        tab that had only Tester open lists Fennick beside it as not open (Level from
@@ -1583,14 +1584,23 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           if (!opened) fails.push('B-9 one press on Fennick, not open, did not play Fennick beside Tester: ' + JSON.stringify(await page.evaluate(() => ({
             shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot, tabs: Array.from(document.querySelectorAll('.char-tab, .char-unopened')).map((t) => t.className + ':' + t.getAttribute('data-slot')) }))));
         }
-        /* A fresh tab (its own tab store) starts at the characters screen, both heroes by name. */
+        /* A FRESH TAB (its own tab store) REOPENS WHAT THIS DEVICE PLAYED LAST (critic 2026-12-21 P2-11: four heroes, every load stopped on four
+           Play presses): Tester and Fennick, Fennick shown, with no list and no press. A device with no record lists both heroes by name. */
         const tab = await ctx.newPage();
         await stubServer(tab, o);
         await tab.goto(base + '/play.html', { waitUntil: 'load' });
-        await wait(tab, () => document.querySelectorAll('[data-app="play"]').length === 2);
-        const after = await tab.evaluate(() => Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.replace(/\s+/g, ' ').trim()));
-        if (after.length !== 2 || !/^Tester/.test(after[0]) || !/^Fennick/.test(after[1])) fails.push('B-9 a fresh tab lists the heroes as ' + JSON.stringify(after));
+        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
+        if (!reopened || await tab.$('.char-list')) fails.push('B-9 a fresh tab did not reopen the device\'s last heroes on Fennick: ' + JSON.stringify(await tab.evaluate(() => ({ shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
+          tabs: Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent), list: Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.trim()) }))));
         await tab.close();
+        await page.evaluate(() => window.HearthriseStorage.remove('hr-open'));
+        const tab2 = await ctx.newPage();
+        await stubServer(tab2, o);
+        await tab2.goto(base + '/play.html', { waitUntil: 'load' });
+        await wait(tab2, () => document.querySelectorAll('[data-app="play"]').length === 2);
+        const after = await tab2.evaluate(() => Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.replace(/\s+/g, ' ').trim()));
+        if (after.length !== 2 || !/^Tester/.test(after[0]) || !/^Fennick/.test(after[1])) fails.push('B-9 a fresh tab on a device with no record lists the heroes as ' + JSON.stringify(after));
+        await tab2.close();
         /* The server no longer holds Fennick: the reload falls back to the characters screen. */
         delete o.heroes[1];
         await page.reload({ waitUntil: 'load' });

@@ -21,7 +21,7 @@
 // reopens the heroes this tab had open, showing the one it showed (AccountSession.lastOpen, the tab
 // store; designer 10-30 #8: a hero picked once is never picked again by hand), as far as the server
 // still loads them: a shown hero it no longer holds does not load, and the characters screen is drawn
-// instead. A fresh tab, a sign-in and a sign-out start at the characters screen.
+// instead. A fresh tab reopens the heroes this device played last (critic 2026-12-21 P2-11); a sign-in and a sign-out start at the list.
 //
 // THE CLOSED GAME: the server refuses a non-allowlisted account (403
 // hr_closed); the first such answer replaces everything with the closed notice
@@ -311,7 +311,7 @@ function startApp(win) {
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
-    account = new G.AccountSession({ auth, server, tab: HS.session, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
+    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
@@ -341,7 +341,7 @@ function startApp(win) {
 
   /* `was`: what this tab had open before a reload ({ slots, viewed }): once the roster is read, those heroes reopen and
      the shown one is shown, with no list drawn; if the shown one does not load (the server no longer holds it), the list.
-     `returning`: a held session with no tab record (a new tab, R-24 ruled 2026-11-29): an account with exactly ONE hero plays it,
+     `returning`: a held session with no tab or device record (R-24 ruled 2026-11-29): an account with exactly ONE hero plays it,
      no press; several heroes, a hero still to be named, none, or one the server will not load, the list. */
   async function showCharacters(note, was, returning = false) {
     clear();

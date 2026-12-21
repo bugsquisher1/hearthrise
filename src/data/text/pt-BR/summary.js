@@ -114,7 +114,7 @@ export const SUMMARY = {
   crew_one: '{name}: {words}',
   equipping: 'Equipando…',
   equipped: { one: '1 peça equipada', other: '{count} peças equipadas' },
-  rare_by: '{standing} · {name}',
+  rare_by: '{standing}, encontrado por {name}',
   end_spat: 'Caiu em combate, nenhum XP perdido',
   no_find: 'Nenhum achado para {name}',
   mate_loot: '{name}: {items}',

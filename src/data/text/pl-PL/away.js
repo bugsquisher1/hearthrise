@@ -109,7 +109,7 @@ export const AWAY = {
   card_still_stamina: 'Wciąż poluje, zostało {time} wigoru',
   card_ended_when: 'Koniec: {time} temu.',
   card_stamina: 'Wigor teraz: {time}',
-  card_summary: 'Podsumowanie polowania',
+  card_summary: 'Raport z Polowania',
   card_ok: 'OK',
   card_flame: 'Wielkie Palenisko spaliło Szczątki ({n}) i dało +{pct}% Szczęścia.',
   card_flame_burned: 'Wielkie Palenisko spaliło Szczątki ({n}).',

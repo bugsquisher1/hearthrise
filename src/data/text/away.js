@@ -146,7 +146,7 @@ export const AWAY_TEXT = Object.freeze({
   card_ended_when: 'It ended {time} ago.',
   /* the stamina the hero has now ({time}), the server's: "now", since it sits beside an end that ran it out */
   card_stamina: 'Stamina now: {time}',
-  card_summary: 'Hunt summary',
+  card_summary: 'Hunt Report',
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the
      Rare chance it rolled at, the server's own (flame-sections.js flameHuntOf). One of the three, by what the server says happened. */

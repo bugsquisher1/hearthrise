@@ -153,7 +153,7 @@ export const SUMMARY_TEXT = Object.freeze({
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
   /* A RARE FOUND (QA pass 18 P2-5: a Trait piece sat as one icon in the bag and nothing told it): its row under Top loot, the standing
      ("Rare") over its name and Traits, what each Trait does under it; a mate's find in the same party hunt names who found it. */
-  rare_by: '{standing} · {name}',
+  rare_by: '{standing}, found by {name}',
 
   /* WHY THE HUNT ENDED (src/hunt-view/summary-model.js END_WORDS, one per END_ORDER name): labels on the end card. */
   end_died: 'Died',

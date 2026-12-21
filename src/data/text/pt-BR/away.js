@@ -109,7 +109,7 @@ export const AWAY = {
   card_still_stamina: 'Ainda caçando, {time} de Vigor restante',
   card_ended_when: 'Terminou há {time}.',
   card_stamina: 'Vigor agora: {time}',
-  card_summary: 'Resumo da caçada',
+  card_summary: 'Relatório da Caçada',
   card_ok: 'OK',
   card_flame: 'A Grande Fogueira queimou {n} Restos e deu +{pct}% de Sorte.',
   card_flame_burned: 'A Grande Fogueira queimou {n} Restos.',

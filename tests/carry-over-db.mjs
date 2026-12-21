@@ -553,7 +553,7 @@ const QUOTE = 'public.hr_carry_quote_of(uuid,integer,uuid)';
 const MUTANTS = [
   { name: 'a grown piece keeps its friend\'s seat', fn: 'public.hr_piece_seats_drop()', find: 'piece_id = new.id', repl: 'piece_id = new.id and false', want: /^CO-9 a grown piece/, test: grows },
   { name: 'the fee is never compared', fn: OVER, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^CO-3 want quote_changed/, test: refusals },
-  { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 then', repl: 'if false then', want: /^CO-3 want bad_quote/, test: refusals },
+  { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 or jsonb_typeof', repl: 'if false or jsonb_typeof', want: /^CO-3 want bad_quote/, test: refusals },
   { name: 'a carry part is a plain base', fn: TARGET, find: '\n     or exists (select 1 from public.hr_carry_parts c where c.item_id = p_base) then', repl: ' then', want: /^CO-6/, test: partBase },
   { name: 'a lower tier is let through', fn: TARGET, find: '< r.tier_min then', repl: '< -99 then', want: /^CO-[23] .*lower_tier/, test: refusals },
   { name: 'a worn piece is carried', fn: PIECE, find: 'if p_piece.worn_slot is not null then', repl: 'if false then', want: /^CO-3 want piece_worn/, test: refusals },

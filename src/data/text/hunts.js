@@ -237,7 +237,7 @@ export const HUNTS_TEXT = Object.freeze({
   est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
   est_each: ' per hero',
   /* the recommendation with both its numbers, over the list */
-  advice: 'Recommended: {ground} ({xp} XP/h, {gold} gp/h{each})',
+  advice: 'Recommended: {ground} (Est. {xp} XP/h, {gold} gp/h{each})',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

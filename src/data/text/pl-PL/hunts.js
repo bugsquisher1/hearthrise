@@ -145,7 +145,7 @@ export const HUNTS = {
   est_hour: 'Około {xp} XP Poziomu i {gold} gp na godzinę{each}, przed odliczeniem kosztu zapasów.',
   est_steady: 'Na Zwykłym około {xp} XP Poziomu i {gold} gp na godzinę{each}, przed odliczeniem kosztu zapasów.',
   est_each: ' na bohatera',
-  advice: 'Polecane: {ground} ({xp} XP/h, {gold} gp/h{each})',
+  advice: 'Polecane: {ground} (ok. {xp} XP/h, {gold} gp/h{each})',
   bringing: 'Sprowadzanie: {name}…',
   joined: '{name} dołącza do drużyny',
   telling: 'Powiadamianie drużyny…',

@@ -702,24 +702,24 @@ async function checks(overrides, shots, opts) {
           'millrace_sewer::Levels 5–19:above:Above Level:::Heroes: 1–4',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
           'wickstead::Levels 10–18:above:Above Level:::Heroes: 1–4',
-          'mosslight_glade::Levels 16–31:far:Far Above Level:::Heroes: 1–4',
-          'bellstone_cut::Levels 24–35:far:Far Above Level:::Heroes: 1–4',
-          'coppercap_warrens::Levels 32–50:far:Far Above Level:::Heroes: 1–4',
+          'mosslight_glade::Levels 16–31:far:Above Level:::Heroes: 1–4',
+          'bellstone_cut::Levels 24–35:far:Above Level:::Heroes: 1–4',
+          'coppercap_warrens::Levels 32–50:far:Above Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'hasks_ford::Levels 40–52:far:Far Above Level:::Heroes: 1–4',
-          'the_icehouse::Levels 45–54:far:Far Above Level:::Heroes: 1–4',
-          'the_slake::Levels 50–65:far:Far Above Level:::Heroes: 1–4',
-          'muster_barrows::Levels 55–75:far:Far Above Level:::Heroes: 1–4',
-          'pyre_field::Levels 70–90:far:Far Above Level:::Heroes: 1–4',
-          'krells_hold::Levels 85–110:far:Far Above Level:::Heroes: 1–4',
-          'ash_gardens::Levels 90–99:far:Far Above Level:::Heroes: 1–4',
-          'the_tanyards::Levels 95–104:far:Far Above Level:::Heroes: 1–4',
-          'lime_kilns::Levels 104–112:far:Far Above Level:::Heroes: 1–4',
-          'sallow_moss::Levels 118–127:far:Far Above Level:::Heroes: 1–4',
-          'charwood::Levels 136–150:far:Far Above Level:::Heroes: 1–4',
-          'cobalt_delvings::Levels 136–150:far:Far Above Level:::Heroes: 1–4',
-          'gallowgate::Levels 157–168:far:Far Above Level:::Heroes: 1–4'];
+          'hasks_ford::Levels 40–52:far:Above Level:::Heroes: 1–4',
+          'the_icehouse::Levels 45–54:far:Above Level:::Heroes: 1–4',
+          'the_slake::Levels 50–65:far:Above Level:::Heroes: 1–4',
+          'muster_barrows::Levels 55–75:far:Above Level:::Heroes: 1–4',
+          'pyre_field::Levels 70–90:far:Above Level:::Heroes: 1–4',
+          'krells_hold::Levels 85–110:far:Above Level:::Heroes: 1–4',
+          'ash_gardens::Levels 90–99:far:Above Level:::Heroes: 1–4',
+          'the_tanyards::Levels 95–104:far:Above Level:::Heroes: 1–4',
+          'lime_kilns::Levels 104–112:far:Above Level:::Heroes: 1–4',
+          'sallow_moss::Levels 118–127:far:Above Level:::Heroes: 1–4',
+          'charwood::Levels 136–150:far:Above Level:::Heroes: 1–4',
+          'cobalt_delvings::Levels 136–150:far:Above Level:::Heroes: 1–4',
+          'gallowgate::Levels 157–168:far:Above Level:::Heroes: 1–4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */

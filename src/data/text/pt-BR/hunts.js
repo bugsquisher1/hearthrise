@@ -158,7 +158,7 @@ export const HUNTS = {
   party_others: 'Para levar seus outros heróis, abra Heróis.',
   est_hour: 'Cerca de {xp} XP de Nível e {gold} gp por hora{each}, antes dos suprimentos.',
   est_steady: 'Em Firme, cerca de {xp} XP de Nível e {gold} gp por hora{each}, antes dos suprimentos.',
-  advice: 'Recomendado: {ground} ({xp} XP/h, {gold} gp/h{each})',
+  advice: 'Recomendado: {ground} (Aprox. {xp} XP/h, {gold} gp/h{each})',
   far_more: { one: 'Mais {count} área a partir do Nível {level}', other: 'Mais {count} áreas a partir do Nível {level}' },
   far_hide: { one: 'Esconder {count} área a partir do Nível {level}', other: 'Esconder {count} áreas a partir do Nível {level}' },
   past_more: { one: '{count} Área Superada', other: '{count} Áreas Superadas' },

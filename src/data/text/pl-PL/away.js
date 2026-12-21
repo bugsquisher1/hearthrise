@@ -121,7 +121,7 @@ export const AWAY = {
   card_gold_yard_both: '{looted} w monetach, {paid} na zapasy, {yard} na placu',
   card_gold_yard: '{looted} w monetach, {yard} na placu',
   after_waited: 'Czekanie w mieście: {time}.',
-  next_gather: 'Żeby bohater nie czekał bezczynnie, otwórz Polowania i wybierz opcję w polu Warunki zakończenia.',
+  next_gather: 'Żeby bohater nie czekał bezczynnie, otwórz Polowania i wybierz opcję w sekcji Warunki zakończenia.',
   next_died: 'Otwórz Polowania i ustaw Ryzyko na Zwykłe.',
   next_party: 'Otwórz Drużynę i znajdź pole „Koniec wigoru lub zapasów”. Wybierz tam „Reszta poluje dalej”.',
   next_longer: 'Możesz ustawić dłuższe polowanie, na ile starczy wigoru.',

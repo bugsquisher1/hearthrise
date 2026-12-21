@@ -15,11 +15,11 @@ export const PREP_TEXT = Object.freeze({
 
   /* THE SETUPS COLUMN. */
   setups: 'Setups',
-  setups_what: 'A setup saves your gear, action bar and fighting style.',
-  setups_none: 'You haven\'t saved a setup yet.',
-  in_use: 'In use',
+  setups_what: 'Gear, Action Bar and Fighting Style',
+  setups_none: 'No Saved Setups',
+  in_use: 'In Use',
   /* the setup in use after a mid-hunt swap: its bar is on, another setup's gear is still worn */
-  in_use_bar: 'In use (bar only)',
+  in_use_bar: 'In Use (Bar Only)',
   gear_count: { one: '{count} piece of gear', other: '{count} pieces of gear' },
   /* a setup whose Trait piece was sold (1074-setup-pieces.sql `gone`): Use refuses it until the setup is saved again */
   piece_sold: 'Piece sold',
@@ -31,7 +31,7 @@ export const PREP_TEXT = Object.freeze({
   save: 'Save',
   use_equipped_hint: 'Copy worn gear into {name}',
   /* Use equipped, off with no saved setup picked */
-  use_equipped_none: 'Pick a saved setup first',
+  use_equipped_none: 'Select a Saved Setup',
   use_equipped_ask: 'Replace {name} with worn gear?',
   count_line: '{n} of {max} setups',
   /* While hunting (Tyler 2026-11-17, "Bar only, keep gear"): Use swaps the bar; New and Use equipped take the worn gear, in town. */
@@ -47,10 +47,10 @@ export const PREP_TEXT = Object.freeze({
   needs_weapon: 'This setup needs another weapon. You can only equip it in town.',
 
   /* FIGHTS AS: read only, the worn weapon decides it. A dim role says how to get it. */
-  fights_as: 'Fights as',
-  fights_weapon: 'You fight with your {weapon}.',
-  fights_weapon_shield: 'You fight with your {weapon} and {shield}.',
-  fights_none: 'You hold no weapon.',
+  fights_as: 'Combat Role',
+  fights_weapon: 'Weapon: {weapon}',
+  fights_weapon_shield: 'Weapon: {weapon} and {shield}',
+  fights_none: 'Weapon: None',
   fights_tank: 'Requires a sword and a shield',
   fights_melee_dps: 'Requires a sword, hatchets, a hammer or a club (no shield)',
   fights_ranger: 'Requires a bow or a crossbow',
@@ -59,18 +59,18 @@ export const PREP_TEXT = Object.freeze({
 
   /* STANCE, TARGET, DISTANCE AND GOLD: the setup's own fight options. */
   /* the fight setting's one word, never "stance" (Steam EA fit bar B5: Risk is the other choice, Careful / Steady / Bold) */
-  stance: 'Fighting style',
-  stance_balanced: 'You deal and take normal damage.',
-  stance_more: 'You deal {dealt}% more damage and take {taken}% more.',
-  stance_less: 'You deal {dealt}% less damage and take {taken}% less.',
+  stance: 'Fighting Style',
+  stance_balanced: 'Damage Dealt and Taken: Normal',
+  stance_more: 'Damage Dealt +{dealt}% · Damage Taken +{taken}%',
+  stance_less: 'Damage Dealt −{dealt}% · Damage Taken −{taken}%',
   target: 'Target',
-  target_line: 'Pick which monster you attack first.',
+  target_line: 'Attack Priority',
   distance: 'Distance',
   chase: 'Chase',
   closer: 'Closer',
   farther: 'Farther',
-  chase_on: 'You run up to your target.',
-  chase_off: { one: 'You stay {count} tile away.', other: 'You stay {count} tiles away.' },
+  chase_on: 'Moves to Target',
+  chase_off: { one: 'Holds at {count} Tile', other: 'Holds at {count} Tiles' },
   /* THE GOLD RESERVE (core/action-rules.js floorOf): a store buy never takes the purse below it; one that would sells this hunt's
      loot, cheapest first, just enough to pay, and only when that is not enough does the hunt end gold_out. */
   gold: 'Gold to keep',
@@ -86,16 +86,16 @@ export const PREP_TEXT = Object.freeze({
   stamina_line: 'Hunts end with this much stamina left, so you can play when you come back. In a party, the leader decides.',
 
   /* THE ACTION BAR GRID. */
-  bar: 'Action bar',
-  bar_hint: 'Slot 1 is used first. Drag an action to move it, and press + to fill an empty slot.',
+  bar: 'Action Bar',
+  bar_hint: 'Drag to reorder slots by priority.',
   slot_empty: 'Slot {n}: empty',
   slot_filled: 'Slot {n}: {name}',
   slot_off: 'Off',
   slot_always: 'Fires when ready',
-  sorted: 'Sorted. Spells come first, then food and drink, then ammo.',
-  cleared: 'Cleared. Your weapon\'s spells stay on the bar.',
+  sorted: 'Sorted: Spells, Food and Drink, Ammo',
+  cleared: 'Action Bar cleared. Weapon spells kept.',
   /* a label, not a sentence (Tyler 2026-11-14: everything outside lore is a genre-standard label) */
-  basic_loaded: 'This is the basic setup. Save to keep it.',
+  basic_loaded: 'Basic Setup Loaded (Unsaved)',
   /* THE BASIC SETUP PRESS names what it loads under its name: the weapon type the server says the setup fights as (its ability
      discipline, src/data/basic-setups.js), bare hands on the club's list (builder.js basicPress). Tyler 2026-11-17: he did not find it. */
   basic_for: 'Basic setup: {weapon}',
@@ -110,13 +110,13 @@ export const PREP_TEXT = Object.freeze({
   basic_none: 'Weapon type unknown',
 
   /* THE FOOTER. */
-  save_and_use: 'Save and use',
+  save_and_use: 'Save and Use',
   unsaved: 'Unsaved changes',
-  changed: 'Your bar changed after you opened this. Press Load again before you save.',
-  load_again: 'Load again',
+  changed: 'The Action Bar changed after this window opened. Reload before saving.',
+  load_again: 'Reload',
   reading_setup: 'Loading setup…',
-  ready_head: 'Ready to hunt?',
-  ready_label: 'Show every hero\'s checklist',
+  ready_head: 'Readiness',
+  ready_label: 'Party Readiness',
 
   /* THE ANSWERS. */
   saving: 'Saving…',
@@ -216,4 +216,9 @@ export const PREP_TEXT = Object.freeze({
   gold_spend_last: 'Gold: {gold} gp. That lasts about {hours} h, at the {spend} gp an hour your last hunt cost.',
   ready_word: 'ready',
   roles: 'Other ways to fight',
+  /* the new interface's tabs (?ui=iron, src/shell/windows/hunt-prep.js) */
+  tab_bar: 'Action Bar',
+  tab_tactics: 'Tactics',
+  tab_setups: 'Setups',
+  tab_setup: 'Setup',
 });

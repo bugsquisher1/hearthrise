@@ -202,7 +202,7 @@ async function checks(overrides, shots, opts = {}) {
           /* (the plan's press shows on a ground the hero did not hunt last) */
           await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
           await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
-          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayStarts when you press Carry on | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayQueued for Next Hunt | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
           if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');

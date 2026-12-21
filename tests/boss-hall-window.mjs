@@ -263,7 +263,7 @@ async function checks(overrides) {
     {
       const P = await import(new URL('../src/shell/windows/boss-hall-pane.js', import.meta.url).href);
       const got = P.tipLines({ bars: ['Party: a tank, a healer, a hammer and a mage'] }, { seats: [{ role: 'tank' }, { role: 'healer' }, { role: 'ranger' }, { role: 'mage' }] });
-      if (got.join('|') !== 'Recommended: a tank, a healer, a hammer and a mage|Your party: Melee (shield), Healer, Ranger, Mage') fails.push('BH-1 the hall reads the party as ' + JSON.stringify(got));
+      if (got.join('|') !== 'Recommended: a tank, a healer, a hammer and a mage|Party: Melee (shield), Healer, Ranger, Mage') fails.push('BH-1 the hall reads the party as ' + JSON.stringify(got));
     }
     /* the hall's door says it in the one weak-food rule's words, naming the slot (the full-game audit's A25: "Change that slot" named none) */
     if (pn.peer.food !== 'Salted Shrimp in Mender\'s slot 1 is too weak here. Use Salted Lobster.') fails.push('BH-1 a party hero\'s weak food reads ' + JSON.stringify(pn.peer));

@@ -1675,14 +1675,14 @@ async function pureRules(M, base) {
     one.members = one.members.slice(0, 1);
     const pOne = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? one : undefined) });
     const stepOne = M.PRO.nextStep(pOne, { anyHunting: false, isLeader: true, members: pOne.seats, leaderSeat: 0 });
-    if (stepOne !== 'You invited Corin, Dalla and Edrin. Waiting for an answer.') return 'a party of one with invites out reads ' + JSON.stringify(stepOne);
+    if (stepOne !== 'Invited: Corin, Dalla and Edrin · Awaiting Reply') return 'a party of one with invites out reads ' + JSON.stringify(stepOne);
     const two = Object.assign(andyParty({ hunting: false }), { invited: ['Edrin'] });
     const pTwo = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? two : undefined) });
     const stepTwo = M.PRO.nextStep(pTwo, { anyHunting: false, isLeader: true, members: pTwo.seats, leaderSeat: 0 });
-    if (stepTwo !== 'Pick a hunt, then press Enter with party. Still waiting on Edrin.') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
+    if (stepTwo !== 'Invited: Edrin · Hunt: Not Selected') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
     const none = M.PRO.nextStep(M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? Object.assign(andyParty({ hunting: false }), { invited: [] }) : undefined) }),
       { anyHunting: false, isLeader: true, members: [{ seat: 0 }], leaderSeat: 0 });
-    if (none !== 'You\'re a party of one. Invite a player or pick a hunt.') return 'a party of one with no invite out reads ' + JSON.stringify(none);
+    if (none !== 'Heroes: 1 · Hunt: Not Selected') return 'a party of one with no invite out reads ' + JSON.stringify(none);
     /* the came-home words */
     const left = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: 'Mira' }, 'Tyler');
     const fell = M.AL.cameHomeLine({ endReason: 'party_member_died', endBy: 'Mira' }, 'Tyler');
@@ -3090,7 +3090,7 @@ async function pageRules(overrides, shots) {
           }, P);
           const names = v.seats.map((x) => x.name + (x.lead ? '*' : '') + ':' + x.where).join('|');
           if (v.tab !== 'party' || names !== 'Tyler*:In town|Mira (you):In town' || !v.seats.every((x) => x.shown) || !v.leave || v.memberPicks
-            || v.next !== 'Waiting for Tyler to pick a hunt.') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
+            || v.next !== 'Hunt Selection: Awaiting Tyler') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
           /* PR-CLASS on the page: the fixture's shield and bow, on the party's Sewer row (2 heroes of 2 classes). */
           {
             const said = 'A party hunts deeper in The Sewer, so each of you gets more XP and gold.';

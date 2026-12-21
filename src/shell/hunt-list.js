@@ -372,6 +372,8 @@ export function adviceTag(r, rec, step) {
 
 /** THIS hero's best hour on a ground (the higher Level XP of the server's two `hunt_bests` rows), or null. Pure. */
 const bestOf = (g) => [g.solo, g.party].filter(Boolean).sort((a, b) => b.xpH - a.xpH)[0] || null;
+/** This hero's best Level XP an hour on one ground's hunt_bests row, or null. Pure. */
+export const bestXpH = (g) => { const b = g ? bestOf(g) : null; return b && Number.isFinite(b.xpH) ? Math.round(b.xpH) : null; };
 
 /**
  * THIS hero's personal best on a ground, in words, from the server's `hunt_bests` section (hunt-sections.js huntBestsOf), for the picked

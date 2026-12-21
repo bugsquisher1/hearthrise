@@ -100,7 +100,7 @@ export function sheetHtmlIron() {
     + '</div>'
     + '<div class="ics-col ics-stats">'
     + '<h3 class="hw-cs-head is-on">' + t('sheet.combat') + '</h3><dl class="hw-cs-list hw-cs-combat">' + list(COMBAT, 'combat', COMBAT_TIPS) + list(COMBAT_MORE, 'combat', COMBAT_TIPS) + '</dl>'
-    + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="m-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>' + esc(t('controls.retry')) + '</button></p>'
+    + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="hh-tool is-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>' + esc(t('controls.retry')) + '</button></p>'
     + '</div><div class="ics-col ics-stats">'
     + '<h3 class="hw-cs-head is-on">' + t('sheet.vitals') + '</h3><dl class="hw-cs-list">' + list(VITALS, 'vital', VITAL_TIPS) + list(VITALS_MORE, 'vital', VITAL_TIPS) + '</dl>'
     + '<h3 class="hw-cs-head hw-cs-xhead">' + t('sheet.experience_bonuses') + '</h3><dl class="hw-cs-list hw-cs-xp">' + list(XP_SOURCES, 'xp')

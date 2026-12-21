@@ -232,7 +232,7 @@
   grid-template-areas: "guide guide guide" "points ways ways" "next next next" "when when when" "skills skills gives" "acts acts more";
   gap: 0 calc(10 * var(--m-ap)); align-items: start; }
 :root[data-ui="iron"] .rdi-build .hw-tl-guide { grid-area: guide; position: static; }
-:root[data-ui="iron"] .rdi-build .hw-tl-points { grid-area: points; align-self: center; margin: 0; font: 700 var(--mt-headline) / 1.2 var(--m-sans); color: var(--m-bone-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-points { grid-area: points; align-self: center; margin: 0; font: 700 var(--t-h2)/1.2 var(--f-ui); color: var(--m-bone-0); }
 :root[data-ui="iron"] .rdi-build .hw-tl-points.is-left { color: var(--m-gold); }
 /* the method: two iron presses, the chosen one seated in bronze; what each does is read only while choosing */
 :root[data-ui="iron"] .rdi-build .hw-tl-ways { grid-area: ways; justify-self: end; display: flex; gap: calc(3 * var(--m-ap)); }
@@ -240,11 +240,11 @@
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; border-radius: 0; }
 :root[data-ui="iron"] .rdi-build .hw-tl-way:hover:not([disabled]) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
 :root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); background: none; box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way b { font: 700 var(--mt-action) / 1.1 var(--m-lab); color: var(--m-bone-1); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way b { font: 700 var(--t-lead)/1.1 var(--f-ui); color: var(--m-bone-1); }
 :root[data-ui="iron"] .rdi-build .hw-tl-way[aria-pressed="true"] b { color: var(--m-bronze-3); }
-:root[data-ui="iron"] .rdi-build .hw-tl-way small { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
-:root[data-ui="iron"] .rdi-build .hw-tl-next { grid-area: next; margin: calc(4 * var(--m-ap)) 0 calc(3 * var(--m-ap)); font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-1); }
-:root[data-ui="iron"] .rdi-build .hw-tl-when { grid-area: when; margin: 0 0 calc(3 * var(--m-ap)); font: 700 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-torch-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-way small { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdi-build .hw-tl-next { grid-area: next; margin: calc(4 * var(--m-ap)) 0 calc(3 * var(--m-ap)); font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); }
+:root[data-ui="iron"] .rdi-build .hw-tl-when { grid-area: when; margin: 0 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--m-torch-0); }
 /* the skills: a column of rows in a list well; the open one's choices fill the middle */
 :root[data-ui="iron"] .rdi-build .hw-tl-skills { grid-area: skills; display: grid; grid-template-columns: calc(150 * var(--m-ap)) minmax(0, 1fr); grid-auto-rows: min-content; gap: 0 calc(10 * var(--m-ap)); align-items: start; }
 :root[data-ui="iron"] .rdi-build .hw-tl-skill { display: contents; }
@@ -253,42 +253,36 @@
 :root[data-ui="iron"] .rdi-build .hw-tl-head::after { display: none; }
 :root[data-ui="iron"] .rdi-build .hw-tl-head:hover { background: var(--m-hover); }
 :root[data-ui="iron"] .rdi-build .hw-tl-skill.is-open .hw-tl-head { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2), inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-0); }
-:root[data-ui="iron"] .rdi-build .hw-tl-head .hw-line-name b { font: 700 var(--mt-row) / 1.25 var(--m-sans); color: var(--m-bone-1); }
-:root[data-ui="iron"] .rdi-build .hw-tl-head .hw-line-name small { font: 500 var(--mt-meta) / 1.25 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdi-build .hw-tl-head .hw-line-name b { font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--m-bone-1); }
+:root[data-ui="iron"] .rdi-build .hw-tl-head .hw-line-name small { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .rdi-build .hw-tl-skill.is-made .hw-tl-head .hw-line-name small { color: var(--m-bronze-3); }
 :root[data-ui="iron"] .rdi-build .hw-tl-skill.is-open .hw-tl-body { grid-column: 2; grid-row: 1 / span 40; display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(8 * var(--m-ap)); padding: 0; }
-:root[data-ui="iron"] .rdi-build .hw-tl-body h4 { margin: 0 0 calc(2 * var(--m-ap)); font: 700 var(--mt-section) / 1.2 var(--m-sc); letter-spacing: .03em; color: var(--m-bronze-3); }
+:root[data-ui="iron"] .rdi-build .hw-tl-body h4 { margin: 0 0 calc(2 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .03em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-ledger { margin: 0; padding: calc(1 * var(--m-ap)) calc(2 * var(--m-ap)); border: calc(6 * var(--m-ap)) solid transparent;
   border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line { padding: calc(3 * var(--m-ap)); border: 0; }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line + .hw-line { box-shadow: inset 0 var(--m-ap) 0 var(--m-void), inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1); }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line.is-current { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
-:root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line-name b { font: 700 var(--mt-row) / 1.25 var(--m-sans); color: var(--m-bone-1); }
+:root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line-name b { font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--m-bone-1); }
 :root[data-ui="iron"] .rdi-build .hw-tl-body .hw-line.is-current .hw-line-name b { color: var(--m-bronze-3); }
-:root[data-ui="iron"] .rdi-build .hw-tl-body .hw-tl-says { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-bone-0); }
-:root[data-ui="iron"] .rdi-build .hw-tl-flag { font: 700 var(--mt-meta) / 1.2 var(--m-sans); color: var(--m-bronze-3); }
-/* every press here is an iron button; Save Route, the decision, is the one brass press */
-:root[data-ui="iron"] .rdi-build .hh-tool { min-height: 0; padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)) calc(3 * var(--m-ap)); font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; border-radius: 0; box-shadow: none; }
-:root[data-ui="iron"] .rdi-build .hh-tool:hover:not([disabled]) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
-:root[data-ui="iron"] .rdi-build .hh-tool.is-primary { border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-void); }
-:root[data-ui="iron"] .rdi-build .hh-tool.is-link { border: 0; border-image: none; padding: 0; color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
-:root[data-ui="iron"] .rdi-build .hh-tool[disabled] { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); }
+:root[data-ui="iron"] .rdi-build .hw-tl-body .hw-tl-says { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-flag { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-bronze-3); }
+/* every press here is an iron button from the one button system (shell.css, IRON · foundation); Save Route is the one brass press */
 :root[data-ui="iron"] .rdi-build .hw-tl-acts { grid-area: acts; }
 :root[data-ui="iron"] .rdi-build .hw-cs-talents.is-acts .hw-tl-acts { position: sticky; bottom: 0; margin: calc(4 * var(--m-ap)) 0 0; padding: calc(3 * var(--m-ap)) 0; background: var(--m-body); border-top: 0; box-shadow: inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-0); }
-:root[data-ui="iron"] .rdi-build .hw-tl-acts .hh-intent-msg { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-bone-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-acts .hh-intent-msg { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
 /* Talent Effects: the running sum, a column of label and value rows */
 :root[data-ui="iron"] .rdi-build .hw-tl-gives { grid-area: gives; margin: 0; }
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary { display: flex; align-items: center; gap: 8px; min-height: 0; margin: 0 0 calc(2 * var(--m-ap)); list-style: none; cursor: default; pointer-events: none;
-  font: 700 var(--mt-section) / 1.2 var(--m-sc); letter-spacing: .03em; color: var(--m-bronze-3); }
+  font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .03em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary::-webkit-details-marker { display: none; }
 :root[data-ui="iron"] .rdi-build .hw-tl-gives summary::after { content: ''; flex: 1; height: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/rule.png') 0 0 / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
 :root[data-ui="iron"] .rdi-build .hw-tl-total { margin: 0; padding: 0; }
 :root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; border: 0; }
 :root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name { display: contents; }
-:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name b { font: 500 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-0); }
-:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name small { font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-1); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .rdi-build .hw-tl-total-note { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name b { font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .rdi-build .hw-tl-total .hw-line-name small { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .rdi-build .hw-tl-total-note { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .rdi-build .hw-tl-more { grid-area: more; justify-content: flex-end; margin-top: calc(4 * var(--m-ap)); }
 /* the Build's own way to the map is the window's The Roads tab */
 :root[data-ui="iron"] .rdi-build .hw-tl-map { display: none; }
@@ -297,15 +291,8 @@
 /* THE ROADS AS A CHART (prototype R-roads): the map is inked on parchment set into an iron mat, so the talent map reads as a drawn
    thing of the world, not a dark dashboard. Ink for what can be bought, brass for what is held or on the route; no glow, no gradient. */
 :root[data-ui="iron"] .rdw.is-iron .rdw-band { margin: 0 0 calc(3 * var(--m-ap)); gap: calc(6 * var(--m-ap)); }
-:root[data-ui="iron"] .rdw.is-iron .rdw-stat { font: 500 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-stone-4); }
-:root[data-ui="iron"] .rdw.is-iron .rdw-stat b { font: 700 var(--mt-num-big) / 1 var(--m-sans); color: var(--m-gold); }
-:root[data-ui="iron"] .rdw.is-iron :is(.rdw-band, .rdw-card, .rdw-tools) .hh-tool { min-height: 0; padding: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)) calc(3 * var(--m-ap)); font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; border-radius: 0; box-shadow: none; }
-:root[data-ui="iron"] .rdw.is-iron :is(.rdw-band, .rdw-card) .hh-tool:hover:not([disabled]) { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
-:root[data-ui="iron"] .rdw.is-iron :is(.rdw-band, .rdw-card) .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bronze-3); }
-:root[data-ui="iron"] .rdw.is-iron :is(.rdw-band, .rdw-card) .hh-tool.is-primary { border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-void); }
-:root[data-ui="iron"] .rdw.is-iron :is(.rdw-band, .rdw-card) .hh-tool[disabled] { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); }
-:root[data-ui="iron"] .rdw.is-iron :is(.rdw-band, .rdw-card) .hh-tool.is-link { border: 0; border-image: none; padding: 0; text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
+:root[data-ui="iron"] .rdw.is-iron .rdw-stat { font: 500 var(--t-body)/1.2 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdw.is-iron .rdw-stat b { font: 700 var(--t-h2)/1 var(--f-ui); color: var(--m-gold); }
 :root[data-ui="iron"] .rdw.is-iron .rdw-main { grid-template-columns: minmax(0, 1fr) calc(160 * var(--m-ap)); column-gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .rdw.is-iron .rdw-mapbox { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 / calc(4 * var(--m-ap)) stretch;
   background: url('../../assets/ui/iron/parchment-tile.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat; background-clip: padding-box; box-shadow: none; }
@@ -337,19 +324,19 @@
 :root[data-ui="iron"] .rdw.is-iron .rdm-spoke { stroke: var(--m-ink-2); }
 :root[data-ui="iron"] .rdw.is-iron .rdm-opt { fill: var(--m-bone-0); stroke: var(--m-ink-2); }
 :root[data-ui="iron"] .rdw.is-iron .rdm-opt.is-owned { fill: var(--m-bronze-2); stroke: var(--m-bronze-0); }
-:root[data-ui="iron"] .rdw.is-iron .rdl { font-family: var(--m-sans); font-size: var(--mt-meta); fill: var(--m-ink-2); stroke: var(--m-bone-1); stroke-width: 4px; }
+:root[data-ui="iron"] .rdw.is-iron .rdl { font-family: var(--f-ui); font-size: var(--t-small); fill: var(--m-ink-2); stroke: var(--m-bone-1); stroke-width: 4px; }
 :root[data-ui="iron"] .rdw.is-iron .rdl-move { fill: var(--m-ink); font-weight: 700; }
 :root[data-ui="iron"] .rdw.is-iron :is(.rdl-move.is-owned, .rdl-vow.is-owned, .rdl-pick) { fill: var(--m-bronze-0); }
-:root[data-ui="iron"] .rdw.is-iron .rdl-place { font-family: var(--m-head); fill: var(--m-bronze-0); }
-:root[data-ui="iron"] .rdw.is-iron .rdl-country { font-family: var(--m-head); fill: var(--m-bronze-1); }
+:root[data-ui="iron"] .rdw.is-iron .rdl-place { font-family: var(--f-display); fill: var(--m-bronze-0); }
+:root[data-ui="iron"] .rdw.is-iron .rdl-country { font-family: var(--f-display); fill: var(--m-bronze-1); }
 :root[data-ui="iron"] .rdw.is-iron .rdl-count { fill: var(--m-ink-2); }
 :root[data-ui="iron"] .rdw.is-iron .rdw-tools { background: var(--m-body); box-shadow: calc(2 * var(--m-ap)) calc(2 * var(--m-ap)) 0 var(--m-iron-0); }
 /* the card beside the chart: charcoal, label and value rows, heads in brass small caps */
-:root[data-ui="iron"] .rdw.is-iron .rdw-card { color: var(--m-bone-0); font: 500 var(--mt-row) / 1.35 var(--m-sans); }
-:root[data-ui="iron"] .rdw.is-iron .rdw-card :is(.hs-sub, .rdw-kind) { font: 700 var(--mt-section) / 1.2 var(--m-sc); letter-spacing: .03em; color: var(--m-bronze-3); }
-:root[data-ui="iron"] .rdw.is-iron .rdw-card .rdw-name { font: 700 var(--mt-title) / 1.15 var(--m-head); color: var(--m-bone-1); }
-:root[data-ui="iron"] .rdw.is-iron .rdw-card .rdw-row { font: 500 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-0); }
+:root[data-ui="iron"] .rdw.is-iron .rdw-card { color: var(--m-bone-0); font: 500 var(--t-body)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .rdw.is-iron .rdw-card :is(.hs-sub, .rdw-kind) { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .03em; color: var(--m-bronze-3); }
+:root[data-ui="iron"] .rdw.is-iron .rdw-card .rdw-name { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--m-bone-1); }
+:root[data-ui="iron"] .rdw.is-iron .rdw-card .rdw-row { font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-0); }
 :root[data-ui="iron"] .rdw.is-iron .rdw-card .rdw-row b { color: var(--m-bone-1); }
-:root[data-ui="iron"] .rdw.is-iron .rdw-card :is(.rdw-tip, .rdw-guide, .rdw-opt-says, .rdw-none-tip) { font: 500 var(--mt-meta) / 1.35 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .rdw.is-iron .rdw-card :is(.rdw-tip, .rdw-guide, .rdw-opt-says, .rdw-none-tip) { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .rdw.is-iron .rdw-opt.is-current { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
 :root[data-ui="iron"] .rdw.is-iron .rdi-tabs ~ .rdw-band .rdw-tiers { margin-left: auto; }

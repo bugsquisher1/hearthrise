@@ -39,11 +39,15 @@ import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft } from
 import { holdAsks } from '../armed-ask.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { runIntent } from '../intent-words.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { setupsOf } from '../hunt-go.js';
 
 /* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
 const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
 
 const SCRATCH = new WeakMap();
+/* the new interface's tabs (?ui=iron): the bar first, then how the hero fights, then the saved loadouts */
+const IRON_TABS = Object.freeze([['bar', 'prep.tab_bar'], ['tactics', 'prep.tab_tactics'], ['setups', 'prep.tab_setups']]);
 /* The window's state for one character: `pending` and `msg` (intent-words.js runIntent), `naming` the setup whose name
    field is open, `arming` the setup whose Delete asked, `adding` the New row open, `readyOpen` the checklist shown, and
    the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. */
@@ -56,7 +60,13 @@ export const scratchOf = (cs) => {
 /** The skeleton (built once per opening). A fresh opening throws any old draft away: it starts from the server's row. */
 export function renderHuntPrep(ctx) {
   if (ctx && ctx.character) dropDraft(scratchOf(ctx.character));
-  return '<div class="hw-prep hpb">'
+  /* THE NEW INTERFACE (?ui=iron): three tabs over the one builder, opening on the Action Bar of the setup in use, the rules that fire
+     in a fight (independent review B6: Hunt Prep starts from the active rule). Every control is today's; the tabs only choose what shows. */
+  const iron = !!ctx && uiIron(ctx.doc);
+  if (iron && ctx.character) scratchOf(ctx.character).ironTab = 'bar';
+  return '<div class="hw-prep hpb"' + (iron ? ' data-iron-tab="bar"' : '') + '>'
+    + (iron ? '<nav class="hpi-tabs" role="tablist">' + IRON_TABS.map(([id, key]) => '<button type="button" role="tab" class="hpi-tab" data-hs-act="prep-tab" data-tab="' + id + '" aria-selected="' + (id === 'bar') + '">' + t(key) + '</button>').join('')
+      + '<span class="hpi-setup"><small>' + t('prep.tab_setup') + '</small> <b></b></span></nav>' : '')
     + '<div class="hpb-left">' + setupsHtml(basicPressHtml()) + '</div>'
     + '<div class="hpb-right">'
     + '<section class="hpb-carry" hidden><h3 class="hw-ledger-head hw-carry-head">' + t('prep.carry_head') + '</h3>'
@@ -88,6 +98,15 @@ renderHuntPrep.patch = function patchHuntPrep(body, ctx) {
   patchCarry(root, ctx, cs, sc, hunting);
   patchBuilder(root, ctx, sc, hunting, repaint);
   /* THE FOOTER'S READINESS: this hero's line (green when ready, red when short); a press shows every open hero's checklist. */
+  /* the new interface's tab (?ui=iron): the window shows the one the player picked */
+  if (root.hasAttribute('data-iron-tab')) {
+    const tab = sc.ironTab || 'bar';
+    attr(root, 'data-iron-tab', tab);
+    for (const b of root.querySelectorAll('.hpi-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === tab));
+    /* the setup the tabs edit, named beside them (its list is the Setups tab) */
+    const on = (setupsOf(cs) || []).find((x) => x.preset === sc.picked);
+    text(root.querySelector('.hpi-setup b'), on ? on.name : '');
+  }
   const peers = ctx.peers();
   const mine = readinessOf(cs);
   const line = root.querySelector('.hpb-ready');
@@ -163,6 +182,7 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
     if (!sc.pending && barConsume(id)) runIntent(sc, repaint, () => assignToBar(cs, id), t('prep.putting_on_bar'), null, cs);
     return true;
   }
+  if (action === 'prep-tab' && ev.type === 'click') { sc.ironTab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action === 'ready' && ev.type === 'click') { sc.readyOpen = !sc.readyOpen; repaint(); return true; }
   if (action === 'close' && ev.type === 'click') { dropDraft(sc); ctx.wm.close('hunt-prep'); return true; }
   const done = actSetups(ctx, body, sc, repaint, action, ev, el);

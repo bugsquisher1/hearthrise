@@ -17,13 +17,13 @@ export const PARTY_TEXT = Object.freeze({
   /* a lone first hero's seats to come (party-panel.js recruitRows): dim until the server's Level, then lit */
   recruit_at: { one: '{count} recruit joins at Level {n}', other: '{count} recruits join at Level {n}' },
   recruit_ready: { one: '{count} recruit is ready in town', other: '{count} recruits are ready in town' },
-  lead_words: '{name} leads. The leader walks in front and picks the hunt.',
+  lead_words: 'Party Leader: {name}',
   kick_ask: 'Remove {name} from the party?',
   /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */
   leave_ask: 'Leave the party?',
   kicked: '{name} was removed from the party',
   lead_pin: 'Lead',
-  lead_unpin: 'Let the front lead',
+  lead_unpin: 'Reset Leader',
   lead_pinned: 'The party has a new leader',
   /* the leader handed the lead to another seat, a friend's included (1207-party-lead-give.sql) */
   lead_given: 'Lead handed over',
@@ -93,8 +93,8 @@ export const PARTY_TEXT = Object.freeze({
   seat_end_rest: '{member}: {why}. The rest hunt on.',
   seat_end_alone: '{member}: {why}. {name} hunts on alone.',
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */
-  invited_wait: 'You invited {names}. Waiting for an answer.',
-  invited_more: 'Pick a hunt, then press Enter with party. Still waiting on {names}.',
+  invited_wait: 'Invited: {names} · Awaiting Reply',
+  invited_more: 'Invited: {names} · Hunt: Not Selected',
   /* the Targeted tag's tooltip (targeting.js: no threat meter; shooters.js: a shooter aims at the farthest hero) */
   targeted_why: 'A monster is attacking this hero. It stays on them until they fall, someone hits it, or the tank uses Challenge. Shooters aim at the hero standing farthest away.',
   you_tag: '(you)',

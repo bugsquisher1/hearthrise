@@ -31,7 +31,7 @@ export const SHELL_WINDOWS = {
   'Inspect': 'Inspecionar',
   'Settings': 'Ajustes',
   'Share plan': 'Compartilhar plano',
-  'Monster facts': 'Ficha do monstro',
+  'Bestiary': 'Bestiário',
   'Report player': 'Denunciar jogador',
   'Your account': 'Sua conta',
 };

@@ -1416,7 +1416,7 @@ const cases = {
     /* PLAN L08: the rune card, a day-one town card, waits for the stamina end too */
     if ((say(R(juiced)) || {}).id === 'own_runes') return 'the rune card spoke before the stamina ran out';
     const runes = say(R({ ...juiced, endReason: 'stamina' }));
-    if (!runes || runes.id !== 'own_runes' || runes.text !== 'Open Work, go to Jobs and start Mine Rune Essence to make runes.') return 'the rune card reads ' + JSON.stringify(runes && runes.text);
+    if (!runes || runes.id !== 'own_runes' || runes.text !== 'Open Work and start Mine Rune Essence to make runes.') return 'the rune card reads ' + JSON.stringify(runes && runes.text);
     if (say(R({ ...juiced, carried: { ...juiced.carried, chalked_fire_rune: 45 } }))) return 'with own runes the coach still asks: ' + say(R({ ...juiced, carried: { ...juiced.carried, chalked_fire_rune: 45 } })).id;
     /* THE FIRST HOUR (lane/b-first-hour, designer 2026-10-28). The day-one goals open at Level 7, the Thicket's first half hour. */
     /* ...once the stamina has run out (plan L08) */

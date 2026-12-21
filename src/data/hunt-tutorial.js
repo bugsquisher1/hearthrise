@@ -660,7 +660,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Gather logs and ore for the first house.',
     'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),
   step('own_runes', 'Rune Making',
-    'Open Work, go to Jobs and start Mine Rune Essence to make runes.',
+    'Open Work and start Mine Rune Essence to make runes.',
     'crafting', { kind: 'rune_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'rune_unowned' }] }),
   /* NO CARD FOR A DROP (the designer, 09-crafting 4.18 calls 3 and 4, re-ruling 4.13's "point at the drop" for a card): a card rings a control the player
      presses now, and a Rare has none. The Path's Level 8 line and the Thicket's drop list name the Graypelt Cloak (a Gray Wolf's

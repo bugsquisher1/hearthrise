@@ -36,7 +36,7 @@ export const COACH = {
   back_to_party: 'Otwórz Polowania, wybierz łowisko {ground} i kliknij Wejdź. Drużyna wciąż tam poluje.',
   back_down_in: 'Kliknij łowisko {ground}, potem Wejdź.',
   keep_hunting: 'To polowanie kończy się na Poziomie {end}. Następne łowisko: {next}.',
-  brook: 'To polowanie kończy się na Poziomie {level}. Potem zrekrutuj drużynę albo ruszaj solo.',
+  brook: 'Poluj tu do Poziomu {level}, potem zrekrutuj drużynę.',
   tamsins_task: 'Otwórz Zlecenia Tamsin (Q) i kliknij Weź przy zleceniu: {label}, {count}.',
   tamsins_task_in: 'Wybierz pancerz ({weight}), potem kliknij Weź przy zleceniu: {label}.',
   tamsins_task_in_any: 'Wybierz rodzaj pancerza, potem kliknij Weź przy zleceniu: {label}.',

@@ -197,13 +197,13 @@ export const HUNTS_TEXT = Object.freeze({
      each part as short as the old "Can't die" (a phone's foot holds the three Risks, Set as Next Hunt and Enter on one row: phone-touch PH-52, PH-25) */
   stance_line_careful: 'No Death · Shallow',
   stance_line_steady: 'No Death · Deeper',
-  stance_line_bold: 'Lethal · Deepest',
+  stance_line_bold: 'Death Risk · Deepest',
   /* under the ground's entry: the same without the pay (company-pane.js) */
   stance_under_careful: 'No Death · Retreats',
   stance_under_steady: 'No Death · Safe Depth',
-  stance_under_bold: 'Lethal · Deepest',
+  stance_under_bold: 'Death Risk · Deepest',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Lethal · Top Depth',
+  stance_top_bold: 'Death Risk · Deepest',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',

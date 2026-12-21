@@ -98,7 +98,7 @@ export const COACH_TEXT = Object.freeze({
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
   keep_hunting: 'Hunt here until Level {end}. Next Hunting Ground: {next}.',
-  brook: 'Hunt here until Level {level}, then recruit a party or continue alone.',
+  brook: 'Hunt here until Level {level}, then recruit your party.',
   /* Tamsin's wolves */
   tamsins_task: 'Open Tamsin\'s Tally (Q) and press Take on {count} {label}.',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */

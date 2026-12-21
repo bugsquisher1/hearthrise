@@ -184,7 +184,7 @@ export const COACH = {
   offer_later: 'Defina em Serviços os blocos a comprar por dia',
   offer_works_price: 'Próxima obra: {price}',
   rats_count: 'A Tamsin paga por {count} {label} na volta à cidade.',
-  brook: 'Esta caçada termina no Nível {level}. Depois recrute um grupo ou siga sozinho.',
+  brook: 'Cace aqui até o Nível {level}, depois recrute seu grupo.',
   more_heroes: { one: 'Abra Heróis e recrute 1 herói para o grupo.', other: 'Abra Heróis e recrute {count} heróis para o grupo.' },
   tamsin_stay: 'Continue caçando. Esta caçada termina no Nível {end}, e a Tamsin paga na cidade.',
   lesson_next: 'Próxima',

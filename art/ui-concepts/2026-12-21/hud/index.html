@@ -133,6 +133,8 @@ body.fix{overflow:auto}
 #feed .cl .s{color:#cbc3b2;overflow:hidden;text-overflow:ellipsis}#feed .cl .v{color:#f1e7cc}#feed .cl.in .v{color:#e58f7c}#feed .cl.heal .v{color:#9cc27a}#feed .cl.foe .s{color:#d9a79b}
 #feed .ch{display:block;height:auto;white-space:normal;line-height:1.3;padding:2px 6px}
 #feed .ch b{font-weight:700}#feed .ch .p{color:#8fbbe6}#feed .ch .c{color:#9cc27a}#feed .ch .w{color:#c4bcab}
+#feed .gl .lbl{color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 5px #000}
+#feed .gl{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}
 #feed .swell{margin-top:4px;height:30px}#feed .swell input{width:100%!important}
 
 /* ── navigation dock, right edge ── */
@@ -162,7 +164,7 @@ body.fix{overflow:auto}
 
 /* 1366 x 768: tighter spacing, the feed stands above the action bar */
 .nar #feed .ln{grid-template-columns:20px 1fr 28px 58px;column-gap:5px}
-.nar #feed{width:236px;bottom:calc(var(--crestH,144px) + 20px)}
+.nar #feed{width:236px;bottom:calc(var(--crestH,144px) + 14px)}
 .nar .plq{width:222px}
 .nar .sups{gap:2px}.nar .wing .slots,.nar .wing .tk{gap:2px}
 </style></head>
@@ -221,12 +223,12 @@ const ITEMS={tail:['hearthfire/items/rat_tail','Rat Tail',6],bones:['hearthfire/
  tusk:['pixel/items/camp_boar_tusk','Camp Boar Tusk',86],knot:['pixel/items/pitch_knot','Pitch Knot',54],bristle:['pixel/items/boar_bristle','Boar Bristle',38],hatchets:['pixel/items/firstfell_hatchets','Firstfell Hatchets',18500,'rare','Rare Paired Axes']};
 const SCN={
  early:{name:'Meadowbrook Thicket',g:'early',cam:[780,530],lv:6,stance:'Steady',el:38,xph:110800,xpg:70170,slain:214,sup:172,supLeft:180,lowLeft:12,first:'Maela, Turnip Juice',bag:{tail:62,bones:88,fang:52},seed:[['tail',3],['bones',2],['fang',1]],
-  drops:[['tail',.6,1,2],['bones',.5,1,1],['fang',.25,1,1]],rare:'boar',hk:1,xpk:.15,regen:1.1,
+  drops:[['tail',.6,1,2],['bones',.5,1,1],['fang',.25,1,1]],rare:'boar',val:10,hk:1,xpk:.15,regen:1.1,
   mobs:[['rat',46,-18],['rat',42,52],['rat',108,-54],['rat',126,24]],
   stat:{aldric:[21480,0,310],brannoc:[9120,0,15260],maela:[0,14870,0],tamsin:[18340,0,120]},
   chat:[['p','Party','Rook','One more hour, then town.'],['c','Clan','Ysolde','Selling Boarhide Body, 900 gp.'],['w','World','Hale','Buying Small Fangs, 20 gp each.']]},
  adv:{name:'Hobb\u2019s Fell',g:'adv',cam:[900,640],lv:64,stance:'Bold',el:142,xph:2418000,xpg:5722600,slain:1386,sup:6240,supLeft:96,lowLeft:12,first:'Maela, Goldenroot Tea',bag:{tusk:310,knot:420,bristle:505},seed:[['tusk',4],['knot',6],['bristle',9]],
-  drops:[['tusk',.5,1,2],['knot',.45,1,2],['bristle',.5,1,3]],rare:'hatchets',auto:1,hk:19,xpk:.04,regen:13,
+  drops:[['tusk',.5,1,2],['knot',.45,1,2],['bristle',.5,1,3]],rare:'hatchets',val:60,auto:1,hk:19,xpk:.04,regen:13,
   mobs:[['camp_boar',60,-30],['camp_boar',50,62],['ogre_bucker',150,-96],['ogre_bucker',165,10],['camp_boar',150,118],['ogre_hurler',262,-92],['pitch_pine',270,-34],['foreman_hobb',335,84],['ogre_hurler',405,-8],['ogre_bucker',250,165]],
   stat:{aldric:[1482000,0,61400],brannoc:[512000,0,1174000],maela:[188000,1236000,22800],tamsin:[1391000,0,48200]},
   chat:[['p','Party','Rook','Hobb is up again. Hold the line.'],['c','Clan','Ysolde','Buying Pitch Knots, 60 gp each.'],['w','World','Hale','Selling Firstfell Hatchets, 17,900 gp.']]}};
@@ -416,7 +418,9 @@ function setMin(v){statsMin=v;document.querySelectorAll('#bar [data-m]').forEach
 function tally(){const pr=Math.round((lootTotal-supUsed)/(SC.el/60));const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('s-pr',fmt(pr));s('s-lv',fmt(lootTotal)+' gp');s('s-su',fmt(supUsed)+' gp');s('s-sl',fmt(slain))}
 
 /* ══ loot, combat, chat ══ */
-let loot=[],clog=[],chat=[];
+let loot=[],clog=[],chat=[],popMode=0;const POPM=['All','Valuables','Rare Only','Hidden'];
+/* which drops are shown falling from a creature. The loot list always records everything. */
+const popShown=k=>popMode===0||(popMode===1&&(ITEMS[k][3]||ITEMS[k][2]>=SC.val))||(popMode===2&&!!ITEMS[k][3]);
 function feed(){const f=$('feed');f.innerHTML='';const tabs=el('div','tabs'),N=$('stage').classList.contains('short')?5:6;
  [['loot','Loot'],['combat','Combat'],['chat','Chat']].forEach(([k,n])=>{const t=el('span','tab'+(feedTab===k?' on':''),n+(k==='chat'?(unread&&feedTab!=='chat'?`<u>${unread}</u>`:'')+'<kbd>Enter</kbd>':''));t.onclick=()=>{feedTab=k;if(k==='chat')unread=0;feed()};tabs.appendChild(t)});f.appendChild(tabs);
  const L=el('div','lines');
@@ -425,6 +429,7 @@ function feed(){const f=$('feed');f.innerHTML='';const tabs=el('div','tabs'),N=$
  else if(feedTab==='combat')clog.slice(-N).forEach(c=>L.appendChild(el('div','ln cl '+c[0],`<span class="s">${c[1]}</span><span class="n">${c[2]}</span><span class="v">${c[3]}</span>`)));
  else chat.slice(-4).forEach(c=>L.appendChild(el('div','ln ch',`<b class="${c[0]}">${c[1]}</b> <b>${c[2]}</b> ${c[3]}`)));
  f.appendChild(L);
+ if(feedTab==='loot'){const g=el('div','gl','<span class="lbl">Ground Loot</span>');const b=HK.btn(POPM[popMode],{on:()=>{popMode=(popMode+1)%4;feed()}});b.title='Loot Shown Falling From Creatures';g.appendChild(b);f.appendChild(g)}
  if(feedTab==='chat'){const w=el('label','swell');w.innerHTML='<input class="search" id="say" placeholder="Message Party" spellcheck="false">';f.appendChild(w)}}
 function drop(k,q){const it=ITEMS[k];lootTotal+=it[2]*q;BAG[k]=(BAG[k]||0)+q;const have=loot.find(l=>l.k===k);
  if(have){have.q+=q;have.fresh=1}else{loot.push({k,q,fresh:2});if(loot.length>6){const i=loot.findIndex(l=>!ITEMS[l.k][3]);loot.splice(i<0?0:i,1)}}
@@ -452,7 +457,7 @@ function report(on){$('veil').style.display=$('report').style.display=on?'block'
  host.appendChild(w.win)}
 function rare(on){const host=$('rare');host.style.display=on?'grid':'none';if(!on)return;const it=ITEMS[SC.rare];host.innerHTML='';host.appendChild(HK.slot({icon:IC(it[0]),rarity:'rare',eq:true}));
  host.appendChild(el('div',null,`<div class="lbl">Loot Acquired</div><div class="n">${it[1]}</div><div class="s"><i class="gem"></i>${it[4]}</div>`))}
-function rareNow(){const m=mobs.find(q=>q.st==='fight')||mobs[0];if(!loot.find(l=>l.k===SC.rare)){drop(SC.rare,1);pops.push({x:m.x,y:m.y,k:SC.rare,t:0,done:true})}rare(true)}
+function rareNow(){const m=mobs.find(q=>q.st==='fight')||mobs[0];if(!loot.find(l=>l.k===SC.rare)){drop(SC.rare,1);if(popShown(SC.rare))pops.push({x:m.x,y:m.y,k:SC.rare,t:0,done:true})}rare(true)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));const d=BY.maela.sup.drink;d.q=s==='low'?Math.min(d.q,Math.ceil(d.low/2)):Math.max(d.q,SC.lv>20?148:23);if(s==='low'){view=HEROES.indexOf(BY.maela);party();crest()}stats();rare(false);if(s==='rare')rareNow();live(true)}
 
 /* ══ live values: bars, medallion, cooldowns, supplies ══ */
@@ -482,7 +487,7 @@ function focus(){const f=mobs.filter(m=>m.st==='fight');if(!f.length)return null
 function use(h,ai){const a=h.bar[ai];h.cdl[ai]=a[3];h.mp[0]=Math.max(0,h.mp[0]-a[2]);flashSlot(h,ai);if(h===HEROES[view]){const p=at(h);num('n'+h.k,p[0],p[1]-96,a[1],'name',true)}return a}
 function hurtMob(m,amt,h,name,big){if(m.st!=='fight')return;const M=MOB[m.kind];m.hp-=amt;m.hit=.25;h.stat.dmg+=amt;num('m'+m.uid,m.x,m.y-(M.boss?92:60),amt,big?'crit':'hit',h===HEROES[view]);logc('',h.n,name,fmt(amt));
  if(m.hp<=0){m.hp=0;m.st='dead';m.t=0;slain++;for(const x of HEROES)x.xp=Math.min(99,x.xp+SC.xpk*(M.boss?6:1));const d=[];for(const [k,ch,a,b] of SC.drops)if(Math.random()<ch)d.push([k,RI(a,b)]);
-  d.forEach((x,j)=>pops.push({x:m.x+j*14-8,y:m.y,k:x[0],q:x[1],t:-j*.15}));tally()}}
+  let j=0;for(const x of d){if(popShown(x[0]))pops.push({x:m.x+(j++)*14-8,y:m.y,k:x[0],q:x[1],t:-j*.15});else drop(x[0],x[1])}tally()}}
 function heal(h,to,amt,name){const v=Math.min(amt,to.hp[1]-to.hp[0]);to.hp[0]+=v;h.stat.heal+=v;const p=at(to);num('h'+to.k,p[0],p[1]-58,'+'+fmt(amt),'heal',to===HEROES[view]||h===HEROES[view]);fx.push({k:'heal',x:p[0],y:p[1],t:0});logc('heal',h.n,name,'+'+fmt(amt))}
 function take(h,kind){const su=h.sup[kind],p=at(h);su.q--;su.cdl=su.cd;supUsed+=SC.lv>20?(kind==='food'?14:22):(kind==='food'?3:4);h.busy=kind==='food'?1.8:2.2;h.busyW=kind==='food'?'Eating':'Drinking';const v=kind==='food'?h.hp:h.mp;v[0]=Math.min(v[1],v[0]+su.amt);
  num('h'+h.k,p[0],p[1]-58,'+'+fmt(su.amt),kind==='food'?'heal':'mana',h===HEROES[view]);tally()}
@@ -568,7 +573,7 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
 (async()=>{await HK.boot({art:'../'});buildHud();const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
  for(const h of heroes(false))sheets[h.k]=await sheet('art/world/heroes/'+h.sheet);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  if(Q.size)size(Q.size);fit();if(Q.stats==='full')statsMin=false;if(Q.rows==='2')rows2=true;
- dock();scene(Q.scene==='early'?'early':'adv');setMin(statsMin);setRows(rows2);if(Q.state)setState(Q.state);if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
+ dock();scene(Q.scene==='early'?'early':'adv');setMin(statsMin);setRows(rows2);if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
  $('revT').onclick=()=>$('rev').classList.toggle('shut');
  const on=(a,fn)=>document.querySelectorAll('#bar ['+a+']').forEach(b=>b.onclick=()=>fn(b));
  on('data-c',b=>scene(b.dataset.c));on('data-s',b=>setState(b.dataset.s));on('data-m',b=>setMin(b.dataset.m==='1'));on('data-r',b=>setRows(b.dataset.r==='1'));on('data-z',b=>size(b.dataset.z));

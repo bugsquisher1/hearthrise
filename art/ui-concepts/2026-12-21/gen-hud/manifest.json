@@ -1,0 +1,436 @@
+{
+ "palette": [
+  "#050607",
+  "#0b0c0e",
+  "#171918",
+  "#1d2024",
+  "#2a2f36",
+  "#3d434b",
+  "#6a7380",
+  "#8f98a4",
+  "#4a3b24",
+  "#6b5632",
+  "#8f7445",
+  "#b59658",
+  "#e6c986",
+  "#3a160c",
+  "#74211a",
+  "#b24e1e",
+  "#e08a3e",
+  "#ffd994",
+  "#e2d9c5",
+  "#261816",
+  "#3a2a22",
+  "#4d3a33"
+ ],
+ "takes": [
+  {
+   "asset": "socket-rest",
+   "file": "socket-rest/socket-rest-01.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    24
+   ],
+   "prompt": "one empty square supply pouch slot filling the canvas, seen straight on: a narrow dark brown leather-wrapped rim, one small bronze rivet at the left and one at the right of the bottom rim, a recessed blackened iron well with a flat dark empty floor. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1201,
+   "job_id": "3e0931fa-df71-44ff-8f48-51675701d4a4",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "medallion",
+   "file": "medallion/medallion-01.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    96,
+    96
+   ],
+   "prompt": "one round medallion filling the canvas, seen straight on, perfectly circular. From outside in: a forged dark steel ring with a thin aged bronze trim, then two empty recessed dark ring channels separated by a thin bronze line, then a dark slate inner disc. In the lower part of the inner disc a small hearth: dark brick back wall, a low iron grate, three small orange flames on coals. The upper part of the disc is plain and dark. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1201,
+   "job_id": "3f52849a-994f-4d43-b8d1-a16df668d733",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-left",
+   "file": "coal-left/coal-left-01.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    24
+   ],
+   "prompt": "a low heap of coals banked in the bottom left corner, tall at the left edge and sloping down to nothing at the right. Charred black lumps with glowing orange crowns, three small flames on the left half, a few tiny sparks above. Only coals and flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1201,
+   "job_id": "a9840604-f554-4a53-9861-1e47450ed894",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-mid",
+   "file": "coal-mid/coal-mid-01.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    24
+   ],
+   "prompt": "a very sparse single row of tiny charred coal crumbs lying along the bottom edge, spaced apart with empty gaps, a few with a dim orange top, everything above is empty. No flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1201,
+   "job_id": "f3e3eb56-bc4c-4484-9c21-7ba8215bd38b",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coin",
+   "file": "coin/coin-01.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    16,
+    16
+   ],
+   "prompt": "one small round bronze coin seen straight on, dark outline, aged bronze face with a raised rim, a small ivory highlight at the upper left, plain blank face. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1201,
+   "job_id": "b05532fa-611f-459b-9318-a462a78c517c",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "medallion",
+   "file": "medallion/medallion-02.png",
+   "endpoint": "edit-image-pro-flash",
+   "size": [
+    96,
+    96
+   ],
+   "prompt": "Finish this flat blockout as a handcrafted forged medallion, keeping every ring exactly where it is and the same size. Outer ring: dark forged steel with subtle hammer marks, worn bright edge at the top left, four small aged bronze clasps. Thin rings: aged bronze with wear. The two wide dark ring channels stay empty, plain and near black, recessed. Inner disc: dark slate at the top, plain. Bottom of the disc: a small hearth with a dark brick back wall, a low iron grate, charred coals and three small orange flames. Pixel art, crisp hard pixels, no glow, no halo, no text, no numbers.",
+   "seed": 1202,
+   "source": "guide/medallion-guide.png",
+   "job_id": "732b5eb4-17fb-4fd6-9ce2-265580baa408",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "medallion",
+   "file": "medallion/medallion-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    96,
+    96
+   ],
+   "prompt": "one very large round medallion, edge to edge: its outer rim touches the top, bottom, left and right edges of the canvas, no margin. Perfectly circular, seen straight on. From outside in: a thick forged dark steel ring with hammer marks and four aged bronze clasps, a thin aged bronze trim, then two wide empty recessed near-black ring channels separated by a thin bronze line, then a dark slate inner disc. In the lower part of the inner disc a small hearth: dark brick back wall, a low iron grate, three small orange flames on coals. The upper part of the disc is plain and dark. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1203,
+   "job_id": "9b84e2a9-5c64-4f67-a3c5-318adb875ec7",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "socket-rest",
+   "file": "socket-rest/socket-rest-02.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    24
+   ],
+   "prompt": "one empty square supply pouch slot, 22 pixels wide, centred and filling the canvas, seen straight on: a narrow dark brown stitched leather rim, one small bronze rivet at the left and one at the right of the bottom rim, a square recessed blackened iron well with a flat even near-black empty floor, square inner corners, shadow under the top edge. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1202,
+   "job_id": "1c535eb0-a391-4dea-9cc6-adafbcaca138",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coin",
+   "file": "coin/coin-02.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    16,
+    16
+   ],
+   "prompt": "one small round plain bronze coin seen straight on, dark outline, smooth aged bronze face with a raised rim, one small ivory highlight at the upper left, bronze and ivory colours only, plain blank face. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1202,
+   "job_id": "a72b1519-c242-4786-b5bd-52e4c5d57fb7",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-mid",
+   "file": "coal-mid/coal-mid-02.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    24
+   ],
+   "prompt": "a very sparse single row of small charred coal crumbs of different sizes lying along the bottom edge, unevenly spaced with wide empty gaps, two of them with a dim orange top, everything above is empty. No flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1202,
+   "job_id": "d5e6a6f9-19c4-402c-ae77-6fb481c23b19",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-right",
+   "file": "coal-right/coal-right-01.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    24
+   ],
+   "prompt": "a low heap of coals piled in the bottom right corner, spanning the full width of the canvas: tallest at the right edge, sloping gently down to single coals at the left edge. Big separate rounded charred black coal lumps, each about 5 pixels wide, each with a solid glowing orange crown and black gaps between them, not speckled. Two small flames rise from coals on the right half, a few tiny sparks above. Only coals and flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1201,
+   "job_id": "3c0649d1-51e2-4f4b-87e4-17a23ac94454",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-left",
+   "file": "coal-left/coal-left-02.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    24
+   ],
+   "prompt": "a low heap of coals piled in the bottom left corner, spanning the full width of the canvas: tallest at the left edge, sloping gently down to single coals at the right edge. Big separate rounded charred black coal lumps, each about 5 pixels wide, each with a solid glowing orange crown and black gaps between them, not speckled. Three small flames rise from coals on the left half, a few tiny sparks above. Only coals and flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1202,
+   "job_id": "37217f23-aa94-4526-a157-04783f6b5434",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "socket-rest",
+   "file": "socket-rest/socket-rest-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    24
+   ],
+   "prompt": "one empty square supply pouch slot, 22 pixels wide, centred and filling the canvas, seen straight on: the rim is dark brown leather wrapped around iron, 3 pixels wide, with stitch marks, clearly leather and not metal, exactly two small round bronze rivets, one at each end of the bottom rim, a square recessed blackened iron well with a flat even near-black empty floor, square inner corners, shadow under the top edge. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1203,
+   "job_id": "05278b27-08d2-46af-bca7-44964e68dd45",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-left",
+   "file": "coal-left/coal-left-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    24
+   ],
+   "prompt": "a low heap of coals piled in the bottom left corner, spanning the full width of the canvas: tallest at the left edge, sloping gently down to single coals at the right edge. Big separate rounded charred black coal lumps, each about 5 pixels wide, each with a solid glowing orange crown and black gaps between them, not speckled. Three small flames rise from coals on the left half, a few tiny sparks above. Only coals and flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1203,
+   "job_id": "e169d73b-87fb-4793-80fc-6af562444d01",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coin",
+   "file": "coin/coin-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    16,
+    16
+   ],
+   "prompt": "one small round plain bronze coin seen straight on, dark outline, smooth aged bronze face with a raised rim, one small ivory highlight at the upper left, bronze and ivory colours only, plain blank face. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1203,
+   "job_id": "d0740a23-f279-4e70-8254-2c42b14ef741",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "medallion",
+   "file": "medallion/medallion-04.png",
+   "endpoint": "edit-image-pro-flash",
+   "size": [
+    96,
+    96
+   ],
+   "prompt": "Finish this flat blockout as a handcrafted forged medallion, keeping every ring exactly where it is and the same size. Outer ring: blackened forged steel, darker and plainer, soft hammer marks, a thin worn edge at the top left, four small aged bronze rivets set on the diagonals, no clasps. Thin rings: aged bronze with wear. The two wide dark ring channels stay empty, plain and near black, recessed. Inner disc: dark slate at the top, plain. Bottom of the disc: a small arched brick hearth with a soot-dark back wall, a low iron grate, charred coals and three small orange flames. Pixel art, crisp hard pixels, no glow, no halo, no text, no numbers.",
+   "seed": 1204,
+   "source": "guide/medallion-guide.png",
+   "job_id": "deea369a-7ad2-4b43-84a8-9e3ea20ed9fe",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-right",
+   "file": "coal-right/coal-right-02.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    24
+   ],
+   "prompt": "a low heap of coals piled in the bottom right corner, spanning the full width of the canvas: tallest at the right edge, sloping gently down to single coals at the left edge. Big separate rounded charred black coal lumps, each about 5 pixels wide, each with a solid glowing orange crown and black gaps between them, not speckled. Two small flames rise from coals on the right half, a few tiny sparks above. Only coals and flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1202,
+   "job_id": "8e765b62-cdb8-49f1-ba46-3f022e0d2b6a",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-right",
+   "file": "coal-right/coal-right-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    24
+   ],
+   "prompt": "a low heap of coals piled in the bottom right corner, spanning the full width of the canvas: tallest at the right edge, sloping gently down to single coals at the left edge. Big separate rounded charred black coal lumps, each about 5 pixels wide, each with a solid glowing orange crown and black gaps between them, not speckled. Two small flames rise from coals on the right half, a few tiny sparks above. Only coals and flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1203,
+   "job_id": "abec7257-b4fd-4328-82e5-e7d23e61a329",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "coal-mid",
+   "file": "coal-mid/coal-mid-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    24
+   ],
+   "prompt": "a very sparse single row of small charred coal crumbs of different sizes lying along the bottom edge, unevenly spaced with wide empty gaps, two of them with a dim orange top, everything above is empty. No flames, no ground, no container. Pixel art game UI, dark fantasy, handcrafted, restrained, light from the top left, crisp hard pixels, no anti-aliasing, no glow, no halo, no text, no letters, no numbers, straight front view, transparent background.",
+   "seed": 1203,
+   "job_id": "c672ac4e-a77f-4546-8878-41bb9bfade1e",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "socket-rest",
+   "file": "socket-rest/socket-rest-04-raw32.png",
+   "endpoint": "edit-image-pro-flash",
+   "size": [
+    32,
+    32
+   ],
+   "prompt": "Finish this flat blockout as a small empty supply pouch socket, keeping its exact outline, size and position. The rim is dark brown leather wrapped around iron, with small stitch marks. Keep the two small aged bronze rivets on the bottom rim. The square well stays empty, plain and near black, with a shadow under its top edge. Muted dark brown, iron and bronze only, no red, no orange. Pixel art, crisp hard pixels, no glow, no text.",
+   "seed": 1204,
+   "source": "guide/socket-guide.png",
+   "job_id": "d86b051f-64b8-4a48-a02e-6a3713a45010",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  },
+  {
+   "asset": "socket-rest",
+   "file": "socket-rest/socket-rest-05-raw32.png",
+   "endpoint": "edit-image-pro-flash",
+   "size": [
+    32,
+    32
+   ],
+   "prompt": "Finish this flat blockout as a small empty supply pouch socket, keeping its exact outline, size and position. The rim is dark brown leather wrapped around iron, smooth and worn, with a few creases and a lighter worn top edge. Keep the two small aged bronze rivets on the bottom rim. The square well stays empty, plain and near black, with a shadow under its top edge. Muted dark brown, iron and bronze only, no red, no orange. Pixel art, crisp hard pixels, no glow, no text.",
+   "seed": 1205,
+   "source": "guide/socket-guide.png",
+   "job_id": "375a7513-521f-4611-b437-cac1abf548d5",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 5
+   },
+   "gens": 5
+  }
+ ],
+ "balance_before": {
+  "gens": 823,
+  "usd": 25
+ },
+ "balance_after": {
+  "gens": 718,
+  "usd": 25
+ },
+ "gens_total": 105,
+ "gens_by_asset": {
+  "socket-rest": 25,
+  "medallion": 20,
+  "coal-left": 15,
+  "coal-mid": 15,
+  "coin": 15,
+  "coal-right": 15
+ },
+ "picks": {
+  "medallion": "medallion-02 (palette-snapped)",
+  "socket-rest": "socket-rest-05",
+  "socket-low": "script recolour of the pick, top edge only, 0 gens",
+  "coin": "coin-03",
+  "coal-left": "coal-left-02",
+  "coal-right": "coal-right-02",
+  "coal-mid": "coal-mid-03 (moved down 1px)"
+ }
+}

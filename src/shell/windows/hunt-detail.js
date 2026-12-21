@@ -44,6 +44,7 @@ import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { DEPTHS } from '../../data/danger.js';
+import { factsHtml } from './hunt-facts.js';
 
 const PREP_LABEL = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep').label;
 /* How many loot rows a ground's page lists before "+N more" (one more row than this shows them all: a press to open one row is a wasted press). */
@@ -60,11 +61,13 @@ let ART = null;
 const asked = new Set();
 
 /** The page's skeleton: the ground's facts (this module) and the slots hunts.js fills. */
-export function detailHtml() {
+export function detailHtml(iron = false) {
   return '<header class="hw-hd-head">'
     + '<h3 class="hw-hd-name"></h3><p class="hw-hd-band"><span class="hw-hd-levels"></span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-fit"></span></p>'
     + '<p class="hw-hd-who"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
     + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-warn"></p></header>'
+    /* THE NEW INTERFACE'S STAT BLOCK (?ui=iron: Entry Requirements, Death Penalty, Hunting as label and value rows, ./hunt-facts.js); none with the switch off */
+    + (iron ? factsHtml() : '')
     + '<h4 class="hw-hd-h">' + t('hunts.head_lives') + '</h4><ul class="hw-hd-lineup" aria-label="' + t('hunts.head_lives') + '"></ul><p class="hs-note hw-hd-casts" hidden></p><p class="hs-note hw-hd-bigpull" hidden></p>'
     /* the ground's words under who lives there: on a short screen the first row of creatures shows whole (Tyler 2026-11-11) */
     + '<p class="hw-hd-theme"></p>'

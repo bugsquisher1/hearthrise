@@ -728,11 +728,10 @@ body[data-theme="hearthlight"] {
   --m-ink: #2a1c14; --m-ink-2: #553a26; --m-ink-red: #5e1a1f; --m-earth-5: #a88457; --m-leaf-3: #3d6234;
   --m-torch-0: #f2a03a; --m-torch-1: #ffd36a; --m-blood-0: #8e1f1f; --m-blood-1: #c23a2a;
   --m-frost-0: #4fa8e8; --m-frost-1: #a8e4ff; --m-water-1: #2b4a6a; --m-leaf-4: #557a3e; --m-leaf-5: #73944c; --m-venom: #7ccf4a;
-  /* faces: Cinzel for titles, Alegreya Sans for reading, its small caps for section heads only */
-  --m-head: var(--f-display); --m-sans: 'Alegreya Sans', var(--f-ui); --m-sc: var(--f-label); --m-lab: 'Alegreya Sans', var(--f-ui);
-  /* the type roles (MATERIALS.md), every one at or over 16 px */
-  --mt-display: 30px; --mt-title: 24px; --mt-section: 19px; --mt-headline: 21px; --mt-body: 18px; --mt-row: 17px;
-  --mt-num-big: 22px; --mt-flavor: 17px; --mt-meta: 16px; --mt-label: 16px; --mt-action: 18px; --mt-key: 16px;
+  /* type: the one scale (--t-*) and the faces (--f-*) above; the iron skin adds no second scale (tests/type-tokens.mjs). The prototype's
+     roles map onto it: title/headline/number h2, section/body/action lead, row/flavor body, meta/label/key small, display h1.
+     Reading face Alegreya Sans, its small caps for section heads only, Cinzel for titles. */
+  --f-ui: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
 
   /* today's roles, re-pointed (BUILD-PLAN.md §2): gold is only the one primary press and a chased number; a picked tab is bronze */
   --bg-0: var(--m-void); --bg-1: var(--m-body); --bg-2: var(--m-raised); --bg-3: var(--m-hover); --bg-card: var(--m-raised);

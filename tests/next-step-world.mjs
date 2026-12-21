@@ -79,7 +79,7 @@ try {
   await press('[data-hs-open="hunts"]');
   const rec = await page.evaluate(() => (document.querySelector('[data-hs-win="hunts"]')?.innerText || '').replace(/\s+/g, ' '));
   const picked = await page.evaluate(() => document.querySelector('.hw-hunt.is-picked')?.dataset.hunt || '');
-  step('NS-6 Hunts recommends the Sewer and opens on it', /The Sewer suits you best now|The Sewer Levels [^A-Z]*In range Recommended/.test(rec) && picked === 'millrace_sewer', picked + ' ' + rec.slice(0, 600));
+  step('NS-6 Hunts recommends the Sewer and opens on it', /Recommended: The Sewer|The Sewer Levels [^A-Z]*In Range Recommended/.test(rec) && picked === 'millrace_sewer', picked + ' ' + rec.slice(0, 600));
 
   for (let i = 0; i < 2; i++) {
     const enter = await page.$('[data-hs-win="hunts"] [data-hs-act="enter"]:not([disabled])');

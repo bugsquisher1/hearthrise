@@ -84,7 +84,8 @@
 .hsum-ico { width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); flex: none; display: grid; place-items: center; }
 .hsum-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
 .hsum-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hsum-name b { font-size: var(--t-small); font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a name wraps on every end card row, never cut with an ellipsis (playtest 2026-12-20: a supply's name lost its end) */
+.hsum-name b { font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
 .hsum-name small { font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2); }
 .hsum-name small:empty { display: none; }
 .hsum-n { flex: none; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
@@ -168,7 +169,7 @@
 .haway-pieces { margin: 0; padding: 0; list-style: none; }
 .haway-best-name { display: flex; flex-direction: column; min-width: 0; }
 .haway-best-name small { font-family: var(--f-label); font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2); }
-.haway-best-name b { font-size: var(--t-small); font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.haway-best-name b { font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
 .haway-why { margin: 0 2px 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .haway-when { margin: 0 2px 2px; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
 .haway [hidden], .haway > :empty, .haway-hero > p:empty:not(.hh-intent-msg), .haway-acts:not(:has(> :not([hidden]))) { display: none; }

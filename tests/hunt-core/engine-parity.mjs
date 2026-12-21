@@ -358,6 +358,9 @@ const SEED = '-4611686018427387904';
    timeline moved at settle 10 (kills 254 as pinned); the other four held whole. Cause, proved on this tree with src/data/gear-cuts.js cutOfDrop
    answering the base alone (every pin held, exit 0): a plain piece now lands as itself or one of its cuts, chosen by where its own die fell
    (rng.land, the same one draw), so a drop's id in the timeline moves and no die does. */
+/* RE-PINNED 2026-12-20 (lane/hunt-drops-3, ground caches 1438), A ROW MEANT TO MOVE THEM: warrens-4's world moved at settle 10 (kills 254 as
+   pinned); the other four held whole. Cause, proved on this tree with hunt-grounds.js joining no CACHE_DROPS row (every pin held, exit 0): the
+   Warrens' sealed cache is one more drop row on its own die, so the stream after it moves. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

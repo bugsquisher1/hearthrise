@@ -21,6 +21,7 @@ import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
 import { CHEST_ITEM_DESC } from './chests.js';
+import { CACHE_ITEM_DESC } from './ground-caches.js';
 import { CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { TOWER_WEAPON_DESC } from './tower-weapons.js';
 import { GEAR_ITEMS, STEP_MATERIALS } from './gear-tiers.js';
@@ -28,6 +29,7 @@ import { SHIELD_ITEMS } from './shields.js';
 import { SLOT_ITEMS } from './slot-ladders.js';
 import { CUT_OF } from './gear-cuts.js';
 import { ITEMS } from './items.js';
+import { aName, namedMany } from './plurals.js';
 
 /* THE LINES OF A TIER WITH HOMES (lane/gear-phase-b; src/data/gear-tiers.js STEP_MATERIALS). A tier brings four words (its metal, wood, leather and cloth)
    and each word one line here, its root; every piece the lane adds reads "A <its name>." and its word's line, so a new tier is four lines
@@ -92,6 +94,7 @@ export const ITEM_DESC = {
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill
+  ...CACHE_ITEM_DESC,    // the ground caches
   ...CHEST_ITEM_DESC,    // lane/c-tower-chest: the Tower's four keys and its Cinders
   /* lane/c-catacombs: the Catacomb armor that ships now, its flavour line (the house's: no digit, no closing stop). The attribute's sentence
      with its number is the card's, from the item's own field and CATACOMB_ATTRS say (catacomb-armor.js), never a written line */
@@ -513,9 +516,18 @@ const CUT_LINES = Object.freeze({
   fine: '{n} made with care. Better than the plain {one} in every way',
 });
 const bare = (n) => { const w = String(n).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
-const named = (n) => { const w = String(n).toLowerCase(); return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w; };
+/* ...and a piece named in the plural says "they" (playtest 2026-12-20: "A leather boots ... It sits stiff") */
+const CUT_LINES_MANY = Object.freeze({
+  reinforced: '{a} reinforced to turn a blow better. They sit stiff when you swing',
+  fitted: '{a} fitted close so they move with you. They stop a little less',
+  true: '{a} balanced true so they land where you aim. They hit a little lighter',
+  heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
+  fine: CUT_LINES.fine,
+});
+/* "A bronze helm", and a name in the plural with none ("Leather boots", never "A leather boots": plurals.js aName). Fine names its piece bare
+   ("Steel platelegs made with care"), so a pair reads as well as a helm */
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
-  /* Fine names its piece bare ("Steel platelegs made with care"), so a pair reads as well as a helm */
-  if (ITEMS[c.base]) ITEM_DESC[id] = CUT_LINES[c.cut].replace('{a}', named(ITEMS[c.base].n)).replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
+  if (ITEMS[c.base]) ITEM_DESC[id] = (namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
+    .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

@@ -1,5 +1,6 @@
 // src/data/text/pt-BR/data/refusal-words.js — sentences the game's data holds (src/data/refusal-words.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const REFUSAL_WORDS = {
+  'You can\'t take Rare pieces right now. Pick one of the other rewards.': 'Você não pode pegar peças Raras agora. Escolha outra recompensa.',
   'Outfit already owned': 'Você já tem este traje',
   'Bag empty': 'Bolsa vazia',
   'That changes your role, so swap it in town.': 'Isso muda sua função, então troque na cidade.',
@@ -536,4 +537,14 @@ export const REFUSAL_WORDS = {
   'Your party is hunting. Hire a guide when it\'s back in town.': 'Seu grupo está caçando. Contrate um guia quando ele voltar à cidade.',
   'Your party already has the other guide.': 'Seu grupo já tem o outro guia.',
   'All shares bought': 'Todas as cotas compradas',
+  'You can\'t open caches yet.': 'Você ainda não pode abrir baús.',
+  'You can open caches after the hunt.': 'Você pode abrir baús depois da caçada.',
+  'That isn\'t a cache.': 'Isso não é um baú.',
+  'You don\'t have that cache any more.': 'Você não tem mais esse baú.',
+  'Keep one thing from your open cache first.': 'Primeiro fique com uma coisa do baú aberto.',
+  'You already picked from that cache.': 'Você já escolheu algo desse baú.',
+  'Pick one of the things shown.': 'Escolha uma das coisas mostradas.',
+  'You\'ve opened all the caches you can today.': 'Você já abriu todos os baús que pode hoje.',
+  'Pick how to open this cache first.': 'Primeiro escolha como abrir este baú.',
+  'Only sealed caches can be set to Open.': 'O plano “Abrir” só vale para baús.',
 };

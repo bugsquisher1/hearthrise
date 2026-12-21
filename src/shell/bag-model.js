@@ -172,7 +172,7 @@ export function kindOf(id) {
   /* a named Hearth fuel is a rare reveal kept to burn (src/data/hearth.js): Rare, never bulk-sold loot */
   if (NAMED_FUELS[id]) return 'rare';
   /* a trophy is kept, never junk, however it is got (the Rat King's Crown is a boss's drop) */
-  if (it.type === 'trophy' || RARE_TAGS.has(it.tag)) return 'rare';
+  if (it.type === 'trophy' || it.type === 'cache' || RARE_TAGS.has(it.tag)) return 'rare';   // a cache (1438) is opened or sold by its own plan
   /* A KEY IS NEVER JUNK (L03: the end card sells the junk after every hunt): a drop that opens a keyed hall (`opens`, the Hall Key to Krell's
      Hold) is spent at the hall's door, not at a bench, so no bulk sale may sweep it */
   if (it.opens) return 'other';

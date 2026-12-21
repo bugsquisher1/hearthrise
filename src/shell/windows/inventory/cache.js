@@ -1,0 +1,151 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/inventory/cache.js — OPEN A GROUND'S CACHE AND KEEP ONE THING, UNDER THE PICKED STACK'S LINE (lane/hunt-drops-3, 2026-12-20;
+//   supabase/migrations/1438-ground-caches.sql). ./slot-doors.js loads it on the first Open pressed; off the town's boot path.
+//
+// A cache's Open (the picked line's press, or the item menu's) opens this panel under the line:
+//     Mosslight Cache
+//     Open it in town to see 3 things inside. You keep one.                         [Open for 2,060 gp]
+//     Iron Gauntlets (Fine)    Fine gear your hero can wear                           [Keep]     only while the server holds an offer
+//     6 Moss Tufts             Parts for this ground's Traits                         [Keep]
+//     Rare Iron Helm           Quick Draw I: what it does. For a hero who shoots...   [Keep]
+// One sentence at a time (docs/DESIGN_STANDARDS.md section 3, one headline). EVERY FEE AND OFFER IS THE SERVER'S
+// (src/session/ground-caches.js): nothing here prices, draws or checks a rule. Gold is burned, so the paid press asks first, then pays.
+//   cacheLineHtml()                        the panel's skeleton
+//   patchCache(box, st, ctx)               draws it from the held quote
+//   cacheOffWhy(st, c, item)               why Open is off, or '' · Pure
+//   offerRows(offer, st)                   the server's offer as rows, each with what it is worth to this hero · Pure on its reads
+//   actCache(st, action, el, repaint, send)   'cache-pay' and 'cache-keep'; false for any other action
+//   heldOffer(cs)                          the server holds an offer for this hero
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/sinks.js';
+import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { gold, whole } from '../../../render/format.js';
+import { t } from '../../../render/player-text.js';
+import { refusalWords, purseShort, needGoldWords } from '../../intent-words.js';
+import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
+import { itemName, itemNameFor } from '../../widgets/bits.js';
+import { traitRules } from '../../piece-words.js';
+import { TRAITS } from '../../../data/traits.js';
+import { CACHE } from '../../../data/ground-caches.js';
+import { imbueJobLine } from '../../imbue-words.js';
+import { levelOf } from '../../../session/character-sections.js';
+import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
+
+const VERB = 'cache_open';
+const SEATS = new Set(['tank', 'healer', 'mage', 'melee_dps', 'ranger']);
+
+/** The panel's skeleton (under the picked line). */
+export function cacheLineHtml() {
+  return '<div class="hw-reroll hw-cache"><h4 class="hw-carry-head"></h4>'
+    + '<p class="hw-carry-sub hw-cache-why" role="status" aria-live="polite"></p><ul class="hw-fits hw-cache-offer"></ul>'
+    + '<div class="hw-reroll-pay"><button type="button" class="hh-tool" data-hs-act="cache-pay"></button></div></div>';
+}
+
+/** WHY OPEN IS OFF, in words, or '' when it may go: `c` the held answer (cachesOf). Pure. */
+export function cacheOffWhy(st, c, item) {
+  if (c.loading) return t('sinks.asking');
+  if (c.off || !c.q) return refusalWords(c.why, VERB);
+  if (!c.q.caches[item]) return refusalWords('no_cache', VERB);
+  if (c.q.offer) return t('sinks.cache_other', { cache: itemName(c.q.offer.item) });
+  if (c.q.day.max !== null && c.q.day.done >= c.q.day.max) return refusalWords('cache_day_cap', VERB);
+  if (purseShort(st.cs, c.q.caches[item].fee)) return needGoldWords(c.q.caches[item].fee);
+  return '';
+}
+
+/* one offer's words: { head, rule }. What each is worth stands before the pick (blind player 2026-12-20: "only after keeping it did I learn"):
+   an imbuement's effect, hours and fee for this hero, and the shop's bid for the lot. `st` may be absent (a test's pure read). */
+function offerWords(o, st) {
+  if (o.kind === 'coin') return { head: gold(o.qty), rule: t('sinks.cache_kind_coin') };
+  if (o.kind === 'trait') {
+    const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = TRAITS[o.trait] && TRAITS[o.trait].best ? TRAITS[o.trait].best.seat : null;
+    return { head: t('sinks.cache_piece', { item: itemName(o.base) }),
+      rule: [r.head + (r.text ? ': ' + r.text : ''), SEATS.has(seat) ? t('sinks.cache_seat_' + seat) : ''].filter(Boolean).join('. ') };
+  }
+  const lv = st ? levelOf(st.cs) : null, does = o.kind === 'bench' && lv ? imbueJobLine(o.item, lv.level) : '';
+  const bid = st && st.shop && st.shop.bids.has(o.item) ? st.shop.bids.get(o.item) : null;
+  return { head: o.qty > 1 ? whole(o.qty) + ' ' + itemNameFor(o.item, o.qty) : itemName(o.item),
+    rule: [does || t('sinks.cache_kind_' + o.kind), bid ? t('sinks.cache_sells', { gold: gold(bid * o.qty) }) : ''].filter(Boolean).join(' · ') };
+}
+
+/** The cache item of the offer the server holds for this hero, or null; the quote read once a character session when none is held yet (the
+    bag's door, slot-doors.js patchCacheLine: a paid opening's pick stays in view after a reload). */
+export function standingOffer(st, ctx) {
+  const c = cachesOf(st.cs);
+  if (!c.q && !c.loading && !c.off && st.account) askCaches(st.account, st.cs, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  return c.q && c.q.offer ? c.q.offer.item : null;
+}
+
+/** True while the server holds an offer for this hero (the panel stays open for it). */
+export const heldOffer = (cs) => { const c = cachesOf(cs); return !!(c.q && c.q.offer); };
+
+/** The server's open offer as rows: [{ n, head, rule, trait }]; [] with none. Pure. */
+export function offerRows(offer, st) {
+  if (!offer) return [];
+  return offer.offers.map((o, n) => ({ n, ...offerWords(o, st), trait: o.kind === 'trait' }));
+}
+
+/** Draw the panel for the cache a press opened it on, asking the server when an answer is owed. */
+export function patchCache(box, st, ctx) {
+  const sc = st.sc, item = sc.cache ? sc.cache.id : null;
+  const opened = box.getAttribute('data-item') !== item;
+  attr(box, 'data-item', item);
+  if (!item) return;
+  askCaches(st.account, st.cs, opened, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  const c = cachesOf(st.cs), offer = c.q ? c.q.offer : null, list = offerRows(offer, st), off = offer ? '' : cacheOffWhy(st, c, item);
+  text(box.querySelector('.hw-carry-head'), itemName(offer ? offer.item : item));
+  const says = offer ? (offer.item === item ? t('sinks.cache_pick') : t('sinks.cache_other', { cache: itemName(offer.item) }))
+    : t('sinks.cache_line', { count: CACHE.offers });
+  text(box.querySelector('.hw-cache-why'), sc.msgAt === 'cache' && sc.msg ? sc.msg : off || says);
+  rows(box.querySelector('.hw-cache-offer'), list, {
+    key: (x) => String(x.n),
+    build: (x) => element(ctx.doc, '<li class="hw-fit" data-n="' + x.n + '"><span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small></span>'
+      + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="cache-keep" data-n="' + esc(String(x.n)) + '"></button></span></li>'),
+    patch: (li, x) => {
+      text(li.querySelector('b'), x.head);
+      text(li.querySelector('.hw-fit-delta'), x.rule);
+      cls(li, 'is-rare', x.trait);
+      const b = li.querySelector('button');
+      text(b, t('sinks.cache_keep'));
+      prop(b, 'disabled', sc.pending);
+    },
+  });
+  const pay = box.querySelector('[data-hs-act="cache-pay"]'), asking = !off && !offer && askStands(sc, 'cache:' + item);
+  const fee = c.q && c.q.caches[item] ? c.q.caches[item].fee : null;
+  prop(pay.parentElement, 'hidden', !!offer);
+  text(pay, asking ? t('controls.sure') : fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(fee) }));
+  cls(pay, 'is-primary', asking);
+  prop(pay, 'disabled', sc.pending || !!off || !!offer);
+  attr(pay, 'data-off-why', off || null);
+  /* into view when it opens and when an offer fills it, once each (reroll.js's rule) */
+  const shown = item + ':' + (offer ? offer.id : '-');
+  if (box.getAttribute('data-shown') === shown) return;
+  attr(box, 'data-shown', shown);
+  const view = box.ownerDocument && box.ownerDocument.defaultView;
+  if (view && typeof view.requestAnimationFrame === 'function') view.requestAnimationFrame(() => { if (box.isConnected && !box.hidden) box.scrollIntoView({ block: 'nearest' }); });
+}
+
+/** The panel's presses. `send` is the Inventory's one door for an intent (actions.js send). */
+export function actCache(st, action, el, repaint, send) {
+  if (action !== 'cache-pay' && action !== 'cache-keep') return false;
+  const sc = st.sc, item = sc.cache ? sc.cache.id : null, q = cachesOf(st.cs).q;
+  if (sc.pending || !item || !q || el.disabled) return true;
+  if (action === 'cache-keep') {
+    const n = Number(el.getAttribute('data-n')), row = offerRows(q.offer).find((x) => x.n === n);
+    if (!row) return true;
+    dropAsk(sc);
+    send(() => pickOffer(st.account, st.cs, n), t('sinks.cache_keeping'), () => t('sinks.cache_kept', { thing: row.head }), 'cache');
+    return true;
+  }
+  const c = q.caches[item];
+  if (!c) return true;
+  /* gold is burned: the first press says how much, the second pays */
+  if (!askStands(sc, 'cache:' + item)) {
+    armAsk(sc, 'cache:' + item, t('sinks.cache_ask', { gold: gold(c.fee) }), 'cache');
+    repaint();
+    return true;
+  }
+  dropAsk(sc);
+  send(() => openCache(st.account, st.cs, item), t('sinks.cache_opening'), () => t('sinks.cache_pick'), 'cache');
+  return true;
+}

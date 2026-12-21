@@ -453,7 +453,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    "Level N vs your lowest" line with it. No ground, spawn, bound or end reason moves. EDGE: the hr-accrue carrying the same monsters.js right after. */
 /* 1451-junk-cut-hunt-sessions-catalogue (lane/hunt-drops-2, 2026-12-20; was 1434, renumbered past 1450 on lane/v0336): 1450 is staged before it and this forward file carries it whole. The drop
    bounds lose the 14 cut junk Commons, the shop bids the new meals. AFTER THE ENGINE, once the old one has drained. */
-export const OUT_NAME = '1451-junk-cut-hunt-sessions-catalogue.generated.sql';
+/* 1452-ground-caches-hunt-sessions-catalogue (lane/hunt-drops-3, 2026-12-20; was 1436, renumbered past 1451 on lane/v0336): 1451 is staged before it and this forward file carries it whole. Each open
+   ground's drop bounds hold its cache as personal loot. AFTER THE ENGINE with 1451, whose cut bounds it carries. */
+export const OUT_NAME = '1452-ground-caches-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

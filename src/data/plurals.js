@@ -34,3 +34,19 @@ export function manyName(name, n) {
   const many = Object.hasOwn(ODD, w) ? ODD[w] : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(x|z|ch|sh)$/.test(w) ? w + 'es' : w + 's';
   return (m[1] || '') + many;
 }
+
+/** Is item name `name` already in the plural ("Leather Boots", "Bronze Gauntlets", "Bundle of Bolts" is not: its counted word is "Bundle")? Its
+    counted word ends in an s that is no "ss", "us" or "is" ("Cuirass", "Lotus" are one). Pure. */
+export function namedMany(name) {
+  const of = /^(.+?) of /.exec(String(name));
+  const w = /([A-Za-z'-]+)$/.exec(of ? of[1] : String(name));
+  return !!w && /[^siu]s$/i.test(w[1]);
+}
+
+/** An item's name as a sentence starts it: "A bronze helm", "An iron helm", and a name in the plural with no article ("Leather boots", never
+    "A leather boots": playtest 2026-12-20). Lower case after its first letter. Pure. */
+export function aName(name) {
+  const w = String(name).toLowerCase();
+  if (namedMany(name)) return w.charAt(0).toUpperCase() + w.slice(1);
+  return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w;
+}

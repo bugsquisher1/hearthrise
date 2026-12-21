@@ -150,6 +150,9 @@ declare
     /* a piece's rerolls (1368-trait-reroll.sql), and the guide a party hired, who paid and the hunt he is on (1369-party-guide.sql): of
        pieces, parties and hunts the wipe clears, each keyed on one of them */
     'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
+    /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
+       clears; a wiped account starts with none open and its day's cap whole */
+    'cache_offers', 'cache_days',
     /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */
@@ -267,7 +270,9 @@ declare
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
     'hr_role_weights',
     /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql) */
-    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms'];
+    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms',
+    /* each ground's sealed cache, what it may offer, its Traits, the open plans and the terms (1437-ground-caches-catalogue.generated.sql) */
+    'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans', 'hr_cache_terms'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';
   v_present text[] := '{}';

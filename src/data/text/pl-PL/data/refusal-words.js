@@ -1,5 +1,6 @@
 // src/data/text/pl-PL/data/refusal-words.js — sentences the game's data holds (src/data/refusal-words.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const REFUSAL_WORDS = {
+  'You can\'t take Rare pieces right now. Pick one of the other rewards.': 'Nie możesz teraz wziąć Rzadkich przedmiotów. Wybierz inną nagrodę.',
   'Outfit already owned': 'Masz już ten strój',
   'Bag empty': 'Torba jest pusta',
   'That changes your role, so swap it in town.': 'To zmienia twoją rolę, więc załóż to w mieście.',
@@ -536,4 +537,14 @@ export const REFUSAL_WORDS = {
   'Your party is hunting. Hire a guide when it\'s back in town.': 'Twoja drużyna poluje. Najmij przewodnika, gdy wróci do miasta.',
   'Your party already has the other guide.': 'Twoja drużyna ma już innego przewodnika.',
   'All shares bought': 'Wszystkie udziały kupione',
+  'You can\'t open caches yet.': 'Nie możesz jeszcze otwierać skrzynek.',
+  'You can open caches after the hunt.': 'Skrzynki otworzysz po polowaniu.',
+  'That isn\'t a cache.': 'To nie jest skrzynka.',
+  'You don\'t have that cache any more.': 'Nie masz już tej skrzynki.',
+  'Keep one thing from your open cache first.': 'Najpierw zatrzymaj jedną rzecz z otwartej skrzynki.',
+  'You already picked from that cache.': 'Już coś wybrałeś z tej skrzynki.',
+  'Pick one of the things shown.': 'Wybierz jedną z pokazanych rzeczy.',
+  'You\'ve opened all the caches you can today.': 'Na dziś to już wszystkie skrzynki, jakie można otworzyć.',
+  'Pick how to open this cache first.': 'Najpierw wybierz, jak otworzyć tę skrzynkę.',
+  'Only sealed caches can be set to Open.': 'Plan „Otwórz” można ustawić tylko dla skrzynek.',
 };

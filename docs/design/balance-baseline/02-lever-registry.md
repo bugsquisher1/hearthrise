@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 52 | 39 | 2 | 11 | 0 | 0 | 46 | 39 |
-| **All** | **254** | 142 | 30 | 56 | 26 | 25 | 143 | 147 |
+| Economy sources and sinks | 53 | 40 | 2 | 11 | 0 | 0 | 47 | 40 |
+| **All** | **255** | 143 | 30 | 56 | 26 | 25 | 144 | 148 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 882 (in 360 files, 36674 typed numbers) |
-| Claimed by a lever | 328 |
-| Claimed by a not-a-lever reason | 554 |
+| Top-level bindings in the rule code that hold a typed number | 884 (in 361 files, 36688 typed numbers) |
+| Claimed by a lever | 329 |
+| Claimed by a not-a-lever reason | 555 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -230,6 +230,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | harness-fixed | `econ.start-gold` Starting gold and kit | Economy sources and sinks | a cell sets its own purse |
 | harness-fixed | `party.size` Party size | Party bonuses and interactions | the matrix plays parties 1 to 4 by design |
 | harness-fixed | `skill.curve` Combat skills on the Level clock | Skill scaling | cells take skills from tools/balance-sim/skill-lines.mjs, not from the curve (planned knob skillCurve, V1) |
+| not-built | `cache.price` Ground caches: the pace, the fee and what an opening offers | Economy sources and sinks | opened in town, outside a hunted cell |
 | not-built | `carry.price` Carry-over: parts and a fee a Trait step | Economy sources and sinks | the verb waits for trait_pieces (wave 4) |
 | not-built | `flame.levers` The Inner Flame: burn, room, luck, top rank, curve, fuel worth | Rare-drop probabilities | no roller reads luck until lane/drop-formula (wave 4). The switch inner_flame is off |
 | not-built | `gear.cuts` Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |

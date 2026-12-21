@@ -29,6 +29,7 @@ import { TRAITS as data_gear_steps_TRAITS } from '../data/gear-steps.js';
 import { ARMOUR_SLOTS as data_gear_tiers_ARMOUR_SLOTS, GEAR_ITEMS as data_gear_tiers_GEAR_ITEMS, MATERIAL_TIERS as data_gear_tiers_MATERIAL_TIERS, SPELLBOOKS as data_gear_tiers_SPELLBOOKS, WEAPON_FAMILIES as data_gear_tiers_WEAPON_FAMILIES } from '../data/gear-tiers.js';
 import { GLOSSARY as data_glossary_GLOSSARY } from '../data/glossary.js';
 import { SHOW_FLAMES as data_gold_sinks_SHOW_FLAMES } from '../data/gold-sinks.js';
+import { CACHE_ITEMS as data_ground_caches_CACHE_ITEMS, CACHE_ITEM_DESC as data_ground_caches_CACHE_ITEM_DESC, GROUND_CACHES as data_ground_caches_GROUND_CACHES } from '../data/ground-caches.js';
 import { default as data_grounds_ash_gardens_map_default } from '../data/grounds/ash_gardens/map.js';
 import { default as data_grounds_ash_gardens_pack_default } from '../data/grounds/ash_gardens/pack.js';
 import { default as data_grounds_bellstone_cut_map_default } from '../data/grounds/bellstone_cut/map.js';
@@ -187,6 +188,7 @@ export const WORD_TABLES = [
   data_gear_tiers_ARMOUR_SLOTS, data_gear_tiers_GEAR_ITEMS, data_gear_tiers_MATERIAL_TIERS, data_gear_tiers_SPELLBOOKS, data_gear_tiers_WEAPON_FAMILIES,
   data_glossary_GLOSSARY,
   data_gold_sinks_SHOW_FLAMES,
+  data_ground_caches_CACHE_ITEMS, data_ground_caches_CACHE_ITEM_DESC, data_ground_caches_GROUND_CACHES,
   data_grounds_ash_gardens_map_default,
   data_grounds_ash_gardens_pack_default,
   data_grounds_bellstone_cut_map_default,

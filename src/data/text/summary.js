@@ -52,6 +52,9 @@ export const SUMMARY_TEXT = Object.freeze({
   for_later: '{name} grows into it',
   for_weight: 'Not your armor type',
   for_spare: 'Spare',
+  /* a party's Top loot says whose each find is (loot-for.js topLoot), before its use */
+  found_by: 'Found by {name}',
+  cache_found: 'Open it in town and keep one of three finds',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',

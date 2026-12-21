@@ -30,6 +30,7 @@
 import { DANGER_GROUNDS, DEPTHS } from '../data/danger.js';
 import { DROP_HOURS, chanceOf, roundChance } from '../data/drop-hours.js';
 import { MONSTERS } from '../data/monsters.js';
+import { GEAR_STEPS, TRAITS } from '../data/gear-steps.js';
 import { ITEMS } from '../data/items.js';
 import { PLAIN_PIECES } from '../data/base-drops.js';
 import { pullRows } from '../data/hunt-grounds.js';
@@ -124,6 +125,17 @@ export function traitSlotsDropped(ground, traitSlots, monsters = MONSTERS, items
   const out = new Set();
   for (const r of droppedRows(ground, monsters)) { const it = items[r.id]; const s = it && it.slot && !isNamed(r.id, it) ? traitSlotOf(it.slot, traitSlots) : null; if (s) out.add(s); }
   return [...out].sort();
+}
+
+/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots it drops a piece of that hold a Trait whose home it is. */
+export function rollableCells(ground, traits = TRAITS) {
+  const slots = traitSlotsDropped(ground, GEAR_STEPS.traitSlots);
+  const out = {};
+  for (const s of slots) {
+    const ids = Object.keys(traits).filter((id) => traits[id].source === ground.id && traits[id].slot === s).sort();
+    if (ids.length) out[s] = ids;
+  }
+  return out;
 }
 
 /** THE BASES a Trait piece found on `ground` may be, { Trait slot: [item ids] } sorted (lane/t1-traits-drop, 2026-11-26): the pieces its drop

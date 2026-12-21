@@ -44,7 +44,7 @@
 import { GEAR_STEPS, TRAITS } from '../data/gear-steps.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
-import { killsHeadHour, depthOf, depthRarePm, traitSlotsDropped, traitBasesOf, kindOf } from './drop-rate.js';
+import { killsHeadHour, depthOf, depthRarePm, traitBasesOf, kindOf, rollableCells } from './drop-rate.js';
 import { pityChance, pityAfter } from './personal-loot.js';
 import { ITEMS } from '../data/items.js';
 import { WEAPON_ROLES, wornRoleKey } from '../data/hunt-roles.js';
@@ -65,16 +65,8 @@ export function veryRarePairs(traits, banned, source, slot) {
   return [...seen].sort().map((tag) => tag.split('+'));
 }
 
-/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots it drops a piece of that hold a Trait whose home it is. */
-export function rollableCells(ground, traits = TRAITS) {
-  const slots = traitSlotsDropped(ground, GEAR_STEPS.traitSlots);
-  const out = {};
-  for (const s of slots) {
-    const ids = Object.keys(traits).filter((id) => traits[id].source === ground.id && traits[id].slot === s).sort();
-    if (ids.length) out[s] = ids;
-  }
-  return out;
-}
+/* rollableCells lives in drop-rate.js (a data read the cache catalogue shares without importing the roller, drop-formula DF-6) */
+export { rollableCells };
 
 /* the armor Trait slots (GEAR_STEPS.traitSlots): a bare one reads the weight of the hero's other armor under baseFit 'seat' */
 const ARMOR_TRAIT_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);

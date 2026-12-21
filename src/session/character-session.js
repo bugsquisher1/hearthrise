@@ -66,7 +66,7 @@ export { observeSessions };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ITEM = /^[a-z0-9_]{1,64}$/;
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
-const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore']);
+const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin']);
 export { frameTopic };   // the push channel's topic rule lives in frame-channel.js
 
 export class CharacterSession {

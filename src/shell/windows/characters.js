@@ -43,6 +43,7 @@ import { launcherRows } from '../launcher.js';
 import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
 export { finishRecruits } from './recruits-pane.js';   // ../../app/party-unit.js calls it on a load that owes a recruit its seat
 import { holdAsks } from '../armed-ask.js';
+import { uiIron } from '../../render/ui-skin.js';
 
 /* The rename panel's scratch, per viewed character: which hero, the typed name, the confirm step. */
 const SCRATCH = new WeakMap();
@@ -84,18 +85,18 @@ export function partyRowWords(party) {
   return t(party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(party.hunt) });
 }
 
-/** The Parties line: how many heroes are in a party, then how to invite, as two sentences (Tyler 2026-12-19: no facts strung on dots). `full`: this
+/** The Parties line: how many heroes are in a party, then how to invite, as two rows on a line break (CLAUDE.md §11: a count is a row). `full`: this
     hero's party holds every seat, so there is nobody to invite (QA pass 11 A14: "Invite: right-click…" at 4 of 4). Pure. */
 export function partiesLine(inParty, total, phone, full = false) {
   const count = inParty ? t('heroes.parties_some', { count: inParty, total }) : t('heroes.parties_none');
-  return full ? count : count + ' ' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
+  return full ? count : count + '\n' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
 }
 
 export function renderCharacters(ctx) {
   return '<div class="hw-command">'
     /* the recruit press (Tyler RD-Q6 a): one hero first, the rest of the company in one press at Level 5 (./recruits-pane.js) */
     + recruitsHtml()
-    + '<ul class="hw-chars"></ul>'
+    + '<ul class="hw-chars' + (uiIron(ctx.doc) ? ' m-list-well' : '') + '"></ul>'
     + '<div class="hw-rename"><h3 class="hs-sub hw-rename-head"></h3>'
     + '<p class="hs-note hw-rename-quote"></p>'
     + '<div class="hw-add"><input type="text" class="hh-num hw-rename-in" maxlength="20" placeholder="' + esc(t('heroes.new_name')) + '" aria-label="' + esc(t('heroes.new_name')) + '">'
@@ -150,7 +151,7 @@ function patchRow(li, x, ctx) {
   const show = li.querySelector('.hw-char-show');
   show.setAttribute('data-slot', String(x.slot));
   prop(show, 'disabled', x.slot === ctx.character.slot || !ctx.goTo);
-  text(show, x.slot === ctx.character.slot ? t('heroes.on_screen') : t('controls.show'));
+  text(show, x.slot === ctx.character.slot ? t('heroes.on_screen') : t(uiIron(ctx.doc) ? 'heroes.view' : 'controls.show'));
   const ren = li.querySelector('.hw-char-rename');
   ren.setAttribute('data-slot', String(x.slot));
   prop(ren, 'disabled', scratchOf(ctx.character).pending);

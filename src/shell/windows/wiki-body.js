@@ -15,6 +15,7 @@
 //
 // DISPLAY ONLY (CLAUDE.md §6): catalogue facts, nothing a player can spend, no intent and no residue.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../../render/ui-skin.js';
 import { prop, attr, text, cls, style } from '../../render/paint.js';
 import { whole, chance, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -192,7 +193,9 @@ export function renderWiki(ctx) {
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="wk-search" placeholder="'
     + esc(t('wiki.search')) + '" aria-label="' + esc(t('wiki.search')) + '" autocomplete="off"></span></div>'
     + '<div class="hw-tabs" role="tablist">' + WIKI_SECTIONS.map((s) => '<button type="button" role="tab" class="hw-tab" data-hs-act="wk-tab" data-tab="' + s + '" aria-selected="false">'
-      + esc(t(SECTION_WORD[s])) + '</button>').join('') + '</div>'
+      + esc(t(SECTION_WORD[s])) + '</button>').join('')
+    /* the new interface (?ui=iron): the Bestiary, the two-page field guide (./monster.js), is the Book's first chapter */
+    + (uiIron(ctx.doc) ? '<button type="button" class="hw-tab wk-bestiary" data-hs-open="monster">' + esc(t('monster.ix_head')) + '</button>' : '') + '</div>'
     + '<p class="hs-note wk-none" hidden></p>'
     + WIKI_SECTIONS.map((s) => '<section class="wk-sec" data-wk-sec="' + s + '"><h3 class="hw-hd-h wk-sec-h">' + esc(t(SECTION_WORD[s])) + '</h3>' + secs[s].join('') + '</section>').join('')
     + '</div>';

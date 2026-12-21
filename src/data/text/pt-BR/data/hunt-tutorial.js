@@ -102,7 +102,7 @@ export const HUNT_TUTORIAL = {
   'Make your own runes': 'Faça suas próprias runas',
   'Blessings cost gold now': 'Agora as Bênçãos custam ouro',
   'The Weighhouse is open': 'A Casa da Balança está aberta',
-  'Players buy and sell here. If another player wants something you have, they\'ll pay more than the shop does.': 'Jogadores compram e vendem aqui. Se outro jogador quer algo que você tem, ele paga mais do que a loja.',
+  'Players buy and sell here. A Wanted from another player pays more than the shop.': 'Jogadores compram e vendem aqui. Um Pedido de outro jogador paga mais do que a loja.',
   'Leaderboards': 'Classificações',
   'Enter The Burning Tower': 'Entrar na Torre Ardente',
   'slot {n}': 'espaço {n}',

@@ -202,7 +202,7 @@ async function checks(overrides, shots, opts = {}) {
           /* (the plan's press shows on a ground the hero did not hunt last) */
           await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
           await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
-          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayQueued for Next Hunt | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anyway | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
           if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');
@@ -812,7 +812,7 @@ async function checks(overrides, shots, opts = {}) {
         if (room.threw) fails.push('HARNESS CP-ROOM threw: ' + room.threw);
         else for (const k of ['call', 'hall']) {
           const r = room[k], hunt = room.rooms[k], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-          const want = ['Can die (no fall back)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 of 1. You lose 50% less XP when you die.']
+          const want = ['Can die (no fall back)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 / 1 (−50% XP loss on death)']
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };

@@ -165,7 +165,7 @@ export const HUNTS = {
   past_hide: { one: 'Esconder {count} Área Superada', other: 'Esconder {count} Áreas Superadas' },
   plan_here: 'Definir como Próxima Caçada',
   plan_is: '✓ Próxima Caçada',
-  plan_tip: 'Continuar leva para cá depois. Nada começa agora.',
+  plan_tip: 'Define a próxima caçada. Nada começa até Continuar.',
   plan_clear_tip: 'Limpar Próxima Caçada',
   traits_line: 'Equipamento Raro achado aqui pode trazer um destes bônus: {names}.',
   stance_line_careful: 'Sem Morte · Raso',

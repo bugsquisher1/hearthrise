@@ -257,11 +257,12 @@ async function huntsPure(imp) {
   if (worn !== 'medium,,heavy') fails.push('AW-25 the worn weight reads ' + worn);
   /* The list line: the band against the Level in words and a tone; the best, or No best yet. */
   const rows = Object.fromEntries(huntRows().map((r) => [r.hunt, r]));
-  /* A ground past the hero's Level reads Below level; only a ground whose hunt ends at a Level the hero has reached reads Outgrown
-     (hunt-grounds.js endsAtLevel: the Mill Cellar from 5, whose band then reads 1-4; lane/d-first-day-path) */
+  /* A ground past the hero's Level reads Outgrown, the map legend's word (critic audit 2026-12-21 P2-3: one term, three states); only a ground whose
+     hunt ends at a Level the hero has reached is `closed` too (hunt-grounds.js endsAtLevel: the Mill Cellar from 5, whose band then reads 1-4;
+     lane/d-first-day-path). Far above reads Above Level in its own tone */
   const fits = [[rows.mill_cellar, 1], [rows.meadowbrook_thicket, 1], [rows.mosslight_glade, 1], [rows.meadowbrook_thicket, 20], [rows.mill_cellar, 4], [rows.mill_cellar, 5],
-    [rows.mill_cellar, 20], [rows.mill_cellar, null]].map(([r, lv]) => { const f = fitWords(r, lv); return f ? f.tone + ':' + f.words : '-'; }).join('|');
-  if (fits !== 'in:In Range|above:Above Level|far:Far Above Level|below:Below Level|in:In Range|below:Outgrown|below:Outgrown|-') fails.push('AW-25 the band words read ' + fits);
+    [rows.mill_cellar, 20], [rows.mill_cellar, null]].map(([r, lv]) => { const f = fitWords(r, lv); return f ? f.tone + ':' + f.words + (f.closed ? ':closed' : '') : '-'; }).join('|');
+  if (fits !== 'in:In Range|above:Above Level|far:Above Level|below:Outgrown|in:In Range|below:Outgrown:closed|below:Outgrown:closed|-') fails.push('AW-25 the band words read ' + fits);
   const bests = { minMs: 600000, grounds: { mill_cellar: { solo: { xpH: 7141, balanceH: 1859 }, party: { xpH: 9000, balanceH: 10 } } } };
   /* ...a ground the hero is past says no record line at all (blind newcomer audit v0.3.10: the Cellar, outgrown in one ~7 min hunt, read "No record yet") */
   const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true),
@@ -939,7 +940,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const offered = await afterOf();
         if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
-          || offered.value !== 'wait' || !/^There's no job to go back to, so your hero waits in town\.$/.test(offered.note)) fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
+          || offered.value !== 'wait' || offered.note !== 'No job to resume') fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
         /* the server's choice is the picked one, with what it costs */
         /* no job to go back to: the fuel run was the one job a pointer ran (09-crafting 4.17), and it left with the old Inner Flame skill
            (lane/cloud-retire-flame-skill, 2026-12-05) */
@@ -1233,8 +1234,8 @@ const MUTANTS = [
   ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (false) {'],
   ['the Shop lists supplies again', 'src/data/supply-basics.js', "export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);", "export const SHOP_SOLD_KINDS = Object.freeze(['food', 'drink', 'ammo', 'tool', 'gear', 'seed']);"],
   /* AW-25 Outgrown only past a ground's endsAtLevel (lane/d-first-day-reds): never on every ground under the hero, never lost on the Cellar */
-  ['hunts: AW-25 Outgrown leaks to every ground under the hero', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (level > r.band[1]) return'],
-  ['hunts: AW-25 the Cellar past its exit reads Below level', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (false) return'],
+  ['hunts: AW-25 closed leaks to every ground under the hero', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (level > r.band[1]) return'],
+  ['hunts: AW-25 the Cellar past its exit reads open', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (false) return'],
   ['AW-25 the Cellar\'s band reads past its exit', 'src/shell/hunt-list.js', '  return g && Number.isInteger(g.endsAtLevel) ? [h.band[0], Math.min(h.band[1], g.endsAtLevel - 1)] : h.band.slice();', '  return h.band.slice();'],
   /* AW-65 carry in (Tyler 2026-11-02): the press sends the count the player picked, and only that. */
   ['AW-65 Carry sends the whole stack, not the count picked', 'src/shell/carry-in.js', 'carryIntoHunt(ctx.account, cs, row.id, n)', 'carryIntoHunt(ctx.account, cs, row.id, row.max)'],

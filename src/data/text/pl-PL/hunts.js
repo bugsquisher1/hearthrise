@@ -172,7 +172,7 @@ export const HUNTS = {
   past_more: '{count} [łowisko już za łatwe|łowiska już za łatwe|łowisk już za łatwych]',
   past_hide: 'Ukryj {count} [łowisko już za łatwe|łowiska już za łatwe|łowisk już za łatwych]',
   plan_is: '✓ Następne polowanie',
-  plan_tip: 'Dalej prowadzi tutaj. Nic nie zaczyna się teraz.',
+  plan_tip: 'Ustawia następne polowanie. Nic się nie zacznie przed Dalej.',
   plan_clear_tip: 'Wyczyść następne polowanie',
   stance_under_steady: 'Bez śmierci · Bezpieczna głębia',
   map_label: 'Mapa łowisk',

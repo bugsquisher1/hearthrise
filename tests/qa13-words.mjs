@@ -173,7 +173,7 @@ async function pure(base) {
     is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');
     is('QX-WORDS', DO.DOLL.find(([s]) => s === 'necklace')[1], 'Necklace', 'the necklace\'s slot');
-    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_set')], ['Melee 8 within 1 hour', 'Undo next hunt'], 'the training pace and the plan\'s press');
+    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_is')], ['Melee 8 within 1 hour', '✓ Next Hunt'], 'the training pace and the plan\'s press');
     if (/(\d+\.\d+)%/.test(t('hunts.room_safe', { pct: 45, tank: 31 })) || !/Math\.floor\(RISKS/.test(readFileSync(join(base, 'src/shell/room-death.js'), 'utf8')) || !RD) fails.push('QX-WORDS a boss room\'s tank line reads a part of a percent');
     const NB = readFileSync(join(base, 'src/shell/next-buy.js'), 'utf8');
     if (!NB.includes(".replace(/ \\d$/, '').toLowerCase()")) fails.push('QX-WORDS the next buy names "ring 1", a slot no window shows');

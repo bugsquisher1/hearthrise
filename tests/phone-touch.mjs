@@ -2276,8 +2276,12 @@ async function offerPrice(page, tag, fails) {
   await page.waitForTimeout(300);
   const o = await page.evaluate((p) => {
     const card = Array.from(document.querySelectorAll('.hs-pointer.is-offer')).find((e) => e.getClientRects().length && e.textContent.includes(p));
-    /* the offer's words and its price line at a longer language's length (v0.3.22 cut the English short): the price wraps, the words scroll */
-    for (const q of ['.hs-coach-text', '.hs-coach-price']) { const e = card.querySelector(q), w = e && document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode(); if (w) w.data += ' ' + w.data; }
+    /* the offer's words and its price line at a longer language's length (v0.3.22 and the 12-21 voice cut the English short): the words
+       stand at 210 characters (twice the longest pt-BR/pl-PL offer line), the price doubled: the price wraps, the words scroll */
+    for (const q of ['.hs-coach-text', '.hs-coach-price']) {
+      const e = card.querySelector(q), w = e && document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode();
+      if (w) w.data = q === '.hs-coach-text' ? (w.data + ' ').repeat(Math.ceil(210 / (w.data.length + 1))).slice(0, 210) : w.data + ' ' + w.data;
+    }
     /* the innermost element that holds the price: its whole box shows, inside every box that clips it, at the scroll it opens with */
     const line = Array.from(card.querySelectorAll('*')).filter((e) => e.textContent.includes(p)).pop();
     const q = window.__r(line);

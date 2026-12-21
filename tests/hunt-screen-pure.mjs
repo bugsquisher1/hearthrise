@@ -509,7 +509,7 @@ async function pure(base) {
 /* The 21 mutants of tests/hunt-screen.mjs planted in modules with no DOM, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each one's page rule (tests/hunt-screen.mutant-rules.json) is the rule that catches it here. */
 const MUTANTS = [
-  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'analyzer'", "top_details_word: 'details'"],
+  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'Analyzer'", "top_details_word: 'Details'"],
   /* Tyler 10-25: ammo on its own tab (HS-27, HS-7). */
   ['ammo mixed back into Food & drink (HS-27, HS-7)', 'src/shell/action-table.js', [["    return { runs, empty: runs.length ? null : t('bar.no_food') };\n", ''], ["  if (tab !== 'ammo') return { runs, empty: null };\n", '']]],
   ['the struck reason of a food slot ignores the server', 'src/shell/action-facts.js', "    if (sl.why === 'none_left') {", "    if (false) {"],

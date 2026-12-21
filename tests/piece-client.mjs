@@ -248,18 +248,18 @@ async function pure(base) {
       body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };
     const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null };
     DL.dollTip({ doc }, { cs: shopCs, eq: { body: 'steel_platebody' }, sc: { slot: 'body' } }, el, action);
-    return (tip.innerHTML.match(/<small>Value<\/small>([^<]*)/) || [])[1] || null;
+    return (tip.innerHTML.match(/<small>Sell Price<\/small>([^<]*)/) || [])[1] || null;
   };
   /* the slot line's row for a free piece (what a hover on it shows), the worn piece's slot, and a piece the store buys none of */
   const freeTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': B }, 'fit-row');
-  if (freeTip !== 'The shop pays 39,276 gp') out.push('PC-8 a free piece\'s card says ' + JSON.stringify(freeTip) + ', its Sell sends 39,276 (the base\'s stack bid is 27)');
+  if (freeTip !== '39,276 gp') out.push('PC-8 a free piece\'s card says ' + JSON.stringify(freeTip) + ', its Sell sends 39,276 (the base\'s stack bid is 27)');
   const wornTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': A, 'data-slot': 'body' }, 'slot');
-  if (wornTip !== 'The shop pays 26,184 gp') out.push('PC-8 a worn piece\'s card says ' + JSON.stringify(wornTip) + ', the server prices it 26,184');
+  if (wornTip !== '26,184 gp') out.push('PC-8 a worn piece\'s card says ' + JSON.stringify(wornTip) + ', the server prices it 26,184');
   const noneTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': F }, 'fit-row');
   if (noneTip !== null) out.push('PC-8 a piece the store buys none of has a card saying ' + JSON.stringify(noneTip));
   /* CONTROL: a plain stack of the base still reads the shop's bid on it */
   const plainTip = tipOf({ 'data-item': 'steel_platebody' }, 'fit-row');
-  if (plainTip !== 'The shop pays 27 gp each') out.push('PC-8 (CONTROL) a plain stack\'s card says ' + JSON.stringify(plainTip));
+  if (plainTip !== '27 gp each') out.push('PC-8 (CONTROL) a plain stack\'s card says ' + JSON.stringify(plainTip));
 
   /* PC-9 */
   const TS = await u('src/session/tower-sections.js'), TI = await u('src/session/tower-intents.js'), TC = await u('src/shell/windows/tower-chest.js');
@@ -308,7 +308,7 @@ async function pure(base) {
   /* a Signature piece's card says where IT comes from, its home, not its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade
      read "Dropped by Barrow Pikeman", the mithril sword's); a chest piece names the chest; a Rare keeps its base's line (CONTROL) */
   const IT = await u('src/shell/windows/item-tip.js');
-  const fromOf = (html) => (html.match(/<small>Comes from<\/small>([^<]*)/) || [])[1] || null;
+  const fromOf = (html) => (html.match(/<small>Source<\/small>([^<]*)/) || [])[1] || null;
   const blade = fromOf(IT.tipHtml('mithril_sword', { piece: { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [], il: 60, ground: 'muster_barrows', depth: 7 } }));
   if (blade !== 'Dropped by Barrow Knight at The Muster Barrows') out.push('PC-9 a Signature\'s card says it comes from ' + JSON.stringify(blade));
   const chain = fromOf(IT.tipHtml('ember_necklace', { piece: { id: B, base: 'ember_necklace', rarity: 'signature', signature: 'lock_keepers_chain', traits: [], il: 100, ground: 'great_hearth', depth: 1 } }));

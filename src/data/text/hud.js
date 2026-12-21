@@ -118,7 +118,7 @@ export const HUD_TEXT = Object.freeze({
   top_aria: 'Hunt',
   top_clock: 'Time in this hunt',
   top_details_aria: 'Hunt Analyzer',
-  top_details_word: 'analyzer',
+  top_details_word: 'Analyzer',
   top_hunt_word: 'Hunt',
   top_leave_word: 'Leave',
   top_leave_wide: 'hunt',

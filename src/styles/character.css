@@ -240,3 +240,67 @@
 }
 
 /* ══ IRON · character-talents — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
+/* THE OVERVIEW (character/sheet.js sheetHtmlIron): three columns in a Medium window. At 1366x768 the window stands above the action bar,
+   so the composition is wide and short: the hero on the left, the skills, then the numbers. Every number is a label and value row. */
+:root[data-ui="iron"] .hw-cs > .hw-tabs { margin-bottom: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron { display: grid; grid-template-columns: calc(80 * var(--m-ap)) minmax(0, 1.55fr) minmax(0, 1.05fr) minmax(0, .95fr); gap: 0 calc(7 * var(--m-ap)); align-items: start; }
+:root[data-ui="iron"] .ics-who { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); min-width: 0; }
+/* the portrait: the hero's own figure at whole art px, standing in an iron niche cut into the charcoal */
+:root[data-ui="iron"] .ics-niche { display: grid; place-items: end center; height: calc(76 * var(--m-ap)); padding-bottom: calc(3 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  background: var(--m-void); background-clip: padding-box; box-shadow: inset 0 calc(-10 * var(--m-ap)) 0 var(--m-raised); }
+:root[data-ui="iron"] .ics-niche .hw-cs-portrait { width: calc(63 * var(--art-px)); height: calc(67.5 * var(--art-px)); max-width: 100%; background: none; box-shadow: none; image-rendering: pixelated; }
+/* the name plate: aged brass, the one place the hero's name is set large */
+:root[data-ui="iron"] .ics-plate { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap));
+  background: var(--m-bronze-1); box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-0), inset 0 0 0 calc(2 * var(--m-ap)) var(--m-bronze-2); }
+:root[data-ui="iron"] .ics-plate .hw-cs-name { max-width: 100%; font: 700 var(--mt-headline) / 1.15 var(--m-head); letter-spacing: .03em; color: var(--m-bone-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .ics-plate .hw-cs-role { font: 500 var(--mt-meta) / 1.2 var(--m-sans); color: var(--m-bone-0); }
+:root[data-ui="iron"] .ics-level.hw-cs-level { display: none; flex-direction: column; align-items: stretch; gap: calc(2 * var(--m-ap)); color: var(--m-bone-1); }
+:root[data-ui="iron"] .ics-level.hw-cs-level.is-on { display: flex; }
+:root[data-ui="iron"] .ics-level .hw-cs-lv { font: 700 var(--mt-row) / 1.2 var(--m-sans); color: var(--m-bone-1); }
+:root[data-ui="iron"] .ics-level .hw-skill-bar { max-width: none; flex: none; }
+:root[data-ui="iron"] .ics-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
+:root[data-ui="iron"] .ics-row small { font: 700 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hw-cs > .hw-tabs { align-items: center; }
+:root[data-ui="iron"] .ics-tabacts { display: flex; gap: calc(3 * var(--m-ap)); margin-left: auto; padding-bottom: var(--m-ap); }
+:root[data-ui="iron"] .ics-tabacts .m-btn { font-size: var(--mt-label); padding-top: calc(2 * var(--m-ap)); padding-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ics-tabacts .m-btn[hidden] { display: none; }
+:root[data-ui="iron"] .ics-tabacts .hw-tab-count:not(:empty) { margin-left: 2px; padding: 1px 6px; background: var(--m-gold); color: var(--m-void); font: 700 var(--mt-meta) / 1 var(--m-sans); }
+/* section heads: small caps in brass over an engraved groove (the materials' .mt-section) */
+:root[data-ui="iron"] .hw-cs-sheet.is-iron :is(.hw-cs-head.is-on, .hw-skill-head) { display: flex; align-items: center; gap: 8px; margin: 0 0 calc(2 * var(--m-ap));
+  font: 700 var(--mt-section) / 1.2 var(--m-sc); letter-spacing: .03em; color: var(--m-bronze-3); white-space: nowrap; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron :is(.hw-cs-head.is-on, .hw-skill-head)::after { content: ''; flex: 1; height: calc(2 * var(--m-ap));
+  background: url('../../assets/ui/iron/rule.png') 0 0 / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-head.is-on ~ .hw-cs-head.is-on,
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-bhead.is-on { margin-top: calc(5 * var(--m-ap)); }
+/* the rows: label left, value right, one fact a row, values on one right edge */
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-list .hw-cs-line { border-top: 0; padding: 0; min-height: 0; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-line dt { font: 500 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-line dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-line dd { white-space: nowrap; font: 700 var(--mt-row) / 1.3 var(--m-sans); color: var(--m-bone-1); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-line[title] { cursor: help; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-total { margin-top: var(--m-ap); box-shadow: inset 0 var(--m-ap) 0 var(--m-iron-1); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-total dd { color: var(--m-gold); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-note { font: 500 var(--mt-meta) / 1.3 var(--m-sans); color: var(--m-stone-4); }
+/* the combat skills: icon, name and Level on one line, the bar under it, the next unlock as meta under that */
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-group { margin: 0; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill { grid-template-columns: 20px max-content minmax(0, 1fr) auto; grid-template-areas: "glyph name xp lv" ". bar bar bar" ". next next next";
+  row-gap: 1px; column-gap: 6px; padding: 1px 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-top,
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-mid { display: contents; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-glyph { grid-area: glyph; color: var(--m-bronze-3); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-name { grid-area: name; font: 700 var(--mt-row) / 1.25 var(--m-sans); color: var(--m-bone-1); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-lv { grid-area: lv; font: 700 var(--mt-num-big) / 1 var(--m-sans); color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; min-width: 28px; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-xp { grid-area: xp; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--mt-meta) / 1.25 var(--m-sans); color: var(--m-stone-4); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-xp.is-ahead { color: var(--m-bone-0); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-bar { grid-area: bar; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron :is(.hw-skill-next, .hw-skill-all) { grid-area: next; font: 500 var(--mt-meta) / 1.25 var(--m-sans); color: var(--m-stone-4); }
+/* every progress bar on the Overview is the materials' cut iron track with a bronze fill (.m-bar .xp) */
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-bar { position: relative; display: block; height: calc(2 * var(--m-ap)); border: calc(3 * var(--m-ap)) solid transparent; border-radius: 0;
+  border-image: url('../../assets/ui/iron/bar-track.png') 3 fill / calc(3 * var(--m-ap)) stretch; background: none; box-shadow: none; box-sizing: content-box; overflow: visible; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-bar > .hw-skill-fill { position: absolute; left: 0; top: 0; bottom: 0; display: block; border-radius: 0;
+  background: var(--m-bronze-3); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-2); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-skill-bar > .hw-skill-ahead { position: absolute; top: 0; bottom: 0; background: var(--m-bronze-1); }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-best { display: none; flex-direction: column; align-items: stretch; gap: calc(2 * var(--m-ap)); border-top: 0; padding: 0; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-best.is-on { display: flex; }
+:root[data-ui="iron"] .hw-cs-sheet.is-iron .hw-cs-best .hw-cs-btext { color: var(--m-bone-1); }

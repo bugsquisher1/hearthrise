@@ -126,6 +126,7 @@ export const PUBLISH = Object.freeze([
   'assets/brand/share-hunt.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
   'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
   'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
+  'assets/ui/iron/*.png',                                    // the new interface's materials (?ui=iron, src/render/ui-skin.js; windows.css IRON · foundation)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)
   'assets/world/atlas-*.png', 'assets/world/atlas-*.json',   // the world atlases and their manifests

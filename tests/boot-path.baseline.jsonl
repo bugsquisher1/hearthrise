@@ -349,3 +349,4 @@
 {"id":"d6629fdf","on":"2026-12-20","move":{"sign-in":{"gzipBytes":-45},"town":{"gzipBytes":-4837}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -45; town gzipBytes -4837"}
 {"id":"fcd2c58a","on":"2026-12-20","move":{"sign-in":{"gzipBytes":220},"town":{"gzipBytes":203}},"why":"Rares and Signatures stand out in the bag (Tyler 12-20): rim, glow and Signature shimmer CSS (+0.2 KB)"}
 {"id":"fb28f07d","on":"2026-12-20","move":{"town":{"gzipBytes":1510}},"why":"v0.3.35: item-tip-uses' Rare and Signature rims and the sealed cache band, playtest loop 13"}
+{"id":"01aca6f9","on":"2026-12-21","move":{"sign-in":{"gzipBytes":9188},"town":{"gzipBytes":9486}},"why":"UI overhaul branch (?ui=iron): the IRON blocks in the shared sheets (+9 KB gzip at sign-in). Temporary: at assembly they move to sheets loaded only when the switch is on, and this is cut back"}

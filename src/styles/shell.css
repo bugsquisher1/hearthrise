@@ -834,6 +834,31 @@
 @keyframes hs-sending { 50% { outline-color: var(--gold-3); } }
 @media (prefers-reduced-motion: reduce) { .is-sending { animation: none; } }
 
+/* ══ IRON · foundation: ONE BUTTON SYSTEM under ?ui=iron (src/render/ui-skin.js). Every window's presses, from one place (tests/button-system.mjs):
+   .hh-tool is the iron press, .hh-tool.is-link the underlined link, .hw-primary the window's one gold press (the decision being made). Drawn by
+   assets/ui/iron/btn-*.png. A lane never paints a press in its own block; it picks one of these classes. ══ */
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link) {
+  font: 700 var(--mt-label) / 1 var(--m-lab); color: var(--m-bone-1); background: none; min-height: 0;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
+  padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); }
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):disabled { opacity: 1; border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); box-shadow: none; }
+:root[data-ui="iron"] .hs-win .hh-tool.is-link { color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
+:root[data-ui="iron"] .hs-win .hw-primary {
+  font: 700 var(--mt-action) / 1 var(--m-lab); letter-spacing: .01em; color: var(--m-void); background: none; text-transform: none;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  padding: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) calc(3 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); min-height: 0; }
+:root[data-ui="iron"] .hs-win .hw-primary:hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
+:root[data-ui="iron"] .hs-win .hw-primary:active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-down.png'); color: var(--m-ink); box-shadow: none; transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] .hs-win .hw-primary:disabled { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); box-shadow: none; }
+/* the window's one gold press: Equip upgrades stands beside the picked stack's own press only while no stack is picked */
+:root[data-ui="iron"] .hw-inv:has(.hw-pick.is-on .hw-primary.is-on) .hw-upgrade .hw-primary {
+  color: var(--m-bone-1); border-width: calc(3 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .hs-win .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bronze-3); box-shadow: none; }
+:root[data-ui="iron"] .hs-win .hh-tool.is-primary { border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-void); }
+:root[data-ui="iron"] .hs-win .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; }
+
 /* ══ IRON · hud — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
 /* THE TOP BAR UNDER THE SWITCH (Hearth Ironwork; prototype docs/design/ui-overhaul/P/ .sh-menu, .sh-purse). The band keeps its 54 px (the World
    under it stays a whole number of px, app.css .char-strip) and wears charcoal over its steel rule; the hero tabs are nameplates; the menu is a

@@ -13,6 +13,7 @@
 //   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1163-chest-signatures.sql: its
 //                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
 //   pieceLevel(p)         its item Level: the server's when over 0, else its base item's; null when neither says one (never "Item Level 0")
+//   whereWords(p)         "Muster Barrows, depth 3": foundWords without the Level
 //   levelWords(p)         "Item Level 60" from pieceLevel, '' with none
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
@@ -62,10 +63,12 @@ export function traitRules(p) {
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
 export function foundWords(p) {
-  if (!p) return '';
-  const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)
+  return p ? [levelWords(p), whereWords(p)].filter(Boolean).join(' · ') : '';
+}
+/** Where a piece was found alone, no Level: "Muster Barrows, depth 3" ('' with none). A row that says the Level elsewhere reads this. */
+export function whereWords(p) {
+  return !p || !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)
     : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
-  return [levelWords(p), where].filter(Boolean).join(' · ');
 }
 /* A PIECE'S ITEM LEVEL (playtest 2026-12-20: a Rare read "Item Level 0"): the server's when it says one over 0, else its base item's (Signature
    pieces and older rows carry none), else null, so no line ever says 0 */

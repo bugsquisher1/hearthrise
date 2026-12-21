@@ -22,7 +22,7 @@ import { EQUIP_SLOTS, EQUIP_SLOT_META, expandItemSlot } from '../data/gathering.
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { kindOf } from './bag-model.js';
-import { traitWords, foundWords, levelWords } from './piece-words.js';
+import { traitWords, whereWords, levelWords } from './piece-words.js';
 import { PIECE_RARITIES } from '../session/edge-intents.js';
 import { feeOf, netEachOf, evenAskOf, goldWords, leftWords } from './market-model.js';
 import { isObj, whenMs, pieceFactsOf } from './market-news.js';
@@ -72,8 +72,8 @@ export const rarityPicks = () => [['', t('shop.piece_all_rarities')], ...PIECE_R
  * the account it suits (`suits`: a name, or ''). { traits, found }
  */
 export function pieceLines(p, suits) {
-  /* where it was found alone (foundWords without the Level), the Level beside the Traits */
-  const where = p ? foundWords(Object.assign({}, p, { il: null })) : '';
+  /* where it was found alone, the Level beside the Traits (a piece with no server Level still reads its base's: pieceLevel) */
+  const where = whereWords(p);
   const il = p ? levelWords(p) : '';
   return { traits: [traitWords(p), il].filter(Boolean).join(' · '),
     found: [where ? t('shop.piece_found', { where }) : '', suits ? t('bag.piece_suits', { name: suits }) : ''].filter(Boolean).join(' · ') };

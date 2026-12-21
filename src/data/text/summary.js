@@ -135,10 +135,10 @@ export const SUMMARY_TEXT = Object.freeze({
   tower_title: 'Climb the Burning Tower',
   tower_words: 'Each floor is harder than the last. If you lose a fight, you keep all your XP.',
   tower_go: 'Climb',
-  /* out of stamina and idle in town (back-in-town.js `work`): a job, which uses none; the press opens Work */
-  work_title: 'Take a job in town',
-  work_words: 'Jobs use no stamina, so your hero can do one while stamina refills.',
-  work_go: 'Work',
+  /* out of stamina and idle in town (back-in-town.js `work`): the row's heading, its one fact, and its press, which opens Work on its Jobs (CLAUDE.md §11) */
+  job_title: 'Jobs',
+  job_words: 'No stamina cost',
+  job_go: 'Work',
   /* The answers. */
   selling: 'Selling…',
   depositing: 'Depositing…',

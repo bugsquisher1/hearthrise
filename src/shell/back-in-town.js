@@ -29,7 +29,7 @@
 //   work      OUT OF STAMINA, A JOB (Tyler 2026-12-21: "if they come back with zero stamina they can go gather/craft"; playtest loops 8 to 10
 //             quit on a return with nothing to do): a hunt that ended `stamina` while its hero stands idle in town without the stamina for a
 //             hunt (away-party.js rested). Town work uses none, so its press opens Work's Jobs list and, after the chores, it is the gold one:
-//             Hunt again would be refused for want of stamina. The away card's own press says the same (away-party.js nextOf `work`)
+//             Hunt again would stop within minutes (under 30 min back), or be refused with none. The away card's own press says the same (away-party.js nextOf `work`)
 //   tower     THE BURNING TOWER'S FIRST CLIMB (session/tower-sections.js towerWaits): from its Level until the hero has cleared a floor, after the chores,
 //             its press opening the Tower's Climb tab. Never for a seat its leader moves, nor a hero with no stamina for it
 //   again     Hunt again, the summary's own press
@@ -253,7 +253,7 @@ export function townSteps(o) {
       words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
   /* work: out of stamina and idle, a job in town, the press once the chores are done (never beside the climb: that needs stamina) */
-  if (o && o.work) out.push({ id: 'work', count: 1, done: false, title: t('summary.work_title'), words: t('summary.work_words'), verb: t('summary.work_go'), icon: null, glyph: 'uiPickaxe', place: { kind: 'job' } });
+  if (o && o.work) out.push({ id: 'work', count: 1, done: false, title: t('summary.job_title'), words: t('summary.job_words'), verb: t('summary.job_go'), icon: null, glyph: 'uiPickaxe', place: { kind: 'job' } });
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */

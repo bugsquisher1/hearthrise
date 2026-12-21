@@ -119,7 +119,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Set as Next Hunt',
   /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
-  plan_when: 'Starts on Carry on',
+  plan_when: 'Queued for Next Hunt',
   plan_goes: 'Next Hunt',
   plan_set: 'Undo next hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
@@ -202,7 +202,7 @@ export const HUNTS_TEXT = Object.freeze({
   stance_under_steady: 'No Death · Safe Depth',
   stance_under_bold: 'Death Possible · Max Depth',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Death Possible · At Max Depth',
+  stance_top_bold: 'Death Possible · Pushes to Max Depth',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',
@@ -275,7 +275,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_xp_loss: 'Experience Loss',
   f_xp: '{xp} XP',
   f_up_to: 'Up to {xp} XP',
-  f_xp_loss_foot: '* Level XP and skill XP',
+  f_xp_loss_foot: '* Applies to Level XP and Skill XP',
   f_xp_h: 'Experience',
   f_gold_h: 'Gold',
   f_best: 'Personal Best',

@@ -12,7 +12,7 @@ export const PARTY = {
   leave_ask: 'Opuścić drużynę?',
   kicked: 'Usunięto z drużyny: {name}',
   lead_pin: 'Prowadź',
-  lead_unpin: 'Resetuj lidera',
+  lead_unpin: 'Odepnij lidera',
   lead_pinned: 'Drużyna ma nowego przywódcę',
   lead_given: 'Przywództwo przekazane',
   lead_unpinned: 'Znów prowadzi bohater z przodu',

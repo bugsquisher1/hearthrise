@@ -123,7 +123,7 @@ export const HUNTS = {
   stance_line_bold: 'Możliwa śmierć · Maks. głębia',
   stance_under_careful: 'Bez śmierci · Wcześnie się wycofuje',
   stance_under_bold: 'Możliwa śmierć · Maks. głębia',
-  stance_top_bold: 'Możliwa śmierć · Na maks. głębi',
+  stance_top_bold: 'Możliwa śmierć · Schodzi do maks. głębi',
   bold_no_deeper: 'Śmiałe nie zejdzie tu głębiej.',
   stance_saved: 'Ryzyko: {stance}, od następnego polowania.',
   stance_saved_now: 'Ryzyko: {stance}.',

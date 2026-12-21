@@ -89,7 +89,7 @@ export const PREP = {
   load_again: 'Wczytaj ponownie',
   reading_setup: 'Wczytywanie zestawu…',
   ready_head: 'Gotowość',
-  ready_label: 'Gotowość Drużyny',
+  ready_label: 'Gotowość drużyny',
   saved: 'Zapisano: {name}',
   saved_live: 'Zapisano: {name}. Zadziała za około 30 sekund.',
   saved_on: 'Zapisano i założono: {name}',

@@ -1007,5 +1007,59 @@
    "B2-01.png"
   ],
   "job_id": "8a74b0b9-f0db-43b5-96fa-2932c697ca33"
+ },
+ {
+  "item": "window-frame",
+  "direction": "B3",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   256
+  ],
+  "prompt": "empty game window frame in the same design as the concept image but with NO title plate: thin blackened iron border, small understated aged bronze corner brackets, a thin restrained line of dim glowing coals along the bottom inner edge only, interior filled with a very subtle dark charcoal texture; edges plain and uniform between the corners so they can repeat. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "seed": 901,
+   "color_palette": "warm charcoal #16171a and #1f1d1b, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in the coals",
+   "concept_image": "<game art: window-frame/B-01.png (concept)>"
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B3-01.png"
+  ],
+  "job_id": "436844df-8084-4364-bace-5d57b73eb0aa"
+ },
+ {
+  "item": "title-plate",
+  "direction": "B3",
+  "endpoint": "generate-ui-v2",
+  "size": [
+   256,
+   64
+  ],
+  "prompt": "a long horizontal empty title plate for a game window, aged bronze rim around a dark charcoal inset, small decorative end caps on the left and right, the long middle section plain and uniform so it can stretch; matching the concept image's frame style. pixel art game UI, dark fantasy MMORPG, top-left light, crisp 1px outlines, no anti-aliasing, no gradients, no text, no letters, flat front view, limited palette. Avoid: blurry, 3d render, photo, text, watermark, neon, purple.",
+  "extra": {
+   "seed": 902,
+   "color_palette": "warm charcoal #16171a and #1f1d1b, aged bronze #8f7445 with #b59658 highlights and #5e4a2c shadows, ember orange #c8662e only in the coals",
+   "concept_image": "<game art: window-frame/B-01.png (concept)>"
+  },
+  "status": "completed",
+  "billing": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  },
+  "generations_balance_delta": 10.0,
+  "usd_delta": 0.0,
+  "files": [
+   "B3-01.png"
+  ],
+  "job_id": "5a9cce72-4328-4b93-a285-25822d43be38"
  }
 ]

@@ -47,6 +47,9 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { pathToFileURL } from 'node:url';
+/* a claim's requirement line is the Faction text table's (§11 labels, lane 5: Standing reads as hours hunted) */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -245,7 +248,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const { ctx, page, errors, s } = await open({ width: 1440, height: 900 }, { factions: section({ faction: 'first_flame', flame: 20 * H }) });
       await factionTab(page);
       let p = await pieces(page);
-      if (!p.flamebearer || p.flamebearer.press !== 'off' || p.flamebearer.small !== 'Requires 25 h of First Flame Standing') fails.push('FW-3 a piece short of standing reads ' + JSON.stringify(p.flamebearer));
+      if (!p.flamebearer || p.flamebearer.press !== 'off' || p.flamebearer.small !== t('factions.piece_needs', { side: 'First Flame', time: '25 h' })) fails.push('FW-3 a piece short of standing reads ' + JSON.stringify(p.flamebearer));
       if (!/First Flame \| Standing: 20 h/.test(await tabText(page))) fails.push('FW-3 the standing reads ' + (await tabText(page)).slice(0, 200));
       await page.click('[data-hs-act="fx-claim"][data-piece="flamebearer"]', { force: true }).catch(() => {});
       await page.waitForTimeout(300);

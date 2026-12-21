@@ -206,7 +206,7 @@ async function planRules(base) {
       state: { active_kind: 'combat' }, inventory: { bones: 3 }, bag_rules: { locked: [], loot: { bones: 'sell' } } })[k] });
     /* (the fuel run's own block, the sixth, left with the fuel runs, 2026-12-05) */
     const spent = [false, true].map((o) => useBlock({ read: () => null }, { chest: {} }, { heldAll: 0 }, o)).join('|');
-    if (spent !== 'You don\'t have this key|That was your last key') fails.push('AW-PURE the chest with no key left says ' + spent);
+    if (spent !== 'Key not owned|Last key used') fails.push('AW-PURE the chest with no key left says ' + spent);
     const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
     const yard = said(at('training_yard_melee')), hunt = said(at('wickstead'));
     const busy = 'Not available while training';
@@ -976,7 +976,7 @@ async function planRules(base) {
   const noBid = new Map([['bones', 1]]);
   const planSaid = [planBlock('rat_tail', 'sell', noBid, false), planBlock('rat_tail', 'sell', noBid, true), planBlock('rat_tail', 'sell', noBid),
     planBlock('practice_bow', 'sell', noBid, false)].join('|');
-  if (planSaid !== '|The Shop won\'t buy this|The Shop won\'t buy this|The Shop doesn\'t buy your starting kit') fails.push('AW-21 a loot plan off for a stack not held reads ' + JSON.stringify(planSaid));
+  if (planSaid !== '|The Shop won\'t buy this|The Shop won\'t buy this|Starting kit items cannot be sold to the Shop') fails.push('AW-21 a loot plan off for a stack not held reads ' + JSON.stringify(planSaid));
   /* AW-70 SELL SPARE GEAR (designer 2026-11-03; optimizer panel, its quit moment: "sell-all, hand-sell 17-20 armor stacks" each return). One sale with its total first: what the hero has outgrown,
      of any weight or family; never what Equip upgrades wants, an empty slot's piece, a higher tier than worn, a Rare, the start kit, or a stack locked or planned Keep or Deposit. */
   const { spareSale } = await imp('src/shell/bag-model.js');

@@ -12,6 +12,7 @@ PROTOTYPE DATA. Everything below is simulated for the concept and must never rea
 - What each hero wears, who a piece suits (v), and which pieces are spare: written by hand.
   [equipment sections; core/upgrade-pick.js judgePiece; shell/loot-for.js spareOf]
 - Death and fall-back facts, Dropped By and Depth: examples. XP Lost is 3% of the same constant XP per Level. [the report's falls and deaths]
+- Not data, but fixed on purpose: heroes are drawn at 3x. Four must fit one strip, and 3x is a whole step, so do not raise it to the 4x of a single hero.
 - Equip, Sell Spare Gear, Return Together and Continue Hunting change this page only.
 -->
 <link rel="stylesheet" href="../kit/hearth-kit.css">
@@ -42,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}body.fix{overf
 .big small{font:700 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin-left:4px}
 .left .stat{line-height:20px}
 .left .sec{margin:9px 0 2px}
-.sec.bad{color:#d98a78!important}.sec.bad::after{background:linear-gradient(90deg,#74211a,transparent)!important}
+.sec.bad{color:#e2d9c5!important}.sec.bad::after{background:linear-gradient(90deg,#8a2a1e,transparent)!important}
 .sec .tot{order:3;font:700 14px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#efe6cf}
 .loot{display:grid;grid-template-columns:repeat(6,44px);gap:4px;margin-top:4px}
 .loot .mk{position:absolute;right:4px;top:4px;width:14px;height:14px;background-size:100% 100%;image-rendering:pixelated;z-index:2}
@@ -56,19 +57,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}body.fix{overf
 #sheet canvas.p{position:absolute;inset:0;width:660px;height:196px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 #sheet.sealed canvas.p{cursor:pointer}
 #sheet .brk{position:absolute;left:50%;top:146px;transform:translateX(-50%)}
-#ink{position:absolute;inset:0;color:#2a1a10;font:500 14px/1.4 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums;pointer-events:none;display:none}
+#ink{position:absolute;inset:0;color:#3a2a1c;font:500 14px/1.4 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums;pointer-events:none;display:none}
 #ink.on{display:block}
 #ink .it{position:absolute;left:106px;top:104px;image-rendering:pixelated;filter:drop-shadow(0 5px 0 rgba(58,30,12,.4))}
 #ink .it>canvas{position:absolute;transform:translate(-50%,-50%);image-rendering:pixelated}
 #ink.go .it{animation:land .42s steps(7)}@keyframes land{0%{transform:translateY(-46px);opacity:0}55%{transform:translateY(5px);opacity:1}78%{transform:translateY(-5px)}100%{transform:none}}
 #ink .nm{position:absolute;left:190px;top:31px;width:244px}
-#ink .k{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#74320f}
-#ink .n{font:700 21px/1.15 Cinzel,serif;letter-spacing:.01em;color:#23140b;margin:1px 0 3px;white-space:nowrap}
-#ink .ty{display:flex;align-items:center;gap:7px;font-weight:700;color:#1d4a6e}#ink .ty i{width:7px;height:7px;transform:rotate(45deg);background:#1f6ea8;box-shadow:0 0 0 1px #12283a}
-#ink .tr{margin-top:9px;padding-top:7px;border-top:2px solid #9a7a48}#ink .tr b{display:block;font:700 15px 'Alegreya Sans',sans-serif}
+#ink .k{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#8a2a1e}
+#ink .n{font:700 21px/1.15 Cinzel,serif;letter-spacing:.01em;color:#3a2a1c;margin:1px 0 3px;white-space:nowrap}
+#ink .ty{display:flex;align-items:center;gap:7px;font-weight:700;color:#1c3157}#ink .ty i{width:7px;height:7px;transform:rotate(45deg);background:#2d4f86;box-shadow:0 0 0 1px #1c3157}
+#ink .tr{margin-top:9px;padding-top:7px;border-top:2px solid #a8906a}#ink .tr b{display:block;font:700 15px 'Alegreya Sans',sans-serif}
 #ink .st{position:absolute;right:52px;top:32px;width:160px}
 #ink .st div{display:flex;justify-content:space-between;line-height:20px;white-space:nowrap}#ink .st b{font-weight:700}
-#ink .st div.g{margin-top:6px;padding-top:5px;border-top:2px solid #9a7a48}
+#ink .st div.g{margin-top:6px;padding-top:5px;border-top:2px solid #a8906a}
 #ink.go .nm,#ink.go .st{animation:ink .6s steps(5) both .18s}@keyframes ink{from{opacity:0}to{opacity:1}}
 #pick{position:absolute;left:272px;top:20px;display:flex;gap:4px;z-index:3}.sealed #pick{left:388px;top:152px}
 #sheet.breaking #pick{display:none}
@@ -79,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}body.fix{overf
 .hc{position:absolute;top:0;bottom:0;width:165px;cursor:pointer}
 .hc .who{position:absolute;left:0;right:0;top:0;text-align:center;font:700 14px/18px Cinzel,serif;letter-spacing:.05em;color:#cbb98c;text-shadow:0 1px 0 #000}
 .hc.sel .who{color:#ffe9b8}
-.hc .who em{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#d98a78;margin-left:6px}
+.hc .who em{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#e2d9c5;margin-left:6px}
 .hc canvas.h{position:absolute;left:-14px;top:3px;width:192px;height:159px;image-rendering:pixelated;filter:brightness(.72)}
 .hc.sel canvas.h,.hc:hover canvas.h{filter:none}
 .hc .dn{position:absolute;left:9px;right:9px;top:182px}
@@ -162,43 +163,49 @@ function build(){
  HR.no=px(7,7,r=>r(1,3,5,1,'#8f8676'));
  HR.coin=px(7,7,r=>{r(1,0,5,7,'#050607');r(0,1,7,5,'#050607');r(1,1,5,5,'#b59658');r(2,1,3,1,'#f0d48a');r(1,2,1,2,'#f0d48a');r(3,2,1,3,'#5e4a2c');r(2,5,3,1,'#6b5632')});
  HR.wax=waxMini(false);HR.waxB=waxMini(true);HR.waxL=px(16,16,r=>{ // the seal at socket size, drawn for 16 px instead of shrunk
-  const D=[5,8,10,12,13,14,14,14,14,14,13,12,10,7];D.forEach((w,i)=>{const X=Math.round(8-w/2);r(X,i+1,w,1,'#1d4a6e');r(X,i+1,Math.max(1,w-2),1,'#2f7fb8')});
-  r(5,2,4,1,'#6db4e2');r(3,4,1,3,'#6db4e2');r(5,4,5,1,'#12283a');r(4,5,1,7,'#12283a');r(10,5,1,7,'#12283a');r(4,12,7,1,'#12283a');r(5,5,5,7,'#1d4a6e');
-  r(7,6,1,2,'#cfeaff');r(6,8,3,3,'#a9d8f7');r(7,9,1,2,'#cfeaff')})}
-const WAX=['#0d2233','#1b4a6e','#2a6d9f','#4f9fd4','#a8daf5'];
+  const D=[5,8,10,12,13,14,14,14,14,14,13,12,10,7];D.forEach((w,i)=>{const X=Math.round(8-w/2);r(X,i+1,w,1,'#1c3157');r(X,i+1,Math.max(1,w-2),1,'#2d4f86')});
+  r(5,2,4,1,'#4a73b4');r(3,4,1,3,'#4a73b4');r(5,4,5,1,'#1c3157');r(4,5,1,7,'#1c3157');r(10,5,1,7,'#1c3157');r(4,12,7,1,'#1c3157');r(5,5,5,7,'#26447a');
+  r(7,6,1,2,'#101c34');r(6,8,3,3,'#101c34');r(7,9,1,2,'#101c34')})}
+const WAX=['#101c34','#1c3157','#2d4f86','#4a73b4','#101c34'];
 /* the wax seal, stamped with the hearth arch and its flame. Its colour is the find's rarity. */
 function wax(r,cx,cy,R,half){for(let y=-R-1;y<=R+1;y++)for(let x=-R-1;x<=R+1;x++){if(half&&(half<0?x>=((y*3)%4>1?1:0):x<((y*3)%4>1?1:0)))continue;
-  const a=Math.atan2(y,x),d=Math.hypot(x,y),edge=R+Math.sin(a*5+1)*.8;if(d>edge)continue;let c=WAX[2];if(d>edge-1)c=WAX[0];else if(d>R*.72)c=(x+y<-2)?WAX[3]:(x+y>R*.7?WAX[1]:WAX[2]);else{c=WAX[1];
-   const ar=Math.hypot(x,y+R*.05);if(R>6){if((y<=R*.1&&ar>R*.42&&ar<R*.6)||(y>R*.1&&y<R*.5&&Math.abs(x)>=R*.42&&Math.abs(x)<R*.6))c=WAX[3];if(y===Math.round(R*.5)&&Math.abs(x)<R*.62)c=WAX[3];
+  const a=Math.atan2(y,x),d=Math.hypot(x,y),edge=R+Math.sin(a*5+1)*.8;if(d>edge)continue;let c=WAX[2];if(d>edge-1)c=WAX[0];else if(d>R*.72)c=(x+y<-2)?WAX[3]:(x+y>R*.7?WAX[1]:WAX[2]);else{c=WAX[2];
+   const ar=Math.hypot(x,y+R*.05);if(R>6){if((y<=R*.1&&ar>R*.42&&ar<R*.6)||(y>R*.1&&y<R*.5&&Math.abs(x)>=R*.42&&Math.abs(x)<R*.6))c=WAX[1];if(y===Math.round(R*.5)&&Math.abs(x)<R*.62)c=WAX[1];
     if(Math.abs(x)<=(y>1?2:y>-1?1:0)&&y>=-3&&y<R*.42)c=WAX[4]}else if(Math.abs(x)<=(y>0?1:0)&&y>=-2&&y<=2)c=WAX[4]}
   if(d<R*.72&&d>R*.72-1&&x+y<0)c=WAX[0];r(cx+x,cy+y,1,1,c)}}
-function waxMini(b){return px(11,11,r=>{if(b){r(1,0,9,11,'#24140a');r(2,1,7,9,'#d8c498');r(2,1,7,1,'#f0e4c4');r(2,9,7,1,'#8a6a3c');r(3,3,5,1,'#6b4825');r(3,5,5,1,'#6b4825');r(3,7,3,1,'#1b4a6e')}else for(let y=-5;y<6;y++)for(let x=-5;x<6;x++){const d=Math.hypot(x,y);if(d<5.4)r(5+x,5+y,1,1,d>4.3?WAX[0]:(Math.abs(x)<=(y>0?1:0)&&y>-3&&y<3)?WAX[4]:d>3.2&&x+y<-1?WAX[3]:WAX[2])}})}
+function waxMini(b){return px(11,11,r=>{if(b){r(1,0,9,11,'#3a2a1c');r(2,1,7,9,'#cdb88d');r(2,1,7,1,'#d5c296');r(2,9,7,1,'#8e7651');r(3,3,5,1,'#6b4825');r(3,5,5,1,'#6b4825');r(3,7,3,1,'#2d4f86')}else for(let y=-5;y<6;y++)for(let x=-5;x<6;x++){const d=Math.hypot(x,y);if(d<5.4)r(5+x,5+y,1,1,d>4.3?WAX[0]:(Math.abs(x)<=(y>0?1:0)&&y>-3&&y<3)?WAX[4]:d>3.2&&x+y<-1?WAX[3]:WAX[2])}})}
 
 /* ── the parchment: 330 x 98 art px. OPEN is the finished sheet; the frame draws a slice of it between two rolls. ── */
 const PW=330,PH=98;let OPEN,EMB=[],SP=[],an=null;
 const hash=(x,y,s)=>{let h=(x*374761393+y*668265263+s*1442695041)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
 const vn=(x,y,s,q)=>{x/=s;y/=s;const X=Math.floor(x),Y=Math.floor(y),f=t=>t*t*(3-2*t),u=f(x-X),v=f(y-Y);return(hash(X,Y,q)*(1-u)+hash(X+1,Y,q)*u)*(1-v)+(hash(X,Y+1,q)*(1-u)+hash(X+1,Y+1,q)*u)*v};
-function sheetArt(){const c=el('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');EMB=[];
- const RAMP=['#8a6a3c','#a98a56','#bfa572','#cdb585','#d8c498','#e2d1a8'];
+/* the same aged paper as the Hunts chart (copied from hunts/index.html, paper) */
+function paper(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#cdb88d';x.fillRect(0,0,w,h);
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<w*h/26;i++){const X=Math.floor(rnd()*w),Y=Math.floor(rnd()*h),k=rnd();x.fillStyle=k<.55?'#c4ae82':k<.85?'#d5c296':'#b9a378';x.fillRect(X,Y,1+(k>.97?2:1),1)}
+ const edge=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
+ for(let i=0;i<4;i++){const col=['#8e7651','#a8906a','#bba57b','#c5b084'][i];edge(i,i,w-2*i,1,col);edge(i,h-1-i,w-2*i,1,col);edge(i,i,1,h-2*i,col);edge(w-1-i,i,1,h-2*i,col)}
+ for(let i=0;i<w*h/900;i++){const X=Math.floor(rnd()*w),Y=Math.floor(rnd()*h);x.fillStyle='rgba(120,90,50,.18)';x.fillRect(X,Y,2,1)}
+ return c}
+function sheetArt(){const c=el('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');EMB=[];x.drawImage(paper(PW,PH),0,0);
  const burn=[[12,86,15],[322,84,13],[325,24,6],[205,95,5]]; // where the fire has been at it
  const depth=(X,Y)=>{const ex=Math.min(X-9,PW-10-X)+(vn(Y,3,5,X<PW/2?1:2)-.5)*5+(hash(Y,X<PW/2?0:1,9)-.5)*1.2;let d=ex;for(const [bx,by,br] of burn)d=Math.min(d,Math.hypot((X-bx),(Y-by)*1.15)-br+(vn(X,Y,4,4)-.5)*5);return d};
- for(let Y=0;Y<PH;Y++)for(let X=0;X<PW;X++){const d=depth(X,Y);if(d<0)continue;let k;
+ for(let Y=0;Y<PH;Y++)for(let X=0;X<PW;X++){const d=depth(X,Y);if(d<0){x.clearRect(X,Y,1,1);continue}let k;
   if(d<1){k='#140b07';if(X<44||X>286||Y>86){if(hash(X,Y,5)<.42)EMB.push([X,Y,hash(X,Y,6)*6|0])}}
-  else if(d<2.2)k='#2c180d';else if(d<3.6)k='#573619';else if(d<5.5)k='#805c30';
-  else{let v=3.1+(vn(X,Y,26,11)-.5)*3+(vn(X,Y,7,12)-.5)*1.3+(hash(X,Y,13)-.5)*.7;if(d<10)v-=1.2;if(Y%31===0)v-=1.3;if(Y%31===1)v+=.8;
-   if(hash(X>>2,Y,14)<.03)v-=.9;k=RAMP[Math.max(0,Math.min(5,Math.round(v)))]}
+  else if(d<2.2)k='#2c180d';else if(d<3.6)k='#573619';else if(d<5)k='#8e7651';
+  else if(d<6.5&&hash(X,Y,13)<.5)k='#8e7651';else if(Y%31===0&&hash(X>>1,Y,14)<.8)k='#b9a378';else continue;
   x.fillStyle=k;x.fillRect(X,Y,1,1)}
  // ink: the hearth arch the find rests in
- const I=(X,Y,col)=>{if(depth(X,Y)<4)return;x.fillStyle=col||'#6b4825';x.fillRect(X,Y,1,1)},cx=53,cy=47;
+ const I=(X,Y,col)=>{if(depth(X,Y)<4)return;x.fillStyle=col||'#6b543a';x.fillRect(X,Y,1,1)},cx=53,cy=47;
  for(let a=0;a<=180;a+=1.2){const t=a*Math.PI/180;for(const [R,q] of [[31,.96],[25,.9]])if(hash(a*10|0,R,3)<q)I(Math.round(cx-Math.cos(t)*R),Math.round(cy-Math.sin(t)*R*.98))}
  for(let i=0;i<=9;i++){const t=i/9*Math.PI;for(let R=26;R<31;R++)I(Math.round(cx-Math.cos(t)*R),Math.round(cy-Math.sin(t)*R*.98))}
  for(const s of [-1,1])for(let Y=cy;Y<cy+30;Y++){I(cx+s*31,Y);I(cx+s*25,Y);if((Y-cy)%8===7)for(let R=26;R<31;R++)I(cx+s*R,Y)}
- for(let X=-35;X<=35;X++){I(cx+X,cy+30);if(X%2)I(cx+X,cy+32,'#8a6a3c')}
- for(let Y=cy-22;Y<cy+30;Y++)for(let X=-24;X<=24;X++){if(Y<cy&&Math.hypot(X,(Y-cy)/.98)>24)continue;if((X+Y)%4===0&&hash(X+99,Y,8)<.16+(Y>cy+18?.4:0))I(cx+X,Y,'#a98a56')}
+ for(let X=-35;X<=35;X++){I(cx+X,cy+30);if(X%2)I(cx+X,cy+32,'#8e7651')}
+ for(let Y=cy-22;Y<cy+30;Y++)for(let X=-24;X<=24;X++){if(Y<cy&&Math.hypot(X,(Y-cy)/.98)>24)continue;if((X+Y)%4===0&&hash(X+99,Y,8)<.16+(Y>cy+18?.4:0))I(cx+X,Y,'#a8906a')}
  return c}
-function roll(x,Y,h,w,lit){const X=Math.round((PW-w)/2),C=['#3a2212','#8a6a3c','#d8c498','#e8dab6','#cdb585','#a98a56','#7a5a30','#4a2f18'];for(let i=0;i<h;i++){const k=C[Math.min(7,Math.floor(i/h*8))];x.fillStyle=k;x.fillRect(X+(i===0||i===h-1?1:0),Y+i,w-(i===0||i===h-1?2:0),1)}
- for(let i=0;i<w;i+=1)if(hash(i,Y%3,21)<.09){x.fillStyle='rgba(74,47,24,.5)';x.fillRect(X+i,Y+1+(hash(i,1,22)*(h-2)|0),2,1)}
- for(const s of [0,1]){const ex=s?X+w-2:X;x.fillStyle='#24140a';x.fillRect(ex,Y+1,2,h-2);x.fillStyle='#a98a56';x.fillRect(ex+(s?0:1),Y+3,1,Math.max(1,h-6))}
+function roll(x,Y,h,w,lit){const X=Math.round((PW-w)/2),C=['#3a2a1c','#8e7651','#d5c296','#d5c296','#cdb88d','#b9a378','#8e7651','#3a2a1c'];for(let i=0;i<h;i++){const k=C[Math.min(7,Math.floor(i/h*8))];x.fillStyle=k;x.fillRect(X+(i===0||i===h-1?1:0),Y+i,w-(i===0||i===h-1?2:0),1)}
+ for(let i=0;i<w;i+=1)if(hash(i,Y%3,21)<.09){x.fillStyle='rgba(120,90,50,.4)';x.fillRect(X+i,Y+1+(hash(i,1,22)*(h-2)|0),2,1)}
+ for(const s of [0,1]){const ex=s?X+w-2:X;x.fillStyle='#3a2a1c';x.fillRect(ex,Y+1,2,h-2);x.fillStyle='#b9a378';x.fillRect(ex+(s?0:1),Y+3,1,Math.max(1,h-6))}
  x.fillStyle='rgba(5,6,7,.35)';x.fillRect(X+2,Y+h,w-4,2)}
 const FIRE4=['#55200f','#b24e1e','#e08a3e','#ffd994','#e08a3e','#b24e1e'];
 function parch(){const cv=$('pc');if(!cv)return;const x=cv.getContext('2d');x.clearRect(0,0,PW,PH);const r0=RARES[cur];if(!r0)return;const t=an?(performance.now()-an.t0)/1000:r0.open?9:0;const cy=48;
@@ -207,7 +214,7 @@ function parch(){const cv=$('pc');if(!cv)return;const x=cv.getContext('2d');x.cl
   const sx=e<1?Math.max(0,Math.round((PW-w)/2)+2):0,sw=PW-sx*2;x.drawImage(OPEN,sx,top+4,sw,bot-top-2,sx,top+4,sw,bot-top-2);
   for(const [X,Y,p] of EMB)if(Y>top+4&&Y<bot&&X>=sx&&X<sx+sw){const hot=t<2.2?1:0,k=(f+p*2+X)%(hot?6:9);if(k<6){x.fillStyle=FIRE4[(k+p)%6];x.fillRect(X,Y,1,1)}}
   roll(x,top,8,w);roll(x,bot-2,8,w)}
- else{roll(x,cy-10,20,214);for(const X of [96,234]){x.fillStyle='#2c180d';x.fillRect(X-1,cy-11,6,22);x.fillStyle='#7c2c14';x.fillRect(X,cy-11,4,22);x.fillStyle='#b24e1e';x.fillRect(X+1,cy-9,1,18)}
+ else{roll(x,cy-10,20,214);for(const X of [96,234]){x.fillStyle='#2c180d';x.fillRect(X-1,cy-11,6,22);x.fillStyle='#8f7445';x.fillRect(X,cy-11,4,22);x.fillStyle='#b59658';x.fillRect(X+1,cy-10,1,20)}
   if(t<.08||!an)wax((X,Y,W,H,k)=>{x.fillStyle=k;x.fillRect(X,Y,W,H)},165,cy,14)}
  if(an&&t>=.08&&t<1.1){const g=Math.round(t*t*150),s=Math.round(t*34);for(const h of [-1,1])if(cy+g<PH+16)wax((X,Y,W,H,k)=>{x.fillStyle=k;x.fillRect(X+h*(1+s),Y+g,W,H)},165,cy,14,h)
   for(const q of SP){const px0=165+q[0]*t*70,py=cy+q[1]*t*60+t*t*50;if(t<q[2]){x.fillStyle=t<q[2]*.4?'#ffe9b8':t<q[2]*.7?'#f6b45a':'#b24e1e';x.fillRect(Math.round(px0),Math.round(py),q[3],q[3])}}}
@@ -241,7 +248,7 @@ function pieceTip(it,o){o=o||{};const rare=o.tr,col=rare?'var(--rar-rare)':'var(
  if(rare)b+=HK.rule+HK.tr(TR[rare][0],'')+`<div style="max-width:240px;white-space:normal">${TR[rare][1]}</div>`;
  if(o.who!=null){const h=HEROES[o.who],w=IT[o.worn];b+=HK.rule+`<div class="cmp">${h.n} \u00b7 Compared to ${w.n}</div>`+deltas(it,w,h).map(a=>HK.tr(a[0],sgn(a[1]),a[1]>0?'pos':'neg')).join('')}
  if(it.s)b+=HK.rule+HK.tr('Required Level',it.rq,'sub');if(o.q>1)b+=HK.tr('Quantity',fmt(o.q),'sub');if(!rare)b+=HK.tr('Value',`<span class="gold">${fmt(it.v*(o.q||1))} gp</span>`,'sub');
- return HK.tipHtml({icon:IC(it.ic),px:it.ic.startsWith('pixel'),name:it.n,color:col,gem:rare?'var(--rar-rare)':'#7d776c',sub:rare?`Rare ${it.ty}`:(it.ty||'Material')+(it.il?` \u00b7 Item Level ${it.il}`:'')},b)}
+ return HK.tipHtml({icon:IC(it.ic),px:it.ic.startsWith('pixel'),name:it.n,color:col,gem:rare?'var(--rar-rare)':null,sub:rare?`Rare ${it.ty}`:(it.ty||'Material')+(it.il?` \u00b7 Item Level ${it.il}`:'')},b)}
 function compare(i){const h=HEROES[i],r=RARES[cur],d=el('div','cp');
  if(!r||!r.open||O.tab==='combat'){const s=SC.st[i],T=SC.st.reduce((a,b)=>a+b[0],0);d.className='cp cb';d.append(HK.row('DPS',s[0]?fmt(Math.round(s[0]/SC.el/60)):'\u2013'),HK.row('Damage',s[0]?fmt(s[0]):'\u2013'),HK.row('Damage Share',s[0]?Math.round(s[0]/T*100)+'%':'\u2013'),HK.row('Healing',s[1]?fmt(s[1]):'\u2013'),HK.row('Damage Taken',s[2]?fmt(s[2]):'\u2013'));return d}
  const [wk,wt,v]=r.h[i],it=IT[r.it],worn=IT[wk],on=r.on===i;const w=el('div','wn');const sl=HK.slot({icon:IC(on?it.ic:worn.ic),px:true,eq:true,rarity:on||wt?'rare':null,tip:()=>pieceTip(on?it:worn,{tr:on?r.tr:wt||null})});w.append(sl,el('div',null,`<small>Equipped</small>${on?it.n:worn.n}`));d.appendChild(w);
@@ -251,9 +258,9 @@ function compare(i){const h=HEROES[i],r=RARES[cur],d=el('div','cp');
  const vd=el('div','vd');if(on)vd.innerHTML=`<span class="pos">Equipped</span>`;else{const V=VD[v];vd.innerHTML=`<span class="${V[1]==='up'?'pos':V[1]==='down'?'neg':''}"><i style="background-image:url(${HR[V[1]]})"></i>${V[0]}</span>`;
   if(i===sel&&v!=='no'&&r.on==null)vd.appendChild(HK.btn('Equip',{on:e=>{e.stopPropagation();r.on=i;h.act=performance.now();document.getElementById('tip').style.display='none';heroes();loot()}}))}
  d.appendChild(vd);return d}
-function heroes(){const co=$('co');co.querySelectorAll('.hc').forEach(n=>n.remove());HEROES.forEach((h,i)=>{const c=el('div','hc'+(i===sel?' sel':''));c.style.left=i*165+'px';const L=SC.lv[i];
+function heroes(){const T=document.getElementById('tip');if(T)T.style.display='none';const co=$('co');co.querySelectorAll('.hc').forEach(n=>n.remove());HEROES.forEach((h,i)=>{const c=el('div','hc'+(i===sel?' sel':''));c.style.left=i*165+'px';const L=SC.lv[i];
   c.appendChild(el('div','who',h.n+(O.ev==='death'&&SC.death&&i===0?'<em>Died</em>':'')));const cv=el('canvas','h');cv.width=64;cv.height=53;c.appendChild(cv);
-  const d=el('div','dn');d.appendChild(el('div','lv',`<span>Level</span><b>${L[0]} \u2192 ${L[1]}</b>`));const b=HK.bar('xp',L[2]);b.title='XP '+Math.round(L[2]*100)+'%';d.appendChild(b);d.appendChild(compare(i));c.appendChild(d);
+  const d=el('div','dn');d.appendChild(el('div','lv',`<span>Level</span><b>${L[0]} \u2192 ${L[1]}</b>`));const b=HK.bar('xp',L[2]);const lt=()=>HK.tipHtml({name:'XP to Level '+(L[1]+1)},HK.tr('Progress',Math.round(L[2]*100)+'%'));HK.hover(b,lt);HK.hover(d.firstChild,lt);d.appendChild(b);d.appendChild(compare(i));c.appendChild(d);
   c.onclick=()=>{if(sel!==i){sel=i;heroes()}};co.appendChild(c)});heroAnim();ledge()}
 
 /* ══ left column and footer ══ */
@@ -269,7 +276,7 @@ function foot(){const f=$('foot'),out=O.stam==='out',sum=spareSum();f.innerHTML=
 function leave(t){$('report').style.display=$('veil').style.display='none';const d=$('done');d.innerHTML='';d.append(t+' ',HK.btn('Hunt Report',{on:()=>{d.style.display='none';$('report').style.display=$('veil').style.display='block'}}));d.style.display='block'}
 function stageDraw(){const s=$('sheet'),r=RARES[cur];s.className=r&&!r.open?'sealed':'';s.querySelectorAll('.brk,#pick').forEach(n=>n.remove());s.style.display=r?'block':'none';
  if(r&&!r.open){s.appendChild(Object.assign(HK.btn('Break Seal',{on:breakSeal}),{className:'pbtn brk'}));$('pc').onclick=breakSeal}else $('pc').onclick=null;
- if(RARES.length>1){const p=el('div');p.id='pick';RARES.forEach((q,i)=>{const b=el('span',i===cur?'on':'');b.title='Rare Drop '+(i+1)+' / '+RARES.length;b.style.backgroundImage=`url(${q.open?HR.waxB:HR.wax})`;b.onclick=()=>{if(an)return;cur=i;pickSel();stageDraw();if(!q.open&&O.open==='auto')setTimeout(breakSeal,350)};p.appendChild(b)});s.appendChild(p)}
+ if(RARES.length>1){const p=el('div');p.id='pick';RARES.forEach((q,i)=>{const b=el('span',i===cur?'on':'');HK.hover(b,()=>HK.tipHtml({name:'Rare Drop '+(i+1)+' / '+RARES.length,sub:q.open?IT[q.it].n:'Sealed'},''));b.style.backgroundImage=`url(${q.open?HR.waxB:HR.wax})`;b.onclick=()=>{if(an)return;cur=i;pickSel();stageDraw();if(!q.open&&O.open==='auto')setTimeout(breakSeal,350)};p.appendChild(b)});s.appendChild(p)}
  ink(false);heroes();loot();parch()}
 const pickSel=()=>{const r=RARES[cur];if(r)sel=Math.max(0,r.h.findIndex(a=>a[2]==='best'))};
 function draw(){const host=$('report');host.innerHTML='';host.style.display=$('veil').style.display='block';$('done').style.display='none';SC=SCN[O.hunt];if(O.ev==='death'&&!SC.death)O.ev='fell';sold=false;an=null;cur=0;sel=0;

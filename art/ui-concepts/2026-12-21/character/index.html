@@ -13,6 +13,7 @@ PROTOTYPE DATA. Nothing here is read from the live game.
     Combat Statistics (combat sheet), skill Levels, Experience Bonuses, Bestiary count, title kill counts, faction standing, deaths, dye price, Trait sizes.
   Stand-ins with NO server source today: lifetime Kills, Hunts, Time Hunted and Rare Drops. The game keeps best XP/h and Profit/h a ground (hunt_bests),
     title kills and deaths only. These four rows need a lifetime counter before they ship.
+  Placeholder art, script-drawn: the Choice fork and the other 16 px effect glyphs on the Talents window.
   Equipment is the approved Inventory prototype's example set. Traits on it are placed for show.
 -->
 <link rel="stylesheet" href="../kit/hearth-kit.css">
@@ -97,7 +98,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 .opt .oh{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;font:700 14px/1.1 'Alegreya Sans',sans-serif;color:#e6dcbc}
 .opt .oh img{width:32px;height:32px;image-rendering:pixelated}
 .opt .oh em{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e}
-.opt.pk .oh em{color:#f0a04a}
 .opt.dimo{opacity:.55}
 .ef{display:grid;grid-template-columns:1fr auto 54px;column-gap:8px;font:500 13px/1.35 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}
 .ef b{text-align:right;color:#efe6cf}.ef i{font-style:normal;text-align:right;color:#948d80}.ef .full{grid-column:1/-1}
@@ -158,12 +158,12 @@ class Fire{constructor(w,h){this.w=w;this.h=h;this.g=new Float32Array(w*h);this.
   const cool=10/(h*(.2+1.1*this.heat));for(let y=0;y<h-1;y++)for(let x=0;x<w;x++){const sx=Math.min(w-1,Math.max(0,x+((Math.random()*3)|0)-1)),u=Math.abs((x+.5)/w-.5)*2;g[y*w+x]=Math.max(0,g[(y+1)*w+sx]-Math.random()*cool*2*(1+u*u*.9))}}
  draw(c,X,Y){for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const v=Math.round(this.g[y*this.w+x]);if(v>0){c.fillStyle=FPAL[v];c.fillRect(X+x,Y+y,1,1)}}}}
 /* the hearth's stonework: an arch of worn brick around a dark mouth. Art px */
-function brick(c,w,h,arch,rim){const r=rng(411);const in_=(x,y)=>{const cx=w/2,iw=w/2-rim;const dx=Math.abs(x+.5-cx);if(dx>iw)return false;if(y>=arch)return true;const q=dx/iw;return (arch-y)<=(arch-rim)*Math.sqrt(1-q*q)};
+function brick(c,w,h,arch,rim,cold){const r=rng(411);const in_=(x,y)=>{const cx=w/2,iw=w/2-rim;const dx=Math.abs(x+.5-cx);if(dx>iw)return false;if(y>=arch)return true;const q=dx/iw;return (arch-y)<=(arch-rim)*Math.sqrt(1-q*q)};
  const out=(x,y)=>{const cx=w/2,dx=Math.abs(x+.5-cx)/(w/2);if(y>=arch)return true;return (arch-y)<=arch*Math.sqrt(Math.max(0,1-dx*dx))};
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!out(x,y))continue;if(in_(x,y)){c.fillStyle='#0b0a0b';c.fillRect(x,y,1,1);continue}
   let col;if(y>=arch){const row=Math.floor((h-1-y)/5),j=(h-1-y)%5===4,v=(x+(row%2)*3)%7===0;col=j||v?'#0a0b0d':['#33363a','#2b2e32','#3a3c3e'][(row*3+Math.floor((x+(row%2)*3)/7)*5)%3]}
   else{const a=Math.atan2(arch-y,x+.5-w/2),k=Math.floor(a/Math.PI*15);const e=Math.abs(a/Math.PI*15-k);col=e<.13?'#0a0b0d':['#383b3e','#2d3034','#414345'][k%3]}
-  if(r()<.07)col='#24262a';const edge=!out(x,y-1)||!out(x-1,y);if(edge)col='#565a5c';if(!out(x+1,y))col='#1b1d20';c.fillStyle=col;c.fillRect(x,y,1,1);if(in_(x,y+1)||in_(x+1,y)||in_(x-1,y)){c.fillStyle='rgba(224,122,48,.28)';c.fillRect(x,y,1,1)}}
+  if(r()<.07)col='#24262a';const edge=!out(x,y-1)||!out(x-1,y);if(edge)col='#565a5c';if(!out(x+1,y))col='#1b1d20';c.fillStyle=col;c.fillRect(x,y,1,1);if(in_(x,y+1)||in_(x+1,y)||in_(x-1,y)){c.fillStyle=cold?'rgba(0,0,0,.35)':'rgba(224,122,48,.28)';c.fillRect(x,y,1,1)}}
  return in_}
 function coals(c,x,y,w){const r=rng(77);for(let X=0;X<w;){const k=2+Math.floor(r()*3),h=1+Math.floor(r()*3),l=r();c.fillStyle='#1f1312';c.fillRect(x+X,y-h,k,h+1);c.fillStyle=l<.3?'#7c2c14':l<.7?'#c8662e':'#e08a3e';c.fillRect(x+X,y-h,k,1);if(l>.6){c.fillStyle='#ffd994';c.fillRect(x+X+1,y-h,1,1)}X+=k}}
 let TICK=[];setInterval(()=>TICK.forEach(f=>f()),95);
@@ -185,13 +185,15 @@ const sg=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v);
 function gearTip(it){const col=it.rarity?`var(--rar-${it.rarity})`:'var(--ink)',rar=it.rarity?it.rarity[0].toUpperCase()+it.rarity.slice(1):'Common',T=it.trait&&TRAITS[it.trait];
  return HK.tipHtml({icon:IC(it.icon),name:it.n,color:col,gem:it.rarity?col:'#7d776c',sub:`<b style="color:${it.rarity?col:'#c4bcab'}">${rar}</b>&nbsp;${it.type}`},
   ISTATS.filter(([,f])=>it.s[f]).map(([n,f])=>HK.tr(n,sg(it.s[f]))).join('')+(T?HK.rule+`<div class="cmp">Trait: ${T[0]}</div>`+HK.tr(T[3],T[2])+HK.tr('Condition',T[1],'sub'):'')+HK.rule+(it.iL?HK.tr('Item Level',it.iL,'sub'):'')+HK.tr('Required Level',it.req,'sub'))}
-let hearthOn=true;
+let nicheOn=true;
 function doll(h,o){o=o||{};const slot=44,gap=4,W=5*slot+4*gap,H=6*slot+5*gap,hs=4,cx=W/2,box=el('div','dollbox');box.style.cssText=`width:${W}px;height:${H}px`;const top=cx-32*hs-6;
- if(hearthOn){const nw=70,nh=118,c=el('canvas','niche');c.width=nw;c.height=nh;c.style.cssText=`left:${cx-nw}px;top:-2px;width:${nw*2}px;height:${nh*2}px`;const base=el('canvas');base.width=nw;base.height=nh;brick(base.getContext('2d'),nw,nh,34,6);const f=new Fire(54,78);f.heat=.42+.58*SC.xp;for(let i=0;i<80;i++)f.step();const x=c.getContext('2d');
-  const d=()=>{f.step();x.clearRect(0,0,nw,nh);x.drawImage(base,0,0);const g=x.createRadialGradient(35,108,4,35,108,70);g.addColorStop(0,'rgba(255,120,40,.26)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.fillRect(6,20,58,98);f.draw(x,8,33);coals(x,7,112,56)};d();TICK.push(d);box.appendChild(c)}
+ if(nicheOn){const nw=70,nh=118,c=el('canvas','niche');c.width=nw;c.height=nh;c.style.cssText=`left:${cx-nw}px;top:-2px;width:${nw*2}px;height:${nh*2}px`;const x=c.getContext('2d'),in_=brick(x,nw,nh,34,6,true);
+  // cut stone at the back, faint; the only warmth is a low glow along the niche floor
+  for(let y=8;y<nh;y++)for(let q=6;q<nw-6;q++){if(!in_(q,y))continue;const row=Math.floor(y/9),j=y%9===0||(q+(row%2)*8)%16===0;x.fillStyle=j?'#08090a':(row*5+Math.floor((q+(row%2)*8)/16)*3)%4===0?'#15181b':'#111315';x.fillRect(q,y,1,1)}
+  [[84,.05],[89,.06],[94,.08],[99,.1]].forEach(([y,a])=>{x.fillStyle=`rgba(224,122,48,${a})`;x.fillRect(6,y,nw-12,nh-y)});box.appendChild(c)}
  const pd=el('img','hero');pd.src=PX.ped2;pd.style.cssText=`width:${44*hs}px;height:${15*hs}px;left:${cx-22*hs}px;top:${top+Math.round(64*hs*.8)}px`;
  const hc=sprite(h.fit,o.dir||'s',h.col,hs);hc.className='hero';hc.style.left=(cx-32*hs)+'px';hc.style.top=top+'px';box.append(pd,hc);
- const nm=el('div','hn',h.n);nm.style.cssText=`left:48px;width:140px;top:${hearthOn?24:14}px`;box.appendChild(nm);if(h.title){const t=el('div','ht',h.title);t.style.cssText=`left:48px;width:140px;top:${hearthOn?42:32}px`;box.appendChild(t)}
+ const nm=el('div','hn',h.n);nm.style.cssText=`left:48px;width:140px;top:${nicheOn?24:14}px`;box.appendChild(nm);if(h.title){const t=el('div','ht',h.title);t.style.cssText=`left:48px;width:140px;top:${nicheOn?42:32}px`;box.appendChild(t)}
  if(o.slots!==false){const E=SC.gear[h.k];for(const k in DOLL){const [x,y]=DOLL[k],it=E[k];const s=HK.slot({icon:it?IC(it.icon):null,rarity:it&&it.rarity,eq:true,sil:it?null:PX.sil[k],tip:it?()=>gearTip(it):()=>HK.tipHtml({name:SLOTNAME[k],sub:'Empty Slot'},HK.tr('Equipped','None','sub'))});s.style.cssText+=`;position:absolute;left:${x*(slot+gap)}px;top:${y*(slot+gap)}px`;box.appendChild(s)}}
  return box}
 
@@ -293,7 +295,8 @@ const GL={};function glyphs(){const D='#050607',m=(k,f)=>GL[k]=px(16,16,f);
  m('heal',r=>{r(6,2,4,12,'#3d6234');r(2,6,12,4,'#3d6234');r(7,3,2,10,'#8fc46a');r(3,7,10,2,'#8fc46a');r(7,3,1,4,'#c9ecaa')});
  m('area',r=>{for(let a=0;a<24;a++){const q=a/24*6.283;r(Math.round(7.5+6*Math.cos(q)),Math.round(7.5+6*Math.sin(q)),1,1,a%3?'#c8662e':'#ffd994')}r(6,6,4,4,'#e08a3e');r(7,7,2,2,'#ffe9b8')});
  m('vow',r=>{r(4,2,8,1,'#7c2c14');r(3,3,10,8,'#a8431a');r(4,11,8,1,'#7c2c14');r(5,4,6,6,'#7c2c14');r(6,5,4,4,'#c8662e');r(7,3,2,1,'#e08a3e');r(5,12,2,3,'#8f7445');r(9,12,2,3,'#8f7445')});
- m('fork',r=>{r(7,8,2,6,'#8f7445');r(3,3,2,2,'#e08a3e');r(11,3,2,2,'#e08a3e');r(7,2,2,2,'#e08a3e');r(4,5,2,2,'#8f7445');r(10,5,2,2,'#8f7445');r(5,7,6,1,'#8f7445');r(7,4,2,4,'#8f7445')});
+ // one road parting into three: a stem, a joint, three straight prongs that spread, each to its own stud
+ m('fork',r=>{const L='#b59658',B='#8f7445';r(7,10,2,4,B);r(6,9,4,2,L);for(let i=0;i<3;i++){r(5-i,8-i,2,1,B);r(9+i,8-i,2,1,B)}r(7,6,2,3,B);r(2,3,3,3,L);r(11,3,3,3,L);r(6,2,4,3,L);r(3,4,1,1,D);r(12,4,1,1,D);r(7,3,2,1,D)});
  m('cross',r=>{r(2,5,12,2,'#b59658');r(3,9,10,2,'#8f7445');r(7,2,2,13,'#6b5632');r(13,4,1,4,'#b59658');r(2,8,1,4,'#8f7445')})}
 function glyph(t){const ps=t[3][0].split(' \u00b7 ');const good=ps.find(p=>!/^[^+\u2212]*\u2212[\d.]+%[^,]*\bdamage$/.test(p)&&!/\+\d+ mana/.test(p)&&!/\+[\d.]+ s cooldown/.test(p))||ps[0];return /damage taken/i.test(good)?'guard':/\bmana/i.test(good)?'mana':/again|echo/i.test(good)?'echo':/cooldown|\+[\d.]+ s$/i.test(good)?'time':/tile|target|enem|radius|area/i.test(good)?'area':/heal|health/i.test(good)?'heal':/damage/i.test(good)?'power':'status'}
 /* vow sentences become two facts. {0} {1}: the numbers the game's own tip holds, in order */
@@ -401,8 +404,8 @@ function scene(k){scn=k;SC={...SCENES[k]};const adv=k==='adv';HE=CAST.map((c,i)=
  for(const h of HE){if(k==='early'){const r=TALENTS.roads[h.disc][0].id;['r1','r2','r3'].forEach(s=>take(h,r+'.'+s,null,true));if(h.k!=='aldric'){h.auto=true;runAuto(h)}}else{if(adv&&h.k==='aldric'){const o=TALENTS.order[h.disc];for(const s of o.slice(0,4)){const [i,p]=s.split('=');take(h,i,p,true)}take(h,'vow.duelists_guard',null,true)}runAuto(h)}}
  view=null;sel=null;planning=null;confirmR=false;popo=null;of.pick=null;pickO=null}
 function bar(){const b=document.getElementById('bar'),o=(l,rows)=>`<span>${l}</span>`+rows.map(([k,v,on])=>`<button data-a="${k}"${on?' class="on"':''}>${v}</button>`).join('');const st=document.getElementById('stage');
- b.innerHTML=o('Window',[['w:character','Character',win==='character'],['w:talents','Talents',win==='talents']])+o('Scene',[['s:early','Level 6',scn==='early'],['s:mid','Level 22',scn==='mid'],['s:adv','Level 64',scn==='adv']])+o('Hearth Behind Hero',[['h:1','On',hearthOn],['h:0','Off',!hearthOn]])+o('Size',[['z:fit','Fit',!st.dataset.z],['z:1366x768','1366\u00d7768',st.dataset.z==='1366x768'],['z:1920x1080','1920\u00d71080',st.dataset.z==='1920x1080']]);
- b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const [k,v]=x.dataset.a.split(':');if(k==='w')go(v);else if(k==='s'){scene(v);render()}else if(k==='h'){hearthOn=v==='1';render()}else{size(v);render()}})}
+ b.innerHTML=o('Window',[['w:character','Character',win==='character'],['w:talents','Talents',win==='talents']])+o('Scene',[['s:early','Level 6',scn==='early'],['s:mid','Level 22',scn==='mid'],['s:adv','Level 64',scn==='adv']])+o('Stone Niche',[['h:1','On',nicheOn],['h:0','Off',!nicheOn]])+o('Size',[['z:fit','Fit',!st.dataset.z],['z:1366x768','1366\u00d7768',st.dataset.z==='1366x768'],['z:1920x1080','1920\u00d71080',st.dataset.z==='1920x1080']]);
+ b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const [k,v]=x.dataset.a.split(':');if(k==='w')go(v);else if(k==='s'){scene(v);render()}else if(k==='h'){nicheOn=v==='1';render()}else{size(v);render()}})}
 function size(z){const st=document.getElementById('stage');if(z==='fit'){delete st.dataset.z;st.style.width='100vw';st.style.height='100vh'}else{st.dataset.z=z;const [w,h]=z.split('x');st.style.width=w+'px';st.style.height=h+'px'}}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(confirmR||planning||popo){confirmR=false;planning=null;popo=null;render()}else go(win==='talents'?'character':null)}else if(e.key==='c'||e.key==='C')go(win==='character'?null:'character')});
 (async()=>{await HK.boot({art:'../'});glyphs();index();document.getElementById('world').style.backgroundImage=`url(${ROOT+'docs/design/ui-overhaul/img/'+'bg-hearth'+'.png'})`;
@@ -411,6 +414,6 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='
   S1('ranger',sheet('art/world/farheroes/outfit_ranger')),S1('sorcerer',sheet('art/world/farheroes/outfit_sorcerer')),S1('witch',sheet('art/world/farheroes/outfit_witch')),S1('druid',sheet('art/world/farheroes/outfit_druid')),S1('flamebearer',sheet('art/world/factionwear/outfit_flamebearer')),S1('emberkeeper',sheet('art/world/factionwear/outfit_emberkeeper')),
   S1('grave_warden',sheet('art/world/wardrobe/outfit_grave_warden')),S1('barrow_king',sheet('art/world/wardrobe5/outfit_barrow_king')),S1('bellfounder',sheet('art/world/wardrobe6/outfit_bellfounder')),S1('frost_reaver',sheet('art/world/wardrobe9/outfit_frost_reaver')),S1('hearth_flamewarden',sheet('art/world/wardrobe4/outfit_hearth_flamewarden'))]);
  [masks.berserker,masks.knight,masks.dawnward,masks.sweeps_coat,masks.brute]=await Promise.all([load(ROOT+'art/world/hunt-masks/outfit_berserker_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_knight_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_dawnward_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_sweeps_coat_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_brute_mask.png')]);
- const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));if(Q.size)size(Q.size);scene(Q.scene||'adv');if(Q.win)win=Q.win;if(Q.tab)tab=Q.tab;if(Q.hero)who=+Q.hero;if(Q.hearth==='0')hearthOn=false;if(Q.view)view=Q.view;if(Q.sel)sel=Q.sel;if(Q.rev==='0')document.getElementById('bar').style.display='none';render();document.body.dataset.ready='1'})();
+ const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));if(Q.size)size(Q.size);scene(Q.scene||'adv');if(Q.win)win=Q.win;if(Q.tab)tab=Q.tab;if(Q.hero)who=+Q.hero;if(Q.niche==='0')nicheOn=false;if(Q.view)view=Q.view;if(Q.sel)sel=Q.sel;if(Q.rev==='0')document.getElementById('bar').style.display='none';render();document.body.dataset.ready='1'})();
 </script>
 </body></html>

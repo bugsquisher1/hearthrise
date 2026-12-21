@@ -326,7 +326,7 @@ body.fix{overflow:auto}
  <span>Action Rows</span><div><button data-r="0" class="on">One</button><button data-r="1">Two</button></div>
  <span>Window</span><div><button data-w="0" class="on">None</button><button data-w="1">Inventory (B)</button> <b>Dock</b> <button data-dk="free" class="on">Free</button><button data-dk="left">Left</button><button data-dk="right">Right</button></div>
  <span>Drawn Art</span><div><button data-art="m">Medallion</button><button data-art="s">Sockets</button><button data-art="c">Coals</button> <small style="color:#8f8676">off = script-drawn</small></div>
- <span>Hearth</span><div><button data-h="grate" class="on">Grate</button><button data-h="arch">Brick Arch</button><button data-h="lintel">Stone Lintel</button><button data-h="brazier">Brazier</button><button data-h="forge">Forge Mouth</button> <button id="revStudy">Study</button></div>
+ <span>Hearth</span><div><button data-h="grate">Grate</button><button data-h="arch">Brick Arch</button><button data-h="lintel">Stone Lintel</button><button data-h="brazier">Brazier</button><button data-h="forge">Forge Mouth</button><button data-h="e1x" class="on">E1 + Fire</button> <button id="revStudy">Study</button></div>
  <span>Hearth Fire</span><div><button data-f="5">Coals</button><button data-f="25">Small</button><button data-f="50">Fire</button><button data-f="75">Tall</button><button data-f="95">Golden</button> <button data-f="up">Level Up</button><button data-f="grow" id="revGrow">Grow</button></div>
  <span>Supply Bay</span><div><button data-d="none" class="on">Recessed</button><button data-d="rim">Bronze Rim</button><button data-d="seam">Ember Seam</button><button data-d="sword">Sword Divider</button></div>
  <span>Health &amp; Mana</span><div><button data-v="0" class="on">Values</button><button data-v="1">Percent</button><button data-v="2">Both</button></div>
@@ -474,7 +474,7 @@ function buildHud(){const {k,b,B,d,s,S,t,r:rd,R:Rd,p,P,q,l,L,e,g,u}=PAL;
    the experience channel, a steel fillet, the health (left) and mana (right) channels between bronze keystones, the bronze
    hearth ring, and the hearth itself: brick back, firedogs, logs, coals and flame under the Level numeral. */
 const MD=100;let NOISE=null,DRAWN=false,DRAWN_S=false,DRAWN_C=false,MIMG=null;const R2={},R2LIST=[['a1','A1 Steel, Four Clasps'],['a2','A2 Steel, Leaning Fire'],['b1','B1 Eight Clasps'],['c1','C1 Heavy Bronze'],['d1','D1 Brick Arch'],['d2','D2 Keystone Arch'],['e1','E1 Big Blaze'],['e2','E2 Tall Flames']];
-let HEARTH='grate',ERUPT=0,DEMO=false; // ERUPT: seconds left of the level-up eruption; DEMO: the review's Grow toggle, progress runs at 8%/s
+let HEARTH='e1x',ERUPT=0,DEMO=false; // e1x: E1's generated ring with the script hearth and growing fire (default 2026-12-21 23:05Z, the script Grate one click away) // ERUPT: seconds left of the level-up eruption; DEMO: the review's Grow toggle, progress runs at 8%/s
 /* ── the hearth grows with the hero (owner, 2026-12-21): six stages by progress to the next Level, a brief eruption at the Level, then coals again.
    Each stage: flame set [[cx,height,width,phase]...] (the cx 0 flame last so its red heart wins), sparks per frame, warm metal 0..2, gold palette, flicker. ── */
 const GOLD={'#d2601f':'#f6a244','#f6a244':'#ffd994','#e08a3e':'#f6b45a','#b24e1e':'#e08a3e','#74211a':'#b24e1e','#f6b45a':'#ffd994'};
@@ -504,7 +504,7 @@ function flameSet(X,dy,base,frame,F){const up=base-dy;let col=null;for(const [fx
   else{col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244';if(t<.08&&d>half*.5)col='#e08a3e'}}
  return col&&F.pal?(F.pal[col]||col):col}
 function medalDraw(cv,hp,mp,xp,frame,mode){mode=mode||HEARTH;const F=CURF=fireOf(xp,ERUPT);SPK=sparksOf(F,frame);const LITC=litClasp(ERUPT),HOT=['#ffd27a','#e0a858','#bf8544','#95622e','#5c3f22'];const x=cv.getContext('2d'),c=(MD-1)/2,PI=Math.PI,K='#050607';x.clearRect(0,0,MD,MD);
- const IM=mode.startsWith('img:')?R2[mode.slice(4)]:(DRAWN?MIMG:null);
+ const hybrid=mode==='e1x',IM=hybrid?R2.e1:mode.startsWith('img:')?R2[mode.slice(4)]:(DRAWN?MIMG:null); // e1x: E1's generated ring and clasps with the script's inner ring, brick and the growing fire
  if(IM){x.imageSmoothingEnabled=false;const big=IM.width===100;x.drawImage(IM,big?0:2,big?0:2); // a drawn medallion; arcs go into its empty channels: wide inner = health left / mana right, thin outer = experience
   const [i0,i1,o0,o1]=big?[23.4,32.4,35.6,39.6]:[24.6,31.4,33.6,37.4];
   for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);let col=null;
@@ -513,13 +513,16 @@ function medalDraw(cv,hp,mp,xp,frame,mode){mode=mode||HEARTH;const F=CURF=fireOf
    else if(r>o0&&r<o1){let a=Math.atan2(dx,-dy);if(a<0)a+=PI*2;const f=a/(PI*2),tk=Math.abs(((f*10)+.5)%1-.5)/10*2*PI*r;if(tk<.6)continue;const q=(r-o0)/(o1-o0);
     if(f<=xp)col=(xp-f)*2*PI*r<1.6?'#ffe2a6':q>.75?'#6b5632':q>.25?'#c9a55c':'#8f7445'}
    if(col){x.fillStyle=col;x.fillRect(pX,py,1,1)}}
-  return}
+  if(!hybrid)return}
  if(!NOISE){const rn=rng(4177);NOISE=[];for(let i=0;i<MD*MD;i++)NOISE.push(rn())}
  const ST=['#aeb7c2','#8f98a4','#6a7380','#4a515b','#2b3037','#1d2024'],BZ=['#e6c986','#b59658','#8f7445','#6b5632','#4a3b24'];
  const bz=nd=>BZ[nd>.72?0:nd>.15?1:nd>-.35?2:nd>-.7?3:4];
  const heap=X=>3+Math.round(2.4*Math.cos(X/18*PI/2))+((X*7+3)%3===0?1:0), lit=X=>((X*5+11)%4)!==0;
  for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);if(r>49.3)continue;let col;const nd=(-dx-dy)/(r*1.414+.001),nz=NOISE[py*MD+pX];
   let a=Math.atan2(dx,-dy);if(a<0)a+=PI*2;
+  if(hybrid&&r>22.4){ // E1 keeps its own ring; only a lit fastener is painted over it during the level-up
+   if(LITC>=0&&r>43.6&&r<47.8){const qa=((a-PI/4)%(PI/2)+PI/2)%(PI/2),al=Math.min(qa,PI/2-qa)*r;if(al<3.6&&(Math.round((a-PI/4)/(PI/2))+4)%4===LITC){x.fillStyle=al<1.1&&r>45&&r<46.6?'#fff3d6':nd>-.2?'#ffe2a6':'#e6c986';x.fillRect(pX,py,1,1)}}
+   continue}
   if(r>48.2)col=K;
   else if(r>43){const qa=((a-PI/4)%(PI/2)+PI/2)%(PI/2),al=Math.min(qa,PI/2-qa)*r;
    if(al<5.2){col=al>4.2?K:bz(nd);if(al<4.2&&nz<.1)col='#56705c';if(al<1.1&&r>45&&r<47)col=r>46?'#ffe2a6':'#4a3b24';if(al<4.2&&(r>47.4||r<43.8))col=nd>0?BZ[1]:BZ[4];if(LITC>=0&&al<4.2&&(Math.round((a-PI/4)/(PI/2))+4)%4===LITC)col=al<1.1&&r>45&&r<47?'#fff3d6':nd>-.2?'#ffe2a6':'#e6c986'}
@@ -541,7 +544,7 @@ function medalDraw(cv,hp,mp,xp,frame,mode){mode=mode||HEARTH;const F=CURF=fireOf
   else if(r>19.4){const n=Math.abs(((a/(PI/6))+.5)%1-.5)*(PI/6)*r;col=n<.7?BZ[4]:bz(nd);if(F.warm&&n>=.7&&dy>[99,6,0,-8,-99][F.warm]){const i=BZ.indexOf(col);col=HOT[Math.max(0,i-(F.warm>=3?1:0))]}}
   else if(r>18.4)col=K;
   else{const X=Math.round(dx),Y=Math.round(dy);
-   if(mode!=='grate')col=hearthPx(mode,X,Y,dy,r,nd,frame);
+   if(mode!=='grate'&&!hybrid)col=hearthPx(mode,X,Y,dy,r,nd,frame);
    else{const cr=Math.floor((Y+40)/4);
    col=((Y+40)%4===0||(X+42+(cr%2)*3)%6===0)?'#0b0908':(Y<-4?'#17120f':F.warm&&Y>-2&&Math.abs(X)<14?(F.warm>=3?'#2e1d12':'#261a12'):'#1e1611');if(r>16.2&&nd>.15)col='#070606';
    if((X===-12||X===12)&&Y>=4&&Y<=14)col=Y===4?'#aeb7c2':Y<7?'#6a7380':'#3a4048';if((X===-11||X===11)&&Y===5)col='#4a515b';
@@ -595,7 +598,7 @@ function hearthPx(mode,X,Y,dy,r,nd,frame){
  return brick(Y,X)}
 
 /* ── medallion study: the five hearths at 4x, click one to set it in the bar ── */
-const HEARTHS=[['grate','Grate'],['arch','Brick Arch'],['lintel','Stone Lintel'],['brazier','Brazier'],['forge','Forge Mouth']];let STUDY=[];
+const HEARTHS=[['grate','Grate'],['e1x','E1 + Growing Fire'],['arch','Brick Arch'],['lintel','Stone Lintel'],['brazier','Brazier'],['forge','Forge Mouth']];let STUDY=[];
 function study(on){const st=$('study');st.style.display=on?'flex':'none';STUDY=[];if(!on)return;st.innerHTML='';
  const row=(title,list)=>{const rw=el('div','srow');rw.appendChild(el('div','stitle',title));const cards=el('div','cards');
   for(const [k,n] of list){const card=el('div','card'+(k===HEARTH?' on':''));const cv=el('canvas');cv.width=cv.height=MD;card.append(cv,el('div','cap',n));card.onclick=()=>{HEARTH=k;live(true);st.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===card));document.querySelectorAll('#bar [data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h===k))};cards.appendChild(card);STUDY.push({cv,k})}

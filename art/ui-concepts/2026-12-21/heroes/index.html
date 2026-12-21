@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Heroes: every hero on one screen</title>
+<!--
+PROTOTYPE DATA. Everything below is simulated for the concept and must never reach production code:
+- Heroes, Levels, vitals, what each is doing, bag worth, parties, alerts, rename prices and the recruit seat are stand-ins
+  for what the server holds (src/shell/command-model.js summaryOf, the rename section, hr_hero_rename).
+- Show, Rename, Invite and Recruit send nothing; the page only shows what the server's answer would change.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
+body.fix{overflow:auto}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#rev{position:absolute;top:14px;left:14px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;opacity:.92;white-space:nowrap}
+#rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
+#rev button.on{background:#8f7445;color:#111;border-color:#b59658}
+#bar{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;background:rgba(8,8,10,.88);padding:6px 8px;border-radius:6px;margin-top:4px}
+#bar div{display:flex;gap:4px}
+#rev.shut #bar{display:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto;position:absolute}
+.shadow{filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(0,0,0,.5))}
+.gold{color:#e3c77e}.num{font-variant-numeric:lining-nums tabular-nums}
+#heroes{left:50%;top:50%;transform:translate(-50%,-50%)}
+#heroes .body{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:0 18px;font:500 13px 'Alegreya Sans',sans-serif;color:#e6dcbc}
+.nar #heroes .body{grid-template-columns:minmax(0,1fr) 318px;gap:0 14px}
+#heroes .col{display:flex;flex-direction:column;min-height:0;min-width:0}
+#heroes .sec{margin:0 0 6px}
+#roster{display:flex;flex-direction:column;gap:8px;overflow:hidden auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent}
+.hr{display:grid;grid-template-columns:48px minmax(0,1fr) 170px auto;gap:0 12px;align-items:center;padding:6px 10px 7px 8px;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;cursor:pointer;position:relative}
+.hr.sel{border-image-source:var(--panel-sel)}
+.hr:hover{filter:brightness(1.1)}
+.hr .pface{width:48px;height:48px;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;position:relative}
+.hr .pface canvas{width:40px;height:40px;position:absolute;left:4px;top:4px}
+.hr .pface .lv{position:absolute;right:-4px;bottom:-5px;font:700 11px 'Alegreya Sans',sans-serif;color:#f1e7cc;background:#15181c;border:1px solid #6b5632;padding:0 4px;line-height:14px}
+.hr .nm{font:700 15px Cinzel,serif;letter-spacing:.02em;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr .nm span{font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;margin-left:8px;vertical-align:1px}
+.hr .do{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.hr .do b{color:#efe6cf;font-weight:600}
+.hr .do.ready{color:#9cc27a}
+.hr .sub{font:500 12px 'Alegreya Sans',sans-serif;color:#9c9484;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.hr .vit{display:grid;gap:3px}
+.hr .vit .hk-bar{height:12px}
+.hr .vit .hk-bar>span{font-size:10px}
+.nar .hr{padding:4px 8px 5px 6px}
+.hr .acts{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.hr .acts .pbtn{font-size:11px;line-height:14px;padding:0 7px 1px;text-align:center}
+.hr .al{position:absolute;right:6px;top:-9px;font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#1a1408;background:#d9a66a;padding:1px 6px 2px;box-shadow:0 1px 0 #5e4a2c,0 2px 0 #000}
+.hr.seat{grid-template-columns:48px minmax(0,1fr) auto;opacity:.9}
+.hr.seat .pface{background:var(--sock) 0 0/100% 100%}
+.hr.seat .pface::after{content:'+';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 22px Cinzel,serif;color:#6b5632}
+#side{display:flex;flex-direction:column;min-height:0}
+#stabs{display:flex;gap:2px;margin:0 0 8px}
+#stabs .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:3px 10px 5px;position:relative;cursor:pointer}
+#stabs .tab.sel{color:#f6e7bd}#stabs .tab.sel::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2px;background:#c9ab6e}
+#sbody{flex:1;min-height:0;overflow:hidden auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent;font-variant-numeric:lining-nums tabular-nums}
+#sbody .stat{padding:2px 2px}#sbody .sec{margin:10px 0 4px}#sbody .sec:first-child{margin-top:0}
+#sbody .note{font:500 12px/1.35 'Alegreya Sans',sans-serif;color:#9c9484;padding:4px 2px 2px}
+#sbody .stat .ok{color:#8fa87a}#sbody .stat .warn{color:#d9a66a}
+.hd{display:flex;align-items:center;gap:12px;padding:0 0 8px}
+.hd .pface{width:64px;height:64px;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;position:relative;flex:none}
+.hd .pface canvas{width:60px;height:60px;position:absolute;left:2px;top:2px}
+.hd .t{font:700 19px Cinzel,serif;letter-spacing:.02em;color:#efe6cf}
+.hd .s{font:500 13px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+.well{display:flex;align-items:center;height:30px;padding:0 8px;border:6px solid transparent;border-image:var(--w-rest) 3 fill / 6px stretch;image-rendering:pixelated;font:600 14px 'Alegreya Sans',sans-serif;color:#efe6cf;margin:4px 0 6px}
+.well.focus{border-image-source:var(--w-focus)}
+.well i{width:1px;height:16px;background:#efe6cf;margin-left:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:0 8px;align-items:start;padding:5px 0;border-bottom:1px solid #24272c}
+.alert:last-child{border-bottom:0}
+.alert .ic{width:16px;height:16px;margin-top:2px;background:#8f7445;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.alert .ic.rare{background:#5b93d6;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.alert .ic.title{background:#e6c986;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.alert .at{font:600 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.alert .ab{font:500 12px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-top:1px}
+.alert .aw{font:500 11px 'Alegreya Sans',sans-serif;color:#9c9484;white-space:nowrap}
+#foot{display:flex;align-items:center;gap:10px;margin-top:8px;font:500 14px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+#foot b{color:#efe6cf}
+#foot .vdiv{width:1px;height:16px;background:#3b3f45;box-shadow:1px 0 0 #0b0c0d;margin:0 2px}
+#sact{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+</style></head><body>
+<div id="stage">
+<canvas id="world"></canvas>
+<div id="hud" class="hk"></div>
+<div id="rev"><button id="revT">Review</button><div id="bar">
+ <span>Scenario</span><div><button data-c="town" class="on">All in Town</button><button data-c="mixed">Spread Out</button></div>
+ <span>Panel</span><div><button data-t="hero" class="on">Hero</button><button data-t="rename">Rename</button><button data-t="alerts">Alerts</button></div>
+ <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
+</div></div>
+</div>
+<script src="../kit/hearth-kit.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const BASE=[{k:'aldric',n:'Aldric',role:'Melee',sheet:'outfit_berserker'},{k:'brannoc',n:'Brannoc',role:'Tank',sheet:'outfit_knight'},{k:'maela',n:'Maela',role:'Healer',sheet:'outfit_dawnward'},{k:'tamsin',n:'Tamsin',role:'Ranger',sheet:'outfit_sweeps_coat'}];
+const SCEN={
+ town:{gold:5200,heroes:[
+  {lv:7,hp:[310,310],mp:[90,90],st:'9 h 40 m',do:{kind:'town'},bag:1240,party:'Leads a party of 4',ready:true,alerts:[]},
+  {lv:7,hp:[380,380],mp:[60,60],st:'9 h 40 m',do:{kind:'town'},bag:860,party:'In Aldric\u2019s party',ready:true,alerts:[]},
+  {lv:6,hp:[240,240],mp:[180,180],st:'8 h 15 m',do:{kind:'town'},bag:410,party:'In Aldric\u2019s party',ready:false,short:'Drink',alerts:[{t:'Drink is low',b:'12 Thin Carrot Juice left. The next hunt buys from the shop.',w:'Now',k:'warn'}]},
+  {lv:7,hp:[260,260],mp:[70,70],st:'9 h 40 m',do:{kind:'town'},bag:1580,party:'In Aldric\u2019s party',ready:true,alerts:[]}],
+  seat:true,pick:0},
+ mixed:{gold:18420,heroes:[
+  {lv:28,hp:[1460,1820],mp:[210,300],st:'4 h 05 m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2 h 40 m'},bag:null,party:'Leads a party of 2',ready:false,alerts:[{t:'Rare Drop',b:'Bear Claw, from a Brook Bear. Equip it from the Hunt Report.',w:'12 m ago',k:'rare'}]},
+  {lv:29,hp:[2100,2300],mp:[120,180],st:'4 h 05 m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2 h 40 m'},bag:null,party:'In Aldric\u2019s party',ready:false,alerts:[]},
+  {lv:27,hp:[900,900],mp:[520,520],st:'6 h 50 m',do:{kind:'work',job:'Press Turnip Juice',left:'40 m'},bag:2210,party:'No party',ready:false,short:'Working',alerts:[{t:'Title earned',b:'Brookwarden. Claim it for 400 gp.',w:'1 h ago',k:'title'}]},
+  {lv:28,hp:[1120,1120],mp:[150,150],st:'9 h 10 m',do:{kind:'town'},bag:3940,party:'No party',ready:true,alerts:[{t:'Rename needed',b:'A Game Master reset this name. The new one is free.',w:'3 h ago',k:'warn'}]}],
+  seat:false,pick:0}};
+let scen='town',pick=0,tab='hero',typed='',confirm=false,SHEETS={};
+const SC=()=>SCEN[scen];const H=i=>Object.assign({},BASE[i],SC().heroes[i]);
+function bust(sh,px){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=sh.fw;const tx=t.getContext('2d');tx.drawImage(sh.img,0,r.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);const d=tx.getImageData(0,0,sh.fw,sh.fh).data;let top=0,a=sh.fw,b=0;
+ search:for(let y=0;y<sh.fh;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){top=y;break search}
+ for(let y=top;y<top+12;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){a=Math.min(a,X);b=Math.max(b,X)}
+ const n=px||20;const c=el('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-n/2,top-2,n,n,0,0,n,n);return c}
+const doing=h=>h.do.kind==='hunt'?`Hunting in <b>${h.do.where}</b> · Depth ${h.do.depth}`:h.do.kind==='work'?`Working: <b>${h.do.job}</b>`:'In town';
+const sub=h=>h.do.kind==='hunt'?`${h.do.hours} hunted · ${h.party}`:h.do.kind==='work'?`${h.do.left} left · ${h.party}`:(h.ready?'Ready to hunt':'Not ready: '+h.short)+' · '+h.party;
+const WB={};
+function world(){const c=$('world'),st=$('stage');c.width=st.clientWidth;c.height=st.clientHeight;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#0b0a0c';x.fillRect(0,0,c.width,c.height);
+ if(WB.img){const s=Math.max(1,Math.ceil(Math.max(c.width/WB.img.width,c.height/WB.img.height)));const w=WB.img.width*s,h=WB.img.height*s;x.drawImage(WB.img,Math.round((c.width-w)/2),Math.round((c.height-h)/2),w,h)}
+ x.fillStyle='rgba(6,5,7,.72)';x.fillRect(0,0,c.width,c.height)}
+let W=null;
+function build(){const hud=$('hud');hud.innerHTML='';const st=$('stage');const nar=st.classList.contains('nar'),sh=st.classList.contains('short');
+ const WW=Math.min(st.clientWidth-60,nar?1040:1120),HH=Math.min(st.clientHeight-50,sh?660:640);
+ W=HK.window({title:'Heroes',w:WW,h:HH});W.win.id='heroes';W.win.classList.add('shadow');W.win.style.left='50%';W.win.style.top='50%';W.win.style.transform='translate(-50%,-50%)';
+ W.body.style.left=W.body.style.right=(W.pad+14)+'px';W.body.style.top=(W.pad+18)+'px';W.body.style.bottom=(W.pad+16)+'px';
+ const L=el('div','col'),R=el('div','col');R.id='side';W.body.append(L,R);
+ const hd=el('div');hd.appendChild(HK.sec('Your Heroes'));L.appendChild(hd);const ro=el('div');ro.id='roster';L.appendChild(ro);
+ const n=SC().heroes.length,inP=SC().heroes.filter(h=>!/No party/.test(h.party)).length;
+ L.appendChild(el('div',null,`<div id="foot"><span>${n} of 4 heroes</span><i class="vdiv"></i><span>Parties <b>${inP} of ${n}</b> in a party</span><i class="vdiv"></i><span>Playing now <b>${SC().heroes.filter(h=>h.do.kind==='hunt').length}</b> hunting, <b>${SC().heroes.filter(h=>h.do.kind==='work').length}</b> working</span><span style="margin-left:auto"><span class="gold">${fmt(SC().gold)} gp</span> shared</span></div>`));
+ hud.appendChild(W.win);roster();side()}
+function roster(){const ro=$('roster');ro.innerHTML='';SC().heroes.forEach((_,i)=>{const h=H(i);const r=el('div','hr'+(i===pick?' sel':''));
+  const f=el('div','pface');if(SHEETS[h.k])f.appendChild(bust(SHEETS[h.k],40));f.appendChild(el('span','lv',h.lv));
+  const mid=el('div',null,`<div class="nm">${h.n}<span>${h.role}</span></div><div class="do${h.do.kind==='town'&&h.ready?' ready':''}">${doing(h)}</div><div class="sub">${sub(h)}${h.bag!=null?' · Bag worth <span class="gold">'+fmt(h.bag)+' gp</span>':''}</div>`);
+  const v=el('div','vit');v.append(HK.bar('hp',h.hp[0]/h.hp[1],`${fmt(h.hp[0])} / ${fmt(h.hp[1])}`),HK.bar('mp',h.mp[0]/h.mp[1],`${fmt(h.mp[0])} / ${fmt(h.mp[1])}`),HK.bar('xp',1,'Stamina '+h.st));
+  const a=el('div','acts');a.append(HK.btn('Show',{sel:i===pick,on:e=>{e.stopPropagation();pick=i;tab='hero';roster();side();revSync()}}),HK.btn('Rename',{on:e=>{e.stopPropagation();pick=i;tab='rename';typed='';confirm=false;roster();side();revSync()}}));
+  if(h.alerts.length)r.appendChild(el('span','al',h.alerts.length+(h.alerts.length>1?' Alerts':' Alert')));
+  r.append(f,mid,v,a);r.onclick=()=>{pick=i;roster();side();revSync()};ro.appendChild(r)});
+ if(SC().seat){const r=el('div','hr seat');r.append(el('div','pface'),el('div',null,'<div class="nm">Open Seat</div><div class="do">A fifth hero can join the account later.</div><div class="sub">Recruits arrive at the Hearth once the party reaches Level 10.</div>'),HK.btn('Recruit',{off:true}));ro.appendChild(r)}}
+function side(){const R=$('side');R.innerHTML='';const h=H(pick);
+ const hd=el('div','hd');const f=el('div','pface');if(SHEETS[h.k])f.appendChild(bust(SHEETS[h.k],60));hd.append(f,el('div',null,`<div class="t">${h.n}</div><div class="s">Level ${h.lv} · ${h.role}</div>`));R.appendChild(hd);
+ const tabs=el('div');tabs.id='stabs';for(const [k,t] of [['hero','Hero'],['rename','Rename'],['alerts','Alerts'+(h.alerts.length?' · '+h.alerts.length:'')]]){const s=el('span','tab'+(k===tab?' sel':''),t);s.onclick=()=>{tab=k;side();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
+ const b=el('div');b.id='sbody';R.appendChild(b);
+ if(tab==='hero'){
+  b.append(HK.sec('Now'),HK.row('Doing',doing(h)),HK.row(h.do.kind==='hunt'?'Hunted':h.do.kind==='work'?'Time Left':'Ready to Hunt',h.do.kind==='hunt'?h.do.hours:h.do.kind==='work'?h.do.left:(h.ready?'<span class="ok">✓ Yes</span>':'<span class="warn">! '+h.short+'</span>')),HK.row('Party',h.party),HK.row('Stamina',h.st));
+  b.append(HK.sec('Vitals'),HK.row('Health',`${fmt(h.hp[0])} / ${fmt(h.hp[1])}`),HK.row('Mana',`${fmt(h.mp[0])} / ${fmt(h.mp[1])}`));
+  b.append(HK.sec('Bag'),HK.row('Bag Worth',h.bag!=null?'<span class="gold">'+fmt(h.bag)+' gp</span>':'Counted after the hunt','sub'),HK.row('Gold','Shared by the account','sub'));
+  const sa=el('div');sa.id='sact';sa.append(HK.btn('Invite to Party',{off:h.do.kind==='hunt'}),HK.btn('Open Character',{}));b.appendChild(sa);
+  b.appendChild(el('div','note',h.do.kind==='hunt'?'Show switches the screen to this hunt. The others keep playing on the server.':'Show switches the screen to this hero. The others keep playing on the server.'));
+ } else if(tab==='rename'){
+  const price=h.lv>=10?600+h.lv*40:0;const free=h.alerts.some(a=>a.t==='Rename needed')||price===0;
+  b.append(HK.sec('Rename '+h.n));
+  if(h.do.kind==='hunt')b.append(HK.row('Available','After the hunt'),el('div','note',h.n+' is hunting. Rename after the hunt.'));
+  else{b.append(HK.row('Price',free?'Free':`<span class="gold">${fmt(price)} gp</span> at Level ${h.lv}`),HK.row('Renames Today','0 of 1','sub'));
+   const w=el('div','well focus');w.innerHTML=typed?typed:'<span style="color:#6f6a60">New name</span>';w.appendChild(el('i'));b.appendChild(w);
+   b.append(el('div','note','A name is 3 to 20 letters, numbers and spaces. No refunds. Other players can take the old name after this.'));
+   const sa=el('div');sa.id='sact';if(!confirm)sa.append(HK.btn('Type a name',{on:()=>{typed='Aldwin';side()}}),HK.btn(free?'Save Name':'Rename for '+fmt(price)+' gp',{off:typed.length<3,sel:typed.length>=3,on:()=>{confirm=true;side()}}));
+   else{b.append(HK.sec('Confirm'),HK.row('Change',`${h.n} to <b>${typed}</b>`),HK.row('Pay',free?'Nothing':`<span class="gold">${fmt(price)} gp</span>`));sa.append(HK.btn('Back',{on:()=>{confirm=false;side()}}),HK.btn(free?'Save Name':'Pay '+fmt(price)+' gp',{sel:true,on:()=>{BASE[pick].n=typed;typed='';confirm=false;tab='hero';roster();side()}}))}
+   b.appendChild(sa)}
+ } else {
+  if(!h.alerts.length)b.appendChild(el('div','note','No alerts from '+h.n+'.'));
+  for(const a of h.alerts){const r=el('div','alert');r.append(el('i','ic '+a.k),el('div',null,`<div class="at">${a.t}</div><div class="ab">${a.b}</div>`),el('span','aw',a.w));b.appendChild(r)}
+  if(h.alerts.length){const sa=el('div');sa.id='sact';sa.append(HK.btn('Mark All Read',{on:()=>{SC().heroes[pick].alerts=[];roster();side()}}));b.appendChild(sa)}
+  b.appendChild(el('div','note','Alerts from the hero on screen also show over the hunt. The rest wait here.'));
+ }}
+function revSync(){const on=(sel,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',b.dataset[Object.keys(b.dataset)[0]]===v));on('#bar [data-c]',scen);on('#bar [data-t]',tab)}
+function scene(k){scen=k;pick=SC().pick;tab='hero';build();revSync()}
+function size(z){const st=$('stage');document.querySelectorAll('#bar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+ if(z==='fit'){st.style.width='100vw';st.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');st.style.width=w+'px';st.style.height=h+'px';document.body.classList.add('fix')}fit()}
+function fit(){const st=$('stage');st.classList.toggle('nar',st.clientWidth<=1500);st.classList.toggle('short',st.clientHeight<=820);world();build()}
+(async()=>{
+ await HK.boot({art:'../'});
+ try{WB.img=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png')}catch(e){}
+ for(const h of BASE){try{SHEETS[h.k]=await sheet('art/world/heroes/'+h.sheet)}catch(e){}}
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ if(Q.tab)tab=Q.tab;scene(Q.scene==='mixed'?'mixed':'town');if(Q.tab){tab=Q.tab;side();revSync()}if(Q.pick){pick=+Q.pick;roster();side()}
+ if(Q.size)size(Q.size);else fit();
+ if(Q.rev==='0')$('rev').classList.add('shut');
+ $('revT').onclick=()=>$('rev').classList.toggle('shut');
+ document.querySelectorAll('#bar [data-c]').forEach(b=>b.onclick=()=>scene(b.dataset.c));
+ document.querySelectorAll('#bar [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;side();revSync()});
+ document.querySelectorAll('#bar [data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));
+ addEventListener('resize',()=>{if(!document.body.classList.contains('fix'))fit()});
+})();
+</script>
+</body></html>

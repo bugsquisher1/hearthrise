@@ -59,6 +59,7 @@ import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortO
 import { cookNextOf, cookLink } from '../cook-next.js';
 import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js';
+import { patchIronAway, ironAwayTitle } from './away-iron.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
    job takes (../cook-next.js), as { slot, job, raw, n, store }; null for none */
@@ -398,8 +399,13 @@ renderAway.patch = function patchAway(body, ctx) {
       text(li.querySelector('.haway-msg'), lead.a === a ? '' : againArmed(ctx, a) ? againAsks(ctx).msg : a.msg || '');
     },
   });
+  /* the new interface's moment and Next Hunt (./away-iron.js); hidden with the switch off */
+  patchIronAway(root, ctx, { list, best });
   showAnswer(body);
 };
+
+/* the window's name under the new interface ("Hunt Summary", the prototype's); null keeps the row's */
+renderAway.title = ironAwayTitle;
 
 /* THE NEEDS YOU PRESS THAT STAYS ON THE CARD (regear): its state for this card, and the press. */
 const NEED = new WeakMap();

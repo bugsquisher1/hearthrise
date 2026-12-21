@@ -235,4 +235,15 @@ export const SUMMARY_TEXT = Object.freeze({
   /* a called boss room's, whole: its one door is the ground's page */
   again_unsaved: 'This hunt\'s settings weren\'t saved.',
   again_call: 'To fight again, open {ground} in Hunts and press Call out.',
+  /* THE NEW INTERFACE (?ui=iron, UI overhaul lane 3: src/shell/windows/hunt-summary-iron.js, away-iron.js) */
+  ir_title: 'Hunt Report',
+  ir_result: 'Hunt Result',
+  ir_fig_xp: 'Experience',
+  ir_fig_gold: 'Gold Kept',
+  ir_xp: '{amount} XP',
+  ir_xp_h: '{amount} XP/h',
+  ir_coins: 'Coins {gold}',
+  ir_supplies: 'Supplies −{gold}',
+  ir_level_up: 'Level Up',
+  ir_level: 'Level {from} → {to}',
 });

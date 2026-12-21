@@ -2,7 +2,7 @@
 export const REPORT = {
   fell_hero: 'Bohater',
   word_close: 'Zamknij',
-  risk_head: 'Jak blisko było',
+  risk_head: 'Analiza przetrwania',
   word_safe: 'Bezpiecznie',
   word_near: 'O krok od śmierci',
   low: 'Najniższe zdrowie {pct}% ({monster})',
@@ -52,7 +52,7 @@ export const REPORT = {
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Miejsce {n}',
   ledger_sup: 'Zapasy ze sklepu na godzinę na Głębi {depth}: {gold}',
-  rules_head: 'Co robił pasek',
+  rules_head: 'Użycie umiejętności',
   fired: '{what}: użyto {n} [raz|razy|razy]',
   fired_dealt: '{what}: użyto {n} [raz|razy|razy], {pct}% twoich obrażeń',
   fired_healed: '{what}: użyto {n} [raz|razy|razy], {pct}% twojego leczenia',
@@ -69,8 +69,8 @@ export const REPORT = {
   why_party_only: 'tylko w drużynie',
   changed: 'Miejsce {n} zmienione na: {what}, teraz {pct}% ({kind})',
   changed_was: 'Miejsce {n} zmienione na: {what}, teraz {pct}% ({kind}, wcześniej {was}%)',
-  kind_d: 'twoje obrażenia',
-  kind_h: 'twoje leczenie',
+  kind_d: 'zadane obrażenia',
+  kind_h: 'leczenie',
   needs_near: '{name} o krok od śmierci ({pct}% zdrowia, {monster}).',
   needs_near_spell: '{name} o krok od śmierci ({pct}% zdrowia, {monster}, {blow}).',
 };

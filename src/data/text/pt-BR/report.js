@@ -2,7 +2,7 @@
 export const REPORT = {
   fell_hero: 'Herói',
   word_close: 'Fechar',
-  risk_head: 'Quão perto chegou',
+  risk_head: 'Análise de sobrevivência',
   word_safe: 'Sem perigo',
   word_near: 'Quase morreu',
   low: 'Vida mais baixa: {pct}% ({monster})',
@@ -52,7 +52,7 @@ export const REPORT = {
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Lugar {n}',
   ledger_sup: 'Suprimentos da loja por hora na Profundidade {depth}: {gold}',
-  rules_head: 'O que a barra fez',
+  rules_head: 'Uso de habilidades',
   fired: { one: '{what}: 1 uso', other: '{what}: {n} usos' },
   fired_dealt: { one: '{what}: 1 uso, {pct}% do seu dano', other: '{what}: {n} usos, {pct}% do seu dano' },
   fired_healed: { one: '{what}: 1 uso, {pct}% da sua cura', other: '{what}: {n} usos, {pct}% da sua cura' },
@@ -69,8 +69,8 @@ export const REPORT = {
   why_party_only: 'só em grupo',
   changed: 'O espaço {n} mudou para {what}, agora {pct}% de {kind}',
   changed_was: 'O espaço {n} mudou para {what}, agora {pct}% de {kind} (era {was}%)',
-  kind_d: 'seu dano',
-  kind_h: 'sua cura',
+  kind_d: 'dano causado',
+  kind_h: 'cura realizada',
   needs_near: '{monster} deixou {name} com {pct}% de vida.',
   needs_near_spell: '{monster} deixou {name} com {pct}% de vida usando {blow}.',
 };

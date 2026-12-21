@@ -10,7 +10,7 @@
 
 export const REPORT_TEXT = Object.freeze({
   /* THE RISK BLOCK: its head carries the one word */
-  risk_head: 'How close it came',
+  risk_head: 'Survival Analysis',
   word_safe: 'Safe',
   word_close: 'Close',
   word_near: 'Near death',
@@ -82,7 +82,7 @@ export const REPORT_TEXT = Object.freeze({
   ledger_sup: 'Supplies bought per hour at Depth {depth}: {gold}',
 
   /* THE RULES BLOCK */
-  rules_head: 'What the bar did',
+  rules_head: 'Ability Usage',
   fired: { one: '{what} used once', other: '{what} used {n} times' },
   fired_dealt: { one: '{what} used once, for {pct}% of your damage', other: '{what} used {n} times, for {pct}% of your damage' },
   fired_healed: { one: '{what} used once, for {pct}% of your healing', other: '{what} used {n} times, for {pct}% of your healing' },
@@ -102,8 +102,8 @@ export const REPORT_TEXT = Object.freeze({
   why_party_only: 'party only',
   changed: 'Slot {n} changed to {what}, now {pct}% of {kind}',
   changed_was: 'Slot {n} changed to {what}, now {pct}% of {kind} (was {was}%)',
-  kind_d: 'your damage',
-  kind_h: 'your healing',
+  kind_d: 'damage dealt',
+  kind_h: 'healing done',
 
   /* NEEDS YOU on the return card (designer D-2 section 2.3 rule 4: a new kind takes the band "costs progress", last in it) */
   needs_near: '{monster} took {name} down to {pct}% health.',

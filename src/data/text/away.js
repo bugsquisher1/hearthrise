@@ -101,7 +101,7 @@ export const AWAY_TEXT = Object.freeze({
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',
-  next_head: 'What to do next',
+  next_head: 'Next Step',
   next_ready_one: '{name} has stamina to hunt for {time}.',
   next_busy: 'Everyone is busy. Nothing needs you right now.',
   next_tally: 'A task for Tamsin is done. Leave the hunt when you like, and she pays you in town.',
@@ -185,7 +185,7 @@ export const AWAY_TEXT = Object.freeze({
 
   /* WHEN THE HUNT ENDS (Tyler 2026-11-15, the itinerary; src/shell/hunt-after.js). The hunt page's one control: its heading,
      its choices ({doing} the server's job in words, {skill} a skill's name) and the line under the picked one. */
-  when_ends: 'When the hunt ends',
+  when_ends: 'Completion Settings',
   opt_wait: 'Wait in town',
   opt_job: 'Go back to {doing}',
   opt_train: 'Train {skill} at the yard',
@@ -328,4 +328,21 @@ export const AWAY_TEXT = Object.freeze({
   /* the recruit press (src/shell/needs-you/recruits.js, 1053-recruits.sql): {count} the recruits, {name} the first hero, {level} their Level */
   needs_recruits: { one: '{count} recruit is ready to join {name} at Level {level}.', other: '{count} recruits are ready to join {name} at Level {level}.' },
   needs_recruits_go: 'Recruit',
+  /* THE NEW INTERFACE (?ui=iron, UI overhaul lane 3: src/shell/windows/hunt-summary-iron.js, away-iron.js) */
+  ir_title: 'Hunt Summary',
+  ir_next: 'Next Hunt',
+  ir_ground: 'Hunting Ground',
+  ir_time: 'Hunting Time',
+  ir_none: 'None',
+  ir_first: 'First Out',
+  ir_stamina: 'Stamina',
+  ir_status: 'Status',
+  ir_st_ready: 'Ready',
+  ir_st_rest: 'Resting',
+  ir_st_short: 'Short Supplies',
+  ir_st_busy: 'Hunting',
+  ir_st_work: 'Working',
+  ir_party: 'Party Result',
+  ir_st_town: 'In Town',
+  ir_st_train: 'Training',
 });

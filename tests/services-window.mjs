@@ -128,7 +128,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (errors.length) fails.push('SV-1 console errors: ' + errors.join(' | ').slice(0, 300));
         // SV-2
         const quote = await txt(page, '.hw-stam-quote');
-        if (quote !== 'You can buy 1 more today. Each one costs more than the last.') fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
+        if (quote !== 'Available today: 1. Each costs more than the last.') fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
         /* the quote stands under its stamina line on the tab's 8 px rhythm (visual pass 2: a bare paragraph, the browser's 16 px above and below) */
         const gap = await page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', a = document.querySelector(p + '.hw-stam-now'), b = document.querySelector(p + '.hw-stam-quote');
           return a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
@@ -181,7 +181,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const shown = () => sv.page.evaluate(() => { const b = document.querySelector('[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-all"]'); return b ? { hidden: b.parentNode.hidden, off: b.disabled, t: b.textContent } : null; });
         const before = await shown();
-        if (!before || before.hidden || before.off || before.t !== 'Bless all') fails.push('SV-11 Bless all with two missing reads ' + JSON.stringify(before));
+        if (!before || before.hidden || before.off || before.t !== 'Bless All') fails.push('SV-11 Bless all with two missing reads ' + JSON.stringify(before));
         await press(sv.page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-all"]', 'SV-11');
         await sv.page.waitForTimeout(150);
         if (sent(sv.s, 'hr_blessing_buy').length) fails.push('SV-12 Bless all bought on one press');

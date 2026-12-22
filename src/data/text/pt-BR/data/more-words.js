@@ -105,7 +105,7 @@ export const MORE_WORDS = {
   'System': 'Sistema',
   'Game notices, alerts and drops': 'Avisos do jogo, alertas e espólios',
   'Combat log': 'Registro de combate',
-  'Whisper: /w Name message': 'Sussurrar: /w Nome mensagem',
+  'Whisper: /w Name message, or /w "Two Words" message': 'Sussurrar: /w Nome mensagem ou /w "Duas Palavras" mensagem',
   'Player not found · Right-click a name, then Message': 'Jogador não encontrado · Clique com o botão direito em um nome, depois Mensagem',
   'Unknown command · Whisper: /w Name message': 'Comando desconhecido · Sussurrar: /w Nome mensagem',
   'Town Crier': 'Pregoeiro',

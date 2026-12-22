@@ -26,6 +26,9 @@ const pos = (v) => (Number.isSafeInteger(v) && v >= 1 ? v : null);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 /* the rarities a piece Wanted may name (the server's) */
 export const WANT_RARITIES = Object.freeze(['rare', 'very_rare']);
+/* ...and the ones the form offers. No ground drops a Very Rare yet (src/data/drop-hours.js), so a Wanted for one held the player's gold for a piece
+   nobody could bring (systems audit item 22). Add it here when Very Rares drop; one already posted still shows and cancels. */
+export const WANT_PICKS = Object.freeze(['rare']);
 
 /** An item page's bids (market_item `bids`): { orders, qty, bestEach }, or null when nobody wants it. */
 export function bidsOf(raw) {

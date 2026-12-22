@@ -70,7 +70,7 @@ export const CLAN = {
   strip_own: { one: 'Seu grupo está em {ground}', other: '{count} grupos estão em {ground}, incluindo os seus' },
   strip_party: '{name}, grupo de {size}',
   strip_tag: '[{tag}] {name}, grupo de {size}',
-  quiet_label: 'Esconder meus heróis',
-  quiet_hint: 'Eles não aparecem nas listas que outros jogadores veem.',
+  quiet_label: 'Aparecer offline',
+  quiet_hint: 'Outros jogadores veem seus heróis como offline. Eles continuam nos rankings.',
   found_go: 'Fundar por {gold} gp',
 };

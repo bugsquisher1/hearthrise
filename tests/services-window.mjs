@@ -230,6 +230,24 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await rv.ctx.close();
       }
     }
+    { // SV-15
+      /* THE RULE SAYS WHAT IT WAITS FOR (systems audit item 12): on, it buys only while the purse holds a block's price and the server's reserve;
+         no screen said so, and a player's rule bought nothing for days. Off, it says nothing. */
+      const waits = async (auto, gold) => {
+        const s = clone(SECTIONS);
+        Object.assign(s.time_blocks.hunt, { available: true, price: 330000, reserve: 275000, auto });
+        s.state = Object.assign(clone(BASE_ENV.state), { gold });
+        const rv = await open(s);
+        const on = rv.opened && await wait(rv.page, () => { const l = document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule'); return !!l && !l.hidden; }, null, 4000);
+        const said = on ? await rv.page.evaluate(() => document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule-note').textContent) : null;
+        await rv.ctx.close();
+        return said;
+      };
+      const set = { up_to: 1, max_price: null, bought: 0 };
+      const short = await waits(set, 238000), rich = await waits(set, 900000), off0 = await waits(null, 238000), done = await waits({ ...set, bought: 1 }, 238000);
+      if (short !== 'Not enough gold to buy. Needs 605,000 gp in the purse, so 275,000 gp is always left' || rich !== 'Buys only with 605,000 gp or more in the purse, so 275,000 gp is always left'
+          || off0 !== '' || done !== 'Bought today: 1') fails.push('SV-15 the daily rule reads ' + JSON.stringify([short, rich, off0, done]));
+    }
     {
       const { ctx, page, opened } = await open({});
       if (!opened) fails.push('SV-5 the Services tab did not open without the sections');
@@ -258,6 +276,7 @@ const MUTANTS = [
   ['Bless all buys one tier (SV-11)', 'src/shell/bless-all.js', '    r = got;\n', '    return got;\n'],
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
   ['the Temper head sits on Bless all again (SV-13)', 'src/styles/windows.css', '.hw-services > .hw-temper-host { margin-top: 12px; }\n', ''],
+  ['the daily rule never says what it waits for (SV-15)', 'src/shell/windows/time-rule-pane.js', "if (r.reserve === null || r.price === null || r.boughtToday >= r.upTo) return done;", 'return done;'],
   ['the daily block presses are slivers again (SV-14)', 'src/styles/windows.css', '.hw-time-rule .hh-seg { min-width: 40px; }\n', ''],
   ['the daily block presses stand 30 px tall on a phone (SV-14)', 'src/styles/windows.css', '.hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num,', '.hs-win .hh-select, .hs-win .hh-num,'],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',

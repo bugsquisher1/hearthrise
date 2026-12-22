@@ -110,7 +110,7 @@ export const FRIEND_LINK = Object.freeze({ newAccountHours: 24 });
 /* THE WORDS A SLOW MODE REFUSAL READS (the server's `wait_s`). */
 /* A '/' command's refusals in the chat field (src/social/chat-commands.js): short labels, a hint each. */
 export const COMMAND_WORDS = Object.freeze({
-  whisper_usage: 'Whisper: /w Name message',
+  whisper_usage: 'Whisper: /w Name message, or /w "Two Words" message',
   whisper_unknown: 'Player not found · Right-click a name, then Message',
   chat_unknown_command: 'Unknown command · Whisper: /w Name message',
 });

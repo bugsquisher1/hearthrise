@@ -1,6 +1,8 @@
 // src/data/text/pt-BR/work.js — src/data/text/work.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const WORK = {
   jobs_head: 'Serviços',
+  rule_needs: 'Só compra com {need} ou mais na bolsa, para sempre sobrar {reserve}',
+  rule_short: 'Ouro insuficiente para comprar. Precisa de {need} na bolsa, para sempre sobrar {reserve}',
   rule_setting: 'Salvando…',
   rule_off: 'Desligado',
   away_job_done: 'Serviço pronto',

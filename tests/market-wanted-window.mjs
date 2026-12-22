@@ -197,6 +197,9 @@ async function checks(overrides, shots, opts) {
       await wait(a, (w) => !!document.querySelector(w + '.hw-mk-pwant:not([hidden]) .hw-mk-pwopen'), W, 6000);
       await a.click(W + '[data-hs-act="mw-popen"]');
       await a.selectOption('#hw-mk-pwslot', 'shield');
+      /* no ground drops a Very Rare yet (systems audit item 22), so a Wanted for one would hold gold for a piece nobody can bring: not offered */
+      const rar = await a.evaluate(() => { const el = document.querySelector('#hw-mk-pwrar'); return { shown: el.getClientRects().length > 0, picks: Array.from(el.options).map((o) => o.value) }; });
+      if (rar.shown || rar.picks.join() !== 'rare') fails.push('MW-PIECE the form offers a rarity no ground drops: ' + JSON.stringify(rar));
       await wait(a, () => !!document.querySelector('[data-hs-act="mw-ptrait"][data-trait="last_file"]'), null, 3000);
       await a.click('[data-hs-act="mw-ptrait"][data-trait="last_file"]');
       await a.click('[data-hs-act="mw-prank"][data-rank="2"]');
@@ -310,6 +313,7 @@ const MUTANTS = [
   ['MW-FILL the page forgets its bids', 'src/shell/windows/market/browse.js', "text(root.querySelector('.hw-mk-bids'), page ? bidsWords(page.bids) : '');", "text(root.querySelector('.hw-mk-bids'), '');"],
   ['MW-MINE My listings drops the Wanted', 'src/shell/windows/market/ledger.js', '    patchWantedMine(root, v);\n', '\n'],
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
+  ['MW-PIECE a Wanted may ask for a Very Rare no ground drops', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare'])", "WANT_PICKS = Object.freeze(['rare', 'very_rare'])"],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
   ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],

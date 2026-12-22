@@ -24,6 +24,7 @@
 //   groundTraits(hunt)  the names of the Traits a Rare found on that hunting ground may carry ([] for none): the cells the server rolls
 //                    there (the Trait slots it drops, drop-rate.js traitSlotsDropped, on an open Danger ground with a rank to roll; the server's hr_piece_traits
 //                    source and hr_piece_bases slots, generated from the same rows; tests/hunt-list-traits.mjs holds the two equal)
+//   traitUse(id)     what its rule raises, for which kind of move, and the key it never stacks with, or null
 //   traitGain(id, rank)   the one number in it, "+1.5%": what a rank is worth, said short; null when its sentence holds none
 //   traitHomes()     every Trait in the Book's terms, [{ id, name, slot, seat, ground, ranks, fixed }]: `ground` the hunting ground it drops on
 //                    today and `ranks` the depth each rank it drops at starts on there ([1, 8]: rank I from depth 1, rank II from depth 8),
@@ -86,6 +87,10 @@ export const traitName = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
 /** The seat Trait `id` is sized on (its `best.seat`: the role a Rare carrying it suits, src/shell/piece-suits.js), or null for an id no
     Trait has. */
 export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) && TRAITS[id].best ? TRAITS[id].best.seat || null : null);
+
+/** What a Trait's rule raises, or null for an id no Trait has: { raises: 'offense' | 'defense' | 'heal', move (only that kind of move, or null),
+    key (Traits of one key never stack) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
+export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key } : null);
 
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {

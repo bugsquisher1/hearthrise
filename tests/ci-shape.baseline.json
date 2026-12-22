@@ -375,6 +375,8 @@
     "node tools/mutant-gate.mjs node tests/iron-hud.mjs --selftest": "client-guards",
     "node tests/iron-inventory.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/iron-inventory.mjs --selftest": "client-guards",
+    "node tests/item-details.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/item-details.mjs --selftest": "client-guards",
     "node tests/item-standing.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate": "client-guards",
     "node tests/job-whys.mjs": "client-guards",

@@ -9,7 +9,7 @@
 // Loaded with its own sheet (styles/iron-inventory.css) the first time the window opens under the switch (index.js), so no player without it
 // carries a byte. The parts it draws are the Inventory's own, patched by the same functions (doll.js, grid.js, key-ring.js, advanced.js,
 // slot-doors.js) through the same class hooks: only the frame round them, the tabs, the grid's cells and the foot are this file's.
-//   iron-item.js   the picked stack's panel, over the hero's facts: the one file the approved Item Details replaces
+//   iron-item.js   Item Details, the window beside this one: what is picked, whom it suits, every press it has (item-acts.js)
 //   iron-sums.js   Combat and Hero          iron-kinds.js   the tabs' groups, and the junk a player still holds
 //   rare-slot.js   the first square         stand.js        the hero
 // What a press opens stands OVER the bag (a slot's line, Advanced view, a sale's question), so the window never changes size under the hand.
@@ -39,10 +39,12 @@ import { carryHtml, cacheLineHtml } from './slot-doors.js';
 import { selectedIds } from './selection.js';
 import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
-import { itemHtml, patchItem, gemOf } from './iron-item.js';
+import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
+import { rareShown } from './item-facts.js';
 import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
 export { actStoreRow } from './store-row.js';
+export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
 import { roomOver } from '../../iron-place.js';
 
@@ -68,7 +70,7 @@ export function ironHtml(g) {
     + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + tw('satchel.advanced_view') + '</label></div></details>';
   return '<div class="iv-body"><section class="iv-left">' + IK.sec(t('bag.iv_equipment'))
     + '<div class="iv-set"><div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + standHtml() + DOLL.map(slot).join('') + '</div>'
-    + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + itemHtml() + '</div></div></section>'
+    + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + '</div></div></section>'
     + '<section class="iv-right">' + tabs + '<div class="iv-well">'
     + '<section class="hw-pane" data-pane="bag" data-hs-act="grid"><div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul></div><p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
@@ -81,17 +83,10 @@ export function ironHtml(g) {
     + page('hunt', t('bag.iv_this_hunt')) + page('ring', t('bag.ring_tab')) + more
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
     + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + '</div>'
-    + storeRowHtml() + carryHtml();
+    + storeRowHtml() + carryHtml() + itemHtml();
 }
 
-/* The free Rares the open tab shows (All and Gear), by name when a search is on: they stand in the bag's grid, each opening its slot's line. */
-function rareCells(st) {
-  const { list, n } = stackPieces(piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
-  const q = st.sc.query.trim().toLowerCase(), on = st.group === 'all' || st.group === 'gear';
-  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base)).toLowerCase().includes(q)) : [] };
-}
-
-const pieceCell = (g, p) => '<li class="hw-pocket ik-sock r-' + (p.rarity === 'signature' ? 'unique' : p.rarity === 'very_rare' ? 'epic' : 'rare') + '" role="option" tabindex="0" draggable="true" data-hs-act="piece-open" data-item="' + esc(p.base)
+const pieceCell = (g, p) => '<li class="hw-pocket ik-sock ' + pieceGem(p) + '" role="option" tabindex="0" draggable="true" data-hs-act="piece-open" data-item="' + esc(p.base)
   + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b><small class="hw-barkey hw-need"></small></li>';
 
 /* The sockets with nothing in them: every space the server's cap leaves on All (grid.js freeSpaces), else enough to finish the view. */
@@ -112,6 +107,7 @@ function patchCells(root, st, ctx, rare) {
       const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + patchNeed(li, st.cs, p.base);
       text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
       attr(li, 'aria-label', words);
+      cls(li, 'is-cur', st.sc.piece === p.id);
     },
     gem: gemOf,
   });
@@ -157,7 +153,7 @@ function patchFoot(root, st, ctx, overWords) {
 
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
 export function patchIronBag(root, st, ctx, overWords) {
-  const { sc } = st, rare = rareCells(st);
+  const { sc } = st, rare = rareShown(st);
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
@@ -173,8 +169,8 @@ export function patchIronBag(root, st, ctx, overWords) {
   cls(line, 'is-on', !!sc.slot);
   attr(line.querySelector('.ik-cell'), 'data-slot', sc.slot || null);
   cls(root.querySelector('.iv-cache'), 'is-on', !!sc.cache);
+  patchItem(root, st, ctx);
   patchTools(root, st, ctx);
-  patchItem(root, st);
   /* one stack picked is the panel's: the selection's own line stands from two */
   cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && selectedIds(sc, st.items).length > 1);
   patchAdvanced(root, st, ctx);
@@ -188,12 +184,14 @@ export function fitIronBag(root, repaint) {
   if (!frame || !body || !view || !frame.offsetHeight) return;
   const was = root.getAttribute('data-form') || 'full';
   const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
-  const need = frame.offsetHeight - body.clientHeight + root.scrollHeight + (was === 'short' ? extraOf(root) : 0);
+  const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
   const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';
   if (want === was && root.hasAttribute('data-form')) return;
   root.setAttribute('data-form', want);
   if (want !== was) repaint();
 }
+/* the window's own content, without the Item Details window standing beside it */
+const tallOf = (root) => Math.max(root.clientHeight, ...[...root.children].filter((e) => !e.classList.contains('iv-item')).map((e) => e.offsetTop + e.offsetHeight));
 /* the room a placed window has over the action bar (../../iron-place.js roomOver); a docked one is capped by the shell */
 function roomOverBar(frame, short) {
   const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');

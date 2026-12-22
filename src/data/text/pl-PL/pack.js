@@ -57,6 +57,7 @@ import { SATCHEL } from './satchel.js';
 import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
+import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
@@ -151,6 +152,7 @@ const SURFACES = {
   world: WORLD,
   chronicle: CHRONICLE,
   glow: GLOW,
+  details: DETAILS,
   stall: STALL,
   chests: CHESTS,
   mounts: MOUNTS,

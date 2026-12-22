@@ -346,7 +346,7 @@ async function checks(overrides, shots, opts) {
             slotsSeen: !!cap && cap.getClientRects().length > 0 && shown(cap) && !meet(cap.getBoundingClientRect(), doll), dollH: Math.round(doll.height),
             bagH: box.clientHeight, winH: win.offsetHeight, form: win.querySelector('.iv').getAttribute('data-form'),
             overBar: !!bar && meet(win.getBoundingClientRect(), bar.getBoundingClientRect()), dispatch: [...win.querySelectorAll('[data-hs-act="dispatch"]')].some((d) => d.getClientRects().length > 0),
-rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!win.querySelector('.iv-item.is-on') && shown(win.querySelector('.iv-item [data-hs-act="primary"]')),
+rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...win.querySelectorAll('.iv-item.is-on [data-hs-act="primary"]')].some(shown),
             list: !!win.querySelector('.iv-slot') && getComputedStyle(win.querySelector('.iv-slot')).display !== 'none' && shown(win.querySelector('.iv-slot')) };
         });
         const rest = await read();
@@ -365,6 +365,15 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!wi
           if (d.dispatch) fails.push('AW-141 Apply Loot Rules is offered in a hunt (P2-15: a town press)' + at);
           await page.click('[data-hs-win="inventory"] .iv-more > summary');
           await page.waitForTimeout(300);
+        }
+        /* a filled slot opens Item Details on what it holds, beside the Inventory (approved 2026-12-22); an empty one opens its list */
+        if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
+          const d = await read(), over = await page.evaluate(() => { const i = document.querySelector('.iv-item.is-on'), w = document.querySelector('[data-hs-win="inventory"]'); if (!i) return 'shut'; const a = i.getBoundingClientRect(), b = w.getBoundingClientRect(); return a.right > b.left && a.left < b.right ? 'over it' : ''; });
+          if (over) fails.push('AW-141 a worn piece pressed: Item Details is ' + over + at);
+          still(d, 'a worn piece');
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(300);
+          if (!(await page.$('[data-hs-win="inventory"]')) || await page.$('.iv-item.is-on')) fails.push('AW-141 Escape does not close Item Details alone' + at);
         }
         if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="helmet"]')) {
           const d = await read();

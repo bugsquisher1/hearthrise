@@ -233,6 +233,13 @@ function doBundle(st, id, repaint, btn) {
   useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
 }
 
+/* ...and with the question already answered (?ui=iron: the Item Details window asked it, item-acts.js) */
+function doBundleNow(st, id, repaint) {
+  const why = bundleUseBlock(st.cs, id);
+  if (why) { say(st, repaint, why, 'pick:' + id); return; }
+  useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
+}
+
 /* Burn ONE named fuel in the Great Hearth (bury.js burnNamed): refused here only for what the screen already knows. */
 function doNamed(st, id, repaint) {
   const why = namedBlock(st.cs, id);
@@ -318,6 +325,9 @@ function doDispatch(ctx, st, repaint) {
   send(st, repaint, () => dispatchLoot(ctx.account, st.cs), tw('satchel.dispatching_loot'), (r) => dispatchWords(r.dispatch));
 }
 
+/** The doors the Item Details window sends through (?ui=iron: item-acts.js), so its presses are the bag's own. */
+export const itemDoors = Object.freeze({ wear, doSell, doNamed, doRule, unlock: doBundleNow });
+
 /* ── The context menu: built when it opens, beside the stack ── */
 function openMenu(ctx, body, st, id, at, repaint) {
   hideTip(ctx.doc);
@@ -339,7 +349,7 @@ function closeMenu(ctx, st) { if (!st.sc.menu) return false; closeFloatMenu(ctx.
 /* ── Selection (selection.js) and the cursor ── */
 function focusCursor(body, st, ctx) {
   const li = st.sc.cursor && body.querySelector('.hw-pocket[data-item="' + st.sc.cursor + '"]');
-  if (li) { li.focus({ preventScroll: false }); tipFor(ctx, st, li); }
+  if (li) { li.focus({ preventScroll: false }); if (!li.closest('.iv')) tipFor(ctx, st, li); }
 }
 
 /* Arrow keys move the cursor through the grid by its real column count. */

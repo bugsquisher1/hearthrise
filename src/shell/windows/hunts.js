@@ -434,7 +434,7 @@ function patchPage(det, ctx, sc, v) {
   const grown = follower ? [] : seatsOutgrown(r, party, level);
   /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
   const job = enterJobOf(cs, ctx.peers(), now, back);
-  const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? '' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
+  const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? t('work.block_hunt') : '') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
   patchStopJobs(det, ctx, !back, !!job && off === job);

@@ -388,8 +388,9 @@
   /* two facts on a line each: the page ends on the hero's record without a scroll */
   :root[data-ui="iron"] .is-iron .hd-perf-best > div { display: flex; justify-content: space-between; align-items: baseline; }
   :root[data-ui="iron"] .is-iron .hd-perf-best small { display: none; }
-  :root[data-ui="iron"] .is-iron :is(.hp-heads, .hp-row) { grid-template-columns: minmax(0, 1fr) 48px 48px 92px 58px; }
-  :root[data-ui="iron"] .is-iron .hp-heads > span { letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron :is(.hp-heads, .hp-row) { grid-template-columns: minmax(0, 1fr) 48px 48px 54px 62px; }
+  :root[data-ui="iron"] .is-iron .hp-heads { align-items: end; }
+  :root[data-ui="iron"] .is-iron .hp-heads > span { letter-spacing: 0; white-space: normal; }
   :root[data-ui="iron"] .is-iron .hi-map { position: relative; }
   :root[data-ui="iron"] .is-iron .hmap { position: static; }
   :root[data-ui="iron"] .is-iron .hc { padding: calc(1 * var(--m-ap)) calc(8 * var(--m-ap)) 0; line-height: 1.15; }

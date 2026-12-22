@@ -16,12 +16,13 @@
 //   HU-6  the Loot tab's chances: Depth 20 pays more a kill than Depth 1 on every ground (between them a bigger pack may pay less a kill), a Rare
 //         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
 //   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
+//   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js
+// mutant-anchors: src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -130,13 +131,24 @@ async function checks(overrides, shots, opts) {
       if (!(await wait(page, ([w, h]) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]'); return !!li && li.getAttribute('aria-selected') === 'true'; }, [W, first], 3000))) fails.push('HU-2 a press on the map did not pick ' + first + size);
       await done('HU-1', it);
     }));
-    if (runs('HU-3', 'HU-4')) {
+    if (runs('HU-3', 'HU-4', 'HU-9')) {
       const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-4 CONTROL: the window did not open');
       else {
         await page.waitForTimeout(400);
         if (await seen(page, '.hf-pen')) fails.push('HU-3 Steady shows what a death takes');
-        const own = await perf();
+        const own = await perf(), tip = async (sel) => {
+          await page.hover(W + sel);
+          await page.waitForTimeout(150);
+          return page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.trim() : ''; });
+        };
+        if (runs('HU-9')) {
+          const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')];
+          await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+          tips.push(await tip('.hp-cell'));
+          await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
+          if (tips.some((x) => !x) || new Set(tips).size < 3) fails.push('HU-9 the tooltips read ' + JSON.stringify(tips));
+        }
         await pick(page, 'bellstone_cut');
         await page.waitForTimeout(400);
         const none = await perf();
@@ -194,6 +206,7 @@ const MUTANTS = [
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = true;'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
+  ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['pure: HU-6 a Seal is as likely at every Depth', 'src/shell/loot-odds.js', 'depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n))', '1'],
   ['pure: HU-6 the top rank is drawn on top of the others', 'src/shell/loot-odds.js', 'pct: 100 - topPct }', 'pct: 100 }'],
   ['pure: HU-6 a party that can use nothing of a drop still has its chance', 'src/shell/loot-odds.js', '{ depthPm: 1000 * scale }) * share;', '{ depthPm: 1000 * scale });'],

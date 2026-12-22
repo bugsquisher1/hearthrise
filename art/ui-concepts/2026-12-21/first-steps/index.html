@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearthrise: sign-in, hero creation, hero select</title>
+<meta name="claude:search" content="Clickable prototype of the first screens of Hearthrise, a pixel art idle MMORPG: sign-in, account creation, hero creation and hero select, all set at the town Hearth at night. A reviewer signs in with sample details, picks a weapon and colors for a hero, and opens every other state from the review options. Nothing typed is sent or saved.">
+<!--
+PROTOTYPE. Nothing typed here is sent or kept, and nothing here may be carried into production as a rule.
+Real, copied from the live code: the screens and their links (src/app/sign-in.js, closed-notice.js, legal-reader.js, boot.js), the weapon picks
+(src/data/how-to-play.js STARTER_PICKS), starting items (src/data/start-kit.js), Level 1 abilities with their mana and cooldowns (src/data/abilities.js),
+color regions and dyes (src/data/outfits.js, tokens.css), the recolour (src/world/hero-dye.js), name rules, recruits at Level 5, the first hunt (first-hunt.js).
+Stand-ins: the sample email, which names are taken, the four heroes on the select screen with their Levels and activities, the notice text, all waiting times.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css">
+<link rel="stylesheet" href="door.css">
+</head><body>
+<div id="stage">
+ <canvas id="world"></canvas><div id="veil"></div><div id="hits"></div>
+ <canvas id="mark" role="img" aria-label="Hearthrise"></canvas><div id="tagline"></div>
+ <div id="hud" class="hk"></div><div id="over" class="hk"></div>
+ <div id="rev" class="shut"><button id="revT">Prototype: Review Options</button><div id="bar"></div></div>
+</div>
+<script src="../kit/hearth-kit.js"></script>
+<script src="scene.js"></script>
+<script src="door.js"></script>
+</body></html>

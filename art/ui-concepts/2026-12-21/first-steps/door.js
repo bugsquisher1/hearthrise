@@ -105,7 +105,7 @@ const MAIL=()=>ST.email||'player@example.com';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ── hero creation ── */
 /* two on the hearthstone, three before the steps: every fighter fits at the closest whole-number zoom */
-const POS=[[716,646],[740,708],[800,713],[860,708],[888,646]];
+const POS=[[716,646],[740,708],[800,713],[860,708],[884,646]];
 const ORDER=[0,1,2,3,4];
 function closeUp(){SC.flag=false;const z=Math.max(1,Math.floor(Math.min(ST.winL/214,H/190)));SC.view(W,H,z,800,H<860?741:750,ST.winL/2,H);SC.want=1;return z}
 function heroScreen(){if(ST.pick<0){ST.pick=1;ST.club=true} // opens on the recommended weapon, so the screen never starts empty

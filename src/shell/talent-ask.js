@@ -5,15 +5,20 @@
 // The server's `talents` section says the hero has never chosen (`asks`, 1360-talents-one-route.sql) and has a point: a centred popup (the
 // `talent-ask` row, ./windows/talent-ask.js) offers "Plan a route" and "Auto-pick recommended route". Either answer opens the Talents tab with a short
 // guide. "Later" is display state (`talent:ask` in the residue's alerts.seen): the tab still asks, and Character's icon keeps the count.
+// NEVER OVER A FIGHT (new-player test 2026-12-22, fit bar A3: at Level 2 or 3 it landed on the first hunt, 90 seconds in, on desktop and phone): it
+// waits for town, and for the hunt's summary there. Character's icon counts the points meanwhile.
 //   talentAsk(cs)          what the popup hands the tab, in memory: { planning, guide: { way, at } | null }
 //   followTalentAsk(ctx)   the shell's mount; returns the unsubscribe
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf } from '../session/talent-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { markSeen, seenOf } from './death-popup.js';
 
 const ASKED = 'talent:ask';
 /* a popup already up is read first */
-const FIRST = Object.freeze(['away', 'death', 'faction-join', 'play-cap']);
+const FIRST = Object.freeze(['away', 'death', 'faction-join', 'play-cap', 'hunt-summary']);
+/* a hunt that just ended opens its summary on the shell's next display ticks (shell.js followSummary): the popup lets it come first */
+const AFTER_HUNT_MS = 1500;
 
 const MEMO = new WeakMap();
 export function talentAsk(cs) {
@@ -32,9 +37,12 @@ const dueOf = (cs) => {
 export function followTalentAsk(ctx) {
   const cs = ctx.character;
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
-  let showing = false;
+  let showing = false, hunted = false, wait = null;
   const check = () => {
-    if (!dueOf(cs) || ctx.wm.isOpen('talent-ask') || FIRST.some((id) => ctx.wm.isOpen(id))) return;
+    const h = huntOf(cs);
+    if (h && !h.ended) { hunted = true; return; }
+    if (hunted) { hunted = false; clearTimeout(wait); wait = setTimeout(() => { wait = null; check(); }, AFTER_HUNT_MS); }
+    if (wait !== null || !dueOf(cs) || ctx.wm.isOpen('talent-ask') || FIRST.some((id) => ctx.wm.isOpen(id))) return;
     showing = true;
     ctx.wm.open('talent-ask');
   };
@@ -44,5 +52,5 @@ export function followTalentAsk(ctx) {
   });
   const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
   check();
-  return () => { offWm(); offCs(); };
+  return () => { clearTimeout(wait); offWm(); offCs(); };
 }

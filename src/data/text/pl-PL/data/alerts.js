@@ -40,6 +40,8 @@ export const ALERTS = {
   'Add to bar': 'Dodaj do paska',
   'Talent points': 'Punkty Talentów',
   'Job done': 'Praca skończona',
+  'Crops ready': 'Uprawy gotowe',
+  'Open Farm': 'Otwórz Farmę',
   'Titles earned': 'Zdobyte tytuły',
   'Open Titles': 'Otwórz Tytuły',
   'Name resets': 'Zmiany imienia',

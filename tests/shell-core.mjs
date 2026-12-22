@@ -1943,6 +1943,38 @@ async function runTests(mods) {
       many.destroy();
     });
 
+    t('R31 crops ready on the account\'s field are said once a batch, by the newest read, and the countdown asks the server (new-player test 2026-12-22)', () => {
+      const real = globalThis.setTimeout, waits = [];
+      globalThis.setTimeout = /** @type {any} */ ((f, ms) => { waits.push([f, ms]); return { unref() {} }; });
+      const plot = (i, ready, s) => ({ i, crop: 'turnip', ready, ready_in_s: s, waterable: false, regrows_left: 0, by: 0, by_name: 'Cass' });
+      const env = (at, plots) => ({ name: 'Cass', now: new Date(T0 + at * MIN).toISOString(), farm_land: { cap: 4, plot_level: 1, upgrade: null, plots } });
+      const said = (c) => c.list().filter((a) => a.kind === 'crops').map((a) => a.text);
+      try {
+        const cs = Object.assign(heroOf(env(0, [plot(0, false, 3600), plot(1, false, 7200)]), null, T0), { loads: 0, load() { this.loads++; return Promise.resolve(true); } });
+        const centre = centreOf(cs, 1), tell = (e) => { cs.env = e; for (const fn of cs.subs) fn(cs, 'changed'); };
+        ok(!said(centre).length, 'a growing field raised ' + JSON.stringify(said(centre)));
+        const due = waits.filter((w) => w[1] === 3601000);
+        ok(due.length === 1, 'the first crop\'s hour is timed once: ' + JSON.stringify(waits.map((w) => w[1])));
+        tell(cs.env);
+        ok(waits.filter((w) => w[1] === 3601000).length === 1, 'the same field section starts its countdown again');
+        due[0][0]();
+        ok(cs.loads === 1 && !said(centre).length, 'the countdown run out asks the server and says nothing itself: ' + cs.loads + ' ' + JSON.stringify(said(centre)));
+        tell(env(61, [plot(0, true, 0), plot(1, false, 3500)]));
+        const line = centre.list().find((a) => a.kind === 'crops');
+        ok(line && line.text === '1 plot ready to harvest' && line.action === 'farm' && line.button === 'Open Farm', 'the ripe plot reads ' + JSON.stringify(line));
+        tell(env(62, [plot(0, true, 0), plot(1, true, 0)]));
+        ok(said(centre).length === 1, 'the same batch is told twice: ' + JSON.stringify(said(centre)));
+        tell(env(63, []));
+        ok(!said(centre).length, 'the field harvested, the line stays');
+        /* another hero's older copy still holds the harvest */
+        tell(env(62, [plot(0, true, 0)]));
+        ok(!said(centre).length, 'an older read of the field raised ' + JSON.stringify(said(centre)));
+        tell(env(400, [plot(0, true, 0), plot(2, true, 0)]));
+        ok(said(centre).join() === '2 plots ready to harvest', 'the next batch reads ' + JSON.stringify(said(centre)));
+        centre.destroy();
+      } finally { globalThis.setTimeout = real; }
+    });
+
     /* ── R3k-R3m: the post-patch audit's return findings (2026-11-18, v0.2.139: B3 B4 B5) ── */
     const tick = () => new Promise((r) => setTimeout(r, 0));
     const centreWith = (cs, server, viewed = 0) => AL.createAlertCenter({ viewed, character: () => cs, characters: () => [cs], subscribe: () => () => {}, server },
@@ -2484,6 +2516,12 @@ const MUTANTS = [
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: 'coins + loot - balance', to: 'coins - balance' },
   { test: 'R3m', file: 'src/shell/away-recap.js', from: '  const why = goldOut ? bare(goldOut) :', to: '  const why = false ? bare(goldOut) :' },
   /* R9, R10: every surface says which gold it is (post-patch audit 2026-11-18, the end card) */
+  { test: 'R31', file: 'src/shell/farm-news.js', from: 'if (!ready || up)', to: 'if (!ready)' },
+  { test: 'R31', file: 'src/shell/farm-news.js', from: 'if (!plots || !(at >= newest)) return null;', to: 'if (!plots) return null;' },
+  { test: 'R31', file: 'src/shell/farm-news.js', from: 'if (!plots || timed.has(raw)) return null;', to: 'if (!plots) return null;' },
+  { test: 'R31', file: 'src/shell/alerts.js', from: " || (a.kind === 'crops' && !crops.standing())", to: '' },
+  { test: 'R31', file: 'src/shell/alerts.js', from: '    if (crop) now.push(crop);\n', to: '' },
+  { test: 'R31', file: 'src/shell/alerts.js', from: '    awaitCrops(cs);\n', to: '' },
   { test: 'R9', file: 'src/shell/windows/hunt-summary.js', from: '      goldFig(goldKeptOf(cur), cur.gold),', to: '      goldFig(null, cur.gold),' },
   { test: 'R9', file: 'src/shell/result-block.js', from: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_coins'),", to: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_gold')," },
   { test: 'R10', file: 'src/data/text/hud.js', from: "  an_gold: 'Coins',", to: "  an_gold: 'Gold'," },

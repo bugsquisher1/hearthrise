@@ -86,6 +86,7 @@ import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
+import { cropWatch } from './farm-news.js';
 import { runRulesOf } from '../data/tower.js';
 import { deathLine, wayBackOf, seatKiller } from './fallen.js';
 import { who, rareOf, runOutOf } from './hunt-event-alerts.js';
@@ -202,12 +203,14 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
+/* a field due this moment is still read no sooner than this */
+const CROP_READ_MS = 5000;
 const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
 /* THE LINES THAT WAIT FOR AN ANSWER THE SERVER STILL HOLDS (fast-forward round 3, pass I: a friend request and a party invite made before
    Level 5 were saved as seen on their first showing, and after a reload nothing pointed to them while the Friends and Party windows were still
    hidden): told once on a page, NEVER saved as seen, so every load raises the line again for as long as the server lists the ask. The ask
    answered (anywhere) takes the line down (social-watch.js, the invite's own retire below). */
-const WAITS = new Set(['friend', 'invite']);
+const WAITS = new Set(['friend', 'invite', 'crops']);
 
 /**
  * @param {object} account  the AccountSession (its open characters, and 'opening' / 'closed')
@@ -272,7 +275,16 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch(), talents = talentWatch();
+  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch();
+  /* the field's countdown ran out: the hero that read it is read once more, and only that answer says a crop is ready (farm-news.js) */
+  /** @type {any} */ let cropTimer = null;
+  function awaitCrops(cs) {
+    const due = crops.dueMs(cs);
+    if (due === null || typeof cs.load !== 'function') return;
+    clearTimeout(cropTimer);
+    cropTimer = setTimeout(() => { if (watching.has(cs.slot)) cs.load(); }, Math.max(CROP_READ_MS, due + 1000));
+    if (cropTimer && typeof cropTimer.unref === 'function') cropTimer.unref();
+  }
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
@@ -447,6 +459,9 @@ export function createAlertCenter(account, opts) {
     /* points Auto-pick or the route placed at a level-up (talent-news.js), never on a load, nor beside the welcome back card that says them (away-party.js) */
     const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs), !!away, alerts.find((a) => a.kind === 'talent' && a.slot === cs.slot) || null);
     if (tal) now.push(tal);
+    const crop = crops.news(cs);
+    if (crop) now.push(crop);
+    awaitCrops(cs);
     firing.add(cs.slot);
     try {
       for (const c of now) any = fire(cs, c) || any;
@@ -468,7 +483,7 @@ export function createAlertCenter(account, opts) {
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
       /* A FADING LINE PAST ITS TIME GOES ON THE NEXT READ TOO (2026-12-11): a timer a hidden tab held back never keeps it up */
-      if (faded(a)) { alerts.splice(i, 1); any = true; continue; }
+      if (faded(a) || (a.kind === 'crops' && !crops.standing())) { alerts.splice(i, 1); any = true; continue; }
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
       /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
@@ -578,6 +593,6 @@ export function createAlertCenter(account, opts) {
       /* a read that came while hidden (the viewed hero streams on for awayAfterMs) is still from before the absence: the catch-up is the one */
       for (const cs of account.characters()) if (returning.has(cs.slot) && Number.isFinite(cs.receivedAt)) heardWhenLeft.set(cs.slot, cs.receivedAt);
     },
-    destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
+    destroy() { clearTimeout(cropTimer); offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
   };
 }

@@ -833,12 +833,16 @@ async function checks(overrides, opts = {}) {
       if (errors.length) fails.push('RW-33 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    /* RW-34, RW-35: the hero's own route, answered in its first hunt, on a desktop and a phone */
+    /* RW-34, RW-35: the hero's own route, set in its first hunt from the Talents tab (the popup waits for town), on a desktop and a phone */
     for (const phone of [false, true]) {
       const on = phone ? ' on a phone' : '';
       const { ctx, page, errors, s } = await open(SECTION({}, 2, 1, { asks: true }), phone ? { width: 922, height: 423 } : undefined, phone, { hunt: clone(BASE_ENV.hunt) });
-      await asked(page);
-      await page.click('[data-hs-act="ta-route"]');
+      await page.waitForTimeout(700);
+      if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]'))) fails.push('RW-33' + on + ' the popup opens over a hunt');
+      await openCharacter(page);
+      await page.evaluate((C) => document.querySelector(C + '.hw-tab[data-tab="talents"]').click(), C);
+      await wait(page, (C) => document.querySelector(C + '[data-way="route"]'), C, 5000);
+      await page.click(C + '[data-way="route"]');
       await wait(page, (C) => document.querySelector(C + '[data-way="route"]')?.getAttribute('aria-pressed') === 'true', C, 5000);
       await page.waitForTimeout(300);
       await walk(page, ['hw-tl-skills', 'hw-tl-skills', 'hw-tl-acts'], 'route' + on);

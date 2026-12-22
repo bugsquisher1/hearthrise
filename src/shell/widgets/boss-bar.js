@@ -79,6 +79,9 @@ function bossOf(cs, h) {
   return groundBossOf(cs, h);
 }
 
+/** Is a boss being fought at the instant shown (the bar is up for him)? The coach folds its card while he is (coach-rest.js). Display only. */
+export const bossFought = (cs) => !!cs && !!bossOf(cs, huntOf(cs));
+
 /* The bar's stay after a kill, in ms of the shown clock: the word alone, then with the server's win, and the most a late count is waited for. */
 const FELL_MS = 8000, FELL_WIN_MS = 6000, FELL_MAX_MS = 45000;
 /* character session -> { monster, name, session, wins (the server's count as the fight was shown), at (when he fell, or null), won (when the count rose) } */

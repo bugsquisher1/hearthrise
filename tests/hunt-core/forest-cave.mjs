@@ -330,7 +330,7 @@ cases['shop-outfits-defense'] = async (M) => {
   }
   /* THE ARMORY (designer 2026-12-11, lane/gold-sink; supply-basics.js SHOP_ARMORY) is the one named exception: the plain iron weapon of every
      way, sold from Level 10 because most ways' first iron weapon drops at Level 16 to 29, at hours of wage (a whole hunted hour or more, never a
-     book premium), so the free drop is always the better deal once it can drop. Each must be a weapon some walked ground drops plainly (the
+     book premium), so the free drop is always the better deal once it can drop. Each must be a weapon or a shield some walked ground drops (a plain shield drops as a Rare) (the
      armory sells the twin, never a piece of its own), and every other Shop piece keeps (a). */
   const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
   const { wage } = await imp('src/data/wage.js');
@@ -338,7 +338,7 @@ cases['shop-outfits-defense'] = async (M) => {
   const { bandedArmorFrom } = await imp('src/data/banded-armor.js');
   const dropsPlain = new Set();
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
-    for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
+    for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ['weapon', 'shield'].includes(ITEMS[d.id].slot) && (regular(d) || ITEMS[d.id].slot === 'shield')) dropsPlain.add(d.id);
   }
   for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
     /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no plain piece of their own. The drop still
@@ -349,7 +349,7 @@ cases['shop-outfits-defense'] = async (M) => {
       const it = ITEMS[o.item], pool = it.type === 'armor' ? Object.keys(ITEMS).filter((id) => Number.isInteger(ITEMS[id].step) && !ITEMS[id].cutOf && !ITEMS[id].statsAs) : [...dropsPlain];
       const next = pool.map((id) => ITEMS[id]).filter((x) => x.slot === it.slot && x.weaponType === it.weaponType && x.armourClass === it.armourClass && !!x.twoHanded === !!it.twoHanded && (x.iL || 0) > ITEMS[iron].iL);
       if (!next.length || !next.every((x) => x.iL > it.iL)) bad.push(o.item + ': a banded piece that is not under the next one of its kind a walked ground drops');
-    } else if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
+    } else if (!['weapon', 'shield'].includes(ITEMS[o.item].slot) || ITEMS[o.item].gearProfile || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon or shield a walked ground drops');
     if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
   }
   for (const o of gear) if (!SHOP_ARMORY.items.includes(o.item) && dropped.has(keyOf(o.item))) bad.push(o.item + ': the Shop sells a tier-' + tierOf(o.item) + ' ' + ITEMS[o.item].slot + ', which ' + dropped.get(keyOf(o.item)) + ' drops');

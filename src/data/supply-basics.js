@@ -257,9 +257,10 @@ export const SHOP_ARMORY = Object.freeze({
   /* an armor piece but a body, which costs what a weapon does: a set of six is 6.5 h of wage (the banded armor, playtest loop 8) */
   pieceHoursPm: 1000,
   tier: 2,
-  /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1) */
+  /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1). THE SHIELD (new-player test 2026-12-22, fit bar B4): the outfitter's
+     one shield guards no better than the starter, and the Ironbound drops in Bellstone Cut, Level 24 up, so a tank wore the starter to Level 20 */
   /* the banded step between Iron and Steel (banded-weapons.js): every family, and its armor (banded-armor.js), sold here alone */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', ...BANDED_PIECES]),
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'ironbound_shield', ...BANDED_PIECES]),
 });
 export const armoryHoursPm = (item) => (['weapon', 'body'].includes(ITEMS[item].slot) ? SHOP_ARMORY.hoursPm : SHOP_ARMORY.pieceHoursPm);
 export const armoryPrice = (item) => wageListPrice(armoryHoursPm(item), Number(ITEMS[item].iL) || 1);

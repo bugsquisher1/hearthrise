@@ -17,6 +17,8 @@ import { tallyOf } from './tally-sections.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 
+const heldOf = (rows, id) => ((rows || []).find((r) => r.id === id) || { qty: 0 }).qty;
+
 /** The facts for `cs`, or null while the server has not said its Level. */
 export function crierFactsOf(cs) {
   const lv = levelOf(cs);
@@ -34,8 +36,10 @@ export function crierFactsOf(cs) {
     no_blessing: !!bless && !bless.tiers.some((t) => t.held),
     /* an empty Storage while the bag holds CRIER_BAG_FULL_PM of its stacks (the server's bank_cap): never at 19 of 100 (QA pass 16 B) */
     bag_filling: !!bank && bank.length === 0 && !!bag && !!cap && bag.length * 1000 >= cap * CRIER_BAG_FULL_PM,
-    /* a worn piece on a slot whose first Temper rank this hero's Level opens and has never bought (the server's temper_steps; dark: false) */
-    untempered: !!temper && Object.values(temper).some((r) => r.itemLevel !== null && r.rank === 0 && r.cap > 0),
+    /* a worn piece on a slot whose first Temper rank this hero's Level opens and has never bought (the server's temper_steps; dark: false), and the
+       salts its price names in the bag or Storage: he called heroes with none, whose salts take Smithing 21 (new-player test 2026-12-22) */
+    untempered: !!temper && Object.values(temper).some((r) => r.itemLevel !== null && r.rank === 0 && r.cap > 0 && !!r.quote && !!r.quote.kit
+      && heldOf(bag, r.quote.kit) + heldOf(bank, r.quote.kit) >= r.quote.kits),
     no_task: !!tally && tally.held.length === 0 && tally.recent.length === 0,   // once she has paid this hero she calls no one to a board it knows (QA pass 13)
     task_open: open && task && ground ? { label: task.label, count: open.target - open.kills, ground, hunt: open.hunt } : false,
   };

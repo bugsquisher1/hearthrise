@@ -40,6 +40,8 @@ export const ALERTS = {
   'Add to bar': 'Pôr na barra',
   'Talent points': 'Pontos de talento',
   'Job done': 'Serviço pronto',
+  'Crops ready': 'Colheita pronta',
+  'Open Farm': 'Abrir Fazenda',
   'Titles earned': 'Títulos ganhos',
   'Open Titles': 'Abrir Títulos',
   'Name resets': 'Nomes redefinidos',

@@ -9,7 +9,7 @@
 import { huntOf } from '../session/hunt-sections.js';
 
 /** The window an alert's action opens (src/data/alerts.js `action`); `show` opens none (the hero's own screen). */
-export const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents', hunts: 'hunts', bless: 'shop', rename: 'characters' });
+export const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents', hunts: 'hunts', bless: 'shop', rename: 'characters', farm: 'farm' });
 
 /** WHERE A HERO'S BADGE TAKES THE PLAYER (src/app/character-strip.js; Tyler 2026-12-20: the strip's "1 alert" said nothing, "if I click it to
     take me to it"): the window its newest line's own button opens, and whether that press would have closed the line (`done`). A line whose

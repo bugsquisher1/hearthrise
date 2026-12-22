@@ -26,7 +26,7 @@
 // with ONE home, a weapon row like any other (src/data/loot-bands.js: one Scarce weapon a monster, the 5% row
 // ceiling). The named shields are Rares (the bench and its reforges left with the bench cut, 09-crafting 4.17).
 //   tier 1  Bronze-Rimmed  the Shop's Gear tab, 140 g (supply-basics.js SUPPLY_SHOP_OFFERS; Tyler 10-23, the kit tier)
-//   tier 2  Ironbound      the Sewer's Drain Rats            Kingsgrate: the Rat King, a RARE 1.6% (named)
+//   tier 2  Ironbound      Bellstone Cut; the Shop's armory from Level 10 (supply-basics.js SHOP_ARMORY)   Kingsgrate: the Rat King, a RARE 1.6% (named)
 //   tier 3  Coppercap      the Warrens' Chief's crew (the skulkers, foremen and Chief carry it, as they share the bodies)
 //                          Steelgrate: a Rare of Chief Coppercap (named). Cauldron Lid: the called Chief (named)
 //   tier 4  Mithril-Faced  Hask's Ford's Bannerman (still a Rare on the Slake's Color Sergeant)

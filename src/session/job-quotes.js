@@ -109,7 +109,6 @@ function lastOf(l, rows) {
     sets: count(r.sets), out: count(r.out) ?? 1, amount: count(l.amount) ?? count(r.amount), took: placesOf(r.took), back: placesOf(r.back) };
 }
 
-/* THE COMPANY'S REAL USE (1458-kit-real-hours.sql, the answer's `use`): goods an hour of the party's hunting, by item; {} before it. */
 /* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql hr_trade_hour_use, the answer's `use.per_hour`): only goods named well, each a positive finite rate */
 function useOf(o) {
   const out = {};
@@ -133,14 +132,6 @@ function benchesOf(w) {
     benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null });
   }
   return { tool, trades, benches };
-}
-
-/* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql): only goods named well, each a positive finite rate */
-function useOf(o) {
-  const out = {};
-  const per = isObj(o) && isObj(o.per_hour) ? o.per_hour : null;
-  if (per) for (const [k, v] of Object.entries(per)) { const n = typeof v === 'string' ? Number(v) : v; if (id(k) && Number.isFinite(n) && n > 0 && n < 1e9) out[k] = n; }
-  return out;
 }
 
 function stockOf(o) {

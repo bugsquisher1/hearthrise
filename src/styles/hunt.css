@@ -156,7 +156,9 @@
 .hp-hold-warn { margin: 4px 0 0; font-size: var(--t-micro); color: var(--red); }
 .hp-hold-warn:empty { display: none; }
 /* "Leave if anyone leaves the hunt or dies" (party-leave.js): the viewer's own row only, under its gauges; it wraps in the phone's 200 px board. */
-.hp-foot { margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
+.hp-foot { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
+.hp-foot[hidden] { display: none; }
+.hp-foot b { font-weight: 600; color: var(--ink-2); }
 .hp-party.is-empty .hp-foot { display: none; }
 .hp-acts { display: flex; gap: 6px; margin-top: 8px; }
 .hp-acts.is-off { display: none; }
@@ -167,7 +169,7 @@
 .hp-say { display: grid; }
 .hp-say > * { grid-area: 1 / 1; }
 .hp-say > .hp-msg:not(:empty) { margin: 8px 0 0; padding-top: 8px; }
-.hp-say > .hp-msg:not(:empty) + .hp-foot { color: transparent; text-shadow: none; transition: none; }
+.hp-say > .hp-msg:not(:empty) + .hp-foot, .hp-say > .hp-msg:not(:empty) + .hp-foot b { color: transparent; text-shadow: none; transition: none; }
 .hp-leave-own.is-kept[hidden] { display: inline-flex; visibility: hidden; }
 /* FOUR HEROES IN VIEW (QA pass 10, 844x390: two, the second's mana cut by a state line, Remove on a row of its own; QA pass 13, 1280x720: the fourth's
    mana and the party's presses cut): where the panel has no room for a seat's four lines (hud-room.js holdSeats; a phone's never has) a seat is its
@@ -229,8 +231,9 @@
 .ha-hero ~ .ha-clocks { font-size: var(--t-micro); color: var(--ink-2); }
 .ha-hero ~ .ha-clocks small { display: inline; margin-right: 6px; }
 /* Where the hero goes after this hunt: one quiet line, gone when there is nothing to say. */
-.ha-then { margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); text-align: center; }
-.ha-then:empty { display: none; }
+.ha-then { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); }
+.ha-then[hidden] { display: none; }
+.ha-then b { font-weight: 600; color: var(--ink); text-align: right; }
 .ha-clocks small { display: block; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .ha-clocks b { font-variant-numeric: lining-nums tabular-nums; }
 .ha-tabs, .hc-tabs { display: flex; gap: 2px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
@@ -346,6 +349,8 @@
 .hb-pl-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-family: var(--f-label); font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-3); }
 .hb-label { flex: none; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .hb-pl-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hb-pl-note.is-fact { display: flex; justify-content: space-between; gap: 8px; }   /* a label and its value (CLAUDE.md §11) */
+.hb-pl-note.is-fact b { font-weight: 600; color: var(--ink); text-align: right; }
 .hb-pl-note.is-target { display: none; }   /* the bar's tooltip says it; a phone's sheet shows it under Target */
 /* The First target (first-target.js): its row and the line naming the ground, gone where the ground offers no choice. */
 .hb-pl-first { display: flex; flex-direction: column; gap: 4px; }
@@ -545,6 +550,16 @@ select.ca-token { field-sizing: content; }
 .ca.is-unpicked .ca-pick { grid-template-columns: minmax(0, 1fr); }
 .ca-pick { display: grid; grid-template-columns: minmax(0, 1fr) clamp(232px, 28%, 320px); gap: 16px; min-height: 0; }
 .ca-well { position: relative; max-height: 380px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-1); } /* opaque: the sticky heads and pin must hide the rows under them */
+/* ONE SIZE WHATEVER IS HOVERED (Tyler 2026-12-22: "this weird bouncing happens when i hover over this skill"): the detail grew with a rune
+   spell's settings, the centred window grew with it, and the rows slid out from under the pointer. The window keeps one height on every tab;
+   the list and the detail each scroll inside it, and a long sentence takes its room from them. As a page of Hunt prep it is its host's size. */
+.hs-win[data-hs-win="configure-action"] { height: 680px; }
+.hs-win[data-hs-win="configure-action"] .hs-win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hs-win[data-hs-win="configure-action"] .ca { flex: 1 0 auto; display: flex; flex-direction: column; }
+.hs-win[data-hs-win="configure-action"] .ca-form { flex: 1 0 auto; }
+.hs-win[data-hs-win="configure-action"] .ca-pick { flex: 1 0 200px; grid-template-rows: minmax(0, 1fr); }
+.hs-win[data-hs-win="configure-action"] .ca-well { max-height: none; }
+.hs-win[data-hs-win="configure-action"] .ca-detail { overflow-y: auto; overscroll-behavior: contain; }
 .ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 88px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }
 .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 76px 140px; }
 /* ammo: its price stands once, under "g per shot" (playtest 2026-12-01), so its empty column 1 takes no room */
@@ -660,8 +675,8 @@ select.ca-token { field-sizing: content; }
 .hs-win[data-hs-win="chat"] .hc-log.is-talk .hc-line { text-shadow: 0 1px 0 var(--world-shadow); }
 .hs-win[data-hs-win="chat"].is-over { background: var(--bg-1); }
 /* Send stays on the field's line and an empty answer line takes no room: both are the messages' (they had 0 px in a hunt at 1280x720).
-   The field keeps its words' 186 px (PH-43), the Town Crier stands in two small lines beside it */
-.hs-win.is-sized .hc-field { flex-basis: 186px; }
+   The field keeps its words' 186 px (PH-43), 2 px inside its frame, the Town Crier stands in two small lines beside it */
+.hs-win.is-sized .hc-field { flex-basis: 186px; padding: 0 2px; }
 .hs-win.is-sized .hc-crier-open { width: min-content; padding: 0; white-space: normal; font-size: var(--t-micro); line-height: 1.1; }
 .hs-win.is-sized .hc-msg:empty { display: none; }
 .hs-win.is-sized .hc-chat { flex: 1; min-height: 0; }
@@ -959,8 +974,8 @@ label.st-line { cursor: pointer; }
   .hs-win[data-hs-win="configure-action"].is-modal { top: 0; left: 0; right: 0; bottom: 0; transform: none; width: 100%; min-width: 100%; max-width: 100%; height: 100%; max-height: none; border-width: 0; animation: ca-sheet 160ms ease-out both; }
   .hs-win[data-hs-win="configure-action"] .hs-win-head { display: none; }
   .hs-win[data-hs-win="configure-action"] .hs-win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 8px; overflow: hidden; }
-  .ca { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .ca-form { flex: 1; min-height: 0; gap: 4px; }
+  .hs-win[data-hs-win="configure-action"] .ca { flex: 1; min-height: 0; }
+  .hs-win[data-hs-win="configure-action"] .ca-form { flex: 1; min-height: 0; gap: 4px; }
   .hs-win[data-hs-win="configure-action"] .ca-mid { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overscroll-behavior: contain; }
   .ca-top { flex: none; gap: 6px; }
   .ca-tabs { justify-content: flex-start; }
@@ -979,7 +994,8 @@ label.st-line { cursor: pointer; }
   .ca-lead, .ca-cond { min-height: 40px; }
   .ca-warn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ca-d-warn:not(:empty) { display: block; }
-  .ca-pick { flex: none; align-items: start; grid-template-columns: minmax(0, 1fr) clamp(200px, 32%, 300px); gap: 10px; }
+  .hs-win[data-hs-win="configure-action"] .ca-pick { flex: none; grid-template-rows: none; }
+  .ca-pick { align-items: start; grid-template-columns: minmax(0, 1fr) clamp(200px, 32%, 300px); gap: 10px; }
   /* The well is no scroller here (its head sticks to the sheet's), and the pick is the sentence's: no pinned copy. */
   .ca-well { max-height: none; overflow: visible; }
   .ca-pinned.is-on { display: none; }

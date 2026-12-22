@@ -2081,14 +2081,15 @@ async function nodeRules(M) {
           { id: me + 1, side: 'hero', kind: 'mage', role: 'mage', alive: true, hp: 100, maxHp: 100, x: 6, y: 6 },
           { id: me + 2, side: 'mon', kind: 'rat', pocket: 0, alive: true, hp: 9, maxHp: 9, target: me, x: 5, y: 6 },
           { id: me + 3, side: 'mon', kind: 'rat', pocket: 0, alive: true, hp: 9, maxHp: 9, target, x: 6, y: 7 }] }))) } });
-    /* the bar on a small stub DOM: one slot (the Challenge, slot 1), every other part a stub */
+    /* the bar on a small stub DOM: one slot (the Challenge, slot 1), every other part a stub. The classic bar's: it has no .hi-bar, the
+       ?ui=iron skeleton the patch reads its skin from (action-bar.js), so the stub answers none for it */
     const stub = () => {
       const kids = new Map(), at = new Map(), cl = new Set();
       return { textContent: '', innerHTML: '', childNodes: [], firstChild: null, style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
         classList: { contains: (c) => cl.has(c), toggle(c, on) { if (on) cl.add(c); else cl.delete(c); } },
         hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, String(v)), removeAttribute: (k) => at.delete(k),
         replaceChildren(...c) { this.childNodes = c; this.firstChild = c[0] || null; },
-        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on')) return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
+        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on') || sel === '.hi-bar') return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
     };
     const slot = stub(); slot.setAttribute('data-slot', '0');
     const el = stub(); el.querySelectorAll = (sel) => (sel === '.hb-slot' ? [slot] : []);

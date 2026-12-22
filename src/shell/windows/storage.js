@@ -45,6 +45,9 @@
 // the queue and says why: nothing more is sent on a guess.
 // RARES (storage-rares.js) stand after the stacks of the side they are on, each moved whole by one press.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -57,7 +60,7 @@ import { itemName, itemNameFor } from '../widgets/bits.js';
 import { nameWithTraits } from '../piece-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
-import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
+import { kindPickHtml, kindRowHtml, patchKinds, catShown, kindsHeld } from './kind-row.js';
 import { raresShown, rareHtml, patchRare, rareTip, moveRare } from './storage-rares.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent, paysFirst, payWord } from '../intent-words.js';
@@ -75,18 +78,28 @@ import { keylessOn } from '../key-words.js';
 import { moreHtml } from '../more.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }); SCRATCH.set(cs, s); } return s; };
+/* THE NEW STORAGE (?ui=iron: storage-iron.js, its words and its sheet), asked for the first time the window is drawn under the switch; at this module's own stamp */
+const IRON = bodyLoader(new URL('./storage-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-storage.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-storage'));
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [], iron: false, ask: null, form: null, next: false }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 const LONG_PRESS_MS = 500;
 
 /* ...its view the newest pick of any hero (shared-view.js), the rest this hero's own */
-const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });
+export const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });
 /* The bag's own "new" marks (the Inventory writes them); none yet reads as all seen, as the Inventory does. */
 const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.map((r) => [r.id, [r.qty, 0]]));
 
 /** The skeleton (built once per opening). */
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
+  /* THE NEW INTERFACE (?ui=iron; owner 2026-12-21: "Storage opens beside the bag, never inside it"): Storage is a small window of its own
+     own, and the bag stands beside it, opened with it. */
+  if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
+    const view = ctx.doc.defaultView;
+    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
+  }
   demandOpened(ctx.character, 'storage');
+  if (uiIron(ctx.doc)) return '<div class="stg"></div>';
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
@@ -212,6 +225,12 @@ function fitWells(root) {
 renderStorage.patch = function patchStorage(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const iron = body.querySelector('.stg');
+  if (iron) {
+    if (!IRON.body) { text(iron, IRON.words()); IRON.load(() => ctx.refresh('storage')); return; }
+    IRON.body.patchIron(iron, ctx, sc);
+    return;
+  }
   const root = body.querySelector('.hw-store');
   const bank = bankOf(cs), bag = bagOf(cs);
   /* what other players want of what it shows: one read an opening (market-demand.js) */
@@ -224,12 +243,14 @@ renderStorage.patch = function patchStorage(body, ctx) {
   /* "Recently added": mark the stacks in storage now; one residue put only when a mark changed. */
   const marks = bank ? markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX) : null;
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
-  const o = { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
+  /* a held-only kind (Junk, bag-model.js HELD_ONLY_CATS) is offered while either well holds some; a remembered pick of it with none reads All */
+  const both = (bank || []).concat(bag || []);
+  const o = { cat: catShown(prefs.cat, both), query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
   const input = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
-  patchKinds(root, prefs.cat);
+  patchKinds(root, o.cat, kindsHeld(both));
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
     : !bank ? t('bag.store_reading') : '');
   text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
@@ -282,7 +303,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   fitWells(root);
 };
 
-renderStorage.events = Object.freeze(['input', 'mouseover', 'mouseout', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel']);
+renderStorage.events = Object.freeze(['input', 'mouseover', 'mouseout', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'dragstart', 'dragover', 'dragleave', 'drop']);
 
 /* The chip, the sort or what a press moves, remembered (residue `storeView`, display only). */
 function setPref(cs, key, value) {
@@ -297,11 +318,11 @@ const materialsOf = (cs) => materialsToStore(bagOf(cs) || [], bankOf(cs), depotO
 /* ONE hr_bank_move_many naming whole stacks (the server's counts, all or nothing); both grids change only from the re-read envelope. */
 function moveMany(account, cs, sc, repaint, ids, dir) {
   return runIntent(sc, repaint, () => moveStorageMany(account, cs, ids, dir), dir === 'withdraw' ? t('bag.store_taking') : t('bag.putting_away'),
-    (r) => t(dir === 'withdraw' ? 'bag.store_took_stacks' : 'bag.put_away', { count: r.count }), cs);
+    (r) => (sc.iron && IRON.body ? IRON.body.movedStacks(dir, r.count) : t(dir === 'withdraw' ? 'bag.store_took_stacks' : 'bag.put_away', { count: r.count })), cs);
 }
 
 /* A press: queued (merged with a queued press on the same stack), then the queue is sent in turn. While one is out the line says how many wait. */
-function press(account, cs, sc, repaint, p) {
+export function press(account, cs, sc, repaint, p) {
   sc.queue = queuePress(sc.queue, p);
   if (sc.pending) { sc.msg = t('bag.store_queued', { count: sc.queue.length }); repaint(); return; }
   pump(account, cs, sc, repaint);
@@ -327,7 +348,7 @@ async function pump(account, cs, sc, repaint) {
 /* ONE hr_bank_move naming exactly `qty`; both grids change only from the re-read envelope. */
 function move(cs, sc, repaint, id, qty, dir) {
   return runIntent(sc, repaint, () => cs.moveStorage(id, qty, dir), dir === 'withdraw' ? t('bag.store_taking') : t('bag.store_putting'),
-    () => t(dir === 'withdraw' ? 'bag.store_took' : 'bag.store_put', { n: whole(qty), item: itemNameFor(id, qty) }));
+    () => (sc.iron && IRON.body ? IRON.body.movedWords(dir, id, qty) : t(dir === 'withdraw' ? 'bag.store_took' : 'bag.store_put', { n: whole(qty), item: itemNameFor(id, qty) })));
 }
 
 /* ONE unlock_buy naming the server's offer id; the cap and the next price change only from the answer's envelope. */
@@ -342,10 +363,10 @@ function expand(cs, sc, repaint) {
 }
 
 /* "How many?" beside the stack: Deposit X / Withdraw X, up to the stack the server last sent. */
-function askAmount(ctx, body, cs, sc, repaint, row, dir, at) {
+export function askAmount(ctx, body, cs, sc, repaint, row, dir, at, title = '') {
   hideTip(ctx.doc);
   const verb = dir === 'withdraw' ? t('controls.withdraw') : t('controls.deposit');
-  openFloatMenu(ctx.doc, amountHtml({ title: t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: title || t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go' }), at, {
     label: t('bag.store_how_many_label', { verb }),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');
@@ -363,6 +384,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderStorage.patch(body, ctx);
+  if (body.querySelector('.stg')) return !!IRON.body && IRON.body.actIron(ctx, body, sc, action, ev, el, repaint);
   if (action === 'search' && ev.type === 'input') { sc.query = el.value.slice(0, 40); repaint(); return false; }
   if (action === 'sort' && ev.type === 'change') { setPref(cs, 'sort', el.value); repaint(); return false; }
   if (action === 'press-moves' && ev.type === 'change') { setPref(cs, 'press', el.value); repaint(); return false; }

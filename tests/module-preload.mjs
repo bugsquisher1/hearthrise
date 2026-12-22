@@ -65,8 +65,10 @@ const HEAD = BEGIN + ' (generated: node tests/module-preload.mjs --write). The s
 const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
 /* MP-6: measured 2026-11-13 at 34 modules + 3 classic scripts, 430 KB on disk (the 520-file 5.6 MB first load before the split).
    About a fifth of headroom: a few small modules pass, one big table or the session's graph does not.
-   2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 520 * 1024 });
+   2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands.
+   2026-12-22 (merge7 of the iron UI): 48 files, 520.3 KB: the game-half list (game-modules.js) names the lanes' new modules, chat-channels.js
+   gains the Trade room (engcjg), boot.js opens Recruit Heroes (ye81k9). +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 521 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',
@@ -82,6 +84,7 @@ export const ON_NEED = Object.freeze({
   'src/core/personal-loot.js': 'personal loot dealing (the engine\'s)',
   'src/shell/windows/talents/index.js': 'the Roads map: src/shell/windows/talents.js loads it on the window\'s first open',
   'src/session/clan-intents.js': 'the clan\'s intents: the Clan window loads them, and a clan invite\'s Accept (src/shell/widgets/alerts.js) by URL (lane/signin-weight)',
+  'src/styles/heroes.css': 'the Heroes window\'s stylesheet under ?ui=iron, loaded with the window',
   'src/styles/roads.css': 'the Roads map\'s stylesheet, loaded with the map',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
@@ -97,6 +100,8 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/tower-chest.js': 'the Hearth Chest, loaded with the Tower',
   'src/shell/windows/tower-catacombs.js': 'the Catacombs, loaded with the Tower',
   'src/shell/tower-stage.js': 'the Tower drawn, loaded with the Tower or a climb\'s end card',
+  'src/shell/windows/report-stage.js': 'the Hunt Report\'s stage: src/shell/windows/hunt-summary-iron.js loads it with the first report under the new interface',
+  'src/shell/windows/report-parchment.js': 'the parchment and the wax: src/shell/rare-square.js loads it when the first unopened Rare waits, or the stage does',
   'src/shell/tower-end-card.js': 'a climb\'s end card: src/shell/windows/climb-card-door.js loads it when the hunt summary first shows a climb',
   'src/shell/windows/boss-call-pane.js': 'Call out: src/shell/windows/boss-door.js loads it on the first ground whose boss can be called',
   'src/shell/windows/boss-hall-pane.js': 'a keyed hall: src/shell/windows/boss-door.js loads it on the first ground that has one',
@@ -136,6 +141,12 @@ export const ON_NEED = Object.freeze({
   'src/shell/action-table.js': 'Configure action\'s rows table, loaded with it',
   'src/core/hunt/pull-cycle.js': 'the hunt\'s hardest blow, which Configure action\'s heal warning reads (the engine\'s too)',
   'src/core/hunt/roles.js': 'the pull cycle\'s roles, loaded with it (the engine\'s too)',
+  'src/shell/windows/hunts-iron.js': 'the Hunts window of the new interface: src/shell/windows/hunts.js loads it on the window\'s first open while the switch is on',
+  'src/shell/windows/hunt-iron-page.js': 'the ground\'s page of that window, loaded with it',
+  'src/shell/windows/hunt-iron-face.js': 'the heroes\' faces in that window, loaded with it',
+  'src/shell/windows/hunt-chart.js': 'the map of that window, loaded with it',
+  'src/shell/windows/hunt-facts.js': 'the stat rows of that window, loaded with it',
+  'src/data/hunt-chart.js': 'the map\'s charts and pins, loaded with it',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

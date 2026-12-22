@@ -59,15 +59,15 @@ export const BAG_TEXT = Object.freeze({
   selected_worth_unpriced: '{count} selected, worth {worth}, {unpriced} unpriced',
   /* (The bulk tools beside it say the glossary's words: controls.sell_selected, deposit, lock / unlock, clear.) */
   /* Select outgrown (audit F18): the selection becomes the gear below what the hero wears in its slot, Rares in, locked stacks out. */
-  select_outgrown: 'Select outgrown ({count})',
-  select_outgrown_tip: 'Gear below the worn tier',
+  select_outgrown: 'Select Outgrown Gear ({count})',
+  select_outgrown_tip: 'Gear at or below the tier worn in its slot',
   /* A sale's confirmation: the Rares in it, and the stacks one sale leaves for the next press (64 a sale). */
-  confirm_rares: 'Rares: {count}',
+  confirm_rares: 'Rare Drops: {count}',
   confirm_super_rares: 'Super Rare: {count}',
   confirm_remaining: { one: 'Remaining: {count} stack', other: 'Remaining: {count} stacks' },
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
-  putting_away: 'Putting them away…',
-  put_away: { one: 'Put away {count} stack', other: 'Put away {count} stacks' },
+  putting_away: 'Depositing…',
+  put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
   storage_away: 'Come back to town to use Storage.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
@@ -85,14 +85,14 @@ export const BAG_TEXT = Object.freeze({
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */
   store_search: 'Search items',
-  store_in_storage: 'In storage',
+  store_in_storage: 'In Storage',
   store_in_bag: 'In bag',
   /* the bag's count beside its head, worded as the storage's beside it ('3 of 100 stacks'): side by side, 'In bag Bag 23 / 100' said Bag twice */
   store_bag_of: '{n} of {cap} stacks',
   store_no_match: 'No matches',
   store_empty: 'Storage empty',
   store_bag_empty: 'Bag empty',
-  store_reading: 'Loading storage…',
+  store_reading: 'Opening Storage…',
   /* a worn slot with a trade-off Equip upgrades leaves to the player (the doll's mark) */
   slot_choice: 'Gear choice waiting',
   /* what a plain press moves, remembered (storePrefsOf `press`) */
@@ -116,7 +116,7 @@ export const BAG_TEXT = Object.freeze({
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },
   /* beside "No loot plans set" (shop.dispatch_none_set): what a plan is and where one is set, and the press that opens the Inventory */
-  store_plan_what: 'Give an item a loot plan in your Inventory, and Dispatch loot will sell it or store it for you.',
+  store_plan_what: 'Dispatch Loot sells or stores each item by its loot plan, set in Inventory.',
   store_plan_open: 'Open Inventory',
   store_dispatch_tip: 'Deposits and sells each stack as planned',
   /* DEPOSIT ALL MATERIALS (audit 2026-11-18 A8): one press for every Material stack that fits; {n} the stacks it names now */
@@ -162,7 +162,7 @@ export const BAG_TEXT = Object.freeze({
   hunt_goes_on: 'Your hero puts it on within a minute.',
   hunt_going_on: 'Going on: {item}',
   hunt_weapon_only: 'Only another {type} while hunting',
-  hunt_weapon_town: 'Take up a weapon after the hunt',
+  hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
   hunt_type_axe: 'pair of axes',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
@@ -203,7 +203,7 @@ export const BAG_TEXT = Object.freeze({
   break_ask_suit: 'This suits {name}. Break it down for {parts}?',
   break_part: '{count} {name}',
   breaking: 'Breaking down…',
-  broke: 'You got {parts}',
+  broke: 'Received {parts}',
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
@@ -230,4 +230,41 @@ export const BAG_TEXT = Object.freeze({
   carry: 'Carry over',
   carrying: 'Carrying over…',
   carried: 'Carried over onto {name}',
+  /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */
+  iv_equipment: 'Equipment',
+  iv_combat: 'Combat',
+  iv_hero: 'Hero',
+  iv_attack: 'Attack',
+  iv_strength: 'Strength',
+  iv_ranged: 'Ranged Attack',
+  iv_magic: 'Magic Attack',
+  iv_level: 'Level',
+  iv_sort_value: 'Sort by Value',
+  iv_sell_junk: 'Sell Junk',
+  iv_more: 'More',
+  iv_hunt_loot: 'Hunt Loot',
+  iv_rules: 'Loot Rules',
+  iv_back: 'Back to Inventory',
+  iv_last_hunt: Object.freeze({ one: 'Last Hunt: {n} item{gold}', other: 'Last Hunt: {n} items{gold}' }),
+  iv_rules_apply: 'Apply Loot Rules',
+  iv_rules_applying: 'Applying loot rules…',
+  iv_rules_note: 'Loot rules deposit and sell items in town',
+  iv_rules_tip: 'Deposits every stack set to Deposit and sells every stack set to Sell',
+  iv_rule: 'Loot Rule',
+  iv_rules_none: 'No loot rules set',
+  iv_rule_saving: 'Saving the loot rule…',
+  iv_rules_loading: 'Loading loot rules…',
+  iv_rules_copy: 'Copy Loot Rules from {hero}',
+  iv_rules_copy_ask: 'Copy Loot Rules',
+  iv_rules_copied: 'Loot rules copied from {from}',
+  iv_sell: 'Sell',
+  iv_sell_selected: 'Sell Selected',
+  iv_market: 'List on Market',
+  iv_break: 'Break Down',
+  iv_advanced: 'Advanced View',
+  iv_effects: 'Active Effects',
+  iv_worn_set: 'Equipment',
+  iv_effects_none: 'No active effects',
+  iv_worth: 'Shop Value: {gold}',
+  iv_no_kind: 'No {kind}',
 });

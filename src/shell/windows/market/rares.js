@@ -26,6 +26,7 @@ import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { readRares, rereadAll, holdGesture, dropGesture, cancelWord } from './state.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 
 /** The kind Browse shows Rares under (kind-row.js `extra`): the bag's word for its pieces. */
 export const RARES_KIND = 'pieces';
@@ -138,9 +139,10 @@ async function runBuy(o, l) {
   let r;
   try { r = await marketPieceBuy(ctx.account, cs, { listing: g.listing, max: g.max, key: g.key }); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('shop.offer_lost'); repaint(); return; }
   dropGesture(sc);
-  sc.msg = r.ok ? t('shop.piece_bought', { name: g.name, price: goldWords(r.receipt && Number.isSafeInteger(r.receipt.ask) ? r.receipt.ask : g.max) }) : refusalText(r, cs);
+  if (r.ok) sc.iron.kick = 3;
+  sc.msg = r.ok ? mw('shop.piece_bought', { name: g.name, price: goldWords(r.receipt && Number.isSafeInteger(r.receipt.ask) ? r.receipt.ask : g.max) }) : refusalText(r, cs);
   repaint();
   await rereadAll(ctx, cs, sc);
 }

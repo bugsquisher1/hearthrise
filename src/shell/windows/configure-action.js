@@ -25,6 +25,7 @@
 // every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
+import { drawnHud } from '../widgets/iron-door.js';
 import { METRICS, MAX_CONDITIONS, VALUE_IDS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { vitalsOf } from '../../session/party-sections.js';
@@ -33,7 +34,7 @@ import { carriedOf, skillsOf, equipmentOf } from '../../session/item-sections.js
 import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
-import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, conditionsAfterPick, valueName } from '../bar-draft.js';
+import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
@@ -65,7 +66,7 @@ function tool(x, label, extra) {
 function condHtml(i) {
   const b = (x, label, body) => '<button type="button" class="hh-seg ca-step" data-hs-act="cfg" data-x="' + x + '" data-i="' + i + '" aria-label="' + label + '">' + body + '</button>';
   const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="' + t('hunting.whose') + '"></select>';
-  return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? 'and' : 'when') + '</span> '
+  return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? t('hunting.and_word') : t('hunting.when_word')) + '</span> '
     + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
     + whose('ca-whose')
     + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="' + t('hunting.comparison') + '"></select>'
@@ -118,7 +119,7 @@ export function renderConfigureAction(ctx) {
 
 /* A select's options, rebuilt only when the list it should hold changes. */
 function fill(sel, pairs) {
-  const key = pairs.map((p) => p[0]).join('|');
+  const key = pickerKey(pairs);
   if (sel.getAttribute('data-for') === key) return;
   sel.innerHTML = options(pairs);
   attr(sel, 'data-for', key);
@@ -151,7 +152,7 @@ function patchCond(row, c, i, s, doc) {
   if (m.range) { prop(row.querySelector('[data-x="dec"]'), 'disabled', Number(c.value) <= m.range[0]); prop(row.querySelector('[data-x="inc"]'), 'disabled', Number(c.value) >= m.range[1]); }
   /* the unit, from the registry: a percent's % inside the number box, a count's noun after it */
   text(row.querySelector('.ca-num .ca-unit'), m.value === 'pct' ? unitWords(m, c.value) : '');
-  const noun = m.value === 'count' ? unitWords(m, c.value).trim() : '';
+  const noun = countNoun(m, c.value);
   text(row.querySelector('.ca-noun'), noun);
   prop(row.querySelector('.ca-noun'), 'hidden', !noun);
   /* A NAMED VALUE (condition-metrics.js VALUE_IDS): an effect, or a move ("my last move is [Rend]"), from its kind's ids */
@@ -231,7 +232,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
-  text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
+  /* ?ui=iron: the bar has no slot numbers to match (src/shell/bar-groups.js) */
+  text(root.querySelector('.ca-rank'), drawnHud() ? '' : t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
   /* Why this slot's action will not fire, as the bar's tooltip says it: a phone has no hover and a press on a slot opens
      this window, so the words are here, first (shown on a phone only, hunt.css). */
   const saved = hosted(cs) ? null : set.slots[s.open];

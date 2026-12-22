@@ -45,8 +45,7 @@ export const DANGER = {
   'Slate Hand': 'Mão de Ardósia',
   '+{pct}% damage while an enemy is casting': '+{pct}% de dano enquanto um inimigo conjura',
   'Behind the Bar': 'Atrás do Balcão',
-  '+{pct}% healing while you\'re below #% health': '+{pct}% de cura enquanto você está abaixo de #% da vida',
-  '+{pct}% damage while you\'re below #% health': '+{pct}% de dano enquanto você está abaixo de #% da vida',
+  '+{pct}% healing while below #% health': '+{pct}% de cura com a vida abaixo de #%',
   'Banked Coals': 'Brasas Guardadas',
   '+{pct}% spell damage below #% mana': '+{pct}% de dano de feitiço abaixo de #% da mana',
   'Numbed': 'Dormente',
@@ -131,4 +130,5 @@ export const DANGER = {
   '+{pct}% damage while your healer is below #% health': '+{pct}% de dano enquanto seu curandeiro está abaixo de #% da vida',
   'First Blast': 'Primeira Detonação',
   'Field Dressing': 'Curativo de Campo',
+  '+{pct}% damage while below #% health': '+{pct}% de dano com a vida abaixo de #%',
 };

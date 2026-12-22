@@ -1,0 +1,175 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/hunt-facts.js — THE PICKED GROUND'S STAT BLOCK UNDER THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js).
+//
+// CLAUDE.md §11 (owner 2026-12-21): facts are label and value rows, not sentences. The final Hunts prototype (owner, 2026-12-22) puts them where they
+// are decided on:
+//   the warning          over the Overview, on a ground above the party: how far, what it takes off damage and healing, the Death Risk (threatHtml)
+//   the Hunting Risk     in the page's fixed foot on every tab, and under it, on Bold, what a death takes (riskHtml, riskTip)
+//   Level XP Share       a row a hero far under the party's highest Level (factsHtml), the only fact left on the Overview's foot
+// An hour's pay is no fact of a ground (owner 2026-12-22): the hero's recorded best stands under the Hunting Depth section (./hunts-depth.js).
+// Every number is the server's (the envelope's level and blessings sections, read by the callers in hunts.js) or the shared rule's own: nothing here
+// computes a reward or gates a press.
+// ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/depth.js';
+import { rows, text, attr, element, prop, cls } from '../../render/paint.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { whole, gold } from '../../render/format.js';
+import { blessingsOf } from '../../session/item-sections.js';
+import { STANCE_IDS } from '../../session/danger-sections.js';
+import { RISKS } from '../../data/danger.js';
+import { DEATH_XP_LOSS, DEATH_HOURS } from '../../data/hunt-sessions.js';
+import { dec } from '../../data/lang.js';
+import { IK } from '../../render/iron-kit.js';
+import { t } from '../../render/player-text.js';
+import { deathXpPreview, shareSeats } from '../hunt-list.js';
+import { stanceName } from './company-pane.js';
+import { linesOf, deathLoss, judgesByKit } from '../depth-math.js';
+import { threatOf, kitOf } from '../ground-danger.js';
+import { stripSeats } from './hunt-strip.js';
+import { tipCard, tipLine, tipRow, hover } from './depth-bits.js';
+
+const safe = (risk) => risk === 'careful' || risk === 'steady';
+const LOSS_PCT = Math.round(DEATH_XP_LOSS * 100);
+
+/**
+ * The facts as rows: { share, death } where each row is [labelKey, value, tone, tooltip?] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
+ * `v`: { r (huntRows row), level, party (partyMembershipOf), risk (riskOn: null off the Danger scale), cut (this hero's Blessing permille),
+ * levelXp, stakes (go-ask.js stakesOf: this account's other heroes going), nextBlessing (its price, or null) }. Pure.
+ */
+export function groundFacts(v) {
+  const { r, level, party, risk, stakes } = v;
+  const cut = Number.isInteger(v.cut) ? v.cut : 0;
+  /* A HERO FAR UNDER THE PARTY'S HIGHEST LEVEL KEEPS LESS LEVEL XP (xp-share.js): a row each, its name saying which hero, the rule in the
+     row's tooltip (play-through 2026-12-22: "Hale's Level XP share: 36% (far under Level 25)" stood as a sentence over the block) */
+  const share = shareSeats(r, party, level).map((s) => [s.name ? '~' + t('hunts.f_share_seat', { name: s.name }) : 'hunts.f_share', s.pct + '%', 'warn', t('hunts.f_share_tip', { top: s.top })]);
+
+  /* DEATH PENALTY: Careful and Steady fall back before a death, only Bold can die (CLAUDE.md §6). Off the Danger scale there is no Risk
+     pick and the engine's old rule stands: a death is possible. */
+  const can = !safe(risk);
+  const others = (Array.isArray(stakes) ? stakes : []).filter((o) => o && Number.isInteger(o.xp));
+  const death = [['hunts.f_death', t(can ? 'hunts.f_death_possible' : 'hunts.f_death_none'), can ? 'warn' : '']];
+  if (can) {
+    const mine = Number.isInteger(v.levelXp) && v.levelXp >= 0 ? deathXpPreview(v.levelXp, cut) : null;
+    const worst = Math.max(mine === null ? 0 : mine, ...others.map((o) => deathXpPreview(o.xp, o.cut)));
+    if (mine !== null || others.length) death.push(['hunts.f_xp_loss', (others.length ? t('hunts.f_up_to', { xp: whole(worst) }) : t('hunts.f_xp', { xp: whole(worst) })), '']);
+    /* the held Blessings cut the skills' share too (hunt-sessions.js "THE DEATH"): the party's dearest, "Up to" where its heroes differ */
+    const cuts = [cut, ...others.map((o) => o.cut || 0)], least = Math.min(...cuts), pct = dec(Math.round(LOSS_PCT * (1000 - least) / 100) / 10);
+    death.push(['hunts.f_skill_loss', t(Math.max(...cuts) > least ? 'hunts.f_skill_loss_to' : 'hunts.f_skill_loss_of', { pct }), '']);
+    if (RISKS[risk]) death.push(['depth.loss_depth', t('depth.loss_depth_of', { n: deathLoss(r.hunt) }), ''], ['depth.after_death', stanceName(RISKS[risk].afterDeath), '']);
+  }
+  const blessed = (cut > 0 ? 1 : 0) + others.filter((o) => o.cut > 0).length, all = others.length + 1;
+  if (others.length) {
+    death.push(['hunts.f_blessings', (!can ? '' : blessed === all ? '✓ ' : '! ') + t('hunts.f_of', { n: blessed, of: all }), !can ? 'sub' : blessed === all ? 'ok' : 'warn']);
+  } else death.push(['hunts.f_blessing', cut > 0 ? '✓ ' + t('hunts.f_blessing_on') : t('hunts.f_none'), cut > 0 ? 'ok' : can ? 'warn' : 'sub']);
+  /* THE NEXT BLESSING'S PRICE, beside the row it raises: the server's Blessings section, and only while it costs gold */
+  if (can && v.nextBlessing > 0) death.push(['hunts.f_next_blessing', gold(v.nextBlessing), 'gold']);
+
+  return { share, death };
+}
+
+/**
+ * WHAT A DEATH ON BOLD CAN TAKE, for the strip under the Risk: { xp, skill (percent, the dearest of the heroes going), depths, blessed, of }. A death takes the
+ * lesser of a share and a number of hours (hunt-sessions.js "THE DEATH"), so a hero of a high Level reads its own smaller share; a hero of another
+ * account is read at the whole one, for the server sends neither its XP nor its Blessings. `v`: groundFacts'. Pure.
+ */
+export function penaltyOf(v) {
+  const cut = Number.isInteger(v.cut) ? v.cut : 0, others = (Array.isArray(v.stakes) ? v.stakes : []).filter((o) => o && Number.isInteger(o.xp));
+  const own = [{ xp: v.levelXp, cut }, ...others], strangers = !!v.party && v.party.seats.length > own.length;
+  const share = (o) => (Number.isInteger(o.xp) && o.xp > 0 ? 100 * deathXpPreview(o.xp, o.cut || 0) / o.xp : LOSS_PCT * (1000 - (o.cut || 0)) / 1000);
+  const round = (x) => Math.ceil(x * 10 - 1e-6) / 10;
+  return { xp: strangers ? LOSS_PCT : round(Math.max(...own.map(share))), skill: strangers ? LOSS_PCT : round(Math.max(...own.map((o) => LOSS_PCT * (1000 - (o.cut || 0)) / 1000))),
+    depths: deathLoss(v.r.hunt), blessed: own.filter((o) => o.cut > 0).length, of: own.length };
+}
+
+/* the strip under Bold: what a death takes, a cell each; the Blessings cell opens the Shop's Blessings (walkthrough 2026-12-22 #8: "1/4" and nothing to press) */
+const PENALTY = Object.freeze([['xp', 'depth.pen_xp'], ['skill', 'depth.pen_skill'], ['depths', 'depth.pen_depths'], ['blessed', 'hunts.f_blessings']]);
+
+/** THE HUNTING RISK, in the page's fixed foot on every tab: three plates, each with the Health it retreats at and whether a hero can die (company-pane.js
+    patchStance: which is on, off or why). The tank's lines and what a death takes are in the tooltip (riskTip). */
+export const riskHtml = () => '<section class="hw-stance hf-risk" hidden>' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
+  + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.risk')) + '">'
+  + STANCE_IDS.map((id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="stance" data-risk="' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
+    + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
+  + '</div><div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div') + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>'
+  + '<p class="hw-stance-note"></p></section>';
+
+const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for the Risk tooltips
+
+/** A Risk's tooltip: what it is for, the engine's own lines for everybody and for the tank, and on Bold what a death takes with the Blessings held. */
+export function riskTip(id, det) {
+  const l = linesOf(id), at = (pct) => t('depth.health', { pct: dec(pct) }), v = FACTS.get(det);
+  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more')))
+    + tipRow(t('depth.retreats_below'), at(l.retreat)) + tipRow(t('depth.tank_retreats'), at(l.tankRetreat)) + tipRow(t('depth.advances_above'), at(l.advance)) + tipRow(t('depth.tank_advances'), at(l.tankAdvance));
+  if (safe(id)) return tipCard(stanceName(id), t('depth.risk'), lines + tipRow(t('depth.deaths'), t('depth.none')));
+  const cost = v ? groundFacts({ ...v, risk: id }).death.slice(1).filter((x) => x[0] !== 'hunts.f_next_blessing') : [];
+  return tipCard(stanceName(id), t('depth.risk'), lines + cost.map((x) => tipRow(t(x[0]), x[1])).join('') + tipLine(t('depth.bold_ends', { pct: dec(l.ends) })));
+}
+
+/* the strip's tooltip: each loss in the hero's own numbers, the next Blessing's price, and the rule */
+function penaltyTip(det) {
+  const v = FACTS.get(det);
+  return v ? tipCard(t('depth.pen_head'), t('depth.pen_sub'), groundFacts({ ...v, risk: 'bold' }).death.slice(1).map((x) => tipRow(t(x[0]), x[1])).join('') + tipLine(t('depth.pen_rule', { hours: dec(DEATH_HOURS) }))) : '';
+}
+
+function patchPenalty(det, v) {
+  const box = det.querySelector('.hf-pen'), on = v.risk === 'bold';
+  if (!box) return;
+  prop(box, 'hidden', !on);
+  if (!PENNED.has(box)) { PENNED.add(box); hover(box, () => penaltyTip(det)); }
+  if (!on) return;
+  const p = penaltyOf(v), pct = (n) => t('depth.up_to_pct', { pct: dec(n) });
+  const say = { xp: pct(p.xp), skill: pct(p.skill), depths: t('depth.up_to', { n: p.depths }), blessed: p.of > 1 ? t('hunts.f_of', { n: p.blessed, of: p.of }) : t(p.blessed ? 'hunts.f_blessing_on' : 'hunts.f_none') };
+  text(box.lastElementChild.lastElementChild, t(p.of > 1 ? 'hunts.f_blessings' : 'hunts.f_blessing'));
+  for (const el of box.children) { const k = el.getAttribute('data-k'); text(el.firstElementChild, say[k]); attr(el, 'data-tone', k !== 'blessed' ? 'loss' : p.blessed === p.of ? 'ok' : 'warn'); }
+}
+const PENNED = new WeakSet();   // the strips whose tooltip is bound
+
+/* ── THE WARNING ON A GROUND ABOVE THE PARTY ── */
+export const threatHtml = () => '<section class="hf-threat" role="note" hidden><b></b><p></p><div class="hf-threat-rows"><p data-k="power" tabindex="0"><span>' + esc(t('depth.damage_healing')) + '</span><b></b></p>'
+  + '<p data-k="death"><span>' + esc(t('depth.death_risk')) + '</span><b></b></p></div></section>';
+
+const THREATS = new WeakMap();   // the box -> its last threat, for the tooltip
+/* the sentence after the gap: nothing lost, or slower kills, and (an engine that reads gear and skill) what they are slow for */
+const whyOf = (x) => (x.worst === 0 ? 'depth.threat_ready' : x.tier === 'extreme' || x.worst === null || !judgesByKit() ? 'depth.threat_slow' : 'depth.threat_weak');
+
+/** `v`: groundFacts', with `seats` (the party's, hunt-strip.js stripSeats). */
+function patchThreat(det, v) {
+  const box = det.querySelector('.hf-threat'), x = threatOf(v.r, v.seats.map((s) => ({ name: s.name, level: s.level, kit: s.cs ? kitOf(s.cs) : null })));
+  prop(box, 'hidden', !x);
+  cls(det, 'is-warned', !!x);
+  if (!THREATS.has(box)) hover(box.querySelector('[data-k="power"]'), () => { const h = THREATS.get(box); return h ? tipCard(t('depth.damage_healing'), t('depth.damage_healing_sub'), h.losses.map((s) => tipRow(s.name, s.pct ? t('depth.minus', { pct: s.pct }) : '100%')).join('')) : ''; });
+  THREATS.set(box, x);
+  if (!x) return;
+  attr(box, 'data-tier', x.tier);
+  text(box.children[0], x.tier === 'above' ? t('hunts.fit_under') : t('depth.threat_' + x.tier));
+  text(box.children[1], t(v.seats.length > 1 ? 'depth.threat_gap' : 'depth.threat_gap_one', { count: x.gap }) + ' ' + t(whyOf(x)));
+  const power = box.querySelector('[data-k="power"]'), death = box.querySelector('[data-k="death"]'), can = !safe(v.risk);
+  prop(power, 'hidden', !x.worst);
+  text(power.lastElementChild, x.worst ? t('depth.minus', { pct: x.worst }) : '');
+  text(death.lastElementChild, t(!can ? 'depth.risk_none' : x.tier === 'above' ? 'depth.possible' : 'depth.risk_high'));
+  attr(death, 'data-tone', can ? 'loss' : 'ok');
+}
+
+/** The Overview's rows: a Level XP Share under the full one. */
+export const factsHtml = () => '<dl class="hf hf-rows" hidden></dl>';
+
+/** Rows [labelKey, or '~' and the words themselves, value, tone] under `dl`, patched in place. */
+export function patchRows(dl, ctx, list) {
+  rows(dl, list, {
+    key: (x) => x[0],
+    build: () => element(ctx.doc, '<div class="hf-row ik-row"><dt></dt><dd></dd></div>'),
+    patch: (el, x) => { text(el.firstElementChild, x[0][0] === '~' ? x[0].slice(1) : t(x[0])); text(el.lastElementChild, x[1]); attr(el.lastElementChild, 'data-tone', x[2] || null); attr(el, 'title', x[3] || null); },
+  });
+}
+
+/** The Hunts page's call: the warning, the strip under Bold and the rows; the next Blessing comes from the same server read as the lines beside it. */
+export function ironFacts(det, ctx, v) {
+  const b = blessingsOf(ctx.character), next = b && Array.isArray(b.tiers) ? b.tiers.find((x) => !x.held) : null, all = { ...v, nextBlessing: next ? next.price : null,
+    seats: stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name) };
+  FACTS.set(det, all);
+  patchThreat(det, all);
+  patchPenalty(det, all);
+  const list = groundFacts(all).share, dl = det.querySelector('.hf');
+  prop(dl, 'hidden', !list.length);
+  patchRows(dl, ctx, list);
+}

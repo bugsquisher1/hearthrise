@@ -46,11 +46,12 @@ const tick = () => new Promise((r) => setImmediate(r));
 const READ = 'a read';
 const KEYLESS = Object.freeze({
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
-  hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
+  hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
   /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,
      as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is
      `stable`, hr_access_check only reads; nothing is charged and the start prices again */
   hr_trade_job_count_quote: 'a quote for a picked count: no write but its rate counter, the start prices again',
+  hr_trade_order_quote: 'a quote for an amount of the goods: no write but its rate counter, the start prices again',
   /* carry-over's read (1144-carry-over.sql): its only write is its carry_quotes rate counter; every helper it reads (hr_carry_quote_of,
      hr_carry_target, hr_carry_piece_refusal, hr_carry_day_done, hr_work_day_view) is `stable`; nothing is charged and the press prices again */
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
@@ -59,7 +60,7 @@ const KEYLESS = Object.freeze({
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ,
   hr_account_export: 'the caller\'s own data, read: its one write is its export log line (three a day), and a lost answer costs one of the three, never value',
-  hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
+  hr_hunt_log: READ, hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo',
   /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
@@ -81,10 +82,19 @@ const KEYLESS = Object.freeze({
   hr_clan_request_answer: 'answers the one request standing: again there is none', hr_clan_claim: 'sets who leads: again it answers already_leader',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
   hr_trade_job_count_quote: READ,
+  hr_trade_order_quote: READ,
   /* 1438-ground-caches.sql: the caches' quote writes only its cache_quote rate counter (hr_cache_quote_of is `stable`); open and pick are keyed */
   hr_cache_quote: 'a cache quote: no write but its rate counter, the press prices again',
+  /* 1510-rare-open.sql: open marks the caller's own unopened Rares opened (`where ... and unopened`), so the same again finds none and
+     changes nothing; Auto Open sets the account's on or off (on also opens what waits). No gold, item or owner moves in either */
+  hr_piece_open: 'opens the caller\'s own sealed Rares: the same again finds none sealed and changes nothing',
+  hr_piece_auto_open: 'sets on or off (on also opens what waits): the same again is the same',
   /* 1512-rare-storage.sql: the named free pieces set stored or not (`stored is distinct from p_stored`), all or none; nothing is charged */
   hr_piece_store: 'sets the named pieces in or out of Storage: the same again moves nothing',
+  /* 1540-storage-chests-apart.sql: put sets the named stacks' and Rares' chest_id to the one chest (`chest_id is distinct from v_to`), name
+     upserts one chest's name (`where n.name is distinct from excluded.name`); no gold, item, count or owner moves in either */
+  hr_storage_chest_put: 'sets the named stacks and Rares in one chest: the same again finds them there and moves nothing',
+  hr_storage_chest_name: 'sets one chest\'s name, or its own back: the same again is the same',
 });
 
 /** A server that journals keys as the chain does, and loses a reply AFTER it acted. `plan` is what happens to each send's reply, in order. */
@@ -170,7 +180,7 @@ async function rules(base) {
     if (c !== 'timeout' && /(not|n.t) warned/i.test(warn)) fails.push(`LA-2 a warning with no answer (${c}) reads "${warn}"`);
   }
   if (!/Nothing was sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
-  if (!/Pressing it again is safe/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
+  if (!/It's safe to try again/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
   for (const c of ['network', 'unanswered', 'held']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
 
   { // LA-3
@@ -334,8 +344,8 @@ const MUTANTS = [
   ['a gateway error is the server\'s word (LA-1)', 'src/session/server.js', "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500", "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 600"],
   ['a yes cut off on its way is a refusal (LA-1)', 'src/session/server.js', 'cut = res.ok && res.status !== 204;', 'body = null;'],
   ['a background put is held (LA-1)', 'src/session/server.js', '&& !BACKGROUND.has(name)', ''],
-  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'I couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
-  ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'I couldn\\'t connect. Pressing it again is safe.',", "  unanswered: 'Not done, nothing changed',"],
+  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'Couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
+  ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'Couldn\\'t connect. It\\'s safe to try again.',", "  unanswered: 'Not done, nothing changed',"],
   ['a warning nobody answered for says nobody was warned (LA-2)', 'src/shell/intent-words.js', "r.verb === 'hunt_party_warn' && !noAnswer(r)", "r.verb === 'hunt_party_warn'"],
   ['the market takes an unanswered press for a no (LA-2)', 'src/session/market-gesture.js', "r.error === 'unanswered' || ", ''],
   ['a second press of it goes out under its own key (LA-3)', PK, 'x.id === id && (x.kept || x.lost || now() - x.at >= RIDE_MS)', 'x.id === id && x.kept'],

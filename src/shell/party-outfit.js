@@ -18,13 +18,13 @@ import { gearLockWhy, huntGear } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { itemName } from './widgets/bits.js';
 import { upgradeOf, wearPlan } from './widgets/upgrade-line.js';
-import { gold } from '../render/format.js';
+import { gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 /* The server takes 30 shop calls a minute from one account (hr_rate_limit 'shop'): one press stays well under it, the next press buys on. */
 export const BUYS_PER_PRESS = 24;
 /* What it leaves in the purse: a hunt buys its food, drink and runes from the same gold */
-const KEEP_GP = 500;
+export const KEEP_GP = 500;
 
 /**
  * What one press buys for `heroes` ([{ slot, name, picks }], picks as next-buy.js gearPicks gives them) out of `purse`, or null when that is
@@ -50,17 +50,18 @@ export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) 
   .map((h) => ({ slot: h.slot, name: nameOf(h) || '', picks: gearPicksOf(h, upgradeOf(h)) }));
 
 /** The row's words: whose gear it is, and what the purse keeps. */
-export const outfitWords = (plan) => t('shop.outfit_words', { who: plan.names.length > 1 ? t('shop.outfit_heroes', { count: plan.names.length }) : plan.names[0], left: gold(plan.left) });
+export const outfitWords = (plan) => t('shop.outfit_words', { who: listWords(plan.names, 4), left: gold(plan.left) });
 
 /* The buys of `plan`, one after another; `got` gathers the heroes that hold something new, `tick(n)` says which is out. The first refusal ends it. */
 async function buyEach(plan, heroAt, got, tick) {
+  let n = 0;
   for (const [i, b] of plan.buys.entries()) {
     const h = heroAt(b.slot);
     if (!h) continue;
     tick(i + 1);
     const r = await h.edgeIntent('shop_buy', { offer: b.offer, qty: 1, shown: b.gold });
-    if (!r || !r.ok) return r || { ok: false, error: 'network' };
-    got.add(h);
+    if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });
+    got.add(h); n += 1;
   }
   return { ok: true };
 }
@@ -88,5 +89,10 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
   return runIntent(sc, repaint, async () => {
     const got = new Set(), bought = await buyEach(plan, heroAt, got, tick), worn = await putOnEach(ctx.account, got);
     return bought.ok ? worn : bought;
-  }, t('town.buying'), () => t('shop.outfit_done', { count, total: gold(plan.total) }), cs);
+  }, t('town.buying'), () => t('shop.outfit_done', { count, total: gold(plan.total) }), cs).then((r) => {
+    /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
+    const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
+    if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }
+    return r;
+  });
 }

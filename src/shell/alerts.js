@@ -74,7 +74,8 @@ import { askPastHunt } from '../session/past-hunt.js';
 import { jobDoneOf, titleNewsOf, renameNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
-import { pieceNewsOf } from './piece-words.js';
+import { pieceNewsOf, pieceNewsOver } from './piece-words.js';
+import { piecesOf } from '../session/piece-sections.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
 import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
@@ -97,8 +98,7 @@ const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
 /* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that
    happened: ids `low:<session>:…` and `lowstam:<session>:…`. Each is the envelope's (CLAUDE.md §6): its words are this read's, it
    goes when the server stops saying it, and its id is forgotten then, so the server saying it again is news again (a friend refills,
-   then runs low once more). The full-game audit's F7, 2026-11-15: "Corwen has 1 min of stamina left. Their hunt ends then, and Ilsa
-   comes home too." stood on screen after the server had stopped saying it, for a hero it held eleven hours for. */
+   then runs low once more). Full-game audit F7, 2026-11-15: a stamina line stood eleven hours after the server stopped saying it. */
 const LIVE = /^(?:low|lowstam):/;
 /* THE HOOK, COUNTED (designer 2026-11-10: "Your hero keeps hunting after you close the game"). Three funnel steps this centre is the one to see,
    sent as the coach's are (observability.js trackOnce: once per scope in a page load, a no-op where nothing sends). Numbers and ids only: a slot,
@@ -202,9 +202,9 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
 
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
-/* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
 /* a field due this moment is still read no sooner than this */
 const CROP_READ_MS = 5000;
+/* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
 const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
 /* THE LINES THAT WAIT FOR AN ANSWER THE SERVER STILL HOLDS (fast-forward round 3, pass I: a friend request and a party invite made before
    Level 5 were saved as seen on their first showing, and after a reload nothing pointed to them while the Friends and Party windows were still
@@ -487,6 +487,8 @@ export function createAlertCenter(account, opts) {
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
       /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
+      if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);

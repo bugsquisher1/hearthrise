@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "696609f377e2b557",
+ "authored": "1570a1c368c844fb",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 915,
-  "typed": 37643,
-  "files": 367,
+  "bindings": 927,
+  "typed": 38016,
+  "files": 370,
   "lever": 344,
-  "notLever": 571,
+  "notLever": 583,
   "unclaimed": 0
  },
  "problems": [],
@@ -374,7 +374,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2245,7 +2245,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -2509,25 +2509,25 @@
     {
      "file": "src/data/hunt-roles.js",
      "line": 43,
-     "text": "tank: Object.freeze({ label: 'Melee (shield)', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
+     "text": "tank: Object.freeze({ label: 'Tank', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
      "line": 44,
-     "text": "melee_dps: Object.freeze({ label: 'Melee', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
+     "text": "melee_dps: Object.freeze({ label: 'Melee DPS', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
      "line": 45,
-     "text": "ranger: Object.freeze({ label: 'Ranger', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
+     "text": "ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
      "line": 46,
-     "text": "mage: Object.freeze({ label: 'Mage', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
+     "text": "mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
      "binding": "HUNT_ROLES"
     },
     {
@@ -2573,10 +2573,10 @@
     "kind": "patch",
     "note": "written five times: a patch edits the row it means by a longer text",
     "from": [
-     "src/data/hunt-roles.js: tank: Object.freeze({ label: 'Melee (shield)', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
-     "src/data/hunt-roles.js: melee_dps: Object.freeze({ label: 'Melee', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
-     "src/data/hunt-roles.js: ranger: Object.freeze({ label: 'Ranger', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
-     "src/data/hunt-roles.js: mage: Object.freeze({ label: 'Mage', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
+     "src/data/hunt-roles.js: tank: Object.freeze({ label: 'Tank', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
+     "src/data/hunt-roles.js: melee_dps: Object.freeze({ label: 'Melee DPS', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
+     "src/data/hunt-roles.js: ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
+     "src/data/hunt-roles.js: mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
      "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,"
     ],
     "existingPatches": []
@@ -4690,7 +4690,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5323,7 +5323,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5397,7 +5397,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5466,7 +5466,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5541,7 +5541,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5618,7 +5618,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5684,7 +5684,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5973,7 +5973,7 @@
      "tests/ground-boss.mjs",
      "tests/hearthfind-boss-rate.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6309,7 +6309,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6402,7 +6402,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 128,
+    "mentionCount": 129,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6788,7 +6788,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7196,7 +7196,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 67,
+    "mentionCount": 68,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7284,7 +7284,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 69,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7579,7 +7579,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 42,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7658,7 +7658,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 42,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7734,7 +7734,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 42,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7804,7 +7804,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 42,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7873,7 +7873,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 42,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8014,16 +8014,16 @@
      }
     ],
     "mentions": [
+     "tests/alpha-windows-pure.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/boss-call.mjs",
      "tests/confirm-press.mjs",
+     "tests/depth-guide.mjs",
      "tests/hunt-core/danger.mjs",
-     "tests/hunt-core/first-week-bands.mjs",
-     "tests/hunt-core/no-kills.mjs",
-     "tests/hunt-floor-warning.mjs"
+     "tests/hunt-core/first-week-bands.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8083,16 +8083,16 @@
      }
     ],
     "mentions": [
+     "tests/alpha-windows-pure.mjs",
      "tests/auth-lock.mjs",
      "tests/boss-call.mjs",
      "tests/delta-key-allowlists.mjs",
+     "tests/depth-guide.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
-     "tests/hunt-core/party-defense.mjs",
-     "tests/hunt-core/targeting.mjs",
-     "tests/hunt-live.mjs"
+     "tests/hunt-core/party-defense.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8291,7 +8291,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 58,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8533,7 +8533,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8702,7 +8702,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 58,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10956,7 +10956,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11026,7 +11026,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11140,7 +11140,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11259,7 +11259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11616,7 +11616,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 91,
+    "mentionCount": 92,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12367,7 +12367,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 142,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12465,7 +12465,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 142,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13245,7 +13245,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 58,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13320,7 +13320,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 58,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13402,7 +13402,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 65,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13786,13 +13786,13 @@
     {
      "file": "src/data/talents.js",
      "line": 362,
-     "text": "[opt('heavy_strike', 'Heavy Strike', '+30% damage · +2 s cooldown', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
+     "text": "[opt('heavy_strike', 'Heavy Strike', 'Damage +30% · Cooldown +2 s', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
      "line": 414,
-     "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · −25% damage', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
+     "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · Damage −25%', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
      "binding": "CLUB_NODES"
     },
     {
@@ -13804,25 +13804,25 @@
     {
      "file": "src/data/talents.js",
      "line": 498,
-     "text": "[opt('aimed_shot', 'Aimed Shot', '+25% damage · +3 mana', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
+     "text": "[opt('aimed_shot', 'Aimed Shot', 'Damage +25% · Mana Cost +3', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
      "binding": "RANGED_NODES"
     },
     {
      "file": "src/data/talents.js",
      "line": 563,
-     "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · −20% damage',",
+     "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · Damage −20%',",
      "binding": "DESTRUCTION_NODES"
     },
     {
      "file": "src/data/talents.js",
      "line": 653,
-     "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Blow: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
+     "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Blow: Bleed Stacks +1', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
      "binding": "MORE_BORDERS"
     },
     {
      "file": "src/data/talents.js",
      "line": 389,
-     "text": "[opt('riposte', 'Riposte', 'After Parry: +4% damage for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
+     "text": "[opt('riposte', 'Riposte', 'After Parry: Damage +4% for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
      "binding": "SWORD_NODES"
     },
     {
@@ -15390,7 +15390,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 142,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15807,7 +15807,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 91,
+    "mentionCount": 92,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -18008,15 +18008,15 @@
     ],
     "mentions": [
      "tests/alpha-windows-pure.mjs",
+     "tests/early-iron.mjs",
      "tests/early-pace.mjs",
      "tests/first-rare.mjs",
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/level-curve.mjs",
-     "tests/needs-you.mjs",
-     "tests/new-ground.mjs"
+     "tests/needs-you.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18150,7 +18150,7 @@
      "tests/hunting-blocks.mjs",
      "tests/perk-channel.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 17,
     "verdict": "asserted"
    },
    "perturb": {
@@ -19202,6 +19202,14 @@
   {
    "at": "src/data/tower-art.js#*",
    "why": "Tower art"
+  },
+  {
+   "at": "src/data/hunt-chart.js#*",
+   "why": "the Hunts map (?ui=iron): chart size and pin positions in chart units, drawing only"
+  },
+  {
+   "at": "src/data/depth-scenes.js#*",
+   "why": "the Hunting Depth pictures (?ui=iron): their sizes and where a creature stands, drawing only"
   },
   {
    "at": "src/data/titles.js#*",

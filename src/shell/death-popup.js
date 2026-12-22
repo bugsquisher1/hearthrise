@@ -30,8 +30,10 @@ import { SKILLS_DEF } from '../data/skills.js';
 import { whole } from '../render/format.js';
 import { summariesOf } from '../hunt-view/summary-recorder.js';
 import { deathXp, anySkill } from '../hunt-view/death-explain.js';
-import { diedWords, nowWords } from './fallen.js';
+import { diedWords, nowWords, fallenOf } from './fallen.js';
+import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
+import { returnOf } from './return-report.js';
 import { fallHoldLeft } from '../session/fall-hold.js';
 import { joinWords } from '../data/lang.js';
 
@@ -75,6 +77,16 @@ export function deathPopupOf(cs) {
   return { session: h.sessionId, row };
 }
 
+/** WHOSE DEATH THE CARD IS FOR: the hero on screen, else (?ui=iron) another own hero of the party on screen that fell while it hunts on, whose
+    death no card told yet. { cs, session, row }, or null. */
+export function deathSubject(ctx) {
+  const cs = ctx.character, own = deathPopupOf(cs);
+  if (own) return Object.assign({ cs }, own);
+  if (!ctx.doc || !uiIron(ctx.doc) || !ctx.account) return null;
+  for (const f of fallenOf(ctx.account, cs)) { const d = f.cs === cs ? null : deathPopupOf(f.cs); if (d) return Object.assign({ cs: f.cs }, d); }
+  return null;
+}
+
 /** Mark one event id as seen in the residue's `alerts.seen` (display state only); sent at once, so a reload never shows it again. */
 export function markSeen(cs, key) {
   const r = seenOf(cs);
@@ -111,6 +123,12 @@ export function seeLastDeath(cs) {
   }
 }
 
+/** The Levels behind the "why" as facts: { at, need, boss }, the Level the hero died at and the ground's (or its boss's), or null. */
+export function deathLevels(cs, d) {
+  const g = gapOf(cs, d);
+  return g ? { at: g.at, need: g.at + g.gap, boss: !!g.room } : null;
+}
+
 /* WHY, SO A DEATH TEACHES (Tyler 2026-11-04: dying is the price of a big risk, and the monsters are simply stronger): how far under this ground the hero stood, then what would have helped.
    The Level is the server's: the death row's `levelFrom`, the Level the hero died at (a death can take a Level since Tyler 2026-11-09, so
    the hero's Level now may be lower), else the hero's own Level on a row from before the server named it. A row from an older hunt,
@@ -124,7 +142,7 @@ function gapOf(cs, d) {
      the room's band floor): the gap is to the boss's own Level, the catalogue row the engine fights with. */
   const room = roomOfHunt(d.row.hunt);
   const boss = room && MONSTERS[room.monster];
-  return { room, gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };
+  return { at, room, gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };
 }
 
 function whyWords(cs, d) {
@@ -209,25 +227,28 @@ export function deathWords(cs, d) {
 export function followDeaths(ctx) {
   const cs = ctx.character;
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
-  let showing = null, timer = 0;
+  let showing = null, timer = 0, held = false;   // { cs, session }: the hero and the hunt the card this follower opened tells of
   const check = () => {
     /* AN END CARD NEVER COVERS A NEWER FIGHT (QA pass 15 B: an undismissed Defeated card from a Coppercap death came back on every reload and sat
        over the next boss fight): once the server's hunt section names a newer, running session, the card this follower opened yields (and is
        read: the close below records it). A card the player opened by its key is the player's own. */
-    const h = huntOf(cs);
-    if (showing !== null && h && !h.ended && h.sessionId && h.sessionId !== showing && ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }
-    const d = deathPopupOf(cs);
+    const h = showing && huntOf(showing.cs);
+    if (h && !h.ended && h.sessionId && h.sessionId !== showing.session && ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }
+    const d = deathSubject(ctx);
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
-    const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === cs.slot && !!a.facts && a.facts.deathSession === d.session);
+    const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === d.cs.slot && !!a.facts && a.facts.deathSession === d.session);
     if (!d || told || ctx.wm.isOpen('death')) return;
+    /* a return told by the hunt's report (./return-report.js) is read first; the card follows once it is closed */
+    if (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)) { held = true; return; }
     /* THE FALL IS SEEN FIRST (session/fall-hold.js): on a hunt the screen was showing, the card waits for the hero's fall */
-    const wait = fallHoldLeft(cs, d.session, Date.now());
+    const wait = fallHoldLeft(d.cs, d.session, Date.now());
     if (wait > 0) { if (!timer) timer = setTimeout(() => { timer = 0; check(); }, wait); return; }
-    showing = d.session;
+    showing = { cs: d.cs, session: d.session };
     ctx.wm.open('death');
   };
   const offWm = ctx.wm.subscribe(() => {
-    if (showing !== null && !ctx.wm.isOpen('death')) { const s = showing; showing = null; dismissDeath(cs, s); }
+    if (showing !== null && !ctx.wm.isOpen('death')) { const s = showing; showing = null; dismissDeath(s.cs, s.session); }
+    if (held && !ctx.wm.isOpen('hunt-summary')) { held = false; queueMicrotask(check); }
   });
   const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
   check();

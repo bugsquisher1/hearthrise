@@ -41,6 +41,7 @@ import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import { tw } from './iron-words.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { gold } from '../../../render/format.js';
@@ -56,6 +57,7 @@ import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
 import { menuHtml, giveTargets } from './menu.js';
+import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
@@ -70,7 +72,9 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
+import { depositChest } from '../../open-chest.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
+import { pressRareSquare } from '../../rare-square.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -78,6 +82,8 @@ export const INVENTORY_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu'
   'dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout']);
 /** A bag stack in a drag (the action bar and the doll read it). */
 export const DRAG_TYPE = 'application/x-hearthrise-item';
+/** ...and one of the account's free Rares, by its piece id (?ui=iron: onto a Storage chest). */
+export const DRAG_PIECE = 'application/x-hearthrise-piece';
 const LONG_PRESS_MS = 500;
 /* "Link in chat": the item's id goes into the account's chat draft (ctx.account.social, src/social/chat-store.js
    addLink — the name and rarity render from the catalogue) and the chat shows. False when chat is not connected. */
@@ -227,6 +233,13 @@ function doBundle(st, id, repaint, btn) {
   useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
 }
 
+/* ...and with the question already answered (?ui=iron: the Item Details window asked it, item-acts.js) */
+function doBundleNow(st, id, repaint) {
+  const why = bundleUseBlock(st.cs, id);
+  if (why) { say(st, repaint, why, 'pick:' + id); return; }
+  useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
+}
+
 /* Burn ONE named fuel in the Great Hearth (bury.js burnNamed): refused here only for what the screen already knows. */
 function doNamed(st, id, repaint) {
   const why = namedBlock(st.cs, id);
@@ -272,12 +285,12 @@ function bulk(st, repaint, ask, busy, saidKey) {
 
 /* Deposit the selection: ONE hr_bank_move_many, every stack whole at the server's count. Refused here only for what the
    screen already knows (the chest is at home and the hero is out: the Storage window's own rule). */
-function doDeposit(st, repaint) {
-  const ids = selectedIds(st.sc, st.items);
+function doDeposit(st, repaint, only) {
+  const ids = only ? [only] : selectedIds(st.sc, st.items);
   if (!ids.length) return;
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
-  bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit'), t('bag.putting_away'), 'bag.put_away');
+  bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit', depositChest()), t('bag.putting_away'), 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */
@@ -304,13 +317,16 @@ function doRule(st, id, rule, repaint) {
   const now = st.rules.loot[id] || 'keep';
   const next = rule === 'ignore' && now === 'ignore' ? 'keep' : rule;
   if (next === now) { st.sc.menu = null; repaint(); return; }
-  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? t('satchel.saving_dont_pick_it_up') : t('satchel.saving_the_loot_plan'));
+  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? t('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'));
 }
 
 /* Dispatch loot: the server runs every plan on the bag; its one answer is the line. */
 function doDispatch(ctx, st, repaint) {
-  send(st, repaint, () => dispatchLoot(ctx.account, st.cs), t('satchel.dispatching_loot'), (r) => dispatchWords(r.dispatch));
+  send(st, repaint, () => dispatchLoot(ctx.account, st.cs), tw('satchel.dispatching_loot'), (r) => dispatchWords(r.dispatch));
 }
+
+/** The doors the Item Details window sends through (?ui=iron: item-acts.js), so its presses are the bag's own. */
+export const itemDoors = Object.freeze({ wear, doSell, doNamed, doRule, unlock: doBundleNow });
 
 /* ── The context menu: built when it opens, beside the stack ── */
 function openMenu(ctx, body, st, id, at, repaint) {
@@ -333,7 +349,7 @@ function closeMenu(ctx, st) { if (!st.sc.menu) return false; closeFloatMenu(ctx.
 /* ── Selection (selection.js) and the cursor ── */
 function focusCursor(body, st, ctx) {
   const li = st.sc.cursor && body.querySelector('.hw-pocket[data-item="' + st.sc.cursor + '"]');
-  if (li) { li.focus({ preventScroll: false }); tipFor(ctx, st, li); }
+  if (li) { li.focus({ preventScroll: false }); if (!li.closest('.iv')) tipFor(ctx, st, li); }
 }
 
 /* Arrow keys move the cursor through the grid by its real column count. */
@@ -342,7 +358,7 @@ function moveCursor(body, st, key) {
   if (!ids.length) return;
   const grid = body.querySelector('.hw-pockets');
   const first = grid.firstElementChild;
-  const cols = first ? Math.max(1, Math.round(grid.clientWidth / (first.offsetWidth + 2))) : 1;
+  const cols = first ? Math.max(1, Math.round((grid.clientWidth || grid.parentElement.clientWidth) / (first.offsetWidth + 2))) : 1;   // ?ui=iron: the list lends its cells to the grid round it
   const at = Math.max(0, ids.indexOf(st.sc.cursor));
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[key];
   st.sc.cursor = ids[Math.max(0, Math.min(ids.length - 1, (st.sc.cursor ? at + step : 0)))];
@@ -369,6 +385,7 @@ function onKey(ctx, body, st, ev, el, repaint) {
   }
   if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
   if (k === '/' || (mods.ctrl && k.toLowerCase() === 'f')) { body.querySelector('.hw-q').focus(); return true; }
+  if (el.getAttribute('data-hs-act') === 'piece-open' && /^(Enter| )$/.test(k)) { ev.preventDefault(); el.click(); return true; }   // a free Rare's cell (?ui=iron)
   if (selectKey(sc, k, mods, st.shown)) { repaint(); return true; }   // Escape: none; Ctrl+A: all shown, or none
   if (ev.ctrlKey || ev.metaKey || ev.altKey || sc.menu) return false;
   /* an arrow moves the cursor; with Shift it also takes the range from the anchor (or the cursor it left) to there */
@@ -377,7 +394,7 @@ function onKey(ctx, body, st, ev, el, repaint) {
   if (!id) return false;
   if (k === 'Enter') { if (sc.confirm) doSell(st, repaint); else doPrimary(st, id, repaint); return true; }
   if (k === ' ') { toggleSelect(sc, id); repaint(); return true; }
-  if (k === 'Delete') { const sel = selectedIds(sc, st.items); askSell(st, sel.length ? sel : [id], sel.length ? t('controls.sell_selected') : t('controls.sell'), repaint); return true; }
+  if (k === 'Delete') { const sel = selectedIds(sc, st.items); askSell(st, sel.length ? sel : [id], sel.length ? tw('controls.sell_selected') : t('controls.sell'), repaint); return true; }
   if (k === 'l' || k === 'L') { doLock(st, id, repaint); return true; }
   if (k === 'ContextMenu') { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, id, { x: r.right, y: r.top }, repaint); return true; }
   return false;
@@ -416,7 +433,7 @@ function onGridDrag(st, ev, repaint) {
 function onDoll(ctx, st, action, ev, el, repaint) {
   const sc = st.sc;
   const type = ev.type;
-  if (type === 'mouseover' && (action === 'slot' || action === 'fit-row')) { dollTip(ctx, st, el, action); return false; }
+  if (type === 'mouseover' && (action === 'slot' || action === 'fit-row' || action === 'piece-open')) { dollTip(ctx, st, el, action); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (action === 'slot' && (type === 'dragover' || type === 'drop' || type === 'dragleave')) return onSlotDrag(st, ev, el, repaint);
   if (action === 'slot' && type === 'dragstart') {
@@ -428,6 +445,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
     ev.dataTransfer.effectAllowed = 'move';
     return false;
   }
+  if (action === 'piece-open' && type === 'dragstart') { hideTip(ctx.doc); ev.dataTransfer.setData(DRAG_PIECE, el.getAttribute('data-piece')); ev.dataTransfer.effectAllowed = 'move'; return false; }
   if (type !== 'click') return false;
   if (action === 'slot') { const s = el.getAttribute('data-slot'); sc.slot = sc.slot === s ? null : s; sc.msg = ''; sc.msgAt = null; repaint(); return true; }
   if (action === 'wear' && sc.slot) { wear(st, repaint, sc.slot, el.getAttribute('data-item'), 'slot'); return true; }
@@ -442,7 +460,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
-    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; repaint(); }
+    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
     return true;
   }
   return false;
@@ -457,7 +475,7 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
   if (type === 'mouseover') { tipFor(ctx, st, el); if (action === 'pocket') commitSeen(st.cs, [id]); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (action === 'loot-row') return false;
-  if (type === 'dragstart') { hideTip(ctx.doc); ev.dataTransfer.setData(DRAG_TYPE, id); ev.dataTransfer.setData('text/plain', itemName(id)); ev.dataTransfer.effectAllowed = 'copy'; return false; }
+  if (type === 'dragstart') { hideTip(ctx.doc); ev.dataTransfer.setData(DRAG_TYPE, id); ev.dataTransfer.setData('text/plain', itemName(id)); ev.dataTransfer.effectAllowed = 'copyMove'; return false; }
   if (type === 'contextmenu') { openMenu(ctx, body, st, id, { x: ev.clientX, y: ev.clientY }, repaint); return true; }
   if (type === 'pointerdown') sc.touch = !!ev.pointerType && ev.pointerType !== 'mouse';   // a finger has no Ctrl: see the click below
   if (type === 'pointerdown' && ev.pointerType && ev.pointerType !== 'mouse') {
@@ -497,7 +515,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if ((type === 'dragover' || type === 'drop') && (action === 'pocket' || action === 'grid')) return onGridDrag(st, ev, repaint);
   if (DOLL_ACTS.has(action)) return onDoll(ctx, st, action, ev, el, repaint);
   if (action === 'pocket' || action === 'loot-row') return onPocket(ctx, body, st, action, ev, el, repaint);
-  if (type === 'input' && action === 'search') { sc.query = el.value.slice(0, 40); repaint(); askElsewhere(ctx, sc.query, repaint); return false; }
+  if (type === 'input' && action === 'search') { sc.query = el.value.slice(0, 40); bagShows(st, setPref); repaint(); askElsewhere(ctx, sc.query, repaint); return false; }
   if (type === 'change' && action === 'sort') { setPref(st.cs, 'sort', el.value); return false; }
   if (type === 'change' && action === 'cat-pick') { setPref(st.cs, 'cat', el.value); return false; }
   if (type === 'change' && action === 'rule') { doRule(st, el.getAttribute('data-item'), el.value, repaint); return false; }
@@ -506,12 +524,19 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
-    case 'tab': sc.tab = el.getAttribute('data-tab'); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
-    case 'cat': setPref(st.cs, 'cat', el.getAttribute('data-cat')); return true;
+    case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
+    case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
+    /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
+    case 'rare-square': pressRareSquare(ctx); return true;
+    case 'item-close': sc.cursor = null; sc.cache = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
+    case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
+    case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;
+    case 'sell-junk': askSell(st, junkIds(st.items, st.rules), t('bag.iv_sell_junk'), repaint); return true;
     case 'primary': if (cur) doPrimary(st, cur, repaint); return true;
     case 'more': if (cur) { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, cur, { x: r.left, y: r.bottom + 4 }, repaint); } return true;
-    case 'sell-sel': askSell(st, selectedIds(sc, st.items), t('controls.sell_selected'), repaint); return true;
+    case 'sell-sel': askSell(st, selectedIds(sc, st.items), tw('controls.sell_selected'), repaint); return true;
     case 'deposit-sel': doDeposit(st, repaint); return true;
+    case 'deposit-one': if (cur) doDeposit(st, repaint, cur); return true;   // the new interface's picked-stack Deposit (?ui=iron, index.js)
     case 'lock-sel': doLockMany(st, repaint); return true;
     case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;

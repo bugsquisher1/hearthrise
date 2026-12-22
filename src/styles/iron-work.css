@@ -1,0 +1,160 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-work.css — THE WORK SCREEN (src/shell/windows/work-iron/*; the owner's approved Work prototype, 2026-12-22). Loaded with that
+   body and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"]. Art: assets/ui/iron/work/ (the trades' 16 px signs, the 64×40
+   gathering places and workstation tiers), drawn at 1 art px and shown at 2 (--m-ap). The presses are the kit's, painted in shell.css; what is
+   here is the rack, the trade's page, the jobs, the board and the workstations panel.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-rows: calc(42 * var(--m-ap)) minmax(0, 1fr) auto; box-sizing: border-box; height: 760px; min-height: 0;
+  color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
+:root[data-ui="iron"] .wk [hidden] { display: none !important; }
+:root[data-ui="iron"] .wk :is(p, h3, h4) { margin: 0; }
+:root[data-ui="iron"] .wk .hh-icon, :root[data-ui="iron"] .wk .hh-std::before { image-rendering: pixelated; }
+
+/* ── THE RACK: an iron rail, nine signs hanging from their hooks, the picked one over a coal glow ── */
+:root[data-ui="iron"] .wk-rack { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: start; padding-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-rack::before { content: ''; position: absolute; left: 0; right: 0; top: calc(2 * var(--m-ap)); height: calc(3 * var(--m-ap));
+  background: linear-gradient(var(--k-void) 0 33%, var(--k-bronze) 33% 66%, var(--k-bronze-dd) 66%); box-shadow: 0 var(--m-ap) 0 var(--k-void); }
+:root[data-ui="iron"] .wk-tool { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; padding: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .wk-tool:nth-child(3n+2) { padding-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-hook { width: calc(2 * var(--m-ap)); height: calc(4 * var(--m-ap)); background: linear-gradient(90deg, var(--k-bronze-d), var(--k-bronze) 50%, var(--k-bronze-dd)); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .wk-sign { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); margin-top: var(--m-ap); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
+:root[data-ui="iron"] .wk-lv { position: absolute; right: calc(50% - 11 * var(--m-ap)); top: calc(14 * var(--m-ap)); padding: 0 2px; font: 700 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-tool:hover .wk-tn { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .wk-tool[aria-selected="true"] .wk-tn { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .wk-tool[aria-selected="true"]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: calc(18 * var(--m-ap)); height: calc(1.5 * var(--m-ap)); margin-left: calc(-9 * var(--m-ap));
+  background: linear-gradient(90deg, transparent, var(--k-ember-1) 15%, var(--k-ember-3) 50%, var(--k-ember-1) 85%, transparent); box-shadow: 0 0 7px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent); }
+:root[data-ui="iron"] .wk-tool.is-working .wk-sign { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--k-ember-3) 70%, transparent)); }
+:root[data-ui="iron"] .wk-tool:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+
+/* ── THE MAIN: the trade's page and its jobs at the left, the board at the right ── */
+:root[data-ui="iron"] .wk-main { position: relative; display: grid; grid-template-columns: calc(150 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); min-height: 0; margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+:root[data-ui="iron"] .wk-prog { flex: none; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); background: color-mix(in srgb, var(--k-body) 55%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-prog-name { font: 700 var(--t-h2)/1.1 var(--f-display); letter-spacing: .03em; color: var(--k-title); margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-prog .ik-row { font-size: var(--t-small); }
+:root[data-ui="iron"] .wk-prog .ik-bar { margin: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .wk-prog .wk-prog-next { display: block; }
+:root[data-ui="iron"] .wk-prog .wk-prog-next > b { display: block; white-space: normal; text-align: left; }
+:root[data-ui="iron"] .wk-left > .ik-sec { flex: none; }
+:root[data-ui="iron"] .wk-jobs { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow: hidden auto; }
+:root[data-ui="iron"] .wk-job-li { margin: 0; }
+:root[data-ui="iron"] .wk-job { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: center; box-sizing: border-box; width: 100%; margin: 0; padding: calc(1.5 * var(--m-ap)) calc(2 * var(--m-ap)); border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .wk-job-ic { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-job-ic .hh-icon { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-job-w { display: flex; flex-direction: column; min-width: 0; }
+:root[data-ui="iron"] .wk-job-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-job-line:empty { display: none; }
+:root[data-ui="iron"] .wk-job.is-shut .wk-job-ic { filter: brightness(.7) saturate(.6); }
+:root[data-ui="iron"] .wk-job.is-shut .wk-job-name { color: var(--k-label); }
+:root[data-ui="iron"] .wk-job.is-working .wk-job-line { color: var(--k-ember-3); }
+:root[data-ui="iron"] .wk-job:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }
+:root[data-ui="iron"] .wk-job[aria-selected="true"] { background: color-mix(in srgb, var(--k-ember-1) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-ember-2); }
+:root[data-ui="iron"] .wk-job:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+
+/* ── THE BOARD ── */
+:root[data-ui="iron"] .wk-board { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden auto; padding-right: 2px; }
+:root[data-ui="iron"] .wk-empty { padding: calc(8 * var(--m-ap)) 0; text-align: center; color: var(--k-label); }
+/* the conversion: the ingredients, the station with the hero at it, the goods */
+:root[data-ui="iron"] .wk-conv { flex: none; display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--m-ap)); min-height: calc(50 * var(--m-ap)); padding: calc(3 * var(--m-ap)) 0;
+  background: color-mix(in srgb, var(--k-body) 45%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-ins { display: flex; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.wk-in, .wk-out) { display: flex; flex-direction: column; align-items: center; width: calc(36 * var(--m-ap)); text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] :is(.wk-in, .wk-out) > b { margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] :is(.wk-in, .wk-out) > small, :root[data-ui="iron"] .wk-out-name { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .wk-in-have { color: var(--k-count); }
+:root[data-ui="iron"] .wk-in.is-short > b, :root[data-ui="iron"] .wk-in.is-short .wk-in-have { color: var(--k-loss); }
+:root[data-ui="iron"] .wk-sock { display: grid; place-items: center; }
+:root[data-ui="iron"] .wk-sock .hh-icon { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-arrow { flex: none; width: calc(7 * var(--m-ap)); height: calc(5 * var(--m-ap)); background: linear-gradient(90deg, var(--k-bronze-dd), var(--k-bronze)); clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); }
+:root[data-ui="iron"] .wk-station { position: relative; flex: none; width: calc(64 * var(--m-ap)); height: calc(40 * var(--m-ap)); background: var(--k-void) center / 100% 100% no-repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .wk-station.is-working { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze), 0 0 10px color-mix(in srgb, var(--k-ember-2) 45%, transparent); }
+:root[data-ui="iron"] .wk-who { position: absolute; left: calc(-4 * var(--m-ap)); top: calc(-3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-who .sp-face { display: grid; place-items: center; box-sizing: border-box; padding: var(--m-ap); background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .wk-who canvas { display: block; }
+:root[data-ui="iron"] .wk-st-name { position: absolute; left: 0; right: 0; bottom: calc(-6 * var(--m-ap)); text-align: center; white-space: nowrap; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+
+/* the order */
+:root[data-ui="iron"] .wk-order { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); padding-top: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-amt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'l p t' 'h h h'; align-items: center; column-gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-amt-l { grid-area: l; font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .wk-presets { grid-area: p; }
+:root[data-ui="iron"] .wk .wk-presets > button { min-width: 0; margin: 0; padding-inline: calc(3 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .wk-typed { grid-area: t; display: flex; align-items: center; gap: var(--m-ap); }
+:root[data-ui="iron"] .wk .wk-typed > button { min-width: calc(12 * var(--m-ap)); margin: 0; padding: 0; }
+:root[data-ui="iron"] .wk .wk-num { width: calc(34 * var(--m-ap)); margin: 0; text-align: center; font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
+:root[data-ui="iron"] .wk-amt-hint { grid-area: h; margin-top: var(--m-ap); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .wk-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(10 * var(--m-ap)); row-gap: calc(.5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-facts .ik-row { font-size: var(--t-small); }
+:root[data-ui="iron"] .wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .wk-supply { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-supply-w[title] { border-bottom: 1px dotted var(--k-label); cursor: help; }
+:root[data-ui="iron"] .wk-short { display: flex; flex-wrap: wrap; align-items: end; gap: calc(3 * var(--m-ap)) calc(6 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); background: color-mix(in srgb, var(--k-loss) 9%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-loss); }
+:root[data-ui="iron"] .wk-lack { min-width: calc(60 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-lack > b { display: block; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .wk-lack .ik-row { font-size: var(--t-small); }
+:root[data-ui="iron"] .wk .wk-short > button { margin: 0; }
+:root[data-ui="iron"] .wk-run { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(10 * var(--m-ap)); align-items: center; }
+:root[data-ui="iron"] .wk-run .ik-bar { grid-column: 1 / -1; margin: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .wk .wk-end { justify-self: end; grid-column: 2; margin: 0; }
+:root[data-ui="iron"] .wk-last { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .wk-do { display: flex; justify-content: flex-end; }
+:root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0; }
+
+/* ── THE FOOT: the work day, Buy Job Time and Workstations ── */
+:root[data-ui="iron"] .wk-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-foot .wk-day { flex: none; gap: calc(3 * var(--m-ap)); font-size: var(--t-small); }
+:root[data-ui="iron"] .wk-resets { flex: 1; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
+:root[data-ui="iron"] .wk-blocks { padding-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-blocks .hw-work-blocks { position: relative; }
+:root[data-ui="iron"] .wk-said { min-height: calc(9 * var(--m-ap)); margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
+:root[data-ui="iron"] .wk-said:empty { display: none; }
+
+/* ── THE WORKSTATIONS: a panel over the main, every tier of every bench ── */
+:root[data-ui="iron"] .wk-rack { grid-row: 1; grid-column: 1; }
+:root[data-ui="iron"] .wk-main { grid-row: 2; grid-column: 1; }
+:root[data-ui="iron"] .wk-foot { grid-row: 3; grid-column: 1; }
+:root[data-ui="iron"] .wk-tiers { grid-row: 2 / 4; grid-column: 1; position: relative; z-index: 2; margin-top: calc(3 * var(--m-ap)); min-height: 0; display: flex; flex-direction: column; gap: calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) 2px 0; overflow: hidden auto; background: var(--k-body); }
+:root[data-ui="iron"] .wk.is-tiers :is(.wk-main, .wk-foot, .wk-blocks, .hw-hallmark) { visibility: hidden; }
+:root[data-ui="iron"] .wk-tiers-head { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-tiers-head > .ik-sec { flex: 1; margin: 0; }
+:root[data-ui="iron"] .wk .wk-tiers-head > button { margin: 0; }
+:root[data-ui="iron"] .wk-tiers-note { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .wk-bench { display: grid; grid-template-columns: calc(50 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: center; padding: var(--m-ap) 0; box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-bench.is-on { background: color-mix(in srgb, var(--k-ember-1) 8%, transparent); }
+:root[data-ui="iron"] .wk-bench-n > b { display: block; font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ui="iron"] .wk-bench-n > span { display: block; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .08em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-bench-lv { font: 500 var(--t-micro)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .wk-tcs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-tc { display: flex; flex-direction: column; align-items: center; gap: calc(.5 * var(--m-ap)); min-width: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: center; }
+:root[data-ui="iron"] .wk-tc-art { display: block; width: calc(52 * var(--m-ap)); max-width: 100%; aspect-ratio: 64 / 40; background: var(--k-void) center / 100% 100% no-repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); filter: brightness(.6) saturate(.6); }
+:root[data-ui="iron"] .wk-tc.is-own .wk-tc-art { filter: none; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .wk-tc.is-next .wk-tc-art { filter: brightness(.85); }
+:root[data-ui="iron"] .wk-tc > b { margin-top: var(--m-ap); font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .wk-tc > small { min-height: 1.2em; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .wk-tc-state { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .wk-tc.is-own .wk-tc-state { color: var(--k-bronze); }
+:root[data-ui="iron"] .wk-tc-state.is-gold { color: var(--k-gold); font-weight: 700; }
+:root[data-ui="iron"] button.wk-tc { cursor: pointer; }
+:root[data-ui="iron"] button.wk-tc:hover .wk-tc-art { filter: none; }
+:root[data-ui="iron"] button.wk-tc:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
+:root[data-ui="iron"] .wk-tiers-ask { position: sticky; bottom: 0; }
+:root[data-ui="iron"] .wk-tiers-ask .hw-confirm { margin: 0; }
+
+/* ── SHORT SCREENS (1366×768): the lower window; TALL ONES: the taller one ── */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .wk { height: 640px; grid-template-rows: calc(38 * var(--m-ap)) minmax(0, 1fr) auto; }
+  :root[data-ui="iron"] .wk-sign { width: calc(14 * var(--m-ap)); height: calc(14 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-lv { top: calc(12 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv { min-height: calc(46 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-order { gap: calc(2 * var(--m-ap)); padding-top: calc(5 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-tc-art { width: calc(48 * var(--m-ap)); }
+}
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"] .wk { height: 820px; }
+}

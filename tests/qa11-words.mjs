@@ -10,7 +10,7 @@
 // ci-run: node tests/qa11-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/company-pane.js src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
+// mutant-anchors: src/shell/windows/company-pane.js src/shell/windows/hunts.js src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
@@ -60,18 +60,18 @@ async function pure(base) {
       const alone = HL.rangeWords(copper, 17, 500, 'bold', xp17, GA.stakesOf([lead], lead)).split('\n').pop(), cheap = HL.rangeWords(copper, 17, 500, 'bold', xp17, GA.stakesOf([of('Tilda', 3, 9, 0)], lead)).split('\n').pop();
       if (alone !== own || cheap !== own) fails.push('QW-DIE a hero whose own death is the dearest reads ' + JSON.stringify([alone, cheap]) + ', want ' + own);
       const page = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8');
-      if ((page.match(/levelXpOf\(cs\), stakes\)/g) || []).length !== 2) fails.push('QW-DIE the hunt page does not read the party\'s deaths');
+      if ((page.match(/levelXpOf\(cs\), stakes[,) ]/g) || []).length !== 3) fails.push('QW-DIE the hunt page does not read the party\'s deaths');
     }
     const RD = await imp('src/shell/room-death.js');
     const hero = (level, held) => cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name: 'Fenn', blessings: { held: [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 900, held }] } });
     const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
     const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
-    if (said[0] !== 'Can die (no fall back)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 of 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
-    if (!/^You have no Blessing to cut the XP you lose when you die\. The first costs 900 gp in the Shop, under Services\.$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
+    if (said[0] !== 'Death: Possible' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 \/ 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
+    if (!/^Blessings: None\. Next Blessing: 900 gp \(Shop › Services\)$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
     /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
-    if (safe.join(' / ') !== 'You fall back under 45% health (31% for the tank), so nobody dies / You fall back under 25% health (17% for the tank), so nobody dies') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
-    if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Can die only on Bold') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
+    if (safe.join(' / ') !== 'Fall Back: Below 45% Health (Tank 31%) / Fall Back: Below 25% Health (Tank 17%)') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
+    if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Death: Bold Only') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
   { // QW-CHAT a chat line sent too fast says it is messages; every other chat refusal keeps its own words
@@ -79,6 +79,14 @@ async function pure(base) {
     const said = ['rate_limited', 'http_429'].map((c) => IW.refusalWords(c, 'chat'));
     if (said.join('|') !== 'Too many messages at once. Try again in a moment.|Too many messages at once. Try again in a moment.' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
       fails.push('QW-CHAT the chat rate limit reads ' + JSON.stringify(said));
+  }
+  { // QW-CHAT an empty channel names itself (owner 2026-12-22: "No party messages yet."): the party, Global and clan tabs each say their own line
+    const { t } = await imp('src/data/player-text.js'), chat = readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8');
+    const said = ['social.no_party_messages', 'social.no_global_messages', 'social.no_clan_messages'].map((k) => t(k));
+    if (said.join('|') !== 'No party messages yet.|No Global messages yet.|No clan messages yet.' || !/t\(NONE_YET\[tab\] \|\| 'social\.no_messages_yet'\)/.test(chat)
+      || !chat.includes("party: 'social.no_party_messages'")) fails.push('QW-CHAT an empty channel reads ' + JSON.stringify(said));
+    /* the bag's count reads count first: "14 / 100 Slots" */
+    if (t('satchel.of_spaces', { used: '14', cap: '100' }) !== '14 / 100 Slots') fails.push('QW-CHAT the bag\'s slots read ' + t('satchel.of_spaces', { used: '14', cap: '100' }));
   }
 
   { // QW-GOLD
@@ -104,8 +112,8 @@ async function pure(base) {
       PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
-    const reads = [['careful', 54, "Can't die · Backs off"], ['careful', 55, "Can't die · Shallow"], ['bold', 30, 'Can die · Deepest'], ['bold', 60, 'Can die · Deepest'],
-      ['steady', 30, "Can't die · Safe depth"], ['steady', 60, "Can't die · Deeper"], ['careful', null, "Can't die · Shallow"]];
+    const reads = [['careful', 54, 'No Death · Retreats'], ['careful', 55, 'No Death · Shallow'], ['bold', 30, 'Death Risk · Deepest'], ['bold', 60, 'Death Risk · Deepest'],
+      ['steady', 30, 'No Death · Safe Depth'], ['steady', 60, 'No Death · Deeper'], ['careful', null, 'No Death · Shallow']];
     for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
@@ -195,7 +203,7 @@ async function pure(base) {
     const clubWhy = (await imp('src/shell/windows/character/outfit-looks.js')).versionWhy('grave_warden', { id: 'melee_dps', weapon: 'hammer' });
     if (clubWhy !== "No Club version") fails.push('QW-UNIT a Club hero reads ' + JSON.stringify(clubWhy));
     const ON = await imp('src/social/players-online.js');
-    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
+    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— players online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
     const SO = await imp('src/app/slot-offer.js');
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
@@ -231,13 +239,15 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Can die · Deepest'", "stance_line_bold: 'Can die · High pay'"],
+  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Death Risk · Deepest'", "stance_line_bold: 'Death Risk · High Pay'"],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? worstDieWords", "Number.isInteger(level) ? worstDieWords"],
   ['QW-DIE the page quotes the leader\'s blessed death for the party', 'src/shell/hunt-list.js', "  return worst ? seatDieWords(", "  return false ? seatDieWords("],
   ['QW-CHAT a chat line sent too fast is a change', 'src/shell/windows/chat.js', "refusalWords(r.error, 'chat')", 'refusalWords(r.error)'],
+  ['QW-CHAT the party tab says "No messages yet"', 'src/shell/windows/chat.js', "t(NONE_YET[tab] || 'social.no_messages_yet')", "t('social.no_messages_yet')"],
+  ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes, !!page)", "levelXpOf(cs), [], !!page)"],
   ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],

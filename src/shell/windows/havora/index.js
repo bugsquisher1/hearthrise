@@ -24,9 +24,17 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
 import { busyWords } from '../../training-words.js';
-import { WORKS_TAB, worksHtml, patchWorks, actWorks } from './works.js';
+import { WORKS_TAB, worksHtml, patchWorks, actWorks, readWorksDue, worksScratch, reopenWorks } from './works.js';
 import { fireHtml, patchFire } from '../../hearth-fire.js';
 import { t } from '../../../render/player-text.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { bodyLoader } from '../../body-loader.js';
+import { lazySheet } from '../../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): Havora as three places (../havora-iron.js), its words and its sheet fetched with it the first time it is drawn. It
+   swaps the drawing; the reads, the presses that buy and what each asks first are the ones below. */
+const IRON = bodyLoader(new URL('../havora-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
 
 const ASK_MS = 15000;
 const RETRY_MS = 5000;
@@ -40,15 +48,15 @@ const scratchOf = (cs) => {
 };
 
 /** The powder on the button: the one picked here, else the one the server says this account threw last, else the catalogue's first. */
-const pickedOf = (sc) => {
+export const pickedOf = (sc) => {
   const offers = SINK_RULES.powder.offers;
   const last = sc.sinks && sc.sinks.powder.last;
   return sc.pick || (last && offers.includes(last) ? last : offers[0]);
 };
 
-/** "Throw Emberdust: 2,000 gp". Pure. */
+/** "Throw Emberdust for 2,000 gp". Pure. */
 export function throwWords(show, price) {
-  return t('town.throw', { label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
+  return t('town.throw', { label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? t('town.for_gold', { gold: gold(price) }) : '' });
 }
 /** What the purse the envelope states is short of a price: 0 when it covers it, or when either isn't known (the server judges). Pure. */
 export const shortOf = (price, purse) => (Number.isSafeInteger(price) && Number.isSafeInteger(purse) && purse < price ? price - purse : 0);
@@ -61,11 +69,15 @@ export function showBlock(cs, verb, price) {
   return needWords(shortOf(price, goldOf(cs)));
 }
 
-/** "Stand a round: 5,000 gp". Pure. */
+/** "Buy a Round for 5,000 gp". Pure. */
 export function roundWords(price) {
-  return t('town.stand_a_round', { gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
+  return t('town.stand_a_round', { gold: Number.isSafeInteger(price) ? t('town.for_gold', { gold: gold(price) }) : '' });
 }
 
+/* A show's facts as label and value rows (CLAUDE.md §11): one "Label: value" a line of its text row. */
+const factRows = (lines) => '<div class="hv-lead">' + String(lines).split('\n').map((l) => { const i = l.indexOf(': ');
+  return '<p class="hw-row"><span>' + esc(i > 0 ? l.slice(0, i) : '') + '</span> <b>' + esc(i > 0 ? l.slice(i + 2) : l) + '</b></p>'; }).join('') + '</div>';
+const countLine = (q) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay) }));
 /** A round's party damage, as the server's read says it: [label, value] rows, none while it sends no bonus. Pure. */
 export function bonusRows(s) {
   const b = s && s.bonus;
@@ -75,8 +87,6 @@ export function bonusRows(s) {
     [t('town.bonus_time_left'), b.leftMs > 0 ? hoursMinutes(b.leftMs) : t('town.bonus_not_active')]]
     .concat(adds ? [[t('town.next_round_adds'), t('town.bonus_hours', { n: whole(adds) })]] : []);
 }
-
-const countLine = (q, noun) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), noun }));
 
 /* "Queued after: Rat King's Knot" while a named flame holds the fire; what's booked otherwise. */
 function queueLine(sinks) {
@@ -89,14 +99,15 @@ function queueLine(sinks) {
 
 /** The skeleton (built once per opening): the quotes are asked for afresh. */
 export function renderHavora(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.msg = ''; sc.pick = null; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.msg = ''; sc.pick = null; reopenWorks(ctx.character); }
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-havora is-iron ti ti-havora"></div>';
   const offers = SINK_RULES.powder.offers;
   return '<div class="hw-havora">'
     /* the purse shares the tabs' row: a window's height is the first thing a short screen runs out of */
     + '<div class="hv-top"><div class="hw-tabs" role="tablist">' + TABS.map((tt, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + esc(tt.id) + '" aria-selected="' + (i === 0) + '">' + esc(tt.label) + '</button>').join('') + '</div>'
     + '<span class="hv-gold"></span></div>'
     + '<section class="hw-pane hv-pane" data-pane="hearth">'
-    + '<p class="hv-lead">' + t('town.lights_the_great_hearth_for_s_thrower', { seconds: whole(SINK_RULES.powder.seconds) }) + '</p>'
+    + factRows(t('town.lights_the_great_hearth_for_s_thrower', { seconds: whole(SINK_RULES.powder.seconds) }))
     + '<div class="hv-powders" role="radiogroup" aria-label="' + t('town.which_powder') + '">' + offers.map((id) => '<button type="button" role="radio" class="hv-powder is-' + esc(id) + '" data-hs-act="pick" data-show="' + esc(id) + '" aria-checked="false"><i class="hv-swatch" aria-hidden="true"></i>' + esc(SHOW_FLAMES[id].label) + '</button>').join('') + '</div>'
     /* why the buy is off stands over it: under it, a phone sheet's foot lay on the line */
     + '<p class="hw-why hv-why" data-of="hearth"></p>'
@@ -107,6 +118,7 @@ export function renderHavora(ctx) {
     + fireHtml()
     + '</section>'
     + '<section class="hw-pane hv-pane" data-pane="round">'
+    + factRows(t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }))
     + '<p class="hv-lead">' + t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }) + '</p>'
     + '<dl class="hcl-facts hv-bonus" title="' + esc(t('town.bonus_tip', { pct: whole((SINK_RULES.round.bonusPm - 1000) / 10) })) + '" hidden>' + '<dt></dt><dd></dd>'.repeat(3) + '</dl>'
     + '<p class="hw-why hv-why" data-of="round"></p>'
@@ -117,6 +129,19 @@ export function renderHavora(ctx) {
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div></div>';
 }
 
+/* THE READ: once per opening, after a press, and every ASK_MS while open (a read, never the record). */
+function readSinksDue(ctx, sc) {
+  const cs = ctx.character, due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;
+  if (!due || sc.asking || !ctx.account) return;
+  sc.asking = true; sc.stale = false; sc.askedAt = ctx.now();
+  readSinks(ctx.account, cs).then((r) => {
+    sc.asking = false;
+    if (r.ok) { sc.sinks = r.sinks; sc.readAt = ctx.now(); }
+    else { sc.askedAt = ctx.now() - ASK_MS + RETRY_MS; if (!sc.sinks) sc.msg = refusalText(r, cs); }
+    ctx.refresh('havora');
+  });
+}
+
 renderHavora.patch = function patchHavora(body, ctx) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-havora');
@@ -124,6 +149,12 @@ renderHavora.patch = function patchHavora(body, ctx) {
   const sc = scratchOf(cs);
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('havora') : null;
   if (want && TABS.some((tt) => tt.id === want)) { sc.tab = want; sc.msg = ''; }
+  if (root.classList && root.classList.contains('is-iron')) {
+    const again = () => { if (body.isConnected !== false) renderHavora.patch(body, ctx); };
+    if (IRON.body) IRON.body.patchIron(root, ctx, sc, again); else { text(root, IRON.words()); IRON.load(again); }
+    if (sc.tab === WORKS_TAB.id) readWorksDue(ctx, worksScratch(cs)); else readSinksDue(ctx, sc);
+    return;
+  }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hv-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));
@@ -150,31 +181,25 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, t('town.noun_powders')) : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, t('town.noun_rounds')) : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */
   if (sc.tab !== WORKS_TAB.id) text(root.querySelector('.hh-intent-msg'), sc.msg);
   if (WORKS_TAB.shown && sc.tab === WORKS_TAB.id) patchWorks(root.querySelector('[data-pane="works"]'), ctx);
-  /* THE READ: once per opening, after a press, and every ASK_MS while open (a read, never the record). */
-  const due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;
-  if (due && !sc.asking && ctx.account) {
-    sc.asking = true; sc.stale = false; sc.askedAt = ctx.now();
-    readSinks(ctx.account, cs).then((r) => {
-      sc.asking = false;
-      if (r.ok) sc.sinks = r.sinks;
-      else { sc.askedAt = ctx.now() - ASK_MS + RETRY_MS; if (!sc.sinks) sc.msg = refusalText(r, cs); }
-      ctx.refresh('havora');
-    });
-  }
+  readSinksDue(ctx, sc);
 };
 
+/* under the new interface the pointer reads a flame's facts, and the gift's field answers as it is typed */
+renderHavora.events = Object.freeze(['mouseover', 'mouseout', 'input', 'keydown']);
 renderHavora.act = function actHavora(ctx, body, action, ev, tt) {
-  if (ev.type !== 'click' || !ctx.character) return false;
+  if (!ctx.character) return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('havora');
+  if (body.querySelector('.hw-havora.is-iron') && (!IRON.body || IRON.body.actIron(ctx, body, sc, action, ev, tt, repaint))) return true;
+  if (ev.type !== 'click') return false;
   if (action === 'tower') { if (towerOf(cs)) ctx.show('tower'); return true; }
   if (action === 'tab') { sc.tab = tt.getAttribute('data-tab'); sc.msg = ''; body.scrollTop = 0; repaint(); return true; }
   if (WORKS_TAB.shown && actWorks(ctx, body, action, ev, tt)) return true;

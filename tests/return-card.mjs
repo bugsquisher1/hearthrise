@@ -143,7 +143,7 @@ const hero = (slot, o = {}) => {
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina.', 'same reason twice: said once');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'outgrown' }) })) === 'Hale ran out of stamina. Yeva outgrew the ground.', 'different reasons: a sentence a hero');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. Hale ran out of stamina.', 'a death beside another end is never hidden (critic audit 2026-12-11)');
-  check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. The rest hunt on.', 'a death while the rest hunt on: named, with the rest');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. The party continues hunting.', 'a death while the rest hunt on: named, with the rest');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting.', 'still hunting');
   /* A RUN KILLS NOBODY (beta audit 2026-12-18: "Your heroes died" over a Burning Tower fall that took no XP) */
   const fell = { reason: 'died', hunt: TOWER_RULES.hunt };
@@ -237,7 +237,7 @@ const hero = (slot, o = {}) => {
 /* RC-11 */
 {
   const k = ALERT_INDEX.tally;
-  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes 18,800 gp for their tallies', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+  check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 18,800 gp to 4 heroes.', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
 }
 
 /* RC-12 */
@@ -361,11 +361,25 @@ const hero = (slot, o = {}) => {
   check('RC-16', next.text === 'The next hour of training costs 1,500 gp and you have 1,038 gp. A hunt earns the rest.', 'the next step, and why (' + next.text + ')');
   const go = (cs) => { const b = awayBlockOf(cs, pellow); return b.go + ':' + b.label; };
   check('RC-16', go(yard()) === 'hunts:Pick a hunt', 'the yard wants 1,500 gp and 1,038 are there: a hunt, never Train again (' + go(yard()) + ')');
-  check('RC-16', go(yard({ gold: 1600 })) === 'train:Train again', '1,600 gp pays the next hour whatever the reserve: Train again');
-  check('RC-16', go(yard({ gold: 5000 })) === 'train:Train again' && !shortOfGold(pellow, yard({ gold: 5000 })), 'CONTROL: the gold is there again: Train again (' + go(yard({ gold: 5000 })) + ')');
+  check('RC-16', go(yard({ gold: 1600 })) === 'train:Train Again', '1,600 gp pays the next hour whatever the reserve: Train again');
+  check('RC-16', go(yard({ gold: 5000 })) === 'train:Train Again' && !shortOfGold(pellow, yard({ gold: 5000 })), 'CONTROL: the gold is there again: Train again (' + go(yard({ gold: 5000 })) + ')');
   check('RC-16', freeLineOf([at(0, 'Shoota', 'x'), Object.assign({}, pellow, { slot: 1 })], (a) => (a.slot === 1 ? yard() : null)).facts.name === 'Pellow', 'the press is the free hero\'s, never the first slot\'s running job');
   const jobs = [at(1, 'Shoota', 'x'), at(2, 'McGavin', 'y')];
   check('RC-16', freeLineOf(jobs, () => null) === null && nextOf(jobs, () => null).text === 'Everyone is busy. Nothing needs you right now.', 'everyone at work: nothing to do, said');
+}
+
+/* RC-17 THE RETURN CARD'S NEXT HUNT WHILE THE PARTY STILL HUNTS (critic iron-play P2-16: "Hunting Time  None" in the warning color beside four
+   heroes with over 4 h of stamina): the rows are the hunt on now, its time the least stamina among the hunters, the first of them out named */
+{
+  const { nextHuntOf } = await import('../src/shell/windows/away-iron.js');
+  const hunting = [{ name: 'Brannoch', ms: 4.3 * H, busy: 'hunt' }, { name: 'Yeva', ms: 4.2 * H, busy: 'hunt' }, { name: 'Joss', ms: 4.4 * H, busy: 'hunt' }];
+  const n = nextHuntOf(hunting);
+  check('RC-17', n.now === true && n.timeMs === 4.2 * H && n.first === 'Yeva', 'every hero hunting: the hunt on now, 4.2 h, Yeva first out (' + JSON.stringify([n.now, n.timeMs, n.first]) + ')');
+  check('RC-17', n.rows.every((r) => r.st === 'busy'), 'each hunter still reads Hunting');
+  const home = nextHuntOf(hunting.map((h) => ({ ...h, busy: '' })));
+  check('RC-17', home.now === false && home.first === 'Yeva' && home.timeMs === 4.2 * H, 'CONTROL: all home, the next hunt as before');
+  const spent = nextHuntOf([{ name: 'Brannoch', ms: 0, busy: '' }, { name: 'Yeva', ms: 1000, busy: '' }]);
+  check('RC-17', spent.timeMs === null && !spent.now, 'CONTROL: nobody with stamina to go reads None (the warning stays for that)');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

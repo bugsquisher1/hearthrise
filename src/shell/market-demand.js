@@ -9,7 +9,7 @@
 // local-world smoke, set v0.3.36: every bag opening was a 409). A refused or lost read waits before the next opening asks again.
 // Display only: the tip prices nothing, and a sale is still the server's (the Sell sheet, a Dispatch).
 //   demandOpened(cs, kind) · askDemand(cs, kind, ids, pieceIds) · demandOf(cs, id) · pieceDemandOf(cs, pid)
-//   wantsOf(raw) · pieceWantsOf(raw)   the two reads' rows · demandWords(each, bid) the tip's line · toPlayersWords(raw, bids) Dispatch's line
+//   wantsOf(raw) · pieceWantsOf(raw)   the two reads' rows · demandWords(each) the tip's Wanted row · toPlayersWords(raw, bids) Dispatch's line
 // The town reads this module (the tips, Dispatch loot), so it never imports the market window's own (market-model.js, market-wanted.js).
 // ════════════════════════════════════════════════════════════════════════
 import { marketWants, marketPieceWants } from '../session/market-intents.js';
@@ -117,9 +117,9 @@ export function pieceWantsOf(raw) {
   return out;
 }
 
-/** A bag or Storage tip's demand line: "A player wants this for 9,000. The shop pays 310." */
-export function demandWords(each, bid) {
-  return bid === null || bid === undefined ? t('market.want_tip_noshop', { each: whole(each) }) : t('market.want_tip', { each: whole(each), bid: whole(bid) });
+/** A bag or Storage tip's Wanted row value, "9,000 gp each" (label market.want_tip_k); the shop's price is the tip's own Sell Price row (CLAUDE.md §11 rows). */
+export function demandWords(each) {
+  return t('market.want_tip', { each: whole(each) });
 }
 
 /**

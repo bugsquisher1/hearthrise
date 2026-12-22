@@ -44,7 +44,7 @@ export const SINKS = {
   cache_keep: 'Zatrzymaj',
   cache_keeping: 'Zapisywanie…',
   cache_kept: 'Zatrzymano: {thing}.',
-  cache_kind_gear: 'Doskonały sprzęt, który twój bohater może nosić',
+  cache_kind_gear: 'Doskonały sprzęt, który bohater może nosić',
   cache_kind_parts: 'Części do Cech, które znajdziesz w tej okolicy',
   cache_kind_bench: 'Materiały do hartowania, do Nasyceń albo do Wielkiego Paleniska',
   cache_kind_coin: 'Złoto',

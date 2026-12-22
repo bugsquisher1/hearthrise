@@ -9,10 +9,14 @@
 // waits for town, and for the hunt's summary there. Character's icon counts the points meanwhile.
 //   talentAsk(cs)          what the popup hands the tab, in memory: { planning, guide: { way, at } | null }
 //   followTalentAsk(ctx)   the shell's mount; returns the unsubscribe
+// UNDER ?ui=iron NO WINDOW ASKS (play-test 2026-12-21 P1-1: the popup came up mid-hunt at Level 2 and Summary opened over it): the point is a mark on
+// the HUD, the count on Character's icon (launcher.js pointsFor, its words on the pointer), and Talents' Build tab offers the same two ways
+// (Plan Route, Auto-Assign) when the player opens it. With the switch off the popup asks once, as before.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf } from '../session/talent-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { markSeen, seenOf } from './death-popup.js';
+import { uiIron } from '../render/ui-skin.js';
 
 const ASKED = 'talent:ask';
 /* a popup already up is read first */
@@ -36,7 +40,7 @@ const dueOf = (cs) => {
 
 export function followTalentAsk(ctx) {
   const cs = ctx.character;
-  if (!cs || typeof cs.subscribe !== 'function') return () => {};
+  if (!cs || typeof cs.subscribe !== 'function' || uiIron(ctx.doc)) return () => {};
   let showing = false, hunted = false, wait = null;
   const check = () => {
     const h = huntOf(cs);

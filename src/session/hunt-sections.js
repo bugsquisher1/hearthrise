@@ -435,8 +435,9 @@ function suppliesOf(sup, price) {
   };
 }
 
-/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour), or null. */
-const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h } : null);
+/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour, `supply_h`, what the best XP hunt's supplies cost an hour, and `deep`, the deepest
+   Danger step: 1643), or null. */
+const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h, supplyH: int(b.supply_h), deep: int(b.deep) } : null);
 
 /**
  * `hunt_bests` (hr_hunt_bests_view): THIS hero's best XP per hour and best balance per hour on each

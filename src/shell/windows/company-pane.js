@@ -84,9 +84,11 @@ export function patchStance(det, ctx, o) {
      climbs no step past the band's top, so there Bold goes no deeper, the server's held step (or the open hunt's) against the ground's own top */
   const top = !!d && (live ? live.step >= DANGER_GROUNDS[o.hunt].topStep : heldAtTop(d, o.hunt));
   for (const b of box.querySelectorAll('[data-risk]')) {
-    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · ');
+    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · '), lines = b.querySelectorAll('small');
+    /* the new interface's plates carry their own words (hunt-facts.js riskHtml) */
+    if (!lines.length) continue;
     attr(b, 'aria-label', stanceName(id) + ': ' + words);
-    b.querySelectorAll('small').forEach((e, i) => text(e, parts[i] || ''));
+    lines.forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
     : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));
@@ -111,7 +113,7 @@ export function planHtml() {
   return '<button type="button" class="hh-tool hw-plan-here" data-hs-act="plan-here" aria-pressed="false"><span></span><small></small></button>';
 }
 
-/** Its words: "Hunt here next", or, once the plan holds this ground, "Undo next hunt" (pressed: undo), over when ("When you Carry on"). Off until the server's
+/** Its words: "Set as Next Hunt", or, once the plan holds this ground, "✓ Next Hunt" (pressed again: undo); what it does is its tooltip. Off until the server's
     section has come, while a press is out, and while this hero hunts here already (its last hunt is what the Start repeats). */
 export function patchPlan(det, ctx, o) {
   const b = det.querySelector('[data-hs-act="plan-here"]');
@@ -123,9 +125,11 @@ export function patchPlan(det, ctx, o) {
   attr(b, 'data-hunt', o.hunt);
   attr(b, 'aria-pressed', here ? 'true' : 'false');
   cls(b, 'is-on', here);
-  text(b.querySelector('span'), here ? t('hunts.plan_set') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
-  /* what the press does, in view: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
-  text(b.querySelector('small'), t(here ? 'hunts.plan_goes' : 'hunts.plan_when'));
+  /* ONE STATE ON THE PRESS (critic audit 2026-12-21 P2-3: "Set as Next Hunt" and "Queued for Next Hunt" stood on it together): the action, or once
+     set its state, pressed; what the press does is its tooltip: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
+  text(b.querySelector('span'), here ? t('hunts.plan_is') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
+  text(b.querySelector('small'), '');
+  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : 'hunts.plan_tip'));
   prop(b, 'disabled', !co || o.pending);
 }
 

@@ -44,7 +44,7 @@ export const SINKS = {
   cache_keep: 'Pegar',
   cache_keeping: 'Salvando…',
   cache_kept: 'Você ficou com {thing}.',
-  cache_kind_gear: 'Equipamento de qualidade que seu herói pode usar',
+  cache_kind_gear: 'Equipamento de qualidade que o herói pode usar',
   cache_kind_parts: 'Peças para os Traços que você encontra nesta área',
   cache_kind_bench: 'Materiais para temperar, encantar ou para a Grande Fogueira',
   cache_kind_coin: 'Ouro',

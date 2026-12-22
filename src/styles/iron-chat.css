@@ -1,0 +1,177 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   iron-chat.css — THE SEE-THROUGH PANELS UNDER ?ui=iron: Chat (src/shell/windows/chat-iron.js), its press in the feed, the Tasks icon and the
+   Tasks list (src/shell/widgets/iron-tasks.js). The early game prototype, approved by the owner 2026-12-22. Loaded with iron-hud.css
+   (src/shell/widgets/iron-hud-sheet.js), never with the switch off. Colours are tokens (--k-*); framed presses are shell.css's.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ══ IRON · see-through panels — every rule from here on is scoped to the switch ══ */
+
+/* a count: how many are new */
+:root[data-ui="iron"] .hk-n { box-sizing: border-box; min-width: 17px; height: 16px; padding: 0 4px; background: var(--k-count-bg); color: var(--k-count-ink); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; text-align: center; text-shadow: none; }
+:root[data-ui="iron"] .hk-n:empty { display: none; }
+
+/* ── CHAT: no frame, a shade behind the words (--chat-shade, the player's), a little darker under the pointer or while writing ── */
+:root[data-ui="iron"] .hs-win[data-hs-win="chat"] { padding: 0; border: 0; border-image: none; filter: none; overflow: visible; color: var(--k-value);
+  background: color-mix(in srgb, var(--k-void) var(--chat-shade, 65%), transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 45%, transparent); }
+:root[data-ui="iron"] .hs-win[data-hs-win="chat"]:is(:hover, :focus-within) { background: color-mix(in srgb, var(--k-void) min(96%, calc(var(--chat-shade, 65%) + 14%)), transparent); }
+:root[data-ui="iron"] .hs-win[data-hs-win="chat"]::before, :root[data-ui="iron"] .hs-win[data-hs-win="chat"]::after,
+:root[data-ui="iron"] .hs-win[data-hs-win="chat"] > :not(.hs-win-body) { display: none; }
+:root[data-ui="iron"] .hs-win[data-hs-win="chat"] > .hs-win-body { position: static; display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: visible; background: none; }
+:root[data-ui="iron"] .hk-chat { flex: 1; min-width: 0; min-height: 0; font: 500 var(--t-small)/1.4 var(--f-ui); }
+
+/* the tab row drags the box */
+:root[data-ui="iron"] .hk-head { display: flex; align-items: flex-start; flex: none; padding: 0 4px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); cursor: move; user-select: none; }
+:root[data-ui="iron"] .hk-head > .hc-tabs { flex: 1; flex-wrap: wrap; gap: 0; min-width: 0; margin: 0 0 -1px; border: 0; }
+:root[data-ui="iron"] .hk-head .hc-tab { flex: none; }
+:root[data-ui="iron"] .hk-head .ha-tab { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; height: 28px; margin: 0; padding: 0 6px; border: 0; border-image: none; background: none; box-shadow: none;
+  font: 700 var(--t-micro)/1 var(--f-ui); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--k-tab-n); cursor: pointer; }
+:root[data-ui="iron"] .hk-head .ha-tab:is(:hover, .is-unread) { color: var(--k-tab-on); }
+:root[data-ui="iron"] .hk-head .ha-tab[aria-selected="true"] { color: var(--k-count-ink); box-shadow: inset 0 -2px 0 var(--k-ember-2); }
+:root[data-ui="iron"] .hk-head .ha-tab:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .hk-head .ha-tab.is-unread > .hc-dot { position: static; flex: none; width: 6px; height: 6px; border-radius: 0; background: var(--k-ember-2); font-size: 0; }
+:root[data-ui="iron"] .hk-chat.is-wide .hk-head .ha-tab.is-unread > .hc-dot { box-sizing: border-box; width: auto; min-width: 17px; height: 16px; padding: 0 4px; background: var(--k-count-bg); color: var(--k-count-ink); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums tabular-nums; text-align: center; }
+:root[data-ui="iron"] .hk-head .hc-x { min-width: 16px; min-height: 28px; color: var(--k-count); }
+:root[data-ui="iron"] .hk-head .hc-x:hover { color: var(--k-count-ink); }
+:root[data-ui="iron"] .hk-x { display: grid; place-items: center; flex: none; width: 22px; height: 28px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--k-tab-n); cursor: pointer; }
+:root[data-ui="iron"] .hk-x:hover { color: var(--k-count-ink); }
+:root[data-ui="iron"] .hk-x:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .hk-cog > i { width: 12px; height: 10px; background: linear-gradient(currentColor, currentColor) 0 1px / 12px 1px no-repeat, linear-gradient(currentColor, currentColor) 0 8px / 12px 1px no-repeat, linear-gradient(currentColor, currentColor) 7px 0 / 3px 3px no-repeat, linear-gradient(currentColor, currentColor) 2px 7px / 3px 3px no-repeat; }
+:root[data-ui="iron"] .hk-size > i { width: 9px; height: 9px; box-shadow: inset 0 0 0 1px currentColor, inset 0 3px 0 0 currentColor; }
+:root[data-ui="iron"] .hk-size.is-large > i { height: 3px; margin-top: 6px; box-shadow: none; background: currentColor; }
+:root[data-ui="iron"] .hk-close > i { width: 10px; height: 10px; background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 44% 56%, transparent 56%); }
+
+/* the lines: the newest sits on the field, older ones stack upward */
+:root[data-ui="iron"] .hk-chat .hc-pane.is-on { min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .hk-chat .hc-logs { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .hk-chat .hc-log { flex: 1; min-height: 0; max-height: none; padding: 4px 12px; border: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .hk-chat .hc-log.is-talk.is-on { display: flex; flex-direction: column; }
+:root[data-ui="iron"] .hk-chat .hc-log.is-talk.is-on::before { content: ''; margin-top: auto; }
+:root[data-ui="iron"] .hk-chat .hc-log .hc-line { flex: none; padding: 0; border: 0; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .hk-chat .hc-time { margin-right: 4px; color: var(--k-count); }
+:root[data-ui="iron"] .hk-chat.is-untimed .hc-time { display: none; }
+:root[data-ui="iron"] .hk-chat .hc-line.is-system { color: var(--k-say-system); }
+/* a speaker is their room's colour, on every tab */
+:root[data-ui="iron"] .hk-chat :is(.hk-room[data-room], .hc-line[data-room] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-global); }
+:root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="trade"], .hc-line[data-room="trade"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-trade); }
+:root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="party"], .hc-line[data-room="party"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-party); }
+:root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="clan"], .hc-line[data-room="clan"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-clan); }
+:root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="whisper"], .hc-line[data-room="whisper"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-whisper); }
+:root[data-ui="iron"] .hk-chat .hc-name:hover { color: var(--k-count-ink); }
+:root[data-ui="iron"] .hk-chat .hc-none { position: absolute; left: 12px; bottom: 4px; margin: 0; padding: 0; border: 0; background: none; font: 500 var(--t-small)/1.4 var(--f-ui); text-align: left; color: var(--k-count); }
+:root[data-ui="iron"] .hk-chat .hc-pill { bottom: 4px; min-height: 22px; height: 22px; padding: 0 10px; border: 0; background: var(--k-bronze-dd); box-shadow: 0 0 0 1px var(--k-void); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 22px; letter-spacing: 0; color: var(--k-count-ink); }
+
+/* the field: who it speaks to, then the words */
+:root[data-ui="iron"] .hk-chat .hc-input { flex: none; flex-wrap: nowrap; align-items: center; gap: 0; height: 32px; margin: 4px 8px 8px; background: color-mix(in srgb, var(--k-void) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-hair) 55%, transparent); }
+:root[data-ui="iron"] .hk-chat .hc-input:focus-within { box-shadow: inset 0 0 0 1px var(--k-head); }
+:root[data-ui="iron"] .hk-room { flex: none; max-width: 40%; height: 100%; padding: 0 10px; border: 0; border-right: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); background: none; font: 700 var(--t-small)/1 var(--f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+:root[data-ui="iron"] .hk-room:hover { background: color-mix(in srgb, var(--k-ember-2) 24%, transparent); }
+:root[data-ui="iron"] .hk-room:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .hk-chat .hc-field { flex: 1 1 60px; min-width: 0; min-height: 0; height: 100%; padding: 0 10px; border: 0; border-image: none; outline: 0; background: none; box-shadow: none; font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-count-ink); }
+:root[data-ui="iron"] .hk-chat .hc-field::placeholder { color: var(--k-count); }
+:root[data-ui="iron"] .hk-chat .hc-send { display: none; }
+:root[data-ui="iron"] .hk-chat .hc-crier-open { align-self: stretch; width: auto; min-width: 0; min-height: 0; padding: 0 8px; white-space: nowrap; }
+:root[data-ui="iron"] .hk-chat:not(.is-wide) .hc-crier-open { display: none; }
+:root[data-ui="iron"] .hk-chat > .hc-crier { margin: 0 8px; }
+:root[data-ui="iron"] .hk-chat > .hc-msg { flex: none; min-height: 0; margin: -4px 12px 6px; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-loss); }
+:root[data-ui="iron"] .hk-chat > .hc-msg:empty { display: none; }
+
+/* Chat Settings, beside the box */
+:root[data-ui="iron"] .hk-set { position: absolute; left: calc(100% + 6px); top: 0; z-index: 3; box-sizing: border-box; width: 214px; padding: 0 0 6px; background: color-mix(in srgb, var(--k-void) 94%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 60%, transparent); }
+:root[data-ui="iron"] .hk-set.is-left { left: auto; right: calc(100% + 6px); }
+:root[data-ui="iron"] .hk-set[hidden] { display: none; }
+:root[data-ui="iron"] .hk-set-h { margin: 0 0 4px; padding: 0 12px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); font: 700 var(--t-micro)/1 var(--f-label); line-height: 28px; letter-spacing: .05em; color: var(--k-head); }
+:root[data-ui="iron"] .hk-set > :is(label, .hk-times) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; width: 100%; min-height: 28px; padding: 3px 12px; border: 0; background: none; font: 500 var(--t-small)/1.2 var(--f-ui); text-align: left; color: var(--k-label); }
+:root[data-ui="iron"] .hk-set .hk-alpha { color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hk-set input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--k-ember-2); }
+:root[data-ui="iron"] .hk-times { cursor: pointer; }
+:root[data-ui="iron"] .hk-times:hover { color: var(--k-count-ink); }
+:root[data-ui="iron"] .hk-times:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .hk-times > i { position: relative; width: 28px; height: 14px; background: var(--k-body); box-shadow: inset 0 0 0 1px var(--k-hair); }
+:root[data-ui="iron"] .hk-times > i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 8px; height: 8px; background: var(--k-count); }
+:root[data-ui="iron"] .hk-times[aria-checked="true"] > i::after { left: 17px; background: var(--k-ember-3); }
+
+/* every edge and corner resizes, and lights before it is dragged; the corner marks say the box can be */
+:root[data-ui="iron"] .hk-edge { position: absolute; z-index: 2; touch-action: none; }
+:root[data-ui="iron"] .hk-edge:is(.is-n, .is-s) { left: 10px; right: 10px; height: 9px; cursor: ns-resize; }
+:root[data-ui="iron"] .hk-edge:is(.is-e, .is-w) { top: 10px; bottom: 10px; width: 9px; cursor: ew-resize; }
+:root[data-ui="iron"] .hk-edge:is(.is-ne, .is-nw, .is-se, .is-sw) { width: 14px; height: 14px; }
+:root[data-ui="iron"] .hk-edge:is(.is-ne, .is-sw) { cursor: nesw-resize; }
+:root[data-ui="iron"] .hk-edge:is(.is-nw, .is-se) { cursor: nwse-resize; }
+:root[data-ui="iron"] .hk-edge:is(.is-n, .is-ne, .is-nw) { top: -5px; }
+:root[data-ui="iron"] .hk-edge:is(.is-s, .is-se, .is-sw) { bottom: -5px; }
+:root[data-ui="iron"] .hk-edge:is(.is-e, .is-ne, .is-se) { right: -5px; }
+:root[data-ui="iron"] .hk-edge:is(.is-w, .is-nw, .is-sw) { left: -5px; }
+:root[data-ui="iron"] .hk-edge:hover::after { content: ''; position: absolute; background: var(--k-xp-0); }
+:root[data-ui="iron"] .hk-edge:is(.is-n, .is-s):hover::after { inset: 4px -10px auto; height: 2px; }
+:root[data-ui="iron"] .hk-edge:is(.is-e, .is-w):hover::after { inset: -10px auto -10px 3px; width: 2px; }
+:root[data-ui="iron"] .hk-edge:is(.is-ne, .is-nw, .is-se, .is-sw):hover::after { inset: 3px; }
+:root[data-ui="iron"] .hk-edge:is(.is-ne, .is-se)::before { content: ''; position: absolute; right: 8px; width: 6px; height: 6px; border: solid var(--k-count); border-width: 0 1px 1px 0; opacity: .8; }
+:root[data-ui="iron"] .hk-edge.is-ne::before { top: 8px; border-width: 1px 1px 0 0; display: none; }
+:root[data-ui="iron"] .hk-edge.is-se::before { bottom: 8px; }
+
+/* Chat's press: a tab beside Loot and Combat, in town a plate of its own */
+:root[data-ui="iron"] .hi-feed-log { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+:root[data-ui="iron"] .hi-feed-chat { display: inline-flex; align-items: center; gap: 6px; }
+:root[data-ui="iron"] .hi-feed-chat > kbd { font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-xp-0); }
+:root[data-ui="iron"] .hi-feed:not(.is-town) .hi-feed-chat > kbd { display: none; }
+:root[data-ui="iron"] .hi-feed.is-town > .ik-tabs { margin: 0; border: 0; box-shadow: none; }
+:root[data-ui="iron"] .hi-feed.is-town .hi-feed-chat { height: 32px; padding: 0 12px; border: 0; background: color-mix(in srgb, var(--k-void) 66%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 45%, transparent); font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hi-feed.is-town .hi-feed-chat:hover { background: color-mix(in srgb, var(--k-void) 82%, transparent); color: var(--k-count-ink); }
+
+/* ── THE TASKS ICON, beside the purse ── */
+:root[data-ui="iron"] .hk-tasks-go { position: relative; align-self: stretch; flex: none; display: grid; place-items: center; width: 54px; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+:root[data-ui="iron"] .hk-tasks-go:hover { background: color-mix(in srgb, var(--k-ember-2) 18%, transparent); }
+:root[data-ui="iron"] .hk-tasks-go.is-on { background: color-mix(in srgb, var(--k-ember-2) 26%, transparent); box-shadow: inset 0 -2px 0 var(--k-ember-2); }
+:root[data-ui="iron"] .hk-tasks-go:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .hk-tasks-ico { width: 32px; height: 32px; background: url('../../assets/ui/iron/hud/tasks.png') center / 32px 32px no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hk-tasks-go > .hk-n { position: absolute; right: 3px; top: 3px; }
+:root[data-ui="iron"] .hk-tasks-go > .hk-strip { position: absolute; left: 11px; right: 11px; bottom: 2px; }
+:root[data-ui="iron"] .hk-strip { display: block; height: 6px; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .hk-strip[hidden] { display: none; }
+:root[data-ui="iron"] .hk-strip > i { display: block; height: 100%; background: linear-gradient(var(--k-xp-0) 34%, var(--k-bronze) 34%); }
+:root[data-ui="iron"] :is(.hk-strip.is-done, .is-done > .hk-strip) > i { background: var(--k-done); }
+
+/* ── THE TASKS LIST ── */
+:root[data-ui="iron"] .hs-widget.is-tally:has(.hk-tasks) { min-height: 0; padding: 0; background: none; }
+:root[data-ui="iron"] .hk-tasks { display: flex; flex-direction: column; box-sizing: border-box; width: 292px; background: color-mix(in srgb, var(--k-void) 80%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 45%, transparent); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hk-tasks:is(:hover, :focus-within) { background: color-mix(in srgb, var(--k-void) 90%, transparent); }
+:root[data-ui="iron"] .hk-tasks > header { display: flex; align-items: center; justify-content: space-between; flex: none; height: 28px; padding: 0 4px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); cursor: move; }
+:root[data-ui="iron"] .hk-tasks > header > b { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-title); }
+:root[data-ui="iron"] .hk-tasks-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .hk-group[hidden] { display: none; }
+:root[data-ui="iron"] .hk-group > h3 { display: flex; align-items: center; justify-content: space-between; gap: 7px; height: 22px; margin: 0; padding: 0 8px 0 10px; background: color-mix(in srgb, var(--k-void) 42%, transparent); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .hk-group:not([hidden]) ~ .hk-group > h3 { border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }
+:root[data-ui="iron"] .hk-group.is-paid > h3 { color: var(--k-new); }
+:root[data-ui="iron"] .hk-paid { font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
+:root[data-ui="iron"] .hk-paid > b { color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hk-group > ul { margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .hk-task { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 40px; padding: 4px 8px; }
+:root[data-ui="iron"] .hk-task + .hk-task { border-top: 1px solid color-mix(in srgb, var(--k-hair) 30%, transparent); }
+:root[data-ui="iron"] .hk-ico { display: grid; place-items: center; width: 32px; height: 32px; }
+:root[data-ui="iron"] .hk-ico > * { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .hk-what { display: grid; gap: 1px; min-width: 0; }
+:root[data-ui="iron"] .hk-what > b { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .hk-what > small { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .hk-end { font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .hk-end:empty { display: none; }
+:root[data-ui="iron"] .hk-group.is-paid .hk-end, :root[data-ui="iron"] .hk-task.is-done .hk-what > small { color: var(--k-gain); }
+:root[data-ui="iron"] .hk-task > .hh-tool { min-width: 70px; min-height: 28px; height: 28px; margin: 0; padding: 0 8px 4px; white-space: nowrap; }
+:root[data-ui="iron"] .hk-task > .hh-tool[hidden] { display: none; }
+:root[data-ui="iron"] .hk-task > .hk-strip { grid-column: 2 / 4; margin: 4px 1px 2px; }
+:root[data-ui="iron"] .hk-task.is-off { opacity: .62; }
+:root[data-ui="iron"] .hk-none { margin: 0; padding: 7px 10px; }
+:root[data-ui="iron"] .hk-none[hidden] { display: none; }
+:root[data-ui="iron"] :is(.hk-more, .hk-link) { padding: 0; border: 0; background: none; box-shadow: none; font: 700 var(--t-micro)/1.3 var(--f-ui); color: var(--k-xp-0); cursor: pointer; }
+:root[data-ui="iron"] :is(.hk-more, .hk-link):hover { color: var(--k-count-ink); text-decoration: underline; }
+:root[data-ui="iron"] :is(.hk-more, .hk-link):focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 0; }
+:root[data-ui="iron"] .hk-more { display: block; width: 100%; padding: 3px 10px 5px; text-align: left; }
+:root[data-ui="iron"] .hk-more[hidden] { display: none; }
+:root[data-ui="iron"] .hk-tasks > .hh-intent-msg { flex: none; margin: 0; padding: 4px 10px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hk-tasks > .hh-intent-msg:empty { display: none; }
+:root[data-ui="iron"] .hk-tasks > footer { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 8px; padding: 5px 8px 5px 10px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }
+:root[data-ui="iron"] .hk-cache[hidden] { display: none; }
+
+/* in a hunt the list stands under the Hunt Analyzer, as wide, which draws its folded form meanwhile (iron-hud.css .is-folded) */
+:root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks):has(> .is-analyzer) .hk-tasks { width: 372px; }
+:root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks) > .is-analyzer .hi-analyzer :is(.ha-tabs, .ha-scroll, .hi-an-fold, .hi-an-more, .ha-more, .hs-wfold) { display: none; }
+/* the World's zoom presses step aside of it */
+:root[data-ui="iron"] #panel-world:has(.hs-widget.is-tally:not(.is-quiet, .is-moved) > .hk-tasks):not(:has(.hs-widget.is-analyzer)) .world-zoom { margin-right: 302px; }

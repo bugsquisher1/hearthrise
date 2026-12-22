@@ -53,6 +53,7 @@ import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name
 import { renameActionSet } from '../../session/preset-intents.js';
 import { fightTipEvent, patchFightTip, hideFightTip } from './fight-tips.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 
@@ -82,9 +83,10 @@ function watchCasts(ctx) {
   const clock = ctx.now;   // the clock alone, never the ctx
   if (tl && typeof tl.subscribe === 'function') tl.subscribe((ev) => {
     const h = huntOf(cs);
-    if (!ev || ev.type !== 'cast' || !ABILITIES[ev.ability] || !h || ev.u !== h.hero.unit) return;
+    const ate = ev && (ev.type === 'eat' || ev.type === 'drink');   // food and drink share one cooldown (the new bar's Supplies)
+    if (!ev || !(ate || (ev.type === 'cast' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;
     const c = typeof tl.clientAt === 'function' ? tl.clientAt(ev.atMs) : null;
-    at.set(ev.ability, Number.isFinite(c) ? c : clock());
+    at.set(ate ? 'supply' : ev.ability, Number.isFinite(c) ? c : clock());
   });
   const out = { at };
   if (cs) CASTS.set(cs, out);
@@ -122,6 +124,8 @@ function prepDoorHtml(g) {
 /** The skeleton (built once). */
 export function renderActionBar(ctx) {
   const g = ctx.glyphs;
+  const hud = ironHud(ctx.doc);
+  if (hud) return hud.ironBarHtml(ctx, { prepDoor: prepDoorHtml(g) });   // ?ui=iron: the approved HUD's bar over the same slots
   /* Each row of ten splits round the hub: its first half on the left, its second on the right. */
   const half = BAR_SLOTS.cols / 2;
   const side = (right) => {
@@ -262,9 +266,9 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const h = huntOf(cs);
   const s = settingsOf(cs);
   cls(el.querySelector('.hb-bar'), 'is-town', !h);
-  watchPage(el);
-  patchHub(el, ctx);
-  patchStaminaBuy(el, ctx);
+  const iron = el.querySelector('.hi-bar') ? drawnHud() : null;
+  if (!iron) { watchPage(el); patchHub(el, ctx); }
+  if (iron) iron.patchStaminaRow(el, ctx); else patchStaminaBuy(el, ctx);
   const slots = s ? Array.from({ length: SLOTS }, (_, i) => s.slots[i] || { empty: true }) : [];
   const wires = slots.map((x) => wireSlot(x));
   const conflicts = s ? conflictsOf(wires, s) : new Map();
@@ -275,13 +279,14 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   /* A CALM BAR (Tyler's bar ruling, lane/ux-reveal): empty slots are quiet, and only the NEXT empty one (the first in priority order)
      shows a soft '+'. Every empty slot still shows its '+' under the pointer or the focus (hunt.css .hb-slot.is-next). */
   const next = slots.findIndex((x) => !x || x.empty);
-  for (const li of el.querySelectorAll('.hb-slot')) {
+  if (!iron) for (const li of el.querySelectorAll('.hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));
     const sl = slots[i] || { empty: true };
     patchSlot(li, sl, wires[i], ctx, facts.bag, facts.used, conflicts.get(i), slotWhy(sl, facts));
     cls(li, 'is-next', i === next);
     patchCooldown(li, sl, casts, now);
   }
+  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now });
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   text(nm.querySelector('.hs-name-t'), set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
@@ -290,7 +295,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);
   patchFightTip(el, ctx);
-  const tip = el.querySelector('.hb-tip.is-on:not(.is-fight)');
+  const tip = iron ? null : el.querySelector('.hb-tip.is-on:not(.is-fight)');
   if (tip) { const li = el.querySelector('.hb-slot[data-slot="' + tip.getAttribute('data-for') + '"]'); if (li) showTip(el, li, ctx); }
 };
 
@@ -305,13 +310,13 @@ function dropOnSlot(ctx, el, ev, hit) {
   ev.preventDefault();
   cls(hit, 'is-drop', ev.type === 'dragover');
   if (ev.type !== 'drop') return true;
-  const to = Number(hit.getAttribute('data-slot'));
+  const to = Number(hit.getAttribute('data-slot')), iron = hit.closest('.hi-bar') ? drawnHud() : null;
   const msg = el.querySelector('.hb-plaque .hh-intent-msg');
   const repaint = () => renderActionBar.patch(el, ctx);
   if (fromSlot) {
     const from = Number(ev.dataTransfer.getData(SLOT_DRAG));
     const bar = serverBar(ctx.character);
-    if (!bar || from === to || !bar[from]) return true;
+    if (!bar || from === to || !bar[from] || iron?.mayDrop(el, from, hit) === false) return true;
     /* Onto an empty slot it just moves; onto an action, the player chooses: swap or insert. */
     if (!bar[to]) runDrop(ctx, el, (b) => movePlan(b, from, to));
     else openDropMenu(ctx, el, hit, from, to, bar);
@@ -320,7 +325,7 @@ function dropOnSlot(ctx, el, ev, hit) {
   const id = ev.dataTransfer.getData(DRAG_TYPE);
   if (!barKind(id)) { text(msg, refusalWords('not_for_bar')); return true; }
   text(msg, t('widgets.putting_it_on_the_bar'));
-  answerWithin(() => assignToBar(ctx.character, id, to)).then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); repaint(); });
+  answerWithin(() => assignToBar(ctx.character, id, iron ? undefined : to)).then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); repaint(); });
   return true;
 }
 
@@ -342,6 +347,7 @@ function setPanel(ctx, el, open) {
   if (off) { off(); PANEL.delete(el); }
   cls(plaque, 'is-open', open);
   attr(plaque.querySelector('.hb-more'), 'aria-expanded', String(open));
+  if (typeof ctx.place === 'function') ctx.place();   // a panel in its column ends above it while open (hud-room.js BAR_FOLD)
   if (!open) return;
   const doc = ctx.doc, sheet = plaque.querySelector('.hb-pl-more');
   /* The phone's sheet (position: fixed, hunt.css) sits inside the World like a window sheet (never over the top
@@ -432,6 +438,8 @@ function openOn(ctx, i, kind) {
 
 renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   if (fightTipEvent(el, ctx, ev, hit) || action === 'tip') return;
+  const iron = drawnHud();
+  if (iron && el.querySelector('.hi-bar') && iron.actIronBar(ctx, el, action, ev, hit, { repaint: () => renderActionBar.patch(el, ctx), openOn, drop: (e, at) => dropOnSlot(ctx, el, e, at) })) return;
   /* The panel: target, stance, chase, distance — ONE intent each, the controls off until the server answers (settings-intent.js). */
   if (action === 'opt') {
     /* A button acts on its click, a select on its change; the bar's other events (pointer, drag, key) never send. */
@@ -449,7 +457,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   }
   if (action === 'set-rename-key') return renameSet(ctx, el, ev, hit);
   if (action === 'slot-page' && ev.type === 'click') { pageSlots(el); return; }
-  if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }
+  if (action === 'setups' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.show('hunt-prep'); return; }
   if (action === 'ammo' && ev.type === 'click') {
     const s = settingsOf(ctx.character);
     const i = s ? ammoSlotOf(s) : null;

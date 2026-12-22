@@ -263,7 +263,8 @@
 .hw-loot-row .hw-ico { width: max(40px, calc(var(--icon-1) + 4px)); height: max(40px, calc(var(--icon-1) + 4px)); }
 .hw-loot-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 .hw-loot-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hw-loot-name small { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-loot-name small { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-loot-why:empty { display: none; }
 .hw-loot-note { margin: 8px 2px 0; font-size: var(--t-micro); color: var(--ink-3); }
 
 /* ── The context menu: a plain list beside the stack ── */
@@ -495,7 +496,7 @@
 .hw-store-well { min-height: calc(2 * max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px)) + round(down, clamp(2px, 2px + (100vw - 1024px) / 128, 4px), 1px) + 8px);
   overflow-y: auto; overscroll-behavior: contain; padding: 4px; background: var(--surf-sunken); box-shadow: var(--hw-well); }
 .hw-store-well > .hw-store-none { margin: 2px 2px 6px; }
-.hw-store.is-off .hw-pocket { cursor: default; opacity: .6; }
+.hw-store.is-off .hw-pocket:not([data-piece]) { cursor: default; opacity: .6; }
 .hw-store-n { font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
 /* under both, the bulk moves and their words; then Details: how a press moves a stack, a loot plan, the House's next chest and Expand with why it is off beside it */
 .hw-store .hs-note:empty { display: none; }
@@ -1166,6 +1167,11 @@
 .hs-win .hsum-foot > .hh-intent-msg:not(:empty) { position: static; }
 .hw-party-acts { flex-wrap: wrap; }
 .hw-party-next { margin: 8px 0 0; }
+.hw-party-class { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 0; }
+.hw-party-class[hidden] { display: none; }
+.hw-party-class b { color: var(--ink); }
+/* the hero on screen, marked by its name's ink, never "(you)" (iron play-test P1-4) */
+.hw-seat.is-self .hw-seat-name { color: var(--gold-2); }
 .hw-party-class { margin: 4px 0 0; }
 .hw-party-coop[hidden] { display: none; }
 .hw-party-acts .hw-primary { margin-right: auto; }
@@ -1208,6 +1214,13 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden] { display: none; }
+.hw-recruits-lead:empty { display: none; }
+/* the offer as two rows (iron play-test P1-4: "Recruits Available: 3 · Recruit Level 5") */
+.hw-recruits-facts { display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; margin: 0 0 6px; }
+.hw-recruits-facts[hidden] { display: none; }
+.hw-recruits-facts div { display: contents; }
+.hw-recruits-facts dt { color: var(--ink-2); }
+.hw-recruits-facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 /* what the recruits are for, under the press (Tyler 2026-12-18) */
 .hw-recruits-guide { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; padding: 8px 10px 8px 26px; border-left: 2px solid var(--gold); background: var(--bg-1); font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-guide li::marker { color: var(--gold); }
@@ -1751,7 +1764,7 @@
 .hcl-field { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
 /* the name and the tag each keep room for their words (QA pass 14: "2 to 4 letters" was cut at every size); the hint is not a tag, so not in capitals */
 .hcl-found .hcl-fname { flex: 1 1 120px; }
-.hcl-found .hcl-ftag { flex: 0 0 160px; text-transform: uppercase; }
+.hcl-found .hcl-ftag { flex: 0 0 176px; text-transform: uppercase; }
 .hcl-found .hcl-ftag::placeholder { text-transform: none; }
 .hcl-check { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hcl-found .hh-tool.is-primary { flex-basis: 100%; }

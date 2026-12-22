@@ -53,7 +53,7 @@ export const SINKS_TEXT = Object.freeze({
   cache_keep: 'Keep',
   cache_keeping: 'Saving…',
   cache_kept: 'You kept {thing}.',
-  cache_kind_gear: 'Fine gear your hero can wear',
+  cache_kind_gear: 'Fine gear the hero can wear',
   cache_kind_parts: 'Parts for the Traits you find in this area',
   cache_kind_bench: 'Supplies for tempering, imbuing or the Great Hearth',
   cache_kind_coin: 'Gold',

@@ -72,6 +72,7 @@ export function lootForWords(f) {
 }
 
 /* What a find no hero has a use for is: another weight's armor for its finder `cs`, else spare plain gear, else nothing to say */
+/** @returns {{verdict: string, name?: string} | null} */
 function noUse(cs, id) {
   if (offWeightFor(equipmentOf(cs) || {}, id)) return { verdict: 'weight' };
   return Object.prototype.hasOwnProperty.call(CUT_IDS, baseOfCut(id)) ? { verdict: 'spare' } : null;
@@ -84,8 +85,8 @@ function noUse(cs, id) {
  * Junk drop led Top loot; C2-F22: a sell-only drop sat above the Iron pieces). Stable. Pure over the sections.
  * A PARTY'S CARD TELLS EVERY OWN HERO'S FINDS (playtest 2026-12-20: only the hero on screen): `mates` [{ hero, name, loot }] (party-result.js
  * mateCardsOf) join this hero's (`self` its name), each row then saying who found it, "Found by Mirela", its `by`; another weight's armor is
- * read for its finder.
- * @returns {{it:string, n:number, use:string, by?:string}[]}
+ * read for its finder; `what` is a named row's use without its finder (the iron report's best find labels the finder itself).
+ * @returns {{it:string, n:number, use:string, by?:string, what?:string}[]}
  */
 export function topLoot(heroes, loot, mates = [], self = '') {
   const finds = [{ hero: heroes && heroes[0], name: self, loot }, ...(mates || [])];
@@ -94,10 +95,15 @@ export function topLoot(heroes, loot, mates = [], self = '') {
     const f = heroes && heroes.length ? lootFor(heroes, it) || noUse(h.hero || heroes[0], it) : null;
     const by = named ? h.name || '' : '', sealed = !!(ITEMS[it] && ITEMS[it].type === 'cache');
     /* a sealed cache first, saying what it is for (blind player 2026-12-20: it sat unseen in Valuables) */
-    return { it, n, by, use: [by ? t('summary.found_by', { name: by }) : '', sealed ? t('summary.cache_found') : lootForWords(f)].filter(Boolean).join(' · '), i,
+    const what = sealed ? t('summary.cache_found') : lootForWords(f);
+    /* the find sits in its finder's bag: a use another hero has says who holds it, since Equip upgrades puts on only what a hero's own bag holds
+       (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done); a named row's "Found by" already says it */
+    const holder = h.hero ? nameOf(h.hero) || h.name || '' : h.name || '';
+    const held = !sealed && !by && f && f.name && holder && f.name !== holder && f.verdict in RANK ? t('summary.for_held', { use: what, holder }) : what;
+    return { it, n, by, what, use: [by ? t('summary.found_by', { name: by }) : '', held].filter(Boolean).join(' · '), i,
       r: sealed ? -1 : f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
   });
-  return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by }) => (named ? { it, n, use, by } : { it, n, use }));
+  return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by, what }) => (named ? { it, n, use, by, what } : { it, n, use }));
 }
 
 /* Another weight's armor worth its place in the bag: of the best armor tier `equipment` wears, or over. An older tier is nobody's find at that

@@ -30,12 +30,12 @@ export const TOWN_TEXT = Object.freeze({
     /* 1572-clan-basics.sql: a request to join, its yes, and a leader who stopped playing */
     request_alert: '{by} asked to join {name}',
     requests_alert: Object.freeze({ one: '1 request to join {name}', other: '{count} requests to join {name}' }),
-    accepted_alert: '{by} accepted your request to join {name}',
+    accepted_alert: '{by} accepted the request to join {name}',
     claim_alert: 'The leader of {name} is absent. You can claim leadership.',
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
     /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */
-    strip_own: Object.freeze({ one: 'Your party is at {ground}', other: '{count} parties are at {ground}, yours included' }),
+    strip_own: Object.freeze({ one: 'Party at {ground}', other: '{count} parties at {ground}, including this one' }),
     strip_party: '{name}, party of {size}',
     strip_tag: '[{tag}] {name}, party of {size}',
   }),
@@ -53,7 +53,7 @@ export const TOWN_TEXT = Object.freeze({
     premium_rewards: 'premium rewards',
     these_cant_be_sold_to_other_players: 'These can\'t be sold to other players{whynot}',
     not_tradeable: 'not tradeable',
-    stacks_here_cant_be_sold_to_other: Object.freeze({ one: '{kept} stack here can\'t be sold to other players. {x}', other: '{kept} stacks here can\'t be sold to other players. {x}' }),
+    stacks_here_cant_be_sold_to_other: Object.freeze({ one: 'Not Tradeable: {kept} Stack', other: 'Not Tradeable: {kept} Stacks' }),
     requires_level_or_a_bench_skill_at: 'Requires Level {minLevel} or a bench skill at {minSkill}',
     not_enough_left: 'Not enough left',
     below_the_shop_price: 'Below the shop price',
@@ -71,8 +71,8 @@ export const TOWN_TEXT = Object.freeze({
     bag_full_send_it_to_storage: 'Your bag is full. Send it to Storage.',
     each_word: ' each',
     /* another player's Wanted in the bag's and Storage's tips and on Dispatch's line (src/shell/market-demand.js) */
-    want_tip: 'A player wants this for {each}. The shop pays {bid}.',
-    want_tip_noshop: 'A player wants this for {each}.',
+    want_tip_k: 'Wanted',
+    want_tip: '{each} gp each',
     want_to_players: 'Sold {n} {item} to players for {gold}',
     want_to_players_many: Object.freeze({ one: 'Sold {n} stack to players for {gold}', other: 'Sold {n} stacks to players for {gold}' }),
     want_shop_would: 'The shop would have paid {gold}',
@@ -87,9 +87,9 @@ export const TOWN_TEXT = Object.freeze({
     auto_spent_heroes: 'Talent points spent for {count} heroes',
   }),
   tally: Object.freeze({
-    follow: 'Auto-accept the party leader\'s Tally tasks',
+    follow: 'Auto-Accept Leader\'s Tasks',
     ask: '{who} took {task}. Take it too?',
-    ask_someone: 'Your party',
+    ask_someone: 'A party member',
     /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
     ask_heroes: '{who} took {task}. Should {heroes} take it too?',
     /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
@@ -97,7 +97,7 @@ export const TOWN_TEXT = Object.freeze({
     own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
     own_full: '{who} took {task}. It goes to {heroes} when there is room.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
-    paid_heroes: 'Tamsin paid {count} heroes {gold} for their tallies',
+    paid_heroes: 'Tamsin paid {gold} to {count} heroes.',
   }),
   wiki: Object.freeze({
     loading: 'Loading the Book…',
@@ -124,9 +124,9 @@ export const TOWN_TEXT = Object.freeze({
        numbers and the family's name are the server's (src/session/tower-sections.js familyOf, hr_chest_section's families). */
     key_family: '{name} Keys',
     /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
-    off_no_key: 'You don\'t have this key',
+    off_no_key: 'Key not owned',
     /* ...and right after the press that used it, under its loot */
-    off_last_key: 'That was your last key',
+    off_last_key: 'Last key used',
     off_week: 'Weekly limit reached ({max})',
     /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
     family_sword: 'Sword',

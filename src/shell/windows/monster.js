@@ -31,6 +31,8 @@ import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { dangerOf } from '../../session/danger-sections.js';
 import { targetOf, placesParts, patchParts } from '../goto.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { indexHtml, patchIndex, bestiaryIndex } from './monster-index.js';
 
 const WIN = targetOf({ kind: 'monster', id: 'x' }).win;
 /* The world's one density (ART_DIRECTION §2): every art pixel is 2x2 screen px, facing the player. */
@@ -51,8 +53,10 @@ const fact = (key, label) => '<div class="mf-fact"><dt>' + esc(t(label)) + '</dt
 const head = (label, per) => '<h4 class="hw-hd-h">' + esc(t(label)) + (per ? ' <small class="hw-hd-per ' + per + '"></small>' : '') + '</h4>';
 
 /** The page's skeleton (built once per opening); the labels are the text home's, the values are patched in. */
-export function renderMonster() {
-  return '<article class="mf">'
+export function renderMonster(ctx) {
+  /* the new interface (?ui=iron): the two-page field guide, the grounds' index on the left page (./monster-index.js), this page on the right */
+  const iron = !!(ctx && uiIron(ctx.doc));
+  return (iron ? '<div class="mf-book">' + indexHtml() : '') + '<article class="mf">'
     + '<p class="hs-note mf-none"><span class="mf-none-words"></span> <span class="mf-none-go"></span></p>'
     + '<div class="mf-page">'
     + '<header class="mf-head"><span class="mf-stand"><canvas class="mf-sprite" aria-hidden="true"></canvas></span>'
@@ -64,7 +68,7 @@ export function renderMonster() {
     + fact('weak', 'monster.weak') + fact('takes', 'monster.takes') + '</dl>'
     + head('monster.h_kill') + '<dl class="mf-facts">' + fact('xp', 'monster.xp') + fact('gold', 'monster.gold') + '</dl>'
     + head('monster.h_drops', 'mf-per') + '<ul class="mf-drops"></ul><p class="mf-note mf-nodrops"></p>'
-    + '</div></article>';
+    + '</div></article>' + (iron ? '</div>' : '');
 }
 
 const homeHtml = () => '<li class="mf-home"><span class="mf-home-go"></span><small class="mf-home-how"></small></li>';
@@ -120,9 +124,13 @@ renderMonster.patch = function patchMonster(body, ctx) {
   /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
   const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null;
   const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size });
+  /* the field guide is never a blank page: with nothing picked it opens on the first creature of its index */
+  const book = body.querySelector('.mf-book');
+  if (book && !sc.id) { const g = bestiaryIndex()[0]; if (g) sc.id = g.monsters[0].id; }
   const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs)]);
   if (sc.key !== key) { sc.key = key; sc.facts = null; }
   if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
+  if (book) patchIndex(book, ctx, sc.id);
   const f = sc.id ? sc.facts : null;
   const root = body.querySelector('.mf');
   prop(root.querySelector('.mf-none'), 'hidden', !!f);
@@ -172,4 +180,16 @@ renderMonster.patch = function patchMonster(body, ctx) {
     },
   });
   text(root.querySelector('.mf-nodrops'), f.drops.length ? '' : t('monster.no_drops'));
+};
+
+/* the field guide's index (the new interface only): a name opens its page */
+renderMonster.act = function actMonster(ctx, body, action, ev, el) {
+  if (action !== 'mf-pick' || ev.type !== 'click') return false;
+  const sc = scratchOf(ctx.character), id = el.getAttribute('data-id');
+  if (!isMet(id) || id === sc.id) return true;
+  sc.id = id; sc.from = null; sc.facts = null;
+  const page = body.querySelector('.mf');
+  if (page) page.scrollTop = 0;
+  ctx.refresh(WIN);
+  return true;
 };

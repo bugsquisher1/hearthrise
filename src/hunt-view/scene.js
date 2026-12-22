@@ -49,6 +49,7 @@
 //      a walk, an idle and a guard follow the foe.
 //   S15 A HERO IS ALWAYS DRAWN: in its last look while a new one's art is on its way (wardrobe.js).
 // ════════════════════════════════════════════════════════════════════════
+import { showsOnGround } from './ground-loot.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
@@ -267,7 +268,7 @@ export function createHuntScene(o) {
         if (falls && dead.has(ev.t)) return true;
         if (falls) dead.set(ev.t, start);
         if (!isHero(ev.t)) {
-          const loot = ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot) : [];
+          const loot = ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => showsOnGround(read.groundLoot, id, read.level)) : [];
           if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start);

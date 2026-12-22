@@ -24,5 +24,5 @@ const one=async j=>{const body={description:j.prompt,no_background:true,seed:j.s
   if(q.status==='failed')return{...rec,status:'failed',gens:0,error:JSON.stringify(q.last_response).slice(0,300)}}
  return{...rec,status:'pending',gens:j.est}};
 const out=[];await Promise.all(jobs.map(async(j,i)=>{await new Promise(s=>setTimeout(s,i*2100));try{out.push(await one(j))}catch(e){out.push({key:j.key,asset:j.asset,take:j.take,status:'error',error:String(e)})}}));
-const after=await bal();man.takes.push(...out);man.takes.sort((a,b)=>a.asset<b.asset?-1:a.asset>b.asset?1:a.take-b.take);man.balance_after=after;man.gens_total=man.balance_before.gens-after.gens;writeFileSync(MAN,JSON.stringify(man,null,1)+'\n');
+const after=await bal();man.takes.push(...out);man.takes.sort((a,b)=>a.asset<b.asset?-1:a.asset>b.asset?1:a.take-b.take);man.balance_after=after;man.gens_total=sum(man);writeFileSync(MAN,JSON.stringify(man,null,1)+'\n');
 for(const o of out)console.log(o.key,o.status,o.gens??'',o.error||'');console.log('batch',before.gens-after.gens,'block',man.gens_total,'left',after.gens,'usd',after.usd);if(after.usd!==25)console.log('!!! CREDIT MOVED');

@@ -1298,6 +1298,8 @@ The full day with its hall sits 0.3 of a point over its range: it has something 
 
 **What stays open.** The benches are finite, as every bench is: at day 360 they are 2% of what the reference has minted. The 6 h company runs out of things to buy after about day 180 with the fee or without it (purse 138 days of income at day 360 with the fee, about 125 with this rule). That is the next long goal's job, not this rule's.
 
+**Built, dark (2026-12-22).** The server half of lanes 1 and 2 is staged: `1500` (the bound admits a bench's pace), `1501` (the tiers and the tool, generated from `src/data/trades.js` `WORK_BENCHES` and `WORK_TOOL`) and `1502` (the switch `work_benches`, the bench verb, the gate, the pace, the wear and the fee at 0). The switch is off, and off no job changes. `tests/work-benches.mjs` proves both states. Four things settled in the build: (1) a tool is replaced at the next start, in that start's one charge, so a settle never takes gold; two worn out since then cost two; (2) `hr_trade_job_start`'s price is all the gold the start takes, fee and tools, so the client sends the quote's `work.gold`; (3) `jobFee` stays 0.25 in the data until the switch is lit, because today's jobs still charge it; (4) `tool.work` stays 1.0 until tools are recipes, so for now every replacement is bought at the Shop and none comes from Storage. Left: the crafted tools, the client, the balance lane, the Security read.
+
 **Build plan, for the release after v0.3.36. One release, nothing lit until all of it is in.**
 
 | # | Lane | What | Done when |

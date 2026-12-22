@@ -96,6 +96,18 @@ export const BORROWED = Object.freeze({
   temperKitWork: TEMPER_STEPS.kitHoursPm / 1000 / STORE_KIT.townWageShare,
 });
 
+/* WORKBENCHES AND THE COMPANY'S TOOLS (09-crafting 4.19; Tyler 2026-12-22: no job fee, "charge an arm and a leg for workbench upgrades").
+   Read by tools/gen-work-benches.mjs, which writes the server's catalogue; dark until hr_flags 'work_benches' is lit. A bench belongs to
+   the company. Tier t opens its trade's recipes from Level 1 + (t - 1) x levelSpan and works batches speedStep faster a tier; tier 1 is
+   owned, and a tier that opens no recipe is never sold. `hours` is each tier's price in hours of wage at the first band it opens. */
+export const WORK_BENCHES = Object.freeze({
+  levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),
+  trades: Object.freeze({ cooking: 'Kitchen', smithing: 'Forge', woodcrafting: 'Workshop', runecutting: 'Library' }),
+});
+/* One tool a trade for the whole company: `hours` of work each, replaced at the next job's start for `shopHours` hours of the top hero's
+   wage. The first of each trade is owned. */
+export const WORK_TOOL = Object.freeze({ hours: 12, shopHours: 0.1875 });
+
 /* THE TEN TRADES (09 section 1; 20 section 1.4 for what v0.3.0 opens). `tool` is the working name of its tool (09 3.7). `was` names the
    live skill a renamed trade replaces (09 2.2, 2.9): the cut that lights the job slice deletes that skill, and nothing carries over (09 4.11:
    one town work, its XP in company_trade_xp on 09 4.5's table, every company's trades at Level 1). */

@@ -262,6 +262,8 @@
 //              rule off it plays its idle points, and with the switch off it plays no build (the proposals differ).
 //   TALENTS-IN-HUNT  (1366-talents-in-hunt.sql) a talent pressed in a hunt counts from the seed horizon: the fight already shown stays, then the
 //                build plays, the hunt viewed and the browser closed alike;
+//   TALENT-RESET-IN-HUNT  (1491-talent-reset-in-hunt.sql) a Reset in a hunt counts from the seed horizon as a spend does: the fight already
+//                shown keeps its build, then every point idles (Auto-pick off) or the recommended route plays (Auto-pick on), viewed and closed alike;
 //   BOTH-PATH-TALENTS  (Security 2026-12-04 C-2's lighting note) an existing hero (24 points banked) 300 XP short of its next Level,
 //              the rule on and a saved build for the ground it hunts: the tick's 90 s windows (browser closed) and a player's irregular
 //              instants (viewed) write the same rows and the same build; the commit's walk took the saved build's nodes first and placed
@@ -5326,6 +5328,88 @@ const DB_ARMS = {
     }
     return problems;
   }),
+  /* TALENT-RESET-IN-HUNT (1491-talent-reset-in-hunt.sql; Tyler 2026-12-21: "This is always available to be reset"): a Reset pressed in a
+     hunt counts from the seed horizon as a spend does (1366), so the fight the browser was already shown keeps its build. On TALENTS-LIT's
+     ground, a Level 25 hero with its 24 points spent, settled every 10 s to a minute in, where the player starts over: the tab's way (Auto-pick
+     off, then the Reset: every point idle after) and a Reset onto Auto-pick (a hand build with the Mend road first, Reset, Auto-pick on: the recommended route
+     from nothing after, written at once). Up to the hold's end the hunt is the one with no press; the first window past it plays the new build, and from
+     one cut there THE HUNT VIEWED (10 s) and THE BROWSER CLOSED (90 s windows) write the same rows. A closed window across the hold's end
+     keeps the build it started with. */
+  'TALENT-RESET-IN-HUNT': async (db, M) => inTx(db, async () => {
+    const problems = [], BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
+    const TL = await import(pathToFileURL(join(M.root, 'src/core/talents.js')).href + sourceQuery(M.root));
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    await pinNow(BASE);
+    const as = async (sql, args) => {
+      await db.query('delete from public.hr_rate_counters');
+      await asUser(db, UID);
+      try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
+    };
+    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, fromMs: BASE, beforeEnter: async () => {
+      await db.query('update public.hr_talent_rules set live = true where id');
+      await db.query('delete from public.hero_talents where user_id = $1 and slot = 0', [UID]);
+      await db.query('update public.player_state set talent_auto = null where user_id = $1 and slot = 0', [UID]);
+    } });
+    const disc = await one(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]);
+    const lv = M.XP.charLevelFromXp(Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [UID])));
+    /* a hand build off the recommended route: the Hearth's Mend road whole first (no bar casts it), then the weapon's road */
+    const routeBuilt = TL.spendAlong({}, [...TL.suggestedOrder('hearth', 'party'), ...TL.suggestedOrder(disc, 'party')], TL.suggestedOpen(disc), lv);
+    const WAYS = {
+      'Start over': { nodes: TL.spendSuggested({}, disc, 'party', lv), auto: 'party', plan: null, after: {},
+        press: ["select public.hr_talent_auto_set(0, null, $1::uuid)", 'select public.hr_talent_reset(0, 0, $1::uuid)'] },
+      /* the hand build with no plan saved, so Auto-pick walks the recommended route alone (a saved plan would come first) */
+      'Start over onto Auto-pick': { nodes: routeBuilt, auto: null, plan: null, after: TL.spendSuggested({}, disc, 'party', lv),
+        press: ['select public.hr_talent_reset(0, 0, $1::uuid)', "select public.hr_talent_auto_set(0, 'party', $1::uuid)"] },
+    };
+    const PRESS = h.from + 61000, END = h.from + 400000;
+    const steps = (from, to, ms) => Array.from({ length: Math.ceil((to - from) / ms) }, (_, i) => Math.min(from + (i + 1) * ms, to));
+    const play = async (w, pressed, ms, cut, held) => {
+      await db.query('savepoint trh');
+      try {
+        /* the hero as the hunt opened: its points spent, its Auto-pick and plan (written before any window is read) */
+        await db.query(`insert into public.hero_talents (user_id, slot, nodes, spent) values ($1, 0, $2::jsonb, $3)
+                        on conflict (user_id, slot) do update set nodes = excluded.nodes, spent = excluded.spent`, [UID, JSON.stringify(w.nodes), TL.pointsSpent(w.nodes)]);
+        await db.query('update public.player_state set talent_auto = $2 where user_id = $1 and slot = 0', [UID, w.auto]);
+        if (w.plan) await db.query(`insert into public.hero_talent_builds (user_id, slot, hunt_id, nodes) values ($1, 0, 'hero', $2::jsonb)
+                                    on conflict (user_id, slot, hunt_id) do update set nodes = excluded.nodes`, [UID, JSON.stringify(w.plan)]);
+        await run(db, M, h.from, () => steps(h.from, h.from + 60000, 10000), { clock: pinNow });
+        await pinNow(PRESS);
+        let answered = null;
+        for (const sql of pressed ? w.press : []) {
+          const r = await as(sql, [idem()]);
+          if (!r || r.ok !== true) throw new Error(`harness: ${sql} in a hunt answered ${JSON.stringify(r).slice(0, 200)}`);
+          if (/hr_talent_reset/.test(sql)) answered = r;
+        }
+        const until = Number(await one(db, 'select (extract(epoch from max(until)) * 1000)::float8 from public.hunt_setup_holds where session_id = $1', [h.sid]));
+        const upTo = pressed ? Math.floor(until) : held, at = async (t) => {
+          await db.query('savepoint trh_at');
+          await run(db, M, h.from, () => [t], { clock: pinNow });
+          const c = canon(await snapshot(db, h.sid, UID));
+          await db.query('rollback to savepoint trh_at');
+          return c;
+        };
+        const shown = await at(upTo), across = await at(h.from + 150000);
+        await run(db, M, h.from, () => (cut ? [...steps(h.from + 60000, upTo + 1, ms), ...steps(upTo + 1, END, ms)] : steps(h.from + 60000, END, ms)), { clock: pinNow });
+        return { until, answered, shown, across, end: canon(await snapshot(db, h.sid, UID)),
+          nodes: await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]) };
+      } finally { await db.query('rollback to savepoint trh'); }
+    };
+    if (canon(WAYS['Start over'].nodes) === canon(routeBuilt) || TL.pointsSpent(routeBuilt) !== TL.pointsAt(lv)) return [`CONTROL: the two starts are one build, or the hand build leaves points: ${JSON.stringify(routeBuilt)}`];
+    for (const [name, w] of Object.entries(WAYS)) {
+      const viewed = await play(w, true, 10000, true);
+      if (!(viewed.until - PRESS >= 30000)) { problems.push(`${name}: the Reset holds the fight to ${viewed.until - PRESS} ms on, want the seed horizon`); continue; }
+      const held = Math.floor(viewed.until);
+      const none = await play(w, false, 10000, true, held), closed = await play(w, true, 90000, true), tick = await play(w, true, 90000, false);
+      if (!viewed.answered || viewed.answered.free !== 'level' || (viewed.answered.talents && viewed.answered.talents.spent) !== 0) problems.push(`${name}: the Reset in a hunt answered ${JSON.stringify(viewed.answered).slice(0, 200)}, want free and every point back`);
+      if (viewed.shown !== none.shown) problems.push(`${name}: a Reset in a hunt moved the fight already shown: ${firstDiff(none.shown, viewed.shown)}`);
+      if (tick.across !== none.across) problems.push(`${name}: a closed window across the hold's end played another build: ${firstDiff(none.across, tick.across)}`);
+      if (viewed.end === none.end) problems.push(`${name}: the Reset never counted in the hunt viewed`);
+      if (tick.end === none.end) problems.push(`${name}: the Reset never counted with the browser closed`);
+      if (closed.end !== viewed.end) problems.push(`${name}: the browser closed wrote other rows than the hunt viewed: ${firstDiff(viewed.end, closed.end)}`);
+      if (canon(viewed.nodes || {}) !== canon(w.after)) problems.push(`${name}: after the presses the server holds ${JSON.stringify(viewed.nodes)}, want ${JSON.stringify(w.after)}`);
+    }
+    return problems;
+  }),
   /* TICK-ONE-READ (2027-02-02-settle-cost.sql), THE BROWSER CLOSED: one world-tick fire over a three-hero party's three
      selectors (the roster packs an instance whole) reads the instance ONCE and commits it ONCE; the other two answer
      `instance_settled`, every member's session is settled to the instance's clock, and the tick builds no envelope.
@@ -7435,6 +7519,8 @@ const DB_MUTANTS = [
     find: "(select h.setup->'talents' from", replace: "(select null::jsonb from" },
   { arm: 'TALENTS-IN-HUNT', name: '[talents-in-hunt] a talent press holds nothing', fn: 'public.hr_hunt_talents_hold(uuid,integer)',
     find: 'if found then perform', replace: 'if false then perform' },
+  { arm: 'TALENT-RESET-IN-HUNT', name: '[talent-reset-in-hunt] a Reset in a hunt holds nothing (the fight already shown loses its build)', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
+    find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { arm: 'NO-DODGE-LEVERS', name: '[lever-horizon] the horizon is the settled point (no look-ahead held)', fn: 'public.hr_hunt_seed_horizon(uuid)',
     find: ' + make_interval(secs => 32000 / 1000.0)', replace: '' },
   /* 1052-settle-flush.sql: each horizon back on the saved clock alone (an unsaved confirm's seeds forgotten) */

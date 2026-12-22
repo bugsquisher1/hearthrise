@@ -27,7 +27,6 @@ import { nodeStates, routeTo, nextSuggested, stonesFor, vowsOf } from '../../../
 import { talentsOf } from '../../../session/talent-sections.js';
 import { setTalentAuto, spendTalent, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
@@ -156,27 +155,25 @@ export function patchBody(body, ctx) {
   prop(bandStats[1], 'hidden', !vw.open);
   /* Auto-pick, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
      press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while a
-     press is out (its busy line says so). In a hunt too (1366-talents-in-hunt.sql): only Reset waits for town, and says so */
-  const open = huntOf(cs);
-  const hunting = !!open && !open.ended;
+     press is out (its busy line says so). In a hunt too (1366-talents-in-hunt.sql), and Reset as well (1491-talent-reset-in-hunt.sql) */
   const on = !!(tl && tl.auto && tl.auto !== 'route');
   const go = root.querySelector('[data-hs-act="rd-auto"]');
   text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
   attr(go, 'aria-pressed', String(on));
   prop(go, 'disabled', sc.pending);
   /* RESET: the section's quote (talent-sections.js resetOf), its price in the label; the first press asks with that price, the second
-     sends it. Off with nothing spent, no quote (the day's resets spent: its words say so), in a hunt, or a press out. */
+     sends it. Off with nothing spent, no quote (the day's resets spent: its words say so), or a press out. */
   const rq = tl && tl.spent > 0 ? tl.reset : null;
   if (!rq || sc.resetArm !== rq.price) sc.resetArm = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   const rb = root.querySelector('[data-hs-act="rd-reset"]');
-  text(rb, !tl || !tl.spent ? t('talents.reset') : hunting ? t('talents.reset_town') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
+  text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
   cls(rb, 'is-primary', sc.resetArm !== null);
   /* what the asked Reset leaves: it turns Auto-pick off, and idle points weaken the hero (talents.js UNSPENT_STEP_SHARE) */
   const rn = root.querySelector('.rdw-reset-note');
   text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');
   prop(rn, 'hidden', sc.resetArm === null);
-  prop(rb, 'disabled', hunting || sc.pending || !rq);
+  prop(rb, 'disabled', sc.pending || !rq);
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');
   text(sheet, t('talents.sheet'));
   attr(sheet, 'aria-expanded', String(sc.sheet && !sc.sel));

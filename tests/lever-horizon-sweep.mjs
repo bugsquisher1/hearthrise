@@ -16,7 +16,7 @@
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
 //   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
 //   scoped by verb); hr_talent_build_save saves the walked ground's build mid-hunt,
-//   1141-talents-armed.sql); no tracked file is patched
+//   1141-talents-armed.sql); the play's: a talent press or a Reset in a hunt holds nothing (1366, 1491); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -308,7 +308,6 @@ export async function play(db) {
       ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
-      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -342,8 +341,8 @@ export async function play(db) {
         (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
-    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql): the four talent presses answer in a hunt, and what the engine reads stays as the hunt was shown
-       until the horizon (hr_talents_engine_of answers the hold) */
+    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql; the Reset since 1491-talent-reset-in-hunt.sql): the five talent presses answer in a hunt, and
+       what the engine reads stays as the hunt was shown until the horizon (hr_talents_engine_of answers the hold) */
     await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0", [U]);
     const reads = () => one('select public.hr_talents_engine_of($1::uuid, 0)::text', [U]);
     const PLAN = `select public.hr_talent_build_save(0, 'hero', '{"mend.r1": true, "mend.r2": true}'::jsonb, $1::uuid)`, ROUTE = "select public.hr_talent_auto_set(0, 'route', $1::uuid)";
@@ -351,7 +350,9 @@ export async function play(db) {
       ['hr_talent_spend', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)", null],
       ['hr_talent_spend_plan', "select public.hr_talent_spend_plan(0, 'hero', $1::uuid)", PLAN],
       ['hr_talent_build_save', PLAN, ROUTE],
-      ['hr_talent_auto_set', "select public.hr_talent_auto_set(0, 'party', $1::uuid)", null]]) {
+      ['hr_talent_auto_set', "select public.hr_talent_auto_set(0, 'party', $1::uuid)", null],
+      /* Tyler 2026-12-21: "This is always available to be reset" (free under Level 40); a point spent first, so there is one to take back */
+      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)"]]) {
       await db.query('savepoint held');
       if (first) { const f = await ask(first, [key()]); if (!f || f.ok !== true) problems.push(`${verb}: HARNESS: the press before it answered ${JSON.stringify(f).slice(0, 200)}`); }
       await db.query('delete from public.hunt_setup_holds');
@@ -375,13 +376,15 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 10;
+const PLAY_VERBS = 9;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
   { name: 'hr_talent_build_save holds nothing (1366: a plan saved in a hunt is walked before the horizon)',
     fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_talent_auto_set holds nothing (1366)',
     fn: 'public.hr_talent_auto_set(integer,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'hr_talent_reset holds nothing (1491: a reset in a hunt clears the build the fight already shown plays)',
+    fn: 'public.hr_talent_reset(integer,bigint,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
   { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',

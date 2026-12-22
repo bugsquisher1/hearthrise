@@ -39,6 +39,7 @@ export function createScene(win, version) {
   let figs = [], sparks = [];
   let state = { lit: false, banner: false, board: false };
   let catching = 0, burst = 0, level = -1, frameId = 0, last = 0;
+  const cast = new Set();
   const self = { canvas, onLight: null, onReady: null };
 
   const url = (n) => ART + n + '.png?v=' + version;
@@ -51,7 +52,13 @@ export function createScene(win, version) {
   loadAtlasSet({ doc, version: stamp }, 'hearth').then((a) => { fire = a; }, () => { /* the coals in the picture glow on their own */ });
 
   /** The sprites this screen's heroes are drawn from; they appear once their art is in. */
-  self.cast = (sprites) => loadFigures(doc, stamp, sprites).then((f) => { figures = f; if (self.onReady) self.onReady(); }, () => { /* an empty square */ });
+  self.cast = (sprites) => {
+    const more = sprites.filter((s) => !cast.has(s));
+    if (!more.length) return;
+    for (const s of more) cast.add(s);
+    const n = cast.size;   // the newest cast wins: it holds every one before it
+    loadFigures(doc, stamp, [...cast]).then((f) => { if (n === cast.size) { figures = f; if (self.onReady) self.onReady(); } }, () => { /* an empty square */ });
+  };
   self.top = (id) => (figures ? figures.top(id) : 44);
   self.hasHeroes = () => !!figures;
   self.figures = () => figures;

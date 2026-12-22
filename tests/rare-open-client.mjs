@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/session/piece-intents.js src/shell/windows/storage-rares.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -24,6 +24,7 @@
 //        fit; a bonus all three styles share is one row, and three different ones stay three
 //   RC-5 IN STORAGE (1512-rare-storage.sql): a stored Rare is out of the free ones, so nothing sells, gives or breaks it, and still the hero's to
 //        put on; one press sends that one piece and its direction, during a hunt too; the kind and the search narrow both sides; a refusal in game words
+//   RC-6 THE REPORT'S LEFT SIDE (report-side.js): Loot Kept adds the party's cards up an item; a mate counts only with a card; a death is the report's
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -85,6 +86,7 @@ async function pure(base) {
   is('RC-4 an empty slot', v(raw(1, 'hunter_necklace', 'necklace')), 'up');
   is('RC-4 the piece worn', v(raw(1, 'hunter_necklace', 'necklace', { worn: { slot: 0, equip_slot: 'necklace' } })), 'worn');
   is('RC-4 another weapon type', v(raw(1, 'bronze_sword', 'weapon'), { weapon: 'oak_staff' }), 'no');
+  is('RC-4 the same stats and a Trait more', v(raw(1, 'bronze_helm', 'helmet'), { helmet: 'bronze_helm' }), 'up');
   const row = (label, text) => ({ label, text });
   is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All accuracy', 'Defense']);
   is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
@@ -103,12 +105,17 @@ async function pure(base) {
   is('RC-5 the kind and the search', [seen({}), seen({ cat: 'food' }), seen({ cat: 'gear' }), seen({ query: 'sword' })], [[ID(2), ID(3)], [], [ID(2), ID(3)], [ID(2)]]);
   const shutUp = await P.storePieces(account({ ok: true, body: { ok: false, error: 'piece_sealed' } }), cs, [{ id: ID(1) }], true);
   is('RC-5 a refusal in game words', [I.refusalWords(shutUp.error, shutUp.verb), I.refusalWords('piece_stored', 'piece_sell')], ['Break Its Seal First', 'In Storage. Withdraw it first.']);
+  /* RC-6: the bones are both cards', so one row and both heroes; a hero whose card is not here is no zero */
+  const D = await load('src/shell/windows/report-side.js'), bone = { it: 'bones', n: 3, use: '' };
+  is('RC-6 Loot Kept is the party\'s', D.lootKept(new Map([[0, { loot: [['bones', 3]] }], [1, { loot: [['bones', 2], ['tooth', 1]] }]]), [bone]).map((r) => [r.it, r.n, r.slots]), [['bones', 5, [0, 1]], ['tooth', 1, [1]]]);
+  is('RC-6 a mate\'s card joins', [...D.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
+  is('RC-6 no death is told without the report\'s', [D.deathsOf(cs, { id: SID }), D.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
   sent.length = 0;
   is('RC-5 one twice sends nothing', [(await P.storePieces(a, cs, [{ id: ID(1) }, { id: ID(1) }], true)).ok, sent.splice(0)], [false, []]);
   return out;
 }
 
-const PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js';
+const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
   ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],
@@ -122,6 +129,8 @@ const MUTANTS = [
   ['RC-3 the default is asked again and again', RO, '  ASKED.add(account);\n', ''],
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
   ['RC-4 an empty slot is a sidegrade', RS, "if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };", ''],
+  ['RC-4 the same stats are a loss', RS, 'gains = d.some((x) => x.delta > 0) || !d.length', 'gains = d.some((x) => x.delta > 0)'],
+  ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-5 a stored Rare can be sold', PS, '!p.escrow && !p.stored', '!p.escrow'],

@@ -317,8 +317,6 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
-    /* the new interface's stage: the sealed Rares and the heroes (./hunt-summary-iron.js); nothing with the switch off */
-    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', crew, rares });
     lines(root.querySelector('.hsum-mates'), ctx.doc, finds);
     const sup = cur.supplies.map(([it, src, n]) => ({ it, n, from: src === 'store' ? 'store' : 'bag' }));
     cls(root.querySelector('.hsum-h-sup'), 'is-on', sup.length > 0);
@@ -359,6 +357,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* the Blessing's question stands at the price it asked */
     if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);
     patchTown(root, ctx, sc, town);
+    /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
+    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job)) cls(go, 'is-primary', false);
@@ -503,7 +503,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
-  if (actIronReport(ctx, body, action, el, repaint)) return true;
+  if (actIronReport(ctx, body, action, el, repaint, ev)) return true;
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));

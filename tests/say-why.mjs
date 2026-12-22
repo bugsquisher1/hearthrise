@@ -198,7 +198,10 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  */
 export const REASONS = Object.freeze({
   'src/shell/windows/report-stage.js': [
-    { cond: '!!why', words: "text(el.querySelector('.rr-msg'), st.msg || offWhy)", where: 'Equip on an opened Rare: the bar\'s message line says why the chosen hero can\'t wear it now, and data-off-why and the title say it on a press' },
+    { cond: '!!why', words: "text(el.querySelector('.rr-msg'), st.msg || why)", where: 'Equip on an opened Rare: the bar\'s message line says why the chosen hero can\'t wear it now, and data-off-why and the title say it on a press' },
+  ],
+  'src/shell/windows/report-side.js': [
+    { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
   'src/shell/windows/training.js': [
     /* live audit 2026-12-07: Buy off on a purse short of it; the row's price line says "need N more" */

@@ -1,0 +1,209 @@
+/* ══════════════════════════════════════════════════════════════════════
+   report.css — THE HUNT REPORT OF THE NEW INTERFACE (?ui=iron), from the owner-approved prototype (2026-12-22): a header of four figures,
+   the hunt's seals, loot and profit at the left, the scroll over the heroes' hearthstone at the right. Linked with its stage the first time
+   the report opens under the switch (src/shell/windows/hunt-summary-iron.js), after iron.css (the kit: .ik-*). One art px is --m-ap (2
+   screen px). Two screen classes: a SHORT World (1366 x 768) packs tighter. Presses are the button system's (shell.css, IRON · foundation).
+   ══════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .hs-win.is-size-r .hs-win-body { margin: calc(-6 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); }   /* close under the title plate and down to the coals */
+:root[data-ui="iron"] .hsum.is-told { font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] :is(.rp-head, .rr, .rp-grp, .rp-purse) [hidden], :root[data-ui="iron"] :is(.rp-head, .rp-grp)[hidden] { display: none; }
+
+/* ── the header ── */
+:root[data-ui="iron"] .rp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(10 * var(--m-ap)); align-items: end; margin-bottom: calc(5 * var(--m-ap)); padding-bottom: calc(4 * var(--m-ap));
+  box-shadow: 0 var(--m-ap) 0 var(--k-void), 0 calc(1.5 * var(--m-ap)) 0 var(--k-bronze-dd); }
+:root[data-ui="iron"] .rp-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+:root[data-ui="iron"] .rp-kick { margin: 0; order: 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .rp-kick.is-live { color: var(--k-ember-2); }
+:root[data-ui="iron"] .rp-place > .hsum-head { display: contents; }
+:root[data-ui="iron"] .rp-place .hsum-when { order: 1; margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rp-place .hsum-reason[hidden] { display: none; }
+:root[data-ui="iron"] .rp-depth { order: 4; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rp-depth:empty { display: none; }
+:root[data-ui="iron"] .hsum-reason:not([hidden]) + .rp-depth:not(:empty)::before { content: '\b7 '; margin-right: 10px; }
+:root[data-ui="iron"] .rp-figs { display: flex; margin: 0; }
+:root[data-ui="iron"] .rp-figs > div { min-width: calc(50 * var(--m-ap)); padding-left: calc(10 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-figs > div + div { margin-left: calc(10 * var(--m-ap)); box-shadow: calc(-1 * var(--m-ap)) 0 0 var(--k-void), calc(-1 * var(--m-ap) - 1px) 0 0 var(--k-groove); }
+:root[data-ui="iron"] .rp-figs dt { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .rp-figs dd { margin: 0; font: 700 var(--t-num)/1.15 var(--f-ui); color: var(--k-title); white-space: nowrap; }
+:root[data-ui="iron"] .rp-figs dd.rp-sub { min-height: 1.25em; font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); }
+
+/* ── the two columns ── */
+:root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(330 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-staged > .rr-left { position: relative; height: 0; min-height: 100%; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }   /* as tall as the stage, its own scroll */
+/* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
+:root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-rares, .hsum-loot) { display: none; }
+:root[data-ui="iron"] .rr-left > .rp-seals { order: 0; }
+:root[data-ui="iron"] .rr-left > .rp-deaths { order: 1; }
+:root[data-ui="iron"] .rr-left > .rp-loot { order: 2; }
+:root[data-ui="iron"] .rr-left > .hsum-town { order: 3; }
+:root[data-ui="iron"] .rr-left > .rp-net { order: 4; }
+:root[data-ui="iron"] .rr-left > .rp-high { order: 5; }
+/* Sell Spare Gear is the foot's press, so its row is not said twice */
+:root[data-ui="iron"] .is-told .hsum-step[data-step="spare"]:not(.is-done) { display: none; }
+:root[data-ui="iron"] .is-told .hsum-town:not(:has(.hsum-step:not([data-step="spare"]:not(.is-done)))) { display: none; }
+:root[data-ui="iron"] .is-told .hsum-steps { padding: 0; border: 0; border-image: none; }
+:root[data-ui="iron"] .is-told .hsum-steps > li { padding: 3px 0; font-size: var(--t-small); }
+:root[data-ui="iron"] .rp-grp + .rp-grp, :root[data-ui="iron"] .is-told .rr-left > .hsum-town { margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-told .rr-left .hw-ledger-head.is-on { margin: calc(3 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); padding: 0; background: none; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .rp-grp > .ik-sec { margin-bottom: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-grp > .ik-sec > :is(.rp-tot, .rr-auto) { order: 3; }
+:root[data-ui="iron"] .rp-tot { font: 700 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-value); }
+:root[data-ui="iron"] .rp-rows > .ik-row { font-size: var(--t-small); line-height: 1.25; }
+:root[data-ui="iron"] .rp-shelf { display: grid; grid-template-columns: repeat(6, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); max-height: calc(46 * var(--m-ap)); margin: 0 0 calc(1.5 * var(--m-ap)); padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .rp-shelf > li:nth-child(3n+2) > .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-1.png'); }
+:root[data-ui="iron"] .rp-shelf > li:nth-child(3n) > .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-2.png'); }
+:root[data-ui="iron"] .rp-shelf > li > .ik-sock.is-empty { background-image: url('../../assets/ui/iron/kit/sock-empty-0.png'); }
+:root[data-ui="iron"] .rp-shelf > li > .ik-sock.is-sel { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); box-shadow: inset 0 0 0 var(--m-ap) var(--k-btn-sel); }
+:root[data-ui="iron"] .rp-shelf > li > .ik-sock[data-hs-act]:hover { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
+:root[data-ui="iron"] .rp-shelf .ik-sock[data-hs-act] { padding: 0; border: 0; cursor: pointer; }
+:root[data-ui="iron"] .ik-sock.is-dep > :not(.ik-q) { opacity: .4; }
+/* a Rare's icon in a kit socket: the gem says its rarity, so the icon drops its own frame */
+:root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std img { width: 100%; height: 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std::before, :root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std::after { display: none; }
+:root[data-ui="iron"] .rr-wax { position: absolute; inset: 0; background: url('../../assets/ui/iron/report/bag-rare.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .rr-wax[data-r="epic"] { background-image: url('../../assets/ui/iron/report/bag-epic.png'); }
+:root[data-ui="iron"] .rr-wax[data-r="unique"] { background-image: url('../../assets/ui/iron/report/bag-unique.png'); }
+:root[data-ui="iron"] .rr-auto { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
+:root[data-ui="iron"] .rr-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .rr-auto > i { width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
+:root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-act > span { min-width: 0; }
+:root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .rp-act b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .rp-act small:empty { display: none; }
+:root[data-ui="iron"] .rp-falls { margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .rp-falls > li + li { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--k-groove); }
+:root[data-ui="iron"] .rp-falls p { display: flex; align-items: center; gap: 6px; margin: 0; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .rp-falls p > i { flex: none; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/skull.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+
+/* ── the scroll ── */
+:root[data-ui="iron"] .rr { position: relative; width: calc(330 * var(--m-ap)); }
+:root[data-ui="iron"] .rr canvas { display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .rr-sheet { position: relative; height: calc(98 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-paper { width: 100%; height: 100%; filter: drop-shadow(0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 45%, transparent)); }
+:root[data-ui="iron"] .rr-sheet.is-sealed .rr-paper { cursor: pointer; }
+:root[data-ui="iron"] .rr-stacks { position: absolute; inset: calc(5 * var(--m-ap)) 0 auto; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+:root[data-ui="iron"] .rr-stacks > li { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: baseline; gap: 7px; white-space: nowrap; opacity: .7; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--rar-rare);
+  text-shadow: 0 1px 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .rr-stacks > li.is-sel { opacity: 1; }
+:root[data-ui="iron"] .rr-stacks > li[data-r="epic"] { color: var(--rar-epic); }
+:root[data-ui="iron"] .rr-stacks > li[data-r="unique"] { color: var(--k-loss); }
+:root[data-ui="iron"] .rr-stacks b { font: 700 var(--t-lead)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-title); }
+:root[data-ui="iron"] .rr-presses { position: absolute; left: 0; right: 0; top: calc(80 * var(--m-ap)); display: flex; justify-content: center; gap: calc(4 * var(--m-ap)); pointer-events: none; }
+:root[data-ui="iron"] .rr-presses > * { pointer-events: auto; }
+:root[data-ui="iron"] .is-inked > .rr-presses { left: auto; right: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .is-inked > .rr-presses.is-next { left: calc(17 * var(--m-ap)); right: auto; }
+/* what the open sheet says, in ink: the item in its arch, its name and Traits, its figures */
+:root[data-ui="iron"] .rr-ink { position: absolute; inset: 0; pointer-events: none; color: var(--k-map-ink); font: 500 var(--t-micro)/1.3 var(--f-ui); }
+:root[data-ui="iron"] .rr-item { position: absolute; left: calc(29 * var(--m-ap)); top: calc(28 * var(--m-ap)); width: calc(48 * var(--m-ap)); height: calc(48 * var(--m-ap)); filter: drop-shadow(0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--m-ink) 40%, transparent)); }
+:root[data-ui="iron"] .rr-item :is(.hh-icon, img) { width: 100%; height: 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .rr-item .hh-std::after, :root[data-ui="iron"] .rr-item .hh-std::before { display: none; }   /* on the sheet the item lies bare */
+:root[data-ui="iron"] .rr-name { position: absolute; left: calc(95 * var(--m-ap)); top: calc(10 * var(--m-ap)); width: calc(112 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-kick { display: block; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--m-ink-red); }
+:root[data-ui="iron"] .rr-name > b { display: block; font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--k-map-ink); }
+:root[data-ui="iron"] .rr-name.is-long > b { font-size: var(--t-lead); }
+:root[data-ui="iron"] .rr-traits { list-style: none; margin: 2px 0 0; padding: 4px 0 0; border-top: var(--m-ap) solid var(--m-paper-3); }
+:root[data-ui="iron"] .rr-traits:empty { display: none; }
+:root[data-ui="iron"] .rr-traits li { font-size: var(--t-micro); line-height: 1.12; }
+:root[data-ui="iron"] .rr-traits li + li { margin-top: 4px; }
+:root[data-ui="iron"] .rr-ink .rr-trait-name { font-size: var(--t-micro); line-height: 1.15; color: var(--m-ink-red); }
+:root[data-ui="iron"] .rr-facts .rr-trait-name[data-r="signature"] { color: var(--k-loss); }
+:root[data-ui="iron"] .rr-traits span { display: block; color: var(--m-ink-2); }
+:root[data-ui="iron"] .rr-stats { position: absolute; right: calc(24 * var(--m-ap)); top: calc(13 * var(--m-ap)); width: calc(94 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .rr-stats dt { flex: none; }
+:root[data-ui="iron"] .rr-stats dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .rr dl > div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+:root[data-ui="iron"] .rr dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .rr dd { margin: 0; font-weight: 700; text-align: right; }
+
+/* ── the heroes on one hearthstone, and under each its hunt or what the open Rare changes ── */
+:root[data-ui="iron"] .rr-tabs { display: flex; justify-content: center; }
+:root[data-ui="iron"] .rr-tabs .ik-tabs { justify-content: center; margin: 0; box-shadow: none; }
+:root[data-ui="iron"] .rr-msg { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; padding: 4px 12px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-ink); white-space: nowrap; }
+:root[data-ui="iron"] .rr-msg:empty { display: none; }
+/* with a Rare open it stands beside the tabs, over nothing */
+:root[data-ui="iron"] .is-inked ~ .rr-msg { left: 0; bottom: auto; top: calc(98 * var(--m-ap)); max-width: calc(108 * var(--m-ap)); transform: none; padding: 2px 0; background: none; box-shadow: none; white-space: normal; }
+:root[data-ui="iron"] .rr-row { width: calc(82.5 * var(--rr-n, 4) * var(--m-ap)); margin: 0 auto; }
+:root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
+:root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+:root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; color: var(--k-count); }
+:root[data-ui="iron"] .rr-heroes > li.is-sel b { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin-bottom: calc(-7 * var(--m-ap)); }
+:root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin-bottom: calc(-9 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-heroes > li:not(.is-sel, :hover) canvas { filter: brightness(.75); }
+:root[data-ui="iron"] .rr-heroes > li.is-fallen canvas { filter: saturate(.4) brightness(.8); }
+:root[data-ui="iron"] .rr-heroes > li.is-fallen:not(.is-sel, :hover) canvas { filter: saturate(.35) brightness(.6); }
+:root[data-ui="iron"] .rr-ledge { position: relative; z-index: -1; width: 100%; height: calc(21 * var(--m-ap)); }
+/* a seal picked, or a Rare with eight lines of changes: the window keeps its height */
+:root[data-ui="iron"] .rr-facts { min-height: calc(86 * var(--m-ap)); }
+:root[data-ui="iron"] .rr:not(.is-alone) .rr-facts { min-height: calc(117 * var(--m-ap)); }
+:root[data-ui="iron"] .rr .is-inked ~ .rr-row > .rr-facts { min-height: calc(104 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-facts > section { min-width: 0; padding: 0 calc(5 * var(--m-ap)); cursor: pointer; font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rr-facts > section + section { box-shadow: -1px 0 0 var(--k-groove), -2px 0 0 var(--k-void); }
+:root[data-ui="iron"] .rr-facts :is(p, dl) { margin: 0; }
+:root[data-ui="iron"] .rr-facts dl { margin-top: 2px; }
+:root[data-ui="iron"] .rr-facts dd { color: var(--k-value); }
+:root[data-ui="iron"] .rr-facts .rr-trait-name { font: 700 var(--t-micro)/1.25 var(--f-ui); letter-spacing: 0; }   /* a narrow column: the whole name before the small caps */
+:root[data-ui="iron"] .rr-lv { display: flex; align-items: baseline; justify-content: space-between; }
+:root[data-ui="iron"] .rr-lv b { font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .rr-lv b.is-up { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .rr-res .ik-bar { height: calc(5 * var(--m-ap)); margin: 2px 0 3px; }
+:root[data-ui="iron"] .rr-lead small { display: block; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
+:root[data-ui="iron"] .rr-lead b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .rr-worn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: center; height: calc(22 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-worn small { display: block; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .rr-worn b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rr-verdict { display: flex; align-items: center; gap: 5px; min-height: 20px; }
+:root[data-ui="iron"] .rr-verdict > i { flex: none; width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/report/side.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .rr-verdict[data-mark="up"] > i { background-image: url('../../assets/ui/iron/report/up.png'); }
+:root[data-ui="iron"] .rr-verdict[data-mark="down"] > i { background-image: url('../../assets/ui/iron/report/down.png'); }
+:root[data-ui="iron"] .rr-verdict[data-mark="no"] > i { background-image: url('../../assets/ui/iron/report/no.png'); }
+:root[data-ui="iron"] .rr-verdict b { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
+:root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
+:root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
+:root[data-ui="iron"] .rr-more { font: 700 var(--t-micro)/1.25 var(--f-ui); color: var(--k-head); cursor: help; }
+
+/* ── the foot ── */
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { flex-wrap: nowrap; margin-top: 4px; }
+:root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
+:root[data-ui="iron"] .rp-purse { display: none; }
+:root[data-ui="iron"] .is-told .rp-purse { display: flex; flex: 1; align-items: center; gap: calc(6 * var(--m-ap)); min-width: 0; margin: 0; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rp-purse > span { flex: none; white-space: nowrap; }
+:root[data-ui="iron"] .rp-coin { display: inline-flex; align-items: center; gap: 6px; }
+:root[data-ui="iron"] .rp-coin > i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') 0 0 / 100% 100% no-repeat; }
+:root[data-ui="iron"] .rp-coin > b { color: var(--k-gold); }
+:root[data-ui="iron"] .rp-stam > b { margin-left: 4px; color: var(--k-value); }
+:root[data-ui="iron"] .rp-stam.is-out > b { color: var(--k-loss); }
+
+/* the report and the navigation dock stand side by side only in a large World: else the dock and the loot feed wait under it, as under a map */
+:root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hi-dock { visibility: hidden; }
+:root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hs-widget.is-chat-peek { opacity: 0; pointer-events: none; }
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hi-dock { visibility: visible; }
+  :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hs-widget.is-chat-peek { opacity: 1; pointer-events: auto; }
+}
+/* a short World: the header, the scroll, the heroes and the figures under them pack tighter, so the whole report stands at 1366 x 768 */
+@media (max-height: 899px) {
+  :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hs-widget.is-action-bar { opacity: 0; pointer-events: none; }
+  :root[data-ui="iron"] .rp-head { margin-bottom: calc(2 * var(--m-ap)); padding-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .rp-place .hsum-title { font-size: var(--t-num); }
+  :root[data-ui="iron"] .rp-figs dd { font-size: var(--t-h2); }
+  :root[data-ui="iron"] .rr-sheet { margin: calc(-3 * var(--m-ap)) 0 calc(-3 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-inked ~ .rr-msg { top: calc(94 * var(--m-ap)); line-height: 1.1; }
+  :root[data-ui="iron"] .rr-tabs { height: calc(13 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-tabs .ik-tab { padding-top: 0; }
+  :root[data-ui="iron"] .rr-heroes b { line-height: 1.1; }
+  :root[data-ui="iron"] .rr-heroes canvas, :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-ledge { margin-bottom: calc(-5 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr .rr-row > .rr-facts, :root[data-ui="iron"] .rr .is-inked ~ .rr-row > .rr-facts { min-height: calc(65 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-facts > section { line-height: 1.15; }
+  :root[data-ui="iron"] .rr-verdict { min-height: 18px; }
+  :root[data-ui="iron"] .rr-sheet:not(.is-inked) ~ .rr-row { margin-top: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr .rr-sheet:not(.is-inked) ~ .rr-row > .rr-facts { min-height: calc(74 * var(--m-ap)); }
+}

@@ -3,8 +3,8 @@
 //
 // The end card (./hunt-summary.js) keeps every row, press and rule it has; under the switch this module adds what the prototype draws
 // and today's card lacks:
-//   THE STAGE    the right-hand column (./report-stage.js): a Rare under its seal, the square of unopened ones, and the heroes, each with
-//                this hunt's figures or what the opened Rare changes on it.
+//   THE REPORT   its header, its left column and its foot (./report-side.js) and the stage at the right (./report-stage.js): the unopened
+//                Rares under their seals and the heroes, each with this hunt's results or what the opened Rare changes on it.
 //   THE RESULT   the three figures in genre words with their unit, their owner and their period (independent review B6: "every value
 //                names owner, period and unit"): Experience in XP with XP/h, Gold Kept with its coins and supplies as two rows, Kills with
 //                the Duration; a head over them names whose they are.
@@ -18,11 +18,13 @@ import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { spanWords } from '../after-hunt.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
 
 export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
 
 /* the stage is only the new interface's: its code comes with the first report shown under it (the town's boot path, SITE-10) */
-const STAGE = bodyLoader(new URL('./report-stage.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const STAGE = bodyLoader(new URL('./report-stage.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/report.css', import.meta.url).href + new URL(import.meta.url).search, 'report'));
 
 /**
  * THE FIGURES IN THE GENRE'S WORDS (pure): the same three the card leads with (./hunt-summary.js resultOf), each with its unit, Gold Kept's
@@ -60,9 +62,9 @@ function columns(root, ctx) {
 
 /** The two columns, the result's head and the stage, painted under the switch; nothing runs with it off.
  * @param {Element} root @param {any} ctx
- * @param {{ cur: any, name?: string, crew?: any, rares?: any }} v  `cur` null: no card, or a climb's, which keeps its own table: the
+ * @param {{ cur: any, name?: string, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any }} v  `cur` null: no card, or a climb's, which keeps its own table: the
  *   stage then stands only while a Rare waits or was just opened. @returns {boolean} whether the stage stands */
-export function patchIronReport(root, ctx, { cur, name, crew, rares }) {
+export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newest, town }) {
   if (!ironOn(ctx)) return false;
   const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur && !cur.train, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
   prop(stage, 'hidden', !on);
@@ -74,13 +76,13 @@ export function patchIronReport(root, ctx, { cur, name, crew, rares }) {
   if (on && !STAGE.body) { text(stage.firstElementChild, STAGE.words()); STAGE.load(() => ctx.refresh('hunt-summary')); }
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
-    STAGE.body.patchStage(stage, ctx, { cur: told ? cur : null, rares: rares || [], crew: crew || [] });
+    STAGE.body.patchStage(root, stage, ctx, { cur: told ? cur : null, rares: rares || [], mates, loot, newest, town });
   }
   return on;
 }
 
 /** A press on the stage; true when it was the stage's. */
-export const actIronReport = (ctx, root, action, el, repaint) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint);
+export const actIronReport = (ctx, root, action, el, repaint, ev) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint, ev && ev.clientX);
 
 /** The finder's row on the moment: "Found By" and the hero's name, or nothing. */
 export function whoRow(el, who) {

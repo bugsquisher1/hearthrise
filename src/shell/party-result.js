@@ -85,7 +85,7 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
 
 /**
  * THE PARTY'S OWN FINDS (playtest 2026-12-20: Top loot told only the hero on screen): each OTHER own hero's card of this same party hunt (the
- * rows above read the same cards), with its finder. Another player's hero is not this account's to read. [{ hero, name, loot }], [] off a party.
+ * rows above read the same cards), with its finder. Another player's hero is not this account's to read. [{ hero, name, loot, card }], [] off a party.
  * Pure over the sections and `cardsOf`.
  */
 export function mateCardsOf(cs, cur, peers, cardsOf) {
@@ -96,7 +96,7 @@ export function mateCardsOf(cs, cur, peers, cardsOf) {
     const who = people.get(s.seat);
     const o = s.seat !== p.me && me && who && who.id === me.id ? (peers || []).find((x) => x && x.slot === who.slot) : null;
     const card = o ? sanitizeSummaries(cardsOf(o)).find((c) => sameHunt(c, cur)) : null;
-    return card ? [{ hero: o, name: nameOf(o) || s.name, loot: card.loot }] : [];
+    return card ? [{ hero: o, name: nameOf(o) || s.name, loot: card.loot, card }] : [];
   });
 }
 

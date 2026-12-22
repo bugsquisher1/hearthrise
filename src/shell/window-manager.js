@@ -173,7 +173,7 @@ export function createWindowManager(o) {
   let opener = null;             // the window a press is being handled inside (from), or null
   let returning = false;         // back() is reopening a window: its own way back is kept
 
-  const isModal = (id) => rows.get(id).modal === true;
+  const isModal = (id) => rows.get(id).modal === true || (iron() && !isPhone() && sizeClass(id) === 'r');   /* the iron Hunt Report stands centred */
   /* THE SIZE CLASS a window draws at under the switch: its tab's (`tabSize`, the Talents map is L), else its row's; null with the switch off */
   const sizeClass = (id) => { const r = rows.get(id); return iron() ? (r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null : null; };
   /* Over the dock: with the switch off, a row marked `over` (wider than the dock); on, an L only (a map or a board: every S and M docks) */

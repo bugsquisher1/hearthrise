@@ -73,12 +73,13 @@ try {
   await enter('?ui=iron');
   await open();
   const text = () => p.page.evaluate((w) => document.querySelector(w).innerText + ' ' + [...document.querySelectorAll(w + ' [title]')].map((e) => e.title).join(' '), WIN);
-  const count = () => p.page.evaluate((w) => { const b = document.querySelector(w + ' .rr-square'); return b.hidden ? 0 : Number(b.querySelector('.n').textContent || 1); }, WIN);
-  step('RW-2 one square, three waiting', (await count()) === 3, await count());
+  const count = () => p.page.evaluate((w) => [...document.querySelectorAll(w + ' .rr-kind')].reduce((n, b) => n + Number(b.querySelector('.ik-q').textContent || 1), 0), WIN);
+  step('RW-2 a stack a rarity, three waiting', (await count()) === 3, await count());
   const said = await p.page.evaluate(() => document.body.innerText);
   step('RW-2 ...and nothing on the page names one', !/Bronze Platelegs|Leather Boots|Bronze Sword/i.test((await text()) + said), said);
   const shut = (await section()).pieces;
   step('RW-2 ...nor does the server say what one is', shut.length === 3 && shut.every((x) => x.unopened === true && !('base' in x) && !('traits' in x) && !('sell' in x)), JSON.stringify(shut));
+  await press('.rr-kind[data-r="rare"]');
   await p.shot('rare-sealed');
   await press('.rr-break');
   await p.page.waitForTimeout(700); await p.shot('rare-breaking');
@@ -86,8 +87,8 @@ try {
   const sec = await section();
   step('RW-3 one press opened the oldest alone', sec.pieces.filter((x) => x.unopened).length === 2 && sec.pieces.some((x) => x.base === FINDS[0][0] && x.unopened !== true) && (await count()) === 2, JSON.stringify(sec));
   await p.shot('rare-open');
-  if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => ['.hs-win-body','.rr-cols','.rr','.rr-sheet','.rr-bar','.rr-heroes','.rr-ledge','.rr-facts','.hsum-foot','.hsum-actions'].map((q) => { const e = document.querySelector(w + ' ' + q); if (!e) return q + ' -'; const r = e.getBoundingClientRect(); return q + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' sh' + e.scrollHeight + ' ch' + e.clientHeight; }).join('\n'), WIN));
-  await press('.rr-facts [data-hs-act="rare-wear"]:not([hidden]):not([disabled])').catch(() => {});
+  if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => ['.hs-win-body','.rr-cols','.rr','.rr-sheet','.rr-tabs','.rr-heroes','.rr-ledge','.rr-facts','.hsum-foot','.hsum-actions'].map((q) => { const e = document.querySelector(w + ' ' + q); if (!e) return q + ' -'; const r = e.getBoundingClientRect(); return q + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' sh' + e.scrollHeight + ' ch' + e.clientHeight; }).join('\n'), WIN));
+  await press('.rr-wear:not([hidden]):not([disabled])').catch(() => {});
   await p.page.waitForTimeout(1500);
   const worn = (await section()).pieces.find((x) => x.base === FINDS[0][0]).worn;
   step('RW-4 Equip put it on', !!worn, JSON.stringify(worn));

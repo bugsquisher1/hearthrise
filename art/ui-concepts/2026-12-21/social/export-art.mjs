@@ -16,7 +16,7 @@ await page.goto('http://localhost:' + srv.address().port + '/art/ui-concepts/202
 await page.waitForFunction(() => document.body.dataset.ready === '1');
 const files = await page.evaluate(async () => {
   /* the prototype's own top-level names, reached through one indirect eval */
-  const P = (0, eval)('({ hall, campLight, campPaint, flames, banner, CLOTH, ART2, parchment, wall, guideFig, rng, px })'), out = {};
+  const P = (0, eval)('({ hall, campLight, campPaint, flames, banner, CLOTH, ART2, parchment, wall, guideFig, rng, px, cloth })'), out = {};
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const put = (n, c) => { out[n] = c.toDataURL('image/png').split(',')[1]; };
   const strip = (w, h, n, draw) => { const c = mk(w * n, h), x = c.getContext('2d'); for (let i = 0; i < n; i++) { const f = mk(w, h); draw(f.getContext('2d'), i, f); x.drawImage(f, i * w, 0); } return c; };
@@ -36,6 +36,12 @@ const files = await page.evaluate(async () => {
   const cw = P.wall(120, 165, [[14, 40], [106, 40]]);
   for (const X of [8, 100]) cw.getContext('2d').drawImage(stick, X, 43);
   put('wall', cw);
+  /* the clan's cloth: a tag's number modulo 12 picks its dye and division, the letters are the game's to write; the last has no tag */
+  const seedOf = (tag) => [...tag].reduce((n, q) => (n * 31 + q.charCodeAt(0)) % 9973, 7), AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', tags = [];
+  for (const a of AZ) for (const c of AZ) tags[seedOf(a + c) % 12] ??= a + c;
+  const bare = (0, eval)('(' + P.cloth.toString().replace('g.fillText(tag,W/2,16)', '0') + ')'), cs = mk(80 * 13, 138);
+  [...tags, ''].forEach((tag, i) => cs.getContext('2d').drawImage(bare(tag), i * 80, 0));
+  put('cloths', cs);
   const st = P.wall(301, 111, [[22, 34], [279, 34]], 102), x = st.getContext('2d'), r = (X, Y, w, h, c) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
   for (const X of [16, 273]) x.drawImage(stick, X, 37);
   for (const [X, Y, w] of [[34, 86, 78], [190, 90, 78], [108, 78, 86]]) {

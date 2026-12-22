@@ -7,15 +7,16 @@
 // town) — the server tells only accepted friends, and hides a character whose
 // presence is quiet.
 //   friends()   [{ id, name, slot, online, doing: { kind: 'hunting'|'working'|'town', hunt, trade? } | null }]
-//               and what 1650-social-screens.sql adds, each undefined while the server doesn't send it: seenMin (minutes since the player was
-//               last online; null: not said), favorite, note (this account's own, null: none), clan ({ name, tag }, null: no clan), heroes
-//               ([{ slot, name, level, role, outfit, dye }])
-//   incoming()  [{ id, name, slot }]  asks made to this account
+//               and what 1650-friend-marks.sql adds, each undefined while the server doesn't send it: seenMin (minutes since the player was
+//               last online; null: not said), favorite, note (this account's own, null: none), clan ({ name, tag }, null: none, or hidden)
+//   incoming()  [{ id, name, slot, level, role }]  asks made to this account
 //   outgoing()  [{ id, name, slot }]  asks this account made
 // A person is an ACCOUNT named by its current character (the hero on screen):
 // `slot` is that hero, `doing` is what that hero does.
 //   isFriend(id) / asked(id)
-//   mark(id, { favorite?, note? }): this account's own star and note on a friend (hr_friend_mark)
+//   heroesOf(id) / askHeroes(id)  a player's heroes, [{ slot, name, level, role, outfit, dye }], asked once when a row is picked
+//               (hr_friend_heroes) and kept HEROES_MS: a friend's, or the one hero a request names; null until the answer is in
+//   mark(id, { favorite?, note? }): this account's own star and note on a friend (hr_friend_mark); its answer is applied, nothing is read again
 //   request(target) / answer(id, accept) / remove(id): ONE rpc each; the list
 //               moves only when the next hr_social_state says so (the
 //               SocialSession re-reads after every answer)
@@ -57,15 +58,16 @@ function heroOf(h) {
   if (!isObj(h) || !Number.isInteger(h.slot) || h.slot < 0 || h.slot > 5) return null;
   return { slot: h.slot, name: nameOf(h.name), level: Number.isInteger(h.level) ? h.level : null, role: idOf(h.role), outfit: idOf(h.outfit), dye: dyeKeyOf(h.colors) };
 }
-const heroesOf = (v) => (Array.isArray(v) ? v.slice(0, 4).map(heroOf).filter(Boolean) : undefined);
+/** A picked player's heroes are asked again after this long. */
+const HEROES_MS = 60000;
+const markOf = (f) => ({ favorite: typeof f.favorite === 'boolean' ? f.favorite : undefined, note: typeof f.note === 'string' ? f.note.slice(0, NOTE_MAX) || null : f.note === null ? null : undefined });
 /** A clan's name and tag beside a player: null for none, undefined when the server doesn't say. */
 export const clanOf = (c) => (c === null ? null : isObj(c) && typeof c.name === 'string' && c.name ? { name: c.name.slice(0, 24), tag: typeof c.tag === 'string' ? c.tag.slice(0, 8) : '' } : undefined);
 
 function friendOf(f) {
   const p = personOf(f);
   return p && Object.assign(p, { online: f.online === true, doing: doingOf(f.doing), seenMin: Number.isInteger(f.seen_min) && f.seen_min >= 0 ? f.seen_min : null,
-    favorite: typeof f.favorite === 'boolean' ? f.favorite : undefined, note: typeof f.note === 'string' ? f.note.slice(0, NOTE_MAX) : f.note === null ? null : undefined,
-    clan: clanOf(f.clan), heroes: heroesOf(f.heroes) });
+    clan: clanOf(f.clan) }, markOf(f));
 }
 
 export class FriendStore {
@@ -76,6 +78,7 @@ export class FriendStore {
     this._friends = [];
     this._in = [];
     this._out = [];
+    this._heroes = new Map();   // a player's id -> { at, list, asking }
     this.read = false;
   }
 
@@ -83,7 +86,7 @@ export class FriendStore {
   apply(b) {
     const list = (v) => (Array.isArray(v) ? v.slice(0, 250).map(personOf).filter(Boolean) : []);
     this._friends = Array.isArray(b.friends) ? b.friends.slice(0, 250).map(friendOf).filter(Boolean) : [];
-    this._in = (Array.isArray(b.incoming) ? b.incoming.slice(0, 250) : []).map((f) => { const p = personOf(f); return p && Object.assign(p, { heroes: heroesOf(f.heroes) }); }).filter(Boolean);
+    this._in = (Array.isArray(b.incoming) ? b.incoming.slice(0, 250) : []).map((f) => { const p = personOf(f); return p && Object.assign(p, { level: Number.isInteger(f.level) ? f.level : null, role: idOf(f.role) }); }).filter(Boolean);
     this._out = list(b.outgoing);
     this.read = true;
   }
@@ -112,8 +115,26 @@ export class FriendStore {
   }
   answer(id, accept) { return this._settled('friend_answer', () => this._account.server.rpc('hr_friend_answer', { p_target: String(id), p_accept: accept === true })); }
   mark(id, o) {
-    return this._settled('friend_mark', () => this._account.server.rpc('hr_friend_mark', { p_target: String(id), p_favorite: typeof o.favorite === 'boolean' ? o.favorite : null,
-      p_note: typeof o.note === 'string' ? o.note.replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX) : null }));
+    return askVia(this._account, 'friend_mark', async () => {
+      const ans = await this._account.server.rpc('hr_friend_mark', { p_target: String(id), p_favorite: typeof o.favorite === 'boolean' ? o.favorite : null,
+        p_note: typeof o.note === 'string' ? o.note.replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX) : null });
+      const b = ans.body;
+      if (!(ans.ok && b && b.ok === true)) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
+      this._friends = this._friends.map((f) => (f.id === id ? Object.assign({}, f, markOf(b)) : f));
+      return { ok: true };
+    });
+  }
+  heroesOf(id) { const h = this._heroes.get(id); return h ? h.list : null; }
+  /** Ask for a picked player's heroes, unless an answer under HEROES_MS old is held or one is on its way. `done` runs when an answer landed. */
+  askHeroes(id, now, done) {
+    const had = this._heroes.get(id);
+    if (had && (had.asking || now - had.at < HEROES_MS)) return;
+    this._heroes.set(id, { at: now, list: had ? had.list : null, asking: true });
+    askVia(this._account, 'friend_heroes', async () => {
+      const ans = await this._account.server.rpc('hr_friend_heroes', { p_target: String(id) }), b = ans.body, ok = !!(ans.ok && b && b.ok === true && Array.isArray(b.heroes));
+      this._heroes.set(id, { at: now, list: ok ? b.heroes.slice(0, 6).map(heroOf).filter(Boolean) : had ? had.list : null, asking: false });
+      return { ok };
+    }).then(done, () => { this._heroes.set(id, { at: now, list: had ? had.list : null, asking: false }); });
   }
   remove(id) { return this._settled('friend_remove', () => this._account.server.rpc('hr_friend_remove', { p_target: String(id) })); }
 }

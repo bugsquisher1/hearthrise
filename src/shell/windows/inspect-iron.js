@@ -31,7 +31,7 @@ const SKELETON = '<div class="is-iron so so-profile"><div class="so-pf"><div cla
 function whoOf(ctx, v) {
   const social = ctx.account.social, mine = social.isSelf(v), f = mine ? null : social.friends.friends().find((x) => x.id === v.id) || null;
   const own = mine && typeof ctx.account.characters === 'function' ? ctx.account.characters().map((o) => ({ slot: o.slot, name: nameOf(o) || '', level: (levelOf(o) || { level: null }).level, role: roleIdOf(o), look: lookOf(o) })) : null;
-  return { mine, player: mine ? t('crew.you') : v.player || (f ? f.name : null), clan: v.clan !== undefined ? v.clan : f ? f.clan : undefined, heroes: own || (f && f.heroes) || [] };
+  return { mine, player: mine ? t('crew.you') : v.player || (f ? f.name : null), clan: v.clan !== undefined ? v.clan : f ? f.clan : undefined, heroes: own || (f && social.friends.heroesOf(f.id)) || [] };
 }
 
 function gearHtml(ctx, g) {
@@ -43,7 +43,8 @@ function gearHtml(ctx, g) {
 /** Draw the profile into its host (`v`: the hero the server answered, one asked for, or null). */
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-pf')) root.innerHTML = SKELETON;
-  const $ = (q) => root.querySelector(q), card = cardsOf(root), ready = !!(v && v.gear), who = ready ? whoOf(ctx, v) : null;
+  const $ = (q) => root.querySelector(q), card = cardsOf(root), ready = !!(v && v.gear), who = ready ? whoOf(ctx, v) : null, friends = ctx.account.social.friends;
+  if (who && !who.mine && friends.isFriend(v.id)) friends.askHeroes(v.id, ctx.now(), () => ctx.refresh('inspect'));
   const look = ready && v.look ? { sprite: v.look.sprite, dye: v.look.colors ? dyeKeyOf(v.look.colors) : null } : null, on = who ? who.heroes.find((h) => h.slot === v.slot) || null : null;
   draw($('.so-pf-a'), standHtml(look, { name: v ? v.name || t('panes.a_player') : '', title: ready && v.title ? v.title : '', dim: !look }) + (who && who.heroes.length > 1 ? heroesHtml(who.heroes, on, card) : ''));
   const says = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : '';

@@ -22,11 +22,11 @@ import { levelOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
-import { invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
+import { invitesOf, joinsOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
-import { runIntent } from '../intent-words.js';
+import { refusalWords, runIntent } from '../intent-words.js';
 import { gotoKey, targetOf } from '../goto.js';
 import { markPlayer, playerTargetOf, entriesFor } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
@@ -71,10 +71,11 @@ export function campOf(ctx, cs) {
   const p = partyMembershipOf(cs), own = ownSeats(ctx, cs, p), people = partyPeopleOf(cs), social = ctx.account && ctx.account.social;
   const r = p ? liveRoster(cs, rosterOf(cs)) : null, v = vitalsOf(cs), h = huntOf(cs), out = h && !h.ended;
   const members = r ? r.members : [{ seat: 0, name: nameOf(cs) || '', level: (levelOf(cs) || { level: null }).level, role: roleIdOf(cs), hunting: !!out, away: false, ended: null, hp: v.hp, hpMax: v.hpMax, mana: v.mana, manaMax: v.manaMax, staminaLowMs: null, eating: false, drinking: false }];
+  const worn = new Map(p ? p.seats.map((s) => [s.seat, s]) : []);
   const seats = members.slice(0, SEATS).map((m) => {
     const mine = own.get(m.seat), who = people.get(m.seat), vit = mine ? vitalsOf(mine) : null, offline = !mine && (m.away || seatOffline(people, social, m.seat)), full = !!vit && !m.hunting && Number.isFinite(vit.hpMax);
     return { m, seat: m.seat, own: mine || null, id: who ? who.id : null, target: p ? seatPlayer(people, m, r.selfSeat) : null, name: m.name, level: m.level, role: m.role,
-      look: mine ? lookOf(mine) : lookOf({ outfit: who && who.outfit, role: m.role, dye: who && who.dye }), player: mine ? null : (who && who.player) || null,
+      look: mine ? lookOf(mine) : lookOf({ outfit: (worn.get(m.seat) || {}).outfit, role: m.role, dye: (worn.get(m.seat) || {}).dye || (who && who.dye) }), player: mine ? null : (who && who.player) || null,
       hp: full ? vit.hp : m.hp, hpMax: full ? vit.hpMax : m.hpMax, mp: full ? vit.mana : m.mana, mpMax: full ? vit.manaMax : m.manaMax,
       stamina: vit ? vit.staminaMs : m.staminaLowMs, low: Number.isFinite(m.staminaLowMs), dim: offline || !!m.ended, state: stateOf(m, offline) };
   });
@@ -244,13 +245,13 @@ export function canAsk(ctx, cs) {
 
 function letterHtml(ctx, cs, c, i, sc) {
   const ground = i.hunt ? Object.values(HUNT_GROUNDS).find((g) => g.hunt === i.hunt) : null, band = ground && Array.isArray(ground.band) ? ground.band : null;
-  const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs], come = (i.joins || []).map((slot) => all.find((o) => o.slot === slot)).filter(Boolean);
+  const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs], come = joinsOf(i, cs, all), bar = i.bar ? refusalWords(i.bar, 'party_join') : '';
   const leaves = joinHomeOf(ctx.account, cs).length ? 'crew.leaves_hunt' : c.p && c.seats.some((s) => !s.own) ? 'crew.leaves_party' : null;
   const line = (k, v, o = '') => '<p class="so-l-r' + o + '"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></p>';
   return '<article class="so-letter"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? line(t('crew.last_hunt'), huntName(i.hunt)) : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
     + '<hr>' + (come.length ? '<h4>' + esc(t('crew.joining')) + '</h4><div class="so-l-faces">' + come.map((o) => '<span><i class="so-l-f">' + faceHtml(lookOf(o)) + '</i>' + esc(nameOf(o) || '') + '</span>').join('') + '</div>' : '')
-    + (leaves ? line(t('crew.on_joining'), t(leaves), ' is-warn') : '')
-    + '<div class="so-l-acts">' + IK.btn(t('crew.join'), { act: 'accept', primary: true, off: sc.pending, attrs: { 'data-invite': i.id } }) + IK.btn(t('controls.decline'), { act: 'decline', off: sc.pending, attrs: { 'data-invite': i.id } }) + '</div></article>';
+    + (bar ? '<p class="so-l-bar">' + esc(bar) + '</p>' : leaves ? line(t('crew.on_joining'), t(leaves), ' is-warn') : '')
+    + '<div class="so-l-acts">' + IK.btn(t('crew.join'), { act: 'accept', primary: true, off: sc.pending || !!bar, attrs: { 'data-invite': i.id, title: bar || null, 'data-off-why': bar || null } }) + IK.btn(t('controls.decline'), { act: 'decline', off: sc.pending, attrs: { 'data-invite': i.id } }) + '</div></article>';
 }
 
 /* ── the foot ── */

@@ -4,7 +4,7 @@
 //
 // ./friends.js fetches this body the first time the window is drawn under the new interface and hands it every patch and press; the asks, the friend
 // link and the answers' words are its own. Three tabs: Friends, Requests, Blocked. Every fact is the server's (src/social/friends.js); one it does
-// not send (a clan, the heroes, a note, when they were last online) is left out.
+// not send (a clan, a note, when they were last online) is left out. The heroes are asked when a row is picked.
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../render/iron-kit.js';
 import { attr } from '../../render/paint.js';
@@ -65,7 +65,7 @@ function friendsHtml(list, st, pick, party, card) {
 
 function requestsHtml(f, st, pick) {
   const act = (id, ...b) => '<span class="so-lan-a">' + b.map(([a, w, primary]) => IK.btn(w, { act: a, primary, off: st.pending, attrs: { 'data-id': id } })).join('') + '</span>';
-  const hero = (p) => (p.heroes && p.heroes[0] ? t('crew.level_role', { level: p.heroes[0].level, role: roleName(p.heroes[0].role) }) : '');
+  const hero = (p) => (p.level !== null && p.role ? t('crew.level_role', { level: p.level, role: roleName(p.role) }) : '');
   const got = f.incoming(), sent = f.outgoing();
   return head(t('crew.received'), got.length) + (got.length ? got.map((p) => rowHtml({ id: p.id, name: p.name, lit: true, on: pick && pick.id === p.id, line: hero(p), right: act(p.id, ['fr-yes', t('controls.accept'), true], ['fr-no', t('controls.decline')]) })).join('') : none(t('crew.none_received')))
     + head(t('crew.sent'), sent.length) + (sent.length ? sent.map((p) => rowHtml({ id: p.id, name: p.name, line: t('crew.awaiting'), right: act(p.id, ['fr-back', t('crew.cancel_request')]) })).join('') : none(t('crew.none_sent')));
@@ -86,12 +86,12 @@ function factsHtml(f, party) {
 }
 
 /** The hero shown of a player's: the one picked in the sockets, else the one the row names. Pure. */
-const heroOf = (p, st) => { const l = p.heroes || []; return l.find((h) => h.slot === st.hero) || l.find((h) => h.slot === p.slot) || l[0] || null; };
+const heroOf = (p, st, l) => l.find((h) => h.slot === st.hero) || l.find((h) => h.slot === p.slot) || l[0] || null;
 
-function standOf(p, hero, party, dim, card) {
+function standOf(p, hero, heroes, party, dim, card) {
   const seats = party.seats.get(p.id) || [];
   return standHtml(hero ? lookOf(hero) : null, { name: hero ? hero.name : p.name, dim })
-    + ((p.heroes || []).length > 1 ? heroesHtml(p.heroes, hero, card, { dots: new Set(seats.map((x) => x.slot)) }) : '')
+    + (heroes.length > 1 ? heroesHtml(heroes, hero, card, { dots: new Set(seats.map((x) => x.slot)) }) : '')
     + (hero && hero.level !== null ? IK.row(t('crew.level'), whole(hero.level)) : '') + (hero && hero.role ? IK.row(t('crew.role'), roleName(hero.role)) : '');
 }
 
@@ -122,13 +122,14 @@ export function patchIron(root, ctx, st) {
   draw($('.so-tabs'), tabsHtml([['friends', t('social.friends')], ['requests', t('crew.requests'), got.length], ['blocked', t('crew.blocked')]], tab, 'fr-tab'));
   patchField(root, IK.btn(t('crew.add_friend'), { act: 'fr-add', off: st.pending }));
   const from = tab === 'friends' ? list.slice().sort((a, b) => Number(b.online) - Number(a.online) || Number(b.favorite === true) - Number(a.favorite === true)) : tab === 'requests' ? got : [];
-  const pick = from.find((x) => x.id === st.pick) || from[0] || null, hero = pick ? heroOf(pick, st) : null;
+  const pick = from.find((x) => x.id === st.pick) || from[0] || null, heroes = (pick && f.heroesOf(pick.id)) || [], hero = pick ? heroOf(pick, st, heroes) : null;
+  if (pick) f.askHeroes(pick.id, ctx.now(), () => ctx.refresh('friends'));
   draw($('.so-post'), tab === 'friends' ? (list.length ? friendsHtml(list, st, pick, party, card) : head(t('social.friends'), 0) + none(f.read ? t('crew.no_friends') : t('social.loading_friends')))
     : tab === 'requests' ? requestsHtml(f, st, pick)
       : head(t('crew.blocked_players'), blocked.length) + (blocked.length ? blocked.map((p) => rowHtml({ id: p.id, name: p.name, right: '<span class="so-lan-a">' + IK.btn(t('crew.unblock'), { act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id } }) + '</span>' })).join('') : none(t('crew.no_blocked'))));
   root.querySelectorAll('.so-lan').forEach((el) => { const id = el.getAttribute('data-id'), p = list.concat(got, f.outgoing(), blocked).find((x) => x.id === id); markPlayer(el, p ? target(p) : null); });
   const own = tab === 'friends' && pick;
-  draw($('.so-who-l'), tab === 'blocked' ? '' : standOf(pick || { id: '', name: '', heroes: [] }, hero, party, own ? !pick.online : !pick, card));
+  draw($('.so-who-l'), tab === 'blocked' ? '' : standOf(pick || { id: '', name: '' }, hero, heroes, party, own ? !pick.online : !pick, card));
   draw($('.so-facts'), tab === 'blocked' ? IK.sec(t('crew.blocking')) + BLOCK_FACTS.map(([k, v]) => IK.row(t(k), t(v))).join('') : own ? factsHtml(pick, party) : '');
   patchNote($('.so-note'), ctx, own ? pick : null, card);
   draw($('.so-acts'), own ? actsHtml(ctx, st, pick, party, hero) : pick ? IK.btn(t('crew.view_profile'), { act: 'fr-profile', off: st.pending, attrs: { 'data-slot': pick.slot } }) + menuBtn(st.pending) : '');

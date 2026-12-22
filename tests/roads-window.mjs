@@ -232,10 +232,10 @@ function pure() {
   if (toward('power_strike.r3', 'power_strike.x1') !== 'power_strike.x1' || toward('power_strike.r3', 'power_strike.r2') !== 'power_strike.r2') {
     fails.push('RW-15 the ways from Power Strike stone 3 go to ' + toward('power_strike.r3', 'power_strike.x1') + ' / ' + toward('power_strike.r3', 'power_strike.r2'));
   }
-  /* RW-20 (pure): the total gained is the engine's own grant at the hero's Level (half size at Level 100), the picks with a rule of their own named */
+  /* RW-20 (pure): the total gained is the engine's own grant at the hero's Level (half size at Level 100, its five ranks whole), the picks with a rule of their own named */
   const road = { 'turning_cut.r1': true, 'turning_cut.r2': true, 'turning_cut.r3': true, 'turning_cut.x1': 'wide_turn', 'turning_cut.r4': true, 'turning_cut.r5': true };
   const t100 = totalsOf({ ...road, 'turning_cut.x2': 'reaping_turn' }, 'club', 100);
-  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -125, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Rolling Turn"]')
+  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -75, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Rolling Turn"]')
     fails.push('RW-20 a Wide Turn and Rolling Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
@@ -518,7 +518,7 @@ async function checks(overrides, opts = {}) {
           paints: ['crossroads', 'open', 'owned'].map(paint) };
       }, { W });
       const wantKey = ['rank:Step: costs 1 point:true', 'crossroads:Choice: pick 1 of 3:true', 'waystone:Bonus: a small extra:true', 'vow:Vow: strong, with a cost:true', 'open:White edge: you can take it next:true', 'owned:Gold: you have it:true'];
-      if (!none.shown || !/^You get 1 point each Level\./.test(none.text) || !/Points 4\b/.test(none.text) || !/Next point Level 8/.test(none.text) || !/Next Power Strike step This leads to the next choice\./.test(none.text) || /Plan\b/.test(none.text)) {
+      if (!none.shown || !/^You get 1 point each Level\./.test(none.text) || !/Points 4\b/.test(none.text) || !/Next point Level 8/.test(none.text) || !/Next Power Strike step Each point gives 1% more damage and brings you closer to your next choice\./.test(none.text) || /Plan\b/.test(none.text)) {
         fails.push('RW-16 with nothing picked the card reads ' + JSON.stringify(none.text.slice(0, 240)));
       }
       if (JSON.stringify(none.key) !== JSON.stringify(wantKey) || new Set(none.paints).size !== 3 || none.paints.includes(null)) fails.push('RW-16 the key reads ' + JSON.stringify(none));
@@ -529,12 +529,12 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(400);
       const openCard = await page.evaluate(({ W }) => ({ kind: document.querySelector(W + ' .rdw-kind').textContent, name: document.querySelector(W + ' .rdw-name').textContent,
         tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/spare points/gi) || []).length }), { W });
-      if (openCard.kind !== 'Spare points' || openCard.name !== 'Power Strike' || openCard.times !== 1 || !/^Put as many points here as you like/.test(openCard.tip)) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
+      if (openCard.kind !== 'Spare points' || openCard.name !== 'Power Strike' || openCard.times !== 1 || !/^After your last choice, .* Each of the first 15 gives 1% more damage\./.test(openCard.tip)) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
       /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
       const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
-      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip),
+      const wantSaid = [[TALENTS_TEXT.rank_tip.replace('{bonus}', '1% more damage')], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip),
         ...NODE_INDEX['power_strike.x1'].options.map((o) => TALENTS_TEXT['say_' + TALENT_SAYS[o.id]])]];
       if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push((JSON.stringify(said[2].slice(0, 4)) === JSON.stringify(wantSaid[2].slice(0, 4)) && said[2][4] !== wantSaid[2][4] ? 'RW-32' : 'RW-30') + ' the cards say ' + JSON.stringify(said));
       await page.click(W + ' [data-hs-act="rd-clear"]');
@@ -664,10 +664,10 @@ async function checks(overrides, opts = {}) {
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
       await page.waitForTimeout(250);
       let one = await both();
-      /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: 4 unspent) */
+      /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: +2% on their move, 4 unspent) */
       const total = await page.evaluate(() => { document.querySelector('[data-hs-win="character"] .hw-tl-gives').open = true; return [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
         ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]; });
-      if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
+      if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Power Strike Damage +2%', 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
       if (one.oneShot || one.ways !== 'route:true,party:false' || one.band !== 'Auto-pick: Off') fails.push('RW-19 with the server\'s own route on the tab and the band read ' + JSON.stringify(one));
       if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-way="party"]').click());

@@ -1323,6 +1323,11 @@
         "bytes": 4153654,
         "on": "2026-12-22",
         "why": "the Level 15 rings and earrings (journeyman-pieces.js, their gear stats), which the settle reads off a worn hero, and the house's block discount in homestead-tiers.js"
+      },
+      {
+        "bytes": 4156668,
+        "on": "2026-12-22",
+        "why": "talents.js RANK_BONUS and rankGives: each talent rank strengthens its own ability (owner 2026-12-22)"
       }
     ]
   }

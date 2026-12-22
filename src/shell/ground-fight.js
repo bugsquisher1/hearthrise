@@ -26,9 +26,9 @@ import { castsOf, spellOn } from '../data/monster-spells.js';
 import { monsterMaxHit, weaknessInfo } from '../core/combat.js';
 import { atTier } from '../core/hunt/dial.js';
 import { huntPlayOf, swingRows } from '../core/hunt/play-rows.js';
-import { dangerDial, levelShareXp, partyPayOf, coinLevelRatio, wholePullPay, REF_HEROES } from '../core/hunt/danger.js';
+import { dangerDial, levelShareXp, partyPayOf, coinLevelRatio, wholePullPay, killWeight, REF_HEROES } from '../core/hunt/danger.js';
 import { refHealth, refRatingPm, offensePm, defensePm, defenseGearPm, topBpOf, ratioAt } from '../core/hunt/amount.js';
-import { homesOn, killChance } from '../core/signature-roll.js';
+import { homesOn, killChance } from '../core/signature-chance.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
 
@@ -123,5 +123,5 @@ export function fightOf(g, id, at) {
   if (!row) return { hp: Math.max(1, fights.hp || 1), maxHit: monsterMaxHit(fights), xp: Math.floor((fights.xp || 0) * party), gold: [gp[0], gp[1]] };
   const coin = (n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(g, a.step, a.level));
   return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),
-    xp: Math.floor(levelShareXp(a.level, a.step, g) * wholePullPay(g, a.step, a.size) * party + 1e-9), gold: [coin(gp[0]), coin(gp[1])] };
+    xp: Math.floor(levelShareXp(a.level, a.step, g) * wholePullPay(g, a.step, a.size) * killWeight(g, !!MONSTERS[id].boss) * party + 1e-9), gold: [coin(gp[0]), coin(gp[1])] };
 }

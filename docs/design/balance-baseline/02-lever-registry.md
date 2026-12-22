@@ -33,20 +33,20 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 25 | 13 | 0 | 5 | 7 | 2 | 15 | 17 |
+| Monster XP and loot values | 26 | 13 | 0 | 6 | 7 | 2 | 16 | 18 |
 | Equipment stats and progression | 27 | 10 | 5 | 11 | 1 | 0 | 18 | 19 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 56 | 42 | 2 | 12 | 0 | 0 | 50 | 43 |
-| **All** | **260** | 147 | 30 | 57 | 26 | 25 | 149 | 153 |
+| **All** | **261** | 147 | 30 | 58 | 26 | 25 | 150 | 154 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 899 (in 364 files, 36893 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 899 (in 364 files, 36901 typed numbers) |
 | Claimed by a lever | 331 |
 | Claimed by a not-a-lever reason | 568 |
 | Unclaimed | 0 |
@@ -265,6 +265,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `amount.roll-spread` The one roll of every amount | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
 | not-in-runs | `bands.absolute` A ground's band in absolute steps | Monster XP and loot values | a cut, not a play: tools/new-ground.mjs measures the bridge under it |
 | not-in-runs | `danger.band-rule` How every ground's band is cut from its three Lab cells | Monster XP and loot values | a cut, not a play: tools/new-ground.mjs re-measures every ground with it |
+| not-in-runs | `danger.boss-pay` A walking boss pays by its Health | Monster XP and loot values | no fight reads it: the kill mix re-paid |
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |

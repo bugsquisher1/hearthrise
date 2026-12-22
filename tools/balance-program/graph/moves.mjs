@@ -171,6 +171,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.pay-floor': [['+kill.xp', 'under the reference a kill pays at least PAY.floor of the table (danger.js depthRatio, read by levelShareXp)'],
     ['+kill.coin', 'the same floor on the coin depth ratio (dangerDial coinPm)']],
   /* (lane/f1-pay-gap) both ways by the hero's Level against the ground's refLevel: over it a kill pays less, under it more */
+  'danger.boss-pay': [['~kill.xp', 'where a boss walks among the pack its kill pays bossXpPm of the share and every other kill restXpPm (danger.js killWeight, read by xp-share.js)']],
   'danger.pay-level': [['~kill.xp', 'from the entryLevel of a ground up each Level of a hero over refLevel takes levelSteps own steps off the gap its XP is paid by, each under adds them (danger.js levelGap)'],
     ['~kill.coin', 'the same on its share of the coin (dangerDial coinPm)']],
   /* (lane/ladder-10-30) past a ground's band top, the row's fadeSteps replace levelSteps: raised, an outgrown ground pays less, inside the band nothing moves */

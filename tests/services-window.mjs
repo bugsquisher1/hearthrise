@@ -245,7 +245,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       };
       const set = { up_to: 1, max_price: null, bought: 0 };
       const short = await waits(set, 238000), rich = await waits(set, 900000), off0 = await waits(null, 238000), done = await waits({ ...set, bought: 1 }, 238000);
-      if (short !== 'Not enough gold to buy. Needs 605,000 gp in the purse, so 275,000 gp is always left' || rich !== 'Buys only with 605,000 gp or more in the purse, so 275,000 gp is always left'
+      if (short !== 'Not enough gold to buy. Needs 605,000 gp in the purse, so 275,000 gp is always left' || rich !== 'Buys only when the purse holds 605,000 gp or more, keeping 275,000 gp in reserve'
           || off0 !== '' || done !== 'Bought today: 1') fails.push('SV-15 the daily rule reads ' + JSON.stringify([short, rich, off0, done]));
     }
     {

@@ -525,6 +525,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'level: the fade past the band, never inside it, topLevel the band\'s top, PAY.levelSteps where unset'], ['tests/ground-advice.mjs', 'GA-STEP: the next ground pays 1.10 of an outgrown one at the same Level']], testReads: ['DANGER_GROUNDS'],
     perturb: NP('not-in-runs', 'no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels'),
     ev: 'MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)' }),
+  L('danger.boss-pay', 'monster-rewards', 'content', 'A walking boss pays by its Health', {
+    rows: rows('the grounds where a boss walks among the pack: what its kill and every other kill pay of the Level share (bossXpPm, restXpPm, permille, both or neither; systems audit item 15)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
+    def: 'a boss kill on the ground pays bossXpPm of the Level share, its Health over the ground\'s average Health a kill, and every other kill restXpPm (src/core/hunt/danger.js killWeight, read by xp-share.js); every other ground pays every kill the same',
+    range: 'bossXpPm over 1000 to 10000, restXpPm 1 to 1000 (tools/gen-danger.mjs), set so an hour pays within 2% of what every kill alike paid: the Sewer 7100 / 890, the Warrens 8400 / 850, Charwood 7400 / 890, the Muster 7600 / 900',
+    touches: 'which kill pays the Level XP, never the hour\'s; the server\'s ceiling a kill on those grounds (hr_danger_bound, 1612); no fight, no coin, no drop', out: [...PACE], f: ['P01', 'P02', 'P21'],
+    tests: [['tests/hunt-core/danger.mjs', 'bosspay: the pair paid by the engine\'s split, an hour the same, every ground with a walking boss has it']], testReads: ['DANGER_GROUNDS'],
+    perturb: NP('not-in-runs', 'no fight reads it: the kill mix re-paid'),
+    ev: 'MEASURED (systems audit 2026-12-22, Steady fours, 2 seeds x 90 min at entry, reference and top Level on the four grounds: an hour pays 0.98 to 1.01 of what it paid)' }),
   L('danger.entry-steps', 'monster-rewards', 'content', 'A ground pays its first Levels at its own rate', {
     rows: rows('a ground\'s first Levels (entrySteps, whole steps a Level under refLevel; PAY.levelSteps where unset; lane/small-company-pay)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'from a ground\'s entryLevel up, each Level of a hero under the row\'s refLevel adds the row\'s entrySteps (PAY.levelSteps where unset) own steps to the gap its Level XP and its coin are paid by (src/core/hunt/danger.js entryGap, inside levelGap and gapOf\'s ceilings); at and over refLevel nothing moves; drops read no Level',

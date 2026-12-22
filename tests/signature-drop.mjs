@@ -377,6 +377,7 @@ const cases = {
 
 /* one declaration a line (tests/mutant-anchors.mjs resolves a file constant by its own line) */
 const RL = 'src/core/signature-roll.js';
+const RC = 'src/core/signature-chance.js';
 const HR = 'src/core/hunt-rewards.js';
 const CS = 'src/core/combat-sim.js';
 const SGF = 'src/data/signatures.js';
@@ -384,8 +385,8 @@ const CSF = 'src/core/chest-signatures.js';
 const HSF = 'supabase/functions/hr-accrue/hunt-settle.js';
 const mutants = [
   { name: 'Signatures switched back off', case: 'SD-1', edits: [[SGF, '  live: true,', '  live: false,']] },
-  { name: 'a staged ground rolls its homes', case: 'SD-1', edits: [[RL, '  if (!own(OPEN_GROUNDS, groundId) && !own(OPEN_HALL_GROUNDS, groundId)) return {};\n', '']] },
-  { name: 'a home rolls on every ground', case: 'SD-1', edits: [[RL, "    if (!d || d.ground !== groundId || !s ||", '    if (!d || !s ||']] },
+  { name: 'a staged ground rolls its homes', case: 'SD-1', edits: [[RC, '  if (!own(OPEN_GROUNDS, groundId) && !own(OPEN_HALL_GROUNDS, groundId)) return {};\n', '']] },
+  { name: 'a home rolls on every ground', case: 'SD-1', edits: [[RC, "    if (!d || d.ground !== groundId || !s ||", '    if (!d || !s ||']] },
   { name: 'the Hearth Mason\'s Cloak drops', case: 'SD-1', edits: [[SGF, "  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */", "  hearth_masons_cloak: drop('muster_barrows', 'warband_bulwark'),\n  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */"]] },
   { name: 'the Hearth Mason\'s Cloak on the Platinum lock', case: 'SD-1', edits: [[SGF, "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),", "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),\n  hearth_masons_cloak: Object.freeze({ chest: 'platinum', base: 'dawnlit_mantle' }),"]] },
   { name: 'a Chest row loses its base', case: 'SD-1', edits: [[SGF, "  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),", "  lamplighters_robe: Object.freeze({ chest: 'bronze' }),"]] },
@@ -396,7 +397,7 @@ const mutants = [
   { name: 'the Blade homed on a knight no ground spawns', case: 'SD-1', edits: [[SGF, "home: { kind: 'monster', id: 'muster_knight' }", "home: { kind: 'monster', id: 'barrow_knight' }"]] },
   { name: 'a base of the wrong armor class', case: 'SD-2', edits: [[SGF, "  cairn_belt: drop('muster_barrows', 'mithril_belt'),", "  cairn_belt: drop('muster_barrows', 'snakeskin_belt'),"]] },
   { name: 'a made slot a tier low', case: 'SD-2', edits: [[SGF, "  stokers_ring: drop('pyre_field', 'ruby_signet'),", "  stokers_ring: drop('pyre_field', 'seam_jasper_band'),"]] },
-  { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RL, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },
+  { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RC, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },
   { name: 'the roll is not split over the heroes', case: 'SD-3', edits: [[RL, 'const p = (sg.chance[kind] / seats.n) * ', 'const p = sg.chance[kind] * ']] },
   { name: 'the hall rolls at the Signature\'s hours alone', case: 'SD-3', edits: [[RL, '? Math.min(1, k / hours) : null;', '? Math.min(1, 1 / hours) : null;']] },
   { name: 'the roll draws on the kill\'s r stream', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  if (sig) { sig.sg.rngOf = () => ctx.rng; rollSignatures(sig, monId, atMs, whole); }']] },

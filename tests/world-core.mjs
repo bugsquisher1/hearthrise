@@ -429,8 +429,8 @@ async function check(M) {
 
     /* C10 THE GREAT HEARTH, A SHOWPIECE (Tyler's UI audit 2026-11-18: centred on a new hero at 1440x900, the town never
        showed the Hearth's chimney, banner and crest). The town's stages (the World's box and its action-bar inset):
-       on a new hero's first stand (hearth_square's first) the camera looks up the Hearth until its top shows, or until
-       the hero stands one tile over the bar (it can look no further; at 1440x900 the art, 390 px, is taller than the
+       on a new hero's first stand (hearth_square's first) the camera looks up the Hearth until its top shows, or a clean cut of it
+       (sites.js `cuts`: the banner's rod, or below its tail) does, or until the hero stands one tile over the bar (it can look no further; at 1440x900 the art, 390 px, is taller than the
        World over the bar, 325), and fits its width while the hero stays in the middle half. The owner 2026-12-22 put that stand
        before the fire (stations.js HEARTH_FRONT), three rows further south than the west flank beside it: at 1920x1080 it shows the
        Hearth from its banner's rod down (HEARTH_ROD_PX under the chimney's cap); from the flank there, and two rows north of it at
@@ -455,7 +455,8 @@ async function check(M) {
       ok('C10', hy >= T - 0.5 && hy <= u - T + 0.5 && hx >= T - 0.5 && hx <= vw - T + 0.5, stage + ': the new hero stands outside the World over the bar: ' + JSON.stringify([hx, hy]));
       if (2 * u < hs.box.h) ok('C10', Math.abs(hx - vw / 2) <= 0.5 && Math.abs(hy - u / 2) <= 0.5, stage + ': a World ' + u + ' px tall over the bar frames the Hearth anyway: hero ' + JSON.stringify([hx, hy]));
       else {
-        ok('C10', c.y <= hs.box.y + 0.5 || Math.abs(hy - (u - T)) <= 0.5, stage + ': the camera stops short of the Hearth\'s top with the hero ' + (u - T - hy).toFixed(0) + ' px over the lowest it may stand');
+        const cut = hs.cuts.some((k) => Math.abs(c.y - hs.box.y - k) <= 0.5);   // a clean cut (sites.js `cuts`): never through a line of the art
+        ok('C10', c.y <= hs.box.y + 0.5 || cut || Math.abs(hy - (u - T)) <= 0.5, stage + ': the camera stops short of the Hearth\'s top with the hero ' + (u - T - hy).toFixed(0) + ' px over the lowest it may stand');
         ok('C10', (c.x <= hs.box.x + 0.5 && c.x + vw >= hs.box.x + hs.box.w - 0.5) || Math.abs(hx - vw / 4) <= 0.5 || Math.abs(hx - 3 * vw / 4) <= 0.5,
           stage + ': the Hearth\'s width is cut with the hero ' + hx.toFixed(0) + ' px in, inside the middle half of ' + vw);
       }

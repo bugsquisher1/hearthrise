@@ -466,7 +466,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
 /* 1524-work-tools-hunt-sessions-catalogue (09-crafting 4.19, 2026-12-22): 1481 is APPLIED history and this forward file carries it whole. Only the
    vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
-export const OUT_NAME = '1524-work-tools-hunt-sessions-catalogue.generated.sql';
+/* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
+   carries it whole. The vendor's bids gain the five new pieces; no row moves. EDGE: before the engine. */
+export const OUT_NAME = '1595-journeyman-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

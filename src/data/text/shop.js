@@ -135,6 +135,7 @@ export const SHOP_TEXT = Object.freeze({
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
   block_quote: 'You can buy {left} more today. Each one costs more than the last.',
   block_quote_short: 'You need {short} more to buy {hours}.',
+  block_house: 'House Discount: {pct}%',
   block_full: 'Your stamina is full.',
   block_used: 'You bought all {max} for today. More at midnight UTC.',
   /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block

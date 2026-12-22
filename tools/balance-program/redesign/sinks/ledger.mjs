@@ -56,7 +56,7 @@ export const SAW_DAYS = 30;
 
 const { wage } = await imp('src/data/wage.js');
 const { wageListPrice } = await imp('src/data/wage.js');
-const { blockPrice, blessingPrice, resetPrice, depthStep } = await imp('src/core/wage.js');
+const { blockPrice, houseBlockPrice, blessingPrice, resetPrice, depthStep } = await imp('src/core/wage.js');
 const { levelHoursOf } = await imp('src/data/core-model.js');
 const { BLESSING } = await imp('src/data/blessings.js');
 const { TEMPER_STEPS } = await imp('src/data/temper.js');
@@ -203,6 +203,8 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
   const T = town ? { hours: {}, tier: {}, bought: [] } : null;
   let purse = 0, hallAt = 0, worksAt = 0;
   const held = HALL.map(() => false);
+  /* what the house held takes off a hunting block (homestead-tiers.js blockOffPm, 12-targets 37) */
+  const houseOff = () => Math.max(0, ...HALL.map((r, i) => (held[i] && /^deed /.test(r.what) ? PROPERTY_TIERS[r.tier].blockOffPm : 0)));
   const lines = () => ({ coin: 0, loot: 0, floor: 0, pieces: 0, storeKit: 0, jobFee: 0, imbue: 0, temper: 0, carry: 0, bless: 0, reset: 0, block: 0, hall: 0, works: 0, glow: 0, bench: 0, tools: 0 });
   const total = lines();
   const snaps = {};
@@ -216,7 +218,7 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
     /* the plan's block rule, hero by hero, while the purse holds the reserve after the price */
     const blocksOf = heroes.map((h) => {
       let n = 0;
-      while (n < p.blocks) { const g = blockPrice({ kind: 'hunt', level: h.L, n: n + 1 }); if (g === null || purse - g < reserve) break; burn('block', g); n++; }
+      while (n < p.blocks) { const g = houseBlockPrice(blockPrice({ kind: 'hunt', level: h.L, n: n + 1 }), houseOff()); if (g === null || purse - g < reserve) break; burn('block', g); n++; }
       return n;
     });
     heroes.forEach((h, i) => {

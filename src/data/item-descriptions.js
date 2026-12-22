@@ -17,6 +17,7 @@ import { IMBUE_DESC } from './imbuements.js';
 import { STYLE_GEAR_DESC } from './style-gear.js';
 import { BANDED_DESC } from './banded-weapons.js';
 import { BANDED_ARMOR_DESC } from './banded-armor.js';
+import { JOURNEYMAN_DESC } from './journeyman-pieces.js';
 import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
@@ -90,7 +91,7 @@ export const ITEM_DESC = {
   ...CHAMPION_DESC,   // W0: the five field champions' relics
   ...DRINK_DESC,      // lane S2: the six mana drinks
   ...IMBUE_DESC,      // lane c-loot-loop: the imbuement slot's items
-  ...BANDED_DESC, ...BANDED_ARMOR_DESC,
+  ...BANDED_DESC, ...BANDED_ARMOR_DESC, ...JOURNEYMAN_DESC,
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill

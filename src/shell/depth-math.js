@@ -63,11 +63,11 @@ export function factorsOf(hunt, levels) {
   return FACTORS.get(key);
 }
 
-/** The creatures a pull of `heroes` meets, at Depth 1 and at Depth 20, and the seconds a cleared pack stays away; null off the Depth scale. */
+/** The creatures a pull of `heroes` meets, `at` a Depth and from least to most (Depth 1, Depth 20), and the seconds a cleared pack stays away; null off the Depth scale. */
 export function packsOf(hunt, heroes) {
   if (!DANGER_GROUNDS[hunt]) return null;
-  const { at } = stepsOf(hunt), of = (s) => dangerDial(HUNT_GROUNDS[hunt], s, Math.max(1, Math.min(4, heroes))).pull[0], ends = [of(at[0]), of(at[DEPTHS - 1])];
-  return { min: Math.min(...ends), max: Math.max(...ends), respawnS: DANGER.respawnMs / 1000 };
+  const { at } = stepsOf(hunt), of = (s) => dangerDial(HUNT_GROUNDS[hunt], s, Math.max(1, Math.min(4, heroes))).pull[0], ends = [of(at[0]), of(at[DEPTHS - 1])], one = (/** @type {number} */ depth) => of(at[depth - 1]);
+  return { at: one, min: Math.min(...ends), max: Math.max(...ends), respawnS: DANGER.respawnMs / 1000 };
 }
 
 const down = (hunt, s, by) => depthAt(hunt, Math.max(stepsOf(hunt).open, s - by));

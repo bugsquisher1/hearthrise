@@ -30,6 +30,7 @@ import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, de
 import { drawScene, drawMark, sceneFit } from './depth-scene.js';
 import { riskTip } from './hunt-facts.js';
 import { patchLoot } from './hunt-loot.js';
+import { patchCompare } from './hunt-compare.js';
 
 export { modeBest };
 
@@ -92,6 +93,7 @@ export function patchDepth(root, ctx, sc, v) {
   wireRisks(det, { ctx, v, risk });
   if (f) patchSection(box, ctx, sc, hunt, f);
   patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
+  patchCompare(root, ctx, sc, v);
   attr(box.querySelector('.hd-guide'), 'aria-pressed', String(!!sc.guide && !!f));
   const open = !!f && !!sc.guide;
   cls(root, 'is-guide', open && !!GUIDE.body);
@@ -162,8 +164,9 @@ function openGuide(sc, f) {
 
 /** The presses: the guide, its leaves, and the way back. True when it was one. */
 export function actDepth(root, ctx, sc, action, el, repage) {
-  if (action === 'depth-guide' && !sc.guide) { const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
+  if (action === 'depth-guide' && !sc.guide) { sc.versus = null; const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
   else if (action === 'depth-guide' || action === 'depth-map') sc.guide = false;
+  else if (action === 'depth-stay') sc.versus = null;
   else if (action === 'depth-loot') sc.lootTab = el.getAttribute('data-tab');
   else if (action === 'depth-tab') sc.gtab = el.getAttribute('data-tab');
   else return false;

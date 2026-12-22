@@ -3,9 +3,9 @@
 //
 // The owner-approved Hunts prototype's page (2026-12-22): the ground's name and its Depth 20 mark, then four tabs over one scroll box.
 //   Overview      any warning (./hunt-facts.js), Hunting Depth and the hero's recorded best (./hunts-depth.js), its theme and what is on there now
-//   Creatures     each in a recessed socket: its Level, how common it is, and what it casts or carries
+//   Creatures     the packs, then each creature in a recessed socket: its Level, how common it is, what it casts or carries, and its Bestiary page
 //   Loot          Rare and Signature Seals, Rare Drops, Equipment and Materials, each at the Depth being read (./hunt-loot.js)
-//   Preparation   what each hero going carries, what the store sells once that is gone, and the hunt's own choices
+//   Preparation   Stamina, what needs attention, the supplies carried and bought (./hunt-prep.js), and the hunt's own choices
 // Every control is today's own (hunts.js and company-pane.js act on the same data-hs-act), so the two interfaces send the same intents.
 // This module draws; it holds no state and sends nothing. Loaded with ./hunts-iron.js on the window's first open.
 // ════════════════════════════════════════════════════════════════════════
@@ -16,32 +16,33 @@ import { factionIconHtml } from '../widgets/bits.js';
 import { factionOf } from '../../session/faction-sections.js';
 import { sideName } from '../faction-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
-import { healerNote, fitWords } from '../hunt-list.js';
-import { heroVitalsOf, levelOf } from '../../session/character-sections.js';
-import { nameOf, blessingsOf } from '../../session/item-sections.js';
-import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js';
+import { healerNote } from '../hunt-list.js';
+import { heroVitalsOf } from '../../session/character-sections.js';
+import { settingsOf, partyOf } from '../../session/hunt-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 import { residentsOf, raresOf, bigPullParts } from '../hunt-ground-facts.js';
-import { listWords, gold } from '../../render/format.js';
-import { gotoAttr, patchParts } from '../goto.js';
+import { listWords } from '../../render/format.js';
+import { gotoKey, patchParts } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { t } from '../../render/player-text.js';
 import { groundLines } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
-import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
-import { wantArt, paintSprite, patchDo } from './hunt-detail.js';
-import { beforeLines, storeBuysOf } from '../hunt-go.js';
-import { factsHtml, threatHtml, patchRows } from './hunt-facts.js';
+import { wantArt, paintSprite } from './hunt-detail.js';
+import { factsHtml, threatHtml } from './hunt-facts.js';
 import { depthSectionHtml, nowBarHtml, perfHtml } from './hunts-depth.js';
-import { hover, tipCard, tipLine } from './depth-bits.js';
+import { hover, tipCard, tipLine, tipRow, depthFacts } from './depth-bits.js';
 import { patchCrown } from './hunt-crown.js';
 import { DEPTHS } from '../../data/danger.js';
-import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
-import { packsOf } from '../depth-math.js';
+import { stripSeats } from './hunt-strip.js';
+import { prepHtml } from './hunt-prep.js';
+import { packsOf, readingAt } from '../depth-math.js';
 import { lootHtml } from './hunt-loot.js';
 import { lastDepthReached } from './hunt-chart.js';
 
+/* the three facts of a ground's packs, each a key of data/text/depth.js */
+const SPAWNS = Object.freeze(['packs', 'per_pack', 'respawn']);
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
 /* a creature in its socket is drawn at one screen px an art px, as the approved page draws it: the ground's biggest boss fits the same socket */
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
@@ -56,10 +57,10 @@ export function ironPageHtml(v) {
     + '<div class="hw-hd-page" data-tab="overview">'
     + pane('overview', nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
-    + pane('creatures', '<ul class="hi-mons"></ul><p class="hi-note hw-hunt-facts"></p><p class="hi-note hw-hd-bigpull" hidden></p>')
+    + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map((k) => '<div data-k="' + k + '"><b></b><span>' + esc(t('depth.' + k)) + '</span></div>').join('') + '</div>'
+      + h4('hunts.tab_creatures') + '<ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
-    + pane('prepare', '<p class="hi-note hw-hunt-pack"></p><div class="hi-heroes"></div>'
-      + '<section class="hi-store">' + h4('hunts.head_runs_out') + '<dl class="hf-rows"></dl></section>'
+    + pane('prepare', prepHtml()
       + '<section class="hi-loadout">' + h4('hunts.head_go_as') + '<div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
       + '<dl class="hf-rows"></dl><button type="button" class="hh-tool hw-go-prep" data-hs-act="go-prep">' + esc(t('hunts.open_prep')) + '</button></section>'
       + afterHtml()
@@ -92,14 +93,18 @@ export function patchTabs(det, tab, warn) {
 const saidOf = (m, rares) => (m.casts && m.casts.length ? t('hunts.cr_casts', { spells: listWords(m.casts) })
   : rares.length ? t('hunts.cr_rare', { items: listWords(rares.map((x) => x.name)) }) : '');
 
-const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '"' + gotoAttr(factsTarget(m.id, hunt)) + '><span class="hi-well"><canvas aria-hidden="true"></canvas></span>'
-  + '<span class="hi-mon-main"><button type="button" class="hi-mon-name mf-open"></button><small class="hi-mon-sub"></small></span>'
-  + '<span class="hi-mon-side"><b class="hi-mon-lv"></b><small class="hi-mon-how"></small></span></li>';
+const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '"><span class="hi-well"><canvas aria-hidden="true"></canvas></span>'
+  + '<span class="hi-mon-main"><b class="hi-mon-name"></b><span class="hi-mon-side"><span class="hi-mon-lv"></span> · <span class="hi-mon-how"></span></span><small class="hi-mon-sub"></small></span>'
+  + IK.btn(t('depth.bestiary'), { cls: 'hi-mon-go', attrs: { 'data-hs-goto': gotoKey(factsTarget(m.id, hunt)), 'aria-label': t('depth.bestiary_of', { name: m.name }) } }) + '</li>';
 
-/** "6 packs of 7–8 and a boss. Respawn in 15s.", as the engine sizes a pack for `heroes` on the Depth scale; elsewhere the ground's own row. Pure. */
-export function packLine(r, heroes = 1) {
-  const p = packsOf(r.hunt, heroes) || { min: r.packMin, max: r.packMax, respawnS: r.respawnS };
-  return t(r.boss ? 'hunts.pack_line_boss' : 'hunts.pack_line', { count: r.packs, secs: p.respawnS, size: p.min === p.max ? String(p.min) : t('hunts.pack_size', { min: p.min, max: p.max }) });
+/* THE PACKS AS THE ENGINE SPAWNS THEM for the heroes going, at the Depth the party stands at or starts from; off the Depth scale, the ground's own row */
+const TRIOS = new WeakMap();   // the trio -> { p, n } its tooltip reads
+function patchSpawns(box, r, n, depth) {
+  const p = packsOf(r.hunt, n), size = (a, b) => (a === b ? String(a) : a + '–' + b);
+  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: (p ? p.respawnS : r.respawnS) + 's' };
+  for (const k of SPAWNS) text(box.querySelector('[data-k="' + k + '"] b'), say[k]);
+  if (!TRIOS.has(box)) hover(box, () => { const v = TRIOS.get(box); return v.p ? tipCard(t('depth.spawns'), t('depth.party_size', { count: v.n }), [1, DEPTHS].map((d) => tipRow(t('depth.per_pack_at', { n: d }), String(v.p.at(d)))).join('') + tipLine(t('depth.packs_grow'))) : ''; });
+  TRIOS.set(box, { p, n });
 }
 
 /** Write the ground's facts for row `r` into the page `det` (patched in place). `o`: { level, equipment, repaint }, as hunt-detail.js patchGround's. */
@@ -130,6 +135,8 @@ export function patchIronGround(det, ctx, r, o) {
 
   const residents = residentsOf(r.hunt), rares = raresOf(r.hunt, o.equipment);
   wantArt(ctx.doc, residents.map((m) => m.id), o.repaint);
+  const seats = stripSeats(cs, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((x) => x.name), f = depthFacts(cs, r.hunt, { level: o.level, party: partyMembershipOf(cs), bests: o.bests });
+  patchSpawns(det.querySelector('.hi-trio'), r, seats.length, f ? readingAt(f, 0).own : 1);
   rows(det.querySelector('.hi-mons'), residents, {
     key: (m) => r.hunt + ':' + m.id,
     build: (m) => element(ctx.doc, monHtml(m, r.hunt)),
@@ -146,79 +153,4 @@ export function patchIronGround(det, ctx, r, o) {
   const bigPull = det.querySelector('.hw-hd-bigpull'), bigParts = bigPullParts(r.hunt, factsTarget);
   patchParts(bigPull, bigParts);
   prop(bigPull, 'hidden', !bigParts.length);
-}
-
-/* A SUPPLY LINE AS A ROW (CLAUDE.md §11): hunt-go.js writes "<Label>: <value>"; what follows the value's first stop (food no slot uses, a Cook
-   job) stands under it, beside the press that fixes it. A line of another kind (a tally elsewhere, weak food) has no label. The words are
-   hunt-go.js's own, so today's interface reads them unchanged. Pure. */
-const ROW_IDS = /^(food|drink|rune|ammo|stamina|gold|bag(:\d+)?|weapon|other|none)$/;
-export function beforeRow(l) {
-  const at = ROW_IDS.test(l.id) ? l.text.indexOf(': ') : -1;
-  if (at <= 0) return { label: '', value: l.text };
-  return { label: l.text.slice(0, at), value: l.text.slice(at + 2).split('. ').join('\n') };
-}
-
-/* What a hero's block lists: its supplies always; Stamina, the bag, gold and the rest only when they stop or strip the hunt (the party strip
-   says the Stamina, and the store's rows the gold). A tally held elsewhere is the hero on screen's. */
-const BUYS = ['food', 'drink', 'rune', 'ammo'];
-const SUPPLIES = new Set(['food', 'drink', 'rune', 'ammo', 'none', 'other']);
-const shownLine = (l, mine) => l.id !== 'blessings' && (SUPPLIES.has(l.id) || l.short || (mine && l.id === 'tally'));
-
-/**
- * PREPARATION'S HEROES: [{ slot, key, name, level, fit, mine, lines, blessed }] for the heroes a press here sends (`going`: go-ask.js goingOwn), each hero's own
- * bar, bag and Blessings as the server sent them. `other`: another setup picked for the hero on screen. Pure over the sections.
- */
-export function heroBlocks(cs, going, r, other) {
-  return going.map((h) => {
-    const mine = h === cs, lv = levelOf(h), level = lv ? lv.level : null, b = blessingsOf(h);
-    const lines = (beforeLines(h, { hunt: r.hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).filter((l) => shownLine(l, mine));
-    return { cs: h, slot: h.slot, name: nameOf(h) || t('away.your_hero'), level, fit: fitWords(r, level), mine, lines, blessed: b && b.tiers.length ? b.permille > 0 : null };
-  });
-}
-
-/** `v`: { r, now, going, other, pending }. */
-export function patchHeroes(det, ctx, v) {
-  const list = v.now ? [] : heroBlocks(ctx.character, v.going, v.r, v.other);
-  rows(det.querySelector('.hi-heroes'), list, {
-    key: (h) => String(h.slot),
-    build: () => element(ctx.doc, '<section class="hi-hero">' + faceHtml() + '<div class="hi-hero-main"><p class="hi-hero-head"><b></b><span><span class="hi-hero-lv"></span> <small class="hi-fit"></small></span></p><ul class="hi-lines"></ul></div></section>'),
-    patch: (box, h) => {
-      patchFace(box.querySelector('.hi-face'), ctx, h.cs, null);
-      text(box.querySelector('.hi-hero-head > b'), h.name);
-      text(box.querySelector('.hi-hero-lv'), Number.isInteger(h.level) ? t('hunting.level', { level: h.level }) : '');
-      const fit = box.querySelector('.hi-fit');
-      text(fit, fitSay(h.fit));
-      attr(fit, 'data-tone', h.fit ? h.fit.tone : null);
-      const bless = h.blessed === null ? [] : [{ id: 'blessing', row: { label: t('hunts.f_blessing'), value: t(h.blessed ? 'hunts.f_blessing_on' : 'hunts.f_none') } }];
-      rows(box.querySelector('.hi-lines'), [...h.lines.map((l) => ({ ...l, row: beforeRow(l) })), ...bless], {
-        key: (l) => l.id,
-        build: () => element(ctx.doc, '<li class="hi-line"><span class="hi-line-label"></span><span class="hi-line-text"></span><span class="hi-line-do"></span></li>'),
-        patch: (li, l) => {
-          text(li.querySelector('.hi-line-label'), l.row.label);
-          cls(li, 'is-row', !!l.row.label);
-          text(li.querySelector('.hi-line-text'), l.row.value);
-          cls(li, 'is-short', !!l.short);
-          /* Withdraw and Put on the bar are the hero on screen's own presses (hunts.js acts for no other) */
-          patchDo(li.querySelector('.hi-line-do'), ctx, h.mine ? l : {}, v.pending, t('hunts.add_to_bar'));
-        },
-      });
-    },
-  });
-  /* what the store sells the heroes going, an item once: each hero's own bar and stock */
-  const sold = new Map(v.now ? [] : v.going.flatMap((h) => (v.other && h === ctx.character ? [] : storeBuysOf(h, v.r.hunt))).map((b) => [b.name + b.price, b]));
-  const buys = [...sold.values()].sort((a, b) => BUYS.indexOf(a.kind) - BUYS.indexOf(b.kind)), keep = goldFloorOf(ctx.character);
-  const store = det.querySelector('.hi-store');
-  prop(store, 'hidden', !buys.length);
-  patchRows(store.querySelector('.hf-rows'), ctx, buys.map((b) => ['~' + b.label + ': ' + b.name, t('hunts.f_price', { price: b.price, each: b.each }).trim(), 'gold'])
-    .concat(keep === null ? [] : [['hunts.f_gold_reserve', gold(keep), 'gold']]));
-  /* the setup in use, as it stands; its editor is Hunt Prep, a press below */
-  const s = settingsOf(ctx.character), facts = [];
-  if (s && !v.other) {
-    if (HUNT_STANCES[s.stance]) facts.push(['prep.stance', HUNT_STANCES[s.stance].label, '']);
-    if (TARGET_MODES[s.targetMode]) facts.push(['prep.target', TARGET_MODES[s.targetMode].label, '']);
-    if (s.chase !== null) facts.push(['prep.chase', t(s.chase ? 'away.line_on' : 'away.line_off'), '']);
-    if (s.distance !== null) facts.push(['prep.distance', String(s.distance), '']);
-  }
-  patchRows(det.querySelector('.hi-loadout .hf-rows'), ctx, facts);
-  return list.some((h) => h.lines.some((l) => l.short));
 }

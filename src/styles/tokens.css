@@ -765,6 +765,13 @@ body[data-ui="iron"] {
   /* HUNTING DEPTH (src/shell/windows/depth-scene.js): the light far down (slime, ice), its moss, the day at the way in, and a gain in the guide's ink */
   --k-dp-slime: #9cc04a; --k-dp-ice: #8fc0d8; --k-dp-ice-lo: #5a7688; --k-dp-moss: #33472a; --k-dp-day: #b9c2c4; --k-dp-good: #2f4f1d;
 }
+/* the Hunts page on a big screen (2560 x 1440): the same type scale, three tenths larger, with the window drawn for it (hunts-iron.css, iron-sizes.js bigWidth) */
+@media (min-width: 2300px) and (min-height: 1200px) {
+  :root[data-ui="iron"] .is-iron {
+    --t-micro: calc(18.5px * var(--ui-scale, 1)); --t-small: calc(20.5px * var(--ui-scale, 1)); --t-body: calc(22px * var(--ui-scale, 1)); --t-lead: calc(24px * var(--ui-scale, 1));
+    --t-h2: calc(29px * var(--ui-scale, 1)); --t-num: calc(35px * var(--ui-scale, 1));
+  }
+}
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 :root[data-ui="iron"] {

@@ -1,192 +1,150 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/hunt-prep.js — HUNT PREP: THE SETUP BUILDER (Tyler 2026-11-11, from his reference).
+// src/shell/windows/hunt-prep.js — THE PREPARATION TAB OF THE NEW HUNTS WINDOW (?ui=iron; the owner's final prototype, 2026-12-22).
 //
-// One window, one setup at a time: pick a setup on the left, edit it on the right, then Save.
-//   Setups     the server's `hunt_presets` rows (hunt-prep/setups.js): a setup is a whole loadout, its OWN
-//              action bar (slots, conditions, fight options) and the gear it wears, at most
-//              ACTION_SET_LIMITS.presets. The hero is always on one (hunt_settings.preset, "In use").
-//              Use = ONE hr_hunt_preset_apply (the server wears the gear and switches the bar), one press
-//              on each row so swapping setups is one click. New = ONE hr_hunt_preset_save on the first free
-//              number, named first. Use equipped = ONE hr_hunt_preset_save over the picked setup (what the
-//              hero has on, gear and bar), asked once. The name renames in place (inline-name.js: ONE
-//              hr_hunt_preset_rename); Delete asks once, then ONE hr_hunt_preset_delete. Use, New and Use
-//              equipped are town-only (the server refuses hunt_open). Saving a setup is free: every hero holds
-//              the server's limit (`setup_slots`, 1049-setups-free.sql) and nothing sells another.
-//   Builder    (hunt-prep/builder.js, hunt-prep/grid.js) Fights as (read only: the worn weapon decides it),
-//              stance, target, chase and distance, the gold to keep, and the 2 x 10 slot grid at the HUD's
-//              own tiles: drag to move, drop on a filled slot to swap, a press opens Configure action on
-//              that slot (every condition the engine has), Basic setup (basic-setup.js: the weapon type's basic
-//              bar, Tyler 2026-11-16; its press stands in the setups column, 11-17), Sort (bar-sort.js) and Clear. All of it edits a
-//              COPY of the picked setup (prep-draft.js); Save sends it as ONE hr_action_set_options with
-//              every key, Save and use then ONE hr_hunt_preset_apply. The setup in use is the envelope's
-//              projection; another setup is read on demand (session/preset-read.js).
-//   Ready?     this hero's readiness line in the footer (src/shell/readiness.js), the checklist for every
-//              open hero on a press. Supplies are never bought here: the bar pays the store per use.
-//   Carry in   while this hero hunts (Tyler 2026-11-02): every hunt supply in its bag, how many the hunt
-//              holds, and "Carry 40" (src/shell/carry-in.js), then ONE hr_hunt_restock.
-// Built once per opening (a fresh opening starts from the server's row, never a stale draft), patched in
-// place; every control is off while an intent is in flight, and changes show only from the re-read envelope.
+//   Lowest Stamina        the hero whose Stamina ends first, everybody's in the tooltip
+//   Needs Attention       what stops, strips or wastes something this hunt, a hero a line, with the press that fixes it
+//   Supplies              a hero a row: Food, Drink, Ammo or Runes and the Blessing, each the first stock in use and its count, else the store's price
+//   Automatic Purchases   what the store sells once a stock is out, and the Gold Reserve it never spends
+// The server says how much is carried, never how fast it goes, so no duration and no cost an hour stands here. The words of a line are hunt-go.js's.
+// Heroes another account plays are left out: the server does not send what they carry. This module draws, and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf } from '../../session/hunt-sections.js';
-import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
-import { carryRows, carryWords, askCarry } from '../carry-in.js';
-import { itemName } from '../widgets/bits.js';
-import { whole } from '../../render/format.js';
-import { readinessOf, readinessLine } from '../readiness.js';
+import '../../data/text/late/depth.js';
+import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { setupsHtml, patchSetups, actSetups } from './hunt-prep/setups.js';
-import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft } from './hunt-prep/builder.js';
-import { holdAsks } from '../armed-ask.js';
-import { assignToBar, barKind } from '../bar-assign.js';
-import { runIntent } from '../intent-words.js';
-import { uiIron } from '../../render/ui-skin.js';
-import { setupsOf } from '../hunt-go.js';
+import { IK } from '../../render/iron-kit.js';
+import { dec } from '../../data/lang.js';
+import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
+import { levelOf } from '../../session/character-sections.js';
+import { nameOf, blessingsOf } from '../../session/item-sections.js';
+import { settingsOf, staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
+import { itemIconHtml } from '../widgets/bits.js';
+import { beforeLines, storeBuysOf, supplyCells } from '../hunt-go.js';
+import { patchDo } from './hunt-detail.js';
+import { patchRows } from './hunt-facts.js';
+import { staminaWords } from './hunt-strip.js';
+import { faceHtml, patchFace } from './hunt-iron-face.js';
+import { hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 
-/* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
-const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
+const h4 = (k) => IK.sec(t(k), { attrs: { role: 'heading', 'aria-level': 4 } });
+/* the table's columns after the hero: [its class, its heading] */
+const COLS = Object.freeze([['food', 'hunting.food'], ['drink', 'hunting.drink'], ['shot', 'depth.ammo_runes'], ['bless', 'hunts.f_blessing']]);
+const BUYS = ['food', 'drink', 'rune', 'ammo'];
+const LOW_MS = 2 * 3600000;   // Stamina under this is said in the warning color, as hunt-go.js's own line is
 
-const SCRATCH = new WeakMap();
-/* the new interface's tabs (?ui=iron): the bar first, then how the hero fights, then the saved loadouts */
-const IRON_TABS = Object.freeze([['bar', 'prep.tab_bar'], ['tactics', 'prep.tab_tactics'], ['setups', 'prep.tab_setups']]);
-/* The window's state for one character: `pending` and `msg` (intent-words.js runIntent), `naming` the setup whose name
-   field is open, `arming` the setup whose Delete asked, `adding` the New row open, `readyOpen` the checklist shown, and
-   the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. */
-export const scratchOf = (cs) => {
-  let s = SCRATCH.get(cs);
-  if (!s) { s = holdAsks('hunt-prep', { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null }, { arming: null, armingEquipped: false }); SCRATCH.set(cs, s); }
-  return s;
-};
+export const prepHtml = () => '<p class="hi-note hw-hunt-pack"></p><div class="hp-stamina ik-row" tabindex="0"><span>' + esc(t('depth.low_stamina')) + '</span><b></b></div>'
+  + '<section class="hp-needs">' + h4('depth.needs') + '<ul class="hi-lines"></ul></section>'
+  + '<section class="hp-supplies">' + '<div class="hp-heads">' + h4('depth.supplies') + COLS.map(([, k]) => '<span>' + esc(t(k)) + '</span>').join('') + '</div><div class="hp-table"></div></section>'
+  + '<section class="hi-store">' + h4('depth.auto_buys') + '<dl class="hf-rows"></dl></section>';
 
-/** The skeleton (built once per opening). A fresh opening throws any old draft away: it starts from the server's row. */
-export function renderHuntPrep(ctx) {
-  if (ctx && ctx.character) dropDraft(scratchOf(ctx.character));
-  /* THE NEW INTERFACE (?ui=iron): three tabs over the one builder, opening on the Action Bar of the setup in use, the rules that fire
-     in a fight (independent review B6: Hunt Prep starts from the active rule). Every control is today's; the tabs only choose what shows. */
-  const iron = !!ctx && uiIron(ctx.doc);
-  if (iron && ctx.character) scratchOf(ctx.character).ironTab = 'bar';
-  return '<div class="hw-prep hpb"' + (iron ? ' data-iron-tab="bar"' : '') + '>'
-    + (iron ? '<nav class="hpi-tabs" role="tablist">' + IRON_TABS.map(([id, key]) => '<button type="button" role="tab" class="hpi-tab" data-hs-act="prep-tab" data-tab="' + id + '" aria-selected="' + (id === 'bar') + '">' + t(key) + '</button>').join('')
-      + '<span class="hpi-setup"><small>' + t('prep.tab_setup') + '</small> <b></b></span></nav>' : '')
-    + '<div class="hpb-left">' + setupsHtml(basicPressHtml()) + '</div>'
-    + '<div class="hpb-right">'
-    + '<section class="hpb-carry" hidden><h3 class="hw-ledger-head hw-carry-head">' + t('prep.carry_head') + '</h3>'
-    + '<p class="hs-note hw-carry-note" hidden>' + t('prep.carry_note') + '</p>'
-    + '<ul class="hw-ledger hw-carry" hidden></ul><p class="hh-empty hw-carry-none"></p></section>'
-    + builderHtml()
-    + '</div>'
-    /* the answer stands in the foot, over the presses it answers: before it, it lay on Close and Save (QA pass 13) */
-    + '<div class="hpb-foot"><p class="hh-intent-msg hpb-msg" role="status" aria-live="polite"></p><p class="hpb-state"></p><button type="button" class="hpb-ready hw-ready-line" data-hs-act="ready" aria-expanded="false" title="' + t('prep.ready_label') + '"><b></b></button>'
-    + '<button type="button" class="hh-tool hpb-load" data-hs-act="load-again" hidden>' + t('prep.load_again') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="close">' + t('controls.close') + '</button>'
-    + '<button type="button" class="hh-tool hpb-save" data-hs-act="save">' + t('prep.save') + '</button>'
-    + '<button type="button" class="hh-tool is-primary hpb-save-use" data-hs-act="save-use">' + t('prep.save_and_use') + '</button></div>'
-    + '<h3 class="hw-ledger-head hpb-ready-head">' + t('prep.ready_head') + '</h3><ul class="hw-ready" hidden></ul></div>';
+/* A LINE AS A LABEL AND A VALUE (CLAUDE.md §11): hunt-go.js writes "<Label>: <value>", then what is wrong with it after a full stop. A line of
+   another kind (a tally elsewhere, weak food) has no label. Pure. */
+const ROW_IDS = /^(food|drink|rune|ammo|stamina|gold|bag(:\d+)?|weapon|other|none)$/;
+export function beforeRow(l) {
+  const at = ROW_IDS.test(l.id) ? l.text.indexOf(': ') : -1;
+  if (at <= 0) return { label: '', value: l.text, more: '' };
+  const [value, ...more] = l.text.slice(at + 2).split('. ');
+  return { label: l.text.slice(0, at), value, more: more.join('. ') };
 }
 
-function readyRow(ctx) {
-  return element(ctx.doc, '<li class="hw-ready-row"><p class="hw-ready-line"><b></b></p><ul class="hw-checks"></ul></li>');
+/**
+ * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, take, bar }]. A supply that is
+ * simply carried or bought is the table's; here is a line that stops or strips the hunt, holds goods no slot uses, or has a press. `other`: another
+ * setup picked for the hero on screen. A line about tasks is that hero's alone. Pure over the sections.
+ */
+export function needsOf(cs, going, hunt, other) {
+  return going.flatMap((h) => {
+    const mine = h === cs;
+    return (beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((l) => ({ l, row: beforeRow(l) }))
+      .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || row.more || l.bar || (l.take && l.take.length)))
+      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name: nameOf(h) || t('away.your_hero'), mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar }));
+  }).sort((a, b) => Number(b.short) - Number(a.short));
 }
 
-renderHuntPrep.patch = function patchHuntPrep(body, ctx) {
-  const cs = ctx.character;
-  const sc = scratchOf(cs);
-  const root = body.querySelector('.hw-prep');
-  const repaint = () => renderHuntPrep.patch(body, ctx);
-  const h = huntOf(cs);
-  const hunting = !!h && !h.ended;
-  patchSetups(root, ctx, sc, hunting);
-  patchCarry(root, ctx, cs, sc, hunting);
-  patchBuilder(root, ctx, sc, hunting, repaint);
-  /* THE FOOTER'S READINESS: this hero's line (green when ready, red when short); a press shows every open hero's checklist. */
-  /* the new interface's tab (?ui=iron): the window shows the one the player picked */
-  if (root.hasAttribute('data-iron-tab')) {
-    const tab = sc.ironTab || 'bar';
-    attr(root, 'data-iron-tab', tab);
-    for (const b of root.querySelectorAll('.hpi-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === tab));
-    /* the setup the tabs edit, named beside them (its list is the Setups tab) */
-    const on = (setupsOf(cs) || []).find((x) => x.preset === sc.picked);
-    text(root.querySelector('.hpi-setup b'), on ? on.name : '');
-  }
-  const peers = ctx.peers();
-  const mine = readinessOf(cs);
-  const line = root.querySelector('.hpb-ready');
-  text(line.querySelector('b'), readinessLine(mine));
-  cls(line, 'is-ready', mine.ready);
-  attr(line, 'aria-expanded', String(sc.readyOpen));
-  cls(root.querySelector('.hpb-ready-head'), 'is-on', sc.readyOpen);
-  const list = root.querySelector('.hw-ready');
-  prop(list, 'hidden', !sc.readyOpen);
-  rows(list, peers.map((p) => ({ cs: p, r: readinessOf(p) })), {
-    key: (x) => String(x.cs.slot),
-    build: () => readyRow(ctx),
-    patch: (li, x) => {
-      cls(li, 'is-ready', x.r.ready);
-      cls(li, 'is-self', x.cs === cs);
-      text(li.querySelector('b'), readinessLine(x.r));
-      rows(li.querySelector('.hw-checks'), x.r.checks, {
-        key: (c) => c.id,
-        build: () => element(ctx.doc, '<li class="hw-check"></li>'),
-        patch: (cli, c) => { text(cli, c.text); cls(cli, 'is-short', !c.ok); },
-      });
+/* one supply cell: { icon, words, tone } and its tooltip */
+function cellOf(k, c, who) {
+  if (!c) return { icon: null, words: '', tone: null, tip: '' };
+  const { own, store } = c, sub = who + ' · ' + t(k), sells = store ? tipRow(t('depth.when_out'), store.name) + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) : tipRow(t('depth.when_out'), t('depth.nothing'));
+  if (own) return { icon: own.id, words: own.free ? t('hunts.unlimited') : whole(own.n), tone: null,
+    tip: tipCard(own.name, sub, own.free ? tipRow(t('depth.carried'), t('hunts.unlimited')) : tipRow(t('depth.carried'), whole(own.n - own.stored)) + (own.stored ? tipRow(t('depth.stored'), whole(own.stored)) : '') + sells) };
+  if (store) return { icon: store.id, words: t('depth.gp', { price: store.price }), tone: 'gold', tip: tipCard(store.name, sub, tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) + tipLine(t('depth.as_used'))) };
+  return { icon: null, words: t('hunts.f_none'), tone: 'loss', tip: tipCard(t('hunts.f_none'), sub, tipLine(t('depth.no_slot_stock'))) };
+}
+
+function blessOf(b, who) {
+  if (!b || !b.tiers.length) return { icon: null, words: '', tone: null, tip: '' };
+  const on = b.permille > 0;
+  return { icon: on ? 'bless' : null, words: t(on ? 'hunts.f_blessing_on' : 'hunts.f_none'), tone: on ? 'ok' : null,
+    tip: tipCard(t('hunts.f_blessing'), who, tipRow(t('depth.bless_cut'), on ? t('depth.minus', { pct: dec(b.permille / 10) }) : t('hunts.f_none')) + tipLine(t('depth.bless_rule'))) };
+}
+
+const TIPS = new WeakMap();   // a cell -> its tooltip, as last painted
+const rowHtml = '<div class="hp-row"><div class="hp-who">' + faceHtml() + '<span><b></b><small></small></span></div>' + COLS.map(([k]) => '<div class="hp-cell" data-k="' + k + '" tabindex="0"><span class="ik-sock"></span><small></small></div>').join('') + '</div>';
+
+function patchTable(box, ctx, heroes, hunt) {
+  rows(box, heroes, {
+    key: (h) => String(h.slot),
+    build: () => { const el = element(ctx.doc, rowHtml); for (const c of el.querySelectorAll('.hp-cell')) hover(c, () => TIPS.get(c) || ''); return el; },
+    patch: (el, h) => {
+      const lv = levelOf(h), who = nameOf(h) || t('away.your_hero'), c = supplyCells(h, hunt) || {};
+      patchFace(el.querySelector('.hi-face'), ctx, h, null);
+      text(el.querySelector('.hp-who b'), who);
+      text(el.querySelector('.hp-who small'), lv ? t('hunting.level', { level: lv.level }) : '');
+      const cells = { food: cellOf('hunting.food', c.food, who), drink: cellOf('hunting.drink', c.drink, who), shot: cellOf(c.ammo ? 'hunting.ammo' : 'hunting.runes', c.ammo || c.rune, who), bless: blessOf(blessingsOf(h), who) };
+      for (const cell of el.querySelectorAll('.hp-cell')) {
+        const x = cells[cell.getAttribute('data-k')];
+        cls(cell, 'is-none', !x.words);
+        markup(cell.firstElementChild, x.icon === 'bless' ? '<i class="hp-bless"></i>' : x.icon ? itemIconHtml(ctx.glyphs, x.icon) : '');
+        text(cell.lastElementChild, x.words);
+        attr(cell.lastElementChild, 'data-tone', x.tone);
+        TIPS.set(cell, x.tip);
+      }
     },
   });
-  text(root.querySelector('.hpb-msg'), sc.msg);
-};
-
-/* CARRY IN (src/shell/carry-in.js): the bag's hunt supplies while this hero hunts, each with the server's two counts. */
-function patchCarry(root, ctx, cs, sc, hunting) {
-  const carry = hunting ? carryRows(cs) : null;
-  prop(root.querySelector('.hpb-carry'), 'hidden', !carry);
-  cls(root.querySelector('.hw-carry-head'), 'is-on', !!carry);
-  /* the note stands only while a row is a food or drink no slot names (its Put on the bar press is on that row) */
-  prop(root.querySelector('.hw-carry-note'), 'hidden', !carry || !carry.some((r) => !r.named && !!barConsume(r.id)));
-  const list = root.querySelector('.hw-carry');
-  prop(list, 'hidden', !carry || !carry.length);
-  rows(list, carry || [], {
-    key: (r) => r.id,
-    build: (r) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span>'
-      + '<button type="button" class="hh-tool" data-hs-act="carry-bar" data-item="' + r.id + '" hidden>' + t('prep.put_on_bar') + '</button>'
-      + '<button type="button" class="hh-tool" data-hs-act="carry" data-item="' + r.id + '"></button></li>'),
-    patch: (li, r) => {
-      /* a food or drink no slot names is never used (the bar names ONE item a slot, bar-assign.js): said, and one press puts it on */
-      const idle = !r.named && !!barConsume(r.id);
-      text(li.querySelector('b'), itemName(r.id));
-      text(li.querySelector('small'), t('prep.carry_line', { have: whole(r.have), inHunt: whole(r.inHunt) }) + (r.wait ? '. ' + r.wait : ''));
-      const onBar = li.querySelector('[data-hs-act="carry-bar"]');
-      prop(onBar, 'hidden', !idle);
-      prop(onBar, 'disabled', sc.pending);
-      const b = li.querySelector('[data-hs-act="carry"]');
-      text(b, t('prep.carry_press', { n: whole(r.max) }));
-      attr(b, 'aria-label', carryWords(r));
-      prop(b, 'disabled', sc.pending);
-    },
-  });
-  const none = root.querySelector('.hw-carry-none');
-  cls(none, 'is-on', !!carry && !carry.length);
-  text(none, carry && !carry.length ? t('prep.carry_none') : '');
 }
 
-renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
-  const cs = ctx.character;
-  const sc = scratchOf(cs);
-  const repaint = () => renderHuntPrep.patch(body, ctx);
-  if (action === 'carry' && ev.type === 'click') {
-    const row = (carryRows(cs) || []).find((r) => r.id === el.getAttribute('data-item'));
-    const at = el.getBoundingClientRect();
-    if (row && !sc.pending) askCarry(ctx, body, sc, repaint, row, { x: at.left, y: at.bottom });
-    return true;
+/** `v`: { r, now, going, other, pending }. True when a line there stops or strips the hunt (the tab's mark). */
+export function patchHeroes(det, ctx, v) {
+  const cs = ctx.character, heroes = v.going;
+  const st = heroes.map((h) => ({ name: nameOf(h) || t('away.your_hero'), s: staminaOf(h) })).filter((x) => x.s).sort((a, b) => a.s.shownMs - b.s.shownMs), low = det.querySelector('.hp-stamina');
+  prop(low, 'hidden', !st.length);
+  if (st.length) {
+    text(low.lastElementChild, (st.length > 1 ? st[0].name + ' · ' : '') + staminaWords(st[0].s.shownMs));
+    attr(low.lastElementChild, 'data-tone', st[0].s.shownMs < LOW_MS ? 'warn' : null);
+    if (!TIPS.has(low)) hover(low, () => TIPS.get(low));
+    TIPS.set(low, tipCard(t('hunts.strip_stamina'), t('depth.stamina_left'), st.map((x) => tipRow(x.name, staminaWords(x.s.shownMs))).join('')));
   }
-  /* Put on the bar: ONE intent, the whole bar restated with it in front of the store's slot of its kind (bar-assign.js) */
-  if (action === 'carry-bar' && ev.type === 'click') {
-    const id = el.getAttribute('data-item');
-    if (!sc.pending && barConsume(id)) runIntent(sc, repaint, () => assignToBar(cs, id), t('prep.putting_on_bar'), null, cs);
-    return true;
+  /* Storage and the bar are a town's: during a hunt its lines wait for the next one */
+  const needs = v.now ? [] : needsOf(cs, heroes, v.r.hunt, v.other), box = det.querySelector('.hp-needs');
+  prop(box, 'hidden', !needs.length);
+  rows(box.querySelector('.hi-lines'), needs, {
+    key: (l) => l.key,
+    build: () => element(ctx.doc, '<li class="hp-need"><b></b><span></span><span class="hi-line-do"></span></li>'),
+    patch: (li, l) => {
+      cls(li, 'is-short', l.short);
+      text(li.children[0], [heroes.length > 1 ? l.name : '', l.label].filter(Boolean).join(' · '));
+      text(li.children[1], l.words);
+      /* Withdraw and Add to Action Bar are the hero on screen's own presses (hunts.js acts for no other) */
+      patchDo(li.children[2], ctx, l.mine ? l : {}, v.pending, t('hunts.add_to_bar'));
+    },
+  });
+  patchTable(det.querySelector('.hp-table'), ctx, heroes, v.r.hunt);
+  /* what the store sells the heroes going, an item once: each hero's own bar and stock */
+  const sold = new Map(heroes.flatMap((h) => (v.other && h === cs ? [] : storeBuysOf(h, v.r.hunt))).map((b) => [b.name + b.price, b]));
+  const buys = [...sold.values()].sort((a, b) => BUYS.indexOf(a.kind) - BUYS.indexOf(b.kind)), keep = goldFloorOf(cs);
+  const store = det.querySelector('.hi-store');
+  prop(store, 'hidden', !buys.length);
+  patchRows(store.querySelector('.hf-rows'), ctx, buys.map((b) => ['~' + b.name, t('hunts.f_price', { price: b.price, each: b.each || t('depth.each') }).trim(), 'gold'])
+    .concat(keep === null ? [] : [['hunts.f_gold_reserve', gold(keep), 'gold']]));
+  /* the setup in use, as it stands; its editor is Hunt Prep, a press below */
+  const s = settingsOf(cs), facts = [];
+  if (s && !v.other) {
+    if (HUNT_STANCES[s.stance]) facts.push(['prep.stance', HUNT_STANCES[s.stance].label, '']);
+    if (TARGET_MODES[s.targetMode]) facts.push(['prep.target', TARGET_MODES[s.targetMode].label, '']);
+    if (s.chase !== null) facts.push(['prep.chase', t(s.chase ? 'away.line_on' : 'away.line_off'), '']);
+    if (s.distance !== null) facts.push(['prep.distance', String(s.distance), '']);
   }
-  if (action === 'prep-tab' && ev.type === 'click') { sc.ironTab = el.getAttribute('data-tab'); repaint(); return true; }
-  if (action === 'ready' && ev.type === 'click') { sc.readyOpen = !sc.readyOpen; repaint(); return true; }
-  if (action === 'close' && ev.type === 'click') { dropDraft(sc); ctx.wm.close('hunt-prep'); return true; }
-  const done = actSetups(ctx, body, sc, repaint, action, ev, el);
-  if (done !== undefined) return done;
-  return actBuilder(ctx, body, sc, repaint, action, ev, el);
-};
-renderHuntPrep.events = Object.freeze(['keydown', 'pointerdown']);
+  patchRows(det.querySelector('.hi-loadout .hf-rows'), ctx, facts);
+  return needs.some((l) => l.short);
+}

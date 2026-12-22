@@ -387,7 +387,7 @@ function patchPage(det, ctx, sc, v) {
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
-  text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried ? carriedWords(carried) : '');
+  text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried && !page ? carriedWords(carried) : '');
   /* GO AS, BEFORE YOU GO, WITH A PARTY: the server's setups, bar, stamina and gold, and this account's open heroes. */
   const setups = setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
@@ -441,9 +441,9 @@ function patchPage(det, ctx, sc, v) {
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
-  /* The packs: the new interface says the size the engine pulls for this party, today's the ground as built. */
-  text(det.querySelector('.hw-hunt-facts'), page ? page.packLine(r, party ? party.seats.length : 1) : packWords(r, null));
-  if (!page) text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
+  if (page) return;   // its packs and Traits are its own tabs' (hunt-iron-page.js, hunt-loot.js)
+  text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
+  text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
 }
 
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
@@ -560,6 +560,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const rejoining = action === 'enter' && !!hunt && !moving && rejoinOf(lead0, live && !live.ended ? live : null) === hunt;
   if (action === 'enter') {
     if (sc.pending) return true;   // one Enter in flight at a time (live audit 2026-12-07: double-click)
+    if (moving && uiIron(ctx.doc) && IRON.body.heldBack(sc, el, hunt, riskOn(cs, hunt))) { sc.guide = false; repage(); return true; }   // the hunts side by side first
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);
     if (lead && !lead.isLeader && !rejoining) return true;

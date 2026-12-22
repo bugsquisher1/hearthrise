@@ -17,6 +17,8 @@ const EDGE = 12, MIN_W = 280;
 export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Object.freeze([880, 800]), r: Object.freeze([1060, 1060]), w: Object.freeze([1120, 1040]), c: Object.freeze([696, 696]) });
 export const IRON_COMPACT_BELOW = 1600;
 export const IRON_L_MAX = 1560;
+/* From this World on (a 2560 screen) a row with a `bigWidth` takes it: its page is drawn larger there, not only wider (Hunts). */
+export const IRON_BIG_FROM = 2300;
 export const IRON_DOCK_MAX = 0.8;
 /* How far two docked windows' frames may lap before the older one closes: kept for a World narrower than the 1366 drawn for. */
 export const IRON_LAP = 112;
@@ -26,6 +28,8 @@ export function ironWidth(size, worldWidth) {
   const w = IRON_SIZES[size];
   return w ? w[worldWidth < IRON_COMPACT_BELOW ? 1 : 0] : null;
 }
+/** The width a row takes on a big World (`bigWidth`), or null. Pure. */
+export const bigWidth = (row, worldWidth) => (row.bigWidth && worldWidth >= IRON_BIG_FROM ? Math.min(row.bigWidth, worldWidth - 2 * EDGE) : null);
 /** The width of a row that has its own (`ironWidth`): folded to its `besideWidth` while that partner is open and the World is a small one. Pure. */
 export function ownWidth(row, worldWidth, isOpen) {
   const b = row.besideWidth, w = b && worldWidth < IRON_COMPACT_BELOW && isOpen(b.id) ? b.w : row.ironWidth;

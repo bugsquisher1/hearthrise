@@ -54,7 +54,8 @@ const cases = {
     const MAX_PCT = 35, HALL_MAX_PCT = 60;
     const MF = M.hunt['monster-formula'];
     const formulaHunt = (h) => {
-      const grounds = Object.values(M.grounds.HUNT_GROUNDS).filter((g) => g.hunt === h.id);
+      /* (the world boss's room is a ground too, kept off the list a player picks from) */
+      const grounds = [...Object.values(M.grounds.HUNT_GROUNDS), ...Object.values(M.grounds.WORLD_BOSS_GROUNDS)].filter((g) => g.hunt === h.id);
       if (!grounds.length) return false;
       const ids = new Set(h.spawns.map((s) => s.monster));
       for (const g of grounds) for (const id of M.grounds.monstersOn(g)) ids.add(id);
@@ -147,6 +148,8 @@ const mutants = [
   { name: 'a formula ground with a monster that names no role is read as the formula\'s (the Bone Wall plays its hand row there)', case: 'blow-share',
     edits: [['src/core/hunt/monster-formula.js', "  if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;",
       "  if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;\n  if (row.name === 'Bone Wall' && groundId === 'catacomb_flooded_wing') return null;"]] },
+  { name: 'the world boss\'s room leaves the formula: his hand row (480, 178% of a Level 13 hero) swings there and is read', case: 'blow-share',
+    edits: [['src/data/danger.js', "bossBlowPm: 3000, monsters: 'formula' })", 'bossBlowPm: 3000 })']] },
   { name: 'a walked ground\'s pockets are not read (the boss who holds a room is missed)', case: 'blow-share',
     edits: [['src/data/hunt-grounds.js', '(pk.pack || pk.spawns).concat(pk.spawns)', '[]']] },
   { name: 'Chief Coppercap swings 54 again (63% of the Warrens floor)', case: 'blow-share',

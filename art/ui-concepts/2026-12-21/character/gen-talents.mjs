@@ -9,7 +9,7 @@ const out = { roads: {}, vows: {}, order: {} };
 for (const [c, moves] of Object.entries(D.COUNTRY_ROADS)) {
   out.roads[c] = moves.map((m) => {
     const N = (s) => D.NODE_INDEX[m + '.' + s], a = A[m], x = (s) => { const n = N(s), best = C.suggestedPick(n, 'party'); return n.options.map((o) => ({ id: o.id, n: o.n, r: o.id === best ? 1 : 0, t: tips(n, o) })); };
-    return { id: m, n: a.n, cd: a.cdMs / 1000, mp: a.mana, x1: x('x1'), x2: x('x2'), w1: { n: N('w1').n, t: tips(N('w1')) }, w2: { n: N('w2').n, t: tips(N('w2')) } };
+    return { id: m, n: a.n, cd: a.cdMs / 1000, mp: a.mana, ...(a.hitPm && { hit: a.hitPm }), ...(a.hits && { hits: a.hits }), ...(a.healPm && { heal: a.healPm }), ...(a.healHpPm && { hp: a.healHpPm }), ...(a.shieldPm && { shield: a.shieldPm }), x1: x('x1'), x2: x('x2'), w1: { n: N('w1').n, t: tips(N('w1')) }, w2: { n: N('w2').n, t: tips(N('w2')) } };
   });
   out.vows[c] = D.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === c).map((n) => ({ id: n.id, n: n.n, t: tips(n) }));
   if (c !== 'hearth') out.order[c] = C.suggestedOrder(c, 'party').map(([id, p]) => (p === true ? id : id + '=' + p));

@@ -1185,7 +1185,7 @@ async function runTests(M) {
     eq(at100(), null, 'Level 100, earrings bare: never the Fang Studs, nor the Seam Jasper Band over a worn Banded Signet, and no starter piece named as a find');
     const noGl = { ...rune }; delete noGl.gloves;
     const g100 = at100({ equipment: noGl, shop: shop(['leather_gloves', 160], ['fang_studs', 195]) });
-    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Rune Gauntlets (heavy gloves)', 'rune_gauntlets', { kind: 'hunt', hunt: 'pyre_field' }],
+    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Emberforged Gauntlets (heavy gloves)', 'ember_gauntlets', { kind: 'hunt', hunt: 'the_tanyards' }],
       'Level 100, gloves bare: the gloves its Level wears and the ground that drops them, not the Shop\'s Leather Gloves');
     const noEar = { ...tank }; delete noEar.earrings;
     const sk40 = { defense: { level: 40, xp: 0 }, melee: { level: 40, xp: 0 } };

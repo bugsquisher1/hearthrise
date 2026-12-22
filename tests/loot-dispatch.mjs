@@ -384,8 +384,15 @@ const ARMS = {
       await db.exec(mig('1531-own-party-stamina.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
+      /* 1575-stamina-to-work.sql patched hr_hunt_resume and three after-hunt bodies after 1186, whose §0 accepts only its own images: 1575's one
+         patch loop runs backwards first (its own list, was and now changed over), and 1575 is laid again after 1186. */
+      const work = mig('1575-stamina-to-work.sql');
+      const loop = /do \$mig\$[\s\S]*?end \$mig\$;/g, patch = (work.match(loop) || []).find((d) => d.includes('t(n, fn, was, now_) order by n loop'));
+      if (!patch) return ['HARNESS: 1575-stamina-to-work.sql no longer patches by one list'];
+      await db.exec(patch.replace('t(n, fn, was, now_) order by n loop', 't(n, fn, now_, was) order by n desc loop').replace(/^\s*continue when strpos.*$/m, ''));
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      await db.exec(work);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */

@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/iron-sizes.js — THE NEW INTERFACE'S WINDOW SIZES, read by window-manager.js while ?ui=iron is on (src/render/ui-skin.js).
-// PURE: numbers and one function, so node proves them (tests/ui-skin.mjs).
+// PURE: numbers and functions, so node proves them (tests/ui-skin.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
 /* The window manager's own edge and smallest width, repeated here so this module imports nothing (window-manager.js imports it). */
@@ -30,4 +30,17 @@ export function ironWidth(size, worldWidth) {
 export function ownWidth(row, worldWidth, isOpen) {
   const b = row.besideWidth, w = b && worldWidth < IRON_COMPACT_BELOW && isOpen(b.id) ? b.w : row.ironWidth;
   return Math.min(w, worldWidth - 2 * EDGE);
+}
+
+/** ?ui=iron: A CENTRED WINDOW STEPS ASIDE for a docked one opened over it (final play-through 2026-12-22: the Inventory opened from the Hunt
+    Report lay over the report's Town Tasks and their presses at 1366): while a docked window stands above it and across its centred span, a
+    modal the player has not dragged stands at the World's left edge (`aside`), its own left column in view; it centres again once that
+    window closes. The entries of layout(), marked in place. Pure. */
+export function asideOf(placed, worldWidth) {
+  placed.forEach((m, i) => {
+    if (!m.modal || Number.isFinite(m.x) || m.leaving) return;
+    const right = (worldWidth + m.width) / 2;
+    if (placed.slice(i + 1).some((d) => d.docked && !d.leaving && worldWidth - d.right - d.width < right - 1)) m.aside = true;
+  });
+  return placed;
 }

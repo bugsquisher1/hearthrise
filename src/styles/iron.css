@@ -361,7 +361,7 @@
   :root[data-ui="iron"]:not(:lang(en)) .hs-win-head > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap)); padding: 0; letter-spacing: .02em; font-size: var(--t-body); overflow: visible; }
   :root[data-ui="iron"]:not(:lang(en)) .hs-win-name { margin-inline: calc(-14 * var(--m-ap)); }
 }
-/* a centred window with a docked one opened over it stands at the World's left edge, its left column in view (window-manager.js asideOf) */
+/* a centred window with a docked one opened over it stands at the World's left edge, its left column in view (iron-sizes.js asideOf) */
 :root[data-ui="iron"] .hs-win.is-modal.is-aside:not(.is-moved) { left: 12px; transform: translateY(-50%); }
 /* a title too long for its centred plate (window-head.js fitTitle) takes the same long plate in every language: never cut */
 :root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap)); padding: 0; letter-spacing: .02em; font-size: var(--t-body); overflow: visible; }

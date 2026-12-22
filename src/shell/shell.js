@@ -204,7 +204,7 @@ export function mountShell(root, o) {
       /* A modal the player dragged (desktop) sits where it was put: no longer centred by its CSS. */
       const moved = !!p.modal && Number.isFinite(p.x);
       el.classList.toggle('is-moved', moved);
-      el.classList.toggle('is-aside', !!p.aside);   // ?ui=iron: a docked window opened over it (window-manager.js asideOf)
+      el.classList.toggle('is-aside', !!p.aside);   // ?ui=iron: a docked window opened over it (iron-sizes.js asideOf)
       el.style.left = p.docked || (p.modal && !moved) ? '' : p.x + 'px';
       el.style.top = p.docked || (p.modal && !moved) || home ? '' : p.y + 'px';
       el.style.bottom = home ? p.bottom + 'px' : '';

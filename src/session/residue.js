@@ -13,7 +13,7 @@
 // can never reach a renderer or the server.
 // ════════════════════════════════════════════════════════════════════════
 import { LANGUAGE_PICK } from '../data/lang.js';
-import { PANEL_ALPHA } from '../data/panel-alpha.js';
+import { PANEL_ALPHA, CHAT_ALPHA } from '../data/panel-alpha.js';
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
 import { SOUND_VOLUME } from '../data/sound-switches.js';
@@ -321,6 +321,9 @@ function sanitizeWhisperRead(v) {
   return Object.fromEntries(rows.slice(0, WHISPER_READ_MAX));
 }
 
+/* The Tasks list's mark: the instant (ms) of the newest payment it has shown. */
+const sanitizeTasksSeen = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : undefined);
+
 /** Which drops a fallen creature shows (src/hunt-view/ground-loot.js), the default first. */
 export const GROUND_LOOT = Object.freeze(['all', 'value', 'rare', 'none']);
 const sanitizeGroundLoot = (v) => (GROUND_LOOT.includes(v) ? v : undefined);
@@ -362,6 +365,9 @@ const SANITIZERS = Object.freeze({
   tips: sanitizeSwitch,             // display preference: whether the coach's cards and the town criers show, one for every hero (src/data/tips.js); gates and spends nothing
   whisperRead: sanitizeWhisperRead, // display state: how far each private conversation was read, one for every hero (src/social/whispers.js); gates and spends nothing
   scene: sanitizeScene,             // display state: Town or Home as the viewer last picked it, back after a reload (live audit 2026-12-07; src/app/world-pane.js); gates and spends nothing
+  chatAlpha: valuePick(CHAT_ALPHA), // display preference: how dark the new Chat's shade is, a percent, one for every hero (src/data/panel-alpha.js); gates and spends nothing
+  chatTimes: sanitizeSwitch,        // display preference: whether Chat's lines show their time, one for every hero (src/data/panel-alpha.js); gates and spends nothing
+  tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing
   sfxVol: valuePick(SOUND_VOLUME),  // display preference: the sound volume, a percent, one for every hero (src/render/sound.js); gates and spends nothing

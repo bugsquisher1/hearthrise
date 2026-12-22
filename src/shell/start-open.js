@@ -20,20 +20,21 @@
 import { switchOn, setSwitch } from '../session/player-switch.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { peersOf } from './settings-model.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /* A startsOpen row's switch: its residue field, on until the player closes it; a row with a small form (`peek`: Chat, 8b.4) starts in it,
-   shut until the player opens it. */
-const switchOf = (row) => ({ field: row.startsOpen, defaultOn: !row.peek });
+   shut until the player opens it. The new interface's Chat (?ui=iron) is a small see-through box, so there it starts open. */
+const switchOf = (row, ctx) => ({ field: row.startsOpen, defaultOn: !row.peek || (!!ctx && uiIron(ctx.doc)) });
 
 /** Is this startsOpen row shut by the player's pick (any open hero's newest)? */
 export function startShut(ctx, row) {
-  return !!row && !!row.startsOpen && !switchOn(peersOf(ctx), switchOf(row));
+  return !!row && !!row.startsOpen && !switchOn(peersOf(ctx), switchOf(row, ctx));
 }
 
 /** The player opened (`open` true) or closed a startsOpen row: one pick into every open hero, only when it changes. True when kept. */
 export function keepStart(ctx, row, open) {
   if (!row || !row.startsOpen) return false;
-  const heroes = peersOf(ctx), sw = switchOf(row);
+  const heroes = peersOf(ctx), sw = switchOf(row, ctx);
   if (switchOn(heroes, sw) === (open === true)) return false;
   return setSwitch(heroes, sw, open === true, serverNowOf(ctx.character));
 }

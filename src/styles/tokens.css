@@ -760,6 +760,10 @@ body[data-ui="iron"] {
      light, and a supply that runs low */
   --k-bar-shade: rgba(6, 8, 14, .62); --k-bar-edge: rgba(255, 214, 130, .9);
   --k-lamp-1: #ffc64e; --k-lamp-2: #c98434; --k-low: #e4503a;
+  /* THE SEE-THROUGH PANELS (src/styles/iron-chat.css; the approved early game prototype, 2026-12-22): Chat's rooms, each its own ink, the hairline
+     inside a panel, the count's red-brown and a finished task's green */
+  --k-say-global: #e0c58a; --k-say-trade: #e0a77c; --k-say-party: #8fbbe6; --k-say-clan: #a5cb83; --k-say-system: #ecd27a; --k-say-whisper: #d6a8dc;
+  --k-hair: #6e685c; --k-count-bg: #b24e1e; --k-count-ink: #fff3d6; --k-done: #8fa87a; --k-new: #ffd994;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */

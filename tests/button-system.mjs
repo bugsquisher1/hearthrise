@@ -51,6 +51,8 @@ const HOME = 'src/styles/shell.css';
 export const CONTROLS = Object.freeze({
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
+  // the new Chat (chat-iron.js, iron-chat.css): the bare marks in its head; the room its field speaks to is the picked choice, a setting a row with its switch
+  'hk-x': 'head', 'hk-room': 'choice', 'hk-times': 'row',
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',
   // tabs: underlined words under the band

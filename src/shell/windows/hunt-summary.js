@@ -445,8 +445,8 @@ function patchTown(root, ctx, sc, town) {
 
 /* ONE press per step, the existing intent each: the plan's `equip` (upgrade-line.js), the loot plan's sale as ONE vendor_sell_many, the
    Deposit stacks as ONE hr_bank_move_many (back-in-town.js depositPlanned), the Services tab's Bless all. An answer that went marks the step pressed
-   on this card, so a step with nothing left reads Done; the answer's words land on the summary's own line. */
-function doTown(ctx, cs, sc, repaint, cur, step) {
+   on this card, so a step with nothing left reads Done; the answer's words land on the summary's own line. The Tasks list presses here too, `cur` { id: null }. */
+export function doTown(ctx, cs, sc, repaint, cur, step) {
   const town = townOf(ctx, cs, sc, cur.id);
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;

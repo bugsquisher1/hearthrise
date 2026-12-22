@@ -1,6 +1,7 @@
 /* The town behind the windows, and what Training, the Burning Tower and Settings share. Nothing here talks to a server. */
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.hash.slice(1));
 const ST={scr:Q.get('screen')||'training',size:Q.get('size')||'fit',still:Q.has('still'),t:Q.get('state')||'ready',tab:Q.get('tab')||'',at:+Q.get('at')||0};
+const CALM_DEV=matchMedia('(prefers-reduced-motion: reduce)').matches;let CALM=CALM_DEV;
 const T_=()=>ST.still?(ST.at||1500):performance.now();
 const DYE={Aldric:['#4f7a80','#5e1a1f','#8a6440','#2f2723'],Brannoc:['#c23a2a','#4f7a80','#8a6440','#2f2723']};
 const TOWN={pages:{},tick:[]};
@@ -50,7 +51,7 @@ function review(){const b=$('bar');b.innerHTML='';const line=(l,opts,cur,fn)=>{b
  b.appendChild(el('span'));b.appendChild(div('',el('span',null,'Prototype. Nothing here is sent or saved.')))}
 TOWN.start=async function(){await HK.boot({art:'../'});hud=$('hud');item=id=>ROOT+'assets/icons-bundle/pixel/items/'+id+'.png';TOWN.ui=window.TOWN_UI||ROOT+'assets/ui/tower/';document.documentElement.style.setProperty('--tw',`url(${TOWN.ui})`);
  for(const n of ['chimney','landings','ticks','firebox','fire','chest','chest-smoke','embers','heads',...['bronze','silver','gold','platinum'].flatMap(m=>['chest-open-'+m,'chest-column-'+m])])document.documentElement.style.setProperty('--u-'+n,`url(${new URL(TOWN.ui+n+'.png',location.href)})`);
- await SC.boot('art/');[TOWN.img,TOWN.yard]=await Promise.all([load('art/town.png'),load('art/yard.png')]);TOWN.meta=window.TOWN_META||await fetch('art/town.json').then(r=>r.json());
+ await SC.boot('art/');TOWN.shaftArt=n=>window.SHAFT_ART?window.SHAFT_ART[n]:`art/shaft-${n}.png`;TOWN.keepArt=window.SHAFT_ART?window.SHAFT_ART.keep:'art/keepers.png';TOWN.shaft=window.SHAFT_META||await fetch('art/shaft.json').then(r=>r.json());[TOWN.img,TOWN.yard]=await Promise.all([load('art/town.png'),load('art/yard.png')]);TOWN.meta=window.TOWN_META||await fetch('art/town.json').then(r=>r.json());
  if(Q.get('rev')==='0')$('rev').style.display='none';$('revT').onclick=()=>$('rev').classList.toggle('shut');
- addEventListener('resize',()=>ST.size==='fit'&&draw());await document.fonts.ready;draw();
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;const loop=()=>{const n=calm?1500:T_();if(ST.scr==='training')YARD.draw(n);else SC.draw(n);TOWN.tick.forEach(f=>f(n));if(!calm&&!ST.still)requestAnimationFrame(loop);else setTimeout(loop,200)};loop();window.READY=true};
+ addEventListener('resize',()=>ST.size==='fit'&&draw());for(const k in TOWN.pages)if(TOWN.pages[k].boot)await TOWN.pages[k].boot();await document.fonts.ready;draw();
+ const loop=()=>{const n=CALM?1500:T_();if(ST.scr==='training')YARD.draw(n);else SC.draw(n);TOWN.tick.forEach(f=>f(n,T_()));if((!CALM||ST.scr==='settings')&&!ST.still)requestAnimationFrame(loop);else setTimeout(loop,200)};loop();window.READY=true};

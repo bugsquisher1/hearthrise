@@ -14,15 +14,15 @@ for f in ('window-frame/B4-01.png', 'title-plate/B4-01.png'): put(f'{con}/{f}', 
 for p in set(re.findall(r"'((?:hearthfire|pixel)/[\w/]+)'", kitjs)):
     if os.path.exists(f'{repo}/assets/icons-bundle/{p}.png'): put(f'{repo}/assets/icons-bundle/{p}.png', f'r/assets/icons-bundle/{p}.png')
 if sys.argv[2:] == ['town']:
-    js = {n: rd(f'{here}/{n}.js') for n in ('scene', 'town', 'training', 'tower', 'settings')}; items = f'{repo}/assets/icons-bundle/pixel/items/'
-    names = set(re.findall(r"'(\w+)'", js['tower'])) | {f'training_{w}_{h}h' for w in ('sword', 'bow', 'wand', 'shield') for h in (12, 24)} \
+    js = {n: rd(f'{here}/{n}.js') for n in ('scene', 'town', 'training', 'chest', 'tower', 'settings')}; items = f'{repo}/assets/icons-bundle/pixel/items/'
+    names = set(re.findall(r"'(\w+)'", js['chest'])) | {f'training_{w}_{h}h' for w in ('sword', 'bow', 'wand', 'shield') for h in (12, 24)} \
         | {f'{k}_{m}' for k in ('tower_key', 'waterlogged_key', 'bone_key') for m in ('bronze', 'silver', 'gold', 'platinum')}
     for n in sorted(names):
         if os.path.exists(f'{items}{n}.png'): put(f'{items}{n}.png', f'r/assets/icons-bundle/pixel/items/{n}.png')
     for f in os.listdir(f'{repo}/assets/ui/tower'):
         if 'narrow' not in f: put(f'{repo}/assets/ui/tower/{f}', 'r/assets/ui/tower/' + f)
-    for f in ('square', 'heroes', 'fx', 'smoke', 'yard', 'town'): put(f'{here}/art/{f}.png', f'art/{f}.png')
-    wr('meta.js', 'window.DOOR_META=' + rd(here + '/art/sprites.json') + ';\nwindow.TOWN_META=' + rd(here + '/art/town.json') + ';\n')
+    for f in ('square', 'heroes', 'fx', 'smoke', 'yard', 'town', 'keepers', 'shaft-tower', 'shaft-flooded', 'shaft-bone'): put(f'{here}/art/{f}.png', f'art/{f}.png')
+    wr('meta.js', 'window.DOOR_META=' + rd(here + '/art/sprites.json') + ';\nwindow.TOWN_META=' + rd(here + '/art/town.json') + ';\nwindow.SHAFT_META=' + rd(here + '/art/shaft.json') + ';\n')
     wr('index.html', rd(here + '/town.html').replace('../kit/', 'kit/').replace('<script src="scene.js">', '<script src="meta.js"></script><script src="scene.js">'))
     js['town'] = js['town'].replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})")
     for n, t in js.items(): wr(n + '.js', t)
@@ -31,7 +31,8 @@ if sys.argv[2:] == ['town']:
 for table, d in (('AB', 'abilities'), ('ITN', 'items')):
     body = re.search(r'const ' + table + r'=\{(.*?)\};', door, re.S).group(1)
     for k in re.findall(r'(\w+):\[', body): put(f'{repo}/assets/icons-bundle/pixel/{d}/{k}.png', f'r/assets/icons-bundle/pixel/{d}/{k}.png')
-for f in os.listdir(here + '/art'): put(f'{here}/art/{f}', 'art/' + f)
+for f in os.listdir(here + '/art'):
+    if not re.match(r'shaft|keepers|town|yard', f): put(f'{here}/art/{f}', 'art/' + f)
 legal = {f: re.sub(r'<!--.*?-->', '', rd(f'{repo}/legal/{f}'), flags=re.S) for f in ('PRIVACY_POLICY.md', 'TERMS_OF_SERVICE.md')}  # the owner's notes stay out
 wr('legal.js', 'window.DOOR_LEGAL=' + json.dumps(legal, ensure_ascii=False) + ';\nwindow.DOOR_META=' + rd(here + '/art/sprites.json') + ';\n')
 wr('index.html', rd(here + '/index.html').replace('../kit/', 'kit/').replace('<script src="scene.js">', '<script src="legal.js"></script>\n<script src="scene.js">'))

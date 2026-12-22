@@ -3191,6 +3191,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow-window.mjs
+      # tests/work-benches.mjs
+      - name: Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done (1501, 1502)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-work-benches.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-work-benches.mjs --selftest
+          node tests/work-benches.mjs
+          node tools/mutant-gate.mjs node tests/work-benches.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-2 ── THE SECOND BROWSER FAMILY, SPLIT OUT 2026-10-20. in-page was

@@ -1268,6 +1268,11 @@
         "bytes": 4110439,
         "on": "2026-12-21",
         "why": "ammo-clear on lane/v0336: supply-basics.js AMMO_SHEAF/sheafOf (iron ammo gives more shots a buy) and the one-pass picked-ammo order in conditions.js, Tyler 2026-12-20 (+409 B)"
+      },
+      {
+        "bytes": 4111966,
+        "on": "2026-12-22",
+        "why": "talent fixes 30a10d583: Bleed strength read on scaled grounds, crit reacts (Open Wounds, Butcher) in core/hunt amount/damage/status + truer talent tips in data/talents.js (owner approved 2026-12-22)"
       }
     ]
   }

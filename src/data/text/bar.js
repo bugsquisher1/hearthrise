@@ -100,7 +100,7 @@ export const BAR_TEXT = Object.freeze({
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
   effect_status: 'Causes {status}',
   effect_status_for: 'Causes {status} for {secs} s',
-  effect_status_for_slow: 'Causes {status} for {secs} s, {pct}% slower attacks and casts',
+  effect_status_for_slow: 'Causes {status} for {secs} s: enemy deals {pct}% less damage',
   effect_status_for_taken: 'Causes {status} for {secs} s, {pct}% more damage taken',
   effect_status_for_parry: 'You take no damage from its next attack within {secs} s',
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */

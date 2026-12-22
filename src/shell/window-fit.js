@@ -20,7 +20,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
-import { MOBILE_QUERY } from '../render/mobile-query.js';
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -49,8 +48,7 @@ function watch(frame, view) {
 const CUT_MIN_PX = 4;
 /* A region never gives up more than this share of its height to end on a whole row, and more than half of that only while it keeps
    READ_MIN_PX: a row taller is read by
-   scrolling, and a phone's ground page keeps its room to read (tests/phone-touch.mjs PH-25). On a phone no cut at all takes a region under
-   READ_MIN_PX (blind phone player 2026-12-22, 750x342: Heroes gave up 50 of its 248 px, so the recruit press stood over the second recruit). */
+   scrolling, and a phone's ground page keeps its room to read (tests/phone-touch.mjs PH-25). */
 const ROW_SHARE = 0.5;
 const READ_MIN_PX = 200;
 const FLOW_OUT = /sticky|absolute|fixed/;
@@ -206,8 +204,7 @@ function restCut(s, view) {
      the outermost one that ends whole within the share (a row, not a cell in it; a repeated section too tall to give up is
      looked into). A box of its own words with no row inside ends on a whole line. A line through a gap cuts nothing. */
   const share = s.clientHeight * ROW_SHARE;
-  const phone = view.matchMedia(MOBILE_QUERY).matches;
-  const ok = (cut) => cut <= share && ((!phone && cut <= share / 2) || s.clientHeight - cut >= READ_MIN_PX);
+  const ok = (cut) => cut <= share && (cut <= share / 2 || s.clientHeight - cut >= READ_MIN_PX);
   let nested = null;
   const need = (node) => {
     let most = 0;

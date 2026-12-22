@@ -407,6 +407,7 @@ async function loadEdge(root) {
     /* the engine's own spells (noCasts turns its switch off for an arm whose subject is not the spells) */
     SPELLS: await import(u('src/data/monster-spells.js') + V),
     HS: await import(u(join(FN, 'hunt-settle.js'))),
+    LK: await import(u(join(FN, 'hunt-look.js'))),
     REQ: await import(u(join(FN, 'request.js'))),
     AC: await import(u(join(FN, 'accrual.js'))),
     SEED: await import(u(join(FN, 'hunt-seed.js'))),

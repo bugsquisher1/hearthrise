@@ -172,7 +172,6 @@ export function accrueHunt(inp) {
   const findMultOf = findMultFor(sides, (sd) => sd.mi.liveFinds);
   /* THE SESSION MODE (src/data/session-modes.js): the instance's, frozen by the server at its start (hunt-settle.js reads it back). A
      death is priced at its share, so in a mode that costs nothing the proposal's death_xp is empty; the database bounds it again. */
-  let cut = false;
   const sim = simulateHuntInstance(
     { world: world0, worldSwing: worldSwing0, nextSwingAtMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), members: sides.map((s) => s.member) },
     { toMs, tickMs, seed, ground: inp.ground, grid: inp.grid, monsters: ctx.monsters, items: ctx.items,
@@ -189,9 +188,7 @@ export function accrueHunt(inp) {
       /* PERSONAL LOOT (hunt-settle.js, only when the instance's frozen rule says so): every roller's own drops on its own stream */
       ...(inp.personalLoot === true ? { personalLoot: true } : {}),
       /* THE LOOK-AHEAD (hunt-look.js): reads every swing's world and may end the span at one */
-      ...(typeof inp.onSwing === 'function' ? { onSwing: watching(inp.onSwing, sides) } : typeof inp.stopRun === 'function' ? { onSwing: () => (cut = inp.stopRun()) } : {}) });
-  /* a span the look-ahead or the run's cut ended early is priced as one asked to that boundary */
-  const askedTo = typeof inp.onSwing === 'function' || cut ? Math.min(toMs, sim.nextSwingAtMs) : toMs;
+      ...(typeof inp.onSwing === 'function' ? { onSwing: watching(inp.onSwing, sides) } : typeof inp.stopRun === 'function' ? { onSwing: () => inp.stopRun() } : {}) });
   const unitIds = [...new Set(Object.values(sim.members).map((m) => m.unitIdEver).filter(Number.isInteger))];
   /* THE LEDGER'S WINDOW (analyzerOf): on the scale, the swings this settle played and the seat of each hero (the server's hunt_sessions.seat) */
   const ledger = sim.world && dangerOn(sim.world) ? { step: sim.world.danger, fromMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), toMs: sim.nextSwingAtMs,
@@ -205,7 +202,7 @@ export function accrueHunt(inp) {
     const hs = s.hs;
     if (hs.swingIndex === swingFrom.get(s.mi.key) && !hs.endedReason) continue;   // walked nothing: nothing to settle
     const unit = summary.unitIdEver;
-    const row = { key: s.mi.key, user: s.mi.user, slot: s.mi.slot, ...memberDelta(s, summary, fromMs, askedTo, tickMs),
+    const row = { key: s.mi.key, user: s.mi.user, slot: s.mi.slot, ...memberDelta(s, summary, fromMs, toMs, tickMs),
       analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(sim, unitIds, unit, s, ledger)) };
     out.push(row);
     /* A CALLED ROOM or A KEYED HALL (boss-room.js: its boss is the room's one spawn) keeps the record the losing line reads. */

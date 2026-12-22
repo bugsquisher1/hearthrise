@@ -23,6 +23,7 @@
 //   TEXT     ★ the world's text and hash, written without a copy, are the long way's to the byte at every swing of real fights
 //   LEVEL    ★ a hero that gains a Level between two polls, mid-window: the save lands at the very poll it does without the look-ahead, from the
 //              stored run (no engine), and holds the same rows
+//   NOTES    ★ a death, a certain end and a gain each end the kept checks at their own swing, and the run at the first swing past the ask
 //   MOVED    ★ a hero's row written behind the version's back while a save is stored: the stored save is NOT used, the hunt settles on the
 //              new input, as it would have with the look-ahead off
 //   MATE     ★ a friend's setting pressed and a Leave pending: the next poll reads whole
@@ -45,6 +46,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 
 const { ROOT, loadEdge, pinDice, one, q, makeExec, groundsOf } = HARNESS;
 const POLL_MS = 16000;   // src/session/config.js huntPollMs
+const OFF_MS = 37;       // a real poll never lands on a swing's own instant
 const argv = process.argv.slice(2);
 
 const PLAN = Object.freeze([
@@ -103,9 +105,11 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db) }) 
   for (let k = 1; k <= polls; k++) {
     if (at) await at(k);
     put = null; kind = null; n = k;
-    const now = start + k * POLL_MS;
+    const now = start + k * POLL_MS + OFF_MS;
     const v = await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, confirm: true, look,
-      grounds: groundsOf(M), atMs: now, ...(held === null ? {} : { have: held }) });
+      /* a save lands on the swing after the ask, up to 2 s on: the 15 s floor would turn the next poll away by the look-ahead's clock (the ask's), never by the
+         plain read's (the wall's, minutes on), so it stands under both */
+      minWindowMs: 13000, grounds: groundsOf(M), atMs: now, ...(held === null ? {} : { have: held }) });
     if (v.outcome !== 'paid' && v.outcome !== 'confirmed') { out.push({ k, outcome: v.outcome, reason: v.reason }); break; }
     if (v.body.state && Number.isSafeInteger(v.body.version)) held = v.body.version;
     kinds.push(kind);
@@ -121,7 +125,7 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db) }) 
     out.push({ k, outcome: v.outcome, ended: !!v.ended, swing: c.world_swing, clock: c.settled_to_ms, hash: c.world_hash, seeds: c.seeds, behind: v.body.hunt_behind_ms || 0, saved: from });
     if (v.ended) break;
   }
-  const last = start + n * POLL_MS;
+  const last = start + n * POLL_MS + OFF_MS;
   if (!out[out.length - 1].ended) await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, grounds: groundsOf(M), atMs: last, minWindowMs: 0 });
   return { start, polls: out, kinds, simMs, spanMs, holdings: await holdings(db, fx) };
 }
@@ -189,10 +193,24 @@ export async function suite(M, db, { only = null, quick = false } = {}) {
       }
     }
     if (!only || only === 'text') { const text = texts(); arm('TEXT', text.bad, `${text.n} worlds, their text and hash as before to the byte`); }
+    if (!only || only === 'notes') notes(M, arm);
     if (!only || only === 'span') await spans(db, M, { arm, rewind, inPlace });
     if (!only || only === 'rules') await rules(db, M, { arm, rewind, inPlace });
   } finally { await db.query('rollback'); }
   return { fails, say };
+}
+
+/* THE NOTES a run keeps: a check for every swing until something must save at once, and the run's end at the first swing past the ask then. */
+function notes(M, arm) {
+  let world = null;   // one the engine played
+  huntAccrual({ activeKind: 'combat', activeId: 'wolf', accruedToMs: 1000000, nowMs: 1060000, seed: 1, hp: 4000, levelXp: 5e6, skills: { defence: 5e6, sword: 5e6, hitpoints: 5e6 }, items: {} },
+    { engine: { accrueHunt: (a) => accrueHunt({ ...a, onSwing: (at) => { world = at.world; return true; } }) } });
+  const swing = (o) => ({ world, atMs: 100, events: [], ending: false, gained: false, ...o });
+  const due = (o) => { const n = M.LK.lookNotes(['death'], 300); const stops = [n.onSwing(swing()), n.onSwing(swing({ atMs: 200, ...o })), n.onSwing(swing({ atMs: 300, ...o }))]; return `${n.steps.length} ${n.due()} ${stops.join()}`; };
+  const want = { quiet: [{ events: [{ type: 'hit' }] }, '3 false false,false,false'], death: [{ events: [{ type: 'hit' }, { type: 'death' }] }, '1 true false,false,true'],
+    ending: [{ ending: true }, '1 true false,false,true'], gained: [{ gained: true }, '1 true false,false,true'] };
+  const bad = Object.entries(want).filter(([, [o, w]]) => due(o) !== w).map(([k, [o, w]]) => `${k}: ${due(o)}, want ${w}`);
+  arm('NOTES', bad.join(' | ') || null, 'a death, an end and a gain each end the quiet at their own swing');
 }
 
 /* A CLOSED HUNT, saved by the world tick every 90 s, every 180 s, and by an engine the run's cut stops every half minute or so: one hunt. */
@@ -291,17 +309,16 @@ async function rules(db, M, { arm, rewind, inPlace }) {
   });
 }
 
-/* ── THE MUTANTS: one line of the shipped edge or the migration changed, the suite must go red ── */
+/* ── THE MUTANTS: one line of the shipped edge or the migration changed; the group named first must go red ── */
 const EDGE = 'supabase/functions/hr-accrue/';
 const MUTANTS = [
-  ['a check one swing early', EDGE + 'hunt-look.js', 'Math.ceil((nowMs - light.at) / COMBAT_BALANCE.tickMs)', 'Math.floor((nowMs - light.at) / COMBAT_BALANCE.tickMs)'],
-  ['a due event does not end the quiet', EDGE + 'hunt-look.js', 'due = saveNow.includes(events[seen].type);', 'due = false;'],
-  ['a certain end does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || gained;'],
-  ['a Level does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || ending;'],
-  ['the save is not cut at the look-ahead\'s swing', EDGE + 'accrue-hunt.js', "typeof inp.onSwing === 'function' || cut ? Math.min(toMs, sim.nextSwingAtMs) : toMs", 'toMs'],
-  ['the cut stops nothing', EDGE + 'accrue-hunt.js', '{ onSwing: () => (cut = inp.stopRun()) }', '{}'],
-  ['the inputs are not proved', null, 'v_l.digest = v_dig', 'v_dig is not null'],
-  ['a moved session is not seen', null, 'and l.sig = v_sig', ''],
+  ['krell', 'a check one swing early', EDGE + 'hunt-look.js', 'Math.ceil((nowMs - light.at) / COMBAT_BALANCE.tickMs)', 'Math.floor((nowMs - light.at) / COMBAT_BALANCE.tickMs)'],
+  ['notes', 'a due event does not end the quiet', EDGE + 'hunt-look.js', 'due = saveNow.includes(events[seen].type);', 'due = false;'],
+  ['notes', 'a certain end does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || gained;'],
+  ['notes', 'a Level does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || ending;'],
+  ['span', 'the cut stops nothing', EDGE + 'accrue-hunt.js', '{ onSwing: () => inp.stopRun() }', '{}'],
+  ['rules', 'the inputs are not proved', null, 'v_l.digest = v_dig', 'v_dig is not null'],
+  ['rules', 'a moved session is not seen', null, 'and l.sig = v_sig', ''],
 ];
 async function mutate() {
   let survived = 0;
@@ -310,7 +327,7 @@ async function mutate() {
   const file = '1618-hunt-look-ahead.sql';
   const sql = readFileSync(join(ROOT, 'supabase/migrations', file), 'utf8');
   const fnOf = (text) => text.slice(text.indexOf('create or replace function public.hr_hunt_look('), text.indexOf('-- ── §3 THE STORE'));
-  for (const [what, path, find, repl] of MUTANTS) {
+  for (const [group, what, path, find, repl] of MUTANTS) {
     let root = ROOT; let tmp = null;
     if (path) {
       tmp = mkdtempSync(join(tmpdir(), 'hunt-look-')); root = tmp;
@@ -324,8 +341,8 @@ async function mutate() {
       await db.exec(fnOf(sql).replace(find, repl));
     }
     let r;
-    try { r = await suite(await loadEdge(root), db); } catch (e) { r = { fails: ['threw: ' + e.message] }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (!path) await db.exec(fnOf(sql)); }
-    console.log(`  ${r.fails.length ? 'KILLED  ' : 'SURVIVED'}  ${what}  ${(r.fails[0] || '').slice(0, 160)}`);
+    try { r = await suite(await loadEdge(root), db, { only: group }); } catch (e) { r = { fails: [], threw: 'threw, so nothing was judged: ' + e.message }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (!path) await db.exec(fnOf(sql)); }
+    console.log(`  ${r.fails.length ? 'KILLED  ' : 'SURVIVED'}  ${what}  ${(r.fails[0] || r.threw || '').slice(0, 160)}`);
     if (!r.fails.length) survived += 1;
   }
   return survived ? 1 : 0;

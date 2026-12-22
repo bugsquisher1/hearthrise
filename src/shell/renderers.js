@@ -51,6 +51,7 @@ import { renderTraining } from './windows/training-door.js';
 import { renderFactionJoin } from './windows/faction-join.js';
 import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';
+import { uiIron } from '../render/ui-skin.js';
 import { lazySheet } from './lazy-sheet.js';
 import { windowDoor } from './window-door.js';
 
@@ -74,10 +75,11 @@ const renderTally = windowDoor('tally', new URL('./windows/tally.js', import.met
 const renderStorage = windowDoor('storage', new URL('./windows/storage.js', import.meta.url).href + stamp, (m) => m.renderStorage);
 const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.url).href + stamp, (m) => m.renderShop);
 const renderTalentAsk = windowDoor('talent-ask', new URL('./windows/talent-ask.js', import.meta.url).href + stamp, (m) => m.renderTalentAsk);
-const renderDeath = windowDoor('death', new URL('./windows/death.js', import.meta.url).href + stamp, (m) => m.renderDeath);
 const renderCharacters = windowDoor('characters', new URL('./windows/characters.js', import.meta.url).href + stamp, (m) => m.renderCharacters);
 /* the early game's windows under ?ui=iron share one sheet (src/styles/early.css) */
 const earlySheet = lazySheet(new URL('../styles/early.css', import.meta.url).href + stamp, 'early');
+/* the death card is the same window with the switch off, which links no sheet of its own */
+const renderDeath = windowDoor('death', new URL('./windows/death.js', import.meta.url).href + stamp, (m) => m.renderDeath, () => (uiIron(globalThis.document) ? earlySheet() : null));
 const renderRecruit = windowDoor('recruit', new URL('./windows/recruit.js', import.meta.url).href + stamp, (m) => m.renderRecruit, earlySheet);
 const renderCache = windowDoor('cache', new URL('./windows/cache.js', import.meta.url).href + stamp, (m) => m.renderCache, earlySheet);
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);

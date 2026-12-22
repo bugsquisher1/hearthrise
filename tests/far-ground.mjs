@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/far-ground.mjs — A GROUND FAR ABOVE A HERO IS NEVER ITS BEST HOUR (the designer, lane/qa9-far, 2026-12-02; docs/design/redesign/
-// 12-targets.md section 11, FG-1 to FG-4; the lever src/data/danger.js POWER.underEntrySteps, src/core/hunt/amount.js underEntrySteps).
+// 12-targets.md section 11, FG-1 to FG-4; the levers src/data/danger.js POWER.underKitSteps, underKitFree and
+// underEntrySteps, section 38; src/core/hunt/amount.js underEntrySteps).
 //
 // A lone hero stood FAR_UNDER Levels or more under a ground's entry, its Level held, in its Level's MID kit, from the band's floor, against the
 // same hero on its own ground from its held start, on the real engine (tools/balance-program/redesign/held-four.mjs; each store use priced as

@@ -218,9 +218,17 @@ function gapOf(ground, step, level = null) {
   return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
 }
 /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
-   take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
+   take, 0 with no Level (the dial, the drops) or off the scale. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
 const levelStepsOf = (row) => (Number.isInteger(row.levelSteps) ? row.levelSteps : PAY.levelSteps);   // an event room's own (EVENT_GROUNDS levelSteps)
-const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? levelStepsOf(row) * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level) : 0);
+const levelGapAt = (row, level) => levelStepsOf(row) * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level);
+/* UNDER THE ENTRY the entry Level's own steps fade in a straight line to 0 at PAY.entryFadeLevels under it: never over what the entry is paid, and a
+   carried hero far under it is paid no more than the ground's table (owner 2026-12-22: it was 0 one Level under the entry) */
+function levelGap(row, level) {
+  if (!row || !Number.isInteger(level)) return 0;
+  const under = row.entryLevel - level;
+  if (!(under > 0)) return levelGapAt(row, level);
+  return under < PAY.entryFadeLevels ? Math.round((levelGapAt(row, row.entryLevel) * (PAY.entryFadeLevels - under)) / PAY.entryFadeLevels) : 0;
+}
 /* ...AND UNDER ITS REFERENCE LEVEL A GROUND MAY PAY ITS FIRST LEVELS AT ITS OWN RATE (src/data/danger.js DANGER_GROUNDS entrySteps, lane/small-company-pay
    2026-12-18), the fade's mirror: each Level of a hero under refLevel adds the row's entrySteps to the gap instead of PAY.levelSteps (a row with none adds
    those). gapOf's ceilings hold the sum, so the most a kill pays is unchanged. */

@@ -638,10 +638,11 @@ const CASES = {
       if (row.entrySteps !== undefined && !(Number.isInteger(row.entrySteps) && row.entrySteps >= PAY.levelSteps)) return id + ' adds ' + row.entrySteps + ' steps a Level under its reference, not whole steps at or over PAY.levelSteps';
       if (!(Number.isInteger(rate) && rate >= 0)) return id + ' fades ' + rate + ' a Level past its band, not whole steps';
       const fade = (L) => (L > row.topLevel ? (rate - PAY.levelSteps) * (L - row.topLevel) : 0);
-      for (const L of [1, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {
+      for (const L of [1, row.entryLevel - PAY.entryFadeLevels, row.entryLevel - PAY.entryFadeLevels + 1, row.entryLevel - 4, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {
         if (L < 1) continue;
-        const rise = L < row.refLevel && row.entrySteps !== undefined ? row.entrySteps : PAY.levelSteps;   // (the row's own steps under its reference Level: entryGap)
-        const shift = L < row.entryLevel ? 0 : rise * (row.refLevel - L) - fade(L);
+        const own = (l) => (l < row.refLevel && row.entrySteps !== undefined ? row.entrySteps : PAY.levelSteps) * (row.refLevel - l) - fade(l), under = row.entryLevel - L;
+        /* under the entry the entry's own steps fade in a line to 0 at PAY.entryFadeLevels (owner 2026-12-22) */
+        const shift = under <= 0 ? own(L) : under >= PAY.entryFadeLevels ? 0 : Math.round((own(row.entryLevel) * (PAY.entryFadeLevels - under)) / PAY.entryFadeLevels);
         for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 60]) {
           if (s < 0) continue;
           const gap = Math.min(cap, s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
@@ -650,7 +651,7 @@ const CASES = {
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
           if (Math.abs(coin / coinOf(gap) - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + coinOf(gap);
           if (Math.abs(D.coinLevelRatio(gid, s, L) - coin / plain) > 1e-12) return what + ': a hero\'s coin is x' + D.coinLevelRatio(gid, s, L) + ' of its share';
-          if (L < row.entryLevel && D.coinLevelRatio(gid, s, L) !== 1) return what + ', under the entry, moves a kill\'s coin';
+          if (L <= row.entryLevel - PAY.entryFadeLevels && D.coinLevelRatio(gid, s, L) !== 1) return what + ', far under the entry, moves a kill\'s coin';
           /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) and hr_danger_grounds.coin_pm_max */
           if (D.levelShareXp(L, s, gid) > D.levelShareXp(L, PAY.gapMax, { id: '__ceiling__' }) * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
         }
@@ -1217,7 +1218,8 @@ const MUTANTS = [
   { name: 'coin reads no Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'coinPm === null || !ctx.ground ? 1 :', 'coinPm !== null || !ctx.ground ? 1 :']] },
   { name: 'every hero is paid coin by the first one\'s Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'owned(ids[i], shares[i])', 'owned(ids[0], shares[i])']] },
   { name: 'the engine never tells the rewards its ground', case: 'level', edits: [['src/core/combat-sim.js', 'tier: scale, ground: ctx.ground, hearthfind', 'tier: scale, hearthfind']] },
-  { name: 'a Level under the entry moves the gap (12-targets 11)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level >= row.entryLevel ?', 'Number.isInteger(level) ?']] },
+  { name: 'a Level far under the entry is paid the entry\'s bonus (12-targets 11: a carried hero)', case: 'level', edits: [['src/core/hunt/danger.js', 'if (!(under > 0)) return levelGapAt(row, level);', 'return levelGapAt(row, Math.max(level, row.entryLevel));']] },
+  { name: 'the entry\'s bonus is gone one Level under it', case: 'level', edits: [['src/core/hunt/danger.js', 'return under < PAY.entryFadeLevels ?', 'return under < 0 ?']] },
   { name: 'an outgrown ground fades from inside its band (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'level > row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel) : 0', 'level >= row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel + 1) : 0']] },
   { name: 'a row\'s own fade is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(row.fadeSteps) ? row.fadeSteps : PAY.levelSteps', 'PAY.levelSteps']] },
   { name: 'the fade past the band is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'entryGap(row, level) - fadeGap(row, level)', 'entryGap(row, level)']] },
@@ -1235,8 +1237,8 @@ const MUTANTS = [
   { name: 'the first Levels\' steps reach past the reference Level (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level < row.refLevel ? (row.entrySteps', 'Number.isInteger(level) ? (row.entrySteps']] },
   { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'levelStepsOf(row) * (row.refLevel - level) + entryGap', 'levelStepsOf(row) * (level - row.refLevel) + entryGap']] },
   { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref) + levelGap(row, level);']] },
-  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay', 'levelSteps: 1, partyPay']] },
-  { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay: 1.15 });', 'levelSteps: 2, partyPay: 1 });']] },
+  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay', 'levelSteps: 1, entryFadeLevels: 10, partyPay']] },
+  { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1 });']] },
   { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: share * PAY.coinPm };']] },

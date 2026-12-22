@@ -166,7 +166,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.power-skill': [['-tier.dmg', 'on the scale a skill over its career line divides a blow at the hero by (1 + powerStep)^steps of the skill part (danger.js skillSteps)'],
     ['-tier.hp', 'and multiplies the hero\'s blow at a monster by the same ratio, the same as less health to take']],
   /* (lane/far-above-danger, lane/qa9-far) one-sided: 0 for a hero at or over its ground's entryLevel, so only the under-entry hero moves */
-  'danger.under-entry': [['+tier.dmg', 'on Bold each Level a hero stands under its ground\'s entryLevel adds underEntrySteps steps to a blow at it (amount.js underEntryTaken, blowAmount)'],
+  'danger.under-entry': [['+tier.dmg', 'on Bold each Level a hero under its ground\'s entryLevel falls short in gear and skill, past underKitFree, adds underKitSteps steps to a blow at it (amount.js underEntryTaken, blowAmount)'],
     ['+tier.hp', 'and on every stance takes as many steps off the hero\'s own blow at a monster (the same as more health to take), its heals and its shields']],
   'sustain.mana-seconds': [['-hero.manaCost', 'a longer pool in seconds is the same pool at a smaller cost a cast once a move\'s mana is a share of it (stage 3); today a definition the heal row is checked against']],
   /* THE ECONOMY LEVERS (lane/econ-levers): the pay floor, the scale's coin level and the store's basics, set together with the wage */

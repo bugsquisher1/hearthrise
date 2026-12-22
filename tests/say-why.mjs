@@ -395,10 +395,14 @@ export const REASONS = Object.freeze({
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
     { cond: 'sc.pending || !!s.why', words: "text(b, s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
   ],
+  'src/shell/windows/kind-row.js': [
+    /* the phone picker's held-only kind (Junk, v0.3.36): an option the bag holds none of is hidden as well as off, so nothing shows off */
+    { cond: 'off(o.value)', words: "prop(o, 'hidden', off(o.value));", where: 'kind picker: a held-only kind with none held is hidden, never shown off' },
+  ],
   'src/shell/windows/storage.js': [
     { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow .hw-why'), gWhy);", where: 'Expand in Storage: the line under it says the bag is being read, at its top, the gold is being read, or how much more gold (expandBlock)' },
     { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
-    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
+    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ?", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
   'src/shell/windows/services.js': [
     /* a bought hunting block (1058-hunting-blocks.sql): the quote line's words live in the text home (shop.block_full, block_used, block_quote_short) */

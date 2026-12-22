@@ -16,10 +16,14 @@ import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { freePiecesOf, storedPiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece, breakPiece, storePieces } from '../../../session/piece-intents.js';
-import { putInChest } from '../../../session/storage-chests.js';
 import { depositChest } from '../../open-chest.js';
+import { lateImport } from '../../../utils/late-import.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
+
+/* The chest verbs load on need: a Rare goes into a chosen chest only while the new interface's Storage stands open on one, and that window
+   has loaded them already (src/session/storage-chests.js; tools/lib/site-delivery.mjs RUNTIME_MODULES). Off the town's load (SITE-10). */
+const chestVerbs = () => lateImport(new URL('../../../session/storage-chests.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** The slot line's piece presses (data-hs-act). */
 export const PIECE_ACTS = new Set(['wear-piece', 'wear-piece-on', 'store-piece', 'sell-piece', 'break-piece']);
@@ -97,7 +101,7 @@ function storePieceAt(st, id, send) {
   if (sc.pending || !p) return;
   sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;
   const chest = p.stored ? null : depositChest();   // the Storage chest open beside the bag (?ui=iron)
-  send(chest ? () => putInChest(st.account, st.cs, chest, { pieces: [p.id] }) : () => storePieces(st.account, st.cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'), null, 'slot');
+  send(chest ? async () => (await chestVerbs()).putInChest(st.account, st.cs, chest, { pieces: [p.id] }) : () => storePieces(st.account, st.cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'), null, 'slot');
 }
 
 /** One piece press: the piece the button names (data-piece), on the slot the line is open on; true when it was one (each answer is the

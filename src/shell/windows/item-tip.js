@@ -155,13 +155,15 @@ export function showTip(doc, anchor, id, o) {
   showHtml(doc, anchor, id + '|' + JSON.stringify(Object.assign({}, o, { skills: undefined, offers: undefined })), () => tipHtml(id, o));
 }
 
-/** The same card for what is no item (the Character screen's facts): `html()` is built only when `key` is not the card shown. */
-export function showHtml(doc, anchor, key, html) {
+/** The same card for what is no item (the Character screen's facts): `html()` is built only when `key` is not the card shown.
+    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. */
+export function showHtml(doc, anchor, key, html, label = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
   tipFor = anchor;
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
+  el.classList.toggle('is-label', label);
   el.classList.add('is-on');
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();
@@ -172,7 +174,8 @@ export function showHtml(doc, anchor, key, html) {
   let x = b && b.left - w - GAP >= 4 ? b.left - w - GAP : b && b.right + GAP + w <= view.innerWidth - 4 ? b.right + GAP : r.left - w - GAP;
   if (x < 4) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
-  const y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
+  let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
+  if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }
   el.style.left = Math.round(x) + 'px';
   el.style.top = Math.round(y) + 'px';
 }

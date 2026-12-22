@@ -1257,8 +1257,8 @@ async function runTests(M) {
     ok(ids.slice(0, gi).every((x) => ['equip', 'sell', 'deposit', 'bless'].includes(x)) && ids.slice(gi + 1).every((x) => x === 'buy'), 'after the chores, before the next buy: ' + ids.join());
     /* the server's Level, never one worked out here: a block saying Level 3 over the fixture's level_xp (a Level 7's) keeps the Cellar the advice */
     eq(ground(await home('mill_cellar', 3)), null, 'at Level 3 the Cellar is still the advice: no line');
-    /* (Wickstead opens at Level 10 since 2026-12-12, level-curve C6) */
-    eq(ground(await home('mill_cellar', 10))[0], 'Next ground: Wickstead', 'at Level 10 the list recommends Wickstead, and so does the card');
+    /* (Wickstead opens at Level 12 since 2026-12-22: Sewer 5, Thicket 8, Wickstead 12) */
+    eq(ground(await home('mill_cellar', 12))[0], 'Next ground: Wickstead', 'at Level 12 the list recommends Wickstead, and so does the card');
     /* never a step down, and never a ground the list does not hold */
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
@@ -1267,10 +1267,10 @@ async function runTests(M) {
        within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
-    /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
+    /* a NEW four, never below, goes to the Sewer: the first ground after the Cellar, by its Levels alone */
     eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
       'a new party of four at 6 and 7: the Sewer first');
-    /* been there before, the pay decides: the Sewer at 6 and 7, the Thicket at 8 and 9 (the early order pays, danger.js 2026-12-22) */
+    /* been there before, the same order: the Sewer at 6 and 7, the Thicket from 8 */
     const later = { ...party, members: party.members.map((m) => ({ ...m, level: m.level + 2 })) };
     eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer'))[0], 'Next ground: The Sewer', 'a party of four at 6 and 7 that knows the Sewer: still the Sewer');
     eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 8–9', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
@@ -1281,12 +1281,12 @@ async function runTests(M) {
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] } }).primary;
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } }).primary;
     eq([bare(true), bare(false)], ['ground', 'again'], 'with no chore left, an outgrown card presses the next ground and any other Hunt again');
     /* audit 2026-11-19 L2 (played, 1440x900): the Cellar's Level 5 end opened on a greyed Hunt again while the chores' gold row and the Next
        ground row lay under the sticky foot. Hunt again can't go, so the next ground is the press ahead of every chore, which keeps its own */
     const chores = (outgrown) => TN.townSteps({ plan, bag, rules, bids, blessings, purse: 100, did: new Map(), buy: null, free: false, outgrown,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] } });
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } });
     const out5 = chores(true);
     eq([out5.primary, out5.steps.map((s) => s.id), out5.steps.find((s) => s.id === 'ground').name], ['ground', ['equip', 'sell', 'deposit', 'bless', 'ground'], 'Meadowbrook Thicket'],
       'outgrown with chores open: the next ground is the press, named for the foot, and every chore is still listed');
@@ -1295,7 +1295,7 @@ async function runTests(M) {
        press ready says the Path's own line word for word, its press opens All characters (the press is there), and the next ground stays as the
        second press, "Go on alone"; a later ground says the summary's line with the recruits' Level */
     const partyCard = (o) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
       ['party', '3 recruits ready', 'Brenna is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.', 'Recruit your party', 'navProfile',
@@ -1316,12 +1316,12 @@ async function runTests(M) {
     /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
-      ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 19] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
+      ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 9] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
     eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next ground: The Sewer'],
       'a hero in a full party gets no Recruit your party and no Go on alone');
     /* friends playthrough 2026-12-13 F6: a member home from the outgrown Cellar read a gold "Go to Meadowbrook Thicket" its leader's pick kept it from */
     const led = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [4, 5] }, crew: 2, led: true });
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [4, 5] }, crew: 2, led: true });
     eq([led.primary, led.steps.map((s) => s.id)], ['again', ['ground']], 'a seat its leader moves keeps the next ground as a row, never the gold press');
   });
 

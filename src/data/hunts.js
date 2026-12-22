@@ -103,27 +103,24 @@ const BASE_HUNTS = Object.freeze([
      A walked ground: its rooms, packs and route are src/data/hunt-grounds.js
      `millrace_sewer`, and its map is src/data/world/maps/millrace_sewer.js. The
      weights below are the pockets' head-count (the Rat King, a boss, is never a
-     weighted spawn; he holds the last room). Its floor is 5, the Thicket's (lane/d-party-pace;
-     Tyler 2026-11-18 "Yes, open at 5"): a four at 5-7 here earns about 1.6x the same heroes alone in the
-     Thicket, so a party is sent below from 5 while a hero alone still starts in the Thicket. Its top 25 -> 19 (12-targets 8.3, lane/scale-grounds-sweep):
-     inside tier 0, bronze its one base, so its Levels sit in one gear tier (29 7.5). */
+     weighted spawn; he holds the last room). THE FIRST STEP PAST THE CELLAR (owner 2026-12-22:
+     the Sewer first, the Rat King "is kind of a hook for people"): 5 to 9, about an hour and some eight Rat Kings for a new
+     four, then the Thicket. Inside tier 0, bronze its one base (29 7.5). */
   {
     id: 'millrace_sewer', region: 'greenhaven', name: 'The Sewer', theme: 'The mill race runs under town, and its rats follow the Rat King.',
-    band: [5, 19],
+    band: [5, 9],
     spawns: [{ monster: 'drain_rat', w: 6, rarity: 'common' }, { monster: 'culvert_bat', w: 4, rarity: 'uncommon' },
       { monster: 'sump_slime', w: 3, rarity: 'uncommon' }, { monster: 'kobold_tosher', w: 3, rarity: 'uncommon' },
       { monster: 'cistern_spider', w: 2, rarity: 'rare' }],
     family: 'Vermin', art: 'drain_rat', travelS: 0, pull: 4, respawnMs: 90000,
   },
   /* THE WOOD GROUND (Tyler 10-18; workbook H-001): a ring of clearings round the
-     Meadowbrook, crossed once by a log bridge and once at the ford. Solo first (a
-     friend may come along). Floor 5, not the workbook's 1: a walked ground loops through
-     every pocket, so its floor is set by the den, and a fresh kit hero fell 3 times in its
-     first minutes (tests/hunt-core/forest-cave.mjs --play); the Mill Cellar teaches 1-5. Walked: src/data/hunt-grounds.js `meadowbrook_thicket`.
+     Meadowbrook, crossed once by a log bridge and once at the ford. THE SECOND STEP
+     (owner 2026-12-22): 8 to 14, a Level shared with the Sewer's top so nobody waits between the two. Walked: src/data/hunt-grounds.js `meadowbrook_thicket`.
      Weights are the pockets' head-count at density 1; Old Grayjaw holds the den. */
   {
     id: 'meadowbrook_thicket', region: 'greenhaven', name: 'Meadowbrook Thicket', theme: 'Gray wolves den in the thicket along the brook.',
-    band: [5, 15],
+    band: [8, 14],
     spawns: [{ monster: 'gray_wolf', w: 10, rarity: 'common' }, { monster: 'gray_whelp', w: 8, rarity: 'common' },
       { monster: 'briarcoat_wolf', w: 4, rarity: 'uncommon' }, { monster: 'dire_gray', w: 1, rarity: 'rare' }],
     family: 'Mammal', art: 'gray_wolf', travelS: 0, pull: 3, respawnMs: 60000,
@@ -141,7 +138,7 @@ const BASE_HUNTS = Object.freeze([
   },
   /* THE SPRING GROUND (lane c-ground-16-31, designer 2026-10-21; Tyler's workbook H-003 place, levels 16-31):
      upstream of the Thicket, where the Meadowbrook rises from springs under the Warrens' copper hill. Solo
-     first (up to three more may come). Between the Thicket's top (15) and the Warrens' floor (32), the band
+     first (up to three more may come). Between the Thicket's top (14) and the Warrens' floor (32), the band
      no ground served. Walked: src/data/hunt-grounds.js `mosslight_glade`. Weights are the pockets'
      head-count at density 4; Rook the Poacher holds the ruined spring-house. OPEN since its style-1 art
      landed (lane b-mosslight-art, 2026-10-22: the painted ground and the five creatures). */
@@ -153,14 +150,14 @@ const BASE_HUNTS = Object.freeze([
     family: 'Vermin', art: 'carrion_crow', travelS: 0, pull: 4, respawnMs: 60000,
   },
   /* THE FARM GROUND (lane b-greenhaven-6, designer 2026-10-28; Greenhaven's sixth, Tyler 10-15): a burned farmstead on
-     the Thicket road, where the Meadowbrook leaves the wood. Solo first (up to three more may come). The second solo
-     ground for 8-18, where the Thicket was the only one (the 10-28 new-player walk: "one solo ground L6-15"), and the
+     the Thicket road, where the Meadowbrook leaves the wood. Solo first (up to three more may come). THE THIRD STEP
+     (owner 2026-12-22): 12 to 18, over the Thicket's last Levels, and the
      first door to tier-2 gloves, belts and jewellery. Walked: src/data/hunt-grounds.js `wickstead`. Weights are the
      pockets' head-count at density 4; the Turncoats, the rare spawn, carry the jewellery. STAGED until its painted
      ground lands (its creatures reuse shipped units: src/data/world/maps/wickstead.js). */
   {
     id: 'wickstead', region: 'greenhaven', name: 'Wickstead', theme: 'The Turncoats burned this farm and moved in. Rats took the granary.',
-    band: [10, 18],
+    band: [12, 18],
     spawns: [{ monster: 'granary_rat', w: 13, rarity: 'common' }, { monster: 'barn_spider', w: 4, rarity: 'uncommon' },
       { monster: 'barn_wasp', w: 3, rarity: 'uncommon' }, { monster: 'orchard_boar', w: 2, rarity: 'uncommon' }, { monster: 'turncoat', w: 2, rarity: 'rare' }],
     family: 'Vermin', art: 'granary_rat', travelS: 0, pull: 4, respawnMs: 60000,

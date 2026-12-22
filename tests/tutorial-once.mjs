@@ -236,8 +236,6 @@ export async function rules(base) {
     if (ids[0] !== 'back_down' || ids[1] !== 'back_down' || ids[2] === 'back_down') fails.push('TO-PARTY Back to the Cellar alone, beside a Level 4, beside a Level 5 reads ' + JSON.stringify(ids));
     const below = (advised) => T.currentCard({ charLevel: 6, levelXp: 50, huntId: null, self: 0, inParty: true, partyTop: 6, advised }, [row('go_below')]);
     const sewer = [below(null), below('millrace_sewer'), below('wickstead')].map((c) => (c ? c.id : null));
-    /* the Thicket shares the Sewer's floor: its better pay never sends a new four there while every other word says the Sewer (played 2026-12-19) */
-    if ((below('meadowbrook_thicket') || {}).id !== 'go_below') fails.push('TO-PARTY a new four the server would pay more in the Thicket is not sent to the Sewer');
     if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
     /* ...AND HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20): a new four in town is sent to take the Rat King first, then below; never mid-hunt, a
        task held, or the Sewer already seen */

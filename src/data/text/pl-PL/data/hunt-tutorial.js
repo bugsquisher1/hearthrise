@@ -86,7 +86,7 @@ export const HUNT_TUTORIAL = {
   'Own food first': 'Najpierw własne jedzenie',
   'Try a rune spell': 'Wypróbuj zaklęcie z runą',
   'Kill # Giant Rats': 'Zabij Wielkie Szczury: #',
-  'Out to the brook': 'Naprzód nad potok',
+  'After the Cellar': 'Po Piwnicy',
   'Hunt here to Level #': 'Poluj tu do Poziomu #',
   'Cash in': 'Spienięż łupy',
   'Sell junk': 'Sprzedaj śmieci',

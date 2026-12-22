@@ -122,27 +122,28 @@
   },
   "meadowbrook_thicket": {
    "refStep": 110,
-   "floorStep": 0,
-   "topStep": 215,
+   "floorStep": 65,
+   "topStep": 210,
    "refKillsHead": 125,
-   "refHeld": 160,
-   "coinPm": 41100,
+   "refHeld": 155,
+   "coinPm": 31500,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
-   "print": "3679e691ce8eac7a",
+   "print": "31bf3e2c4298cc1c",
    "verdict": "OPEN",
    "levels": {
-    "entry": 5,
-    "top": 15,
+    "entry": 8,
+    "top": 14,
     "mid": 10
    },
-   "measured": "2026-12-15",
+   "measured": "2026-12-22",
    "evidence": [
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-ref.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-top.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-floor.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-held.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-deep.json"
-   ]
+   ],
+   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14"
   },
   "mosslight_glade": {
    "refStep": 60,
@@ -267,20 +268,20 @@
   },
   "wickstead": {
    "refStep": 72,
-   "floorStep": 35,
+   "floorStep": 30,
    "topStep": 190,
    "refKillsHead": 140,
-   "refHeld": 125,
-   "coinPm": 16900,
-   "hand": "the designer 2026-12-22 (new-player test): refStep 72, not the measured 80, and coinPm 16900, not 15850: the four made 0.87x to 0.92x the Thicket's gold at 10 to 13, so moving up lost gold. Now 1.01x to 1.03x its gold and 1.06x its Level XP. The monsters (formulaStep 70) and the hold stand",
-   "print": "4adf71de4218811d",
+   "refHeld": 120,
+   "coinPm": 16100,
+   "hand": "the designer 2026-12-22 (the third step, 12 to 18): refStep 72, not the measured 80, and coinPm 16100 (the coin rows rose with the floor), so moving up from the Thicket at 12 to 14 never loses gold (1.02x to 1.08x) or Level XP (1.04x); floor, top and hold as measured",
+   "print": "170d8c1739b96546",
    "verdict": "OPEN",
    "levels": {
-    "entry": 10,
+    "entry": 12,
     "top": 18,
     "mid": 13
    },
-   "measured": "2026-12-15",
+   "measured": "2026-12-22",
    "evidence": [
     "tools/balance-program/redesign/grounds/wickstead-ref.json",
     "tools/balance-program/redesign/grounds/wickstead-top.json",
@@ -337,7 +338,7 @@
    ]
   },
   "millrace_sewer": {
-   "refStep": 60,
+   "refStep": 51,
    "floorStep": 0,
    "topStep": 135,
    "refHeld": 55,
@@ -346,10 +347,10 @@
    "verdict": "OPEN",
    "levels": {
     "entry": 5,
-    "top": 19,
-    "mid": 12
+    "top": 9,
+    "mid": 7
    },
-   "measured": "2026-12-15",
+   "measured": "2026-12-22",
    "evidence": [
     "tools/balance-program/redesign/grounds/millrace_sewer-ref.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-top.json",
@@ -357,7 +358,7 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-held.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
-   "hand": "lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55; the floor keeps its margin on the mixed four's band, so no opening step moves); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand",
+   "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 and entrySteps 10 keep the four's Level XP and gold an hour where they were at 5 to 9 (0.99x to 1.09x and 0.90x to 1.03x); the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold",
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "wyvern_roost": {

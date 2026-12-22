@@ -26,7 +26,6 @@ import { MONSTERS } from '../data/monsters.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
 import { SESSION_LIMITS } from '../data/hunt-sessions.js';
 import { levelOf } from '../session/character-sections.js';
-import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { paysOf, estimateOf } from '../session/gold-estimate-sections.js';
 import { levelDeathShare, levelDeathLoss } from '../core/action-rules.js';
@@ -295,12 +294,6 @@ export function adviceLevel(lv, est) {
   return est && est.xp > 0 && left > 0 && left * 3600 <= est.xp * NEAR_LEVEL_S ? lv.level + 1 : lv.level;
 }
 
-/* A NEW FOUR'S FIRST GROUND IS THE SEWER (the Level 5 party ground, 12-targets; the summary, the Heroes window and the coach all send it there). The Thicket shares its
-   floor and pays some companies (a Mage's, a club's) a little more, so the list tagged it Recommended beside a coach that said the Sewer (played 2026-12-19). Once below, the best paid. */
-export function firstFour(a, party, seen, rows = huntRows()) {
-  const r = rows.find((x) => x.hunt === 'millrace_sewer');
-  return a.said && r && party && party.seats.length === PARTY.maxSize && seen instanceof Set && !seen.has(r.hunt) && a.row.band[0] === r.band[0] && Object.hasOwn(a.pays || {}, r.hunt) ? { ...a, row: r } : a;
-}
 /** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays }), all the server's. Null before its Level comes.
     This hero's own Level is adviceLevel's: a Level it is minutes from counts as reached. */
 export function adviceOf(cs, rows = huntRows()) {
@@ -308,7 +301,7 @@ export function adviceOf(cs, rows = huntRows()) {
   if (!lv) return null;
   const pays = paysOf(cs), at = (level) => { const levels = [].concat(adviceLevels(level, p)).filter(Number.isInteger); return { ...recommendation(levels, rows, pays), levels, pays }; };
   const now = at(lv.level), soon = now.said ? adviceLevel(lv, estimateOf(cs, now.row.hunt)) : lv.level;
-  return firstFour(soon === lv.level ? now : at(soon), p, groundsSeenOf(cs), rows);
+  return soon === lv.level ? now : at(soon);
 }
 /** The recommended ground's id, where there is one to say. */
 export function advisedHunt(cs) {

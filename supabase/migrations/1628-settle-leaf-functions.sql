@@ -12,7 +12,7 @@
 --   hr_max_hp, hr_max_mana   read their four limits in one statement.
 --   hr_store_prices   NEW, internal: every hr_store_terms row's hr_store_price at one step, the wage worked out once. The twin is held to
 --                     hr_store_price by §2 here and by tests/store-step.mjs SS-PRICE on the whole chain.
---   hr_hunt_member_read, hr_hunt_settings_view   take their prices from it (spliced, pinned); the first is planned once a backend
+--   hr_hunt_member_read, hr_hunt_settings_view   take their prices from it (the first restated whole, the second spliced; pinned); the first is planned once a backend
 --                     (2027-02-10-settle-plan-cache.generated.sql's shape).
 -- MONEY SURFACE (13-security-list.md S-210): hr_char_level and hr_danger_world are read by the settle's bounds; the prices are what the engine and
 --   the bar quote. The bill itself still asks hr_store_price (hr_hunt_apply_member). §2 holds each to the body it replaces.
@@ -138,18 +138,94 @@ begin
 end $function$;
 revoke all on function public.hr_store_prices(integer) from public, anon, authenticated, service_role;
 
--- The two readers: each body the image this file was written over, or this file's own (a second apply leaves it alone).
+-- The hunt's own read, restated whole (its chain of patches was at its limit): one store list a read instead of a price a row, and plpgsql,
+-- so it is planned once a backend and not once a statement. Every other line is as it was.
+do $pin$
+declare v_md5 text := (select md5(prosrc) from pg_proc where oid = 'public.hr_hunt_member_read(public.hunt_sessions)'::regprocedure);
+begin
+  if v_md5 not in ('deabd8403b522284568459538b4fc566', 'e8ef960f7e3c622cf979522a7955004b') then
+    raise exception '1628 PIN: hr_hunt_member_read is neither the image this was written over nor this file''s own: md5 % - another file moved it; re-derive', v_md5; end if;
+end $pin$;
+CREATE OR REPLACE FUNCTION public.hr_hunt_member_read(p_s hunt_sessions)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+#variable_conflict use_column
+begin
+  return (select hr_q.v from (
+
+  -- LEVER-HORIZON (1005-lever-horizon.sql): the preset, options, bar, supply setting and First target are the WINDOW'S setup
+  -- (hr_hunt_setup_of: a lever pulled inside the seed horizon plays from the first window past it); target_kind is the instance
+  -- read's to overlay and drop.
+  select jsonb_build_object(
+    'id', p_s.id, 'hunt', p_s.hunt_id, 'preset', (st.v->>'preset')::int, 'version', p_s.version,
+    -- CALL-SERIES (2027-04-24-boss-call-series.sql): in a called room the engine's hunt starts with the FIGHT in progress (its limit and
+    -- its quiet clock are a fight's); the series is the server's and the engine never counts one.
+    'hunt_from_ms', ceil(extract(epoch from coalesce(p_s.fight_from, p_s.hunt_from)) * 1000)::bigint,
+    'settled_to_ms', ceil(extract(epoch from p_s.settled_to) * 1000)::bigint,
+    'next_swing_at_ms', ceil(extract(epoch from p_s.next_swing_at) * 1000)::bigint,
+    'swing_index', p_s.swing_index,
+    'hours_limit', p_s.hours_limit,
+    'leave_at_ms', case when p_s.leave_at is null then null else ceil(extract(epoch from p_s.leave_at) * 1000)::bigint end,
+    'change_at_ms', case when p_s.change_at is null then null else ceil(extract(epoch from p_s.change_at) * 1000)::bigint end,
+    'change_to', p_s.change_to,
+    -- CARRY-HORIZON (1129-carry-horizon.sql): the instant the session's next mid-hunt carry lands (hunt_sessions.carry_at, the earliest
+    -- hunt_bag_pending line); the edge cuts a window there (hunt-settle.js carryStopMs), so it joins at its first swing on both doors.
+    'carry_at_ms', case when p_s.carry_at is null then null else ceil(extract(epoch from p_s.carry_at) * 1000)::bigint end,
+    'bag', coalesce((select jsonb_object_agg(b.item_id, jsonb_build_object(
+                       'loaded', b.qty_loaded, 'left', b.qty_left, 'essential', b.essential))
+                     from public.hunt_bag b where b.session_id = p_s.id), '{}'::jsonb),
+    'enabled', coalesce((select c.enabled from public.hr_hunt_config c where c.id), false),
+    -- THE STAMINA POOL AT THE WINDOW START and the cap it rests to (premium).
+    'stamina_ms', public.hr_stamina_of(p_s.user_id, p_s.slot, p_s.settled_to),
+    'stamina_max_ms', public.hr_stamina_cap(p_s.user_id, p_s.slot, p_s.settled_to),
+    -- TRAINING-GEAR (2027-04-23-training-gear.sql): on a training ground, the item time this window may play (hr_training_gear_budget of
+    -- its trained skill); null on any other ground.
+    'train_boost_ms', (select public.hr_training_gear_budget(p_s.user_id, p_s.slot, t.skill) from public.hr_training_grounds t where t.hunt_id = p_s.hunt_id),
+    -- THE STORE (catalogue). STORE-BY-SLOT (2026-11-04): a bar slot names the ONE item a
+    -- use spends (Tyler 2026-10-21); no hunt tier picks one.
+    -- STORE-STEP (1062-store-step.sql): each row at the price a use costs THIS hero this window (hr_store_price at hr_store_step,
+    -- taken once: the scalar sub-select is an init plan), the price hr_hunt_apply_member charges.
+    'basics', coalesce((select jsonb_object_agg(b.basic_id, jsonb_build_object('kind', b.kind,
+                          'price', pr.v->b.basic_id,
+                          'heals', b.heals, 'mana', b.mana, 'partner', b.partner,
+                          -- CHARGE-SHEAF (1097-charge-sheaf.sql): the uses one buy of the row gives
+                          'sheaf', b.sheaf))
+                          from public.hr_hunt_basic_supplies b
+                          -- 1628-settle-leaf-functions.sql: the whole list at that step, once
+                          cross join (select public.hr_store_prices(public.hr_store_step(p_s.instance_id, p_s.user_id, p_s.slot)) as v offset 0) pr), '{}'::jsonb),
+    -- THE HERO'S SETTINGS (options) and BAR, its supply setting and floor: the window's (LEVER-HORIZON).
+    'options', st.v->'options',
+    'bar', st.v->'bar',
+    'gold_floor', (st.v->>'gold_floor')::bigint,
+    'supply_source', st.v->>'supply_source',
+    'on_empty', st.v->>'on_empty',
+    -- CHARGE-SHEAF (1097-charge-sheaf.sql): THE SHEAF's uses in hand (hunt_session_tally.carry), spent before any buy
+    'carry', coalesce((select t.carry from public.hunt_session_tally t where t.session_id = p_s.id), '{}'::jsonb),
+    'target_kind', st.v->'target_kind',
+    -- WHAT SELL-TO-COVER MAY SELL: this session's own loot of the cover items, still in the bag.
+    'cover', coalesce((select jsonb_object_agg(c.item_id, jsonb_build_object('unit', c.unit,
+                 'avail', greatest(0, least(
+                   coalesce((select pi.qty from public.player_inventory pi
+                              where pi.user_id = p_s.user_id and pi.slot = p_s.slot and pi.item_id = c.item_id), 0),
+                   coalesce((t.loot->>c.item_id)::numeric, 0)::bigint - coalesce((t.covered->>c.item_id)::bigint, 0)))))
+                 from public.hr_hunt_cover_items c
+                 left join public.hunt_session_tally t on t.session_id = p_s.id
+                -- NEVER A LOCKED ITEM (hook: hr_item_locked, 2026-10-25-bag-rules.sql).
+                where not public.hr_item_locked(p_s.user_id, p_s.slot, c.item_id)), '{}'::jsonb))
+    from (select public.hr_hunt_setup_of(p_s) as v offset 0) st
+
+  ) as hr_q(v) limit 1);
+end
+$function$;
+
+-- The settings view: the image this file was written over, or this file's own (a second apply leaves it alone).
 do $mig$
 declare r record; v_src text; v_new text; v_def text;
 begin
   for r in select * from (values
-    ('public.hr_hunt_member_read(public.hunt_sessions)', 'deabd8403b522284568459538b4fc566',
-     $a$'price', public.hr_store_price(b.basic_id, (select public.hr_store_step(p_s.instance_id, p_s.user_id, p_s.slot))),$a$,
-     $b$'price', pr.v->b.basic_id,$b$,
-     $a$from public.hr_hunt_basic_supplies b), '{}'::jsonb),$a$,
-     $b$from public.hr_hunt_basic_supplies b
-                          -- 1628-settle-leaf-functions.sql: the whole list at that step, once
-                          cross join (select public.hr_store_prices(public.hr_store_step(p_s.instance_id, p_s.user_id, p_s.slot)) as v offset 0) pr), '{}'::jsonb),$b$),
     ('public.hr_hunt_settings_view(uuid,integer)', '7ce1334ea2c4d5de9cdc8cdfe5901be5',
      $a$public.hr_store_price(b.basic_id, (select public.hr_store_step(null, p_user, p_slot))) as price_at$a$,
      $b$(pr.v->>b.basic_id)::bigint as price_at$b$,
@@ -166,12 +242,6 @@ begin
     v_new := replace(replace(v_src, r.was1, r.now1), r.was2, r.now2);
     if length(v_new) - length(v_src) <> length(r.now1) - length(r.was1) + length(r.now2) - length(r.was2) then raise exception '1628 SPLICE: % does not hold its anchors once each', r.sig; end if;
     v_def := pg_get_functiondef(r.sig::regprocedure);
-    if r.sig like '%member_read%' then
-      -- planned once a backend, not once a statement
-      v_new := E'\n#variable_conflict use_column\nbegin\n  return (select hr_q.v from (\n' || v_new || E'\n  ) as hr_q(v) limit 1);\nend\n';
-      if position(E'\n LANGUAGE sql\n' in v_def) = 0 then raise exception '1628 SPLICE: % is not plain SQL', r.sig; end if;
-      v_def := replace(v_def, E'\n LANGUAGE sql\n', E'\n LANGUAGE plpgsql\n');
-    end if;
     execute replace(v_def, v_src, v_new);
   end loop;
 end $mig$;

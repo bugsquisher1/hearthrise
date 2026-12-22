@@ -24,6 +24,8 @@
 //   CC-4  WHO A PIECE IS FOR: a gear offer says who of the company it is an upgrade for (loot-for.js); coin and a Trait piece name none.
 //   CC-5  LIVE PLAY v0.3.36: Open is off during the hunt the server's section names; the panel stays to say a Keep's answer; a sealed cache's
 //         tooltip names opening it.
+//   CC-6  AN OPENED CACHE'S PICK SURVIVES A RELOAD (blind player 2026-12-22): a session that never asked asks once from the bag's door and finds the
+//         offer the server holds; a refused read is not asked again at once by the bag's repaints.
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -135,12 +137,30 @@ async function pure(base) {
   if (!stays({}, [[C, 1]], null) || !stays({}, [], C)) out.push('CC-5 the panel closes on a cache still held or an offer standing');
   const uses = IL.usesOf(C);
   if (!uses.some((x) => /\b3\b/.test(x)) || uses.includes('Sell it at the shop')) out.push('CC-5 a sealed cache is used for ' + JSON.stringify(uses));
+  /* CC-6: a fresh session (a reload) over the server's standing offer */
+  {
+    const door = async (answer) => {
+      const cs6 = { slot: 0, status: 'ready', record: { version: 7 }, now: () => now, read: () => undefined };
+      let n = 0, paints = 0;
+      const st6 = { cs: cs6, account: { server: { rpc: async () => { n++; return answer; } } }, sc: {} }, ctx6 = { refresh: () => { paints++; } };
+      const first = CW.standingOffer(st6, ctx6);
+      await settle();
+      const then = CW.standingOffer(st6, ctx6);
+      await settle();
+      return { first, then, n, paints };
+    };
+    const back = await door(ok(OPEN));
+    if (back.first !== null || back.then !== C || back.n !== 1 || !back.paints) out.push('CC-6 after a reload the bag reads the standing offer as ' + JSON.stringify(back));
+    const none = await door({ ok: false, error: 'rate_limited' });
+    if (none.then !== null || none.n !== 1) out.push('CC-6 a refused read is asked again at once by the bag: ' + JSON.stringify(none));
+  }
   return out;
 }
 
 const SG = 'src/session/ground-caches.js', CW = 'src/shell/windows/inventory/cache.js', LD = 'src/shell/loot-dispatch.js';
 const SD = 'src/shell/windows/inventory/slot-doors.js', IL = 'src/shell/item-lore.js';
 const MUTANTS = [
+  ['a reload never asks for the standing offer', CW, 'if (!c.q && st.account)', 'if (!c.q && !c.loading && !c.off && st.account)'],
   ['Open sends its own fee', SG, "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee,", "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee + 1,"],
   ['an ok answer is read again', SG, 'await cs.load(b);', 'await cs.load();'],
   ['the offer held only after the load', SG, [['HOLD.take(cs, KEY, b.cache, heldWords(cs));', ''], ['await cs.load(b);', 'await cs.load(b); HOLD.take(cs, KEY, b.cache, heldWords(cs));']]],

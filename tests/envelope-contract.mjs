@@ -502,6 +502,9 @@ function sheetContract(R, cs, body) {
   const wg = R.WG.weaponGlowOf(cs);
   need('weapon_glow', !!wg && wg.owned.length === 0 && wg.shown === null && !!wg.next && isNum(wg.next.price) && wg.next.price > 0,
     'weaponGlowOf yields ' + JSON.stringify(wg) + ' from ' + JSON.stringify(body.weapon_glow));
+  /* mounts (1569-mounts.sql hr_mounts_view): projected and null while the `mounts` switch is off, and the reader yields no section */
+  need('mounts', 'mounts' in body && body.mounts === null && R.MT.mountsOf(cs) === null,
+    'mountsOf yields ' + JSON.stringify(R.MT.mountsOf(cs)) + ' from ' + JSON.stringify(body.mounts));
   /* tally_party (1177-tally-party.sql): a hero in no party reads its setting off and no card */
   const tp = R.TP.tallyPartyOf(cs);
   need('tally_party', !!tp && tp.follow === false && tp.asks.length === 0, 'tallyPartyOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(body.tally_party));
@@ -521,7 +524,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works', 'hunt_equip',
+  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
   'leave_then', 'crowns']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
@@ -593,6 +596,7 @@ async function readers(root) {
     TL: await import(u('src/session/talent-sections.js')),
     TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
+    MT: await import(u('src/session/mount-sections.js')),
     TP: await import(u('src/session/tally-party.js')),
     HW: await import(u('src/session/hall-works-sections.js')), HWD: await import(u('src/data/hall-works.js')),
     PC: await import(u('src/session/piece-sections.js')),
@@ -797,7 +801,7 @@ const DB_MUTANTS = [
   ['party', 'public.hr_hunt_party_view(uuid,integer)', "'stamina_ms', case when v_r.user_id = p_user then", "'stamina_ms', case when true then"],
   ['party', 'public.hr_hunt_party_view(uuid,integer)', "'stamina_ms', case when v_r.user_id = p_user then", "'stamina_ms', case when false then"],
   ['hunt', 'public.hr_hunt_view(uuid)', "'taken', coalesce((t.taken->>'total')", "'taken', coalesce((t.taken->>'sum')"],
-  ['hunt', 'public.hr_first_kill_note()', 'cardinality(t.first_kills) < 16', 'false'],
+  ['hunt', 'public.hr_first_kill_note()', 'unnest(t.first_kills || substring(new.key from 17))', 'unnest(t.first_kills)'],
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('cost', public.hr_round_about", "jsonb_build_object('bill', public.hr_round_about"],
   ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "'min_ms', (extract(", "'minms', (extract("],  ['depot', 'public.hr_depot_view(uuid,integer)', "'cap', public.hr_depot_cap(p_user),", "'capacity', public.hr_depot_cap(p_user),"],
   ['home', 'public.hr_home_view(uuid,integer)', "'rooms', coalesce((select jsonb_agg(", "'room_list', coalesce((select jsonb_agg("],

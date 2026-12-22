@@ -1290,7 +1290,12 @@
         "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
       },
       {
-        "bytes": 4119733,
+        "bytes": 4117187,
+        "on": "2026-12-22",
+        "why": "the nine trade tools and their haft (09 4.19): ten items with their descriptions and ten job recipes in the shared data the engine loads"
+      },
+      {
+        "bytes": 4123298,
         "on": "2026-12-22",
         "why": "armor cuts, capes and mana savings that do what they say on a scaled ground, and the sheet's two protection percents (owner 2026-12-22)"
       }

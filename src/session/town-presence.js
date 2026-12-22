@@ -56,6 +56,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_PRESENCE, TOWN_DIRS } from '../data/town-presence.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
+import { mountKeyOf } from '../data/mounts.js';
 import { say } from '../data/lang.js';
 import { TownHere } from './town-here.js';
 
@@ -92,6 +93,8 @@ export function walkerOf(w) {
     dye: dyeKeyOf(w.colors),
     /* the weapon glow tier its hero shows (hr_town_look `glow`), or null: none */
     glow: glowKeyOf(w.glow),
+    /* the mount it rides while it walks (hr_town_look `mount`), or null: on foot */
+    mount: mountKeyOf(w.mount),
     /* the outfit its character chose (player_outfits via hr_town_view), or null: the role's then */
     outfit: w.outfit && typeof w.outfit === 'object' && typeof w.outfit.id === 'string' && OUTFIT.test(w.outfit.id) ? w.outfit.id : null,
     x: w.x, y: w.y, gx: w.gx, gy: w.gy, dir: w.dir,

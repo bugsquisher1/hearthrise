@@ -184,6 +184,21 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_tier: 'Not a glow',
     glow_not_owned: 'Glow not owned',
   }),
+  /* The town mounts (1569-mounts.sql hr_mount_buy / hr_mount_pick, src/session/mount-intents.js). */
+  mount_buy: Object.freeze({
+    bad_mount: 'Unknown mount',
+    unknown_mount: 'Unknown mount',
+    mount_owned: 'Mount already owned',
+    mounts_closed: 'Not for sale yet',
+    bad_quote: 'I couldn\'t get the price. Try again.',
+    quote_changed: 'The price changed. Check it again.',
+    insufficient_gold: 'Not enough gold',
+  }),
+  mount_pick: Object.freeze({
+    bad_mount: 'Unknown mount',
+    mount_not_owned: 'Mount not owned',
+    mounts_closed: 'Mounts unavailable',
+  }),
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'Your party is out hunting. Invite when it comes home.' }),
   party_join: Object.freeze({ hunt_open: 'Leave your hunt to join', party_hunting: 'That party is out hunting. Join when it comes home.' }),
@@ -380,6 +395,15 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_gold: 'Not enough gold',
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
+    /* 1572-clan-basics.sql: requests to join, and an absent leader's place */
+    clan_open: 'This clan is open. Search again and press Join.',
+    has_invite: 'This clan already invited you',
+    request_declined: 'This clan declined your request. Try again later.',
+    too_many_requests: 'Too many open requests. Cancel one first.',
+    no_request: 'That request is no longer open',
+    already_leader: 'You are already the clan leader',
+    leader_active: 'The leader was online too recently',
+    too_new: 'You joined this clan too recently',
   }),
   /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
   inspect: Object.freeze({ no_character: 'That hero is gone' }),
@@ -612,6 +636,10 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  /* The town mounts (1569): the same words anywhere. */
+  mount_owned: 'Mount already owned',
+  mount_not_owned: 'Mount not owned',
+  mounts_closed: 'Mounts unavailable',
   /* Gear. requirement_not_met is said with its numbers (intent-words.js requirementWords): the hero's Level for gear
      (Tyler 2026-10-24), a skill for ammo in the ammo slot. This line is the one with no item named. */
   requirement_not_met: 'Requirement not met',
@@ -859,6 +887,12 @@ export const REFUSAL_WORDS = Object.freeze({
   /* 1129-clan-review-d.sql: an invite the clan's leader must lift the ban for, or one the player already declined */
   target_banned: 'Only the leader can lift that ban',
   declined: 'They declined your invite. Try again later.',
+  /* 1572-clan-basics.sql: a request to join, asked and answered, wherever it is read without its verb */
+  banned: 'You were removed from this clan. Try again later.',
+  target_in_clan: 'Already in another clan',
+  clan_open: 'This clan is open. Search again and press Join.',
+  has_invite: 'This clan already invited you',
+  request_declined: 'This clan declined your request. Try again later.',
   cannot_invite_self: 'That is you',
   cannot_rank_self: 'That is you',
   clan_full: 'Clan full',
@@ -881,6 +915,7 @@ export const REFUSAL_WORDS = Object.freeze({
   weight_needed: 'Pick an armor weight first',
   tally_full: 'Your tally is full. Finish or abandon a task first.',
   tally_in_town: 'Tamsin\'s board is in town',
+  not_posted: 'Not on today\'s board',
   tally_pays_in_town: 'Tamsin pays in town',
   unknown_task: 'No such task',
   not_held: 'Task not held',

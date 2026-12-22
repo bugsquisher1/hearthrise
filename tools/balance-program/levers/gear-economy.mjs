@@ -646,11 +646,11 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a gold sink of town work'),
     ev: 'MEASURED (tools/balance-program/redesign/sinks/town-benches.mjs; 09-crafting.md section 4.19)' }),
   L('econ.work-tool', 'economy', 'global', 'The company tool\'s life and price (dark)', {
-    at: [at('src/data/trades.js', 'export const WORK_TOOL = Object.freeze({ hours: 12, shopHours: 0.1875 });')],
-    def: 'one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero\'s wage (2,425 gold at Level 1, 4,395 at 150); the first is owned',
-    range: 'life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated)',
+    at: [at('src/data/trades.js', 'export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),')],
+    def: 'one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero\'s wage (2,425 gold at Level 1, 4,395 at 150); the first is owned. A made one (Smithing, trade Level 11) works 15 hours and goes into use first',
+    range: 'life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated), hr_trade_tools (1522, generated)',
     touches: 'a small standing gold cost of every trade\'s work, gathering included', out: [], f: [],
-    tests: [['tests/work-benches.mjs', 'WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once']], testReads: ['WORK_TOOL'],
+    tests: [['tests/work-benches.mjs', 'WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once; WB-MADE: a made one is used first, once, for 15 hours']], testReads: ['WORK_TOOL'],
     perturb: NP('outside-hunt', 'a gold sink of town work'),
     ev: 'MEASURED (tools/balance-program/redesign/sinks/town-benches.mjs; 09-crafting.md section 4.19)' }),
   L('econ.per-input', 'economy', 'global', 'The most goods one input makes', {
@@ -671,10 +671,10 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'the cells buy at the live catalogue\'s price (econ.store-kit) until the store moves onto this rule'),
     ev: 'MEASURED (lane/trade-formulas, measure.mjs on trades/lab-muster.json: the formula\'s store 0.211 of gross against the live store\'s 0.278 at Steady L60; Careful 0.197, Bold 0.219)' }),
   L('econ.tool-wear', 'economy', 'global', 'Tools that break after 12 hours of use', {
-    at: [at('src/data/trades.js', 'tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),')],
-    def: 'a Plain tool lasts 12 work-hours (Fine 15, Master 18), holds 1 work-hour of goods (a smithed head on a cut haft), works at full speed on a job at or under its band and by the contest curve behind (93% a band); the store rents one a tier behind at storeCeiling',
+    at: [at('src/data/trades.js', 'tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 0.5 }),')],
+    def: 'a Plain tool lasts 12 work-hours (Fine 15, Master 18), holds half a work-hour of goods (`work`) (a smithed head on a cut haft), works at full speed on a job at or under its band and by the contest curve behind (93% a band); the store rents one a tier behind at storeCeiling',
     range: 'RULED (Tyler 2026-11-22): 12 hours. 09 4.7: lifeRung 0.15 to 0.35, work 0.5 to 1.5. Ships with the Crown tools (20 section 1.4). SQL twins hr_trade_tool_life_ms, hr_trade_tool_speed_pm, hr_trade_tool_rent (1063)',
-    touches: 'a steady Smithing and Woodcrafting demand: 0.023 hours of wage a work-hour, a twelfth more labor', out: [], f: [],
+    touches: 'a steady Smithing and Woodcrafting demand: half a work-hour of goods for every 12 to 15 worked', out: [], f: [],
     tests: [['tests/trade-formulas.mjs', 'TF-09: 12 / 15 / 18 h, 93% a band behind']], testReads: ['toolLifeMs', 'toolSpeedPm'],
     perturb: NP('outside-hunt', 'town work'),
     ev: 'STATED (Tyler 2026-11-22; 09-crafting.md section 3.7)' }),
@@ -712,6 +712,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/faction-ground-balance.mjs', 'FG-PRICE: the wage hours at the Level, rounded up, growing with it; FG-STOCK: no power key']], testReads: ['FACTION_STOCK', 'stockPrice'],
     perturb: NP('outside-hunt', 'a piece is claimed or bought in town, never by a cell'),
     ev: 'STATED (25-factions.md section 2.4 starting values)' }),
+  L('econ.mount-price', 'economy', 'content', 'The town mounts\' prices', {
+    at: [at('src/data/mounts.js', 'export const MOUNTS = Object.freeze([')],
+    def: 'one gold price a mount: 4,000 / 6,000 / 8,000 / 10,000, paid once for the whole account; a look ridden in town only, 0 power steps',
+    range: 'whole gold; cheap (Tyler 2026-12-14), all under an hour\'s wage of a Level 12 four. SQL twin hr_mounts (1568, generated from this table), charged by hr_mount_buy (1569, S-178)',
+    touches: 'a once-per-account looks sink, 28,000 gold for all four; no fight, XP or clock reads it', out: [], f: [],
+    tests: [['tests/mounts-buy.mjs', 'the price is charged once, and a price the player did not see is refused']], testReads: ['MOUNTS', 'mounts.js'],
+    perturb: NP('outside-hunt', 'a mount is bought in town, never by a cell'),
+    ev: 'STATED (lane/mounts 2026-12-22 starting values)' }),
   L('econ.reset-price', 'economy', 'global', 'Talent reset price', {
     at: [at('src/data/talent-reset.js', '  hoursPm: 500,'), at('src/data/talent-reset.js', '  growthNum: 2,'), at('src/data/talent-reset.js', '  perDay: 16,'), at('src/data/talent-reset.js', '  freeUntilLevel: 40,')],
     def: 'every reset under Level freeUntilLevel is free, any number of times, and none is counted; from it a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a hero\'s first ever and Premium\'s first of the day are free and not counted; perDay is a blast radius',
@@ -847,7 +855,7 @@ export const GEAR_ECONOMY = [
   L('econ.clans', 'economy', 'global', 'Founding a clan', {
     at: [at('src/data/clans.js', 'foundGold: 100000,')],
     names: ['CLAN_RULES'],
-    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days',
+    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, 30 members, invites last 7 days, requests to join 14 (3 open at most); an absent leader can be replaced after 14 days by an officer, 28 by a member',
     range: 'whole',
     touches: 'a one-off gold sink', out: [], f: [],
     perturb: NP('outside-hunt'),

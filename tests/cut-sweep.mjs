@@ -34,7 +34,7 @@
 //   CS-RING     the key ring's cut key goes, ONE row of its units; a kept key stays
 //   CS-TALLY    a done tally task whose frozen material is the cut item: the task stays (count, target, gold), the material is cleared,
 //               ONE row of its units; the terms trigger is enabled after and still refuses a writer; the claim pays the task's gold and
-//               its pick as the catalogue reads it, never the cut item
+//               its pick as the catalogue reads it, never the cut item, and no sealed cache that was cut since the take (1555)
 //   CS-PIECE    a Trait piece of a cut base goes, free or worn (the worn one's base leaves the worn set in the held block): ONE row each
 //   CS-RETRY    each of the above: a second run of the block finds nothing and writes nothing
 //   CS-STRANDED the post-replace verify refuses a cut item left in each pending place, naming it
@@ -264,9 +264,9 @@ const ARMS = {
                            where exists (select 1 from public.hr_tally_materials m where m.task_id = t.task_id) order by t.ord limit 1`))[0];
     if (!t) throw harness('no tally task with a material');
     await k.q(`insert into public.hero_tally_tasks (user_id, slot, place, task_id, kills, target, done_at) values ($1, 0, 1, $2, $3, $3, now())`, [U, t.task_id, t.target]);
-    /* the plant: the material frozen at the take is an item the catalogue no longer lands */
+    /* the plant: the material and the sealed cache frozen at the take are an item the catalogue no longer lands */
     await k.q('alter table public.hero_tally_tasks disable trigger hr_tally_task_terms');
-    await k.q('update public.hero_tally_tasks set reward_item = $2, reward_qty = 4 where user_id = $1', [U, CUT]);
+    await k.q('update public.hero_tally_tasks set reward_item = $2, reward_qty = 4, cache_item = $2 where user_id = $1', [U, CUT]);
     await k.q('alter table public.hero_tally_tasks enable trigger hr_tally_task_terms');
     const r = await k.sweep(B);
     if (r) return [r];
@@ -282,7 +282,7 @@ const ARMS = {
     /* THE CLAIM: the task's gold and its pick as the catalogue reads it, never the cut item */
     const pay = await k.one('select public.hr_tally_claim($1, 0, null)', [U]);
     const paid = (pay && pay.paid) || [];
-    if (paid.length !== 1 || paid[0].item === CUT || !paid[0].item || String(paid[0].gold) !== t.gold) p.push('the claim answered ' + js(pay) + ', want the task\'s ' + t.gold + ' gold and a catalogue pick');
+    if (paid.length !== 1 || 'cache' in paid[0] || paid[0].item === CUT || !paid[0].item || String(paid[0].gold) !== t.gold) p.push('the claim answered ' + js(pay) + ', want the task\'s ' + t.gold + ' gold and a catalogue pick');
     const h = await k.holds();
     if (h.length) p.push('after the claim the hero holds the cut item: ' + js(h));
     return p;
@@ -428,6 +428,10 @@ const MUTANTS = [
     'for r in select distinct k.user_id from public.player_key_ring k where false loop'), ...off]],
   ['CS-TALLY', 'P5 skipped and the §4 off (the claim pays the cut item)', [sub('pending', "  if (v_cut->>'hero_tally_tasks')::bigint > 0 then", '  if false then'), ...off]],
   ['CS-TALLY', 'P5 moves the task\'s gold too', [sub('pending', 'set reward_item = null, reward_qty = null', 'set reward_item = null, reward_qty = null, gold = 1')]],
+  ['CS-TALLY', 'the claim pays a held task\'s cut cache', { sql: `do $m$ declare v text; w text; begin
+    select pg_get_functiondef('public.hr_tally_claim(uuid,integer,uuid)'::regprocedure) into v;
+    w := replace(v, '(select i.item_id from public.hr_items i where i.item_id = t.cache_item) as cache_item', 't.cache_item');
+    if w = v then raise exception 'HARNESS: the claim has no cache read to break'; end if; execute w; end $m$` }],
   ['CS-TALLY', 'P5 leaves the terms trigger off', [sub('pending', '    alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;\n', '')]],
   ['CS-PIECE', 'P6 skipped and the §4 off', [sub('pending', 'for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop',
     'for r in select distinct t.user_id from public.trait_pieces t where false loop'), ...off]],

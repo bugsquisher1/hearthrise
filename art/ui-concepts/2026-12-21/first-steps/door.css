@@ -7,7 +7,7 @@ body.fix{overflow:auto}
 #mark{position:absolute;image-rendering:pixelated;pointer-events:none}
 .tagline{position:absolute;white-space:nowrap;font:500 17px/1.25 'Alegreya Sans',sans-serif;letter-spacing:.02em;color:#ecdfbf;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 5px #000,0 0 9px #000;pointer-events:none}
 #tag{text-align:center;transform:translateX(-50%);line-height:1.2}
-.tagline small{display:block;font:700 max(14px,.68em)/1.3 'Alegreya Sans SC',sans-serif;letter-spacing:.07em;color:#d9ae6a}
+.tagline small{display:block;font:700 max(15px,.74em)/1.35 'Alegreya Sans',sans-serif;letter-spacing:.02em;color:#e0b672}
 #rev{position:absolute;top:12px;left:12px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;white-space:nowrap}
 #rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
 #rev button.on{background:#8f7445;color:#111;border-color:#b59658}
@@ -128,16 +128,24 @@ button.pbtn.wide{width:100%;text-align:center;font-size:15px;padding-top:3px;pad
 .fld.inl{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:0 0 8px}.fld.inl>span{margin:0}.fld.inl .swell{height:34px}
 .rule{margin:0 0 9px}.rule p{font:500 15px/1.32 'Alegreya Sans',sans-serif;color:#efe6cf;margin:0;text-wrap:pretty}
 .role{align-items:center;min-height:26px}.role .seg{margin:0 0 0 auto}
-.why{font:500 14px/1.32 'Alegreya Sans',sans-serif;color:#cbc3b2;margin:-3px 0 9px}.why b{font:700 14px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#c9ab6e;margin-right:7px}.why.rec b{color:#1a1408;background:#d9a66a;padding:0 6px 1px}
 .sup{display:flex;justify-content:space-between;gap:10px}.sup span{font:500 13px/16px 'Alegreya Sans',sans-serif;color:#b4ad9d;font-variant-numeric:lining-nums;white-space:nowrap}.sup b{display:block;font:700 14px/17px 'Alegreya Sans',sans-serif;color:#efe6cf}
 .grow{font:500 14px/1.32 'Alegreya Sans',sans-serif;color:#e6dcbc;margin:7px 0 0}
 .need{font:500 14px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-left:auto}
 .kitr{display:flex;align-items:center;gap:10px;margin:0 0 5px}.kitr>span{font:500 14px/17px 'Alegreya Sans',sans-serif;color:#cbc3b2}.kitr b{display:block;font-size:15px;color:#efe6cf}.kitl .sockets{flex-wrap:wrap;margin-bottom:8px}.kitl .slot{flex:none}
 #hits .plq.on{background:#121316;box-shadow:0 0 0 1px #050607,0 0 0 2px #d9ae6a,0 0 0 3px #050607;padding:1px 9px 3px;color:#fff1cc}
-#hits .plq.dim{opacity:.72}
+#hits .plq.dim{opacity:.92}
 .hrow .d i{display:inline-block;width:8px;height:8px;margin-right:6px;background:#8a857a;box-shadow:inset -2px -2px 0 #57534b,0 0 0 1px #050607}.hrow .d i.Hunting{background:#e0803a;box-shadow:inset -2px -2px 0 #9a4a1c,0 0 0 1px #050607}.hrow .d i.Working{background:#d8b46c;box-shadow:inset -2px -2px 0 #8f6a30,0 0 0 1px #050607}
 .stm{display:flex;align-items:center;gap:8px;margin-top:2px}.stm .bar{width:86px;height:6px;background:#0b0c0e;box-shadow:0 0 0 1px #050607,0 0 0 2px #3a3024;display:block;margin-left:2px}.stm u{display:block;height:100%;background:#8fae5a;box-shadow:inset 0 -2px 0 #5c7a38}.stm em{font:500 13px/14px 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}
 .det{margin:6px 0 4px}.det .sec{margin:5px 0 2px}
 .lead0{font:500 14px 'Alegreya Sans',sans-serif;color:#b4ad9d;font-variant-numeric:lining-nums}
 .tight #snd{right:5px;bottom:8px}.tight #snd .pbtn span,.tight #snd .sld{display:none}.tight #snd .pbtn{padding-left:2px;padding-right:2px}.tight #snd .pbtn i{margin:0}
 .role .nohero{color:#efe6cf}
+.rule p{line-height:19px;white-space:nowrap}
+.wpns{display:grid;grid-template-columns:repeat(6,1fr);gap:0 4px;margin:0 0 7px}
+.wpn{border:0;background:none;padding:0;cursor:pointer;outline:none;text-align:center;font:500 13px/16px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+.wpn i{display:block;height:40px;margin:0 0 1px;border:4px solid transparent;border-image:var(--w-rest) 3 fill/4px stretch;display:flex;align-items:center;justify-content:center}.wpn img{width:32px;height:32px;image-rendering:pixelated}
+.wpn:hover,.wpn:focus-visible{color:#ffe9b8}.wpn:hover i,.wpn:focus-visible i{filter:brightness(1.5)}
+.wpn.on{color:#ffe9b8;font-weight:700}.wpn.on i{border-image-source:var(--w-focus);box-shadow:0 0 0 1px #ffd98a,0 0 9px rgba(255,170,74,.45)}
+.role .tagb{margin-left:auto}
+.sec .inh{order:3;font:500 14px/14px 'Alegreya Sans',sans-serif;letter-spacing:0;text-transform:none;padding:0}
+.grow{margin:0;text-wrap:balance}

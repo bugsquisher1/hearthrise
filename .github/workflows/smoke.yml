@@ -2402,12 +2402,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/path-reveal.mjs
-      # tests/phone-first-day.mjs
-      - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/phone-first-day.mjs
-          node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}
@@ -2738,6 +2732,12 @@ jobs:
         run: |
           node tests/hud-reachable.mjs
           node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2
+      # tests/phone-first-day.mjs
+      - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/phone-first-day.mjs
+          node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 47: the full sweep measured 23.5 min, x2.
@@ -7401,6 +7401,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/talent-test.mjs
+          node tools/mutant-gate.mjs node tests/talent-test.mjs --mutate
       # tests/time-offer-card.mjs
       - name: Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
         if: ${{ !cancelled() }}

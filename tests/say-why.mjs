@@ -508,6 +508,11 @@ export const REASONS = Object.freeze({
     { cond: '!can', words: "t('heroes.rename_short', { gold: gold(purse) })", where: 'the rename quote: price, why not available, or the gold you have' },
     { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
   ],
+  'src/shell/windows/havora-iron.js': [
+    { cond: 'shut', words: "fact('status', t('estate.limit_reached'))", where: 'Donate\'s field and Max: the row over them reads Daily Limit Reached, or Available Gold shows a purse under the least gift' },
+    { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
+    { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
+  ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
     { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },

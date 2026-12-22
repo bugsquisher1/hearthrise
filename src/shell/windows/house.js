@@ -38,6 +38,14 @@ import '../../data/text/late/house.js';
 import { DUMMY_HTML, patchDummy, actDummy } from './house-dummy.js';
 import { WORKS_HTML, patchWorks, actWorks } from './house-works.js';
 import { holdAsks } from '../armed-ask.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the House as the home itself, cut open (./house-iron.js), its words and its sheet fetched with it the first time it
+   is drawn. It swaps the drawing and which room is open; the presses that buy, the intents and the refusals below are one. */
+const IRON = bodyLoader(new URL('./house-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'house.loading',
+  lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']);
 const SCRATCH = new WeakMap();
@@ -122,7 +130,8 @@ function patchCost(ctx, ul, step, purse, bag, bank) {
 }
 
 /** The skeleton (built once per opening). */
-export function renderHouse() {
+export function renderHouse(ctx) {
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-house is-iron ti ti-house"></div>';
   return '<div class="hw-house">'
     + '<header class="hw-house-head"><span class="hw-house-pic" aria-hidden="true" hidden></span>'
     + '<span class="hw-house-id"><b class="hw-house-name"></b><small class="hw-house-note"></small></span></header>'
@@ -155,6 +164,11 @@ renderHouse.patch = function patchHouse(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const root = body.querySelector('.hw-house');
+  if (root.classList.contains('is-iron')) {
+    const again = () => { if (body.isConnected !== false) renderHouse.patch(body, ctx); };
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(again); } else if (homeOf(cs)) IRON.body.patchIron(root, ctx, sc, again); else text(root, t('house.loading'));
+    return;
+  }
   const home = homeOf(cs), chests = chestsOf(cs);
   const purse = goldOf(cs), bag = bagOf(cs), bank = bankOf(cs);
   const tierName = (n) => (n === 0 ? PROPERTY_TIERS[0].name : ((home && home.tiers.find((x) => x.tier === n)) || {}).name || t('house.tier_n', { n }));
@@ -268,7 +282,7 @@ export function boughtWords(home, offer, label) {
 }
 
 /* The step an ask names, re-read from the CURRENT sections (a quote never outlives the envelope it came from). */
-function stepOf(home, chests, ask) {
+export function stepOf(home, chests, ask) {
   if (ask.kind === 'chest') {
     const c = chests && chests.next && chests.next.chest === ask.id && chests.next.canBuild ? chests.next : null;
     return c ? { label: c.name, gold: c.gold, items: c.items } : null;
@@ -280,11 +294,14 @@ function stepOf(home, chests, ask) {
   return r ? { label: t('house.step_room', { room: r.name, rung: r.next.name || t('house.rung_next', { rung: r.next.rung }) }), gold: r.next.gold, items: r.next.items } : null;
 }
 
+/* the pointer over a room, a material or a hero (./house-iron.js, under the new interface; today's House answers a click) */
+renderHouse.events = Object.freeze(['mouseover', 'mouseout']);
 renderHouse.act = function actHouse(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHouse.patch(body, ctx);
+  if (body.querySelector('.hw-house.is-iron') && (!IRON.body || IRON.body.actIron(ctx, sc, action, ev, el, repaint))) return true;
+  if (ev.type !== 'click') return false;
   if (actDummy(ctx, action, el, repaint)) return true;
   if (actWorks(ctx, action, repaint)) return true;
   if (action === 'house-ask') {

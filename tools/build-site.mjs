@@ -134,6 +134,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/hud/*.png',                                // the new interface's Hunting HUD: medallion, hearth fire, sockets, plates (iron-hud.css)
   'assets/ui/iron/report/*.png',                             // the new interface's Hunt Report: rolled scrolls, seals, marks (report.css, report-parchment.js)
   'assets/ui/iron/shop/*.png',                               // the new interface's Shop: the stall, Bess at her counter, signs, shelves, price tags (iron-shop.css)
+  'assets/ui/iron/town/*.png',                               // the new interface's Farm, House and Havora: the props their scenes stand up (src/data/world/town-props.js)
   'assets/ui/iron/storage/*.png',                            // the new interface's Storage: the five chests, shut and open (iron-storage.css)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: region sheets and creature seals (src/shell/windows/hunt-chart.js)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw

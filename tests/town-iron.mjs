@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/town-iron.mjs — THE FARM, THE HOUSE AND HAVORA UNDER THE NEW INTERFACE (?ui=iron; the owner approved their look 2026-12-22):
+// src/shell/windows/farm-iron.js, house-iron.js, havora-iron.js and town-iron/*, their sheet src/styles/iron-town.css.
+//
+//   node tests/town-iron.mjs                 every rule, in the real page on a stub server
+//   node tests/town-iron.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                          the windows at each size, for the visual gate
+//
+//   TI-1  at 1366×768 and 1920×1080: each place is drawn, its signs lie inside it and over no other, and the counter's foot stands in view over no action bar
+//   TI-2  the Farm: picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
+//   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed
+//   TI-4  Havora: a flame and a round ask before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
+//         and an amount over the purse or the day's limit can't be sent
+//   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
+//   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
+// ci-run: node tests/town-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
+// mutant-anchors: src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
+import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
+
+const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const plot = (i, crop, ready, o = {}) => Object.assign({ i, crop, ready, ready_in_s: ready ? 0 : 9000, waterable: false, by: 0, by_name: 'Maela' }, o);
+const rung = (room, level, opens) => { const n = ROOM_RUNGS[room][level]; return { room, name: room === 'cellar' ? 'Cellar' : 'Garden', level, rungs: ROOM_RUNGS[room].length, opens, rung_name: level ? ROOM_RUNGS[room][level - 1].name : null,
+  next: { offer: 'room.' + room + '.' + (level + 1), name: n.name, rung: level + 1, need: Math.max(opens, n.tier || 0), gold: n.cost.gold, items: {} } }; };
+const chests = () => STORAGE_CHESTS.map((c, i) => ({ chest: c.id, name: c.name, stacks: c.stacks, tier: c.tier, built: i < 1, gold: c.cost.gold, items: {} }));
+const DEED = 26000;
+const account = (e) => {
+  for (const k of HUNT) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(31), gold: 90000, gold_v: 9 });
+  e.gold = 90000;
+  e.farm_land = { cap: 5, plot_level: 3, upgrade: { level: 4, gold: 25000, farming: 25 }, plots: [plot(0, 'turnip', true), plot(1, 'carrot', false, { waterable: true }), plot(2, 'tomato', true, { regrows_left: 3 }), plot(3, 'potato', false)] };
+  e.farm_tend = { harvest: [0, 2], plant: [{ i: 0, crop: 'turnip' }], water: [1], empty: [{ i: 4, why: 'unplanted' }], seeds: [{ seed: 'turnip_seed', crop: 'turnip', use: 1, bag: 1, storage: 0, buy: 0, gold: 0, price: 20 }], gold: 0,
+    choices: [{ crop: 'turnip', plant: 2, water: 1, bag: 2, storage: 0, buy: 0, gold: 0, empty: [], price: 20 }, { crop: 'carrot', plant: 2, water: 1, bag: 0, storage: 0, buy: 2, gold: 120, empty: [], price: 60 }] };
+  e.trade_jobs = { trades: Object.fromEntries(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'runecutting', 'artificing'].map((k) => [k, { xp: 0, level: k === 'farming' ? 26 : 1 }])), job: null };
+  e.home = { tier: 1, tiers: PROPERTY_TIERS.slice(1).map((p, i) => ({ offer: 'property.' + p.id, name: p.name, tier: i + 1, need: i, owned: i < 1, gold: DEED * (i + 1) / 2, items: { oak_plank: 40 } })), rooms: [rung('cellar', 0, 2), rung('garden', 1, 1)] };
+  const all = chests(), next = all.find((c) => !c.built);
+  e.depot = { used: 62, cap: 150, tier: 1, chests: all, next: next ? Object.assign({}, next, { can_build: next.tier <= 1 }) : null };
+  e.inventory = Object.assign({}, e.inventory, { oak_plank: 45, turnip_seed: 5 });
+  e.shop = { offers: ['turnip', 'carrot'].map((c, i) => ({ offer: 'seed.' + c, item: c + '_seed', kind: 'seed', price: [20, 60][i] })), bids: {} };
+  e.hearth_fire = { marks: 3, of: 5, fuel: 40000, goal: 70000, need: 1240, pm: 1190, full: false, next: { id: 'hr1', starts: new Date(Date.now() + 76 * 36e5).toISOString(), ends: new Date(Date.now() + 148 * 36e5).toISOString() }, lit: null };
+};
+const poor = (e) => { account(e); e.inventory.oak_plank = 39; };
+
+/* THE TOWN'S OWN READS. `told`: the server that also says who offered and who bought (hr_town_sinks_view, 1535 and 1626). */
+const GIVEN = { total: 118600, goal: 250000, left: 131400, perDay: 78000 };
+async function town(page, told) {
+  const n0 = Date.now(), row = (by, flame, a, c) => ({ kind: 'bought', flame, item: null, by, from_ms: n0 + a * 1000, until_ms: n0 + c * 1000 }), got = [];
+  const ans = (fn) => (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(fn(r.request().postDataJSON())) });
+  await page.route(/hr_town_sinks_view/, ans(() => Object.assign({ ok: true, hunting: false, level: 31, now_ms: Date.now(), crier: null,
+    powder: { n: 1, per_day: 5, price: 4000, seconds: 30, book_s: 300, booked_s: 0, last: 'borax', mine: null }, round: { n: 1, per_day: 3, price: 10000, seconds: 45, book_s: 180, booked_s: 0 } },
+  told ? { offerings: { recent: [row('Ashby', 'cinnabar', -20, 900), row(null, 'quicklime', -4000, -3970)], queued: [row('Druid', 'borax', 900, 930)] }, rounds: [{ by: 'Rook', from_ms: n0 - 2000, until_ms: n0 + 900000 }] } : {})));
+  await page.route(/hr_town_works_view/, ans(() => ({ ok: true, project: 'weighhouse', name: 'The Weighhouse Hall', total: GIVEN.total, goal: GIVEN.goal, left: GIVEN.left, stage: 2, stage_at: [0, 25000, 75000, 150000, 250000], finished: false, min_gift: 100,
+    per_day: GIVEN.perDay, given_today: 0, left_today: GIVEN.perDay, max_gift: GIVEN.perDay, last_gift: 1000, gold: 1200, place: 14, plaque: [['Rook', 31200], ['Ashby', 24800]].map(([name, gold], i) => ({ place: i + 1, name, gold, mine: false })) })));
+  await page.route(/hr_town_works_give/, ans((b) => { got.push(b); return { ok: true, amount: b.p_amount, total: GIVEN.total + b.p_amount, goal: GIVEN.goal, stage: 2, given_today: b.p_amount, left_today: GIVEN.perDay - b.p_amount }; }));
+  await page.route(/hr_town_show\b/, ans((b) => { got.push(b); return { ok: false, error: 'busy' }; }));
+  return got;
+}
+
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const w = (id) => '[data-hs-win="' + id + '"] ';
+const KEY = { farm: 'j', house: 'e', havora: 'x' };
+/* open, its lazy body and sheet in, its picture painted */
+const show = async (page, id) => await openWin(page, KEY[id], id) && wait(page, (q) => { const r = document.querySelector(q + '.ti'), c = r && r.querySelector('.ti-scene canvas'); return !!c && c.width > 100 && getComputedStyle(r.querySelector('.ti-scene')).position === 'relative'; }, w(id), 12000);
+const act = async (page, id, a, more = '') => { await page.click(w(id) + '[data-hs-act="' + a + '"]' + more); await page.waitForTimeout(250); };
+const foot = (page, id) => page.$eval(w(id) + '.ti-foot', (e) => e.innerText.replace(/\s+/g, ' '));
+
+/* the place and its counter as a player sees them: is there a picture, are its signs inside it and clear of each other, is the foot in view */
+const LOOK = (q) => {
+  const root = document.querySelector(q + '.ti'), scene = root.querySelector('.ti-scene'), s = scene.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar');
+  const c = scene.querySelector('canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set();
+  for (let i = 0; i < px.length; i += 4 * 97) if (px[i + 3]) seen.add(px[i] << 16 | px[i + 1] << 8 | px[i + 2]);
+  const signs = Array.from(scene.querySelectorAll('.ti-board, .ti-sign, .ti-firesign, .ti-roundsign')).filter((e) => e.getClientRects().length).map((e) => ({ is: e.innerText.replace(/\s+/g, ' ').slice(0, 24), b: e.getBoundingClientRect() }));
+  const out = signs.filter(({ b }) => b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1).map((x) => x.is);
+  const over = signs.flatMap((x, i) => signs.slice(i + 1).filter((y) => Math.min(x.b.right, y.b.right) - Math.max(x.b.left, y.b.left) > 3 && Math.min(x.b.bottom, y.b.bottom) - Math.max(x.b.top, y.b.top) > 3).map((y) => x.is + ' / ' + y.is));
+  const f = root.querySelector('.ti-foot').getBoundingClientRect(), counter = root.querySelector('.ti-counter').getBoundingClientRect(), pan = root.querySelector('.ti-pan').getBoundingClientRect();
+  return { colors: seen.size, signs: signs.length, out, over, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), bar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+};
+
+async function looks(open, shot, fails) {
+  for (const viewport of SIZES) {
+    const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: account, shippedFonts: true });
+    await town(page, true);
+    for (const [id, tabs] of [['farm', [null]], ['house', ['deed', 'cellar', 'works']], ['havora', ['hearth', 'round', 'works']]]) {
+      if (!up || !(await show(page, id))) { fails.push('TI-1 ' + id + ' did not open' + at); continue; }
+      for (const tab of tabs) {
+        if (tab) await page.click(w(id) + (id === 'house' ? '.ti-door[data-id="' + tab + '"]' : '.ti-flag[data-tab="' + tab + '"]'));
+        await page.mouse.move(5, 300);
+        await page.waitForTimeout(900);
+        const r = await page.evaluate(LOOK, w(id)), name = id + (tab ? '-' + tab : '');
+        await shot(page, 'town-iron-' + name + '-' + viewport.width);
+        if (r.colors < 40 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
+      }
+      await page.keyboard.press(KEY[id]);
+      await page.waitForTimeout(200);
+    }
+    if (errors.length) fails.push('TI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+}
+
+async function farmRules(open, fails) {
+  const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account });
+  if (!up || !(await show(page, 'farm'))) fails.push('TI-2 CONTROL: the Farm did not open');
+  else {
+    const farm = () => s.calls.filter((c) => /^hr_farm_/.test(c.name));
+    s.answer = { hr_farm_tend: () => ({ ok: false, error: 'busy' }), hr_farm_upgrade_plot: () => ({ ok: false, error: 'busy' }) };
+    await page.click(w('farm') + '.ti-bed[data-plot="0"]');
+    await page.waitForTimeout(250);
+    await page.click(w('farm') + '.ti-bed[data-plot="0"]');
+    await page.waitForTimeout(250);
+    if (farm().length) fails.push('TI-2 picking a plot sent ' + JSON.stringify(farm()));
+    await act(page, 'farm', 'soil-ask');
+    const q = await foot(page, 'farm');
+    if (!/25,000 gp/.test(q) || farm().length) fails.push('TI-2 better soil asked ' + JSON.stringify(q) + ' and sent ' + farm().length);
+    else {
+      await act(page, 'farm', 'ask-no');
+      if (farm().length) fails.push('TI-2 Cancel bought the soil');
+      await act(page, 'farm', 'soil-ask');
+      await act(page, 'farm', 'upgrade');
+      await page.waitForTimeout(500);
+      const b = farm();
+      if (b.length !== 1 || b[0].name !== 'hr_farm_upgrade_plot' || b[0].body.p_expect_level !== 4) fails.push('TI-2 the yes sent ' + JSON.stringify(b));
+    }
+    await wait(page, (e) => !document.querySelector(e + '.ti.is-pending'), w('farm'), 4000);
+    await act(page, 'farm', 'tendpick', '[data-crop="carrot"]');
+    const n = farm().length;
+    await act(page, 'farm', 'tend');
+    await page.waitForTimeout(500);
+    const b = farm().slice(n);
+    if (b.length !== 1 || b[0].name !== 'hr_farm_tend' || b[0].body.p_crop !== 'carrot' || b[0].body.p_gold !== 120) fails.push('TI-2 Tend sent ' + JSON.stringify(b));
+  }
+  if (errors.length) fails.push('TI-2 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
+async function houseRules(open, fails) {
+  {
+    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account });
+    if (!up || !(await show(page, 'house'))) fails.push('TI-3 CONTROL: the House did not open');
+    else {
+      const buys = () => s.calls.filter((c) => /property\./.test(JSON.stringify(c.body)));
+      await page.click(w('house') + '.ti-door[data-id="deed"]');
+      await page.waitForTimeout(250);
+      await act(page, 'house', 'house-ask');
+      const q = await foot(page, 'house');
+      if (!/26,000 gp/.test(q) || !/64,000 gp/.test(q) || buys().length) fails.push('TI-3 the deed asked ' + JSON.stringify(q) + ' and sent ' + buys().length);
+      else {
+        await act(page, 'house', 'house-no');
+        if (buys().length) fails.push('TI-3 Cancel bought the deed');
+        await act(page, 'house', 'house-ask');
+        await act(page, 'house', 'house-yes');
+        await page.waitForTimeout(500);
+        const b = buys();
+        if (b.length !== 1 || !new RegExp('property\\.' + PROPERTY_TIERS[2].id).test(JSON.stringify(b[0].body)) || !/26000/.test(JSON.stringify(b[0].body))) fails.push('TI-3 the yes sent ' + JSON.stringify(b));
+      }
+    }
+    if (errors.length) fails.push('TI-3 console errors: ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+  const { ctx, page, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: poor });
+  if (!up || !(await show(page, 'house'))) fails.push('TI-3 CONTROL: the short House did not open');
+  else {
+    await page.click(w('house') + '.ti-door[data-id="deed"]');
+    await page.waitForTimeout(250);
+    if (!(await page.$(w('house') + '.ti-foot [data-hs-act="house-ask"]:disabled'))) fails.push('TI-3 one plank short, the deed can still be pressed');
+  }
+  await ctx.close();
+}
+
+async function havoraRules(open, fails, runs) {
+  const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account }), got = await town(page, true);
+  const settled = () => wait(page, (e) => !document.querySelector(e + '.ti.is-pending'), w('havora'), 4000);
+  if (!up || !(await show(page, 'havora'))) fails.push('TI-4 CONTROL: Havora did not open');
+  else {
+    for (const [tab, a, price] of [['hearth', 'powder', 4000], ['round', 'round', 10000]]) {
+      await page.click(w('havora') + '.ti-flag[data-tab="' + tab + '"]');
+      await wait(page, (e) => !!document.querySelector(e), w('havora') + '.ti-foot [data-hs-act="' + a + '"]:not([disabled])', 5000);
+      const n = got.length;
+      await act(page, 'havora', a);
+      const q = await foot(page, 'havora');
+      if (got.length !== n || !q.includes(price.toLocaleString('en-US') + ' gp?')) { fails.push('TI-4 the first press on ' + a + ' asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n)); continue; }
+      await page.waitForTimeout(500);
+      await act(page, 'havora', a);
+      await page.waitForTimeout(500);
+      const b = got.slice(n);
+      if (b.length !== 1 || b[0].p_price !== price) fails.push('TI-4 the yes on ' + a + ' sent ' + JSON.stringify(b));
+      await settled();
+    }
+    const field = w('havora') + '.ti-give input', type = async (v) => { await page.fill(field, v); await page.waitForTimeout(250); };
+    await page.click(w('havora') + '.ti-flag[data-tab="works"]');
+    await page.waitForSelector(field, { timeout: 5000 });
+    const n = got.length;
+    for (const v of ['90001', '78001', '99', '']) { await type(v); if (!(await page.$(w('havora') + '.ti-give [data-hs-act="works-typed"]:disabled'))) fails.push('TI-4 a donation of ' + JSON.stringify(v) + ' can be pressed'); }
+    await type('2500');
+    await act(page, 'havora', 'works-typed');
+    const q = await foot(page, 'havora');
+    if (got.length !== n || !/Donate 2,500 gp to the Weighhouse Hall\?/.test(q) || !/87,500 gp/.test(q)) fails.push('TI-4 a donation asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n));
+    else {
+      await act(page, 'havora', 'works-no');
+      if (got.length !== n) fails.push('TI-4 Cancel donated');
+      await act(page, 'havora', 'works-typed');
+      await page.waitForTimeout(500);
+      await act(page, 'havora', 'works-typed');
+      await page.waitForTimeout(500);
+      const b = got.slice(n);
+      if (b.length !== 1 || b[0].p_amount !== 2500) fails.push('TI-4 the yes sent ' + JSON.stringify(b));
+    }
+  }
+  if (errors.length) fails.push('TI-4 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+  if (!runs('TI-5')) return;
+  for (const told of [true, false]) {
+    const o = await open({ viewport: SIZES[1], before: iron, mutateEnv: account });
+    await town(o.page, told);
+    if (!o.up || !(await show(o.page, 'havora'))) fails.push('TI-5 CONTROL: Havora did not open');
+    else {
+      const said = {};
+      for (const tab of ['hearth', 'round']) {
+        await o.page.click(w('havora') + '.ti-flag[data-tab="' + tab + '"]');
+        await o.page.waitForTimeout(700);
+        said[tab] = await o.page.$eval(w('havora') + '.ti', (e) => e.innerText.replace(/\s+/g, ' '));
+      }
+      const has = [/Recent Offerings/i.test(said.hearth) && /Ashby/.test(said.hearth), /Recent Rounds/i.test(said.round) && /Rook/.test(said.round)];
+      if (told ? has.includes(false) : /Recent (Offerings|Rounds)|Ashby|Rook/i.test(said.hearth + said.round)) fails.push('TI-5 with ' + (told ? 'both lists sent' : 'neither list sent') + ' Havora reads ' + JSON.stringify(said));
+    }
+    await o.ctx.close();
+  }
+}
+
+async function switchOff(open, fails) {
+  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+  await town(page, true);
+  for (const [id, live] of [['farm', '.hw-farm'], ['house', '.hw-house'], ['havora', '.hw-havora']]) {
+    if (!up || !(await openWin(page, KEY[id], id)) || !(await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.length > 40; }, w(id) + live, 8000))) fails.push('TI-6 the live ' + id + ' did not open');
+    await page.waitForTimeout(400);
+    await page.keyboard.press(KEY[id]);
+  }
+  const r = await page.evaluate(() => ({ ti: document.querySelectorAll('.ti, .is-iron').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-town|town-iron|(farm|house|havora)-iron|assets\/ui\/iron\/town|text\/late\/estate/.test(u)) }));
+  if (r.ti || r.asked.length) fails.push('TI-6 with the switch off the windows are not the live ones: ' + JSON.stringify(r));
+  await ctx.close();
+}
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    if (runs('TI-1')) await looks(open, shot, fails);
+    if (runs('TI-2')) await farmRules(open, fails);
+    if (runs('TI-3')) await houseRules(open, fails);
+    if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
+    if (runs('TI-6')) await switchOff(open, fails);
+  });
+}
+
+const MUTANTS = [
+  ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
+  ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
+  ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
+  ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
+  ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
+  ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
+  ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
+];
+
+async function main() {
+  const g = { guard: 'tests/town-iron.mjs', green: 'the Farm, the House and Havora are drawn and in view at both sizes; gold asks first and leaves once; what the server doesn\'t send is left out; the switch off is the live windows',
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

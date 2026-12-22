@@ -47,7 +47,7 @@ export function tendHtml() {
 }
 
 /* The bill on screen: the server's default, or its compact bill for the crop picked (dropped when the server no longer offers it). */
-function billOf(cs, sc) {
+export function billOf(cs, sc) {
   const all = farmTendOf(cs);
   if (!all) return null;
   const pick = sc.tendCrop && all.choices.has(sc.tendCrop) ? all.choices.get(sc.tendCrop) : null;
@@ -71,7 +71,7 @@ function seedRows(seed, held, buy, cost) {
 }
 
 /* The plots that stay empty, a row a reason and crop: "Plots 3, 4   Pumpkin: Requires Farming 50" (the warning color, but for a plot never planted). */
-function emptyRows(empty) {
+export function emptyRows(empty) {
   const by = new Map();
   for (const e of empty) {
     const k = e.why + ':' + (e.crop || '') + ':' + (e.seed || '');

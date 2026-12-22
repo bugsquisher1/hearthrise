@@ -20,6 +20,8 @@ import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null }); SCRATCH.set(cs, s); } return s; };
+/** The question that stands and the last answer, for the new interface's drawing (./house-iron.js). */
+export const dummyScratch = scratchOf;
 const homeName = (id) => ((PROPERTY_TIERS.find((p) => p.id === id) || {}).name) || id;
 
 /** The section's skeleton, inside the House's. */

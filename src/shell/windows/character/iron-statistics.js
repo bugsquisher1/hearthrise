@@ -3,6 +3,7 @@
 // hero, in three columns: Offense and Survival, Resources and XP Bonuses, Hunting Statistics and Records.
 // A number marked * is priced against a creature of the hero's own Level (hr-accrue character-sheet.js accuracy_pct).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { bagRoomOf } from '../../../session/item-sections.js';
 import { whole } from '../../../render/format.js';

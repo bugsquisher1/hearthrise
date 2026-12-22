@@ -6,6 +6,7 @@
 import { IK } from '../../../render/iron-kit.js';
 import { claimable, factionOf, standingOn } from '../../../session/faction-sections.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
+import '../../../data/text/late/character.js';
 import { t } from '../../../render/player-text.js';
 import { factionIconHtml } from '../../widgets/bits.js';
 import { pieceName, serverNowOf, sideMotto, sideName, swapReady } from '../../faction-words.js';
@@ -14,7 +15,7 @@ import { draw, span } from './iron-parts.js';
 
 const DAY = 86400000;
 const time = (ms) => (ms < 60000 ? '0h' : span(ms));
-const days = (key, ms) => t('character.' + key, { count: Math.max(1, Math.round(ms / DAY)) });
+const days = (ms) => t('character.days', { count: Math.max(1, Math.round(ms / DAY)) });
 
 export const factionTabHtml = () => '<div class="ic-faction"></div>';
 
@@ -30,7 +31,7 @@ function termsHtml(f, s, sc, now) {
   let h = '', press = '';
   if (!f.side) {
     if (!f.canJoin) return IK.row(t('character.requires'), t('character.krell'));
-    h = IK.row(t('character.cost'), t('character.free')) + (f.cooldownMs !== null ? IK.row(t('character.commitment'), days('days', f.cooldownMs)) : '');
+    h = IK.row(t('character.cost'), t('character.free')) + (f.cooldownMs !== null ? IK.row(t('character.commitment'), days(f.cooldownMs)) : '');
     press = IK.btn(t('character.join'), { act: 'fx-choose', primary: true, off: sc.pending, attrs: { 'aria-label': t('character.join') + ' ' + name } });
   } else if (mine) {
     h = IK.row(t('character.earned_on'), t('character.grounds', { side: name }));
@@ -50,7 +51,7 @@ function termsHtml(f, s, sc, now) {
     h = (f.swapNeedMs !== null ? IK.row(t('character.change'), t('character.change_needs', { time: time(f.swapNeedMs), side: name })) : '')
       + (left === null ? '' : IK.row(t('character.available'), ready ? t('character.avail_now') : left >= DAY ? t('character.in_days', { count: Math.ceil(left / DAY) }) : t('character.in_time', { time: span(Math.max(60000, left)) })));
     if (sc.fxAsk === 'swap' && ready) {
-      if (f.cooldownMs !== null) h += IK.row(t('character.commitment'), days('days', f.cooldownMs));
+      if (f.cooldownMs !== null) h += IK.row(t('character.commitment'), days(f.cooldownMs));
       press = '<span class="ic-mut">' + esc(t('character.ask_change', { side: name })) + '</span>' + IK.btn(t('controls.cancel'), { act: 'fx-back', off: sc.pending }) + IK.btn(t('character.do_change'), { act: 'fx-confirm', primary: true, off: sc.pending });
     } else press = IK.btn(t('character.do_change'), { act: 'fx-swap', off: sc.pending || !ready });
   }

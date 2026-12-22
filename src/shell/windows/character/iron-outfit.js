@@ -6,6 +6,7 @@
 // look is off); this file only lays them out. A dye picks its region with the swatch, so every region's row shows at once. The Dye Cost is
 // the server's quote, read once an opening; both presses wait for the server's answer.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { OUTFIT_ROWS, DYE_COUNT, dyeKeyOf, lookColors, outfitOfLook } from '../../../data/outfits.js';
 import { OUTFITS } from '../../../data/hunt-outfits.js';

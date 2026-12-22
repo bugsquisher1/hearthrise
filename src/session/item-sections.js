@@ -76,6 +76,7 @@ export function carriedOf(cs) {
 export function equipmentOf(cs) {
   const eq = read(cs, 'equipment');
   if (!isObj(eq)) return null;
+  /** @type {Record<string, string>} */
   const out = {};
   for (const [slot, id] of Object.entries(eq)) if (/^[a-z0-9_]{1,32}$/.test(slot) && typeof id === 'string' && ID.test(id)) out[slot] = id;
   return out;

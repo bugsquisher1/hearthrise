@@ -160,6 +160,7 @@ export function outfitOf(cs) {
 const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /* An XP map { level|skill: xp }: positive whole numbers only. */
 const xpMap = (o) => {
+  /** @type {Record<string, number>} */
   const out = {};
   if (isObj(o)) for (const [k, v] of Object.entries(o)) if (/^[a-z_]{1,32}$/.test(k) && nat(v)) out[k] = v;
   return out;

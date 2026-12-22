@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-lpwjry, 2026-12-22; Security S-189): splices hr_carry_on_plan_of (the plan names the friends' seats; a leader who is away is not waited for) and hr_carry_on (the lead passes, then the friends who are here and ready enter as the party's Start enters them), adds hr_carry_on_friends_of and hr_carry_on_bring (owner-only), and restates hr_party_join_bar (md5-pinned: a hero at a trade job is passed over). ORDER: after 1587. EDGE-ORDER: either (no edge change). CLIENT: the older client ignores the new `friends` list."
+}

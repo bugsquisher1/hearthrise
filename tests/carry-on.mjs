@@ -97,6 +97,11 @@
 //              closed); Wren's two bought blocks read whole after a day idle; Enter with party walks Wren into the party's instance and names
 //              Marlow in `left`, untouched on the same seat clock; the world tick settles Wren alone to her stamina end; Carry on does the same;
 //              unseen past the keep the sweep drops Marlow and Wren hunts on (the hunt viewed: tests/party-ui.mjs UI-AWAY)
+//   CO-FRIENDS CARRY ON TAKES THE FRIEND (1588-carry-on-with-friends.sql; play report 2026-12-22: "Go without Robin Vale" every day). Wren (two
+//              heroes) leads Marlow, another account. Here: Wren's press sends all three into one hunt and the plan said so. Away: named, left
+//              with the seat, and Marlow's own Carry on joins the running hunt. No stamina: named, nobody is held back. Wren away: Marlow's
+//              Carry on takes the lead and goes; Wren here: it waits for the leader. BROWSER CLOSED: the tick ends each hunt with nobody
+//              watching (the hunt viewed: tests/party-ui.mjs UI-CARRY-FRIENDS)
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -1817,9 +1822,81 @@ async function awayArm(db, M) {
   });
 }
 
+/* ── CO-FRIENDS ───────────────────────────────────────────────────────── */
+async function friendsArm(db, M) {
+  const bad = [];
+  return H.inTx(db, async () => {
+    await heroes(db, M, A, 2, 400);
+    await heroes(db, M, B, 1, 400);
+    for (const [u, s] of [[A, 0], [A, 1], [B, 0]]) await levelTo(db, M, u, s, 6);
+    await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
+    let r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
+    if (!r || r.ok !== true) return ['CO-FRIENDS HARNESS: the own invite answered ' + JSON.stringify(r)];
+    r = await as(db, A, 'select public.hr_hunt_party_invite(0, $1, $2::uuid)', [NAMES[B][0], idem()]);
+    const inv = await one(db, 'select id from public.hunt_party_invites where to_user = $1 order by created_at desc limit 1', [B]);
+    r = await as(db, B, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [inv, idem()]);
+    if (!r || r.ok !== true) return ['CO-FRIENDS HARNESS: the accept answered ' + JSON.stringify(r)];
+    const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [A]);
+    const lead = async () => (await one(db, 'select leader_user from public.hunt_parties where id = $1', [party]));
+    const at = async (u, ago) => {
+      await db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now() - $2::interval) on conflict (user_id) do update set seen_at = excluded.seen_at', [u, ago]);
+      await db.query("update public.hunt_party_members set joined_at = now() - interval '1 day' where party_id = $1", [party]);
+    };
+    /* every hunt of both ends with nobody watching, and everyone is rested for the next */
+    const home = async () => {
+      for (const u of [A, B]) await backdate(db, u, 6, 60000);
+      await tickUntilHome(db, M, A); await tickUntilHome(db, M, B);
+      for (const u of [A, B]) await ageEnded(db, u);
+      await db.query('update public.player_state set stamina_ms = 36000000, stamina_at = now() where user_id in ($1, $2)', [A, B]);
+    };
+    const out = async () => ((await q(db, 'select user_id, slot from public.hunt_sessions where instance_id = $1 and ended_at is null order by user_id, slot', [party])).map((h) => (h.user_id === A ? 'A' : 'B') + h.slot)).sort().join();
+    await at(A, '0 seconds'); await at(B, '0 seconds');
+    r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
+    if (!r || r.ok !== true || await out() !== 'A0,A1,B0') return ['CO-FRIENDS HARNESS: the first Start answered ' + JSON.stringify(r && (r.error || r.entered))];
+    await home();
+    if (await out() !== '') return ['CO-FRIENDS HARNESS: the tick left ' + await out()];
+    /* (a) the friend is here: all three, in one hunt, and the plan said so */
+    let p = await plan(db, A);
+    if (JSON.stringify(p.friends) !== JSON.stringify([{ go: true, name: 'Marlow', seat: 2, with: 0 }])) bad.push('CO-FRIENDS the plan names ' + JSON.stringify(p.friends));
+    let v = await press(db, A, p.gold);
+    if (await out() !== 'A0,A1,B0' || !v.friends || !v.friends[0] || v.friends[0].went !== true) bad.push('CO-FRIENDS the friend who is here was left out: ' + await out() + ' ' + JSON.stringify(v && (v.error || v.friends)));
+    await home();
+    /* (b) the friend is away: named, kept, and joins with its own press */
+    await at(B, '9 hours');
+    p = await plan(db, A);
+    v = await press(db, A, p.gold);
+    if (await out() !== 'A0,A1' || !p.friends[0] || p.friends[0].go !== false || p.friends[0].why !== 'away' || v.friends[0].went || v.friends[0].why !== 'away') bad.push('CO-FRIENDS a friend who is away: out ' + await out() + ', plan ' + JSON.stringify(p.friends) + ', press ' + JSON.stringify(v && v.friends));
+    await at(B, '0 seconds');
+    p = await plan(db, B);
+    v = await press(db, B, p.gold);
+    if (await out() !== 'A0,A1,B0' || await lead() !== A) bad.push('CO-FRIENDS the friend\'s own Carry on did not join the hunt: ' + await out() + ' ' + JSON.stringify(v && v.error));
+    await home();
+    /* (c) the friend is here and cannot go: named, and the others go */
+    await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1', [B]);
+    p = await plan(db, A);
+    v = await press(db, A, p.gold);
+    if (await out() !== 'A0,A1' || v.friends[0].why !== 'no_stamina') bad.push('CO-FRIENDS a friend with no stamina: out ' + await out() + ', ' + JSON.stringify(v && (v.error || v.friends)));
+    await home();
+    /* (d) the friend presses while the leader is here: the leader starts it */
+    p = await plan(db, B);
+    if (p.go !== 0 || (p.heroes[0] || {}).why !== 'party_leader') bad.push('CO-FRIENDS a member\'s press beside its leader reads ' + JSON.stringify(p.heroes));
+    /* ...and while the leader is away: the lead passes, the hunt starts, the leader's heroes stay seated in town */
+    await at(A, '9 hours');
+    p = await plan(db, B);
+    v = await press(db, B, p.gold);
+    if (await out() !== 'B0' || await lead() !== B || JSON.stringify((v.friends || []).map((f) => f.name + ':' + f.why)) !== '["Wren:away","Bryn:away"]') bad.push('CO-FRIENDS a member\'s press with the leader away: out ' + await out() + ', ' + JSON.stringify(v && (v.error || v.friends)));
+    /* ...and the old leader's Carry on, back in the game, walks both in */
+    await at(A, '0 seconds');
+    p = await plan(db, A);
+    v = await press(db, A, p.gold);
+    if (await out() !== 'A0,A1,B0') bad.push('CO-FRIENDS the first leader could not follow: ' + await out() + ' ' + JSON.stringify(v && v.error));
+    return bad;
+  });
+}
+
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
   four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
-  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm };
+  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm, friends: friendsArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
@@ -1845,6 +1922,15 @@ const MUTANTS = [
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", replace: "    exception when sqlstate 'HRC79' or sqlstate 'HRJ01' then" },
   { name: 'the door\'s predicate is not asked', arm: 'refuse', want: /^CO-REFUSE the plan/, fn: FN.plan,
     find: "      v_r := public.hr_hunt_enter_check(p_uid, v_st.slot, v_hunt, '[]'::jsonb, v_preset, v_hours);", replace: '      v_r := null;' },
+  /* 1588-carry-on-with-friends.sql: the report itself, then each rule beside it */
+  { name: 'Carry on leaves the friend in town (2026-12-22)', arm: 'friends', want: /^CO-FRIENDS the friend who is here/, fn: FN.press,
+    find: "public.hr_carry_on_bring(v_uid, v_plan->'friends')", replace: "v_plan->'friends'" },
+  { name: 'a member waits on a leader who is away', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.plan,
+    find: 'and m.user_id = v_p.leader_user and m.slot = v_p.leader_slot), false) then', replace: 'and false), false) then' },
+  { name: 'the member who starts is not the leader', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.press,
+    find: '    if not public.hr_party_lead_pass(v_id, public.hr_party_away_after(), v_uid, v_slot) then', replace: '    if false then' },
+  { name: 'the plan promises a friend who is away', arm: 'friends', want: /^CO-FRIENDS a friend who is away/, fn: 'public.hr_carry_on_friends_of(uuid,jsonb)',
+    find: "'go', coalesce(r.v->>'ok', 'false') = 'true'", replace: "'go', true" },
   { name: 'another account\'s idle party is joined', arm: 'refuse', want: /^CO-REFUSE a hero in another account/, fn: FN.plan,
     find: '      if v_p.leader_user <> p_uid\n', replace: '      if false and v_p.leader_user <> p_uid\n' },
   { name: 'the key is never kept', arm: 'idem', want: /^CO-IDEM the same key/, fn: FN.press,

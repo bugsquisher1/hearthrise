@@ -256,7 +256,7 @@ const MUTANTS = [
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
   ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
-  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };\n    got.add(h);", "got.add(h);"],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });\n    got.add(h);", "got.add(h);"],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],

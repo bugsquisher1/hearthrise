@@ -45,7 +45,7 @@ export const CRIER_CLOCK = Object.freeze({ firstMs: 40 * 1000, everyMs: 2 * MIN,
  *    unhunted        the hero has never hunted (no Level XP yet)
  *    no_blessing     no Blessing is held
  *    bag_filling     the hero's bag holds CRIER_BAG_FULL_PM of its stacks and the account's Storage is empty (QA pass 16 B: "Bag getting full?" at 19 of 100)
- *    untempered      the hero wears a piece on a slot whose first Temper rank its Level opens, and has never bought one
+ *    untempered      the hero wears a piece on a slot whose first Temper rank its Level opens, has never bought one, and holds the salts it takes
  *    no_task         no task is held on Tamsin's tally, and she paid none in the last day
  *    task_open       a task is held and not done; the fact carries { label, count, ground, hunt } for the line's words */
 export const CRIER_FACTS = Object.freeze(['unhunted', 'no_blessing', 'bag_filling', 'untempered', 'no_task', 'task_open']);

@@ -7,7 +7,7 @@
 //   node tests/talent-test.mjs --mutate [k/n]   every planted defect must turn it red (k/n: that share of them)
 //   node tests/talent-test.mjs --cost     what one press costs, cold and warm, and twenty presses at once (no verdict on the clock)
 //
-// mutant-anchors: supabase/functions/hr-accrue/talent-test.js src/core/practice-run.js src/core/hunt/practice.js src/core/hunt/pull-cycle.js supabase/migrations/1565-talent-test.sql
+// mutant-anchors: supabase/functions/hr-accrue/talent-test.js src/core/practice-run.js src/core/hunt/practice.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/core/hunt-rewards.js supabase/migrations/1565-talent-test.sql
 //
 //   TT-ANSWER   a four's press answers damage, healing, damage taken and mana a minute for both builds, each with a spread; the hero's own build as
 //               the draft reads no difference at all; a build that gives up its damage talents reads a clear loss on the Mage
@@ -26,6 +26,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // ci-step: db-replay-17 | Testing a talent build - the same draft gives the same answer, as a hunt would, and nothing moves (1565)
 // ci-run: node tests/talent-test.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/talent-test.mjs --mutate
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
@@ -45,7 +46,7 @@ const DISC = ['sword', 'restoration', 'destruction', 'bow'];
 
 export async function load(root) {
   return { TT: await imp(root, 'supabase/functions/hr-accrue/talent-test.js'), P: await imp(root, 'src/core/practice-run.js'), HP: await imp(root, 'src/core/hunt/practice.js'),
-    DM: await imp(root, 'src/core/hunt/damage.js'),
+    DM: await imp(root, 'src/core/hunt/damage.js'), RW: await imp(root, 'src/core/hunt-rewards.js'),
     RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), T: await imp(root, 'src/core/talents.js'), G: await imp(root, 'src/data/hunt-grounds.js'),
     HG: await imp(root, 'src/core/hunt-ground.js'), M: await imp(root, 'src/data/monsters.js'), I: await imp(root, 'src/data/items.js'), SIM: await imp(root, 'src/core/combat-sim.js'),
     SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
@@ -149,6 +150,16 @@ async function arms({ db, L }) {
     L.DM.hurt({ ground: ground2 }, hero, 1e6, null, null, { exact: true });
     if (hero.hp !== left) bad.push(`TT-PRACTICE a blow past a hero's HP leaves ${hero.hp} of 1000, not ${left}`);
   }
+  /* the swing's one payer (hunt-rewards.js rewardSwing), handed a landed blow: on a hunt it reads the members to pay them, in practice it never does */
+  const paysOn = (on) => {
+    let read = false;
+    const members = new Proxy({}, { get() { read = true; throw new Error('read'); }, ownKeys() { read = true; throw new Error('read'); }, has() { read = true; throw new Error('read'); } });
+    try { L.RW.rewardSwing(members, [{ type: 'dmg', atMs: 0, u: 1, t: 2, amount: 5, ability: 'basic' }], { units: [{ id: 1, side: 'hero', alive: true }, { id: 2, side: 'mon', kind: 'goblin', alive: true }] },
+      { ground: on, monsters: L.M.MONSTERS, rng: () => 0.5, emit: () => {} }); } catch (e) { if (!read) throw e; }
+    return read;
+  };
+  if (paysOn(ground)) bad.push('TT-PRACTICE a practice fight pays its heroes');
+  if (!paysOn(where.ground)) bad.push('TT-PRACTICE CONTROL: a hunt pays nobody, so the practice check proves nothing');
   const hunt = { ground: where.ground }, t = { id: 1, kind: 'goblin', hp: 0, maxHp: 10 };
   if (L.HP.practiceOf(hunt) !== null || L.HP.heldBlow(hunt, t, 7) !== 7 || L.HP.standsAgain(hunt, t) !== false || t.hp !== 0) bad.push('TT-PRACTICE a hunt reads practice rules');
   if (Object.values(L.G.HUNT_GROUNDS).some((g) => g.practice)) bad.push('TT-PRACTICE a hunting ground carries practice rules');
@@ -227,6 +238,7 @@ const MUTANTS = [
   { name: 'half a pull stands', real: true, file: 'src/core/hunt/pull-cycle.js', find: ': pullRows(inst.ground, p, w.density)))', put: ': pullRows(inst.ground, p, w.density).slice(0, inst.ground.practice ? 2 : 99)))', want: 'TT-REAL' },
   { name: 'heroes that fall', file: 'src/core/hunt/practice.js', find: '  if (!p || !isHero(target)) return dmg;', put: '  return dmg;', want: 'TT-PRACTICE' },
   { name: 'a blow that skips the floor', file: 'src/core/hunt/damage.js', find: 'const dmg = heldBlow(inst, target, ', put: 'const dmg = ((a, b, n) => n)(inst, target, ', want: 'TT-PRACTICE' },
+  { name: 'a practice fight pays', file: 'src/core/hunt-rewards.js', find: '  if (practiceOf(ctx)) return [];\n', put: '', want: 'TT-PRACTICE' },
   { name: 'the dice move with the clock', file: 'supabase/functions/hr-accrue/talent-test.js', find: "seederFor(PRACTICE_SECRET, 'practice:' + i)", put: "seederFor(PRACTICE_SECRET, 'practice:' + i + ':' + process.hrtime.bigint())", want: 'TT-SAME' },
   { name: 'a spread that says less than it is', file: 'src/core/practice-run.js', find: 'spread: (T95[', put: 'spread: 0.02 * (T95[', want: 'TT-SAME' },
   { name: 'too few fights still answer', file: 'src/core/practice-run.js', find: "  if (got.length < PRACTICE.minPairs) return { ok: false, why: 'too_slow' };\n", put: '', want: 'TT-REFUSE' },

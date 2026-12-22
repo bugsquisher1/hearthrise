@@ -16,7 +16,7 @@
 //   tutorial-reactive      ate, drank, a beating, more heroes, hunt together, upgrades, storage, stamina, a death,
 //                          paid Blessings, juice, a house, own runes: each on its own fact and worded from it
 //   work-first-hour        town work in the first hour: Send one to cook at Sewer minute 20, Cook food, Back to your party, the first house
-//   first-hour-roads       the redesign's first hour on the rebuilt chain: the Roads off and on (a Talent point at Level 2, nothing else
+//   first-hour-roads       the redesign's first hour on the rebuilt chain: the Roads off and on (a Talent point home from the Cellar, nothing else
 //                          moved), the recruits gathered one named invite at a time, Tamsin's party task, the Risk pick, the depth, a fall
 //                          back explained, and a Blessing only on Bold (lane/first-hour-rewrite, 2026-11-23)
 //   (first-dangerous-run, the first Dangerous run's card and "How hard can you hunt?", left with the tiers: lane/retire-tier-chain 2026-11-26,
@@ -1672,7 +1672,8 @@ const cases = {
     const on = walkChain(M, K, { talents: { points: 1, left: 1 } });
     const onIds = on.map((x) => x.id);
     const at = onIds.indexOf('talent_point');
-    if (at < 0 || onIds[at - 1] !== 'first_level') return 'with the Roads on, the Talent point does not follow Level 2: ' + onIds.join(' > ');
+    /* never over the first fight (new-player test 2026-12-22): it waits for town, first thing home from the Cellar once her rats are settled */
+    if (at < 0 || onIds[at - 1] !== 'tamsin_owes' || on[at].facts.huntId) return 'with the Roads on, the Talent point does not lead the way home from the Cellar: ' + onIds.join(' > ');
     if (onIds.filter((x) => x !== 'talent_point').join() !== off.join()) return 'the Roads on moves the rest of the first hour: ' + onIds.join(' > ') + ' vs ' + off.join(' > ');
     const tp = on[at].card;
     if (tp.title !== 'Talent point' || tp.text !== 'Open Character, go to Talents and choose how your points are spent.' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
@@ -2643,6 +2644,8 @@ const mutants = [
   /* THE WHOLE COMPANY, NOT ONE INVITE (lane/first-hour-rewrite, played 2026-11-23: done on the first invite, two recruits stood in town) */
   { name: 'Hunt together is done on the first invite', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "party_gathered: (p, f) => known(outsideParty(f), (o) => o.length === 0 && f.inParty === true),", "party_gathered: (p, f) => f.inParty === true,"]] },
+  { name: 'the Talent card stands over the first fight', case: 'first-hour-roads',
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],", "{ kind: 'talents_left' }],"]] },
   { name: 'the Talent card opens the Character window on its sheet, not its Talents tab', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "then its two ways', 'character', true, 'talents'),", "then its two ways', 'character', true),"]] },
   { name: 'a hero on Steady is asked to bless (only Bold dies)', case: 'first-hour-roads',

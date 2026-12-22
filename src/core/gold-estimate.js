@@ -9,7 +9,8 @@
 //                         level  the company's lowest Level           size   its heroes
 //                         role   a lone hero's role                   own    how many of its heroes play moves past their role's given ones
 //                         open   the step the hunt would open at (the server's: hr_danger_freeze's own start)
-//   estimate(hunt, c)   { open, pay, xp, gold, cost }: cost the store's bill an hour a head (gold less net), left out where it is not `costSure`; xp and gold null where it is not `sure`; xp at `c.me` (the hero's own Level, else the company's) and gold an hour a head, two figures
+//   estimate(hunt, c)   { open, pay, xp, gold, cost }: cost the store's bill an hour a head (gold less net), left out where it is not `costSure`; xp and gold null where it is not `sure`; xp from the hero's own Level XP
+//                         `c.xp` (else the start of `c.me`, else of the company's Level), climbing through the hour (levelXpIn), and gold an hour a head, two figures
 //                         each, from where it opens; pay the pick's number, permille (half Level XP over the hours table, half gold after the store over
 //                         the wage), over its next two hours: the one from where it opens, then the one from its own hold
 //
@@ -25,7 +26,7 @@
 // PURE ESM, dual-runtime. No clock, no randomness. The client never runs this: it renders the server's `gold_estimate` section.
 // ════════════════════════════════════════════════════════════════════════
 import { wage, levelStep } from './wage.js';
-import { charXpForLevel } from './xp.js';
+import { charXpForLevel, charLevelFromXp } from './xp.js';
 import { hoursForLevel } from './hunt/danger.js';
 import { DANGER_GROUNDS, openStepOf } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -80,6 +81,18 @@ export function roundAbout(g) {
   return Math.floor((g + h / 2) / h) * h;
 }
 
+/** THE LEVEL XP AN HOUR PAYS A HERO THAT CLIMBS THROUGH IT (claude/project-thread-fshsik, 2026-12-22): from `xp`, the hours table walked for `pm` permille of an
+    hour, each Level at its own rate. A kill pays the table of the Level it lands on, and the table falls by two thirds from Level 5 to 9, all inside a
+    new company's first hour on the Sewer: read at the Level it started on, that hour was told about 100,000 and paid 63,000 to 64,000. Pure. */
+export function levelXpIn(xp, pm) {
+  let left = pm / 1000, at = xp, level = charLevelFromXp(xp);
+  for (;;) {
+    const from = charXpForLevel(level), next = charXpForLevel(level + 1), hours = hoursForLevel(level), rest = (hours * (next - at)) / (next - from);
+    if (left <= rest) return Math.floor(at - xp + (left * (next - from)) / hours + 1e-6);
+    left -= rest; at = next; level += 1;
+  }
+}
+
 /* a step past every hold: the row's own */
 const PAST_HOLD = 4000;
 /** The Hunts window's numbers for `hunt` and company `c`, or null. Pure. */
@@ -87,7 +100,7 @@ export function estimate(hunt, c) {
   const p = payPm(hunt, c);
   if (!p) return null;
   const me = Number.isInteger(c.me) ? c.me : c.level, h = payPm(hunt, { ...c, open: PAST_HOLD });
-  return { open: c.open, pay: Math.trunc((p.xp + p.net + h.xp + h.net) / 4), xp: !p.sure ? null : roundAbout(Math.floor(((charXpForLevel(me + 1) - charXpForLevel(me)) * p.xp) / (hoursForLevel(me) * 1000))),
+  return { open: c.open, pay: Math.trunc((p.xp + p.net + h.xp + h.net) / 4), xp: !p.sure ? null : roundAbout(levelXpIn(Number.isInteger(c.xp) ? c.xp : charXpForLevel(me), p.xp)),
     gold: !p.sure ? null : roundAbout(Math.floor((wage(levelStep(c.level)) * p.gold) / 1000)),
     ...(p.costSure ? { cost: roundAbout(Math.floor((wage(levelStep(c.level)) * (p.gold - p.net)) / 1000)) } : {}) };
 }

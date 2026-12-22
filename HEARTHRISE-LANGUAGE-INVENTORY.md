@@ -394,7 +394,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Book · Creature page, Formulas | Max Hit | Maximum Hit | Written out where there is room. |
 | Prototype | Book · Formulas | Level Experience · Combat Skill Experience | Level XP · Combat Skill XP | XP everywhere. |
 | Prototype | Book · Formulas | 7.5 h of hunting | 7.5h of Hunting | Standard duration format. |
-| Prototype | Book · Glossary | How far the party pushes before falling back. Careful and Steady cannot end in a death. Bold can. | When the party retreats. Careful retreats below 45% health and Steady below 25%. Bold does not retreat to prevent a death. | The real rule with its numbers. |
+| Prototype | Book · Glossary | How far the party pushes before falling back. Careful and Steady cannot end in a death. Bold can. | When the party retreats. Careful retreats below 45% health and Steady below 25%. Bold retreats only below 7% health, so heroes can die. | The real rule with its numbers. |
 | Prototype | Book · Glossary | Daily hunting time: 10 hours, or 12 with Premium. A hero without stamina returns to town work. | Daily hunting time: 10h, or 12h with Premium. A hero without stamina returns to town. | A hero only returns to work if a job was running. |
 | Prototype | Book · Glossary | Temper: Smithing work that makes a piece of equipment stronger… | Tempering: Strengthens one equipment slot. Each rank adds 1 Item Level and stays with the slot when the item changes. | The old text called it an upgrade to the item. It belongs to the slot. |
 | Prototype | Book · Glossary | Cuts the experience lost to a death by 50%. Free below Level 30. | Halves the XP and skill progress lost on death. One is consumed per death. Free below Level 30. | Skill progress was missing, and that it is used up. |
@@ -547,7 +547,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Hunts · Risk | Careful: No Death · Shallow | Careful: Retreats at 45% HP | Says how the choices differ, with the game’s own numbers (danger.js). |
 | Prototype | Hunts · Risk | Steady: No Death · Deeper | Steady: Retreats at 25% HP | Same. |
 | Prototype | Hunts · Risk | Bold: Death Risk · Deepest | Bold: Heroes Can Die | States the consequence. The tooltip adds “Highest difficulty and rewards. Heroes can die.” |
-| Prototype | Hunts · Risk | Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die. | Hunts at the greatest Depth. The party retreats only when a hero falls below 7% HP. Heroes can die. | Bold does retreat, under 7% HP, and Steady usually earns more over a full day. (danger.js, 12-targets.md C-4) |
+| Prototype | Hunts · Risk | Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die. | Hunts at the greatest Depth. The party retreats only when a hero drops below 7% health. Heroes can die. | Bold does retreat, under 7% HP, and Steady usually earns more over a full day. (danger.js, 12-targets.md C-4) |
 | Prototype | Item Details | Item | Item Details | Section 6 |
 | Prototype | Item Details | Fits Your Heroes | Equipment Comparison | Section 6 |
 | Prototype | Item Details | Wears Steel Sword | Steel Sword | Section 6 |

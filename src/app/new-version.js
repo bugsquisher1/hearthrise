@@ -9,12 +9,22 @@
 // src/session/server.js, the client's one network module). bump-version.sh writes that
 // file on every release, so there is no second copy of the version to forget.
 //
-//   every checkEveryMs, on focus and when the tab becomes visible: one check
+//   at page start, every checkEveryMs, on focus and when the tab becomes visible: one check
 //   check(true)   a check right now, at most once per forcedGapMs: the server
 //                 link calls it when an answer looks like a stale client's
 //                 (src/session/server.js `stale`)
 //
-// When the served version is not the running one, ONE calm banner sits above
+// A PAGE NOBODY HAS TOUCHED UPDATES ITSELF (2026-12-22: a phone player came back
+// twice in a day to a build three days old). A phone's browser drops the tab and,
+// on the return, draws its stored page without asking the site; that page names
+// the old files and the old worker (sw.js) still holds them all, so the old game
+// runs whole. So the page asks as it starts, and reloads by itself when nothing
+// was pressed or typed since it opened, or since a return after awayMs with no
+// text half written, no hero being made and no window open. One such reload a
+// version a tab: a site still answering the old page around a deploy gets the
+// banner, never a loop. The hunt is the server's, so a reload stops none.
+//
+// Otherwise, when the served version is not the running one, ONE calm banner sits above
 // the game, in flow (it pushes the game down; it never covers the action bar
 // or a window): the line, Reload, and Later. Later hides it until the next
 // check finds the same thing. Reload deletes every Cache Storage entry and
@@ -33,14 +43,22 @@ export const NEW_VERSION_COPY = Object.freeze({
   later: say('Later'),
 });
 
-export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000 });
+export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000, awayMs: 10 * 60 * 1000 });
+const RELOADED_FOR = 'hr-new-version';   // the tab store's note: the version this tab last reloaded itself for
 
+const TOUCHES = ['pointerdown', 'keydown', 'input'];
 const SERVED = /\bversion:\s*'(\d+\.\d+\.\d+)'/;
 
 /** The version a build-info.js text states, or null. Pure. */
 export function servedVersionOf(text) {
   const m = typeof text === 'string' ? SERVED.exec(text) : null;
   return m ? m[1] : null;
+}
+
+/** Something a reload would lose: words in a field, a hero being made, a window open. */
+function busy(doc) {
+  if (doc.querySelector('.auth-card.is-create, .hs-win:not([hidden])')) return true;
+  return Array.from(doc.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea')).some((f) => f.value !== f.defaultValue);
 }
 
 /** Delete every Cache Storage entry and unregister every service worker; never throws. */
@@ -58,7 +76,7 @@ async function purge(win) {
  * Watch for a newer release and say so once.
  * @param {Window} win
  * @param {object} [o]
- * @param {string} [o.running]   the running version (BUILD.version)
+ * @param {string} [o.running]   the running version (this page's `?v=`)
  * @param {string} [o.url]       the served build-info.js
  * @param {typeof fetch} [o.fetch]   (a test's stand-in; the page's own fetch otherwise)
  * @param {() => number} [o.now]
@@ -67,13 +85,24 @@ async function purge(win) {
  */
 export function mountNewVersion(win, o = {}) {
   const doc = win.document;
-  const running = o.running || BUILD.version;
+  const running = o.running || new URL(import.meta.url).searchParams.get('v') || BUILD.version;   // the PAGE's version first: an old page can be handed new bytes
   const url = o.url || new URL('../build-info.js', import.meta.url).href;
   const now = o.now || (() => Date.now());
   let el = null;
   let lastForced = -Infinity;
   let inFlight = null;
   let dead = false;
+  let touched = false;
+  let hiddenAt = null;
+
+  /* the one reload this tab may make by itself for `served`; false: the banner says it instead (a link's hash is read once, so it is never reloaded away) */
+  function mayReload(served) {
+    if (touched || win.location.hash) return false;
+    try {
+      const tab = win.HearthriseStorage.session;
+      return tab.get(RELOADED_FOR) !== served && tab.set(RELOADED_FOR, served, { durable: true });
+    } catch (e) { return false; }
+  }
 
   function button(what, text, press) {
     const b = doc.createElement('button');
@@ -110,7 +139,8 @@ export function mountNewVersion(win, o = {}) {
   async function ask() {
     const served = servedVersionOf(await readServed(url + '?n=' + now(), o.fetch));
     if (dead || !served || served === running) return false;
-    show();
+    if (mayReload(served)) await api.reload();
+    else show();
     return true;
   }
 
@@ -133,15 +163,25 @@ export function mountNewVersion(win, o = {}) {
       dead = true;
       if (timer !== null) win.clearInterval(timer);
       win.removeEventListener('focus', onWake);
-      doc.removeEventListener('visibilitychange', onWake);
+      doc.removeEventListener('visibilitychange', onSight);
+      for (const ev of TOUCHES) win.removeEventListener(ev, onTouch, true);
       hide();
     },
   };
 
+  function onTouch() { touched = true; }
+  function onSight() {
+    if (doc.visibilityState === 'hidden') { hiddenAt = now(); return; }
+    if (hiddenAt !== null && now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && !busy(doc)) touched = false;
+    hiddenAt = null;
+    api.check();
+  }
   function onWake() { if (doc.visibilityState !== 'hidden') api.check(); }
   /* a hidden page asks nothing: being shown again (onWake) asks at once */
   const timer = o.timers === false ? null : win.setInterval(() => { if (doc.visibilityState !== 'hidden') api.check(); }, NEW_VERSION_TIMING.checkEveryMs);
   win.addEventListener('focus', onWake);
-  doc.addEventListener('visibilitychange', onWake);
+  doc.addEventListener('visibilitychange', onSight);
+  for (const ev of TOUCHES) win.addEventListener(ev, onTouch, true);
+  if (o.timers !== false) api.check();
   return api;
 }

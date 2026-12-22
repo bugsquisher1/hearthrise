@@ -2,13 +2,12 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (6)
+## Requires my decision (5)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
 | Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
 | Prototype | Shop | (new) Bess Tolliver, shopkeeper | (your choice) | A proposed name. The game has no named shopkeeper. |
-| Prototype | Sign-in and Heroes | An idle MMORPG for a party of four. | Gather your party. Forge your legacy. | Your tagline. Four of your alternatives are behind the review switch. |
 | Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
 | Prototype | Sign-in and Heroes | (missing) | 1,284 Players Online (hidden) | The live count is only given to signed-in players, so this needs a server change. The number is made up |
 | Prototype | Storage | (new) named chests as tabs | (your choice) | Storage is one shared space in the game and a chest only adds slots. Separate chests need a server change. |
@@ -371,7 +370,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (586)
+## Already corrected (587)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -753,6 +752,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Shop, Storage and Services | Sidegrade, Best | Trade-off, Recommended | Guide verdicts |
 | Prototype | Shop, Storage and Services | Keeper's Carry on Boarhide Body | Tarred Through: Reduces damage taken by 2.5% while an enemy is casting a spell. | Keeper's Carry only appears on helmets |
 | Prototype | Shop, Storage and Services | Pauper's Share: Shares 6% of damage taken with the party. | Lookout's Promise: Deals 2.5% more damage while your tank is below 50% health. | The old line described an effect the game doesn't have, on the wrong slot |
+| Prototype | Sign-in and Heroes | An idle MMORPG for a party of four. | Gather your party. Forge your legacy. | Your tagline, from 2026-12-22. |
 | Prototype | Sign-in and Heroes | (missing) | Idle MMORPG / Play Solo or with Friends | Keeps the genre clear beside a tagline that does not name it |
 | Prototype | Sign-in and Heroes | Sign In (window title) | Welcome Back | Your suggestion. |
 | Prototype | Sign-in and Heroes | (missing) | New to Hearthrise? / Create Account | Create Account is easier to find |

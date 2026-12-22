@@ -30,7 +30,7 @@
 //              part with no event live, or more than the dial could add, is refused (bad_xp_event)
 //   LE-FIRE    THE HEARTHRISE ON A CLOSED HUNT BY THE SERVER CLOCK (D-7, 1043-hearthrise.sql): a fire-sized row lit at +25% pays the hunt
 //              exactly what a typed +25% row pays (Level XP and the event's part to the unit); unlit, it pays exactly the floor (+10%)
-//   LE-FOLD    THE REMAINS PLAYERS BURN FEED THE FIRE (1574-hearth-fire-remains.sql, systems audit item 3): Remains burned by hand through
+//   LE-FOLD    THE REMAINS PLAYERS BURN FEED THE FIRE (1613-hearth-fire-remains.sql, systems audit item 3): Remains burned by hand through
 //              hr_flame_burn and Remains a hunt burned as they dropped each add one fuel an item, once, up to the account's day cap; loot
 //              a hunt kept or sold adds nothing
 //   LE-FEE     A FEE DIAL WAIVES GOLD ONLY (2027-04-24-boss-call-series.sql: a series of fights, each costing stamina and a fee; Open Halls,

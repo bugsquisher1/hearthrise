@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1574-hearth-fire-remains.sql — THE REMAINS PLAYERS BURN FEED THE GREAT HEARTH'S FIRE (systems audit item 3; owner,
+-- supabase/migrations/1613-hearth-fire-remains.sql — THE REMAINS PLAYERS BURN FEED THE GREAT HEARTH'S FIRE (systems audit item 3; owner,
 -- 2026-12-22: "Nah fix it all").
 --
--- STATUS: supabase/migration-notes/1574-hearth-fire-remains.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1613-hearth-fire-remains.sql.json (STAGED until the Coordinator applies it).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-182 (the fire sizes everyone's Level XP on one weekend a cycle).
 --
 -- THE GAP. The Hearth tab says "Every bit of fuel burned here grows the fire." The fold (1043, walled in 1129) counted the old flame skill's
@@ -25,7 +25,7 @@ declare v_md5 text;
 begin
   v_md5 := (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure('public.hr_hearth_fire_fold(timestamp with time zone)'));
   if v_md5 is null then raise exception 'PRECONDITION: 1043-hearthrise.sql first'; end if;
-  if v_md5 not in ('b58d6cb3662e807f1caf5af1a33a9c97', '5531d694933d059474e01fb065f20381') then
+  if v_md5 not in ('b58d6cb3662e807f1caf5af1a33a9c97', 'e4bfea823d717db56e0477caa017006a') then
     raise exception 'PIN: hr_hearth_fire_fold is neither 1129''s image nor this file''s: md5 % - another file moved it, re-derive', v_md5; end if;
   if to_regprocedure('public.hr_flame_net(jsonb)') is null or to_regprocedure('public.hr_flame_burn(text,integer,integer,uuid)') is null then
     raise exception 'PRECONDITION: 1063-flame-temper.sql and 1074-inner-flame-luck.sql first (the two rows a burn writes)'; end if;
@@ -57,7 +57,7 @@ begin
   -- GM-WALL-SHARED (1129-gm-wall-shared.sql), Security part E-1: the fire sizes every hero's Level XP, so a Game Master's fuel (its
   -- grants burnt on its own hero) never reaches it. TWO LOCKS, either alone holds: a walled account's rows are not read, and the fire
   -- gains only what a day row wrote (hr_hearth_fire_day's row lock drops a walled account's row quietly).
-  -- HEARTH-FIRE-REMAINS (1574-hearth-fire-remains.sql): the Remains the company's flame burns are fuel too, one each: a burn by hand
+  -- HEARTH-FIRE-REMAINS (1613-hearth-fire-remains.sql): the Remains the company's flame burns are fuel too, one each: a burn by hand
   -- (intent flame_burn:<item>:<units>, its meta.units) and what a hunt burned as it dropped (the settle's meta.flame.burned).
   select * into r from public.hr_hearth_fire_rule where id;
   select * into f from public.hr_hearth_fire where id for update;
@@ -163,7 +163,7 @@ begin
        or (exists (select 1 from pg_roles where rolname = 'hr_engine') and has_function_privilege('hr_engine', f, 'execute')) then
       raise exception 'hearth-fire-remains §4(a): % is not the owner''s alone', f; end if;
   end loop;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hearth_fire_fold(timestamp with time zone)'::regprocedure) <> '5531d694933d059474e01fb065f20381' then
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hearth_fire_fold(timestamp with time zone)'::regprocedure) <> 'e4bfea823d717db56e0477caa017006a' then
     raise exception 'hearth-fire-remains §4(a): the fold did not land on this file''s pin'; end if;
   begin
     insert into auth.users (id) values (c_g), (c_p) on conflict (id) do nothing;

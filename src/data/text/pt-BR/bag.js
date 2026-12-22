@@ -78,6 +78,8 @@ export const BAG = {
   store_putting: 'Depositando…',
   store_took: 'Retirado: {n} {item}',
   store_put: 'Depositado: {n} {item}',
+  store_took_rare: 'Retirado: {item}',
+  store_put_rare: 'Depositado: {item}',
   store_aria_take: '{item}: retirar',
   store_aria_put: '{item}: depositar',
   store_kept: { one: '+{count} reservado para anúncios no Mercado', other: '+{count} reservados para anúncios no Mercado' },

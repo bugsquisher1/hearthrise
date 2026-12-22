@@ -43,6 +43,7 @@
 // queued press on the same stack, and the whole-stack ones go together in ONE
 // hr_bank_move_many (storage-model.js queuePress, nextBatch). A refusal stops
 // the queue and says why: nothing more is sent on a guess.
+// RARES (storage-rares.js) stand after the stacks of the side they are on, each moved whole by one press.
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
@@ -57,6 +58,7 @@ import { nameWithTraits } from '../piece-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
+import { raresShown, rareHtml, patchRare, rareTip, moveRare } from './storage-rares.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
@@ -147,12 +149,13 @@ function freeRoom(o, phone, stacks, room) {
   return Math.max(0, room.cap - used - (Number.isSafeInteger(room.reserved) ? room.reserved : 0));
 }
 
-function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
-  rows(root.querySelector('.hw-pockets[data-side="' + side + '"]'), shown.concat(Array.from({ length: spaces }, (_, i) => ({ space: i }))), {
-    key: (r) => (r.space === undefined ? r.id : ' space:' + r.space),
-    build: (r) => element(ctx.doc, r.space === undefined ? pocketHtml(r.id, ctx.glyphs, side === 'bank' ? 'withdraw' : 'deposit') : '<li class="hw-pocket is-space" aria-hidden="true"></li>'),
+function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces, rares) {
+  rows(root.querySelector('.hw-pockets[data-side="' + side + '"]'), shown.concat(rares.map((p) => ({ rare: p })), Array.from({ length: spaces }, (_, i) => ({ space: i }))), {
+    key: (r) => (r.rare ? ' rare:' + r.rare.id : r.space === undefined ? r.id : ' space:' + r.space),
+    build: (r) => element(ctx.doc, r.rare ? rareHtml(ctx, r.rare, side) : r.space === undefined ? pocketHtml(r.id, ctx.glyphs, side === 'bank' ? 'withdraw' : 'deposit') : '<li class="hw-pocket is-space" aria-hidden="true"></li>'),
     patch: (li, r) => {
       if (r.space !== undefined) return;
+      if (r.rare) { patchRare(li, r.rare, side, off || scratchOf(ctx.character).pending); return; }
       patchCount(li, r.qty);
       attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: nameWithTraits(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') + patchNeed(li, ctx.character, r.id) }));
       attr(li, 'aria-disabled', String(off));
@@ -164,7 +167,7 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
     : grow ? t('bag.store_bag_of', { n: whole(list.length), cap: whole(grow.cap) }) : t('town.stacks', { count: list.length, list: whole(list.length) }));
   const none = root.querySelector('[data-none="' + side + '"]');
   /* a container drawn with its free room reads as empty by itself: the words stand only where no pocket does */
-  cls(none, 'is-on', !shown.length && !spaces);
+  cls(none, 'is-on', !shown.length && !spaces && !rares.length);
   text(none, list.length ? t('bag.store_no_match') : side === 'bank' ? t('bag.store_empty') : t('bag.store_bag_empty'));
 }
 
@@ -233,7 +236,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const depot = depotOf(cs);
   const phone = !!(ctx.isPhone && ctx.isPhone());
   patchSide(root, ctx, 'bank', bank || [], view(bank || [], Object.assign({ seen: marks || residueOf(cs).storeSeen || {} }, o)), off, depot, null,
-    bank ? freeRoom(o, phone, bank.length, depot) : 0);
+    bank ? freeRoom(o, phone, bank.length, depot) : 0, raresShown(cs, 'bank', o));
   /* "73 of 100 stacks. 2 more are kept free for your market listings." (a listing's return always has its place) */
   const kept = depot && depot.reserved ? t('bag.store_kept', { count: depot.reserved }) + '. ' : '';
   text(root.querySelector('.hw-store-room'), !depot ? '' : kept + (depot.next
@@ -241,7 +244,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
     : t('bag.store_all_built')));
   const grow = bagExpandOf(cs);
   patchSide(root, ctx, 'bag', bag || [], view(bag || [], Object.assign({ seen: bagSeenOf(cs, bag || []) }, o)), off, null, grow,
-    bag && grow ? freeRoom(o, phone, bag.length, { cap: grow.cap }) : 0);
+    bag && grow ? freeRoom(o, phone, bag.length, { cap: grow.cap }) : 0, raresShown(cs, 'bag', o));
   const gWhy = expandBlock(grow, goldOf(cs));
   const gb = root.querySelector('[data-hs-act="expand"]');
   text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand'));
@@ -374,6 +377,15 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
     const ids = materialsOf(cs).ids;
     if (ev.type === 'click' && !sc.pending && !el.disabled && ids.length && ctx.account) then(moveMany(ctx.account, cs, sc, repaint, ids, 'deposit'));
     return ev.type === 'click';
+  }
+  if (action === 'rare-withdraw' || action === 'rare-deposit') {
+    const side = action === 'rare-withdraw' ? 'bank' : 'bag';
+    if (ev.type === 'mouseover') { rareTip(ctx, el, side); return false; }
+    if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
+    if (ev.type !== 'click') return false;
+    if (el.getAttribute('aria-disabled') === 'true') { sayAway(cs, sc, repaint); return true; }
+    hideTip(ctx.doc);
+    return moveRare(ctx, sc, repaint, el.getAttribute('data-piece'), side);
   }
   if (action !== 'withdraw' && action !== 'deposit') return false;
   const id = el.getAttribute('data-item');

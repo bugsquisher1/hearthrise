@@ -31,6 +31,7 @@ import { gearLocked, huntGear, huntWearWhy, wearBlock } from '../../gear-gate.js
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
 import { busyWords } from '../../training-words.js';
+import { storeOffWhy } from '../../storage-model.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { equipWord } from './state.js';
@@ -348,7 +349,7 @@ function patchRerollPress(b, sc, id) {
   prop(b, 'disabled', sc.pending);
 }
 
-/** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Sell and (not on a Signature) Carry over. Pure. */
+/** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Deposit, Sell and (not on a Signature) Carry over. Pure. */
 export function pieceFitHtml(glyphs, p) {
   /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
   return '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(glyphs, p) + '</span>'
@@ -356,6 +357,7 @@ export function pieceFitHtml(glyphs, p) {
     + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
+    + '<button type="button" class="hh-tool" data-hs-act="store-piece" data-piece="' + esc(p.id) + '">' + t('controls.deposit') + '</button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
@@ -415,6 +417,10 @@ function patchPieceFits(line, st, ctx, o) {
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || off || short);
       attr(wearB, 'data-off-why', short ? need.text : off ? offWhy : null);
+      /* Deposit is in town, as a stack's is (1627-rare-storage-town.sql) */
+      const storeB = li.querySelector('[data-hs-act="store-piece"]'), storeWhy = storeOffWhy(st.cs);
+      prop(storeB, 'disabled', sc.pending || !!storeWhy);
+      attr(storeB, 'data-off-why', storeWhy || null);
       const sellB = li.querySelector('[data-hs-act="sell-piece"]');
       const asking = sc.sellPiece === p.id;
       /* off for a rule, the button says which (say-why SW-2): the store buys none, or the day's sales are spent */

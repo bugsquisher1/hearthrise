@@ -239,6 +239,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_due: 'Not done yet',
   }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
+  piece_store: Object.freeze({ hunt_open: 'Come back to town to use Storage.' }),   // a Rare into Storage or out of it (1627-rare-storage-town.sql)
   bank_move_many: Object.freeze({
     hunt_open: 'Storage is in town, so nothing moved.',
     bank_full: 'Storage is full, so nothing moved.',

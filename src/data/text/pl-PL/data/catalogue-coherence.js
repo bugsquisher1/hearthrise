@@ -513,6 +513,8 @@ export const CATALOGUE_COHERENCE = {
   'Practice Spellbook': 'Ćwiczebna Księga Zaklęć',
   'Practice Staff': 'Kostur Ćwiczebny',
   'Klappa\'s Klub': 'Maczuga Klappy',
+  'Wasp Sting': 'Żądło Osy',
+  'Farmhouse Crook': 'Laska z Zagrody',
   'Cooked Shrimp': 'Gotowana Krewetka',
   'Cooked Trout': 'Gotowany Pstrąg',
   'Cooked Lobster': 'Gotowany Homar',

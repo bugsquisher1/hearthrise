@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 29768,
+  "replay_ms": 5178,
   "counts": {
     "tracked_names": 1489,
     "entries": 1286
@@ -20406,6 +20406,7 @@
         "1335-bellstone-trait-pieces-catalogue.generated.sql",
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
+        "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
@@ -20654,6 +20655,7 @@
         "1335-bellstone-trait-pieces-catalogue.generated.sql",
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
+        "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql"
       ],
       "live": {

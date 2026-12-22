@@ -24,7 +24,7 @@ import { refusalText } from '../../intent-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { goldWords } from '../../market-model.js';
 import { slotPicks } from '../../market-pieces.js';
-import { WANT_RARITIES, wantedOf, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
+import { WANT_RARITIES, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
 import { slotTraits, nameOf } from '../../../render/source-names.js';
 import { suggested } from './sell.js';
 import { rereadAll, holdGesture, dropGesture } from './state.js';
@@ -115,7 +115,7 @@ async function runWant(o) {
   sc.pending = false;
   if (answerLost(r)) { sc.msg = t('market.want_lost'); repaint(); return; }
   dropGesture(sc);
-  if (r.ok) { sc.msg = placedWords(wantedOf(r.wanted)); f.open = null; f.filled = null; } else sc.msg = refusalText(r, cs);
+  if (r.ok) { sc.msg = placedWords(r); f.open = null; f.filled = null; } else sc.msg = refusalText(r, cs);
   repaint();
   await rereadAll(ctx, cs, sc);
 }
@@ -196,7 +196,7 @@ async function runPieceWant(o) {
   sc.pending = false;
   if (answerLost(r)) { sc.msg = t('market.want_lost'); repaint(); return; }
   dropGesture(sc);
-  if (r.ok) { sc.msg = placedWords(wantedOf(r.wanted)); sc.wform.piece = null; } else sc.msg = refusalText(r, cs);
+  if (r.ok) { sc.msg = placedWords(r); sc.wform.piece = null; } else sc.msg = refusalText(r, cs);
   repaint();
   await rereadAll(ctx, cs, sc);
 }

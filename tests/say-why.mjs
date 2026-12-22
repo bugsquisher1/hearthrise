@@ -613,6 +613,15 @@ export const REASONS = Object.freeze({
   'src/shell/widgets/action-bar.js': [
     { cond: '!s', words: '!s', where: 'the rename box before the settings load' },
   ],
+  /* the action bar of ?ui=iron: the same three controls as Configure Action's (a step, a move) and the bar's own wait for the settings */
+  'src/shell/widgets/iron-bar.js': [
+    { cond: '!set', words: "prop(p, 'hidden', !set)", where: 'a food, drink or ammunition slot before the settings load: the slot is empty and every settings control beside it is hidden' },
+  ],
+  'src/shell/widgets/iron-supplies.js': [
+    { cond: 'now <= LEAST', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
+    { cond: 'now >= MOST', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
+    { cond: "press('up', r.slot, t('ironhud.earlier')", words: "'<li class=\"hi-rule'", where: 'Earlier on the first row and Later on the last: the list\'s own order' },
+  ],
   'src/shell/widgets/first-target.js': [
     { cond: 'v === null', words: "t('bar.first_target_unknown')", where: 'the First target before the server sends the hunt_target_kind section: the line under the select reads "Waiting for server"' },
   ],

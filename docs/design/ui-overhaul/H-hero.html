@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearth Ironwork: the Hero window (C), Maela</title>
+<link rel="stylesheet" href="v2.css"><link rel="stylesheet" href="H-hud.css">
+<style>
+/* the world behind a docked window dims flat, never a gradient */
+.dim{position:absolute;inset:0;background:rgba(11,10,12,.38)}
+/* docked like Work: right side, full height under the menu */
+:root{--win:820px}
+.win{position:absolute;right:6px;top:94px;bottom:6px;width:var(--win);display:flex;flex-direction:column;background:var(--body)}
+.win .in{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+/* while a window is docked, the action bar centers in the ground between the chat and the window */
+.ab{left:calc(410px + (100% - 410px - var(--win) - 6px)/2)}
+.whead .wtabs{margin-left:14px}
+.wtabs span,.wtabs b{display:flex;gap:6px;align-items:center;padding:2px 0 4px}
+.wtabs .n{font:700 13px var(--sans);color:var(--bone1);background:var(--iron1);box-shadow:0 0 0 var(--ap) var(--void);padding:0 5px;line-height:16px}
+/* the hero: one figure, one name, one Level, one line of XP */
+.who{display:grid;grid-template-columns:136px 1fr;gap:4px 18px;align-items:center}
+.stand{width:136px;height:136px;background:var(--void);box-shadow:0 0 0 var(--ap) var(--iron0);overflow:hidden;grid-row:1/4;position:relative}
+.stand::before{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--earth1);box-shadow:inset 0 var(--ap) 0 var(--earth2)}
+.stand i{position:absolute;inset:0;background:url(img/hero-druid.png) -72px -104px/256px 256px no-repeat;image-rendering:pixelated}
+.nmrow{display:flex;align-items:center;gap:12px}
+.nmrow b{font:700 26px var(--head);color:var(--bone1);letter-spacing:.03em}
+.nmrow span{font:600 16px var(--sans);color:var(--stone)}
+.xprow{display:flex;flex-direction:column;gap:5px}
+.xprow .t2{display:flex;justify-content:space-between;font:600 14.5px var(--sans);color:var(--stone)} .xprow .t2 b{color:var(--bone1)}
+.next{font:500 16px/1.45 var(--sans);color:var(--bone0)} .next b{color:var(--bone1)}
+/* THE LEDGER: combat skills written on the hero's own page, one ruled line a skill */
+.ledger{position:relative;border:calc(16*var(--ap)) solid transparent;border-image:url(img/ret-page.png) 16 fill / calc(16*var(--ap)) repeat;image-rendering:pixelated}
+.ledger::before{content:"";position:absolute;inset:-12px;background:url(img/ret-fibers.png) 37px 11px/480px 320px;image-rendering:pixelated}
+.ledger>*{position:relative}
+.ledger .in2{margin:-12px -6px -12px}
+.ledger .hd{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 200px 120px;gap:0 14px;font:700 14.5px var(--sc);color:var(--earth2);letter-spacing:.05em;padding-bottom:2px;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth4)}
+.ledger .hd span:nth-child(2){text-align:center} .ledger .hd span:last-child{text-align:right}
+.sk{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 200px 120px;gap:2px 14px;align-items:center;padding:8px 0 7px;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth5)}
+.sk .ic{width:44px;height:44px;display:grid;place-items:center;background:var(--earth1);box-shadow:inset 0 0 0 var(--ap) var(--earth0),inset 0 calc(2*var(--ap)) 0 var(--earth0);grid-row:1/3;grid-column:1}
+.sk .ic img{width:32px;height:32px}
+.sk .s{font:700 18px var(--sans);color:var(--earth0);grid-column:3;grid-row:1}
+.sk .lv{font:700 26px var(--head);color:var(--earth0);text-align:center;grid-row:1/3;grid-column:2;line-height:1}
+.sk .bar{height:calc(3*var(--ap));grid-column:4;grid-row:1}
+.sk .ph{font:600 15px var(--sans);color:var(--earth1);text-align:right;grid-column:5;grid-row:1}
+.sk .nx{grid-column:3;grid-row:2;font:500 15px var(--sans);color:var(--earth1);white-space:nowrap}
+.sk .nx b{color:var(--earth0)}
+.sk .of{grid-column:4/6;grid-row:2;font:500 14.5px var(--sans);color:var(--earth2);display:flex;justify-content:space-between}
+/* untrained: one dim line each */
+.un{display:flex;align-items:center;gap:14px;padding:5px 0;font:500 15px var(--sans);color:var(--earth2);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth5)}
+.un:last-child{box-shadow:none}
+.un img{width:32px;height:32px;opacity:.45;margin:0 6px}
+.un b{font-weight:700;color:var(--earth1)}
+/* below the page: town work and the hero's numbers */
+.cols{display:grid;grid-template-columns:1fr 250px;gap:24px;min-height:0}
+.work{display:flex;flex-direction:column}
+.work p{display:grid;grid-template-columns:32px 1fr 30px 170px;gap:12px;align-items:center;padding:3px 0;font:600 16px var(--sans);color:var(--bone0);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.work p img{width:32px;height:32px}
+.work p b{font:700 18px var(--head);color:var(--bone1)}
+.work p .bar{height:calc(2*var(--ap));display:block} .work p b{text-align:right}
+.work p.lo{color:var(--stone)} .work p.lo b{color:var(--stone)}
+.stats{display:flex;flex-direction:column}
+.stats p{display:flex;justify-content:space-between;font:500 16px var(--sans);color:var(--stone);padding:6px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.stats p b{color:var(--bone1);font-weight:700}
+.det{margin-top:10px;font-size:15px;align-self:flex-start}
+.sect{margin-bottom:4px}
+@media (max-width:1500px){
+  :root{--win:600px}
+  .win{top:72px}
+  .ab{left:calc(250px + (100% - 250px - var(--win) - 6px)/2)}
+  .win .in{gap:8px}
+  .whead h2{font-size:18px} .whead .wtabs{margin-left:6px;gap:12px}
+  .wline{padding:4px 0} .wline p{font-size:16px} .wline .btn-g{font-size:15px;padding:4px 14px}
+  .who{grid-template-columns:104px 1fr;gap:2px 14px} .stand{width:104px;height:104px} .stand i{background-position:-53px -76px;background-size:192px 192px} .stand::before{height:12px}
+  .nmrow b{font-size:22px}
+  .next{font-size:14.5px;line-height:1.35}
+  .ledger .hd,.sk{grid-template-columns:40px 34px minmax(0,1fr) 120px 104px;gap:0 10px}
+  .sk .nx{grid-column:3/6} .sk .of{display:none}
+  .sk{padding:4px 0}
+  .sk .ic{width:40px;height:40px}
+  .sk .s{font-size:16px} .sk .lv{font-size:22px} .sk .ph{font-size:14.5px}
+  .sk .nx{font-size:14.5px} .sk .of{font-size:13.5px}
+  .un{padding:2px 0;font-size:14.5px;gap:10px} .un img{margin:0 4px}
+  .cols{grid-template-columns:1fr 190px;gap:16px}
+  .work{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} .work p{grid-template-columns:32px 1fr auto;font-size:14.5px;padding:0;gap:8px} .work p b{font-size:16px} .work p .bar{display:none}
+  .stats p.hide-s{display:none} .next{display:none}
+  .stats p{font-size:14.5px;padding:2px 0}
+  .xprow .t2{font-size:14px}
+  .ab .tac{display:none}
+}
+</style></head><body>
+<div class="world"></div><div class="dim"></div>
+
+<div class="party f-br">
+  <div class="hero"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
+    <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 6</span><span class="r">holding 5</span></div>
+      <div class="bar hp"><i style="width:82%"></i><span class="t num">412 / 500</span></div><div class="bar mp"><i style="width:60%"></i></div>
+      <div class="sup"><span>31 trout</span><span>18 juice</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+    <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 6</span><span class="r num">38 a second</span></div>
+      <div class="bar hp"><i style="width:47%"></i><span class="t num">221 / 470</span></div><div class="bar mp"><i style="width:35%"></i></div>
+      <div class="sup"><span>24 trout</span><span>12 juice</span></div></div></div>
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+    <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 6</span><span class="r num">heals 29</span></div>
+      <div class="bar hp"><i style="width:96%"></i><span class="t num">301 / 314</span></div><div class="bar mp"><i style="width:22%"></i></div>
+      <div class="sup warn"><span class="pip"></span><span>2 juice left, then no mana</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
+    <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 6</span><span class="r num">44 a second</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">288 / 288</span></div><div class="bar mp"><i style="width:70%"></i></div>
+      <div class="sup"><span>140 arrows</span><span>9 trout</span></div></div></div>
+</div>
+
+<div class="place f-br">
+  <h1>Meadowbrook Thicket</h1>
+  <div class="row"><span>Depth <b>3</b></span><span>Hunting left today <b class="num">6 h 40 m</b></span><span>Supplies last <b class="num">2 h 10 m</b></span></div>
+</div>
+
+<div class="menu f-br">
+  <div class="mi"><img src="img/ic-map.png"><span>Hunts<i class="kk">H</i></span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party<i class="kk">P</i></span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag<i class="kk">B</i></span><i class="pip"></i></div>
+  <div class="mi on"><img src="img/ic-hero.png"><span>Hero<i class="kk">C</i></span></div>
+  <div class="mi"><img src="img/ic-work.png"><span>Work<i class="kk">G</i></span></div>
+  <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
+  <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
+  <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
+  <div class="purse"><i class="coin"></i><span class="num">5,200</span></div>
+</div>
+
+<div class="ab f-br">
+  <div class="xp"><div class="shield">6</div><span>Maela</span><div class="bar xp"><i style="width:42%"></i></div><span><b class="num">42%</b> to Level 7</span></div>
+  <div class="slots">
+    <div class="grp"><span class="lab">Food</span><div class="sock slot"><img src="../../../assets/icons-bundle/pixel/supplies/salted_trout.png"><span class="n num">12</span><span class="prio">1</span></div></div>
+    <div class="grp"><span class="lab">Drink</span><div class="sock slot"><img src="../../../assets/icons-bundle/pixel/supplies/thin_turnip_juice.png"><span class="n num" style="color:var(--torch0)">2</span><span class="prio">1</span></div></div>
+    <div class="sep"></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/mend.png"><span class="k">1</span></div>
+    <div class="sock slot"><img src="../../../assets/icons-bundle/pixel/abilities/greater_mend.png"><span class="k">2</span><span class="cd num">2</span></div>
+    <div class="sock slot lock"><img src="../../../assets/icons-bundle/pixel/abilities/circle_of_renewal.png"><span class="k">3</span></div>
+    <div class="sock slot" style="opacity:.55"><span class="k">4</span></div>
+    <div class="sep"></div>
+    <div class="grp"><span class="lab">Charm</span><div class="sock slot" style="opacity:.55"></div></div>
+  </div>
+  <div class="tac">
+    <div class="g">Stance <span class="seg"><span>Careful</span><span class="on">Steady</span><span>Bold</span></span></div>
+    <div class="g">Target <span class="seg"><span class="on">Lowest</span><span>Tank</span></span></div>
+  </div>
+</div>
+
+<div class="chat f-br">
+  <div class="tabs"><b>All</b><span>Party</span><span>Trade</span><span>Clan</span></div>
+  <p><span style="color:var(--leaf)">Party</span> <span>Tamsin:</span> pulling the pack by the bridge</p>
+  <p><span>Wren:</span> anyone selling wolf pelts?</p>
+  <p><span style="color:var(--torch0)">Trade</span> <span>Odo:</span> buying Grayjaw whiskers 40 each</p>
+</div>
+
+<div class="win f-win"><div class="in">
+  <div class="whead">
+    <h2>Hero</h2>
+    <div class="wtabs"><b>Progress</b><span>Roads <i class="n">3</i></span><span>Traits</span><span>Outfit</span><span>Titles</span><span>Deaths</span></div>
+    <div class="x"><span class="key">Esc</span></div>
+  </div>
+  <div class="wline"><p>Maela has 3 talent points to spend.</p><span class="btn-g">Open the Roads</span></div>
+
+  <div class="who">
+    <div class="stand"><i></i></div>
+    <div class="nmrow"><b>Maela</b><div class="shield">6</div><span>Healer with a staff</span></div>
+    <div class="xprow">
+      <div class="bar xp big"><i style="width:42%"></i></div>
+      <div class="t2"><span><b class="num">3,120</b> of 7,400 XP</span><span>Level 7 in about <b class="num">1 h 10 m</b> at this hunt</span></div>
+    </div>
+    <div class="next">Level 7 brings one more talent point.<br>Wickstead opens to the party at Level <b>10</b>.</div>
+  </div>
+
+  <div class="ledger"><div class="in2">
+    <div class="hd"><span></span><span>Level</span><span>Combat skill</span><span>To the next Level</span><span>At this hunt</span></div>
+    <div class="sk"><span class="ic"><img src="img/hero-ui-skill-magic.png"></span><span class="s">Magic</span><span class="lv num">7</span><div class="bar xp"><i style="width:71%"></i></div><span class="ph num">410 XP an hour</span>
+      <span class="nx">At Level 8 she can carve <b>Scored Water Runes</b>.</span><span class="of num"><span>71%</span><span>about 40 m</span></span></div>
+    <div class="sk"><span class="ic"><img src="img/hero-ui-skill-defense.png"></span><span class="s">Defense</span><span class="lv num">5</span><div class="bar xp"><i style="width:38%"></i></div><span class="ph num">120 XP an hour</span>
+      <span class="nx">At Level 6 she can wear <b>Fitted Leather</b>.</span><span class="of num"><span>38%</span><span>about 3 h</span></span></div>
+    <div class="un"><img src="img/hero-ui-skill-melee.png"><span><b>Melee</b> is untrained. A sword, club or axe trains it.</span></div>
+    <div class="un"><img src="img/hero-ui-skill-ranged.png"><span><b>Ranged</b> is untrained. A bow trains it.</span></div>
+  </div></div>
+
+  <div class="cols">
+    <div>
+      <div class="sect">Town work</div>
+      <div class="work">
+        <p><img src="../../../assets/icons-bundle/pixel/items/turnip_juice.png"><span>Cooking</span><b class="num">7</b><span class="bar xp"><i style="width:62%"></i></span></p>
+        <p><img src="../../../assets/icons-bundle/pixel/items/chalked_water_rune.png"><span>Runes</span><b class="num">5</b><span class="bar xp"><i style="width:30%"></i></span></p>
+        <p><img src="../../../assets/icons-bundle/pixel/items/turnip.png"><span>Farming</span><b class="num">4</b><span class="bar xp"><i style="width:55%"></i></span></p>
+        <p><img src="../../../assets/icons-bundle/pixel/items/shrimp.png"><span>Fishing</span><b class="num">3</b><span class="bar xp"><i style="width:20%"></i></span></p>
+        <p><img src="../../../assets/icons-bundle/pixel/items/normal_plank.png"><span>Woodcrafting</span><b class="num">2</b><span class="bar xp"><i style="width:48%"></i></span></p>
+        <p class="lo"><img src="../../../assets/icons-bundle/pixel/items/copper_ore.png"><span>Mining</span><b class="num">1</b><span class="bar xp"><i style="width:12%"></i></span></p>
+        <p class="lo"><img src="../../../assets/icons-bundle/pixel/items/bronze_bar.png"><span>Smithing</span><b class="num">1</b><span class="bar xp"><i style="width:12%"></i></span></p>
+      </div>
+    </div>
+    <div>
+      <div class="sect">Maela now</div>
+      <div class="stats">
+        <p><span>Max health</span><b class="num">314</b></p>
+        <p><span>Max mana</span><b class="num">260</b></p>
+        <p><span>Greater Mend heals</span><b class="num">29</b></p>
+        <p><span>Armor</span><b class="num">18</b></p>
+        <p><span>Wolves slain</span><b class="num">1,204</b></p>
+        <p class="hide-s"><span>Deaths</span><b class="num">0</b></p>
+        <p class="hide-s"><span>Hunting left today</span><b class="num">6 h 40 m</b></p>
+      </div>
+      <span class="link det">Details</span>
+    </div>
+  </div>
+</div></div>
+</body></html>

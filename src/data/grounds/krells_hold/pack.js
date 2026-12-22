@@ -128,7 +128,7 @@ export default definePack({
       spells: ['shield_slam'],
       drops: [{ id: 'big_bones', everyHours: 0.0556, ch: 0.5, band: 'common' }, { id: 'grave_dust', everyHours: 0.0556, ch: 0.5, band: 'common' }, { id: 'barrow_nail', everyHours: 0.3472, ch: 0.08, band: 'uncommon' },
         { id: 'rune_platelegs', everyHours: 1.63, ch: 0.017, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.63, ch: 0.017, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.63, ch: 0.017, band: 'scarce' },
-        { id: 'runebound_shield', everyHours: 1.63, ch: 0.017, band: 'scarce' },
+        { id: 'rune_platebody', everyHours: 1.63, ch: 0.017, band: 'scarce' },
         { id: 'rune_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }],
       hp: 200, atk: 86, aim: 79, evasion: 53, def: 22, xp: 1889, gp: [29, 89], formula: true },
     pyre_priest: {

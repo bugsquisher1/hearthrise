@@ -306,7 +306,8 @@ begin
   select count(*) into v_n from public.hero_tally_claims k where k.user_id = p_user and k.slot = p_slot and k.day = v_day and k.ordinal > 0;
   select ps.bank_cap into v_cap from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;
   -- TALLY-TERMS (1131-tally-terms-at-take.sql; Security E-3): the gold is the held task's, frozen at its take
-  for v_r in select t.place, t.task_id, t.kills, t.keep, c.hunt_id, t.gold, c.target as now_target, t.cache_item
+  for v_r in select t.place, t.task_id, t.kills, t.keep, c.hunt_id, t.gold, c.target as now_target,
+                    (select i.item_id from public.hr_items i where i.item_id = t.cache_item) as cache_item   -- a cache cut since the take is never paid
                from public.hero_tally_tasks t join public.hr_tally_tasks c on c.task_id = t.task_id
               where t.user_id = p_user and t.slot = p_slot and t.done_at is not null
               order by t.done_at, t.place for update of t loop

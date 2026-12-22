@@ -221,6 +221,7 @@ export const SUMMARY = {
   rp_all: 'Otwórz Wszystkie ({count})',
   rp_tab_res: 'Wyniki Polowania',
   rp_in_town: 'Zdeponuj w Mieście',
+  rp_cache: 'Wybierz 1 z {count} nagród',
   rp_effect: 'Unikatowy Efekt',
   rp_more: 'Jeszcze {count}',
   rp_to_next: '{pct}% do Poziomu {level}',

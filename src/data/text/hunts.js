@@ -347,6 +347,8 @@ export const HUNTS_TEXT = Object.freeze({
   not_slotted: 'Not on the action bar: {item} ×{qty}',
   add_to_bar: 'Add to Action Bar',
   odds_in: '1 in {n}',
+  current: 'Current Hunt',
+  return_town: 'Return to Town',
   open_prep: 'Hunt Preparation',
   hm: '{h}h {m}m',
   unlimited: 'Unlimited',

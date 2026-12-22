@@ -16,7 +16,7 @@ import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
 import { partyOf, staminaOf } from '../../session/hunt-sections.js';
-import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
+import { partyMembershipOf, partyPeopleOf, huntName } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { PARTY } from '../../data/party.js';
@@ -25,7 +25,7 @@ import { chartHtml, patchChart, chartRegionOf, regionOf } from './hunt-chart.js'
 import { ironPageHtml } from './hunt-iron-page.js';
 import { faceHtml, patchFace } from './hunt-iron-face.js';
 
-export { patchIronGround, patchHeroes, patchTabs } from './hunt-iron-page.js';
+export { patchIronGround, patchHeroes, patchTabs, packLine } from './hunt-iron-page.js';
 export { ironFacts } from './hunt-facts.js';
 
 /** The window, built once per opening. `v`: { foot, doors }, hunts.js's own presses. */
@@ -62,11 +62,16 @@ export function patchGrounds(root, ctx, sc, v) {
   const cs = ctx.character, { list, level, rec, step } = v;
   const region = chartRegionOf(sc), here = inRegion(list, region), next = v.next;
   const now = root.querySelector('.hw-hunts-now'), box = root.querySelector('.hi-rec');
-  text(now, v.busy ? v.lead : '');
-  prop(now, 'hidden', !v.busy);
+  /* a hunt that runs is a fact in the recommendation's place; a leave on its way, a Rejoin and a member's place keep the line that says so */
+  text(now, v.busy && !v.current ? v.lead : '');
+  prop(now, 'hidden', !v.busy || !!v.current);
   const est = rec.said && rec.row ? estimateOf(cs, rec.row.hunt) : null;
-  prop(box, 'hidden', v.busy || !est);
-  if (est) {
+  prop(box, 'hidden', !v.current && (v.busy || !est));
+  if (v.current) {
+    text(box.children[0], t('hunts.current'));
+    text(box.children[1], huntName(v.current));
+    text(box.children[2], '');
+  } else if (est) {
     text(box.children[0], t('hunts.tag_right_level'));
     text(box.children[1], rec.row.name);
     text(box.children[2], t(v.size > 1 ? 'hunts.rec_pay_each' : 'hunts.rec_pay', { xp: whole(est.xp), gold: whole(est.gold) }));

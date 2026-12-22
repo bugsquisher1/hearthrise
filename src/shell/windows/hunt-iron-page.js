@@ -106,6 +106,7 @@ export const oddsWords = (p) => (p > 0 && p < 0.01 ? t('hunts.odds_in', { n: who
 export function patchIronGround(det, ctx, r, o) {
   const cs = ctx.character, row = HUNT_INDEX[r.hunt] || {}, region = regionOf(r.hunt);
   text(det.querySelector('.hw-hd-name'), r.name);
+  text(det.querySelector('[data-hs-act="party-home"]'), t('hunts.return_town'));
   text(det.querySelector('.hi-where'), t(region ? 'hunts.where' : 'hunts.band_short', { region: region ? t('hunts.region_' + region) : '', lo: r.band[0], hi: r.band[1] }));
   text(det.querySelector('.hw-hd-theme'), row.theme || r.theme);
   /* the side this ground pays standing to, only while the server sends this hero the `factions` section (hunt-detail.js) */

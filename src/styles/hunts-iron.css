@@ -15,12 +15,13 @@
 :root[data-ui="iron"] .is-iron .hi-fit { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hi-fit[data-tone="rec"] { color: var(--k-xp-0); }
 :root[data-ui="iron"] .is-iron .hi-fit:is([data-tone="above"], [data-tone="far"]) { color: var(--k-fit-above); }
-:root[data-ui="iron"] .is-iron .hi-fit[data-tone="below"] { color: var(--k-fit-out); }
+:root[data-ui="iron"] .is-iron .hi-fit[data-tone="below"] { color: var(--m-stone-3); }
 
 /* ── THE GROUNDS: one plaque a ground, the picked one bronze-lit ── */
 :root[data-ui="iron"] .is-iron .hw-hunts-now { margin: 0 0 calc(3 * var(--m-ap)); color: var(--k-value); }
-:root[data-ui="iron"] .is-iron .hi-rec { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: baseline; margin: 0 var(--m-ap) calc(4 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hi-rec:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: baseline; margin: 0 var(--m-ap) calc(4 * var(--m-ap)); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hi-rec b { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .hi-rec small:empty { display: none; }
 :root[data-ui="iron"] .is-iron .hi-rec small { grid-column: 1 / -1; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-hunt-list { flex: 1; background: none; border: 0; padding: 0 var(--m-ap) 0 0; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
 :root[data-ui="iron"] .is-iron .hw-hunt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 calc(3 * var(--m-ap)); align-items: baseline; margin: 0 0 calc(2 * var(--m-ap)); padding: var(--m-ap) calc(3 * var(--m-ap)) calc(1.5 * var(--m-ap)); background: none; box-shadow: none; }
@@ -29,7 +30,7 @@
 :root[data-ui="iron"] .is-iron .hw-hunt-name { grid-column: 1 / -1; font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hw-hunt :is(.hw-hunt-lv, .hw-hunt-pay) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-hunt-pay { justify-self: end; font-weight: 700; color: var(--k-ink); }
-:root[data-ui="iron"] .is-iron .hw-hunt.is-past :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay) { color: var(--k-fit-out); }
+:root[data-ui="iron"] .is-iron .hw-hunt.is-past :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay) { color: var(--m-stone-3); }
 :root[data-ui="iron"] .is-iron :is(.hw-hunt-tally, .hw-hunt-events) { grid-column: 1 / -1; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tally:empty { display: none; }
 :root[data-ui="iron"] .is-iron .hw-hunt-event { font: 700 var(--t-micro)/1.3 var(--f-ui); }
@@ -51,7 +52,7 @@
 :root[data-ui="iron"] .hmap-sheet.is-dragging { cursor: grabbing; }
 /* the sheet: the 520 x 430 unit chart inside a 24 unit margin (hunt-chart.js PAD), its edge four rings deep */
 :root[data-ui="iron"] .hmap-chart { --hmap-pad: 24; position: absolute; left: 0; top: 0; width: calc(568 * var(--m-ap)); height: calc(478 * var(--m-ap)); background: var(--k-paper) url('../../assets/ui/iron/map/paper.png');
-  box-shadow: inset 0 0 0 1px var(--k-paper-e0), inset 0 0 0 2px var(--k-paper-e1), inset 0 0 0 3px var(--k-paper-e2), inset 0 0 0 4px var(--k-paper-e3); transition: transform .25s ease-out; }
+  box-shadow: inset 0 0 0 1px var(--k-bronze-d), inset 0 0 0 2px var(--k-paper-e1), inset 0 0 0 3px var(--k-paper-e2), inset 0 0 0 4px var(--k-paper-e3); transition: transform .25s ease-out; }
 :root[data-ui="iron"] .hmap-sheet.is-dragging .hmap-chart { transition: none; }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .hmap-chart { transition: none; } }
 :root[data-ui="iron"] .hmap-art { position: absolute; left: calc(var(--hmap-pad) * var(--m-ap)); top: calc(var(--hmap-pad) * var(--m-ap)); width: calc(520 * var(--m-ap)); height: calc(430 * var(--m-ap)); image-rendering: pixelated; user-select: none; pointer-events: none; }

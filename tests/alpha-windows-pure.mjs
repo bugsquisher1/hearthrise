@@ -540,6 +540,10 @@ async function planRules(base) {
     const { storeBuysOf } = await imp('src/shell/hunt-go.js');
     const { RISKS, HOLDER } = await imp('src/data/danger.js');
     const all = huntRows(), at = (level) => sess({ level: { level, xp: 1000, into: 0, need: 100 } }), bad = (what, v) => fails.push('AW-27H ' + what + ' ' + JSON.stringify(v));
+    /* the window calls the loaded half by name (hunts.js `page` and IRON.body): a name it does not hold throws on every repaint */
+    const { readFileSync: rd } = await import('node:fs');
+    const calls = [...new Set([...rd(join(base, 'src/shell/windows/hunts.js'), 'utf8').matchAll(/\b(?:page|IRON\.body)\.(\w+)\(/g)].map((m) => m[1]))];
+    if (calls.length < 6 || calls.some((k) => typeof HI[k] !== 'function')) bad('hunts.js calls what hunts-iron.js does not hold', calls.filter((k) => typeof HI[k] !== 'function'));
     const alone = HI.stripSeats(at(7), []);
     if (alone.length !== 4 || !alone[0].name || alone.slice(1).some((x) => x.name)) bad('a hero alone fills the strip', alone.map((x) => x.name || null));
     for (const region of ['greenhaven', 'barrow_march', 'morrow_hills']) for (const lv of [1, 7, 45, 150]) {
@@ -1912,6 +1916,7 @@ const MUTANTS = [
   ['plans: AW-27 a party is never told its food is weak', 'src/shell/slot-waits.js', "c.source !== 'store' || !f.ground) return null;", "c.source !== 'store' || !f.ground || f.party > 1) return null;"],
   ['plans: AW-27H the strip shows only the heroes there', 'src/shell/windows/hunts-iron.js', "for (let i = seats.length; i < PARTY.maxSize; i++) seats.push({ key: 'e' + i });", ''],
   ['plans: AW-27H a region\'s tab keeps another region\'s ground', 'src/shell/windows/hunts-iron.js', 'const here = inRegion(list, region), rec', 'const here = list, rec'],
+  ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],

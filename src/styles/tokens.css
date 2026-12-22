@@ -722,8 +722,7 @@ body[data-ui="iron"] {
   /* one art px of the materials (2 CSS px at 100 %, whole device px at 125 and 150 %) */
   --m-ap: var(--art-px);
   --m-void: #0b0a0c; --m-body: #17141a; --m-raised: #231d1f; --m-hover: #2f2723;
-  --m-steel-0: #3a4652; --m-steel-1: #5c6c7a; --m-steel-2: #8a9aa8; --m-steel-3: #c4ccd2;
-  --m-iron-0: #2c2e33; --m-iron-1: #4a4d54; --m-iron-2: #6e727a; --m-iron-3: #969aa1;
+  --m-iron-0: #2c2e33; --m-iron-1: #4a4d54; --m-iron-2: #6e727a;
   --m-bronze-0: #4a2e18; --m-bronze-1: #7a4f26; --m-bronze-2: #a8743a; --m-bronze-3: #cfa25c; --m-gold: #e8c547;
   --m-bone-0: #c9bfa0; --m-bone-1: #e6dcbc; --m-stone-2: #6a6865; --m-stone-3: #8a867d; --m-stone-4: #aaa49a;
   --m-ink: #2a1c14; --m-ink-2: #553a26; --m-ink-red: #5e1a1f; --m-earth-5: #a88457; --m-leaf-3: #3d6234;
@@ -749,14 +748,14 @@ body[data-ui="iron"] {
   --k-tab: #bdb5a5; --k-tab-on: #f4e8c8; --k-tab-n: #b4ad9d; --k-placeholder: #857f73; --k-tip-head: #15181c;
   --k-btn: #ece2c6; --k-btn-hover: #fff6dc; --k-btn-down: #bfb497; --k-btn-sel: #ffe9b8; --k-btn-off: #5f5c56;
   --k-gain: #9cc27a; --k-loss: #d98a78; --k-gold: #e3c77e;
-  --k-ember-0: #8a3a1a; --k-ember-1: #c8662e; --k-ember-2: #e08a3e; --k-ember-3: #f0a04a; --k-fire-glow: #ff8a30; --k-fire-glow-2: #ff7828;
+  --k-ember-1: #c8662e; --k-ember-2: #e08a3e; --k-ember-3: #f0a04a; --k-fire-glow: #ff8a30; --k-fire-glow-2: #ff7828;
   --k-hp-0: #c0452f; --k-hp-1: #9a2f20; --k-hp-2: #74211a; --k-mp-0: #5b93d6; --k-mp-1: #3a6eb0; --k-mp-2: #28507f;
   --k-xp-0: #e6c986; --k-job-2: #8a3a1a;
   /* THE HUNTS MAP (src/styles/hunts-iron.css; the owner-approved Hunts prototype, 2026-12-22): ink, bone and red wax on parchment, the paper's four
      edge rings, and the two quiet inks of a ground's fit (above the hero, outgrown) with its one warning */
-  --k-paper: #cdb88d; --k-paper-e0: #8e7651; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
+  --k-paper: #cdb88d; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
   --k-map-ink: #3a2a1c; --k-map-bone: #d9c69e; --k-map-slip: #f3e9d2; --k-map-wax: #8a2a1e; --k-map-mark: #5a4330; --k-map-water: #2e4a6a;
-  --k-fit-above: #b08a5a; --k-fit-out: #8b877d; --k-warn: #d9a66a;
+  --k-fit-above: #b08a5a; --k-warn: #d9a66a;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */

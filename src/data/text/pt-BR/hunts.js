@@ -251,6 +251,8 @@ export const HUNTS = {
   not_slotted: 'Fora da barra de ações: {item} ×{qty}',
   add_to_bar: 'Pôr na Barra de Ações',
   odds_in: '1 em {n}',
+  current: 'Caçada Atual',
+  return_town: 'Voltar à Cidade',
   open_prep: 'Preparação da Caçada',
   hm: '{h}h {m}m',
   unlimited: 'Ilimitado',

@@ -109,7 +109,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'skills-trade', size: 'm', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
      its old key R opens the Shop on it. */
-  Object.freeze({ id: 'shop', size: 'm', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
+  Object.freeze({ id: 'shop', size: 'm', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
   Object.freeze({ id: 'market', size: 'm', place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */

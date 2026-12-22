@@ -880,54 +880,6 @@
   padding: calc(1 * var(--m-ap)) 0; box-shadow: inset 0 calc(-.5 * var(--m-ap)) 0 var(--m-void); font: 500 var(--t-body)/1.35 var(--f-ui); }
 :root[data-ui="iron"] :is(.hw-shop, .hw-farm, .hw-house, .hw-havora) .hw-row > span { color: var(--m-stone-4); }
 :root[data-ui="iron"] :is(.hw-shop, .hw-farm, .hw-house, .hw-havora) .hw-row > b { color: var(--m-bone-1); font-weight: 700; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-/* the Shop: one shelf at a time (a tab rail like Work's trades), its quantity picked once, the price in one column, the list in a well */
-:root[data-ui="iron"] .hw-shelves:not([hidden]) { display: flex; gap: calc(var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap));
-  background: url('../../assets/ui/iron/rule.png') 0 100% / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
-:root[data-ui="iron"] .hw-shelf { flex: 1 1 0; display: inline-flex; justify-content: center; align-items: center; gap: calc(3 * var(--m-ap)); min-height: calc(16 * var(--m-ap));
-  padding: 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); background: none; border: 0; border-bottom: var(--m-ap) solid transparent; cursor: pointer; }
-:root[data-ui="iron"] .hw-shelf[hidden] { display: none; }
-:root[data-ui="iron"] .hw-shelf:hover { color: var(--m-bone-0); background: var(--m-hover); }
-:root[data-ui="iron"] .hw-shelf[aria-selected="true"] { color: var(--m-bone-1); background: var(--m-raised); border-bottom-color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-shelf small { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-qtybar:not([hidden]) { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .hw-qtybar-l { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-qtybar-n { display: inline-flex; gap: calc(var(--m-ap)); }
-:root[data-ui="iron"] .hw-qtybar .hh-seg { min-width: calc(18 * var(--m-ap)); min-height: calc(13 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui);
-  color: var(--m-bone-0); background: none; border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-qtybar .hh-seg:hover { background: var(--m-hover); }
-:root[data-ui="iron"] .hw-qtybar .hh-seg[aria-pressed="true"] { color: var(--m-bone-1); background: var(--m-raised); box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-2); }
-:root[data-ui="iron"] .hw-buy-cols:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) calc(52 * var(--m-ap)) calc(104 * var(--m-ap)); margin: 0;
-  padding: 0 calc(6 * var(--m-ap)) var(--m-ap) calc(28 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-buy-cols > span:nth-child(2) { text-align: right; }
-:root[data-ui="iron"] .hw-shop .hw-buy-head, :root[data-ui="iron"] .hw-shop .hw-buy-note, :root[data-ui="iron"] .hw-shop [data-pane="buy"] .hw-qty { display: none; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list:not([hidden]) { margin: 0; border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list[hidden] { display: none; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr) calc(52 * var(--m-ap)) calc(104 * var(--m-ap)); column-gap: 0;
-  min-height: calc(22 * var(--m-ap)); padding: var(--m-ap) 0; border-top: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line:hover { background: var(--m-hover); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line .hw-ico { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background: none; box-shadow: none;
-  border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/socket.png') 4 fill / calc(2 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line .hw-ico .hh-icon { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name { padding-left: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); white-space: nowrap; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name small { display: flex; flex-wrap: wrap; gap: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name small:empty { display: none; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name small .is-warn { color: var(--m-torch-0); font-weight: 700; }
-:root[data-ui="iron"] .hw-line-price:not([hidden]) { text-align: right; font: 700 var(--t-body)/1 var(--f-ui); color: var(--m-gold); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line > [data-hs-act="buy"] { justify-self: end; min-width: calc(48 * var(--m-ap)); }
-/* Next Purchase: one recessed band over the shelves, each goal a row with its press at the right */
-:root[data-ui="iron"] .hw-shop .hw-goal:not(:empty) { margin: 0; padding: 0 calc(3 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-shop .hw-goal-row { min-height: calc(22 * var(--m-ap)); border-top: 0; }
-:root[data-ui="iron"] .hw-shop .hw-goal-row + .hw-goal-row { box-shadow: inset 0 var(--m-ap) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-shop .hw-goal-row .hw-ico { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background: none; box-shadow: none; }
-:root[data-ui="iron"] .hw-shop .hw-goal-row .hw-line-name b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-shop .hw-goal-row .hw-line-name small { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
-/* the Sell tab's and Services' lists: the same engraved rows */
-:root[data-ui="iron"] .hw-shop :is(.hw-sell-list, .hw-sell-pieces) > .hw-line { min-height: calc(22 * var(--m-ap)); border-top: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-shop :is(.hw-sell-list, .hw-sell-pieces) .hw-line-name small { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-shop .hw-sell-spare-say { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-shop .hw-bless-why { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); margin: 0 0 calc(2 * var(--m-ap)); }
 /* the Farm: the plots in a well, Pending Work and Soil as rows */
 :root[data-ui="iron"] .hw-farm .hw-field { padding: calc(3 * var(--m-ap)); border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .hw-farm .hw-tend-bill { margin: 0 0 calc(2 * var(--m-ap)); padding: 0; list-style: none; }

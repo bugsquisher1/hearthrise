@@ -50,7 +50,7 @@ async function pure(base) {
   const fails = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const { shopOf } = await imp('src/session/item-sections.js');
-  const { buyFacts, sellFacts, renderShop, scratchOf, shelfOf, pieceLine } = await imp('src/shell/windows/shop.js');
+  const { buyFacts, sellFacts, renderShop, scratchOf, pieceLine } = await imp('src/shell/windows/shop.js');
   const { confirmFor, confirmWords } = await imp('src/shell/windows/inventory/state.js'), { menuHtml } = await imp('src/shell/windows/inventory/menu.js');
   const { runIntent, refusalText } = await imp('src/shell/intent-words.js');
   const { refusalOf } = await imp('src/session/refusal.js');
@@ -218,8 +218,10 @@ async function pure(base) {
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
 
   /* SH-9 the new interface's shelves group the gear by what it is; a Rare's line says no "Item Level 0"; a Rare's Sell asks before it sells */
-  const shelves = ['iron_sword', 'bronze_rimmed_shield', 'leather_gloves', 'copper_ring'].map((item) => shelfOf({ kind: 'gear', item })).concat(shelfOf(CARROT), shelfOf({ kind: 'tool', item: 'x' }));
-  if (shelves.join() !== 'weapon,weapon,armor,jewelry,seed,tool') fails.push('SH-9 the shelves read ' + shelves.join());
+  const { catOf, shelvesOf } = await imp('src/shell/windows/shop-iron/shelves.js');
+  const wares = ['iron_sword', 'bronze_rimmed_shield', 'leather_gloves', 'copper_ring'].map((item) => ({ kind: 'gear', item })).concat(CARROT), rows = shelvesOf(wares);
+  const shelves = wares.map(catOf).concat(rows.map((r) => r.head + ':' + r.offers.map((o) => o.item).join('+')));
+  if (shelves.join() !== 'weapon,armor,armor,jewelry,seed,Level 1 Gear:bronze_rimmed_shield+leather_gloves+copper_ring,Level 10 Gear:iron_sword,Seeds:' + CARROT.item) fails.push('SH-9 the shelves read ' + shelves.join());
   const rare = { id: 'p1', base: 'leather_body', rarity: 'rare', traits: [], il: 0 };
   if (/Item Level/.test(pieceLine(rare)) || !/Item Level 60/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
   const PID = '22222222-2222-4222-8222-222222222222';
@@ -230,12 +232,22 @@ async function pure(base) {
   const asked = scratchOf(rareCs).confirm;
   if (!asked || asked.piece !== PID || asked.total !== 6465 || sold.length) fails.push('SH-9 a Rare\'s Sell press: asked ' + JSON.stringify(asked) + ', sent ' + JSON.stringify(sold));
 
+  /* SH-10 what a piece is to a hero at the new counter: an upgrade, worn, over its Level, another way of fighting (a gain at every number is never
+     called a trade), another role, a step down */
+  const { fitOf } = await imp('src/shell/windows/shop-iron/compare.js');
+  const wearer = (weapon, level) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: { weapon }, inventory: {}, skills: {}, level: { xp: 1, level, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
+  const said = (weapon, id, level = 31) => fitOf(wearer(weapon, level), id).verdict;
+  const fits = [said('bronze_sword', 'iron_sword'), said('iron_sword', 'iron_sword'), said('bronze_sword', 'iron_sword', 3), said('practice_club', 'iron_sword'), said('practice_bow', 'iron_sword'), said('iron_sword', 'bronze_sword')];
+  if (fits.join() !== 'up,worn,no,role,role,down') fails.push('SH-10 the verdicts read ' + fits.join());
+
   return fails;
 }
 
 const MUTANTS = [
+  /* SH-10 */
+  ['a gain at every number reads as a trade', 'src/shell/windows/shop-iron/compare.js', 'if (diffs.every((d) => d.up)) return', 'if (false) return'],
   /* SH-9 */
-  ['the gear stands on one shelf', 'src/shell/windows/shop.js', "(ITEMS[o.item] || {}).type === 'jewelry' ? 'jewelry' :", ''],
+  ['the gear stands on one shelf', 'src/shell/windows/shop-iron/shelves.js', 'levelNeeded(o.item) === level), suits', 'true), suits'],
   ['a Rare reads Item Level 0', 'src/shell/windows/shop.js', "[traitWords(p), levelWords(p)].filter(Boolean)", "[traitWords(p), Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : ''].filter(Boolean)"],
   ['a Rare sells on one press', 'src/shell/windows/shop.js', "sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;", "sc.confirm = null; if (s && !s.why) sellPiece(ctx.account, cs, s.piece);"],
   /* SH-8 */
@@ -280,5 +292,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-9)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-10)' })
   .then((code) => process.exit(code));

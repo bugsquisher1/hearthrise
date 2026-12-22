@@ -24,7 +24,7 @@ import { t } from '../render/player-text.js';
 /* The server takes 30 shop calls a minute from one account (hr_rate_limit 'shop'): one press stays well under it, the next press buys on. */
 export const BUYS_PER_PRESS = 24;
 /* What it leaves in the purse: a hunt buys its food, drink and runes from the same gold */
-const KEEP_GP = 500;
+export const KEEP_GP = 500;
 
 /**
  * What one press buys for `heroes` ([{ slot, name, picks }], picks as next-buy.js gearPicks gives them) out of `purse`, or null when that is

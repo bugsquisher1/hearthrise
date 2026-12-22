@@ -36,7 +36,7 @@
 .loc{display:flex;align-items:center;gap:9px;padding:0 14px 0 4px;font:700 18px Cinzel,serif;letter-spacing:.08em;color:#f0dfb2;text-shadow:0 1px 0 #000}.loc img{width:36px;height:44px;margin:-4px 0;image-rendering:pixelated}
 .gp{display:flex;align-items:center;gap:7px;height:44px;margin:-4px 0;padding:0 9px 0 11px;font:700 17px 'Alegreya Sans',sans-serif;color:#efd28c;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.gp img{width:24px;height:24px}
 .gp.flash{animation:gpf 1s steps(6)}@keyframes gpf{0%{background:rgba(230,201,134,.4)}100%{background:none}}
-#stage:not(.town) #tright{right:392px;top:10px}#stage:not(.town) #tright .tb{display:none}#stage:not(.town) #tright .bar{height:36px;border:0;background:rgba(13,12,12,.6);box-shadow:inset 0 0 0 1px rgba(5,6,7,.9),inset 0 0 0 2px rgba(110,104,92,.45);filter:none}
+#stage:not(.town) #tright{right:392px;top:10px}#stage:not(.town) #tright .tb:not(.tki){display:none}#stage:not(.town) #tright .bar{height:36px;border:0;background:rgba(13,12,12,.6);box-shadow:inset 0 0 0 1px rgba(5,6,7,.9),inset 0 0 0 2px rgba(110,104,92,.45);filter:none}
 #stage:not(.town).nar #tright{right:300px}
 
 /* ── the one task list ── */
@@ -120,7 +120,7 @@
 #tally2 .bd{display:grid;grid-template-columns:minmax(0,1fr) 150px 74px;align-items:center;column-gap:12px;min-height:50px;border-top:1px solid #3d434b;font:500 14px/17px 'Alegreya Sans',sans-serif;color:#cbc3b2}#tally2 .bd b{display:block;font-size:15px;color:#f4ecd6}#tally2 .bd .gold{color:#efd28c;font-weight:700}#tally2 .bd .ca{color:#8fbbe6}#tally2 .bd .pbtn{margin:0;text-align:center}
 
 /* room for a window: the list folds to one button in the top bar, and the Analyzer to its title */
-#stage.busy #tasks{display:none!important}.tb.tkb{display:none!important}#stage.busy .tb.tkb{display:flex!important}.tb.tkb u{text-decoration:none;min-width:17px;height:16px;padding:0 4px;background:#b24e1e;color:#fff3d6;font:700 12px/16px 'Alegreya Sans',sans-serif;text-align:center}
+#tasks.shut{display:none!important}#stage.busy #tasks{z-index:22}.tb.tki{position:relative;padding:0 11px!important}  .tb.tki img{width:32px!important;height:32px!important;margin:0!important}#stage:not(.town) .tb.tki{height:36px}#stage:not(.town) .tb.tki img{margin-top:-5px!important}.tb.tki i{position:absolute;left:11px;right:11px;bottom:2px;height:4px;background:#0b0a0c;box-shadow:0 0 0 1px #3d434b}.tb.tki s{display:block;height:4px;background:#e6c986}.tb.tki .ok s{background:#8fbf6a}.tb.tki.new u{animation:tkn .5s steps(5) 2}@keyframes tkn{50%{transform:translateY(-4px);background:#e08a3e}}@media (prefers-reduced-motion:reduce){.tb.tki.new u{animation:none}}.tb.tki u{position:absolute;right:3px;top:3px;text-decoration:none;min-width:17px;height:16px;padding:0 4px;background:#b24e1e;color:#fff3d6;font:700 12px/16px 'Alegreya Sans',sans-serif;text-align:center}
 #stage.tight .plq{width:158px;grid-template-columns:52px 1fr}#stage.tight .plq .st,#stage.tight .plq .hk-bar>span{display:none}#stage.tight #feed{display:none}#stage.tight .plq .nm{font-size:12px;letter-spacing:0;overflow:hidden}
 #stage.tight #target,#stage.wide #sign{visibility:hidden}
 #inv .grid{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#6b5632 transparent}
@@ -135,3 +135,7 @@
 .nar #inv .pane .facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nar #inv .pane .facts .stat:nth-child(1),.nar #inv .pane .facts .stat:nth-child(2){grid-column:1/-1}
 .nar #inv .pane .fr .l1{gap:5px}.nar #inv .pane .fr .l1 .hn{width:48px}
 #inv .pane .fr .l1 .wn{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+
+/* chat: every edge lights up before it is dragged */
+#chat .gr:hover::after,#chat.drag .gr:active::after{content:'';position:absolute;background:#e6c986}#chat .gr.n::after,#chat .gr.s::after{left:-10px;right:-10px;top:4px;height:2px}#chat .gr.e::after,#chat .gr.w::after{top:-10px;bottom:-10px;left:3px;width:2px}#chat .gr.ne::after,#chat .gr.nw::after,#chat .gr.se::after,#chat .gr.sw::after{left:3px;top:3px;width:8px;height:8px}
+#chat .grip{width:14px;height:14px}#chat .mx{display:inline-flex;align-items:center;justify-content:center}#chat .mx i{width:9px;height:9px;box-shadow:inset 0 0 0 1px currentColor,inset 0 3px 0 0 currentColor}#chat .mx i.sm{width:9px;height:3px;margin-top:6px;box-shadow:none;background:currentColor}

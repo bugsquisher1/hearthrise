@@ -369,7 +369,7 @@ const cases = {
     const f = M.shell.facts.factsOf(slot.action, ctx);
     if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect[1] !== want[2] || f.cooldown !== want[3]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
-    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (you have ' + (cast.mana - 1) + ')' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
   },
   /* NEVER AUTO-PICKED: a freshly picked rune spell starts on Plain, the choices run cheapest tier first, and a default bar names Plain or nothing. */
   'a-deeper-rune-is-opt-in': (M) => {

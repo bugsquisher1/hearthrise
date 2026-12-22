@@ -213,7 +213,7 @@ async function scenario(db, wipeSql) {
     arm('CW-LISTS', !wrong.length && WIPE.size >= 99, `${WIPE.size} tables go, ${KEEP.size} stay, ${NOP.size} name no player; ${everyPlayer.length} tables with a user_id all placed, every census class agrees`, wrong.join('; '));
 
     /* CW-SINKS: the design's wipe table, whatever has landed so far. */
-    const SINK_GOES = ['town_shows', 'account_gold_given', 'player_titles', 'town_works_totals', 'town_works_gifts'];
+    const SINK_GOES = ['town_shows', 'account_gold_given', 'account_round_hours', 'player_titles', 'town_works_totals', 'town_works_gifts'];
     const SINK_NAMES_NOBODY = ['hr_sink_rules', 'hr_titles', 'hr_town_works', 'hr_boss_calls'];
     /* read from the text this run applies, not the file on disk: a mutant moves the lists */
     const [goes, stays, nobody] = ['wipe', 'keep', 'no_player'].map((l) => new Set(listOf(l, wipeSql)));
@@ -401,7 +401,7 @@ async function plantAbsent(db, one, attempt, names, wipeSql) {
 
 /* Most of these the file's own §2 refuses before behaviour runs, which is the §4 self-check doing its job: CW-APPLY-SELF. */
 const MUTANTS = [
-  { id: 'sink_table_unlisted', arm: 'CW-SINKS', why: 'a sink table leaves the wipe list', edits: [["'account_gold_given', 'player_titles', 'town_shows',", "'player_titles', 'town_shows',"]] },
+  { id: 'sink_table_unlisted', arm: 'CW-SINKS', why: 'a sink table leaves the wipe list', edits: [["'account_gold_given', 'account_round_hours', 'player_titles', 'town_shows',", "'account_round_hours', 'player_titles', 'town_shows',"]] },
   { id: 'works_total_kept', arm: 'CW-WORKS', why: 'a finished Weighhouse survives the wipe', edits: [["'town_works_gifts', 'town_works_totals',", "'town_works_gifts',"], ["'hr_lb_hidden', 'hr_name_holds',", "'town_works_totals', 'hr_lb_hidden', 'hr_name_holds',"]] },
   { id: 'sink_catalogue_wiped', arm: 'CW-SINKS', why: 'the wipe truncates the prices', edits: [["'hr_account_deletion_log', 'hr_sink_rules', 'hr_titles', 'hr_town_works', 'hr_boss_calls',", "'hr_account_deletion_log', 'hr_titles', 'hr_town_works',"], ["'account_gold_given', 'player_titles',", "'hr_sink_rules', 'account_gold_given', 'player_titles',"]] },
   { id: 'wipe_needs_every_table', arm: 'CW-APPLY-SELF', why: 'a listed table that does not exist yet stops the wipe', edits: [["    if to_regclass('public.' || t) is not null then\n      v_present := v_present || t;", "    if true then\n      v_present := v_present || t;"]] },

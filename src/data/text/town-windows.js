@@ -31,7 +31,7 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   bonus_not_active: 'Not Active',
   next_round_adds: 'Next Round',
   bonus_hours: '+{n}h',
-  bonus_tip: 'Every hero in your party deals {pct}% more damage. Another round adds hours, not damage. The time also runs in town.',
+  bonus_tip: 'Every hero in your party deals {pct}% more damage. Another round adds hours, not damage. The timer keeps running in town.',
   no_more_powders_today: 'No more powders today',
   no_more_rounds_today: 'No more rounds today',
   throwing_it: 'Throwing it…',

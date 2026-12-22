@@ -1328,6 +1328,11 @@
         "bytes": 4155398,
         "on": "2026-12-22",
         "why": "the co-op bonus (owner 2026-12-22): PAY.friendPay and the engine counting the accounts of the living heroes at a kill (xp-share.js accountsOf, accountHook)"
+      },
+      {
+        "bytes": 4158014,
+        "on": "2026-12-22",
+        "why": "A Tavern round's 5% party damage (S-206): the member's bought hours in the settle and the start point, the hook in the engine, the round's hours in gold-sinks.js"
       }
     ]
   }

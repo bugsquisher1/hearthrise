@@ -365,3 +365,4 @@
 {"id":"12951505","on":"2026-12-22","move":{"town":{"gzipBytes":744}},"why":"merge of v0.3.38 lanes: new-player part 2 (Hunts estimate levelXpIn, Wickstead) with weekends, friend play and mounts price text; +0.7 KB"}
 {"id":"9c7a4131","on":"2026-12-22","move":{"town":{"gzipBytes":127}},"why":"friend-play security fixes: led/brought notice words in the party notices (+0.1 KB)"}
 {"id":"3e4a9ee2","on":"2026-12-22","move":{"town":{"gzipBytes":205}},"why":"the Party window's Co-op Bonus row and its four words (owner 2026-12-22, a small incentive for different accounts playing together)"}
+{"id":"07c93f24","on":"2026-12-22","move":{"town":{"gzipBytes":168}},"why":"A Tavern round's party damage: six lines of text and one parsed field in the town's read (S-206)"}

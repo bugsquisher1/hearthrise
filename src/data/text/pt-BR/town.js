@@ -46,7 +46,7 @@ export const TOWN = {
   bonus_not_active: 'Inativo',
   next_round_adds: 'Próxima Rodada',
   bonus_hours: '+{n}h',
-  bonus_tip: 'Todos os heróis do seu grupo causam {pct}% a mais de dano. Outra rodada soma horas, não dano. O tempo também corre na cidade.',
+  bonus_tip: 'Todos os heróis do seu grupo causam {pct}% a mais de dano. Outra rodada aumenta a duração, não o dano. O tempo do bônus continua correndo na cidade.',
   no_more_powders_today: 'Sem mais pós hoje',
   no_more_rounds_today: 'Sem mais rodadas hoje',
   throwing_it: 'Jogando…',

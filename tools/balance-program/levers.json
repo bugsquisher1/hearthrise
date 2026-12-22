@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
  "authored": "cb3ae345977da168",
  "fields": {
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 904,
-  "typed": 37471,
+  "typed": 37475,
   "files": 365,
   "lever": 334,
   "notLever": 570,
@@ -11399,7 +11399,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 88,
+    "mentionCount": 89,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15497,7 +15497,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 88,
+    "mentionCount": 89,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17562,7 +17562,7 @@
    "sites": [
     {
      "file": "src/data/gold-sinks.js",
-     "line": 71,
+     "line": 75,
      "text": "export const SINK_RULES = Object.freeze({",
      "binding": "SINK_RULES"
     }
@@ -22552,6 +22552,8 @@
   "src/data/gold-sinks.js#SINK_RULES": {
    "pin": "count",
    "keys": [
+    "bonusHours",
+    "bonusPm",
     "bookS",
     "gapS",
     "hoursPm",
@@ -22564,7 +22566,7 @@
     "prices",
     "seconds"
    ],
-   "typed": 50,
+   "typed": 54,
    "bindings": 1
   },
   "src/data/shops.js#HERO_SLOTS": {

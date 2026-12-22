@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "e866790404143fc5348d39f413c7713fc9968c29921152abce6949c3303667a5",
+ "digest": "416df83d1a1e3c7c11faec3eee053da508e0dfee3505fd249cb9e7b5c3c77019",
  "counts": {
   "relations": 457,
-  "functions": 1256,
+  "functions": 1257,
   "policies": 127,
   "indexes": 672,
   "triggers": 167,
@@ -1160,6 +1160,7 @@
    "hr_level_block(p_xp bigint)",
    "hr_level_from_xp(p_xp bigint)",
    "hr_level_of(p_user uuid, p_slot integer)",
+   "hr_level_xp_in(p_xp bigint, p_pm integer)",
    "hr_life_hunt()",
    "hr_life_rare()",
    "hr_live_event_windows(p_event text, p_from timestamp with time zone, p_to timestamp with time zone)",

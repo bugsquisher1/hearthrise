@@ -302,7 +302,7 @@ async function run(base) {
     if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You outgrew this ground at Level 5. Pick a harder one.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
-    ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? \'\' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
+    ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? t(\'work.block_hunt\') : \'\') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
       'the Hunts window does not turn Enter off for an outgrown seat');
     const IW = await import(pathToFileURL(join(base, 'src/shell/intent-words.js')).href + '?t=' + Math.random());
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
@@ -330,7 +330,7 @@ async function run(base) {
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
     'the advice\'s Levels are not every seat\'s: ' + JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })));
   ok('G2', win.includes('const rec = adviceOf(cs, list) ||') && win.includes('adviceTag(r, rec, step)') && win.includes('gearStep(list, Math.min(...rec.levels),'), 'the Hunts window does not read the one advice');
-  ok('W2', win.includes("text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes, !!page), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));") && win.includes('<p class="hw-hunt-warn"></p>')
+  ok('W2', win.includes("text(det.querySelector('.hw-hunt-warn'), [page ? '' : rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));") && win.includes('<p class="hw-hunt-warn"></p>')
     && win.includes("text(det.querySelector('.hw-hd-who'), heroWords(r));"),
     'the Hunts line does not draw rangeWords');
   ok('W2', !/prop\([^)]*'disabled'[^)]*(short|rangeWords)/.test(win), 'Enter must never be disabled by the level warning');
@@ -570,7 +570,7 @@ const MUTANTS = [
   ['no Risk, or one it does not know, is called Steady (12-targets 12)', 'src/data/party-words.js', "Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;", "Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : n && n.kind === 'ground_warn' ? 'steady' : null;"],
   ['the leader\'s ask key without the Risk (12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['a hero with no Level XP reads "about −0" (QA9 F8)', 'src/shell/hunt-list.js', "xp === 0 ? t('hunts.range_die_none') : ", ''],
-  ['the window never draws the warning', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes, !!page), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));", ''],
+  ['the window never draws the warning', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-hunt-warn'), [page ? '' : rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));", ''],
   ['a ground names its start tiles, not the party the server allows (G3)', 'src/shell/hunt-list.js', 'heroes: PARTY.maxSize,', 'heroes: Math.min(g.start.length, PARTY.maxSize),'],
   ['the leader\'s warning names the leader too (G3)', 'src/shell/hunt-list.js', '(mine || s.seat !== party.me) && Number.isInteger(s.level)', 'Number.isInteger(s.level)'],
   ['the session drops below_range', 'src/session/character-session.js', 'return { ok: true, belowRange: true };', 'return { ok: true };'],

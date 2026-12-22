@@ -352,3 +352,8 @@ From the owner's old-ideas list (Brief 1): a four's first days hold a find with 
 - **Why Surge and not a healing Trait.** Snuffed and Damped Down held on 0% to 5% of heals on Wickstead, the Sewer and Bellstone Cut, so either would have done nothing at these Levels.
 - **Measured** on the starter four (tank, ranger, mage, healer in full own-tier sets, Steady, Level held, 8 seeds of 4 h, 2026-12-22), Level XP a hero-hour: the Sting over an Oak Wand +2.0% on Wickstead and +2.0% in the Sewer. The Crook over an Oak Staff at Surge 10% read +0.2%, so it was no find; at 20% it reads +2.3% at Level 13, +2.6% at Level 17 and nothing in the Sewer (standard error about 0.7).
 - **Drop times.** The rows are written at 7 h on the ground's reference four. The starter four, with a tank, kills fewer: on the Danger scale it kills about 71 Barn Wasps and 21 Turncoats an hour, so the hero each piece fits waits about 11 to 12 h, and the four finds one named piece about every 6 h. `tests/hunt-core/drop-tables.mjs` rare-pace (ONE_HOLDER) holds both inside the Rare band. Wickstead's Levels take a four about 13 h.
+
+Played by hand on the local world with a four, 2026-12-22. Wasp Sting and Farmhouse Crook each dropped by themselves in about 7 hunted hours
+on Wickstead, for the mage and the healer; Quarry Chain was placed in the tank's bag, not hunted for. Each was equipped from the Inventory and
+seen in the combat log (Greater Mend at 77 to 81 beside 47 to 69; "Rook gains Guarded" in the Bellstone Cut pulls). Two faults came out of it
+and are fixed: Equip Upgrades never offered Wasp Sting, because +7% on a small whole-number hit rounded away, and a comparison left out a perk.

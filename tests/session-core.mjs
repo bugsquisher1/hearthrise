@@ -286,6 +286,8 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
+  /* 1510-1512 (unopened Rares): Open and Auto Open share one ask() in rare-open.js, on the one rule */
+  'src/session/rare-open.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },
   'src/session/home-intents.js': { rule: 1 },
   'src/session/training-intents.js': { rule: 5 },
@@ -377,6 +379,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
+  ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
   ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],
   ['src/session/room-risk.js', 'setRoomRisk', 'hr_hunt_room_risk_set', ['millrace_sewer_called', 'steady']],

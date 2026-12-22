@@ -187,9 +187,9 @@ function patchReset(root, sc, v) {
   if (!rq || sc.tlReset !== rq.price) sc.tlReset = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   prop(b, 'hidden', !(v.tl.spent > 0));
-  /* the one Talents press the server keeps for town (1366-talents-in-hunt.sql) */
-  text(b, v.hunting ? t('talents.start_over_town') : !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
-  prop(b, 'disabled', v.hunting || sc.pending || !rq);
+  /* any time, in a hunt too (1491-talent-reset-in-hunt.sql: the fight already shown keeps its build, as a spend's does) */
+  text(b, !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
+  prop(b, 'disabled', sc.pending || !rq);
 }
 
 /* THE SHORT GUIDE (talent-ask.js starts it with the first answer): one card at a time, the part it speaks of outlined */
@@ -316,7 +316,7 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   }
   if (action === 'tl-reset') {
     const rq = tl.spent > 0 ? tl.reset : null;
-    if (!rq || v.hunting) return true;
+    if (!rq || sc.pending) return true;
     if (sc.tlReset !== rq.price) { sc.tlReset = rq.price; return again(); }
     sc.tlReset = null;
     /* the standing rule would walk every point back at the next Level, so the reset turns it off first (a refused Off sends no reset) */

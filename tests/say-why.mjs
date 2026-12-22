@@ -242,15 +242,15 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways, and Start over, the one press that waits
-     for town (1366-talents-in-hunt.sql) */
+  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways, and Start over (any time since
+     1491-talent-reset-in-hunt.sql: off only with no resets left today) */
   'src/shell/windows/character/talents.js': [
     { cond: 'sc.pending || !v.disc', words: "if (!v.disc) return t('talents.no_weapon');", where: 'Plan a route / Auto-pick: the line under them asks for a weapon with none worn (the busy line says Spending… for a press)' },
-    { cond: 'v.hunting || sc.pending || !rq', words: "v.hunting ? t('talents.start_over_town') : !rq ? t('talents.reset_none')", where: 'Start over: the button itself reads Town only in a hunt, or No more resets today' },
+    { cond: 'sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Start over: the button itself reads No resets left today' },
   ],
-  /* the Roads map's band: its Reset waits for town as the tab's does (1366) */
+  /* the Roads map's band: its Reset, as the tab's (1491) */
   'src/shell/windows/talents/index.js': [
-    { cond: 'hunting || sc.pending || !rq', words: "hunting ? t('talents.reset_town') : !rq ? t('talents.reset_none')", where: 'Reset (the band): the button itself reads Town only in a hunt, or No more resets today' },
+    { cond: 'sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Reset (the band): the button itself reads No resets left today' },
   ],
   /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
   /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */

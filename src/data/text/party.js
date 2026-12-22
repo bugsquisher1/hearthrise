@@ -77,7 +77,7 @@ export const PARTY_TEXT = Object.freeze({
   bold_pick_bare: '{who} picked Bold, so {name} can die here and has no Blessing.',
   /* OWN HEROES OUT ON ONE GROUND, EACH ALONE (src/shell/own-party.js): the alert and the ground page; then its press, on its way and done */
   split: '{names} are each hunting {ground} alone. In one party they hunt deeper, and each of them gets more XP and gold.',
-  split_tank: '{name} keeps the monsters busy so they leave the others alone.',
+  split_tank: '{name} holds enemy attention.',
   split_healer: '{name} heals the whole party.',
   split_risk: '{name} will lead, so everyone will hunt with the same Risk as {name}: {risk}.',
   split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',

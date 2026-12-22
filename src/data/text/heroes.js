@@ -54,7 +54,7 @@ export const HEROES_TEXT = Object.freeze({
   confirm_aria: 'Confirm the new name',
   rename_head: 'Rename {name}',
   rename_unpriced: 'Loading the rename price…',
-  rename_quote: 'A rename costs {price} at Level {level}.',
+  rename_quote: 'Rename at Level {level}: {price}',
   rename_hunting: '{name} is hunting. Rename after the hunt.',
   rename_today: '{name} was already renamed today. You get 1 rename a day.',
   rename_cant: '{name} can\'t be renamed right now.',
@@ -63,7 +63,7 @@ export const HEROES_TEXT = Object.freeze({
   confirm_q: 'Change {name} to {typed} for {price}?',
   confirm_note: 'No refunds. Other players can take the name {name} after this.',
   pay: 'Pay {price}',
-  name_length: 'A name is 3 to 20 letters, numbers and spaces.',
+  name_length: 'Names are 3 to 20 characters.',
   name_same: 'Same name',
   renaming: 'Renaming…',
   renamed: 'Renamed to {name}',
@@ -83,6 +83,8 @@ export const HEROES_TEXT = Object.freeze({
   sending: 'Sending…',
   invite_failed: 'The invite didn\'t go through. Try again.',
   alerts_from: 'Alert Settings',
+  /* the old list's fold names its hero (the hero on screen); the new interface's stands under the hero's name */
+  alerts_from_hero: 'Alert Settings: {name}',
   /* each Alerts checkbox's screen-reader name (characters.js alertBoxName) */
   alert_box: '{name}\'s alerts: {alert}',
 
@@ -142,7 +144,7 @@ export const HEROES_TEXT = Object.freeze({
   colors_pick_first: 'Pick a weapon first',
   name_short: 'A name needs 3 to 20 characters.',
   name_long: 'A name needs 3 to 20 characters.',
-  name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',
+  name_charset: 'Use letters A–Z, numbers, spaces and - \' . _ only. Start and end with a letter or number.',
   name_reserved: 'That name is reserved. Try another.',
   name_blocked: 'That name isn\'t allowed. Try another.',
   create_failed: 'Your hero wasn\'t created. Try again.',

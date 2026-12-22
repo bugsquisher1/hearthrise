@@ -388,7 +388,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const link = W + '.hw-seeds li[data-crop="carrot"] small .hs-goto';
       /* the dot before the link is the line's own (format.js sepHtml), never a word left at a line's end when the link wraps (qa-mid-1211 b) */
       const dot = await page.evaluate((q) => { const a = document.querySelector(q), d = a && a.previousElementSibling; return !!d && d.classList.contains('hh-sep'); }, link);
-      if (!/^Grows in 6 h\. No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
+      if (!/^Grows in 6h\. No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
         fails.push('FW-10 the carrot row reads ' + JSON.stringify(said) + ' with the link ' + JSON.stringify(await txt(page, link)) + (dot ? '' : ', its dot a word'));
       else if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] [data-hs-act="sow"]').disabled)))
         fails.push('FW-10 a crop with no seed can be planted');
@@ -490,7 +490,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
         await p.route('**/farm-body.js*', (r) => { asked.push(r.request().url()); return asked.length === 1 ? r.abort() : r.continue(); });
       }, () => asked.length);
-      const said = await wait(page, () => /^I couldn.t load this\. I.m trying again…$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
+      const said = await wait(page, () => /^Couldn.t load this\. Retrying…$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
       if (!said) fails.push('FW-12 a failed fetch reads ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
       if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 9000))) fails.push('FW-12 the Farm never came after a failed fetch (' + asked.length + ' asks)');
       /* the failed ask, the file itself, and (this server says no-store, so nothing is cached) the import's own read of it */

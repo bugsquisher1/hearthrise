@@ -120,7 +120,7 @@ async function hold(page, file) {
 /* a factions section, its switch on, the hero on no side (2027-04-23-faction-section.sql hr_faction_section) */
 const FACTIONS = { faction: null, can_join: false, joined_at: null, swap: null, swap_ready_at: null, standing: { last_ember: 0, first_flame: 0 }, today_ms: 0,
   day_cap_ms: 86400000, pieces: [], swap_need_ms: 36000000, cooldown_ms: 604800000 };
-const LOST = 'I couldn\'t load this. I\'m trying again…', LOADING = 'Loading…';
+const LOST = 'Couldn\'t load this. Retrying…', LOADING = 'Loading…';
 const listOnMarket = async (page, item) => {
   await page.click('.hw-pocket[data-item="' + item + '"]', { button: 'right' });
   await page.click('[data-hs-act="m-market"]');

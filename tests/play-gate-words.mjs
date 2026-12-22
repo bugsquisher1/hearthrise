@@ -54,7 +54,7 @@ async function run(base) {
   /* PG-8 THE RUNNING JOB'S CARD (critic iron-play P1-7: picked, the running job read as a refusal, an empty outline, Start off and a red line):
      its Time Left on the server's clock, what it landed In Storage, a bar of its time and its own Stop; Collect once it is due */
   const WI = await imp('src/shell/windows/work-iron.js');
-  const fake = () => { const a = {}, st = {}; return { textContent: '', hidden: false, disabled: false, setAttribute(k, v) { a[k] = String(v); }, getAttribute: (k) => (k in a ? a[k] : null),
+  const fake = () => { const a = {}, st = {}; return { textContent: '', hidden: false, disabled: false, setAttribute(k, v) { a[k] = String(v); }, getAttribute: (k) => (k in a ? a[k] : null), hasAttribute: (k) => k in a,
     removeAttribute(k) { delete a[k]; }, style: { getPropertyValue: (k) => st[k] || '', setProperty(k, v) { st[k] = v; }, removeProperty(k) { delete st[k]; } } }; };
   const parts = {}, sel = ['.hw-order-run', '[data-of="left"] dd', '[data-of="made"]', '[data-of="made"] dd', '.hw-order-bar > i', '.hw-order-bar', '.hw-order-end'];
   for (const k of sel) parts[k] = fake();
@@ -68,6 +68,7 @@ async function run(base) {
     && parts['.hw-order-bar > i'].style.getPropertyValue('width') === '25%' && end.getAttribute('data-hs-act') === 'tjob-stop' && end.textContent === 'Stop',
     'the running card reads ' + JSON.stringify([parts['.hw-order-run'].hidden, parts['[data-of="left"] dd'].textContent, parts['[data-of="made"] dd'].textContent, parts['.hw-order-bar > i'].style.getPropertyValue('width'), end.getAttribute('data-hs-act'), end.textContent]));
   WI.patchRun(cs, card, Object.assign({}, job, { due: true }), false);
+  ok('PG-8', end.getAttribute('title') === null, 'Collect still wears the Stop warning: ' + end.getAttribute('title'));
   ok('PG-8', end.getAttribute('data-hs-act') === 'tjob-collect' && end.textContent === 'Collect' && parts['.hw-order-bar > i'].style.getPropertyValue('width') === '100%', 'a due job\'s card offers Collect');
   WI.patchRun(cs, card, null, false);
   ok('PG-8', parts['.hw-order-run'].hidden === true, 'no running job, no progress block');

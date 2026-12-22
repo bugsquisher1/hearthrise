@@ -18,7 +18,7 @@ import { gearLockWhy, huntGear } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { itemName } from './widgets/bits.js';
 import { upgradeOf, wearPlan } from './widgets/upgrade-line.js';
-import { gold } from '../render/format.js';
+import { gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 /* The server takes 30 shop calls a minute from one account (hr_rate_limit 'shop'): one press stays well under it, the next press buys on. */
@@ -50,7 +50,7 @@ export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) 
   .map((h) => ({ slot: h.slot, name: nameOf(h) || '', picks: gearPicksOf(h, upgradeOf(h)) }));
 
 /** The row's words: whose gear it is, and what the purse keeps. */
-export const outfitWords = (plan) => t('shop.outfit_words', { left: gold(plan.left) });
+export const outfitWords = (plan) => t('shop.outfit_words', { who: listWords(plan.names, 4), left: gold(plan.left) });
 
 /* The buys of `plan`, one after another; `got` gathers the heroes that hold something new, `tick(n)` says which is out. The first refusal ends it. */
 async function buyEach(plan, heroAt, got, tick) {

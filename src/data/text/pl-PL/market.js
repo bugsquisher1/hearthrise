@@ -85,6 +85,7 @@ export const MARKET = {
   each: '{each} gp za sztukę',
   yours: 'Twoje: {qty}',
   s_bag: 'Ekwipunek',
+  s_bag_of: 'Ekwipunek: {nameOf}',
   buy_for: 'Kup {qty} za {total}',
   need_more: 'Brakuje jeszcze {left}',
   need_gold_have_2: 'Potrzeba {total} złota, masz {purse}',

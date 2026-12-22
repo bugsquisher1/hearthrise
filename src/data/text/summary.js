@@ -257,7 +257,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rr_break: 'Break Seal',
   rr_square: { one: 'Rare Seal', other: 'Rare Seal ×{n}' },
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
-  rr_auto: 'Auto-open Seals',
+  rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
   rr_on: 'On',
   rr_off: 'Off',

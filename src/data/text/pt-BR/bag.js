@@ -126,7 +126,6 @@ export const BAG = {
   hunt_take_off: 'Tire equipamento na cidade',
   hunt_ammo: 'A munição não muda durante a caçada',
   hunt_pending: 'Já está entrando em uso',
-  hunt_rares_town: 'Raros são equipados na cidade',
   selling: 'Vendendo…',
   piece_strip: 'Raros',
   no_change: 'Sem mudança',

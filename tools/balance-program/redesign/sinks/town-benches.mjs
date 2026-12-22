@@ -2,7 +2,8 @@
 // ═════════════════════════════════════════════════════════════════════════
 // tools/balance-program/redesign/sinks/town-benches.mjs — TOWN WORK WITH NO JOB FEE: WORKBENCHES AND TOOLS ON THE GOLD LEDGER
 //   (2026-12-22; Tyler: "scrap the gold sink entirely for it, and charge an arm and a leg for workbench upgrades"). READ-ONLY, a proposal's
-//   measurement: nothing in src/ reads it.
+//   measurement: nothing in src/ reads it. shippedReading is the rule as src/data/trades.js now states it (WORK_BENCHES, WORK_TOOL), held by
+//   tests/econ-levers.mjs EL-WORK, so the job fee can only go to 0 with a sink in its place.
 //
 //   node tools/balance-program/redesign/sinks/town-benches.mjs [--json <out.json>]
 //
@@ -18,6 +19,7 @@ import { isMain } from '../../../../tests/_is-main.mjs';
 import { PRICING, PROFILES, MIX, runAccount, readOf, companyReading, earlyReading, referenceReading } from './ledger.mjs';
 import { tradeXpTable, jobRecipes } from '../../../../src/core/trades.js';
 import { wage } from '../../../../src/data/wage.js';
+import { TRADE_LEVERS, WORK_BENCHES, WORK_TOOL } from '../../../../src/data/trades.js';
 
 const XP_H = tradeXpTable().map((x) => x / 3600);
 export const levelAt = (h) => { let n = 1; while (n < 99 && XP_H[n] <= h) n++; return n; };
@@ -33,12 +35,12 @@ export const LADDER = (() => {
 export const MAKERS = Object.freeze(Object.keys(LADDER).filter((t) => LADDER[t] > 0));
 
 /** The town rule for runAccount. `benches` hours of wage a tier (tier 1 free), `trades` who has one, `speedPm` a tier's speed over none. */
-export function townOf({ jobFee = 0, benches = [], trades = MAKERS, speedPm = 0, toolHours = 0, toolWork = 1, crafted = 1, shopHours = 0 } = {}) {
+export function townOf({ jobFee = 0, benches = [], trades = MAKERS, speedPm = 0, toolHours = 0, madeHours = toolHours, toolWork = 1, crafted = 1, shopHours = 0 } = {}) {
   const wear = toolHours ? 1 / toolHours : 0;
   const pace = (T, t) => (trades.includes(t) ? 1 + (speedPm * (T.tier[t] || 0)) / 1000 : 1);
   return {
     jobFee,
-    laborX: (T) => Object.entries(TRADE_SHARE).reduce((s, [t, x]) => s + x / pace(T, t), 0) * (1 + wear * toolWork * crafted),
+    laborX: (T) => Object.entries(TRADE_SHARE).reduce((s, [t, x]) => s + x / pace(T, t), 0) * (1 + (madeHours ? 1 / madeHours : 0) * toolWork * crafted),
     day({ T, day, worked, idle, top, reserve, purse, burn }) {
       const ids = Object.keys(TRADE_SHARE);
       for (const t of ids) T.hours[t] = (T.hours[t] || 0) + worked * TRADE_SHARE[t] + idle / ids.length;
@@ -64,9 +66,25 @@ export const CASES = {
   'tools only, all bought (0.375 h of wage each)': { toolHours: 12, crafted: 0, shopHours: 0.375 },
   'nine benches at 5/12/30/60 h, tools made': { benches: [5, 12, 30, 60], trades: NINE, speedPm: 50, toolHours: 12, crafted: 1 },
   'RULED, every tool bought': { ...RULED, crafted: 0 },
-  'RULED, half the tools made': { ...RULED, crafted: 0.5 },
-  'RULED, every tool made': { ...RULED, crafted: 1 },
+  'RULED, half the tools made': { ...RULED, madeHours: 15, crafted: 0.5 },
+  'RULED, every tool made': { ...RULED, madeHours: 15, crafted: 1 },
 };
+
+/** The rule the server is built to (1500 to 1523), read from src/data: `crafted` the share of its tools a company makes. `plant` a defect (tests). */
+export const shippedTown = (crafted, plant = {}) => townOf({ benches: WORK_BENCHES.hours.slice(1), trades: Object.keys(WORK_BENCHES.trades), speedPm: WORK_BENCHES.speedStep * 1000,
+  toolHours: WORK_TOOL.hours, madeHours: WORK_TOOL.madeHours, toolWork: TRADE_LEVERS.tool.work, shopHours: WORK_TOOL.shopHours, crafted, ...plant });
+/* THE COMPANIES' BAND WITH NO FEE (09 4.19). The top is 0.985, half a point over COMPANY_BAND's: a full day with its hall burned 0.978 with the
+   fee and burns 0.982 to 0.983 with the benches, which are bought once in its first months where the fee was paid daily. The floor is COMPANY_BAND's. */
+export const WORK_TOP = 0.985;
+/** EL-WORK's reading: every company of the ledger under the shipped rule, making none of its tools and making them all. */
+export function shippedReading(plant) {
+  const o = {};
+  for (const [tag, crafted] of [['buys its tools', 0], ['makes its tools', 1]]) {
+    const pricing = { ...PRICING, town: shippedTown(crafted, plant) };
+    o[tag] = { ref: referenceReading(pricing).reference, day180: companyReading(pricing), day60: earlyReading(pricing) };
+  }
+  return o;
+}
 
 if (isMain(import.meta.url)) {
   const out = {};

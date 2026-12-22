@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
- "authored": "029c6b121bed157c",
+ "authored": "56a91875eb8282d7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,10 +118,10 @@
  },
  "census": {
   "bindings": 887,
-  "typed": 36713,
+  "typed": 36738,
   "files": 361,
-  "lever": 332,
-  "notLever": 555,
+  "lever": 331,
+  "notLever": 556,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -11964,7 +11964,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11972,7 +11972,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -12065,7 +12065,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 1124,
       "distinct": 36,
       "low": 1,
@@ -12073,7 +12073,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 725,
       "distinct": 106,
       "low": -1,
@@ -14828,7 +14828,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14836,7 +14836,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -16672,13 +16672,13 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 109,
-     "text": "export const WORK_TOOL = Object.freeze({ hours: 12, shopHours: 0.1875 });",
-     "binding": "WORK_TOOL"
+     "line": 110,
+     "text": "export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),",
+     "binding": "WORK_BENCHES"
     }
    ],
-   "definition": "one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero's wage (2,425 gold at Level 1, 4,395 at 150); the first is owned",
-   "range": "life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated)",
+   "definition": "one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero's wage (2,425 gold at Level 1, 4,395 at 150); the first is owned. A made one (Smithing, trade Level 11) works 15 hours and goes into use first",
+   "range": "life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated), hr_trade_tools (1522, generated)",
    "touches": "a small standing gold cost of every trade's work, gathering included",
    "outcomes": [],
    "formulas": [],
@@ -16692,7 +16692,7 @@
     "asserts": [
      {
       "file": "tests/work-benches.mjs",
-      "what": "WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once",
+      "what": "WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once; WB-MADE: a made one is used first, once, for 15 hours",
       "reads": [
        "WORK_TOOL"
       ]
@@ -16843,13 +16843,13 @@
     {
      "file": "src/data/trades.js",
      "line": 82,
-     "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
+     "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 0.5 }),",
      "binding": "TRADE_LEVERS"
     }
    ],
-   "definition": "a Plain tool lasts 12 work-hours (Fine 15, Master 18), holds 1 work-hour of goods (a smithed head on a cut haft), works at full speed on a job at or under its band and by the contest curve behind (93% a band); the store rents one a tier behind at storeCeiling",
+   "definition": "a Plain tool lasts 12 work-hours (Fine 15, Master 18), holds half a work-hour of goods (`work`) (a smithed head on a cut haft), works at full speed on a job at or under its band and by the contest curve behind (93% a band); the store rents one a tier behind at storeCeiling",
    "range": "RULED (Tyler 2026-11-22): 12 hours. 09 4.7: lifeRung 0.15 to 0.35, work 0.5 to 1.5. Ships with the Crown tools (20 section 1.4). SQL twins hr_trade_tool_life_ms, hr_trade_tool_speed_pm, hr_trade_tool_rent (1063)",
-   "touches": "a steady Smithing and Woodcrafting demand: 0.023 hours of wage a work-hour, a twelfth more labor",
+   "touches": "a steady Smithing and Woodcrafting demand: half a work-hour of goods for every 12 to 15 worked",
    "outcomes": [],
    "formulas": [],
    "reach": {
@@ -16949,7 +16949,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 188,
+     "line": 190,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -22081,9 +22081,10 @@
     "speedAt99",
     "steps",
     "windowLevels",
+    "work",
     "xpPerHour"
    ],
-   "typed": 33,
+   "typed": 34,
    "bindings": 1
   },
   "src/data/trades.js#WORK_BENCHES": {
@@ -22094,15 +22095,6 @@
     "speedStep"
    ],
    "typed": 6,
-   "bindings": 1
-  },
-  "src/data/trades.js#WORK_TOOL": {
-   "pin": "count",
-   "keys": [
-    "hours",
-    "shopHours"
-   ],
-   "typed": 2,
    "bindings": 1
   },
   "src/data/factions.js#FACTION_STOCK": {

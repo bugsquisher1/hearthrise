@@ -729,7 +729,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await dead.page.goto(base + '/play.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired', { waitUntil: 'load' });
       await wait(dead.page, () => document.querySelector('form[data-auth="sign-in"]'));
       const said = await dead.page.evaluate(() => ({ line: document.querySelector('.auth-message')?.textContent || '', hash: location.hash }));
-      if (!/expired or was already used/.test(said.line) || !/Forgot your password/.test(said.line)) fails.push('B-6 a dead email link lands on sign-in with ' + JSON.stringify(said.line));
+      if (!/expired or was already used/.test(said.line) || !/Forgot password\?/.test(said.line)) fails.push('B-6 a dead email link lands on sign-in with ' + JSON.stringify(said.line));
       if (said.hash) fails.push('B-6 a dead email link stays in the address: ' + JSON.stringify(said.hash));
       /* The email typed once stays typed: a wrong password, then Forgot your password, never asks for it again. */
       await dead.page.fill('input[name=email]', 'stranger@example.test');
@@ -1559,7 +1559,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const quietFrom = errors.length;
         o.loadDown = true;
         await page.reload({ waitUntil: 'load' });
-        const waits = await wait(page, () => /couldn.t connect/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
+        const waits = await wait(page, () => /couldn.t connect/i.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
         if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;
@@ -1784,7 +1784,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); document.execCommand = () => false; getSelection().removeAllRanges(); });
         await page.click(COPY);
         await wait(page, (q) => /couldn.t copy it/.test(document.querySelector(q + ' .auth-message').textContent), NOTICE, 3000);
-        if (!/couldn.t copy it/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
+        if (!/couldn.t copy the ID/i.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
         if ((await page.evaluate(() => String(getSelection()))) !== UID) fails.push('B-7 a refused copy did not leave the id selected');
 
         /* Check again: off while it asks, a no says why, no answer says so. */
@@ -1795,7 +1795,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^I couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 

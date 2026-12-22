@@ -232,7 +232,10 @@
   :root[data-ui="iron"] .is-iron .hf-row { padding-block: 0; font-size: var(--t-small); }
   :root[data-ui="iron"] .is-iron .hw-hd-pane section + section > .ik-sec, :root[data-ui="iron"] .is-iron .hf-blk > .ik-sec, :root[data-ui="iron"] .is-iron .hf-risk > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hi-party { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+  /* the fit word takes the card's whole last row: beside the face it has room for "In Range" and no longer word */
   :root[data-ui="iron"] .is-iron .hi-seat { padding: 0 var(--m-ap); column-gap: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .is-iron .hi-party .hi-fit { letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron .hi-seat:not(.is-open) { grid-template-areas: "face name name" "face lv lv" "face st st" "fit fit fit"; }
+  :root[data-ui="iron"] .is-iron .hi-seat > :is(.hi-seat-lv, .hi-seat-st) { align-self: start; margin-top: 0; justify-self: start; line-height: 1.2; }
+  :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { margin-top: var(--m-ap); }
   :root[data-ui="iron"] .is-iron .hi-seat-name { font-size: var(--t-micro); }
 }

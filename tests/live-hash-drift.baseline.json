@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 36179,
+  "replay_ms": 12561,
   "counts": {
-    "tracked_names": 1487,
-    "entries": 1284
+    "tracked_names": 1489,
+    "entries": 1286
   },
   "functions": [
     {
@@ -12817,6 +12817,7 @@
         "1157-signature-drops.sql",
         "1369-party-guide.sql",
         "1583-ground-weekends.sql",
+        "1629-round-bonus.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-11-01-party-leader-density.sql",
         "2026-11-16-hunt-density-bounds.sql",
@@ -12839,12 +12840,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bd3d1ce4c9bae4006bcc535adc2ac6da",
-        "norm_len": 11331,
+        "md5": "0daec9d89f3dd75447a9bb1d1996f937",
+        "norm_len": 11602,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1005-lever-horizon.sql, 1025-own-heroes-apart.sql, 1046-settle-plans.sql, 1053-lever-gates.sql, 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1076-personal-loot.sql, 1077-worn-imbues.sql, 1117-boss-room-risk.sql, 1157-signature-drops.sql, 1369-party-guide.sql, 1583-ground-weekends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1583-ground-weekends.sql."
+      "why": "STAGED for the v0.3.38 release by 1005-lever-horizon.sql, 1025-own-heroes-apart.sql, 1046-settle-plans.sql, 1053-lever-gates.sql, 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1076-personal-loot.sql, 1077-worn-imbues.sql, 1117-boss-room-risk.sql, 1157-signature-drops.sql, 1369-party-guide.sql, 1583-ground-weekends.sql, 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_hunt_instance_solo()",
@@ -22282,6 +22283,25 @@
       "agree": true
     },
     {
+      "sig": "hr_round_windows(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone)",
+      "name": "hr_round_windows",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1629-round-bonus.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5f35f18e6b7c585762fc8b0876ab83e2",
+        "norm_len": 751,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1629-round-bonus.sql."
+    },
+    {
       "sig": "hr_rpc_gate(p_bucket text)",
       "name": "hr_rpc_gate",
       "tracked_by": [
@@ -27620,6 +27640,7 @@
         "restate"
       ],
       "touched_by": [
+        "1629-round-bonus.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27629,11 +27650,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4389bbcd1c0d8913370e09c187142a61",
-        "norm_len": 7993,
+        "md5": "fb84265a07897dddb345245e80f6afb6",
+        "norm_len": 8673,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_town_show_free_at(p_map text, p_sink text)",
@@ -27707,6 +27729,25 @@
       "agree": true
     },
     {
+      "sig": "hr_town_sink_price(p_user uuid, p_sink text, p_bought integer)",
+      "name": "hr_town_sink_price",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1629-round-bonus.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "e844861963d12a15d23e903b5a19178d",
+        "norm_len": 515,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1629-round-bonus.sql."
+    },
+    {
       "sig": "hr_town_sink_quote(p_user uuid, p_map text, p_sink text)",
       "name": "hr_town_sink_quote",
       "tracked_by": [
@@ -27714,6 +27755,7 @@
         "restate"
       ],
       "touched_by": [
+        "1629-round-bonus.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27723,11 +27765,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7a2627a2b818389f83b9656de86309fe",
-        "norm_len": 898,
+        "md5": "6feebae9ca01d41e6a769a3a000b1776",
+        "norm_len": 977,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_town_sinks_view(p_slot integer)",
@@ -27739,6 +27782,7 @@
       "touched_by": [
         "1535-hearth-offerings.sql",
         "1626-havora-remembers.sql",
+        "1629-round-bonus.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27748,12 +27792,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5adc504b040de53b1ca76b4f9a292397",
-        "norm_len": 5041,
+        "md5": "c9be45fbc1fb90929eb465f47dc39cd9",
+        "norm_len": 5612,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1535-hearth-offerings.sql, 1626-havora-remembers.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1626-havora-remembers.sql."
+      "why": "STAGED for the v0.3.38 release by 1535-hearth-offerings.sql, 1626-havora-remembers.sql, 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_town_station_for(p_map text, p_kind text, p_id text)",

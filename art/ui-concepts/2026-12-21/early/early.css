@@ -32,10 +32,10 @@
 .tb{position:relative;display:flex;align-items:center;gap:7px;height:44px;margin:-4px 0;padding:0 11px 0 8px;font:700 14px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#cbb98c;cursor:pointer;white-space:nowrap}
 .tb img{width:28px;height:28px;image-rendering:pixelated}.tb:hover{color:#fff3d6;background:rgba(230,201,134,.08)}
 .tb.on{color:#ffe9b8;background:linear-gradient(transparent 40%,rgba(224,138,62,.2))}.tb.on::after{content:'';position:absolute;left:4px;right:4px;bottom:0;height:2px;background:#e08a3e}
-.tb+.tb,.tb+.gp,.loc+.tb{box-shadow:-1px 0 0 #050607,-2px 0 0 #3d434b}
+.tb+.tb,.tb+.gold1,.loc+.tb{box-shadow:-1px 0 0 #050607,-2px 0 0 #3d434b}
 .loc{display:flex;align-items:center;gap:9px;padding:0 14px 0 4px;font:700 18px Cinzel,serif;letter-spacing:.08em;color:#f0dfb2;text-shadow:0 1px 0 #000}.loc img{width:36px;height:44px;margin:-4px 0;image-rendering:pixelated}
-.gp{display:flex;align-items:center;gap:7px;height:44px;margin:-4px 0;padding:0 9px 0 11px;font:700 17px 'Alegreya Sans',sans-serif;color:#efd28c;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.gp img{width:24px;height:24px}
-.gp.flash{animation:gpf 1s steps(6)}@keyframes gpf{0%{background:rgba(230,201,134,.4)}100%{background:none}}
+.gold1{display:flex;align-items:center;gap:7px;height:44px;margin:-4px 0;padding:0 9px 0 11px;font:700 17px 'Alegreya Sans',sans-serif;color:#efd28c;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.gold1 img{width:24px;height:24px}
+.gold1.flash{animation:gpf 1s steps(6)}@keyframes gpf{0%{background:rgba(230,201,134,.4)}100%{background:none}}
 #stage:not(.town) #tright{right:392px;top:10px}#stage:not(.town) #tright .tb:not(.tki){display:none}#stage:not(.town) #tright .bar{height:36px;border:0;background:rgba(13,12,12,.6);box-shadow:inset 0 0 0 1px rgba(5,6,7,.9),inset 0 0 0 2px rgba(110,104,92,.45);filter:none}
 #stage:not(.town).nar #tright{right:300px}
 
@@ -139,3 +139,37 @@
 /* chat: every edge lights up before it is dragged */
 #chat .gr:hover::after,#chat.drag .gr:active::after{content:'';position:absolute;background:#e6c986}#chat .gr.n::after,#chat .gr.s::after{left:-10px;right:-10px;top:4px;height:2px}#chat .gr.e::after,#chat .gr.w::after{top:-10px;bottom:-10px;left:3px;width:2px}#chat .gr.ne::after,#chat .gr.nw::after,#chat .gr.se::after,#chat .gr.sw::after{left:3px;top:3px;width:8px;height:8px}
 #chat .grip{width:14px;height:14px}#chat .mx{display:inline-flex;align-items:center;justify-content:center}#chat .mx i{width:9px;height:9px;box-shadow:inset 0 0 0 1px currentColor,inset 0 3px 0 0 currentColor}#chat .mx i.sm{width:9px;height:3px;margin-top:6px;box-shadow:none;background:currentColor}
+
+/* ── 2026-12-22 refinement pass ── */
+.qp:hover,.qp:focus-within{--qa:var(--qh,.84)}
+#tasks{--qa:.8;--qh:.9}
+/* tasks: three groups. Gold means a reward is waiting, in this list and in the report alike */
+.grh{display:flex;align-items:center;gap:7px;height:22px;padding:0 8px 0 10px;font:700 13px/22px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#b8ae99;background:rgba(5,6,7,.42);white-space:nowrap}.grh i{flex:1}.tk+.grh,.mr+.grh{border-top:1px solid rgba(110,104,92,.45)}
+.grh.claim{color:#ffd994}.grh u,.tb.tki u{text-decoration:none}.grh u{min-width:17px;height:16px;padding:0 4px;box-sizing:border-box;background:#b24e1e;color:#fff3d6;font:700 12px/16px 'Alegreya Sans',sans-serif;letter-spacing:0;text-align:center;text-shadow:none}
+.pd{font:500 13px/16px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#cbc3b2;cursor:default}.pd b{color:#efe6cf;font-weight:700}
+#tasks .tk{min-height:40px;padding:4px 8px}#tasks .grh+.tk{border-top:0}#tasks .empty{padding:7px 10px}.mr{padding:3px 10px 5px;font:700 13px/18px 'Alegreya Sans',sans-serif;color:#e6c986;cursor:pointer;border-top:1px solid rgba(110,104,92,.3)}.mr:hover{color:#fff3d6}
+.tk.cl,.tkc.cl{background:linear-gradient(90deg,rgba(201,149,63,.3),rgba(201,149,63,.1));box-shadow:inset 3px 0 0 #e6c986}.tk.cl .t,.tkc.cl .t{color:#ffe9b8}.tk.cl .s,.tkc.cl .s{color:#efd28c}
+#stage .qb.cb{background:linear-gradient(#a8742c,#7c4f1c);box-shadow:inset 0 0 0 1px #ffd994;color:#fff6e2}#stage .qb.cb:hover{background:linear-gradient(#c58d3a,#925f22)}
+.tks .dc b{color:#efe6cf}.tks .dc b.rdy{color:#ffd994}
+/* party strip: the same two lines for every hero */
+.pc .nm{max-width:118px;overflow:hidden;text-overflow:ellipsis}.nar .pc .nm{max-width:78px}.pc.on{background:linear-gradient(transparent 30%,rgba(224,138,62,.22))}
+/* chat */
+#chat .msgs{display:flex;flex-direction:column;padding:4px 12px}#chat .msgs .top{flex:1 1 auto;min-height:0}#chat .ln{flex:none}#chat.notime .msgs span.t{display:none}
+#chat .q{color:#e0a77c}#chat .h{color:#d6a8dc}
+#chat .msgs b.nm{cursor:pointer}#chat .msgs b.nm:hover{color:#fff3d6;text-decoration:underline}
+#chat .tabs2{padding:0 2px 0 4px}#chat .ct{padding:0 7px}#chat .ct.un{color:#f4ecd6}#chat .ct u{position:static;display:inline-block;width:auto;min-width:16px;height:15px;margin-left:5px;padding:0 3px;box-sizing:border-box;background:#b24e1e;color:#fff3d6;font:700 12px/15px 'Alegreya Sans',sans-serif;text-align:center;text-decoration:none;text-shadow:none;vertical-align:1px}#chat .ct u.d{position:absolute;right:0;top:6px;min-width:0;width:6px;height:6px;margin:0;padding:0;background:#e08a3e}
+#chat .fl{flex:1;height:100%}#chat .cog{width:12px;height:10px;background:linear-gradient(currentColor,currentColor) 0 1px/12px 1px no-repeat,linear-gradient(currentColor,currentColor) 0 8px/12px 1px no-repeat,linear-gradient(currentColor,currentColor) 7px 0/3px 3px no-repeat,linear-gradient(currentColor,currentColor) 2px 7px/3px 3px no-repeat}
+#chat .jump{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);display:none;padding:0 10px;height:22px;font:700 13px/22px 'Alegreya Sans',sans-serif;color:#fff3d6;background:#7c4f1c;box-shadow:0 0 0 1px #050607;cursor:pointer;z-index:3}#chat .jump.on{display:block}
+.pm{position:absolute;z-index:60;min-width:150px;--qa:.94;--qh:.94;pointer-events:auto}.pm .qh small{color:#cbc3b2;font:500 13px 'Alegreya Sans',sans-serif;letter-spacing:0;margin-left:auto;padding-right:4px}.pm .o{padding:0 12px;height:27px;font:500 15px/27px 'Alegreya Sans',sans-serif;cursor:pointer}.pm .o:hover{background:rgba(224,138,62,.24);color:#fff3d6}.pm .sep{border-top:1px solid rgba(110,104,92,.45)}
+#cset{width:212px;padding-bottom:6px}#cset label{display:block;padding:6px 10px 0;font:500 14px 'Alegreya Sans',sans-serif}#cset label b{float:right}#cset input{width:100%;accent-color:#c9953f}#cset .ck{display:flex;justify-content:space-between;align-items:center;padding-bottom:4px}
+/* report */
+#hrep .cols{bottom:36px}#hrep .next{height:148px;margin:5px 6px 8px}#hrep .next .tx{top:4px;width:264px}#hrep .next .go{margin:3px 0 4px}#hrep .next::after{background:linear-gradient(90deg,rgba(10,10,11,.95) 0 42%,rgba(10,10,11,.55) 52%,transparent 66%)}
+#hrep .rq .stat{line-height:18px!important;font-size:15px!important}#hrep .rq .stat span,#hrep .rq .stat b{text-shadow:0 1px 0 #000}#hrep .met{color:#a9c493}#hrep .amb{color:#efb45e}#hrep .fr1{font:500 14px/17px 'Alegreya Sans',sans-serif;color:#cbc3b2}#hrep .fr1.ask{color:#ffd994;font-weight:700}
+#hrep .await{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:14px;margin:0 6px;height:132px;align-items:center;background:linear-gradient(90deg,#15120f,#17181b 60%);box-shadow:inset 0 0 0 1px #050607,inset 0 0 0 2px #3a3123}#hrep .await .h{font:700 20px/25px Cinzel,serif;color:#ffe2a6}#hrep .await p{margin:0 0 6px;font:500 15px/17px 'Alegreya Sans',sans-serif;color:#e6dcbc}#hrep .await .pbtn{margin:0;font-size:15px}#hrep .await .tt{padding-right:12px}#hrep .await .tt .stat{line-height:23px;font-size:15px!important}
+#hrep .stg2{position:relative;height:130px;margin-left:2px}#hrep .stg2 canvas{position:absolute;left:0;top:0;width:328px;height:112px;image-rendering:pixelated}#hrep .stg2 span{position:absolute;bottom:0;transform:translateX(-50%);font:700 13px/15px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#a79f8f}#hrep .stg2 span.on{color:#ffe2a6}
+#hrep .acl{display:grid;grid-template-columns:.8fr .8fr 1fr 1.15fr;margin:7px 6px 0}#hrep .ach{display:flex;gap:8px;align-items:center;height:36px;border:0}#hrep .ach+.ach{padding-left:10px;border-left:1px solid #2f343b}#hrep .ach span{display:block;font:500 13px/15px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#hrep .ach b{display:block;font-size:17px;line-height:19px}#hrep .ach b i{margin:0 5px}
+#hrep .tkc{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:8px;align-items:center;min-height:44px;padding:3px 6px;margin:2px 0}#hrep .tkc img{width:32px;height:32px;image-rendering:pixelated}#hrep .tkc .t{font:700 14px/16px 'Alegreya Sans',sans-serif;color:#f4ecd6}#hrep .tkc .s{font:500 13px/15px 'Alegreya Sans',sans-serif}#hrep .tkc .n{font:700 14px 'Alegreya Sans',sans-serif;color:#a9c493}#hrep .tkc.got .s{color:#a39b8a}#hrep .qb{min-width:54px;height:26px;padding:0 8px;box-sizing:border-box;text-align:center;font:700 13px/26px 'Alegreya Sans',sans-serif;cursor:pointer}#hrep .tkc.gone{animation:gone .56s steps(6) forwards}#hrep .ex{font:500 13px/15px 'Alegreya Sans',sans-serif;color:#a9a18f}
+#hrep .grp+.grp{margin-top:7px}
+#stage.rep #crest{z-index:15}#stage.rep #medal .hname,#stage.rep #medal .xpb{visibility:hidden}
+/* the Hunting Depth notice, as in its own prototype */
+#moment{position:absolute;z-index:18;pointer-events:auto;left:50%;top:150px;transform:translateX(-50%);width:460px;box-sizing:border-box;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;padding:8px 14px 12px;font:500 14px/1.38 'Alegreya Sans',sans-serif;color:#e6dcbc}#moment .dbar{display:block;image-rendering:pixelated}#moment .mt{font:700 20px Cinzel,serif;color:#efe6cf;text-align:center;margin-bottom:2px}#moment .stat{display:flex;justify-content:space-between;padding:2px 0}#moment p{margin:8px 0 10px}#moment .mb{display:flex;justify-content:flex-end;gap:8px}

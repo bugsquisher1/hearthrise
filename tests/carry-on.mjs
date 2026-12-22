@@ -740,7 +740,8 @@ export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
   if (at.some((i) => i < 0)) throw new Error('CO-APPLY HARNESS: not in the chain: ' + owners.filter((f, i) => at[i] < 0).join(', '));
-  const restates = new RegExp(`create\\s+(?:or\\s+replace\\s+)?function\\s+public\\.(?:${APPLY_WATCHED.join('|')})\\s*\\(`, 'i');
+  /* ...a splice of the live body counts as a restatement too (1588-carry-on-with-friends.sql reads hr_carry_on and its plan off the catalogue) */
+  const restates = new RegExp(`(?:create\\s+(?:or\\s+replace\\s+)?function\\s+|pg_get_functiondef\\('|^-- splices: )public\\.(?:${APPLY_WATCHED.join('|')})\\s*\\(`, 'im');
   const later = chain.slice(Math.max(...at) + 1).filter((f) => restates.test(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')));
   return [...owners, ...later];
 }
@@ -838,7 +839,7 @@ async function cardPlan(S, ctx) {
   for (let i = 0; i < 400 && !S.carryPlanFor(ctx); i++) await new Promise((r) => setImmediate(r));
   return S.carryPlanFor(ctx);
 }
-const homeAll = async (db, uid) => {
+export const homeAll = async (db, uid) => {
   await db.query("select public.hr_hunt_close(h.id, 'stamina', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null", [uid]);
   await ageEnded(db, uid);
 };
@@ -1827,25 +1828,31 @@ async function awayArm(db, M) {
 }
 
 /* ── CO-FRIENDS ───────────────────────────────────────────────────────── */
+/** Wren and Bryn (A, slots 0 and 1) in one party with a friend, Marlow (B, slot 0), all in town and Level 6; `at(u, ago)` says when a player was last seen. */
+export async function friendsParty(db, M) {
+  await heroes(db, M, A, 2, 400);
+  await heroes(db, M, B, 1, 400);
+  for (const [u, s] of [[A, 0], [A, 1], [B, 0]]) await levelTo(db, M, u, s, 6);
+  await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
+  let r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
+  if (!r || r.ok !== true) throw new Error('HARNESS: the own invite answered ' + JSON.stringify(r));
+  r = await as(db, A, 'select public.hr_hunt_party_invite(0, $1, $2::uuid)', [NAMES[B][0], idem()]);
+  const inv = await one(db, 'select id from public.hunt_party_invites where to_user = $1 order by created_at desc limit 1', [B]);
+  r = await as(db, B, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [inv, idem()]);
+  if (!r || r.ok !== true) throw new Error('HARNESS: the accept answered ' + JSON.stringify(r));
+  const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [A]);
+  const at = async (u, ago) => {
+    await db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now() - $2::interval) on conflict (user_id) do update set seen_at = excluded.seen_at', [u, ago]);
+    await db.query("update public.hunt_party_members set joined_at = now() - interval '1 day' where party_id = $1", [party]);
+  };
+  await at(A, '0 seconds'); await at(B, '0 seconds');
+  return { A, B, party, at, THICKET };
+}
 async function friendsArm(db, M) {
   const bad = [];
   return H.inTx(db, async () => {
-    await heroes(db, M, A, 2, 400);
-    await heroes(db, M, B, 1, 400);
-    for (const [u, s] of [[A, 0], [A, 1], [B, 0]]) await levelTo(db, M, u, s, 6);
-    await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
-    let r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
-    if (!r || r.ok !== true) return ['CO-FRIENDS HARNESS: the own invite answered ' + JSON.stringify(r)];
-    r = await as(db, A, 'select public.hr_hunt_party_invite(0, $1, $2::uuid)', [NAMES[B][0], idem()]);
-    const inv = await one(db, 'select id from public.hunt_party_invites where to_user = $1 order by created_at desc limit 1', [B]);
-    r = await as(db, B, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [inv, idem()]);
-    if (!r || r.ok !== true) return ['CO-FRIENDS HARNESS: the accept answered ' + JSON.stringify(r)];
-    const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [A]);
+    const { party, at } = await friendsParty(db, M);
     const lead = async () => (await one(db, 'select leader_user from public.hunt_parties where id = $1', [party]));
-    const at = async (u, ago) => {
-      await db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now() - $2::interval) on conflict (user_id) do update set seen_at = excluded.seen_at', [u, ago]);
-      await db.query("update public.hunt_party_members set joined_at = now() - interval '1 day' where party_id = $1", [party]);
-    };
     /* every hunt of both ends with nobody watching, and everyone is rested for the next */
     const home = async () => {
       for (const u of [A, B]) await backdate(db, u, 6, 60000);
@@ -1854,8 +1861,7 @@ async function friendsArm(db, M) {
       await db.query('update public.player_state set stamina_ms = 36000000, stamina_at = now() where user_id in ($1, $2)', [A, B]);
     };
     const out = async () => ((await q(db, 'select user_id, slot from public.hunt_sessions where instance_id = $1 and ended_at is null order by user_id, slot', [party])).map((h) => (h.user_id === A ? 'A' : 'B') + h.slot)).sort().join();
-    await at(A, '0 seconds'); await at(B, '0 seconds');
-    r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
+    const r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
     if (!r || r.ok !== true || await out() !== 'A0,A1,B0') return ['CO-FRIENDS HARNESS: the first Start answered ' + JSON.stringify(r && (r.error || r.entered))];
     await home();
     if (await out() !== '') return ['CO-FRIENDS HARNESS: the tick left ' + await out()];

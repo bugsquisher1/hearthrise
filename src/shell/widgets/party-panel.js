@@ -139,8 +139,8 @@ export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
   if (m.killer) return t('death.killed', { monster: monsterName(m.killer) });
   if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
-  /* a friend's seat is kept two days (1587-friends-stay-grouped.sql): whole hours past the first, minutes under it */
-  if (m.away) return m.seatMs === null ? t('widgets.away') : m.seatMs > 3600000 ? t('widgets.away_seat_kept_h', { x: Math.ceil(m.seatMs / 3600000) })
+  /* a friend's seat is kept two days (1587-friends-stay-grouped.sql): the minutes are said in the last hour only, when they matter */
+  if (m.away) return m.seatMs === null ? t('widgets.away') : m.seatMs > 3600000 ? t('widgets.away_seat_kept')
     : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });
   /* The server says a seat's stamina only once it is low: their hunt ends with it, and the ticked boxes with theirs. */
   if (Number.isFinite(m.staminaLowMs)) return t('widgets.stamina_min', { x: Math.max(1, Math.ceil(m.staminaLowMs / 60000)) });

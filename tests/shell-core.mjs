@@ -2329,8 +2329,8 @@ const MUTANTS = [
   { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
   { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
   { test: 'R6', file: 'src/session/residue.js', from: "  scene: sanitizeScene,", to: '' },
-  { test: 'W15c', file: WM_FILE, from: 'Math.min(r.width, wd.width * (r.share || 1))', to: 'r.width' },
-  { test: 'W15c', file: WM_FILE, from: 'Number.isFinite(s.w) ? s.w : Math.min(', to: 'Math.min(' },
+  { test: 'W15c', file: 'src/shell/window-box.js', from: 'Math.min(row.width, wd.width * (row.share || 1))', to: 'row.width' },
+  { test: 'W15c', file: 'src/shell/window-box.js', from: 'Number.isFinite(s.w) ? s.w : box ? box[0] : Math.min(', to: 'box ? box[0] : Math.min(' },
   { test: 'W15c', file: WM_FILE, from: ' && !leaving.has(x));', to: ');' },
   /* W15b: a window open from the start (lane/a-chat-opens) */
   { test: 'W15b', file: WM_FILE, from: '    if (isPhone()) return [];\n', to: '' },

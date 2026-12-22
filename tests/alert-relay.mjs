@@ -505,7 +505,7 @@ const MUTANTS = [
   { id: 'answers_ignored', arm: 'WT-UNANSWER', why: 'posts that nobody answers read as fine', edits: [['  v_on := v_posted >= 3 and v_answers <= 0;', '  v_on := false;']] },
   { id: 'unanswered_fires_always', arm: 'WT-UNANSWER', why: 'every post reads as unanswered', edits: [['  v_on := v_posted >= 3 and v_answers <= 0;', '  v_on := v_posted >= 3;']] },
   { id: 'refusing_at_once', arm: 'WT-REFUSE', why: 'a refusal pages at once', edits: [["perform hr_ops.alert_note('tick-refusing', v_on, interval '30 minutes',", "perform hr_ops.alert_note('tick-refusing', v_on, interval '1 minute',"]] },
-  { id: 'stall_at_sawtooth', arm: 'WT-STALL', why: 'the by-design 190 s sawtooth pages', edits: [['  c_worst      constant numeric := 240;', '  c_worst      constant numeric := 60;']] },
+  { id: 'stall_at_sawtooth', arm: 'WT-STALL', why: 'the by-design 190 s sawtooth pages', edits: [['  v_on := coalesce(v_worst, 0) > greatest(c_worst, v_closed + v_flush) or', '  v_on := coalesce(v_worst, 0) > 60 or']] },
   { id: 'stall_blind', arm: 'WT-STALL', why: 'stopped hunts are not read', edits: [['  v_on := coalesce(v_worst, 0) > greatest(c_worst, v_closed + v_flush) or v_stalled > greatest(1, 0.1 * v_open);', '  v_on := false;']] },
   { id: 'freeze_one_tab', arm: 'WT-FREEZE', why: 'one hidden tab pages', edits: [['  v_on := v_freezing >= 2 and v_freezing >= 0.3 * v_watched;', '  v_on := v_freezing >= 1;']] },
   { id: 'refusal_hunts_blind', arm: 'WT-REFUSE', why: 'the hunts\' refusals are not read (finding 3): a hunt-only outage never pages', edits: [["coalesce(sum(coalesce((l.detail#>>'{edge,refused}')::bigint, 0) + coalesce((l.detail#>>'{edge,hunts_refused}')::bigint, 0))", "coalesce(sum(coalesce((l.detail#>>'{edge,refused}')::bigint, 0))"]] },

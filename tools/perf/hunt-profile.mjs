@@ -31,6 +31,7 @@ const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) /
 /** The backend's run time so far, ms (schedstat's first number, ns on the CPU). */
 const backendMs = (pid) => Number(readFileSync(`/proc/${pid}/schedstat`, 'utf8').split(' ')[0]) / 1e6;
 const POLL_MS = 16000; const WINDOW_MS = 100000;
+const OFF_MS = Number(opt('off', 0));   // --off 37: watched polls off the swings' own instants, as real ones are, so the poll after a save meets the 15 s floor
 
 /** What a statement is, for the split. */
 function labelOf(text) {
@@ -125,18 +126,20 @@ export async function profile(name, { rounds = 1, profDir = null } = {}) {
     for (let k = 1; k <= n; k++) {
       if (k === warm + 1) { p0 = await paid(); r0 = await rows(); w0 = await lsn(); on = true; if (funcs) fn0 = await fnOf(); if (stmts) await db.query('select public.pg_stat_statements_reset()');
         if (profDir) { session = new Session(); session.connect(); await session.post('Profiler.enable'); await session.post('Profiler.setSamplingInterval', { interval: 200 }); await session.post('Profiler.start'); } }
-      const at = start + k * step;
+      const at = start + k * step + (watched ? OFF_MS : 0);
       const budget = M.HS.engineBudget(1e9);
       const c0 = cpuMs(); const b0 = backendMs(pid);
       let body = null; let ended = false;
       if (watched) {
-        const early = Math.floor((k * 3) / 5) - Math.floor(((k - 1) * 3) / 5);
+        const early = argv.includes('--no-early') ? 0 : Math.floor((k * 3) / 5) - Math.floor(((k - 1) * 3) / 5);
         for (let i = 0; i < early; i++) { const e = await hello({ minWindowMs: 1e15, budget, ...(held === null ? {} : { have: held }) }); if (on) { S.polls += 1; S.answer += JSON.stringify(e.body).length; } }
         lookTo = 0; lastLook = null;
         const v = await hello({ atMs: at, confirm: true, budget });
-        if (v.outcome !== 'paid' && v.outcome !== 'confirmed') throw new Error(`${name} poll ${k}: ${v.outcome}/${v.reason}`);
+        const floored = v.reason === 'below_min_span' && !!v.body.hunt_live;
+        if (!floored && v.outcome !== 'paid' && v.outcome !== 'confirmed') throw new Error(`${name} poll ${k}: ${v.outcome}/${v.reason}`);
         if (v.body.state && Number.isSafeInteger(v.body.version)) held = v.body.version;
-        if (on) { S.polls += 1; S[v.outcome === 'paid' ? 'saves' : 'confirms'] += 1; S.simS += lookTo ? (lookTo - saved) / 1000 : lastLook === 'check' || lastLook === 'paid' ? 0 : (at - saved) / 1000; }
+        if (on && floored) S.polls += 1;
+        else if (on) { S.polls += 1; S[v.outcome === 'paid' ? 'saves' : 'confirms'] += 1; S.simS += lookTo ? (lookTo - saved) / 1000 : lastLook === 'check' || lastLook === 'paid' ? 0 : (at - saved) / 1000; }
         if (v.outcome === 'paid') saved = Date.parse(v.body.session ? v.body.session.settled_to : '') || at;
         lookTo = 0; lastLook = null;
         body = v.body; ended = !!v.body.hunt_ended;

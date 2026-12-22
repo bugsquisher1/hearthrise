@@ -227,7 +227,7 @@ async function spans(db, M, { arm, rewind, inPlace }) {
         const start = await at(); let saves = 0;
         for (let now = start + step; now <= start + TOTAL; now += step) {
           for (let i = 0; await at() < now; i++) {
-            const v = await M.HS.settleHunt({ exec: makeExec(db), user: u, slot: s, mode: 'tick', grounds: groundsOf(M), atMs: now, ...(budget ? { budget: budget() } : {}) });
+            const v = await M.HS.settleHunt({ exec: makeExec(db), user: u, slot: s, mode: 'tick', grounds: groundsOf(M), atMs: now, budget: budget ? budget() : M.HS.engineBudget(1e9, null, () => 0) });
             if (v.outcome !== 'paid' || i > 40) throw new Error(`${name} at ${now - start} ms: ${v.outcome}/${v.reason}`);
             saves += 1;
           }

@@ -415,7 +415,8 @@ const MUTANTS = [
     want: /^WI-5/, test: partyEnd },
   /* WI-7 (lane/imbue-engine): the carry dropped from the stored world (the shape unmoved: a field missing from encode), and the Leech gone */
   { name: 'the Leech\'s carry is never stored with the world', edits: [['src/core/hunt/world-state.js',
-    "const row = (part, obj) => FIELDS[part].map(([name]) => copy(obj[name]));", "const row = (part, obj) => FIELDS[part].map(([name]) => copy(name === 'leechMilli' ? 0 : obj[name]));"]],
+    "const row = (part, obj) => FIELDS[part].map(([name]) => copy(obj[name]));", "const row = (part, obj) => FIELDS[part].map(([name]) => copy(name === 'leechMilli' ? 0 : obj[name]));"],
+    ['src/core/hunt/world-state.js', "const seen = (part, obj) => FIELDS[part].map(([name]) => obj[name]);", "const seen = (part, obj) => FIELDS[part].map(([name]) => (name === 'leechMilli' ? 0 : obj[name]));"]],
     want: /^WI-7/, test: leech },
   { name: 'the Leech never reaches the blow', edits: [['src/core/hunt/damage.js', '&& r.dmg > 0 ? leechOn(source, target, r.dmg) : null;', '&& r.dmg > 0 ? null : null;']],
     want: /^WI-7/, test: leech },

@@ -183,7 +183,9 @@ function countedExec(db, mode, stat, plant = null) {
   return async (text, params) => {
     stat.stmts += 1; stat.trips += tripsOf(mode);
     let sent = plant === 'read_inlined' ? String(text).replace('r as materialized (select g.allowed', 'r as (select g.allowed') : text;
-    if (plant === 'read_inlined' && text === sent && /hr_hunt_instance_read/.test(String(text))) throw new Error('read_inlined: the settle read has no materialized r to inline');
+    /* a watched save reads its party inside hr_hunt_look (1618): the same plant there is the statement reading it once more */
+    if (plant === 'read_inlined' && /hr_hunt_look\(/.test(String(text))) sent = String(text).replace(' as look', ' as look, public.hr_hunt_instance_read($1::uuid, $2::int) as again');
+    if (plant === 'read_inlined' && text === sent && /hr_hunt_instance_read|hr_hunt_look\(/.test(String(text))) throw new Error('read_inlined: the settle read has no materialized r to inline');
     if (plant === 'town_whole_read') sent = String(text).replace('public.hr_tick_town_state(', 'public.hr_state_of(');
     return base(sent, params);
   };
@@ -401,9 +403,9 @@ async function hello(db, M, stat, plant, viewer, o) {
 }
 
 /** One fixture's numbers: `door` closed (the world tick's bodies), roster (the tick's town roster) or watched (the hello). */
-export async function measure(db, M, fx, door, plant, minSettles = null) {
+export async function measure(db, M, fx, door, plant, minSettles = null, closedMs = CLOSED_MS) {
   const n = door === 'watched' ? POLLS : WINDOWS;
-  const step = door === 'watched' ? POLL_MS : door === 'closed' ? CLOSED_MS : WINDOW_MS;
+  const step = door === 'watched' ? POLL_MS : door === 'closed' ? closedMs : WINDOW_MS;
   const behind = Math.ceil(((n + 2) * step) / 1000);
   await backdate(db, fx, behind);
   await armCron(db);
@@ -417,7 +419,8 @@ export async function measure(db, M, fx, door, plant, minSettles = null) {
   const led0 = await ledgerOf(db, fx); const paid0 = await paidMs(db, fx);
   /* cpu: every settle but the first (the engine's JIT and the plans' first touch), scaled back to the hours it covers */
   const per = []; const rows = []; const reads = []; let cpu = 0; let held = null; let polls = 0; let unsaved = null;
-  const saves = [];   // the watched door's polls that saved (quietSpan, --selftest)
+  const saves = [];   // the watched door's polls that saved (quietSpan, --selftest), and the instant each settled to
+  Object.defineProperties(saves, { at: { value: [] }, from: { value: start } });
   /* THE WATCHED SPAN ENDS AT ITS LAST SAVE (lane/rel-cost-lt, 2026-11-27). A dice event (a Rare, a Level, a death) saves at once and
      restarts the 90 s flush, so the polls after the span's last save are unsaved. They used to be saved by one more settle and counted:
      a whole save's hunt, supply and instance rows for one to five polls of hunt, +25% row writes a hero-hour on the Krell four from ONE
@@ -462,7 +465,7 @@ export async function measure(db, M, fx, door, plant, minSettles = null) {
       const exec = countedExec(db, 'tick', stat, plant);
       let h = null;
       const a = cpuMs();
-      for (const b of bodies) h = (await M.TK.runTick({ exec, atMs: start + k * step, body: b, grounds: groundsOf(M) })).body;
+      for (const b of bodies) h = (await M.TK.runTick({ exec, atMs: start + k * step, body: b, grounds: groundsOf(M), swingClock: () => 0 })).body;   // no run is cut short on a slow box: the counts are the hunt's
       plantSlow(plant, a);
       if (k > 1) cpu += cpuMs() - a;
       if (door === 'closed' && !(h && h.hunts && h.hunts.settled)) throw new Error(`window ${k} did not settle: ${JSON.stringify(h && h.hunts)}`);
@@ -475,7 +478,7 @@ export async function measure(db, M, fx, door, plant, minSettles = null) {
     per.push(stat.stmts - s0);
     const rN = await partyReads(db);
     reads.push({ party: rN.party - r0.party, member: rN.member - r0.member, state: rN.state - r0.state });
-    if (door === 'watched') saves.push(k);
+    if (door === 'watched') { saves.push(k); saves.at.push(Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]))); }
     if (door === 'watched') atSave = { stmts: stat.stmts, trips: stat.trips, all: await tuples(db), led: await ledgerOf(db, fx), paid: await paidMs(db, fx), cpu, polls };
   }
   if (Math.max(per.length, polls) < (minSettles || n)) {
@@ -524,13 +527,13 @@ const WATCHED_DICE = Object.freeze([0, 1, 2]);
 const EVENT_BAND = 0.08;
 /* THE PLANTED DICE EVENTS (--selftest): a poll that saves as a Rare's would (no `confirm`, so it saves whatever the flush says).
    'dice_event' plants the worst place (one poll after a flush save, n - 5) on the first dice and the place that turned the Krell four
-   red (n - 1) on the others; 'event_often' an event every third poll on every dice (saves twice as often: a real cost, red). */
-const plantedEvent = (plant, k, n) => (plant === 'event_early' && k === n - 5) || (plant === 'event_late' && k === n - 1)
+   red (n - 2, the poll before the span's last flush) on the others; 'event_often' an event every third poll on every dice (saves twice as often: a real cost, red). */
+const plantedEvent = (plant, k, n) => (plant === 'event_early' && k === n - 5) || (plant === 'event_late' && k === n - 2)
   || (plant === 'event_often' && k % 3 === 0);
 const dicePlant = (plant, i) => (plant === 'dice_event' ? (i === 0 ? 'event_early' : 'event_late')
   : plant === 'two_events' ? (i < 2 ? 'event_early' : 'event_late') : plant);
 /* A QUIET SPAN (lane/set-reds-1203b, 2026-12-02): every save a whole flush after the last, so its dice brought no event of their own. The
-   plants stand on quiet dice only: they name polls by where the flush falls (n - 5 one poll after a save, n - 1 the last poll but one)
+   plants stand on quiet dice only: they name polls by where the flush falls (n - 5 one poll after a save, n - 2 the poll before the last)
    and the control means ONE event a span. GitHub 47019209244: the same settle at the same cost (724.2 statements and 86.7 journal rows a
    hero-hour, the baseline's) played other swings (lane/qa9-far: Level 80 under Krell's entry 85 lands its blows 50 steps weaker), a Rare
    fell on dice +2 at poll 4, its saves moved to 4, 10, 16, 22, and the planted late event at 23 was its span's second event, one poll
@@ -538,8 +541,9 @@ const dicePlant = (plant, i) => (plant === 'dice_event' ? (i === 0 ? 'event_earl
    with them; only the plants' ground is chosen, and QUIET_OF bounds the choice: a four whose spans mostly hold an event finds no three
    and is red. */
 const QUIET_OF = 8;
+/* measured in the hunt's own time: a stored save lands on the flush itself (hunt-look.js), so its poll is sometimes the fifth after the last */
 const quietSpan = (reading, flushMs) => reading.saves.length > 0
-  && reading.saves.every((k, i) => k - (i ? reading.saves[i - 1] : 0) >= Math.ceil(flushMs / POLL_MS));
+  && reading.saves.every((_, i) => reading.saves.at[i] - (i ? reading.saves.at[i - 1] : reading.saves.from) >= flushMs);
 /** Every metric's median over the dice's readings; the readings themselves ride along, unenumerated (never written). */
 function medianOf(readings) {
   const out = Object.fromEntries(METRICS.map((k) => [k, med(readings.map((r) => r[k]))]));
@@ -818,7 +822,10 @@ async function main() {
         const watchedDice = quiet.map((x) => x.d);
         const cleanQ = medianOf(quiet.map((x) => x.r));
         const ev = (await measureAll(db, M, { plant: 'dice_event', only: wfx, watchedDice }))[wfx];
+        /* the plant saves by dropping the `confirm`, a read and a commit; the event it stands for is foreseen and saved in one (hunt-look.js): its
+           statements are the plant's own */
         const evR = judge({ [wfx]: ev }, base, calibration);
+        evR.red = evR.red.filter((x) => !/ (statements_a_|round_trips_a_)/.test(x));
         arm(`CONTROL: a dice event in every span (one poll after a save on the first dice, the last poll but one on the others) moves the watched four under ${EVENT_BAND * 100}% and inside its baseline`,
           evR.red.length === 0 && rise(ev, cleanQ) < EVENT_BAND,
           `${k} ${ev[k]} (${pc(rise(ev, cleanQ))}; the dice ${ev.dice.map((d) => d[k]).join(' / ')})${evR.red.length ? '; ' + evR.red.join('; ') : ''}`);

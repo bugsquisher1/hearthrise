@@ -243,7 +243,7 @@ async function workerMain() {
     const t = performance.now();
     /* the shipped client's ask names the version its record holds whole (character-session.js `have`): the last answer that carried it;
        its landed poll runs a prediction, so it CONFIRMS (hunt-ask.js `confirm`: saved at the flush, hunt-settle.js flushDue) */
-    const v = await HS.settleHunt({ exec: x, user: a.uid, slot: a.viewed, mode: 'settle', bucket: null, project: true, live: true,
+    const v = await HS.settleHunt({ exec: x, user: a.uid, slot: a.viewed, mode: 'settle', bucket: null, project: true, live: true, look: true,
       ...(early ? { minWindowMs: 1e15 } : { confirm: true }), ...(Number.isSafeInteger(a.held) ? { have: a.held } : {}),
       /* --shape=lt: the runner's engine budget (ltNormalise), as each tick body gets */
       ...(Number.isFinite(workerData.engineBudgetMs) ? { budget: HS.engineBudget(workerData.engineBudgetMs) } : {}) });

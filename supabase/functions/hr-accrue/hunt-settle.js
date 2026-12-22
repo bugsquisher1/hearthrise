@@ -795,7 +795,7 @@ async function lookAhead(o, plan, budget, peers) {
   const notes = lookNotes(SAVE_NOW_EVENTS, plan.endMs);
   let p = null;
   try {
-    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing);
+    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock);
   } catch (e) {
     budget.spentMs += engineMsOf(e); budget.runs += 1;
     return null;   // the ordinary settle meets the throw at its own, shorter window

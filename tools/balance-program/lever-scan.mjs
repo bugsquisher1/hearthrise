@@ -102,7 +102,8 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
   /* a scale ground's own coin level (lane/scale-early-grounds, lane/scale-grounds-2): measured by tools/new-ground.mjs so its reference hour is
      the wage at its refLevel, registered on lever danger.ref-step's row, read only by src/core/hunt/danger.js coinLevelOf in PAY.coinPm's
      place; a bridge until 27 stage 9 writes coin in hours */
-  'danger.js': [[/^PAY\.coinPm$/, 'the scale\'s coin level (lever danger.coin-level, levers.mjs), read by danger.js dangerDial, not a ground or tier coin dial'],
+  'danger.js': [[/^RISKS\.bold\.findPm$/, 'Bold\'s Rare bonus (lever danger.stances), read by hunt-rewards.js riskFinds on every hero of the party alike'],
+    [/^PAY\.coinPm$/, 'the scale\'s coin level (lever danger.coin-level, levers.mjs), read by danger.js dangerDial, not a ground or tier coin dial'],
     [/^DANGER_GROUNDS\.\*\.coinPm$/, 'a scale ground\'s own coin level in PAY.coinPm\'s place (lever danger.ref-step\'s row), measured onto the wage, read by danger.js coinLevelOf'],
     [/^DANGER_GROUNDS\.\*\.(boss|rest)XpPm$/, 'which kill of a ground pays its Level XP, an hour the same (lever danger.boss-pay, levers.mjs; tests/hunt-core/danger.mjs bosspay), read by danger.js killWeight'],
     [/^GEAR_STEPS\.dominanceMaxPm$/, 'gear-steps.js GEAR_STEPS re-exported by danger.js (lane/r9), the same Trait guard as in gear-steps.js']],

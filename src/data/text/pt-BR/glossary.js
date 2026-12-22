@@ -7,7 +7,7 @@ export const GLOSSARY = {
   word_depth: 'Profundidade',
   tip_depth: 'A que fundura seu grupo está caçando. Ela sobe por conta própria enquanto as lutas vão bem, e mais fundo paga mais.',
   word_risk: 'Risco',
-  tip_risk: 'Até onde seu grupo insiste antes de recuar uma Profundidade. Começa em Firme. No Ousado, os monstros batem 15% mais forte e seus heróis podem morrer, mas os Raros têm 25% mais chance.',
+  tip_risk: 'Até onde seu grupo insiste antes de recuar uma Profundidade. Começa no Firme. No Ousado, os monstros batem 15% mais forte e seus heróis podem morrer, mas os Raros têm 25% mais chance de aparecer.',
   word_stamina: 'Vigor',
   tip_stamina: 'Tempo diário de caça: {free} horas, ou {premium} com Premium. Quando acaba, seus heróis podem voltar ao último serviço na cidade.',
   word_hunting_block: 'Bloco de caça',

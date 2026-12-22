@@ -98,6 +98,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/hunt/danger.js#REF_HEROES', why: 'the reference company is four heroes by definition (04 section 1), and a party has at most four: a shape, as TIER_SIZES' },
   { at: 'src/core/hunt/monster-formula.js#formulaTable', why: 'a memo bound (64 derived tables kept): a cache size, no outcome reads it' },
   { at: 'src/core/hunt/hall-formula.js#hallTable', why: 'a memo bound (64 derived hall tables kept): a cache size, no outcome reads it' },
+  { at: 'src/core/personal-loot.js#waitAt', why: 'the numeric area under the pity curve: its span and slices, no outcome moves with them; the levers are PERSONAL_LOOT' },
+  { at: 'src/core/personal-loot.js#pityLift', why: 'the halvings of a root find: a precision, the lever is the bonus it is handed (RISKS.bold.findPm, a weekend row)' },
   { at: 'src/core/reference-company.js#HEROES', why: 'the reference company is four heroes by definition (04 section 1): a shape, as REF_HEROES' },
   { at: 'src/core/borrow-blow.js#referenceBlow', why: 'a memo bound (4096 discipline and Level blows kept): a cache size, no outcome reads it; the blow itself is combat.js playerCombatRolls on the gear and reference-hero rows' },
   /* rulings (Tyler's numbers, not dials: validate refuses a move) */

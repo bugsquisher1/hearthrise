@@ -131,3 +131,7 @@
 #inv .pane .acts .two{grid-template-columns:1fr 1fr!important}
 #stage.tight .plq>div:last-child{overflow:hidden}#stage.tight .plq .nm small,#stage.tight .plq .wh{display:none}
 #tasks .one{display:none;flex:1;color:#efe6cf;font:500 13px 'Alegreya Sans',sans-serif;letter-spacing:0;white-space:nowrap}#tasks.roll .one{display:block}#tasks .one b{margin-left:6px}
+/* 1366: Type and Shop Value take a full row, so a long type or a large price is never cut */
+.nar #inv .pane .facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nar #inv .pane .facts .stat:nth-child(1),.nar #inv .pane .facts .stat:nth-child(2){grid-column:1/-1}
+.nar #inv .pane .fr .l1{gap:5px}.nar #inv .pane .fr .l1 .hn{width:48px}
+#inv .pane .fr .l1 .wn{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}

@@ -307,12 +307,12 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE JUNK CUT (lane/hunt-drops-2, 2026-12-20; the hunt-drops design, approved by Tyler): the fourteen Commons no trade, bench or flame took left
      every drop table, and what the shop paid for them went into the kill's coin: coinPm x (1 + their sale a kill / the coin a kill), to the nearest
      10, on the nine open grounds where that is 10 or more (the Cellar 1.0%, the Warrens 1.1%, Wickstead 0.9%, the Sewer 0.5%, the rest under it) */
-  /* MOVING ON FROM THE THICKET PAYS (the designer, 2026-12-22, the new-player test): both paid under the Thicket they follow, so at Level 12 the game
-     sent players back to it. The pay's reference steps move, never the monsters' (formulaStep 70): the Sewer refStep 60 -> 44 with entrySteps 4 (its
-     first Levels lifted most, C7 near its top at 19), Wickstead refStep 80 -> 72 with coinPm 15850 -> 16900. Played, a four at its hold, 2 seeds x 2 h, of
-     the hours table and the wage: the Sewer at 10 870 and 927 -> 1086 and 1143, Wickstead at 13 1182 and 1034 -> 1259 and 1150 (the Thicket at 10: 1227 and 1189) */
+  /* THE EARLY ORDER PAYS (the designer, 2026-12-22, the new-player test): both paid under the Thicket, so a four at Level 12 was sent back to it. The
+     Sewer's entrySteps 4 lift its first Levels (5 to 11) to the Thicket's; from 12 it pays as measured, so it never outpays the Glade at 16 to 19 (a refStep
+     of 44 did, and sent a three of 19 back down to it). Wickstead, the step up from 10, refStep 80 -> 72 and coinPm 15850 -> 16900: played, a four at
+     its hold, 2 seeds x 2 h, at 13 1182 of the hours table and 1034 of the wage -> 1259 and 1150 (the Thicket at 12: 1178 and 1126) */
   wickstead: ground({ refStep: 72, floorStep: 35, topStep: 190, refKillsHead: 140, refHeld: 125, coinPm: 16900, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 44, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, entrySteps: 4, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, entrySteps: 4, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;

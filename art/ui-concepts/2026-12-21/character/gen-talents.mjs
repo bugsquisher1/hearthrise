@@ -3,17 +3,24 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const src = new URL('../../../../src/', import.meta.url).href, page = new URL('./index.html', import.meta.url);
 const D = await import(src + 'data/talents.js'), C = await import(src + 'core/talents.js'), T = await import(src + 'shell/talent-tips.js'), A = (await import(src + 'data/abilities.js')).ABILITIES;
+const W = await import('./talent-words.mjs');
 const LV = [6, 22, 64, 200], tips = (n, o) => LV.map((L) => { const x = T.tipAt(n, o, L); return x.from ? [x.tip, x.from] : [x.tip]; });
+/* the sentences the panel shows, a Level each; a vow opens at 30, so it never reads lower */
+const say = (n, o) => LV.map((L) => { const q = W.words(n, o, n.kind === 'vow' ? Math.max(30, L) : L); return [q.b.join(' '), q.c.join(' ')]; });
 const rec = (o) => (o.suggested === true || o.suggested === 'party' ? 1 : 0);
 const out = { roads: {}, vows: {}, order: {} };
 for (const [c, moves] of Object.entries(D.COUNTRY_ROADS)) {
   out.roads[c] = moves.map((m) => {
-    const N = (s) => D.NODE_INDEX[m + '.' + s], a = A[m], x = (s) => { const n = N(s), best = C.suggestedPick(n, 'party'); return n.options.map((o) => ({ id: o.id, n: o.n, r: o.id === best ? 1 : 0, t: tips(n, o) })); };
-    return { id: m, n: a.n, cd: a.cdMs / 1000, mp: a.mana, ...(a.hitPm && { hit: a.hitPm }), ...(a.hits && { hits: a.hits }), ...(a.healPm && { heal: a.healPm }), ...(a.healHpPm && { hp: a.healHpPm }), ...(a.shieldPm && { shield: a.shieldPm }), x1: x('x1'), x2: x('x2'), w1: { n: N('w1').n, t: tips(N('w1')) }, w2: { n: N('w2').n, t: tips(N('w2')) } };
+    const N = (s) => D.NODE_INDEX[m + '.' + s], a = A[m], x = (s) => { const n = N(s), best = C.suggestedPick(n, 'party'); return n.options.map((o) => ({ id: o.id, n: o.n, r: o.id === best ? 1 : 0, t: tips(n, o), w: say(n, o) })); };
+    return { id: m, n: a.n, cd: a.cdMs / 1000, mp: a.mana, ...(a.hitPm && { hit: a.hitPm }), ...(a.hits && { hits: a.hits }), ...(a.healPm && { heal: a.healPm }), ...(a.healHpPm && { hp: a.healHpPm }), ...(a.shieldPm && { shield: a.shieldPm }), x1: x('x1'), x2: x('x2'), w1: { n: N('w1').n, t: tips(N('w1')), w: say(N('w1')) }, w2: { n: N('w2').n, t: tips(N('w2')), w: say(N('w2')) } };
   });
-  out.vows[c] = D.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === c).map((n) => ({ id: n.id, n: n.n, t: tips(n) }));
+  out.vows[c] = D.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === c).map((n) => ({ id: n.id, n: n.n, t: tips(n), w: say(n) }));
   if (c !== 'hearth') out.order[c] = C.suggestedOrder(c, 'party').map(([id, p]) => (p === true ? id : id + '=' + p));
 }
+/* the Traits the prototype's gear carries, at the rank each rolled */
+const RANK = { clear_head: 1, first_rank: 2, scorched_grip: 2, packed_ice: 1, early_start: 2, slate_hand: 2, ledge_footing: 2, keepers_carry: 2, pyre_tender: 2, empty_wagon: 2, barred_door: 2, snuffed: 1, soft_scale: 2 };
+const traits = Object.fromEntries(Object.entries(RANK).map(([id, r]) => [id, [W.TRAITS[id].name.replace("'", '\u2019'), W.trait(id, r)]]));
+out.f = W.facts;
 const html = readFileSync(page, 'utf8'), line = 'const TALENTS=' + JSON.stringify(out) + ';';
-writeFileSync(page, html.replace(/^const TALENTS=.*$/m, () => line));
+writeFileSync(page, html.replace(/^const TALENTS=.*$/m, () => line).replace(/^const TRAITS=.*(\n .*)*$/m, () => 'const TRAITS=' + JSON.stringify(traits) + ';'));
 console.log(line.length, 'bytes');

@@ -14,6 +14,8 @@
 //   SI-6  the town's mounts: no shelf, tab or press without the server's `mounts` section; with it each is drawn at its price, an owned one is Owned and never sold
 //         again, Buy asks first, Cancel sends nothing, the yes sends ONE hr_mount_buy of that mount at the shown price, and the bought one reads Equipped
 //   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
+//   SI-7  Party Upgrades (play-through fin2 5): a hero with more upgrades than the row holds draws five or fewer, apart and clear of the price,
+//         and counts the rest, at both sizes
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
@@ -54,6 +56,25 @@ const LOOK = (w) => {
   return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
 };
 
+/* a hero with nothing worn and a ware for every slot: more upgrades than one row of the counter holds */
+const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 'bronze_helm', 'bronze_rimmed_shield', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_platebody', 'bronze_platelegs', 'iron_sword', 'fang_studs', 'wolfbone_necklace', 'graypelt_cloak', 'iron_belt_fine', 'iron_boots_fine', 'iron_gauntlets_fine', 'iron_helm_fine', 'iron_platebody_fine', 'iron_platelegs_fine', 'wolfbone_torc'];
+const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.shop = { offers: KIT.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+/* In the page: each upgrade row's icons as drawn against each other and the price beside them, and how many upgrades the row holds (its sockets and its
+   "+N" count) */
+const CLEAR = (w) => {
+  const out = { most: 0, over: [] };
+  for (const row of document.querySelectorAll(w + '.sp-pu')) {
+    const its = row.querySelector('.sp-its'), price = row.lastElementChild.getBoundingClientRect(), more = its.querySelector('.sp-more');
+    const icons = [...its.querySelectorAll('.ik-sock .hh-icon')].map((i) => i.getBoundingClientRect()), who = row.textContent.trim().slice(0, 12);
+    out.most = Math.max(out.most, icons.length + (more ? Number(more.textContent.replace('+', '')) : 0));
+    icons.forEach((r, k) => {
+      if (r.right > price.left - 1) out.over.push(who + ' icon to ' + Math.round(r.right) + ', price at ' + Math.round(price.left));
+      if (k && r.left < icons[k - 1].right - 1) out.over.push(who + ' icon ' + k + ' over icon ' + (k - 1));
+    });
+    if (more && more.getBoundingClientRect().right > price.left - 1) out.over.push(who + ' count over the price');
+  }
+  return out;
+};
 const MOUNT_ROWS = [['bellstone_ram', 2500000], ['mosslight_elk', 6000000], ['hold_charger', 12000000], ['war_bull', 25000000]].map(([mount, price]) => ({ mount, price }));
 const mounted = (e) => { account(e); e.state.gold = 14000000; e.mounts = { owned: ['bellstone_ram'], riding: null, mounts: MOUNT_ROWS }; };
 /* the mounts' shelf as a player sees it: each one's name and tag, and whether its picture has any px */
@@ -192,6 +213,17 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('SI-6')) await mountRules(open, shot, fails);
+    if (runs('SI-7')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: kitted });
+      if (!up || !(await openShop(page)) || !(await wait(page, (w) => !!document.querySelector(w + '.sp-pu .sp-its'), W, 6000))) fails.push('SI-7 the Party Upgrades did not draw' + at);
+      else {
+        const r = await page.evaluate(CLEAR, W);
+        if (r.most < 9) fails.push('SI-7 CONTROL: no hero has more upgrades than its row holds' + at + ' (' + r.most + ')');
+        if (r.over.length) fails.push('SI-7 an upgrade is drawn over the price' + at + ': ' + r.over.slice(0, 2).join(' | '));
+        await shot(page, 'si7-' + viewport.width);
+      }
+      await ctx.close();
+    }
     if (runs('SI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'v', 'shop')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-shop-list li, ' + w + '[data-hs-act="buy"]'), W, 5000))) fails.push('SI-5 the live window did not open');
@@ -208,6 +240,7 @@ const MUTANTS = [
   ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],
   ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],
   ['SI-6 an owned mount is sold again', 'src/shell/windows/shop-iron/mounts.js', 'if (w.owned) return { pan', 'if (false) return { pan'],
+  ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

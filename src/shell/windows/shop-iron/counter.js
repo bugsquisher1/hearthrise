@@ -57,6 +57,17 @@ export function partyWants(ctx, st) {
 const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp-goal" ' + attrs + '>'
   + IK.row(label, free >= price ? t('stall.affordable') : gold(price), { tone: free >= price ? 'gain' : 'gold' }) + IK.bar('xp', price > 0 ? free / price : 1, '', 'thin') + '</button>';
 
+/* A hero's upgrades as sockets side by side: the counter is one width at every size, so a row holds UPGRADES_SHOWN without overlap. More than that
+   shows one fewer and a count of the rest, each named on its hover (play-through fin2 5: nine icons crowded over each other and into the price) */
+const UPGRADES_SHOWN = 5;
+const upgradeSock = (ctx, b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id)
+  + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>';
+function upgradesHtml(ctx, mine) {
+  const shown = mine.length > UPGRADES_SHOWN ? mine.slice(0, UPGRADES_SHOWN - 1) : mine, rest = mine.slice(shown.length);
+  return shown.map((b) => upgradeSock(ctx, b)).join('')
+    + (rest.length ? '<span class="sp-more" title="' + esc(rest.map((b) => itemName(b.id)).join('\n')) + '">+' + rest.length + '</span>' : '');
+}
+
 /* PARTY UPGRADES, THEN WHERE THE GOLD GOES */
 function restHtml(ctx, st, sc) {
   const { plan, next } = partyWants(ctx, st), purse = st.gold || 0, spent = plan ? plan.total : 0;
@@ -66,8 +77,7 @@ function restHtml(ctx, st, sc) {
   if (plan) {
     html += heroesOf(ctx).map((h) => {
       const mine = plan.buys.filter((b) => b.slot === h.slot);
-      return mine.length ? '<div class="sp-pu">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + mine.map((b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id)
-        + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>').join('') + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
+      return mine.length ? '<div class="sp-pu">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
     }).join('');
   } else html += IK.row(t('stall.for_sale'), t(next && next.gold > purse ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
   /** @type {[string, string, number][]} */

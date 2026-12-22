@@ -37,6 +37,8 @@ const inTown = (e) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 50000 });
   e.bank = { slime_gel: 4, wolf_pelt: 30 };
+  /* the engine's sheet, so the Character draws its Combat rows (Critical Chance among them) */
+  e.character_sheet = { fresh: true, bestiary: { slain: 0, total: 102 }, combat: { role: 'melee_dps', damage: { min: 1, max: 16 }, accuracy_pct: 87.4, crit_pct: 12.5, defence: 27, physical_pct: 2.8 } };
   /* the wares whose names ran longest in play (fin2 3): Bronze-Rimmed Shield, Banded Leather Bracers, Banded Warhammer, Moonbloom Seed */
   e.shop = { offers: ['bronze_rimmed_shield', 'banded_leather_gloves', 'banded_warhammer', 'copper_ring', 'leather_gloves', 'moonbloom_seed']
     .map((item, i) => ({ offer: 'gear.' + item, item, kind: 'gear', price: 100 + i * 50 })), bids: {} };

@@ -24,6 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
+import { readFileSync } from 'node:fs';
 import { coachWords } from '../src/shell/key-words.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 
@@ -54,6 +55,9 @@ function pure() {
   const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
   if (!/Start Hunt/.test(say(cellar, false, false, true)) || !/Start Hunt/.test(say(inCellar, true, false, true)) || /Enter/.test(say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
   if (say(cellar, false, false, false) !== cellar.text) bad.push('IY-0 today\'s first hunt tip changed its words');
+  /* Town / Home: the place on screen wears the HUD's selected colour, the other the muted label (copy-tonight QA #4: Home looked lit in Havora) */
+  const css = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');
+  if (!/\.world-scene\[aria-pressed="true"\][^}]*color: var\(--k-btn-sel\)/.test(css) || !/\.world-scene\[aria-pressed="false"\][^}]*color: var\(--k-label\)/.test(css)) bad.push('IY-0 Town / Home do not say which place is shown');
   return bad;
 }
 

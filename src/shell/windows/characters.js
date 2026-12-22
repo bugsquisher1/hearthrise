@@ -20,6 +20,8 @@
 // A NAME A GAME MASTER TOOK BACK (the `rename` section says `moderated`, 1325-mod-force-rename-heroes.sql): the panel opens on that hero by
 // itself, says why, and one press sends the free name (name-intents.js nameHero); no price, no confirm step. Closing it keeps it shut for
 // this page; the alert line (town-news.js renameNewsOf) opens it again.
+// UNDER THE NEW INTERFACE (?ui=iron) the same presses stand in ./characters-iron.js's window: one row a hero and the picked hero's Hero, Rename and
+// Alerts tabs (the scratch's `pick` and `tab`).
 // Built once, patched in place.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_KINDS } from '../../data/alerts.js';
@@ -44,10 +46,12 @@ import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
 export { finishRecruits } from './recruits-pane.js';   // ../../app/party-unit.js calls it on a load that owes a recruit its seat
 import { holdAsks } from '../armed-ask.js';
 import { uiIron } from '../../render/ui-skin.js';
+import '../../data/text/late/roster.js';
+import { heroesIronHtml, patchHeroesIron, settlePick, readAll, HERO_TABS } from './characters-iron.js';
 
 /* The rename panel's scratch, per viewed character: which hero, the typed name, the confirm step. */
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('characters', { slot: null, typed: '', confirm: null, pending: false, msg: '', inviting: false, partyMsg: '', shut: false }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('characters', { slot: null, typed: '', confirm: null, pending: false, msg: '', inviting: false, partyMsg: '', shut: false, pick: null, tab: 'hero' }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
 const cleanName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
 /* Why a hero can't be renamed now, by the server's reason (else heroes.rename_cant). */
 const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', renamed_today: 'heroes.rename_today' });
@@ -95,11 +99,17 @@ export function partiesLine(inParty, total, phone, full = false) {
 /** ...and the desktop line's tooltip: how to invite, or none for a full party or a phone. Pure. */
 export const partiesTip = (phone, full = false) => (full || phone ? null : t('heroes.parties_how'));
 
+/* WHICH ALERTS A HERO SENDS, FOLDED (Tyler 2026-12-19: a wall of checkboxes under everything): set once, so it opens on a press */
+const alertSetHtml = (ctx) => '<details class="hs-more hw-alertset"><summary class="hh-tool is-link hw-alerts-head"></summary><div class="hs-more-in">'
+  + '<ul class="hw-alert-kinds">' + ALERT_KINDS.map((k) => '<li><label class="hs-hudset-show">'
+    + '<input type="checkbox" data-hs-act="alert-kind" data-kind="' + esc(k.id) + '"> ' + glyphSvg(ctx.glyphs, k.glyph) + ' ' + esc(k.label) + '</label></li>').join('') + '</ul></div></details>';
+
 export function renderCharacters(ctx) {
+  if (uiIron(ctx.doc)) return heroesIronHtml({ recruits: recruitsHtml(), alertKinds: alertSetHtml(ctx) });
   return '<div class="hw-command">'
     /* the recruit press (Tyler RD-Q6 a): one hero first, the rest of the company in one press at Level 5 (./recruits-pane.js) */
     + recruitsHtml()
-    + '<ul class="hw-chars' + (uiIron(ctx.doc) ? ' m-list-well' : '') + '"></ul>'
+    + '<ul class="hw-chars"></ul>'
     + '<div class="hw-rename"><h3 class="hs-sub hw-rename-head"></h3>'
     + '<p class="hs-note hw-rename-quote"></p>'
     + '<div class="hw-add"><input type="text" class="hh-num hw-rename-in" maxlength="20" placeholder="' + esc(t('heroes.new_name')) + '" aria-label="' + esc(t('heroes.new_name')) + '">'
@@ -112,10 +122,7 @@ export function renderCharacters(ctx) {
     + '<h3 class="hw-ledger-head is-on">' + esc(t('heroes.parties_head')) + '</h3>'
     + '<p class="hs-note hw-parties-line"></p><p class="hh-intent-msg hw-parties-msg" role="status" aria-live="polite"></p>'
     + iconListHtml(ctx)
-    /* WHICH ALERTS THIS HERO SENDS, FOLDED (Tyler 2026-12-19: a wall of checkboxes under everything): set once, so it opens on a press */
-    + '<details class="hs-more hw-alertset"><summary class="hh-tool is-link hw-alerts-head"></summary><div class="hs-more-in">'
-    + '<ul class="hw-alert-kinds">' + ALERT_KINDS.map((k) => '<li><label class="hs-hudset-show">'
-      + '<input type="checkbox" data-hs-act="alert-kind" data-kind="' + esc(k.id) + '"> ' + glyphSvg(ctx.glyphs, k.glyph) + ' ' + esc(k.label) + '</label></li>').join('') + '</ul></div></details>'
+    + alertSetHtml(ctx)
     + '</div>';
 }
 
@@ -154,7 +161,7 @@ function patchRow(li, x, ctx) {
   const show = li.querySelector('.hw-char-show');
   show.setAttribute('data-slot', String(x.slot));
   prop(show, 'disabled', x.slot === ctx.character.slot || !ctx.goTo);
-  text(show, x.slot === ctx.character.slot ? t('heroes.on_screen') : t(uiIron(ctx.doc) ? 'heroes.view' : 'controls.show'));
+  text(show, x.slot === ctx.character.slot ? t('heroes.on_screen') : t('controls.show'));
   const ren = li.querySelector('.hw-char-rename');
   ren.setAttribute('data-slot', String(x.slot));
   prop(ren, 'disabled', scratchOf(ctx.character).pending);
@@ -181,13 +188,16 @@ function patchRename(root, ctx, peers) {
   if (!target) return;
   const name = summaryOf(target).name;
   const q = renameOf(target);
-  if (q && q.moderated) { patchFreeName(panel, sc, name); return; }
+  if (q && q.moderated) { patchFreeName(panel, sc, name, uiIron(ctx.doc)); return; }
   const purse = goldOf(target);
   text(panel.querySelector('.hw-rename-head'), t('heroes.rename_head', { name }));
   const short = !!q && purse !== null && purse < q.price;
-  const why = q && !q.available ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
+  const iron = uiIron(ctx.doc);
+  /* the new interface says an open hunt as a row (characters-iron.js) */
+  const why = q && !q.available && !(iron && q.why === 'hunt_open') ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
+  /* the new interface shows the price as a row (characters-iron.js) */
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
-    : [t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
+    : [iron ? '' : t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
   const can = !!q && q.available && !short && !sc.pending;
   /* the question is the one asked (armed-ask.js): another price, or the hero called something else, takes it back */
   if (sc.confirm && (!can || renameAsk(name, sc.typed, q) !== sc.confirm)) sc.confirm = null;
@@ -200,9 +210,9 @@ function patchRename(root, ctx, peers) {
   const yes = panel.querySelector('[data-hs-act="rename-yes"]');
   cls(yes, 'is-on', !!sc.confirm);
   if (sc.confirm && q) {
-    text(cf.querySelector('.hw-confirm-q'), sc.confirm);
-    text(cf.querySelector('.hw-confirm-note'), t('heroes.confirm_note', { name }));
-    text(yes, t('heroes.pay', { price: gold(q.price) }));
+    text(cf.querySelector('.hw-confirm-q'), iron ? t('roster.confirm_q', { name, typed: sc.typed }) : sc.confirm);
+    text(cf.querySelector('.hw-confirm-note'), iron ? t('roster.confirm_note') : t('heroes.confirm_note', { name }));
+    text(yes, t(iron ? 'heroes.rename_price' : 'heroes.pay', { price: gold(q.price) }));
   }
   prop(yes, 'disabled', sc.pending);
   text(panel.querySelector('.hh-intent-msg'), sc.msg);
@@ -210,12 +220,12 @@ function patchRename(root, ctx, peers) {
 }
 
 /** The panel for a name a Game Master took back: why, and one free press. */
-function patchFreeName(panel, sc, name) {
+function patchFreeName(panel, sc, name, iron) {
   sc.confirm = null;
-  text(panel.querySelector('.hw-rename-head'), t('heroes.rename_free_head', { name }));
-  text(panel.querySelector('.hw-rename-quote'), t('heroes.rename_moderated'));
+  text(panel.querySelector('.hw-rename-head'), t(iron ? 'heroes.rename_head' : 'heroes.rename_free_head', { name }));
+  text(panel.querySelector('.hw-rename-quote'), t(iron ? 'roster.name_reset' : 'heroes.rename_moderated'));
   const ask = panel.querySelector('[data-hs-act="rename-ask"]');
-  text(ask, t('heroes.rename_free'));
+  text(ask, t(iron ? 'controls.rename' : 'heroes.rename_free'));
   prop(ask, 'disabled', sc.pending);
   prop(panel.querySelector('.hw-rename-in'), 'disabled', sc.pending);
   cls(panel.querySelector('.hw-confirm'), 'is-on', false);
@@ -224,9 +234,52 @@ function patchFreeName(panel, sc, name) {
   cls(panel, 'is-pending', sc.pending);
 }
 
+/** The alert settings fold: hero `cs`'s own switches (display-only residue). */
+function patchAlertSet(root, cs) {
+  text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from'));
+  const hero = summaryOf(cs).name;
+  for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
+    prop(box, 'checked', alertShown(cs, box.getAttribute('data-kind')));
+    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));
+  }
+}
+
+/** The new interface's window: the one rename panel and the recruit press patched as ever, then its rows and tabs. The Rename tab names the
+    picked hero to the panel, and leaving it closes the panel; a name a Game Master took back opens the tab on that hero (patchRename). */
+function patchIron(root, ctx, peers) {
+  const sc = scratchOf(ctx.character);
+  settlePick(ctx, sc, peers);
+  if (sc.tab === 'rename' && sc.slot === null) sc.slot = sc.pick;
+  patchRename(root, ctx, peers);
+  if (sc.slot !== null && sc.tab !== 'rename') { sc.pick = sc.slot; sc.tab = 'rename'; }
+  patchHeroesIron(root, ctx, sc, peers.map((cs) => ({ cs, sum: summaryOf(cs, ctx.alerts) })), (x) => inviteEntry(ctx, x));
+  patchAlertSet(root, peers.find((cs) => cs.slot === sc.pick) || ctx.character);
+  patchRecruits(root, ctx);
+}
+
+/** The new interface's own presses: a hero picked, a tab, that hero's Character window, its alerts read. True when it was one. */
+function actIron(ctx, body, action, el, sc, repaint) {
+  if (action === 'hero-pick' || action === 'hero-tab') {
+    if (sc.pending) return true;
+    if (action === 'hero-pick') sc.pick = Number(el.getAttribute('data-slot'));
+    else if (HERO_TABS.includes(el.getAttribute('data-tab'))) sc.tab = el.getAttribute('data-tab');
+    sc.slot = sc.tab === 'rename' ? sc.pick : null;
+    sc.confirm = null; sc.msg = ''; sc.partyMsg = '';
+    if (sc.tab !== 'rename') sc.shut = true;
+    body.querySelector('.hw-rename-in').value = '';
+  } else if (action === 'hero-sheet') {
+    if (sc.pick === ctx.character.slot || !ctx.goTo) ctx.show('character'); else ctx.goTo(sc.pick, 'character');
+    return true;
+  } else if (action === 'alerts-read') readAll(ctx, sc.pick);
+  else return false;
+  repaint();
+  return true;
+}
+
 renderCharacters.patch = function patchCharacters(body, ctx) {
   const root = body.querySelector('.hw-command');
   const peers = ctx.peers();
+  if (root.classList.contains('hz')) { patchIron(root, ctx, peers); return; }
   rows(root.querySelector('.hw-chars'), peers.map((cs) => summaryOf(cs, ctx.alerts)), {
     key: (x) => String(x.slot),
     build: () => charRow(ctx),
@@ -239,21 +292,18 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
   text(root.querySelector('.hw-parties-msg'), scratchOf(ctx.character).partyMsg);
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);
-  text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from'));
-  const hero = summaryOf(ctx.character).name;
-  for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
-    prop(box, 'checked', alertShown(ctx.character, box.getAttribute('data-kind')));
-    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));
-  }
+  patchAlertSet(root, ctx.character);
 };
 
 renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {
-  if (action === 'alert-kind' && ev.type === 'change') { setAlertShown(ctx.character, el.getAttribute('data-kind'), el.checked); return true; }
+  const iron = !!body.querySelector('.hw-command.hz');
+  if (action === 'alert-kind' && ev.type === 'change') { setAlertShown((iron && ctx.peers().find((cs) => cs.slot === scratchOf(ctx.character).pick)) || ctx.character, el.getAttribute('data-kind'), el.checked); return true; }
   if (ev.type !== 'click') return false;
   if (action === 'show') { if (ctx.goTo) ctx.goTo(Number(el.getAttribute('data-slot'))); return true; }
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacters.patch(body, ctx);
   if (actRecruits(ctx, body, action, repaint)) return true;
+  if (iron && actIron(ctx, body, action, el, sc, repaint)) return true;
   if (action === 'invite') {
     const x = ctx.peers().map((cs) => summaryOf(cs, ctx.alerts)).find((p) => p.slot === Number(el.getAttribute('data-slot')));
     const can = x && inviteEntry(ctx, x);
@@ -269,6 +319,7 @@ renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {
   if (action === 'rename') {
     if (sc.pending) return true;
     sc.slot = Number(el.getAttribute('data-slot')); sc.confirm = null; sc.msg = '';
+    sc.pick = sc.slot; sc.tab = 'rename';
     body.querySelector('.hw-rename-in').value = '';
     repaint();
     return true;

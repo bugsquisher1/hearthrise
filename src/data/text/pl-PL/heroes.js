@@ -29,7 +29,6 @@ export const HEROES = {
   party_leads_bare: 'Przywódca drużyny',
   no_party: 'Bez drużyny',
   on_screen: 'Wyświetlany',
-  view: 'Pokaż',
   new_name: 'Nowe imię',
   confirm_aria: 'Potwierdź nowe imię',
   rename_head: 'Zmień imię: {name}',

@@ -48,7 +48,6 @@ export const HEROES_TEXT = Object.freeze({
   party_leads_bare: 'Party leader',
   no_party: 'No party',
   on_screen: 'Viewing',
-  view: 'View',
 
   /* Renaming. */
   new_name: 'New name',

@@ -7,12 +7,13 @@
 const EDGE = 12, MIN_W = 280;
 /* THE NEW INTERFACE'S SIZES (?ui=iron, src/render/ui-skin.js; owner 2026-12-21: windows over the world, never a full-screen
    takeover, 1366×768 the smallest screen drawn for). A row's `size` sets its width while the switch is on:
-   s  lists, the bag's neighbours, Storage, Heroes        560, or 456 on a World under IRON_COMPACT_BELOW
+   s  lists, the bag's neighbours, Storage                560, or 456 on a World under IRON_COMPACT_BELOW
+   w  Heroes: a list and the picked hero's page side by side  1120, or 1040 (the owner's approved sizes, 2026-12-22)
    m  Inventory, Character, Work, the Market, Hunt Prep   880, or 800
    r  the Hunt Report: its 660 px sheet beside a column     1048, or 1008
    l  a map or a board (Hunts, Talents): the World less its edges, at most IRON_L_MAX, lying over the dock like `over`
    Two docked windows may take IRON_DOCK_MAX of the World, so the bag stands beside Storage or the Character sheet at 1920. */
-export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Object.freeze([880, 800]), r: Object.freeze([1048, 1008]) });
+export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Object.freeze([880, 800]), r: Object.freeze([1048, 1008]), w: Object.freeze([1120, 1040]) });
 export const IRON_COMPACT_BELOW = 1600;
 export const IRON_L_MAX = 1560;
 export const IRON_DOCK_MAX = 0.8;

@@ -27,7 +27,6 @@ export const HEROES = {
   party_leads_bare: 'Líder do grupo',
   no_party: 'Sem grupo',
   on_screen: 'Exibindo',
-  view: 'Ver',
   new_name: 'Novo nome',
   confirm_aria: 'Confirmar o novo nome',
   rename_head: 'Renomear {name}',

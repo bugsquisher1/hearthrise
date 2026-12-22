@@ -9,6 +9,8 @@
 //   grounds   one page per open ground (src/data/hunt-grounds.js OPEN_GROUNDS, named by src/data/hunts.js): its
 //             Level band, its monsters and its Rares and materials with the chance per kill, read through
 //             src/shell/hunt-ground-facts.js, the same reads the Hunts window draws
+//   traits    one row per Trait (src/data/traits.js through source-names.js traitHomes), by gear slot then its ground's Level: the ground it
+//             drops on today and its top rank there, a named piece players can find that always carries it, or neither (it doesn't drop yet)
 //   formulas  the hit, damage and death rules: each states its constants (`terms`, read from the engine's
 //             tables) and works one example by CALLING the engine's own function (`example.result`), so the page
 //             can never say one thing while a hunt does another: tests/wiki-window.mjs recomputes every example
@@ -31,8 +33,13 @@ import { MAX_LEVEL, isCapped, skillXpForLevel, charXpForLevel } from '../core/xp
 import { COMBAT_BALANCE, WEAKNESS_BONUS, playerCombatRolls, monsterAccuracy, monsterMaxHit } from '../core/combat.js';
 import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
-import { residentsOf, raresOf, materialsOf } from './hunt-ground-facts.js';
+import { residentsOf, raresOf, materialsOf, dropHuntsOf } from './hunt-ground-facts.js';
+import { traitHomes } from '../render/source-names.js';
+import { GEAR_STEPS } from '../data/gear-steps.js';
+import { CARRY_RANK_FROM } from '../data/carry-ranks.js';
 import { GLOSSARY } from '../data/glossary.js';
+import { DANGER_GROUNDS, PAY } from '../data/danger.js';
+import { levelShareXp, levelShareAt, refKillsOf, hoursForLevel, wholePullPay, partyPayOf, REF_HEROES } from '../core/hunt/danger.js';
 
 /**
  * The Words section (02-architecture 8b.2 part 3): one page a glossary row, [{ id, see }], in the glossary's order. The page's word
@@ -47,6 +54,9 @@ const LEVEL_LEVELS = Object.freeze([10, 25, 50, 100]);
 /* The worked examples' hero: weapon skill and Defense at this Level, no gear; a death at this Level's XP. */
 const EXAMPLE_LEVEL = 10;
 const DEATH_EXAMPLE_LEVEL = 20;
+/* THE PARTY XP PAGE'S TWO HEROES (Tyler 2026-12-20: a Level 15 and a Level 19 in one party, "Tyler is making less exp per hour than pontiac
+   bandit same party, same length.... wtf?", then "explain it in the book. so everyone can understand it."): one under the other's Level. */
+const PARTY_EXAMPLE_LEVELS = Object.freeze([15, 19]);
 /* How many materials a ground's page names beside its Rares (the likeliest first). */
 const MATERIALS_SHOWN = 3;
 /* The XP tables' rows: every Level of the first hours, then the long climb. A row past a curve's top is left out (xpRow). */
@@ -104,6 +114,40 @@ export function groundPages(equipment) {
   });
 }
 
+/** The Traits section: [{ id, name, slot, home: { hunt, name, band, rank } | null, fixed: [{ item, rank, hunt }], rank }], by gear slot (the paper
+    doll's order of traitSlots) then Level. `home` the ground that drops it today and its top rank there; `fixed` the named items that always
+    carry it AND drop on an open ground; a Trait with neither can't be found yet (rank 0), and no page may name a ground for it. */
+export function traitPages() {
+  const at = (hunt) => (shownBand(hunt) || [0])[0];
+  return traitHomes().map((x) => {
+    const home = x.ground ? { hunt: x.ground, name: huntName(x.ground), band: shownBand(x.ground), rank: x.ranks.length } : null;
+    const fixed = x.fixed.map((f) => ({ item: f.item, rank: f.rank, hunt: dropHuntsOf(f.item)[0] || null })).filter((f) => f.hunt);
+    return { id: x.id, name: x.name, slot: x.slot, home, fixed, rank: home ? home.rank : Math.max(0, ...fixed.map((f) => f.rank)) };
+  }).sort((a, b) => TRAIT_SLOTS.indexOf(a.slot) - TRAIT_SLOTS.indexOf(b.slot) || at((a.home || a.fixed[0] || {}).hunt) - at((b.home || b.fixed[0] || {}).hunt) || (a.name < b.name ? -1 : 1));
+}
+/** The gear slots a Trait sits in, in the order the Book lists them. */
+export const TRAIT_SLOTS = Object.freeze(['weapon', 'shield', 'helmet', 'body', 'pants', 'boots', 'gloves', 'belt', 'cape', 'necklace', 'ring', 'earrings']);
+/** Where each rank comes from, rank I first: [{ level, il }], the ground Level it drops from and the item Level Carry over gives it at. */
+export const rankSources = () => GEAR_STEPS.rankFrom.map((level, i) => ({ level, il: CARRY_RANK_FROM[i] }));
+/* The party XP example's ground: the Glade of Tyler's party while it is open, else the first open ground on the Danger scale whose band holds the
+   higher example hero. */
+const PARTY_EXAMPLE_GROUND = 'mosslight_glade';
+function partyGround() {
+  const hi = PARTY_EXAMPLE_LEVELS[1], open = groundsInOrder().filter(({ g }) => DANGER_GROUNDS[g.hunt]);
+  const hit = open.find(({ g }) => g.hunt === PARTY_EXAMPLE_GROUND) || open.find(({ row }) => (row.band || [])[0] <= hi && hi <= (row.band || [])[1]);
+  return hit ? hit.row : null;
+}
+/* One hero's Level XP for one kill in a party of REF_HEROES at the ground's own reference depth, by the engine's own pieces as the kill's split
+   (src/core/hunt/xp-share.js depthSplit, shareSplit) puts them together: the hero's slice x the whole pull's pay, / the heroes, x the party pay. */
+function partyHero(ground, level) {
+  const step = DANGER_GROUNDS[ground.id].refStep, kills = refKillsOf(ground);
+  const slice = levelShareXp(level, step, ground) * wholePullPay(ground, step, REF_HEROES);
+  return { level, need: charXpForLevel(level + 1) - charXpForLevel(level), hours: hoursForLevel(level),
+    /* what the depth and the Level's place on the band make of the reference slice (1 at the reference) */
+    ratio: slice / levelShareAt(level, kills),
+    xp: Math.floor((slice / REF_HEROES) * partyPayOf(REF_HEROES) + 1e-9) };
+}
+
 /** The worked examples' monster: the first creature a hero meets (lowest ground first) that has some defense, so every term of every
     example counts; else the first it meets; never a boss. */
 function exampleMonster() {
@@ -129,6 +173,8 @@ export function formulaPages(heroLevel = null) {
   const deathXp = charXpForLevel(DEATH_EXAMPLE_LEVEL);
   /* the ONE Blessing (lane/level-costs, 2026-11-22) */
   const oneCut = BLESSING.cutPm;
+  const pg = partyGround();
+  const [lo, hi] = pg ? PARTY_EXAMPLE_LEVELS.map((l) => partyHero(pg, l)) : [null, null];
   return [
     { id: 'hit',
       terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak: WEAKNESS_BONUS.accuracy },
@@ -150,5 +196,10 @@ export function formulaPages(heroLevel = null) {
       terms: { share: DEATH_XP_LOSS, hours: DEATH_HOURS, cuts: [BLESSING.cutPm] },
       example: { inputs: { level: DEATH_EXAMPLE_LEVEL, xp: deathXp, cut: oneCut },
         result: levelDeathLoss(deathXp), blessed: levelDeathLoss(deathXp, DEATH_XP_LOSS * (1000 - oneCut) / 1000) } },
+    /* WHY A LOWER HERO EARNS FEWER XP A KILL IN THE SAME PARTY (Tyler 2026-12-20): each kill pays a slice of the hero's OWN next Level */
+    ...(pg ? [{ id: 'party_xp',
+      terms: { kills: refKillsOf(pg), party: partyPayOf(REF_HEROES), step: PAY.payStepXp },
+      example: { inputs: { ground: huntName(pg.id), heroes: REF_HEROES, lo: { level: lo.level, need: lo.need, hours: lo.hours, ratio: lo.ratio },
+        hi: { level: hi.level, need: hi.need, hours: hi.hours, ratio: hi.ratio } }, result: lo.xp, other: hi.xp } }] : []),
   ];
 }

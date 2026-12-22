@@ -158,7 +158,7 @@ async function checks(overrides) {
       const lines = Object.entries(r.rows).filter(([, l]) => l.length);
       if (lines.length) fails.push('LW-OFF ' + label + ': Hunts lines say ' + JSON.stringify(lines));
       if (r.page.length) fails.push('LW-OFF ' + label + ': the page says ' + JSON.stringify(r.page));
-      if (r.press !== 'Call out the Rat King' || r.line !== 'A fight costs 2 min of stamina and 50 gp.' || r.off !== false) fails.push('LW-OFF ' + label + ': Call out reads ' + JSON.stringify({ line: r.line, press: r.press, off: r.off }));
+      if (r.press !== 'Call Out the Rat King' || r.line !== 'A fight costs 2 min of stamina and 50 gp.' || r.off !== false) fails.push('LW-OFF ' + label + ': Call out reads ' + JSON.stringify({ line: r.line, press: r.press, off: r.off }));
       const set = await settingsLines(page);
       if (set.hud || set.settings) fails.push('LW-OFF ' + label + ': the plate\'s setting is listed ' + JSON.stringify(set));
       if (errors.length) fails.push('LW-OFF console errors: ' + errors.join(' | ').slice(0, 300));
@@ -179,13 +179,13 @@ async function checks(overrides) {
       const pageWant = [{ text: '+16% Level XP this weekend Ends Saturday 6:00 AM', plain: false }];
       if (JSON.stringify(r.page) !== JSON.stringify(pageWant)) fails.push('LW-PLAY the page reads ' + JSON.stringify(r.page));
       if (r.line !== 'A fight costs 2 min of stamina and no gold.') fails.push('LW-PLAY Call out\'s line reads ' + JSON.stringify(r.line));
-      if (r.press !== 'Call out the Rat King') fails.push('LW-PLAY the press reads ' + JSON.stringify(r.press));
+      if (r.press !== 'Call Out the Rat King') fails.push('LW-PLAY the press reads ' + JSON.stringify(r.press));
       if (r.off !== false) fails.push('LW-FREE a free call\'s press is off');
       await press(page, '[data-hs-act="call-warn"]', 'LW-PLAY');
       await page.waitForTimeout(200);
       r = await read(page);
       if (sent(s, 'hr_boss_call').length) fails.push('LW-PLAY the first press called');
-      if (!r.warn || r.warn.q !== 'Call out the Rat King?' || r.warn.go !== 'Call him out once' || r.warn.cost !== 'Cost: no gold'
+      if (!r.warn || r.warn.q !== 'Call Out the Rat King?' || r.warn.go !== 'Call Out Once' || r.warn.cost !== 'Cost: no gold'
         || r.warn.stamina !== 'Stamina: 2 min a fight' || r.warn.total !== 'Total: 2 min of stamina')
         fails.push('LW-PLAY the warning reads ' + JSON.stringify(r.warn));
       /* the next answer (the load after the call) carries a moved dial: the plate shows the server's, not the data's */

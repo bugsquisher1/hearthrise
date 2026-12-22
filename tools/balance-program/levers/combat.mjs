@@ -692,4 +692,12 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'slope: armor reads a plain blow, ward an elemental one, the split in steps']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),
     ev: 'STATED (04 section 2: three rows; the size the old share at the reference)' }),
+  L('amount.cut-steps', 'armor-mitigation', 'global', 'What a gear cut moves on a scaled ground', {
+    at: [at('src/data/amount.js', 'cutSteps: Object.freeze({')],
+    def: 'item Levels a cut adds to its one rating: a Reinforced piece adds its weight\'s steps to armor and ward (x its slot weight) and a Fitted one takes them off; a Heavy weapon adds them to its blow and a True one takes them off. The base piece reads 0',
+    range: 'steps, above 0 and under tierSteps (20), so a cut never beats the next tier',
+    touches: 'whether a Reinforced or Heavy piece is a real trade for the accuracy it gives up', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/hunt-core/amount.mjs', 'cuts-and-capes: each cut moves its own number, the right way']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, never a cut'),
+    ev: 'MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)' }),
 ];

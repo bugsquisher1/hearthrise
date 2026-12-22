@@ -174,7 +174,7 @@ const MUTANTS = [
   ['the World draws a frame on every answer although its loop runs', 'src/world/world-boot.js',
     "if (panel.classList.contains('active') && !(running && live())) {", "if (panel.classList.contains('active')) {", /^repaint/, 'scenario', 4],
   ["the analyzer clock runs from each answer's arrival (live v0.2.23)", 'src/shell/widgets/analyzer.js',
-    "clock(sessionClockMs(a, serverNowOf(ctx.character)))", "clock(a.sessionMs === null ? null : a.sessionMs + live)", /^analyzer/],
+    "const sessionMs = sessionClockMs(a, serverNowOf(ctx.character))", "const sessionMs = a.sessionMs === null ? null : a.sessionMs + live", /^analyzer/],
   ['a shadow mask kept although a monster moved', 'src/world/render/canvas-backend.js',
     "else if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "else if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
   ['the world sheets handed to the canvas as <img> (its first draw prepares a whole sheet inside the frame: v0.2.50, run 40321779709)', 'src/render/images.js',

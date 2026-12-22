@@ -21,7 +21,7 @@
 //                  against as built, and a fresh one who cannot hold them (it dies, dips, or bottoms out under Normal's 60%).
 // NO PROFIT MOLDS (Tyler 2026-11-13): no bar here grades gold. The old +25% bar, "the push loses gold" and "a held pull nets more" are
 // retired with their gold-only mutant; the words' supply claim ("you'll spend more on supplies") is a store bill, still played.
-//   cape-cut       a Houndskin Cloak and a food's buff, played: each reaches the fight and moves damage taken as far as dice allow, the same swings viewed or with the browser closed
+//   cape-cut       a Wyrmgilt Mantle and a food's buff, played: each reaches the fight and moves damage taken as far as dice allow, the same swings viewed or with the browser closed
 //   risk-ladder    THE RISK IS THE MONSTERS (Tyler 2026-11-04): in range is safe; on a harder ground a hero earns well over the ground that fits and its supply bill follows, an unready hero dies and
 //                  a built one holds, with no rule behind any of it (hunt-core/damage.mjs same-blow-at-any-level); a watched hunt and a closed browser die alike; a Level 1 behind high friends earns
 //                  next to nothing, and a party that pushes together is paid in full.
@@ -215,12 +215,12 @@ const STANDS_STILL = Object.freeze(['cloth:1:boots', 'cloth:1:gloves', 'cloth:1:
    seeds read a 7% cloak anywhere from about 3.5% to 8%; eight pool to 6.1%. The bar is the same 4-10%. */
 cases['cape-cut'] = (R) => {
   const play = (o) => R.runCell({ id: 'cape:' + JSON.stringify(o), ground: 'coppercap_warrens', party: ['tank'], level: 40, hours: 1, seeds: 8, windowMs: 120000, ...o }).heroes[0];
-  const CAPED = { gear: { also: { cape: 'houndskin_cloak' } } };
+  const CAPED = { gear: { also: { cape: 'wyrmgilt_mantle' } } };
   /* 32 seeds for the cut itself (lane/gear-catalogue-steps, 2026-11-23): at 8 an hour's dice moved it 2.5% to 6.5% for a point or two of sword (the gear formula's
      Steel Sword over the old 12/10), and at 32 the same two trees read 5.1% and 6.7%, both inside the band: more seeds, the same bar */
   const bare = play({ seeds: 32 }), caped = play({ ...CAPED, seeds: 32 });
   const cut = 1 - caped.takenPerH / bare.takenPerH;
-  if (!(cut > 0.04 && cut < 0.1)) return 'a Houndskin Cloak moved damage taken by ' + (cut * 100).toFixed(1) + '% at the Warrens, not its 7%';
+  if (!(cut > 0.02 && cut < 0.09)) return 'a Wyrmgilt Mantle moved damage taken by ' + (cut * 100).toFixed(1) + '% at the Warrens, not its 5%';
   const viewed = play({ ...CAPED, seeds: 1, windowMs: 10000 }), closed = play({ ...CAPED, seeds: 1, windowMs: 600000 });
   for (const k of ['deaths', 'levelXpPerH', 'takenPerH', 'storePerH']) if (viewed[k] !== closed[k]) return 'caped, ' + k + ': viewed ' + viewed[k] + ', browser closed ' + closed[k];
   /* A FOOD'S CUT REACHES THE FIGHT, the same hook. An hour's dice hide 3-5% (a hero with a cut draws differently, four seeds read -0.3% for a 5% buff), so reach is a buff they cannot hide, on a hero in no armor (in plate a 40% buff meets the 60% cap); the exact mean is temper.mjs's. Both paths on a real size. */
@@ -384,8 +384,8 @@ const mutants = [
     edits: [['src/data/hunt-grounds.js', 'const n = Math.min(MAX_HEROES, Math.max(1, Math.floor(Number(partySize) || 1)));\n  const max = Array.isArray(ground && ground.densityMax) ? ground.densityMax[n - 1] : DENSITY_FULL_BOX;', 'const n = Math.min(MAX_HEROES, Math.max(1, Math.floor(Number(partySize) || 1)));\n  const max = 1;']] },
   { name: 'a cape reads nothing on the hook, so it does nothing in a fight', case: 'cape-cut', edits: [['src/core/mitigation.js', 'nat(eq && eq.steadyPm) + ', '']] },
   { name: 'a food reads nothing on the hook, so it does nothing in a fight', case: 'cape-cut', edits: [['src/core/mitigation.js', " + Math.round((Number(bonus && bonus('steady')) || 0) * 1000);", ";"]] },
-  /* (guard 20, a shield's: on the to-hit ratio a 4-point guard is about the cloak's own 7%, so only a cape that guards like a shield shows in the damage) */
-  { name: 'a cape guards like a shield again: damage taken falls by a quarter', case: 'cape-cut', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 70 }', 'reqLv: 22, defB: 20 }']] },
+  /* (guard 20, a shield's: on the to-hit ratio a 4-point guard would hide under the mantle's own 5%, so only a cape that guards like a shield shows in the damage) */
+  { name: 'a cape guards like a shield again: damage taken falls by a quarter', case: 'cape-cut', edits: [['src/data/items.js', 'steadyPm: 50, rarity', 'defB: 20, rarity']] },
   { name: 'the unready hero is safe: a hero in no armor takes 60% less from every blow', case: 'risk-ladder', expect: 'fifteen Levels under',
     edits: [['src/core/mitigation.js', 'if (!dodgePm && !absorbPm && !ward) return NO_MITIGATION;', 'if (!dodgePm && !absorbPm && !ward) return Object.freeze({ dodgePm: 0, absorbPm: 600, ward: 0, keepPm: 0 });']] },
   { name: 'the unready hero is nearly safe: a hero in no armor takes 35% less, still dying now and then (25% until the 11-19 step: the monsters hit a tenth harder, and at 25% the practice set still died twice an hour)', case: 'risk-ladder', expect: 'fifteen Levels under',

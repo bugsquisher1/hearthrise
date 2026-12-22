@@ -119,6 +119,9 @@ const RETURN_SETTLE_MS = 2 * 60 * 1000;
 const endedOnReturn = (h, a) => Number.isFinite(h.endedAtMs) && Number.isFinite(a.cameAt) && h.endedAtMs <= a.cameAt + RETURN_SETTLE_MS;
 /* The most often leaving writes (one residue put per character): a page that flickers in and out of view is no absence. */
 export const LEAVE_EVERY_MS = 60 * 1000;
+/* Two absences closer than one stamp's pace are one (away-recap.js: a hero in view is stamped every STAMP_EVERY_MS, a leave at most every
+   LEAVE_EVERY_MS, so the viewed hero's stamp and the rest's can stand minutes apart: "Away 12 h 13 min" over three lines of 12 h 16 min) */
+export const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;
 /* THE IDLE LINE (see the header): the shortest idle absence it speaks of. Longer than a hunt's AWAY_MIN_MS: a hunt's line has numbers
    to tell after ten minutes, an idle one only the next press, which is worth a card when hunting time was missed, not after a short break. */
 export const IDLE_AWAY_MIN_MS = 60 * 60 * 1000;

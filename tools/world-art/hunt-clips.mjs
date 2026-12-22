@@ -263,7 +263,12 @@ const G11 = 'art/world-src/gen-2026-12-11';
 const diagClip = (take, f, lay) => ({ [f]: { dir: `${G11}/${take}/${NAME[f]}`, lay } });
 const caClip = (clip, lays) => Object.fromEntries(Object.entries(lays).map(([f, lay]) => [f, { dir: `${CA}/${clip}/${NAME[f]}`, lay }]));
 const ANIM_ART = Object.freeze({
-  outfit_knight: { guard: { fps: 10, dirs: caClip('knight-guard', { s: [0, 1, 2, 3], e: [0, 2, 3, 4], n: [0, 1, 2, 3], w: [0, 1, 2] }) } },
+  outfit_knight: {
+    guard: { fps: 10, dirs: caClip('knight-guard', { s: [0, 1, 2, 3], e: [0, 2, 3, 4], n: [0, 1, 2, 3], w: [0, 1, 2] }) },
+    /* east re-rolled 12-20 (Tyler: brief 40's east shoved the shield out and drew the sword back). Every take turned away mid-swing, so
+       r1's first three frames only: the sword raised over the shoulder, then thrust out at the foe (blow on index 3), and back */
+    attack: { fps: 10, hit: 3, dirs: { e: { dir: 'art/world-src/gen-2026-12-20/knight-east/clean/out/outfit_knight/attack/east-r1', lay: [0, 2, 2, 1, 1, 0] } } },
+  },
   outfit_ranger: { attack: { fps: 10, hit: 3, dirs: caClip('ranger-aim2', { s: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 5, 6, 8] }) } },
   outfit_berserker: {
     /* north from the first skill roll (lane/anim-audit 2026-12-07, anim-audit [pop]): both hatchets up overhead and chopped down in front.

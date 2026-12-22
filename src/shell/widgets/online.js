@@ -8,7 +8,8 @@
 // patches it in place.
 // ════════════════════════════════════════════════════════════════════════
 import { text, rows, element } from '../../render/paint.js';
-import { onlineWords, onlineLines } from '../../social/players-online.js';
+import { onlineWords, onlineShort, onlineLines } from '../../social/players-online.js';
+import { uiIron } from '../../render/ui-skin.js';
 
 /** The skeleton (built once): the dot, the total, and the lines the hover shows. */
 export function renderOnline() {
@@ -20,7 +21,11 @@ renderOnline.patch = function patchOnline(el, ctx) {
   const s = ctx.account && ctx.account.social;
   const o = s && s.online;
   const lines = onlineLines(o ? o.by : null);
-  text(el.querySelector('.hs-online-n'), onlineWords(o ? o.shown() : null));
+  const n = o ? o.shown() : null;
+  /* under the switch the line is short (it shares the line over the dock with the zoom); the whole words stay its name */
+  text(el.querySelector('.hs-online-n'), uiIron(ctx.doc) ? onlineShort(n) : onlineWords(n));
+  const p = el.querySelector('.hs-online');
+  if (p && uiIron(ctx.doc) && p.getAttribute('aria-label') !== onlineWords(n)) p.setAttribute('aria-label', onlineWords(n));
   rows(el.querySelector('.hs-online-by'), lines, {
     key: (l) => l.id,
     build: () => element(ctx.doc, '<span class="hs-online-line"></span>'),

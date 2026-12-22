@@ -79,12 +79,22 @@ export const TOWER_RULES = Object.freeze({
 });
 
 /* THE FIRST CLIMBS PAY (playtest loop 3, 2026-12-20: a Level 10 party fell on floor 20 with nothing to show; the first key is Floor 40's): the gold
-   a hero's FIRST clear of a landing pays the account, once for good. The server's twin is hr_tower_first_gold (1375-tower-first-gold.sql), which
-   pays it; tests/tower-chest.mjs TCH-FIRST holds the two equal. A party of four to floor 20 earns about two thirds of a Level 10 weapon */
+   a hero's FIRST clear of a landing pays the account, once for good. The server's twin is hr_tower_first_gold (1375-tower-first-gold.sql, every
+   landing to 100 by 1452-tower-first-gold-all.sql), which pays it; tests/tower-chest.mjs TCH-FIRST holds the two equal.
+   EVERY LANDING TO 100 (lane/tower-pays, 2026-12-21; the middle-game plan Tyler OK'd: a Level 16 party holds about Floor 41 and was paid nothing
+   from Floor 30 to the next key): landing F pays F / 40 hours of the wage at F's Level, two figures (wage.js wageListPrice(F x 25, F)), so Floor 40
+   pays about one hour of a hero's wage and each landing more than the one under it. A landing that also mints a key pays both. */
 export const TOWER_FIRST_GOLD = Object.freeze([
-  Object.freeze({ landing: 10, gold: 1000 }),
-  Object.freeze({ landing: 20, gold: 2500 }),
-  Object.freeze({ landing: 30, gold: 5000 }),
+  Object.freeze({ landing: 10, gold: 3400 }),
+  Object.freeze({ landing: 20, gold: 7000 }),
+  Object.freeze({ landing: 30, gold: 11000 }),
+  Object.freeze({ landing: 40, gold: 15000 }),
+  Object.freeze({ landing: 50, gold: 20000 }),
+  Object.freeze({ landing: 60, gold: 25000 }),
+  Object.freeze({ landing: 70, gold: 30000 }),
+  Object.freeze({ landing: 80, gold: 35000 }),
+  Object.freeze({ landing: 90, gold: 42000 }),
+  Object.freeze({ landing: 100, gold: 48000 }),
 ]);
 
 /* THE FLOORS' QUESTIONS, in turn, one a band (towerMixOf): `reach` a Danger-scale role (monster-roles.js), `role` a stat role

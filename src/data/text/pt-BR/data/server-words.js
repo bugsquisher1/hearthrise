@@ -88,6 +88,8 @@ export const SERVER_WORDS = {
   'Havora Mossback is at the Mill Pond until {when}': 'Havora · Costas-de-musgo está no Lago do Moinho até {when}',
   'Havora Hearthrise over. Next: {when}': 'Havora · O Hearthrise terminou. Próxima vez: {when}',
   'Havora Mossback went back up the brook. Next: {when}': 'Havora · Costas-de-musgo voltou riacho acima. Próxima vez: {when}',
+  '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} assumiu a liderança do clã. {old} ficou {days} dias fora.',
+  '{name} claimed leadership of the clan.': '{name} assumiu a liderança do clã.',
   '{day} at {time} UTC': '{day} às {time} UTC',
   '{day} {n} {month} at {time} UTC': '{day}, {n} de {month}, às {time} UTC',
   'Preset #': 'Montagem #',

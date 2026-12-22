@@ -16,6 +16,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { BUFFS_DEF } from '../../../core/buffs.js';
+import { mealPct } from '../../../core/hunt/amount.js';
 import { buffsOf, imbuesOf, roleOf } from '../../../session/item-sections.js';
 import { partyOf, selfMemberOf } from '../../../session/hunt-sections.js';
 import { rows, text, cls, element } from '../../../render/paint.js';
@@ -23,6 +24,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { DOLL } from './doll.js';
 import { t } from '../../../render/player-text.js';
+import { tw } from './iron-words.js';
 import { dec } from '../../../data/lang.js';
 
 const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('satchel.melee_damage')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
@@ -38,8 +40,8 @@ function timeLeft(ms) {
 /** The section's skeleton. */
 export function advancedHtml() {
   return '<section class="hw-advanced">'
-    + '<h3 class="hw-ledger-head is-on">' + t('satchel.active_effects') + '</h3><ul class="hw-ledger hw-buffs"></ul><p class="hh-empty hw-buffs-none">' + t('satchel.no_food_or_drink_effects_right_now') + '</p>'
-    + '<h3 class="hw-ledger-head is-on">' + t('satchel.worn_set') + '</h3><p class="hw-role"></p>'
+    + '<h3 class="hw-ledger-head is-on">' + tw('satchel.active_effects') + '</h3><ul class="hw-ledger hw-buffs"></ul><p class="hh-empty hw-buffs-none">' + tw('satchel.no_food_or_drink_effects_right_now') + '</p>'
+    + '<h3 class="hw-ledger-head is-on">' + tw('satchel.worn_set') + '</h3><p class="hw-role"></p>'
     + '<dl class="hw-totals">' + TOTALS.map(([k, l]) => '<div><dt>' + esc(l) + '</dt><dd data-total="' + k + '"></dd></div>').join('') + '</dl>'
     + '<div class="hw-imbue"><h3 class="hw-ledger-head is-on">' + t('satchel.imbuements') + '</h3><ul class="hw-ledger hw-imbue-list"></ul></div>'
     + '</section>';
@@ -61,7 +63,9 @@ function roleWords(cs, eq) {
 function buffWords(b) {
   const d = BUFFS_DEF[b.type];
   const label = d ? d.label : b.type.replace(/_/g, ' ');
-  const amount = d && d.isPercent ? '+' + dec(b.magnitude) + '%' : '+' + dec(b.magnitude);
+  /* (a meal's damage or damage cut as a hunt really lands it: amount.js mealPct) */
+  const real = mealPct(b.type, b.magnitude);
+  const amount = d && d.isPercent ? '+' + dec(real === null ? b.magnitude : Math.round(real * 10) / 10) + '%' : '+' + dec(b.magnitude);
   return [label, t('satchel.left', { amount, msLeft: timeLeft(b.msLeft) })];
 }
 

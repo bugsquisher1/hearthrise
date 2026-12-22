@@ -134,6 +134,23 @@ function patchPlaqueRow(el, r) {
   text(el.querySelector('.hr-val b'), gold(r.gold));
 }
 
+/** The tab's display scratch for `cs`, for the drawing under the new interface (../havora-iron.js). */
+export const worksScratch = (cs) => scratchOf(cs);
+/** The window opened again: the read is asked afresh, and the last answer is gone. */
+export function reopenWorks(cs) { const sc = scratchOf(cs); sc.stale = true; sc.msg = ''; }
+/** THE READ: once per opening, after a gift, and every ASK_MS while on show (a read, never the record). */
+export function readWorksDue(ctx, sc) {
+  const cs = ctx.character, due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;
+  if (!due || sc.asking || !ctx.account) return;
+  sc.asking = true; sc.stale = false; sc.askedAt = ctx.now();
+  readWorks(ctx.account, cs).then((r) => {
+    sc.asking = false;
+    if (r.ok) sc.works = r.works;
+    else { sc.askedAt = ctx.now() - ASK_MS + RETRY_MS; if (!sc.works) sc.msg = refusalText(r, cs); }
+    ctx.refresh('havora');
+  });
+}
+
 /** Patch the pane in place, from what the server said. */
 export function patchWorks(pane, ctx) {
   const cs = ctx.character;
@@ -190,17 +207,7 @@ export function patchWorks(pane, ctx) {
   /* no head over an empty plaque: it stood over the day's limit line as if that were the plaque (the plain-words pass 2026-12-19) */
   prop(pane.querySelector('.hv-works-head'), 'hidden', !(w && w.plaque.length));
   rows(pane.querySelector('.hv-works-plaque'), w ? w.plaque : [], { key: (r) => String(r.place), build: () => plaqueRow(pane.ownerDocument), patch: patchPlaqueRow });
-  /* THE READ: once per opening, after a gift, and every ASK_MS while on show (a read, never the record) */
-  const due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;
-  if (due && !sc.asking && ctx.account) {
-    sc.asking = true; sc.stale = false; sc.askedAt = ctx.now();
-    readWorks(ctx.account, cs).then((r) => {
-      sc.asking = false;
-      if (r.ok) sc.works = r.works;
-      else { sc.askedAt = ctx.now() - ASK_MS + RETRY_MS; if (!sc.works) sc.msg = refusalText(r, cs); }
-      ctx.refresh('havora');
-    });
-  }
+  readWorksDue(ctx, sc);
 }
 
 /* The server's answer, in the giver's words. A gift that finishes it says so. */
@@ -223,8 +230,8 @@ export function worksAfterGift(w, r) {
     maxGift: left > 0 && room >= floor ? room : 0, gold: w.gold + r.amount, lastGift: r.amount });
 }
 
-/** One press in the window: true when it was the Works'. */
-export function actWorks(ctx, body, action, ev, tgt) {
+/** One press in the window: true when it was the Works'. `say`: the new interface's words for a gift on its way and given (../havora-iron.js). */
+export function actWorks(ctx, body, action, ev, tgt, say = null) {
   if (action !== 'works-give' && action !== 'works-max' && action !== 'works-typed') return false;
   const cs = ctx.character;
   if (!cs || !ctx.account) return true;
@@ -242,6 +249,6 @@ export function actWorks(ctx, body, action, ev, tgt) {
   const row = rowOf(w);
   sc.given = amount;
   if (giftAsks(amount) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }
-  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), t('town.giving_it'), (r) => thanks(r, row), cs);
+  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), say ? say.giving : t('town.giving_it'), say ? say.gave : (r) => thanks(r, row), cs);
   return true;
 }

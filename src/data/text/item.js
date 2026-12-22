@@ -23,6 +23,8 @@ export const ITEM_TEXT = Object.freeze({
   imbue_left: '{name} · {left} left',
   piece_found_depth: '{ground}, depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
+  /* the same find still under its seal (?ui=iron): its name is what opening it tells */
+  piece_sealed_for: '{standing} Seal for {hero}',
   /* a Rare a friend gave this hero (piece-words.js pieceNewsOf; 1267-piece-give.sql) */
   piece_given_by: '{standing} from {by} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
@@ -93,6 +95,7 @@ export const ITEM_TEXT = Object.freeze({
   burn_flame: 'Great Hearth: luck burst, fire {flame} for Havora',
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
+  cache_open: 'Open in town: keep 1 of {count}',
   train_open: 'Open in Training: {hours} h of 200% {skill} XP',
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',

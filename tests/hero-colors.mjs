@@ -564,7 +564,7 @@ const ARMS = {
     if (!/green/.test(druid) || !/other outfits/.test(druid)) out.push('the druid says ' + JSON.stringify(druid));
     /* the creation step's words and what a new hero wears: the real kit, the real look */
     /* before a pick no outfit is named (audit 2026-11-29 R-20); the tank's pick names the plate the preview wears */
-    if (X.HC.START_OUTFIT !== 'knight' || /Plate Harness/.test(X.HC.startWords()) || !/^Starting outfit: Plate Harness/.test(X.HC.startWords('tank'))) out.push('the step says ' + X.HC.startWords() + ' / ' + X.HC.startWords('tank'));
+    if (X.HC.START_OUTFIT !== 'knight' || /Plate Harness/.test(X.HC.startWords()) || !/^Plate Harness/.test(X.HC.startWords('tank'))) out.push('the step says ' + X.HC.startWords() + ' / ' + X.HC.startWords('tank'));
     const start = X.SK.START_EQUIPMENT;
     if (!start.shield || start.weapon !== 'practice_sword') out.push('the start kit moved: the step previews the tank\'s outfit');
     /* the picks shown on the small outfits together show every region */

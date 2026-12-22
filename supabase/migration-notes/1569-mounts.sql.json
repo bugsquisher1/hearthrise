@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (mounts in town, backlog Brief 5, 2026-12-22; owner 2026-12-14: cheap, town only, only while moving, never on the battlefield). The switch `mounts` is seeded OFF: the section is null and both verbs answer mounts_closed until the owner has seen it and a later migration flips it. NEW account_mounts (one purchase serves every hero of the account), hero_mount_pick, the section `mounts`, MONEY verb hr_mount_buy (the server's price, once a mount an account, through hr_purse_move, one shop journal row) and hr_mount_pick (moves no value). ORDER: after 1568. EDGE: none. CLIENT: either order. ON THE PRE-EA SECURITY LIST (S-178). The declared wipe (2027-02-25-character-wipe.sql, STAGED) lists both tables."
+}

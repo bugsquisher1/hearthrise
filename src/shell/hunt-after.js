@@ -61,7 +61,7 @@ export function afterChoices(cs) {
   const options = [];
   const notes = {};
   for (const row of Object.values(AFTER_INDEX)) {
-    if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = t('away.note_wait'); }
+    if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = ''; }   // the select says it (no echo under it)
     else if (row.runs === 'job') {
       if (!doing) continue;
       options.push({ value: row.id, label: t('away.opt_job', { doing }) });
@@ -94,6 +94,17 @@ function planWords(choice, skill, job) {
   if (row && row.runs === 'training' && skill) return t('away.then_train', { skill: skillName(skill) });
   if (row && row.runs === 'job' && doing) return job.left !== null ? t('away.then_job_left', { doing, n: whole(job.left) }) : t('away.then_job', { doing });
   return t('away.then_wait');
+}
+
+/** The running session's plan as a row's value ("Wait in town", "Train Melee at the yard"): the Hunts window's own option words, so one
+    choice reads the same in both places. '' when none runs or the server has not said. Pure. */
+export function thenValue(cs) {
+  const a = huntAfterOf(cs);
+  if (!a || !a.now) return '';
+  const row = AFTER_INDEX[a.now.choice], doing = doingOf(a.job);
+  if (row && row.runs === 'training' && a.now.skill) return t('away.opt_train', { skill: skillName(a.now.skill) });
+  if (row && row.runs === 'job' && doing) return t('away.opt_job', { doing });
+  return t('away.opt_wait');
 }
 
 /** The running session's own plan, or '' when none runs or the server has not said. Pure. */

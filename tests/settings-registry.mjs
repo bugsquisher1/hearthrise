@@ -168,6 +168,15 @@ async function check(base) {
   must(shown.length > 0 && shown.length < D.SETTING_CATEGORIES.length, 'categories with no rows must stay hidden');
   const hidden = Object.assign({}, srv, { category: 'account', visibleWhen: () => false });
   must(!M.categoriesFor(ctx, [hidden], D.SETTING_CATEGORIES).length, 'a category whose rows are all hidden must not show');
+  /* KEEP SEVERAL WINDOWS OPEN does nothing on a phone (one sheet at a time): not offered there (critic audit 2026-12-21) */
+  const stackRow = D.SETTINGS.find((r) => r.id === 'ui.stackWindows');
+  must(stackRow && M.visible(Object.assign({}, ctx, { isPhone: () => false }), stackRow) && !M.visible(Object.assign({}, ctx, { isPhone: () => true }), stackRow),
+    'Keep several windows open must show on a desktop and be hidden on a phone, where one sheet shows at a time');
+  /* USE LINES (owner 2026-12-22): offered where the new action bar is drawn, on until the player turns it off */
+  const linesRow = D.SETTINGS.find((r) => r.id === 'ui.useLines');
+  must(JSON.stringify(sanitizeResidueField('useLines', { on: false, at: 7 })) === '{"on":false,"at":7}', 'Use Lines: a pick must round-trip through the residue sanitizer');
+  must(linesRow && linesRow.default === true && M.visible(Object.assign({}, ctx, { iron: () => true }), linesRow) && !M.visible(Object.assign({}, ctx, { iron: () => false }), linesRow) && !M.visible(ctx, linesRow),
+    'Use Lines must be on by default and offered only with the new action bar');
   must(D.SETTING_CATEGORIES.map((c) => c.id).join() === 'gameplay,interface,combat_text,effects,sound,chat_social,controls,account,help', 'categories keep the ruled order (Help, last: the problem report)');
   /* HELP SAYS HOW THE GAME WORKS (designer 2026-10-22: Help held only "Report a problem", and nothing told a newcomer
      the hero keeps hunting with the game closed). Read-only notes, found by search, the idle promise among them. */
@@ -180,6 +189,7 @@ async function check(base) {
 }
 
 const MUTANTS = [
+  { name: 'the several-windows switch offered on a phone', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),", to: '', want: 'hidden on a phone' },
   { name: 'a row with no help', file: 'src/data/settings.js', from: "help: 'How solid every window and panel looks.'", to: "help: ''", want: 'help' },
   { name: 'a display toggle that does not persist', file: 'src/shell/settings-model.js', from: "ctx.character.setResidue('combatText'", to: "ctx.character.setResidue('zzText'", want: 'persist' },
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },
@@ -198,6 +208,8 @@ const MUTANTS = [
   { name: 'the World never reads the idle switch', file: 'src/world/world-boot.js', from: ', stillIdle: idleMotion.still() }, cast));', to: ' }, cast));', want: 'every frame it draws' },
   { name: 'reduced motion is ignored', file: 'src/session/player-switch.js', from: "return reduced === true && typeof sw.reducedOn === 'boolean' ? sw.reducedOn : sw.defaultOn === true;", to: 'return sw.defaultOn === true;', want: 'reduced motion must make the default off' },
   { name: 'the idle pick is not allowlisted', file: 'src/session/residue.js', from: '  idleMotion: sanitizeSwitch,', to: '', want: 'round-trip' },
+  { name: 'the Use Lines pick is not allowlisted', file: 'src/session/residue.js', from: '  useLines: sanitizeSwitch,', to: '', want: 'Use Lines: a pick must round-trip' },
+  { name: 'Use Lines is offered with no rings to draw on', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !!ctx?.iron && ctx.iron(),", to: 'visibleWhen: () => true,', want: 'offered only with the new action bar' },
   { name: 'the names pick is not allowlisted', file: 'src/session/residue.js', from: '  monsterNames: sanitizeSwitch,', to: '', want: 'names switch: a pick must round-trip' },
   { name: 'monster names default on', file: 'src/data/world/monster-names.js', from: 'defaultOn: false,', to: 'defaultOn: true,', want: 'not off by default' },
   { name: 'the hunt reads the viewed hero alone', file: 'src/hunt-view/scene-read.js', from: 'names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),', to: 'names: switchOn([cs], MONSTER_NAMES),', want: 'every open hero' },

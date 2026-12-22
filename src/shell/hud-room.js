@@ -22,6 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
 /* A stack of alerts is never squeezed shorter than one alert with its button. */
@@ -39,12 +40,30 @@ const PHONE_BAR_GAP = 2;
    card's own is not measured (the block offer stands wider). */
 const COACH_MIN_ROOM = 120;
 const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240, STRIP_LINE_PX = 560;
+/* The narrowest the docked card stands beside a bar that clips its column (its title, its lines and its foot's two presses still fit). */
+export const COACH_NARROW = 232;
+
+/** THE CARD BESIDE THE BAR (?ui=iron; final play-through 2026-12-22 s14: at 1366 the combat controls raised the action bar, whose frame
+ *  reaches 9 px into the left column, and the card left the column for a strip across the field): the width the card docked at `left`,
+ *  `cw` wide, takes to end one gap before the bars `bars` that cross it, or null when it needs no narrowing or that would be under
+ *  COACH_NARROW. Pure. */
+export function coachBeside(left, cw, bars, gap, min = COACH_NARROW) {
+  if (!bars.length) return null;
+  const w = Math.floor(Math.min(...bars.map((q) => q.left)) - gap - left);
+  return w >= min && w < cw ? w : null;
+}
+
 /* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
 const COACH_TIP_IN = 18;
 /* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
 export const BAR_PANELS = '.hb-buy, .hb-drop';
+/* THE FIGHT PANEL'S FOLD-OUT, OPEN (action-bar.js setPanel; critic 2026-12-21 P2-10: at 1366x768 Advanced Combat Settings opened over the Hunt
+   Analyzer): it rises out of the bar's right end. Under the new interface (src/render/ui-skin.js), on a desktop, it is held short enough that a
+   panel in its column keeps its row's least height (hud-widgets.js `min`) and scrolls its own rows; the panel then ends above it, as above the
+   bar. The press that opens or closes it asks for the pass (ctx.place). */
+export const BAR_FOLD = '.hb-plaque.is-open .hb-pl-fold';
 /* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);
@@ -119,6 +138,34 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     });
   }
 
+  /* The open fold-outs as bars, each first held short of the panels in its column (BAR_FOLD). A style write, then its own box read back. */
+  function holdFolds(rel) {
+    if (!uiIron(worldHud.ownerDocument)) return [];
+    const out = [];
+    for (const f of worldHud.querySelectorAll(BAR_FOLD)) {
+      if (!f.offsetWidth) continue;
+      const q = rel(f), bottom = q.top + q.height;
+      let floor = null;
+      for (const e of worldEls()) {
+        const L = hud.layoutOf(idOf(e)), p = rel(e);
+        if (isBar(e) || !e.offsetWidth || L.anchor[0] !== 't' || !(p.left < q.left + q.width + gap && q.left < p.left + p.width + gap)) continue;
+        floor = Math.max(floor ?? 0, p.top + (L.folded ? p.height : (hud.row(idOf(e)).min || [0, 0])[1]) + gap);
+      }
+      const v = floor === null ? '' : Math.max(0, Math.floor(bottom - floor)) + 'px';
+      if (f.style.maxHeight !== v) f.style.maxHeight = v;
+      out.push(rel(f));
+    }
+    return out;
+  }
+
+  /* ?ui=iron: the dock at the screen's bottom right and the line over it (the World's zoom, iron-hud.css) are a floor for the panels in their
+     column, like a bar: the Analyzer ends above the zoom at 1366 (it lay over it by 6 px). */
+  function dockFloor(rel) {
+    const doc = worldHud.ownerDocument;
+    if (!uiIron(doc)) return [];
+    return Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
+  }
+
   /* --hs-room per panel. The stack first (hud.js stackRoom: the analyzer leaves room for the Tally under it); on a desktop every
      top-corner panel then ends above the floor, and an analyzer that cannot leave the Tally its room keeps a readable height,
      the Tally taking what is left. A moved panel may sit anywhere: its room is its column's, from the top. */
@@ -126,7 +173,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const phone = isPhone();
     const rel = relTo(worldHud), height = worldHud.getBoundingClientRect().height;
     const els = worldEls();
-    const bars = phone ? els.filter(isBar).map(rel) : barsAtHome();
+    const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel), dockFloor(rel));
     const room = new Map();
     const take = (el, r) => room.set(el, r === null ? (room.get(el) ?? null) : Math.min(r, room.get(el) ?? r));
     for (const row of hud.rows()) {
@@ -264,7 +311,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = coachHost();
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false, strip = Infinity;
+    let at = null, tight = false, strip = Infinity, narrow = null;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -282,8 +329,12 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       for (const [k, v] of [['--coach-w', Math.floor(r - l) + 'px'], ['--coach-l', Math.ceil(l - hb.left) + 'px']]) if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v);
       strip = r - l;
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
-      const cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE) : card.offsetWidth || COACH_WIDE;   // never the strip's own width, which is the bar's
-      const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      let cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE)
+        : (host.style.getPropertyValue('--coach-cw') ? COACH_WIDE : card.offsetWidth) || COACH_WIDE;   // never the strip's own width, which is the bar's, nor the width it was narrowed to
+      let bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      /* under ?ui=iron a bar that only clips the card's right edge narrows the card, which keeps its column (coachBeside) */
+      narrow = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer') ? coachBeside(left, cw, bars, gap) : null;
+      if (narrow !== null) { cw = narrow; bars = []; }
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
       const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]:not(.is-under-dock)')).filter((e) => e && e.offsetWidth && e.offsetHeight);
@@ -296,6 +347,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const was = [host.style.getPropertyValue('--coach-x'), host.style.getPropertyValue('--coach-y'), host.style.getPropertyValue('--coach-h')].join();
     if (!at) { if (was !== ',,') for (const k of ['--coach-x', '--coach-y', '--coach-h']) host.style.removeProperty(k); }
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
+    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && narrow !== null ? narrow + 'px' : '';
+    if (cwWas !== cwNow) { if (cwNow) host.style.setProperty('--coach-cw', cwNow); else host.style.removeProperty('--coach-cw'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
     host.classList.toggle('is-coach-narrow', tight && strip < STRIP_LINE_PX);

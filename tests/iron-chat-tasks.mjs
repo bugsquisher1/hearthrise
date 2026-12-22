@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-chat-tasks.mjs — THE SEE-THROUGH CHAT AND THE TASKS LIST BEHIND ?ui=iron (owner, 2026-12-22): the rules they draw by.
+//
+//   node tests/iron-chat-tasks.mjs             the guard
+//   node tests/iron-chat-tasks.mjs --selftest  each check goes red on a planted defect
+//
+//   IC-1  an edge or a corner moves only its own sides, never under the smallest box nor past the World
+//   IC-2  the Trade tab is there only once the server says it holds the room, in the new interface's chat and never in today's
+//   IC-3  All reads every room by the server's time; while it is on screen nothing is unread, and closed Chat counts every room and conversation
+//   IC-4  the field speaks to the tab read; All, System and Combat keep the room it spoke to, and a room that went away falls back to Global
+//   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first
+//   IC-6  a finished task says why it is not paid (the day's limit, a full bag, the hunt), and nothing in the list is a Claim press
+//   IC-7  the suggested actions leave out a finished step, a tie, a loot plan's offer and the report's own Recruit row
+//   IC-8  every rule of the sheet is scoped to the switch, and the list's words exist in all three languages with the same {tokens}
+// Exit: 0 green · 1 a check failed · 2 harness error.
+// ci-step: client-guards | Iron chat and tasks - the see-through Chat and the Tasks list draw by their rules
+// ci-run: node tests/iron-chat-tasks.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-chat-tasks.mjs --selftest
+// mutant-anchors: none — every mutant is planted in memory
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
+import { edgeBox } from '../src/shell/window-sizes.js';
+import { ChatStore, ALL_TAB } from '../src/social/chat-store.js';
+import { CHAT_TABS } from '../src/data/chat-channels.js';
+import { ironChatLines, ironChatTab, ironChatTabs } from '../src/shell/windows/chat-iron.js';
+import { unreadOf } from '../src/shell/widgets/iron-feed.js';
+import { ironTasksHtml, paidTodayOf, suggestionOf, unseenOf, waitLabel } from '../src/shell/widgets/iron-tasks.js';
+import { parseTally } from '../src/session/tally-sections.js';
+import { residueOf } from '../src/session/residue.js';
+import { TASKS_TEXT as en } from '../src/data/text/tasks.js';
+import { TASKS as pt } from '../src/data/text/pt-BR/tasks.js';
+import { TASKS as pl } from '../src/data/text/pl-PL/tasks.js';
+
+const SHEET = readFileSync(new URL('../src/styles/iron-chat.css', import.meta.url), 'utf8');
+const CHAT = readFileSync(new URL('../src/shell/windows/chat.js', import.meta.url), 'utf8');
+const NOW = Date.parse('2026-12-22T18:00:00Z');
+const at = (min) => new Date(NOW + min * 60000).toISOString();
+
+/* A store that heard the server's answer, and the account's social side round it. */
+async function socialOf(trade, whispers = []) {
+  const line = (n, channel) => ({ id: '00000000-0000-4000-8000-00000000000' + n, channel, name: 'Tobin', body: 'line ' + n, at: at(n), level: 5, created_at: at(n) });
+  const lines = [line(1, 'global'), line(4, 'global')].concat(trade ? [line(2, 'trade')] : []);
+  const cs = { slot: 0, read: () => null, subscribe: () => () => {} };
+  const account = { server: { rpc: async () => ({ ok: true, body: Object.assign({ ok: true, party: null, clan: null, lines }, trade ? { trade: 'trade' } : {}) }) }, viewed: cs, character: cs, sessionOf: () => cs };
+  const chat = new ChatStore({ account, now: () => NOW });
+  chat.character = () => cs;
+  await chat.refresh();
+  return { chat, wanted: null, chatTab: null, whispers: { conversations: () => whispers, lines: () => whispers.map((c) => ({ id: c.tab, at: NOW + 3 * 60000 })), nameOf: () => 'Tobin', view() {} } };
+}
+const PAID = (task, min) => ({ claim: task + min, at: at(min), task, gold: 100, item: 'bones', qty: 1, pick: 'material' });
+const tallyWith = (o) => parseTally(Object.assign({ held: [], paid_today: 1, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2026-12-23T00:00:00Z' }, o));
+const HELD = (o) => Object.assign({ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 9, target: 9, done: true }, o);
+const tokens = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i).join();
+
+const REAL = { edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, words: { en, pt, pl } };
+
+/** Every red of the interface `M`. */
+async function check(M) {
+  const reds = [], ok = (id, yes, what) => { if (!yes) reds.push(id + ' ' + what); };
+  /* IC-1 */
+  const b = { x: 20, y: 400, w: 380, h: 200 }, min = { w: 320, h: 130 }, wd = { width: 1348, height: 700 }, box = (e, dx, dy) => { const q = M.edgeBox(b, e, dx, dy, min, wd); return [q.x, q.y, q.w, q.h].join(); };
+  ok('IC-1', box('e', 100, 50) === '20,400,480,200', 'the right edge gives ' + box('e', 100, 50));
+  ok('IC-1', box('nw', -10, -40) === '10,360,390,240', 'the top left corner gives ' + box('nw', -10, -40));
+  ok('IC-1', box('w', 300, 0) === '80,400,320,200', 'the left edge at the smallest gives ' + box('w', 300, 0));
+  ok('IC-1', box('se', 5000, 5000) === '20,400,1328,300', 'the corner past the World gives ' + box('se', 5000, 5000));
+  /* IC-2 */
+  const withTrade = await socialOf(true, [{ tab: 'w:1', name: 'Tobin', unread: 2 }]), without = await socialOf(false), ids = (s, st = {}) => M.ironChatTabs(s, st).map((x) => x.id).join();
+  ok('IC-2', ids(withTrade) === 'all,global,trade,system,w:1', 'the tabs with a Trade room are ' + ids(withTrade));
+  ok('IC-2', ids(without) === 'all,global,system', 'the tabs before the server holds one are ' + ids(without));
+  ok('IC-2', CHAT_TABS.find((r) => r.id === 'trade').iron === true && /\.filter\(\(\w+\) => !\w+\.iron/.test(M.chat), 'today\'s chat does not leave the Trade row out');
+  /* IC-3 */
+  const all = M.ironChatLines(withTrade, ALL_TAB).map((l) => l.at);
+  ok('IC-3', all.length === 4 && all.every((x, i) => !i || x >= all[i - 1]), 'All holds ' + all.length + ' of 4 lines, or out of order');
+  withTrade.chat._unread.set('trade', 3);
+  ok('IC-3', M.unreadOf(withTrade) === 5, 'closed Chat counts ' + M.unreadOf(withTrade) + ' of 5 unread');
+  withTrade.chat.view(ALL_TAB, true);
+  ok('IC-3', withTrade.chat.unread('trade') === 0, 'Trade is unread while All is on screen');
+  /* IC-4 */
+  const st = {}, on = (tab, social = withTrade) => { st.tab = tab; st.tab = M.ironChatTab(M.ironChatTabs(social, st), social, st); return st.tab + '>' + st.say; };
+  ok('IC-4', on('all') === 'all>global', 'All speaks to ' + on('all'));
+  ok('IC-4', on('trade') === 'trade>trade', 'Trade speaks to ' + on('trade'));
+  ok('IC-4', on('system') === 'system>trade', 'System after Trade speaks to ' + on('system'));
+  ok('IC-4', on('trade', without) === 'all>global', 'with the Trade room gone the field speaks to ' + on('trade', without));
+  /* IC-5 */
+  const tally = tallyWith({ recent: [PAID('cellar_giant_rats', -1100), PAID('sewer_rat_king', -60), PAID('thicket_gray_wolves', -5)] });
+  ok('IC-5', M.unseenOf(tally, NOW - 30 * 60000).length === 1 && M.unseenOf(tally, NOW).length === 0 && M.unseenOf(tally, 0).length === 3, 'the count is not the payments newer than the list\'s mark');
+  ok('IC-5', M.paidTodayOf(tally, NOW).map((r) => r.task).join() === 'thicket_gray_wolves,sewer_rat_king', 'Completed is ' + M.paidTodayOf(tally, NOW).map((r) => r.task).join());
+  const kept = residueOf({ tasksSeen: NOW, chatAlpha: { v: 65, at: 1 }, chatTimes: { on: false, at: 1 } });
+  ok('IC-5', kept.tasksSeen === NOW && !!kept.chatAlpha && kept.chatAlpha.v === 65 && !!kept.chatTimes && kept.chatTimes.on === false && residueOf({ tasksSeen: 'x' }).tasksSeen === undefined, 'the list\'s mark or Chat\'s settings are lost on a reload');
+  /* IC-6 */
+  const wait = (o, held, hunting) => { const x = tallyWith(Object.assign({ held: [HELD(held)] }, o)); return M.waitLabel(x, x.held[0], hunting); };
+  ok('IC-6', wait({ paid_today: 3 }, {}, false) === en.limit && wait({}, { wait: 'bag_full' }, false) === en.full && wait({}, {}, true) === en.after_hunt && wait({}, {}, false) === en.complete && wait({}, { kills: 2, done: false }, true) === '', 'a finished task does not say why it waits');
+  ok('IC-6', !/claim/i.test((M.listHtml().match(/<button[\s\S]*?<\/button>/g) || []).join('')), 'the list has a Claim press');
+  /* IC-7 */
+  const step = (id, o) => M.suggestionOf(Object.assign({ id, title: 'T', words: 'W', verb: 'V', icon: null, done: false, count: 1, gold: 12, cost: 0 }, o), 30);
+  ok('IC-7', ['choose', 'always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');
+  ok('IC-7', step('sell').title === en.sell && step('ground', { name: 'The Sewer' }).words === 'The Sewer' && /30/.test(step('bless').words) && !/30/.test(step('bless', { cost: 500 }).words), 'a step does not read as the list says it');
+  /* IC-8 */
+  const loose = [...M.sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{[^{}]*\}/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith(':root[data-ui="iron"]'));
+  ok('IC-8', !loose.length, 'not scoped to the switch: ' + loose.join(' | '));
+  for (const [lang, table] of Object.entries(M.words)) for (const k of Object.keys(en)) ok('IC-8', !!table[k] && tokens(table[k]) === tokens(en[k]), lang + ' ' + k + ' is ' + JSON.stringify(table[k]));
+  return reds;
+}
+
+const MUTANTS = [
+  ['IC-1', 'the left edge drags the right one along', { edgeBox: (b, e, dx, dy, m, w) => Object.assign(edgeBox(b, e, dx, dy, m, w), { w: b.w }) }],
+  ['IC-1', 'a box smaller than its smallest', { edgeBox: (b, e, dx, dy, m, w) => edgeBox(b, e, dx, dy, { w: 0, h: 0 }, w) }],
+  ['IC-1', 'an edge past the World', { edgeBox: (b, e, dx, dy, m) => edgeBox(b, e, dx, dy, m, { width: 9e9, height: 9e9 }) }],
+  ['IC-2', 'Trade shows before the server holds it', { ironChatTabs: (s, st) => { const x = ironChatTabs(s, st); return x.some((q) => q.id === 'trade') ? x : [x[0], x[1], { id: 'trade', label: '', unread: 0 }, ...x.slice(2)]; } }],
+  ['IC-2', 'today\'s chat draws Trade', { chat: CHAT.replace(/!(\w+)\.iron/g, '$1') }],
+  ['IC-3', 'All is one room after another', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ['trade', 'global'].flatMap((r) => s.chat.lines(r)).concat(s.whispers.lines()) : ironChatLines(s, tab)) }],
+  ['IC-3', 'private conversations are not counted', { unreadOf: (s) => unreadOf(Object.assign({}, s, { whispers: { conversations: () => [] } })) }],
+  ['IC-4', 'the field speaks to whatever tab is read', { ironChatTab: (t, s, st) => { const x = ironChatTab(t, s, st); st.say = x; return x; } }],
+  ['IC-5', 'the count is every payment', { unseenOf: (t) => t.recent }],
+  ['IC-5', 'Completed keeps yesterday', { paidTodayOf: (t) => [...t.recent].reverse() }],
+  ['IC-6', 'a finished task only says Complete', { waitLabel: (t, h) => (h.done ? en.complete : '') }],
+  ['IC-6', 'a Claim press', { listHtml: () => ironTasksHtml() + '<button type="button">Claim</button>' }],
+  ['IC-7', 'the report\'s Recruit row doubles the list\'s', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { id: s.id === 'party' ? 'tower' : s.id }), f) }],
+  ['IC-7', 'a priced Blessing reads Free', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { cost: 0 }), f) }],
+  ['IC-8', 'a rule outside the switch', { sheet: SHEET + '\n.hc-chat { opacity: 0; }' }],
+  ['IC-8', 'a language lost a word', { words: { en, pt, pl: { ...pl, limit: undefined } } }],
+];
+
+const reds = await check(REAL);
+if (process.argv.includes('--selftest')) {
+  let bad = reds.length;
+  for (const r of reds) console.log('✗ clean run is red: ' + r);
+  for (const [id, name, patch] of MUTANTS) {
+    const hit = (await check({ ...REAL, ...patch })).some((r) => r.startsWith(id + ' '));
+    console.log((hit ? '✓ ' : '✗ ') + id + ' ' + name + (hit ? '' : ' was not caught'));
+    if (!hit) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
+for (const r of reds) console.log('✗ ' + r);
+if (!reds.length) console.log('✓ iron-chat-tasks: IC-1 to IC-8 hold');
+process.exit(reds.length ? 1 : 0);

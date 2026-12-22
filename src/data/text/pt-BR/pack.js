@@ -4,9 +4,16 @@ import { CATACOMB } from './catacomb.js';
 import { CLAN } from './clan.js';
 import { FARM } from './farm.js';
 import { HEARTH } from './hearth.js';
+import { CARRY } from './carry.js';
+import { ROSTER } from './roster.js';
+import { EARLY } from './early.js';
+import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
+import { IRONHUD } from './ironhud.js';
+import { CHATBOX } from './chatbox.js';
+import { TASKS } from './tasks.js';
 import { WIKI } from './wiki.js';
 import { TOWER } from './tower.js';
 import { ACCOUNT } from './account.js';
@@ -45,6 +52,7 @@ import { LINK } from './link.js';
 import { SOCIAL } from './social.js';
 import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
+import { DEPTH } from './depth.js';
 import { MARKET } from './market.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
@@ -54,6 +62,11 @@ import { SATCHEL } from './satchel.js';
 import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
+import { STALL } from './stall.js';
+import { ESTATE } from './estate.js';
+import { CHESTS } from './chests.js';
+import { MOUNTS } from './mounts.js';
+import { ROADS } from './roads.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
@@ -92,9 +105,16 @@ const SURFACES = {
   clan: CLAN,
   farm: FARM,
   hearth: HEARTH,
+  carry: CARRY,
+  chatbox: CHATBOX,
+  tasks: TASKS,
+  roster: ROSTER,
+  early: EARLY,
+  character: CHARACTER,
   sinks: SINKS,
   talents: TALENTS,
   tally: TALLY,
+  ironhud: IRONHUD,
   wiki: WIKI,
   tower: TOWER,
   account: ACCOUNT,
@@ -133,6 +153,7 @@ const SURFACES = {
   social: SOCIAL,
   shell: SHELL,
   hunting: HUNTING,
+  depth: DEPTH,
   market: MARKET,
   widgets: WIDGETS,
   panes: PANES,
@@ -142,6 +163,11 @@ const SURFACES = {
   world: WORLD,
   chronicle: CHRONICLE,
   glow: GLOW,
+  stall: STALL,
+  estate: ESTATE,
+  chests: CHESTS,
+  mounts: MOUNTS,
+  roads: ROADS,
   house: HOUSE,
   jewel: JEWEL,
 };

@@ -11,15 +11,16 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-12-19",
+  "measured": "2026-12-21",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 30,
+      "count": 33,
       "files": {
         "app.css": 7,
-        "book.css": 1,
-        "character.css": 1,
+        "book.css": 2,
+        "carry.css": 1,
+        "character.css": 2,
         "hunt.css": 1,
         "market.css": 1,
         "notice.css": 1,
@@ -37,9 +38,10 @@
     },
     {
       "query": "(prefers-reduced-motion: reduce)",
-      "count": 10,
+      "count": 11,
       "files": {
         "app.css": 2,
+        "carry.css": 1,
         "roads.css": 1,
         "shell.css": 3,
         "tower.css": 1,
@@ -72,6 +74,16 @@
       ]
     },
     {
+      "query": "(max-height: 899px)",
+      "count": 1,
+      "files": {
+        "windows.css": 1
+      },
+      "spellings": [
+        "(max-height: 899px)"
+      ]
+    },
+    {
       "query": "(max-width: 1180px)",
       "count": 1,
       "files": {
@@ -99,6 +111,16 @@
       },
       "spellings": [
         "(min-width: 1280px) and (max-height: 800px)"
+      ]
+    },
+    {
+      "query": "(min-width: 1600px) and (min-height: 960px)",
+      "count": 1,
+      "files": {
+        "windows.css": 1
+      },
+      "spellings": [
+        "(min-width: 1600px) and (min-height: 960px)"
       ]
     },
     {

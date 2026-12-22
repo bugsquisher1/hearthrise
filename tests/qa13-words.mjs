@@ -45,6 +45,21 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inventory/imbue-line.js': 'an imbuement row: its band lock is the server\'s `wearable`, said on the row as "Requires Level N" (imbue-words.js imbueWornFrom), its Imbue off with it',
   'src/shell/windows/hunt-summary.js': 'a Back in town row\'s icon (the first stack it moves); its item rows are hunt-summary-lines.js, which says what each asks',
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
+  /* the new interface's (?ui=iron) */
+  'src/shell/widgets/iron-supplies.js': 'the food, drink and ammunition on the bar and in the Supplies window: used from the bag, it asks nothing here',
+  'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
+  'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
+  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
+  'src/shell/windows/recruit.js': 'a starting weapon: any new hero wears it at once',
+  'src/shell/windows/cache.js': 'a Cache\'s rewards: gear names the hero it fits (loot-for.js lootForWords), and Equip shows only for one that can wear it',
+  'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
+  'src/shell/windows/shop-iron/sell.js': 'what the hero sells: a sale asks nothing of the hero',
+  'src/shell/widgets/iron-tasks.js': 'the Tasks list: a pay chip and a suggested step\'s picture; Equip counts only what a hero can wear (upgrade-line.js), and its press opens the Inventory',
+  'src/shell/windows/shop-iron/services.js': 'a worn piece\'s Temper slot: worn already, it asks nothing',
+  'src/shell/windows/farm-iron.js': 'a crop in the seed picker: its Farming Level is said on the row, with no Plant beside it (seedList)',
+  'src/shell/windows/town-iron/frame.js': 'draws the socket the Farm and the House hand it: a seed, whose row says its Farming Level, or a material counted against its cost',
+  'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
+  'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 
 async function pure(base) {
@@ -120,9 +135,10 @@ async function pure(base) {
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
-    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'Your hero outgrew this ground at Level 5, so the hunt ended by itself'], ['heals_out', 'Out of supplies']]) {
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'You\'ve outgrown this hunting ground.'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
-      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + said + '.'], ['Sol’s hunt in Mill Cellar ended. ' + said + '.']], 'a hero off screen whose hunt ended ' + why);
+      const end = said.endsWith('.') ? said : said + '.';   /* a reason that is its own sentence keeps one period */
+      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + end], ['Sol’s hunt in Mill Cellar ended. ' + end]], 'a hero off screen whose hunt ended ' + why);
     }
   }
 
@@ -173,7 +189,7 @@ async function pure(base) {
     is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');
     is('QX-WORDS', DO.DOLL.find(([s]) => s === 'necklace')[1], 'Necklace', 'the necklace\'s slot');
-    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_set')], ['Melee 8 within 1 hour', 'Undo next hunt'], 'the training pace and the plan\'s press');
+    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_is')], ['Melee 8 within 1 hour', '✓ Next Hunt'], 'the training pace and the plan\'s press');
     if (/(\d+\.\d+)%/.test(t('hunts.room_safe', { pct: 45, tank: 31 })) || !/Math\.floor\(RISKS/.test(readFileSync(join(base, 'src/shell/room-death.js'), 'utf8')) || !RD) fails.push('QX-WORDS a boss room\'s tank line reads a part of a percent');
     const NB = readFileSync(join(base, 'src/shell/next-buy.js'), 'utf8');
     if (!NB.includes(".replace(/ \\d$/, '').toLowerCase()")) fails.push('QX-WORDS the next buy names "ring 1", a slot no window shows');

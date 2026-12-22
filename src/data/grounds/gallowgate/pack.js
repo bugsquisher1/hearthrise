@@ -82,7 +82,7 @@ export default definePack({
       name: 'Resurrection Woman', icon: '🏹', tier: 6, level: 161, cls: 'human', family: 'Human', speed: 3400,
       /* the glass: a lookout with a crossbow, on the wall over the graves. Goes down fast once reached */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.444, band: 'common' }, { id: 'gold_ore', everyHours: 0.118, ch: 0.301, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0889, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.444, band: 'common' }, { id: 'crossbow_bolt_bundle', everyHours: 0.4, ch: 0.0889, band: 'uncommon' }],
       hp: 216, atk: 194, aim: 198, evasion: 52, def: 6, xp: 2841, gp: [32, 95], formula: true },
     gravedigger_ox: {
       name: 'Gravedigger Ox', icon: '🐂', tier: 6, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
@@ -95,7 +95,7 @@ export default definePack({
       /* the warder and the rare carrier: the last hangman of Havora, in a black leather hood, a coil of rope on his shoulder.
          His people rally to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.712, ch: 0.499, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.12, band: 'uncommon' },
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'crales_noose', everyHours: 2.97, ch: 0.12, band: 'uncommon' },
         { id: 'crales_drop', everyHours: 70, ch: 0.00508, band: 'rare' }],
       hp: 481, atk: 183, aim: 170, evasion: 90, def: 54, xp: 6168, gp: [71, 212], formula: true },
   },

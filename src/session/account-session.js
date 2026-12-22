@@ -64,7 +64,9 @@ import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { stripView, glanceStorage } from './glance.js';
 import { backOnline, back } from './page-away.js';
-import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf } from './roster-read.js';
+import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf, accountLimitOf, huntOpenIn } from './roster-read.js';
+import { newIdem } from './catch-up.js';
+export { accountLimitOf };   // the server's play-at-once limit from a read (roster-read.js), on this module's surface as before
 import { bootOf } from './boot-read.js';
 import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';
@@ -102,34 +104,16 @@ function openOf(tab, uid, cfg = SESSION_CONFIG) {
   return slots.includes(v.viewed) ? { slots, viewed: v.viewed } : null;
 }
 
-/** `account.max_concurrent`, the server's concurrent-play limit, from one read key, or null when unstated. Pure. */
-export function accountLimitOf(read) {
-  const a = read('account');
-  return a && typeof a === 'object' && Number.isInteger(a.max_concurrent) && a.max_concurrent >= 1 && a.max_concurrent <= 8 ? a.max_concurrent : null;
-}
-
 /* An answer taken `ms` after it came: the session measures the server's clock off `now` as it takes it, and that first measure
    stands (timeline.js T3), so `now` moves on by what has passed here. */
 const agedBy = (body, ms) => (body && typeof body.now === 'string' ? Object.assign({}, body, { now: new Date(Date.parse(body.now) + ms).toISOString() }) : body);
-
-function newIdem() {
-  const c = globalThis.crypto;
-  return c && typeof c.randomUUID === 'function' ? c.randomUUID() : Date.now() + '-' + Math.floor(Math.random() * 1e9);
-}
-
-/** Does a `hunt` section say the server holds a hunt OPEN? The section names the newest session
-    even after it ended (hr_hunt_section_view: `ended: true`), so its presence alone is not hunting:
-    a hero back from a hunt stands in town again. Pure. */
-function huntOpenIn(h) {
-  return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
-}
 
 export class AccountSession {
   /**
    * @param {object} o
    * @param {object} o.auth        createAuth(...) — signed in
    * @param {object} o.server      createServerLink(...) using auth.freshToken / auth.renewToken
-   * @param {object} [o.tab]       the tab store (HearthriseStorage.session)
+   * @param {object} [o.tab]       the tab store (HearthriseStorage.session) @param {object} [o.device] the device store (lastOpen)
    * @param {Function} [o.channel] (topic, onMessage, onStatus) => leave
    * @param {object} [o.config]
    * @param {object} [o.timers]    { setTimer, clearTimer, setInterval, clearInterval } for tests
@@ -147,7 +131,7 @@ export class AccountSession {
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;
     this.tabId = tabSessionId(o.tab, this.config);
-    this._tab = o.tab || null;
+    this._tab = o.tab || null; this._device = o.device || null;
     this._ending = false;
     this._channel = o.channel || null;
     this._timers = o.timers || {};
@@ -306,14 +290,14 @@ export class AccountSession {
       .map((r) => ({ slot: r.slot, name: r.name, level: r.level, doing: r.doing }));
   }
 
-  /** What this tab had open when it last stood, for this login ({ slots, viewed }), or null. */
-  lastOpen() { return openOf(this._tab, this.userId, this.config); }
-  forgetOpen() { if (this._tab) this._tab.remove(this.config.openKey); }
+  /** What this tab had open when it last stood, for this login ({ slots, viewed }); a new tab, what this device played last ({ ..., device: true }, critic 2026-12-21 P2-11); or null. */
+  lastOpen() { const d = openOf(this._device, this.userId, this.config); return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true }); }
+  forgetOpen() { for (const st of [this._tab, this._device]) if (st) st.remove(this.config.openKey); }
 
-  /* This tab's open heroes and the shown one, kept in the tab store for its next load (lastOpen); not while signing out. */
+  /* This tab's open heroes and the shown one, kept in the tab store and the device's for the next load (lastOpen); not while signing out. */
   _keepOpen() {
-    if (!this._tab || this._ending) return;
-    this._tab.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: this.characters().map((c) => c.slot), viewed: this.viewed }));
+    if (this._ending) return;
+    for (const st of [this._tab, this._device]) if (st) st.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: this.characters().map((c) => c.slot), viewed: this.viewed }));
   }
 
   /** Show another open character. Only the pointer moves; every CharacterSession is left exactly as it was. */
@@ -432,6 +416,8 @@ export class AccountSession {
       setTimer: this._timers.setTimer, clearTimer: this._timers.clearTimer, now: this._timers.now, viewed: this.viewed === null || this.viewed === slot });
     /* The storage is the ACCOUNT's (2026-11-27-account-depot.sql): a move on one character re-reads the others. */
     cs.onShared = (kind, from) => this._sharedChanged(kind, from);
+    /* A setup changed mid-hunt reaches the hero ON SCREEN at once when that is a party-mate (character-session.js askLive). */
+    cs.onSetup = (from) => { for (const [s, o] of this._chars) if (s !== from) o.askLive(); };
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
     cs.subscribe((s) => this._notePurse(s));

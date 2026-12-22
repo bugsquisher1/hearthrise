@@ -171,12 +171,16 @@ function fakeBar(html) {
     return e;
   };
   const root = make(['hb-root']);
-  make(['hb-bar']);
+  const bar = make(['hb-bar']);
   make(['hb-stam-buy']);
+  let first = null;
   for (const m of html.matchAll(/<([a-z]+)([^>]*)>/g)) {
     const c = /class="([^"]*)"/.exec(m[2]);
-    make(c ? c[1].split(/\s+/) : [], /\shidden(\s|$|>)/.test(m[2] + ' '));
+    const x = make(c ? c[1].split(/\s+/) : [], /\shidden(\s|$|>)/.test(m[2] + ' '));
+    if (!first) first = x;
   }
+  /* the panel stands in the bar, as the classic bar holds it (action-bar.js; under ?ui=iron its stamina row, iron-stamina.js), and is placed in what holds it */
+  first.parentElement = bar;
   return root;
 }
 const fakeDocument = () => ({ addEventListener() {}, removeEventListener() {} });

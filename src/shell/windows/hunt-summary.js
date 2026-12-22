@@ -36,12 +36,12 @@ import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
-import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead } from '../party-result.js';
+import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, mateCardsOf } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-town.js';
+import { townStepsOf, depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
 import { bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
@@ -56,7 +56,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { towerOf } from '../../session/tower-sections.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { TOWER_RULES, runRulesOf } from '../../data/tower.js';
-import { climbEnd } from '../tower-words.js';
+import { climbEnd, wallWords } from '../tower-words.js';
+import { levelOf } from '../../session/character-sections.js';
 import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
@@ -64,12 +65,12 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
+import { ironOn, ironResultOf, patchIronReport, actIronReport, ironReportTitle } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
-
-/* THE BLESS STEP ASKS BEFORE GOLD (QA pass 11 F4: 14,635 gp on one press, while Services asks): its question by its price, '' for a free one. */
-const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.cost : '');
-const blessAsked = (sc) => !!sc.asked && sc.asked.key.startsWith('bless:');
+/* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
+const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
+const blessAsked = (sc) => !!sc.asked && /^(bless|spare):/.test(sc.asked.key);
 
 /* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
    page (src/data/boss-halls.js), and an old hunt that kept no settings. */
@@ -89,7 +90,6 @@ const againOffWords = (cur) => {
 const nextStepOf = (ctx) => heldStep(ctx);
 
 /* Every character the account opens is recorded from its first envelope by the recorder itself (../../hunt-view/summary-recorder.js), so this window can load on its first open. */
-
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };
 /* The Back in town steps pressed on this card (by its session id), each with its title as pressed, so a step with nothing left reads
@@ -148,14 +148,20 @@ export function resultOf(cur) {
   };
 }
 
+/** A PARTY'S CLIMB SAYS ITS FIGURES ONCE (playtest loop 9: this hero's Level, XP and gold stood under the party's table again, and pushed the tower
+    out of view): under the table only what it does not hold, the kills and their time. Pure. */
+export function climbResult(r, crew) {
+  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f.key === 'kills' || f.key === 'ms') }) : r;
+}
+
 /**
  * A BOSS DOWN: WHO GOT WHAT (QA pass 13: a winner's card with no loot while the Rat Tail went to a mate's bag). Under this hero's own finds, what each
  * other hero of the account took from the same fight (its own card: the same room, ended at the same moment), and that this one took none. Lines; []
- * for a fight not won and any hunt but a boss room's.
+ * for a fight not won and any hunt but a boss room's. `told`: the heroes whose finds Top loot already lists (the party's, mateCardsOf).
  */
-export function roomFinds(ctx, cs, cur) {
+export function roomFinds(ctx, cs, cur, told = []) {
   if (cur.reason !== 'boss_felled' || !roomOfHunt(cur.hunt)) return [];
-  const mates = ctx.peers().filter((p) => p !== cs).flatMap((p) => {
+  const mates = ctx.peers().filter((p) => p !== cs && !told.includes(p)).flatMap((p) => {
     const won = sanitizeSummaries(summariesOf(p)).find((s) => s.hunt === cur.hunt && s.reason === cur.reason && Math.abs(s.at - cur.at) < 60000);
     return won && won.loot.length ? [t('summary.mate_loot', { name: nameOf(p), items: listWords(won.loot.map(([it, n]) => t('item.qty_item', { qty: whole(n), item: itemNameFor(it, n) })), Infinity) })] : [];
   });
@@ -240,7 +246,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const open = endedSessionOf(cs);
   const huntOpen = !!open && !open.ended;
   let againWhy = '';
-  cls(root, 'is-empty', !cur);
+  const bare = !cur && !!patchIronReport(root, ctx, { cur: null });   // no hunt to tell, and still a Rare to open
+  cls(root, 'is-bare', bare);
 
   const live = huntOpen ? liveDeaths(a).deaths.slice(-2) : [];
   const liveHost = root.querySelector('.hsum-live');
@@ -248,14 +255,16 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   lines(root.querySelector('.hsum-live-falls'), ctx.doc, live.flatMap((f) => f.lines));
 
   const card = root.querySelector('.hsum-card');
-  cls(card, 'is-on', !!cur);
+  cls(card, 'is-on', !!cur || bare);
+  cls(root, 'is-empty', !cur && !bare);
   if (cur) {
     text(root.querySelector('.hsum-title'), groundTitle(cur));
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? t('summary.live_when', { time: dayTime(cur.since) }) : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
     /* ...or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
-    const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen ? endCardAfter(cs, cur.id) : '');
+    /* (the new interface keeps what the hero did after, and leaves the stamina's refill to the Hunt Summary's Next Hunt and the HUD: no standing instruction on a report) */
+    const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen && !ironOn(ctx) ? endCardAfter(cs, cur.id) : '');
     /* A CLIMB (the Burning Tower) is drawn on the tower with its label rows and keys (./climb-card-door.js, ../tower-words.js climbEnd):
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
@@ -264,7 +273,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        "Spat out" row sat below the fold): its end in the run's own words ("Spat out, no XP lost", as a descent's "Carried up, no XP lost"),
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const wall = wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -286,7 +296,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
     const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
     patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
-    patchResult(root.querySelector('.hres'), resultOf(cur));
+    /* THE NEW INTERFACE (?ui=iron): the same figures in the genre's words, each with its unit (./hunt-summary-iron.js) */
+    patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : ironOn(ctx) && !cur.train ? ironResultOf(resultOf(cur), cur) : resultOf(cur));
     /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's, live or ended, names this hero (qa-late-1211 d) */
     patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null, nameOf(cs) || '', crew.length > 1);
     /* the details: each only when the server sent it, and none on a training card */
@@ -298,8 +309,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    const loot = topLoot(heroes, cur.loot);
-    const finds = roomFinds(ctx, cs, cur);
+    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
+    const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '');
+    const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
     const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
@@ -342,9 +354,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };
-    /* the Blessing's question stands at the price it asked */
-    if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);
+    if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
+    /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
+    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job)) cls(go, 'is-primary', false);
@@ -413,9 +426,10 @@ function patchTown(root, ctx, sc, town) {
       const want = s.done ? 'done' : s.icon ? 'item:' + s.icon : s.glyph || 'shield';
       if (ico.getAttribute('data-ico') !== want) { ico.setAttribute('data-ico', want); ico.innerHTML = s.done ? glyphSvg(ctx.glyphs, 'uiCheck') : s.icon ? itemIconHtml(ctx.glyphs, s.icon) : glyphSvg(ctx.glyphs, s.glyph || 'uiShield'); }
       text(el.querySelector('b'), s.title);
-      text(el.querySelector('small'), s.words);
+      text(el.querySelector('small'), s.words); attr(el, 'title', s.tip || null);   // a step's explanation is its hover (Bless: what one does)
       const btn = el.querySelector('button');
-      prop(btn, 'hidden', s.done);
+      /* ...and under the new interface the foot's gold press is never said twice on its own row (critic iron-play P1-6: Recruit your party twice) */
+      prop(btn, 'hidden', s.done || (ironOn(ctx) && (s.id === 'party' || s.id === 'ground') && town.primary === s.id));
       prop(btn, 'disabled', sc.pending);
       text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
       /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */
@@ -431,8 +445,8 @@ function patchTown(root, ctx, sc, town) {
 
 /* ONE press per step, the existing intent each: the plan's `equip` (upgrade-line.js), the loot plan's sale as ONE vendor_sell_many, the
    Deposit stacks as ONE hr_bank_move_many (back-in-town.js depositPlanned), the Services tab's Bless all. An answer that went marks the step pressed
-   on this card, so a step with nothing left reads Done; the answer's words land on the summary's own line. */
-function doTown(ctx, cs, sc, repaint, cur, step) {
+   on this card, so a step with nothing left reads Done; the answer's words land on the summary's own line. The Tasks list presses here too, `cur` { id: null }. */
+export function doTown(ctx, cs, sc, repaint, cur, step) {
   const town = townOf(ctx, cs, sc, cur.id);
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;
@@ -452,7 +466,8 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops, wear: s.wear }, ctx.account).then(mark); return; }
   /* Sell, and Sell spare gear (the outgrown pieces: nothing to plan after, a piece is never junk), each sold on until its stacks are gone */
   if (step === 'sell' || step === 'spare') {
-    const lines = s.lines, fresh = s.fresh || [];
+    if (step === 'spare' && !askStands(sc, blessAskKey(s))) { armAsk(sc, blessAskKey(s), townAsk(s).words); repaint(); return; }
+    const lines = s.lines, fresh = s.fresh || []; dropAsk(sc);
     runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(ctx, cs, sc, cur.id).steps.find((x) => x.id === step && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
@@ -474,17 +489,21 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   }
   if (step === 'bless') {
     const key = blessAskKey(s);
-    if (key && !askStands(sc, key)) { armAsk(sc, key, t('summary.bless_ask', { price: gold(s.cost) })); repaint(); return; }
+    if (key && !askStands(sc, key)) { armAsk(sc, key, townAsk(s).words); repaint(); return; }
     dropAsk(sc);
     runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => { const b = blessingsOf(cs); return b ? t('shop.bless_all_done', { count: b.tiers.length }) : ''; }, cs).then(mark);
   }
 }
+
+/* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
+renderHuntSummary.title = ironReportTitle;
 
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
+  if (actIronReport(ctx, body, action, el, repaint, ev)) return true;
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));

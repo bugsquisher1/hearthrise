@@ -63,15 +63,17 @@ if (process.argv.includes('--selftest')) {
   const { BOSS_CALLS: CALLS } = await import(u('src/data/boss-calls.js'));
   const { MONSTERS } = await import(u('src/data/monsters.js'));
   const rat = CALLS.rat_king, ok = allowedDrops(rat, MONSTERS);
-  const win = { how: 'felled', xp: 0, lvl: 0, coin: 0, items: { rat_tail: 1, bones: 2, kingstooth: 1 } };
+  /* a piece of his own table, read from it (hunt-drops release 2 cut rat_tail for knotted_tails): bones and one more, so a win reads two */
+  const TABLE = ((MONSTERS[rat.of] && MONSTERS[rat.of].drops) || []).map((d) => d.id).find((id) => id !== 'bones');
+  const win = { how: 'felled', xp: 0, lvl: 0, coin: 0, items: { [TABLE]: 1, bones: 2, kingstooth: 1 } };
   const clean = [['a win with his table and Kingstooth', win], ['a loss with nothing', { how: 'death', xp: 0, lvl: 0, coin: 0, items: {} }],
     ['a win that spent a stack', { ...win, items: { ...win.items, bronze_arrows: -3 } }]];
   const planted = [['skill XP on a win', { ...win, xp: 40 }], ['Level XP on a win', { ...win, lvl: 120 }], ['coin on a win', { ...win, coin: 25 }],
     ['skill XP on a loss', { how: 'death', xp: 5, lvl: 0, coin: 0, items: {} }], ['coin at the limit', { how: 'time', xp: 0, lvl: 0, coin: 1, items: {} }],
-    ['an item on a loss', { how: 'death', xp: 0, lvl: 0, coin: 0, items: { rat_tail: 1 } }], ['an item at the limit', { how: 'time', xp: 0, lvl: 0, coin: 0, items: { kingstooth: 1 } }],
+    ['an item on a loss', { how: 'death', xp: 0, lvl: 0, coin: 0, items: { [TABLE]: 1 } }], ['an item at the limit', { how: 'time', xp: 0, lvl: 0, coin: 0, items: { kingstooth: 1 } }],
     ["another call's piece on a win", { ...win, items: { cauldron_lid: 1 } }]];
   const bad = [];
-  if (!ok.has('kingstooth') || !ok.has('rat_tail') || ok.has('cauldron_lid')) bad.push("the Rat King's allowed drops read " + [...ok].join(','));
+  if (!TABLE || !ok.has('kingstooth') || !ok.has(TABLE) || ok.has('cauldron_lid')) bad.push("the Rat King's allowed drops read " + [...ok].join(','));
   for (const [name, t] of clean) if (calledPayProblems(t, ok).length) bad.push('clean ' + name + ' read ' + calledPayProblems(t, ok).join('; '));
   for (const [name, t] of planted) if (!calledPayProblems(t, ok).length) bad.push('planted ' + name + ' ESCAPED');
   for (const b of bad) console.log('  x ' + b);

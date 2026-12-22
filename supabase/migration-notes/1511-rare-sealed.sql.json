@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Rare Seals say nothing, 2026-12-22; owner: \"Unopened seals must not inadvertently reveal their contents through calculations or equipment comparisons\"): until a Rare is opened its account is sent the rarity and when it dropped, never the item, Traits or value. Restates hr_trait_pieces_view (1510), hr_trait_pieces_land and hr_world_notice_rare (1207) and hr_market_piece_wants (1457), each md5-pinned, and the client read policies of trait_pieces and player_ledger. ON THE PRE-EA SECURITY LIST (13-security-list.md S-145). After 1510. EDGE-ORDER: either (no edge change). CLIENT: apply this file with 1510, before the client that draws the seal."
+}

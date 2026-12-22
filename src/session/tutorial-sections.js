@@ -84,6 +84,7 @@ function shellFacts(sh) {
   return {
     read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,
     hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,
+    grouped: o.grouped,   // the new bar's own words, while it is the one on screen (src/shell/widgets/iron-coach.js)
     roster, slotsOwned: nat(o.slotsOwned), playLimit: nat(o.playLimit), sellable: nat(o.sellable),
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
     back: typeof o.back === 'string' ? o.back : null,
@@ -228,7 +229,7 @@ export function tutorialFactsOf(cs, sh) {
     targetMode: st ? st.targetMode : null, distance: st ? st.distance : null,
     store: st ? st.store : null,
     carried: qtyMap(carriedOf(cs)), bag: qtyMap(bag), stacks: bag ? bag.length : null, bagCap: bagCapOf(cs),
-    bankStacks: bank ? bank.length : null,
+    bankStacks: bank ? bank.length : null, bank: qtyMap(bank),
     lootRules: rules ? rules.loot : null,
     weapon: eq ? eq.weapon || null : undefined,
     ammo: eq ? eq.ammo || null : undefined,

@@ -20,9 +20,10 @@ const RANK_SUM = (T.ranks * (T.ranks + 1)) / 2;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const whole = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
 
-/** The most ranks a hero of Level `level` may hold on a slot: one every rankEvery Levels, at most `ranks` (21 D-2). */
+/** The most ranks a hero of Level `level` may hold on a slot: rank 1 from firstAt (lane/temper-early), then one every rankEvery Levels, at most `ranks` (21 D-2). */
 export function rankCapAt(level) {
-  return Math.min(T.ranks, Math.floor(whole(level) / T.rankEvery));
+  const L = whole(level);
+  return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / T.rankEvery)));
 }
 
 /** Rank `rank`'s full price on slot `slot`, in milli-hours of wage: rank / 15 of the slot's full Temper (weapon rank 1: 520). 0 off the table. */

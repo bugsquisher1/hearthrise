@@ -1348,6 +1348,11 @@
         "bytes": 4188627,
         "on": "2026-12-22",
         "why": "each talent rank strengthens its own ability (talents.js RANK_BONUS and rankGives, owner 2026-12-22)"
+      },
+      {
+        "bytes": 4191089,
+        "on": "2026-12-22",
+        "why": "under-level heroes read gear and skill instead of Level alone (bands.js entryReadyPm, amount.js underEntrySteps, danger.js levelGap), and the early ground Levels, owner 2026-12-22"
       }
     ]
   }

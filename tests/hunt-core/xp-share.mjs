@@ -403,7 +403,7 @@ const mutants = [
   { name: 'a mix of classes moves the pay again', case: 'party-pay-every-size',
     edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes))) + 10 * new Set(heroes.map((h) => h.role)).size;']] },
   { name: 'the party pay drifts in the data', case: 'party-pay-every-size',
-    edits: [['src/data/danger.js', 'levelSteps: 2, partyPay: 1.15 });', 'levelSteps: 2, partyPay: 1.2 });']] },
+    edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.2 });']] },
   { name: 'a ground the data never named pays the even share', case: 'party-pay-every-size',
     edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', "const party = ground && ground.id === 'a_ground_with_no_row' ? 1000 : Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));"]] },
   { name: 'the last hero standing keeps the party pay', case: 'party-pay-death-changes-next-kill',

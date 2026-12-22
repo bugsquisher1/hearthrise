@@ -923,7 +923,7 @@ The reference company (full day, no hall, blocks at 2) is unchanged at 85.5%.
 | FG-4 | One engine | Watched and closed answer alike |
 | FG-5 | A stretch stays a choice | 1 to 9 Levels under pays what its depth pays. At or over the entry nothing moves, to the bit |
 
-**Ruled: each Level under a ground's entry takes 13 steps off what a hero does, on every stance** (`POWER.underEntrySteps`; 10 when this table was read, 13 since 21.6, 14 since section 28). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do.
+**Ruled: each Level under a ground's entry takes 13 steps off what a hero does, on every stance** (`POWER.underEntrySteps`; 10 when this table was read, 13 since 21.6, 14 since section 28). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do. **Replaced 2026-12-22 by section 38:** gear and skill decide, and this is the most it can cost.
 
 **Why.** A Level is one 0.35% step and a monster's blow is a share of the hero's own health, so with no step under the entry a Level 1 hero fought a Level 97 monster in practice gear at 0.75 of the strength of a Level 97 hero in the ground's own kit. The steps stood on Bold alone, so the two stances that cannot die had no cost at all. Not a pay cut: the fight says it, so a player can see it. Not a step on the blows a safe hero takes: a blow past a stance's line is a death (C-3). The heals too, or the staff alone kept climbing: a Level 1 staff on Steady held Depth 20 on Pyre Field.
 
@@ -2108,3 +2108,25 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 **Worth.** At Level 20 a party's first blocks of the day cost about 222,000 gp and its second about 333,000. The Farmstead (270,000 and goods) takes 22,000 off the first and 55,000 off both, so it pays back in about 12 days at one block a hero a day, or 5 days at two. A party that buys no blocks gains only the farm beds.
 
 **Bounds.** The price lever's band is 1.5 to 2.5 hours of wage an hour; the largest discount leaves 1.5, so a block still costs more than it earns (Tyler 2026-11-22: "pretty pricey"). EL-FIRST, EL-WEEK, EL-STAGE and EL-SINK read green with the discount in `stages.mjs` and `ledger.mjs`.
+
+## 38. Gear and skill, not Level, decide what an under-level hero loses (2026-12-22, designer; owner ruling)
+
+**How it plays:** a hero below a ground's Levels fights at full strength while its gear and skills are near what that ground's first heroes bring. A hero far behind on both still lands weaker blows, heals and shields. The bonus XP and gold a ground pays its first Levels fades over the 10 Levels below it, where it used to stop at once.
+
+**Owner, 2026-12-22:** "we shouldn't be giving people DR because their level is lower." Section 11 charged 14 steps (4.8%) a Level on Level alone, whatever the hero wore or had trained.
+
+**Ruled.** Under the entry, a hero's middle of gear Level and skill Level is read against the middle a company starting there brings (`bands.js entryReadyPm`). Up to `POWER.underKitFree` 5 Levels short is free, each Level past them costs `POWER.underKitSteps` 40 steps, and the total is never over `underEntrySteps` 14 a Level, so no hero is weaker than before. At or over the entry nothing changes. `PAY.entryFadeLevels` 10 fades the entry bonus.
+
+**Why not simply remove it.** With no rule, `tests/far-ground.mjs` reads 53 red cells: a Level 44 took twice its own ground's gold from Krell's Hold. At 28 steps two cells stay red (a Level 30 at Muster Barrows on Careful, 0.56 and 0.68 of an at-Level hero's kills against 0.55); at 40 they read 0.51 and 0.48 and the guard is green.
+
+**Measured** (fours of one Level, 2 hours a cell, 2 seeds, 4 on Bold; XP an hour a hero, before to after, usual kit / strong kit):
+
+| Ground, hero Level | Careful | Steady | Bold |
+|---|---|---|---|
+| Bellstone Cut, 19 (entry 24) | 34k to 53k / 55k to 81k | 47k to 67k / 63k to 83k | 40k to 70k / 59k to 83k |
+| Coppercap Warrens, 27 (entry 32) | 38k to 60k / 54k to 96k | 55k to 92k / 64k to 119k | 46k to 87k / 68k to 116k |
+| Muster Barrows, 50 (entry 55) | 107k to 165k / 174k to 270k | 147k to 198k / 199k to 289k | 117k to 204k / 190k to 292k |
+
+No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
+
+**Carried heroes** (one low hero with three Level 41s, Warrens, Steady, 2 hours, one seed): a carried Level 12 reads 44.7k XP an hour (44.2k before), a Level 20 59.1k (55.3k), a Level 5 119k both ways. The rule gives a carried hero at most 7% more here. That a Level 5 earns more than a Level 12 is older than this change and is not touched by it.

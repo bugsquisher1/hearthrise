@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 25 |
+| Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 26 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 27 | 14 | 0 | 6 | 7 | 2 | 17 | 19 |
 | Equipment stats and progression | 30 | 10 | 5 | 12 | 3 | 0 | 20 | 21 |
@@ -40,15 +40,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 57 | 43 | 2 | 12 | 0 | 0 | 51 | 44 |
-| **All** | **267** | 149 | 30 | 59 | 29 | 25 | 155 | 159 |
+| **All** | **267** | 149 | 30 | 59 | 29 | 25 | 155 | 160 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 914 (in 366 files, 37623 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 915 (in 367 files, 37630 typed numbers) |
 | Claimed by a lever | 344 |
-| Claimed by a not-a-lever reason | 570 |
+| Claimed by a not-a-lever reason | 571 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -288,7 +288,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.readiness` Pulls on readiness | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.ref-step` A ground's reference step, band and kill rate | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.rows-kept` The kill rate a ground's coin and drop rows were written at | Monster XP and loot values | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
-| not-in-runs | `danger.under-entry` The power step under a ground's entry Level | Monster HP, damage, armor, resistances and behavior | played by held-four on under-entry cells (lane/far-above-danger) |
+| not-in-runs | `danger.under-entry` The power step under a ground's entry Level | Monster HP, damage, armor, resistances and behavior | played by held-four on under-entry cells (tests/far-ground.mjs) |
 | not-in-runs | `danger.wounds` A fall back keeps the wounds | Regeneration | played by every scale cell that falls back. The matrix reads it through the engine, never as a knob |
 | not-in-runs | `econ.training` Training yard pay and fee | Economy sources and sinks | the matrix plays hunts, not the yard |
 | not-in-runs | `econ.training-items` Training items | Economy sources and sinks | the engine reads it and cell.mjs could play it, but no matrix RUN plays that mode (the Tower, the Catacombs, scaled hunts, boss halls and calls, the yard, live events) |

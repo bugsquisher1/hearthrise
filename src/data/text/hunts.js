@@ -46,7 +46,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* Three lines (Tyler 2026-11-14): "{n} Levels under" / "Higher risk, better loot" / "Death: −6% Level XP" */
   above_level: 'Higher risk, better loot',
   far_above_level: 'Much higher risk, better loot',
-  /* on Careful and Steady nobody dies; under the entry a hero's blows and heals land weaker (src/core/hunt/amount.js underEntrySteps) */
+  /* on Careful and Steady nobody dies; under the entry a hero whose gear and skill are far behind lands weaker blows and heals (src/core/hunt/amount.js underEntrySteps) */
   above_level_safe: 'Fewer kills, better loot',
   far_above_safe: 'Few kills, little XP or gold',
   /* further under, where the store bill passes the pay (hunt-list.js LOSES_GOLD_UNDER, measured) */

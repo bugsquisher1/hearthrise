@@ -7340,6 +7340,12 @@ jobs:
         run: |
           node tests/prelaunch-server.mjs
           node tools/mutant-gate.mjs node tests/prelaunch-server.mjs --mutate
+      # tests/rare-open-db.mjs
+      - name: Rare open - unopened Rares land the same watched or closed, open by hand or by Auto Open, never lost (1510)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/rare-open-db.mjs
+          node tools/mutant-gate.mjs node tests/rare-open-db.mjs --mutate
       # tests/removed-by.mjs
       - name: Removed by - a kicked hunter names its leader on its end card and its account's line, both paths
         if: ${{ !cancelled() }}

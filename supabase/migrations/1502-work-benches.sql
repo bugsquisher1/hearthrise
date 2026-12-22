@@ -8,7 +8,7 @@
 --   (hr_trade_job_bound admits a pace over 1000). It restates nine job bodies whole, each pinned to the text it was cut
 --   from, and splices one line into hr_trade_job_quotes, so 1458 and 1470/1471 may replay before it.
 --   Applied as ONE transaction by the apply tool; never begin/commit here.
--- ON THE PRE-EA SECURITY LIST (S-143, docs/design/redesign/13-security-list.md): two new gold debits and a price set to 0.
+-- ON THE PRE-EA SECURITY LIST (S-144, docs/design/redesign/13-security-list.md): two new gold debits and a price set to 0.
 --
 -- THE SWITCH: hr_flags 'work_benches', written OFF here. Off: a job is priced, gated, timed and settled exactly as before; the bench verb
 --   answers not_open; no answer gains a key. Lit, for every job started from then on:

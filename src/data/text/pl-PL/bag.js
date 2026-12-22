@@ -126,7 +126,6 @@ export const BAG = {
   hunt_take_off: 'Sprzęt zdejmiesz w mieście',
   hunt_ammo: 'Podczas polowania amunicja zostaje bez zmian',
   hunt_pending: 'Już jest zakładane',
-  hunt_rares_town: 'Rzadkie założysz w mieście',
   selling: 'Sprzedawanie…',
   piece_strip: 'Rzadkie',
   no_change: 'Bez zmian',

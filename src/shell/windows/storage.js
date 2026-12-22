@@ -57,12 +57,13 @@ import { itemName, itemNameFor } from '../widgets/bits.js';
 import { nameWithTraits } from '../piece-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
-import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
+import { kindPickHtml, kindRowHtml, patchKinds, catShown, kindsHeld } from './kind-row.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
 import { showTip, hideTip } from './item-tip.js';
+import { demandOpened, askDemand, demandOf } from '../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
 import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
@@ -90,6 +91,7 @@ export function renderStorage(ctx) {
     const view = ctx.doc.defaultView;
     if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
   }
+  demandOpened(ctx.character, 'storage');
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
@@ -233,6 +235,8 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const sc = scratchOf(cs);
   const root = body.querySelector('.hw-store');
   const bank = bankOf(cs), bag = bagOf(cs);
+  /* what other players want of what it shows: one read an opening (market-demand.js) */
+  if (bank && bag) askDemand(cs, 'storage', bank.concat(bag).map((r) => r.id), []);
   const h = huntOf(cs);
   const away = !!(h && !h.ended);
   /* a press while another is out is queued, never dropped: the stacks stay pressable then (the window is is-pending) */
@@ -241,12 +245,14 @@ renderStorage.patch = function patchStorage(body, ctx) {
   /* "Recently added": mark the stacks in storage now; one residue put only when a mark changed. */
   const marks = bank ? markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX) : null;
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
-  const o = { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
+  /* a held-only kind (Junk, bag-model.js HELD_ONLY_CATS) is offered while either well holds some; a remembered pick of it with none reads All */
+  const both = (bank || []).concat(bag || []);
+  const o = { cat: catShown(prefs.cat, both), query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
   const input = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
-  patchKinds(root, prefs.cat);
+  patchKinds(root, o.cat, kindsHeld(both));
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
     : !bank ? t('bag.store_reading') : '');
   text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
@@ -398,7 +404,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   if (action !== 'withdraw' && action !== 'deposit') return false;
   const id = el.getAttribute('data-item');
   const type = ev.type;
-  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
+  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs), want: demandOf(cs, id) }); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (type === 'pointerup' || type === 'pointercancel') { clearTimeout(sc.press); return false; }
   const off = el.getAttribute('aria-disabled') === 'true';

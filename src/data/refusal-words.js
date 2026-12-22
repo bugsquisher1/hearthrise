@@ -69,6 +69,23 @@ const REROLL_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+/* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
+const CACHE_WORDS = Object.freeze({
+  not_open: 'You can\'t open caches yet.',
+  hunt_open: 'You can open caches after the hunt.',
+  unknown_cache: 'That isn\'t a cache.',
+  no_cache: 'You don\'t have that cache any more.',
+  offer_open: 'Keep one thing from your open cache first.',
+  no_offer: 'You already picked from that cache.',
+  not_offered: 'Pick one of the things shown.',
+  cache_day_cap: 'You\'ve opened all the caches you can today.',
+  no_plan: 'Pick how to open this cache first.',
+  pieces_dark: 'You can\'t take Rare pieces right now. Pick one of the other rewards.',
+  bad_quote: 'I couldn\'t get the price. Try again.',
+  quote_changed: 'The price changed. Check it again.',
+  insufficient_gold: 'Not enough gold',
+});
+
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
@@ -115,6 +132,9 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* The Trait reroll (1368-trait-reroll.sql, src/session/trait-reroll.js): the paid press and the pick */
   trait_reroll: REROLL_WORDS,
   reroll_pick: REROLL_WORDS,
+  cache_open: CACHE_WORDS,
+  cache_pick: CACHE_WORDS,
+  cache_open_many: CACHE_WORDS,
   /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
   guide_hire: Object.freeze({
     not_open: 'Party guides aren\'t open yet.',
@@ -213,6 +233,11 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   item_lock_many: Object.freeze({
     too_many_items: 'That\'s too many items. Pick fewer.',
+  }),
+  /* One hero hands a stack to another (1456-item-give.sql): both must be in town, and the taker needs room. */
+  item_give: Object.freeze({
+    hunt_open: 'Both heroes must be in town, so nothing moved.',
+    bag_full: 'The other hero\'s bag is full, so nothing moved.',
   }),
   /* The First target on one ground (2027-04-22-target-kind.sql hr_hunt_target_kind_set). */
   hunt_target_kind_set: Object.freeze({
@@ -409,6 +434,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'You\'ve used all your rerolls for today.',
   no_offer: 'That offer is gone.',
+  /* A ground's cache (1438), for a reader with no verb to go by */
+  offer_open: 'Keep one thing from your open cache first.',
+  cache_day_cap: 'You\'ve opened all the caches you can today.',
   small_party: 'Your party needs at least 2 heroes.',
   guide_locked: 'Your party already has the other guide.',
   guide_full: 'All shares bought',
@@ -556,7 +584,8 @@ export const REFUSAL_WORDS = Object.freeze({
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
   nothing_to_dispatch: 'No Deposit or Sell plans set',
-  start_kit: 'Shop doesn\'t buy starting kit',
+  start_kit: 'Starting kit items sell from the Inventory',
+  not_a_cache: 'Only sealed caches can be set to Open.',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',
   prereq_property_tier: 'You need a bigger home. Buy the next one on the Deed tab in House.',
@@ -649,6 +678,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_subject: 'Choice doesn\'t fit this test',
   bad_join: 'Choose all or any',
   bad_slot: 'Slot refused',
+  same_hero: 'Choose a different hero to give to.',   // hr_item_give (1456): a hero cannot give to itself
   bad_store: 'Store item doesn\'t fit this slot',
   bad_own: 'Runes don\'t fit this spell',
   bad_on_empty: 'Choose what happens when runes run out',

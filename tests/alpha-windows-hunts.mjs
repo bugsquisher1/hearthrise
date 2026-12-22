@@ -441,6 +441,18 @@ async function prepBuilderRules(base) {
     pick('salted_trout');
     CA.renderConfigureAction.act(ctx, { querySelector: () => null }, 'cfg', { type: 'click', clientX: 0, clientY: 0 }, el({ 'data-x': 'cancel' }));
     if (JSON.stringify(sc2.draft.slots[3]) !== was) fails.push('AW-87 Cancel left slot 4 as ' + JSON.stringify(sc2.draft.slots[3]));
+    /* ONE SAVE (Tyler 2026-12-20: "it's still making me save action bar changes twice"): a slot opened from Hunt prep's grid, a pick, and
+       Configure's own Save sends the setup at once, ONE hr_action_set_options with the pick in slot 4, with no second Save in Hunt prep */
+    const sc3 = scratch();
+    sc3.draft = D.draftFrom(set); sc3.base = D.draftKey(sc3.draft); sc3.draftFor = 0; sc3.view = set; sc3.picked = 0;
+    const gctx = Object.assign({}, ctx, { account: {}, show: () => {}, now: () => 0 });
+    B.actBuilder(gctx, { querySelector: () => null }, sc3, noop, 'b-slot', { type: 'click' }, el({ 'data-slot': '3' }));
+    pick('salted_trout');
+    calls.length = 0;
+    CA.renderConfigureAction.act(gctx, { querySelector: () => null }, 'cfg', { type: 'click', clientX: 0, clientY: 0 }, el({ 'data-x': 'save' }));
+    await settle();
+    const one = sent('hr_action_set_options');
+    if (one.length !== 1 || !one[0][2].slots[3] || one[0][2].slots[3].action.id !== 'salted_trout') fails.push('AW-87 Configure\'s Save from Hunt prep sent ' + JSON.stringify(one.map((c) => c[2].slots[3])) + ' (the change waits for a second Save)');
   }
   /* AW-87 ONE BAR TRUTH (the full-game audit's A26, 2026-11-18: Save left "Not saved: Preset 1" over the bar the hunt reads): a hero in town
      whose bar in use has no setup row saves the bar, then keeps it as that setup under its own name; mid-hunt, past the hero's count, or with
@@ -802,17 +814,12 @@ async function checks(overrides, shots, opts) {
         const lootRows = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-hd-mats .hw-hd-rare')).map((n) => ({ id: n.dataset.item, shown: n.getClientRects().length > 0 })), W);
         const lootMore = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-mats-more'); return b && b.getClientRects().length ? b.textContent : null; }, W);
         const lootBefore = await lootRows(), moreSaid = await lootMore();
-        const LOOT_WANT = ['rat_tail', 'venom_sac', 'hive_wasp_stinger', 'giant_rat_hide', 'sticky_core', 'slime_gel', 'bones'];
+        const LOOT_WANT = ['hive_wasp_stinger', 'giant_rat_hide', 'sticky_core', 'silk_thread', 'wheat', 'bones'];
         const lootMissing = LOOT_WANT.filter((id) => !lootBefore.some((x) => x.id === id));
         const lootHidden = lootBefore.filter((x) => !x.shown).length;
-        if (lootMissing.length || lootBefore.length < 7 || lootBefore.slice(0, 6).some((x) => !x.shown) || moreSaid !== '+' + lootHidden + ' more' || !lootHidden)
+        /* six rows fit, so the Cellar hides none and offers no "more" since the junk cut (lane/hunt-drops-2); AW-25M opens the Thicket for that */
+        if (lootMissing.length || lootBefore.length !== 6 || lootHidden || moreSaid !== null)
           fails.push('AW-25L the Cellar\'s loot reads ' + JSON.stringify({ lootBefore, moreSaid, lootMissing }));
-        else {
-          await page.click(W + '.hw-hd-mats-more');
-          await page.waitForTimeout(150);
-          const lootAfter = await lootRows();
-          if (lootAfter.some((x) => !x.shown) || await lootMore() !== null) fails.push('AW-25L "+N more" left rows hidden: ' + JSON.stringify(lootAfter));
-        }
         if (shots) await shot(page, 'hunts-1440x900-cellar-level1');
         /* The server's best arrives: the line and the page take it (replaced, never kept from before). */
         s.env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 7141, balance_h: 1859 } } } };
@@ -838,6 +845,19 @@ async function checks(overrides, shots, opts) {
         if ((await pickedNow()) !== 'mill_cellar') fails.push('AW-25b a ground picked by hand was replaced by the advice: ' + (await pickedNow()));
         s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
         await pushEnvelope(page, s);
+        /* AW-25M "+N MORE": the Thicket drops more than six kinds past gear and Rares, so the first six show and the press opens the rest */
+        await page.click(W + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
+        await page.waitForTimeout(150);
+        const wood = await lootRows(), woodMore = await lootMore(), woodHid = wood.filter((x) => !x.shown).length;
+        if (!woodHid || wood.slice(0, 6).some((x) => !x.shown) || woodMore !== '+' + woodHid + ' more') fails.push('AW-25M the Thicket\'s loot reads ' + JSON.stringify({ wood, woodMore }));
+        else {
+          await page.click(W + '.hw-hd-mats-more');
+          await page.waitForTimeout(150);
+          const opened = await lootRows();
+          if (opened.some((x) => !x.shown) || await lootMore() !== null) fails.push('AW-25M "+N more" left rows hidden: ' + JSON.stringify(opened));
+        }
+        await page.click(W + '.hw-hunt[data-hunt="mill_cellar"]');
+        await page.waitForTimeout(150);
         /* AW-26 GO AS: the setups as lines, the one on now chosen; Enter as it is ONE hr_hunt_enter and no apply. */
         const goAs = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-go')).map((b) => [b.dataset.preset, b.getAttribute('aria-checked'), b.querySelector('.hw-go-name').textContent,
           b.querySelector('.hw-go-what').textContent.split(String.fromCharCode(160)).join(' '), b.querySelectorAll('.hw-go-bar .hh-icon').length, (b.querySelector('.hw-go-weapon img') || {}).src ? b.querySelector('.hw-go-weapon img').getAttribute('src').split('/').pop() : ''].join(':')), W);
@@ -1218,6 +1238,8 @@ const MUTANTS = [
   ['when the hunt ends: the control is drawn with no section', 'src/shell/windows/hunt-after-pane.js', "  prop(sec, 'hidden', !c);\n", "  prop(sec, 'hidden', false);\n"],
   ['when the hunt ends: a hero with no job is offered one', 'src/shell/hunt-after.js', '      if (!doing) continue;\n', ''],
   ['prep builder: a hosted pick waits for Configure\'s own Save (139 audit B1)', 'src/shell/windows/configure-action.js', '    keepInHost(cs);\n    repaint();\n    return;\n  }', '    repaint();\n    return;\n  }'],
+  ['prep builder: Configure\'s Save from Hunt prep waits for a second Save', 'src/shell/bar-draft.js', '  if (h.save) h.save();\n', ''],
+  ['prep builder: the grid never hands Configure the setup\'s Save', 'src/shell/windows/hunt-prep/grid.js', '    save,\n  };', '  };'],
   ['prep builder: Cancel keeps the hosted pick', 'src/shell/bar-draft.js', '  if (h && s.open !== null) { h.write(s.open, s.was ? JSON.parse(JSON.stringify(s.was)) : null); h.after(); }\n', ''],
   ['prep builder: a refused save still puts the setup on', 'src/shell/windows/hunt-prep/builder.js', '    if (!r.ok) return r;\n', ''],
   ['prep builder: Save leaves the bar in use unsaved as a setup (audit A26)', 'src/shell/windows/hunt-prep/builder.js', '    if (keep) { const k = await cs.savePreset(preset, keep.name);', '    if (false) { const k = await cs.savePreset(preset, keep.name);'],

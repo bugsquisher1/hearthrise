@@ -43,6 +43,7 @@
 //   TB-10 ONE PRESS SHOWS THE WINDOW (Tyler 2026-12-18: "when i'm in the Character screen, i can't click into the hunt tab"; 1366x657 in a hunt, a
 //         real pointer, as TB-11 to TB-14): Hunts, then Character over it, then one press on Hunts (and on H) brings Hunts to the front, both
 //         ways round and for All characters; a window showing a page of its own goes back to itself; one in plain view still closes
+//         (played again with Keep several windows open, the one mode where a window can lie under another)
 //   TB-11 A DOUBLE-CLICK IS ONE PRESS: on Hunts, on Town and on All characters it leaves the thing open
 //   TB-12 HUNT DETAILS SHOWS ITS PANEL: pressed with Character docked over the panel's place, the analyzer is on screen; so is one the
 //         window hid after it was switched on
@@ -252,6 +253,26 @@ async function checks(overrides, shots, firstRed = false) {
         for (const w of words) {
           if (w.word !== names[w.id] || !w.whole || w.px < 12) fails.push('TB-14 ' + w.id + ' does not read its name whole: ' + JSON.stringify(w));
           if (w.under) fails.push('TB-14 ' + w.id + ': its tip hangs under the row, over the hunt bar');
+        }
+      }
+      await ctx.close();
+    }
+    { // TB-10 with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default, never leaves one under
+      // another (Character takes Hunts' place), so only here does a window lie covered, and only here does its icon's press decide what
+      // Tyler hit (run 50818132047: after lane/one-window the mutant below read caught by nothing)
+      const { ctx, page, up } = await open({ width: 1366, height: 657 }, () => {}, { chatOpen: { on: false, at: 1 }, stackWindows: { on: true, at: 1 } });
+      if (!up || !(await wait(page, () => document.querySelector('.ht-bar [data-hs-act="details"]')))) fails.push('TB-10 (several open) the hunt never came up');
+      else {
+        const icon = (id) => '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]';
+        const mouse = async (q) => { const b = await page.locator(q).first().boundingBox(); if (!b) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
+        const at = (id) => page.evaluate((w) => { const e = document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving)'); if (!e) return 'shut'; const r = e.getBoundingClientRect();
+          return [[.5, .04], [.95, .5], [.5, .5]].every(([x, y]) => { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return h && e.contains(h); }) ? 'front' : 'behind'; }, id);
+        const want = async (what, id, is) => { const got = await at(id); if (got !== is) fails.push('TB-10 (several open) ' + what + ': ' + id + ' is ' + got + ', want ' + is); };
+        for (const [a, b] of [['hunts', 'character'], ['character', 'hunts']]) {
+          await closeAll(page); await mouse(icon(a)); await mouse(icon(b));
+          if (await at(a) !== 'behind') { fails.push('TB-10 (several open) CONTROL: ' + a + ' is not under ' + b + ' (' + await at(a) + ')'); continue; }
+          await mouse(icon(a)); await want(a + ' under ' + b + ', then ' + a + ' again', a, 'front');
+          await mouse(icon(a)); await want(a + ' pressed in plain view', a, 'shut');
         }
       }
       await ctx.close();
@@ -588,7 +609,7 @@ const MUTANTS = [
   ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
   ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
   ['a press on another group\'s icon only shuts the first menu (TB-4)', 'src/shell/launcher-menu.js', 'shut(false, was); };', 'shut(false); };'],
-  ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? close(id) : focus(id);', '    return close(id);'],
+  ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? dismiss(id) : focus(id);', '    return dismiss(id);'],
   ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
   ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],
   ['a mouse double-click opens a window and shuts it (TB-11)', 'src/shell/top-press.js', "if (!again(e)) act(", 'act('],

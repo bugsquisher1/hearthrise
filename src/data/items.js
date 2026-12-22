@@ -22,6 +22,7 @@ import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { TRAINING_GEAR_ITEM_ROWS } from './training.js';
 import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
+import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
@@ -63,6 +64,8 @@ export const ITEMS={
   ...DRINK_ITEMS,
   /* The imbuement slot's items, one per monster (src/data/imbuements.js, designer 2026-10-21). New ids only. */
   ...IMBUE_ITEMS,
+  /* the ground caches (src/data/ground-caches.js): one sealed cache an open ground */
+  ...CACHE_ITEMS,
   /* The five shields (src/data/shields.js, Tyler 2026-10-23): the Shop's, two made, a drop and its reforge. New ids only. */
   ...SHIELD_ITEMS,
   /* The fist line's wraps, tiers 1 and 2 (src/data/fists.js): HIDDEN, in the catalogue only while its sample is live. New ids only. */
@@ -202,23 +205,24 @@ export const ITEMS={
   wheat_seed:{n:'Wheat Seed',icon:'🌱',v:15,seed:'wheat'},potato_seed:{n:'Potato Seed',icon:'🌱',v:20,seed:'potato'},
   tomato_seed:{n:'Tomato Seed',icon:'🌱',v:30,seed:'tomato'},pumpkin_seed:{n:'Pumpkin Seed',icon:'🌱',v:50,seed:'pumpkin'},
   bronze_sword:{n:'Bronze Sword',icon:'⚔️',v:50,type:'weapon',slot:'weapon',weaponType:'sword'},
-  // The premium login reward (premium.js): weaker than Bronze, v:0 so it mints no gold (no gear binds: Tyler 2026-10-23).
-  oak_practice_blade:{n:'Oak Practice Blade',icon:'🗡️',v:0,type:'weapon',slot:'weapon',weaponType:'sword',reqSkill:'level',reqLv:1},
+  // The premium login reward (premium.js): weaker than Bronze, v:1 so it sells for 1 gp like the practice kit (Tyler 2026-12-20; no gear binds: Tyler 2026-10-23).
+  oak_practice_blade:{n:'Oak Practice Blade',icon:'🗡️',v:1,type:'weapon',slot:'weapon',weaponType:'sword',reqSkill:'level',reqLv:1},
   /* THE PRACTICE KIT (Tyler 2026-10-20: every new hero starts with all six starter sets, so
      every role can be tried on day one). Granted ONLY by the start kit (src/data/start-kit.js).
-     Worth nothing (v:0): a fresh hero's kit sells for no gold, so a new character mints none.
+     Worth 1 gp a piece (Tyler 2026-12-20: "allow players to sell the practice items for 1 gp each"), so a new character mints at most a
+     handful of gold. A Sell loot plan still refuses the kit (hr_loot_plan_refusal 'start_kit'): it sells by hand only.
      Not bound (Tyler 2026-10-23: no gear binds). Stats are the tier-1 rung of each family (Bronze Sword, Stone Maul,
      Shortbow, Apprentice Wand / Primer / Staff), so the first purchase is a sidegrade with a
      sell value, never a downgrade. The role is the weapon's (hunt-roles.js WEAPON_ROLES). */
-  practice_sword:{n:'Practice Sword',icon:'⚔️',v:0,type:'weapon',slot:'weapon',weaponType:'sword',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_shield:{n:'Practice Shield',icon:'🛡️',v:0,type:'offhand',slot:'shield',offhand:'shield',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_hatchets:{n:'Practice Hatchets',icon:'🪓',v:0,type:'weapon',slot:'weapon',weaponType:'axe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_club:{n:'Practice Club',icon:'🏏',v:0,type:'weapon',slot:'weapon',weaponType:'hammer',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_bow:{n:'Practice Bow',icon:'🏹',v:0,type:'weapon',slot:'weapon',weaponType:'ranged',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_crossbow:{n:'Practice Crossbow',icon:'🏹',v:0,type:'weapon',slot:'weapon',weaponType:'ranged',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_wand:{n:'Practice Wand',icon:'🪄',v:0,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:0,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_staff:{n:'Practice Staff',icon:'🔮',v:0,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_sword:{n:'Practice Sword',icon:'⚔️',v:1,type:'weapon',slot:'weapon',weaponType:'sword',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_shield:{n:'Practice Shield',icon:'🛡️',v:1,type:'offhand',slot:'shield',offhand:'shield',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_hatchets:{n:'Practice Hatchets',icon:'🪓',v:1,type:'weapon',slot:'weapon',weaponType:'axe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_club:{n:'Practice Club',icon:'🏏',v:1,type:'weapon',slot:'weapon',weaponType:'hammer',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_bow:{n:'Practice Bow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_crossbow:{n:'Practice Crossbow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_wand:{n:'Practice Wand',icon:'🪄',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:1,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_staff:{n:'Practice Staff',icon:'🔮',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   /* Klappa's Klub (Tyler 2026-11-03, the tribute to Andy; style-gear.js holds the reforge): the club hero's rung between the Practice Club and the
      Iron Warhammer: the formula's club at its own Level 5, between the two (tests/style-gear.mjs SG-7; it was the Iron Warhammer's damage with
      its accuracy three under, an offset the redesign retired, docs/design/redesign/28-named-pieces.md). */
@@ -396,6 +400,10 @@ export const ITEMS={
   pikeperch:             {n:'Raw Pikeperch', icon:'🐟', v:15, heals:96},
   cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing',
     buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
+  /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): what Cooking makes of the two hunted meats. Each heals a quarter more than its band's fish
+     (Cooked Shrimp 96, Cooked Trout 168), so a wolf hunt feeds the next one */
+  roast_wolf:            {n:'Roast Wolf', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},
+  bear_steak:            {n:'Bear Steak', icon:'🍖', v:2, heals:210, foodTier:2, foodClass:'healing'},
   goldgill:              {n:'Raw Goldgill', icon:'🐟', v:20, heals:132},
   cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing',
     buff:{type:'drop_rate', magnitude:2, durationMs:300000}},

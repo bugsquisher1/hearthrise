@@ -14,6 +14,9 @@
 import { MONSTERS } from '../../../src/data/monsters.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { HUNT_GROUNDS } from '../../../src/data/hunt-grounds.js';
+import { huntPlayOf } from '../../../src/core/hunt/play-rows.js';
+/* every row a monster plays, each once: the catalogue's and each ground's own copy since its sealed cache (1438) */
+import { playedRowsOf } from '../../lib/monster-copies.mjs';
 import { HUNT_INDEX } from '../../../src/data/hunts.js';
 /* the tier rows retired (lane/retire-tier-chain): the program's one tier axis answers Normal on every ground */
 import { tiersOf, tierRowOf, pullOfTier } from '../../balance-sim/tier-axis.mjs';
@@ -48,6 +51,12 @@ export function regenFormulaRows() {
       }
       m.formula = true;
     }
+  }
+  /* each ground's own copy of a re-written row takes its fields too (tools/lib/monster-copies.mjs): read after the writes, so a copy built now is
+     built from them and one built earlier is brought level */
+  const rowsOf = playedRowsOf({ MONSTERS, HUNT_GROUNDS, huntPlayOf });
+  for (const roster of Object.values(GROUND_ROSTER)) for (const id of Object.keys(roster)) for (const r of rowsOf(id)) {
+    if (r !== MONSTERS[id]) for (const k of [...FORMULA_FIELDS, 'formula']) r[k] = Array.isArray(MONSTERS[id][k]) ? [...MONSTERS[id][k]] : MONSTERS[id][k];
   }
   return moved;
 }
@@ -84,7 +93,9 @@ function liveDensity(cell, w) {
 function applyCell(cell, w) {
   const undo = [];
   const set = (row, k, v) => { undo.push([row, k, Object.prototype.hasOwnProperty.call(row, k), row[k]]); row[k] = v; };
-  for (const [id, f] of Object.entries(w.monsters || {})) if (MONSTERS[id]) for (const [k, v] of Object.entries(f)) set(MONSTERS[id], k, v);
+  /* every row the monster plays (worker.mjs applyWhatIf's road), read before anything moves so the undo puts each copy back */
+  const rowsOf = playedRowsOf({ MONSTERS, HUNT_GROUNDS, huntPlayOf });
+  for (const [id, f] of Object.entries(w.monsters || {})) if (MONSTERS[id]) for (const row of rowsOf(id)) for (const [k, v] of Object.entries(f)) set(row, k, v);
   for (const [id, f] of Object.entries(w.items || {})) if (ITEMS[id]) for (const [k, v] of Object.entries(f)) set(ITEMS[id], k, v);
   for (const [id, row] of Object.entries((cell.resolved && cell.resolved.staged) || {})) if (!ITEMS[id]) set(ITEMS, id, row);
   return () => { for (let i = undo.length - 1; i >= 0; i--) { const [row, k, had, v] = undo[i]; if (had) row[k] = v; else delete row[k]; } };

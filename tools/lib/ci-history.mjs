@@ -83,14 +83,29 @@ const SWEEP_LOOKBACK = 4;
  * (run 49147919628, 2026-12-14: 97 jobs, 50 and 60 answered, 80 and 100 refused), which read as "the
  * nightly could not be read" and put every release job in full. A stub with no total_count is one page.
  */
-const JOB_PAGE = 50;
+export const JOB_PAGE = 50;
+export const JOB_PAGES = 10;
+const jobsPath = (id, page) => `/actions/runs/${id}/jobs?per_page=${JOB_PAGE}&filter=latest&page=${page}`;
+const lastPage = (r, jobs, all) => jobs.length < JOB_PAGE || !Number.isFinite(r.total_count) || all.length >= r.total_count;
 export function runJobs(get, id) {
   const all = [];
-  for (let page = 1; page <= 10; page++) {
-    const r = get(`/actions/runs/${id}/jobs?per_page=${JOB_PAGE}&filter=latest&page=${page}`) || {};
+  for (let page = 1; page <= JOB_PAGES; page++) {
+    const r = get(jobsPath(id, page)) || {};
     const jobs = r.jobs || [];
     all.push(...jobs);
-    if (jobs.length < JOB_PAGE || !Number.isFinite(r.total_count) || all.length >= r.total_count) break;
+    if (lastPage(r, jobs, all)) break;
+  }
+  return all;
+}
+/* The same pages through an async get (tools/release-check.local.mjs). A page that cannot be read is null for the whole
+   list: a red job on the unread page would otherwise go unnamed. */
+export async function runJobsAsync(get, id) {
+  const all = [];
+  for (let page = 1; page <= JOB_PAGES; page++) {
+    const r = await get(jobsPath(id, page));
+    if (!r || !Array.isArray(r.jobs)) return null;
+    all.push(...r.jobs);
+    if (lastPage(r, r.jobs, all)) break;
   }
   return all;
 }

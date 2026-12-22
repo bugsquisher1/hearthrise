@@ -168,6 +168,10 @@ async function check(base) {
   must(shown.length > 0 && shown.length < D.SETTING_CATEGORIES.length, 'categories with no rows must stay hidden');
   const hidden = Object.assign({}, srv, { category: 'account', visibleWhen: () => false });
   must(!M.categoriesFor(ctx, [hidden], D.SETTING_CATEGORIES).length, 'a category whose rows are all hidden must not show');
+  /* KEEP SEVERAL WINDOWS OPEN does nothing on a phone (one sheet at a time): not offered there (critic audit 2026-12-21) */
+  const stackRow = D.SETTINGS.find((r) => r.id === 'ui.stackWindows');
+  must(stackRow && M.visible(Object.assign({}, ctx, { isPhone: () => false }), stackRow) && !M.visible(Object.assign({}, ctx, { isPhone: () => true }), stackRow),
+    'Keep several windows open must show on a desktop and be hidden on a phone, where one sheet shows at a time');
   must(D.SETTING_CATEGORIES.map((c) => c.id).join() === 'gameplay,interface,combat_text,effects,sound,chat_social,controls,account,help', 'categories keep the ruled order (Help, last: the problem report)');
   /* HELP SAYS HOW THE GAME WORKS (designer 2026-10-22: Help held only "Report a problem", and nothing told a newcomer
      the hero keeps hunting with the game closed). Read-only notes, found by search, the idle promise among them. */
@@ -180,6 +184,7 @@ async function check(base) {
 }
 
 const MUTANTS = [
+  { name: 'the several-windows switch offered on a phone', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),", to: '', want: 'hidden on a phone' },
   { name: 'a row with no help', file: 'src/data/settings.js', from: "help: 'How solid every window and panel looks.'", to: "help: ''", want: 'help' },
   { name: 'a display toggle that does not persist', file: 'src/shell/settings-model.js', from: "ctx.character.setResidue('combatText'", to: "ctx.character.setResidue('zzText'", want: 'persist' },
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },

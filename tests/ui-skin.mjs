@@ -80,8 +80,9 @@ function fakePage({ stored = 'iron', search = '', phone = false } = {}) {
 const drawsNothing = (s) => s.html === null && s.body === null && s.sheets === 0 && s.iron === false;
 const drawsIron = (s) => s.html === 'iron' && s.body === 'iron' && s.sheets === 1 && s.iron === true;
 
+/* the dock's own rules (Settings Keep several windows open, on): one window at a time is shell-core W31's to play (window-manager.js `stack`) */
 function wmAt(width, height, iron, windows = SHELL_WINDOWS) {
-  return WM.createWindowManager({ windows, isPhone: () => false, world: () => ({ width, height }), reducedMotion: () => true, schedule: () => {}, iron: () => iron });
+  return WM.createWindowManager({ windows, isPhone: () => false, world: () => ({ width, height }), reducedMotion: () => true, schedule: () => {}, iron: () => iron, stack: () => true });
 }
 
 function checks(o = {}) {

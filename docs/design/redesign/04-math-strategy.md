@@ -455,14 +455,14 @@ n                       = resets this hero has paid for this server day, 0 for t
 | 3rd | 2.0 | 27% |
 | 4th | 4.0 | 53% |
 
-`resetHours` starts at 0.5 (band 0.25 to 1) and `resetGrowth` at 2 (band 1.5 to 3). It grows with Level through the wage and with each reset that day through the growth, so a plan that switches builds once a day for its ground pays a small steady price and one that thrashes pays a lot. A new hero's first reset is free. With Premium each hero's first reset of the server day is free and is not counted, so the next is priced as a free hero's first. A reset moves points and never adds one, and the gold is burned, so it is a sink that grows with Level. (COMPUTED.)
+`resetHours` starts at 0.5 (band 0.25 to 1) and `resetGrowth` at 2 (band 1.5 to 3). It grows with Level through the wage and with each reset that day through the growth, so a plan that switches builds once a day for its ground pays a small steady price and one that thrashes pays a lot. Every reset under Level 40 is free, any number of times, and none is counted (Tyler 2026-12-21: "Free until level 40"; `TALENT_RESET.freeUntilLevel`, `1473-talent-reset-free.sql`). From Level 40, a hero's first reset ever is free (a reset made under 40 was its first). With Premium each hero's first reset of the server day is free and is not counted, so the next is priced as a free hero's first. A reset moves points and never adds one, and the gold is burned, so it is a sink that grows with Level. (COMPUTED.)
 
 **Built (lane/level-costs, 2026-11-22): every per-hero cost reads the wage at the hero's Level.**
 
 ```
 death (Level XP)   = min(floor(total Level XP x 0.06), floor(deathHours x (XP of Level L) / hours(L)))   deathHours 7.5; skills 6% of progress
 Blessing (gold)    = 0 under Level 30, else ceil(blessHours x wage(L))                                    blessHours 1.0; cut 50% of one death
-reset (gold)       = ceil(resetHours x wage(L) x resetGrowth ^ n)                                         resetHours 0.5, resetGrowth 2, n paid today, 16 a day
+reset (gold)       = ceil(resetHours x wage(L) x resetGrowth ^ n), 0 under Level 40                      resetHours 0.5, resetGrowth 2, n paid today, 16 a day
 ```
 
 One Blessing replaces the three tiers ("one price that grows with Level", package 6): an hour of the hero's own wage halves what one death takes (16,365 gold at Level 60, 63,591 at 400), so it saves 3.75 hours of progress for about 1.4 hours of net coin: always worth buying for a Bold player, a real sink that grows with Level, and never a puzzle. The cut does not decide C-4: Bold's day nets under Steady's unblessed and at every cut measured (above, section 5). Free under Level 30, where a death is under 2.5 hours (the share) and a wage-priced Blessing would cost more coin than the hero's own hours pay. The reset's verb `hr_talent_reset` is built, priced, keyed and journalled, and DARK (no client role) until the Talents lane gives a reset something to move. Rules `src/core/wage.js` (blessingPrice, resetPrice), data `src/data/blessings.js`, `src/data/talent-reset.js`, server `hr_level_costs` (tools/gen-level-costs.mjs) and `1063-level-costs.sql`; guard `tests/level-costs.mjs`. Starting values, the designer's to move (`level.death-hours`, `level.blessing-cut`, `econ.blessing-price`, `econ.reset-price`).

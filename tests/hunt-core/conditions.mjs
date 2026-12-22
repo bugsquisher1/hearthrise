@@ -1292,8 +1292,8 @@ function runShots(M, o) {
   const w = world(M, [h, ...ms]);
   w.phase = 'fight';
   const inst = instOf(M, w);
-  /* no worn ammo: the bar's Bronze slot is the next row once the 3x3 stack is empty (a worn Bronze would take over
-     first: conditions.js attackOrder, Andy #63) */
+  /* no worn ammo: the bar's Bronze slot is the next row once the 3x3 stack is empty (a worn ammo is the backup behind
+     both: conditions.js attackOrder) */
   inst.heroes = { 1: heroRow(M, { range: 7, ammo: null,
     items: Object.assign({}, M.ITEMS, { iron_arrows: { ...M.ITEMS.iron_arrows, area: 3 } }),
     session: { bag: { iron_arrows: { loaded: o.burst }, bronze_arrows: { loaded: 50 } } },
@@ -1378,7 +1378,7 @@ const mutants = [
   { name: 'density does not reach the pack', case: 'density', edits: [['src/core/hunt/pull-cycle.js', 'pullRows(inst.ground, p, w.density)', 'pullRows(inst.ground, p, 0)']] },
   { name: 'a lone hero\'s pack spawns at 55% HP', case: 'one-pack', edits: [['src/core/hunt/pull-cycle.js', '  const hp = Math.max(1, atTier(row, inst.tier).hp || 1);', "  const hp = Math.max(1, Math.floor((atTier(row, inst.tier).hp || 1) * (inst.world.units.filter((x) => x.side === 'hero').length === 1 ? 0.55 : 1)));"]] },
   { name: 'the druid heals whoever is lowest', case: 'ally-subject', edits: [['src/core/hunt/conditions.js', '  if (subject && subject !== \'lowest\') return all.find((a) => a.role === subject) || null;\n', '']] },
-  { name: 'an attack slot ignores its conditions', case: 'party-acceptance', edits: [['src/core/hunt/damage.js', '  const got = shotPasses(inst, u, h, rows, (own) => (slot, cx) => {', '  const got = shotPasses(inst, u, h, rows.map((r) => ({ rule: r.rule, slot: Object.assign({}, r.slot, { conditions: [] }) })), (own) => (slot, cx) => {']] },
+  { name: 'an attack slot ignores its conditions', case: 'party-acceptance', edits: [['src/core/hunt/damage.js', '  const got = shotPasses(inst, u, h, rows, (slot, cx) => {', '  const got = shotPasses(inst, u, h, rows.map((r) => ({ rule: r.rule, slot: Object.assign({}, r.slot, { conditions: [] }) })), (slot, cx) => {']] },
   { name: 'the stop-rule hold is not persisted (a cut resets it)', case: 'stop-rule-span', edits: [['src/core/hunt/conditions.js', "  unit: Object.freeze([['ruleHold', 'json'], ['ruleWait', 'json']]),", "  unit: Object.freeze([['ruleWait', 'json']]),"]] },
   { name: '[alone rule] the settle never reads it (a lone Healer\'s Green Sickness lands single)', case: 'alone-rule-both-paths',
     edits: [['src/core/hunt/abilities.js', '  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));\n', '']] },

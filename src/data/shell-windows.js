@@ -42,7 +42,8 @@
 //   helpKeys [text ids]: the window's keys, listed under its help line behind the same ? (never on a touch screen),
 //            one hint a row read as "<key> to <what it does>" (window-head.js keysHtml)
 //
-// THE COEXISTENCE TABLE (UX flow audit 2026-11-11, src/shell/window-manager.js): which windows stay open together.
+// THE COEXISTENCE TABLE (UX flow audit 2026-11-11, src/shell/window-manager.js): which windows stay open together. Since
+// Tyler 2026-12-20 ("opening windows is cluttering") ONE window is open at a time; only a `beside` pair shares the screen.
 //   beside   [ids]: windows that dock side by side past the dock's 60% (the bag and the window a bag task needs:
 //            Storage, the Shop, Character), so at 1440 neither closes the other
 //   over     true: wider than the dock (Hunts, Hunt prep), it lies over the docked windows and closes none
@@ -191,7 +192,8 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Leaderboards (lane/b-leaderboards, 2026-10-31; named by Tyler 2026-11-01): Havora's heroes in order, one board at a
      time, every place and number the server's (src/data/honor-roll.js names the boards). */
   Object.freeze({ id: 'honor', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, object: 'book' }),
-  Object.freeze({ id: 'inspect', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, object: 'doll', launcher: false }),
+  /* beside Character: another hero's gear read against your own (one window at a time, Tyler 2026-12-20) */
+  Object.freeze({ id: 'inspect', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, object: 'doll', launcher: false, beside: Object.freeze(['character']) }),
   /* REPORT A PLAYER (1326-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */
   Object.freeze({ id: 'report-player', label: 'Report Player', key: null, noShortcut: true, launcher: false, glyph: 'uiWarn', width: 360, object: 'plain' }),
   /* THE BOOK (the wiki, work ledger item 9, Tyler: public formulas; and the Chronicle, Tyler 2026-11-16 "Yeah build the chronicle"): the story

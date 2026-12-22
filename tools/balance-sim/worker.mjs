@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { loadCellRunner } from './cell.mjs';
 import { runCareer } from './career.mjs';
 import { sourceQuery } from '../lib/version-stamp.mjs';
+import { monsterRowsOf } from '../lib/monster-copies.mjs';
 
 const root = process.argv[2];
 const R = await loadCellRunner(root);
@@ -25,6 +26,7 @@ const ENG = {
   /* the first cast's wait (SPELL_STAGGER): { stagger: { spanPm: 0 } } plays a cell with every spell ready as the fight starts */
   stagger: [(await import(pathToFileURL(join(root, 'src/data/monster-spells.js')).href + v)).SPELL_STAGGER],
 };
+const monsterRows = await monsterRowsOf(root, [v, ''], ENG.monsters);
 /* THE GAME'S OWN HUNT ADVICE (the Hunts window's default pick): a career hunts where the game tells it to */
 const { recommendedHunt } = await import(pathToFileURL(join(root, 'src/shell/hunt-list.js')).href + v);
 const recommend = (levels) => recommendedHunt(levels).hunt;
@@ -32,7 +34,7 @@ const recommend = (levels) => recommendedHunt(levels).hunt;
 /* A WHAT-IF: { monsters: { id | '*': { field: value | '*x' multiplier } }, items: { id: { field: value } }, combat: { field: value } } on every engine
    instance; answers the undo list. Scratch only: never written to disk. */
 function applyWhatIf(w) {
-  const undo = [];
+  const undo = [], seen = new Map();   // an entry's fields -> the rows it set (both instances of a table share the ground copies)
   const set = (row, k, val) => {
     undo.push([row, k, Object.prototype.hasOwnProperty.call(row, k), row[k]]);
     row[k] = typeof val === 'string' && val.startsWith('*') ? Math.max(1, Math.round(Number(row[k] || 0) * Number(val.slice(1)))) : val;
@@ -50,7 +52,9 @@ function applyWhatIf(w) {
       }
       for (const [id, fields] of Object.entries(rows)) {
         const ids = id === '*' ? Object.keys(inst) : [id];
-        for (const x of ids) if (inst[x]) for (const [k, val] of Object.entries(fields)) set(inst[x], k, val);
+        /* a monster's every row a fight reads (each ground's own copy too, tools/lib/monster-copies.mjs), each once an entry; the others their one row */
+        const once = seen.get(fields) || new Set(); seen.set(fields, once);
+        for (const x of ids) for (const row of table === 'monsters' ? monsterRows(x) : inst[x] ? [inst[x]] : []) if (!once.has(row)) { once.add(row); for (const [k, val] of Object.entries(fields)) set(row, k, val); }
       }
     }
   }

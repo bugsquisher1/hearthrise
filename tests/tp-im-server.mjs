@@ -31,8 +31,8 @@
 //               temperSteps { weapon: 1 } on the tick door (browser closed) and on the player door (hunt viewed) alike; a rank asked
 //               mid-hunt answers hunt_open and moves nothing (1130-lever-sweep.sql, Security 2026-12-04 C-2: a settle reads the ranks)
 //   TP-ARMED    THE SWITCH IS ON (lane/arm-talents-temper, 1142-temper-armed.sql): at the chain's end, lit by no arm, hr_flag_on is
-//               true, a hero's section is there and a town rank answers its own checks (rank_locked at Level 30), never not_open; TP-BOTH
-//               plays both doors on that switch
+//               true, a hero's section is there (rank 0, next at TEMPER_STEPS.firstAt: 1455-temper-early-section.sql) and a town rank
+//               answers its own checks (rank_locked one Level under firstAt), never not_open; TP-BOTH plays both doors on that switch
 //   IM-LOCK     THE BAND LOCK (item 3a): Brute Edge (band 70) on a Level 59 hero is band_locked and moves nothing, and the section says it
 //               is not wearable; at Level 60 it applies from Storage alone at applyFee's price (the band's, 1078), 20 hunted hours, and
 //               the section agrees
@@ -55,8 +55,8 @@ const MIN = 60000;
 const FILE = '1071-tp-im-server.sql';
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
-const { TEMPER_KITS } = await mod('src/data/temper.js');
-const { rankQuote } = await mod('src/core/temper-steps.js');
+const { TEMPER_KITS, TEMPER_STEPS } = await mod('src/data/temper.js');
+const { rankQuote, rankCapAt } = await mod('src/core/temper-steps.js');
 const { temperKitAt } = await mod('src/core/trades.js');
 const { imbueStepsAt, applyFee, lifeMs } = await mod('src/core/imbue.js');
 const { IMBUE_RULES, imbueBandOf } = await mod('src/data/imbue-rules.js');
@@ -307,15 +307,18 @@ const ARMS = {
 
   /* TP-ARMED (lane/arm-talents-temper, 1142-temper-armed.sql; 12-targets 23.8: "armed at release"): THE SWITCH IS ON at the chain's end,
      for everyone, and no arm lights it: hr_flag_on answers true, a hero's section is there, and a town rank answers its own checks (a
-     Level 30 hero's first rank opens at 40: rank_locked), never not_open. The other switches are 1142's §1 to compare */
+     hero one Level under the first rank's Level, TEMPER_STEPS.firstAt since lane/temper-early: rank_locked), never not_open. The other
+     switches are 1142's §1 to compare */
   'TP-ARMED': async (db, M) => {
     const p = [];
     if (await one(db, "select public.hr_flag_on('temper_steps')") !== true) return ['the temper_steps switch is off at the end of the chain: Temper is not armed (1142-temper-armed.sql)'];
-    await H.character(db, M, UID, { level: 30, gold: 10000000 });
+    const first = TEMPER_STEPS.firstAt, lv = first - 1;
+    if (!(lv >= 1) || rankCapAt(lv) !== 0 || rankCapAt(first) !== 1) return ['harness: rank 1 does not open at TEMPER_STEPS.firstAt (' + first + ') in src/core/temper-steps.js rankCapAt'];
+    await H.character(db, M, UID, { level: lv, gold: 10000000 });
     const sec = await one(db, 'select public.hr_temper_steps_view($1, 0)', [UID]);
-    if (!sec || !sec.weapon || sec.weapon.rank !== 0 || sec.weapon.next_at !== 40) p.push('the armed section reads ' + JSON.stringify(sec && sec.weapon) + ', want rank 0, next at Level 40');
+    if (!sec || !sec.weapon || sec.weapon.rank !== 0 || sec.weapon.next_at !== first) p.push('the armed section reads ' + JSON.stringify(sec && sec.weapon) + ', want rank 0, next at Level ' + first);
     const r = await temper(db, 'weapon', 1);
-    if (!r || r.error !== 'rank_locked') p.push('a town rank at Level 30 answered ' + JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 200) + ', want rank_locked (never not_open)');
+    if (!r || r.error !== 'rank_locked') p.push('a town rank at Level ' + lv + ' answered ' + JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 200) + ', want rank_locked (never not_open)');
     return p;
   },
 
@@ -399,6 +402,8 @@ const MUTANTS = [
     find: 'public.hr_imbue_wearable(i.band, v_lv)', repl: 'true' },
   { arm: 'TP-ARMED', name: 'the switch read as off (Temper dark again)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: "if not public.hr_flag_on('temper_steps') then", repl: "if true then" },
+  { arm: 'TP-ARMED', name: 'the section names rank 1 at rank_every again (1455 undone)', fn: 'public.hr_temper_steps_view(uuid,integer)',
+    find: 'coalesce(r.first_at, r.rank_every)', repl: 'r.rank_every' },
   { arm: 'TP-BOTH', name: 'the perk read loses temperSteps', fn: 'public.hr_perks_of(uuid,integer)',
     find: "'temperSteps', public.hr_temper_steps_of(p_user, p_slot),", repl: "'temperSteps', '{}'::jsonb," },
   { arm: 'TP-RETIRED', name: 'the heroes\' rungs kept', file: true,

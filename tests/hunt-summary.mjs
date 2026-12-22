@@ -72,6 +72,8 @@
 //       gate), power leads again once it is owned, and the Shop names the House or the next work the purse covers beside another buy
 //   T12 THE ARMORY (designer 2026-12-11, lane/gold-sink): a Level 7 club with 21,590 gold reads "Next buy: Iron Warhammer (21,000 gp, Level 10)",
 //       short of it the nearest with how much more, at most three Levels ahead, its own family; the edge sells it at the shown price
+//   T12f OUT OF STAMINA, A JOB (Tyler 2026-12-21): a hunt that ended `stamina`, its hero idle and not rested, has Jobs as its first row and Work as
+//       the gold press, ahead of the chores (Hunt again is spent); rested, at a job or another end, no such row
 // No ?v= on imports here (tests/**).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt summary - mutation proof"):
@@ -883,6 +885,33 @@ async function runTests(M) {
     eq([townSteps({ ...base, tower: true, led: true }).steps.length, townSteps(base).primary], [0, 'again'], 'a led seat, and a hero who has climbed, read no such row');
   });
 
+  await t('T12f out of stamina (Tyler 2026-12-21: "if they come back with zero stamina they can go gather/craft"): a job in town is the first row and the press', async () => {
+    const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);
+    const base = { plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null };
+    const a = TN.townSteps({ ...base, work: true }), row = a.steps.find((s) => s.id === 'work');
+    eq([a.primary, row && row.verb, row && targetOf(row.place)], ['work', 'Work', { win: 'skills-trade', tab: 'jobs', find: null }], 'the gold press opens Work\'s Jobs');
+    /* ...ahead of a chore, at the top of the list (1440x900: a fourth row sat under the fold, behind a gold Equip) */
+    const busy = TN.townSteps({ ...base, work: true, plan: { picks: [{ id: 'iron_sword', slot: 'weapon', drops: [], gains: [] }], ops: {}, choices: [] } });
+    eq([busy.primary, busy.steps.map((s) => s.id)], ['work', ['work', 'equip']], 'the job first, the chores after it');
+    /* FROM A SESSION: the server's end, its stamina and the hero's pointer decide it */
+    const home = async (reason, ms, kind) => {
+      const e = clone(FIX);
+      e.version = 9;
+      e.hunt = Object.assign({}, e.hunt, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: reason, ended_at: '2026-10-18T10:01:00Z' } });
+      delete e.hunt_analyzer;
+      delete e.hunt_events;
+      e.stamina = { ms, max_ms: 10 * 3600000, hunting: false, at: '2026-10-18T10:01:00Z' };
+      e.state = Object.assign({}, e.state, { active_kind: kind, active_id: kind === 'idle' ? null : 'copper_rock' });
+      const cs = sessionOn([], () => e);
+      ok(await cs.load(), 'the envelope applied');
+      return TN.townStepsOf(cs, new Map());
+    };
+    const has = (r) => r.steps.some((s) => s.id === 'work');
+    eq([has(await home('stamina', 0, 'idle')), (await home('stamina', 0, 'idle')).primary], [true, 'work'], 'out of stamina and idle: Work, never Hunt again');
+    eq([has(await home('stamina', 5 * 3600000, 'idle')), has(await home('stamina', 0, 'gather')), has(await home('heals_out', 0, 'idle'))], [false, false, false],
+      'rested again, already at a job, or another end: no such row');
+  });
+
   await t('T12b the banded armor (playtest loop 8): a Level 20 hero in Iron is sold its own weight, every piece under Steel, and the server sells it', async () => {
     const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
     const BA = await import(pathToFileURL(join(ROOT, 'src/data/banded-armor.js')).href);
@@ -1601,6 +1630,29 @@ async function runTests(M) {
       && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
     'the summary does not draw the Rares with their rules');
     ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
+  });
+
+  /* EC-20 THE END CARD'S READS (playtest 2026-12-20): a party's Top loot names every own hero's finds and whose each is; Sell spare gear says what it
+     sells; a Rare never reads "Item Level 0"; an item named in the plural takes no "A" ("A leather boots") */
+  await t('EC-20 END CARD READS: whose find, what a spare sale sells, a Rare\'s real Level, no "A" before a plural', async () => {
+    const u = (f) => pathToFileURL(join(M.ROOT, f)).href;
+    const LF = await import(u('src/shell/loot-for.js')), PW = await import(u('src/shell/piece-words.js')), PL = await import(u('src/data/plurals.js'));
+    const ID = (await import(u('src/data/item-descriptions.js'))).ITEM_DESC, IT = (await import(u('src/data/items.js'))).ITEMS;
+    const top = LF.topLoot([], [['rat_tail', 3]], [{ hero: null, name: 'Wren', loot: [['bat_wing', 2], ['rat_tail', 1]] }], 'Brannoc');
+    eq(top.map((x) => [x.it, x.n, x.by, x.use]), [['rat_tail', 3, 'Brannoc', 'Found by Brannoc'], ['bat_wing', 2, 'Wren', 'Found by Wren'], ['rat_tail', 1, 'Wren', 'Found by Wren']], 'the party\'s finds, each with its finder');
+    eq(LF.topLoot([], [['rat_tail', 3]]), [{ it: 'rat_tail', n: 3, use: '' }], 'a hero alone names no finder');
+    const lines = (ids) => ids.map((item) => ({ item, qty: 1 }));
+    const spare = (count, ids) => ({ id: 'spare', count, title: 'spare', words: 'Outgrown: x', gold: 10, done: false, lines: lines(ids) });
+    const fold = M.CC.companyTown([{ slot: 0, name: 'Hollis', town: { steps: [spare(3, ['bronze_helm', 'iron_boots', 'leather_body'])], primary: 'spare' } },
+      { slot: 1, name: 'Wren', town: { steps: [spare(2, ['bronze_sword', 'iron_helm'])], primary: 'spare' } }]);
+    const said = row(fold, 'spare').words.replace(/\u00a0/g, ' ');
+    ok(/^Outgrown: .+, .+, .+, .+ and 1 more · Hollis 3 pieces · Wren 2 pieces$/.test(said), 'the company\'s spare sale says what it sells: ' + said);
+    eq([PW.pieceLevel({ base: 'iron_boots', il: 0 }) === PW.pieceLevel({ base: 'iron_boots' }), PW.pieceLevel({ base: 'iron_boots', il: 0 }) > 0, PW.pieceLevel({ base: 'nothing_here', il: 0 }),
+      PW.levelWords({ base: 'nothing_here', il: 0 }), PW.levelWords({ base: 'iron_boots', il: 42 })], [true, true, null, '', 'Item Level 42'], 'a Rare\'s Level is its own, else its base\'s, never 0');
+    eq([PL.aName('Leather Boots'), PL.aName('Iron Helm'), PL.aName('Bronze Cuirass'), PL.aName('Bundle of Bolts')], ['Leather boots', 'An iron helm', 'A bronze cuirass', 'A bundle of bolts'], 'the article');
+    const plural = Object.entries(ID).filter(([id]) => /_(reinforced|fitted|true|heavy)$/.test(id)).map(([, d]) => d).filter((d) => /^An? \S+ \S*s (reinforced|fitted|balanced|weighted) /.test(d));
+    eq(plural, [], 'a cut of a piece named in the plural reads "A ... boots"');
+    ok(IT.iron_boots && /^Iron boots reinforced .+\. They sit /.test(ID.iron_boots_reinforced || '') && /^An iron helm .+\. It /.test(ID.iron_helm_reinforced || ''), 'the reinforced Iron boots read ' + ID.iron_boots_reinforced);
   });
 
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */

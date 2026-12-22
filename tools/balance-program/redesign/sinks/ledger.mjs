@@ -198,9 +198,12 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
   const workPm = pricing.workHoursPm || workHoursPm;
   const glowPm = pricing.glowHoursPm || glowHoursPm;
   const heroes = Array.from({ length: HEROES }, () => ({ L: 1, into: 0, ranks: 0, tier: 0, held: 0, glows: 0 }));
+  const town = pricing.town || null; /* town-benches.mjs: the town with no job fee, its workbenches and its tools */
+  const feeShare = town ? town.jobFee : TRADE_LEVERS.jobFee;
+  const T = town ? { hours: {}, tier: {}, bought: [] } : null;
   let purse = 0, hallAt = 0, worksAt = 0;
   const held = HALL.map(() => false);
-  const lines = () => ({ coin: 0, loot: 0, floor: 0, pieces: 0, storeKit: 0, jobFee: 0, imbue: 0, temper: 0, carry: 0, bless: 0, reset: 0, block: 0, hall: 0, works: 0, glow: 0 });
+  const lines = () => ({ coin: 0, loot: 0, floor: 0, pieces: 0, storeKit: 0, jobFee: 0, imbue: 0, temper: 0, carry: 0, bless: 0, reset: 0, block: 0, hall: 0, works: 0, glow: 0, bench: 0, tools: 0 });
   const total = lines();
   const snaps = {};
   const credit = (k, g) => { total[k] += g; purse += g; };
@@ -234,7 +237,7 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
          ramp, 21 D-19, lane/imbue-fee-timer) and the Artificing job's fee on its V (work-hours x townWageShare x the wage at the part's band,
          13-market 3.2). The band is the goods step both read: the hero's own, held at the deepest open ground (goodsStep) */
       const iL = gearOf(h.L);
-      if (h.L >= IMBUE_FROM) burn('imbue', p.imbues * H * 3 / IMBUE.hours * (applyFee(goodsStep(h.L)) + TRADE_LEVERS.jobFee * (IMBUE.workPm / 1000) * STORE_KIT.townWageShare * wg));
+      if (h.L >= IMBUE_FROM) burn('imbue', p.imbues * H * 3 / IMBUE.hours * (applyFee(goodsStep(h.L)) + feeShare * (IMBUE.workPm / 1000) * STORE_KIT.townWageShare * wg));
       /* carry-over: a Rare every DROP_HOURS.rarity.rare.everyHours a hero, `carry` of them moved at rank 2, never more often than at
          CARRY_PACE_H (the carry pace's note) */
       const carried = H * p.carry / Math.max(DROP_HOURS.rarity.rare.everyHours, CARRY_PACE_H);
@@ -260,14 +263,16 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
     });
     /* the kit: the company's own labor makes what it can (a job fee on its V), the store sells the rest */
     const labor = HEROES * WORK_DAY_H * p.workUsed;
+    if (town) laborNeed *= town.laborX(T);
     const crafted = p.crafts * Math.min(1, labor / laborNeed);
     const kit = heroes.reduce((s, h) => s + (h.kit || 0), 0);
     heroes.forEach((h) => { h.kit = 0; });
     burn('storeKit', kit * (1 - crafted));
-    burn('jobFee', kit * crafted / STORE_KIT.storeCeiling * TRADE_LEVERS.jobFee);
+    burn('jobFee', kit * crafted / STORE_KIT.storeCeiling * feeShare);
     /* the store floor: idle work-hours sold at the floor (09 5.5), capped by the account's daily budget */
     const idle = Math.max(0, labor - laborNeed * crafted);
     credit('floor', Math.min(idle * TRADE_LEVERS.store.floorShare * STORE_KIT.townWageShare, TRADE_LEVERS.store.budgetHours) * wage(top));
+    if (town) town.day({ T, day, worked: laborNeed * crafted, idle, top, reserve, purse: () => purse, burn });
     /* the hall */
     /* in order, skipping a row whose parts the company cannot reach yet (its top hero under the row's reach); a deed waits for the one before it */
     for (let i = 0; p.hall && i < HALL.length; i++) {
@@ -292,13 +297,13 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
       burn(next.k, next.g);
       if (next.h) next.h.glows++; else worksAt++;
     }
-    if (day === 30 || day > days - SAW_DAYS) snaps[day] = { ...total, purse, dayMinted: total.coin + total.loot + total.floor + total.pieces - mintedBefore, levels: heroes.map((h) => h.L), rungs: hallAt, worksBought: worksAt, glows: heroes.map((h) => h.glows).join('/'), hunted };
+    if (day === 30 || day > days - SAW_DAYS) snaps[day] = { ...total, purse, dayMinted: total.coin + total.loot + total.floor + total.pieces - mintedBefore, levels: heroes.map((h) => h.L), benches: T && [...T.bought], rungs: hallAt, worksBought: worksAt, glows: heroes.map((h) => h.glows).join('/'), hunted };
   }
   return snaps;
 }
 
 const MINTED = ['coin', 'loot', 'floor', 'pieces'];
-const SINKS = ['storeKit', 'jobFee', 'imbue', 'temper', 'carry', 'bless', 'reset', 'block', 'hall', 'works', 'glow'];
+const SINKS = ['storeKit', 'jobFee', 'imbue', 'temper', 'carry', 'bless', 'reset', 'block', 'hall', 'works', 'glow', 'bench', 'tools'];
 const sum = (s, ks) => ks.reduce((a, k) => a + s[k], 0);
 export function readOf(s) {
   const minted = sum(s, MINTED), sinks = sum(s, SINKS);

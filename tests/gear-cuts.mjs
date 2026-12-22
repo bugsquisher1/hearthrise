@@ -26,7 +26,8 @@
 //         hero wants still is
 //   GC-6  TOP LOOT NEVER HEADS WITH JUNK (blind playthrough 2026-12-13, C1-F17, C2-F22; loot-for.js topLoot): a find a hero can use first,
 //         with whose it is, then the card's order, Junk last; and the bag files a sell-only Rare drop under Valuables, never "Rare", the
-//         word a Trait piece stands as
+//         word a Trait piece stands as; and since the junk cut (lane/hunt-drops-2) the bag and Storage offer the Junk kind only while the list
+//         holds some, a remembered Junk pick with none reading All (kind-row.js catShown, kindsHeld, patchKinds)
 //
 //   node tests/gear-cuts.mjs           the cases, then every planted mutant (each must turn its case red)
 //
@@ -47,6 +48,7 @@ import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
 import { lootForWords, topLoot, spareOf } from '../src/shell/loot-for.js';
 import { BAG_CATS } from '../src/shell/bag-model.js';
+import { catShown, kindsHeld, patchKinds } from '../src/shell/windows/kind-row.js';
 
 const HOOD = 'apprentice_helmet';
 const HERO = { bag: [], equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, skills: { defense: { level: 15, xp: 0 }, melee: { level: 15, xp: 0 } }, level: 15, pieces: [], chosen: 'heavy', prefer: 'heavy' };
@@ -180,11 +182,26 @@ export function check(o) {
   if (held.join() !== 'Upgrade for Bram, held by Hollis') out.push('GC-6 a find for a mate reads ' + JSON.stringify(held) + ', want it held by Hollis');
   const own = o.top([bram, tank], [['bronze_helm', 1]]).map((x) => x.use);
   if (own.join() !== 'Upgrade for Bram') out.push('GC-6 (CONTROL) the holder\'s own use reads ' + JSON.stringify(own));
+  /* GC-6 NO JUNK CHIP WITHOUT JUNK (the junk cut: no drop is Junk now, an old stack still sells): the kind row offers Junk only while the list holds
+     some, a remembered Junk pick with none reads All, and every other kind stands as it was */
+  const chips = () => {
+    const el = (cat) => { const a = new Map(); return { cat, hidden: false, getAttribute: (k) => (k === 'data-cat' ? cat : a.has(k) ? a.get(k) : null), hasAttribute: (k) => a.has(k),
+      setAttribute: (k, v) => a.set(k, String(v)), removeAttribute: (k) => a.delete(k) }; };
+    const bs = BAG_CATS.map(([id]) => el(id)), opts = BAG_CATS.map(([id]) => ({ value: id, hidden: false, disabled: false })), pick = { value: '' };
+    return { bs, opts, pick, root: { querySelectorAll: (q) => (q === '.hw-cat' ? bs : q === '.hw-catpick option' ? opts : []), querySelector: (q) => (q === '.hw-catpick' ? pick : null) } };
+  };
+  const bare = [{ id: 'iron_sword', qty: 1 }], old = bare.concat([{ id: 'rat_tail', qty: 4 }]);
+  const none = chips(), some = chips();
+  o.kinds(none.root, o.shown('junk', bare), o.held(bare));
+  o.kinds(some.root, o.shown('junk', old), o.held(old));
+  const hid = (c) => c.bs.filter((b) => b.hidden).map((b) => b.cat).concat(c.opts.filter((x) => x.hidden).map((x) => 'pick:' + x.value)).join();
+  if (hid(none) !== 'junk,pick:junk' || none.pick.value !== 'all') out.push('GC-6 a bag with no junk offers ' + JSON.stringify([hid(none), none.pick.value]) + ', want Junk hidden and the pick on All');
+  if (hid(some) !== '' || some.pick.value !== 'junk') out.push('GC-6 (CONTROL) a bag with an old junk stack reads ' + JSON.stringify([hid(some), some.pick.value]) + ', want Junk offered and picked');
   return out;
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS, spare: spareOf, share: lootShareOf, levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
+  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
   ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
@@ -212,6 +229,8 @@ const MUTANTS = [
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],
   ['GC-6', 'Top loot keeps the card\'s order, Junk at its head', (o) => { o.top = (h, loot) => loot.map(([it, n]) => ({ it, n, use: '' })); }],
   ['GC-6', 'a mate\'s use read as if the holder could put it on', (o) => { o.top = (h, loot) => topLoot(h, loot).map((x) => ({ ...x, use: x.use.replace(/, held by .*$/, '') })); }],
+  ['GC-6', 'the Junk chip offered with no junk', (o) => { o.held = () => new Set(['junk']); }],
+  ['GC-6', 'a remembered Junk pick shows an empty bag', (o) => { o.shown = (cat) => cat; }],
   ['GC-6', 'the bag\'s Rare chip holds sell-only drops', (o) => { o.cats = BAG_CATS.map(([id, l]) => [id, id === 'rare' ? 'Rare' : l]); }],
 ];
 

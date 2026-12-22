@@ -1,0 +1,12 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-039iRpp -Zm219Qc -ituVZ7n -sHnRC09 -wHDoN6s 1m0OUYbz 22OiBym- 22SmWbGx 3-adUJBy 33SP68Jp 37N0jeex 3kMZGI6Z 40aNy4QB 5K8ormRM 5MLiv23d 5fFi_PxX
+66YT2zH3 6MrNP9PV 6jz76fOO 6mQb_0UX 7HbPGnn9 7O8NsvPS 7goKmWO4 7xVfHAL2 8FqLjuRE 8HKZsC4Y 8b_FKmAg 9OFWyabo ARSX_Jw0 AdhA-3jK AeVFknwH Aeptmtoz
+AsbupJWp C6gUMT2N CqKXUehH D3tLlAEj D4Z7v2cS E0o3dFGs EA6Qm-1n EFuYFhFP EUlLT5nE F9NzBnvr FEZCq0Ky FL-u0ige GBh3Laiv GXW_EMzV Gb44KanJ HpJbyu1G
+HruKQptd Hubcti7L I5Us1ZV5 IxFXuC0H J--W-6-L J2_U_iL1 JEF3oI-B JINYWWeU K3ueoRXw KzjpXw1Q LVkuPN37 M65-atqF M8Cq4fVp MiEbXrB_ N_iVHW2q NaKmQARm
+OtInX9BS PCIVAlWl PF8_gfn5 PVlmLhjy PWZHMuYo PxN1rTQY Q5j9Prgt QRr4AfEg QUiGH82n RRc0_8OK Sgt0wPJn Sr5Mq9UC Tlh53zpq TmET2sLL TvztD30I U48UUNPx
+Ut9FIwJK VLBAbbU5 VooZVmt6 Vq0iVbLZ WSUoalZJ WduarhLu WpkuDvYT WqnRCzzJ X0w3GKqL XCFzjccS XKcZmV37 Xeibs07z Xq5Vgdf6 YrHfT12I YtznmaXe ZFcs2MR-
+ZP4K6xPZ ZQBalkfb _CctyFSS aQjkV3JG awME9UXi bBW6VuhB c1rZ7W_8 dwgdEJ67 dzgy2H-y eBstbx3g f-VpjLlA fZAt3A62 i41oeuYU izmQMVG4 j00K3ANm j6MwD-WH
+jDN-Xuid jMsjN5sT k0lcZi-G k4YOKlpB kmG3Ur4f lYCq83Th lp7MGW8P m8QFKqVr mTBZ41ea mToLc3zr mnSFe_Cw n1VI0e8e n83wEntw nCKptDMq nQylcv1T niCTiG-V
+o6BTTqRD o6hTX7vN o8aLUJ_P p-muB5tK p86TB33c pz1vJGAB q9rwNw3a qIrlyfXq qOK16Qtc qh5S3eSm ql39Pn69 qvGs1V_r qz2uLCJX r9lePySO rrWml7MS s-QLDHTh
+uH_GlVMb v3lp99E- vAjnDEVd vJFaNrTD vX5u7YjI vbyeqnBI vsJFzNQz w1iiV-SV w2LOCk0L w4TwlT0S x549hDTo xSc--t3c xVRTg5ly xhH234oq xpaPNAH9 yk2vk4X7
+ymhno-2t zME1oX7O zMg6VpRb

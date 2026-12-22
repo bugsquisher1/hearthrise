@@ -1,0 +1,100 @@
+// tests/hunt-core/bold-finds.mjs — BOLD PAYS IN RARES, AND EVERY SEAT STARTS ON THE STYLE THAT FIGHTS WELL (the decision audit, 2026-12-22).
+//
+//   bold-likelier   the same Bold fight, with findPm and without it (a planted copy at 1000): more Rares, and not one point of XP, coin, kills
+//                   or supplies moved. Viewed (16 s settles) and closed (10 min settles) find the same pieces.
+//   steady-same     Steady with the row and without it finds the same pieces.
+//   words           the Risk pick's lines and the coach's card name RISKS.bold.findPm.
+//   styles          an unset style: the tank Defensive, every other seat Offensive; a style the player set stays.
+//   mage-gates      no default Mage move waits for mana, and one that is held by its monsters still is.
+// Node only, run by run-all.mjs. Proof: the mutants below, planted in a temp copy.
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadPlay } from './fixtures/play-ground.mjs';
+import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const V = sourceQuery(ROOT);
+const MIN = 60000;
+const FOUR = ['tank', 'healer', 'ranger', 'mage'];
+const FLAT = [['src/data/danger.js', ', findPm: 1250 }', ', findPm: 1000 }']];
+
+function plant(edits) {
+  const root = mkdtempSync(join(tmpdir(), 'hunt-bold-'));
+  for (const d of ['src/core', 'src/data', 'src/session', 'supabase/functions/hr-accrue']) cpSync(join(ROOT, d), join(root, d), { recursive: true });
+  cpSync(join(ROOT, 'src/build-info.js'), join(root, 'src/build-info.js'));
+  for (const [file, from, to] of edits) {
+    const f = join(root, file), src = readFileSync(f, 'utf8'), n = src.split(from).length - 1;
+    if (n !== 1) throw new Error('plant: ' + file + ' has ' + n + ' copies of the anchor ' + JSON.stringify(from.slice(0, 60)));
+    writeFileSync(f, src.replace(from, () => to));
+  }
+  return { root, done: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+async function load(root) {
+  const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
+  return { root, P: await loadPlay(root), danger: await imp('src/data/danger.js'), rules: await imp('src/data/rule-subjects.js'), roles: await imp('src/core/hunt/roles.js'),
+    hunts: await imp('src/data/text/hunts.js'), coach: await imp('src/data/text/coach.js') };
+}
+
+/* An hour of the Glade with Rares due every 20 minutes, so a four finds enough to count (the Lab's own `hours` dial) */
+function play(M, risk, windowMs) {
+  const td = { luckPm: {}, pity: {}, found: [], hours: { rare: 0.05, very_rare: 0.2 } };
+  const o = M.P.run('mosslight_glade', 22, FOUR, { fullSet: true, spanMs: 60 * MIN, windowMs, personalLoot: true, holdLevel: true, plan: { risk, danger: 40 }, gold: 1000000, traitDrops: td });
+  return { n: td.found.length, found: JSON.stringify(td.found.map((f) => [f.key, f.rarity, f.base, f.atMs])), falls: o.totals.falls,
+    plain: JSON.stringify([o.totals.levelXp, o.totals.coin, o.totals.kills, o.totals.falls, o.totals.store]) };
+}
+
+let flat = null;
+const CASES = {
+  'bold-likelier': (M) => {
+    const on = play(M, 'bold', 10 * MIN), viewed = play(M, 'bold', 16000), off = play(flat, 'bold', 10 * MIN);
+    if (on.plain !== off.plain) return 'the bonus moved something besides finds: ' + on.plain + ' against ' + off.plain;
+    if (!(off.n > 60)) return 'fixture: ' + off.n + ' finds are too few to judge';
+    if (!(on.n > off.n * 1.08)) return 'Bold found ' + on.n + ' with its bonus and ' + off.n + ' without';
+    if (viewed.found !== on.found) return 'a viewed Bold hunt found another set than a closed one (' + viewed.n + ' and ' + on.n + ')';
+    return null;
+  },
+  'steady-same': (M) => (play(M, 'steady', 10 * MIN).found === play(flat, 'steady', 10 * MIN).found ? null : 'Steady finds what Bold should'),
+  words: (M) => {
+    const pct = (M.danger.RISKS.bold.findPm - 1000) / 10 + '%', H = M.hunts.default || M.hunts.HUNTS_TEXT, C = M.coach.default || M.coach.COACH_TEXT;
+    for (const [k, line] of [['stance_line_bold', H.stance_line_bold], ['stance_top_bold', H.stance_top_bold], ['risk_pick_in', C.risk_pick_in]]) if (!String(line).includes(pct)) return k + ' does not say ' + pct + ': ' + line;
+    return null;
+  },
+  styles: (M) => {
+    for (const r of [...FOUR, 'melee_dps']) {
+      const want = r === 'tank' ? 'defensive' : 'offensive', got = M.roles.settingsOf(r, {}, FOUR).stance;
+      if (got !== want) return r + ' starts on ' + got + ', not ' + want;
+      if (M.roles.settingsOf(r, { stance: 'balanced' }, FOUR).stance !== 'balanced') return r + ' lost the style its player set';
+    }
+    return null;
+  },
+  'mage-gates': (M) => {
+    const by = Object.fromEntries(M.rules.ROLE_RULES.mage.map((s) => [s.action.id, s.conditions]));
+    if (Object.values(by).flat().some((c) => c.metric === 'self_mana_pct')) return 'a default Mage move waits for mana';
+    return by.hoarfrost.some((c) => c.metric === 'enemies_in_aoe') ? null : 'Hoarfrost no longer waits for its monsters';
+  },
+};
+
+const MUTANTS = [
+  { name: 'Bold pays nothing in Rares', case: 'bold-likelier', edits: [['src/core/hunt-rewards.js', '(RISKS[world.risk].findPm || 1000) / 1000 : 1', '1 : 1']] },
+  { name: 'every Risk pays Bold\'s Rares', case: 'steady-same', edits: [['src/core/hunt-rewards.js', '(RISKS[world.risk].findPm || 1000)', '(RISKS.bold.findPm || 1000)']] },
+  { name: 'the lines name another bonus', case: 'words', edits: [['src/data/danger.js', ', findPm: 1250 }', ', findPm: 1400 }']] },
+  { name: 'the tank fights Balanced again', case: 'styles', edits: [['src/data/rule-subjects.js', "tmode: 'nearest', stance: 'defensive'", "tmode: 'nearest', stance: 'balanced'"]] },
+  { name: 'Frost Lance waits for mana again', case: 'mage-gates', edits: [['src/data/rule-subjects.js', "slot('frost_lance')", "slot('frost_lance', [{ metric: 'self_mana_pct', op: 'gte', value: 70 }])"]] },
+];
+
+let failed = 0;
+const fp = plant(FLAT);
+flat = await load(fp.root);
+const M = await load(ROOT);
+for (const [name, fn] of Object.entries(CASES)) { let bad; try { bad = fn(M); } catch (e) { bad = 'threw ' + (e.stack || e); } if (bad) { failed++; console.log('FAIL  ' + name + ': ' + bad); } }
+for (const m of MUTANTS) {
+  let p = null, bad = null;
+  try { p = plant(m.edits); bad = CASES[m.case](await load(p.root)); } catch (e) { failed++; console.log('FAIL  mutant "' + m.name + '" HARNESS ' + (e.stack || e)); continue; } finally { if (p) p.done(); }
+  if (!bad) { failed++; console.log('FAIL  mutant "' + m.name + '" was NOT caught by ' + m.case); }
+}
+fp.done();
+console.log(failed ? 'bold-finds: ' + failed + ' FAILED' : '  ' + Object.keys(CASES).length + ' cases, ' + MUTANTS.length + ' mutants caught\nhunt-core/bold-finds: green');
+process.exit(failed ? 1 : 0);

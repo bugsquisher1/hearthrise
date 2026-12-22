@@ -577,7 +577,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       dx: seat ? seat.x : 0, lift: seat ? -seat.y : 0 });
     if (ride) {
       const feet = book.sprite(u.id).anchor[1];
-      d.cut = [feet - RIDER_CUT.up, RIDER_CUT.rows];
+      Object.assign(d, { cut: [feet - RIDER_CUT.up, RIDER_CUT.rows] });
       const over = ride.id + '_front', art = book.has(over) && book.sprite(over).anims.walk.dirs[on.dir];
       if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
     }

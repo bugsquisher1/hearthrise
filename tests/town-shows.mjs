@@ -74,11 +74,11 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 /* in chain order: 2027-02-28-sink-price-plan.sql restates the seams' hr_sink_price */
 /* Every file that writes one of TS-AGAIN's bodies, in apply order: a later file's splice (2027-03-16-crier-muted.sql: hr_crier_send, the Crier's quote) is undone by
    re-applying the file it splices, so it is re-applied after it, as a replay does. */
-/* (1050-setups-free-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
+/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
-  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql'];
+  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -204,6 +204,14 @@ export const MUTANTS = {
   given_from_a_refill: { arm: 'TS-GIVEN', why: 'a verb that is no gift to the town counts',
     db: ['public.hr_time_buy(text,integer,bigint,uuid)', "  update public.player_state\n     set stamina_ms", "  perform public.hr_gold_given_add(v_uid, p_slot, p_price);\n  update public.player_state\n     set stamina_ms"] },
   given_never_resets: { arm: 'TS-GIVEN', why: 'last month still counts', allMonths: true },
+  /* A ROUND'S PARTY DAMAGE (1629-round-bonus.sql) */
+  bonus_not_added: { arm: 'TS-BONUS', why: 'a paid round adds no hours', db: [SHOW, "      insert into public.account_round_hours (user_id, from_at, until_at, pm)", "      if false then insert into public.account_round_hours (user_id, from_at, until_at, pm)",
+    "          from (select greatest(now(), coalesce(max(h.until_at), now())) as at from public.account_round_hours h where h.user_id = v_uid) f;", "          from (select greatest(now(), coalesce(max(h.until_at), now())) as at from public.account_round_hours h where h.user_id = v_uid) f; end if;"] },
+  bonus_from_now: { arm: 'TS-BONUS', why: 'a second round eats the hours the first still holds', db: [SHOW, 'select greatest(now(), coalesce(max(h.until_at), now())) as at', 'select now() as at'] },
+  bonus_first_rung: { arm: 'TS-BONUS', why: 'every round adds the first round\'s hours', db: [SHOW, 'make_interval(hours => v_rule.bonus_hours[v_n + 1])', 'make_interval(hours => v_rule.bonus_hours[1])'] },
+  bonus_ignores_switch: { arm: 'TS-BONUS', why: 'an account the switch is off for gets hours', db: [SHOW, "v_rule.bonus_pm is not null and public.hr_feature_on('round_bonus', v_uid) then", 'v_rule.bonus_pm is not null then'] },
+  bonus_unsaid: { arm: 'TS-BONUS', why: 'the window never says when the hours end', js: ['src/session/town-intents.js', [['bonus: bonusOf(b.round.bonus, int(b.now_ms)), ', 'bonus: null, ']]] },
+  bonus_open_to_clients: { arm: 'TS-BONUS', why: 'a player reads another account\'s hours', ddl: 'grant select on public.account_round_hours to authenticated' },
   /* THE STANDING GUARD */
   meter_reads_shows: { arm: 'TS-NO-METER', why: 'a Hearthrise meter counts bought flames', ddl: 'create function public.hr_hearthrise_meter(p_map text) returns bigint language sql stable as $f$ select count(*) from public.town_shows where map_id = p_map $f$' },
   meter_view: { arm: 'TS-NO-METER', why: 'a view feeds gold into a meter', ddl: 'create view public.hr_hearthrise_fuel as select map_id, count(*) n from public.town_shows group by 1' },
@@ -337,7 +345,7 @@ const ARMS = {
     const price = (s, n, l) => one(db, 'select public.hr_sink_price($1, $2::int, $3::int)', [s, n, l === undefined ? null : l]);
     const seen = [];
     for (let n = 0; n <= 5; n++) seen.push(await price('powder', n));
-    if (seen.map((v) => (v === null ? 'null' : Number(v))).join() !== '2000,4000,6000,8000,10000,null') out.push(`the powder ladder reads ${seen}`);
+    if (seen.map((v) => (v === null ? 'null' : Number(v))).join() !== '5000,10000,15000,20000,25000,null') out.push(`the powder ladder reads ${seen}`);
     if ((await price('setup_slot', 0)) !== null) out.push('a setup slot has a price');
     if (Number(await price('hero_colors', 0, 18)) !== 2400 || Number(await price('hero_colors', 0, 45)) !== 3750) out.push(`a Level price reads ${await price('hero_colors', 0, 18)} at 18`);
     if ((await price('no_such_sink', 0)) !== null) out.push('an unknown sink has a price');
@@ -451,7 +459,7 @@ const ARMS = {
     await hero(db, A, 0, 'Marlow');
     await rich(db, A);
     const before = { skills: await skillXp(db, A, 0), level: await one(db, 'select level_xp::bigint from public.player_state where user_id = $1 and slot = 0', [A]) };
-    const r = await bought(db, A, 0, 'cinnabar', 2000);
+    const r = await bought(db, A, 0, 'cinnabar', 5000);
     if (!r || r.ok !== true) return ['the powder was refused: ' + JSON.stringify(r)];
     if (String(await skillXp(db, A, 0)) !== String(before.skills)) out.push('a powder paid skill XP');
     if (String(await one(db, 'select level_xp::bigint from public.player_state where user_id = $1 and slot = 0', [A])) !== String(before.level)) out.push('a powder paid Level XP');
@@ -476,7 +484,7 @@ const ARMS = {
     await db.query("insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 0, 'inner_flame', 50000000) on conflict (user_id, slot, skill_id) do update set xp = excluded.xp", [B]);
     await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'den_knot', 3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty", [B]);
     const nowMs = Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
-    const p = await bought(db, A, 0, 'cinnabar', 2000);
+    const p = await bought(db, A, 0, 'cinnabar', 5000);
     if (!p || p.ok !== true) return ['the powder was refused: ' + JSON.stringify(p)];
     if (Number(p.from_ms) !== nowMs || Number(p.until_ms) !== nowMs + 30000) out.push('the powder is not booked now for 30 s: ' + JSON.stringify(p));
     const seenFirst = await one(db, 'select public.hr_hearth_flame_of($1)', [THE_MAP]);
@@ -501,7 +509,7 @@ const ARMS = {
     };
     if ((await visible()) !== 30) out.push('after one named fuel the powder shows for ' + (await visible()) + ' s of its 30');
     /* A SECOND POWDER QUEUES BEHIND EVERYTHING, AND A SECOND NAMED FUEL STILL ONLY WAITS FOR THE FIRST */
-    const p2 = await bought(db, A, 0, 'borax', 4000);
+    const p2 = await bought(db, A, 0, 'borax', 10000);
     if (!p2 || p2.ok !== true) return ['the second powder was refused: ' + JSON.stringify(p2)];
     if (p2.behind !== 'den_knot') out.push('the second powder\'s answer does not name the flame ahead: ' + JSON.stringify(p2));
     const n2 = await as(db, B, 'select public.hr_hearth_burn(0, $1, $2::uuid)', ['den_knot', idem()]);
@@ -538,32 +546,57 @@ const ARMS = {
     return out;
   },
 
+  'TS-BONUS': async (db, X) => {
+    const out = [];
+    await hero(db, A, 0, 'Marlow');
+    await hero(db, B, 0, 'Sorrel');
+    await rich(db, A); await rich(db, B);
+    await db.query("update public.hr_feature_switches set scope = 'accounts', accounts = array[$1::uuid] where switch_id = 'round_bonus'", [A]);
+    const hours = (u) => q(db, 'select round(extract(epoch from until_at - from_at) / 3600)::int as h, pm, (from_at = now()) as from_now, from_at::text as f, until_at::text as t from public.account_round_hours where user_id = $1 order by from_at', [u]);
+    /* the switch is off for this account: the price is charged, no hours, and the window sends no row */
+    if (!(await bought(db, B, 0, 'round', 20000)).ok || (await hours(B)).length) out.push('an account the switch is off for got hours: ' + JSON.stringify(await hours(B)));
+    if (X.HW.bonusRows(X.TI.parseSinks(await as(db, B, 'select public.hr_town_sinks_view(0)'))).length) out.push('its window says there is a bonus');
+    const before = X.HW.bonusRows(X.TI.parseSinks(await as(db, A, 'select public.hr_town_sinks_view(0)'))).map((r) => r.join(' ')).join(' | ');
+    if (before !== 'Party Damage +5% | Time Remaining Not Active | Next Round +4h') out.push('before a round the window reads: ' + before);
+    /* three rounds, end to end, and a retried key adds nothing */
+    const key = idem();
+    if (!(await bought(db, A, 0, 'round', 20000, key)).ok) out.push('the first round was refused');
+    await bought(db, A, 0, 'round', 20000, key);
+    for (const price of [40000, 60000]) { const r = await bought(db, A, 0, 'round', price); if (!r.ok) out.push('a round at ' + price + ' answered ' + JSON.stringify(r)); }
+    const got = await hours(A);
+    if (got.map((r) => r.h + ':' + r.pm).join() !== '4:1050,12:1050,20:1050') out.push('three rounds added ' + JSON.stringify(got));
+    if (!got[0] || !got[0].from_now || got.some((r, i) => i && r.f !== got[i - 1].t)) out.push('the hours do not run end to end from the first press: ' + JSON.stringify(got));
+    const after = X.HW.bonusRows(X.TI.parseSinks(await as(db, A, 'select public.hr_town_sinks_view(0)'))).map((r) => r.join(' ')).join(' | ');
+    if (after !== 'Party Damage +5% | Time Remaining 36:00h') out.push('after three rounds the window reads: ' + after);
+    for (const role of ['anon', 'authenticated', 'service_role']) if (await one(db, "select has_table_privilege($1, 'public.account_round_hours', 'select, insert, update, delete')", [role])) out.push(role + ' reaches the bought hours');
+    return out;
+  },
   'TS-CLIMB': async (db) => {
     const out = [];
     await hero(db, A, 0, 'Marlow');
     await hero(db, A, 1, 'Sorrel');
     await rich(db, A);
-    const first = await bought(db, A, 0, 'cinnabar', 2000);
+    const first = await bought(db, A, 0, 'cinnabar', 5000);
     if (!first || first.ok !== true) return ['the first press was refused: ' + JSON.stringify(first)];
     /* the other hero, holding the price it read before the first press landed */
-    const stale = await bought(db, A, 1, 'borax', 2000);
-    if (stale.error !== 'quote_changed' || Number(stale.price) !== 4000) out.push('a second hero at the first price answered ' + JSON.stringify(stale));
-    if ((await purse(db, A)) !== 998000) out.push('the stale press moved gold: ' + (await purse(db, A)));
-    const second = await bought(db, A, 1, 'borax', 4000);
+    const stale = await bought(db, A, 1, 'borax', 5000);
+    if (stale.error !== 'quote_changed' || Number(stale.price) !== 10000) out.push('a second hero at the first price answered ' + JSON.stringify(stale));
+    if ((await purse(db, A)) !== 995000) out.push('the stale press moved gold: ' + (await purse(db, A)));
+    const second = await bought(db, A, 1, 'borax', 10000);
     if (!second || second.ok !== true || second.n !== 2) out.push('the second hero at the next price answered ' + JSON.stringify(second));
-    if ((await purse(db, A)) !== 994000) out.push('after two powders the purse reads ' + (await purse(db, A)));
+    if ((await purse(db, A)) !== 985000) out.push('after two powders the purse reads ' + (await purse(db, A)));
     /* colors share one ladder; a round is another; yesterday's don't count */
-    await db.query("insert into public.player_ledger (user_id, slot, kind, intent, gold, at, meta) values ($1, 0, 'shop', 'town_show:cinnabar:2000', -2000, now() - interval '2 days', '{\"probe\":true}'::jsonb)", [A]);
-    const round = await bought(db, A, 0, 'round', 5000);
+    await db.query("insert into public.player_ledger (user_id, slot, kind, intent, gold, at, meta) values ($1, 0, 'shop', 'town_show:cinnabar:5000', -5000, now() - interval '2 days', '{\"probe\":true}'::jsonb)", [A]);
+    const round = await bought(db, A, 0, 'round', 20000);
     if (!round || round.ok !== true) out.push('a round did not start its own ladder: ' + JSON.stringify(round));
-    const third = await bought(db, A, 0, 'quicklime', 6000);
-    if (!third || third.ok !== true) out.push('the third powder at 6,000 answered ' + JSON.stringify(third));
+    const third = await bought(db, A, 0, 'quicklime', 15000);
+    if (!third || third.ok !== true) out.push('the third powder at 15,000 answered ' + JSON.stringify(third));
     const seen = await as(db, A, 'select public.hr_town_sinks_view(1)');
-    if (seen.powder.price !== 8000 || seen.powder.n !== 3 || seen.powder.last !== 'quicklime' || seen.round.price !== 10000) out.push('the other hero\'s window reads ' + JSON.stringify(seen.powder));
+    if (seen.powder.price !== 20000 || seen.powder.n !== 3 || seen.powder.last !== 'quicklime' || seen.round.price !== 40000) out.push('the other hero\'s window reads ' + JSON.stringify(seen.powder));
     await calm(db);
-    if (!(await bought(db, A, 1, 'borax', 8000)).ok) out.push('the fourth powder was refused');
-    if (!(await bought(db, A, 0, 'borax', 10000)).ok) out.push('the fifth powder was refused');
-    const over = await bought(db, A, 1, 'borax', 10000);
+    if (!(await bought(db, A, 1, 'borax', 20000)).ok) out.push('the fourth powder was refused');
+    if (!(await bought(db, A, 0, 'borax', 25000)).ok) out.push('the fifth powder was refused');
+    const over = await bought(db, A, 1, 'borax', 25000);
     if (over.error !== 'show_limit' || over.per_day !== 5) out.push('a sixth powder answered ' + JSON.stringify(over));
     const full = await as(db, A, 'select public.hr_town_sinks_view(0)');
     if (full.powder.price !== null) out.push('the window still quotes a price past the day\'s cap: ' + full.powder.price);
@@ -586,7 +619,7 @@ const ARMS = {
     await rich(db, A);
     /* A FULL QUEUE, seen before the charge */
     await db.query("insert into public.town_shows (map_id, sink_id, show_id, user_id, slot, price, starts_at, ends_at) values ($1, 'powder', 'borax', $2, 0, 1, now(), now() + interval '10 minutes')", [THE_MAP, B]);
-    const full = await bought(db, A, 0, 'cinnabar', 2000);
+    const full = await bought(db, A, 0, 'cinnabar', 5000);
     if (full.error !== 'show_busy' || full.sink !== 'powder' || full.booked_s !== 600 || full.wait_s !== 300) out.push('a full queue answered ' + JSON.stringify(full));
     if ((await purse(db, A)) !== 1000000) out.push('a full queue charged');
     if ((await shopRows(db, A)).length) out.push('a full queue journalled');
@@ -594,7 +627,7 @@ const ARMS = {
     /* THE QUEUE FILLS WHILE THE CHARGE WAITS ON THE TOWN'S KEY: the whole purchase rolls back */
     await queueFillsDuringTheCharge(db, B);
     const key = idem();
-    const lost = await bought(db, A, 0, 'cinnabar', 2000, key);
+    const lost = await bought(db, A, 0, 'cinnabar', 5000, key);
     await db.exec('drop trigger hr__zz_fill on public.player_ledger; drop function public.hr__zz_fill()');
     if (lost.error !== 'show_busy' || lost.ok !== false) out.push('the show that lost the race answered ' + JSON.stringify(lost));
     if ((await purse(db, A)) !== 1000000) out.push('the show that lost the race charged: ' + (await purse(db, A)));
@@ -604,9 +637,9 @@ const ARMS = {
     if (await one(db, "select exists (select 1 from public.chat_messages where from_id = $1)", [A])) out.push('the show that lost the race posted a line');
     if (await one(db, 'select exists (select 1 from public.account_gold_given where user_id = $1)', [A])) out.push('the show that lost the race counted on the board');
     /* NOTHING WAS SPENT: the same key buys it, once */
-    const again = await bought(db, A, 0, 'cinnabar', 2000, key);
+    const again = await bought(db, A, 0, 'cinnabar', 5000, key);
     if (!again || again.ok !== true) out.push('the same key after the race answered ' + JSON.stringify(again));
-    if ((await purse(db, A)) !== 998000) out.push('the same key after the race left the purse at ' + (await purse(db, A)));
+    if ((await purse(db, A)) !== 995000) out.push('the same key after the race left the purse at ' + (await purse(db, A)));
     return out;
   },
 
@@ -616,7 +649,7 @@ const ARMS = {
     await rich(db, A);
     for (const forged of [1, 1999, 2001, 999999]) {
       const r = await bought(db, A, 0, 'cinnabar', forged);
-      if (r.error !== 'quote_changed' || Number(r.price) !== 2000) out.push(`a price of ${forged} answered ${JSON.stringify(r)}`);
+      if (r.error !== 'quote_changed' || Number(r.price) !== 5000) out.push(`a price of ${forged} answered ${JSON.stringify(r)}`);
     }
     await calm(db);
     for (const bad of [0, -2000, 2000000000]) {
@@ -625,10 +658,10 @@ const ARMS = {
     }
     if ((await purse(db, A)) !== 1000000) out.push('a stale or forged price charged: ' + (await purse(db, A)));
     if ((await shopRows(db, A)).length) out.push('a stale or forged price journalled');
-    const named = await bought(db, A, 0, 'amber', 2000);
+    const named = await bought(db, A, 0, 'amber', 5000);
     if (named.error !== 'not_a_show') out.push('a named color answered ' + JSON.stringify(named));
     await rich(db, A, 1000);
-    const poor = await bought(db, A, 0, 'cinnabar', 2000);
+    const poor = await bought(db, A, 0, 'cinnabar', 5000);
     if (poor.error !== 'insufficient_gold') out.push('a short purse answered ' + JSON.stringify(poor));
     if ((await purse(db, A)) !== 1000) out.push('a short purse moved gold');
     if (await one(db, 'select exists (select 1 from public.town_shows where user_id = $1)', [A])) out.push('a short purse was booked');
@@ -640,22 +673,22 @@ const ARMS = {
     await hero(db, A, 0, 'Marlow');
     await rich(db, A);
     const key = idem();
-    const r = await bought(db, A, 0, 'cinnabar', 2000, key);
+    const r = await bought(db, A, 0, 'cinnabar', 5000, key);
     if (!r || r.ok !== true) return ['the powder was refused: ' + JSON.stringify(r)];
-    const replay = await bought(db, A, 0, 'cinnabar', 2000, key);
+    const replay = await bought(db, A, 0, 'cinnabar', 5000, key);
     if (!replay || replay.ok !== true) out.push('a replayed key answered ' + JSON.stringify(replay));
     let rows = await shopRows(db, A);
-    if (rows.length !== 1 || rows[0].intent !== 'town_show:cinnabar:2000' || Number(rows[0].gold) !== -2000 || rows[0].slot !== 0) out.push('the journal reads ' + JSON.stringify(rows));
-    if ((await purse(db, A)) !== 998000) out.push('a replayed key charged again: ' + (await purse(db, A)));
+    if (rows.length !== 1 || rows[0].intent !== 'town_show:cinnabar:5000' || Number(rows[0].gold) !== -5000 || rows[0].slot !== 0) out.push('the journal reads ' + JSON.stringify(rows));
+    if ((await purse(db, A)) !== 995000) out.push('a replayed key charged again: ' + (await purse(db, A)));
     if (Number(await one(db, 'select count(*) from public.town_shows where user_id = $1', [A])) !== 1) out.push('a replayed key booked twice');
-    if (Number(await one(db, 'select sum(gold) from public.account_gold_given where user_id = $1', [A])) !== 2000) out.push('a replayed key counted twice on the board');
+    if (Number(await one(db, 'select sum(gold) from public.account_gold_given where user_id = $1', [A])) !== 5000) out.push('a replayed key counted twice on the board');
     /* a key that already bought something can't buy something else */
-    const other = await bought(db, A, 0, 'borax', 4000, key);
+    const other = await bought(db, A, 0, 'borax', 10000, key);
     if (other.error !== 'intent_mismatch') out.push('one key, another show answered ' + JSON.stringify(other));
-    const round = await bought(db, A, 0, 'round', 5000);
+    const round = await bought(db, A, 0, 'round', 20000);
     if (!round || round.ok !== true) out.push('a round was refused: ' + JSON.stringify(round));
     rows = await shopRows(db, A);
-    if (rows.length !== 2 || !rows.some((x) => x.intent === 'town_show:round:5000')) out.push('the journal after a round reads ' + JSON.stringify(rows));
+    if (rows.length !== 2 || !rows.some((x) => x.intent === 'town_show:round:20000')) out.push('the journal after a round reads ' + JSON.stringify(rows));
     return out;
   },
 
@@ -729,7 +762,7 @@ const ARMS = {
     const hunt = await firstHunt(db);
     const entered = await as(db, A, "select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, gen_random_uuid())", [hunt]);
     if (!entered || entered.ok !== true) return ['hr_hunt_enter: ' + JSON.stringify(entered)];
-    for (const [show, price, verb, words] of [['cinnabar', 2000, 'town_powder', 'Great Hearth is in town'], ['round', 5000, 'town_round', 'Tavern is in town']]) {
+    for (const [show, price, verb, words] of [['cinnabar', 5000, 'town_powder', 'Great Hearth is in town'], ['round', 20000, 'town_round', 'Tavern is in town']]) {
       const r = await bought(db, A, 0, show, price);
       if (r.error !== 'hunting' || r.hunt !== hunt) out.push(`a hunting hero's ${show} answered ${JSON.stringify(r)}`);
       const said = X.IW.refusalText({ ok: false, error: r.error, verb }, null);
@@ -747,10 +780,10 @@ const ARMS = {
     await hero(db, A, 0, 'Marlow');
     await rich(db, A);
     await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 0', [A]);
-    const p = await bought(db, A, 0, 'cinnabar', 2000);
-    const r = await bought(db, A, 0, 'round', 5000);
+    const p = await bought(db, A, 0, 'cinnabar', 5000);
+    const r = await bought(db, A, 0, 'round', 20000);
     if (!p.ok || !r.ok) return ['a quiet hero was refused: ' + JSON.stringify([p, r])];
-    if ((await purse(db, A)) !== 993000) out.push('a quiet hero did not pay');
+    if ((await purse(db, A)) !== 975000) out.push('a quiet hero did not pay');
     if (await one(db, 'select exists (select 1 from public.chat_messages where from_id = $1)', [A])) out.push('a quiet hero posted a line');
     const flame = await one(db, 'select public.hr_hearth_flame_of($1)', [THE_MAP]);
     if (!flame || flame.flame !== 'cinnabar' || flame.by !== null) out.push('the square names a quiet hero: ' + JSON.stringify(flame));
@@ -778,8 +811,8 @@ const ARMS = {
     const out = [];
     await hero(db, A, 0, 'Marlow');
     await rich(db, A);
-    await bought(db, A, 0, 'cinnabar', 2000);
-    await bought(db, A, 0, 'round', 5000);
+    await bought(db, A, 0, 'cinnabar', 5000);
+    await bought(db, A, 0, 'round', 20000);
     /* both are the System tab's: there is no Local channel (GR-69), so the powder's notice goes where a named fuel's burn goes
        (1041-social-clans.sql hr_chat_zone_of) */
     const lines = await q(db, 'select public.hr_chat_row(m) r, m.channel from public.chat_messages m where m.from_id = $1 order by m.created_at, m.body', [A]);
@@ -807,16 +840,16 @@ const ARMS = {
     await rich(db, A);
     await rich(db, B);
     const total = async (u) => Number(await one(db, 'select coalesce(sum(gold), 0) from public.account_gold_given where user_id = $1 and month = date_trunc(\'month\', now() at time zone \'utc\')::date', [u]));
-    await bought(db, A, 0, 'cinnabar', 2000);
-    await bought(db, A, 1, 'round', 5000);
-    if ((await total(A)) !== 7000) out.push('two gifts read ' + (await total(A)));
-    if (Number(await one(db, 'select gold from public.account_gold_given where user_id = $1 and slot = 1', [A])) !== 5000) out.push('the gift is not counted to the hero who gave it');
+    await bought(db, A, 0, 'cinnabar', 5000);
+    await bought(db, A, 1, 'round', 20000);
+    if ((await total(A)) !== 25000) out.push('two gifts read ' + (await total(A)));
+    if (Number(await one(db, 'select gold from public.account_gold_given where user_id = $1 and slot = 1', [A])) !== 20000) out.push('the gift is not counted to the hero who gave it');
     /* BOUGHT HUNTING TIME ISN'T A GIFT (a block, 1058-hunting-blocks.sql, the refill's successor) */
     await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 0', [A]);
     const quote = await one(db, "select public.hr_time_quote($1::uuid, 0, 'hunt')", [A]);
     const refill = await as(db, A, "select public.hr_time_buy('hunt', 0, $1::bigint, $2::uuid)", [quote.price, idem()]);
     if (!refill || refill.ok !== true) out.push('the hunting block was refused: ' + JSON.stringify(refill));
-    if ((await total(A)) !== 7000) out.push('a hunting block counted on the board');
+    if ((await total(A)) !== 25000) out.push('a hunting block counted on the board');
     /* ONLY THE TOWN'S VERBS WRITE IT, AND NO CLIENT CAN */
     const writers = (await q(db, "select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc ~ 'hr_gold_given_add' and p.proname <> 'hr_gold_given_add' order by 1")).map((r) => r.proname);
     const ALLOWED = new Set(['hr_town_show', 'hr_crier_send', 'hr_town_works_give']);
@@ -832,9 +865,9 @@ const ARMS = {
     await db.exec('reset role');
     await claims(db, null);
     if (!denied) out.push('a client\'s call to the counter was not denied');
-    if ((await total(A)) !== 7000) out.push('a client moved the board');
+    if ((await total(A)) !== 25000) out.push('a client moved the board');
     /* THE BOARD: an account, its lead hero */
-    await bought(db, B, 0, 'borax', 2000);
+    await bought(db, B, 0, 'borax', 5000);
     await db.query("insert into public.account_gold_given (month, user_id, slot, gold) values ((date_trunc('month', now() at time zone 'utc') - interval '1 month')::date, $1, 0, 90000000)", [B]);
     await db.exec('refresh materialized view public.leaderboard_ranked');
     await claims(db, A);
@@ -842,8 +875,8 @@ const ARMS = {
     await claims(db, null);
     if (!board.ok || board.total !== 2 || board.top.length !== 2) return out.concat('the board reads ' + JSON.stringify(board).slice(0, 300));
     const [top, next] = board.top;
-    if (top.name !== 'Sorrel' || Number(top.score) !== 7000 || top.place !== 1 || top.mine !== true || top.slot !== 1) out.push('first place reads ' + JSON.stringify(top));
-    if (next.name !== 'Tamsel' || Number(next.score) !== 2000 || 'slot' in next || 'user_id' in next) out.push('last month reached the board, or another account leaks: ' + JSON.stringify(next));
+    if (top.name !== 'Sorrel' || Number(top.score) !== 25000 || top.place !== 1 || top.mine !== true || top.slot !== 1) out.push('first place reads ' + JSON.stringify(top));
+    if (next.name !== 'Tamsel' || Number(next.score) !== 5000 || 'slot' in next || 'user_id' in next) out.push('last month reached the board, or another account leaks: ' + JSON.stringify(next));
     /* A BLOCKED NAME AND A HIDDEN ACCOUNT, as on every board */
     const bad = await blockedName(db);
     await db.query('update public.character_names set name = $1 where user_id = $2 and slot = 0', [bad, B]);
@@ -907,7 +940,7 @@ const ARMS = {
       [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6 min. You weren\'t charged.'],
       [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. More come at midnight UTC.'],
       [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20 s.'],
-      [{ error: 'quote_changed', verb: 'town_powder', price: 4000 }, 'The price is now 4,000 gp. You weren\'t charged.'],
+      [{ error: 'quote_changed', verb: 'town_powder', price: 10000 }, 'The price is now 10,000 gp. You weren\'t charged.'],
       [{ error: 'not_a_show', verb: 'town_powder' }, 'Havora doesn\'t sell that'],
     ];
     for (const [r, words] of want) if (R(r) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
@@ -916,8 +949,8 @@ const ARMS = {
 
   'TS-WINDOW': async (db, X) => {
     const out = [];
-    if (X.HW.throwWords('cinnabar', 2000) !== 'Throw Emberdust: 2,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 2000));
-    if (X.HW.roundWords(5000) !== 'Stand a round: 5,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(5000));
+    if (X.HW.throwWords('cinnabar', 5000) !== 'Throw Emberdust: 5,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 5000));
+    if (X.HW.roundWords(20000) !== 'Stand a round: 20,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(20000));
     const html = X.HW.renderHavora({});
     for (const id of ['hearth', 'round', 'works']) if (!html.includes('data-tab="' + id + '"')) out.push('the window has no ' + id + ' tab');
     /* ONLY THE FLAME CHANGES COLOR, so the Hearth tab says so, with the rules row's own seconds */
@@ -932,19 +965,19 @@ const ARMS = {
     await hero(db, A, 0, 'Marlow');
     const view = await as(db, A, 'select public.hr_town_sinks_view(0)');
     const s = X.TI.parseSinks(view);
-    if (!s || s.powder.price !== 2000 || s.round.price !== 5000 || s.powder.perDay !== 5 || !s.crier || s.crier.price !== 1000 || s.crier.minLevel !== 10) out.push('the window parses ' + JSON.stringify(s));
+    if (!s || s.powder.price !== 5000 || s.round.price !== 20000 || s.powder.perDay !== 5 || !s.crier || s.crier.price !== 1000 || s.crier.minLevel !== 10) out.push('the window parses ' + JSON.stringify(s));
     if (X.TI.parseSinks({ ok: true }) !== null) out.push('a broken answer parsed');
-    /* A PRICE THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS BY HOW MUCH (v0.2.97 gate, the Works tab's class: "Throw Emberdust: 2,000 gp" live on a 500 gp purse).
+    /* A PRICE THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS BY HOW MUCH (v0.2.97 gate, the Works tab's class: "Throw Emberdust: 5,000 gp" live on a 500 gp purse).
        The real patch over plain elements, the envelope's purse against the server's quote; with no purse stated the server judges. */
-    const poor = await buysOf(X, view, 500), flush = await buysOf(X, view, 9000), unsaid = await buysOf(X, view, null);
-    if (!poor.powder.off || poor.powder.why !== 'Need 1,500 gp more' || poor.powder.line !== 'Need 1,500 gp more') out.push('with 500 gp the powder reads ' + JSON.stringify(poor.powder));
-    if (!poor.round.off || poor.round.line !== 'Need 4,500 gp more') out.push('with 500 gp the round reads ' + JSON.stringify(poor.round));
-    if (flush.powder.off || flush.round.off || flush.powder.line || flush.round.line || flush.powder.why !== null) out.push('with 9,000 gp the buys read ' + JSON.stringify(flush));
+    const poor = await buysOf(X, view, 500), flush = await buysOf(X, view, 29000), unsaid = await buysOf(X, view, null);
+    if (!poor.powder.off || poor.powder.why !== 'Need 4,500 gp more' || poor.powder.line !== 'Need 4,500 gp more') out.push('with 500 gp the powder reads ' + JSON.stringify(poor.powder));
+    if (!poor.round.off || poor.round.line !== 'Need 19,500 gp more') out.push('with 500 gp the round reads ' + JSON.stringify(poor.round));
+    if (flush.powder.off || flush.round.off || flush.powder.line || flush.round.line || flush.powder.why !== null) out.push('with 29,000 gp the buys read ' + JSON.stringify(flush));
     if (unsaid.powder.off || unsaid.round.off) out.push('with no purse stated a buy is off: ' + JSON.stringify(unsaid));
     /* A HERO OUT BUYS NO SHOW (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): off before the press with the server's own
        refusal words (hr_town_show `hunting`), at the yard the training row's; home again, on */
     const openHunt = (hunt_id, ended) => ({ session_id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt_id, ended, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt: hunt_id, phase: ended ? 'ended' : 'hunt' } });
-    const out9 = await buysOf(X, view, 9000, openHunt('mill_cellar', false)), yard = await buysOf(X, view, 9000, openHunt('training_yard_melee', false)), home = await buysOf(X, view, 9000, openHunt('mill_cellar', true));
+    const out9 = await buysOf(X, view, 29000, openHunt('mill_cellar', false)), yard = await buysOf(X, view, 29000, openHunt('training_yard_melee', false)), home = await buysOf(X, view, 29000, openHunt('mill_cellar', true));
     if (!out9.powder.off || out9.powder.why !== 'Great Hearth is in town' || out9.powder.line !== 'Great Hearth is in town') out.push('with the hero hunting the powder reads ' + JSON.stringify(out9.powder));
     if (!out9.round.off || out9.round.why !== 'Tavern is in town' || out9.round.line !== 'Tavern is in town') out.push('with the hero hunting the round reads ' + JSON.stringify(out9.round));
     if (home.powder.off || home.round.off || home.powder.line || home.round.line) out.push('with the hunt over the buys read ' + JSON.stringify(home));

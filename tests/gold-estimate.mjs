@@ -2,15 +2,15 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/gold-estimate.mjs — WHAT AN HOUR OF EACH GROUND PAYS THIS COMPANY, AND WHAT THE HUNT EARNED (lane/gold-per-hour, Tyler 2026-11-22; 12-targets 22.5).
 //   src/core/gold-estimate.js (the rule; its SQL twin is generated and pinned by tools/gen-gold-estimate.mjs), src/session/gold-estimate-sections.js
-//   (the `gold_estimate` section, read), src/shell/windows/company-pane.js (the Hunts window's line), src/hunt-view/summary-model.js and
+//   (the `gold_estimate` section, read), src/shell/windows/company-pane.js (the Hunts window, which never shows it), src/hunt-view/summary-model.js and
 //   src/session/hunt-summaries.js (the card keeps the server's per-hour gold and supplies), src/shell/hunt-report.js and
 //   src/shell/windows/away.js (the earned line on the report and the return card).
 //
 //   node tests/gold-estimate.mjs            the guard (pure Node: the real modules over fixture envelopes, no browser, no database)
 //   node tests/gold-estimate.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/core/gold-estimate.js src/session/gold-estimate-sections.js src/shell/windows/company-pane.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/shell/windows/away.js src/shell/hunt-report.js
-// ci-step: client-guards | Gold an hour - the Hunts window shows the server's estimate, the report and the return card what the hunt earned
+// mutant-anchors: src/shell/hunt-list.js src/core/gold-estimate.js src/session/gold-estimate-sections.js src/shell/windows/company-pane.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/shell/windows/away.js src/shell/hunt-report.js
+// ci-step: client-guards | Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
 // ci-run: node tools/gen-gold-estimate.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest
 // ci-run: node tests/gold-estimate.mjs
@@ -21,8 +21,8 @@
 //              both ends; three heroes the mean of two and four; a bar of its own half way to the played one, a hero at a time, and no number shown where that
 //              is not within a quarter of both; the pick's number is its next two hours; two figures
 //   GE-READ    the section reads exactly what the server sent, and a missing, negative, fractional or string value reads null; a pay under zero is a pay
-//   GE-HUNTS   the Hunts window draws "Est. 31,000 Level XP/h · 10,000 gp/h each (before supplies)" under the Risk pick: no "each" alone, "On Steady: " on the
-//              other two Risks (it was measured on Steady), and nothing before the section comes or where nobody measured
+//   GE-HUNTS   the Hunts window never shows an estimate beside a ground (owner 2026-12-22: "It's going to be different for everyone"), on any Risk, with the
+//              section in hand: only this hero's best recorded hour there, and no words before there is one. The recommendation still reads the section
 //   GE-REPORT  the end card keeps the server's per-hour gold and supplies through the residue, and its risk block ends on "Coins and loot/hr: 4,812 · Supplies/hr: 950
 //              an hour. Supplies used 950 gold an hour." on a scale ground; the return card says the same, from the stored card or from the
 //              analyzer while it reads that session; none off the scale, none for an unrated hunt
@@ -40,8 +40,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
-  return { GE: await u('src/core/gold-estimate.js'), W: await u('src/core/wage.js'), GES: await u('src/session/gold-estimate-sections.js'),
-    PANE: await u('src/shell/windows/company-pane.js'), SM: await u('src/hunt-view/summary-model.js'), HSUM: await u('src/session/hunt-summaries.js'),
+  return { root, GE: await u('src/core/gold-estimate.js'), W: await u('src/core/wage.js'), GES: await u('src/session/gold-estimate-sections.js'),
+    PANE: await u('src/shell/windows/company-pane.js'), HL: await u('src/shell/hunt-list.js'), SM: await u('src/hunt-view/summary-model.js'), HSUM: await u('src/session/hunt-summaries.js'),
     HSEC: await u('src/session/hunt-sections.js'), RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'),
     REP: await u('src/shell/hunt-report.js'), REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
     DS: await u('src/session/danger-sections.js'), DD: await u('src/data/danger.js'), GP: await u('src/data/ground-pay.js'), XP: await u('src/core/xp.js'), DG: await u('src/core/hunt/danger.js'), HT: await u('src/data/text/hunts.js'), RT: await u('src/data/text/report.js') };
@@ -66,11 +66,10 @@ const EARNED = EARNED_ROWS.map((x) => x + '.').join(' ');
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */
 const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,
   getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
-function goldLineOf(X, sections, hunt = M) {
-  const lines = { '.hw-stance-note': el(), '.hw-stance-depth': el(), '.hw-stance-gold': el() };
-  const box = Object.assign(el(), { querySelectorAll: () => [], querySelector: (q) => lines[q] || null });
-  X.PANE.patchStance({ querySelector: () => box }, { character: csOf(sections) }, { hunt, pending: false, follower: false });
-  return lines['.hw-stance-gold'].textContent;
+function stanceLinesOf(X, sections) {
+  const lines = {}, box = Object.assign(el(), { querySelectorAll: () => [], querySelector: (q) => (lines[q] ||= el()) });
+  X.PANE.patchStance({ querySelector: () => box }, { character: csOf(sections) }, { hunt: M, pending: false, follower: false });
+  return Object.values(lines).map((l) => l.textContent).join(' ');
 }
 
 const ARMS = {
@@ -146,18 +145,15 @@ const ARMS = {
     return out;
   },
   'GE-HUNTS': async (X) => {
-    const out = [];
-    const on = (risk) => ({ danger: { risk, held: {}, playing: null }, gold_estimate: GOLD });
-    const EST = 'About 140,000 Level XP and 7,200 gp an hour, before supplies.';
-    const steady = goldLineOf(X, on(null));
-    if (steady !== EST || goldLineOf(X, on('steady')) !== EST) out.push('a plan with no Risk reads ' + JSON.stringify(steady));
-    for (const r of ['careful', 'bold']) if (goldLineOf(X, on(r)) !== 'On Steady, about 140,000 Level XP and 7,200 gp an hour, before supplies.') out.push(r + ' reads ' + JSON.stringify(goldLineOf(X, on(r))));
-    if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null } }) !== '') out.push('a line before the section came');
-    if (goldLineOf(X, { gold_estimate: GOLD }) !== '') out.push('a line before the danger section came (no Risk known)');
-    if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line where nobody measured');
-    const seats = (n) => ({ id: '11111111-0000-4000-8000-00000000000a', hunt: M, max: 4, open: true, self_seat: 0, leader_seat: 0, members: Array.from({ length: n }, (_, i) => ({ seat: i, name: 'H' + i, level: 63, weapon: 'shield', hunting: false })) });
-    const inParty = goldLineOf(X, { ...on('steady'), party: seats(4) }), byItself = goldLineOf(X, { ...on('steady'), party: seats(1) });
-    if (inParty !== 'About 140,000 Level XP and 7,200 gp an hour each, before supplies.' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
+    const out = [], bests = { minMs: 600000, grounds: { [M]: { solo: { xpH: 88000, balanceH: 4100 }, party: null } } };
+    for (const r of [null, 'careful', 'steady', 'bold']) {
+      const said = stanceLinesOf(X, { danger: { risk: r, held: {}, playing: null }, gold_estimate: GOLD });
+      if (/140,000|7,200|an hour/.test(said)) out.push('the page estimates on ' + r + ': ' + JSON.stringify(said));
+    }
+    const none = [X.HL.bestLine(null, M), X.HL.bestWords(null, M), X.HL.bestLine({ minMs: 600000, grounds: {} }, M), X.HL.bestWords({ minMs: 600000, grounds: {} }, M)];
+    if (none.join('') !== '') out.push('a ground with no record says ' + JSON.stringify(none));
+    if (X.HL.bestLine(bests, M) !== 'Best 88,000 Level XP/h' || X.HL.bestWords(bests, M) !== 'Best: 88,000 Level XP/h, balance 4,100 gp/h') out.push('a record reads ' + JSON.stringify([X.HL.bestLine(bests, M), X.HL.bestWords(bests, M)]));
+    for (const f of ['hunts.js', 'hunt-detail.js', 'company-pane.js']) if (/\bestimateOf\b/.test(readFileSync(join(X.root, 'src/shell/windows', f), 'utf8'))) out.push('src/shell/windows/' + f + ' reads the estimate');
     return out;
   },
   'GE-REPORT': async (X) => {
@@ -190,7 +186,7 @@ const ARMS = {
   },
   'GE-WORDS': async (X) => {
     const out = [];
-    const words = [X.HT.HUNTS_TEXT.est_hour, X.HT.HUNTS_TEXT.est_steady, X.HT.HUNTS_TEXT.est_each, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED];
+    const words = [X.HT.HUNTS_TEXT.best_line, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED];
     if (words.some((w) => typeof w !== 'string' || /wage/i.test(w) || /[;—–]/.test(w) || /:\s+[a-z]/.test(w))) out.push('a line says wage or is not plain: ' + JSON.stringify(words));
     return out;
   },
@@ -217,9 +213,9 @@ const MUTANTS = [
   ['a negative value reads as pay', 'GE-READ', 'src/session/gold-estimate-sections.js', 'const nat = (n) => Number.isSafeInteger(n) && n >= 0;', "const nat = (n) => typeof n === 'number';"],
   ['a pay under zero is dropped', 'GE-READ', 'src/session/gold-estimate-sections.js', 'isObj(g) && Number.isSafeInteger(g.pay))', 'isObj(g) && nat(g.pay))'],
   ['a prototype key reads as a ground', 'GE-READ', 'src/session/gold-estimate-sections.js', "grounds && typeof hunt === 'string' && Object.hasOwn(grounds, hunt) ? grounds[hunt] : null;", "grounds ? grounds[hunt] || { open: 0, xp: 0, gold: 0 } : null;"],
-  ['Bold and Careful read Steady\'s hour as their own', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "risk === 'steady' ? 'hunts.est_hour' : 'hunts.est_steady'", "'hunts.est_hour'"],
-  ['a party is not told it is a head\'s', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "party && party.seats.length > 1 ? t('hunts.est_each') : ''", "''"],
-  ['a hero alone reads each', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "party && party.seats.length > 1 ? t('hunts.est_each') : ''", "t('hunts.est_each')"],
+  ['the page estimates again', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "import { goldEstimateLevelOf }", "import { estimateOf, goldEstimateLevelOf }"],
+  ['a Risk line says the estimate', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "text(box.querySelector('.hw-stance-die'), o.die || '');", "text(box.querySelector('.hw-stance-die'), (o.die || '') + ctx.character.read('gold_estimate').grounds[o.hunt].xp.toLocaleString('en-US'));"],
+  ['a ground with no record says so', 'GE-HUNTS', 'src/shell/hunt-list.js', "return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : '';", "return t('hunts.best_line', { xp: b ? whole(b.xpH) : '—' });"],
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],
   ['the residue drops the gold an hour', 'GE-REPORT', 'src/session/hunt-summaries.js', 'goldH: num(v.goldH)', 'goldH: null'],
   ['the return card drops the earned line', 'GE-REPORT', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session), depth)', "''"],

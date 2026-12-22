@@ -99,7 +99,7 @@ declare
     'hunt_setup_holds',
     /* an open hunt instance's held scale to its seed horizon (1053-lever-gates.sql): goes with the instances it holds for */
     'hunt_scale_holds',
-    'account_gold_given', 'player_titles', 'town_shows', 'town_works_gifts', 'town_works_totals',
+    'account_gold_given', 'account_round_hours', 'player_titles', 'town_shows', 'town_works_gifts', 'town_works_totals',
     /* the Works' day's goals, sized from the accounts the wipe clears (1014-works-goal-sized.sql): the first read after re-sizes them */
     'hr_town_works_goals',
     /* scaled hunts' banked hours (2027-03-21-scaled-hunts.sql): a hero's, bought with gold the wipe also clears */

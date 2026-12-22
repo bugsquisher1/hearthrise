@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-mz6nnh, 2026-12-22; Security S-206): hr_sink_rules rewritten from src/data/gold-sinks.js: Hearth powders 5,000 to 25,000 gold (was 2,000 to 10,000), Tavern rounds 20,000 / 40,000 / 60,000 (was 5,000 / 10,000 / 20,000) with their hours of party damage (4, 12, 20). PRICES HAVE NO SWITCH: apply it in the sitting that turns round_bonus on, so nobody pays the new round price for no bonus. Needs 1629. EDGE-ORDER: either (no edge change). ON THE PRE-EA SECURITY LIST."
+}

@@ -694,6 +694,7 @@
   "account_kits",
   "account_looks",
   "account_mounts",
+  "account_round_hours",
   "account_storage_chests",
   "account_time_offers",
   "account_wallet",
@@ -950,6 +951,12 @@
    "class": "operational",
    "wiped_at_cutover": true,
    "note": "2027-01-19-play-cap.sql, ships EMPTY. The network each account last showed on its own PostgREST call (a 32-byte salted SHA-256 of the IPv4 address / IPv6 /64, never the address), written by hr_play_net_note only when it changes and read by the per-network play cap for a start that is not the account's own call. An empty table counts such starts per account only until the account's next hr_load (the client calls it on every open and every minute per unviewed hero)."
+  },
+  "account_round_hours": {
+   "class": "restore_only",
+   "replay": 0,
+   "note": "1629-round-bonus.sql, ships EMPTY. The hours of 5% party damage each account's Tavern rounds bought, written ONLY by hr_town_show in the charge's transaction; read only by the hunt read and the Tavern's view; RLS on, every privilege revoked. Bought with gold, so a restore must carry it: lost, up to 36 hours of a paid bonus are gone.",
+   "wiped_at_cutover": true
   },
   "account_storage_chests": {
    "class": "restore_only",
@@ -1310,7 +1317,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 310,
+   "replay": 311,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -1670,7 +1677,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 13,
+   "replay": 14,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",

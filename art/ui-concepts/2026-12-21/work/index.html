@@ -165,7 +165,7 @@ function calc(){const j=J(jobId),h=HEROES[pick];const byMat=j.takes.length?Math.
    pieces per tier; gathering trades and Artificing have one station and no tiers. ── */
 const C={st:'#5a5650',st2:'#74706a',st3:'#3b3936',wd:'#6b4a2a',wd2:'#8a6437',wd3:'#4a3119',ir:'#3a3d44',ir2:'#55595f',ir3:'#23252a',br:'#b59658',br2:'#e6c986',br3:'#8f7445',f1:'#c8662e',f2:'#e08a3e',f3:'#f3c25c',f4:'#fff1b0',sl:'#2d3138',sl2:'#3b4048',bl:'#7cc3e0',bl2:'#cfeeff',gr:'#6f8f3a',gr2:'#9cc27a',wa:'#2f5a7a',wa2:'#4e86ad',so:'#4a3a28',so2:'#5e4a30',cu:'#b4703a',gm:['#c84a3a','#4e9a5a','#4a73b4']};
 /* drawn stations (PixelLab, art/ui-concepts/2026-12-21/gen-work/picks, 40 generations 2026-12-22): the sample the owner judges against the script ones */
-const DRAWN={cooking:{1:'kitchen-t1',3:'kitchen-t3',5:'kitchen-t5'},smithing:{1:'forge-t1'}};let artMode='drawn';
+const DRAWN={cooking:{1:'kitchen-t1',2:'kitchen-t2',3:'kitchen-t3',4:'kitchen-t4',5:'kitchen-t5'},smithing:{1:'forge-t1'}};let artMode='drawn';
 function drawnFor(t,tier){const d=DRAWN[t];if(!d||artMode!=='drawn')return null;let best=null;for(const k in d)if(+k<=tier)best=d[k];return best}
 const STN=t=>({mining:'Open Seam',fishing:'Bank Line',farming:'Garden Plot',woodcutting:'Coppice',artificing:'Jeweler\u2019s Tray'})[t]||'';
 const STATION={};
@@ -260,7 +260,7 @@ function tiers(on){tiersOn=on;document.querySelectorAll('#bar [data-b]').forEach
  for(const t of ['cooking','smithing','woodcrafting','runecutting']){const B=BENCH[t];const row=el('div','trow');row.appendChild(el('div','tn',`<b>${B[0]}</b><span>${TN(t)}</span>`));const prices=[0,150000,530000,1600000,3700000];
   for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+' \u00b7 '+LADDER[i-1]),el('span','td',TIERS[t][i-1]+(exact?'':' \u00b7 <i>proposed</i>')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
   k.appendChild(row)}
- k.appendChild(el('div','tnote','Drawn: Kitchen 1, 3, 5 and Forge 1. The rest are sketches. Remaining 13 stations about 150 generations, the five gathering places about 50.'));
+ k.appendChild(el('div','tnote','Drawn: all five Kitchen tiers and Forge 1. The rest are sketches. Remaining 11 stations about 130 generations, the five gathering places about 50.'));
  st.appendChild(w.win)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  const m=HEROES[2],t=HEROES[3];delete m.job;delete m.done;delete t.done;Object.assign(t,{job:'shrimp',left:125*60,p:.30,train:'Archery'});JOBS[1].takes[0][3]=438;pick=2;trade='cooking';jobId='turnip_juice';n=10;

@@ -12,7 +12,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* the Tally widget's folded title when every held task is done (src/shell/widgets/tally-hud.js) */
   tally_done: 'Done',
   /* Who lives here: one note under the line names each area caster's spells (src/shell/windows/hunt-detail.js), so no card grows a line. */
-  casts: '{name} casts {spells}.',
+  casts: 'Abilities: {list}',
+  cast_by: '{spell} ({names})',
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Your party: {roles}',
   hall_recommended: 'Recommended: {who}',
@@ -131,7 +132,7 @@ export const HUNTS_TEXT = Object.freeze({
   head_party: 'With a party',
   rares_per: 'chance per kill of its creature',
   per_kill_alone: 'chance per kill when you hunt alone',
-  per_kill_party: 'chance per kill in a party of {n} (each drop goes to one hero)',
+  per_kill_party: 'chance per kill for each hero, party of {n}',
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */

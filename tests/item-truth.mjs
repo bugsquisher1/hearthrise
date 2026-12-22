@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/item-truth.mjs — WHAT A CARD OR A PAGE SAYS IS WHAT A REAL HUNT DOES (systems audit 2026-12-22, main cause).
+//
+//   node tests/item-truth.mjs            the rules
+//   node tests/item-truth.mjs --mutate   each planted defect must turn its rule red
+//
+// The open grounds moved to a new damage formula (src/core/hunt/amount.js) and the item cards, the monster pages and three paid upgrades
+// stayed on the old one: a Dawnpoint arrow hit like a free one, a "+40%" bane weapon landed 7%, Krell's Hall ignored Traits and Temper, and
+// the Rat King's page said 612 Health. Every test passed, since each read one side. These rules play the real settle (play-ground.mjs) with
+// and without one thing and hold the hits that landed to the number the player is shown:
+//   IT-1  ammo        an arrow and a whetstone add the steps their row says, the last about 7%, each better than the one before
+//   IT-2  bane        a bane weapon lands its card's percent more on its kind than the plain weapon of its numbers
+//   IT-3  weakness    the right weapon lands the monster page's percent more than the wrong one of the same item Level
+//   IT-4  old chain   in Krell's Hall a damage Trait and a Tempered weapon each raise the hits
+//   IT-5  page        a monster page's Health, Level XP and Max Hit are the ones a hunt at that depth plays
+// A basic attack's roll is ±20%, so a mean over a thousand hits is within about half a percent; each rule allows 1.5.
+//
+// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/core/upgrade-pick.js src/shell/ground-fight.js src/shell/monster-facts.js
+// ci-step: client-guards-5 | Item truth - cards and pages against played hunts
+// ci-run: node tests/item-truth.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate
+// ════════════════════════════════════════════════════════════════════════
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { plant, ROOT, makeReport } from './hunt-core/fixtures/h1.js';
+import { caughtBy, missWhy } from './_mutant-verdict.mjs';
+import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+
+const V = sourceQuery(ROOT);
+const TREES = ['supabase/functions/hr-accrue', 'src/shell', 'src/render', 'src/session', 'src/net', 'src/utils', 'src/world', 'src/social', 'src/hunt-view', 'src/app'];
+const NEAR = 0.015;
+
+async function load(root) {
+  const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
+  const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+  return { P: await loadPlay(root), ...(await imp('src/data/items.js')), ...(await imp('src/data/amount.js')), ...(await imp('src/data/monsters.js')), ...(await imp('src/data/hunt-grounds.js')),
+    AM: await imp('src/core/hunt/amount.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), MF: await imp('src/shell/monster-facts.js') };
+}
+
+const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
+const COMMON = Object.freeze({ holdLevel: true, windowMs: 60000, options: () => ({ stance: 'balanced' }) });
+
+/* The mean basic hit of the hero in seat `seat` on each monster kind, { kind: { n, mean } }, over one played hunt. */
+function hits(M, hunt, level, seat, o) {
+  const sums = {};
+  M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 3600000, plan: { risk: 'steady', danger: o.danger || 0 }, ...o,
+    onWindow: (out) => {
+      const me = out.members[seat].hunt.unit_id;
+      for (const e of out.events) {
+        if (e.type !== 'dmg' || e.u !== me || e.ability !== 'basic' || !(out.units[e.t] && M.MONSTERS[out.units[e.t][0]])) continue;
+        const s = sums[out.units[e.t][0]] || (sums[out.units[e.t][0]] = { n: 0, sum: 0 });
+        s.n += 1; s.sum += e.amount;
+      }
+    } });
+  return Object.fromEntries(Object.entries(sums).map(([k, s]) => [k, { n: s.n, mean: s.sum / s.n }]));
+}
+/* How much more `b` lands than `a`, over the kinds both met often (each kind weighed by its hits), or null with too few */
+function more(a, b, keep = () => true) {
+  let w = 0, sum = 0;
+  for (const k of Object.keys(a)) if (b[k] && keep(k)) { const n = Math.min(a[k].n, b[k].n); w += n; sum += n * (b[k].mean / a[k].mean); }
+  return w >= 300 ? sum / w - 1 : null;
+}
+const pct = (x) => (x === null ? 'too few hits' : (x * 100).toFixed(1) + '%');
+/* the four's kit with `seat`'s pieces swapped, that hero's ammo loaded */
+const kit = (M, seat, level, over) => ({
+  equipment: (role, s, l) => ({ ...M.P.kitFor(l, role, true), ...(s === seat ? over : {}) }),
+  bag: (role, s) => (s === seat && over.ammo ? { [over.ammo]: { loaded: 500000 } } : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {}),
+});
+
+const RULES = {
+  'IT-1': (M) => {
+    const S = M.AMOUNT.ammoSteps, bad = [];
+    for (const [seat, free, list] of [[2, 'bronze_arrows', ['iron_arrows', 'mithril_arrows', 'dawnpoint_arrows']], [1, undefined, ['iron_whetstone', 'dawn_whetstone']]]) {
+      const base = hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: free }), danger: 200 });
+      let last = 0;
+      for (const id of list) {
+        const got = more(base, hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: id }), danger: 200 })), want = M.AM.ratioOf(S[id]) - 1;
+        if (!(S[id] > 0) || got === null || Math.abs(got - want) > NEAR || !(want > last)) bad.push(id + ' adds ' + pct(got) + ' a hit, its row says ' + pct(want));
+        last = want;
+      }
+      if (Math.abs(last - 0.072) > 0.002) bad.push('the best ammo is worth ' + pct(last) + ', not one gear tier');
+    }
+    return bad.join('; ') || null;
+  },
+  'IT-2': (M) => {
+    const line = M.BM.statLines('bramble_blade').find((s) => s.key === 'bane.plant');
+    const at = (weapon) => hits(M, 'mosslight_glade', 25, 1, kit(M, 1, 25, { weapon }));
+    const plain = at('iron_sword'), bane = at('bramble_blade'), plant = (k) => M.MONSTERS[k].class === 'plant' || M.MONSTERS[k].family === 'plant' || /vine/.test(k);
+    const on = more(plain, bane, plant), off = more(plain, bane, (k) => !plant(k));
+    if (!line || on === null || off === null) return 'CONTROL: no bane line, or too few hits on plants (' + pct(on) + ') and on others (' + pct(off) + ')';
+    if (Math.abs(off) > NEAR) return 'the Bramble Blade lands ' + pct(off) + ' more than the Iron Sword on a monster that is no plant';
+    return Math.abs(on - off - line.value) > NEAR ? 'the Bramble Blade\'s card says ' + line.text + ' and it lands ' + pct(on - off) + ' more on a plant' : null;
+  },
+  'IT-3': (M) => {
+    const hunt = 'mosslight_glade', at = (weapon) => hits(M, hunt, 25, 1, kit(M, 1, 25, { weapon }));
+    const sword = at('iron_sword'), hammer = at('iron_warhammer'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
+    const bad = [];
+    let read = 0;
+    const same = more(sword, hammer, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer'); });
+    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword]]) {
+      const kinds = Object.keys(lo).filter((k) => said(k) && said(k).weapon === weapon);
+      const got = more(lo, hi, (k) => kinds.includes(k));
+      if (got === null) continue;
+      read += 1;
+      const want = said(kinds[0]).damagePct / 100;
+      if (Math.abs(got - want) > NEAR + Math.abs(same || 0)) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
+    }
+    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword or a hammer');
+  },
+  'IT-4': (M) => {
+    /* a basic hit there rolls 1 to its top, so a mean needs too many: the same 700 fights with and without the thing, every hero wearing it, and
+       only a fight whose first landed blow is a hero's (the same draws until then, so a worn thing can only raise that hit) */
+    const firsts = (o) => {
+      const at = {};
+      for (let k = 0; k < 700; k++) M.P.run('krells_hold_hall', 97, FOUR, { ...COMMON, spanMs: 10000, windowMs: 10000, secret: String(-4611686018427387904n + BigInt(k) * 7919n), ground: M.HALL_GROUNDS.krells_hold_hall, plan: { risk: 'steady', danger: 0 }, ...o,
+        onWindow: (out) => { for (const e of out.events) if (e.type === 'dmg' && !(k in at)) at[k] = out.units[e.t] && M.MONSTERS[out.units[e.t][0]] ? e.amount : 0; } });
+      return at;
+    };
+    const bare = firsts({}), bad = [];
+    for (const [name, o, want] of [['a rank 3 Trait', { traits: () => [{ id: 'clear_head', rank: 3 }] }, 0.015], ['a weapon at Temper 5', { temperSteps: { weapon: 5 } }, 0.001]]) {
+      const worn = firsts(o), both = Object.keys(bare).filter((k) => bare[k] && worn[k]), sum = (x) => both.reduce((n, k) => n + x[k], 0);
+      if (both.length < 80) return 'CONTROL: only ' + both.length + ' first hits';
+      const got = sum(worn) / sum(bare) - 1;
+      if (process.env.HR_SHOW) console.log(name, pct(got), both.length, both.filter((k) => worn[k] < bare[k]).length);
+      const less = both.filter((k) => worn[k] < bare[k]).length;
+      if (less) return 'CONTROL: ' + less + ' first hits fell, so the two fights drew apart before them';
+      if (!(got > want)) bad.push(name + ' adds ' + pct(got) + ' a hit in Krell\'s Hall');
+    }
+    return bad.join('; ') || null;
+  },
+  'IT-5': (M) => {
+    const bad = [];
+    for (const [hunt, level, danger] of [['meadowbrook_thicket', 10, 0], ['muster_barrows', 90, 200]]) {
+      const seen = { hp: 0, xp: 0 }, top = {};
+      let low = danger, high = danger;
+      const kitOf = (role) => M.P.kitFor(level, role, true);
+      const pages = {};
+      const page = (k, step, role = 'melee_dps') => pages[k + step + role] || (pages[k + step + role] = M.MF.monsterFactsOf(k, hunt, kitOf(role), () => ({ step, level, size: 4 })));
+      const steps = () => { const out = []; for (let s = low; s <= high; s++) out.push(s); return out; };
+      M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 1200000, plan: { risk: 'steady', danger }, equipment: kitOf,
+        onWindow: (out) => {
+          const w = M.WS.decodeStored(typeof out.world === 'string' ? JSON.parse(out.world) : out.world);
+          low = Math.min(low, w.danger); high = Math.max(high, w.danger);
+          for (const u of w.units) if (u.kind && M.MONSTERS[u.kind]) { seen.hp += 1; if (!steps().some((s) => page(u.kind, s).hp === u.maxHp)) bad.push(hunt + ' ' + u.kind + ' has ' + u.maxHp + ' Health, its page says ' + page(u.kind, high).hp); }
+          const any = Object.keys(M.MONSTERS).find((k) => w.units.some((u) => u.kind === k));
+          for (const e of out.events) {
+            if (e.type === 'xp' && any) { seen.xp += 1; if (!steps().some((s) => page(any, s).xp === e.amount)) bad.push(hunt + ' a kill pays ' + e.amount + ' Level XP, the page says ' + page(any, high).xp); }
+            const seat = e.type === 'dmg' && e.ability === 'basic' && out.units[e.u] ? out.members.findIndex((m) => m.hunt.unit_id === e.t) : -1;
+            if (seat >= 0) { const k = out.units[e.u][0], x = top[k] || (top[k] = { n: 0, over: null, part: 0 });
+              /* (the hunt climbs as it plays: each hit is held to the page at its own window's depth, in the gear of the hero it struck; a Brute's
+                 splash is a part of the blow, so a kind's hardest hit is read over the whole party; a boss under his rage line hits over his page by his own Rage row) */
+              const say = page(k, w.danger, FOUR[seat]).maxHit;
+              x.n += 1; x.part = Math.max(x.part, e.amount / say);
+              const most = Math.max(...steps().map((st) => page(k, st, FOUR[seat]).maxHit));
+              if (e.amount > most + 1 && !M.MONSTERS[k].phases) x.over = [e.amount, most];
+            }
+          }
+        } });
+      let judged = 0;
+      for (const [k, x] of Object.entries(top)) {
+        if (x.over) bad.push(hunt + ' ' + k + ' hit for ' + x.over[0] + ', its page says ' + x.over[1] + ' at most');
+        if (x.n >= 40) { judged += 1; if (x.part < 0.88) bad.push(hunt + ' ' + k + ' never hit for more than ' + Math.round(x.part * 100) + '% of its page\'s Max Hit'); }
+      }
+      if (!seen.hp || !seen.xp || !judged) bad.push('CONTROL: ' + hunt + ' read ' + JSON.stringify({ ...seen, judged }));
+    }
+    return [...new Set(bad)].slice(0, 4).join('; ') || null;
+  },
+};
+
+const A = 'src/core/hunt/amount.js', D = 'src/core/hunt/damage.js';
+const MUTANTS = [
+  { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);', ';']] },
+  { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },
+  { name: 'bane adds nothing', rule: 'IT-2', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
+  { name: 'the page says the old weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;']] },
+  { name: 'the Hall reads no Trait or Temper again', rule: 'IT-4', edits: [[D, '  if (by) { const at', '  if (false) { const at']] },
+  { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
+  { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(a.level) / refHealth(L0))', '1']] },
+];
+
+const R = makeReport('item-truth');
+const only = process.argv.indexOf('--rule') > 0 ? process.argv[process.argv.indexOf('--rule') + 1] : null;
+const mutate = process.argv.includes('--mutate');
+const some = MUTANTS.filter((m) => !only || m.rule === only);
+if (!mutate) {
+  const M = await load(ROOT);
+  for (const [id, fn] of Object.entries(RULES)) {
+    if (only && only !== id) continue;
+    const why = fn(M);
+    R.ok(!why, id + ' ' + why);
+  }
+} else {
+  for (const m of some) {
+    const p = plant(m.edits, TREES);
+    let why = null;
+    try { why = RULES[m.rule](await load(p.root)); } catch (e) { why = 'threw ' + (e && e.stack || e); } finally { p.done(); }
+    R.ok(caughtBy(why), 'mutant "' + m.name + '" was NOT caught by ' + m.rule + missWhy(why));
+    if (caughtBy(why)) console.log('  ✓ ' + m.name + ': ' + why.slice(0, 160));
+  }
+}
+R.finish();

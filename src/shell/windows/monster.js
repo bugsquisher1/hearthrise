@@ -14,7 +14,7 @@
 //
 // DISPLAY ONLY (CLAUDE.md §6): catalogue facts, nothing a player can spend, no intent and no residue.
 // Every number is src/shell/monster-facts.js's, read from the rows the server's catalogue is generated
-// from; this module types none. One set of numbers for every group size (Tyler 2026-11-08). Every word is a row of src/data/text/monster.js.
+// from; this module types none. They are the opened ground's, at this hero's depth and in its party. Every word is a row of src/data/text/monster.js.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, prop, attr, cls, element } from '../../render/paint.js';
 import { chance, whole, listWords } from '../../render/format.js';
@@ -25,7 +25,11 @@ import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-s
 import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
+import { depthAt } from '../ground-fight.js';
 import { equipmentOf } from '../../session/item-sections.js';
+import { levelOf } from '../../session/character-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
+import { dangerOf } from '../../session/danger-sections.js';
 import { targetOf, placesParts, patchParts } from '../goto.js';
 
 const WIN = targetOf({ kind: 'monster', id: 'x' }).win;
@@ -37,7 +41,7 @@ const asked = new Set();
 
 const SCRATCH = new WeakMap();
 /* `id`: the monster on this character's page. `from`: the ground (hunt id) its page was opened from, or null. `facts`: its facts as last worked out. */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null, wornKey: null }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null, key: null }; SCRATCH.set(cs, s); } return s; };
 
 /** The link that opens monster `id`'s page (src/shell/goto.js linkHtml, gotoAttr); `hunt`, the ground it was opened from, picks
     whose numbers the page states (a link's `find`, taken by this page as it opens, never a row to ring). */
@@ -56,7 +60,7 @@ export function renderMonster() {
     + '<div class="mf-id"><h3 class="mf-name"></h3><p class="mf-kind"></p></div></header>'
     + head('monster.h_homes') + '<ul class="mf-homes"></ul>'
     + head('monster.h_fight') + '<dl class="mf-facts">'
-    + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit') + fact('swing', 'monster.swing') + fact('deals', 'monster.deals')
+    + fact('depth', 'monster.depth') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit') + fact('swing', 'monster.swing') + fact('casts', 'monster.casts') + fact('deals', 'monster.deals')
     + fact('weak', 'monster.weak') + fact('takes', 'monster.takes') + '</dl>'
     + head('monster.h_kill') + '<dl class="mf-facts">' + fact('xp', 'monster.xp') + fact('gold', 'monster.gold') + '</dl>'
     + head('monster.h_drops', 'mf-per') + '<ul class="mf-drops"></ul><p class="mf-note mf-nodrops"></p>'
@@ -113,10 +117,12 @@ renderMonster.patch = function patchMonster(body, ctx) {
     if (want !== sc.id) body.scrollTop = 0;
     sc.id = want; sc.from = from; sc.facts = null;
   }
-  /* the drops are this hero's own (lootFitOf over the server's worn set): a change of worn set reads them again */
-  const worn = equipmentOf(cs) || null, wornKey = JSON.stringify(worn);
-  if (sc.wornKey !== wornKey) { sc.wornKey = wornKey; sc.facts = null; }
-  if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn);
+  /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
+  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null;
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size });
+  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs)]);
+  if (sc.key !== key) { sc.key = key; sc.facts = null; }
+  if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
   const f = sc.id ? sc.facts : null;
   const root = body.querySelector('.mf');
   prop(root.querySelector('.mf-none'), 'hidden', !!f);
@@ -140,17 +146,20 @@ renderMonster.patch = function patchMonster(body, ctx) {
     },
   });
   const set = (key, words) => text(root.querySelector('[data-fact="' + key + '"]'), words);
+  const show = (key, words) => { set(key, words); prop(root.querySelector('[data-fact="' + key + '"]').parentElement, 'hidden', !words); };
+  show('depth', f.depth ? t('monster.depth_value', { depth: f.depth.at, of: f.depth.of }) : '');
+  show('casts', listWords(f.casts, Infinity));
   set('hp', whole(f.hp));
   set('max_hit', whole(f.maxHit));
   set('swing', t('monster.swing_value', { secs: f.swingMs / 1000 }));
   set('deals', elWord(f.deals));
   const weak = f.weak && hasText('monster.weak_' + f.weak.weapon) ? t('monster.weak_' + f.weak.weapon, { pct: f.weak.damagePct, acc: f.weak.accuracyPct }) : '';
-  set('weak', weak);
-  prop(root.querySelector('[data-fact="weak"]').parentElement, 'hidden', !weak);
+  show('weak', weak);
   set('takes', takesWords(f.elements));
   set('xp', whole(f.xp));
   set('gold', f.gold[0] === f.gold[1] ? t('monster.gold_one', { lo: whole(f.gold[0]) }) : t('monster.gold_value', { lo: whole(f.gold[0]), hi: whole(f.gold[1]) }));
-  text(root.querySelector('.mf-per'), f.drops.length ? t('monster.per_kill') : '');
+  text(root.querySelector('[data-fact="gold"]').parentElement.querySelector('dt'), t(size > 1 ? 'monster.gold_party' : 'monster.gold'));
+  text(root.querySelector('.mf-per'), f.drops.length ? t(size > 1 ? 'monster.per_kill_hero' : 'monster.per_kill') : '');
   rows(root.querySelector('.mf-drops'), f.drops, {
     key: (d) => f.id + ':' + d.id,
     build: (d) => element(ctx.doc, dropHtml(ctx, d)),

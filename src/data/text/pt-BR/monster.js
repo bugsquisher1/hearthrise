@@ -1,6 +1,7 @@
 // src/data/text/pt-BR/monster.js — src/data/text/monster.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const MONSTER = {
   gold: 'Ouro',
+  gold_party: 'Ouro do Grupo',
   swing_value: '{secs} s',
   open_hunts: 'Abrir Caçadas',
   band_rare: 'Raro',
@@ -20,6 +21,9 @@ export const MONSTER = {
   how_boss: 'chefe',
   how_pull: 'só aparece em caçadas mais difíceis',
   h_fight: 'Em luta',
+  depth: 'Profundidade',
+  depth_value: '{depth} de {of}',
+  casts: 'Habilidades',
   max_hit: 'Golpe Máximo',
   swing: 'Velocidade de Ataque',
   deals: 'Tipo de Dano',
@@ -39,6 +43,8 @@ export const MONSTER = {
   gold_value: '{lo} a {hi} gp',
   gold_one: '{lo} gp',
   per_kill: 'Chance por abate',
+  per_kill_hero: 'Chance por abate, cada herói',
+  per_kill_party: 'Chance do grupo por abate',
   no_drops: 'Nenhum item',
   band_common: 'Comum',
   band_uncommon: 'Incomum',
@@ -46,4 +52,5 @@ export const MONSTER = {
   band_key: 'Chave',
   band_always: 'Sempre',
   band_cache: 'Baú',
+  band_signature: 'Exclusivo',
 };

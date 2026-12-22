@@ -16,6 +16,7 @@ import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { loadoutOf } from './member.js';
 import { jewelPerksOf, playerCombatRolls } from './combat.js';
 import { baneIndex, baneMultFor, classOfMonster, MONSTER_CLASSES } from './bane.js';
+import { heldMorePct } from './hunt/amount.js';
 import { MONSTERS } from '../data/monsters.js';
 import { OPEN_HUNTS } from '../data/hunts.js';
 import { castsOf, spellRow, mends, SPELL_SWITCH } from '../data/monster-spells.js';
@@ -133,6 +134,9 @@ export function meets(it, skills, level) {
   return have !== null && have >= it.reqLv;
 }
 
+/** What a bane of multiplier `mult` lands on an open ground, a whole percent: its steps held to their cap (hunt/amount.js), 7 for a +10% and a +40% alike.
+    Every line that prices a bane says this one (systems audit 2026-12-22, item 1). */
+export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));
 /* THE GROUNDS A LEVEL HUNTS: the open grounds whose Level band holds it, the one place a bane (preyAt) and a resistance (threatsAt) are weighed. */
 const groundsAt = (level) => OPEN_HUNTS.filter((h) => Array.isArray(h.band) && !(level < h.band[0] || level > h.band[1]));
 /* WHERE A BANE CAN MATTER: the monsters of each kind on those grounds ({ kind: [monster id] }), one answer a Level. */
@@ -174,7 +178,7 @@ const xpOf = (skills) => Object.fromEntries(Object.entries(skills || {}).map(([k
 function numbersOf(worn, level, set = true, skills = null) {
   const { eq, setBonus, profile } = loadoutOf(worn, ITEMS);
   const at = preyAt(level), xp = xpOf(skills), prey = {};
-  for (const c of Object.keys(at)) prey[c] = at[c].map((id) => { const r = playerCombatRolls(MONSTERS[id], { equipment: worn, items: ITEMS, eq, profile, setBonus: null, skills: xp }); return r.accuracy * r.maxHit; });
+  for (const c of Object.keys(at)) prey[c] = at[c].map((id) => { const r = playerCombatRolls(MONSTERS[id], { equipment: worn, items: ITEMS, eq, profile, setBonus: null, skills: xp }); const bane = (r.weak && r.weak.baneMult) || 1; return (r.accuracy * r.maxHit * (1 + banePctOf(bane) / 100)) / bane; });
   let acc = 0, dmg = 0;
   for (const id of Object.values(worn)) {
     const it = ITEMS[id];
@@ -242,7 +246,7 @@ function dominates(a, b, traits = true) {
   return more;
 }
 /* The monster kinds a swap would lose a bane against WHERE THAT BANE WINS, each with the worn piece's own clamped number (the set's best for that kind is the worn piece's, since the swap drops it). */
-const banesLost = (now, after) => MONSTER_CLASSES.filter((c) => after.banes[c] < now.banes[c] - EPS && baneSide(after, now, c) < 0).map((c) => ({ cls: c, pct: Math.round((now.banes[c] - 1) * 100) }));
+const banesLost = (now, after) => MONSTER_CLASSES.filter((c) => after.banes[c] < now.banes[c] - EPS && baneSide(after, now, c) < 0).map((c) => ({ cls: c, pct: banePctOf(now.banes[c]) }));
 /* The resistances a swap would lower WHERE THEY PLAY, each by how much (whole percent points of the engine's capped profile). */
 const resistsLost = (now, after) => resistsIn(now, after).filter((k) => resistOf(after, k) < resistOf(now, k)).map((k) => ({ resist: k, pct: (resistOf(now, k) - resistOf(after, k)) / 10 }));
 const same = (a, b) => DIMS.every((k) => Math.abs(a[k] - b[k]) < EPS) && perksIn(a, b).every((p) => perkOf(a, p) === perkOf(b, p))

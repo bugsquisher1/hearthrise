@@ -49,7 +49,7 @@ import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
 import { t } from '../render/player-text.js';
-import { weightOf } from '../core/upgrade-pick.js';
+import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
@@ -434,10 +434,10 @@ export function baneKindName(cls) {
   return row ? row.name : String(cls);
 }
 /* A PIECE'S BANE (`bane`: { class, mult } or a list; any worn slot, src/core/bane.js baneIndex), one line a kind in bane.js's order, its value
-   the ENGINE's clamped multiplier less one (baneMultFor): "Damage to Vermin monsters +10%". A side-grade's worth is its attribute: left off the
+   what the engine's clamped multiplier (baneMultFor) lands on an open ground (upgrade-pick.js banePctOf): "Damage to Vermin monsters +7%". A side-grade's worth is its attribute: left off the
    compare, Kingstooth read as "−1 Melee damage" against the Iron Sword and nothing else (lane/a-compare-lines 2026-11-16, re-landed by
    lane/a-honesty-rescue). The key is the field and its class (`bane.vermin`), as a resistance's is (`resistPm.ember`). */
-const baneValue = (it, cls) => (it ? baneMultFor(cls, baneIndex({ piece: 'it' }, { it })) - 1 : 0);
+const baneValue = (it, cls) => (it ? banePctOf(baneMultFor(cls, baneIndex({ piece: 'it' }, { it }))) / 100 : 0);
 const baneLabel = (cls) => t('item.stat_bane', { kind: baneKindName(cls) });
 
 /** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). */
@@ -461,7 +461,7 @@ export function statLines(id) {
 }
 
 /** The change wearing `id` instead of `worn` makes, stat by stat: [{ label, delta, text }]. An attribute only one of the two carries is
-    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+10% Damage to Vermin monsters"). */
+    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters"). */
 export function compare(id, worn, hero) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];

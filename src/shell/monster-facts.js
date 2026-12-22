@@ -5,22 +5,22 @@
 // (2026-11-08) the formulas are public. PURE, no DOM: the page (src/shell/windows/monster.js) only writes
 // what this answers, and this types no number of its own. Each fact is read from the row the server's
 // catalogue is generated from (src/data/monsters.js), through the function the engine itself calls:
-//   Health        the row's HP as the ground builds it (src/core/hunt/dial.js atTier, no dial), the same for every group size (Tyler 2026-11-08)
-//   Max Hit       combat.js monsterMaxHit, the ceiling the engine rolls a landed blow under (the game's label, Tyler 2026-11-11)
+//   Health, Max Hit, a kill's Level XP and gold   ground-fight.js fightOf: the engine's own functions on the ground the page was opened from,
+//                 at the depth this hero hunts it and for the heroes in its party (`at`, the systems audit 2026-12-22 item 2: the catalogue's
+//                 612 Health stood on the page of a Rat King fought at over 1,600)
+//   Depth         that depth, "5 of 20" (drop-rate.js depthOf), on a ground of the Danger scale
+//   Abilities     the area spells the row the fight plays casts (monster-spells.js)
 //   Attack Speed  combat.js COMBAT_BALANCE.tickMs, the one basic-attack interval
 //   Damage Type   physical: the engine gives a monster's blow no element (hunt-spawn.js)
-//   Weak to       the row's weaponWeak, paid by combat.js WEAKNESS_BONUS
+//   Weak to       the row's weaponWeak, paid by combat.js WEAKNESS_BONUS, its damage as the scale lands it (amount.js heldMorePct)
 //   Elements      core/elements.js elementPermille, for each element of data/elements.js
-//   a kill pays   the row's xp and gp, whole, shared by who was there (hunt-rewards.js payKill)
 //   drops         every row of its table, its chance on one kill by the roller's own sum (drops.js
 //                 effectiveDropChance) with the monster's own drop bonus (combat.js weaknessInfo),
 //                 before any hero's bonus; and what the item is for (item-lore.js: the windows that spend
 //                 it, each a place a link opens, then its other uses in the item tip's words); only the rows the hero's
 //                 own way can land (prize-fit.js lootFitOf over its worn set, the server's personal-loot filter)
 //   where         the open grounds it stands on, or that a bigger pull brings it to (hunt-ground-facts.js)
-// ONE DIFFICULTY FOR EVERY GROUP SIZE (Tyler 2026-11-08): the numbers are Normal's, the same alone or in a party.
-// How deep a ground is hunted moves
-// these numbers (the Danger scale's step: the Hunts page says the depth). A server-revealed surprise row (`lucky`, `salvage`) stays unlisted,
+// A server-revealed surprise row (`lucky`, `salvage`) stays unlisted,
 // as on the ground's page.
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
@@ -28,14 +28,20 @@ import { ITEMS } from '../data/items.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { huntName } from '../session/party-sections.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
-import { atTier } from '../core/hunt/dial.js';
+import { fightOf, fightersOn, rowsOn, dropMods, signaturesOn } from './ground-fight.js';
+import { heldMorePct } from '../core/hunt/amount.js';
+import { DEPTHS } from '../data/danger.js';
+import { depthOf } from '../core/drop-rate.js';
+import { castsOf } from '../data/monster-spells.js';
+import { onScale } from '../session/danger-sections.js';
 import { shownBand } from './hunt-list.js';
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { elementPermille } from '../core/elements.js';
-import { COMBAT_BALANCE, WEAKNESS_BONUS, monsterMaxHit, weaknessInfo } from '../core/combat.js';
+import { COMBAT_BALANCE, WEAKNESS_BONUS, weaknessInfo } from '../core/combat.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
 import { lootFitOf } from '../core/prize-fit.js';
 import { residentsOf, bigPullOf } from './hunt-ground-facts.js';
+import { nameOf } from '../render/source-names.js';
 import { usePlaces, usesOf } from './item-lore.js';
 import { skillName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
@@ -76,39 +82,43 @@ function usesFor(item) {
 }
 
 /**
- * Monster `id`'s facts on Normal, the same for every group size, or null for a monster no open ground holds:
- * { id, name, family, level, boss, hp, maxHit, swingMs, deals, weak: { weapon, damagePct, accuracyPct } | null,
- *   elements: [{ element, pct }] (pct LESS taken, negative = more), xp, gold: [lo, hi],
- *   drops: [{ id, name, band, chance, uses: [{ words, place }] }], homes (homesOf),
- *   tiers: [{ tier, hpPm, dmgPm }] (each harder tier's dials, permille of Normal, on the ground hunt `from` names, else its first) }.
- * `equipment` (the server's worn set): a gear row its way does not wear is left out, as the server never pays it to this hero.
+ * Monster `id`'s facts, or null for a monster no open ground holds:
+ * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals,
+ *   weak: { weapon, damagePct, accuracyPct } | null, elements: [{ element, pct }] (pct LESS taken, negative = more), xp (each hero's), gold: [lo, hi] (the
+ *   party's), drops: [{ id, name, band, chance (this hero's), uses: [{ words, place }] }], homes (homesOf) },
+ * on the ground hunt `from` names, else its first. `equipment` (the server's worn set): a gear row its way does not wear is left out, as
+ * the server never pays it to this hero. `atOf(hunt)`: where this hero hunts that ground, { step, level, size } (ground-fight.js).
  */
-export function monsterFactsOf(id, from = null, equipment = null) {
+export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
   if (!isMet(id)) return null;
   const row = MONSTERS[id];
   const homes = homesOf(id);
-  const home = homes.find((h) => h.hunt === from) || homes[0];
-  /* the row as the ground builds it: the engine's own read with no dial (pull-cycle.js spawns it so) */
-  const fights = atTier(row, null);
-  const top = monsterMaxHit(fights);
+  const g = (homes.find((h) => h.hunt === from) || homes[0]).ground;
+  const scale = onScale(g.hunt), at = Object.assign({ equipment }, atOf ? atOf(g.hunt) : null);
+  const fight = fightOf(g, id, at);
   const weak = weaknessInfo(row, { weaponType: row.weaponWeak });
-  const lone = weaknessInfo(row, null);
+  const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);
   const fit = lootFitOf(equipment);
+  const lands = (d) => !fit || fit(d) === true;
+  const mods = dropMods(g, id, at);
+  const depth = scale && Number.isInteger(at.step) ? depthOf(g.id, at.step) : null;
   return {
     id, name: row.name || id, family: row.className || row.family || '', level: monsterLevelOf(row), boss: row.boss === true,
-    hp: Math.max(1, fights.hp || 1),
-    maxHit: top,
+    depth: depth ? { at: depth, of: DEPTHS } : null,
+    hp: fight.hp,
+    maxHit: fight.maxHit,
     swingMs: COMBAT_BALANCE.tickMs,
+    casts: castsOf(fightersOn(g)[id] || row).map((s) => nameOf(s) || s),
     deals: PHYSICAL,
-    weak: weak.matched ? { weapon: row.weaponWeak, damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct: pctOf(weak.accuracyMult) } : null,
-    elements: ELEMENTS.map((element) => ({ element, pct: (1000 - elementPermille(row, element)) / 10 })).filter((e) => e.pct !== 0),
-    xp: Math.round(fights.xp || 0),
-    gold: Array.isArray(row.gp) ? [row.gp[0], row.gp[1]] : [0, 0],
-    drops: (row.drops || []).filter((d) => d && d.id && d.lucky !== true && d.salvage !== true && (!fit || fit(d) === true)).map((d) => ({
+    weak: weak.matched ? { weapon: row.weaponWeak, damagePct: more(pctOf(WEAKNESS_BONUS.damage)), accuracyPct: pctOf(weak.accuracyMult) } : null,
+    elements: ELEMENTS.map((element) => ({ element, pct: (1000 - elementPermille(row, element)) / 10 })).filter((e) => e.pct !== 0).map((e) => (e.pct < 0 ? { element: e.element, pct: -more(-e.pct) } : e)),
+    xp: fight.xp,
+    gold: fight.gold,
+    drops: ((rowsOn(g)[id] || row).drops || []).filter((d) => d && d.id && d.lucky !== true && d.salvage !== true && lands(d)).map((d) => ({
       id: d.id, name: (ITEMS[d.id] && ITEMS[d.id].n) || d.id, band: bandOf(d),
-      chance: effectiveDropChance(d, { dropMult: lone.dropMult }),
+      chance: effectiveDropChance(d, mods),
       uses: usesFor(d.id),
-    })),
+    })).concat(signaturesOn(g, id, at).filter((s) => lands({ id: s.base })).map((s) => ({ id: s.id, name: s.name, band: 'signature', chance: s.chance, uses: usesFor(s.id) }))),
     homes,
   };
 }

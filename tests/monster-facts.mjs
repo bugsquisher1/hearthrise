@@ -11,11 +11,11 @@
 //
 // Tyler 2026-11-09: every monster's stats are visible in the game. play.html with supabase-js and the REST
 // paths stubbed (tests/_client-harness.mjs); the hero is tests/fixtures/alpha-envelope.json ("Tyler", slot 0)
-// in town, in no party. What the page must read is worked out HERE from the raw rows (src/data/monsters.js)
-// and the engine's own constants with plain arithmetic, never through src/shell/monster-facts.js.
+// in town, in no party. What the page must read is worked out HERE from the engine's rows and functions,
+// never through src/shell/monster-facts.js or ground-fight.js; tests/item-truth.mjs holds those numbers to played hunts.
 //   MF-1  a creature on a hunt's page opens its page with zero console errors, and the Hunts window stays open
-//   MF-2  the Briarcoat Wolf's page equals its row: name, family and Level, Health and what a kill pays (the row's own,
-//         the same for every group size: Tyler 2026-11-08), its biggest hit labelled exactly "Max Hit" with that one number (Tyler
+//   MF-2  the Briarcoat Wolf's page equals the row its ground's fight plays at this hero's depth (audit 2026-12-22): name, family and Level,
+//         Health, what a kill pays, its depth and its abilities, its biggest hit labelled exactly "Max Hit" with that one number (Tyler
 //         2026-11-11: "it should just say Max Hit"), the one attack interval, its weakness and elements, every
 //         drop in the row's order with its chance per kill, and the ground it lives on. Every stat is labelled with the game's
 //         own word and nothing more (the approved wiki mock, 11-11): Health, Max Hit, Attack Speed (in seconds),
@@ -61,6 +61,15 @@ const { chance, whole } = await src('src/render/format.js');
 const { t, hasText } = await src('src/render/player-text.js');
 const { LOOT_BANDS } = await src('src/data/loot-bands.js');
 const { headPathFor } = await src('src/data/monster-art.js');
+/* the engine's own reads, each called here as the settle calls it (never through src/shell/ground-fight.js, which the page reads) */
+const { DANGER_GROUNDS, openStepOf, DEPTHS } = await src('src/data/danger.js');
+const { dangerDial, levelShareXp, wholePullPay, coinLevelRatio } = await src('src/core/hunt/danger.js');
+const { atTier } = await src('src/core/hunt/dial.js');
+const { huntPlayOf, swingRows } = await src('src/core/hunt/play-rows.js');
+const { MONSTER_ROLES } = await src('src/data/monster-roles.js');
+const { AMOUNT } = await src('src/data/amount.js');
+const { refHealth, refRatingPm, defensePm, defenseGearPm, ratioOf, heldMorePct } = await src('src/core/hunt/amount.js');
+const { nameOf } = await src('src/render/source-names.js');
 /* the hero's own way: under personal loot the server pays it only the gear its worn set wears (src/core/prize-fit.js lootFitOf, the roller's filter) */
 const { lootFitOf } = await src('src/core/prize-fit.js');
 
@@ -72,18 +81,28 @@ const TOWN = { hunt: null, state: Object.assign(clone(BASE_ENV.state), { active_
 const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 const W = '[data-hs-win="monster"]';
 
-/* WHAT THE PAGE MUST READ for monster `id` on `hunt`: plain arithmetic on the raw row, the same for every group size. */
+/* WHAT THE PAGE MUST READ for monster `id` on `hunt`: the row this ground's fight plays, at the ground's opening depth, for the fixture's hero alone
+   (no party, no depth of its own yet). Until the systems audit of 2026-12-22 (item 2) the page read the catalogue row: the Rat King at
+   612 Health in a hunt that gave him over 1,600. */
 function expected(id, hunt) {
-  const row = MONSTERS[id];
-  const scale = COMBAT_BALANCE.monsterDamageScaleByTier[row.tier] || COMBAT_BALANCE.monsterAttackDamageScale;
-  const gp = row.gp;
+  const row = MONSTERS[id], ground = Object.values(OPEN_GROUNDS).find((g) => g.hunt === hunt), scale = DANGER_GROUNDS[hunt];
+  const level = BASE_ENV.level.level, step = openStepOf(scale), dial = dangerDial(ground, step, 1);
+  const fights = atTier(swingRows(hunt, huntPlayOf(hunt), true)[id], dial), pays = huntPlayOf(hunt).monsters[id];
+  const perTier = COMBAT_BALANCE.monsterDamageScaleByTier[row.tier] || COMBAT_BALANCE.monsterAttackDamageScale;
+  const most = Math.max(1, Math.floor(fights.atk * perTier)), role = MONSTER_ROLES[fights.role];
+  const blow = role && role.maxHitPm ? Math.max(1, Math.floor((most * role.maxHitPm) / 1000)) : most;
+  const gap = Math.round((refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm }, false)) / 1000);
+  const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioOf(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
+  const gp = row.gp.map((n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(ground, step, level)));
   const els = ELEMENTS.filter((e) => row.elements && row.elements[e]).map((e) => t(row.elements[e] > 0 ? 'monster.el_less' : 'monster.el_more',
-    { pct: Math.abs(row.elements[e]), element: t('monster.el_' + e) }));
+    { pct: row.elements[e] > 0 ? row.elements[e] : heldMorePct(-row.elements[e] * 10), element: t('monster.el_' + e) }));
   return {
     name: row.name,
     kind: t(row.boss ? 'monster.kind_boss' : 'monster.kind', { family: row.className, level: row.level }),
-    hp: whole(row.hp),
-    maxHit: whole(Math.max(1, Math.floor(row.atk * scale))),
+    depth: '1 of ' + DEPTHS,
+    casts: (fights.spells || []).map((s) => nameOf(s)).join(', ') || null,
+    hp: whole(fights.hp),
+    maxHit: whole(Math.max(1, Math.round(top))),
     /* Tyler's word, typed here and never read through t(): a text home that drifts from it is red. */
     maxHitLabel: 'Max Hit',
     /* The rest of the stat labels, the approved wiki mock's (11-11), typed here the same way: "It attacks" or "Its damage" is red. */
@@ -91,11 +110,11 @@ function expected(id, hunt) {
     /* the page has no Tier row (the tiers retired), so a fact that asks for one is red */
     tierRow: false,
     swing: COMBAT_BALANCE.tickMs / 1000 + ' s',
-    weak: t('monster.weak_' + row.weaponWeak, { pct: Math.round((WEAKNESS_BONUS.damage - 1) * 100), acc: Math.round((WEAKNESS_BONUS.accuracy - 1) * 100) }),
+    weak: t('monster.weak_' + row.weaponWeak, { pct: heldMorePct(Math.round((WEAKNESS_BONUS.damage - 1) * 1000)), acc: Math.round((WEAKNESS_BONUS.accuracy - 1) * 100) }),
     takes: els.length ? (els.length > 1 ? els.slice(0, -1).join(', ') + ' and ' + els.at(-1) : els[0]) : t('monster.takes_all'),
-    xp: whole(row.xp),
+    xp: whole(Math.floor(levelShareXp(level, step, ground) * wholePullPay(ground, step, 1) + 1e-9)),
     gold: gp[0] === gp[1] ? t('monster.gold_one', { lo: whole(gp[0]) }) : t('monster.gold_value', { lo: whole(gp[0]), hi: whole(gp[1]) }),
-    drops: row.drops.filter((d) => WAY(d)).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band), chance(d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1)))].join(' / ')),
+    drops: pays.drops.filter((d) => WAY(d)).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band), chance(d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1) * (dial.dropPm / 1000)))].join(' / ')),
     home: HUNT_INDEX[hunt].name,
   };
 }
@@ -130,7 +149,7 @@ const readPage = (page) => page.evaluate((w) => {
   const fact = (k) => { const d = el.querySelector('[data-fact="' + k + '"]'); return d.parentElement.hidden ? null : d.textContent; };
   const label = (k) => { const d = el.querySelector('[data-fact="' + k + '"]'); return d ? d.parentElement.querySelector('dt').textContent : null; };
   return { id: el.querySelector('.mf').getAttribute('data-monster'), name: el.querySelector('.mf-name').textContent, kind: el.querySelector('.mf-kind').textContent,
-    hp: fact('hp'), maxHit: fact('max_hit'), maxHitLabel: label('max_hit'), swing: fact('swing'), deals: fact('deals'), weak: fact('weak'), takes: fact('takes'), xp: fact('xp'), gold: fact('gold'),
+    depth: fact('depth'), casts: fact('casts'), hp: fact('hp'), maxHit: fact('max_hit'), maxHitLabel: label('max_hit'), swing: fact('swing'), deals: fact('deals'), weak: fact('weak'), takes: fact('takes'), xp: fact('xp'), gold: fact('gold'),
     labels: ['hp', 'swing', 'deals', 'weak', 'takes'].flatMap((k) => [k, label(k)]).join(' / '), tierRow: !!el.querySelector('[data-fact="tier"], .mf-tiers'),
     fight: el.querySelector('.mf-facts').previousElementSibling.textContent, kill: el.querySelectorAll('.mf-facts')[1].previousElementSibling.textContent,
     per: el.querySelector('.mf-per').textContent,
@@ -159,7 +178,7 @@ async function openFacts(page, hunt, id, how) {
 
 function compare(fails, rule, got, want) {
   if (!got) { fails.push(rule + ' the page was not drawn'); return; }
-  for (const k of ['name', 'kind', 'hp', 'maxHit', 'maxHitLabel', 'labels', 'tierRow', 'swing', 'weak', 'takes', 'xp', 'gold']) if (got[k] !== want[k]) fails.push(rule + ' ' + k + ' reads ' + JSON.stringify(got[k]) + ', the row says ' + JSON.stringify(want[k]));
+  for (const k of ['name', 'kind', 'depth', 'casts', 'hp', 'maxHit', 'maxHitLabel', 'labels', 'tierRow', 'swing', 'weak', 'takes', 'xp', 'gold']) if (got[k] !== want[k]) fails.push(rule + ' ' + k + ' reads ' + JSON.stringify(got[k]) + ', the row says ' + JSON.stringify(want[k]));
   if (got.drops.join(' | ') !== want.drops.join(' | ')) fails.push(rule + ' the drops read ' + JSON.stringify(got.drops) + ', the row says ' + JSON.stringify(want.drops));
   if (!got.homes.some((h) => h.name === want.home)) fails.push(rule + ' its grounds read ' + JSON.stringify(got.homes) + ', not ' + want.home);
 }
@@ -250,7 +269,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (shots) {
           await page.waitForTimeout(400);
           await page.screenshot({ path: join(shots, 'monster-facts-desktop-1440x900.png') });
-          await page.evaluate((w) => { const b = document.querySelector(w + ' [data-hs-body]'); b.scrollTop = b.scrollHeight; }, W);
+          await page.evaluate((w) => { const b = document.querySelector(w + ' [data-hs-body]') || document.querySelector(w); b.scrollTop = b.scrollHeight; }, W);
           await page.waitForTimeout(300);
           await page.screenshot({ path: join(shots, 'monster-facts-desktop-drops-1440x900.png') });
         }
@@ -338,19 +357,23 @@ const MUTANTS = [
   ['the head draws x1 beside the x2 figure again (MF-8)', 'src/styles/windows.css', '.mf-face .mf-head-img { width: var(--icon-2); height: var(--icon-2); }', '.mf-face .mf-head-img { width: var(--icon-1); height: var(--icon-1); }'],
   ['a creature with no head still gets a well and a head path', 'src/shell/windows/monster.js', "  const well = root.querySelector('.mf-face'), src = headPathFor(id);", "  const well = root.querySelector('.mf-face'), src = headPathFor(id) || 'assets/icons-bundle/pixel/heads/' + id + '.png';"],
   ['a creature with no head keeps an empty well', 'src/shell/windows/monster.js', "  prop(well, 'hidden', !src);", "  prop(well, 'hidden', false);"],
-  ['Health is the monster\'s attack', 'src/shell/monster-facts.js', '    hp: Math.max(1, fights.hp || 1),', '    hp: Math.max(1, fights.atk || 1),'],
-  ['Max Hit is the row\'s attack, not the engine\'s largest blow', 'src/shell/monster-facts.js', '  const top = monsterMaxHit(fights);', '  const top = row.atk;'],
+  ['Health is the catalogue\'s again', 'src/shell/monster-facts.js', '    hp: fight.hp,', '    hp: row.hp,'],
+  ['Max Hit is the row\'s attack, not the engine\'s largest blow', 'src/shell/monster-facts.js', '    maxHit: fight.maxHit,', '    maxHit: row.atk,'],
   ['the Max Hit row goes back to the words Tyler could not read', 'src/data/text/monster.js', "  max_hit: 'Max Hit',", "  max_hit: 'One hit',"],
   ['the Attack Speed row goes back to a sentence', 'src/data/text/monster.js', "  swing: 'Attack Speed',", "  swing: 'It attacks',"],
-  ['a kill\'s Level XP is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '    xp: Math.round(fights.xp || 0),', '    xp: Math.round((fights.xp || 0) * 0.55),'],
-  ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, { dropMult: lone.dropMult }),', '      chance: effectiveDropChance(d, { dropMult: lone.dropMult }) * 0.55,'],
-  ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/monster-facts.js', '{ dropMult: lone.dropMult }', '{}'],
+  ['a kill\'s Level XP is the catalogue\'s again', 'src/shell/monster-facts.js', '    xp: fight.xp,', '    xp: Math.round(row.xp),'],
+  ['the depth\'s Health is left out', 'src/shell/ground-fight.js', 'dial = row ? dangerDial(g, a.step, a.size) : null;', 'dial = row ? { ...dangerDial(g, a.step, a.size), hpPm: 1100 } : null;'],
+  ['a weakness says the old formula\'s 20%', 'src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;'],
+  ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
+  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size })', '({ step: depthAt(cs, hunt), size })'],
+  ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
+  ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/ground-fight.js', 'dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share', 'share'],
   ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],
   ['the page writes Health where the Level XP goes', 'src/shell/windows/monster.js', "  set('xp', whole(f.xp));", "  set('xp', whole(f.hp));"],
   ['a use is plain words, never a link', 'src/shell/windows/monster.js', "      patchParts(li.querySelector('.mf-drop-use'), placesParts(d.uses));", "      text(li.querySelector('.mf-drop-use'), d.uses.map((u) => u.words).join('. ') + '.');"],
   ['a creature on a hunt\'s page opens nothing', 'src/shell/windows/hunt-detail.js', "esc(m.id) + '\"' + gotoAttr(factsTarget(m.id, hunt)) + '><span", "esc(m.id) + '\"><span"],
   ['a creature\'s link forgets the ground it stands on', 'src/shell/windows/hunt-detail.js', 'gotoAttr(factsTarget(m.id, hunt))', 'gotoAttr(factsTarget(m.id))'],
-  ['the page grows its Tier row back', 'src/shell/windows/monster.js', "    + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')", "    + fact('tier', 'monster.hp') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')"],
+  ['the page grows its Tier row back', 'src/shell/windows/monster.js', " + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')", " + fact('tier', 'monster.hp') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')"],
   ['the drops\' note explains the party rule again', 'src/data/text/monster.js', "  per_kill: 'Chance per kill',", "  per_kill: 'Chance per kill. In a party, each drop goes to one hero.',"],
 ];
 
@@ -362,7 +385,7 @@ async function main() {
     const fails = await checks(null, shots);
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'monster-facts: ' + fails.length + ' rule(s) RED'
-      : 'monster-facts: a creature opens its page beside Hunts; every number equals its data row; the name is a button; uses link to their windows; the drop bonus reads true and agrees with the Hunts page; a boss says no player count and never gates; a sheet on the phone with a way back; every met monster has a page');
+      : 'monster-facts: a creature opens its page beside Hunts; every number is the one the fight uses; the name is a button; uses link to their windows; the drop bonus reads true and agrees with the Hunts page; a boss says no player count and never gates; a sheet on the phone with a way back; every met monster has a page');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(() => checks(null));

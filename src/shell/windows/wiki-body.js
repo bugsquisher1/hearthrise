@@ -111,7 +111,7 @@ function groundHtml(gl, g) {
   return page('grounds', g.id, g.name, (g.band ? '<p class="wk-sub">' + esc(t('wiki.band', { lo: g.band[0], hi: g.band[1] })) + '</p>' : '')
     + (g.theme ? '<p class="wk-text">' + esc(g.theme) + '</p>' : '')
     + '<h5 class="wk-h">' + esc(t('wiki.monsters')) + '</h5><ul class="hw-hd-lineup wk-lineup">' + mons + '</ul>'
-    + '<h5 class="wk-h">' + esc(t('wiki.drops')) + ' <small>' + esc(t('monster.per_kill')) + '</small></h5>'
+    + '<h5 class="wk-h">' + esc(t('wiki.drops')) + ' <small>' + esc(t('monster.per_kill_party')) + '</small></h5>'
     + (drops ? '<ul class="wk-list">' + drops + '</ul>' : '<p class="wk-text">' + esc(t('wiki.no_drops')) + '</p>'));
 }
 

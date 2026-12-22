@@ -4773,6 +4773,12 @@ jobs:
         run: |
           node tests/boot-path-merge.mjs
           node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest
+      # tests/item-truth.mjs
+      - name: Item truth - cards and pages against played hunts
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/item-truth.mjs
+          node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-13: the last steps of db-replay-5, from "World tick — each channel arms alone" on, split out 2026-11-18 (lane/ci-speed). db-replay-5 took up to 35.9 min

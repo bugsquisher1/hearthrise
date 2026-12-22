@@ -919,6 +919,8 @@
     "node tests/guard-hygiene.mjs": "client-guards-5",
     "node tests/boot-path-merge.mjs": "client-guards-5",
     "node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest": "client-guards-5",
+    "node tests/item-truth.mjs": "client-guards-5",
+    "node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate": "client-guards-5",
     "node tests/world-tick-channel-arm.mjs": "db-replay-13",
     "node tools/mutant-gate.mjs node tests/world-tick-channel-arm.mjs --selftest": "db-replay-13",
     "node tests/world-tick-armed-cap.mjs": "db-replay-13",

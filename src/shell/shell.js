@@ -53,7 +53,7 @@ import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
-import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
+import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
@@ -470,7 +470,8 @@ export function mountShell(root, o) {
        (launcher-coach.js shown, getClientRects), and asked after the patches below it forced a whole layout inside the
        tick (perf lane 2026-10-28: up to 79 ms of an 81 ms tick at 4x CPU). A control that appears on this tick is
        ringed on the next, 250 ms later. One gold plate per window reads the same laid-out page (window-head.js). */
-    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);
+    const ironNow = uiIron(doc);
+    for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); if (ironNow) fitTitle(w); }
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();

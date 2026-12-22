@@ -158,6 +158,14 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     return out;
   }
 
+  /* ?ui=iron: the dock at the screen's bottom right and the line over it (the World's zoom, iron-hud.css) are a floor for the panels in their
+     column, like a bar: the Analyzer ends above the zoom at 1366 (it lay over it by 6 px). */
+  function dockFloor(rel) {
+    const doc = worldHud.ownerDocument;
+    if (!uiIron(doc)) return [];
+    return Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
+  }
+
   /* --hs-room per panel. The stack first (hud.js stackRoom: the analyzer leaves room for the Tally under it); on a desktop every
      top-corner panel then ends above the floor, and an analyzer that cannot leave the Tally its room keeps a readable height,
      the Tally taking what is left. A moved panel may sit anywhere: its room is its column's, from the top. */
@@ -165,7 +173,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const phone = isPhone();
     const rel = relTo(worldHud), height = worldHud.getBoundingClientRect().height;
     const els = worldEls();
-    const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel));
+    const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel), dockFloor(rel));
     const room = new Map();
     const take = (el, r) => room.set(el, r === null ? (room.get(el) ?? null) : Math.min(r, room.get(el) ?? r));
     for (const row of hud.rows()) {

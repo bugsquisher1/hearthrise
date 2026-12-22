@@ -113,9 +113,10 @@
 :root[data-ui="iron"] .is-iron .hi-face { position: relative; display: block; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-empty-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hi-face canvas { position: absolute; left: var(--m-ap); top: var(--m-ap); width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); image-rendering: pixelated; }
 /* the fit word takes the card's whole last row: beside the face it has room for "In Range" and no longer word */
-:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "face name" "face lv" "face st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
+/* the name has the seat's whole width and wraps before it is ever cut (walkthrough 2026-12-22: "Branno…") */
+:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name name" "face lv" "face st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
-:root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; margin-top: var(--m-ap); overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"]:not(:lang(en)) .is-iron .hi-seat > .hi-fit { margin-inline: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }

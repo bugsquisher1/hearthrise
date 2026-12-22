@@ -192,7 +192,7 @@
 :root[data-ui="iron"] .sp .sp-who > .hh-seg { flex: 1; min-width: 0; height: auto; display: flex; flex-direction: column; align-items: center; gap: var(--m-ap); margin: 0; padding: calc(2 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .sp-who > .hh-seg > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .sp-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(5 * var(--m-ap)); align-items: center; padding: var(--m-ap) 0; border-bottom: 1px solid var(--k-rule-dark); }
-:root[data-ui="iron"] .sp-hero b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .sp-hero b { display: block; overflow-wrap: anywhere; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .sp-hero small { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
 :root[data-ui="iron"] .sp-ok { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-gain); }
 :root[data-ui="iron"] .sp-ok > i { width: calc(2 * var(--m-ap)); height: calc(4 * var(--m-ap)); margin-top: calc(-1.5 * var(--m-ap)); border: solid var(--k-gain); border-width: 0 var(--m-ap) var(--m-ap) 0; transform: rotate(45deg); }

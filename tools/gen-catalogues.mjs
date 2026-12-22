@@ -236,9 +236,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    Practice Blade. ORDER: after 1435 and 1457; before 1461 (the bids). EDGE: before the engine. */
 /* 1520-work-tools-items-catalogue (09-crafting 4.19, 2026-12-22): 1458 is APPLIED history and this forward file carries it whole. Ten rows are
    added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
-/* 1551-named-finds-items-catalogue (2026-12-22, named finds before Level 35): 1520 is staged before it and this forward file carries it whole.
-   Wasp Sting and Farmhouse Crook join the items; no other row moves. EDGE: before the engine. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1551-named-finds-items-catalogue.generated.sql');
+/* 1520 ALSO CARRIES THE NAMED FINDS (2026-12-22, S-171): Wasp Sting and Farmhouse Crook are two more rows. A second catalogue after it would make a
+   retried 1520 delete them while 1524's kill bounds name them, so both lanes' staged rows live in this one file. EDGE: before the engine. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1520-work-tools-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

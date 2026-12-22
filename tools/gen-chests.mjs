@@ -50,7 +50,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1453-tower-pays-chest-catalogue (lane/tower-pays, 2026-12-21): 1401 is staged before it and this forward file carries it whole. hr_chest_luck's
    warmth 1750 a dry key, cap 50000: a Bronze key's weapon by the fourth key. No key, weapon or price moves. */
 /* 1553-named-finds-chest-catalogue (2026-12-22, named finds before Level 35): 1453 is APPLIED history and this forward file carries it whole.
-   Their weapon families join hr_chest_weapon_families; no key, chance or price moves. ORDER: after 1551. */
+   Their weapon families join hr_chest_weapon_families; no key, chance or price moves. ORDER: after 1520. */
 export const OUT_NAME = '1553-named-finds-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 

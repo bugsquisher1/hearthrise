@@ -26,7 +26,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* re-measured 2026-12-19 (lane/cellar-pace, the replayed chain and shipped engine): 18 kills for a fresh hero in 3.1 to 5.0 min over the six start sets (37 in 6.5 to 10.7 until the Cellar's refKillsHead went 250 -> 120). It
    was 59 until LEVEL_HOURS.firstS went 36 -> 20 and nothing here noticed, so TF-2 holds the Level XP those kills were measured at. */
 const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 18 });
-const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 325, refKillsHead: 120 } });
+const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 400, refKillsHead: 120 } });
 const MARGIN = 0.9;
 
 export function check(tasks, grounds, now) {

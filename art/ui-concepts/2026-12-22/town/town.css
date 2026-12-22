@@ -234,3 +234,7 @@ canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
 @media(prefers-reduced-motion:reduce){.tray2.fresh{animation:none}}
 #store .doll .stone{z-index:0;image-rendering:pixelated}#store .doll .hero,#store .doll .hname,#store .doll .slot{z-index:1}
 #stage.nar .buych{flex-direction:row;gap:22px;top:52px;bottom:18px}#stage.nar .buych .box{width:300px}#stage.nar .buych .cv{margin:0}
+.slot.still>*{opacity:.38}
+.eqr{display:flex;gap:12px;align-items:center;margin-bottom:10px}.eqr b{display:block;font:700 17px/20px 'Alegreya Sans SC',sans-serif}.eqr small,.eqh small{display:block;font:500 13px/16px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+.eqh{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:12px;align-items:center;height:46px;border-top:1px solid #2c3036}.eqh b{font:700 15px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.eqh .pbtn{justify-content:center;text-align:center}

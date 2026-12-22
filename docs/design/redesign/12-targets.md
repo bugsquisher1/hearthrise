@@ -2153,6 +2153,7 @@ No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 | Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
 | Reference company's damage (`MONSTER_FORMULA.REF.dps`) | x1.24 | the reference four fights on the defaults, so monsters are sized against it. No ground's pay is cut |
 | The Sewer, the Bone Wing `hpPm` | 900 | the two that lost most on it |
+| Mosslight Glade `hpPm` | 950 | a tank at Level 16 read 1.8% under its first-week line |
 | The Cellar `hpPm` | 325 (was 400) | the first room keeps the Health it had |
 | The Charwood | `hpPm` 850, `refKillsHead` 145, `coinPm` 2000 (`1622`) | eight monsters reached the tank at once, so a four fell back even at step 0 and held 26 of the 65 its pay is set on; now about 70, 310k XP an hour beside the Delvings' 315k, its first two hours at 957 permille of the wage. Band measured again: floor 15, top 150, `refHeld` 70 |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |

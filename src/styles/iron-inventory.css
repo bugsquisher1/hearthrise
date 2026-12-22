@@ -96,6 +96,7 @@
 :root[data-ui="iron"] .iv-right { display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: calc(4 * var(--m-ap)); width: calc(8 * var(--iv-step) + 4 * var(--m-ap)); }
 /* Portuguese and Polish name the tabs longer: the count stands on the open one only */
 :root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab[aria-selected="false"] > .ik-n { display: none; }
+:root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab { padding-inline: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-right > :not(.iv-tabs) { grid-area: 2 / 1; min-height: 0; }
 /* a page over the bag is exactly the bag's height and scrolls inside: its own length never sizes the window */
 :root[data-ui="iron"] .iv-right > .iv-over { min-height: 100%; }
@@ -176,6 +177,7 @@
 :root[data-ui="iron"] .iv.is-folded .iv-foot { flex-wrap: wrap; row-gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .iv-more { margin-left: auto; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .ik-search { flex: 1 1 calc(100 * var(--m-ap)); margin-left: 0; }
+:root[data-ui="iron"]:not(:lang(en)) .iv.is-folded .iv-foot > .ik-search { flex-basis: calc(70 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-folded .iv-store { flex-wrap: wrap; }
 :root[data-ui="iron"] .iv.is-folded .iv-store > button { flex: 1 1 auto; padding-inline: calc(3 * var(--m-ap)); }
 @media (max-height: 899px) { :root[data-ui="iron"] .iv.is-folded { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); } }

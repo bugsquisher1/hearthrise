@@ -117,6 +117,7 @@
 
 /* ── A SHORT SCREEN: the gaps close, a chest's count lies over its corner as a stack's does, an answer lies over the sockets' foot, as the Inventory's do ── */
 :root[data-ui="iron"] .stg-say > span + span { margin-left: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .stg-say > span + span { margin-left: calc(4 * var(--m-ap)); }
 
 @media (max-height: 899px) {
   :root[data-ui="iron"] .stg { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); }

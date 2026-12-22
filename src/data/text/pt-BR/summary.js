@@ -213,7 +213,7 @@ export const SUMMARY = {
   rp_highlights: 'Destaques da Caçada',
   rp_first: 'Primeiro Abate',
   rp_best_by: 'Recorde Pessoal ({name})',
-  rp_share: '{pct}% do Grupo',
+  rp_share: '{pct}% do Total do Grupo',
   rp_standing: 'Reputação: {side}',
   rp_spare: 'Vender Equipamento Extra',
   rp_next: 'Próximo Lacre',

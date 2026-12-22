@@ -1278,6 +1278,11 @@
         "bytes": 4112069,
         "on": "2026-12-22",
         "why": "iron merge: Rare Seal refusal words (piece_open) and the Chill/Sickness label fixes, in en/pt/pl data the edge reads"
+      },
+      {
+        "bytes": 4112473,
+        "on": "2026-12-22",
+        "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
       }
     ]
   }

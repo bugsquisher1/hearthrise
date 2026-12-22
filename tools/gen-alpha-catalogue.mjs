@@ -83,6 +83,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The armory sells the seven banded weapons at its hours of wage; no other row moves. ORDER: after 1360. */
 /* 1394-banded-armor-alpha-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1371 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
+/* 1593-journeyman-alpha-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1394 is APPLIED history and this forward file carries it
+   whole. The armory also sells the five Level 15 rings and earrings; no other row moves. */
 /* 1609-potato-retired-alpha-catalogue (systems audit item 25, 2026-12-22): 1394 is APPLIED and this carries it whole. The Potato Seed leaves the
    Shop's list (kind 'retired'); its price row stays. */
 export const OUT_NAME = '1609-potato-retired-alpha-catalogue.generated.sql';

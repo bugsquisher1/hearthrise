@@ -131,7 +131,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('coppercap_warrens', 80, 25, 1062, 7092, 8400),
   ('gallowgate', 90, 40, 1062, 3501, 1000),
   ('hasks_ford', 590, 555, 1426, 8770, 1000),
-  ('krells_hold', 40, 0, 1062, 8264, 1000),
+  ('krells_hold', 40, 0, 1062, 7601, 1000),
   ('lime_kilns', 130, 75, 1062, 5572, 1000),
   ('meadowbrook_thicket', 110, 0, 1062, 65145, 1000),
   ('mill_cellar', 120, 0, 1062, 165235, 1000),

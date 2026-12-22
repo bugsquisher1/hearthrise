@@ -139,7 +139,7 @@ export async function selftest() {
     return nextAction({ v, map, mem }) || {};
   };
   const sword = armory.find((s) => s.grants[0] === 'iron_sword');
-  check('C7 the armory lists one weapon a way', armory.length === SHOP_ARMORY.items.length, armory.map((s) => s.id));
+  check('C7 every armory row is a sink the bot reads', armory.length === SHOP_ARMORY.items.length, armory.map((s) => s.id));
   check('C7 the armory\'s sword is bought by a sword hero at its Level', !!sword && armed(['practice_sword', 'practice_shield'], 10, sword.gold + 5000).key === 'buy:' + sword.id,
     armed(['practice_sword', 'practice_shield'], 10, sword.gold + 5000));
   check('C7 (twin) not under its Level', !!sword && armed(['practice_sword', 'practice_shield'], 9, sword.gold + 5000).type !== 'buy');

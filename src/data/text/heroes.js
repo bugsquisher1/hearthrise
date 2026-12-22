@@ -114,7 +114,6 @@ export const HEROES_TEXT = Object.freeze({
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
   create_title: 'Create your hero',
   create_preview: 'Hero',
-  create_preview_in: 'Hero in the {outfit}',
   /* a region's colors, one radio group (the arrows pick): {region} Head, Body, Legs or Feet */
   create_dyes: '{region} color',
   create_name: 'Name',

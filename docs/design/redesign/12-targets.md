@@ -2073,7 +2073,43 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 
 **Found, for others.** (1) The mage seat: in a four with a shield it holds 8 to 40 steps deeper than a hammer (the Ford 669 against 630, the Thicket 159 against 143, the Slake 136 against 118), so four starts in five (tank, bow, hammer, healer) read a depth or more under the middle. A roles question; no dial moves here. (2) The depth four arriving one tier back at the entry reads about Depth 7 on the Ford (634 in LOW kit at Level 40): 3.1a's Depth 4 is the mixed four's, whose floor stands as the safe first-hunt start for any four. (3) Inside a band one gear tier wide, Levels move the hold almost nothing (the Ford's depth four 668.8 at 40, 668.3 at 46): C-2's Level half on those grounds.
 
-## 36. Defaults that fight well, and a Bold worth weighing (the decision audit, 2026-12-22)
+## 36. A gold step at Level 15, and the Tower's first clears once an account (2026-12-22, designer; fit bar v0.3.36 C3)
+
+**How it plays:** from Level 15 the Shop sells three rings and two pairs of earrings, one perk each. A hero wears two of the rings and one pair, so a party saves about three hours for twelve pieces and picks which hero and which perk come first. The Tower's first climbs pay a good part of an hour's gold, not an evening's.
+
+**Found.** Three players each said gold stopped mattering from Level 11 to 19. The Shop sold nothing worn between Level 10 and 20, and EL-STAGE missed it, because it counts any open House row as a goal and nobody has bought one since December 19. The Tower was the smaller half: 145,600 gp for a party's Floors 10 to 40, about a sixth of what a four has earned by Level 20.
+
+**Priced from the model** (`first-weeks.mjs hourOf`, the four, Steady, supplies paid; not a played run). Level 10 to 20 takes 14.8 hours.
+
+| Level 10 to 20, a party of four | Before | After |
+|---|---|---|
+| Hunting, after supplies | 683,000 | 683,000 |
+| Tower first clears, Floors 10 to 40 | 145,600 | 36,400 |
+| New gear on sale | none | 168,000 (two rings and one pair of earrings a hero) |
+
+**Measured** (the real rows over the Level 10 jewelry, Mosslight Glade, a Level 17 four, 3 h, 40 seeds, on v0.3.37's armor rules): 58,622 to 61,056 XP an hour a head, +4.2% (error 0.7), no death either way. The fighters wore Flint, Sickle and Anvil Studs, the casters Bellows, Sickle and Lantern Drops.
+
+**Ruled.** (1) A landing's first clear pays an account once, every landing, at the same amounts (`1591`). It is paid in the name of the hero whose record lands first, so one hero's card shows it. (2) Five Level 15 pieces at item Level 25, perk tier 2, 14,000 gp each: Flint (Keen), Sickle (Follow-through), Bellows (Surge) Rings, Anvil Studs (Steady), Lantern Drops (Focus). No cloak: the Shop sells no tier cloak, and a Level 15 one would beat the Glade's Level 22 drop. (3) Next buy names the slot and its perks, never one piece, since the pick is the player's. The one-press party outfit does not buy them for the same reason.
+
+**With no Work job fee** (owner, 2026-12-22: four benches, tools at full price; the Work lane's `bfd055a72` merged with this one, `town-benches.mjs`). The fee took about 25,000 gp from a full-day four between Level 10 and 20. Bought tools take about 14,000 back and the first bench is 151,000, so the stretch has less spare gold, not more: 168,000 of jewelry, a bench and the tools come to about 335,000 of the 719,000 earned. Every price here stands. The house discount moves the share of gold spent by at most 0.8 of a point (the four that buys every House row: 98.4% to 97.6% at day 180), and `econ-levers` EL-WORK and EL-STAGE are green with both lanes in. The fee may only go in the release that lights the benches: without them the reference spends 82.3%, under the 85% floor.
+
+**Known.** The plain Level 30 Seam Jasper Band costs 1,500 gp, so a perk ring is a sidegrade past Level 30, not a rung. A healer holding the Farmhouse Crook (Surge 20%) gains nothing from the Bellows Ring, because a perk counts once a hero, and takes one of the other two.
+
+**Not done.** Necklaces and a Level 20 off-hand step. The Ironbound Shield and Oakboard Spellbook stay out of the Shop: both are Rare reveals at the Glade (about 31 hours each), and the Shop never sells what a Rare reveals (`drop-tables` loot-structure). So a tank keeps its Bronze-Rimmed Shield until one drops or Level 20's shelf. Moving both rows to `scarce`, then one id each in SHOP_ARMORY, opens it.
+
+## 37. A larger house makes hunting blocks cheaper (2026-12-22, designer; systems audit item 11)
+
+**How it plays:** the Farmstead takes 10% off every hunting block for the whole account, the Manor 15%, the Keep 20%, the Castle 25%. The deed says so before the purchase, and the Shop shows the House Discount beside the block it lowers.
+
+**Found.** A deed past the House added two farm beds and opened rooms that are off sale. Nobody had bought one since December 19, though Level 22 to 24 accounts held 610,000 to 1,050,000 gp. Hunting blocks were 64% of all gold spent in the Shop.
+
+**Why this one.** A home never grants XP or goods (Master Design Reference 9), so a stat was out. The discount lands on the purchase players already make most, changes what they pay the same day, and needs no new system.
+
+**Worth.** At Level 20 a party's first blocks of the day cost about 222,000 gp and its second about 333,000. The Farmstead (270,000 and goods) takes 22,000 off the first and 55,000 off both, so it pays back in about 12 days at one block a hero a day, or 5 days at two. A party that buys no blocks gains only the farm beds.
+
+**Bounds.** The price lever's band is 1.5 to 2.5 hours of wage an hour; the largest discount leaves 1.5, so a block still costs more than it earns (Tyler 2026-11-22: "pretty pricey"). EL-FIRST, EL-WEEK, EL-STAGE and EL-SINK read green with the discount in `stages.mjs` and `ledger.mjs`.
+
+## 38. Defaults that fight well, and a Bold worth weighing (the decision audit, 2026-12-22)
 
 **The rule.** The settings a hero starts with fight as well as a good player's own, so a player changes them to suit a ground and never to repair them. Steady is safe. Bold finds more Rares, and its monsters hit harder.
 

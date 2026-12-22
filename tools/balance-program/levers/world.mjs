@@ -176,10 +176,10 @@ export const WORLD = [
     ev: 'MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)' }),
   L('reward.tower-first-gold', 'monster-rewards', 'content', 'The Burning Tower\'s first-climb gold', {
     at: [at('src/data/tower.js', 'export const TOWER_FIRST_GOLD')],
-    def: 'the gold a hero\'s FIRST clear of each landing 10 to 100 pays the account, once for good (the server\'s twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql): landing F pays F / 40 hours of wage(F), 236,400 gp a hero in all',
+    def: 'the gold an ACCOUNT\'s first clear of each landing 10 to 100 pays, once for good whichever hero lands (the server\'s twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql; once an account by 1591): landing F pays F / 40 hours of wage(F), 236,400 gp an account in all',
     range: 'whole gp, rising by landing (3,400 at 10 to 48,000 at 100); Floor 40 about one hour of a hero\'s wage (lane/tower-pays, 2026-12-21)',
     touches: 'a party\'s climbs from Level 10 to about 75, a step of gold at each landing', out: GOLD, f: [],
-    tests: [['tests/tower-chest.mjs', 'TCH-FIRST the server pays the data\'s gold, once a hero a landing']], testReads: ['TOWER_FIRST_GOLD'],
+    tests: [['tests/tower-chest.mjs', 'TCH-FIRST the server pays the data\'s gold, once an account a landing']], testReads: ['TOWER_FIRST_GOLD'],
     perturb: NP('not-in-runs', 'the matrix plays no climb'),
     ev: 'CONFIRMED (tests/tower-chest.mjs --arm=first on the replayed chain)' }),
   L('mon.boss-kinds', 'monster-stats', 'archetype', 'Boss kinds and the ramp', {
@@ -549,6 +549,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'pay and level: a party of two paid its share x partyPay, in play on both paths']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: a party cell\'s Level XP times it'),
     ev: 'MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.24 of a hero alone a head before, 1.03 to 1.43 after; the starter four 1.09 to 1.44 before, 1.26 to 1.66 after; tests/party-pay.mjs PP-2 0.41 to 0.75)' }),
+  L('danger.friend-pay', 'monster-rewards', 'global', 'Heroes of two or more accounts at a kill earn a little more Level XP', {
+    at: [at(DZ, 'openGap: 120, friendPay: 0.05,')],
+    def: 'added to partyPay on a kill where living heroes of two or more accounts stand (src/core/hunt/danger.js, the server\'s own member keys; owner 2026-12-22 "a small incentive for different accounts playing with each other"); own fours never read it. Level XP only, no coin, no drop',
+    range: '0 to under 2 - partyPay (tools/gen-danger.mjs refuses partyPay + friendPay at 2 or more: the server\'s ceiling a kill is a hero alone\'s). STATED 0.05 (owner: small)',
+    touches: 'Level XP an hour of mixed-account parties only; own fours unchanged (engine-parity, level-curve unpinned)', out: PACE, f: ['P01', 'P22', 'P21'],
+    tests: [['tests/hunt-core/xp-share.mjs', 'friendPay: two accounts at the kill pay partyPay + friendPay, one account partyPay alone']], testReads: ['PAY'],
+    perturb: NP('not-in-runs', 'the balance runs play own fours, which never read it'),
+    ev: 'STATED (owner 2026-12-22, claude/project-thread-lpwjry 44fd920c8e; own fours measured unchanged)' }),
   L('danger.open-gap', 'monster-rewards', 'global', 'A start ground pays from its opening step', {
     at: [at(DZ, 'coinPm: 6100, openGap: 120,')],
     def: 'a ground that names openStep (the start ground) pays XP, coin and loot by the gap from openStep + openGap (src/data/danger.js payRefOf: the engine\'s gapOf and reference pull, the store\'s depth src/core/wage.js depthStep, the server\'s ref_step by tools/gen-danger.mjs), never from its band\'s refStep, so a band re-cut (tools/new-ground.mjs --write) cannot move the first hour; every other ground pays from its refStep',

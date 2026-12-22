@@ -113,6 +113,7 @@ export const LEVER_MOVES = Object.freeze({
   'gear.material-tiers': ['+gear.weapon', '+gear.armor'],
   'gear.accessories': ['~gear.perk', '~hero.crit', '~hero.skill'],
   'gear.jewel-perks': ['+gear.perk'],
+  'gear.journeyman': ['+gear.perk'],
   'gear.uniques': ['+gear.armor', '+gear.special'],
   'gear.item-stats': ['~gear.armor', '~gear.weapon'],
   // ── supplies ──
@@ -156,6 +157,7 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */
   /* the amount pipeline (lane/stage3-pipeline, src/core/hunt/amount.js): on the scale a monster's blow lands its row's x pressurePm, and armor and ward are steps on the hero's two defense ratings */
+  'amount.ammo-steps': [['-tier.hp', 'the ammo a hero carries adds its steps to every blow at a monster (amount.js ammoSteps): the same as less health to take']],
   'amount.pressure': [['+tier.dmg', 'on the scale every monster blow is its row blow x pressurePm / 1000 before the step contest (amount.js blowAmount)']],
   'amount.defense-split': [['-tier.dmg', 'a heavy piece adds armorSteps to the armor rating: a smaller blow at its wearer from a plain blow (amount.js defenseGearPm)']],
   'amount.cut-steps': [['-tier.dmg', 'a Reinforced piece adds its steps to both defense ratings: a smaller blow at its wearer (amount.js defenseGearPm)'],
@@ -183,6 +185,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.coin-level': [['+kill.coin', 'a scale kill\'s coin is its roll x coinPm / 1000 (dangerDial coinPm, read by hunt-rewards.js payKill)']],
   'danger.coin-below': [['-kill.coin', 'under the reference a kill coin falls (1 + coinBelow)(1 + powerStep) a step, never under coinFloor (danger.js coinDepthRatio, read by dangerDial coinPm)']],
   'danger.party-pay': [['+kill.xp', 'two or more living heroes at a kill are each paid its own Level share / the heroes x partyPay (danger.js partyPayOf, read by xp-share.js depthSplit)']],
+  'danger.friend-pay': [['+kill.xp', 'a kill with living heroes of two or more accounts adds friendPay to partyPay (danger.js partyPayOf); own fours never read it']],
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
   'danger.rows-kept': [['+kill.coin', 'a scale kill\'s coin x rowsKillsHead / the ground\'s reference kills (danger.js rowsKeptOf, on dangerDial coinPm)'], ['+drop.chance', 'and its drop table the same ratio (dropPmAt); the tier path keeps the rows as written']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
@@ -199,7 +202,7 @@ export const LEVER_MOVES = Object.freeze({
   'mf.windup-scale': ['+mon.atk'],
   'mf.blow-cap': ['+mon.atk'],
   'mf.ref': [['~mon.hp', 'the measured reference scales every formula number: its damage a second scales health, its armor share the blows'], ['~mon.atk', 'the same'], ['~mon.aim', 'aim lands hit on the reference hero of refLevel'], ['~mon.evasion', 'evasion the same']],
-  'reward.tower-first-gold': [['+gold.day', 'the first clear of floors 10, 20 and 30 pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1375)']],
+  'reward.tower-first-gold': [['+gold.day', 'the first clear of each landing pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1591)']],
   'econ.start-gold': [['+gold.day', 'a new hero\'s first purse is gold in, and no formula in the register writes it']],
   'econ.tally': [['+gold.day', 'a tally\'s reward is gold in, and no formula in the register writes it']],
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],
@@ -243,6 +246,7 @@ export const LEVER_MOVES = Object.freeze({
   'loot.pity': [['~drop.base', 'pity keeps the long-run Rare rate the stated one and narrows the spread between heroes (personal-loot.js)']],
   'gear.ground-tier': [['+gear.tier', 'a scale ground drops one base item Level (danger.js DANGER_GROUNDS gearLevel); a tier up is the next ground\'s base']],
   /* THE WAGE (src/data/wage.js, lane/w-wage) and the day's town work (src/data/work-day.js, R12): priced or capped outside the register */
+  'econ.house-block-off': [['~refill.price', 'the house held takes its permille off a hunting block (src/core/wage.js houseBlockPrice)']],
   'econ.hunt-block': [['+refill.price', 'a bought hunting block is stamina sold for gold at priceHourPm hours of wage an hour (src/core/wage.js blockPrice)']],
   /* THE BOUGHT WORK BLOCK AND THE STANDING RULE (src/data/time-blocks.js, lane/b1-work-blocks; generated into 1072's hr_time_blocks and
      hr_time_standing, read by no hunt cell) */

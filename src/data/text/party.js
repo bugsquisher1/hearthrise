@@ -11,6 +11,11 @@ export const PARTY_TEXT = Object.freeze({
   /* ON A DANGER SCALE GROUND (every open ground): a party's bonus is the deeper hold, and depth pays each hero more (12-targets C-6) */
   /* a party's edge on the scale is the depth it holds (12-targets C-6, measured: tests/party-pay.mjs) */
   depth_pay: 'A party hunts deeper in {place}, so each of you gets more XP and gold.',
+  /* THE CO-OP BONUS (src/data/danger.js PAY.friendPay, owner 2026-12-22): one fact row of the Your party tab, what it pays or what it needs */
+  coop_label: 'Co-op Bonus',
+  coop_on: '+{pct}% Level XP',
+  coop_needs: 'Requires another player',
+  coop_tip: 'Extra Level XP per kill while heroes from two or more players are alive in the same hunt. Not paid in the Burning Tower or the Catacombs.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
   leader_mark: 'Party leader',

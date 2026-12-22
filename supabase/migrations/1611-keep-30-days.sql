@@ -9,7 +9,7 @@
 --   §1  hr_ledger_config.retain_days 90 -> 30. hr_ledger_prune (unchanged) adds each row to player_ledger_rollup's monthly totals as it
 --       deletes it, so every total stays; what goes is the single row's detail. No reader looks further back (tests/ledger-rollup.mjs (5)).
 --   §2  hr_hunt_tally_prune: a tally untouched for 30 days goes, unless its hunt is still open or is its hero's newest (the last-hunt card
---       reads that one whenever the player comes back). The hunt_sessions row stays, and personal bests, titles and task counts have their
+--       reads that one whenever the player comes back) or its newest training (the training card reads the skill it gained). The hunt_sessions row stays, and personal bests, titles and task counts have their
 --       own tables. Once a day, 20,000 a run.
 -- REVERSIBLE: retain_days = 90, hr_cron_drop('hr-hunt-tally-prune'). Rows already gone stay gone.
 -- ════════════════════════════════════════════════════════════════════════
@@ -43,6 +43,10 @@ begin
        -- (a party's card reads every member's tally of that hunt, so it stays while the hunt is any of theirs' newest)
        and not exists (select 1 from public.hunt_sessions m where m.instance_id = s.instance_id and not exists (
              select 1 from public.hunt_sessions n where n.user_id = m.user_id and n.slot = m.slot and n.entered_at > m.entered_at))
+       -- (hr_training_section reads what the hero's newest training gained, however many hunts came after it)
+       and not (exists (select 1 from public.hr_training_grounds g where g.hunt_id = s.hunt_id)
+                and not exists (select 1 from public.hunt_sessions n join public.hr_training_grounds g on g.hunt_id = n.hunt_id
+                                 where n.user_id = s.user_id and n.slot = s.slot and n.ended_at > s.ended_at))
      limit greatest(1, least(coalesce(p_limit, 20000), 200000))
   )
   delete from public.hunt_session_tally t using doomed d where t.session_id = d.session_id;
@@ -50,7 +54,7 @@ begin
   return v_n;
 end $$;
 comment on function public.hr_hunt_tally_prune(int) is
-  '1611-keep-30-days.sql: deletes the tallies of hunts over for 30 days, never an open hunt''s or a hero''s newest. pg_cron only.';
+  '1611-keep-30-days.sql: deletes the tallies of hunts over for 30 days, never an open hunt''s, a hero''s newest or its newest training''s. pg_cron only.';
 revoke execute on function public.hr_hunt_tally_prune(int) from public, anon, authenticated, service_role, hr_engine, hr_tick;
 
 do $mig$

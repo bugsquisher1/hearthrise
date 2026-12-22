@@ -11,6 +11,7 @@
 //
 //   KD-LEDGER  a row 31 days old goes and one 29 days old stays; the month's totals of gold, XP and count hold across the prune
 //   KD-TALLY   a hunt over for 31 days loses its tally and keeps its row; one over for 29 days keeps both
+//   KD-TRAIN   a hero's newest training keeps its tally after later hunts (hr_training_section reads the skill it gained); an older one goes
 //   KD-LAST    a hero's newest hunt keeps its tally however old it is, and so does every party member's tally of that same hunt
 //   KD-OPEN    an open hunt keeps its tally however long it has been open
 //
@@ -24,11 +25,11 @@ const [A, B] = H.UIDS;
 
 const group = (db) => one(db, `insert into public.hunt_instances (id, hunt_id, kind) values (gen_random_uuid(), 'mill_cellar', 'party') returning id`);
 /* A hunt of `uid` that began `began` days ago and ended `ended` days ago (null: still open), with a tally last written then. */
-async function hunt(db, uid, began, ended, instance = null) {
+async function hunt(db, uid, began, ended, instance = null, ground = 'mill_cellar') {
   const inst = instance || await group(db);
   const id = await one(db, `insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason, instance_id)
-    values ($1, 0, 'mill_cellar', now() - make_interval(days => $2::int), now() - make_interval(days => $2::int), now() - make_interval(days => coalesce($3::int, 0)), now(),
-            now() - make_interval(days => $3::int), case when $3::int is null then null else 'left' end, $4::uuid) returning id`, [uid, began, ended, inst]);
+    values ($1, 0, $5, now() - make_interval(days => $2::int), now() - make_interval(days => $2::int), now() - make_interval(days => coalesce($3::int, 0)), now(),
+            now() - make_interval(days => $3::int), case when $3::int is null then null else 'left' end, $4::uuid) returning id`, [uid, began, ended, inst, ground]);
   await db.query(`insert into public.hunt_session_tally (session_id, user_id, slot, kills, updated_at) values ($1, $2, 0, 5, now() - make_interval(days => $3::int))
     on conflict (session_id) do update set updated_at = excluded.updated_at`, [id, uid, ended === null ? 40 : ended]);
   return id;
@@ -75,6 +76,16 @@ const ARMS = {
     if (!(await tallied(db, together[1]))) p.push('the last hunt\'s card lost a party member\'s tally');
     return p;
   },
+  'KD-TRAIN': async (db) => {
+    const yard = await one(db, 'select hunt_id from public.hr_training_grounds order by hunt_id limit 1');
+    const first = await hunt(db, A, 60, 59, null, yard), last = await hunt(db, A, 50, 49, null, yard);
+    await hunt(db, A, 2, 1);
+    await prune(db);
+    const p = [];
+    if (await tallied(db, first)) p.push('an older training keeps its tally');
+    if (!(await tallied(db, last))) p.push('the newest training lost what it gained');
+    return p;
+  },
   'KD-OPEN': async (db) => {
     const open = await hunt(db, A, 40, null);
     await db.query(`update public.hunt_sessions set entered_at = now() - interval '41 days' where id = $1`, [open]);
@@ -90,6 +101,8 @@ const MUTANTS = [
   ['KD-TALLY', 'the prune never deletes', 'where t.session_id = d.session_id', 'where false and t.session_id = d.session_id'],
   ['KD-LAST', 'the last hunt goes too', 'n.entered_at > s.entered_at)', 'n.entered_at >= s.entered_at)', 'n.entered_at > m.entered_at)', 'n.entered_at >= m.entered_at)'],
   ['KD-LAST', 'the party\'s tallies are not kept', 'm.instance_id = s.instance_id', 'false'],
+  ['KD-TRAIN', 'a training goes like any hunt', 'where g.hunt_id = s.hunt_id)', 'where false)'],
+  ['KD-TRAIN', 'every training stays', 'n.ended_at > s.ended_at', 'false'],
   ['KD-OPEN', 'an open hunt is judged by its tally\'s age alone', "and s.ended_at < now() - interval '30 days'", ''],
 ];
 

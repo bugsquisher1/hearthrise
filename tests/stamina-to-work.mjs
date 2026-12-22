@@ -265,6 +265,20 @@ async function endsArm(db) {
     /* the same goods in the bag, and a last job that had cost less than one costs now */
     const dear = await after('stamina', async () => { await give(); await db.query('update public.trade_jobs set fee = 0 where user_id = $1', [A]); });
     if (dear.open || !dear.done || dear.done.why !== 'dearer') bad.push('SW-ENDS a dearer job reads ' + JSON.stringify(dear));
+    /* WORK-BENCHES lit: the job itself is free, and a tool worn out on it is bought as a pressed start buys it, never a dearer rate */
+    const spent = [];
+    const tool = await after('stamina', async () => {
+      await give();
+      await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+      await db.query('update public.trade_jobs set fee = 0 where user_id = $1', [A]);
+      await db.query(`insert into public.account_work_tools (user_id, trade, worn_ms) values ($1, 'cooking', (select life_ms from public.hr_work_tool))
+        on conflict (user_id, trade) do update set worn_ms = excluded.worn_ms`, [A]);
+      await db.query('update public.account_wallet set gold = 1000000 where user_id = $1', [A]);
+      const had = await purse(db, A);
+      await sweep(db);
+      spent.push(had - await purse(db, A));
+    });
+    if (!tool.open || !tool.done || tool.done.state !== 'started' || !(spent[0] > 0)) bad.push('SW-ENDS a job with a tool due reads ' + JSON.stringify({ ...tool, spent }));
     return bad;
   });
 }
@@ -274,10 +288,11 @@ const START = 'public.hr_hunt_after_trade_start(uuid)', RESUME = 'public.hr_hunt
 const MUTANTS = [
   { name: 'the end never marks the job (every hero waits, as before)', arm: 'closed', want: /SW-CLOSED the end left/, fn: RESUME, find: 'when v_tj is not null then jsonb_build_object', replace: 'when false then jsonb_build_object' },
   { name: 'the sweep forgets the town job', arm: 'closed', want: /SW-CLOSED the sweep left/, fn: 'public.hr_hunt_after_start(uuid)', find: 'then return public.hr_hunt_after_trade_start(p_session); end if;', replace: 'then return null; end if;' },
-  { name: 'any end sends the hero to work', arm: 'ends', want: /SW-ENDS bag_full/, fn: RESUME, find: "and p_end in ('stamina', 'hours')", replace: '' },
+  { name: 'any end sends the hero to work', arm: 'ends', want: /SW-ENDS bag_full/, fn: RESUME, find: ' and p_end in (', replace: ' and v_home is not null or p_end in (' },
   { name: 'a hero that moved first is overruled', arm: 'ends', want: /SW-ENDS a hero that moved first/, fn: START, find: "v_why := 'moved_on';", replace: 'null;' },
-  { name: 'a dearer job is paid', arm: 'ends', want: /SW-ENDS a dearer job/, fn: START, find: "elsif v_gold > (v_j->>'fee')::bigint then v_why := 'dearer';", replace: '' },
-  { name: 'the page offers no last job', arm: 'viewed', want: /SW-VIEWED the hunt page offers/, fn: 'public.hr_hunt_after_job(uuid,integer)', find: "a.activity_id = v_i) then return public.hr_hunt_after_trade(p_user, p_slot) - 'fee'; end if;", replace: 'a.activity_id = v_i) then return null; end if;' },
+  { name: 'a dearer job is paid', arm: 'ends', want: /SW-ENDS a dearer job/, fn: START, find: "elsif v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) > (v_j->>'fee')::bigint then v_why := 'dearer';", replace: '' },
+  { name: 'a tool due reads as a dearer job', arm: 'ends', want: /SW-ENDS a job with a tool due/, fn: START, find: "v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) >", replace: 'v_gold >' },
+  { name: 'the page offers no last job', arm: 'viewed', want: /SW-VIEWED the hunt page offers/, fn: 'public.hr_hunt_after_job(uuid,integer)', find: 'a.activity_id = v_i) then return public.hr_hunt_after_trade(p_user, p_slot) - ', replace: 'a.activity_id = v_i) then return null::jsonb - ' },
   { name: 'the page reads a town job as the yard', arm: 'viewed', want: /SW-VIEWED (before|after) the sweep/, src: ['src/shell/hunt-after.js', "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", ''] },
 ];
 

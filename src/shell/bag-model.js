@@ -490,9 +490,7 @@ export function compare(id, worn, hero) {
   return out.concat(vitalsSwap(id, worn, hero));
 }
 
-/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7: Studded vs a worn Platebody said nothing of the health the heavy piece gave): heavy
-   pieces raise max health, light ones max mana (src/core/vitals.js, the engine's formula), so with the hero's Level and worn set known the
-   compare says each change. Nothing without them. Pure. */
+/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7), by the engine's formula (src/core/vitals.js), when the hero's Level and worn set are known. Pure. */
 function vitalsSwap(id, worn, hero) {
   const it = ITEMS[id];
   if (!hero || !Number.isInteger(hero.level) || !it || !it.slot) return [];

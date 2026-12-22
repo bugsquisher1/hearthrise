@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 5167,
+  "replay_ms": 40390,
   "counts": {
-    "tracked_names": 1489,
-    "entries": 1286
+    "tracked_names": 1494,
+    "entries": 1291
   },
   "functions": [
     {
@@ -1849,6 +1849,7 @@
         "1275-hunt-engine-fault.sql",
         "1457-market-wanted.sql",
         "1550-market-trait-filter.sql",
+        "1618-hunt-look-ahead.sql",
         "2026-08-11-grant-hygiene.sql",
         "2026-08-16-client-write-grant-sweep-5.sql",
         "2026-08-16-client-write-grant-sweep.sql",
@@ -1881,11 +1882,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6de0397320171ee40e017dfe19533d15",
-        "norm_len": 60564,
+        "md5": "91bb268e9ccbf4be6bfbc787b15050e5",
+        "norm_len": 60975,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1004-tick-pack-heroes.sql, 1032-approved-cuts.sql, 1129-gm-wall-shared.sql, 1271-market-pieces.sql, 1275-hunt-engine-fault.sql, 1457-market-wanted.sql, 1550-market-trait-filter.sql, 1618-hunt-look-ahead.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1618-hunt-look-ahead.sql."
     },
     {
       "sig": "hr_backfill_lifetime_facts(p_user uuid)",
@@ -4186,6 +4188,7 @@
         "restate"
       ],
       "touched_by": [
+        "1628-settle-leaf-functions.sql",
         "2026-10-27-core-bodies.sql",
         "2027-02-01-level-curve.generated.sql",
         "2027-02-04-level-curve-smooth.generated.sql",
@@ -4200,11 +4203,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "69699aff4af648f4338c8c614859cb48",
-        "norm_len": 1041,
+        "md5": "b3b72513628f733e5f35d9ce2ead6a94",
+        "norm_len": 1577,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_char_xp_for_level(p_level integer)",
@@ -6807,7 +6811,8 @@
         "restate"
       ],
       "touched_by": [
-        "1056-danger-scale.sql"
+        "1056-danger-scale.sql",
+        "1628-settle-leaf-functions.sql"
       ],
       "live": {
         "md5": "d9f6c6787fc91789ad22dbf095978f56",
@@ -6816,11 +6821,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d9f6c6787fc91789ad22dbf095978f56",
-        "norm_len": 944,
+        "md5": "d746876264ea75ea6f8a8ee2db6a96b7",
+        "norm_len": 1786,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1056-danger-scale.sql, 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_day_budget_check(p_user uuid, p_slot integer, p_gold_in bigint, p_xp_in bigint, p_qty_in bigint, p_gems_in bigint)",
@@ -13134,6 +13140,78 @@
       "agree": true
     },
     {
+      "sig": "hr_hunt_look(p_user uuid, p_slot integer, p_bucket text, p_at_ms bigint)",
+      "name": "hr_hunt_look",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1618-hunt-look-ahead.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "015d4f64ecc2161cbaa44d5486f2fa03",
+        "norm_len": 3282,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1618-hunt-look-ahead.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1618-hunt-look-ahead.sql."
+    },
+    {
+      "sig": "hr_hunt_look_digest(p_inst jsonb, p_perks jsonb)",
+      "name": "hr_hunt_look_digest",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1618-hunt-look-ahead.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4d8ab222ec8489949355792a4e2bad61",
+        "norm_len": 1320,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1618-hunt-look-ahead.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1618-hunt-look-ahead.sql."
+    },
+    {
+      "sig": "hr_hunt_look_put(p_instance uuid, p_world_swing bigint, p_sig text, p_digest text, p_quiet_ms bigint, p_light jsonb, p_proposal jsonb, p_answer text)",
+      "name": "hr_hunt_look_put",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1618-hunt-look-ahead.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "1afa985155d5dbb56b0da36cb493f6fc",
+        "norm_len": 1386,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1618-hunt-look-ahead.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1618-hunt-look-ahead.sql."
+    },
+    {
+      "sig": "hr_hunt_look_sig(p_instance uuid)",
+      "name": "hr_hunt_look_sig",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1618-hunt-look-ahead.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0611c0cb33b8feaa30f0fc23b7246041",
+        "norm_len": 1005,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1618-hunt-look-ahead.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1618-hunt-look-ahead.sql."
+    },
+    {
       "sig": "hr_hunt_loot_book(p_user uuid, p_slot integer, p_items jsonb)",
       "name": "hr_hunt_loot_book",
       "tracked_by": [
@@ -13242,6 +13320,7 @@
         "1062-store-step.sql",
         "1097-charge-sheaf.sql",
         "1129-carry-horizon.sql",
+        "1628-settle-leaf-functions.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -13256,11 +13335,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "95051de19d9232d4d80b398dd0140604",
-        "norm_len": 4732,
+        "md5": "db7a7f7007286bcefe9254e580dc71d8",
+        "norm_len": 4931,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1005-lever-horizon.sql, 1046-settle-plans.sql, 1062-store-step.sql, 1097-charge-sheaf.sql, 1129-carry-horizon.sql, 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_hunt_member_state(p_user uuid, p_slot integer)",
@@ -14361,6 +14441,7 @@
         "restate"
       ],
       "touched_by": [
+        "1619-hunt-save-every-3-min.sql",
         "2026-10-22-hunt-sessions-settle.sql",
         "2027-01-01-server-perf.sql"
       ],
@@ -14371,11 +14452,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "25f34600ead2f045e60b1c912774322f",
-        "norm_len": 2638,
+        "md5": "9529fc0313b7bce34dd1612ed938d8a2",
+        "norm_len": 2909,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1619-hunt-save-every-3-min.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1619-hunt-save-every-3-min.sql."
     },
     {
       "sig": "hr_hunt_roster_sharded(p_prefix text, p_body_max integer, p_lease_ms integer)",
@@ -14388,6 +14470,7 @@
       "touched_by": [
         "1004-tick-pack-heroes.sql",
         "1573-tick-spread.sql",
+        "1619-hunt-save-every-3-min.sql",
         "2026-11-04-hunt-tick-shards.sql",
         "2027-01-01-server-perf.sql",
         "2027-02-03-tick-capacity.sql",
@@ -14400,11 +14483,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bc36ee58ae7c878a687010a7fabe1c35",
-        "norm_len": 6304,
+        "md5": "a426a6f90e6e73999f063056d4b9b27d",
+        "norm_len": 6575,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1004-tick-pack-heroes.sql, 1573-tick-spread.sql, 1619-hunt-save-every-3-min.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1619-hunt-save-every-3-min.sql."
     },
     {
       "sig": "hr_hunt_rune_spells()",
@@ -14624,6 +14708,7 @@
         "1197-party-storage-draw.sql",
         "1399-stamina-keep.sql",
         "1480-stamina-keep-out.sql",
+        "1628-settle-leaf-functions.sql",
         "2026-10-23-hunt-settings-options.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-action-conditions.sql",
@@ -14644,11 +14729,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7ead137f18f2e5829255555219509764",
-        "norm_len": 11760,
+        "md5": "79aef5bd431a1496a9d2c6fbc91ebd91",
+        "norm_len": 11874,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1062-store-step.sql, 1120-start-food.sql, 1125-drink-own-first.sql, 1179-saved-bar-untouched.sql, 1180-starter-bar-usable.sql, 1181-prep-bar-one-rule.sql, 1195-bar-counts-storage.sql, 1197-party-storage-draw.sql, 1399-stamina-keep.sql, 1480-stamina-keep-out.sql, 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_hunt_settle_held(p_instance uuid, p_world_from bigint, p_first jsonb, p_answer jsonb)",
@@ -18205,9 +18291,11 @@
       "sig": "hr_max_hp(p_level integer, p_heavy integer)",
       "name": "hr_max_hp",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
+        "1628-settle-leaf-functions.sql",
         "2026-10-27-core-bodies.sql",
         "2027-02-10-settle-plan-cache.generated.sql"
       ],
@@ -18218,19 +18306,22 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "50c0d0c9cdfd499c52352a66f99ff3a7",
-        "norm_len": 693,
+        "md5": "a3d7e48906dfb15c11defdd1419af6a1",
+        "norm_len": 835,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_max_mana(p_level integer, p_light integer)",
       "name": "hr_max_mana",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
+        "1628-settle-leaf-functions.sql",
         "2026-10-27-core-bodies.sql",
         "2027-02-10-settle-plan-cache.generated.sql"
       ],
@@ -18241,11 +18332,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "123bf1746ed031ba09999ed9cea844b9",
-        "norm_len": 701,
+        "md5": "d01b09d575ea34a1f2e248e5ce696974",
+        "norm_len": 849,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_mod_force_rename(p_user uuid, p_reason text, p_slot integer)",
@@ -24188,6 +24280,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_store_prices(p_step integer)",
+      "name": "hr_store_prices",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1628-settle-leaf-functions.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "62ebcf5b7947431afa32e7a3b8f1396b",
+        "norm_len": 611,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1628-settle-leaf-functions.sql."
     },
     {
       "sig": "hr_store_step(p_instance uuid, p_user uuid, p_slot integer)",

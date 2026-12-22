@@ -277,6 +277,7 @@ export const MARKET = {
   mi_not_enough_items: 'Za mało przedmiotów',
   mi_owned: 'posiadane: {n}',
   mi_all_traits: 'Wszystkie cechy',
+  mi_piece_kind: '{slot} · {rarity}',
   mi_any_rank: 'Dowolna ranga',
   mi_rank_up: 'Ranga {rank} lub wyższa',
   mi_rank_plus: 'Ranga {rank}+',

@@ -13,6 +13,7 @@
 :root[data-ui="iron"] .is-iron .hi-note:empty { display: none; }
 /* a ground's fit, everywhere it is said: quiet inks, never green and red (those compare equipment) */
 :root[data-ui="iron"] .is-iron .hi-fit { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hi-fit { letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hi-fit[data-tone="rec"] { color: var(--k-xp-0); }
 :root[data-ui="iron"] .is-iron .hi-fit:is([data-tone="above"], [data-tone="far"]) { color: var(--k-fit-above); }
 :root[data-ui="iron"] .is-iron .hi-fit[data-tone="below"] { color: var(--m-stone-3); }
@@ -30,6 +31,11 @@
 :root[data-ui="iron"] .is-iron .hw-hunt-name { grid-column: 1 / -1; font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hw-hunt :is(.hw-hunt-lv, .hw-hunt-pay) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-hunt-pay { justify-self: end; font-weight: 700; color: var(--k-ink); }
+/* the pay stands under the Levels, as on a short world: its line is full in Portuguese and Polish */
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt > .hi-fit { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt > .hw-hunt-pay { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt > .hw-hunt-pay:empty { display: none; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hw-hunt.is-past :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay) { color: var(--m-stone-3); }
 :root[data-ui="iron"] .is-iron :is(.hw-hunt-tally, .hw-hunt-events) { grid-column: 1 / -1; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tally:empty { display: none; }
@@ -104,6 +110,7 @@
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
 :root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; margin-top: var(--m-ap); overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hi-seat > .hi-fit { margin-inline: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hi-seat-lv { grid-area: lv; }
 :root[data-ui="iron"] .is-iron .hi-seat-st { grid-area: st; font-weight: 700; color: var(--k-ink); }
@@ -224,6 +231,7 @@
 /* A SHORT WORLD (1366 x 768) */
 @media (max-height: 899px) {
   :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 396px; column-gap: calc(7 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .is-iron > .hw-hunts-cols { grid-template-columns: 260px minmax(0, 1fr) 396px; }
   /* the plaque's pay stands under its Levels, so nothing is cut */
   :root[data-ui="iron"] .is-iron .hw-hunt { padding: 0 calc(2 * var(--m-ap)) var(--m-ap); margin-bottom: var(--m-ap); grid-template-columns: auto minmax(0, 1fr) auto; }
   :root[data-ui="iron"] .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }

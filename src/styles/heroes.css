@@ -41,6 +41,7 @@
 :root[data-ui="iron"] .hz-ready.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hz-bars { display: grid; gap: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .hz-acts { width: 142px; }
 :root[data-ui="iron"] .hz-tag { position: absolute; right: calc(2 * var(--m-ap)); top: calc(-6 * var(--m-ap)); padding: 1px 6px 2px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-void);
   background: var(--k-ember-3); box-shadow: 0 1px 0 var(--k-bronze-dd), 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .hz-tag:empty { display: none; }
@@ -108,6 +109,7 @@
   :root[data-ui="iron"] .hz { grid-template-columns: minmax(0, 1fr) 312px; gap: 0 calc(7 * var(--m-ap)); }
   :root[data-ui="iron"] .hz-list { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .hz-row { grid-template-columns: 48px minmax(0, 1fr) 160px auto; padding: 0 calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 132px auto; }
   :root[data-ui="iron"] .hz-acts { gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }
   /* the row's three bars already say these three, and the page keeps its press in view */
   :root[data-ui="iron"] .hz-pane :is([data-row="hp"], [data-row="mana"], [data-row="stamina"], :has(+ [data-row="hp"])) { display: none; }

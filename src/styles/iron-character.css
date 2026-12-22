@@ -10,6 +10,7 @@
 :root[data-ui="iron"] .ic :is(.ic-a, .ic-b, .ic-c, .ic-d, .ic-faction > section) { min-width: 0; }
 :root[data-ui="iron"] .ic .ik-row { font-size: var(--t-small); line-height: 1.4; }
 :root[data-ui="iron"] .ic .ik-row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"]:not(:lang(en)) .ic .ik-row > :first-child { white-space: normal; line-height: 1.15; }
 :root[data-ui="iron"] .ic [data-ic-tip]:not(button) { cursor: help; }
 :root[data-ui="iron"] .ic-gap { height: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-gap + .ik-sec { margin-top: 0; }
@@ -87,6 +88,8 @@
 :root[data-ui="iron"] .ic-mile > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-ap)) calc(13 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(16.5 * var(--m-ap));
   color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(38 * var(--m-ap)) calc(12 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .ic-skill > span { font-size: var(--t-small); line-height: 1; }
 :root[data-ui="iron"] .ic-skill > b { text-align: right; color: var(--k-value); }
 :root[data-ui="iron"] .ic-skill > i { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ic-skill > [data-skill="melee"] { background-image: url('../../assets/ui/iron/character/skill-melee.png'); }
@@ -98,8 +101,10 @@
 :root[data-ui="iron"] .ic-trait-does { display: block; line-height: 1.25; color: var(--k-label); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .ic-trait-does b { color: var(--k-value); }
 :root[data-ui="iron"] .ic-bonus i { margin-right: calc(5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"]:not(:lang(en)) .ic-bonus i { margin-right: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic small { font: 700 var(--t-micro)/1.4 var(--f-label); letter-spacing: .05em; color: var(--k-count); }
 :root[data-ui="iron"] .ic-table { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: calc(7 * var(--m-ap)); line-height: 1.5; white-space: nowrap; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"]:not(:lang(en)) .ic-table { column-gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-table > * { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .ic-table > :not(:nth-child(3n+1)) { text-align: right; }
 :root[data-ui="iron"] .ic-table b { color: var(--k-value); }

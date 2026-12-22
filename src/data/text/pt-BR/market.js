@@ -277,6 +277,7 @@ export const MARKET = {
   mi_not_enough_items: 'Itens Insuficientes',
   mi_owned: '{n} em posse',
   mi_all_traits: 'Todos os Traços',
+  mi_piece_kind: '{slot} · {rarity}',
   mi_any_rank: 'Qualquer Grau',
   mi_rank_up: 'Grau {rank} ou Maior',
   mi_rank_plus: 'Grau {rank}+',

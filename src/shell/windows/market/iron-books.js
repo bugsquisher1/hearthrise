@@ -17,7 +17,7 @@ import { critShort } from '../../market-wanted.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelAsked } from './state.js';
-import { pieceSmall } from './iron-rares.js';
+import { pieceSmall, kindWords } from './iron-rares.js';
 import { gp, agoShort, leftShort, leafHtml, rowEl, cell, setRow, noneIn, rowsHtml } from './iron-parts.js';
 
 const title = (word, k) => '<h3 class="mk-lt"' + (k ? ' data-lt="' + k + '"' : '') + '><span>' + esc(word) + '</span><small></small></h3>';
@@ -57,7 +57,7 @@ export function patchMine(v) {
     key: (w) => w.id,
     build: (w) => rowEl(ctx, 'minep', w.item || w.crit.slot, {}, [['left', 'r'], ['do', 'r', ink('mw-cancel', { 'data-wanted': w.id })], ['each', 'r g is-acct']], { two: true, plain: true, rarity: w.crit ? w.crit.rarity : '' }),
     patch: (li, w) => {
-      setRow(li, w.item ? itemName(w.item) : t('item.rarity_' + w.crit.rarity) + ' ' + slotWords(w.crit.slot), w.item ? t('market.mi_bought_of', { n: whole(w.qtyWanted - w.qtyLeft), max: whole(w.qtyWanted) }) : critShort(w.crit));
+      setRow(li, w.item ? itemName(w.item) : kindWords(t('item.rarity_' + w.crit.rarity), slotWords(w.crit.slot)), w.item ? t('market.mi_bought_of', { n: whole(w.qtyWanted - w.qtyLeft), max: whole(w.qtyWanted) }) : critShort(w.crit));
       text(cell(li, 'left'), leftShort(w.expiresAt, now)); text(cell(li, 'each'), gp(w.maxEach)); patchCancel(li, sc, 'mw-cancel', w.id);
     },
   });

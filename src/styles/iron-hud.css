@@ -255,6 +255,7 @@
 :root[data-ui="iron"] .hi-analyzer .ha-hero-note { color: var(--k-count); text-align: left; }
 :root[data-ui="iron"] .hi-analyzer .ha-tabs { display: flex; align-items: center; gap: 0; margin: 0 0 6px; }
 :root[data-ui="iron"] .hi-analyzer .ha-tab { flex: 1 1 auto; min-height: 28px; margin: 0; padding: 2px 6px 6px; border: 0; }
+:root[data-ui="iron"]:not(:lang(en)) .hi-analyzer .ha-tab { padding-inline: 2px; letter-spacing: 0; }
 :root[data-ui="iron"] .hi-an-fold { display: flex; align-items: center; gap: 8px; min-width: 20px; min-height: 26px; padding: 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); text-align: left; }
 :root[data-ui="iron"] .hi-an-fold > i { flex: none; width: 12px; height: 12px; background: url('../../assets/ui/iron/hud/up.png') center / contain no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-an-fold[aria-expanded="false"] > i { background-image: url('../../assets/ui/iron/hud/down.png'); }
@@ -326,6 +327,9 @@
 :root[data-ui="iron"] .hi-dock .hs-launch-count { z-index: 2; top: -3px; right: -3px; }
 :root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; margin-top: 6px; }
 :root[data-ui="iron"] .hi-dock-g > .hs-launch-group { position: static; }
+:root[data-ui="iron"]:lang(pl) .hi-dock-g { grid-template-columns: 42px 80px 34px; }
+:root[data-ui="iron"]:lang(pl) .hi-dock-g .hs-launch.is-group { width: 100%; }
+:root[data-ui="iron"]:lang(pl) .hi-dock-g .hs-launch-word { letter-spacing: 0; }
 :root[data-ui="iron"] .hi-dock-g .hs-launch.is-group { width: 52px; min-width: 0; height: 24px; padding: 0; background: var(--k-tip-head); box-shadow: inset 0 0 0 1px var(--k-void), inset 0 2px 0 var(--k-void), 0 1px 0 var(--k-vdiv); }
 :root[data-ui="iron"] .hi-dock-g .hs-launch > .hs-glyph { display: none; }
 :root[data-ui="iron"] .hi-dock-g .hs-launch-word { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }

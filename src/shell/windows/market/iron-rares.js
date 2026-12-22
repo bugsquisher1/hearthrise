@@ -42,7 +42,8 @@ export const raresLeaf = () => leafHtml('rares', [[t('market.mi_item')], [t('mar
 /** The Rares row's lists: slot, rarity, and (from a server that filters by it) Trait with its lowest rank. */
 export function raresDrops(sc) {
   const f = sc.rares, slots = slotPicks(), rar = rarityPicks(), at = (list, v) => (list.find(([x]) => x === v) || list[0])[1];
-  const out = [{ id: 'slot', label: at(slots, f.slot), opts: slots, on: f.slot }, { id: 'rarity', label: at(rar, f.rarity), opts: rar, on: f.rarity }];
+  const name = (key, v) => (f.trait && !v ? t('market.' + key) : '');   // four lists at once: an unset one shows its name alone
+  const out = [{ id: 'slot', label: at(slots, f.slot), short: name('want_slot', f.slot), opts: slots, on: f.slot }, { id: 'rarity', label: at(rar, f.rarity), short: name('want_rarity', f.rarity), opts: rar, on: f.rarity }];
   if (!sc.rares.byTrait) return out;
   const traits = [['', t('market.mi_all_traits')]].concat(traitPicks(f.slot)), ranks = RANKS.map((n) => [String(n), n === 1 ? t('market.mi_any_rank') : t('market.mi_rank_up', { rank: ROMAN[n] })]);
   out.push({ id: 'trait', label: at(traits, f.trait), opts: traits, on: f.trait });
@@ -97,7 +98,9 @@ export function patchPieceCols(sheet, p, secs) {
 }
 export const originSec = (p) => [t('market.mi_origin'), [whereWords(p) ? [t('market.mi_found'), whereWords(p)] : null]];
 export function partySec(v, p) { const suit = pieceSuits(heroesOf(v.ctx, v.cs), p, v.cs); return suit ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), suit.name]]] : null; }
-export const pieceKind = (p) => (standingWord(p) + ' ' + slotWords(p.slot)).trim();
+/** "Rare Helmet": each language puts the two words in its own order. */
+export const kindWords = (rarity, slot) => (rarity && slot ? t('market.mi_piece_kind', { rarity, slot }) : rarity || slot);
+export const pieceKind = (p) => kindWords(standingWord(p), slotWords(p.slot));
 
 export const rareHtml = () => headHtml() + pieceColsHtml() + dealHtml();
 export const rareMode = (sc) => (sc.wform.piece ? 'pwant' : picked(sc) ? 'rare' : '');

@@ -353,6 +353,12 @@
   font: 700 var(--t-lead)/1 var(--f-display); letter-spacing: .1em; color: var(--k-title); text-shadow: 0 var(--m-ap) 0 var(--k-void);
 }
 :root[data-ui="iron"] .hs-win-head > .hs-win-title { letter-spacing: .1em; }
+/* Portuguese and Polish titles run longer: in a small window the plate takes the free rail beside the cells, and the name runs onto its caps */
+:root[data-ui="iron"]:not(:lang(en)) .hs-win-head { container-type: inline-size; }
+@container (max-width: 640px) {
+  :root[data-ui="iron"]:not(:lang(en)) .hs-win-head > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap)); padding: 0; letter-spacing: .02em; font-size: var(--t-body); overflow: visible; }
+  :root[data-ui="iron"]:not(:lang(en)) .hs-win-name { margin-inline: calc(-14 * var(--m-ap)); }
+}
 :root[data-ui="iron"] .ik-win > .ik-plate { top: calc(-15 * var(--m-ap)); }
 :root[data-ui="iron"] .ik-win > .ik-cells { position: absolute; z-index: 3; top: calc(-9 * var(--m-ap)); right: calc(12 * var(--m-ap)); display: flex; }
 :root[data-ui="iron"] .ik-cells > .ik-cell + .ik-cell { margin-left: calc(-1 * var(--m-ap)); }
@@ -752,6 +758,7 @@
 :root[data-ui="iron"] .mf-ix-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; gap: calc(3 * var(--m-ap)); width: 100%;
   padding: calc(var(--m-ap)) calc(2 * var(--m-ap)); border: 0; background: none; text-align: left; cursor: pointer; color: var(--m-ink); }
 :root[data-ui="iron"] .mf-ix-row:hover { background: color-mix(in srgb, var(--m-earth-5) 18%, transparent); }
+:root[data-ui="iron"]:not(:lang(en)) .mf-ix-row { column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .mf-ix-row.is-on { background: color-mix(in srgb, var(--m-earth-5) 32%, transparent); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-ink); }
 :root[data-ui="iron"] .mf-ix-row:focus-visible { outline: var(--m-ap) solid var(--m-ink); outline-offset: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .mf-ix-head { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }

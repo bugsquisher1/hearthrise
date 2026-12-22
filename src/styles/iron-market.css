@@ -22,6 +22,7 @@
 /* four lists at once (a Trait and its rank picked) keep to the ledger's width: a long word gives way, never the row */
 :root[data-ui="iron"] .mk-drops:has(> :nth-child(4)) { min-width: 0; }
 :root[data-ui="iron"] .mk-drops > .hh-tool:nth-child(3):nth-last-child(2) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"]:not(:lang(en)) .mk-drops:has(> :nth-child(4)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: .02em; }
 :root[data-ui="iron"] .mk-drops { display: flex; gap: calc(2 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .mk-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
 :root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(60 * var(--m-ap)); }
@@ -42,6 +43,8 @@
 :root[data-ui="iron"] .mk-g-sell > .r { padding-inline: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.mk-lh, .mk-lr) > .r { text-align: right; }
 :root[data-ui="iron"] .mk-lh { flex: none; padding-bottom: calc(1.5 * var(--m-ap)); border-bottom: var(--m-ap) solid var(--k-map-wax); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-map-wax); white-space: nowrap; }
+/* a long head takes a second line, never its neighbor's room */
+:root[data-ui="iron"]:not(:lang(en)) .mk-lh { align-items: end; white-space: normal; letter-spacing: .02em; line-height: 1.05; }
 :root[data-ui="iron"] .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 88px 92px 114px; }
 :root[data-ui="iron"] .mk-g-rares { grid-template-columns: 44px minmax(0, 1fr) 68px 76px 118px; }
 :root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 108px; }
@@ -62,6 +65,7 @@
 :root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
 :root[data-ui="iron"] .mk-ic .hh-std::before { display: none; }
 :root[data-ui="iron"] .mk-nm > b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.15 var(--f-ui); }
+:root[data-ui="iron"]:not(:lang(en)) .mk-g-sell > .mk-nm > b { white-space: normal; line-height: 1; }
 :root[data-ui="iron"] .mk-nm > small { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-map-mark); }
 :root[data-ui="iron"] .mk-lr > .g { font-weight: 700; color: var(--k-mk-ink-gold); }
 :root[data-ui="iron"] .mk-lr:not(.is-plain):hover { background: color-mix(in srgb, var(--k-map-slip) 38%, transparent); }
@@ -180,7 +184,7 @@
 
 /* a piece: what it is, and the facts about its listing */
 :root[data-ui="iron"] .mk-piece .ik-row { line-height: 1.4; }
-:root[data-ui="iron"] .mk-piece .ik-row > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .mk-piece .ik-row > b { min-width: 0; text-align: right; white-space: normal; }
 :root[data-ui="iron"] .mk-trait + .mk-trait { margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-trait > b { display: block; font: 700 var(--t-body)/1.2 var(--f-label); letter-spacing: .02em; color: var(--rar-rare); }
 :root[data-ui="iron"] [data-rarity="signature"] .mk-trait > b { color: var(--rar-unique); }

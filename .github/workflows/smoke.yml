@@ -6484,6 +6484,12 @@ jobs:
         run: |
           node tests/heroes-iron.mjs
           node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
+      # tests/iron-languages.mjs
+      - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-languages.mjs
+          node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
       # tests/iron-market.mjs
       - name: The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
         if: ${{ !cancelled() }}

@@ -253,6 +253,7 @@ export const MARKET_TEXT = Object.freeze({
   mi_not_enough_items: 'Not Enough Items',
   mi_owned: '{n} owned',
   mi_all_traits: 'All Traits',
+  mi_piece_kind: '{rarity} {slot}',
   mi_any_rank: 'Any Rank',
   mi_rank_up: 'Rank {rank} or Higher',
   mi_rank_plus: 'Rank {rank}+',

@@ -42,10 +42,13 @@ import { sumsHtml, patchSums } from './iron-sums.js';
 import { itemHtml, patchItem, gemOf } from './iron-item.js';
 import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
+export { actStoreRow } from './store-row.js';
+import { storeRowHtml, patchStoreRow } from './store-row.js';
 import { roomOver } from '../../iron-place.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
 export const COLS = 8;
+const FOLDED_BELOW = 600;
 const ROWS = Object.freeze({ full: 6, short: 4 });
 
 const CLOSE = (act, extra = '') => '<button type="button" class="ik-cell is-close" data-hs-act="' + act + '"' + extra + ' aria-label="' + t('controls.close') + '" title="' + t('controls.close') + '"></button>';
@@ -78,7 +81,7 @@ export function ironHtml(g) {
     + page('hunt', t('bag.iv_this_hunt')) + page('ring', t('bag.ring_tab')) + more
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
     + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + '</div>'
-    + carryHtml();
+    + storeRowHtml() + carryHtml();
 }
 
 /* The free Rares the open tab shows (All and Gear), by name when a search is on: they stand in the bag's grid, each opening its slot's line. */
@@ -88,7 +91,7 @@ function rareCells(st) {
   return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base)).toLowerCase().includes(q)) : [] };
 }
 
-const pieceCell = (g, p) => '<li class="hw-pocket ik-sock r-' + (p.rarity === 'signature' ? 'unique' : p.rarity === 'very_rare' ? 'epic' : 'rare') + '" role="option" tabindex="0" data-hs-act="piece-open" data-item="' + esc(p.base)
+const pieceCell = (g, p) => '<li class="hw-pocket ik-sock r-' + (p.rarity === 'signature' ? 'unique' : p.rarity === 'very_rare' ? 'epic' : 'rare') + '" role="option" tabindex="0" draggable="true" data-hs-act="piece-open" data-item="' + esc(p.base)
   + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b><small class="hw-barkey hw-need"></small></li>';
 
 /* The sockets with nothing in them: every space the server's cap leaves on All (grid.js freeSpaces), else enough to finish the view. */
@@ -155,6 +158,8 @@ function patchFoot(root, st, ctx, overWords) {
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
 export function patchIronBag(root, st, ctx, overWords) {
   const { sc } = st, rare = rareCells(st);
+  /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
+  cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
   patchDoll(root, st, ctx);
   patchStand(root, st.cs, ctx.doc);
@@ -162,6 +167,7 @@ export function patchIronBag(root, st, ctx, overWords) {
   patchWeights(root, st);
   if (sc.tab === 'bag') patchCells(root, st, ctx, rare); else patchGrid(root, st, ctx);
   patchFoot(root, st, ctx, overWords);
+  patchStoreRow(root, st, ctx);
   patchSlotLine(root, st, ctx);
   const line = root.querySelector('.iv-slot');
   cls(line, 'is-on', !!sc.slot);
@@ -193,8 +199,10 @@ function roomOverBar(frame, short) {
   const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');
   return bar ? roomOver(frame.getBoundingClientRect().top, bar.getBoundingClientRect().top, short) : Infinity;
 }
-/* the px two more rows take, read off the sockets drawn */
+/* the px two more rows take, read off the sockets drawn (folded beside Storage: the bag's own, a gap of 2 art px on 22) */
 function extraOf(root) {
+  const one = root.classList.contains('is-folded') && root.querySelector('.iv-cells .hw-pocket');
+  if (one) return (ROWS.full - ROWS.short) * one.offsetHeight * 24 / 22;
   const s = root.querySelectorAll('.hw-doll > .hw-slot'), a = [...s].map((e) => e.offsetTop), rowsAt = [...new Set(a)].sort((x, y) => x - y);
   return rowsAt.length > 1 ? (ROWS.full - ROWS.short) * (rowsAt[1] - rowsAt[0]) : 0;
 }

@@ -231,20 +231,20 @@ export function valueName(m, id) {
   return (row && (row.n || row.name)) || String(id);
 }
 
-/* Whose effect, as the subject of a sentence (an effect test reads "my target lacks Burn", "I have Shielded"). */
+/* Whose effect, as the subject of a sentence (an effect test reads "your target lacks Burn", "you have Shielded"). */
 const EFFECT_WHO = Object.freeze({ target: 'bar.cond_who_target', ally: 'bar.cond_who_ally' });
 const whoOf = (subject) => (subject === 'self' ? t('bar.cond_who_self') : t(EFFECT_WHO[subject] || EFFECT_WHO.target));
 /* A yes/no test denied: its " is " read " is not " (every true/false `say` and `tip` holds " is "). */
 const denied = (s) => s.replace(new RegExp(' (' + t('bar.cond_is') + ') '), (_, is) => ' ' + t('bar.cond_is_not', { is }) + ' ');
 
 /** One condition as a plain sentence, word for word what Configure action's picker reads (Tyler 2026-11-08, "at or above 2
-    what?"): "my HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
+    what?"): "your HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
     has at least 2 heroes under half health". A count names its noun after the number; never a form label. */
 export function conditionWords(c) {
   const m = METRIC.get(c.metric);
   if (!m) return c.metric;
   if (m.value === 'bool') return (c.op === 'eq') === (c.value === true) ? m.say : denied(m.say);
-  /* "my last move is Rend" */
+  /* "your last move is Rend" */
   if (m.value === 'move') return m.say + ' ' + opWords(c.op, m) + ' ' + valueName(m, c.value);
   if (m.value === 'effect') {
     const who = whoOf(c.subject);

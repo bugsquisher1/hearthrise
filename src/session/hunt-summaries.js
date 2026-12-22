@@ -8,7 +8,7 @@
 // capped. The summary itself is built in src/hunt-view/summary-model.js.
 // ════════════════════════════════════════════════════════════════════════
 
-const HISTORY_MAX = 8;
+const HISTORY_MAX = 8, FIRST_KILLS_MAX = 16;
 const LOOT_SHOWN = 6;
 const SUPPLIES_SHOWN = 8;
 const BAG_LINES_MAX = 16;
@@ -50,6 +50,9 @@ export function sanitizeSummary(v) {
     standing: pairs(v.standing, (p) => (Array.isArray(p) && id(p[0]) && Number.isSafeInteger(p[1]) && p[1] > 0 ? [p[0], p[1]] : null), STANDING_SHOWN),
     loot: pairs(v.loot, (p) => (Array.isArray(p) && id(p[0]) && int(p[1]) !== null ? [p[0], p[1]] : null), LOOT_SHOWN),
     supplies: pairs(v.supplies, (p) => (Array.isArray(p) && id(p[0]) && (p[1] === 'own' || p[1] === 'store') && num(p[2]) !== null ? [p[0], p[1], p[2]] : null), SUPPLIES_SHOWN),
+    /* the hero's own damage dealt, healing done and damage taken, and its first kills (summary-model.js); a card from before them says none */
+    ...Object.fromEntries(['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null).map((k) => [k, v[k]])),
+    ...(Array.isArray(v.first) && v.first.some(id) ? { first: v.first.filter(id).slice(0, FIRST_KILLS_MAX) } : {}),
     preset: int(v.preset), hoursLimit: int(v.hoursLimit),
     bag: pairs(v.bag, (p) => (Array.isArray(p) && id(p[0]) && int(p[1]) !== null && p[1] >= 1 && p[1] <= 100000 ? [p[0], p[1], p[2] === 1 ? 1 : 0] : null), BAG_LINES_MAX),
     deaths: Array.isArray(v.deaths) ? v.deaths.filter((d) => typeof d === 'string').slice(0, DEATH_LINES_MAX).map((d) => d.slice(0, 280)) : [],

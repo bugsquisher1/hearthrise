@@ -186,6 +186,10 @@ export const CLIENT_RPCS = Object.freeze({
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
+  /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
+  hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',
+  hr_piece_auto_open: 'the account\'s Auto Open on or off; on also opens what waits; no gold, item or owner moves (rare-open.js setAutoOpen)',
+  hr_piece_store: 'the account\'s own free, opened pieces into Storage or out, all or none; the server re-proves each, no gold moves (piece-intents.js storePieces)',
   /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
   hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
@@ -226,6 +230,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hero_colors_view: 'what a color save costs this hero right now; the read of the Outfit tab, moves nothing (hero-color-intents.js readColorsPrice)',
   hr_hero_colors_set: 'this hero\'s four dye indices at the quoted price; never a color value (hero-color-intents.js saveHeroColors; 2027-03-05-hero-colors.sql)',
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',
+  hr_storage_chest_put: 'move stored stacks and the account’s Rares into one of its Storage chests, value-neutral, all or nothing (storage-chests.js putInChest; 1540-storage-chests-apart.sql)',
+  hr_storage_chest_name: 'name one of the account’s Storage chests, or restore its own name; only the account reads it (storage-chests.js nameChest)',
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',

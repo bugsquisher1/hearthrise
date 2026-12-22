@@ -413,6 +413,8 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     lvFrom: line ? line.lvFrom : null, lvTo: line ? line.lvTo : null, ups: line ? line.ups : [],
     standing: line && Array.isArray(line.standing) ? line.standing : [],
     died: s.died, loot, supplies,
+    /* 1532-hunt-report-numbers.sql: the hero's own damage dealt, healing done and damage taken, and the creatures it had never killed before */
+    dealt: int(tl.dealt), healed: int(tl.healed), taken: int(tl.taken), first: Array.isArray(tl.first_kills) ? tl.first_kills : [],
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
     loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null, roles: roles || null }),
     series: seriesLine(s.call || null),

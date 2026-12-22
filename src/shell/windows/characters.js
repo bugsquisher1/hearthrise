@@ -236,8 +236,8 @@ function patchFreeName(panel, sc, name, iron) {
 
 /** The alert settings fold: hero `cs`'s own switches (display-only residue). */
 function patchAlertSet(root, cs) {
-  text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from'));
   const hero = summaryOf(cs).name;
+  text(root.querySelector('.hw-alerts-head'), uiIron(root.ownerDocument) ? t('heroes.alerts_from') : t('heroes.alerts_from_hero', { name: hero }));
   for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
     prop(box, 'checked', alertShown(cs, box.getAttribute('data-kind')));
     attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));

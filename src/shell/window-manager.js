@@ -68,7 +68,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
-import { ironWidth, IRON_DOCK_MAX, IRON_LAP } from './iron-sizes.js';
+import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP } from './iron-sizes.js';
 import { validateWindowRows } from './window-rows.js';
 /* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
 export { validateWindowRows, leavingFor } from './window-rows.js';
@@ -186,7 +186,7 @@ export function createWindowManager(o) {
   /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: (iron() && r.ironWidth && Math.min(r.ironWidth, world().width - 2 * DOCK_EDGE)) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
+    if (!r.resizable) return { w: (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
     const s = sized.get(id) || sizeOf(id) || {};
     const wd = world();
     const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;

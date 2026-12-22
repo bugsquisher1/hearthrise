@@ -55,6 +55,10 @@ export const CONTROLS = Object.freeze({
   'ik-cell': 'head',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hpi-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
+  // the new Shop (shop-iron/*, iron-shop.css): a ware on its shelf, a hero in the comparison and a savings goal are rows pressed whole; a service's room is the picked choice
+  'sp-ware': 'row', 'sp-fit': 'row', 'sp-goal': 'row', 'sp-niche': 'choice',
+  // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
+  'stg-chest': 'choice', 'stg-quill': 'head',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',
@@ -66,6 +70,8 @@ export const CONTROLS = Object.freeze({
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
   'ik-sock': 'row', 'rr-auto': 'choice',
+  // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
+  'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',

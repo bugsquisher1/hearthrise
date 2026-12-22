@@ -241,7 +241,7 @@ export const HUNTS_TEXT = Object.freeze({
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
-  party_warned: 'Your party was warned. Press again to go.',
+  party_warned: 'Party notified. Press again to enter.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
   party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
@@ -333,6 +333,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
   f_death_foot: '* {pct}% of total XP, at most {hours}h of hunting XP. Can cost a Level. Blessings reduce the loss.',
   f_est_foot: 'Measured on Steady, before supply costs.',
+  f_est_foot_net: 'Measured on Steady.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */

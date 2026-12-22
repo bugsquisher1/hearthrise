@@ -130,8 +130,11 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
   'assets/icons/gold.svg',                                   // the coin beside the gold in the new interface's Inventory (iron-inventory.css)
   'assets/ui/iron/market/*.png',                             // the new interface's Market: the weights and the inkwell on the weighmaster's counter (iron-scales.js)
+  'assets/ui/iron/character/*.png',                          // the new interface's Character screen: the hero's niche, the combat skills (iron-character.css)
   'assets/ui/iron/hud/*.png',                                // the new interface's Hunting HUD: medallion, hearth fire, sockets, plates (iron-hud.css)
   'assets/ui/iron/report/*.png',                             // the new interface's Hunt Report: rolled scrolls, seals, marks (report.css, report-parchment.js)
+  'assets/ui/iron/shop/*.png',                               // the new interface's Shop: the stall, Bess at her counter, signs, shelves, price tags (iron-shop.css)
+  'assets/ui/iron/storage/*.png',                            // the new interface's Storage: the five chests, shut and open (iron-storage.css)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: region sheets and creature seals (src/shell/windows/hunt-chart.js)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)

@@ -6,7 +6,7 @@
 //   ENTRY REQUIREMENTS   Level Range, Party Eligibility (a hero alone: its Level), Party, the Depth the hunt starts at, stands at or last held
 //   RISK                 the three presses, each with what it means under it (company-pane.js patchStance patches them)
 //   DEATH PENALTY        Death, Experience Loss, Skill Loss, Blessings, with the rule as its footnote
-//   HUNTING              XP/h and Gold/h (the server's estimate, per hero), Personal Best
+//   HUNTING              XP/h, Gold/h, Supply Cost/h and Profit/h (the server's estimate, per hero), Personal Best
 // Every number is the server's (the envelope's level, blessings, danger, gold_estimate and hunt_bests sections, read by the callers
 // in hunts.js) or the shared rule's own constant (src/data/hunt-sessions.js): nothing here computes a reward or gates a press.
 // ════════════════════════════════════════════════════════════════════════
@@ -77,9 +77,15 @@ export function groundFacts(v) {
   if (v.est && v.est.xp > 0) {
     hunting.push(['hunts.f_xp_h', whole(v.est.xp), '']);
     hunting.push(['hunts.f_gold_h', gold(v.est.gold), 'gold']);
+    /* the supplies an hour, where the server is sure of them, and what the gold above leaves after them */
+    if (Number.isInteger(v.est.cost)) {
+      const left = v.est.gold - v.est.cost;
+      hunting.push(['hud.ir_cost_h', gold(v.est.cost), '']);
+      hunting.push(['hud.an_hero_profit', (left < 0 ? '−' : '') + gold(Math.abs(left)), left < 0 ? 'warn' : 'gold']);
+    }
   }
   if (Number.isInteger(v.best) && v.best > 0) hunting.push(['hunts.f_best', t('hunts.f_per_h', { n: whole(v.best), unit: 'XP' }), 'sub']);
-  return { entry, death, hunting, foot, est: !!v.est && v.est.xp > 0, perHero: !!seats || others.length > 0 };
+  return { entry, death, hunting, foot, est: !!v.est && v.est.xp > 0, net: !!v.est && Number.isInteger(v.est.cost), perHero: !!seats || others.length > 0 };
 }
 
 const blk = (k, head, inner = '') => '<section class="hf-blk hf-' + k + '"><div class="ik-sec hf-h" role="heading" aria-level="4"><span>' + esc(t(head)) + '</span><small class="hf-note"></small></div><dl class="hf-rows"></dl>' + inner + '</section>';
@@ -103,7 +109,7 @@ export function riskWords(risk) {
 /** The Overview's rows, the Risk between who may enter and what a death takes. */
 export function factsHtml() {
   return '<div class="hf">' + blk('entry', 'hunts.f_head_entry') + riskHtml() + blk('death', 'hunts.f_head_death', '<p class="hf-foot" hidden></p>')
-    + blk('hunting', 'hunts.f_head_hunting', '<p class="hf-foot" hidden>' + esc(t('hunts.f_est_foot')) + '</p>') + '</div>';
+    + blk('hunting', 'hunts.f_head_hunting', '<p class="hf-foot" hidden></p>') + '</div>';
 }
 
 /** Rows [labelKey, or '~' and the words themselves, value, tone] under `dl`, patched in place. */
@@ -125,7 +131,8 @@ export function patchFacts(det, ctx, v) {
   patchRows(box.querySelector('.hf-hunting .hf-rows'), ctx, f.hunting);
   prop(box.querySelector('.hf-hunting'), 'hidden', !f.hunting.length);
   text(box.querySelector('.hf-hunting .hf-note'), f.est && f.perHero ? t('hunts.f_per_hero') : '');
-  prop(box.querySelector('.hf-hunting .hf-foot'), 'hidden', !f.est);
+  const said = box.querySelector('.hf-hunting .hf-foot');
+  prop(said, 'hidden', !f.est); text(said, f.est ? t(f.net ? 'hunts.f_est_foot_net' : 'hunts.f_est_foot') : '');
   const foot = box.querySelector('.hf-death .hf-foot');
   prop(foot, 'hidden', !f.foot);
   text(foot, f.foot || '');

@@ -69,7 +69,7 @@ function marketStub(book, s, who) {
   return (body) => {
     const m = body.market || {};
     if (!body.verb) return Object.assign({ accrued: true }, s.next());
-    if (body.verb === 'market_browse') return { ok: true, items: [], next: null, rules: RULES };
+    if (body.verb === 'market_browse') return { ok: true, items: (m.items || []).includes('cooked_shrimp') ? [{ item_id: 'cooked_shrimp', listable: false, why: 'start_kit' }] : [], next: null, rules: RULES };
     if (body.verb === 'market_item') return { ok: true, item: null, asks: [], history: [], recent: [], rules: RULES };
     if (body.verb === 'market_mine') {
       return { ok: true, rules: RULES, locked: false, listings: [], history: book.history[who].slice().reverse(),
@@ -155,6 +155,14 @@ async function checks(overrides, shots, opts) {
       if (/Iron Sword/.test(list)) fails.push('MPW-SELL Sell\'s Rares offers a worn piece: ' + JSON.stringify(list));
       const kept = await textOf(a, W + '.hw-mk-sell .hw-mk-kept');
       if (!/Worn: 1/.test(kept || '')) fails.push('MPW-SELL the line over the list does not count the worn piece: ' + JSON.stringify(kept));
+      /* the new interface's line over the Inventory list hovers to the reason, never to its own words again (2026-12-22) */
+      await a.evaluate(() => document.documentElement.setAttribute('data-ui', 'iron'));
+      await a.click(W + '[data-hs-act="ms-from"][data-from="bag"]');
+      const why = await wait(a, (w) => /^Cooked Shrimp: ./.test((document.querySelector(w + '.hw-mk-sell .hw-mk-kept') || {}).title || ''), W, 5000);
+      if (!why) fails.push('MPW-SELL the count of what can\'t be sold gives no reason on its hover: ' + JSON.stringify(await a.evaluate((w) => { const e = document.querySelector(w + '.hw-mk-sell .hw-mk-kept'); return [e.textContent, e.title]; }, W)));
+      await a.evaluate(() => document.documentElement.removeAttribute('data-ui'));
+      await a.click(W + '[data-hs-act="ms-from"][data-from="pieces"]');
+      await a.click('.hw-mk-plist [data-piece="' + HELM + '"]');
       await a.fill('#hw-mk-pask', '30000');
       const terms = await wait(a, () => /Listing fee: 300 gp/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent) && /Net: 28,800/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent), null, 3000);
       if (!terms) fails.push('MPW-SELL the sheet does not say the fee and the net before the press: ' + JSON.stringify(await textOf(a, '.hw-mk-pfoot .hw-mk-terms')));
@@ -242,6 +250,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['MPW-SELL the bag\'s List on market goes nowhere', 'src/shell/windows/inventory/actions.js', "if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces');", 'void el;'],
+  ['MPW-SELL the reason a stack can\'t be sold is lost', 'src/shell/windows/market/sell.js', "attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length", "attr(pane.querySelector('.hw-mk-kept'), 'title', uiIron(ctx.doc) ? pane.querySelector('.hw-mk-kept').textContent : shown.length"],
   ['MPW-SELL a listed piece is still offered', 'src/shell/windows/market/sell-pieces.js', 'const free = sec ? freePiecesOf(cs) : [];', 'const free = sec ? sec.pieces.filter((p) => !p.worn) : [];'],
   ['MPW-BROWSE the first Buy press buys', 'src/shell/windows/market/rares.js', "if (!held && pieceAskStep(sc.rareAsk, l) === 'ask') {", 'if (false) {'],
   ['MPW-BROWSE the buy names a price above the row\'s', 'src/shell/windows/market/rares.js', 'max: l.ask, key: marketKey()', 'max: l.ask + 1, key: marketKey()'],

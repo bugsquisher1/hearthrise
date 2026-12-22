@@ -53,7 +53,9 @@ export function scratchOf(cs) {
          Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
       sellPiece: null, givePiece: null, breakPiece: null,
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
-      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null });
+      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
+      /* Upgrade Bag's question beside Storage (store-row.js) */
+      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;

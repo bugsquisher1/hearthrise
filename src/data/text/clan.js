@@ -49,7 +49,7 @@ export const CLAN_TEXT = Object.freeze({
   only_you: 'No other members.',
   make_officer: 'Make Officer',
   make_member: 'Demote to Member',
-  hand_over: 'Make Leader',
+  hand_over: 'Transfer Leadership',
   hand_ask: 'Transfer leadership to {name}? The current leader becomes an Officer.',
   hand_done: 'Leadership transferred to {name}.',
   remove: 'Remove',

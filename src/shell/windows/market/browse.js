@@ -163,6 +163,8 @@ function patchBuy(root, v, page) {
   const heroBag = t('market.s_bag');
   const opt = sel.querySelector('option[value="bag"]');
   text(opt, heroBag);
+  /* whose Inventory: the hero on screen's, by name (four heroes, one Market) */
+  attr(sel, 'title', t('market.s_bag_of', { nameOf: nameOf(cs) || t('market.hero') }));
   prop(sel, 'value', g ? g.deliver : view.deliver);
   prop(sel, 'disabled', v.off || !!g);
   const left = purse === null ? null : purse - plan.total;

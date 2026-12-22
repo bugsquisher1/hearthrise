@@ -1,0 +1,198 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-character.css — THE NEW CHARACTER SCREEN (?ui=iron only), loaded with src/shell/windows/character/iron.js.
+   The approved composition (Character, 2026-12-22) laid from the kit's own pieces (iron.css IRON · kit): this sheet places them and paints
+   only what the kit has none of. Every rule is under :root[data-ui="iron"]; presses stay in shell.css (tests/button-system.mjs).
+   One unit: 1 art px = var(--m-ap). A socket is 22 of them, its gap 2; the hero stands at x4 (2 units an art px of its own).
+   ════════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .ic { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-ap)); --ic-gap: calc(12 * var(--m-ap));
+  display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; gap: calc(6 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ic [hidden] { display: none; }
+:root[data-ui="iron"] .ic :is(.ic-a, .ic-b, .ic-c, .ic-d, .ic-faction > section) { min-width: 0; }
+:root[data-ui="iron"] .ic .ik-row { font-size: var(--t-small); line-height: 1.4; }
+:root[data-ui="iron"] .ic .ik-row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ic [data-ic-tip]:not(button) { cursor: help; }
+:root[data-ui="iron"] .ic-gap { height: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-gap + .ik-sec { margin-top: 0; }
+:root[data-ui="iron"] .ic-mut { margin: 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .ic-wait { margin: 0 0 var(--m-ap); color: var(--k-count); }
+:root[data-ui="iron"] .ic canvas { image-rendering: pixelated; }
+:root[data-ui="iron"] .ic .hw-ico { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: none; box-shadow: none; }
+:root[data-ui="iron"] .ic .hw-ico .hh-icon { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic .ik-sock { padding: 0; margin: 0; border: 0; }
+:root[data-ui="iron"] .ic .ik-sock > .hw-ico { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic .ik-sock .hh-std::before { display: none; }
+:root[data-ui="iron"] .ic .ik-sock:not(.is-empty) > .ik-sil { display: none; }
+
+/* what a tab has no room for scrolls inside it: the tabs, the faces and the foot stay */
+:root[data-ui="iron"] .ic-panes { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ic-pane { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] :is(.ic-top, .ic-foot) { flex: none; }
+
+/* ── THE TOP: the tabs, then the account's heroes. The one shown is lit by its own hearth ── */
+:root[data-ui="iron"] .ic-top { display: flex; align-items: center; gap: calc(7 * var(--m-ap)); min-height: calc(20 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-top > .ik-tabs { flex: 1; min-width: 0; }
+:root[data-ui="iron"] .ic-party { display: flex; gap: calc(4 * var(--m-ap)); padding-right: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-party:empty { display: none; }
+:root[data-ui="iron"] .ic .ic-face.ik-sock { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background-size: 100% 100%; cursor: pointer; filter: brightness(.62) saturate(.7); }
+:root[data-ui="iron"] .ic-face:is(:hover, :focus-visible) { filter: brightness(.9); }
+:root[data-ui="iron"] .ic .ic-face.is-me { z-index: 1; filter: none; cursor: default;
+  box-shadow: 0 0 0 var(--m-ap) var(--k-xp-0), 0 0 0 calc(2 * var(--m-ap)) var(--k-void), 0 0 12px 3px color-mix(in srgb, var(--k-fire-glow) 40%, transparent); }
+:root[data-ui="iron"] .ic-face.is-me::after { content: ''; position: absolute; left: 50%; bottom: -11px; width: 10px; height: 5px; margin-left: -5px; background: var(--k-xp-0);
+  clip-path: polygon(0 100%, 20% 100%, 20% 60%, 40% 60%, 40% 0, 60% 0, 60% 60%, 80% 60%, 80% 100%, 100% 100%); }
+:root[data-ui="iron"] .ic-face > canvas { position: absolute; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-face > b { position: absolute; right: var(--m-ap); bottom: var(--m-ap); padding: 0 var(--m-ap); background: color-mix(in srgb, var(--k-void) 82%, transparent);
+  font: 700 var(--t-micro)/.9 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-tab-on); }
+
+/* ── THE FOOT: the purse, what the last press said, the points to spend ── */
+:root[data-ui="iron"] .ic-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); min-height: calc(17 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .ic-coin { flex: none; width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); margin-right: calc(-2 * var(--m-ap)); background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
+:root[data-ui="iron"] .ic-gold { font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-says { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; text-align: center; color: var(--k-label); }
+:root[data-ui="iron"] .ic-points { color: var(--k-gold); }
+:root[data-ui="iron"] .ic-points > b { font: 700 var(--t-h2)/1 var(--f-display); font-variant-numeric: lining-nums; color: var(--k-btn-sel); }
+
+/* ── THE NICHE: the hearth's stonework with the hero in it (Overview: the worn set round it) ── */
+:root[data-ui="iron"] .ic-doll { position: relative; width: var(--ic-doll); height: calc(142 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-doll > * { position: absolute; }
+:root[data-ui="iron"] .ic-niche { left: calc(24 * var(--m-ap)); top: calc(-1 * var(--m-ap)); width: calc(70 * var(--m-ap)); height: calc(118 * var(--m-ap));
+  background: url('../../assets/ui/iron/character/niche.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-doll > .ik-pedestal { left: calc(15 * var(--m-ap)); top: calc(94 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-hero { left: calc(21 * var(--m-ap)); top: calc(22 * var(--m-ap)); width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); pointer-events: none; }
+:root[data-ui="iron"] .ic-doll > :is(.ic-name, .ic-title) { left: calc(24 * var(--m-ap)); width: calc(70 * var(--m-ap)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; pointer-events: none; }
+:root[data-ui="iron"] .ic-name { top: calc(10 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
+:root[data-ui="iron"] .ic-name.is-long { font-size: var(--t-small); letter-spacing: 0; }
+:root[data-ui="iron"] .ic-title { top: calc(21 * var(--m-ap)); font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .03em; color: var(--k-gold); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .ic-doll > .ik-sock { left: calc(var(--ic-c) * var(--ic-step)); top: calc(var(--ic-r) * var(--ic-step)); cursor: pointer; }
+:root[data-ui="iron"] .ic [data-slot="helmet"] { --ic-c: 0; --ic-r: 0; }
+:root[data-ui="iron"] .ic [data-slot="cape"] { --ic-c: 0; --ic-r: 1; }
+:root[data-ui="iron"] .ic [data-slot="body"] { --ic-c: 0; --ic-r: 2; }
+:root[data-ui="iron"] .ic [data-slot="belt"] { --ic-c: 0; --ic-r: 3; }
+:root[data-ui="iron"] .ic [data-slot="pants"] { --ic-c: 0; --ic-r: 4; }
+:root[data-ui="iron"] .ic [data-slot="boots"] { --ic-c: 0; --ic-r: 5; }
+:root[data-ui="iron"] .ic [data-slot="necklace"] { --ic-c: 4; --ic-r: 0; }
+:root[data-ui="iron"] .ic [data-slot="earrings"] { --ic-c: 4; --ic-r: 1; }
+:root[data-ui="iron"] .ic [data-slot="gloves"] { --ic-c: 4; --ic-r: 2; }
+:root[data-ui="iron"] .ic [data-slot="ring1"] { --ic-c: 4; --ic-r: 3; }
+:root[data-ui="iron"] .ic [data-slot="ring2"] { --ic-c: 4; --ic-r: 4; }
+:root[data-ui="iron"] .ic [data-slot="ammo"] { --ic-c: 4; --ic-r: 5; }
+:root[data-ui="iron"] .ic [data-slot="weapon"] { --ic-c: 1.5; --ic-r: 5; }
+:root[data-ui="iron"] .ic [data-slot="shield"] { --ic-c: 2.5; --ic-r: 5; }
+
+/* ── OVERVIEW and STATISTICS: columns of facts ── */
+:root[data-ui="iron"] .ic-over { display: grid; grid-template-columns: var(--ic-doll) calc(124 * var(--m-ap)) minmax(0, 1fr); column-gap: var(--ic-gap); }
+:root[data-ui="iron"] .ic-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.25fr); column-gap: calc(14 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-lv { display: flex; justify-content: space-between; align-items: baseline; margin: calc(5 * var(--m-ap)) 0 calc(2 * var(--m-ap)); font-size: var(--t-micro); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-lv b { margin-left: var(--m-ap); font: 700 var(--t-h2)/1 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .ic-under { margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-mile > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-ap)) calc(13 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(16.5 * var(--m-ap));
+  color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-skill > b { text-align: right; color: var(--k-value); }
+:root[data-ui="iron"] .ic-skill > i { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-skill > [data-skill="melee"] { background-image: url('../../assets/ui/iron/character/skill-melee.png'); }
+:root[data-ui="iron"] .ic-skill > [data-skill="ranged"] { background-image: url('../../assets/ui/iron/character/skill-ranged.png'); }
+:root[data-ui="iron"] .ic-skill > [data-skill="magic"] { background-image: url('../../assets/ui/iron/character/skill-magic.png'); }
+:root[data-ui="iron"] .ic-skill > [data-skill="defense"] { background-image: url('../../assets/ui/iron/character/skill-defense.png'); }
+:root[data-ui="iron"] .ic-trait { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: calc(5 * var(--m-ap)); align-items: start; }
+:root[data-ui="iron"] .ic-trait + .ic-trait { margin-top: calc(4.5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-trait-does { display: block; line-height: 1.25; color: var(--k-label); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ic-trait-does b { color: var(--k-value); }
+:root[data-ui="iron"] .ic-bonus i { margin-right: calc(5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .ic small { font: 700 var(--t-micro)/1.4 var(--f-label); letter-spacing: .05em; color: var(--k-count); }
+:root[data-ui="iron"] .ic-table { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: calc(7 * var(--m-ap)); line-height: 1.5; white-space: nowrap; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-table > * { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ic-table > :not(:nth-child(3n+1)) { text-align: right; }
+:root[data-ui="iron"] .ic-table b { color: var(--k-value); }
+
+/* The SHORT form (iron.js fitIron: 1366x768, most of all in a hunt): the worn set in the Inventory's own four rows, Level beside the name, and
+   the combat skills with what the XP bar counts in a column of their own. */
+:root[data-ui="iron"] .ic-d:empty { display: none; }
+:root[data-ui="iron"] .ic-skills { margin-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-skills > .ik-sec { margin-top: 0; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(82 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-doll { height: calc(107 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over :is(.ic-niche, .ic-title, .ic-next) { display: none; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(38 * var(--m-ap)); top: calc(1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-name { left: 0; top: calc(97 * var(--m-ap)); text-align: left; font-size: var(--t-body); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-lv { justify-content: flex-end; margin-top: calc(-11 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="belt"] { --ic-c: 0; --ic-r: 3; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="weapon"] { --ic-c: 1; --ic-r: 2; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="ammo"] { --ic-c: 2; --ic-r: 2; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="shield"] { --ic-c: 3; --ic-r: 2; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="pants"] { --ic-c: 1; --ic-r: 3; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="boots"] { --ic-c: 2; --ic-r: 3; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="ring2"] { --ic-c: 3; --ic-r: 3; }
+:root[data-ui="iron"] .ic[data-form="short"] [data-slot="ring1"] { --ic-c: 4; --ic-r: 3; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-skills { margin-top: 0; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-skill { height: calc(14 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-under { margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] { gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ik-row { line-height: 1.3; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-gap { height: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-outfit .ic-doll { height: calc(116 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-outfit .ic-a { position: relative; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-turn { position: absolute; left: 0; top: calc(98 * var(--m-ap)); width: var(--ic-doll); justify-content: space-between; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-turn > .hh-tool { width: calc(20 * var(--m-ap)); min-width: 0; padding: 0; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-turn > span { display: none; }
+
+/* ── OUTFIT: the look tried on, the wardrobe, its facts and dyes ── */
+:root[data-ui="iron"] .ic-outfit { display: grid; grid-template-columns: var(--ic-doll) minmax(0, 1fr) calc(118 * var(--m-ap)); column-gap: var(--ic-gap); }
+:root[data-ui="iron"] .ic-outfit .ic-doll { height: calc(126 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-turn { display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-find { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-find > .ik-search { flex: 1; min-width: 0; }
+:root[data-ui="iron"] .ic-check { flex: none; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); cursor: pointer; color: var(--k-label); }
+:root[data-ui="iron"] .ic-looks { display: grid; grid-template-columns: repeat(auto-fill, calc(42 * var(--m-ap))); gap: calc(3 * var(--m-ap)); max-height: calc(4 * 45 * var(--m-ap)); margin: 0; padding: var(--m-ap); overflow-y: auto;
+  list-style: none; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(42 * var(--m-ap)); height: calc(42 * var(--m-ap)); padding: 0; overflow: hidden; background: none; cursor: pointer; }
+:root[data-ui="iron"] .ic-card > canvas { position: absolute; left: 50%; top: 50%; width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); transform: translate(-50%, -50%); }
+:root[data-ui="iron"] .ic-card.is-locked > canvas { filter: brightness(.5) saturate(.45); }
+:root[data-ui="iron"] .ic-card:is(:hover, :focus-visible) { filter: brightness(1.18); }
+:root[data-ui="iron"] .ic-card:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
+:root[data-ui="iron"] .ic-region { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); color: var(--k-label); }
+:root[data-ui="iron"] .ic-swatches { display: grid; grid-template-columns: repeat(8, calc(12 * var(--m-ap))); gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-dye { width: calc(12 * var(--m-ap)); height: calc(11 * var(--m-ap)); padding: 0; border: var(--m-ap) solid var(--k-void); cursor: pointer; outline: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ic-dye:is(:hover, :focus-visible) { outline: 1px solid var(--k-btn-sel); }
+:root[data-ui="iron"] .ic-dye[aria-pressed="true"] { outline: var(--m-ap) solid var(--k-gold); }
+:root[data-ui="iron"] .ic-addons { display: flex; flex-wrap: wrap; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-mile .ik-row > :first-child { white-space: normal; }
+:root[data-ui="iron"] .ic .ic-wraps { white-space: normal; }
+:root[data-ui="iron"] .ic .ic-wraps > :last-child { text-align: right; }
+:root[data-ui="iron"] .ic-acts:has(.ik-row, button) { position: sticky; bottom: 0; padding-bottom: var(--m-ap); background: var(--k-body); }   /* the press stays in reach while the dyes scroll */
+:root[data-ui="iron"] .ic-acts > .ik-row { margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-press { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-press > .ic-mut { margin-right: auto; }
+/* the Weapon Glow's own rows (glow-body.js), said once: the heading of a section, a name with its price beside it, no second telling of the next tier */
+:root[data-ui="iron"] .ic .gw-glow { margin-top: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .ic .gw-glow > .hs-sub { margin: 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .ic .gw-glow > :is(.hs-note, .gw-next) { display: none; }
+:root[data-ui="iron"] .ic .gw-tier { min-height: calc(13 * var(--m-ap)); padding: var(--m-ap) 0; }
+:root[data-ui="iron"] .ic .gw-tier .hw-line-name { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic .gw-tier .hw-line-name small { font: 500 var(--t-micro)/1.35 var(--f-ui); letter-spacing: 0; color: var(--k-count); }
+
+/* ── TITLES, FACTION, DEATHS: plaques in a list ── */
+:root[data-ui="iron"] .ic-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+:root[data-ui="iron"] .ic-two > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink); }
+:root[data-ui="iron"] .ic-two > small { font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; }
+:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-ap)) minmax(0, 1fr) calc(48 * var(--m-ap)) calc(70 * var(--m-ap)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.ic-titles, .ic-deaths) > .ik-panel + .ik-panel { margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-title-row > b { text-align: right; white-space: nowrap; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-title-row > b.ik-gold { color: var(--k-gold); }
+:root[data-ui="iron"] .ic-title-row > b.is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .ic-title-row > button { justify-self: end; }
+:root[data-ui="iron"] .ic-title-row > .is-cold { filter: grayscale(.8) brightness(.6); }
+:root[data-ui="iron"] .ic-faction { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ic-gap); }
+:root[data-ui="iron"] .ic-side { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); margin-bottom: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-side > .ic-two > b { font: 700 var(--t-body)/1.2 var(--f-display); color: var(--k-title); }
+:root[data-ui="iron"] .ic-side > b { color: var(--k-value); }
+:root[data-ui="iron"] .ic-reward { align-items: center; }
+:root[data-ui="iron"] :is(.ic-death-head, .ic-death) { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr calc(55 * var(--m-ap)) calc(12 * var(--m-ap)); align-items: baseline; column-gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-death-head { padding: 0 calc(7 * var(--m-ap)) var(--m-ap); }
+:root[data-ui="iron"] :is(.ic-death-head, .ic-death) > :nth-child(4) { text-align: right; }
+:root[data-ui="iron"] .ic-death { width: 100%; padding: 0 calc(3 * var(--m-ap)); background: none; border: 0; cursor: pointer; text-align: left; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-death > b { color: var(--k-ink); }
+:root[data-ui="iron"] .ic-death > b:nth-child(4) { color: var(--k-value); }
+:root[data-ui="iron"] .ic-death > i { text-align: center; font-style: normal; font-weight: 700; color: var(--k-head); }
+:root[data-ui="iron"] .ic-death:focus-visible { outline: 1px solid var(--k-btn-sel); }
+:root[data-ui="iron"] .ic-death-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ic-gap); margin: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) 0; padding-top: calc(2 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }

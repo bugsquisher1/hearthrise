@@ -15,7 +15,7 @@ export const SNAP_PX = 70;
 /* the parts of a window a press belongs to; everything else is its body, which the hand may drag */
 const CONTROLS = 'button, a, input, select, textarea, label, summary, canvas[data-hs-act], [draggable="true"], [role="option"], [role="alertdialog"], .iv-over, .hw-loot-row';
 
-/** May this press drag window `win` by its body? A control keeps its press, and so does a scrollbar. */
+/** May this press drag its window by the body? A control keeps its press, and so does a scrollbar. */
 export function grabs(e) {
   const t = e.target;
   if (!t || typeof t.closest !== 'function' || t.closest(CONTROLS)) return false;
@@ -29,11 +29,11 @@ export function snapOf(left, width, worldWidth) {
   return l < r ? 'left' : 'right';
 }
 
-/** The window let go: docked where it was let go near an edge. */
-export function settle(wm, id, win, stage) {
-  const to = snapOf(win.offsetLeft, win.offsetWidth, stage.clientWidth);
+/** The window let go (`frame`, its element): docked where it was let go near an edge. */
+export function settle(wm, id, frame, stage) {
+  const to = snapOf(frame.offsetLeft, frame.offsetWidth, stage.clientWidth);
   if (to === 'right') wm.dock(id);
-  else if (to === 'left') wm.float(id, { x: 0, y: win.offsetTop });
+  else if (to === 'left') wm.float(id, { x: 0, y: frame.offsetTop });
 }
 
 /** The height a window at `top` may take to stay clear of the bar at `barTop`, when its short form (`short` px) can; put lower than that by

@@ -41,7 +41,7 @@ export const PARTY = {
   bold_pick: '{who} wybiera Śmiałe, więc {name} może tu zginąć.',
   bold_pick_bare: '{who} wybiera Śmiałe, więc {name} może tu zginąć i nie ma Błogosławieństwa.',
   split: '{names} polują w tym samym miejscu ({ground}), ale każdy osobno. W drużynie zejdą głębiej i każdy dostanie więcej XP i złota.',
-  split_tank: '{name} trzyma potwory przy sobie, żeby nie atakowały reszty.',
+  split_tank: '{name} skupia na sobie uwagę wrogów.',
   split_healer: '{name} leczy całą drużynę.',
   split_risk: '{name} poprowadzi drużynę, więc wszyscy będą polować z tym samym ryzykiem: {risk}.',
   split_bold: '{name} poprowadzi drużynę, więc wszyscy będą polować z ryzykiem „Śmiałe”. Uwaga: bohaterowie mogą wtedy zginąć.',

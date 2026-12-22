@@ -230,7 +230,7 @@ export const TALENTS = {
   way_party_on: 'Autowybór: wł.',
   way_route: 'Zaplanuj trasę',
   way_route_says: 'Wydaje punkty na wybrane opcje, po kolei.',
-  choose_way: 'Nie wybrano trybu rozdziału punktów',
+  choose_way: 'Wybierz „Zaplanuj trasę” lub „Autowybór”.',
   no_weapon: 'Brak założonej broni',
   in_hunt: 'Podczas polowania zapisane zmiany zaczynają działać po ok. 30 s.',
   pick_first: 'Brak zaplanowanych talentów',

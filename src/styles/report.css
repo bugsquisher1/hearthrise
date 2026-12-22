@@ -154,6 +154,9 @@
 :root[data-ui="iron"] .rr-lv b.is-up { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rr-res .ik-bar { height: calc(5 * var(--m-ap)); margin: 2px 0 3px; }
 :root[data-ui="iron"] .rr-lead small { display: block; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
+:root[data-ui="iron"] .rr-lead:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+:root[data-ui="iron"] .rr-lead small { grid-column: 1 / -1; }
+:root[data-ui="iron"] .rr-lead em { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .rr-lead b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-title); }
 :root[data-ui="iron"] .rr-worn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: center; height: calc(22 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-worn small { display: block; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }

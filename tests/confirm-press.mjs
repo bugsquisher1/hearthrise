@@ -78,7 +78,13 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
   /* the new interface's Heroes markup: its rename asks on the window's own scratch */
   'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
+  /* the new interface's Shop: its sales and services ask on the Shop's own scratch */
+  'src/shell/windows/shop-iron/parts.js': 'src/shell/windows/shop.js', 'src/shell/windows/shop-iron/sell.js': 'src/shell/windows/shop.js',
+  /* the new interface's Storage: Expand Storage asks on Storage's own scratch, Upgrade Bag beside it on the Inventory's */
+  'src/shell/windows/storage-iron/over.js': 'src/shell/windows/storage.js', 'src/shell/windows/inventory/store-row.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
+  /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
+  'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',
   /* lane/imbue-live: the slot line's replace question is asked on the Inventory's scratch */

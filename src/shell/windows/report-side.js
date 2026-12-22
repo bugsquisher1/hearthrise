@@ -17,7 +17,7 @@ import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { nameOf, bagOf, goldOf } from '../../session/item-sections.js';
-import { staminaOf } from '../../session/hunt-sections.js';
+import { staminaOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
@@ -79,6 +79,19 @@ export function cardsOf(ctx, cur, mates) {
 
 /** What a hunt came to for one hero: coins, the loot's value and the supplies (the server's `balance`), else what the purse kept. */
 export function netOf(card) { const k = goldKeptOf(card); return fin(card.balance) ? card.balance : k ? k.net : fin(card.gold) ? card.gold : null; }
+
+/** HUNT HIGHLIGHTS as [label, value, tone] rows: each hero's Personal Best this hunt set (the server's `hunt_bests.latest`; the hero is named where the
+ *  party's differ), the creatures killed for the first time, each once and no more than the column holds, and the standing earned. */
+export function highlightsOf(cur, cards, heroes) {
+  if (!cur) return [];
+  const set = heroes.map((o) => [nameOf(o), (huntBestsOf(o) || {}).latest, cards.get(o.slot)]).filter(([, l, c]) => l && c && l.session === c.id);
+  /* a party's heroes earn the same XP, so a best they all set is one line */
+  const same = set.length > 0 && set.length === cards.size && set.every(([, l]) => l.xpH === set[0][1].xpH);
+  const bests = (same ? set.slice(0, 1) : set).map(([name, l]) => [same ? t('hunts.f_best') : t('summary.rp_best_by', { name }), t('hunts.f_per_h', { n: whole(l.xpH), unit: 'XP' }), 'gold']);
+  const firsts = [...new Set([...cards.values()].flatMap((c) => c.first || []))].filter((m) => MONSTERS[m]).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
+  return [...bests, ...firsts, ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
+}
+const FIRSTS = 4;
 
 /* a sum only when every card says its part */
 const sumOf = (list, read) => { const v = list.map(read); return v.length && v.every(fin) ? v.reduce((a, b) => a + b, 0) : null; };
@@ -198,9 +211,9 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   prop(net, 'hidden', !sums || sums.coins === null);
   text(net.querySelector('.rp-tot'), sums && sums.net !== null ? gold(sums.net) : '');
   factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('hud.ir_gold'), signed(sums.coins)], fin(sums.loot) ? [t('hud.ir_loot'), signed(sums.loot)] : null, [t('hud.ir_cost'), '−' + gold(sums.spent)]] : []);
-  const stand = (cur && cur.standing) || [];
-  prop(high, 'hidden', !stand.length);
-  factRow(high.querySelector('.rp-rows'), doc, stand.map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold']));
+  const lines = highlightsOf(cur, cards, heroes);
+  prop(high, 'hidden', !lines.length);
+  factRow(high.querySelector('.rp-rows'), doc, lines);
   /* ── the foot ── */
   const purse = goldOf(cs), stam = staminaOf(cs), foot = q('.rp-purse');
   prop(foot.querySelector('.rp-coin'), 'hidden', purse === null); text(foot.querySelector('.rp-coin b'), purse === null ? '' : whole(purse)); attr(foot.querySelector('.rp-coin'), 'title', purse === null ? null : gold(purse));

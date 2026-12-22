@@ -121,9 +121,23 @@ export function foldStyles(list) {
   return out;
 }
 const fact = (label, value, tone = '', trait = '') => ({ label, value, tone, trait });   // `trait`: a Trait's name, in its piece's rarity
-/* what the hunt gave one hero, from its own card: XP first, then the profit, the skills it raised and what a death took */
-function huntFacts(cs, card) {
+/* THE HERO'S OWN PART (owner-approved report): what its role is there for leads, the damage it took for a Tank, the healing it did for a Healer, the
+   damage it dealt for the rest. A card from before the server said them leads with its XP. */
+const WORDS = Object.freeze({ dealt: 'hud.ir_dealt', healed: 'hud.ir_healed', taken: 'hud.ir_taken' });
+export const leadOf = (cs, card) => { const r = (roleOf(cs) || {}).id, k = r === 'tank' ? 'taken' : r === 'healer' ? 'healed' : 'dealt'; return card && Number.isInteger(card[k]) ? k : null; };
+const rate = (n, ms) => whole(Math.round(n * 1000 / ms));
+/* what the hunt gave one hero, from its own card: the skills it raised, what a death took, its damage or healing a second */
+export function huntFacts(cs, card) {
   if (!card) return [];
+  const k = leadOf(cs, card);
+  if (k) {
+    const lost = deathsOf(cs, card).reduce((n, d) => n + d.xp, 0), heals = k === 'healed', out = (card.ups || []).slice(0, 2).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })));
+    if (lost > 0) out.push(fact(t('summary.rp_xp_lost'), '−' + whole(lost), 'is-loss'));
+    if (card.ms > 0) out.push(heals ? fact(t('glossary.word_hps'), rate(card.healed, card.ms)) : fact(t('glossary.word_dps'), rate(card.dealt, card.ms)));
+    const other = k === 'dealt' ? 'taken' : 'dealt';
+    if (out.length < 3 && Number.isInteger(card[other])) out.push(fact(t(WORDS[other]), whole(card[other])));
+    return out.slice(0, 4);
+  }
   const lost = deathsOf(cs, card).reduce((n, d) => n + d.xp, 0), net = netOf(card);
   return [net !== null ? fact(t('summary.rr_gold'), gold(net)) : null, lost > 0 ? fact(t('summary.rp_xp_lost'), '−' + whole(lost), 'is-loss') : null,
     ...(card.ups || []).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })))].filter(Boolean).slice(0, 4);
@@ -224,12 +238,12 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const verdicts = new Map(inked ? heroes.map((o) => [o.slot, verdictFor(o, p, !!suit && suit.cs === o)]) : []);
   rows(el.querySelector('.rr-facts'), heroes, { key: (o) => String(o.slot),
-    build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b></p></div>'
+    build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
       + '<div class="rr-cmp"><p class="rr-worn"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b></p></div><dl></dl><p class="rr-more" hidden></p></section>'),
     patch: (li, o) => {
       cls(li, 'is-sel', on(o));
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
-      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot)); else patchResult(li, ctx, o, cards.get(o.slot), !cur || newest);
+      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot)); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
@@ -268,15 +282,21 @@ function patchGear(li, ctx, o, p, v) {
   attr(more, 'title', cut < all.length ? all.map((f) => f.label + '  ' + f.value).join('\n') : null);
 }
 /* a hero's own hunt: the Level it went from and to, its way to the next, its XP, then the rest */
-function patchResult(li, ctx, o, card, newest) {
+function patchResult(li, ctx, o, cards, newest) {
+  const card = cards.get(o.slot);
   const lv = levelOf(o), from = card && Number.isInteger(card.lvFrom) ? card.lvFrom : null, to = card && Number.isInteger(card.lvTo) ? card.lvTo : lv ? lv.level : null, up = from !== null && to > from;
   const level = li.querySelector('.rr-lv b'), bar = li.querySelector('.ik-bar'), lead = li.querySelector('.rr-lead');
   text(level, up ? t('summary.rr_from_to', { from, to }) : to === null ? '–' : whole(to)); cls(level, 'is-up', up);
   /* the bar is the hero's Level now, so only the last hunt draws it */
   prop(bar, 'hidden', !newest || !lv);
   if (lv) { style(bar.firstElementChild, 'width', Math.min(100, lv.into * 100 / lv.need).toFixed(2) + '%'); attr(bar, 'title', t('summary.rp_to_next', { level: lv.level + 1, pct: Math.floor(lv.into * 100 / lv.need) })); }
-  const xp = card && Number.isFinite(card.xp) ? card.xp : null;
-  prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : whole(xp));
+  const k = leadOf(o, card), xp = k ? card[k] : card && Number.isFinite(card.xp) ? card.xp : null;
+  prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : whole(xp)); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
+  /* its part of the party's, where every hero's card says its own */
+  const all = k && cards.size > 1 ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
+  prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
+  attr(li.querySelector('.rr-res'), 'title', k ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
+    .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);
   factRows(li.querySelector('dl'), ctx.doc, huntFacts(o, card));
   prop(li.querySelector('.rr-more'), 'hidden', true);
 }

@@ -726,12 +726,4 @@ export const MORE_WORDS = {
   'An old war banner lined with Mossback\'s fur, cut short to free the sword arm': 'Stary sztandar wojenny podbity futrem Mossbacka, o krótkim kroju, który nie krępuje ramienia z mieczem',
   'An old war banner lined with Mossback\'s fur, slit at the side to clear a quiver': 'Stary sztandar wojenny podbity futrem Mossbacka, z rozcięciem z boku na kołczan',
   'An old war banner lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Stary sztandar wojenny podbity futrem Mossbacka, z obrębkiem z mchu, który pachnie deszczem',
-  'Spidersilk lined with Mossback\'s fur, cut wide to cover a shield arm': 'Pajęczy jedwab podbity futrem Mossbacka, o szerokim kroju, który osłania ramię z tarczą',
-  'Spidersilk lined with Mossback\'s fur, cut short to free the sword arm': 'Pajęczy jedwab podbity futrem Mossbacka, o krótkim kroju, który nie krępuje ramienia z mieczem',
-  'Spidersilk lined with Mossback\'s fur, slit at the side to clear a quiver': 'Pajęczy jedwab podbity futrem Mossbacka, z rozcięciem z boku na kołczan',
-  'Spidersilk lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Pajęczy jedwab podbity futrem Mossbacka, z obrębkiem z mchu, który pachnie deszczem',
-  'Archmage cloth lined with Mossback\'s fur, cut wide to cover a shield arm': 'Tkanina arcymaga podbita futrem Mossbacka, o szerokim kroju, który osłania ramię z tarczą',
-  'Archmage cloth lined with Mossback\'s fur, cut short to free the sword arm': 'Tkanina arcymaga podbita futrem Mossbacka, o krótkim kroju, który nie krępuje ramienia z mieczem',
-  'Archmage cloth lined with Mossback\'s fur, slit at the side to clear a quiver': 'Tkanina arcymaga podbita futrem Mossbacka, z rozcięciem z boku na kołczan',
-  'Archmage cloth lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Tkanina arcymaga podbita futrem Mossbacka, z obrębkiem z mchu, który pachnie deszczem',
 };

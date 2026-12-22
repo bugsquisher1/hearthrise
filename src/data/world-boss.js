@@ -77,22 +77,23 @@ export const WORLD_BOSS_SPELLS = freeze({
 export const WORLD_BOSS_TROPHY = freeze({ id: 'mossbacks_claw', row: freeze({ n: "Mossback's Claw", icon: '🐾', v: 0, type: 'trophy', tag: 'trophy', rarity: 'legendary' }),
   line: "A claw Mossback broke off in the mill wall. It's as long as your hand, with moss grown into the root" });
 
-/* THE MOSSBACK CLOAK (Mark 2): four cuts, one a way to fight, on five rungs of the cloak ladder. Each is the plain cloak of its rung (every number
-   copied: `twin`) plus ONE attribute the engine reads. Mark 2 pays one: the highest rung at or under the hero's Level, in the hero's own cut.
-     `at`  the attribute's size by the rung's place in WORLD_BOSS_CLOAK_TWINS (special-attributes.js: 2 levels low, 3 from tier 5; Focus 2% and 3%, permille) */
-export const WORLD_BOSS_CLOAK_TWINS = freeze(['woolen_cloak', 'houndskin_cloak', 'warband_bulwark', 'shadowsilk_cape', 'archmage_cloak']);
+/* THE MOSSBACK CLOAK (Mark 2): four cuts, one a way to fight, on the rungs of the cloak ladder a player can reach. Each is the plain cloak of its rung
+   (every number copied: `twin`) plus ONE attribute the engine reads. A higher rung joins once its plain cloak has a source, never before: his
+   cloak is a sidegrade, not the only way to a tier (tests/world-boss-db.mjs WB-DATA). Mark 2 pays one: the highest rung at or under the hero's Level, in the hero's own cut.
+     `at`  the attribute's size by the rung's place in WORLD_BOSS_CLOAK_TWINS (special-attributes.js: 2 levels, Defense 1; Focus 2%, permille) */
+export const WORLD_BOSS_CLOAK_TWINS = freeze(['woolen_cloak', 'houndskin_cloak', 'warband_bulwark']);
 export const WORLD_BOSS_CLOAK_CUTS = freeze({
-  defense: freeze({ word: 'Defense', field: 'defensePlus', at: freeze([1, 1, 1, 1, 1]), roles: freeze(['tank']) }),
-  melee: freeze({ word: 'Melee', field: 'meleePlus', at: freeze([2, 2, 2, 3, 3]), roles: freeze(['melee_dps']) }),
-  ranged: freeze({ word: 'Ranged', field: 'rangedPlus', at: freeze([2, 2, 2, 3, 3]), roles: freeze(['ranger']) }),
-  focus: freeze({ word: 'Focus', perk: 'focus', at: freeze([20, 20, 20, 30, 30]), roles: freeze(['mage', 'healer']) }),
+  defense: freeze({ word: 'Defense', field: 'defensePlus', at: freeze([1, 1, 1]), roles: freeze(['tank']) }),
+  melee: freeze({ word: 'Melee', field: 'meleePlus', at: freeze([2, 2, 2]), roles: freeze(['melee_dps']) }),
+  ranged: freeze({ word: 'Ranged', field: 'rangedPlus', at: freeze([2, 2, 2]), roles: freeze(['ranger']) }),
+  focus: freeze({ word: 'Focus', perk: 'focus', at: freeze([20, 20, 20]), roles: freeze(['mage', 'healer']) }),
 });
 export const cloakId = (cut, rung) => 'mossback_cloak_' + cut + '_' + (rung + 1);
 /** Every cloak as { id, cut, rung, twin }, rung by rung. */
 export const WORLD_BOSS_CLOAKS = freeze(WORLD_BOSS_CLOAK_TWINS.flatMap((twin, rung) => Object.keys(WORLD_BOSS_CLOAK_CUTS).map((cut) =>
   freeze({ id: cloakId(cut, rung), cut, rung, twin }))));
 /* A cloak's line: what its rung is made of, then how its cut is made. */
-const CLOAK_CLOTH = freeze(['Rough wool', 'Houndskin', 'An old war banner', 'Spidersilk', 'Archmage cloth']);
+const CLOAK_CLOTH = freeze(['Rough wool', 'Houndskin', 'An old war banner']);
 const CLOAK_CUT = freeze({ defense: 'cut wide to cover a shield arm', melee: 'cut short to free the sword arm', ranged: 'slit at the side to clear a quiver', focus: 'hemmed with moss that smells of rain' });
 export const worldBossCloakLine = (c) => CLOAK_CLOTH[c.rung] + ' lined with Mossback\'s fur, ' + CLOAK_CUT[c.cut];
 

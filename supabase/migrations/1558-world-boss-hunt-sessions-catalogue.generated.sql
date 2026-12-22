@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: c7b25af325cb7ac8f8a9b82cf5b9312c2e72053eb272518fe0beaeddac2bf8c5
+--   digest: d44e020e0cbd6f04aae56297234a8030ac6d328caf1780759b9d28349c623142
 --   62 supplies, 224 hunts (named + training), 45 limits, 21 end reasons,
---   1408 vendor values, 48 store supplies paid per use, 5 target modes,
+--   1400 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 35 hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
@@ -2907,23 +2907,15 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('mossback_cloak_defense_1', 72),
   ('mossback_cloak_defense_2', 155),
   ('mossback_cloak_defense_3', 168),
-  ('mossback_cloak_defense_4', 356),
-  ('mossback_cloak_defense_5', 468),
   ('mossback_cloak_focus_1', 72),
   ('mossback_cloak_focus_2', 155),
   ('mossback_cloak_focus_3', 168),
-  ('mossback_cloak_focus_4', 356),
-  ('mossback_cloak_focus_5', 468),
   ('mossback_cloak_melee_1', 72),
   ('mossback_cloak_melee_2', 155),
   ('mossback_cloak_melee_3', 168),
-  ('mossback_cloak_melee_4', 356),
-  ('mossback_cloak_melee_5', 468),
   ('mossback_cloak_ranged_1', 72),
   ('mossback_cloak_ranged_2', 155),
   ('mossback_cloak_ranged_3', 168),
-  ('mossback_cloak_ranged_4', 356),
-  ('mossback_cloak_ranged_5', 468),
   ('mosslight_clump', 126),
   ('mosslight_tendril', 5),
   ('mourners_staff', 195),
@@ -3554,7 +3546,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 224
      or (select count(*) from public.hr_hunt_limits) <> 45
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1408
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1400
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)

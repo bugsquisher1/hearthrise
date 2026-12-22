@@ -62,7 +62,7 @@ begin
   if not exists (select 1 from public.hr_hunt_grounds where hunt_id = 'mill_pond') then raise exception 'PRECONDITION: 1558 first (his room)'; end if;
   if not exists (select 1 from public.hr_ground_session_modes where hunt_id = 'mill_pond' and mode_id = 'world_boss') then raise exception 'PRECONDITION: 1559 first (its mode)'; end if;
   if not exists (select 1 from public.hr_danger_grounds where hunt_id = 'mill_pond' and kill_xp_pm > 1000) then raise exception 'PRECONDITION: 1560 first (its Danger row)'; end if;
-  if not exists (select 1 from public.hr_item_levels where item_id = 'mossback_cloak_defense_5') then raise exception 'PRECONDITION: 1561 first (the cloaks'' item Levels)'; end if;
+  if not exists (select 1 from public.hr_item_levels where item_id = 'mossback_cloak_defense_3') then raise exception 'PRECONDITION: 1561 first (the cloaks'' item Levels)'; end if;
   if not exists (select 1 from public.hr_live_events where event_id = 'mossback') or not exists (select 1 from public.hr_feature_switches where switch_id = 'event_world_boss')
      or to_regprocedure('public.hr_hearth_fire_boss_mark(timestamp with time zone,text)') is null then
     raise exception 'PRECONDITION: 1042 and 1043 first (his event, its switch and the fire''s mark)'; end if;
@@ -161,7 +161,7 @@ delete from public.hr_world_boss_cloaks;
 insert into public.hr_world_boss_cloaks (role, min_level, item_id)
   select r.role, l.min_level, 'mossback_cloak_' || r.cut || '_' || l.rung
     from (values ('tank', 'defense'), ('melee_dps', 'melee'), ('ranger', 'ranged'), ('mage', 'focus'), ('healer', 'focus')) r(role, cut)
-   cross join (values (1, 12), (2, 22), (3, 30), (4, 63), (5, 90)) l(rung, min_level);
+   cross join (values (1, 12), (2, 22), (3, 30)) l(rung, min_level);
 
 /* What an account's deletion and its data export do with them (1322-account-privacy.sql). */
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
@@ -566,7 +566,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ───────
 -- (a) no client role reaches a table or an internal function; both verbs are the signed-in player's; the section and the cron row stand
--- (b) the catalogue: every cloak and the Claw are items, a role has five rungs, the points of a fall at the called step are the rule's
+-- (b) the catalogue: every cloak and the Claw are items, a role has three rungs, the points of a fall at the called step are the rule's
 -- (c) THE SWITCH OFF: no window, no section, the door and the claim refuse, a credit writes nothing, and the ordinary door refuses his room
 -- (d) THE DOOR in his window: a Level 1 hero is refused and no session is left; at the Level it opens on his mode, a margin under its called step
 -- (e) THE POOL: two accounts' settles add up to it, a kill over the respawn is refused, it falls once with one fire mark and one line, and a
@@ -600,7 +600,7 @@ begin
   -- (b)
   select * into r from public.hr_world_boss_rule where id;
   if exists (select 1 from public.hr_world_boss_cloaks c where not exists (select 1 from public.hr_items i where i.item_id = c.item_id) or not exists (select 1 from public.hr_item_levels l where l.item_id = c.item_id))
-     or (select count(*) from public.hr_world_boss_cloaks) <> 25 or not exists (select 1 from public.hr_items where item_id = r.trophy_item) then
+     or (select count(*) from public.hr_world_boss_cloaks) <> 15 or not exists (select 1 from public.hr_items where item_id = r.trophy_item) then
     raise exception 'world-boss §6(b): a cloak or the Claw is no item'; end if;
   if public.hr_world_boss_points(public.hr_world_boss_called(60), 60) <> r.fall_points or public.hr_world_boss_points(public.hr_world_boss_called(60) + 40, 60) <= r.fall_points then
     raise exception 'world-boss §6(b): the points of a fall do not follow the step'; end if;

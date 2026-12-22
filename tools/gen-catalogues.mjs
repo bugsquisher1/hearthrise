@@ -237,7 +237,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* 1520-work-tools-items-catalogue (09-crafting 4.19, 2026-12-22): 1458 is APPLIED history and this forward file carries it whole. Ten rows are
    added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
 /* 1557-world-boss-items-catalogue (Mossback, the first world boss, 2026-12-22; src/data/world-boss.js): 1520 is staged before it and this forward file
-   carries it whole. Mossback's Claw and the twenty Mossback cloaks are added; no row moves. ORDER: before 1558 (the bids). EDGE: before the engine. */
+   carries it whole. Mossback's Claw and the twelve Mossback cloaks are added; no row moves. ORDER: before 1558 (the bids). EDGE: before the engine. */
 const OUT = join(ROOT, 'supabase', 'migrations', '1557-world-boss-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational

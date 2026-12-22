@@ -23,6 +23,7 @@
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
+import { reachableSources } from '../src/data/catalogue-coherence.js';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { WORLD_BOSS, WORLD_BOSS_MARKS, WORLD_BOSS_CLOAKS, WORLD_BOSS_CLOAK_CUTS, WORLD_BOSS_TROPHY, WORLD_BOSS_BUFF } from '../src/data/world-boss.js';
@@ -145,6 +146,13 @@ async function doorArm(boot) {
   const cloaks = (await q(db, 'select role, min_level, item_id from public.hr_world_boss_cloaks')).map((c) => c.role + ' ' + c.min_level + ' ' + c.item_id).sort();
   const wantCloaks = WORLD_BOSS_CLOAKS.flatMap((c) => WORLD_BOSS_CLOAK_CUTS[c.cut].roles.map((role) => role + ' ' + (ITEMS[c.twin].reqLv || 1) + ' ' + c.id)).sort();
   if (!same(cloaks, wantCloaks)) bad.push('WB-DATA the cloaks differ: ' + cloaks.filter((x) => !wantCloaks.includes(x)).concat(wantCloaks.filter((x) => !cloaks.includes(x))).slice(0, 4).join(' | '));
+  /* a sidegrade: a cloak's twin is no better, in any number it wears, than a plain cloak a player can get by that Level (the event is never the only way to a tier) */
+  const gettable = [...reachableSources().keys()].filter((id) => ITEMS[id] && ITEMS[id].slot === 'cape' && !ITEMS[id].event);
+  const NUMBERS = ['iL', 'steadyPm', 'strB', 'rangeStrB', 'magicStrB'];
+  const ahead = (twin) => !gettable.some((id) => (ITEMS[id].reqLv || 1) <= ITEMS[twin].reqLv && NUMBERS.every((k) => (ITEMS[id][k] || 0) >= (ITEMS[twin][k] || 0)));
+  const over = [...new Set(WORLD_BOSS_CLOAKS.map((c) => c.twin))].filter(ahead);
+  if (over.length) bad.push('WB-DATA his cloaks outrank every cloak a player can get: ' + over.join(', '));
+  if (!ahead('archmage_cloak')) bad.push('WB-DATA (control) the Archmage Cloak, which has no source, reads as one a player can get: give his cloaks its rung, and this control another');
   for (const lv of [13, 41, 90, 180]) for (const d of [-400, -30, 0, 45, 5000]) {
     const step = calledStep(lv) + d, got = await num(db, 'select public.hr_world_boss_points($1, $2)', [step, lv]);
     if (got !== pointsOfFall(step, lv)) bad.push('WB-DATA a fall at step ' + step + ', Level ' + lv + ' is ' + got + ' points, the data\'s rule ' + pointsOfFall(step, lv));

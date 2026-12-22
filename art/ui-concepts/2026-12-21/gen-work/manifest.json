@@ -165,6 +165,47 @@
    "snapped": "snapped/kitchen-t1-02.png"
   },
   {
+   "key": "kitchen-t1:3",
+   "asset": "kitchen-t1",
+   "take": 3,
+   "file": "takes/kitchen-t1-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    64,
+    40
+   ],
+   "prompt": "a very small, low, round clay bread oven shaped like a plain beehive dome, rough grey fieldstone body. The top of the dome is smooth and closed, there is NO chimney, no pipe and nothing on top. A low dark arched mouth with a few orange coals inside. Pixel art game UI object, dark fantasy, handcrafted, restrained, hard pixels, dark outline, transparent background, no text. Side view at a slight three-quarter angle, standing on a thin dark stone floor strip along the bottom edge, nothing else. Light from the upper left, crisp hard pixels, no anti-aliasing, no glow, no halo, no letters, no numbers.",
+   "seed": 2203,
+   "palette": [
+    "#050607",
+    "#0b0c0e",
+    "#171918",
+    "#1d2024",
+    "#2a2f36",
+    "#3d434b",
+    "#6a7380",
+    "#8f98a4",
+    "#4a3b24",
+    "#6b5632",
+    "#8f7445",
+    "#b59658",
+    "#e6c986",
+    "#3a160c",
+    "#74211a",
+    "#b24e1e",
+    "#e08a3e",
+    "#ffd994",
+    "#e2d9c5",
+    "#261816",
+    "#3a2a22",
+    "#4d3a33"
+   ],
+   "job_id": "652ffd0b-517d-4af1-9e8a-b9ae6e4ca521",
+   "status": "completed",
+   "gens": 5,
+   "snapped": "snapped/kitchen-t1-03.png"
+  },
+  {
    "key": "kitchen-t3:1",
    "asset": "kitchen-t3",
    "take": 1,
@@ -334,19 +375,19 @@
   "usd": 25
  },
  "balance_after": {
-  "gens": 630,
+  "gens": 358,
   "usd": 25
  },
- "gens_total": 40,
+ "gens_total": 45,
  "gens_by_asset": {
   "forge-t1": 10,
-  "kitchen-t1": 10,
+  "kitchen-t1": 15,
   "kitchen-t3": 10,
   "kitchen-t5": 10
  },
  "picks": {
   "forge-t1": "forge-t1:1",
-  "kitchen-t1": "kitchen-t1:1",
+  "kitchen-t1": "kitchen-t1:3",
   "kitchen-t3": "kitchen-t3:1",
   "kitchen-t5": "kitchen-t5:2"
  }

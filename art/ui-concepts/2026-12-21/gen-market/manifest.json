@@ -605,6 +605,47 @@
    "snapped": "snapped/pan-02.png"
   },
   {
+   "key": "pan:3",
+   "asset": "pan",
+   "take": 3,
+   "file": "takes/pan-03.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    56,
+    16
+   ],
+   "prompt": "one very wide shallow empty brass scale pan like a flat dish, a long thin horizontal ellipse about four times wider than tall, its left rim touches the left edge of the canvas and its right rim touches the right edge, the far rim and the near rim both visible, no chain, no beam. Seen slightly from above. Pixel art game UI object, dark fantasy, handcrafted, dark outline, transparent background, no ground, no shadow, no glow, no text. Light from the upper left, crisp hard pixels, no anti-aliasing, no glow, no halo, no letters, no numbers.",
+   "seed": 2203,
+   "palette": [
+    "#050607",
+    "#0b0c0e",
+    "#171918",
+    "#1d2024",
+    "#2a2f36",
+    "#3d434b",
+    "#6a7380",
+    "#8f98a4",
+    "#4a3b24",
+    "#6b5632",
+    "#8f7445",
+    "#b59658",
+    "#e6c986",
+    "#3a160c",
+    "#74211a",
+    "#b24e1e",
+    "#e08a3e",
+    "#ffd994",
+    "#e2d9c5",
+    "#261816",
+    "#3a2a22",
+    "#4d3a33"
+   ],
+   "job_id": "5ae56d2e-40aa-4ab8-bd9e-9f63fee46c39",
+   "status": "completed",
+   "gens": 5,
+   "snapped": "snapped/pan-03.png"
+  },
+  {
    "key": "weights:1",
    "asset": "weights",
    "take": 1,
@@ -692,10 +733,10 @@
   "usd": 25
  },
  "balance_after": {
-  "gens": 502,
+  "gens": 358,
   "usd": 25
  },
- "gens_total": 80,
+ "gens_total": 85,
  "gens_by_asset": {
   "gold-a": 10,
   "gold-b": 10,
@@ -703,7 +744,7 @@
   "gold-d": 10,
   "gold-e": 10,
   "inkwell": 10,
-  "pan": 10,
+  "pan": 15,
   "weights": 10
  },
  "picks": {
@@ -714,6 +755,6 @@
   "gold-e": "gold-e:2",
   "weights": "weights:1",
   "inkwell": "inkwell:2",
-  "pan": "pan:1"
+  "pan": "pan:3"
  }
 }

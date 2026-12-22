@@ -85,7 +85,7 @@ function index() {
     lowest(r, j.trade, j.R, j.id);
     for (const id of Object.keys(j.inputs)) at(id).inputOf.push([j.trade, j.face, null, j.id, j.R]);
   }
-  for (const c of Object.values(CROPS)) if (c && c.prod) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
+  for (const c of Object.values(CROPS)) if (c && c.prod && !('retired' in c)) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
   /* Only a row a Shop tab lists is "sold at the shop": the rest are the vendor's price list (lane/b-orphan-sources). */
   for (const o of SHOP_OFFERS) if (SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g.kind === 'item') at(g.id).shop = true;
   return INDEX;

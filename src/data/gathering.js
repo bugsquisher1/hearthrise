@@ -9,12 +9,14 @@
    Farming, 4.5's curve): a crop with a Farming job (`grain_b<band>`, its `band`) opens with that job, at trade Level 1 + 10 x band
    (src/core/trades.js rungLevel(bandRung), TRADE_LEVERS.rungs span 10). Wheat and potato have no job (the job's crop order skips them,
    09 4.14), so each sits on the rung of the job crop before it in the order, carrot's. tests/kit-recipes.mjs KR-CROPS holds both.
+   `retired`: planted and sold no more (Potato: nothing eats, presses or builds with it; cut by the ruling of 2026-11-21, done by the systems
+   audit 2026-12-22 item 25). No plot tier opens it (src/core/farm.js), and the row stays so a plot already growing one is still harvested.
    `yield` is Press tries a harvest (1123-farm-press-tries.sql: a try is a Pull job's set, 146 Turnips); `xp` a tutorial mark. */
 export const CROPS={
   turnip:{name:'Turnip',icon:'🥕',hours:4,prod:'turnip',yield:[2,4],xp:336,band:0,req:1,seed:'turnip_seed'},
   carrot:{name:'Carrot',icon:'🥕',hours:6,prod:'carrot',yield:[2,4],xp:504,band:1,req:11,seed:'carrot_seed'},
   wheat:{name:'Wheat',icon:'🌾',hours:8,prod:'wheat',yield:[3,5],xp:756,band:1,req:11,seed:'wheat_seed'},
-  potato:{name:'Potato',icon:'🥔',hours:10,prod:'potato',yield:[2,4],xp:1050,band:1,req:11,seed:'potato_seed'},
+  potato:{name:'Potato',icon:'🥔',hours:10,prod:'potato',yield:[2,4],xp:1050,band:1,req:11,seed:'potato_seed',retired:true},
   tomato:{name:'Tomato',icon:'🍅',hours:8,prod:'tomato',yield:[2,3],xp:1470,band:2,req:21,seed:'tomato_seed',regrows:true},
   pumpkin:{name:'Pumpkin',icon:'🎃',hours:14,prod:'pumpkin',yield:[1,2],xp:2520,band:3,req:31,seed:'pumpkin_seed'},
   goldenroot:{name:'Goldenroot',icon:'🥕',hours:16,prod:'goldenroot',yield:[1,3],xp:3570,band:4,req:41,seed:'goldenroot_seed'},

@@ -58,7 +58,7 @@ import { STEP_MATERIALS } from './gear-tiers.js';
 import { STEP_TRAIT_PIECES, TRAIT_BASE_HOLDS } from './slot-ladders.js';
 import { basePiecesOf } from './base-drops.js';
 import {
-  cropProductIds, seedIds, combatDropIds,
+  seedIds, combatDropIds,
 } from './item-authority.js';
 
 /* THE TRAIT CRAFT'S DOOR (09-crafting.md 4.13, the bench cut): Artificing's Trait craft, after v0.3.0, sets a Trait on each HELD base
@@ -236,7 +236,7 @@ const OPEN_BODY_DROPS = new Set(Object.values({ ...OPEN_GROUNDS, ...OPEN_HALL_GR
 /* every good made ONLY by a job of a band no open ground opens: no open body, crop, listed Shop row or kit has it, and no job of an open band */
 function stagedJobGoods() {
   const deepest = deepestBandOf(OPEN_GROUNDS), jobs = jobFaces();
-  const other = new Set([...OPEN_BODY_DROPS, ...Object.values(CROPS).map((c) => c.prod), ...Object.keys(START_INVENTORY), ...jobs.filter((j) => j.band <= deepest).map((j) => j.output),
+  const other = new Set([...OPEN_BODY_DROPS, ...Object.values(CROPS).filter((c) => !('retired' in c)).map((c) => c.prod), ...Object.keys(START_INVENTORY), ...jobs.filter((j) => j.band <= deepest).map((j) => j.output),
     ...SHOP_OFFERS.filter((o) => o && SHOP_LISTED_OFFER_IDS.has(o.id)).flatMap((o) => (o.grant || []).map((g) => g && g.id)),
     ...Object.keys(CODED_SOURCES)]);
   return [...new Set(jobs.filter((j) => j.band > deepest).map((j) => j.output).filter((id) => ITEMS[id] && !other.has(id)))];
@@ -437,7 +437,7 @@ export function recipeInputs(r) {
 /** id -> [source labels]. */
 export function itemSources() {
   const m = new Map();
-  addSet(m, cropProductIds(), 'harvested');
+  addSet(m, new Set(Object.values(CROPS).filter((c) => !('retired' in c)).map((c) => c.prod)), 'harvested');
   addSet(m, combatDropIds(), 'monster drop');
   /* (no bench row makes anything: the Great Hearth's fuel runs, the last artisan rows, retired with the old Inner Flame skill, 2026-12-05) */
   /* the HELD Trait bases (slot-ladders.js TRAIT_BASE_HOLDS): a door on paper until Artificing's Trait craft ships (UNREACHABLE.traitBase) */

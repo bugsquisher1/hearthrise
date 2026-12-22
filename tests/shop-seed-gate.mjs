@@ -29,6 +29,7 @@
 //   SG-OPEN      a seed the field takes (the first crop) sells to a new company: the gate shuts only what the field refuses
 //   SG-SHOWN     (Security part B, B-4) every Buy row the section lists shows what shop_buy charges, so the window's `shown` echo always
 //                matches; at the row's price it buys, one gold under is refused quote_changed with the server's price, nothing moved
+//   SG-RETIRED   a retired crop's seed is on no list, bought by no press and planted on no land; its growing plot is still harvested
 //   SG-SHAPE     offerGate fails closed: a seed the section does not list is offer_not_served, a malformed `needs` shuts its row, an empty
 //                one does not, and a tool or a piece the section does not list keeps today's door (the catalogue's)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
@@ -195,6 +196,29 @@ const ARMS = {
     return p;
   },
 
+  /* A RETIRED CROP (gathering.js `retired`: the Potato, systems audit 2026-12-22 item 25): its seed is on no list and no press buys it, seeds
+     still in a bag plant nothing on the best land, and a plot that was already growing one is harvested as before. */
+  'SG-RETIRED': async (db, M, SB) => {
+    const p = [];
+    const gone = Object.entries(CROPS).filter(([, c]) => c.retired);
+    if (!gone.length) return ['harness: no crop is retired'];
+    await hero(db, M);
+    await setFarming(db, 90); await setTier(db, 5);
+    for (const [id, c] of gone) {
+      if (rowOf(await section(db), c.seed)) p.push('the Shop lists ' + c.seed);
+      const g0 = await purse(db), r = await buy(db, SB, 'supply.' + c.seed);
+      if (r.status === 200 || (r.body && r.body.ok === true) || await purse(db) !== g0) p.push('a buy of ' + c.seed + ' answered ' + r.status);
+      await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 2)`, [UID, c.seed]);
+      await db.query(`insert into public.account_farm_plots (user_id, plot_idx, crop_id, planted_at, waterings, regrow_count, planted_by) values ($1, 1, $2, now() - interval '2000 hours', '{}', 0, 0)`, [UID, id]);
+      await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [UID]);
+      const plant = await one(db, 'select public.hr_farm_plant(0, 0, $1, $2::uuid)', [id, idem()]);
+      if (!plant || plant.error !== 'crop_untiered' || await held(db, c.seed) !== 2) p.push('planting ' + id + ' answered ' + JSON.stringify(plant && { ok: plant.ok, error: plant.error }));
+      const cut = await one(db, 'select public.hr_farm_harvest(0, 1, $1::uuid)', [idem()]);
+      if (!cut || cut.ok !== true || !(await held(db, c.prod) > 0)) p.push('the plot already growing ' + id + ' answered ' + JSON.stringify(cut && { ok: cut.ok, error: cut.error }));
+    }
+    return p;
+  },
+
   'SG-SHAPE': async (db, M, SB) => {
     const p = [];
     const c = await probeCrop(db);
@@ -230,6 +254,7 @@ const SQL_MUTANTS = [
   { arm: 'SG-ONE-GATE', name: 'the plot-tier gate dropped from the section', find: "'plot_tier', case when t.plot_tier > v_plot then", repl: "'plot_tier', case when false then" },
   { arm: 'SG-ONE-GATE', name: 'the gate reads a new company\'s Farming, never the account\'s', find: "v_farm := public.hr_trade_level_of(p_user, 'farming');", repl: 'v_farm := 1;' },
   { arm: 'SG-ONE-GATE', name: 'the gate reads tier 1 land, never the account\'s', find: 'v_plot := public.hr_farm_plot_level(p_user);', repl: 'v_plot := 1;' },
+  { arm: 'SG-RETIRED', name: 'the Shop still lists a retired seed', find: "o.kind in ('tool', 'gear', 'seed')", repl: "o.kind in ('tool', 'gear', 'seed', 'retired')" },
   { arm: 'SG-REFUSE', name: 'the needs never reach the row', find: "'needs', case when o.kind = 'seed' then v_needs -> o.item_id end", repl: "'needs', null::jsonb" },
 ];
 /* EDGE MUTANTS, planted in a temp copy of the edge and src: [arm, name, file, find, repl]. */

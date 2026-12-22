@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "7f419b49896c767a2188c68c7e470488125cd0d16f27803b8cc96f5aa7fbfa85",
+ "digest": "479c2fe9b6fea0b0bf766ff82023a5c215fd72f89d3bcb5eec141416ae901c53",
  "counts": {
   "relations": 452,
-  "functions": 1242,
+  "functions": 1243,
   "policies": 127,
   "indexes": 663,
   "triggers": 164,
@@ -1079,6 +1079,7 @@
    "hr_hunt_talents_hold(p_user uuid, p_slot integer)",
    "hr_hunt_tally_add(p_a jsonb, p_b jsonb)",
    "hr_hunt_tally_ok(p jsonb, p_maps text[])",
+   "hr_hunt_tally_prune(p_limit integer)",
    "hr_hunt_target_kind_set(p_slot integer, p_hunt text, p_kind text, p_idem uuid)",
    "hr_hunt_target_kind_view(p_user uuid, p_slot integer)",
    "hr_hunt_view(p_session uuid)",

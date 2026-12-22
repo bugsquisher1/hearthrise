@@ -571,6 +571,7 @@
    "hr-hearthrise | * * * * * | select public.hr_hearthrise_tick()",
    "hr-hunt-after | * * * * * | select public.hr_hunt_after_sweep(50)",
    "hr-hunt-party-sweep | * * * * * | select public.hr_hunt_party_sweep(200)",
+   "hr-hunt-tally-prune | 41 9 * * * | select public.hr_hunt_tally_prune(20000)",
    "hr-intents-prune | 17 * * * * | select public.hr_intents_prune()",
    "hr-kill-credit-prune | 40 4 * * * | select public.hr_kill_credit_prune()",
    "hr-leave-then | 10 seconds | select public.hr_leave_then_sweep(50)",
@@ -1540,7 +1541,7 @@
   },
   "hr_crop_plot_tier": {
    "class": "seeded",
-   "replay": 9,
+   "replay": 8,
    "note": "Generated farm catalogue (2026-08-22-farm-catalogues.generated.sql, tools/gen-farm-catalogues.mjs --check): which crops each plot tier is allowed to grow. Rebuilt from repo, never restored."
   },
   "hr_crops": {

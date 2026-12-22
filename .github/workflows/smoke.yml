@@ -5982,6 +5982,12 @@ jobs:
         run: |
           node tests/carry-on.mjs
           node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
+      # tests/keep-30-days.mjs
+      - name: Keep 30 days - old ledger detail rolls up and old hunt tallies go; an open hunt, a last hunt and every total stay
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/keep-30-days.mjs
+          node tools/mutant-gate.mjs node tests/keep-30-days.mjs --mutate
       # tests/leave-then.mjs
       - name: Leave then Join or Invite - one intent, the server finishes it, both paths
         if: ${{ !cancelled() }}

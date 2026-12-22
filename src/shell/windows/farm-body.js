@@ -172,7 +172,7 @@ function patchSow(root, st, ctx) {
   if (!on) return;
   text(root.querySelector('.hw-sow-head'), t('farm.sow_head', { n: st.sc.pick + 1 }));
   const tier = new Set(unlockedCrops(st.land.plotLevel));
-  const list = Object.keys(CROPS).map((id) => {
+  const list = Object.keys(CROPS).filter((id) => !('retired' in CROPS[id])).map((id) => {
     const c = CROPS[id];
     const held = st.seeds.get(c.seed) || 0;
     const why = st.farming === null ? t('farm.why_reading') : st.farming < c.req ? t('farm.why_farming', { level: c.req })

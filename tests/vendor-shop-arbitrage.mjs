@@ -261,6 +261,7 @@ export function findPlotArbitrage({ items = ITEMS, offers = GOLD_OFFERS, vendorP
   const bad = [];
   let judged = 0;
   for (const [id, c] of Object.entries(crops)) {
+    if (c.retired) continue;   // no seed is sold for it, so there is no loop to buy into
     const seed = c.seed in unit ? unit[c.seed] : 0;
     const sets = recipes.filter((r) => r.trade === 'farming' && r.face === c.prod).reduce((m, r) => Math.max(m, r.out || 1), 1);
     const goods = (1 + (c.regrows === true ? (REGROW_LIMITS[id] || 0) : 0)) * (c.yield[1] + perk) * sets;

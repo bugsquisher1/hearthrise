@@ -8,7 +8,9 @@
 export const RETIRED_DROPS = Object.freeze(['rat_tail', 'small_fang', 'slime_gel', 'venom_sac', 'bat_wing', 'goblin_ear', 'goblin_totem', 'boar_bristle',
   'gold_ore', 'gold_bar', 'oak_bark',
   /* the three boneless bodies' remains (slimes, insects and spiders, walking plants): the company flame burns none of them */
-  'lamp_jelly', 'dry_husk', 'pithwood']);
+  'lamp_jelly', 'dry_husk', 'pithwood',
+  /* the potato and its seed: the Farm and the Shop stopped with them (gathering.js CROPS `retired`, systems audit 2026-12-22 item 25) */
+  'potato', 'potato_seed']);
 
 /* THE SHOP PAYS WHAT IT PAID THE DAY THEY LEFT (the security review, 2026-12-20): four of them sold at the income dial of the grounds that dropped
    them, in permille, and with no ground left the dial fell away, so a held stack sold for half again as much (src/data/loot-sale.js). */

@@ -29,19 +29,19 @@ import { wageListPrice } from '../data/wage.js';
 /* Plot tier → crop unlock set. Lv 1 is the starting state; the price of each
    tier above it is PLOT_TIER_PRICES below. A tier opens whole crop BANDS
    (src/data/gathering.js CROPS[].band, a crop's Farming req being 1 + 10 x band):
-   tier 1 band 0, tier 2 band 1 (carrot, wheat, potato: all Farming 11), tier 3
+   tier 1 band 0, tier 2 band 1 (carrot, wheat: both Farming 11; the potato is retired, gathering.js), tier 3
    band 2, tier 4 bands 3-4, tier 5 bands 5-6. A band split across two tiers
    would make the dearer tier the wall for a crop the hero's Level already allows. */
 export const PLOT_TIERS = [
   null, // index 0 unused
   { unlocks: ['turnip'] },
-  { unlocks: ['turnip', 'carrot', 'wheat', 'potato'] },
-  { unlocks: ['turnip', 'carrot', 'wheat', 'potato', 'tomato'] },
+  { unlocks: ['turnip', 'carrot', 'wheat'] },
+  { unlocks: ['turnip', 'carrot', 'wheat', 'tomato'] },
   /* b223: the three b215 endgame crops had their own farming skill gates but
      were in no tier, so farming's last 37 levels had nothing new to plant even
      at max plot level. Goldenroot lands at Lv 4. */
-  { unlocks: ['turnip', 'carrot', 'wheat', 'potato', 'tomato', 'pumpkin', 'goldenroot'] },
-  { unlocks: ['turnip', 'carrot', 'wheat', 'potato', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit', 'moonbloom'] },
+  { unlocks: ['turnip', 'carrot', 'wheat', 'tomato', 'pumpkin', 'goldenroot'] },
+  { unlocks: ['turnip', 'carrot', 'wheat', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit', 'moonbloom'] },
 ];
 export const MAX_PLOT_LEVEL = PLOT_TIERS.length - 1; // 5
 

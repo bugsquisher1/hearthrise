@@ -83,7 +83,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The armory sells the seven banded weapons at its hours of wage; no other row moves. ORDER: after 1360. */
 /* 1394-banded-armor-alpha-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1371 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
-export const OUT_NAME = '1394-banded-armor-alpha-catalogue.generated.sql';
+/* 1609-potato-retired-alpha-catalogue (systems audit item 25, 2026-12-22): 1394 is APPLIED and this carries it whole. The Potato Seed leaves the
+   Shop's list (kind 'retired'); its price row stays. */
+export const OUT_NAME = '1609-potato-retired-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */
@@ -149,12 +151,13 @@ export function supplyRows(offers = SUPPLY_SHOP_OFFERS, { items = ITEMS, supplie
       if (o.price !== storeAsk(it.v)) throw new Error(`gear offer ${o.item} at ${o.price} g is not the store's ask ${storeAsk(it.v)} over its book value ${it.v}`);
       return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
     }
-    if (o.kind === 'seed') {
+    if (o.kind === 'seed' || o.kind === 'retired') {
       /* The seed counter (designer 2026-10-22): a crop's own seed, unbound, at the store's ask over its book value (K-3; the vendor
          pays at most half the cheapest shop unit, so buy-then-sell loses). */
       const it = items[o.item];
       const crop = it && it.seed && own(crops, it.seed) ? crops[it.seed] : null;
       if (!crop || crop.seed !== o.item || o.basic !== null) throw new Error(`seed offer ${o.item} is not a crop's own seed (src/data/gathering.js CROPS) with no basic`);
+      if ((crop.retired === true) !== (o.kind === 'retired')) throw new Error(`seed offer ${o.item}: a retired crop's seed is filed 'retired', and only its`);
       if (it.bop || !(Number(it.v) > 0)) throw new Error(`seed offer ${o.item} is bound or has no book value`);
       if (o.price !== storeAsk(it.v)) throw new Error(`seed offer ${o.item} at ${o.price} g is not the store's ask ${storeAsk(it.v)} over its book value ${it.v}`);
       return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
@@ -230,7 +233,7 @@ end $pre$;
 create table if not exists public.hr_shop_supply_offers (
   offer_id text primary key check (offer_id ~ '^supply\\.[a-z0-9_]{1,64}$'),
   item_id  text not null unique check (item_id ~ '^[a-z0-9_]{1,64}$'),
-  kind     text not null check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed')),
+  kind     text not null check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed', 'retired')),
   price    bigint not null check (price between 1 and 1000000000),
   constraint hr_shop_supply_offers_id_ck check (offer_id = 'supply.' || item_id)
 );
@@ -247,7 +250,7 @@ create table if not exists public.hr_stamina_refill_rule (
 -- with the four kinds before them.
 alter table public.hr_shop_supply_offers drop constraint if exists hr_shop_supply_offers_kind_check;
 alter table public.hr_shop_supply_offers add constraint hr_shop_supply_offers_kind_check
-  check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed'));
+  check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed', 'retired'));
 alter table public.hr_shop_supply_offers enable row level security;
 alter table public.hr_stamina_refill_rule enable row level security;
 revoke all on public.hr_shop_supply_offers, public.hr_stamina_refill_rule
@@ -262,7 +265,7 @@ ${offers.map((o) => `  (${sq(o.offer)}, ${sq(o.item)}, ${sq(o.kind)}, ${o.price}
 -- the invariant holds whichever catalogue file replays first; the hunt-sessions catalogue re-issues every bid from the same data rule.
 update public.hr_hunt_vendor_value v set unit = o.price / 2
   from public.hr_shop_supply_offers o
- where o.item_id = v.item_id and o.kind in ('tool', 'gear', 'seed') and v.unit * 2 > o.price;
+ where o.item_id = v.item_id and o.kind in ('tool', 'gear', 'seed', 'retired') and v.unit * 2 > o.price;
 
 delete from public.hr_stamina_refill_rule;
 insert into public.hr_stamina_refill_rule (id, base, per_level, max_min, per_day, step_num, step_den)
@@ -281,14 +284,14 @@ begin
     raise exception 'VERIFY: the supply offers are not the data''s rows and prices'; end if;
   if exists (select 1 from public.hr_shop_supply_offers o
               where not exists (select 1 from public.hr_items i where i.item_id = o.item_id)
-                 or (o.kind not in ('tool', 'gear', 'seed') and not exists (select 1 from public.hr_hunt_supplies s where s.item_id = o.item_id))
+                 or (o.kind not in ('tool', 'gear', 'seed', 'retired') and not exists (select 1 from public.hr_hunt_supplies s where s.item_id = o.item_id))
                  or (o.kind = 'seed' and not exists (select 1 from public.hr_crops c where c.seed_item = o.item_id))) then
     raise exception 'VERIFY: a supply offer sells an item that is not a packable hunt supply (or a tool, gear or a crop''s seed)'; end if;
   if exists (select 1 from public.hr_crops c where c.seed_item is not null
-              and not exists (select 1 from public.hr_shop_supply_offers o where o.kind = 'seed' and o.item_id = c.seed_item)) then
+              and not exists (select 1 from public.hr_shop_supply_offers o where o.kind in ('seed', 'retired') and o.item_id = c.seed_item)) then
     raise exception 'VERIFY: a crop''s seed is on no Shop row (nobody could plant it)'; end if;
   if exists (select 1 from public.hr_shop_supply_offers o join public.hr_hunt_vendor_value v on v.item_id = o.item_id
-              where o.kind in ('tool', 'gear', 'seed') and v.unit * 2 > o.price) then
+              where o.kind in ('tool', 'gear', 'seed', 'retired') and v.unit * 2 > o.price) then
     raise exception 'VERIFY: the vendor bids more than half the shop price of a tool, gear piece or seed (buy-then-sell would pay)'; end if;
   foreach v_role in array array['anon', 'authenticated'] loop
     if has_table_privilege(v_role, 'public.hr_shop_supply_offers', 'select,insert,update,delete')

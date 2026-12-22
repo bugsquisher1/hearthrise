@@ -1049,6 +1049,8 @@
     "node tests/pglite-template.mjs --verify --for=db-replay": "db-replay",
     "node tests/carry-on.mjs": "db-replay",
     "node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate": "db-replay",
+    "node tests/keep-30-days.mjs": "db-replay",
+    "node tools/mutant-gate.mjs node tests/keep-30-days.mjs --mutate": "db-replay",
     "node tests/leave-then.mjs": "db-replay",
     "node tools/mutant-gate.mjs node tests/leave-then.mjs --mutate": "db-replay",
     "node tests/lever-horizon-sweep.mjs": "db-replay",

@@ -463,6 +463,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* WK-8 EACH CREATURE AS THE HUNTS WINDOW DRAWS IT (UI audit 2026-11-18 UI-9): on the Hunting grounds tab every creature of a ground stands
            as its figure, drawn at the world's x2 (a whole 2 CSS px an art px at 100%), and the figure is the link to its page */
         await page.click(W + ' .hw-tab[data-tab="grounds"]');
+        /* WK-10, as drawn: the Slake's page says its frost */
+        const deals = await page.evaluate((w) => { const p = document.querySelector(w + ' .wk-page[data-wk-id="the_slake"] .wk-ground-facts'); return p ? p.textContent : ''; }, W);
+        if (!/Physical and Ice/.test(deals)) fails.push('WK-10 the Slake\'s page reads ' + JSON.stringify(deals));
         const figs = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .wk-page:not([hidden]) .wk-lineup .hw-hd-mon')).map((li) => {
           const c = li.querySelector('canvas'), css = parseFloat(c.style.width) || 0;
           return { id: li.getAttribute('data-monster'), drawn: li.classList.contains('is-drawn'), x2: css > 0 && c.width === css && css % 2 === 0, link: li.hasAttribute('data-hs-goto') };

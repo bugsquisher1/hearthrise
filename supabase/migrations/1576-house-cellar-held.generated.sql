@@ -8,7 +8,7 @@
 --   here is reverted by the next generation and FAILS
 --   `node tools/gen-unlock-offers.mjs --check`, a preflight in tests/run-smoke.mjs.
 --
---   offer digest: 29b8458d6b839e67c76b14b581c8100317792592eb7a0848f41f6294db018841
+--   offer digest: 4d6d77e30122fde68ffb63c714f6c593e2a8157817676278c6eb9ef60ea50abc
 --   45 authored unlock offers · 10 sellable (property=5 · room=5) · refused: held=35
 --
 -- ── WHAT THIS TABLE IS ──────────────────────────────────────────────────
@@ -157,8 +157,8 @@ values
   ('room.forge.3', 'room', 'Forge — Double Bellows', 'room:forge', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.4', 'room', 'Forge — The Great Bellows', 'room:forge', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.5', 'room', 'Forge — The Deep Forge', 'room:forge', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
-  ('room.garden.1', 'room', 'Garden — Kitchen Garden', 'room:garden', 1, 13000, '{"wheat":20}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.garden.2', 'room', 'Garden — Walled Garden', 'room:garden', 2, 39000, '{"wheat":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('room.garden.1', 'room', 'Garden — Kitchen Garden', 'room:garden', 1, 13000, '{"wheat":8}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('room.garden.2', 'room', 'Garden — Walled Garden', 'room:garden', 2, 39000, '{"wheat":20}'::jsonb, 1, null, null, 'gen-unlock-offers'),
   ('room.garden.3', 'room', 'Garden — The Beds', 'room:garden', 3, 78000, '{"pumpkin":180}'::jsonb, 1, null, null, 'gen-unlock-offers'),
   ('room.garden.4', 'room', 'Garden — The Glasshouse', 'room:garden', 4, 230000, '{"goldenroot":405,"oak_plank":50,"silk_thread":20}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.garden.5', 'room', 'Garden — The Orchard', 'room:garden', 5, 600000, '{"ford_weed":30,"moonbloom":12,"yew_plank":40}'::jsonb, 4, null, null, 'gen-unlock-offers'),

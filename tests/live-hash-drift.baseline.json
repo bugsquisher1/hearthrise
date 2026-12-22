@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 11530,
+  "replay_ms": 13243,
   "counts": {
     "tracked_names": 1472,
     "entries": 1269
@@ -20190,7 +20190,8 @@
         "1300-six-grounds-trait-pieces-catalogue.generated.sql",
         "1335-bellstone-trait-pieces-catalogue.generated.sql",
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
-        "1406-hunt-drops-trait-pieces-catalogue.generated.sql"
+        "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
+        "1604-wickstead-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "190a5747e27555b824f4516d8332b03f",
@@ -20199,11 +20200,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "190a5747e27555b824f4516d8332b03f",
-        "norm_len": 494,
+        "md5": "acb46c74f8b84b04fdf88067ebb2e43a",
+        "norm_len": 493,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1604-wickstead-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -20424,7 +20426,8 @@
         "1300-six-grounds-trait-pieces-catalogue.generated.sql",
         "1335-bellstone-trait-pieces-catalogue.generated.sql",
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
-        "1406-hunt-drops-trait-pieces-catalogue.generated.sql"
+        "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
+        "1604-wickstead-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e193cb3bf565c705a31c3ba273e8bd84",
@@ -20433,11 +20436,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e193cb3bf565c705a31c3ba273e8bd84",
-        "norm_len": 690,
+        "md5": "3d37b6e4a31d8c04752dd3cc97d2bd1a",
+        "norm_len": 689,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1604-wickstead-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",

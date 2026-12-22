@@ -1566,6 +1566,8 @@
 .ht-row-name small > .ht-row-sep { display: none; }
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
 .ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ht-pay .ht-pay-cache { color: var(--gold-2); }
+.ht-pay .ht-pay-cache:empty { display: none; }
 /* the once note: one line under her board, not under every row */
 .ht-board-once { margin: 4px 2px 0; font-size: var(--t-micro); color: var(--gold-2); line-height: 1.35; }
 .ht-board-once:empty { display: none; }

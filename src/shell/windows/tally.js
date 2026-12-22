@@ -9,7 +9,7 @@
 // gold) beside the exact count, the piece she pays in a pocket, and what you'll get; then
 // her board of the tasks you don't hold, two lines a row with the ground as a take-me-there
 // link (src/shell/goto.js) and a real Take; then her pick folded to one line, Change opens it.
-//   Take        ONE hr_tally_accept (in town only; a first Take names the weight that suits)
+//   Take        ONE hr_tally_accept (in town only while the daily board is off, 1555-tally-daily-board.sql; a first Take names the weight that suits)
 //   Abandon     ONE hr_tally_drop (the count is lost; said on the answer's line)
 //   Keep        ONE hr_tally_set { task, keep }: taken again the moment it pays
 //   Weight      ONE hr_tally_set { weight }; a slot chip ONE hr_tally_set { order } with it first
@@ -96,8 +96,10 @@ const aboutWords = (pm) => {
 export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} */ o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
+  /* a count set for a four (soloPm null beside fourPm; tally-tasks.js): a hero alone reads no time rather than a wrong one */
+  const four = !!row && !both && row.daily === true;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
-  const time = !both && row && row.hoursPm > 0 ? t('tally.board_about', { time: aboutWords([row.timePm || row.hoursPm]) }) : '';
+  const time = four ? (o.party ? t('tally.board_about', { time: aboutWords([row.fourPm]) }) : '') : !both && row && row.hoursPm > 0 ? t('tally.board_about', { time: aboutWords([row.timePm || row.hoursPm]) }) : '';
   const span = both ? t('tally.board_about', { time: aboutWords(o.party ? [row.fourPm] : row.soloPm) }) : time;
   return [[lvl, span].filter(Boolean).join(', '), farAbove(r, o.level) ? t('tally.board_far') : ''].filter(Boolean);
 }
@@ -111,8 +113,11 @@ export function farAbove(r, level) {
 
 /** Her board's open rows in two: the ones this hero can hunt, and the ones far above it, which wait behind one line. With nothing near, none
     fold (a board is never only a link). Pure. */
-export function foldBoard(board, level) {
+export function foldBoard(board, level, daily = false) {
+  /* on the daily board, the grounds nearest the hero's Level first: its own and the ones under it down, then the ones over it up */
+  const at = (r) => (Number.isInteger(level) && Number.isInteger(r.bandMin) ? (r.bandMin <= level ? level - r.bandMin : 1000 + r.bandMin) : 0);
   const open = board.filter((r) => !r.held);
+  if (daily) open.sort((a, b) => at(a) - at(b));
   const far = open.filter((r) => farAbove(r, level));
   return far.length && far.length < open.length ? { near: open.filter((r) => !far.includes(r)), far } : { near: open, far: [] };
 }
@@ -176,7 +181,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
   if (open) return t('tally.say_taken', { task: titleOf(open.task, open.target), ground: huntName(open.hunt) });
   /* nothing held: a pay she just made invites the next take (played 11-12: once a task is taken, that task speaks) */
   const paid = tally.recent[0];
-  if (justPaid && paid) return t('tally.say_paid', { gold: whole(paid.gold), pick: pickWords(paid, itemNameFor) });
+  if (justPaid && paid) return t(paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid', { gold: whole(paid.gold), pick: pickWords(paid, itemNameFor), cache: paid.cache ? cacheWords(paid.cache) : '' });
   if (capped) return t('tally.say_capped_none', { n: countWord(tally.perDay) });
   return t((firstMeet ?? !tally.weight) && !tally.recent.length ? 'tally.say_first' : 'tally.say_none');
 }
@@ -185,7 +190,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
 export function renderTally(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; }
   return '<div class="hw-tally">'
-    + '<header class="ht-say"><b class="ht-who"></b><span class="ht-day"><span class="ht-day-paid"></span>' + sepHtml('ht-day-sep', true) + '<span class="ht-day-new"></span></span><p class="ht-voice"></p></header>'
+    + '<header class="ht-say"><b class="ht-who"></b><span class="ht-day"><span class="ht-day-paid"></span>' + sepHtml('ht-day-sep', true) + '<span class="ht-day-new"></span>' + sepHtml('ht-day-cache-sep', true) + '<span class="ht-day-cache"></span></span><p class="ht-voice"></p></header>'
     /* A PRESS'S ANSWER STANDS OVER THE TALLIES IT CHANGED (QA pass 9: "Taken: Giant Rats" stuck to the foot over her board's rows): in the
        window's flow under her words, so it moves the rows down rather than lying on them, and stays in view at the top while she is scrolled */
     + '<p class="hh-intent-msg ht-msg" role="status" aria-live="polite"></p>'
@@ -218,7 +223,7 @@ function entryHtml(h) {
 function rowHtml(r) {
   const task = esc(r.task);
   return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
-    + '<span class="ht-pocket"></span><span class="ht-pay"><b></b><small class="ht-pay-name"></small></span>'
+    + '<span class="ht-pocket"></span><span class="ht-pay"><b></b><small class="ht-pay-name"></small><small class="ht-pay-cache"></small></span>'
     + '<button type="button" class="hh-tool ht-take" data-hs-act="take" data-task="' + task + '"></button></li>';
 }
 
@@ -240,7 +245,8 @@ function patchFace(li, monster, st) {
 }
 
 /* What she pays for a task, from her answer's row ('' until it comes). */
-const getWords = (offer) => (offer ? t('tally.get', { gold: gold(offer.gold), pick: offer.pick ? pickWords(offer.pick, itemNameFor) : '' }) : '');
+const cacheWords = (item) => pickWords({ kind: 'piece', item }, itemNameFor);
+const getWords = (offer) => (offer ? t(offer.cache ? 'tally.get_cache' : 'tally.get', { gold: gold(offer.gold), pick: offer.pick ? pickWords(offer.pick, itemNameFor) : '', cache: offer.cache ? cacheWords(offer.cache) : '' }) : '');
 
 function patchEntry(li, h, st) {
   const tally = st.tally;
@@ -279,13 +285,16 @@ function patchRow(li, r, st, folded = false) {
   patchPocket(li.querySelector('.ht-pocket'), pick, st);
   text(li.querySelector('.ht-pay b'), gold(r.gold));
   text(li.querySelector('.ht-pay-name'), pick ? pieceName(pick) : '');
+  const cache = li.querySelector('.ht-pay-cache');
+  text(cache, r.cache ? itemName(r.cache) : '');
+  attr(cache, 'title', r.cache ? t('tally.cache_why') : null);
   const btn = li.querySelector('.ht-take');
   text(btn, t(st.sc.farAsk === r.task && farAbove(r, st.level) ? 'controls.take_anyway' : 'controls.take'));
   const tally = st.tally;
   const full = !!tally && tally.held.length >= tally.heldMax;
-  prop(btn, 'disabled', r.held || full || st.sc.pending || st.hunting || !tally || (!tally.weight && !st.suggest));
+  prop(btn, 'disabled', r.held || full || st.sc.pending || st.away || !tally || (!tally.weight && !st.suggest));
   /* What a press on the grey button says (src/shell/off-why.js). */
-  attr(btn, 'data-off-why', r.held ? t('tally.take_held_why') : st.hunting ? t('tally.board_hunting') : full ? t('tally.board_full', { n: countWord(tally.heldMax) })
+  attr(btn, 'data-off-why', r.held ? t('tally.take_held_why') : st.away ? t('tally.board_hunting') : full ? t('tally.board_full', { n: countWord(tally.heldMax) })
     : tally && !tally.weight && !st.suggest ? t('tally.no_weight') : null);
 }
 
@@ -337,7 +346,9 @@ renderTally.patch = function patchTally(body, ctx) {
   const suggest = tally && !tally.weight ? suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role) : null;
   const nowMs = serverNowOf(cs) ?? Date.now();
   const lv = levelOf(cs), crew = partyOf(cs);
-  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest, level: lv ? lv.level : null, party: !!crew && crew.members.length > 1 };
+  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest, level: lv ? lv.level : null, party: !!crew && crew.members.length > 1,
+    /* a hunt holds every Take only while the server's daily board is off (1555-tally-daily-board.sql) */
+    away: hunting && !(sc.board && sc.board.daily) };
   cls(root, 'is-pending', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   /* HER LINE: who she is, the day's count with its reset, and what she says about where you stand. */
@@ -348,6 +359,11 @@ renderTally.patch = function patchTally(body, ctx) {
   text(root.querySelector('.ht-day-new'), left ? t('tally.day_resets', { left }) : '');
   /* the dot between them is text, so a reader (and copied page text) gets "Paid today 0 of 3 · resets in 24 h", not "3resets" */
   prop(root.querySelector('.ht-day-sep'), 'hidden', !tally || !left);
+  /* today's one sealed cache, from her answer; nothing while the daily board is off */
+  const daily = tally && sc.board ? sc.board.daily : null;
+  text(root.querySelector('.ht-day-cache'), daily ? t(daily.cachePaid ? 'tally.cache_claimed' : 'tally.cache_open') : '');
+  attr(root.querySelector('.ht-day-cache'), 'title', daily ? t('tally.cache_why') : null);
+  prop(root.querySelector('.ht-day-cache-sep'), 'hidden', !daily);
   cls(root.querySelector('.ht-day'), 'is-full', !!tally && tally.paidToday >= tally.perDay);
   const paid = tally && tally.recent[0];
   const justPaid = sc.paidNow || !!(paid && paid.at && nowMs - Date.parse(paid.at) < PAID_FRESH_MS);
@@ -363,16 +379,16 @@ renderTally.patch = function patchTally(body, ctx) {
   cls(root.querySelector('.ht-paid-head'), 'is-on', paidList.length > 0);
   text(root.querySelector('.ht-paid-head span'), t('tally.head_paid'));
   rows(root.querySelector('.ht-paid'), paidList, { key: (x) => x.claim, build: () => element(ctx.doc, '<li class="ht-paid-row"></li>'),
-    patch: (li, x) => text(li, t('tally.paid_row', { task: (tallyTask(x.task) || { label: x.task }).label, gold: gold(x.gold), pick: pickWords(x, itemNameFor) })) });
+    patch: (li, x) => text(li, t(x.cache ? 'tally.paid_row_cache' : 'tally.paid_row', { task: (tallyTask(x.task) || { label: x.task }).label, gold: gold(x.gold), pick: pickWords(x, itemNameFor), cache: x.cache ? cacheWords(x.cache) : '' })) });
   /* HER BOARD: the tasks you don't hold; one line says why every Take is off, or what a first Take asks for. */
   text(root.querySelector('.ht-board-head span'), t('tally.head_board'));
-  const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);
+  const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);
   cls(root.querySelector('.ht-board-why'), 'is-on', !!why);
   text(root.querySelector('.ht-board-why span'), why);
   const toWeight = root.querySelector('[data-hs-act="to-weight"]');
   text(toWeight, t('controls.pick_weight'));
-  prop(toWeight, 'hidden', !why || hunting || !tally || !!tally.weight);
-  const { near, far } = foldBoard(board, st.level);
+  prop(toWeight, 'hidden', !why || st.away || !tally || !!tally.weight);
+  const { near, far } = foldBoard(board, st.level, !!daily);
   rows(root.querySelector('.ht-list'), near, { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st) });
   rows(root.querySelector('.ht-far'), far, { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st, true) });
   const farMore = root.querySelector('.ht-far-more');

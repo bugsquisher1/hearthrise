@@ -332,7 +332,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           read: document.querySelector('[data-hs-win="tally"] .ht-day').innerText, where: document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"] .ht-row-name small')?.innerText,
           who: document.querySelector('[data-hs-win="tally"] .ht-who').textContent, mine: document.querySelector('[data-hs-win="tally"] .ht-mine-head small').textContent, voice: document.querySelector('[data-hs-win="tally"] .ht-voice').textContent }));
         const sp = (s) => String(s).replace(/\u00a0/g, ' ');
-        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid today: 1 of 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid today: 1 of 3' || sp(head.where) !== 'Mosslight Glade\nLevel 16, about 30 m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
+        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid today: 1 of 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid today: 1 of 3' || sp(head.where) !== 'Mosslight Glade\nLevel 16, about 25 m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
         /* TW-18 NO LINE ENDS ON A DOT (the v0.2.130 gate: "Meadowbrook Thicket ·" / "Level 5"): her window as drawn and squeezed to a phone's 300 px */
         for (const px of [0, 300]) {
           const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
@@ -351,7 +351,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const row = await page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'); return li && { name: li.querySelector('.ht-row-name b').textContent,
           go: li.querySelector('.ht-row-go .hs-goto')?.getAttribute('data-hs-goto'), ground: li.querySelector('.ht-row-go').textContent, lvl: li.querySelector('.ht-row-lvl').textContent,
           gold: li.querySelector('.ht-pay b').textContent, piece: li.querySelector('.ht-pay-name').textContent, icon: !!li.querySelector('.ht-pocket .hh-icon'), take: li.querySelector('.ht-take').textContent }; });
-        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 30 m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25 m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
         /* TW-15 SHE GIVES IT ONCE (the mock lane 2026-11-11): the Adept Hat is on two rows, so her board says so, ONCE under it (the v0.2.130
            gate: the note sat under 5 of 6 rows). sharedPieces read pick.pick while tally-intents.js hands it over as pick.kind, so it never showed. */
         const once = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -570,7 +570,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* her rows far above this hero wait behind one line (the plain-words pass 2026-12-19), so no row says "Far above your Level" beside it:
            the fold names them once, and the rows behind it are measured with the rest (a closed fold's rows still have their boxes) */
         const fold = await page.evaluate(() => { const d = document.querySelector('[data-hs-win="tally"] .ht-far-more'); return d && { open: d.open, said: d.querySelector('summary').textContent, rows: d.querySelectorAll('.ht-row').length }; });
-        if (!fold || fold.open || fold.said !== '1 more task from Level 16' || fold.rows !== 1 || !rows.some((x) => x.task === 'glade_poachers' && x.lvl === 'Level 16, about 30 m') || rows.some((x) => /Far above/.test(x.lvl)))
+        if (!fold || fold.open || fold.said !== '1 more task from Level 16' || fold.rows !== 1 || !rows.some((x) => x.task === 'glade_poachers' && x.lvl === 'Level 16, about 25 m') || rows.some((x) => /Far above/.test(x.lvl)))
           fails.push('TW-21 CONTROL: the far row on the phone reads ' + JSON.stringify([fold, rows]));
         const under = rows.filter((x) => x.right > x.pocket);
         if (under.length) fails.push('TW-21 on the phone a row\'s words run under its reward box: ' + JSON.stringify(under));
@@ -589,7 +589,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           const r = document.createRange(); r.selectNodeContents(li.querySelector('.ht-row-name'));
           return { right: Math.round(Math.max(...Array.from(r.getClientRects(), (b) => (b.width ? b.right : -Infinity)))), pocket: Math.round(li.querySelector('.ht-pocket').getBoundingClientRect().left),
             lvl: li.querySelector('.ht-row-lvl').textContent.replace(/\u00a0/g, ' '), dots: li.querySelectorAll('.ht-row-lvl .hh-sep').length }; });
-        if (!row || row.dots !== 1 || !/^Level 16, about 30 m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
+        if (!row || row.dots !== 1 || !/^Level 16, about 25 m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
         else if (row.right > row.pocket) fails.push('TW-21 on the phone a far row\'s words run under its reward box: ' + JSON.stringify(row));
         for (const px of [0, 340, 300, 260]) {
           const dangling = await far.page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });

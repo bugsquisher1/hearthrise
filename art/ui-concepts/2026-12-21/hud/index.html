@@ -101,7 +101,7 @@ body.fix{overflow:auto}
 #inv{left:50%;top:46%;transform:translate(-50%,-50%);display:none}
 .nar #inv{left:300px;top:auto;bottom:calc(var(--crestH) + 26px);transform:none}
 #inv .cols{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;row-gap:8px}
-#inv .dollwrap{display:flex;gap:14px;margin-top:10px}#inv .srow{display:flex;align-items:center;gap:8px;height:32px;margin-top:6px}#inv .srow .swell{flex:1;margin:0;height:32px}#inv .srow .sortb{position:relative;margin:0;flex:none;min-width:112px;text-align:left;padding-left:10px}#inv .srow .gm{left:auto;right:0;bottom:auto;top:100%;margin:3px 0 0;min-width:100%}#inv .srow .gm .gi.on{color:#e6c87a}#inv .srow .gm .gi.on::after{content:'\2713';float:right;margin-left:12px}
+#inv .dollwrap{display:flex;gap:14px;margin-top:10px}#inv .srow{display:flex;align-items:center;gap:8px;height:32px;margin-top:6px}#inv .srow .swell{flex:1;margin:0;height:32px}#inv .srow .sortb{position:relative;margin:0;flex:none;min-width:112px;text-align:left;padding-left:10px}#inv .srow .gm{left:auto;right:0;bottom:auto;top:100%;margin:3px 0 0;min-width:100%}#inv .srow .gm .gi.on{color:#e6c87a}#inv .srow .gm .gi.on::after{content:'\2713';float:right;margin-left:12px}.nar #inv .srow{height:28px;margin-top:4px}.nar #inv .srow .swell{height:28px}.nar #inv .srow .sortb{height:28px;line-height:26px}
 #inv .doll{position:relative}#inv .doll canvas.niche{position:absolute;image-rendering:pixelated;z-index:0}#inv .doll .hero,#inv .doll .hname,#inv .doll .slot{z-index:1}
 #inv .win{cursor:grab}
 #inv .slot,#inv .pbtn,#inv .tab{cursor:pointer}#inv input{cursor:text}
@@ -230,7 +230,7 @@ body.fix{overflow:auto}
 #stats .va .nx{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2}#stats .va .nx b{color:#efe6cf;margin-left:6px}
 .ant{display:flex;border-bottom:1px solid #3d434b;margin:8px 0 5px}
 .ant span{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.02em;color:#bdb5a5;padding:3px 5px 5px;cursor:pointer;position:relative;white-space:nowrap}
-.nar .ant span{font-size:10px;padding:3px 3px 5px;letter-spacing:0}.nar .ant .fo{margin:0 2px 2px 0}
+.nar .ant span{padding:3px 4px 5px;letter-spacing:.01em}.nar .ant .fo{margin:0 2px 2px 0}
 .ant span.on{color:#f4e8c8}
 .ant span.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5),0 0 2px #f0a04a;}
 .anb{min-height:170px}
@@ -313,7 +313,7 @@ body.fix{overflow:auto}
 .nar .plq{width:222px}
 .nar #crest{left:238px;transform:none}
 .nar .anb{min-height:130px}
-.nar .ant{margin:5px 0 4px}.nar .ant span{padding:3px 3px 4px;font-size:10px;letter-spacing:0}.nar #stats .sh{margin:5px 0 2px}.nar #stats .scope{margin-bottom:5px}.nar #stats .foot{margin-top:5px;gap:4px}.nar #stats .foot .pbtn{padding:0 5px 1px;font-size:12px;letter-spacing:.03em}.nar #stats .rw2{margin-top:3px;row-gap:3px}.nar #stats .stat span{font-size:12px}.nar #stats .stat b{font-size:13px}.nar #resv .g span,.nar #resv .g b{font-size:13px}.nar .anb .stat{font-size:13px;line-height:1.4}
+.nar .ant{margin:5px 0 4px}.nar .ant span{padding:3px 4px 4px;letter-spacing:.01em}.nar #stats .sh{margin:5px 0 2px}.nar #stats .scope{margin-bottom:5px}.nar #stats .foot{margin-top:5px;gap:4px}.nar #stats .foot .pbtn{padding:0 5px 1px;font-size:12px;letter-spacing:.03em}.nar #stats .rw2{margin-top:3px;row-gap:3px}.nar #stats .stat span{font-size:12px}.nar #stats .stat b{font-size:13px}.nar #resv .g span,.nar #resv .g b{font-size:13px}.nar .anb .stat{font-size:13px;line-height:1.4}
 .nar .bay{gap:2px;padding:5px 4px}.nar .side .rw{gap:5px}.nar .wing .slots,.nar .wing .tk{gap:2px}
 </style></head>
 <body>
@@ -745,7 +745,7 @@ function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin
  const head=(key,title,note)=>{const d=el('div','sh');d.innerHTML=`<span class="lbl"><i style="background-image:url(${fold[key]?HP.down:HP.up})"></i>${title}${note?`<small>${note}</small>`:''}</span>`;d.onclick=()=>{fold[key]=!fold[key];stats()};return d};
  if(!statsMin){
   const tabs=el('div','ant');const fo=el('i','fo');fo.style.backgroundImage=`url(${fold.session?HP.down:HP.up})`;fo.title=fold.session?'Show':'Hide';fo.onclick=()=>{fold.session=!fold.session;stats()};tabs.appendChild(fo);
-  [['session','Session'],['training','Training'],['taken','Damage Taken'],['dealt','Damage Dealt'],['loot','Loot']].forEach(([k,n])=>{const sp=el('span',anTab===k?'on':null,n);sp.onclick=()=>{anTab=k;fold.session=false;stats()};tabs.appendChild(sp)});b.appendChild(tabs);
+  [['session','Session'],['training','Training'],['taken','Taken','Damage Taken'],['dealt','Dealt','Damage Dealt'],['loot','Loot']].forEach(([k,n,full])=>{const sp=el('span',anTab===k?'on':null,n);if(full)sp.title=full;sp.onclick=()=>{anTab=k;fold.session=false;stats()};tabs.appendChild(sp)});b.appendChild(tabs);
   if(!fold.session){AN=anBody();b.appendChild(AN)}else AN=null}else AN=null;
  const r=el('div');r.id='resv';
  const ht=P?Math.min(...HEROES.map(x=>x.stam)):h.stam,firstH=HEROES.reduce((a,x)=>x.stam<a.stam?x:a,HEROES[0]);
@@ -848,10 +848,10 @@ function invTip(it){const col=it.rarity?`var(--rar-${it.rarity})`:'var(--ink)',r
  const rows=[['Defense',it.defB],['Attack',it.atkB],['Strength',it.strB],['Ranged Attack',it.rangeAtkB],['Magic Attack',it.magicAtkB],['Restores Health',it.heals]].filter(r=>r[1]);
  return HK.tipHtml({icon:IC(it.icon),name:it.n,color:col,gem:it.rarity?col:'#7d776c',sub:`<b style="color:${it.rarity?col:'#c4bcab'}">${rar}</b>&nbsp;${ITYPE(it)}${it.iL?` \u00b7 Item Level ${it.iL}`:''}`},
   (rows.length?rows.map(([a,b])=>HK.tr(a,a==='Restores Health'?b:(b>0?'+':'')+b)).join('')+HK.rule:'')+(it.traits?it.traits.map(t=>HK.trait(t[0],t[1],it.rarity)).join('')+HK.rule:'')+invCmp(it)+(it.reqLv?HK.tr('Required Level',it.reqLv,'sub'):'')+(it.q>1?HK.tr('Quantity',fmt(it.q),'sub'):'')+HK.tr('Value',`<span class="gold">${fmt(it.v*(it.q||1))} gp</span>`+(it.q>1?` <span style="color:var(--ink-3)">${fmt(it.v)} each</span>`:''),'sub'))}
-function fillBag(){if(INV.bag.length>=INV.bagSize-1)return;const src=INV.bag.filter(b=>b.kind==='material'||b.kind==='food'||b.kind==='rare');let i=0;while(INV.bag.length<INV.bagSize-(UNOPENED.length?1:0)){const o=src[i++%src.length];INV.bag.push(Object.assign({},o,{q:o.q?Math.max(1,Math.round(o.q*(0.3+((i*7)%10)/10))):o.q}))}}
+function fillBag(){if(INV.bag.length>=INV.bagSize-1)return;const src=INV.bag.filter(b=>b.kind==='material'||b.kind==='food'||b.kind==='rare');let i=0;while(INV.bag.length<INV.bagSize-(UNOPENED.length?sealKeys().length:0)){const o=src[i++%src.length];INV.bag.push(Object.assign({},o,{q:o.q?Math.max(1,Math.round(o.q*(0.3+((i*7)%10)/10))):o.q}))}}
 function inv(on){invOpen=on;{const tp=document.getElementById('tip');if(tp)tp.style.display='none'}requestAnimationFrame(()=>$('stats').classList.toggle('tucked',tuckStats()));if(on&&SC.lv>20)seedUnopened();if(on&&/full=1/.test(location.hash))fillBag();$('inv').style.display=on?'block':'none';document.querySelectorAll('#bar [data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w===(on?'1':'0')));if(!on)return;const host=$('inv');host.innerHTML='';
  const nar=$('stage').classList.contains('nar'),pad=HK.A.FC*S+6,slot=nar?40:44,gap=4,cols=8,DR=6,rows=Math.ceil(INV.bagSize/cols);
- const dollW=5*slot+4*gap+150,bagW=cols*slot+(cols-1)*gap,colGap=20,W=pad*2+dollW+colGap+bagW,H=pad*2+30+8+38+rows*slot+(rows-1)*gap+16+44;
+ const dollW=5*slot+4*gap+150,bagW=cols*slot+(cols-1)*gap,colGap=20,W=pad*2+dollW+colGap+bagW,H=pad*2+30+8+(nar?32:38)+rows*slot+(rows-1)*gap+16+44;
  const w=HK.window({title:'Inventory',w:W,h:H});w.win.classList.add('shadow');w.ctl.close.onclick=()=>inv(false);w.ctl.minimize.title='Minimize';w.ctl.pin.title='Pin';
  const g=el('div','cols');g.style.gridTemplateColumns=`${dollW}px ${bagW}px`;g.style.columnGap=colGap+'px';
  const left=el('div');left.style.gridRow='1 / span 2';left.appendChild(HK.sec('Equipment'));
@@ -865,11 +865,11 @@ function inv(on){invOpen=on;{const tp=document.getElementById('tip');if(tp)tp.st
  dw.appendChild(doll);const sm=el('div','summ');const eq=Object.values(INV.equipped).filter(Boolean),sum=f=>eq.reduce((a,b)=>a+(b[f]||0),0);
  sm.appendChild(HK.sec('Combat'));for(const [n,f] of ISTATS){const v=sum(f);sm.appendChild(HK.row(n,(v>0?'+':'')+v))}
  const hs2=HK.sec('Hero');hs2.style.margin='12px 0 4px';sm.append(hs2,HK.row('Level',h.lv),HK.row('Item Level',Math.round(eq.reduce((a,b)=>a+(b.iL||0),0)/Math.max(1,eq.length))));dw.appendChild(sm);left.appendChild(dw);
- const right=el('div');const tabs=el('div','tabs');for(const [k,l] of KINDS){const n=k==='all'?INV.bag.length:INV.bag.filter(b=>b.kind===k).length;const t=el('div','tab'+(k===invKind?' on':''),l+`<span class="n">${n}</span>`);t.onclick=()=>{invKind=k;inv(true)};tabs.appendChild(t)}right.appendChild(tabs);right.appendChild(sortRow());
+ const right=el('div');const tabs=el('div','tabs');for(const [k,l] of KINDS){const n=(k==='all'?INV.bag.length:INV.bag.filter(b=>b.kind===k).length)+((k==='all'||k==='rare')&&UNOPENED.length?sealKeys().length:0);const t=el('div','tab'+(k===invKind?' on':''),l+`<span class="n">${n}</span>`);t.onclick=()=>{invKind=k;inv(true)};tabs.appendChild(t)}right.appendChild(tabs);right.appendChild(sortRow());
  const grid=el('div','grid');grid.style.gridTemplateColumns=`repeat(${cols},${slot}px)`;grid.style.gap=gap+'px';grid.style.marginTop='8px';
  let shown=sortItems(INV.bag.filter(b=>(invKind==='all'||b.kind===invKind)&&(!invQ||b.n.toLowerCase().includes(invQ))));
  const stackOn=UNOPENED.length&&(invKind==='all'||invKind==='rare')&&!invQ;if(stackOn)for(const k of sealKeys()){const n=SEALS()[k].length,key='seal:'+k;const st=HK.slot({icon:SEAL_OF[k],px:true,q:n,rarity:RKIT[k],size:slot,tip:picked?null:()=>HK.tipHtml({icon:SEAL_OF[k],px:true,name:RNAME[k]+' Seal \u00d7'+n,color:RVAR[k],gem:RVAR[k],sub:'Contains a '+RNAME[k].toLowerCase()+' item.'},HK.tr('Left-click','Open','sub')+HK.tr('Auto-open',autoOpen?'On':'Off','sub'))});st.classList.toggle('pick',picked===key);st.onclick=e=>{e.stopPropagation();invPick(key)};grid.appendChild(st)}
- for(let i=0;i<INV.bagSize-(stackOn?1:0);i++){const it=shown[i];const sq=HK.slot({icon:it?IC(it.icon):null,q:it&&it.q>1?it.q:null,rarity:it&&it.rarity,size:slot,tip:it&&!picked?()=>invTip(it):null});if(it){sq.classList.toggle('pick',picked===it);sq.onclick=e=>{e.stopPropagation();invPick(it)}}grid.appendChild(sq)}right.appendChild(grid);
+ for(let i=0;i<INV.bagSize-(stackOn?sealKeys().length:0);i++){const it=shown[i];const sq=HK.slot({icon:it?IC(it.icon):null,q:it&&it.q>1?it.q:null,rarity:it&&it.rarity,size:slot,tip:it&&!picked?()=>invTip(it):null});if(it){sq.classList.toggle('pick',picked===it);sq.onclick=e=>{e.stopPropagation();invPick(it)}}grid.appendChild(sq)}right.appendChild(grid);
  const foot=el('div','foot');foot.innerHTML=`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""><b>${fmt(INV.gold)}</b></span><i class="vdiv"></i><span class="cnt"${(INV.bag.length+sealKeys().length)>=INV.bagSize?' style="color:#d9a066"':''}>Slots ${(INV.bag.length+sealKeys().length)} / ${INV.bagSize}${(INV.bag.length+sealKeys().length)>=INV.bagSize?' \u00b7 Full':''}</span><span style="flex:1"></span>`;
  g.append(left,right,foot);w.body.appendChild(g);host.appendChild(w.win);w.win.addEventListener('click',e=>{if(!e.target.closest('.slot,.pbtn,.tab,input,.ctrls,label,.pane')&&picked){picked=null;inv(true)}});if(picked)host.appendChild(itemPane(W,H));invPlace(W,H);invDrag(w.win,W,H)}
 function invPick(it){if(it!==picked)fitsOpen=false;picked=picked===it?null:it;inv(true)}

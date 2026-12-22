@@ -61,13 +61,16 @@ export function outfitHtml(g) {
     + '</section>';
 }
 
+/** The look the hero stands in: the one it wears, or its way of fighting's own while it has picked none. */
+export function wornLook(cs) {
+  const o = outfitOf(cs);
+  return (o && o.worn) || Object.keys(OUTFITS).find((k) => OUTFITS[k] === heroSprite(cs)) || OUTFIT_IDS[0];
+}
+
 /** The draft: the outfit being tried on, and colors only once a swatch was pressed (null: the server's). */
 export function draftOf(cs, sc) {
   if (sc.draft) return sc.draft;
-  const o = outfitOf(cs);
-  const worn = o && o.worn;
-  const shown = worn || Object.keys(OUTFITS).find((k) => OUTFITS[k] === heroSprite(cs)) || OUTFIT_IDS[0];
-  return { outfit: shown, colors: null };
+  return { outfit: wornLook(cs), colors: null };
 }
 
 /** The colors the try-on shows: the draft's, else what the server holds, else null (a hero with none draws as the art is). */

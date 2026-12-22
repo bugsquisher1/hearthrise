@@ -63,6 +63,7 @@ const hero = (town, o = {}) => (e) => {
   e.live_events = [{ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2020-01-01T00:00:00Z', ends: iso(Date.now() + 38 * HOUR), live: true, sized: 'fire', lit: true }];
   e.hunt_bests = { min_ms: 600000, grounds: { pyre_field: { solo: null, party: { xp_h: 184200, balance_h: 21400 } }, muster_barrows: { solo: { xp_h: 90100, balance_h: 9100 }, party: { xp_h: 151800, balance_h: 24900 } } } };
   e.outfit = { worn: 'knight', base: { head: 3, body: 6, legs: 13, feet: 0 }, owned: ['knight', 'berserker', 'ranger', 'sorcerer', 'druid'] };
+  e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: 1970850 } };
   e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312]]
     .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
   e.talents = { live: true, level: 64, nodes: {}, points: 63, spent: 60, vow_slots: 2, auto: null, asks: false, builds: {} };
@@ -80,6 +81,7 @@ const young = (e) => {
   for (const k of ['melee', 'defense', 'magic', 'ranged']) e.skills[k] = { xp: 0, level: 1 };
   e.equipment = { weapon: 'bronze_sword' };
   e.titles = { worn: null, rows: [] };
+  e.outfit = Object.assign({}, e.outfit, { worn: null });
   e.talents = { live: true, level: 1, nodes: {}, points: 0, spent: 0, vow_slots: 0, auto: null, asks: false, builds: {} };
 };
 const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
@@ -123,6 +125,12 @@ async function checks(overrides, shots, opts) {
         if (r.wide > 1 || r.cut.length) fails.push('CI-1 runs off sideways by ' + r.wide + ' px, cut ' + JSON.stringify(r.cut) + ': ' + where);
         if (width === 1366 && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form: ' + where);
         if (width === 1920 && (r.scrolls > 1 || r.form !== 'full')) fails.push('CI-1 a whole screen and the tab still scrolls ' + r.scrolls + ' px (' + r.form + '): ' + where);
+        if (id !== 'outfit') continue;
+        /* the outfit tried on is worn by a press the player sees, however long the dyes and the glow run */
+        await page.click(W + '.ic-card[data-outfit="ranger"]');
+        await page.waitForTimeout(250);
+        const seen = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="of-save"]'), p = b && b.closest('.ic-pane').getBoundingClientRect(), q = b && b.getBoundingClientRect(); return !!b && q.height > 8 && q.top >= p.top && q.bottom <= p.bottom + 1; }, W);
+        if (!seen) fails.push('CI-1 Equip Outfit is out of sight at ' + at);
       }
       if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -236,15 +244,17 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('CI-6')) {
-      const { ctx, page, errors, up } = await start({ oneHero: true, mutateEnv: young });
+      const { ctx, page, errors, up } = await start({ oneHero: true, mutateEnv: young, shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('CI-6 CONTROL: the window did not open');
       else {
         const r = await page.evaluate((w) => ({ faces: document.querySelectorAll(w + '.ic-face').length, tabs: [...document.querySelectorAll(w + '.ik-tab')].filter((b) => b.getClientRects().length).map((b) => b.dataset.tab).join() }), W);
         await shot(page, 'character-iron-new-hero');
         if (r.faces || r.tabs !== 'sheet,stats,outfit,titles,deaths') fails.push('CI-6 a new hero alone shows ' + JSON.stringify(r));
-        for (const id of ['stats', 'titles', 'deaths', 'sheet']) {
+        for (const id of ['stats', 'outfit', 'titles', 'deaths', 'sheet']) {
           await tab(page, id);
           const l = await page.evaluate(LOOK, W);
+          if (l.cut.length) fails.push('CI-6 the ' + id + ' tab cuts ' + JSON.stringify(l.cut));
+          if (id === 'outfit' && ((await page.evaluate(FACTS, W)).Status !== 'Equipped' || await page.$(W + '[data-hs-act="of-save"]'))) fails.push('CI-6 the outfit a new hero stands in does not read Equipped');
           if (/undefined|NaN|null|Infinity/.test(l.says)) fails.push('CI-6 the ' + id + ' tab says ' + l.says.replace(/\s+/g, ' '));
         }
       }
@@ -267,6 +277,8 @@ const MUTANTS = [
   ['CI-4 the Dye Cost is made up here', DIR + 'iron-outfit.js', "t('sheet.asking_the_price') : gold(sc.price)", "t('sheet.asking_the_price') : gold(100)"],
   ['CI-4 the root swallows View Talents', DIR + 'iron.js', "if (opens) {", 'if (false) {'],
   ['CI-5 the new window is drawn for everyone', DIR + 'index.js', "if (uiIron(ctx.doc)) return '<div class=\"ic\"", "if (true) return '<div class=\"ic\""],
+  ['CI-1 Equip Outfit scrolls away', 'src/styles/iron-character.css', 'position: sticky; bottom: 0; padding-bottom', 'padding-bottom'],
+  ['CI-6 a new hero stands in an outfit it does not wear', DIR + 'iron-outfit.js', 'worn === id ?', 'o.worn === id ?'],
   ['CI-6 the Faction tab shows with no faction', DIR + 'iron.js', "prop(b, 'hidden', id === 'faction' && !side);", ''],
 ];
 

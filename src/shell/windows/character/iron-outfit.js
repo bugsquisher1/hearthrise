@@ -18,7 +18,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { fold } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
 import { sideName } from '../../faction-words.js';
-import { draftOf, colorsShown, facingOf, askPrice, actOutfit } from './outfit.js';
+import { draftOf, wornLook, colorsShown, facingOf, askPrice, actOutfit } from './outfit.js';
 import { addonChoices, versionWhy, wardrobeIds } from './outfit-looks.js';
 import { GLOW_HTML, patchGlow } from './glow.js';
 import { draw, nicheHtml, span } from './iron-parts.js';
@@ -46,11 +46,11 @@ function sourceOf(id, f) {
   return r.shop ? t('character.crown_shop') : r.premium ? t('character.premium') : '';
 }
 
-const statusOf = (o, id) => (!o ? '' : o.worn && outfitOfLook(o.worn) === outfitOfLook(id) && o.worn === id ? t('sheet.equipped') : o.owned.has(id) ? t('sheet.owned') : t('character.locked'));
+const statusOf = (o, id, worn) => (!o ? '' : worn === id ? t('sheet.equipped') : o.owned.has(id) ? t('sheet.owned') : t('character.locked'));
 
 function lookHtml(cs, d, o, f, noVersion) {
   const base = outfitOfLook(d.outfit), row = OUTFIT_ROWS[base], owned = !!o && o.owned.has(d.outfit), choices = addonChoices(base, o, f);
-  return IK.sec(t('sheet.outfit')) + IK.row(t('character.name'), row ? row.label : t('factions.look_unknown')) + (o ? IK.row(t('character.status'), statusOf(o, d.outfit)) : '')
+  return IK.sec(t('sheet.outfit')) + IK.row(t('character.name'), row ? row.label : t('factions.look_unknown')) + (o ? IK.row(t('character.status'), statusOf(o, d.outfit, wornLook(cs))) : '')
     + (o && !owned && sourceOf(d.outfit, f) ? IK.row(t('character.source'), sourceOf(d.outfit, f), { cls: 'ic-wraps' }) : '') + (noVersion ? IK.row(t('character.weapon'), noVersion, { tone: 'loss' }) : '')
     + (choices.length ? IK.row(t('character.addon'), '') + '<div class="ic-addons" role="group">' + choices.map((c) => IK.btn(c.label, { act: 'of-addon', sel: c.look === d.outfit, off: !c.owned, attrs: { 'data-outfit': c.look, title: c.need || null } })).join('') + '</div>' : '');
 }
@@ -79,7 +79,7 @@ export function patchOutfitTab(root, ctx, sc, book, art, again) {
       attr(b, 'aria-pressed', String(id === base));
       cls(b, 'is-sel', id === base);
       cls(b, 'is-locked', (!!o && !have) || !!nv);
-      attr(b, 'data-ic-tip', book.add('look:' + id, { name: OUTFIT_ROWS[id].label, sub: statusOf(o, id), lines: [nv], rows: src ? [[t('character.source'), src]] : [] })['data-ic-tip']);
+      attr(b, 'data-ic-tip', book.add('look:' + id, { name: OUTFIT_ROWS[id].label, sub: statusOf(o, id, wornLook(cs)), lines: [nv], rows: src ? [[t('character.source'), src]] : [] })['data-ic-tip']);
       art.tile(b.querySelector('canvas'), id);
     },
   });
@@ -94,7 +94,7 @@ export function patchOutfitTab(root, ctx, sc, book, art, again) {
   draw(root.querySelector('.ic-dyes'), dyesHtml(d, colorsShown(cs, d), art.masks));
   patchGlow(root, ctx, again);
   /* the look's own press while another is tried on, the dyes' two once a swatch moved */
-  const fresh = !!o && (o.worn || null) !== d.outfit;
+  const fresh = !!o && wornLook(cs) !== d.outfit;
   draw(root.querySelector('.ic-acts'), (changed ? IK.row(t('character.dye_cost'), sc.price === null ? t('sheet.asking_the_price') : gold(sc.price), { tone: short ? 'loss' : 'gold' }) : '') + '<div class="ic-press">'
     + (changed ? IK.btn(t('character.undo'), { act: 'of-undo', off: sc.pending }) + IK.btn(t('character.dye'), { act: 'of-colors', primary: !fresh, off: sc.pending || sc.price === null || short }) : '')
     + (fresh ? IK.btn(t('character.equip'), { act: 'of-save', primary: true, off: sc.pending || !owned || !!noVersion }) : '') + '</div>');

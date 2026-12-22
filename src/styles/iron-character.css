@@ -156,8 +156,10 @@
 :root[data-ui="iron"] .ic-dye:is(:hover, :focus-visible) { outline: 1px solid var(--k-btn-sel); }
 :root[data-ui="iron"] .ic-dye[aria-pressed="true"] { outline: var(--m-ap) solid var(--k-gold); }
 :root[data-ui="iron"] .ic-addons { display: flex; flex-wrap: wrap; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-mile .ik-row > :first-child { white-space: normal; }
 :root[data-ui="iron"] .ic .ic-wraps { white-space: normal; }
 :root[data-ui="iron"] .ic .ic-wraps > :last-child { text-align: right; }
+:root[data-ui="iron"] .ic-acts:has(.ik-row, button) { position: sticky; bottom: 0; padding-bottom: var(--m-ap); background: var(--k-body); }   /* the press stays in reach while the dyes scroll */
 :root[data-ui="iron"] .ic-acts > .ik-row { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-press { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-press > .ic-mut { margin-right: auto; }

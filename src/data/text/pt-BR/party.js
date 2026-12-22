@@ -3,6 +3,8 @@ export const PARTY = {
   offline: 'Offline',
   room_hunt: 'Escolher uma caçada',
   leader_mark: 'Líder do grupo',
+  details: 'Detalhes do grupo',
+  show_hero: 'Mostrar {name}',
   a_member: 'Um membro do grupo',
   depth_label: 'Bônus de Grupo',
   depth_pay: 'Profundidade maior em {place}',

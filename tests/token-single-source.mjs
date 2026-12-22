@@ -81,6 +81,8 @@ const SOURCE_SHEET = 'tokens.css';
 /* B — the whole allowlist. Each entry says WHY it is local; an entry without a
    reason is an entry nobody defended. */
 const COMPONENT_SCOPED = {
+  '--hi-slot': 'the Hunting HUD\'s action bar: one ability socket\'s side, which its wings, bays and second row are cut from; local to .hi-bar',
+  '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',
   '--coach-foot': 'the phone coach card foot row (Got it and the tips switch): --tap on a card with a foot, 0px without; local to .hs-pointer',
   '--job-ico': 'the Work window\'s job card: its icon\'s width, which the lines under it start from; local to .hw-jobs-detail > .hw-work-row',

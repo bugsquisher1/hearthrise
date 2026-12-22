@@ -6,6 +6,7 @@
 // follows (hud.js FOLD_RULES): the hero has no party (`alone`) and the screen is narrower than the fold width
 // (`narrow`, tokens.css --hud-fold-below). Display only: gates and spends nothing.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../render/ui-skin.js';
 import { HUD_WIDGETS } from '../data/hud-widgets.js';
 import { createHud, residueStore } from './hud.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -42,6 +43,7 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
   return createHud({
     widgets: HUD_WIDGETS,
     sizeClass: () => (phoneMq.matches ? 'phone' : 'desktop'),
+    iron: () => uiIron(host.document),
     store: residueStore(opts.character),
     inHunt: huntUp,
     alone: () => heroIsAlone(opts.character, opts.account),

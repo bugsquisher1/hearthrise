@@ -51,8 +51,7 @@ import { MONSTER_CLASSES } from '../data/monster-classes.js';
 import { t } from '../render/player-text.js';
 import { weightOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
-import { bandOf } from '../core/drops.js';
-import { REVEAL_BANDS } from '../data/loot-bands.js';
+import { isRareRow, isRareItem } from '../core/rare-items.js';
 import { dec, fold } from '../data/lang.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
@@ -146,14 +145,8 @@ export const carrySpends = (id) => carryParts().has(id);
 /** Does any recipe, House price, Temper rank or Carry over spend this item? From the rows, so a new recipe or rung needs no list. */
 export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);
 
-/** A Rare row: a revealed band (a Rare or Trophy row), not a server-only surprise. */
-export const isRareRow = (d) => !!d && d.lucky !== true && d.salvage !== true && d.ch < 1 && REVEAL_BANDS.includes(bandOf(d));
-let RARE_ITEMS = null;
-/** Is this item a Rare somewhere (the Hunts page's own test, and the away card's "Best find")? From the rows, built once. */
-export function isRareItem(id) {
-  if (!RARE_ITEMS) { RARE_ITEMS = new Set(); for (const m of Object.values(MONSTERS)) for (const d of (m && m.drops) || []) if (isRareRow(d)) RARE_ITEMS.add(d.id); }
-  return RARE_ITEMS.has(id);
-}
+/* Is it a Rare: src/core/rare-items.js, re-exported so every reader keeps one door. */
+export { isRareRow, isRareItem };
 let EVERYDAY = null;
 /** Is this item a Rare wherever it drops (Rook's Whistle), not a ground's everyday piece as well (the Iron Helm: Rare on the Thicket's den mother, Scarce in the Glade)? */
 export function isRareOnly(id) {

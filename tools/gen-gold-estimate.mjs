@@ -47,11 +47,11 @@ export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'range
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [est, data, danger, hunts] = await Promise.all([imp('src/core/gold-estimate.js'), imp('src/data/ground-pay.js'), imp('src/data/danger.js'), imp('src/data/hunts.js')]);
+  const [est, data, danger, hunts, xp] = await Promise.all([imp('src/core/gold-estimate.js'), imp('src/data/ground-pay.js'), imp('src/data/danger.js'), imp('src/data/hunts.js'), imp('src/core/xp.js')]);
   const onScale = Object.keys(danger.DANGER_GROUNDS);
   return { pay: data.GROUND_PAY, own: data.GROUND_PAY_OWN, onScale, open: onScale.filter((g) => hunts.HUNT_INDEX[g] && hunts.HUNT_INDEX[g].staged !== true),
     floorStep: Object.fromEntries(onScale.map((g) => [g, danger.openStepOf(danger.DANGER_GROUNDS[g])])),
-    floorLevel: Object.fromEntries(onScale.map((g) => [g, hunts.HUNT_INDEX[g] ? hunts.HUNT_INDEX[g].band[0] : null])), payPm: est.payPm, estimate: est.estimate };
+    floorLevel: Object.fromEntries(onScale.map((g) => [g, hunts.HUNT_INDEX[g] ? hunts.HUNT_INDEX[g].band[0] : null])), payPm: est.payPm, estimate: est.estimate, levelXpIn: est.levelXpIn, xpFor: xp.charXpForLevel };
 }
 
 const whole = (v) => Number.isSafeInteger(v);
@@ -91,12 +91,15 @@ export function rowsOf(d) {
     }
     if (r.shape === 'pair') { const c = { size: 3, role: null, own: 2 }; pins.push({ hunt: r.hunt, ...c, L: mid, open: r.hold[0] - 7, want: wantOf(r.hunt, { ...c, level: mid, open: r.hold[0] - 7 }) }); }
   }
-  return { rows: out, pins, grounds: [...new Set(out.map((r) => r.hunt))] };
+  /* the climb: from the start and the middle of a Level, an hour inside it and hours through several */
+  const climbs = [1, 5, 6, 8, 10, 16, 40, 100].flatMap((L) => { const a = d.xpFor(L), m = a + Math.floor((d.xpFor(L + 1) - a) / 2); return [[a, 700], [m, 900], [m, 1500]]; }).map(([xp, pm]) => ({ xp, pm, want: d.levelXpIn(xp, pm) }));
+  return { rows: out, pins, climbs, grounds: [...new Set(out.map((r) => r.hunt))] };
 }
 
 export function buildSql(r) {
   const rowCase = r.rows.flatMap((x) => [`    when '${x.hunt} ${x.shape}' then '{${x.flat.join(',')}}'::int[]`, `    when '${x.hunt} ${x.shape} own' then '{${x.own.join(',')}}'::int[]`]).join('\n');
   const pinValues = r.pins.map((p) => `    ('${p.hunt}', ${p.size}, ${p.role ? `'${p.role}'` : 'null'}, ${p.L}, ${p.open}, ${p.own}, ${p.want ? `'{${p.want.join(',')}}'` : 'null'}::int[])`).join(',\n');
+  const climbValues = r.climbs.map((c) => `    (${c.xp}::bigint, ${c.pm}, ${c.want}::bigint)`).join(',\n');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — WHAT AN HOUR OF A GROUND PAYS THIS COMPANY  (GENERATED — DO NOT EDIT)
 --
@@ -110,6 +113,8 @@ export function buildSql(r) {
 --                                                      numbers a measured Level; <shape> own: seven a Level, what a recorded player's bar adds
 --   hr_ground_pay(hunt, size, role, level, open, own)  internal, the twin of payPm and of estimate's pay: { xp, gold, net, sure, pay, costSure } permille of a reference hour, or
 --                                                      null where nobody measured. Pinned at ${r.pins.length} values (§3)
+--   hr_level_xp_in(xp, pm)                             internal, the twin of levelXpIn: the Level XP an hour at pm permille of the hours table pays from xp, each Level it
+--                                                      climbs at its own rate (claude/project-thread-fshsik, 2026-12-22: a Level 6 four was told 100,000 and paid 63,000)
 --   SECTION \`gold_estimate\` (hr_gold_estimate_view, RESTATED from 1060): { level, grounds: { <hunt>: { open, pay, xp, gold, cost } } }: the step the hunt would
 --                                                      open at (hr_danger_freeze's own rule: the least over the seats), the pick's permille, and about
 --                                                      the Level XP and the gold before supplies an hour a head, two figures, null on a
@@ -212,15 +217,31 @@ begin
   return (p_n + v_h / 2) / v_h * v_h;
 end $fn$;
 
+-- What an hour at p_pm permille of the hours table pays a hero from p_xp, climbing through its Levels (src/core/gold-estimate.js levelXpIn).
+create or replace function public.hr_level_xp_in(p_xp bigint, p_pm int)
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v_left numeric := p_pm / 1000.0; v_at bigint := p_xp; v_l int := public.hr_char_level(p_xp); v_from bigint; v_next bigint; v_hours numeric; v_rest numeric;
+begin
+  loop
+    v_from := public.hr_char_xp_for_level(v_l); v_next := public.hr_char_xp_for_level(v_l + 1); v_hours := public.hr_danger_hours_for(v_l);
+    if v_hours is null then return null; end if;
+    v_rest := v_hours * (v_next - v_at) / (v_next - v_from);
+    if v_left <= v_rest then return floor(v_at - p_xp + v_left * (v_next - v_from) / v_hours + 0.000001); end if;
+    v_left := v_left - v_rest; v_at := v_next; v_l := v_l + 1;
+  end loop;
+end $fn$;
+
 -- ── §2 THE SECTION ───────────────────────────────────────────────────────────
 create or replace function public.hr_gold_estimate_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
-declare v_pid uuid; v_lv int; v_low int; v_n int; v_own int; v_role text; v_rate numeric; v_wage bigint; v_margin int; v_out jsonb := '{}'::jsonb; g record; p int[];
+declare v_pid uuid; v_lv int; v_low int; v_n int; v_own int; v_role text; v_xp bigint; v_rate numeric; v_rest numeric; v_wage bigint; v_margin int; v_out jsonb := '{}'::jsonb; g record; p int[];
 begin
   -- THE SECTION \`gold_estimate\` (${OUT_NAME}; 12-targets 22.5): what an hour of each ground pays THIS company. Its heroes: the party's seats, or this one. Its
   -- Level: the lowest. Its bar: how many heroes play a move their role's given bar (hr_hunt_role_rules) does not hold. Its depth: the step hr_danger_freeze
   -- would open at (1105, 1117: the least over the seats of the held step less the margin, or the ground's floor). The client computes nothing.
-  if not exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot) then return null; end if;
+  select ps.level_xp into v_xp from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;
+  if not found then return null; end if;
+  v_xp := greatest(0, coalesce(v_xp, 0));
   v_pid := public.hr_hunt_party_of(p_user, p_slot);
   v_lv := greatest(1, coalesce(public.hr_level_of(p_user, p_slot), 1));
   v_role := public.hr_hunt_role_of(p_user, p_slot);
@@ -234,6 +255,8 @@ begin
           union select p_user, p_slot, v_role) s;
   select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
   v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000);
+  -- the hours left in this Level: an hour that ends inside it is one rate, one that climbs past it walks the Levels (hr_level_xp_in)
+  v_rest := (public.hr_char_xp_for_level(v_lv + 1) - v_xp) / (v_rate * 1000);
   v_wage := public.hr_wage(v_low);
   for g in
     select d.hunt_id, greatest(0, coalesce(min(case when k.danger_held is null then coalesce(d.floor_step, 0) else k.danger_held - coalesce(v_margin, 0) end), 0))::int as open
@@ -245,7 +268,7 @@ begin
     p := public.hr_ground_pay(g.hunt_id, v_n, v_role, v_low, g.open, v_own);
     continue when p is null;
     v_out := v_out || jsonb_build_object(g.hunt_id, jsonb_build_object('open', g.open, 'pay', p[5],
-      'xp', case when p[4] = 1 then public.hr_round_about(floor(v_rate * p[1])::bigint) end, 'gold', case when p[4] = 1 then public.hr_round_about(v_wage * p[2] / 1000) end)
+      'xp', case when p[4] = 1 then public.hr_round_about(case when p[1] <= v_rest * 1000 then floor(v_rate * p[1])::bigint else public.hr_level_xp_in(v_xp, p[1]) end) end, 'gold', case when p[4] = 1 then public.hr_round_about(v_wage * p[2] / 1000) end)
       || case when p[6] = 1 then jsonb_build_object('cost', public.hr_round_about(v_wage * (p[2] - p[3]) / 1000)) else '{}'::jsonb end);
   end loop;
   return case when v_out = '{}'::jsonb then null else jsonb_build_object('level', v_lv, 'grounds', v_out) end;
@@ -254,7 +277,7 @@ drop function if exists public.hr_gold_estimate(text, text, int);
 do $mig$
 declare v_sig text; v_role text;
 begin
-  foreach v_sig in array array['public.hr_ground_pay_rows(text,text)', 'public.hr_ground_pay(text,integer,text,integer,integer,integer)', 'public.hr_round_about(bigint)',
+  foreach v_sig in array array['public.hr_ground_pay_rows(text,text)', 'public.hr_ground_pay(text,integer,text,integer,integer,integer)', 'public.hr_round_about(bigint)', 'public.hr_level_xp_in(bigint,integer)',
                                'public.hr_gold_estimate_view(uuid,integer)'] loop
     execute format('revoke execute on function %s from public, anon, authenticated, service_role', v_sig);
     foreach v_role in array array['hr_engine', 'hr_tick'] loop
@@ -281,8 +304,13 @@ ${pinValues}) p(hunt, size, role, l, open, own, want) loop
     raise exception 'VERIFY(b): a pay off the scale or for no role'; end if;
   if public.hr_round_about(4886) <> 4900 or public.hr_round_about(640) <> 640 or public.hr_round_about(12345) <> 12000 or public.hr_round_about(99) <> 99 or public.hr_round_about(4850) <> 4900 then
     raise exception 'VERIFY(c): two figures read wrong'; end if;
+  for v_r in select * from (values
+${climbValues}) c(xp, pm, want) loop
+    if abs(public.hr_level_xp_in(v_r.xp, v_r.pm) - v_r.want) > 1 then
+      raise exception 'VERIFY(j): an hour at % permille from % XP pays % in SQL, % in src/core/gold-estimate.js', v_r.pm, v_r.xp, public.hr_level_xp_in(v_r.xp, v_r.pm), v_r.want; end if;
+  end loop;
   if to_regprocedure('public.hr_gold_estimate(text,text,integer)') is not null then raise exception 'VERIFY(d): the old estimate still stands'; end if;
-  foreach v_f in array array['public.hr_ground_pay_rows(text,text)', 'public.hr_ground_pay(text,integer,text,integer,integer,integer)', 'public.hr_round_about(bigint)', 'public.hr_gold_estimate_view(uuid,integer)'] loop
+  foreach v_f in array array['public.hr_ground_pay_rows(text,text)', 'public.hr_ground_pay(text,integer,text,integer,integer,integer)', 'public.hr_round_about(bigint)', 'public.hr_level_xp_in(bigint,integer)', 'public.hr_gold_estimate_view(uuid,integer)'] loop
     if exists (select 1 from unnest(array['anon', 'authenticated']) g(r) where has_function_privilege(g.r, v_f, 'execute')) then raise exception 'VERIFY(e): a client role runs %', v_f; end if;
   end loop;
   begin

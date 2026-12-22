@@ -265,12 +265,13 @@
    ]
   },
   "wickstead": {
-   "refStep": 80,
+   "refStep": 72,
    "floorStep": 35,
    "topStep": 190,
    "refKillsHead": 140,
    "refHeld": 125,
-   "coinPm": 15850,
+   "coinPm": 16900,
+   "hand": "the designer 2026-12-22 (new-player test): refStep 72, not the measured 80, and coinPm 16900, not 15850: the four made 0.87x to 0.92x the Thicket's gold at 10 to 13, so moving up lost gold. Now 1.01x to 1.03x its gold and 1.06x its Level XP. The monsters (formulaStep 70) and the hold stand",
    "print": "4adf71de4218811d",
    "verdict": "OPEN",
    "levels": {
@@ -335,7 +336,7 @@
    ]
   },
   "millrace_sewer": {
-   "refStep": 60,
+   "refStep": 44,
    "floorStep": 0,
    "topStep": 135,
    "refHeld": 55,
@@ -355,7 +356,7 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-held.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
-   "hand": "lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55; the floor keeps its margin on the mixed four's band, so no opening step moves); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand",
+   "hand": "the designer 2026-12-22 (new-player test): refStep 44, not the measured 60, and entrySteps 4: from Level 5 to 12 the four made 870 to 936 of the hours table here and 1106 to 1215 on the Thicket, and 0.8x its gold, so the game sent players back to the Thicket. Now 1000 to 1086 and 0.96x to 1.15x its gold. The monsters (formulaStep 70), the hold and the coin level stand; lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55; the floor keeps its margin on the mixed four's band, so no opening step moves); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand",
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "wyvern_roost": {

@@ -55,7 +55,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1296-six-grounds-danger-catalogue is APPLIED history (v0.3.20); 1333-bellstone-danger-catalogue (lane/levels-19-31, 2026-12-17, v0.3.21): Bellstone Cut opens. */
 /* 1333-bellstone-danger-catalogue is APPLIED history (v0.3.21); 1353-quick-cellar-danger-catalogue (lane/cellar-pace, 2026-12-19): the Mill Cellar's kill rate 250 -> 120. */
 /* 1431-junk-cut-danger-catalogue (lane/hunt-drops-2, 2026-12-20): 1353 is APPLIED (v0.3.28); the kill bounds without the cut junk drops. */
-export const OUT_NAME = '1431-junk-cut-danger-catalogue.generated.sql';
+/* 1602-sewer-wickstead-pay-danger-catalogue (claude/project-thread-fshsik, 2026-12-22): 1431 is APPLIED (v0.3.36); the Sewer's and Wickstead's pay reference steps and Wickstead's coin. */
+export const OUT_NAME = '1602-sewer-wickstead-pay-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

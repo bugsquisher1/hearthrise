@@ -1,0 +1,35 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/text/boss.js — THE WORLD BOSS PANEL'S WORDS (src/shell/windows/world-boss-pane.js), read by t('boss.<key>').
+// {mark} is WORLD_BOSS_MARKS' own size and days (src/data/world-boss.js); every other number is the server's.
+// ════════════════════════════════════════════════════════════════════════
+export const WORLD_BOSS_TEXT = Object.freeze({
+  heading: 'World Boss',
+  rehearsal: 'Test Event',
+  location: 'Location',
+  level: 'Required Level',
+  ends: 'Ends',
+  starts: 'Next Event',
+  health: 'Boss Health',
+  defeated: 'Driven Off',
+  points: 'Account Points',
+  rewards: 'Rewards',
+  no_rewards: 'None in test events',
+  at_points: '{n} Points',
+  buff_line: Object.freeze({ one: '+{pct}% Damage, 1 day', other: '+{pct}% Damage, {count} days' }),
+  buff_more: Object.freeze({ one: '+{pct}% Damage, 1 more day', other: '+{pct}% Damage, {count} more days' }),
+  cloak: 'Mossback Cloak',
+  first_time: '{item} (first time)',
+  claimed: 'Claimed',
+  ready: 'Ready',
+  active_buff: 'Mossback\'s Mark',
+  active_until: '+{pct}% Damage until {at}',
+  enter: 'Enter',
+  claim: 'Claim Rewards',
+  entering: 'Entering',
+  claiming: 'Claiming',
+  got: 'Sent to Storage: {items}',
+  got_buff: 'Mossback\'s Mark active',
+  off_hunting: 'Hunt in progress',
+  off_member: 'Party leader only',
+  off_level: 'Level too low',
+});

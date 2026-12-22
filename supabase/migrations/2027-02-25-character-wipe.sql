@@ -16,7 +16,7 @@
 --   Then, 30 s later, read: select count(*) from public.player_state;   (players may have started again: heroes they made are theirs)
 --
 -- ── WHAT GOES, WHAT STAYS ────────────────────────────────────────────────────
---   GOES (c_wipe, 131 tables): heroes and every row keyed on one; the company's plans; the account's gold, Storage, house and land; names; parties;
+--   GOES (c_wipe, 134 tables): heroes and every row keyed on one; the company's plans; the account's gold, Storage, house and land; names; parties;
 --     hunts and their instances, worlds and leases; the ledger and its rollup; chat lines, whispers and world notices (a line names a
 --     hero); presence, town bodies and the play cap's claims; the rate counters, refusal aggregates and intent journal; the tick's
 --     per-character rows; clans; the town snapshot (its own 25 s cron rebuilds it); bought hero slots (flag rows in player_progress);
@@ -132,6 +132,8 @@ declare
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes
        the wipe clears (the fire's one row stays and is reset below; a lit window's size stays) */
     'hr_hearth_fire_day', 'hr_hearth_fire_boss',
+    /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears */
+    'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',
@@ -254,6 +256,8 @@ declare
     'hr_clan_rules', 'hr_chat_global_rule', 'hr_chat_slow_mode', 'hr_friend_link_rule',
     /* the Great Hearth's rule (1042-hearthrise-live-events-catalogue.generated.sql) */
     'hr_hearth_fire_rule',
+    /* the world boss's numbers, marks and cloaks (1562-world-boss.sql) */
+    'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */

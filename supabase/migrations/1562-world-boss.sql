@@ -13,7 +13,7 @@
 --   over, while his window and the switch event_world_boss are open. The hunt is an ordinary one from then on: Risk, Danger, stamina, supplies,
 --   a death, a leave and a closed browser are every hunt's own.
 -- THE POINTS (hr_world_boss_credit, from hr_hunt_apply_instance): each settle of his room turns the falls it journalled into points on the
---   ACCOUNT's own row: a fall's worth at the step the window opened at (hr_world_boss_points, the twin of src/core/world-boss.js), split over
+--   ACCOUNT's own row: a fall's worth at the step the window opened at (hr_world_boss_points, the twin of tools/balance-program/world-boss-points.mjs), split over
 --   the heroes in the room. No settle writes a shared row.
 -- THE POOL (hr_world_boss_windows): one row a window, sized when he stands: the larger of 12 party hours and 3 an account active that week,
 --   moved by at most a quarter from how long the last one took (aimed at hour 48). A minute's tick adds the accounts' rows up, marks the fall
@@ -163,6 +163,12 @@ insert into public.hr_world_boss_cloaks (role, min_level, item_id)
     from (values ('tank', 'defense'), ('melee_dps', 'melee'), ('ranger', 'ranged'), ('mage', 'focus'), ('healer', 'focus')) r(role, cut)
    cross join (values (1, 12), (2, 22), (3, 30), (4, 63), (5, 90)) l(rung, min_level);
 
+/* What an account's deletion and its data export do with them (1322-account-privacy.sql). */
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('hr_world_boss_accounts', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
+  ('hr_world_boss_shares', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
+
 -- ── §2 THE HELPERS (internal) ────────────────────────────────────────────────
 /* HIS WINDOW FOR ONE ACCOUNT AT ONE INSTANT, or no row: the calendar's while the switch is open to it; and, while the switch is open to some
    accounts and not to everyone, a rehearsal's (the UTC day, cut at the calendar window it would run into). */
@@ -183,7 +189,7 @@ begin
   return next;
 end $fn$;
 
-/* The step a party whose highest Level is p_level is measured from, and the points one fall at p_step is worth to it: src/core/world-boss.js. */
+/* The step a party whose highest Level is p_level is measured from, and the points one fall at p_step is worth to it: tools/balance-program/world-boss-points.mjs. */
 create or replace function public.hr_world_boss_called(p_level int)
 returns int language sql stable set search_path = public, pg_catalog as $fn$
   select r.ref_step + r.level_steps * (greatest(1, coalesce(p_level, 1)) - r.ref_level) from public.hr_world_boss_rule r where r.id

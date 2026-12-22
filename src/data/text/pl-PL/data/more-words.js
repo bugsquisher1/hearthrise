@@ -682,4 +682,16 @@ export const MORE_WORDS = {
   'Frozen solid. You can hear something move when you shake it': 'Zamarznięta na kamień. Gdy nią potrząśniesz, słychać, że coś się w środku rusza',
   'It washed up off one of the barges, still nailed shut': 'Spadła z jednej z barek i woda wyrzuciła ją na brzeg, wciąż zabitą gwoździami',
   'Mother Brannock kept the best hides and the money in here': 'Matka Brannock trzymała tu najlepsze skóry i pieniądze',
+  /* the world boss (src/data/world-boss.js) */
+  'The Mill Pond': 'Młyński Staw',
+  'World boss': 'Boss świata',
+  'Swipe': 'Cios łapą',
+  'Slam': 'Uderzenie',
+  'Mossback\'s Claw': 'Pazur Mossbacka',
+  'Mossback Cloak of Defense': 'Płaszcz Mossbacka: Obrona',
+  'Mossback Cloak of Melee': 'Płaszcz Mossbacka: Walka wręcz',
+  'Mossback Cloak of Ranged': 'Płaszcz Mossbacka: Walka dystansowa',
+  'Mossback Cloak of Focus': 'Płaszcz Mossbacka: Skupienie',
+  'A claw Mossback broke off in the mill wall. It\'s as long as your hand, with moss grown into the root': 'Pazur, który Mossback złamał na ścianie młyna. Długi jak twoja dłoń, z mchem wrośniętym w nasadę',
+  'Woven from the thick fur and moss Mossback leaves on the mill wall': 'Utkany z gęstego futra i mchu, które Mossback zostawia na ścianie młyna',
 };

@@ -31,7 +31,7 @@
 //             the missing, orphan, size, palette, alpha and empty rules (32x32 busts, one file per listed id)
 //   drawn     the same for the icons tools/world-art/twin-icons.mjs, march-shield-icons.mjs, ladder-icons.mjs, ability-tiles.mjs and
 //             krell-icons.mjs (Lord Krell's two unique pieces) and step-tier-icons.mjs (the step tiers' re-dyed placeholders), job-face-icons.mjs, named-piece-icons.mjs and last-pool-part-icons.mjs (re-dyed placeholders; Bellstone Cut's six were re-dyed too until its imported icons landed, 2026-12-15),
-//             arrowhead-icons.mjs (the six arrowheads) and import-signature-icons-2026-12-05.mjs (the 46 Signatures' picks, ahead of their rows)
+//             world-boss-icons.mjs (Mossback's claw and cloaks) and arrowhead-icons.mjs (the six arrowheads) and import-signature-icons-2026-12-05.mjs (the 46 Signatures' picks, ahead of their rows)
 //             draw, and for the factions' icons tools/world-art/faction-icons.mjs finishes
 //   factions  src/data/item-art.js FACTION_ART is not exactly the sides (src/data/grounds/shape.js STANDING_SIDES) and the pieces
 //             standing buys (src/data/factions.js FACTION_OUTFITS); the factions folder also runs the missing, orphan, size, palette,
@@ -76,6 +76,7 @@ import { DRAW as JOB_FACE_ICONS } from '../tools/world-art/job-face-icons.mjs';
 /* the six named pieces past Dawnsteel (lane/retire-dawnsteel-lines, 28-named-pieces.md 2.7): re-dyed placeholders the Art Director may replace */
 import { DRAW as NAMED_PIECE_ICONS } from '../tools/world-art/named-piece-icons.mjs';
 import { DRAW as LAST_POOL_PART_ICONS } from '../tools/world-art/last-pool-part-icons.mjs';
+import { DRAW as WORLD_BOSS_ICONS } from '../tools/world-art/world-boss-icons.mjs';
 import { DRAW as BANDED_ICONS } from '../tools/world-art/banded-weapon-icons.mjs';
 /* the ground caches' (lane/hunt-drops-3), cut from the world's own containers */
 import { DRAW as CACHE_ICONS } from '../tools/world-art/cache-icons.mjs';
@@ -403,7 +404,7 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),

@@ -58,7 +58,7 @@ import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOth
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar } from '../bar-assign.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
-import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal } from './boss-door.js';
+import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal, worldBossHtml, patchWorldBoss, actWorldBoss } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
 import { rowLines } from '../live-events-view.js';
@@ -209,7 +209,7 @@ function carriedWords(lines) {
 export function renderHunts(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.linked = sc.pick; dropAsk(sc); }
   return '<div class="hw-hunts">'
-    + '<p class="hs-note hw-hunts-now"></p>'
+    + '<p class="hs-note hw-hunts-now"></p>' + worldBossHtml()
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
     /* The page scrolls in its own box and Enter stands below it (windows.css), never over the lineup or the drops. */
     + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '"><div class="hw-hd-page">' + detailHtml()
@@ -315,6 +315,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const leaving = !!now && typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
   const said = now || rejoin || follower ? '' : adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size);
   text(nowEl, said || leadWords({ trains, now, leaving, rejoin, follower, party }));
+  patchWorldBoss(root, ctx, { pending: sc.pending });
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
@@ -510,6 +511,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   }
   /* An Enter the server took closes this window once its hunt section shows the hunt (patchHunts). */
   const thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } };
+  if (actWorldBoss(ctx, action, repaint, (send, busy, done, close) => runIntent(sc, repaint, send, busy, done, cs).then(close ? thenClose : undefined))) return true;
   /* A CONFIRM OPENS IN VIEW (QA audit 2026-11-18 N3: the call-out's warning opened under the press, below the page's fold and cut by the
      Enter foot): the press brings it in view, its buttons at least (press-ack.js askToView, one rule for every window's question). */
   /* Call out: its section's presses, run as the setup Go as chose; its refusals read the designer's words. */

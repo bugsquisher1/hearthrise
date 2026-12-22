@@ -672,4 +672,16 @@ export const MORE_WORDS = {
   'Frozen solid. You can hear something move when you shake it': 'Congelado por inteiro. Dá para ouvir algo se mexer quando você sacode',
   'It washed up off one of the barges, still nailed shut': 'Caiu de uma das barcaças e foi parar na margem, ainda pregado',
   'Mother Brannock kept the best hides and the money in here': 'A Mãe Brannock guardava aqui os melhores couros e o dinheiro',
+  /* the world boss (src/data/world-boss.js) */
+  'The Mill Pond': 'O Lago do Moinho',
+  'World boss': 'Chefe mundial',
+  'Swipe': 'Patada',
+  'Slam': 'Pancada',
+  'Mossback\'s Claw': 'Garra de Costas-de-musgo',
+  'Mossback Cloak of Defense': 'Manto de Costas-de-musgo de Defesa',
+  'Mossback Cloak of Melee': 'Manto de Costas-de-musgo de Corpo a corpo',
+  'Mossback Cloak of Ranged': 'Manto de Costas-de-musgo de À distância',
+  'Mossback Cloak of Focus': 'Manto de Costas-de-musgo de Foco',
+  'A claw Mossback broke off in the mill wall. It\'s as long as your hand, with moss grown into the root': 'Uma garra que Costas-de-musgo quebrou na parede do moinho. É do tamanho da sua mão, com musgo crescido na raiz',
+  'Woven from the thick fur and moss Mossback leaves on the mill wall': 'Tecido com o pelo grosso e o musgo que Costas-de-musgo deixa na parede do moinho',
 };

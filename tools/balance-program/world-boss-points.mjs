@@ -1,13 +1,13 @@
 // ============================================================
-// src/core/world-boss.js — THE WORLD BOSS'S POINTS, the browser's and the measuring tool's twin of the server's rule (1562-world-boss.sql
+// tools/balance-program/world-boss-points.mjs — THE WORLD BOSS'S POINTS, the measuring tool's twin of the server's rule (1562-world-boss.sql
 // hr_world_boss_points; tests/world-boss-db.mjs holds the two equal). The server writes every point; nothing here is ever sent.
 //
 // PURE ESM: no DOM, no clock.
 // ============================================================
 
-import { WORLD_BOSS } from '../data/world-boss.js';
-import { EVENT_GROUNDS, PAY } from '../data/danger.js';
-import { gapPayRatio } from './hunt/danger.js';
+import { WORLD_BOSS } from '../../src/data/world-boss.js';
+import { EVENT_GROUNDS, PAY } from '../../src/data/danger.js';
+import { gapPayRatio } from '../../src/core/hunt/danger.js';
 
 const G = EVENT_GROUNDS[WORLD_BOSS.hunt];
 

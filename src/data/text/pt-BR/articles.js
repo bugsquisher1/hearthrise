@@ -3,6 +3,7 @@
 // listed there as one that takes none, and every key is a name the pack writes.
 export const ART = {
   'Porão do Moinho': 'o',
+  'O Lago do Moinho': 'o',
   'Beira do Espinheiro': 'a',
   'Toca dos Goblins': 'a',
   'Acampamento da Serra': 'o',

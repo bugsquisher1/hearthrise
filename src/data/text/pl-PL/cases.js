@@ -33,6 +33,7 @@ const PLACES = {
   'Warzelnia Soli': ['w Warzelni Soli', 'do Warzelni Soli', 'z Warzelni Soli'],
   'Grzęzawisko': ['na Grzęzawisku', 'na Grzęzawisko', 'z Grzęzawiska'],
   'Garbarnie': ['w Garbarniach', 'do Garbarni', 'z Garbarni'],
+  'Młyński Staw': ['przy Młyńskim Stawie', 'do Młyńskiego Stawu', 'z Młyńskiego Stawu'],
   'Bezimienne Katakumby': ['w Bezimiennych Katakumbach', 'do Bezimiennych Katakumb', 'z Bezimiennych Katakumb'],
   'Gniazdo Wiwern': ['w Gnieździe Wiwern', 'do Gniazda Wiwern', 'z Gniazda Wiwern'],
   'Bezimienne Katakumby, Skrzydło Kości': ['w Bezimiennych Katakumbach, w Skrzydle Kości', 'do Bezimiennych Katakumb, do Skrzydła Kości', 'z Bezimiennych Katakumb, ze Skrzydła Kości'],

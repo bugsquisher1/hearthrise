@@ -732,6 +732,12 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The Tower's Level (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the refusal carries need, have (and who for a seat); the window says the numbers. */
   tower_level: 'Level too low for the Tower',
   tower_party_level: 'Party member\'s Level too low for the Tower',
+  /* The world boss (1562-world-boss.sql: hr_world_boss_enter and _claim; the ordinary door answers world_boss_only for his room). */
+  world_boss_only: 'Enter from the World Boss panel',
+  world_boss_closed: 'World boss not active',
+  world_boss_level: 'Level too low for the world boss',
+  world_boss_party_level: 'Party member\'s Level too low for the world boss',
+  nothing_to_claim: 'No rewards to claim',
   /* The Unmarked Catacombs' descent (2027-05-08-catacombs.sql: hr_catacomb_start, the wing row's Level). Drafts for the Catacombs tab's lane. */
   catacomb_level: 'Level too low for the Catacombs',
   catacomb_party_level: 'Party member\'s Level too low for the Catacombs',

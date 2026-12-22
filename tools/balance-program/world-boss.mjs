@@ -2,7 +2,7 @@
 // tools/balance-program/world-boss.mjs — THE WORLD BOSS MEASURED ON FOURS (src/data/world-boss.js, src/data/danger.js EVENT_GROUNDS).
 //
 // Plays the reference four on the Mill Pond on the real engine (redesign/held-four.mjs, the path every scale ground is measured on) at each Level, and reads
-// per party hour: his falls, the step held against the step the Level calls for (src/core/world-boss.js calledStep), the points, the deaths and the
+// per party hour: his falls, the step held against the step the Level calls for (world-boss-points.mjs calledStep), the points, the deaths and the
 // Level XP against the hours table.
 //
 //   node tools/balance-program/world-boss.mjs [--levels 13,25,41,60,90] [--hours 3] [--seeds 2] [--risk steady] [--gear mid] [--party 4] [--window ms]
@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { playCells, tableRate } from './redesign/held-four.mjs';
 import { WORLD_BOSS } from '../../src/data/world-boss.js';
 import { EVENT_GROUNDS, DANGER, PAY } from '../../src/data/danger.js';
-import { pointsOfFall, calledStep } from '../../src/core/world-boss.js';
+import { pointsOfFall, calledStep } from './world-boss-points.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };

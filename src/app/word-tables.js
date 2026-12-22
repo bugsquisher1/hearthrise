@@ -138,6 +138,7 @@ import { TRAINING_GEAR as data_training_TRAINING_GEAR, TRAINING_GEAR_DESC as dat
 import { TRAITS as data_traits_TRAITS } from '../data/traits.js';
 import { WAVE3_DESC as data_wave3_uniques_WAVE3_DESC, WAVE3_ITEMS as data_wave3_uniques_WAVE3_ITEMS } from '../data/wave3-uniques.js';
 import { WORK_CATEGORIES as data_work_categories_WORK_CATEGORIES } from '../data/work-categories.js';
+import { WORLD_BOSS_CLOAK_CUTS as data_world_boss_WORLD_BOSS_CLOAK_CUTS, WORLD_BOSS_HUNTS as data_world_boss_WORLD_BOSS_HUNTS, WORLD_BOSS_MONSTERS as data_world_boss_WORLD_BOSS_MONSTERS, WORLD_BOSS_SPELLS as data_world_boss_WORLD_BOSS_SPELLS, WORLD_BOSS_TROPHY as data_world_boss_WORLD_BOSS_TROPHY } from '../data/world-boss.js';
 import { CHEST_FLAMES as data_world_hearth_moods_CHEST_FLAMES } from '../data/world/hearth-moods.js';
 import { default as data_world_maps_burning_tower_default } from '../data/world/maps/burning_tower.js';
 import { default as data_world_maps_coppercap_warrens_default } from '../data/world/maps/coppercap_warrens.js';
@@ -297,6 +298,7 @@ export const WORD_TABLES = [
   data_traits_TRAITS,
   data_wave3_uniques_WAVE3_DESC, data_wave3_uniques_WAVE3_ITEMS,
   data_work_categories_WORK_CATEGORIES,
+  data_world_boss_WORLD_BOSS_CLOAK_CUTS, data_world_boss_WORLD_BOSS_HUNTS, data_world_boss_WORLD_BOSS_MONSTERS, data_world_boss_WORLD_BOSS_SPELLS, data_world_boss_WORLD_BOSS_TROPHY,
   data_world_hearth_moods_CHEST_FLAMES,
   data_world_maps_burning_tower_default,
   data_world_maps_coppercap_warrens_default,

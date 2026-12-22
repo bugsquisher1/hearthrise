@@ -46,7 +46,9 @@ function stallScene(w,h){return pxCanvas(w,h,(r,x)=>{const n=rn(19),ct=h-22;r(0,
  /* hanging lamp and herbs from the beam */
  for(const [X,c] of [[92,'#5f7a48'],[99,'#8a6a3c']]){r(X+1,0,1,8,'#8d7a58');r(X-1,8,5,3,c);r(X-2,11,7,5,c);r(X,16,3,3,'#3d4f30')}
  r(w-46,0,1,7,'#5a616b');r(w-49,7,7,9,'#0c0806');r(w-48,8,5,7,'#f0b45a');r(w-47,9,3,4,'#ffe6a6');r(w-50,6,9,2,'#4a505a');lit(x,w-45,12,26,.4);
- const k=keeper();x.fillStyle='rgba(0,0,0,.35)';x.fillRect(w-88,ct-3,46,4);x.drawImage(k,w-95,ct-55);
+ /* the drawn takes: each stands behind the counter with her hands on the wood where the scene is tall enough, else the counter hides her lower half */
+ const T={3:[12,6,66,82],1:[14,8,68,81],2:[16,16,54,67]}[SHOP.keep],im=T&&IMG['keep'+SHOP.keep];x.fillStyle='rgba(0,0,0,.35)';x.fillRect(w-88,ct-3,46,4);
+ if(im)x.drawImage(im,T[0],T[1],T[2],T[3],w-65-(T[2]>>1),Math.max(1,ct-T[3]+(SHOP.keep==='3'?1:3)),T[2],T[3]);else x.drawImage(keeper(),w-95,ct-55);
  /* the counter */
  r(0,ct,w,22,'#0c0806');r(0,ct+1,w,6,'#8a5c36');r(0,ct+1,w,1,'#c08a55');for(let i=0;i<22;i++)r(n()*(w-14)|0,ct+3+(n()*3|0),5+(n()*12|0),1,n()<.5?'#6f4728':'#a06c40');r(0,ct+7,w,2,'#1c110a');r(0,ct+9,w,13,'#4a2f1b');r(0,ct+9,w,1,'#6b4629');for(let X=22;X<w;X+=31)r(X,ct+9,1,13,'#2a190f');
  r(14,ct,62,2,'#9c3324');r(14,ct+2,62,5,'#74211a');r(14,ct+7,62,1,'#3a0f0c');for(let X=14;X<76;X+=4)r(X,ct+8,2,1,'#c9a65c');lit(x,46,ct-16,30,.22);

@@ -12,7 +12,7 @@ const SAYS={party:['Four of you, dressed at once. I need to sit down.','Now you 
  gear:['It gives a little after the first week. So will you.','I sewed that strap twice. Trust the strap.','No refunds for teeth marks.','That\u2019s been waiting for someone your shape.'],
  seed:['Water them. Everyone forgets the water.','Keep the crows honest.','Half of farming is staying home.'],
  rare:['Where did you find this? No, don\u2019t say.','I know a buyer. He\u2019ll pretend he isn\u2019t pleased.','This goes under the counter, not on it.']};
-const SHOP=WINDOWS.shop={tab:'buy',cat:'all',pick:null,qty:1,hero:0,look:'roost_drakehide',dir:0,svc:'bless',crowns:'closed',said:'',tslot:'weapon',wearing:{},
+const SHOP=WINDOWS.shop={keep:'3',tab:'buy',cat:'all',pick:null,qty:1,hero:0,look:'roost_drakehide',dir:0,svc:'bless',crowns:'closed',said:'',tslot:'weapon',wearing:{},
  build(host){const st=$('stage'),nar=st.classList.contains('nar'),sh=st.classList.contains('short');const W=nar?1180:1240,H=Math.min(st.clientHeight-56,sh?690:780);
   const w=HK.window({title:'Shop',w:W,h:H,cls:'shadow'});const o=el('div');o.id='shop';o.appendChild(w.win);host.appendChild(o);this.host=o;w.ctl.close.onclick=()=>{o.style.display='none'};
   w.body.style.left=w.body.style.right=(w.pad+2)+'px';w.body.style.top=(w.pad+2)+'px';w.body.style.bottom=(w.pad+8)+'px';
@@ -37,7 +37,7 @@ const SHOP=WINDOWS.shop={tab:'buy',cat:'all',pick:null,qty:1,hero:0,look:'roost_
   if(this.cat==='all'&&scen!=='early')sec('Seeds','Farming Level '+SC().farm,g=>g.seed);
   const g=all.find(x=>x.id===this.pick);g?this.buyOne(g):this.goals()},
  /* the shopkeeper's counter. The picked piece lies on the cloth; the till on the front board always shows the gold on hand */
- top_(obj,o){o=o||{};const sh=$('stage').classList.contains('short'),till=!o.h;const t=el('div','top');const h=o.h||(sh?148:184);t.style.height=h+'px';t.appendChild(till?stallScene(186,h/2):counterTop(186,h/2,o));if(obj){const b=el('div','obj');b.appendChild(obj);if(o.b!=null)b.style.bottom=o.b+'px';if(till){b.style.left='92px';b.style.bottom='34px'}t.appendChild(b)}
+ top_(obj,o){o=o||{};const sh=$('stage').classList.contains('short'),till=!o.h;const t=el('div','top');const h=o.h||(sh?160:208);t.style.height=h+'px';t.appendChild(till?stallScene(186,h/2):counterTop(186,h/2,o));if(obj){const b=el('div','obj');b.appendChild(obj);if(o.b!=null)b.style.bottom=o.b+'px';if(till){b.style.left='92px';b.style.bottom='34px'}t.appendChild(b)}
   if(till){t.appendChild(el('div','keep',`<b>${SHOPKEEPER.n}</b><span>${SHOPKEEPER.t}</span>`));const f=el('div','tillrow',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" width="16" height="16" alt=""><b>${fmt(ST.gold)}</b></span>`);t.appendChild(f);if(obj){const bk=HK.btn(this.tab==='buy'?'Party Upgrades':'Spare Gear',{on:()=>{this.pick=null;this.said='';build()}});bk.classList.add('back');this.bk=bk}else this.bk=null;
    if(this.line){const b=el('div','say',this.line);t.appendChild(b);if(!Q.still)setTimeout(()=>{b.classList.add('gone');this.line=''},7000)}}
   this.C.appendChild(t);const p=el('div','pan scroll');this.C.appendChild(p);return p},

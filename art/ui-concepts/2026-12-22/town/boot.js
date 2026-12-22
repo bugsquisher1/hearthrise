@@ -6,12 +6,13 @@
  for(const k of ['cinnabar','quicklime','borax']){W['hf_'+k]='hearth/hearth_fire_'+k;W['hl_'+k]='hearth/hearth_flare_'+k}for(const k of ['gold','cinder','frost'])W['fw_'+k]='common/fx_round_'+k;for(const k of ['staked','footings','framed','walled','finished'])W['wh_'+k]='havora/havora_weighhouse_'+k;
  for(const c of ['turnip','carrot','wheat','potato','tomato','pumpkin','goldenroot','emberfruit','moonbloom'])for(let i=0;i<4;i++)W['c_'+c+'_'+i]='yard/crop_'+c+'_'+i;
  await Promise.all(Object.entries(W).map(async([k,p])=>{IMG[k]=await tryL(p)}));
+ for(const n of [1,2,3])try{IMG['keep'+n]=await load('gen-keeper/takes/keeper-0'+n+'.png')}catch(e){}
  try{IMG.tiers=await load(ROOT+'assets/ui/house-tiers.png')}catch(e){}
  const want=HEROES.map(h=>h.sheet);LOOKS.forEach(l=>{want.push(l.sheet);if(l.wp==='Every')want.push(l.sheet+'_staff',l.sheet+'_bow')});
  await Promise.all(want.map(async s=>{try{SHEETS[s]=await sheet('art/world/'+s)}catch(e){console.warn('sheet',s,e)}}));
  for(const p of new Set(GEAR.concat(SEED).map(g=>g.icon).concat(Object.values(GOODS).map(g=>g[3]),Object.keys(MAT).map(k=>({icon:(MAT[k][2]||hf+'items/')+k})).map(g=>g.icon),Object.keys(CROP).map(cropIc),Object.values(S_).map(g=>g.icon),Object.values(W1).map(g=>g.icon),Object.values(WORN).flatMap(s=>Object.values(s)).flatMap(w=>Object.values(w)).map(g=>g.icon),[R1().icon,R2().icon])))new Image().src=IC(p);
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- if(SCEN[Q.scen])scen=Q.scen;if(WINDOWS[Q.win])win=Q.win;const w=WINDOWS[win];for(const k of ['tab','cat','pick','svc','crowns','look','tslot','kind','bkind','powder','out','stage'])if(Q[k]!=null)w[k]=/^\d+$/.test(Q[k])&&k!=='out'&&k!=='stage'?+Q[k]:Q[k];if(Q.hero)w.hero=+Q.hero;
+ if(SCEN[Q.scen])scen=Q.scen;if(WINDOWS[Q.win])win=Q.win;const w=WINDOWS[win];for(const k of ['tab','cat','pick','svc','crowns','look','tslot','kind','bkind','powder','out','stage','keep'])if(Q[k]!=null)w[k]=/^\d+$/.test(Q[k])&&k!=='out'&&k!=='stage'&&k!=='keep'?+Q[k]:Q[k];if(Q.hero)w.hero=+Q.hero;
  fresh();
  document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.s.split(':');if(k==='win')win=v;else if(k==='scen'){scen=v;fresh();WINDOWS[win].pick=null;WINDOWS[win].said=''}else if(k==='size')return sizeTo(v);else{WINDOWS[win][k]=v;WINDOWS[win].pick=null}build()});
  $('revT').onclick=()=>$('rev').classList.toggle('shut');if(Q.rev==='0')$('rev').classList.add('shut');

@@ -168,3 +168,6 @@ body.p2 .pbtn.off{color:#5f5c56;text-shadow:none}
 .hk .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#5e4a2c,transparent)}
 .hk .stat{display:flex;justify-content:space-between;gap:14px;font:500 14px/1.5 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .hk .stat b{color:#efe6cf;font-weight:700}
+
+/* Traits on a Rare (owner 2026-12-22: the name and what it does must read as two things): name in the rarity colour on its own line, the effect below it. A Signature has only the effect. Dark panels only; parchment untested. */
+.tt-trait{margin:9px 0 0}.tt-trait:first-child{margin-top:0}.tt-trait .tn{display:block;font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--rar-rare)}.tt-trait.epic .tn{color:var(--rar-epic)}.tt-trait .te{display:block;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin-top:1px}

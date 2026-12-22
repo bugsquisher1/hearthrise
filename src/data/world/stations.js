@@ -69,7 +69,10 @@ const win = (window) => Object.freeze({ open: 'window', window });
 /* a trade's station opens the Work window, where its jobs are (the bench cut: a trade is the company's, no skill screen) */
 const work = () => win('skills-trade');
 
-/* THE GREAT HEARTH (footprint 11 x 4 at x112-122 y45-48, town/sites.js) and its 24 fuel stands */
+/* THE GREAT HEARTH (footprint 11 x 4 at x112-122 y45-48, town/sites.js), its 24 fuel stands, and THE FRONT ROW: where a new hero first
+   stands in town and a hero who died comes back to (owner 2026-12-22), a pace apart across the fire. An account's four take the first four,
+   the first of them where the fire and Tamsin's board share a 1366x768 window. The fuel stands keep the tiles between and round them. */
+const HEARTH_FRONT = [113, 115, 117, 119, 121, 111, 123].map((x) => [x, 50]);
 /* the Hearth's fuel: the long log stack west, the chopping block east where it is split (never a mirror pair: town/sites.js) */
 const HEARTH_PROPS = [['woodpile', 111, 46], ['chopping_block', 123, 47]];
 /* THE SMITHY YARD, a working yard against the smithy (lane/b-havora-polish 2026-10-26, Tyler: "very grid like", then
@@ -121,12 +124,11 @@ export const FARM_PLOTS = [[20, 82, 4], [25, 82, 3], [29, 81, 5], [35, 82, 3], [
 const ROWS = [
   /* HEARTH SQUARE (x106-129 y36-59): the fire, the field and flanks, the benches */
   { id: 'hearth', district: 'hearth_square', kind: 'artisan', opens: win('hearth'), props: HEARTH_PROPS,
-    stands: [...F(112, 49, 11, 1), ...F(111, 50, 13, 1)], overflow: [], fallback: 'square_benches' },
-  /* THE FIRST FRAME (designer 2026-11-03; blind panel: "all I saw was grey paving" at the 2x Tyler ruled, 10-26): a new hero appears on this station's first free
-     stand, so the west flank beside the fire comes first, nearest the Hearth's corner: the fire on the right, Tamsin's board on the left, even at 1366x768
-     (tests/town-stations.mjs ST-12). Then the field (y52-53, checkered, the x110-111 aisle kept open), the east flank; then the corner by the storage */
+    stands: [...F(112, 49, 11, 1), ...F(112, 50, 11, 1).filter(([x]) => x % 2 === 0), ...[111, 114, 115, 117, 119, 121, 123].map((x) => [x, 51])], overflow: [], fallback: 'square_benches' },
+  /* THE FIRST FRAME (designer 2026-11-03; blind panel: "all I saw was grey paving" at the 2x Tyler ruled, 10-26): a new hero, and one who died, appears on this
+     station's first free stand, so the front row before the fire comes first (tests/town-stations.mjs ST-12), then the west flank beside it. Then the field (y52-53, checkered, the x110-111 aisle kept open), the east flank; then the corner by the storage */
   { id: 'hearth_square', district: 'hearth_square', kind: 'idle', opens: null, props: [],
-    stands: [...nearest(C(107, 42, 3, 9), [109, 47]), ...C(106, 52, 4, 2), ...C(112, 52, 17, 2), ...F(124, 42, 5, 9)],
+    stands: [...HEARTH_FRONT, ...nearest(C(107, 42, 3, 9), [109, 47]), ...C(106, 52, 4, 2), ...C(112, 52, 17, 2), ...F(124, 42, 5, 9)],
     overflow: [...F(106, 55, 4, 4), ...C(112, 55, 10, 4)], fallback: 'square_benches' },
   /* six benches (two rows of three, town/sites.js), a seat on the row south of each */
   { id: 'square_benches', district: 'hearth_square', kind: 'idle', opens: null, props: [],

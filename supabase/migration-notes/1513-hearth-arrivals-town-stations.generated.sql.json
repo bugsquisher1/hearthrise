@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (a new or dead hero stands at the Hearth, 2026-12-22; owner: \"I think players should log in at the hearth as well\", \"for the first time\", \"as well as land there when they die\"): the town catalogue re-rendered from stations.js. The idle station gains seven first stands in front of the Great Hearth's fire; the Hearth's 24 fuel stands move round them. Every other station is unchanged. Bodies on the two stations may shift a tile; nobody is released. Before 1514. EDGE: none. CLIENT: either order is safe."
+}

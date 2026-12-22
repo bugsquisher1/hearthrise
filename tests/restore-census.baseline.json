@@ -2623,7 +2623,7 @@
   },
   "hr_town_stands": {
    "class": "seeded",
-   "replay": 644,
+   "replay": 651,
    "note": "Generated catalogue (tools/gen-town-stations.mjs; today 2027-01-30-havora-yards.generated.sql, Havora 192x116): every stand of every station (index, tile, facing, overflow), one tile each per map. Rebuilt from repo, never restored."
   },
   "hr_town_station_hosts": {

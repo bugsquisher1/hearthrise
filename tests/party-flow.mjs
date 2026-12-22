@@ -586,12 +586,24 @@ const ARMS = {
     if (await partyOf(db, C)) p.push('a stranger\'s seat is kept overnight');
     const mb = (await one(db, 'select public.hr_hunt_party_view($1, 0)', [A])).members.find((m) => m.name === 'Flow B');
     if (!(mb && mb.seat_ms > 38 * 3600000 && mb.seat_ms <= 39 * 3600000)) p.push('the friend\'s seat says it is kept ' + (mb && mb.seat_ms) + ' ms, want 39 hours');
-    /* B is back, A is not: B leads and is told; B starts, A stays seated in town */
+    /* a stranger who is here never leads a party whose leader is away (Security review 2026-12-22 of S-189) */
+    await seen(db, A, '0 seconds');
+    await db.query('delete from public.hr_rate_counters');
+    await invite(db, A, 'Flow C'); await accept(db, C);
+    if (await partyOf(db, C) !== pid) return ['HARNESS: the stranger did not come back in'];
     await away(A, '9 hours');
+    await sweep();
+    if (await lead(pid) !== A) p.push('a stranger leads a party whose leader is away');
+    /* B is back, A is not: B leads and is told; B starts, A stays seated in town */
     await seen(db, B, '0 seconds');
     await sweep();
     if (await lead(pid) !== B) p.push('the friend who is back waits on a leader who is not here');
     if (Number(await one(db, "select count(*)::int from public.party_notices where user_id = $1 and kind = 'lead'", [B])) !== 1) p.push('the new leader was not told once');
+    const heard = (await db.query("select user_id from public.party_notices where kind = 'led' order by user_id")).rows.map((n) => n.user_id);
+    if (JSON.stringify(heard) !== JSON.stringify([A, C].sort())) p.push('who leads now was told to ' + heard.length + ' of the two other seats');
+    await leave(db, C);
+    await db.query("update public.party_notices set at = now() - interval '9 hours' where kind = 'led'");
+    if (!(await one(db, 'select public.hr_state_of($1, 0)', [A])).party_notices.some((n) => n.kind === 'led')) p.push('the old leader, back in the morning, does not read who leads');
     await db.query('delete from public.hr_rate_counters');
     const s = await start(db, B, hunt);
     if (err(s) !== 'ok' || s.entered !== 1 || await partyOf(db, A) !== pid) p.push('the friend who is back could not start: ' + JSON.stringify(s).slice(0, 200));
@@ -1511,14 +1523,14 @@ const MUTANTS = [
   { arm: 'PF-START', file: PRIVACY, why: 'the start marches an away member in',
     find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then',
     repl: '  if false then' },
-  { arm: 'PF-START', file: AWAY, why: 'the start never writes the leader\'s ground',
+  { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the start never writes the leader\'s ground',
     find: '    update public.hunt_parties set hunt_id = p_hunt where id = v_pid and hunt_id is distinct from p_hunt;', repl: '    perform 1;' },
   /* QA pass 15 B: "Nobody went in. Corwenna is away." while Carry on had gone without her */
-  { arm: 'PF-START', file: AWAY, why: 'an away seat holds the start back again (QA pass 15 B)',
+  { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'an away seat holds the start back again (QA pass 15 B)',
     find: "      if v_why->>'error' = 'away' then", repl: '      if false then' },
-  { arm: 'PF-START', file: AWAY, why: 'the seat left in town is not named to the leader',
+  { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the seat left in town is not named to the leader',
     find: "      || case when jsonb_array_length(v_left) > 0 then jsonb_build_object('left', v_left) else '{}'::jsonb end;", repl: ';' },
-  { arm: 'PF-START', file: AWAY, why: 'a here seat that cannot go is left behind too',
+  { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'a here seat that cannot go is left behind too',
     find: '      if coalesce(v_r->>\'ok\', \'false\') = \'true\' then v_n := v_n + 1;\n      else v_not', repl: '      if true then v_n := v_n + 1;\n      else v_not' },
   { arm: 'PF-LEADER', file: PENDING, why: 'a member opens the party\'s ground with nobody on it',
     find: "         and not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot)\n", repl: "         and false\n" },
@@ -1546,6 +1558,10 @@ const MUTANTS = [
     find: ' and public.hr_social_friends(p_user, m.user_id)', repl: '' },
   { arm: 'PF-FRIENDS-STAY', fn: 'hr_hunt_party_sweep', why: 'the party waits on a leader who is not here',
     find: 'if public.hr_party_lead_pass(v_l.id, public.hr_party_seat_keep()) then', repl: 'if false then' },
+  { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_lead_heir', why: 'a stranger leads',
+    find: 'public.hr_social_friends(p_leader, p_user)', repl: 'true' },
+  { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_notice_keep', why: 'the old leader reads nothing in the morning',
+    find: "interval '48 hours'", repl: "interval '1 hour'" },
   { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_lead_pass', why: 'the lead passes in the middle of a hunt',
     find: ' or exists (select 1 from public.hunt_sessions h where h.instance_id = p_party and h.ended_at is null)', repl: '' },
   { arm: 'PF-OWN-AWAY', fn: 'hr_hunt_party_sweep', why: 'two that lapse out of a friend\'s party are split up',
@@ -1609,15 +1625,15 @@ MUTANTS.push(
     find: "        perform public.hr_party_notice(v_o.user_id, v_o.slot, 'dropped', v_m.user_id, v_slot);\n", repl: '        perform 1;\n' },
   { arm: 'PF-NOTICE', file: OWN, why: 'a decline reaches no idle inviter\'s screen',
     find: "    perform public.hr_party_nudge(new.user_id, new.slot);\n    return null;\n  elsif tg_table_name = 'player_equipment' then", repl: "    return null;\n  elsif tg_table_name = 'player_equipment' then" },
-  { arm: 'PF-NOTICE', file: RISKN, why: 'an account is told of its own move',
+  { arm: 'PF-NOTICE', fn: 'hr_party_notice', why: 'an account is told of its own move',
     find: ' or p_actor_slot is null or p_user = p_actor then return; end if;', repl: ' or p_actor_slot is null then return; end if;' },
-  { arm: 'PF-NOTICE', file: RISKN, why: 'a hero\'s notices pile up',
-    find: "       and (n.at <= now() - interval '1 hour'\n            or n.id in (select o.id from public.party_notices o where o.user_id = p_user and o.slot = p_slot order by o.at desc, o.id offset 15));",
-    repl: "       and (n.at <= now() - interval '1 hour');" },
-  { arm: 'PF-NOTICE', file: RISKN, why: 'every kind of notice carries a Risk',
-    find: 'p_risk text default null)', repl: "p_risk text default 'bold')" },
-  { arm: 'PF-NOTICE', file: PICK, why: 'the section shows a notice past its hour',
-    find: "where n.user_id = p_user and n.slot = p_slot and n.at > now() - interval '1 hour'", repl: 'where n.user_id = p_user and n.slot = p_slot' },
+  { arm: 'PF-NOTICE', fn: 'hr_party_notice', why: 'a hero\'s notices pile up',
+    find: "       and (n.at <= now() - public.hr_party_notice_keep(n.kind)\n            or n.id in (select o.id from public.party_notices o where o.user_id = p_user and o.slot = p_slot order by o.at desc, o.id offset 15));",
+    repl: "       and (n.at <= now() - public.hr_party_notice_keep(n.kind));" },
+  { arm: 'PF-NOTICE', fn: 'hr_party_notice', why: 'every kind of notice carries a Risk',
+    find: 'p_risk text DEFAULT NULL::text)', repl: "p_risk text DEFAULT 'bold'::text)" },
+  { arm: 'PF-NOTICE', fn: 'hr_party_notices_view', why: 'the section shows a notice past its hour',
+    find: "where n.user_id = p_user and n.slot = p_slot and n.at > now() - public.hr_party_notice_keep(n.kind)", repl: 'where n.user_id = p_user and n.slot = p_slot' },
   { arm: 'PF-WARN', file: ROOMR, why: 'a member can warn the party',
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
   { arm: 'PF-WARN', file: ROOMR, why: 'a seat at the floor is warned',
@@ -1644,7 +1660,7 @@ MUTANTS.push(
     find: '  v_risk := coalesce(v_room, v_risk);\n', repl: '' },
   { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a member sets the room\'s Risk',
     find: "  if v_party is not null and not exists (select 1 from public.hunt_parties p where p.id = v_party and p.leader_user = v_uid and p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
-  { arm: 'PF-WARN-RISK', file: PICK, why: 'the section drops the Risk',
+  { arm: 'PF-WARN-RISK', fn: 'hr_party_notices_view', why: 'the section drops the Risk',
     find: "'hunt', n.hunt_id, 'risk', n.risk) as j", repl: "'hunt', n.hunt_id) as j" },
   /* 1115-far-pick-taken-back.sql: the pick and its notice are one */
   { arm: 'PF-PICK', file: ROOMR, why: 'a pick the member is not under takes nothing back (the bug)',
@@ -1663,9 +1679,9 @@ MUTANTS.push(
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
   { arm: 'PF-PICK', file: ROOMR, why: 'a replayed drop takes a newer pick back',
     find: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n", repl: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n" },
-  { arm: 'PF-PICK', file: PICK, why: 'a pick outlives its line',
+  { arm: 'PF-PICK', fn: 'hr_party_notices_view', why: 'a pick outlives its line',
     find: "(n.at > now() - interval '2 minutes'\n            and exists", repl: '(exists' },
-  { arm: 'PF-PICK', file: PICK, why: 'a pick of a party the hero left is listed',
+  { arm: 'PF-PICK', fn: 'hr_party_notices_view', why: 'a pick of a party the hero left is listed',
     find: "                           and p.leader_user = n.actor_user and p.leader_slot = n.actor_slot)))", repl: ') or true))' },
   /* `fn`: planted into the LIVE body. TRUTH wrote this hr_hunt_view; 2027-03-12-boss-call.sql splices its CALL-OUT key into it
      (an anchored replace), so the body that runs is text no single file holds. */

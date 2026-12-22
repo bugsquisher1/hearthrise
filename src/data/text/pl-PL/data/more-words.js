@@ -173,6 +173,8 @@ export const MORE_WORDS = {
   '{who} left the party': '{who} opuszcza drużynę',
   '{who} was away too long and lost their spot in the party': '{who} traci miejsce w drużynie po zbyt długiej nieobecności',
   '{who} gave {name} the lead': '{who} oddaje dowodzenie: {name}',
+  '{who} now leads the party': '{who} dowodzi teraz drużyną',
+  '{who} started a hunt at {ground} with {name}': '{who} i {name} zaczynają polowanie: {ground}',
   '{who} joined, so {name} stepped out to make room': '{who} dołącza, więc {name} zwalnia miejsce',
   '{who} picked {ground}, above {name}’s Level': '{who} wybiera łowisko {ground}, to ponad Poziom: {name}',
   'the hero': 'bohater',

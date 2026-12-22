@@ -243,6 +243,11 @@ const ARMS = {
     let d = (await row()).doing;
     if (!d || d.kind !== 'working' || d.name !== 'Probe Kett') bad.push('the other hero\'s job reads ' + JSON.stringify(d));
     await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 1', [B]);
+    /* playing a hidden hero hides the account (Security review 2026-12-22 of S-188); back on one that shows, it is only never named */
+    const hid = await row();
+    if (hid.online !== false || hid.doing !== null || 'seen_min' in hid) bad.push('a player on a hidden hero shows: ' + JSON.stringify(hid));
+    await as(db, B, 'select public.hr_social_state(0)');
+    if ((await row()).online !== true) bad.push('a hidden hero in town hides the one being played');
     d = (await row()).doing;
     if (!d || d.kind !== 'town' || d.name) bad.push('a hidden hero is named: ' + JSON.stringify(d));
     await db.query('update public.player_state set presence_quiet = false where user_id = $1 and slot = 1', [B]);
@@ -636,6 +641,7 @@ const MUTANTS = [
   { arm: 'SL-LAST-ONLINE', name: 'a friend online now says a time', sql: () => planted('public.hr_social_state(integer)', 'when sp.seen_at <= now() - c_online then', 'when sp.seen_at <= now() then') },
   /* SL-ONE-NAME (1586-friend-main-hero.sql): the bug itself, then each rule beside it */
   { arm: 'SL-ONE-NAME', name: 'the hero on screen names the friend (2026-12-22)', sql: () => planted('public.hr_social_slot(uuid)', 'select min(ps.slot)::int from public.player_state ps where ps.user_id = p_user', 'select coalesce((select sp.slot::int from public.social_presence sp where sp.user_id = p_user), min(ps.slot)::int) from public.player_state ps where ps.user_id = p_user') },
+  { arm: 'SL-ONE-NAME', name: 'the hero on screen hides for nothing', sql: () => planted('public.hr_social_quiet(uuid)', 'or ps.slot = (select sp.slot from public.social_presence sp where sp.user_id = p_user)', '') },
   { arm: 'SL-ONE-NAME', name: 'a hidden hero is named', sql: () => planted('public.hr_social_doing(uuid)', ' and not coalesce(ps.presence_quiet, false)', '') },
   { arm: 'SL-ONE-NAME', name: 'a new hero of a hidden account shows', sql: 'drop trigger hr_presence_quiet_inherit on public.player_state' },
   /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */

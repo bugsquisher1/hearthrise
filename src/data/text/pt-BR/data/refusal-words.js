@@ -385,6 +385,7 @@ export const REFUSAL_WORDS = {
   'Hunts are paused. Try again soon.': 'As caçadas estão pausadas. Tente de novo em breve.',
   'No stamina left': 'Sem Vigor',
   'Waits for its party leader to start': 'Espera o líder do grupo começar',
+  'Each player must join a Bold hunt themselves': 'Cada jogador escolhe se entra numa caçada Ousada',
   'Every hero is busy, so there\'s nothing to carry on.': 'Todos os heróis estão ocupados, então não há nada para continuar.',
   'Level too low for that hunt': 'Nível baixo demais para essa caçada',
   'You\'ve outgrown this ground. Pick a harder one.': 'Você passou do nível desta área. Escolha uma mais difícil.',

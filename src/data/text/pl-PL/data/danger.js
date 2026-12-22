@@ -130,5 +130,5 @@ export const DANGER = {
   '+{pct}% damage while your healer is below #% health': '+{pct}% obrażeń, gdy twój uzdrowiciel ma poniżej #% zdrowia',
   'First Blast': 'Pierwszy Wybuch',
   'Field Dressing': 'Opatrunek Polowy',
-  '+{pct}% damage while below #% health': '+{pct}% obrażeń przy zdrowiu poniżej #%',
+  '+{pct}% damage while below #% health': '+{pct}% obrażeń przy własnym zdrowiu poniżej #%',
 };

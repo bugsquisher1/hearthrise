@@ -102,7 +102,8 @@
 :root[data-ui="iron"] .wk-run .ik-bar { grid-column: 1 / -1; margin: calc(2 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .wk .wk-end { justify-self: end; grid-column: 2; margin: 0; }
 :root[data-ui="iron"] .wk-last { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
-:root[data-ui="iron"] .wk-do { display: flex; justify-content: flex-end; }
+/* Start stays at the board's foot when the board scrolls: in a hunt at 1366x768 the window ends over the action bar and Start, with its reason, lay under the fold */
+:root[data-ui="iron"] .wk-do { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; padding-top: calc(2 * var(--m-ap)); background: var(--k-body); }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0; }
 
 /* ── THE FOOT: the work day, Buy Job Time and Workstations ── */

@@ -1,0 +1,525 @@
+# Hearthrise Language Guide
+
+The permanent reference for every word a player reads: windows, HUD, buttons, tooltips, notifications, item text and lore. Read it before you write or change a visible string.
+
+- **Source:** the owner's language brief of 2026-12-22. Mechanics checked against `set/v0.3.37`.
+- **Precedence:** where this guide and an older word list differ, this guide wins. That covers `docs/design/ui-overhaul/STYLE-GUIDE.md`, `docs/DESIGN_STANDARDS.md` §3 and the wording tables in the interface standards document. Newer words from the owner beat this guide.
+- **Scope of approval:** wording only. A line never changes a mechanic, and a mechanic is never invented to make a line work. If the words and the game disagree, the words are wrong.
+- Section 15 lists what the owner decided, and when.
+
+## 1. Two writing styles
+
+**Interface language** is precise, familiar, efficient and predictable. It covers windows, headings, labels, buttons, stats, requirements, confirmations, errors and notifications. A player of any MMORPG should know the word already.
+
+**Worldbuilding language** is atmospheric, memorable, specific and sometimes funny. It covers proper names, creature entries, item descriptions, discoveries, achievements, factions and what named people say. The model is the Cistern Spider: "Everyone looks up."
+
+Keep them apart. A button never tells a story. A creature entry never reads like a tooltip. When one screen holds both, the lore has its own place and the controls stay plain.
+
+| Interface | Worldbuilding |
+|---|---|
+| View Talents | The Roads |
+| Buy, Sell, List on Market | The Weighhouse |
+| Return to Town | Havora, Mosslight Glade |
+| Level 20 · Rare | "Everyone looks up." |
+
+## 2. Rules for interface language
+
+1. Use the established MMORPG term. Don't invent a name for an ordinary function.
+2. Prefer a label and a value to a sentence.
+3. Buttons are verbs. Items, categories and attributes are nouns.
+4. Say what an action costs and does before it is pressed.
+5. Don't repeat what an icon, bar, color or position already says. A padlock doesn't need "Locked"; it needs "Unlocks at Level 24".
+6. No standing instructions, reassurance, praise or jokes in controls.
+7. No software or office words (section 13).
+8. No question or story headings: "Who can die", "What next".
+9. No he, she, his, her or their in a label. Use a hero's name only where it tells the player which hero.
+10. The game never says "I" or "we". "Connection lost. Retrying…", not "I couldn't connect".
+11. "You" and "your" are fine in a sentence or tooltip. Not in onboarding steps, coach cards or talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
+12. One thing has one name on every screen.
+13. Never shorten an action, price or item name to fit. Change the layout or the wording.
+14. American spelling. No semicolons in player text. No exclamation marks outside dialogue.
+
+## 3. Capitals
+
+- **Title Case:** window titles, headings, tabs, labels, buttons, statuses, and the names of items, creatures, places, Traits and talents.
+- **Sentence case with a period:** descriptions, tooltips' sentences, notifications, errors, dialogue.
+- **Confirmation titles** are questions in sentence case, with proper names capitalized: "Sell Iron Sword for 200 gp?"
+- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-open Seals".
+- **Always capitalized, even in a sentence:** Level (the hero's Level), Trait, Blessing, Rare / Very Rare / Signature, Rare Seal, Risk, Careful / Steady / Bold, Depth, Storage, Market, Premium, Crowns, and skill names (Melee, Cooking).
+- **Lower case in a sentence:** hero, party, hunt, gold, stamina, supplies, kill, health, mana.
+
+## 4. Numbers, units and abbreviations
+
+| Kind | Write | Not |
+|---|---|---|
+| Gold | 1,250 gp | 2500gp, 1250 gold |
+| Experience | 12,500 XP | 12500xp |
+| Rate | 4,200 XP/h, 310 gp/h | Experience / Hour |
+| Gain, loss | +15% Damage, −8 Armor (true minus sign) | -8, minus 8 |
+| Duration | 2h 35m, 45m, 10s, 3d 4h | 2 h 35 m, 02:35 |
+| Age | 12m ago, 3h ago | 12 mins ago |
+| Level | Level 25; Lv. 25 only where Level 25 can't fit | Level:25, L25 |
+| Range | 5–15 (en dash, no spaces) | 5 - 15 |
+| Progress | 250 / 500 (amounts), 4/4 (small counts of heroes or slots) | 250/500 |
+| Item count | Turnip Juice ×730 | 730x |
+| Rare chance | 1 in 1,400 | 0.0714% |
+| Common chance | 38% | 1 in 2.6 |
+| Estimate | about 5h | ~5.13 h |
+
+- **Drop rates:** a percentage at 1% or more, "1 in N" below that. Don't mix the two forms for one item across screens.
+- No needless decimals. Trait effects keep their half steps (2.5%) because that is the value.
+- Large numbers may shorten to 18.4k or 1.2M only where the exact number is in the tooltip. Prices are never shortened.
+- **Allowed abbreviations:** XP, XP/h, HP, MP, DPS, HPS, gp, Lv., Max. No others in labels.
+- HP and MP on bars and stat rows; "health" and "mana" in sentences.
+- **Per hero or per party:** a bare XP/h or Profit/h is one hero's. The party total is always "Party XP/h", "Party Profit/h".
+
+## 5. Item names and plurals
+
+- An item's name never changes: Steel Sword, not "Wears Steel Sword".
+- With a number in front, use the real plural: 10 Steel Bars, 3 Loaves of Bread. With ×, keep the singular: Steel Bar ×10. Prefer × in lists and tight places.
+- Some names don't take an s: Cooked Shrimp, Iron Ore, Wheat, Leather, gloves and boots that are already plural. Take plurals from `src/data/plurals.js`. Never add an s in code.
+- "1 Trait", "2 Traits". Never "Trait(s)".
+- Name the gear slot in full: Body Armor, Rare Body Armor, Necklace. Not "Rare Body".
+- Rarity comes before the slot: Very Rare Helmet.
+- A product is named for what it is, not the work: Turnip Juice, Cooked Shrimp, Bronze Bars. Not "Press Turnip Juice".
+
+## 6. Approved terms
+
+### HUD and Hunt Analyzer
+| Use | Not | Note |
+|---|---|---|
+| Hunt Analyzer | Hunt Statistics | |
+| XP/h, Base XP/h | Experience / Hour, XP/h Before Bonuses | |
+| Profit/h | Net Profit / Hour | after supplies |
+| Party XP/h, Party Profit/h | Total XP | the party's sum |
+| Loot Value, Supply Cost | Loot, Supplies | |
+| Session Duration | Time, Length | |
+| Kills | Slain, Monsters Killed | |
+| Damage Dealt, Damage Taken, Healing Done | Dealt, Taken, Healed | |
+| Stamina, Stamina Remaining | Hunting Time, Hunting Time Remaining | |
+| Stamina & Supplies | Reserves | |
+| Runs Out First | Depletes First, First Out | |
+| Buying Food, Buying Drinks, Buying Ammo | Store Supply | state while it happens |
+| Supplies Purchased | Store Buys | |
+| Gold Reserve | Gold Floor, Gold to Keep | gold a hunt never spends |
+| When Stamina Runs Out | If One Runs Out | see 15.7 |
+| When Supplies Run Out | On Depletion | |
+| Continue Hunting, Return Together | The Rest Hunt On, All Come Home | |
+| Rare Drop, Seal Found | Loot Acquired | |
+| Show Loot, Loot Kept | Ground Loot, Loot Retained | |
+| Next Level | To Level 26 | time or XP to it |
+| Estimated Return | Ends In | only when the party really comes home then |
+
+### Hunting grounds and preparation
+| Use | Not | Note |
+|---|---|---|
+| Choose Hunting Ground | Pick a Hunt | |
+| Choose Next Hunt, Hunt Settings | What Next | |
+| Recommended Level 5–15 | Level Requirements | nothing stops a low-Level hero, see 14.1 |
+| Heroes in Range 4/4 | Party Eligibility, Eligible Heroes | same reason |
+| In Range, Underleveled, Outgrown | Above Level | a hero compared with a ground |
+| Maximum Level | Outgrown At | only grounds that end a hunt at a Level |
+| Death Penalty | Who Can Die | |
+| XP Loss on Death, Skill Loss on Death | Experience Loss | |
+| Blessings 4/4 | All Four Are Blessed | |
+| Risk: Bold | Risk Bold | |
+| Leave Hunt | Leave, All Four | leaves with your own heroes |
+| Return to Town | Come Home | |
+| Retreat, Party Retreated | Fall Back, Fell Back | |
+
+### Party and social
+| Use | Not |
+|---|---|
+| Invitations | Invites |
+| Invite (button), Accept, Decline | Ask, Take |
+| Promote to Leader | Make Leader |
+| Remove from Party | Remove, Kick |
+| Leave Party, Disband Party | Leave, Disband |
+| Transfer Leadership | Hand Over (a clan) |
+| Party Bonus +15% Level XP | a gold bonus, which does not exist |
+| Rare Drop Chance +6%, Level XP +4% per Share | Combat XP +4% |
+| View Profile | Inspect |
+| Announce (Town Crier) | Cry It |
+| Party Guides | Party Guide, Sinks |
+| Last Hunt | Previous Session |
+| Clan | Guild |
+
+"Your Heroes" means the account's heroes. "Party" means whoever hunts together, whoever owns them. "Leader", "Tank" and "Healer" are roles, not owners. Show a friend's hero with the player's name beside it.
+
+### Hunt Report and seals
+| Use | Not | Note |
+|---|---|---|
+| Party Returned, Party Retreated | Returned Together, Party Fell Back | |
+| Gold Collected | Gold Looted, Coins | coins from kills |
+| XP Earned, XP Lost, Net XP Gained | XP Gained | Net only after a death |
+| Loot Value, Supply Cost, Net Profit | Profit | |
+| 6 Party Levels Gained | 6 Levels Gained | summed over heroes |
+| Levels Gained, Skills Advanced, Best XP/h, Personal Best | | |
+| Blessing Consumed | Blessing Used | |
+| Consumed · 50% Less XP Lost | Used, Loss Halved | |
+| Break Seal | Open It | opens one |
+| Open All (5) | Break All 5 | |
+| Auto-open Seals, Auto-open: Off | Auto Open | |
+| Rare Seal ×2 | Unopened Rare Drops, 2 Sealed | |
+| Left-click to open. | Click: Open | |
+
+Seals are named for their rarity: Rare Seal, Very Rare Seal, Signature Seal. The group is "Seals", so a heading never uses one rarity's name for all three.
+
+### Inventory, gear and Storage
+| Use | Not | Note |
+|---|---|---|
+| Item Details | Item | |
+| Equipment Comparison | Fits Your Heroes | |
+| Equip on Aldric | Equip on Aldric · Downgrade | the verdict sits beside the button |
+| Required Level 30 | Needs 30 | |
+| Deposit, Withdraw | Store, Put in Storage, Put Away, Take | **one pair on every screen**, Inventory included |
+| Deposit All, Withdraw All, Deposit Materials, Deposit Matching Items | Store Materials | |
+| Transfer Quantity: Single, Stack | Click Moves: One, All | |
+| Loot Rules, Apply Loot Rules | Loot Plan, Run Loot Plan, Dispatch Loot | |
+| Select Outgrown Gear | Select Outgrown | |
+| Sell for 200 gp | Sell to the Shop · 200 gp | |
+| List on Market | List on the Market, Post | |
+| Upgrade Bag (+20 Slots) | Expand Storage | gold buys bag slots, see 14.8 |
+| Remaining Gold | Gold After, Gold Left, Left After | |
+
+**Verdicts,** the same words in every comparison:
+
+| Verdict | Meaning |
+|---|---|
+| Recommended | the best choice for this hero, by the game's own scoring |
+| Upgrade | better, nothing that matters is lost |
+| Trade-off | gains something and loses something; also any exchange of conditional Traits |
+| Downgrade | worse, nothing gained |
+| Different Build | can be worn, but changes the hero's role or weapon style |
+| Cannot Equip | a real rule stops it; give the rule: "Requires Level 30." |
+
+Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Strength").
+
+### Character and talents
+| Use | Not | Note |
+|---|---|---|
+| Trait Effects, No Active Traits | No Traits Equipped | only when no Trait is worn |
+| Total Hunting Time, Highest XP/h, Highest Profit/h, Next Level in 3h 12m | Time Hunted, Best XP/h | owner, 2026-12-22 review. "Hunting Time" in a narrow column |
+| View Talents, View Talent Tree | Open Her Road, Open the Full Map | |
+| Points Invested | Spent | |
+| Available | Open Road | |
+| Unlocks at Level 24 | Locked | |
+| Next Unlocks | Upcoming | |
+| No Rank Limit | Maximum Points: Unlimited | |
+| +1 per Level | Every Level | |
+| Learn Talent, Cost 1 Talent Point | Learn, Cost 1 Point | owner, 2026-12-22 review |
+| Current · Level 22, Preview · Level 200 | Level 22, Level 200 | owner, 2026-12-22 review |
+| Active Bonuses, Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
+| 0/2 Borrowed Talents | 0/2 Borrowed | |
+| Show Recommended Path | Recommended Path | shows only |
+| Auto-Allocate Points | Auto-pick Recommended Route, Apply Recommended Build | owner, 2026-12-22 review. On or Off; spends present and future points |
+| Reset Talents, Free Until Level 40, First Reset Free, Confirm Reset | Start Over in Town | owner, 2026-12-22 review |
+| Talent Guide | How This Works | |
+
+Name a branch for what its choices share instead of repeating "Choose 1 of 3". Keep "Choose 1 of 3" only where they share nothing.
+
+### Work
+| Use | Not | Note |
+|---|---|---|
+| Owned: 2,190 | Held 2,190 | |
+| 2,190 Available | Up to 2,190 · Turnips held | |
+| Duration | Takes, Trains For | |
+| XP Earned | Earnings | |
+| Crafting Cost, Shop Value, Gold Saved | Worth, Saves, Profit | avoided cost is never "profit" |
+| Completion Time | Ready At | clock time |
+| Work Time Remaining | Work Day | |
+| Resets at 6:00 PM | New Day at 6:00 PM | the player's own clock |
+| 10h Supply, 12h Supply | Hunting Day | |
+| Start Cooking, Start Smithing, Start Fishing, Press Juice | Start Job | the trade's own verb |
+| Available in Town | Leave the Hunt First | |
+| Missing Materials | Not Enough Materials | |
+| Requires Cooking 11 | Needs Cooking 11 | |
+| 12 Locked Recipes | 12 More Jobs to Unlock | |
+
+A production quote is an amount and what it covers: "Turnip Juice ×730" and "Enough for about 5h of hunting." Say "party hunting" when the figure is for the whole party.
+
+### Market and shop
+| Use | Not | Note |
+|---|---|---|
+| Lowest Price | Lowest Now | cheapest open listing |
+| Last Sale | Last Price | one real sale |
+| Typical Price | Usual Price, Average Price | live shows a median, see 14.6 |
+| Above Typical, Below Typical | Above Usual Price | |
+| Price Each, Quantity, Total Cost | Each, Amount, Sum | |
+| Max | Max Affordable | |
+| Selected | Buying | |
+| Shop Pays | Shop Price | what the shop gives you |
+| Sale Price, Listing Fee, Market Cut, Net Proceeds | You Receive | fee 1%, cut 4% |
+| Refresh | Latest Prices | |
+| Buy 100 for 18,640 gp | Buy 100 | the exact total, also across several prices |
+| Bless Aldric — 16,629 gp | Buy Blessing | |
+| Bless Remaining Heroes — 33,258 gp | Bless All | |
+| Buy and Equip All — 3,900 gp | Buy Gear | |
+| Tempering, +1 Item Level per Rank | Temper, +1 Item Level a rank | |
+| Bold Hunts Only, Death Risk | Deaths Happen On | |
+| Active During Beta | On During the Beta | |
+| Extra Hunting Time | Hunting Block | the service heading. Its text says "Restores 2h of Stamina." |
+| Reserved | | gold a purchase leaves untouched. Not the hunt's Gold Reserve |
+| Savings Goals | Saving For | only where a goal is really tracked |
+| Hire Tracker — 6,480 gp | Hire | |
+
+Never swap average, median, estimated value and last sale. Name the number for how it is calculated. Say Available, Reserved or Allocated when gold is held for something.
+
+### Bestiary and journal
+| Use | Not | Note |
+|---|---|---|
+| Book | Adventurer's Journal | owner, 2026-12-22: keep Book |
+| 9 of 99 Creatures Discovered | Discovered 9/99 | |
+| Page 5 of 99 | 5/99 | |
+| Mastery | Kills | for rank progress; "641 / 2,500 Kills" |
+| 1,859 kills until Quarry | 1,859 to go | |
+| Rank Rewards | Proposed Rewards | |
+| Quarry, Stalker, Slayer, Nemesis | | keep |
+| Combat, Maximum Hit | Combat Statistics, Max Hit | |
+| Rewards per Kill | | |
+| Sells for 14 gp | Shop Sale | |
+| House Construction, Trait Transfer | House Works, Moves a Trait | |
+| Anatomical Studies | Anatomy Study | |
+| Undiscovered, Not Yet Found | Not Found | |
+
+## 7. Buttons
+
+- A verb, then what it acts on: Sell, Equip on Aldric, Deposit Materials, Reset Talents.
+- A short window title such as "Upgrade Kitchen" may sit above the question when the full question does not fit the title plate.
+- The button on a confirmation repeats the verb in the question. Never OK, Yes, Confirm or Proceed. The other button is Cancel.
+- **Prices:** buying and selling use "for" ("Sell for 200 gp"). A service uses a dash between the action and its price ("Bless Aldric — 16,629 gp"). That dash is the only em dash in the interface.
+- If the action can't be undone or ends a hunt, the confirmation says so in one sentence.
+- A disabled button keeps its label. The reason is a real rule beside it or in its tooltip: "Requires Level 30.", "Available in Town".
+- While the server answers: "Selling…". Never "Processing" or "Loading".
+
+## 8. Tooltips
+
+Order: name, what it does, current value, requirement or cost, control.
+
+> **Rare Seal ×2**
+> Contains a Rare item.
+> Left-click to open.
+> Auto-open: Off
+
+- Add something the screen doesn't show. If there is nothing to add, there is no tooltip.
+- Two sentences at most, then label and value rows.
+- "Left-click", "Right-click", "Hold" for controls. One line each.
+- Explain a rule once, where the player meets it (what a guide share is, how XP loss is capped).
+
+## 9. Notifications, confirmations, errors, empty states
+
+- **Notification:** what happened, in one sentence, with the number. "Iron Sword sold for 200 gp." "Aldric reached Level 65." "Rare Seal found." "Maela has run out of drinks." No congratulations.
+- **Supply notice:** who, what, and what happens next, from the settings actually in force. "Maela has 12 minutes of Goldenroot Tea left." "Maela is buying Goldenroot Tea for 3 gp each." "The party will return to town when Maela runs out of drinks." only when Return Together is set.
+- **Death:** "Aldric was slain by Hobb." Then rows: XP Lost, Skill Progress Lost, Blessing Consumed.
+- **Confirmation:** the whole act as a question. "Spend 150,000 gp to upgrade the Kitchen?" [Upgrade] [Cancel]. "Return all four heroes to Havora?" [Return to Town] [Cancel].
+- **Error:** the real reason, then what to do. "Connection lost. Retrying…" "Not enough gold. 1,200 gp short." Never "Error", "Invalid", "Something went wrong".
+- **Empty state:** the plain fact, and an action if there is one. "No listings." "No friends online." No jokes, no apology.
+
+## 10. Combat, talents and Traits
+
+A sentence, present tense, starting with what it does. State whose health, whose mana, whose attack.
+
+1. **Damage:** "Deals 2.5% more damage while below 70% health." The unnamed subject is always the hero wearing it.
+2. **Damage taken:** "Reduces damage taken by 1.5% while above 90% health."
+3. **Healing:** "Increases healing and shields by 2.5% while …" for a Trait. A healing talent raises healing only.
+4. **Whole party:** "The party deals 2.5% more damage to bosses."
+5. Conditions on an enemy's health read the hero's own target: "while your target is above 70% health". Status conditions name the enemy: "to bleeding enemies". Status names keep their capital: Chilled, Sick.
+6. A drawback is in the same sentence or the next one, never hidden.
+7. Exact thresholds stay wherever the rule has one number. Where the game says "low health", the threshold moves with Risk (below 60% on Careful, 40% on Steady, 23% on Bold, lower for the tank), so write "at low health" and explain it once in a hover: "Low health means within 15% of the point where the party retreats." `talent-rows.js` NEAR_FALL_PM
+
+**A talent** shows, in this order: what it does, current values, cost and cooldown, trade-off, requirement, next rank. Ranks don't make an ability stronger. A rank gives about 0.12% damage or damage reduction to the hero, so the next-rank line says that and nothing more.
+
+### The Traits, rewritten
+`{x}` is the rank's shown value. Conditions checked in `src/data/traits.js`. Three things the game does that the words must keep: a health condition on an enemy reads the hero's own target, even for an area attack; healing Traits also raise shields; the status is named Sick, not poisoned.
+
+| Trait | Text |
+|---|---|
+| File Breaker | Area attacks deal {x}% more damage when they hit 3 or more enemies. |
+| Soft Scale | Deals {x}% more damage to enemies weak to the attack. |
+| Ram's Head | Deals {x}% more damage to enemies that resist the attack. |
+| Worrier | Deals {x}% more damage to bleeding enemies. |
+| Snuffed | The party deals {x}% more damage to Chilled enemies. |
+| Last File | Reduces damage taken by {x}% while below 70% health. |
+| Bailey Stand | Reduces damage taken from bosses by {x}%. |
+| Barred Door | Reduces damage taken by {x}% while 2 or more party members are below 70% health. |
+| Tarred Through | Reduces damage taken by {x}% while an enemy is casting a spell. |
+| First Rank | Reduces damage taken by {x}% while your target is above 70% health. |
+| Pyre Tender | Increases healing and shields by {x}% while 2 or more party members are below 50% health. |
+| Empty Wagon | Increases healing and shields by {x}% while below 15% mana. |
+| Slack Water | Deals {x}% more damage while the party's health is above 95%. |
+| Goaded | Deals {x}% more damage while 2 or more party members are below 70% health. |
+| Keeper's Carry | Increases healing and shields on allies below 50% health by {x}%. |
+| Full Wick | Spells deal {x}% more damage while above 80% mana. |
+| Pauper's Share | Reduces damage taken by {x}% while your healer is below 30% mana. |
+| Floodmark | Reduces damage taken by {x}% while an enemy is casting a spell against you. |
+| Ledge Footing | Deals {x}% more damage while no party member is below 90% health. |
+| Carter's Flight | Reduces damage taken by {x}% while the party's health is below 75%. |
+| Scorched Grip | Deals {x}% more damage while below 70% health. |
+| Slate Hand | Deals {x}% more damage while an enemy is casting a spell. |
+| Behind the Bar | Increases healing and shields by {x}% while below 50% health. |
+| Banked Coals | Spells deal {x}% more damage while below 30% mana. |
+| Numbed | Reduces damage taken from Chilled enemies by {x}%. |
+| Long Rite | Increases healing and shields by {x}% while the party's health is below 80%. |
+| Captain's Due | Deals {x}% more damage to bosses. |
+| Raised Colors | The party deals {x}% more damage to bosses. |
+| Crag Shelter | Reduces damage taken by {x}% while below 30% mana. |
+| Lime Pit | Deals {x}% more damage to Sick enemies. |
+| Dunn's Warning | Increases healing and shields by {x}% while an enemy is casting a spell. |
+| Early Start | Deals {x}% more damage while your target is above 70% health. |
+| Banded Oath | Reduces damage the party takes by {x}% while 2 or more party members are below 50% health. |
+| Lookout's Promise | Deals {x}% more damage while your tank is below 50% health. |
+| Full Cellar | Increases healing and shields by {x}% while above 80% mana. |
+| Bottom of the Quiver | Ranged attacks deal {x}% more damage with 50 or fewer arrows left. Requires starting the hunt with 100 or more. |
+| Hask's Bargain | Deals {gain}% more damage while below 90% health, but takes {x}% more damage. |
+| Stair Bearer | Increases healing and shields on your tank by {x}% while your tank is below 50% health. |
+| Bolting Team | Deals {x}% more damage while the party's health is below 50%. |
+| Sour Vault | Reduces damage taken from Sick enemies by {x}%. |
+| Packed Ice | Reduces damage taken by {x}% while above 90% health. |
+| Clear Head | Deals {x}% more damage while no enemy is casting a spell against you. |
+| Pruning Cut | Deals {x}% more damage while your target is below 50% health. |
+| Deep Roots | Reduces damage taken by {x}% while any party member is below 70% health. |
+| Long Draw | Ranged attacks deal {x}% more damage while your target is above 70% health. |
+| Liquor Soak | Reduces damage taken by {x}% while 2 or more enemies are casting spells. |
+| Slaked Lime | Spells deal {x}% more damage to enemies weak to them. |
+| Kiln Watch | Increases healing and shields by {x}% while the party's health is below 50%. |
+| Bog Footing | Reduces damage taken by {x}% while below 50% health. |
+| Drowned Oath | Deals {x}% more damage while any party member is below 50% health. |
+| Candle Stub | Increases healing and shields on allies below 30% health by {x}%. |
+| Seam Sense | Deals {x}% more damage while your target is below 30% health. |
+| Hangman's Knot | Reduces damage taken by {x}% while 2 or more party members are below 50% health. |
+| Short Drop | Deals {x}% more damage while below 50% health. |
+| Damped Down | Increases healing and shields by {x}% while 2 or more enemies are casting spells. |
+| Ash Walker | Reduces damage taken by {x}% while your target winds up an attack. |
+| Low Beam | Reduces damage taken by {x}% while your target is below 50% health. |
+| Rat Catcher | Deals {x}% more damage while your target is below 40% health. |
+| Held Stair | Deals {x}% more damage while your tank is below 70% health. |
+| Den Watch | Reduces damage taken by {x}% while your healer is below 70% health. |
+| Scatter the Pack | Spells deal {x}% more damage while your target is above 60% health. |
+| Briar Salve | Increases healing and shields on your tank by {x}% while your tank is below 60% health. |
+| Sluice Rush | Deals {x}% more damage while the party's health is below 80%. |
+| Down the Drain | Spells deal {x}% more damage while your target is below 50% health. |
+| High and Dry | Increases healing and shields by {x}% while below 40% mana. |
+| Hue and Cry | Deals {x}% more damage while any party member is below 70% health. |
+| Hayloft | Deals {x}% more damage while your target is marked. |
+| Low Lamp | Spells deal {x}% more damage while below 50% mana. |
+| Stand Between | Reduces damage taken by {x}% while any party member is below 50% health. |
+| Last Light | Deals {x}% more damage while your healer is below 50% mana. |
+| Spore Dust | Deals {x}% more damage to Sick enemies. |
+| Covering Shot | Deals {x}% more damage while your healer is below 70% health. |
+| First Blast | Spells deal {x}% more damage while your target is above 70% health. |
+| Field Dressing | Increases healing and shields by {x}% while 2 or more party members are below 70% health. |
+
+## 11. Worldbuilding
+
+- Write like someone who has been there. One exact detail beats three adjectives.
+- **Creature entries** are field-journal notes: two or three short sentences about how it lives, hunts or sounds, or what it did to someone. Leave the numbers to the stat block.
+- Vary the shape. If the last entry ended on a dry last line, this one doesn't. A joke works because most entries have none.
+- **Places:** what it was, who holds it now, what that means for a visitor.
+- **Items:** who made it, wore it or lost it. One or two sentences, in quotation marks or italics on the card.
+- Humor is dry and comes from the world. Nobody in the world knows about games, Levels or players.
+- No filler names or words: Shadow, Void, Ancient, Eternal, Dark, Forgotten, mysterious, legendary, "untold", "beware".
+- Named people may have a voice of their own (Tamsin at her tally). Their lines are dialogue, shown as speech. The interface around them stays plain.
+- Every fact agrees with the game: where it lives, what it drops, what it is weak to.
+
+**Good:** "Everyone looks up." It is specific, true to an ambush from the ceiling, and trusts the reader.
+**Bad:** "A terrifying ancient predator that lurks in the dark depths, waiting for unwary adventurers."
+
+## 12. Before and after
+
+| Before | After |
+|---|---|
+| Who Can Die: only on Bold | Death Risk: Bold Hunts Only |
+| Open Her Road | View Talents |
+| All four are Blessed. A death costs 3% of a Level. | Blessings 4/4 · XP Loss on Death: up to 3% of total XP |
+| I couldn't connect. Pressing it again is safe. | Connection lost. Try again. |
+| Drink is low. The next hunt buys from the shop. | Low on Drinks. 12 Thin Carrot Juice left. |
+| Takes 5 h and gives 730 | Turnip Juice ×730 · Duration 5h |
+| Are you sure? [OK] | Disband the party? [Disband] [Cancel] |
+| +2.5% damage below 70% health | Deals 2.5% more damage while below 70% health. |
+
+## 13. Words to avoid
+
+| Avoid | Use |
+|---|---|
+| In Progress, Processing, Running | what is happening: Hunting, Cooking, Selling… |
+| Complete, Success | Finished, or the outcome |
+| Configure, Enable, Disable | Set, On, Off |
+| Valid, Invalid, Error, Failed | the real reason |
+| Default, Preset, Mode, Destination, Batch, Instance, Session (alone), Server | the thing itself |
+| Sync, Load, Fetch | the outcome |
+| Eligible, Applicable, Retained, Acquired, Depletion | In Range, Kept, Found, Runs Out |
+| Utilize, Obtain, Commence, Prior to | use, get, start, before |
+| Embark, Behold, Tidings, Venture Forth | nothing; not in controls |
+
+"Refresh" is allowed on the Market, where it does exactly that. "Session Duration" is the approved stat name.
+
+## 14. What the game really does
+
+Check here before writing about these. Sources are files in `set/v0.3.37`.
+
+1. **Ground Levels are advice.** A hero under a ground's Level is warned, not refused. A few grounds end the hunt at a Level (Mill Cellar at 5). `src/data/hunts.js`, `hunt-grounds.js`
+2. **Death.** Only on Bold. It costs 6% of total XP, never more than 7.5 hours of hunting at that Level, and 6% of the progress to each combat skill's next level. A hero can lose a Level, never below Level 1. `hunt-sessions.js`
+3. **Blessing.** Halves both losses, so XP loss is at most 3% of total XP. One is consumed per death. Free below Level 30. "3% of a Level" is false. `blessings.js`
+4. **Risk.** Careful retreats when a hero drops under 45% health, Steady under 25%. The tank's line is lower: 70% of those values. Bold retreats only when a hero drops under 7%, which is often too late to prevent a death. Bold hunts deepest, but don't write "highest rewards": it pays best in a short session, and Steady is usually ahead over a full day. `danger.js`, `docs/design/redesign/12-targets.md` C-4
+5. **No classes.** The weapon sets the role. Gear needs a hero Level only, and any hero may wear any armor. Ammo, runes, food, drinks and whetstones need a skill. `gear-tiers.js`
+6. **Market price.** The live figure is the median of the last 7 days' daily prices. It resists manipulation. It is not an average. `1092-market-reserved.sql`
+7. **When something runs out.** One party setting covers stamina, supplies, the Gold Reserve, stop rules and a ground's maximum Level. A death or a full bag sends only that hero home. `hunt-sessions.js`
+8. **Slots.** Gold expands the hero's bag. Storage grows by building chests in the House. `text/bag.js`, `house.js`
+9. **Party guides.** Tracker: +6% Rare drop chance per share. Drillmaster: +4% **Level XP** per share, not skill XP. Up to 4 shares, added together. Each further share costs 1.5 times the last. Any party member can pay, every hero in the party benefits, and it lasts for the party's next hunt. No refund if the party breaks up. `group-sinks.js`
+10. **Party bonus.** +15% Level XP while two or more heroes are alive at a kill. It does not apply in the Burning Tower or the Catacombs, does not raise skill XP, and there is no gold bonus. `danger.js` PAY.partyPay
+11. **Talent resets** are free below Level 40. `TALENT_RESET`
+12. **The day** resets at midnight UTC. Show the player's own clock time.
+13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
+
+### On hold: armor numbers that are not true on hunting grounds
+Measured 2026-12-22 by the Character and Talents thread (`/mnt/project-files/talents/armor-check.md`). On every open hunting ground these numbers don't do what they say. They work in the boss halls and the Burning Tower. Until the owner picks a fix, don't write or repeat a line about what they do:
+- **Absorb, Dodge, Ward:** no effect.
+- **Damage reduction on capes, boots and food:** 1.7% for all of them, whatever number is shown.
+- **Elemental and physical resistance above 6.7%:** stops at 6.7%.
+- **Gear cuts:** Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
+
+Trait, Signature and talent lines are not affected.
+
+## 15. The owner's answers, 2026-12-22
+
+- **Book** keeps its name. Not Adventurer's Journal.
+- **Workstation tiers:** Rustic, Sturdy, Artisan, Masterwork, Hearthforged, the same for every profession. "Reinforced" and "Fitted" are gear cuts (`gear-cuts.js`), so neither names a tier.
+- **Global** is the chat channel for everyone. Not World.
+- The older writing rules and word tests follow this guide (section 17).
+
+Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
+
+## 16. Check before you hand over a screen
+
+1. Would an experienced MMORPG player know every term? Would a first-timer follow it?
+2. Does it use this guide's word, the same as every other screen?
+3. Is every number and claim true in the game today?
+4. Does the design already say it? Then cut it.
+5. Can it be shorter without losing meaning?
+6. Is it clear who acts and who is affected?
+7. Can the player predict what the click does and costs?
+8. Is anything cut off at 1366 × 768?
+9. Would it look right in a finished commercial game?
+10. Does it sound natural read aloud?
+
+Check hover text, disabled buttons, empty lists and errors as well as the first view.
+
+## 17. How the project's rules and tests follow this guide
+
+The owner approved this on 2026-12-22 ("Yes, update them").
+
+| Where | What it does now |
+|---|---|
+| `CLAUDE.md` §11 | points here for every word, names the two writing styles, and its sample rows use the game's real rules |
+| `docs/DESIGN_STANDARDS.md` §3 | a control names its action in up to four words, title case; "Consumed upon death" is allowed; the one em dash sits between a service and its price |
+| `docs/design/ui-overhaul/STYLE-GUIDE.md` | one line that points here |
+| `tests/plain-words.mjs` | `APPROVED` lists the terms here that a rule would refuse, each with its rule: Gold Reserve, When Supplies Run Out, Consumed upon death, Servers Online, Your Heroes and the like. New rules: `i-voice` (no "I" outside a character's line) and `spaced-unit` (2h, not 2 h) |
+| `tests/plain-words.owed.json` | the older English lines those two rules found. It only shrinks: reword a line, then run `node tests/plain-words.mjs --shrink` |
+| `tests/read-receipts.mjs` | the fresh reader judges interface lines and worldbuilding lines by this guide, each in its own style |
+| `tests/window-rules.mjs` | runs the same rules on lines as drawn, except `spaced-unit` until its owed lines are gone |
+
+Not automatic:
+- **Tests that quote a line word for word** (`qa11-words`, `qa12`, `qa13`, `qa15`, `premium-words`, `refusal-words`, `play-gate-words`) change in the same commit as the line. What the test protects stays.
+- **Portuguese and Polish** change with every changed English line, with their own reader.
+- **A term a rule refuses** goes into `APPROVED` with its rule. The rule is never loosened, and the term is never turned into a sentence.
+- Lines with two or more " · " are still refused. Put the facts in rows.

@@ -136,7 +136,7 @@ const IT={
 };
 
 /* Traits: name, what it does, and when it counts (a gain that only counts sometimes is never called an Upgrade over a lost number) */
-const TR={cairn:['Cairn Belt','Grants a shield worth 25% of maximum HP when a hit leaves the hero below 30% HP. 60s cooldown.','Below 30% HP'],early:['Early Start II','Deals 2.5% more damage to enemies above 70% HP.','Enemies above 70% HP'],bailey:['Bailey Stand II','Reduces damage taken from bosses by 2.5%.','Against bosses'],dunn:['Dunn\u2019s Warning II','Increases healing by 2.5% while an enemy is casting.','While an enemy is casting'],ledge:['Ledge Footing I','Deals 1.5% more damage while no party member is below 90% HP.','Party above 90% HP'],ash:['Ash Walker I','Reduces damage taken by 1.5% while the target winds up an attack.','While the target winds up']};
+const TR={cairn:['Cairn Belt','Grants a shield worth 25% of maximum health when a hit leaves the hero below 30% health. 60s cooldown.','Below 30% health'],early:['Early Start II','Deals 2.5% more damage to enemies above 70% health.','Enemies above 70% health'],bailey:['Bailey Stand II','Reduces damage taken from bosses by 2.5%.','Against bosses'],dunn:['Dunn\u2019s Warning II','Increases healing by 2.5% while an enemy is casting.','While an enemy is casting'],ledge:['Ledge Footing I','Deals 1.5% more damage while no party member is below 90% health.','Party above 90% health'],ash:['Ash Walker I','Reduces damage taken by 1.5% while the target winds up an attack.','While the target winds up']};
 const RAR={rare:{n:'Rare',ink:'#1a4469',c:'var(--rar-rare)',k:'rare'},very_rare:{n:'Very Rare',ink:'#4e2a78',c:'var(--rar-epic)',k:'epic'},signature:{n:'Signature',ink:'#7a1e15',c:'var(--rar-unique)',k:'unique'}};
 const HERO={aldric:{n:'Aldric',sheet:'outfit_berserker',role:'Melee DPS',keys:['atkB','strB','defB']},brannoc:{n:'Brannoc',sheet:'outfit_knight',role:'Tank',keys:['defB','atkB','strB']},
  maela:{n:'Maela',sheet:'outfit_dawnward',role:'Healer',keys:['magicAtkB','magicStrB','defB']},tamsin:{n:'Tamsin',sheet:'outfit_sweeps_coat',role:'Ranged DPS',keys:['rangeAtkB','rangeStrB','defB']}};
@@ -284,7 +284,7 @@ function heroAnim(){const f=Math.floor(performance.now()/260);document.querySele
 function deltas(it,worn,k){return HERO[k].keys.map(q=>[LAB[q],(it.s[q]||0)-(worn?worn.s[q]||0:0)]).filter(a=>a[1])}
 /* the game's own rules only: a hero's Level, and what a weapon does to its role and its off hand. Any hero wears any armor */
 const ROLEOF={'Paired Axes':'Berserker','Bow':'Ranger'},NOW={aldric:'Berserker',brannoc:'Knight',maela:'Healer',tamsin:'Ranger'};
-function blocked(it,k){const h=SC.party.find(p=>p.k===k);if(h&&h.lv[1]<it.rq)return{v:'no',why:'Requires Level '+it.rq};
+function blocked(it,k){const h=SC.party.find(p=>p.k===k);if(h&&h.lv[1]<it.rq)return{v:'no',why:'Requires Level '+it.rq+' \u00b7 has '+h.lv[1]};
  if(ROLEOF[it.ty]&&ROLEOF[it.ty]!==NOW[k])return{v:'role',why:NOW[k]+' becomes '+ROLEOF[it.ty]};
  if(it.ty==='Shield'&&(k==='aldric'||k==='tamsin'))return{v:'down',why:'Unequips '+(k==='aldric'?'Mithril Hatchets':'Maple Bow')};return null}
 function verdict(r,k){const it=IT[r.it],[wk,wt]=r.h[k],worn=IT[wk],no=blocked(it,k);if(no)return Object.assign({d:[]},no);

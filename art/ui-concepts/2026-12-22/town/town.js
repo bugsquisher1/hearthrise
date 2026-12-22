@@ -2,8 +2,8 @@
 
    PROTOTYPE DATA. Real, read from the live code at v0.3.35: item names, stats, Levels and shop prices, seed prices, Blessing, stamina and
    Temper prices, storage chests, storage and bag sizes, bag expansion prices. STAND-INS: hero names and Levels, what each hero wears,
-   gold, bag and storage contents, sales left today, Temper ranks held, what the shop pays for an item (its catalogue value). */
-const DEED={early:['House Deed',26000],mid:['House Deed',26000],late:['Keep Deed',600000]};
+   gold, bag and storage contents, what grows on the farm, how far the house and its rooms are built, the town's gifts and fire, sales left today, Temper ranks held, what the shop pays for an item (its catalogue value). */
+const DEED={early:['House Deed',26000],mid:['Farmstead Deed',270000],late:['Keep Deed',600000]};
 const $=id=>document.getElementById(id);
 const KITART='../../2026-12-21/';
 const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
@@ -102,20 +102,27 @@ const R2=()=>rare('r_signet','Oathbound Signet',900,'ring',32,40,{[A]:4,[T]:6},n
 const SEED=[['turnip','Turnip Seed',8,1,4],['carrot','Carrot Seed',15,11,6],['wheat','Wheat Seed',23,11,8],['potato','Potato Seed',30,11,10],['tomato','Tomato Seed',45,21,8],['pumpkin','Pumpkin Seed',75,31,14],['goldenroot','Goldenroot Seed',135,41,16],['emberfruit','Emberfruit Seed',240,51,18],['moonbloom','Moonbloom Seed',420,61,22]].map(s=>({id:s[0]+'_seed',n:s[1],price:s[2],farm:s[3],grow:s[4],seed:true,icon:pi+s[0]+'_seed'}));
 /* prices that follow Level: Blessing (1 hour of pay, free below 30), stamina (first and second 2 hours), all from the live formula */
 const SCEN={
- early:{label:'First Days',lv:[7,7,6,7],gold:5200,farm:3,bless:0,stam:[52976,79464],hours:[9.6,9.6,8.2,9.6],bagCap:100,storeCap:100,grow:[20,3000],chests:0,blessed:[1,1,0,0],temper:null,rareLeft:10,goodsLeft:26000,
+ early:{label:'First Days',lv:[7,7,6,7],gold:5200,farm:3,bless:0,stam:[52976,79464],hours:[9.6,9.6,8.2,9.6],bagCap:100,storeCap:100,grow:[20,3000],chests:0,home:0,garden:0,cellar:0,works:0,dummy:[],soil:1,blessed:[1,1,0,0],temper:null,rareLeft:10,goodsLeft:26000,
   bag:()=>[good('cooked_shrimp',150),good('shrimp',292),good('turnip_seed',8),good('bronze_arrows',50),good('coarse_whetstone',10),good('normal_log',34),good('copper_ore',21),good('bones',18),good('turnip',12),piece('leather_gloves'),piece('copper_ring')],
   store:()=>[good('normal_log',120),good('copper_ore',64),good('turnip',40),good('cooked_shrimp',85),good('normal_plank',16),piece('bronze_belt')]},
- mid:{label:'Level 28',lv:[28,29,27,28],gold:12420,farm:24,bless:0,stam:[57612,86418],hours:[4.1,4.1,6.8,9.2],bagCap:120,storeCap:120,grow:[20,4000],chests:1,blessed:[1,1,1,0],temper:null,rareLeft:7,goodsLeft:26000,
+ mid:{label:'Level 28',lv:[28,29,27,28],gold:12420,farm:24,bless:0,stam:[57612,86418],hours:[4.1,4.1,6.8,9.2],bagCap:120,storeCap:120,grow:[20,4000],chests:1,home:1,garden:1,cellar:0,works:0,dummy:[],soil:3,blessed:[1,1,1,0],temper:null,rareLeft:7,goodsLeft:26000,
   bag:()=>[R1(),piece('iron_sword',{locked:true}),piece('copper_studs'),piece('copper_ring'),good('cooked_lobster',24),good('cooked_shrimp',40),good('iron_whetstone',310),good('coal',63),good('bronze_bar',12),good('wolf_pelt',9),good('silk_thread',14),good('spider_eye',5),good('bones',18),good('big_bones',6),good('ruby',1),good('oak_log',44),good('carrot_seed',6),good('iron_ore',30)],
   store:null},
- late:{label:'Level 64',lv:[64,65,63,64],gold:412300,farm:61,bless:16629,stam:[66516,99774],hours:[1.5,1.5,1.5,1.5],bagCap:180,storeCap:200,grow:[20,9100],chests:3,blessed:[1,0,0,1],temper:{weapon:1,body:1,helmet:'u',shield:0},salts:9,rareLeft:4,goodsLeft:18500,
+ late:{label:'Level 64',lv:[64,65,63,64],gold:412300,farm:61,bless:16629,stam:[66516,99774],hours:[1.5,1.5,1.5,1.5],bagCap:180,storeCap:200,grow:[20,9100],chests:3,home:3,garden:3,cellar:2,works:4,dummy:['Melee','Defense'],soil:5,blessed:[1,0,0,1],temper:{weapon:1,body:1,helmet:'u',shield:0},salts:9,rareLeft:4,goodsLeft:18500,
   bag:()=>[R1(),R2(),piece('seam_jasper_band'),good('cooked_lobster',214),good('iron_whetstone',620),good('coal',163),good('steel_bar',42),good('silk_thread',84),good('spider_eye',15),good('ruby',6),good('big_bones',60),good('fine_temper_salts',9),good('oak_plank',75),good('wheat',38)],store:null}};
 SCEN.mid.store=()=>[good('normal_log',420),good('oak_log',260),good('normal_plank',96),good('oak_plank',38),good('copper_ore',310),good('iron_ore',188),good('coal',240),good('bronze_bar',55),good('iron_bar',47),good('wolf_pelt',62),good('silk_thread',30),good('bones',510),good('turnip',120),good('carrot',64),good('wheat',22),good('shrimp',480),good('cooked_shrimp',300),good('cooked_trout',90),good('turnip_juice',140),good('wheat_seed',18),good('turnip_seed',40),good('temper_salts',3),R2(),piece('oak_staff'),piece('oak_crossbow'),piece('fang_studs'),piece('banded_signet'),piece('iron_warhammer')];
 SCEN.late.store=()=>SCEN.mid.store().concat([good('steel_bar',210),good('ruby',11),good('big_bones',300),good('cooked_lobster',640),piece('banded_sword'),piece('banded_helm'),piece('banded_leather_body'),piece('banded_robe_body')]);
 let scen='early',win='shop',ST={};
 const SC=()=>SCEN[scen],heroes=()=>HEROES.map((h,i)=>Object.assign({},h,{lv:SC().lv[i],i}));
 /* live copies per scenario, so buying, selling and moving change something */
-function fresh(){const s=SC();ST={gold:s.gold,worn:JSON.parse(JSON.stringify(WORN[scen])),bag:s.bag(),store:s.store(),bagCap:s.bagCap,grow:s.grow.slice(),blessed:s.blessed.slice(),hours:s.hours.slice(),bought:[0,0,0,0],daily:[0,0,0,0],temper:s.temper?JSON.parse(JSON.stringify(s.temper)):null,salts:s.salts||0,seeds:{},rareLeft:s.rareLeft}}
+function fresh(){const s=SC();ST={gold:s.gold,worn:JSON.parse(JSON.stringify(WORN[scen])),bag:s.bag(),store:s.store(),bagCap:s.bagCap,grow:s.grow.slice(),blessed:s.blessed.slice(),hours:s.hours.slice(),bought:[0,0,0,0],daily:[0,0,0,0],temper:s.temper?JSON.parse(JSON.stringify(s.temper)):null,salts:s.salts||0,seeds:{},rareLeft:s.rareLeft,chests:s.chests,storeCap:s.storeCap,home:s.home,garden:s.garden,cellar:s.cellar,works:s.works,worksToday:0,dummy:s.dummy.slice(),soil:s.soil};ST.plots=seedField()}
+/* the field when the page opens (stand-in): crop, hours grown, water left in hours, who planted it, harvests left on a vine */
+const PLOTS={early:[['turnip',4,0,0],['turnip',1.6,1.2,2]],mid:[['carrot',6,0,0],['tomato',5.2,0,3,4],['wheat',2.5,1.5,1],['carrot',6,0,2],null],
+ late:[['moonbloom',22,0,2],['moonbloom',9,1.1,2],['emberfruit',18,0,0,2],['emberfruit',11,0,3,4],['goldenroot',16,0,1],['goldenroot',4,.4,1],['pumpkin',13,0,0],['tomato',8,0,3,1],['wheat',3,0,2],null,null]};
+const seedField=()=>PLOTS[scen].map(p=>p&&({crop:p[0],g:p[1],w:p[2],by:p[3],left:p[4]}));
+/* one place for what the account owns, so Farm, House and Storage agree */
+const heldAll=id=>['bag','store'].reduce((a,k)=>a+ST[k].filter(b=>b.id===id).reduce((x,b)=>x+b.q,0),0);
+function takeAll(id,n){for(const k of ['bag','store'])for(const b of ST[k].filter(x=>x.id===id)){const t=Math.min(n,b.q);b.q-=t;n-=t}for(const k of ['bag','store'])ST[k]=ST[k].filter(b=>b.q>0)}
 const gp=n=>`<span class="gold">${fmt(n)} gp</span>`;
 /* the Banded armor icons ship on main but not yet on the art branch, so copies stand in gear/ */
 const IC=p=>p.startsWith('gear/')?p+'.png':ROOT+'assets/icons-bundle/'+p+'.png';
@@ -163,6 +170,7 @@ function wood(){const v=(k,u)=>document.documentElement.style.setProperty(k,`url
  v('--sign',sign('#5e4a2c','#8f7445','#3a2416','#4a2f1c','#2a190f','#3a2416'));v('--sign-h',sign('#8f7445','#d8b46c','#472d1b','#5b3b24','#321f12','#472d1b'));v('--sign-on',sign('#8f7445','#d8b46c','#543520','#6b4629','#3a2416','#543520'));
  v('--chain',px(2,6,r=>{r(0,0,2,6,'#050607');r(0,0,1,2,'#8f7445');r(1,3,1,2,'#6b5632')}));
  v('--tag',px(10,10,r=>{r(1,0,8,10,WD.k);r(0,1,10,8,WD.k);r(1,1,8,8,'#cdb88d');r(1,1,8,1,'#e2d0a6');r(1,8,8,1,'#a28c62')}));
+ v('--drop',px(7,8,r=>{r(3,0,1,1,WD.k);r(2,1,3,1,WD.k);r(1,2,5,2,WD.k);r(0,4,7,3,WD.k);r(1,7,5,1,WD.k);r(3,1,1,1,'#a9d3e8');r(2,2,3,2,'#6fa3c4');r(1,4,5,2,'#5a8db0');r(2,6,3,1,'#44708f');r(2,4,1,1,'#cfe8f2')}));
  v('--lock',px(5,6,r=>{r(0,0,5,6,WD.k);r(1,0,3,1,'#b59658');r(1,1,1,1,'#b59658');r(3,1,1,1,'#b59658');r(0,2,5,4,'#8f7445');r(0,2,5,1,'#d8b46c');r(2,3,1,2,WD.k)}));
  VPX.up=px(7,7,r=>{r(3,0,1,1,'#c3d4b0');r(2,1,3,1,'#8fa87a');r(1,2,5,1,'#8fa87a');r(0,3,7,1,'#8fa87a');r(2,4,3,3,'#8fa87a')});VPX.down=px(7,7,r=>{r(2,0,3,3,'#b8776a');r(0,3,7,1,'#b8776a');r(1,4,5,1,'#b8776a');r(2,5,3,1,'#b8776a');r(3,6,1,1,'#d9a79b')});VPX.side=px(7,7,r=>{r(1,2,5,1,'#d8b46c');r(1,4,5,1,'#b59658')});VPX.no=px(7,7,r=>r(1,3,5,1,'#8f8676'))}
 /* the striped awning of the General Store, seen from below its edge */

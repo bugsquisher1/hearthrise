@@ -137,3 +137,31 @@ canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
 .tray .g{gap:8px 12px}.sl{position:relative;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.sl .tag{height:18px;font-size:12px}.sl.no .tag{color:#6d5a3c}
 .said:empty{min-height:4px}
 .short .goal{margin-top:2px}
+
+/* ── windows built as a scene with a panel beside it: Farm, House, Havora ── */
+.cwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.twocol{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 372px;column-gap:16px}
+.scene{position:relative;box-shadow:0 0 0 2px #050607,0 0 0 4px #2a2420}
+.bed{position:absolute;cursor:pointer}
+.bed .bd,.plate{position:absolute;left:0;right:0;bottom:0;height:26px;box-sizing:border-box;background:var(--board) 0 0/128px 26px;image-rendering:pixelated;box-shadow:0 0 0 2px #050607;display:flex;align-items:center;justify-content:space-between;padding:0 9px;color:#e4d3ac;text-shadow:0 1px 0 #1c1009;font:700 14px/1 'Alegreya Sans',sans-serif;white-space:nowrap}
+.bed .bd b{font-weight:700}.bed .bd em{font-style:normal;font-weight:500;font-size:13px;color:#d8c9a0;font-variant-numeric:lining-nums tabular-nums}
+.bed .bd u{position:absolute;left:0;bottom:0;height:3px;background:#8fa84e;box-shadow:0 -1px 0 #1c1009}
+.bed.ready .bd{background-image:var(--board-on)}.bed.ready .bd em{color:#ffd37a;font-weight:700}
+.bed.ready .bd::after,.plate.on::after{content:'';position:absolute;left:8px;right:8px;bottom:1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5)}
+.bed:hover .bd{background-image:var(--board-h);color:#fff0cf}
+.bed.pick::before{content:'';position:absolute;left:0;right:0;top:0;bottom:34px;box-shadow:0 0 0 2px #050607,0 0 0 4px #d8b46c,0 0 14px 4px rgba(224,138,62,.45)}
+.bed.ghost .bd{justify-content:center;filter:saturate(.6) brightness(.8)}.bed.ghost .gt{position:absolute;left:0;right:0;top:38px;text-align:center;font:700 15px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#e6dcbc;text-shadow:0 1px 0 #000,0 0 6px #000}
+.bed .drop{position:absolute;right:8px;top:8px;width:14px;height:16px;background:var(--drop) 0 0/14px 16px;image-rendering:pixelated}
+.seedrow{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
+.sd{position:relative;cursor:pointer;height:42px}.sd .same{display:flex;align-items:center;height:36px;padding:0 10px;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#cbc3b2;box-shadow:inset 0 0 0 2px #2c3036;background:#0d0f12}
+.sd:hover .same{color:#fff0cf}.sd.on .same{color:#ffe9b8}.sd.on::after{content:'';position:absolute;left:2px;right:2px;bottom:1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent)}
+.room{position:absolute;cursor:pointer}
+.room .plate{left:50%;right:auto;transform:translateX(-50%);bottom:auto;top:4px;gap:14px;height:24px;background-size:128px 24px;max-width:100%}.room .plate em{font-style:normal;font-weight:500;font-size:13px;color:#d8c9a0;font-variant-numeric:lining-nums tabular-nums}
+.room.lock .plate{filter:saturate(.45) brightness(.85)}
+.room:hover{box-shadow:inset 0 0 0 2px rgba(216,180,108,.55)}.room:hover .plate{background-image:var(--board-h);color:#fff0cf}
+.room.pick{box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #d8b46c,inset 0 0 22px 2px rgba(224,138,62,.28)}.room.pick .plate{background-image:var(--board-on);color:#ffe9b8}
+.top.htop{display:flex;align-items:center;gap:16px;min-height:62px;box-sizing:border-box;padding:8px 12px;background:#0d0f12;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 3px #2c3036}
+.htop b{display:block;font:700 24px/1.1 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:#ecdfbd}.htop small{display:block;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+.htop .home{width:128px;height:128px;flex:none;background:url(../../../../assets/ui/house-tiers.png) 0 0/768px 128px;image-rendering:pixelated}
+.br .n{font-variant-numeric:lining-nums tabular-nums;text-align:right;white-space:nowrap}.br.sk{grid-template-columns:1fr auto}
+.nm.sm{font-size:20px}.dim{color:#8f887a}

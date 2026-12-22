@@ -29,7 +29,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (348)
+## Requires correction (349)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -44,6 +44,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings · Blocked Players | Blocked players cannot message, add or inspect you. | Blocked players cannot message you, add you as a friend or view your profile. | “Inspect” is replaced by View Profile, and “add” had no object. |
 | Prototype | Settings · Controls | Inspect | View Profile | One word for the same window on every screen. |
 | Prototype | Settings · Help, Depth and Risk | The party advances while fights go well and falls back when they become too dangerous. | The party advances while fights go well and retreats when they become too dangerous. | “Party Retreated” is the term in the Hunt Report. |
+| Prototype | Settings · Help, Depth and Risk | Highest difficulty and rewards. Heroes can die. | Hunts at the greatest Depth. Heroes can die. | Steady usually earns more over a full day. |
 | Prototype | Settings · Help, Loot | Sell Spare Gear | Sell Outgrown Gear | Says which gear is sold. |
 | Prototype | Settings · Help, Risk | Lowest difficulty. Heroes cannot die. | Lowest risk. Heroes cannot die. | The setting is called Risk. It chooses how deep the party goes. |
 | Prototype | Settings · Party panel | Shows the HP and MP of each party member. | Shows the health and mana of each party member. | HP and MP on bars and rows, full words in sentences. |
@@ -382,7 +383,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (526)
+## Already corrected (527)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -546,6 +547,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Hunts · Risk | Careful: No Death · Shallow | Careful: Retreats at 45% HP | Says how the choices differ, with the game’s own numbers (danger.js). |
 | Prototype | Hunts · Risk | Steady: No Death · Deeper | Steady: Retreats at 25% HP | Same. |
 | Prototype | Hunts · Risk | Bold: Death Risk · Deepest | Bold: Heroes Can Die | States the consequence. The tooltip adds “Highest difficulty and rewards. Heroes can die.” |
+| Prototype | Hunts · Risk | Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die. | Hunts at the greatest Depth. The party retreats only when a hero falls below 7% HP. Heroes can die. | Bold does retreat, under 7% HP, and Steady usually earns more over a full day. (danger.js, 12-targets.md C-4) |
 | Prototype | Item Details | Item | Item Details | Section 6 |
 | Prototype | Item Details | Fits Your Heroes | Equipment Comparison | Section 6 |
 | Prototype | Item Details | Wears Steel Sword | Steel Sword | Section 6 |

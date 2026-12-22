@@ -535,7 +535,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Hunts · Preparation tab | Set in the Hunting HUD. Rares can be equipped in a hunt. | Change these during a hunt from the action bar. | The second sentence had nothing to do with these rows. |
 | Prototype | Hunts · Risk | Careful: No Death · Shallow | Careful: Retreats at 45% HP | Says how the choices differ, with the game’s own numbers (danger.js). |
 | Prototype | Hunts · Risk | Steady: No Death · Deeper | Steady: Retreats at 25% HP | Same. |
-| Prototype | Hunts · Risk | Bold: Death Risk · Deepest | Bold: Heroes Can Die | States the consequence. The tooltip adds “Highest difficulty and rewards. Heroes can die.” |
+| Prototype | Hunts · Risk | Bold: Death Risk · Deepest | Bold: Heroes Can Die | States the consequence. The tooltip gives the full rule. |
 | Prototype | Hunts · Risk | Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die. | Hunts at the greatest Depth. The party retreats only when a hero drops below 7% health. Heroes can die. | Bold does retreat, below 7% health, and Steady usually earns more over a full day. (danger.js, 12-targets.md C-4) |
 | Prototype | Item Details | Item | Item Details | Section 6 |
 | Prototype | Item Details | Fits Your Heroes | Equipment Comparison | Section 6 |

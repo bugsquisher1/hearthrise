@@ -32,7 +32,7 @@ comment on column public.hr_tick_config.watched_grace_s is '1619-hunt-save-every
 
 -- Each body the image this file was written over, or this file's own (a second apply leaves it alone).
 do $mig$
-declare r record; v_src text; v_new text;
+declare r record; v_def text; v_src text; v_new text;
 begin
   for r in select * from (values ('public.hr_hunt_roster_sharded(text,integer,integer)', 'b2bed3a467cdfe366240540c79a84149'),
                                  ('public.hr_hunt_roster(text,integer,integer)', '0a125d0d36bda0eb46e4bc8d6652a59a')) as t(sig, pre) loop
@@ -47,7 +47,8 @@ begin
       'then 1 else v_fold end))', 'then v_flush + v_grace else v_flush * v_fold end))');
     if (length(v_src) - length(replace(v_src, 'v_flush * (', ''))) <> length('v_flush * (') or position('then v_flush + v_grace' in v_new) = 0 or position('v_grace   interval' in v_new) = 0
        or position('now() - v_flush * (' in v_new) > 0 then raise exception '1619 SPLICE: % does not hold its anchors once each', r.sig; end if;
-    execute replace(pg_get_functiondef(r.sig::regprocedure), v_src, v_new);
+    v_def := pg_get_functiondef(r.sig::regprocedure);
+    execute replace(v_def, v_src, v_new);
   end loop;
 end $mig$;
 

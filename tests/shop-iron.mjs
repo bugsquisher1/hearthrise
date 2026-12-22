@@ -54,12 +54,12 @@ const LOOK = (w) => {
   return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
 };
 
-const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
-const mounted = (e) => { account(e); e.state.gold = 9000; e.mounts = { owned: ['bellstone_ram'], riding: null, mounts: MOUNT_ROWS }; };
+const MOUNT_ROWS = [['bellstone_ram', 2500000], ['mosslight_elk', 6000000], ['hold_charger', 12000000], ['war_bull', 25000000]].map(([mount, price]) => ({ mount, price }));
+const mounted = (e) => { account(e); e.state.gold = 14000000; e.mounts = { owned: ['bellstone_ram'], riding: null, mounts: MOUNT_ROWS }; };
 /* the mounts' shelf as a player sees it: each one's name and tag, and whether its picture has any px */
 const STABLE = (w) => Array.from(document.querySelectorAll(w + '.sp-ware[data-offer^="mount:"]')).map((b) => {
   const c = b.querySelector('canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-  return { id: b.getAttribute('data-offer').slice(6), tag: b.querySelector('.sp-pt').textContent, drawn: px.some((v, i) => i % 4 === 3 && v > 0), edge: px.slice(0, 64 * 4).some((v, i) => i % 4 === 3 && v > 0) };
+  return { id: b.getAttribute('data-offer').slice(6), tag: b.querySelector('.sp-pt').textContent, drawn: px.some((v, i) => i % 4 === 3 && v > 0), cut: Array.from(b.querySelectorAll('.sp-bd, .sp-tag')).some((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().width > b.getBoundingClientRect().width), edge: px.slice(0, 64 * 4).some((v, i) => i % 4 === 3 && v > 0) };
 });
 
 async function mountRules(open, shot, fails) {
@@ -79,7 +79,7 @@ async function mountRules(open, shot, fails) {
     await page.waitForTimeout(700);
     const shelf = await page.evaluate(STABLE, W);
     await shot(page, 'shop-iron-mounts-' + viewport.width);
-    if (shelf.map((m) => m.id + ' ' + m.tag).join() !== 'bellstone_ram Owned,mosslight_elk 6,000 gp,hold_charger 8,000 gp,war_bull 10,000 gp' || shelf.some((m) => !m.drawn || m.edge)) fails.push('SI-6 the shelf' + at + ' reads ' + JSON.stringify(shelf));
+    if (shelf.map((m) => m.id + ' ' + m.tag).join() !== 'bellstone_ram Owned,mosslight_elk 6,000,000 gp,hold_charger 12,000,000 gp,war_bull 25,000,000 gp' || shelf.some((m) => !m.drawn || m.edge || m.cut)) fails.push('SI-6 the shelf' + at + ' reads ' + JSON.stringify(shelf));
     await page.click(W + '[data-offer="mount:bellstone_ram"]');
     await page.waitForTimeout(250);
     const own = await foot();
@@ -94,7 +94,7 @@ async function mountRules(open, shot, fails) {
     await page.waitForTimeout(250);
     const q = await foot();
     await shot(page, 'shop-iron-mount-ask-' + viewport.width);
-    if (!/^Buy Mosslight Elk for 6,000 gp\?/.test(q.says) || !q.seen || bought().length) fails.push('SI-6 Buy' + at + ' asked ' + JSON.stringify(q) + ' and sent ' + bought().length);
+    if (!/^Buy Mosslight Elk for 6,000,000 gp\?/.test(q.says) || !q.seen || bought().length) fails.push('SI-6 Buy' + at + ' asked ' + JSON.stringify(q) + ' and sent ' + bought().length);
     else {
       await act('confirm-no');
       await page.waitForTimeout(250);
@@ -104,8 +104,8 @@ async function mountRules(open, shot, fails) {
       await act('confirm-yes');
       await wait(page, (w) => /Equipped/.test(document.querySelector(w + '.sp-foot').textContent), W, 4000);
       const b = bought().map((c) => c.body), after = await foot();
-      if (b.length !== 1 || b[0].p_mount !== 'mosslight_elk' || b[0].p_price !== 6000) fails.push('SI-6 the yes sent ' + JSON.stringify(b) + at);
-      if (after.buy || !/^Equipped/.test(after.says) || !/Mosslight Elk bought for 6,000 gp/.test(after.says)) fails.push('SI-6 after the purchase the counter' + at + ' reads ' + JSON.stringify(after));
+      if (b.length !== 1 || b[0].p_mount !== 'mosslight_elk' || b[0].p_price !== 6000000) fails.push('SI-6 the yes sent ' + JSON.stringify(b) + at);
+      if (after.buy || !/^Equipped/.test(after.says) || !/Mosslight Elk bought for 6,000,000 gp/.test(after.says)) fails.push('SI-6 after the purchase the counter' + at + ' reads ' + JSON.stringify(after));
       await shot(page, 'shop-iron-mount-bought-' + viewport.width);
     }
     if (errors.length) fails.push('SI-6 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));

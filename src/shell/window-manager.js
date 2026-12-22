@@ -162,7 +162,6 @@ export function createWindowManager(o) {
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
-  const tabShown = new Map();    // id -> the tab its renderer last said it shows (showsTab): a row's `tabSize` reads it
   const byHand = o.byHand || (() => false);
   const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
@@ -174,8 +173,8 @@ export function createWindowManager(o) {
   let returning = false;         // back() is reopening a window: its own way back is kept
 
   const isModal = (id) => rows.get(id).modal === true || (iron() && !isPhone() && sizeClass(id) === 'r');   /* the iron Hunt Report stands centred */
-  /* THE SIZE CLASS a window draws at under the switch: its tab's (`tabSize`, the Talents map is L), else its row's; null with the switch off */
-  const sizeClass = (id) => { const r = rows.get(id); return iron() ? (r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null : null; };
+  /* THE SIZE CLASS a window draws at under the switch: its row's; null with the switch off */
+  const sizeClass = (id) => { const r = rows.get(id); return iron() ? r.size || null : null; };
   /* Over the dock: with the switch off, a row marked `over` (wider than the dock); on, an L only (a map or a board: every S and M docks) */
   const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);
   /* Do two rows share the dock (either names the other in `beside`)? */
@@ -246,7 +245,7 @@ export function createWindowManager(o) {
     floating.delete(id);
     slot.delete(id);
     sized.delete(id);   // a reopen reads the saved size (the grip saved it on release)
-    if (!opening) { tabWanted.delete(id); tabShown.delete(id); }   // a window whose code was still loading never took it (window-door.js)
+    if (!opening) tabWanted.delete(id);   // a window whose code was still loading never took it (window-door.js)
     findWanted.delete(id);
     caretWanted.delete(id);
     leaving.delete(id);
@@ -347,19 +346,6 @@ export function createWindowManager(o) {
     for (const x of live()) if (x !== id && isOver(x)) close(x);
   }
 
-  /** A renderer says which of its tabs it shows (`tab`), so a row's `tabSize` sets its size class: the Talents map is L, its Build M.
-      A change re-places the window (an L lies over the dock; an S or M takes a slot beside the others, or the oldest closes) and repaints
-      once, on the next turn (it is said from inside a patch). */
-  function showsTab(id, tab, paint = true) {
-    if (!rows.has(id) || typeof tab !== 'string' || tabShown.get(id) === tab) return false;
-    const was = sizeClass(id);
-    tabShown.set(id, tab);
-    if (sizeClass(id) === was || !open.includes(id) || leaving.has(id)) return false;
-    if (!isPhone() && !isModal(id) && !floating.has(id)) { slot.delete(id); giveWay(id); place(id, null); }
-    if (paint) schedule(emit, 0);
-    return true;
-  }
-
   /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
      would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
   function dismiss(id) {
@@ -393,7 +379,6 @@ export function createWindowManager(o) {
   function openTab(id, tab) {
     if (!rows.has(id) || typeof tab !== 'string') return false;
     tabWanted.set(id, tab);
-    showsTab(id, tab, false);   // it opens at that tab's size class (its renderer confirms the tab it shows on its next patch)
     pages.delete(id);   // a host asked for one of its own tabs shows itself, not its page
     if (open.includes(id) && !leaving.has(id)) { focus(id); emit(); return true; }
     return openWindow(id);
@@ -574,7 +559,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
+    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

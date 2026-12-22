@@ -130,6 +130,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
   'assets/icons/gold.svg',                                   // the coin beside the gold in the new interface's Inventory (iron-inventory.css)
   'assets/ui/iron/market/*.png',                             // the new interface's Market: the weights and the inkwell on the weighmaster's counter (iron-scales.js)
+  'assets/ui/iron/talents/*.png',                            // the new interface's Talents: the marks, plates, lock and ember (src/shell/windows/talents/iron-art.js)
   'assets/ui/iron/character/*.png',                          // the new interface's Character screen: the hero's niche, the combat skills (iron-character.css)
   'assets/ui/iron/hud/*.png',                                // the new interface's Hunting HUD: medallion, hearth fire, sockets, plates (iron-hud.css)
   'assets/ui/iron/report/*.png',                             // the new interface's Hunt Report: rolled scrolls, seals, marks (report.css, report-parchment.js)

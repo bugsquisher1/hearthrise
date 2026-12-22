@@ -472,18 +472,13 @@ async function runTests(mods) {
       if (nb.size === 'l') { ok(wm.isOpen(a), width + ': the L ' + b + ' closed ' + a + ' under it'); continue; }
       for (const p of L) if (p.id !== b) ok(!crosses(box(nb, width), box(p, width)), width + ': ' + b + ' opened on top of ' + p.id);
     }
-    /* Talents: its Build tab is M and stands beside or replaces Character; its map is L, and a window opened over the map closes it */
+    /* Talents is the L map (owner 2026-12-22): it lies over the dock and closes nothing, and a window opened over the map closes it */
     const tl = harness(WM, { windows: SW, width: 1920, iron: true });
     tl.wm.open('character');
-    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
+    tl.wm.from('character', () => tl.wm.open('talents'));
     const t1 = tl.wm.layout().find((p) => p.id === 'talents');
-    eq([t1.size, t1.width], ['m', 880], 'the Build tab draws at M');
-    eq(tl.wm.openIds(), ['talents'], 'Talents beside Character crosses the dock: it takes Character\'s place');
-    ok(tl.wm.back('talents') && tl.wm.isOpen('character') && !tl.wm.isOpen('talents'), 'Back from Talents returns to Character');
-    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
-    tl.wm.showsTab('talents', 'roads');
-    const t2 = tl.wm.layout().find((p) => p.id === 'talents');
-    ok(t2.size === 'l' && t2.width > 880 && t2.width <= 1920 - 2 * WM.DOCK_EDGE, 'The Roads draws at L: ' + JSON.stringify([t2.size, t2.width]));
+    eq([t1.size, t1.width], ['l', 1104], 'Talents draws at L, at its own width');
+    ok(tl.wm.isOpen('character') && t1.top, 'Talents (L) closed Character under it: ' + tl.wm.openIds());
     tl.wm.open('inventory');
     ok(!tl.wm.isOpen('talents') && tl.wm.isOpen('inventory'), 'a window opened over the map lay on it: ' + tl.wm.openIds());
     const hu = harness(WM, { windows: SW, width: 1920, iron: true });
@@ -2379,8 +2374,7 @@ const MUTANTS = [
   /* W45: one rule for a second window under the switch (play-test 2026-12-21 P1-1) */
   { test: 'W45', file: WM_FILE, from: '    for (const x of live()) if (x !== id && isOver(x)) close(x);\n', to: '' },
   { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
-  { test: 'W45', file: WM_FILE, from: '(r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null', to: 'r.size || null' },
-  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'm',", to: "id: 'talents', size: 'l'," },
+  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
   { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },

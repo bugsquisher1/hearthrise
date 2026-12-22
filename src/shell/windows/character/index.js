@@ -143,7 +143,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     wantArt(ctx.doc);
     askSheet(cs, sc);
     /* a wish for the Talents tab opens the Talents window (it has no tab here) */
-    if (want === 'talents' && ctx.wm) ctx.wm.openTab('talents', 'build');
+    if (want === 'talents' && ctx.wm) ctx.wm.open('talents');
     patchIronWindow(fresh, ctx, sc, want === 'talents' ? null : want);
     return;
   }

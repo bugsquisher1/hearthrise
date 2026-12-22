@@ -2151,28 +2151,22 @@ No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 |---|---|---|
 | Mage's Frost Lance, Hoarfrost (`rule-subjects.js`) | no mana gate (was 70%) | the gate held back the hero's strongest casts; off, +20% to +34% XP above the Sewer |
 | Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
-| Reference company's damage (`MONSTER_FORMULA.REF.dps`) | x1.24 | the reference four fights on the defaults, so monsters are sized against it. No ground's pay is cut |
-| The Sewer, the Bone Wing `hpPm` | 900 | the two that lost most on it |
-| Mosslight Glade `hpPm` | 950 | a tank at Level 16 read 1.8% under its first-week line |
-| The Cellar `hpPm` | 325 (was 400) | the first room keeps the Health it had |
-| The Charwood | `hpPm` 850, `refKillsHead` 145, `coinPm` 2000 (`1622`) | eight monsters reached the tank at once, so a four fell back even at step 0 and held 26 of the 65 its pay is set on; now about 70, 310k XP an hour beside the Delvings' 315k, its first two hours at 957 permille of the wage. Band measured again: floor 15, top 150, `refHeld` 70 |
+| Monster Health (`MONSTER_FORMULA.REF.dps`) | not moved | the owner, 2026-12-22: "No Health increase". A trial at x1.24 kept the Mage four at the old pace and took 20% from every hero whose settings were already good |
+| The Charwood | `floorStep` 15, `topStep` 150, `coinPm` 2000 (`1622`) | a four on the new defaults holds 50 to 66 there, where the old ones held 12 to 42; its hour pays 1.015 of the wage |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
 
-**Measured (a Steady four at each ground's reference Level, 27 grounds, 3 seeds x 2 h, before and after):** Level XP +0.7% and gold +1.1% on average, no death. By ground XP reads -8% (the Ash Gardens) to +13% (the Charwood), gold -19% (the Pyre Field, Krell's Hold) to +25% (the Charwood, Wyvern Roost), and `econ-levers` stays green. A four kills 13% fewer monsters an hour and holds deeper.
+**Measured (Steady, each ground's reference Level, 26 grounds, 3 seeds x 2 h, against set/v0.3.38 at b9cfa02e2e; no fall):**
 
-**Rares (six grounds, 5 seeds x 5 h, before and after):** Steady +1% (inside the noise, about 3%); Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
+| Company | Level XP | Net gold | Range, XP |
+|---|---|---|---|
+| Tank, ranger, Mage, healer on the new defaults | +22.7% | +24.0% | the Icehouse +15% to the Warrens and Wickstead +35% |
+| Melee, tank, healer, ranger on the new defaults (what the recruits make) | +12.9% | +20.4% | the Sewer +3% to the Charwood +36% |
+| Either four on good settings of its own (6 grounds, 2 seeds) | 0.0% | 0.0% | the same to the number |
 
-**The final pace check (2026-12-22, on the set at b9cfa02e2e with rank bonuses, the low-Level gear rule and no death on Steady; 26 grounds, 3 seeds x 2 h, no fall).** Two fours were read, because the recruits make a four with no Mage and everything above was read on a four with one.
+So the first weeks run faster than the pace of record for a company that never opened its settings, and level with it for one that had. Always read both fours.
 
-| Four | Level XP | Net gold | Worst | Best |
-|---|---|---|---|---|
-| Tank, ranger, Mage, healer | -0.3% | -0.7% | Ox Road -7% | the Warrens +11% |
-| Melee, tank, healer, ranger | -8.4% | -5.2% | Hask's Ford -19%, the Warrens -18% | the Charwood +27% |
+**Bold against Steady (6 grounds, both fours, 3 seeds x 3 h):** XP -2.0% and gold -4.0% with a Mage, -0.4% and -5.4% without; the melee four's Ford and Warrens read +5% and +6% XP on Bold. 8 deaths in 108 party-hours, about 0.7 a ten-hour day. An earlier trial at x1.24 Health (4 seeds x 10 h) read XP -1.6% to -6.2% and gold -4.0% to -7.5%.
 
-The planned pace holds for the four the monsters are sized on, so `REF.dps` stays at x1.24 (the owner, 2026-12-22: "Change nothing yet"). The melee four's gap is the Mage's: it gains nothing from the gates and meets the same Health. Always read both.
+**Rares (six grounds, 5 seeds x 5 h, measured in the x1.24 trial, not since):** Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
 
-**A new company's life to Level 10** reads 2.39 h against 2.18 h, one seed each, inside the band; slowest at Levels 5 to 7 in the Thicket.
-
-**C-4, measured again (4 seeds x 10 h, four grounds):** Bold against Steady reads XP -1.6% to -6.2% and gold -4.0% to -7.5%, with 0.25 to 1.0 deaths a party-day.
-
-**Not moved.** The thresholds (at 40/150 and 1/50 Bold still held the ground's top beside Steady), and every ground's XP and coin rows.
+**Not moved.** Bold's thresholds, and every other ground's XP and coin rows.

@@ -817,7 +817,7 @@ const ARMS = {
       globalThis.setTimeout = realTimeout;
       const notes = ac.list().filter((a) => a.kind === 'tally');
       if (notes.length !== 1 || !/Tamsin paid .* for Giant Rats\./.test(notes[0].text)) problems.push(`${path}: the payment notices read ${JSON.stringify(notes)}`);
-      const fade = due.find((d) => d.ms >= 10000 && d.ms <= 60000);
+      const fade = due.find((d) => d.ms >= 10000 && d.ms <= 30000);   // as long as every other news line (copy-tonight QA #7)
       if (!fade) problems.push(`${path}: Tamsin's payment line has no end: it would sit over the hunt until pressed`);
       else { fade.fn(); if (ac.list().some((a) => a.kind === 'tally')) problems.push(`${path}: Tamsin's payment line outlived its time`); }
       ac.destroy();

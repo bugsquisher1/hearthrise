@@ -71,6 +71,7 @@ export const huntPendingSlots = (cs) => huntEquipOf(cs).map((p) => p.slot);
     slot stays as it is in a hunt), or `{ slot: null }` to take it off. `piece`: the id of the account's Trait piece whose base `id` is: its op
     is { piece, base }. */
 export function huntOps(slot, id, base, piece) {
+  /** @type {Record<string, any>} */
   const ops = id ? equipOps(slot, id, base) : { [slot]: null };
   delete ops.ammo;
   if (id && piece) ops[slot] = { piece, base: id };

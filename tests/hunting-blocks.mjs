@@ -24,6 +24,8 @@
 //               (hunt viewed) alike, each paying the same two prices
 //   HB-PREMIUM  THE PREMIUM DAY: with the switch on the pool rests to 12 h and two blocks bank it to 16 h, the ceiling; a third is
 //               block_limit; on a day with none bought, a pool inside a block of the ceiling is stamina_full
+//   HB-HOUSE    THE HOUSE'S SHARE (1596-house-hunting-blocks.sql, 12-targets 37): each house size takes src/data/homestead-tiers.js `blockOffPm`
+//               off a block, the purse moves by the discounted price, and the list price pressed anyway is quote_changed
 //   HB-KEY      THE KEY AND THE PRICE: a replayed key answers and moves nothing; the first block's price pressed again (a new key, the
 //               second is dearer) is quote_changed carrying the new quote; a kind with no row is bad_kind; anon cannot buy; no
 //               request role reaches the retired refill, and the envelope carries no `stamina_refill` section
@@ -275,6 +277,33 @@ const ARMS = {
     return p;
   },
 
+  'HB-HOUSE': async (db, M) => {
+    const p = [];
+    const { PROPERTY_TIERS } = await mod('src/data/homestead-tiers.js');
+    const { houseBlockPrice } = await mod('src/core/wage.js');
+    const rows = await q(db, 'select tier, block_off_pm as off from public.hr_property_perks order by tier');
+    if (JSON.stringify(rows.map((r) => r.off)) !== JSON.stringify(PROPERTY_TIERS.map((t) => t.blockOffPm))) {
+      p.push('the server takes ' + JSON.stringify(rows.map((r) => r.off)) + ' off by house size, src/data/homestead-tiers.js ' + JSON.stringify(PROPERTY_TIERS.map((t) => t.blockOffPm)));
+    }
+    await freeHunter(db, M, 30);
+    const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [UID]);
+    await db.query("select public.hr_hunt_close($1, 'left', now(), true)", [sid]);
+    await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 0', [UID]);
+    const list = [1, 2].map((n) => blockPrice({ kind: 'hunt', level: LEVEL, n }));
+    /* every deed as its purchase files it (hr_unlock_buy: one row a size, on the hero who paid), read by this hero whoever paid */
+    for (const [tier, t] of PROPERTY_TIERS.entries()) {
+      if (tier) await db.query("insert into public.player_progress (user_id, slot, kind, key, period_key, value) select $1, 0, u.progress_kind, u.unlock_id, '', $3 from public.hr_unlocks u where u.unlock_id = $2", [UID, 'property:' + t.id, tier]);
+      const got = Number((await quote(db)).price), want = houseBlockPrice(list[0], t.blockOffPm);
+      if (got !== want) p.push('with the ' + t.name + ' the first block costs ' + got + ', want ' + want + ' (' + t.blockOffPm / 10 + '% off ' + list[0] + ')');
+    }
+    /* the press takes the discounted price and refuses the list one, and the second block is x1.5 before the house takes its share */
+    const off = PROPERTY_TIERS[PROPERTY_TIERS.length - 1].blockOffPm, want = list.map((g) => houseBlockPrice(g, off)), g0 = await purse(db);
+    const stale = await press(db, list[0]), a = await press(db, want[0]), b = await press(db, want[1]);
+    if (!stale || stale.error !== 'quote_changed') p.push('the list price pressed in a Castle answered ' + JSON.stringify(stale).slice(0, 160) + ', want quote_changed');
+    if (!a || a.ok !== true || !b || b.ok !== true || (await purse(db)) !== g0 - want[0] - want[1]) p.push('two blocks in a Castle answered ' + JSON.stringify([a, b]).slice(0, 200) + ' and took ' + (g0 - (await purse(db))) + ', want ' + want.join(' and '));
+    return p;
+  },
+
   'HB-KEY': async (db, M) => {
     const p = [];
     await freeHunter(db, M, 30);
@@ -336,6 +365,10 @@ const MUTANTS = [
     find: 'v_ceil := v_cap + r.per_day::bigint * v_block;', repl: 'v_ceil := v_cap;' },
   { arm: 'HB-PREMIUM', name: 'no ceiling at all (bought time banks without end)', fn: 'public.hr_time_quote(uuid,integer,text)',
     find: "when v_cur + v_block > v_ceil then 'stamina_full'", repl: "when false then 'stamina_full'" },
+  { arm: 'HB-HOUSE', name: 'the house takes nothing off a block', fn: 'public.hr_time_quote(uuid,integer,text)',
+    find: '* (1000 - v_off) / 1000)', repl: '* 1000 / 1000)' },
+  { arm: 'HB-HOUSE', name: 'the smallest house held sets the discount', fn: 'public.hr_time_quote(uuid,integer,text)',
+    find: 'coalesce(max(hp.block_off_pm), 0)', repl: 'coalesce(min(hp.block_off_pm), 0)' },
   { arm: 'HB-KEY', name: 'the price check dropped (the client\'s number is charged)', fn: 'public.hr_time_buy(text,integer,bigint,uuid)',
     find: "if (v_q->>'price')::bigint <> p_price then", repl: 'if false then' },
 ];

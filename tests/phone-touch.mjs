@@ -692,6 +692,12 @@ const COACH = `(() => { const p = document.querySelector('.hs-widget .hs-pointer
     dash: window.__onScreen(window.__r(dash)) && window.__hits(dash), text: t && window.__r(t), top: t ? t.scrollTop : 0, end: t ? t.scrollHeight - t.clientHeight : 0,
     lines: t ? t.clientHeight / parseFloat(getComputedStyle(t).lineHeight) : 0 }; })()`;
 const coachState = (page) => page.evaluate((src) => (0, eval)(src), COACH);
+/* longCoach's field stands ready, so its notice is up (alerts.js `crops`, 30 s), and on a short phone any alert puts the coach away (shell.js
+   is-short-room). These rules are the coach's own, so the notice is dismissed first, as a player would. */
+async function cropsSeen(page) {
+  while (await page.click('.hw-alert-x', { timeout: 1500 }).then(() => true, () => false));
+  await page.waitForTimeout(400);
+}
 async function coachFits(page, tag, fails, phone) {
   const c = await coachState(page);
   if (!c) { fails.push('PH-6 [' + tag + '] CONTROL: no open coach card'); return; }
@@ -2503,7 +2509,9 @@ async function workOffPress(page, tag, fails) {
 }
 
 /* ── PH-43 ── Every placeholder a page shows fits its box whole (QA pass 14: "3 to 20 letters or num" at 844x390, "Message everyo" at 1024x768),
-   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none. */
+   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none.
+   The room is the border box less its borders and padding: Chrome 158 (Chromium build 1243) reports a text field's clientWidth without its padding, so
+   clientWidth less the padding took the padding twice (the Clan tag and Chat read cut on a phone with room to spare). */
 const PLACEHOLDERS_CUT = () => {
   const c = document.createElement('canvas').getContext('2d');
   return Array.from(document.querySelectorAll('input[placeholder]')).filter((e) => e.getClientRects().length && e.offsetWidth && e.placeholder
@@ -2511,7 +2519,7 @@ const PLACEHOLDERS_CUT = () => {
     const s = getComputedStyle(e), p = getComputedStyle(e, '::placeholder');
     c.font = p.fontStyle + ' ' + p.fontWeight + ' ' + p.fontSize + ' ' + p.fontFamily;
     const words = p.textTransform === 'uppercase' ? e.placeholder.toUpperCase() : e.placeholder;
-    return { box: e.className, words: e.placeholder, room: Math.floor(e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), need: Math.ceil(c.measureText(words).width) };
+    return { box: e.className, words: e.placeholder, room: Math.floor(e.offsetWidth - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((n, k) => n + parseFloat(s[k]), 0)), need: Math.ceil(c.measureText(words).width) };
   }).filter((x) => x.need > x.room);
 };
 async function placeholdersFit(page, tag, where, fails) {
@@ -2692,6 +2700,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       for (const [where, fixture, prep] of [['hunt', HUNT, longCoach], ['town', ALPHA, inTown]]) {
         const o = await open(vp, fixture, prep, { route: LONG_WORDS });
         if (!o.up) { fails.push('PH-6 [' + tag + '] the ' + where + ' did not mount'); await o.ctx.close(); continue; }
+        await cropsSeen(o.page);
         await shot(o.page, 'coach-long-' + where + '-' + tag);
         await coachFits(o.page, tag + ' ' + where, fails, vp.width < 1024);
         await done(o, tag);
@@ -2699,6 +2708,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       /* A RETURN NEVER LOSES THE CARD (v0.2.90): it folds to a tab a press can reach, and the press opens it. */
       const back = await open(vp, HUNT, longCoach, { back: true });
       if (!back.up) { fails.push('PH-6 [' + tag + ' return] the hunt did not mount'); await back.ctx.close(); continue; }
+      await cropsSeen(back.page);
       const tab = await back.page.evaluate(() => { const t = document.querySelector('.hs-widget .hs-pointer.is-min .hs-coach-tab'); return !!t && window.__onScreen(window.__r(t)) && window.__hits(t); });
       if (!tab) fails.push('PH-6 [' + tag + ' return] the folded card has no tab a press can reach');
       else {

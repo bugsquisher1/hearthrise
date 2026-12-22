@@ -559,6 +559,9 @@ export const INTENT_REGISTRY = Object.freeze({
      inputs, and the put is a no-op unless the inputs still match.
      `collectsFirst: false`: it moves no value, so there is nothing to price. */
   sheet: Object.freeze({ bucket: 'accrue', needsKey: false, collectsFirst: false }),
+  /* TEST A TALENT BUILD (./talent-test.js) — a READ. `talent_test` is NOT an hr_rate_gate bucket (as `market_read`): hr_talent_test_read spends its
+     own counters, 6 a minute and 60 an hour an account, before anything else is read. No key: a repeat plays the same fights. */
+  talent_test: Object.freeze({ bucket: 'talent_test', needsKey: false, collectsFirst: false }),
   /* ── THE WEIGHHOUSE (market lane 2; ./market.js, 2027-01-12-market-account.sql) ──
      THE WRITES: `bucket: 'shop'`, the b355 ruling kept. Every market write spends
      ONE `shop` token at the edge before any database work (the boolean gate for a
@@ -717,6 +720,15 @@ export const INTENT_ERRORS = Object.freeze({
   NO_ROLE: 'no_role',
   /* 400 — company_wear: its `slots` is not 1 to 6 distinct hero slots (request.js readSlots). */
   BAD_SLOTS: 'bad_slots',
+  /* TEST A TALENT BUILD (./talent-test.js):
+       bad_draft     400 — `draft` is no talent build (request.js readDraft)
+       feature_off   409 — the switch talent_test is off for this account
+       test_no_fight 409 — the company never reached the pack, so there is nothing to compare
+       test_busy     503 — too few fights finished in the time a press may take; nothing is said rather than a guess */
+  BAD_DRAFT: 'bad_draft',
+  FEATURE_OFF: 'feature_off',
+  TEST_NO_FIGHT: 'test_no_fight',
+  TEST_BUSY: 'test_busy',
 
   /* ── THE GOLD VERBS (b351) ───────────────────────────────────────────────
      Read the pairs. Each one exists because collapsing it into its neighbour

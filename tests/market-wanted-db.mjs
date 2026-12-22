@@ -29,7 +29,7 @@
 //         arriving piece order buys a listed piece at the listing's ask.
 //   MW-10 THE READS: the bids read and the item page show other accounts' orders, anonymous, never the caller's own.
 //   MW-11 THE BOOKS: every open order holds exactly qty_left x max_each, and the gold of the run is conserved (purses + held + fees +
-//         cuts + the shop's pay).
+//         cuts + the shop's pay); an account's 30-day sums (1550) agree with its purse, and what it received with its sale receipts.
 //
 // mutant-anchors: supabase/migrations/1457-market-wanted.sql
 // ci-step: db-replay-14 | Market Wanted orders - an order rests, fills both ways, Dispatch sells into it, cancel and expiry refund (1457)
@@ -435,6 +435,10 @@ async function legs(db, problems) {
     const heldNow = Number(await one(db, 'select coalesce(sum(held), 0) from public.market_wanted where user_id = $1', [u]));
     const down = purses0[u] - await purse(db, u) + (u === S ? shopPaid : 0);
     if (!t || Number(t.spent) - Number(t.received) !== down - heldNow) bad(`MW-11 ${who}'s 30-day sums read ${JSON.stringify(t)}, the purse is down ${down} with ${heldNow} held`);
+    /* and each sum on its own: received is what the sale receipts paid the account, so one error in both cannot cancel out */
+    const paid = Number(await one(db, `select (select coalesce(sum(gold_net), 0) from public.market_sales where seller_user_id = $1)
+      + (select coalesce(sum(gold_net), 0) from public.market_piece_sales where seller_user_id = $1)`, [u]));
+    if (!t || Number(t.received) !== paid) bad(`MW-11 ${who}'s 30-day sums say ${t && t.received} received, the sale receipts ${paid}`);
   }
   return problems;
 }
@@ -452,6 +456,9 @@ const WANTS = 'public.hr_market_wants(uuid,integer,text[])';
 const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';
 const MINE = 'public.hr_market_mine(uuid,integer)';
 const MUTANTS = [
+  { name: 'the 30-day sums are wrong by the same gold on both sides', want: /^MW-11 .*sale receipts/,
+    plant: [[MINE, "greatest(0, coalesce((meta->>'fee')::bigint, 0)) else 0 end", "greatest(0, coalesce((meta->>'fee')::bigint, 0)) when intent like 'market\\_sold:%' then 1 else 0 end"],
+      [MINE, 'then greatest(0, gold) else 0 end', 'then 1 + gold else 0 end']] },
   { name: 'the 30-day sums call a Wanted\'s held gold spent', want: /^MW-11 .*30-day sums/,
     plant: [[MINE, "greatest(0, coalesce((meta->>'fee')::bigint, 0)) else 0 end", 'greatest(0, -gold) else 0 end']] },
   { name: 'the 30-day sums forget the posting fee', want: /^MW-11 .*30-day sums/,

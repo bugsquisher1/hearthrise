@@ -113,6 +113,7 @@ export const LEVER_MOVES = Object.freeze({
   'gear.material-tiers': ['+gear.weapon', '+gear.armor'],
   'gear.accessories': ['~gear.perk', '~hero.crit', '~hero.skill'],
   'gear.jewel-perks': ['+gear.perk'],
+  'gear.journeyman': ['+gear.perk'],
   'gear.uniques': ['+gear.armor', '+gear.special'],
   'gear.item-stats': ['~gear.armor', '~gear.weapon'],
   // ── supplies ──
@@ -198,7 +199,7 @@ export const LEVER_MOVES = Object.freeze({
   'mf.windup-scale': ['+mon.atk'],
   'mf.blow-cap': ['+mon.atk'],
   'mf.ref': [['~mon.hp', 'the measured reference scales every formula number: its damage a second scales health, its armor share the blows'], ['~mon.atk', 'the same'], ['~mon.aim', 'aim lands hit on the reference hero of refLevel'], ['~mon.evasion', 'evasion the same']],
-  'reward.tower-first-gold': [['+gold.day', 'the first clear of floors 10, 20 and 30 pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1375)']],
+  'reward.tower-first-gold': [['+gold.day', 'the first clear of each landing pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1591)']],
   'econ.start-gold': [['+gold.day', 'a new hero\'s first purse is gold in, and no formula in the register writes it']],
   'econ.tally': [['+gold.day', 'a tally\'s reward is gold in, and no formula in the register writes it']],
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],
@@ -219,6 +220,7 @@ export const LEVER_MOVES = Object.freeze({
   /* THE POWER LEDGER (src/data/power-ledger.js, src/core/power-ledger.js, lane/ledger-l1-l3) */
   'gear.cuts': [['+gear.armor', 'a Reinforced cut moves pm permille of a plain armor piece\'s aim into its defence (gear-profiles.js GEAR_CUTS, gear-cuts.js cutRowsOf)'], ['+gear.weapon', 'a True or Heavy cut moves pm permille between a weapon\'s aim and its damage, so the hero it suits hits harder for the same tier']],
   'loot.first-rare': [['+gear.special', 'a new hero starts owing owedPm of a Rare (first-rare.js freshPity), so its first Trait piece lands sooner; the long-run rate is unchanged']],
+  'loot.ground-weekend': [['+gear.special', 'a featured weekend raises the featured ground\'s Rare and named finds by up to its percent while it runs (live events, hr_live_find_windows); off, nothing moves']],
   'gear.trait-rank-gate': [['+gear.special', 'a later entry Level opens a higher Trait rank on the ground (gear-steps.js maxRankAt), so more steps a found Trait can carry']],
   'ledger.aura': [['+gear.special', 'an aura is a party ledger row on every ally in reach (src/core/hunt/auras.js auraRowsOn), counted by clampLedger as the slices are']],
   'ledger.ramp-slices': [['+gear.special', 'a higher slice cap or an earlier ramp lets more conditional steps count on a hero at once (power-ledger.js clampLedger)']],
@@ -241,6 +243,7 @@ export const LEVER_MOVES = Object.freeze({
   'loot.pity': [['~drop.base', 'pity keeps the long-run Rare rate the stated one and narrows the spread between heroes (personal-loot.js)']],
   'gear.ground-tier': [['+gear.tier', 'a scale ground drops one base item Level (danger.js DANGER_GROUNDS gearLevel); a tier up is the next ground\'s base']],
   /* THE WAGE (src/data/wage.js, lane/w-wage) and the day's town work (src/data/work-day.js, R12): priced or capped outside the register */
+  'econ.house-block-off': [['~refill.price', 'the house held takes its permille off a hunting block (src/core/wage.js houseBlockPrice)']],
   'econ.hunt-block': [['+refill.price', 'a bought hunting block is stamina sold for gold at priceHourPm hours of wage an hour (src/core/wage.js blockPrice)']],
   /* THE BOUGHT WORK BLOCK AND THE STANDING RULE (src/data/time-blocks.js, lane/b1-work-blocks; generated into 1072's hr_time_blocks and
      hr_time_standing, read by no hunt cell) */

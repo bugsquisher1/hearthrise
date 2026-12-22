@@ -281,11 +281,32 @@ async function tradeCase(boot) {
     ['First Rank from rank 2', await byTrait(db, UID.B, 'first_rank', 2, 'body'), [L.vr]], ['Second Rank', await byTrait(db, UID.B, 'second_rank', 1), [L.vr]],
     ['Second Rank from rank 2', await byTrait(db, UID.B, 'second_rank', 2), []], ['any Trait from rank 2', await byTrait(db, UID.B, null, 2), [L.vr]],
     ['First Rank on a ring', await byTrait(db, UID.B, 'first_rank', null, 'ring'), []]]) {
-    if (!same(ids(r), wantIds(keep)) || r.by_trait !== true) bad(`MP-4 the Trait filter, ${label}: reads ${short(r)}, want ${wantIds(keep).length} piece(s)`);
+    if (!same(ids(r), wantIds(keep))) bad(`MP-4 the Trait filter, ${label}: reads ${short(r)}, want ${wantIds(keep).length} piece(s)`);
   }
   for (const [label, r, field] of [['a bad Trait', await byTrait(db, UID.B, 'First Rank', null), 'trait'], ['a bad rank', await byTrait(db, UID.B, 'first_rank', 0), 'min_rank'],
     ['a rank past the last', await byTrait(db, UID.B, 'first_rank', 11), 'min_rank']]) {
     if (!r || r.error !== 'bad_request' || !r.detail || r.detail.field !== field) bad(`MP-4 ${label} answered ${short(r)}`);
+  }
+
+  /* the page says which filter it applied, so one the edge dropped never passes for filtered */
+  for (const [trait, rank, said] of [['first_rank', 2, 'first_rank 2'], ['first_rank', null, 'first_rank 1'], [null, null, 'null 1']]) {
+    const a = ((await byTrait(db, UID.B, trait, rank)) || {}).by_trait;
+    if (!a || `${a.trait} ${a.min_rank}` !== said) bad(`MP-4 by_trait says ${JSON.stringify(a)}, want ${said}`);
+  }
+  /* and it looks up the open listings' pieces alone, never every piece ever found (S-170, finding 2) */
+  const filter = /and \(\(p_trait is null and v_rank = 1\) or [\s\S]*?(?=\n\s*and \(v_after_ask)/.exec(await one(db, 'select prosrc from pg_proc where oid = $1::regprocedure', [BROWSE]));
+  if (!filter) bad('MP-4 the Trait filter is not where this leg looks for it');
+  else {
+    await db.exec('begin; set local session_replication_role = replica');
+    await db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+      select $1, 0, base, 'body', 60, 'rare', traits, null, hunt_id, step, depth, gen_random_uuid(), g, 1 from public.trait_pieces, generate_series(1, 2000) g where id = $2`, [UID.S, P.dear]);
+    await db.exec(`insert into public.market_piece_listings (piece_id, user_id, slot, piece_slot, rarity, ask, fee, expires_at)
+      select id, user_id, 0, 'body', 'rare', 1000 + kill_unit, 1, now() + interval '1 day' from public.trait_pieces where at_ms = 1 limit 100;
+      analyze public.trait_pieces; analyze public.market_piece_listings;`);
+    const plan = JSON.stringify((await db.query('explain select l.id from public.market_piece_listings l where l.expires_at > now() '
+      + filter[0].replaceAll('p_trait', "nullif(current_setting('role'), 'x')").replaceAll('v_rank', '1') + ' order by l.ask, l.id limit 26')).rows);
+    await db.exec('rollback');
+    if (/Seq Scan on trait_pieces|hashed/i.test(plan)) bad('MP-4 a Trait asked reads every piece ever found: ' + plan.slice(0, 500));
   }
 
   /* MP-5 THE BUY'S REFUSALS */
@@ -466,6 +487,13 @@ const CANCEL = 'public.hr_market_cancel(uuid,integer,uuid,uuid)';
 const EXPIRE = 'public.hr_market_expire(integer,uuid)';
 const PLACE = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)';
 const MUTANTS = [
+  { name: 'the browse may hash every piece ever found', fn: BROWSE, find: `(
+                   select exists (select 1 from jsonb_array_elements(q.traits) e
+                                   where (p_trait is null or e->>'id' = p_trait) and (e->>'rank')::int >= v_rank)
+                     from public.trait_pieces q where q.id = l.piece_id)`,
+    repl: `exists (select 1 from public.trait_pieces q cross join lateral jsonb_array_elements(q.traits) e
+                    where q.id = l.piece_id and (p_trait is null or e->>'id' = p_trait) and (e->>'rank')::int >= v_rank)`, want: /^MP-4 a Trait asked reads every piece/ },
+  { name: 'the browse says only that it can filter', fn: BROWSE, find: "jsonb_build_object('trait', p_trait, 'min_rank', v_rank)", repl: 'true', want: /^MP-4 by_trait says/ },
   { name: 'the browse forgets the rank', fn: BROWSE, find: "and (e->>'rank')::int >= v_rank", repl: '', want: /^MP-4 the Trait filter, First Rank from rank 2/ },
   { name: 'the browse forgets the Trait', fn: BROWSE, find: "(p_trait is null or e->>'id' = p_trait) and ", repl: '', want: /^MP-4 the Trait filter, Second Rank/ },
   { name: 'the buyer pays their max', fn: BUY, find: '    v_gross := v_row.ask;\n', repl: '    v_gross := p_max;\n', want: /^MP-6 the (buyer paid|answer)/ },

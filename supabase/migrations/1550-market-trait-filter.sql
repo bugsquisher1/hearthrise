@@ -3,14 +3,16 @@
 -- (claude/project-thread-48w968, 2026-12-22; owner on the approved Market design: a Trait filter will be needed "down the line";
 -- Security row S-170). READS ONLY: no gold, item, listing, order or journal row moves.
 --
--- hr_market_pieces gains p_trait and p_min_rank (both optional) and answers `by_trait` true. The signature grows, so the old one is dropped
+-- hr_market_pieces gains p_trait and p_min_rank (both optional) and answers `by_trait` with the two it applied. The signature grows, so the old one is dropped
 --   and the new one takes its grants (the engine's alone). Both new arguments default, so the deployed edge's six arguments still call it.
 -- hr_market_mine gains `totals` { spent, received }: the account's own last 30 days. History shows 200 rows, so the page cannot add them up.
 -- hr_assert_grant_hygiene (link 30): the one entry's new signature.
 --
 -- ORDER: apply, then deploy hr-accrue (request.js and market.js pass the two fields), then the client. The client shows neither the Trait
 --   list nor the sums until the answers carry them.
--- ROLLBACK: restate the two bodies from 1457 and 1271 (drop the eight-argument browse first), and link 29's detector.
+-- ROLLBACK, IN THIS ORDER: 1. hr-accrue, back to the bundle before this file (its eight arguments fail on the old database: every Rares
+--   page). 2. The database: drop the eight-argument browse, then restate the two bodies from 1457 and 1271 (never beside it: six arguments
+--   would name both), and link 29's detector. The client needs nothing: it reads `by_trait` and drops a filter that was not applied.
 -- ════════════════════════════════════════════════════════════════════════════
 
 -- ── §0 THE PINS ──────────────────────────────────────────────────────────────
@@ -23,8 +25,12 @@ begin
     ('public.hr_market_pieces(uuid,integer,text,text,text,integer)', '7742061391fe0a31eef1517b417d68aa', '1271-market-pieces.sql')
   ) t(sig, pre, src) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(v_r.sig));
-    -- a second apply finds this file's own: its marker, or the eight-argument browse in the old one's place
-    if v_src is null and v_r.sig like '%hr_market_pieces(%' and to_regprocedure('public.hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)') is not null then continue; end if;
+    -- a second apply finds the eight-argument browse in the old one's place: this file's own, to the byte (a later restatement keeps the marker)
+    if v_src is null and v_r.sig like '%hr_market_pieces(%' then
+      v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure('public.hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)'));
+      if md5(v_src) is not distinct from '0d178f90e8440e481e429525b3025b94' then continue; end if;   -- this file's §1
+      if v_src is not null then raise exception 'PIN: the eight-argument hr_market_pieces is not this file''s (md5 %): a later file restated it', md5(v_src); end if;
+    end if;
     if v_src is null then raise exception 'PIN: % is missing', v_r.sig; end if;
     if md5(v_src) is distinct from v_r.pre and position('1550-market-trait-filter.sql' in v_src) = 0 then
       raise exception 'PIN: % is neither %''s image (%) nor this file''s own (md5 %): another file moved it; re-derive and re-pin',
@@ -80,17 +86,21 @@ begin
            where l.expires_at > now()
              and (p_piece_slot is null or l.piece_slot = p_piece_slot)
              and (p_rarity is null or l.rarity = p_rarity)
-             -- MARKET-TRAIT-FILTER: read off the piece's own row (at most max_listings an account are open, and the read is rate-gated)
-             and ((p_trait is null and v_rank = 1) or exists (
-                   select 1 from public.trait_pieces q cross join lateral jsonb_array_elements(q.traits) e
-                    where q.id = l.piece_id and (p_trait is null or e->>'id' = p_trait) and (e->>'rank')::int >= v_rank))
+             -- MARKET-TRAIT-FILTER: one lookup by primary key an open listing. A scalar subquery on purpose: as one EXISTS over both tables the
+             -- planner may answer it by hashing every piece ever found (S-170, finding 2; tests/market-pieces-db.mjs MP-4). Past about 10,000
+             -- open pieces the Traits belong on the listing row.
+             and ((p_trait is null and v_rank = 1) or (
+                   select exists (select 1 from jsonb_array_elements(q.traits) e
+                                   where (p_trait is null or e->>'id' = p_trait) and (e->>'rank')::int >= v_rank)
+                     from public.trait_pieces q where q.id = l.piece_id))
              and (v_after_ask is null or (l.ask, l.id) > (v_after_ask, v_after_id))
            order by l.ask, l.id
            limit v_lim + 1) x
     join public.trait_pieces p on p.id = x.piece_id;
   if v_n <= v_lim then v_next := null; end if;
   return jsonb_build_object('ok', true, 'pieces', v_rows, 'next', v_next, 'rules', public.hr_market_rules(),
-                            'by_trait', true);   -- MARKET-TRAIT-FILTER: the page shows the Trait list only to a server that reads it
+                            -- MARKET-TRAIT-FILTER: what was applied, so a page never passes for filtered when the edge dropped the ask
+                            'by_trait', jsonb_build_object('trait', p_trait, 'min_rank', v_rank));
 end $fn$;
 
 -- REVOKE FROM PUBLIC FIRST, THEN GRANT: a new function is born callable by PUBLIC, and the identity seam trusts the engine's word for p_user.
@@ -187,7 +197,8 @@ begin
            'received', coalesce(sum(case when intent like 'market\_sold:%' then greatest(0, gold) else 0 end), 0))
     into v_totals
     from public.player_ledger
-   where user_id = v_uid and kind = 'trade' and at >= now() - interval '30 days' and gold <> 0
+   where user_id = v_uid and kind = 'trade' and at >= now() - interval '30 days' and intent like 'market\_%'   -- player_ledger_market_idx's words (1352)
+     and gold <> 0
      and (intent like 'market\_buy:%' or intent like 'market\_list:%' or intent like 'market\_want:%' or intent like 'market\_sold:%');
   return jsonb_build_object('ok', true, 'listings', v_list, 'pieces', v_pieces, 'history', v_hist, 'today', v_today, 'rules', public.hr_market_rules(),
                             'locked', not public.hr_market_eligible(v_uid),
@@ -239,6 +250,11 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
+    -- ── ADDED 2026-12-22 — TALENT-TEST (1565-talent-test.sql) ────────────
+    -- At the HEAD, an INSERTION. NO VALUE MOVES: it answers the named account's
+    -- own heroes to the engine; it writes that account's rate counters and a
+    -- rate-limited press's sampled refusal row.
+    'hr_talent_test_read(uuid,integer,jsonb)',
     -- ── ADDED 2026-12-20 — MARKET-WANTED (1457-market-wanted.sql) ────────
     -- At the HEAD, an INSERTION: it removes nothing, so link 29's declared
     -- removals are EMPTY. Each claim:
@@ -1219,31 +1235,36 @@ begin
         values (v_s, 0, 'boarhide_body', 'body', 60, case i when 2 then 'very_rare' else 'rare' end, case i when 1 then jsonb_build_array(jsonb_build_object('id', v_t1, 'rank', 1))
             when 2 then jsonb_build_array(jsonb_build_object('id', v_t1, 'rank', 3), jsonb_build_object('id', v_t2, 'rank', 1))
             else jsonb_build_array(jsonb_build_object('id', v_t2, 'rank', 2)) end, null, 'mill_cellar', 0, 3, v_ins, i, v_drop) returning id into v_id;
-      -- the listing row itself (hr_market_piece_list's price band and its fee are 1271's to prove): asks 1000, 1001, 1002, so the order is known
+      -- the listing row itself (hr_market_piece_list's price band and its fee are 1271's to prove), at the three highest asks a listing can
+      -- have: every read below starts under them and only these listings are compared, so a live market's own pieces never move the answer
       insert into public.market_piece_listings (piece_id, user_id, slot, piece_slot, rarity, ask, fee, expires_at)
-        values (v_id, v_s, 0, 'body', case i when 2 then 'very_rare' else 'rare' end, 999 + i, 1, now() + interval '1 day');
+        values (v_id, v_s, 0, 'body', case i when 2 then 'very_rare' else 'rare' end, 999999997 + i - 1, 1, now() + interval '1 day') returning id into v_id;
       v_p := v_p || v_id;
     end loop;
     perform set_config('request.jwt.claim.sub', v_b::text, true);
     create temp table hr_1550_seen (k text primary key, asks jsonb) on commit drop;
     insert into hr_1550_seen
-      select t.k, (select jsonb_agg((x->>'ask')::int order by (x->>'ask')::int) from jsonb_array_elements(t.r->'pieces') x where (x->>'ask')::int between 1000 and 1002)
-        from (values ('all', public.hr_market_pieces(v_b, 0, 'body', null, null, 50)), ('t1', public.hr_market_pieces(v_b, 0, null, null, null, 50, v_t1)),
-                     ('t1r2', public.hr_market_pieces(v_b, 0, null, null, null, 50, v_t1, 2)), ('r2', public.hr_market_pieces(v_b, 0, 'body', null, null, 50, null, 2)),
-                     ('t2', public.hr_market_pieces(v_b, 0, 'body', 'rare', null, 50, v_t2, 1)), ('none', public.hr_market_pieces(v_b, 0, null, null, null, 50, v_none)),
-                     ('slot', public.hr_market_pieces(v_b, 0, 'ring', null, null, 50, v_t1)), ('after', public.hr_market_pieces(v_b, 0, null, null, '1000_' || repeat('f', 32), 50, v_t1))) t(k, r);
+      select t.k, (select jsonb_agg((x->>'ask')::bigint - 999999996 order by (x->>'ask')::bigint)
+                     from jsonb_array_elements(public.hr_market_pieces(v_b, 0, t.slot, t.rarity, coalesce(t.after, '999999996_' || repeat('f', 32)), 50, t.trait, t.rnk)->'pieces') x
+                    where (x->>'listing_id')::uuid = any(v_p))
+        from (values ('all', 'body', null, null, null, null), ('t1', null, null, null, v_t1, null), ('t1r2', null, null, null, v_t1, 2), ('r2', 'body', null, null, null, 2),
+                     ('t2', 'body', 'rare', null, v_t2, 1), ('none', null, null, null, v_none, null), ('slot', 'ring', null, null, v_t1, null),
+                     ('after', null, null, '999999997_' || repeat('f', 32), v_t1, null)) t(k, slot, rarity, after, trait, rnk);
     if (select jsonb_object_agg(k, asks) from hr_1550_seen) is distinct from
-       '{"all":[1000,1001,1002],"t1":[1000,1001],"t1r2":[1001],"r2":[1001,1002],"t2":[1002],"none":null,"slot":null,"after":[1001]}'::jsonb then
+       '{"all":[1,2,3],"t1":[1,2],"t1r2":[2],"r2":[2,3],"t2":[3],"none":null,"slot":null,"after":[2]}'::jsonb then
       raise exception 'VERIFY(a): the Trait filter answered %', (select jsonb_object_agg(k, asks) from hr_1550_seen); end if;
-    if (public.hr_market_pieces(v_b, 0, null, null, null, 50, v_t1)->'by_trait') is distinct from 'true'::jsonb
+    if (public.hr_market_pieces(v_b, 0, null, null, null, 50, v_t1, 2)->'by_trait') is distinct from jsonb_build_object('trait', v_t1, 'min_rank', 2)
+       or (public.hr_market_pieces(v_b, 0, null, null, null, 50)->'by_trait') is distinct from '{"trait":null,"min_rank":1}'::jsonb
        or public.hr_market_pieces(v_b, 0, null, null, null, 50, 'Not A Trait')->>'error' is distinct from 'bad_request'
        or public.hr_market_pieces(v_b, 0, null, null, null, 50, v_t1, 0)->>'error' is distinct from 'bad_request'
        or public.hr_market_pieces(v_b, 0, null, null, null, 50, v_t1, 11)->>'error' is distinct from 'bad_request' then
-      raise exception 'VERIFY(a): a bad Trait or rank was read, or by_trait is missing'; end if;
+      raise exception 'VERIFY(a): a bad Trait or rank was read, or by_trait does not say what was applied'; end if;
 
-    -- (b) the sums
+    -- (b) the sums, on an item nobody has listed or wants: another account's order would trade with the probe's
     select m.item_id, m.floor_each into v_item, v_floor from public.hr_market_items m
-     where m.listable and m.floor_each between 2 and 1000 and m.ceiling_each >= m.floor_each + 100 order by m.item_id limit 1;
+     where m.listable and m.floor_each between 2 and 1000 and m.ceiling_each >= m.floor_each + 100
+       and not exists (select 1 from public.market_listings o where o.item_id = m.item_id) and not exists (select 1 from public.market_wanted o where o.item_id = m.item_id) order by m.item_id limit 1;
+    if v_item is null then raise exception 'VERIFY(b): every item in the probe''s price range is listed or wanted'; end if;
     v_ask := v_floor + 50;
     insert into public.account_bank (user_id, item_id, qty) values (v_s, v_item, 20) on conflict (user_id, item_id) do update set qty = account_bank.qty + 20;
     if public.hr_market_mine(v_b, 0)->'totals' is distinct from '{"spent":0,"received":0}'::jsonb then raise exception 'VERIFY(b): a new account traded: %', public.hr_market_mine(v_b, 0)->'totals'; end if;

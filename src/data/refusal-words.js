@@ -471,6 +471,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_points: 'No points',
   vow_level: 'Requires a higher Level',
   vow_slots: 'No free vow slot',
+  /* Testing a talent build (supabase/functions/hr-accrue/talent-test.js) */
+  test_no_fight: 'The test fight didn\'t start. Your party never found an enemy.',
+  test_busy: 'The test didn\'t finish. Try again in a moment.',
   needs_crossroads: 'Requires a choice in both weapons',
   borrow_max: 'Borrowed moves full',
   /* Spend on plan (1073-talents-plan-server.sql hr_talent_spend_plan) */
@@ -743,6 +746,8 @@ export const REFUSAL_WORDS = Object.freeze({
   no_stamina: 'No stamina left',
   /* Carry on (1024-carry-on.sql): a hero in another account's party waits for that leader's Start; a press with every hero busy. */
   party_leader: 'Waits for its party leader to start',
+  /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
+  bold_own: 'Each player must join a Bold hunt themselves',
   nothing_to_carry_on: 'Every hero is busy, so there\'s nothing to carry on.',
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */

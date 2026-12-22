@@ -24,8 +24,7 @@ import { drawBar, segAt, spriteOf } from './depth-scene.js';
 import '../../data/text/late/depth.js';
 
 /** [the row's words, the column's, factorsOf's key]. */
-export const ROWS = Object.freeze([['depth.enemy', 'depth.enemy', 'pack'], ['depth.xp_kill', 'depth.xp', 'xp'], ['depth.gold_kill', 'depth.gold', 'gold'],
-  ['depth.loot_chance', 'depth.loot', 'loot'], ['depth.rare', 'depth.rare', 'rare']]);
+export const ROWS = Object.freeze([['depth.enemy', 'pack'], ['depth.xp_kill', 'xp'], ['depth.gold_kill', 'gold'], ['depth.loot_chance', 'loot'], ['depth.rare', 'rare']]);
 export const times = (x) => t('depth.times', { n: dec(x.toFixed(2)) });
 export const ofDepths = (n) => t('depth.of', { n, of: DEPTHS });
 
@@ -62,7 +61,7 @@ export function featuredSprite(doc, hunt, then) {
 export const tipRow = (label, value) => '<p class="hw-tip-line is-row"><small>' + esc(label) + '</small>' + esc(value) + '</p>';
 export const tipLine = (words) => '<p class="hw-tip-line">' + esc(words) + '</p>';
 export const tipCard = (name, sub, body) => '<b class="hw-tip-name">' + esc(name) + '</b>' + (sub ? '<span class="hw-tip-kind">' + esc(sub) + '</span>' : '') + body;
-export const depthTip = (f, d, more = '') => tipCard(t('depth.at_of', { n: d, of: f.of }), t('depth.tip_sub'), ROWS.map(([label, , k]) => tipRow(t(label), times(f.factors[k][d - 1]))).join('') + more);
+export const depthTip = (f, d, more = '') => tipCard(t('depth.at_of', { n: d, of: f.of }), t('depth.tip_sub'), ROWS.map(([label, k]) => tipRow(t(label), times(f.factors[k][d - 1]))).join('') + more);
 export const previewWords = (f) => t(f.levels.length > 1 ? 'depth.tip_preview' : 'depth.tip_preview_one');
 
 /** Say `html()` beside `el` while the pointer or the focus is on it. Bound once an element. */

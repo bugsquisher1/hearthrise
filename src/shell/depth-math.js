@@ -8,6 +8,8 @@
 //   startOf(hunt, step)      the Depth the next hunt opens at once one ended on `step` (DANGER.startMargin)
 //   landing(hunt, depth)     { back, dead, next }: [shallowest, deepest] Depth a retreat and a death on Bold land on from there, and the next
 //                            hunt's Depth
+//   deathLoss(hunt)          the most Depths a death on Bold takes there
+//   readingAt(facts, sel)    { own, read }: the party's own Depth, and the one its multipliers are read at
 //   linesOf(risk)            { retreat, advance, tankRetreat, tankAdvance, ends }: the Risk's lines, percent of a hero's Health
 //   entryBonus(hunt, short)  { xp, gold }: the entry bonus over the ground's plain pay, percent, `short` Levels under its lowest Level
 //   kitExample(hunt)         a hero 5 Levels under the ground: { level, lo, hi, ok, low, pct }, or null where the ground starts too low to show it
@@ -71,6 +73,12 @@ export function landing(hunt, depth) {
   const steps = stepsOf(hunt).by[depth - 1], span = (by) => { const to = steps.map((s) => down(hunt, s, by)); return [Math.min(...to), Math.max(...to)]; };
   return { back: span(CLIMB.fallSteps), dead: span(CLIMB.deathSteps), next: startOf(hunt, stepsOf(hunt).at[depth - 1]) };
 }
+
+/** The most Depths a death on Bold takes on this ground, from any Depth. */
+export const deathLoss = (hunt) => Math.max(...Array.from({ length: DEPTHS }, (_, i) => i + 1 - landing(hunt, i + 1).dead[0]));
+
+/** The Depth the bar stands at and the one it reads: the party's own (Depth 1 on a first visit) until another is selected (owner 2026-12-22). */
+export const readingAt = (f, sel) => { const own = f.live && f.last !== null ? f.last : f.start; return { own, read: sel || own }; };
 
 export function entryBonus(hunt, short) {
   const row = DANGER_GROUNDS[hunt], g = HUNT_GROUNDS[hunt], at = payRefOf(row), L = row.entryLevel - short, pct = (r) => Math.max(0, Math.round((r - 1) * 100));

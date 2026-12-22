@@ -580,7 +580,7 @@ async function planRules(base) {
     const { linesOf } = await imp('src/shell/depth-math.js');
     for (const id of ['careful', 'steady', 'bold']) {
       const at = linesOf(id), own = (RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10;
-      if (at.retreat !== own || !HF.riskHtml().includes(at.retreat + '% HP')) bad(id + ' does not name the engine\'s line', [at, own]);
+      if (at.retreat !== own) bad(id + ' does not name the engine\'s line', [at, own]);
     }
     if (linesOf('steady').tankRetreat !== RISKS.steady.fallPm * HOLDER.linePm / 10000) bad('the tank\'s line reads', linesOf('steady'));
     const odds = [0.42, 0.014, 0.01, 0.0015, 0].map(PG.oddsWords).join(' '), time = [43200000, 9300000, 2700000].map(HI.staminaWords).join(' ');

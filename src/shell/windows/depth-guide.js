@@ -77,7 +77,7 @@ const partyWords = (f) => { const lo = Math.min(...f.levels), hi = Math.max(...f
 function rewardsLeaf(L, R, o) {
   const { f } = o.v, px = o.big ? 3 : 2, art = Math.max(68, Math.min(o.big ? 230 : 120, Math.floor((o.h - (o.h > 620 ? 345 : 268)) / 2))) * 2, three = [1, 10, f.of];
   L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: f.of })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
-    + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, , k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
+    + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   drawScene(L.querySelector('.dg-scene'), Math.floor(o.w / px), Math.floor(art / px), { hunt: o.hunt, left: Math.round(o.w / px * 0.25), sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]) }, px);
   compare(R, o);
 }
@@ -86,18 +86,18 @@ function rewardsLeaf(L, R, o) {
 const tone = (k, up) => (up === 0 ? '' : (k === 'pack') === (up > 0) ? 'is-foe' : 'is-good');
 
 function compare(R, o) {
-  const { f } = o.v, { sc } = o, [a, b] = sc.cmp || (sc.cmp = [1, f.of]), stat = ROWS.some((r) => r[2] === sc.stat) ? sc.stat : 'xp', row = ROWS.find((r) => r[2] === stat);
+  const { f } = o.v, { sc } = o, [a, b] = sc.cmp || (sc.cmp = [1, f.of]), stat = ROWS.some((r) => r[1] === sc.stat) ? sc.stat : 'xp', row = ROWS.find((r) => r[1] === stat);
   const go = (cmp, next) => { sc.cmp = cmp; sc.stat = next; o.again(); };
   R.innerHTML = head(t('depth.compare'), t('depth.preview_only')) + [a, b].map((d) => '<b class="dg-at">' + esc(t('depth.at_of', { n: d, of: f.of })) + '</b>' + barHtml('is-paper')).join('')
-    + table([[[''], [t('depth.at', { n: a })], [t('depth.at', { n: b })], [t('depth.change')]], ...ROWS.map(([label, , k]) => {
+    + table([[[''], [t('depth.at', { n: a })], [t('depth.at', { n: b })], [t('depth.change')]], ...ROWS.map(([label, k]) => {
       const x = f.factors[k][a - 1], y = f.factors[k][b - 1], pct = Math.round((y / x - 1) * 100);
       return [[t(label)], [times(x)], [times(y)], [(pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%', tone(k, pct)]];
     })], 'is-pick') + head(t('depth.by_depth', { what: t(row[0]) }), t('depth.select_row')) + '<div class="dg-curve"><canvas aria-hidden="true"></canvas><div class="dg-axis"></div></div>';
   R.querySelectorAll('.dp-bar').forEach((bar, i) => mountBar(bar, { w: Math.floor(o.w / 2), start: [a, b][i], sel: [a, b][i], at: [a, b][i], paper: true, tip: (d) => depthTip(f, d), pick: (d) => go(i ? [a, d] : [d, b], stat) }));
   R.querySelectorAll('.dg-tr').forEach((tr, i) => {
     if (!i) return;
-    attr(tr, 'tabindex', 0); attr(tr, 'aria-selected', ROWS[i - 1][2] === stat);
-    const pick = () => go([a, b], ROWS[i - 1][2]);
+    attr(tr, 'tabindex', 0); attr(tr, 'aria-selected', ROWS[i - 1][1] === stat);
+    const pick = () => go([a, b], ROWS[i - 1][1]);
     tr.addEventListener('click', pick);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pick(); } });
   });

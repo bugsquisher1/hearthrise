@@ -20,6 +20,7 @@ import { riskOn } from '../../session/danger-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { takeGuide } from '../depth-door.js';
+import { readingAt } from '../depth-math.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
 import { drawScene, drawMark } from './depth-scene.js';
 import { riskTip } from './hunt-facts.js';
@@ -37,10 +38,10 @@ export function depthSectionHtml() {
   return '<dl class="hf-rows hd-bests" hidden><div class="hf-row ik-row"><dt>' + esc(t('depth.best_xp')) + '</dt><dd></dd></div><div class="hf-row ik-row"><dt>' + esc(t('depth.best_profit')) + '</dt><dd data-tone="gold"></dd></div></dl>'
     + '<section class="hd-depth" hidden><div class="hd-head">' + IK.sec(t('depth.head'), { attrs: { role: 'heading', 'aria-level': 4 } })
     + IK.btn(t('depth.guide'), { act: 'depth-guide', cls: 'hd-guide', attrs: { 'aria-pressed': 'false' } }) + '</div>'
-    + '<canvas class="hd-scene" role="img"></canvas>'
-    + '<div class="hd-trip">' + READINGS.map((k) => '<div data-read="' + k + '"><span><canvas aria-hidden="true"></canvas><i></i></span><b></b></div>').join('') + '<div data-read="view"><span><i></i></span><b></b></div></div>'
-    + barHtml() + endsHtml()
-    + '<div class="hd-read"><span><i></i><b></b></span>' + ROWS.map(([, word, k]) => '<span data-k="' + k + '"><i>' + esc(t(word)) + '</i><b></b></span>').join('') + '</div></section>';
+    + '<p class="hd-intro"></p><canvas class="hd-scene" role="img"></canvas>'
+    + '<div class="hd-trip">' + READINGS.map((k) => '<div data-read="' + k + '"><span><canvas aria-hidden="true"></canvas><i></i></span><b></b></div>').join('') + '</div>'
+    + barHtml() + endsHtml() + '<p class="hd-note"></p>'
+    + '<div class="hd-read"><span><i></i><b></b></span>' + ROWS.map(([word, k]) => '<span data-k="' + k + '"><i>' + esc(t(word)) + '</i><b></b></span>').join('') + '</div></section>';
 }
 
 const FRESH = new WeakSet();   // a window's root already met: a new opening starts on the map
@@ -74,12 +75,12 @@ function patchSection(box, ctx, sc, hunt, f) {
   const wide = Math.floor(box.clientWidth / 2);
   if (wide < 80) return;
   /* in a hunt the bar stands at the party's Depth now; before one, at the Depth the next hunt starts at */
-  const visited = f.last !== null, at0 = f.live && visited ? f.last : f.start, sel = sc.seen ? sc.seen.depth : 0, read = sel || (visited ? at0 : f.of);
+  const visited = f.last !== null, sel = sc.seen ? sc.seen.depth : 0, { own: at0, read } = readingAt(f, sel);
   const short = ctx.doc.defaultView.innerHeight < 900, sprite = featuredSprite(ctx.doc, hunt, () => ctx.refresh('hunts'));
-  const cv = box.querySelector('.hd-scene'), sig = [hunt, wide, short, f.levels.join(), !!sprite].join('|');
+  const cv = box.querySelector('.hd-scene'), tall = !short ? 70 : f.live && visited ? 64 : 48, sig = [hunt, wide, tall, f.levels.join(), !!sprite].join('|');
   if (cv.getAttribute('data-sig') !== sig) {
     attr(cv, 'data-sig', sig);
-    drawScene(cv, wide, short ? 64 : 70, { hunt, left: Math.min(59, Math.round(wide * 0.27)), sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]) });
+    drawScene(cv, wide, tall, { hunt, left: Math.min(59, Math.round(wide * 0.27)), sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]) });
   }
   attr(cv, 'aria-label', t('depth.scene_aria', { ground: ctx.doc.defaultView ? box.closest('.hw-hunt-detail').querySelector('.hw-hd-name').textContent : '', of: f.of }));
   const cell = (k, label, n) => {
@@ -92,17 +93,22 @@ function patchSection(box, ctx, sc, hunt, f) {
   cell('last', f.live ? 'depth.now' : 'depth.last', f.last);
   cell('deep', 'depth.deep', visited ? f.deep : null);
   cell('start', 'depth.start', f.live && visited ? null : f.start);
-  cell('view', 'depth.previewing_depth', visited ? null : read);
+  cls(box.querySelector('.hd-trip'), 'is-one', !visited);
+  /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
+  prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
+  text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t('depth.intro', { of: f.of }));
+  /* another Depth is read, never set: the line says where the hunt really starts */
+  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0) }) : t('depth.stays_start', { at: ofDepths(at0) });
   const say = (d) => {
     const at = d || read, line = box.querySelector('.hd-read');
-    if (!visited) text(box.querySelector('[data-read="view"] b'), ofDepths(at));
-    text(line.querySelector('i'), t(visited ? 'depth.previewing' : 'depth.multipliers'));
+    text(box.querySelector('.hd-note'), at === at0 ? t('depth.select') : aside);
+    text(line.querySelector('i'), t(at === at0 ? 'depth.multipliers' : 'depth.previewing'));
     text(line.querySelector('b'), t('depth.at', { n: at }));
-    for (const [, , k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));
+    for (const [, k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));
   };
   say(0);
   const bar = box.querySelector('.dp-bar'), key = [wide, at0, f.deep, f.last, sel, visited, LANG()].join('|');
-  const o = { w: wide, start: at0, deep: f.deep || 0, last: f.last || 0, sel: sel || (visited ? 0 : f.of), at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
+  const o = { w: wide, start: at0, deep: f.deep || 0, last: f.last || 0, sel, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
     pick: (d) => { sc.seen = sc.seen && sc.seen.depth === d ? null : { hunt, depth: d }; patchSection(box, ctx, sc, hunt, f); } };
   if (bar.dpKey === key && bar.dpBar) { bar.dpBar.o = o; if (bar.dpBar.hover) say(bar.dpBar.hover); return; }
   bar.dpKey = key;

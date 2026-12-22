@@ -8,6 +8,7 @@
 //   DG-5  the plate's glow: the first advance and the first retreat of an account, once each, only inside one hunt, and only once the server has
 //         said what the account has seen
 //   DG-6  a click on Depth asks for the guide on the ground being hunted, once, and an ended hunt asks for nothing
+//   DG-7  the preview opens at the party's own Depth (Depth 1 on a first visit), and selecting another leaves the Starting Depth alone
 //
 // Run: node tests/depth-guide.mjs            green only when every rule holds
 //      node tests/depth-guide.mjs --mutate   each rule bites: every planted fault below must turn it red by name
@@ -44,6 +45,13 @@ async function rules(base) {
     if (l.back[1] > depth || l.dead[1] > l.back[1] || l.next > depth || l.dead[0] < 1) bad('DG-3', hunt + ' from ' + depth, l);
   }
 
+  for (const hunt of Object.keys(DANGER_GROUNDS)) {
+    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTHS }, (_, i) => i + 1 - M.landing(hunt, i + 1).dead[0]);
+    if (!all.includes(most) || all.some((n) => n > most)) bad('DG-3', hunt + ' most a death takes', most);
+  }
+  const reads = [[{ live: false, last: null, start: 1 }, 0], [{ live: false, last: null, start: 1 }, 13], [{ live: false, last: 14, start: 10 }, 0], [{ live: true, last: 14, start: 10 }, 0]].map((a) => { const r = M.readingAt(...a); return r.own + '>' + r.read; }).join();
+  if (reads !== '1>1,1>13,10>10,14>14') bad('DG-7', 'the preview opens at the party\'s own Depth and never moves it', reads);
+
   const { recordsOf } = await at('src/session/hunt-records.js'), row = { at: 'x', mode: 'party', risk: 'bold', ms: 5, end: 10, deep: 20, xp_h: 7, profit_h: -3 };
   const got = recordsOf({ ok: true, hunts: [row, null, { ...row, mode: 'raid' }, { ...row, ms: -1 }, { ...row, risk: 'mad', xp_h: null }] });
   if (!got || got.length !== 2 || got[0].profitH !== -3 || got[0].xpH !== 7 || got[1].risk !== null || got[1].xpH !== null) bad('DG-4', 'the rows read', got);
@@ -73,6 +81,8 @@ const MUTANTS = [
   ['DG-1', 'src/shell/depth-math.js', 'over = (v) => v.map((x) => x / v[0])', 'over = (v) => v.map((x) => x / v[1])'],
   ['DG-2', 'src/shell/depth-math.js', 'respawnS: DANGER.respawnMs / 1000', 'respawnS: HUNT_GROUNDS[hunt].respawnMs / 1000'],
   ['DG-3', 'src/shell/depth-math.js', 'Math.max(stepsOf(hunt).open, s - by)', 'Math.max(stepsOf(hunt).open, s + by)'],
+  ['DG-3', 'src/shell/depth-math.js', 'i + 1 - landing(hunt, i + 1).dead[0]', 'i + 1 - landing(hunt, i + 1).back[0]'],
+  ['DG-7', 'src/shell/depth-math.js', 'read: sel || own', 'read: sel || DEPTHS'],
   ['DG-4', 'src/session/hunt-records.js', "&& nat(h.ms) !== null)", ')'],
   ['DG-5', 'src/shell/widgets/depth-glow.js', '|| was.key !== now.key ', ''],
   ['DG-5', 'src/shell/widgets/depth-glow.js', 'if (!ok || held', 'if (held'],

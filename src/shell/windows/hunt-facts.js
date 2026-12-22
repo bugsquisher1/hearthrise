@@ -22,7 +22,7 @@ import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { deathXpPreview, seatsOutgrown, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
-import { linesOf } from '../depth-math.js';
+import { linesOf, deathLoss } from '../depth-math.js';
 import { tipCard, tipLine, tipRow } from './depth-bits.js';
 
 const safe = (risk) => risk === 'careful' || risk === 'steady';
@@ -64,7 +64,7 @@ export function groundFacts(v) {
     /* the held Blessings cut the skills' share too (hunt-sessions.js "THE DEATH"): the party's dearest, "Up to" where its heroes differ */
     const cuts = [cut, ...others.map((o) => o.cut || 0)], least = Math.min(...cuts), pct = dec(Math.round(LOSS_PCT * (1000 - least) / 100) / 10);
     death.push(['hunts.f_skill_loss', t(Math.max(...cuts) > least ? 'hunts.f_skill_loss_to' : 'hunts.f_skill_loss_of', { pct }), '']);
-    if (RISKS[risk]) death.push(['depth.loss_depth', t('depth.loss_depth_of'), ''], ['depth.after_death', stanceName(RISKS[risk].afterDeath), '']);
+    if (RISKS[risk]) death.push(['depth.loss_depth', t('depth.loss_depth_of', { n: deathLoss(r.hunt) }), ''], ['depth.after_death', stanceName(RISKS[risk].afterDeath), '']);
     foot = t('hunts.f_death_foot', { pct: LOSS_PCT, hours: dec(DEATH_HOURS) });
   }
   if (others.length) {
@@ -84,7 +84,7 @@ const blk = (k, head, inner = '') => '<section class="hf-blk hf-' + k + '"><div 
 export const riskHtml = () => '<section class="hw-stance hf-risk" hidden>' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
   + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.risk')) + '">'
   + STANCE_IDS.map((id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="stance" data-risk="' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
-    + esc(t('depth.retreat_at', { hp: dec(linesOf(id).retreat) })) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
+    + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
   + '</div><p class="hw-stance-note"></p></section>';
 
 const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for the Risk tooltips

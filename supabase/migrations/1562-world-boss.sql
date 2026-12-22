@@ -357,7 +357,7 @@ begin
   select ps.companion_equipped, exists (select 1 from public.hr_world_boss_accounts b where b.user_id = p_user and b.buff_until > now()) into v_comp_id, v_boss
     from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;$n$),
     -- (e) THE POINTS, after every member landed, in the settle's own transaction
-    ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', '08f78514d6124b1667a5f6a9a727bb79',
+    ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'a5ba48d9213bcf925d6bc90d54842ae8',
      $o$    -- (4d) STORAGE-RESTOCK (1176-hunt-restock-storage.sql): THE SETTLE'S RESTOCK,$o$,
      $n$    -- WORLD-BOSS (1562-world-boss.sql): his room's falls become the accounts' points. Every other hunt: a comparison, no statement.
     if v_i.session_mode = 'world_boss' then

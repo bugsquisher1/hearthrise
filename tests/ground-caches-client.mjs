@@ -11,7 +11,7 @@
 // ci-run: node tests/ground-caches-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/ground-caches-client.mjs --mutate
 //
-// mutant-anchors: src/session/ground-caches.js src/shell/windows/inventory/cache.js src/shell/loot-dispatch.js
+// mutant-anchors: src/session/ground-caches.js src/shell/windows/inventory/cache.js src/shell/loot-dispatch.js src/shell/windows/inventory/slot-doors.js src/shell/item-lore.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   CC-1  THE READ AND THE PRESSES: one ask names the slot; the quote reads as the server sent it; Open sends the item, the quoted fee and a fresh
@@ -22,6 +22,8 @@
 //   CC-3  THE PLANS: the open plans stand for a cache alone (choicesFor, planBlock); Dispatch loot opens the planned caches at a fresh quote's fee;
 //         a cache is never bulk-sold junk (bag-model kindOf)
 //   CC-4  WHO A PIECE IS FOR: a gear offer says who of the company it is an upgrade for (loot-for.js); coin and a Trait piece name none.
+//   CC-5  LIVE PLAY v0.3.36: Open is off during the hunt the server's section names; the panel stays to say a Keep's answer; a sealed cache's
+//         tooltip names opening it.
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -39,13 +41,14 @@ async function pure(base) {
   const u = async (p) => import(pathToFileURL(join(base, p)).href);
   const GC = await u('src/session/ground-caches.js'), CW = await u('src/shell/windows/inventory/cache.js');
   const LD = await u('src/shell/loot-dispatch.js'), BM = await u('src/shell/bag-model.js');
+  const SD = await u('src/shell/windows/inventory/slot-doors.js'), IL = await u('src/shell/item-lore.js'), RW = await u('src/data/refusal-words.js');
   let now = 1_000_000, gold = 1_000_000, loaded = null, heldAtLoad = null;
   const sent = [], answers = [], record = { version: 7 };
   const ok = (body) => ({ ok: true, body });
   const account = { server: { rpc: async (name, args) => { sent.push([name, args]); const a = answers.shift(); return a || ok(QUOTE); } } };
-  let inv = { [C]: 4, bones: 3 }, rules = { loot: {}, locked: [] };
+  let inv = { [C]: 4, bones: 3 }, rules = { loot: {}, locked: [] }, hunt;
   const cs = { slot: 0, status: 'ready', record, now: () => now,
-    read: (k) => (k === 'state' ? { gold, gold_v: 1 } : k === 'inventory' ? inv : k === 'bag_rules' ? rules : undefined),
+    read: (k) => (k === 'state' ? { gold, gold_v: 1 } : k === 'inventory' ? inv : k === 'bag_rules' ? rules : k === 'hunt' ? hunt : undefined),
     load: async (b) => { loaded = b; heldAtLoad = GC.cachesOf(cs).q; return true; }, resync: async () => true };
   const settle = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0)); };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -91,6 +94,13 @@ async function pure(base) {
   gold = 2099;
   if (!why(c({}))) out.push('CC-2 Open is on with the purse short');
   gold = 1_000_000;
+  /* CC-5 (live play v0.3.36): during a hunt Open offered its fee and asked "Sure?" before the server's hunt_open; off from the first look, on
+     the server's hunt section, and on again once that hunt has ended */
+  hunt = { session_id: OID, hunt_id: 'mosslight_glade', ended: false };
+  if (why(c({})) !== RW.REFUSAL_VERB_WORDS.cache_open.hunt_open) out.push('CC-5 Open during a hunt reads ' + JSON.stringify(why(c({}))));
+  hunt = { ...hunt, ended: true };
+  if (why(c({})) !== '') out.push('CC-5 Open after the hunt ended is off: ' + why(c({})));
+  hunt = undefined;
   const rows = CW.offerRows({ id: OID, item: C, offers: OFFERS });
   if (rows.length !== 3 || rows.some((x) => !x.head || /\{|undefined/.test(x.head + x.rule)) || !rows[2].trait || !/\./.test(rows[2].rule)) out.push('CC-2 the offer reads ' + JSON.stringify(rows));
 
@@ -117,10 +127,19 @@ async function pure(base) {
   if (!/^Upgrade for Wren · /.test(rowsFor[0].rule)) out.push('CC-4 the adept belt reads ' + JSON.stringify(rowsFor[0].rule) + ', not who it is for');
   if (rowsFor.slice(1).some((r) => /Wren/.test(r.rule))) out.push('CC-4 coin or the Trait piece names a hero: ' + JSON.stringify(rowsFor.slice(1).map((r) => r.rule)));
   if (/Wren/.test(CW.offerRows({ id: OID, item: C, offers: OFFERS }, null)[0].rule)) out.push('CC-4 a hero is named with no company');
+  /* CC-5 (live play v0.3.36): a Keep that took the last of a cache left "Saving…" in a panel that closed under it. The panel stays while its own
+     press is out or its answer stands, and closes with neither; a sealed cache's tooltip names opening it, not only the shop */
+  const stays = (sc2, qty, standing) => SD.cacheStays({ cache: { id: C }, msgAt: 'cache', pending: false, msg: '', ...sc2 }, new Map(qty), standing);
+  if (!stays({ pending: true, msg: 'Saving…' }, [], null) || !stays({ msg: 'You kept 2,060 gp.' }, [], null)) out.push('CC-5 the panel closes under its own press\'s words');
+  if (stays({}, [], null) || stays({ msgAt: 'pick:' + C, msg: 'x' }, [], null)) out.push('CC-5 the panel stays with the cache gone and nothing of its own to say');
+  if (!stays({}, [[C, 1]], null) || !stays({}, [], C)) out.push('CC-5 the panel closes on a cache still held or an offer standing');
+  const uses = IL.usesOf(C);
+  if (!uses.some((x) => /\b3\b/.test(x)) || uses.includes('Sell it at the shop')) out.push('CC-5 a sealed cache is used for ' + JSON.stringify(uses));
   return out;
 }
 
 const SG = 'src/session/ground-caches.js', CW = 'src/shell/windows/inventory/cache.js', LD = 'src/shell/loot-dispatch.js';
+const SD = 'src/shell/windows/inventory/slot-doors.js', IL = 'src/shell/item-lore.js';
 const MUTANTS = [
   ['Open sends its own fee', SG, "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee,", "'hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee + 1,"],
   ['an ok answer is read again', SG, 'await cs.load(b);', 'await cs.load();'],
@@ -136,6 +155,9 @@ const MUTANTS = [
   ['on with the purse short', CW, 'if (purseShort(st.cs, c.q.caches[item].fee)) return needGoldWords(c.q.caches[item].fee);', ''],
   ['the open plans on every item', LD, '(c) => !c[3] || !!cacheGroundOf(id)', '(c) => true'],
   ['a gear offer names no hero', CW, "const forWho = o.kind === 'gear' && heroes && heroes.length ? lootForWords(lootFor(heroes, o.item)) : '';", "const forWho = '';"],
+  ['on during a hunt', CW, 'if (h && !h.ended) return refusalWords(\'hunt_open\', VERB);', ''],
+  ['the panel closes under its own words', SD, " || (sc.msgAt === 'cache' && (sc.pending || !!sc.msg))", ''],
+  ['a cache\'s tooltip never names opening', IL, "  if (cacheGroundOf(id)) out.push(t('item.cache_open', { count: CACHE.offers }));\n", ''],
   ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],
 ];
 

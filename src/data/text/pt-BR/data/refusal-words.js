@@ -476,6 +476,7 @@ export const REFUSAL_WORDS = {
   'Read only': 'Somente leitura',
   'Your tally is full. Finish or abandon a task first.': 'Sua contagem está cheia. Termine ou abandone uma tarefa primeiro.',
   'Tamsin\'s board is in town': 'O quadro da Tamsin fica na cidade',
+  'Not on today\'s board': 'Não está no quadro de hoje',
   'Tamsin pays in town': 'A Tamsin paga na cidade',
   'No such task': 'Essa tarefa não existe',
   'Task not held': 'Você não tem essa tarefa',

@@ -283,7 +283,16 @@ async function pureRules(M) {
     /* A town notice (a powder on the Hearth) is the System tab's since there is no Local (1041-social-clans.sql hr_chat_zone_of): one sentence;
        a player's line never reads as one, because hr_chat_send always stamps a Level */
     const tn = lineOf(row({ channel: 'system', from_name: 'Mira', from_level: null, from_weapon: null, from_role: 'notice', body: 'threw Cinnabar on the Great Hearth.' }));
-    if (!tn || tn.system !== true || tn.channel !== 'system' || tn.parts.map((x) => x.text).join('') !== 'Mira threw Cinnabar on the Great Hearth.') fail('WN-1 a town notice reads ' + JSON.stringify(tn && { system: tn.system, channel: tn.channel, parts: tn.parts }));
+    if (!tn || tn.system !== true || tn.channel !== 'system' || tn.parts.map((x) => x.text).join('') !== 'Mira threw Emberdust on the Great Hearth.') fail('WN-1 a town notice reads ' + JSON.stringify(tn && { system: tn.system, channel: tn.channel, parts: tn.parts }));
+    /* the server writes a powder's id with a capital; each reads by the name on its button (gold-sinks.js), and every other notice as the server wrote it */
+    const { SHOW_FLAMES } = await import(new URL('../src/data/gold-sinks.js', import.meta.url).href);
+    const { HERO_LINES, noticeLine } = await import(new URL('../src/data/server-words.js', import.meta.url).href);
+    for (const [id, f] of Object.entries(SHOW_FLAMES)) {
+      const got = noticeLine(HERO_LINES, 'threw ' + id[0].toUpperCase() + id.slice(1) + ' on the Great Hearth.');
+      if (got !== 'threw ' + f.label + ' on the Great Hearth.') fail('WN-1 the powder ' + id + ' reads ' + JSON.stringify(got) + ' in chat and ' + f.label + ' on its button');
+    }
+    for (const b of ['found [[item:bones]] in Mill Cellar.', 'found a Very Rare: Iron Sword (Last File II).', 'called out the Rat King alone and brought him down.', 'stood a round at the Tavern.'])
+      if (noticeLine(HERO_LINES, b) !== b) fail('WN-1 a notice changed in English: ' + JSON.stringify(noticeLine(HERO_LINES, b)));
     const spoof = lineOf(row({ channel: CLAN, from_level: 12, from_role: 'notice', body: 'threw Cinnabar on the Great Hearth.' }));
     if (!spoof || spoof.system) fail('WN-1 a player\'s line with the notice\'s role reads as a notice');
     const said = lineOf(row({ body: 'meet in [[hunt:mill_cellar]]' }));

@@ -14,7 +14,7 @@ import { huntOf } from '../session/hunt-sections.js';
 import { talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
-import { pointerFor, actCoach, rowRing, coachFactsOf } from './launcher-coach.js';
+import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { goldOf } from '../session/item-sections.js';
@@ -111,7 +111,8 @@ function purseHtml(ctx) {
  *  or moves a ring after it. The shell redraws the row only when this string changes (src/render/paint.js markup). */
 export function renderLaunchers(ctx) {
   const open = new Set(ctx.wm.openIds());
-  const ring = rowRing(ctx, open);
+  /* the new interface (?ui=iron) gives Talents its own socket: a card that points at Character's Talents tab rings that socket instead */
+  const rung = rowRing(ctx, open), ring = rung === 'character' && uiIron(ctx.doc) && (heldCard(ctx) || {}).anchor === 'talents' && !open.has('talents') ? 'talents' : rung;
   const menu = menuOpenOf(ctx);
   const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
   const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);

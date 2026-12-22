@@ -97,8 +97,8 @@ const GOODS={willow_log:['Willow Log',14,'material',hf+'items/willow_log'],cooke
 const good=(id,q,x)=>{const g=GOODS[id];return Object.assign({id,n:g[0],v:g[1],kind:g[2],icon:g[3],q},g[4]||{},x||{})};
 const piece=(id,x)=>Object.assign({},G[id],{q:1,kind:'gear'},x||{});
 const rare=(id,n,v,slot,lv,iL,st,cls,icon,traits)=>({id,n,v,slot,lv,iL,st,cls,icon,traits,q:1,kind:'gear',rarity:'rare'});
-const R1=()=>rare('r_boar','Boarhide Body',1050,'body',30,40,{[D]:16,[R]:15,[M]:-4},'leather',hf+'armour/boarhide_body',[['Keeper\u2019s Carry','Heals targets below 50% health for 6% more.']]);
-const R2=()=>rare('r_signet','Oathbound Signet',900,'ring',32,40,{[A]:4,[T]:6},null,hf+'items/banded_signet',[['Pauper\u2019s Share','Shares 6% of damage taken with the party.']]);
+const R1=()=>rare('r_boar','Boarhide Body',1050,'body',30,40,{[D]:16,[R]:15,[M]:-4},'leather',hf+'armour/boarhide_body',[['Tarred Through','Reduces damage taken by 2.5% while an enemy is casting a spell.']]);
+const R2=()=>rare('r_signet','Oathbound Signet',900,'ring',32,40,{[A]:4,[T]:6},null,hf+'items/banded_signet',[['Lookout\u2019s Promise','Deals 2.5% more damage while your tank is below 50% health.']]);
 const SEED=[['turnip','Turnip Seed',8,1,4],['carrot','Carrot Seed',15,11,6],['wheat','Wheat Seed',23,11,8],['potato','Potato Seed',30,11,10],['tomato','Tomato Seed',45,21,8],['pumpkin','Pumpkin Seed',75,31,14],['goldenroot','Goldenroot Seed',135,41,16],['emberfruit','Emberfruit Seed',240,51,18],['moonbloom','Moonbloom Seed',420,61,22]].map(s=>({id:s[0]+'_seed',n:s[1],price:s[2],farm:s[3],grow:s[4],seed:true,icon:pi+s[0]+'_seed'}));
 /* prices that follow Level: Blessing (1 hour of pay, free below 30), stamina (first and second 2 hours), all from the live formula */
 const SCEN={
@@ -190,6 +190,8 @@ function world(){const c=$('world'),s=$('stage');c.width=s.clientWidth;c.height=
  const put=(im,X,Y)=>im&&x.drawImage(im,Math.round(X),Math.round(Y),im.width*2,im.height*2);
  put(IMG.store,-300,h*.5-430);put(IMG.depot,w-420,h*.5-430);put(IMG.stall,40,h-150);put(IMG.crates,w-160,h-130);
  x.fillStyle='rgba(6,5,7,.6)';x.fillRect(0,0,w,h)}
+/* the day turns at midnight UTC; players see it on their own clock */
+const resetAt=()=>{const d=new Date();d.setUTCHours(24,0,0,0);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 /* a small question over a window: rows, then two buttons */
 function ask(host,title,rows,yes,on){const pad=HK.A.FC*2+6;const v=el('div','ask');const w=HK.window({title,w:380,h:pad*2+rows.reduce((n,r)=>n+(Array.isArray(r)?21:r.length>44?48:28),0)+52,controls:['close']});w.ctl.close.onclick=()=>v.remove();rows.forEach(r=>w.body.appendChild(Array.isArray(r)?HK.row(r[0],r[1]):el('div','askq',r)));const a=el('div','acts');a.append(HK.btn('Cancel',{on:()=>v.remove()}),HK.btn(yes,{sel:true,on:()=>{v.remove();on()}}));w.body.appendChild(a);v.appendChild(w.win);v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40';host.querySelectorAll('.ask').forEach(x=>x.remove());host.appendChild(v)}
 const WINDOWS={};

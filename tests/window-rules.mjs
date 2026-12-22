@@ -22,7 +22,7 @@
 //   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · hidden-row: no list folds a row away over an empty strip · covered: no press lies under another
 //   dead-press      each kind of press, pressed once: something moves, opens, asks or answers within 1.2 s
 //   density         words + numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again. A number
-//                   counts as one word, no more (CLAUDE.md §11: a labeled value replaces a sentence, so rows must not read as filling up)
+//                   counts as one word, no more (HEARTHRISE-LANGUAGE-GUIDE.md §2: a labeled value replaces a sentence, so rows must not read as filling up)
 // NOT JUDGED HERE: whether it looks good or reads well. That is docs/QUALITY_CHECKLIST.md's self-review and tests/read-receipts.mjs. Not covered: windows as
 // they stand mid-hunt, in a party or a clan, a press whose words say sign out, delete or reload, Portuguese and Polish on screen.
 // Exit: 0 green · 1 a rule broke · 2 harness error.
@@ -35,7 +35,7 @@ import { settleHero } from '../tools/qa/settled-hero.mjs';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { readWindows } from './_window-rules-page.mjs';
 import { winDrawn } from './_client-harness.mjs';
-import { judge, owedTexts } from './plain-words.mjs';
+import { judge, owedTexts, SCREEN_RULES } from './plain-words.mjs';
 
 const OWED_TEXTS = await owedTexts();   // lines CLAUDE.md §11 found and an overhaul lane owes a re-word (plain-words OWED): not red on screen either
 
@@ -116,7 +116,7 @@ function gate(walks) {
     const told = new Set();
     for (const v of r.views) {
       for (const h of v.hits) hit(size, v.view, h.rule, h.what);
-      for (const h of judge(v.lines.filter((l) => !told.has(l) && !OWED_TEXTS.has(l.trim())).map((text) => ({ lang: 'en', id: v.view, text })), {})) hit(size, v.view, h.rule, JSON.stringify(h.text));
+      for (const h of judge(v.lines.filter((l) => !told.has(l) && !OWED_TEXTS.has(l.trim())).map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES)) hit(size, v.view, h.rule, JSON.stringify(h.text));
       v.lines.forEach((l) => told.add(l));
       if (size === 'new hero' || size === 'pressed') continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
@@ -151,7 +151,7 @@ async function mutate(read) {
   ]);
   let bad = 0;
   const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) bad++; };
-  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}).map((h) => h.rule)]));
+  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES).map((h) => h.rule)]));
   const clean = rulesOf(await read({ ids: ['chat'], plant: {} }));
   say(!clean.size, 'the window as it ships breaks no rule' + (clean.size ? ': ' + [...clean] : ''));
   for (const [rule, plant] of PLANTS) {

@@ -5,12 +5,14 @@
 //
 //   node tests/plain-words.mjs             the gate: every player line, English, Portuguese and Polish
 //   node tests/plain-words.mjs --rules     each rule, why, and how to write it instead
+//   node tests/plain-words.mjs --shrink    drop the owed lines (plain-words.owed.json) that are reworded or gone; it never adds one
 //   node tests/plain-words.mjs --selftest  each rule catches its bad lines, passes its good ones, and goes red on a planted line
 //
 // Audits found these shapes again and again because nothing stopped them coming back. Each is here because Tyler, a player or a reader flagged it.
 // WHAT IT IS NOT: a judge of voice, length or punctuation. Tyler, 2026-11-16, after word-count and punctuation rules squeezed every line into broken
-// English: "a check has no business looking at punctuation". So a rule may only ban a shape whose fix is a plainer sentence, never one a writer can
-// pass by cutting words out. Whether a line sounds like a person is tests/read-receipts.mjs: a fresh reader passes every new line.
+// English: "a check has no business looking at punctuation". So a rule may only ban a shape whose fix is the standard term, a labeled value or a
+// plainer sentence, never one a writer can pass by cutting words out. The words themselves are HEARTHRISE-LANGUAGE-GUIDE.md (Tyler, 2026-12-22);
+// APPROVED below holds the guide's terms that a rule would otherwise refuse. Whether a line sounds like a person is tests/read-receipts.mjs: a fresh reader passes every new line.
 // ADDING A RULE: a shape a reader flagged twice becomes a row in RULES with a real bad line and the good one that replaced it.
 // Exit: 0 green · 1 a line hit · 2 harness error.
 // ci-step: client-guards | Plain words - no line reads like a machine wrote it, in three languages
@@ -18,6 +20,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/plain-words.mjs --selftest
 // mutant-anchors: none — every mutant is a line planted in an in-memory copy of the words
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
@@ -29,8 +32,17 @@ const ALL = /** @type {const} */ (['en', 'pt-BR', 'pl-PL']);
 /* a value that moves: {from} → {to}, 3 → 4, or the arrow alone between two drawn values */
 const CHANGE = /^[^→]*(?:\{\w+\}|[\d.,]+)%? → (?:\{\w+\}|[\d.,]+)[^→]*$|^\s*→\s*$/;
 
-/** @type {{ id: string, why: string, instead: string, hit: Partial<Record<string, (s: string, card: boolean) => boolean>>, bad: ([string, string] | [string, string, string])[], good: [string, string][] }[]} */
+/** @type {{ id: string, why: string, instead: string, hit: Partial<Record<string, (s: string, card: boolean, id: string) => boolean>>, bad: ([string, string] | [string, string, string])[], good: ([string, string] | [string, string, string])[], screen?: false }[]} */
 export const RULES = [
+  /* HEARTHRISE-LANGUAGE-GUIDE.md §2 rule 10 and §4 (Tyler's language brief, 2026-12-22) */
+  { id: 'i-voice', why: 'The interface never speaks as "I". A named character may, in its own say_ or said_ line.', instead: 'Connection lost. Retrying…',
+    hit: { en: (s, card, id) => !SPOKEN.test(id) && /(?<![\p{L}\p{N}_'’]|\bRank )I(?:['’](?:m|ll|ve|d))?(?= \p{Ll})/u.test(s) && !/\bI and I/.test(s) },
+    bad: [['en', "I couldn't connect. Press it again."], ['en', "I'm trying again…"], ['en', 'The game is down. I’m working on it.']],
+    good: [['en', 'Connection lost. Retrying…'], ['en', 'I and II'], ['en', 'Early Start I'], ['en', 'Rank I drops on every hunting ground with Traits.'], ['en', 'Rats took over my mill, so now I pay people to hunt.', 'tally.say_first']] },
+  { id: 'spaced-unit', why: 'A time is written 2h 35m, 45m, 10s, one way on every screen. It is a number format, not punctuation.', instead: '2h 35m', screen: false,
+    hit: { en: (s) => /(?:\d|\}) (?:h|m|s|min|mins|sec|secs|hr|hrs)(?![\p{L}\p{N}_])/u.test(s) },
+    bad: [['en', 'Lasts {hours} h'], ['en', 'Duration 2 h 35 m'], ['en', 'Paid (Last 24 h)'], ['en', '{d} min ago']],
+    good: [['en', 'Lasts {hours}h'], ['en', 'Duration 2h 35m'], ['en', '{d}m ago'], ['en', 'Hunt 10 minutes to set a record.']] },
   { id: 'arrow-trail', why: 'A trail of arrows is a map for a machine. A person says where to go.', instead: 'Put the setting where it is changed, as a labeled row: Risk   Steady.',
     hit: each((s) => /→/.test(s) && !CHANGE.test(s)),
     bad: [['en', 'Tip: Hunts → Risk → Steady'], ['en', 'Work → Collect'], ['en', 'Press {slot} → {tab} → {spell}'], ['pt-BR', 'Loja → Serviços → Abençoar'], ['pl-PL', 'Sklep → Usługi']],
@@ -41,12 +53,12 @@ export const RULES = [
   { id: 'at-once-label', why: '"Heroes at once: 1" is neither a label nor a sentence.', instead: 'A standard label and its value: Heroes in Play   1 / 4.',
     hit: { en: (s) => /\bat once\s*(?:[:(·]|$)/i.test(s) && /^[^.!?]{0,24}\bat once/i.test(s) && !/^(?:all|do|half|too much)\b/i.test(s), 'pt-BR': (s) => /^[^.!?:]{0,24}(?:ao mesmo tempo|de uma vez)\s*:/i.test(s), 'pl-PL': (s) => /^[^.!?:]{0,24}(?:naraz|jednocześnie)\s*:/i.test(s) },
     bad: [['en', 'Heroes at once: {count} · Sign out to pick {name}'], ['en', 'Jobs at once (3)'], ['pt-BR', 'Heróis ao mesmo tempo: 1'], ['pl-PL', 'Bohaterowie naraz: 1']], good: [['en', 'Shields 2 allies at once, but each shield is weaker.'], ['en', 'You can play 2 heroes at once.']] },
-  { id: 'comma-telegram', why: 'A telegram with commas is still a telegram.', instead: 'Not charged. Try again in 10 s.',
+  { id: 'comma-telegram', why: 'A telegram with commas is still a telegram.', instead: 'Not charged. Try again in 10s.',
     hit: { en: (s) => /, not charged\b|, retry(?: in)?\b|, resets at\b/i.test(s), 'pt-BR': (s) => /, não cobrad|, sem cobrança/i.test(s), 'pl-PL': (s) => /, nie pobrano/i.test(s) },
-    bad: [['en', 'Round in progress, not charged, retry in 10 s'], ['en', 'Daily limit: 5, resets at midnight UTC']], good: [['en', 'Not charged. Try again in 10 s.']] },
-  { id: 'machinery', why: 'A player plays a game, not a server.', instead: 'Connection lost. Try again.',
+    bad: [['en', 'Round in progress, not charged, retry in 10 s'], ['en', 'Daily limit: 5, resets at midnight UTC']], good: [['en', 'Not charged. Try again in 10s.']] },
+  { id: 'machinery', why: 'A player plays a game, not a server.', instead: 'Connection lost. Try again. ("Servers Online" is a status on the sign-in screen.)',
     hit: { en: has(['servers?', 'backend', 'instance', 'envelope', 'payload', 'projection', 'time(?:d )?out', 'null', 'undefined', 'NaN', 'numbers for', 'reads as', 'stale']), 'pt-BR': has(['servidor(?:es)?', 'instância', 'undefined']), 'pl-PL': has(['serwer\\p{L}*', 'instancj\\p{L}*', 'undefined']) },
-    bad: [['en', 'No answer from the server, press again'], ['en', 'Numbers for the Plain Fire Rune at Melee 1.'], ['pt-BR', 'Sem resposta do servidor'], ['pl-PL', 'Brak odpowiedzi serwera']], good: [['en', 'Connection lost. Try again.'], ['en', 'Half now, the rest over 10 s']] },
+    bad: [['en', 'No answer from the server, press again'], ['en', 'Numbers for the Plain Fire Rune at Melee 1.'], ['pt-BR', 'Sem resposta do servidor'], ['pl-PL', 'Brak odpowiedzi serwera']], good: [['en', 'Connection lost. Try again.'], ['en', 'Half now, the rest over 10s']] },
   { id: 'stiff', why: 'Office words. A game says it shorter.', instead: 'to, with, by, so, now',
     hit: { en: has(['upon', 'via', 'thus', 'therefore', 'hence', 'in order to', 'is set to', 'as used', 'utili[sz]e[sd]?', 'prior to', 'subsequent(?:ly)?', 'successfully', 'please note', 'at this time', 'respective(?:ly)?', 'furthermore', 'additionally']), 'pt-BR': has(['a fim de', 'por meio de', 'mediante', 'com sucesso', 'portanto', 'outrossim', 'referente a']), 'pl-PL': has(['w celu', 'poprzez', 'za pośrednictwem', 'pomyślnie', 'niniejsz\\p{L}*', 'celem', 'w związku z tym']) },
     bad: [['en', 'Upon reaching Level 5, recruits join.'], ['pt-BR', 'Salvo com sucesso'], ['pl-PL', 'Zapisano pomyślnie']], good: [['en', 'At Level 5, recruits join.']] },
@@ -71,7 +83,7 @@ export const RULES = [
     hit: { en: (s) => isLabel(s) && /\b(?:he|she|his|her|hers|him|they|their|theirs|them)\b/i.test(s) },
     bad: [['en', 'Open her Road'], ['en', 'What she wears'], ['en', 'Her board'], ['en', 'Call him out once']],
     good: [['en', 'View Talents'], ['en', 'Heals allies near the tank.']] },
-  { id: 'your-heading', why: 'A heading never addresses the player ("Your route", "Your party"). CLAUDE.md §11, STYLE-GUIDE §2.', instead: 'Route, Party, Skills',
+  { id: 'your-heading', why: 'A heading never addresses the player ("Your route", "Your party"). CLAUDE.md §11, HEARTHRISE-LANGUAGE-GUIDE.md §2.', instead: 'Route, Party, Skills',
     hit: { en: (s) => isLabel(s) && /^your\s+\S+(?:\s+\S+)?$/i.test(s.trim()) },
     bad: [['en', 'Your route'], ['en', 'Your friend link'], ['en', 'Your heroes']],
     good: [['en', 'Route'], ['en', 'Your party is at {ground}']] },
@@ -94,6 +106,8 @@ export const RULES = [
     good: [['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
       ['en', 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.']] },
 ];
+/* a named character's own line, by its key */
+const SPOKEN = /\.sa(?:y|id)_/;
 /* second person, in each language's own words */
 const YOU = Object.freeze({ en: any(['you', 'your', 'yours', 'yourself', "you're", 'you’re', "you'll", 'you’ll', "you've", 'you’ve', "you'd"]),
   'pt-BR': any(['você', 'vocês', 'seu', 'sua', 'seus', 'suas', 'contigo']), 'pl-PL': any(['ty', 'twój', 'twoja', 'twoje', 'twoi', 'twojego', 'twojej', 'twoim', 'twoją', 'twoich', 'cię', 'ciebie', 'tobie', 'tobą']) });
@@ -107,11 +121,25 @@ function isLabel(s) { const t = s.trim(); return !/[.!?:]['"”)]?$/.test(t) && 
 function each(f) { return Object.fromEntries(ALL.map((l) => [l, f])); }
 function has(words) { const re = any(words); return (/** @type {string} */ s) => re.test(s); }
 
+/* THE GUIDE'S OWN TERMS that a rule would refuse, exactly as they are capitalized: approved by Tyler on 2026-12-22 (the brief, and the card
+   "Update the project's older writing rules and word tests to this guide?"). A term is read out of the line before the rules see it, so the
+   rest of the line is still judged and "Gold reserve reached" is still red. A term no rule refuses is red here: the row does nothing. */
+export const APPROVED = Object.freeze(/** @type {[string, string][]} */ ([
+  ['Gold Reserve', 'jargon'],
+  ['When Stamina or Supplies Run Out', 'question-heading'], ['When Supplies Run Out', 'question-heading'], ['When Stamina Runs Out', 'question-heading'],
+  ['Consumed upon death', 'stiff'], ['consumed upon death', 'stiff'],
+  ['Servers Online', 'machinery'], ['Servers Offline', 'machinery'], ['Servers Open', 'machinery'], ['Servers are not open yet', 'machinery'],
+  ['Your Heroes', 'your-heading'], ['Your Listings', 'your-heading'],
+]));
+const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
+const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');
+
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
 export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} */ ({
   'en factions.said_venn_join': ['we-voice', 'Venn speaks for the company: a character in the world, the narrative voice (CLAUDE.md §11)'],
   'en factions.said_holly_swap': ['we-voice', 'Holly speaks for her vigil: a character in the world'],
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
+  'en panes.i_clicked_leave_hunt_and_the_screen': ['i-voice', 'the example in the bug report box: the player is the one speaking'],
   /* second-person: a line that names the player because it must, each by name (Tyler 2026-12-21: errors and warnings keep the sentence they need) */
   'en clan.invite_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en clan.removed_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
@@ -150,7 +178,12 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
 /* OWED: lines CLAUDE.md §11's rules (question-heading, pronoun-label, your-heading) found on 2026-12-21, each to be re-worded by the UI
    overhaul lane that owns its surface (docs/design/ui-overhaul/OWNER-BRIEFS.md). It only shrinks: a row whose line no longer hits is red,
    and a new line is never added here. "<lang> <id>": rule. */
+/* The lines the 2026-12-22 rules (i-voice, spaced-unit) found on the day they were written. HEARTHRISE-LANGUAGE-INVENTORY.md lists the
+   new wording. Each row is a line's own words (many lines in src/net share one key), so a new line is never excused. The lane that rewords
+   a line runs --shrink; nothing adds a row. */
+const OWED_FILE = new URL('./plain-words.owed.json', import.meta.url);
 export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
+  ...JSON.parse(readFileSync(OWED_FILE, 'utf8')),
   "en bar.tip_target_line": "question-heading",
   "en bar.runes_when": "question-heading",
   "en bar.setup_when": "question-heading",
@@ -159,20 +192,27 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
 
 }));
 
+const owedRow = (/** @type {{ lang: string, text: string }} */ w) => w.lang + ' ' + JSON.stringify(w.text);
+
 /** The English text of every OWED line, so a window that draws one is not red for it either (tests/window-rules.mjs). */
 export async function owedTexts(root = ROOT) {
-  return new Set((await playerWords(root)).filter((w) => OWED[w.lang + ' ' + w.id]).map((w) => w.text.trim()));
+  return new Set((await playerWords(root)).filter((w) => OWED[w.lang + ' ' + w.id] || OWED[owedRow(w)]).map((w) => w.text.trim()));
 }
 
+/** The rules a drawn line is held to (tests/window-rules.mjs): a filled-in line has no key, so OWED can't excuse it. A rule marked
+    screen: false joins once its owed lines are gone. */
+export const SCREEN_RULES = RULES.filter((r) => r.screen !== false);
+
 /** Every hit in `words`, and every ALLOW row that excuses nothing. Pure. */
-export function judge(words, allow = ALLOW, owed = allow === ALLOW ? OWED : {}) {
+export function judge(words, allow = ALLOW, owed = allow === ALLOW ? OWED : {}, rules = RULES) {
   const out = [], used = new Set(), paid = new Set(), cards = cardsOf(words);
-  for (const w of words) for (const r of RULES) {
+  for (const w of words) for (const r of rules) {
     const f = r.hit[w.lang];
-    if (!f || !f(w.text, CARD.test(w.id) || cards.has(w.id))) continue;
+    if (!f || !f(plain(w.text), CARD.test(w.id) || cards.has(w.id), w.id)) continue;
     const key = w.lang + ' ' + w.id;
     if (allow[key] && allow[key][0] === r.id) { used.add(key); continue; }
-    if (owed[key] === r.id) { paid.add(key); continue; }
+    const row = [key, owedRow(w)].find((k) => owed[k] === r.id);
+    if (row) { paid.add(row); continue; }
     out.push({ ...w, rule: r.id });
   }
   for (const key of Object.keys(owed)) if (!paid.has(key)) out.push({ lang: '', id: key, text: 'OWED names a line that is fixed or gone: drop the row', rule: 'stale-allow' });
@@ -205,12 +245,25 @@ async function selftest() {
   say(!hits.length, `the real words are green (${hits.length} hits)`);
   for (const r of RULES) {
     for (const [lang, text, at = 'planted.line'] of r.bad) say(judge([...words.slice(0, 50), { lang, id: at, text }], {}).some((h) => h.rule === r.id && h.id === at), `${r.id} catches ${lang} ${JSON.stringify(text)}`);
-    for (const [lang, text] of r.good) say(!judge([{ lang, id: 'x', text }], {}).some((h) => h.rule === r.id), `${r.id} passes ${lang} ${JSON.stringify(text)}`);
+    for (const [lang, text, at = 'x'] of r.good) say(!judge([{ lang, id: at, text }], {}).some((h) => h.rule === r.id), `${r.id} passes ${lang} ${JSON.stringify(text)}`);
   }
   /* CLAUDE.md §11's own examples: the operational voice (labels, rows, a system message) and the narrative voice (a character's line) */
   for (const text of ['Entry Requirements', 'Level Range', '5–15', 'Party Eligibility', '✓ 4 / 4', 'Death Penalty', 'Blessings', 'Experience Loss', '3%*',
     '* of the experience required for the level', 'View Talents', 'Return to Town', 'Buy / Sell', 'Sold 22 Grayjaw Whisker. +803 gp.', 'Listing created. Fee 9 gp.',
-    'Rats took over my mill, so now I pay people to hunt.']) say(!judge([{ lang: 'en', id: 'x', text }], {}).length, 'a line CLAUDE.md §11 holds up passes every rule: ' + text);
+    'Recommended Level', 'Heroes in Range', 'Sell Iron Sword for 200 gp?', 'Iron Sword sold for 200 gp.', 'Not enough gold. 1,200 gp short.', 'Consumed · 50% Less XP Lost', 'Reduces damage taken by 2.5% while an enemy is casting a spell against you.',
+    'Webs the top of the cistern and waits underneath. Everyone looks up.']) say(!judge([{ lang: 'en', id: 'x', text }], {}).length, 'a line CLAUDE.md §11 or the guide holds up passes every rule: ' + text);
+  /* the guide's terms: each passes as the guide writes it, was refused without its row, and shields nothing else in its line */
+  const raw = (rule, text) => /** @type {any} */ (RULES.find((r) => r.id === rule)).hit.en(text, false, 'x');
+  for (const [term, rule] of APPROVED) {
+    say(raw(rule, term) && !judge([{ lang: 'en', id: 'x', text: term }], {}).length, `the guide's "${term}" passes, and ${rule} would refuse it without its row`);
+  }
+  for (const [text, rule] of [['Gold reserve reached', 'jargon'], ['Gold Reserve: say when via the server', 'machinery'], ['When supplies run out', 'question-heading'], ['Upon death, a Blessing is consumed.', 'stiff'], ['Your heroes', 'your-heading']])
+    say(judge([{ lang: 'en', id: 'x', text }], {}).some((h) => h.rule === rule), `no term shields ${JSON.stringify(text)}`);
+  const OLD = { lang: 'en', id: 'auth.js', text: "I couldn't connect." }, PAID = { [owedRow(OLD)]: 'i-voice' };
+  say(!judge([OLD], {}, PAID).length && judge([OLD, { ...OLD, text: "I couldn't sign in." }], {}, PAID).length === 1 && judge([], {}, PAID).length === 1,
+    'an owed row excuses its own words, never another line under the same key, and is red once the line is gone');
+  say(judge([{ lang: 'en', id: 'bag.say', text: 'I sold it.' }], {}).some((h) => h.rule === 'i-voice'), 'i-voice: only a say_ or said_ line may speak as "I"');
+  say(SCREEN_RULES.length === RULES.length - 1, 'a drawn line is held to every rule but spaced-unit');
   /* a translated data sentence is a card when its English is one: the Path's line in Portuguese with "seu" is red, the same words elsewhere are not */
   const PATH_EN = { lang: 'en', id: 'the-path.js THE_PATH.1.line', text: 'Combat is automatic.' }, PT = (id) => ({ lang: 'pt-BR', id, text: 'Seu herói luta sozinho.' });
   say(judge([PATH_EN, PT('"Combat is automatic."')], {}).some((h) => h.rule === 'second-person' && h.lang === 'pt-BR') && !judge([PATH_EN, PT('"Some other line."')], {}).length,
@@ -226,6 +279,12 @@ if (isMain(import.meta.url)) {
   try {
     const a = process.argv[2];
     if (a === '--rules') for (const r of RULES) console.log(`${r.id}\n  ${r.why}\n  not: ${r.bad[0][1]}\n  but: ${r.instead}\n`);
-    else process.exitCode = a === '--selftest' ? await selftest() : (await gate()).hits.length ? 1 : 0;
+    else if (a === '--shrink') {
+      const owed = JSON.parse(readFileSync(OWED_FILE, 'utf8')), words = await playerWords(ROOT);
+      const still = new Set(judge(words, {}).map((h) => h.rule + ' ' + owedRow(h)));
+      const kept = Object.fromEntries(Object.entries(owed).filter(([k, rule]) => still.has(rule + ' ' + k)));
+      writeFileSync(OWED_FILE, JSON.stringify(kept, null, 1) + '\n');
+      console.log(`plain-words: ${Object.keys(owed).length - Object.keys(kept).length} owed line(s) dropped, ${Object.keys(kept).length} left`);
+    } else process.exitCode = a === '--selftest' ? await selftest() : (await gate()).hits.length ? 1 : 0;
   } catch (e) { console.error('plain-words harness error:', e && e.stack || e); process.exitCode = 2; }
 }

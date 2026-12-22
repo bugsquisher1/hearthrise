@@ -37,6 +37,7 @@
 //            of four-hero parties is three fours: four due fours ride 12 + 4, each whole; at one body
 //            a fire the three most behind ride and the fourth waits unleased (the 54 x 12 ceiling, 163
 //            fours, is 1077's own self-check); the file's §3 bites are proved by --mutate
+//   SPREAD-CHECK  1573's own self-check passes on a database with hunters whose leases are spent (a second apply on live)
 //   SPREAD   (1573-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
 //            call each at 54 calls, four bodies at 8, two bodies of three fours at 4
 //   BUDGET   a body past its time budget STARTS no settle: every selector is
@@ -423,6 +424,25 @@ const ARMS = {
       await db.query('rollback to savepoint spread');
     }
     return problems;
+  }),
+
+  /* SPREAD-CHECK (1573-tick-spread.sql §3): the file's own self-check on a LIVE database: two fours are hunting, due, each under a
+     lease its hunt has already moved past (a settle landed since). They must not ride the check's bodies, so a second apply passes
+     (2026-12-22, production: "six fours rode bodies of 4,8,12, want 12,12"). */
+  'SPREAD-CHECK': async (db, M) => inTx(db, async () => {
+    const all = (await outageParties(db, M, 2, 4, OUTAGE_HUNT)).flatMap((p) => p.sids);
+    const t = "date_trunc('second', now() - interval '200 seconds')";
+    await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '10 minutes', hunt_from = ${t} - interval '9 minutes', settled_to = ${t}, next_swing_at = ${t} where id = any ($1::uuid[])`, [all]);
+    await db.query(`insert into public.hunt_tick_lease (session_id, holder, lease_until, settled_to)
+      select x, 'live', now() + interval '20 seconds', ${t} - interval '90 seconds' from unnest($1::uuid[]) x
+      on conflict (session_id) do update set holder = excluded.holder, lease_until = excluded.lease_until, settled_to = excluded.settled_to`, [all]);
+    const src = readFileSync(join(ROOT, 'supabase', 'migrations', '1573-tick-spread.sql'), 'utf8').replace(/\r\n/g, '\n');
+    let sql = src.slice(src.indexOf('do $chk$'));
+    if (checkPatch) {
+      if (sql.split(checkPatch[0]).length !== 2) throw new Error('SPREAD-CHECK: the mutant\'s anchor is not in §3 exactly once');
+      sql = sql.replace(checkPatch[0], () => checkPatch[1]);
+    }
+    try { await db.exec(sql); return []; } catch (e) { return [`1573's §3 refuses on a database with hunters: ${String(e.message).slice(0, 200)}`]; }
   }),
 
   /* IDLE (2027-04-08-idle-clock.sql, lane/r-commit-cost): the clock asks first whether anything is owed. With nothing open
@@ -999,6 +1019,11 @@ const MUTANTS = [
   { arm: 'OUTAGE', name: '[tick-span] THE BUG: the settle span is the pre-fix 15 min', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
 ];
+/* 1573-tick-spread.sql §3's own line, mutated (SPREAD-CHECK runs the text): */
+let checkPatch = null;
+const CHECK_MUTANTS = [
+  { arm: 'SPREAD-CHECK', name: '[tick-spread] the self-check keeps a live lease\'s old clock (the 2026-12-22 failure)', find: ', settled_to = null;', replace: ';' },
+];
 const DB_MUTANTS = [
   { arm: 'PACK-LEASE-SETTLE', name: 'the packer ignores hunt_body_max (one body for everything)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'greatest((z.r - 1) / v_per, z.before / z.per) as b', replace: '0 as b' },
@@ -1016,6 +1041,8 @@ const DB_MUTANTS = [
     find: 'z.before / z.per) as b', replace: 'z.before / c_heroes) as b' },
   { arm: 'SPREAD', name: '[tick-spread] a filling fire never packs tighter', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'z.before / z.per) as b', replace: 'z.before / c_spread) as b' },
+  { arm: 'SPREAD-CHECK', name: '[tick-spread] the self-check passes a packer that packs to the heroes dial', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: 'z.before / z.per) as b', replace: 'z.before / c_heroes) as b' },
   { arm: 'PACK-LEASE-SETTLE', name: 'a live lease is re-claimed by the next fire', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'and (l.session_id is null or l.lease_until < now()\n', replace: 'and (l.session_id is null or l.lease_until < now() or true\n' },
   { arm: 'RECLAIM', name: '[tick-span] a landed settle waits out its lease (the next slice every third fire)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
@@ -1179,6 +1206,14 @@ async function main() {
         else { console.error(`✗ ${m.arm} stayed GREEN on: ${m.name}`); bad++; }
       } finally { await db.exec(def); }
     }
+    for (const m of mine(CHECK_MUTANTS)) {
+      checkPatch = [m.find, m.replace];
+      try {
+        const res = await runArms(ROOT, db, [m.arm]);
+        if (res[m.arm] && res[m.arm].some((x) => x.includes('p1:'))) console.log(`✓ ${m.arm} goes red on: ${m.name}`);
+        else { console.error(`✗ ${m.arm} stayed GREEN on: ${m.name}`); bad++; }
+      } finally { checkPatch = null; }
+    }
     /* the older migrations' §5 bites belong to the plain file's proof; this lane's file's to --outage */
     const sqlOf = (list) => (armsM ? [] : (list === SPAN_SQL_MUTANTS) === OUTAGE_ONLY ? list : []);
     for (const m of sqlOf(SQL_MUTANTS)) {
@@ -1205,7 +1240,7 @@ async function main() {
       if (refused && refused.includes(m.expect)) console.log(`✓ the §3 of ${TD} refuses (${m.expect}): ${m.name}`);
       else { console.error(`✗ ${TD} applied: ${m.name}${refused ? ' (' + refused.slice(0, 200) + ')' : ''}`); bad++; }
     }
-    const total = mine(MUTANTS).length + mine(DB_MUTANTS).length + sqlOf(SQL_MUTANTS).length + sqlOf(CAP_MUTANTS).length + sqlOf(SPAN_SQL_MUTANTS).length
+    const total = mine(MUTANTS).length + mine(DB_MUTANTS).length + mine(CHECK_MUTANTS).length + sqlOf(SQL_MUTANTS).length + sqlOf(CAP_MUTANTS).length + sqlOf(SPAN_SQL_MUTANTS).length
       + sqlOf(TD_MUTANTS).length;
     const tag = OUTAGE_ONLY ? ' --outage' : '';
     console.log(bad ? `hunt-tick-shards --mutate${tag}: ${bad} mutant(s) survived` : `hunt-tick-shards --mutate${tag}: all ${total} mutants killed`);

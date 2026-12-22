@@ -1290,7 +1290,12 @@
         "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
       },
       {
-        "bytes": 4116321,
+        "bytes": 4117187,
+        "on": "2026-12-22",
+        "why": "the nine trade tools and their haft (09 4.19): ten items with their descriptions and ten job recipes in the shared data the engine loads"
+      },
+      {
+        "bytes": 4119886,
         "on": "2026-12-22",
         "why": "A ground weekend (MM-42, S-187): the Rare find dial a kill reads by its own time (live-events findMultFor, hunt-rewards, trait-roll, signature-roll, drops), the member read's live_finds. Engine code and its comments only."
       }

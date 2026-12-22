@@ -363,7 +363,6 @@ export async function bootWorld(panel, opts) {
       look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
     f.units = worn.keep(f.units);
-    /* a rider walks until its mount's art lands (worn-sets.js ride) */
     worn.ride(f.hero);
     f.units.forEach(worn.ride);
     if (held && map.kind === 'town') {

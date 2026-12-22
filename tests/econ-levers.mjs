@@ -17,6 +17,8 @@
 //               of its measured pay; Careful and Bold at most 0.33
 //   EL-PAY      each stance's measured pay is 0.75 to 1.33 of wage(Level) (the wage tracks the scale's pay); Steady's Levels 0.95 to 1.05
 //   EL-STANCE   Careful's measured XP is 0.55 to 0.70 of Steady's (12-targets C-5, through the pay floor of 2.1)
+//   EL-WORK     the same ledger with no job fee, the workbenches and tools of src/data/trades.js in its place (09 4.19), a company buying its tools and
+//               one making them: gate 7's band, 9.5's floor to WORK_TOP, 9.5b's floor
 //   EL-SINK     gate 7's gold ledger (tools/balance-program/redesign/sinks/ledger.mjs, lane/sn-sinks, 12-targets section 9): the reference
 //               company burns 0.85 to 0.90 of what it mints by day 180 on this file's kept reading; every company that buys its hall
 //               (the full day, 6 h and 2 h a hero) 0.85 to 0.98 through the hall's works, the mean of days 151 to 180 (9.5, 23.1), and at
@@ -56,6 +58,7 @@ import { KIT_RECIPES, faceOf, recipeLevel } from '../src/data/trades.js';
 import { RUNE_TIERS, isRune, runeTierOf, versionLevel } from '../src/data/runes.js';
 import { SHOP_BUYBACK_RATE } from '../supabase/functions/hr-accrue/catalogue.js';
 import { referenceReading, companyReading, earlyReading, EARLY_DAY, EARLY_FLOOR, SINK_BAND, COMPANY_BAND, KEPT_READING, PRICING } from '../tools/balance-program/redesign/sinks/ledger.mjs';
+import { shippedReading, WORK_TOP } from '../tools/balance-program/redesign/sinks/town-benches.mjs';
 import { weekReading, PURSE_DAYS_MAX, NO_DUMMY_DAYS_MAX, WEEK_DAYS, firstBlockReading, FIRST_FROM, FIRST_TO, DAY_H } from '../tools/balance-program/redesign/sinks/first-weeks.mjs';
 import { TIME_BLOCKS } from '../src/data/time-blocks.js';
 import { stageReading, STAGE_IDLE_MAX, STAGE_FROM, STAGE_TO } from '../tools/balance-program/redesign/sinks/stages.mjs';
@@ -84,7 +87,7 @@ function expectedPrice(b, kit) {
 }
 
 /** Every arm's failures for the given rows, levers and report (the guard passes the shipped ones; --mutate passes planted copies). */
-export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, early = null, week = null, first = null, stage = null, ledgerReads = KEPT_READING } = {}) {
+export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, early = null, week = null, first = null, stage = null, work = null, ledgerReads = KEPT_READING } = {}) {
   const fails = [];
   const f = (arm, msg) => fails.push(arm + ' ' + msg);
   for (const b of basics) {
@@ -151,6 +154,12 @@ export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, 
   for (const [k, x] of Object.entries(stage || stageReading())) {
     if (!(x <= STAGE_IDLE_MAX)) f('EL-STAGE', 'the ' + k + ' company holds ' + x.toFixed(2) + ' days of its net pay with nothing open to buy at some Level ' + STAGE_FROM + ' to ' + STAGE_TO + ', 26 says ' + STAGE_IDLE_MAX + ' at most');
   }
+  /* 09-crafting 4.19: the same three bands with no job fee, the benches and the tools in its place (dark behind hr_flags work_benches) */
+  for (const [tag, r] of Object.entries(work || shippedReading())) {
+    if (!(r.ref >= SINK_BAND[0] && r.ref <= SINK_BAND[1])) f('EL-WORK', 'with no job fee the reference that ' + tag + ' burns ' + r.ref.toFixed(3) + ' of what it mints by day 180, gate 7 says ' + SINK_BAND.join(' to '));
+    for (const [k, x] of Object.entries(r.day180)) if (!(x >= COMPANY_BAND[0] && x <= WORK_TOP)) f('EL-WORK', 'with no job fee the ' + k + ' company that ' + tag + ' burns ' + x.toFixed(3) + ' of what it mints over days 151 to 180, 4.19 says ' + COMPANY_BAND[0] + ' to ' + WORK_TOP);
+    for (const [k, x] of Object.entries(r.day60)) if (!(x >= EARLY_FLOOR)) f('EL-WORK', 'with no job fee the ' + k + ' company that ' + tag + ' burns ' + x.toFixed(3) + ' of what it mints by day ' + EARLY_DAY + ', 9.5b says ' + EARLY_FLOOR + ' at least');
+  }
   return fails;
 }
 
@@ -180,6 +189,8 @@ function mutate(report) {
         'chest millrace_crate': 116, 'chest thicketwood_chest': 464, 'chest ironbanded_strongbox': 1865 }[r.what], r.step) : r.gold)) })],
     ['EL-WEEK', 'the block card back at 3 days of pay (QA pass 16 B: 1.51M on day 7, the dummy unbought, no card all week)', () => ({ week: weekReading(undefined, undefined, { offerDays: 3 }) })],
     ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true) })],
+    ['EL-WORK', 'no job fee and no bench sold', () => ({ work: shippedReading({ benches: [] }) })],
+    ['EL-WORK', 'every bench at three times its hours (the companies burn more than they keep)', () => ({ work: shippedReading({ benches: [30, 90, 225, 450] }) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
     /* (4.0, was 3.0: since the Level curve's four-from-ten re-cut and Wickstead's re-measured pay, 1224-1227, a lone mage covers a 3.0 block
        in 9.3 h, inside its day; at 4.0 a lone mage needs 12.3 h, a tank 11.9 h and a healer 10.8 h) */

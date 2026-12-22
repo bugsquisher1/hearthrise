@@ -34,23 +34,23 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 25 | 13 | 0 | 5 | 7 | 2 | 15 | 17 |
-| Equipment stats and progression | 27 | 10 | 5 | 11 | 1 | 0 | 18 | 19 |
+| Equipment stats and progression | 28 | 10 | 5 | 11 | 2 | 0 | 19 | 20 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 55 | 42 | 2 | 11 | 0 | 0 | 49 | 42 |
-| **All** | **257** | 145 | 30 | 56 | 26 | 25 | 146 | 150 |
+| Economy sources and sinks | 56 | 42 | 2 | 12 | 0 | 0 | 50 | 43 |
+| **All** | **259** | 145 | 30 | 57 | 27 | 25 | 148 | 152 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 887 (in 361 files, 36713 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 888 (in 362 files, 36803 typed numbers) |
 | Claimed by a lever | 332 |
-| Claimed by a not-a-lever reason | 555 |
+| Claimed by a not-a-lever reason | 556 |
 | Unclaimed | 0 |
-| Exceptions, intentional and accidental | 17 and 9 |
+| Exceptions, intentional and accidental | 18 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
 <!-- END GENERATED:CENSUS -->
 
@@ -296,6 +296,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `level.mode-share` Session mode XP share (the Tower, the Catacombs) | Level scaling | no matrix run plays a run ground (tools/balance-sim/tower-climb.mjs fits it apart) |
 | not-in-runs | `level.xp-event` The Hearthrise XP weekend and its fire | Level scaling | no run schedules an event. The level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine |
 | not-in-runs | `loot.first-rare` A new hero's first Rare: the pity it starts owed | Rare-drop probabilities | the matrix reads no Trait find. Life.mjs --rares plays it (newHeroRoll) |
+| not-in-runs | `loot.ground-weekend` A ground weekend: Rares come likelier on one ground | Equipment stats and progression | no run schedules an event. The switch event_ground_finds is off |
 | not-in-runs | `loot.pity` Personal loot pity: growth and the base share | Rare-drop probabilities | lit by 1140-arm-personal-loot.sql. The matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it |
 | not-in-runs | `mf.blow-cap` A formula monster's largest steady blow | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `mf.encounter-per-hero` Monsters a pull brings a hero | Spawn pacing and encounter composition | played by the V1 probe (candidates mf-*) |
@@ -327,6 +328,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.hunt-block` Bought hunting block price | Economy sources and sinks | a block is bought in town or mid-hunt, never by a cell. Tools/balance-program/stamina-day.mjs models the day |
 | outside-hunt | `econ.jewelry-crafting` Jewelry tiers, Hallmark and rolls | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.job-fee` The job fee | Economy sources and sinks | a gold sink of town work |
+| outside-hunt | `econ.mount-price` The town mounts' prices | Economy sources and sinks | a mount is bought in town, never by a cell |
 | outside-hunt | `econ.per-input` The most goods one input makes | Economy sources and sinks | a unit of town goods, never a pay or a cost |
 | outside-hunt | `econ.piece-value` What a Trait piece is worth, and what the store pays for one | Economy sources and sinks | a sale in town, never read by a cell |
 | outside-hunt | `econ.refill` Stamina refill price | Economy sources and sinks | retired from play. Tools/balance-program/stamina-day.mjs models the day |

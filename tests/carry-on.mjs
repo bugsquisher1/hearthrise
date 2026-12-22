@@ -101,7 +101,7 @@
 //              heroes) leads Marlow, another account. Here: Wren's press sends all three into one hunt and the plan said so. Away: named, left
 //              with the seat, and Marlow's own Carry on joins the running hunt. No stamina: named, nobody is held back. Wren away: Marlow's
 //              Carry on takes the lead and goes; Wren here: it waits for the leader. BROWSER CLOSED: the tick ends each hunt with nobody
-//              watching (the hunt viewed: tests/party-ui.mjs UI-CARRY-FRIENDS)
+//              watching. VIEWED: the away card's own press names Marlow and takes all three
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -1863,6 +1863,18 @@ async function friendsArm(db, M) {
     let v = await press(db, A, p.gold);
     if (await out() !== 'A0,A1,B0' || !v.friends || !v.friends[0] || v.friends[0].went !== true) bad.push('CO-FRIENDS the friend who is here was left out: ' + await out() + ' ' + JSON.stringify(v && (v.error || v.friends)));
     await home();
+    /* ...and with the hunt viewed: the away card's own press reads the friend in its line, sends ONE hr_carry_on and lets no friend out */
+    {
+      const S = await imp('src/shell/carry-on.js');
+      const { server, ctx } = await clientOf(db, A, [0, 1]);
+      const card = await cardPlan(S, ctx);
+      const said = card ? S.carryLinesOf(card).filter((l) => l.friend).map((l) => l.text) : null;
+      const before = server.calls.length;
+      await S.pressCarry(ctx, () => {}, () => {});
+      const sent = server.calls.slice(before).filter(([n]) => n === 'hr_carry_on').length;
+      if (!said || said.length !== 1 || !/^Marlow\b/.test(said[0]) || sent !== 1 || await out() !== 'A0,A1,B0') bad.push('CO-FRIENDS viewed, the card names ' + JSON.stringify(said) + ', sent ' + sent + ', out ' + await out());
+    }
+    await home();
     /* (b) the friend is away: named, kept, and joins with its own press */
     await at(B, '9 hours');
     p = await plan(db, A);
@@ -1927,6 +1939,8 @@ const MUTANTS = [
   /* 1588-carry-on-with-friends.sql: the report itself, then each rule beside it */
   { name: 'Carry on leaves the friend in town (2026-12-22)', arm: 'friends', want: /^CO-FRIENDS the friend who is here/, fn: FN.press,
     find: "public.hr_carry_on_bring(v_uid, v_plan->'friends')", replace: "v_plan->'friends'" },
+  { name: 'the away card forgets the friend', arm: 'friends', want: /^CO-FRIENDS viewed/, src: ['src/shell/carry-on.js',
+    'for (const f of (plan && Array.isArray(plan.friends) ? plan.friends : [])) {', 'for (const f of []) {'] },
   { name: 'a member waits on a leader who is away', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.plan,
     find: 'and m.user_id = v_p.leader_user and m.slot = v_p.leader_slot), false) then', replace: 'and false), false) then' },
   { name: 'the member who starts is not the leader', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.press,
@@ -1968,6 +1982,7 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && f.why !== 'away'", '!f.go'] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
   { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },
   { name: 'the press hides who stays in town', arm: 'words', want: /^CO-WORDS the (press|card's press) reads/, src: ['src/shell/carry-on.js',

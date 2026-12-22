@@ -1985,6 +1985,37 @@ function rules(M) {
     ok('LV-OUTGROWN', !!end && !!longEnd && longEnd.reason === end.reason && longEnd.at === end.at, 'browser closed: one long commit ended ' + JSON.stringify(longEnd) + ', 16 s commits ' + JSON.stringify(end));
     ok('LV-OUTGROWN', verdicts.length >= 3 && off.length === 0 && E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended ' + E.ended());
   }
+  { /* LV-OUTGROWN-TWO TWO FRIENDS IN THE CELLAR LEAVE TOGETHER (friends playthrough 2026-12-22 F3: the first to Level 5 ended the hunt for both after
+       80 s; combat-sim.js readLevels levelNow), viewed and with the browser closed: one hero twenty rats under the exit, a friend further back.
+       The hunt runs on past the first one's Level 5 and ends `outgrown` for both once the last is there, at one instant however the commits are cut. */
+    const exit = M.HG.huntGroundOf('mill_cellar').ground.endsAtLevel;
+    const two = () => [['a', 0, 'tank', 20], ['b', 1, 'healer', 60]].map(([u, seat, role, rats]) =>
+      Object.assign(memberOf(M, u, seat, role, exit - 1), { levelXp: M.XP.charXpForLevel(exit) - rats * M.MONSTERS.rat.xp }));
+    const lvOf = (m) => M.XP.charLevelFromXp(m.levelXp);
+    const pair = two(), srv = server(M, pair, { exit: true });
+    const E = M.LE.createLiveEngine({ items: M.ITEMS, monsters: M.MONSTERS });
+    E.seed(srv.live(pair[0].user, 0));
+    const verdicts = []; let ends = [], apart = 0;
+    for (let t = T0; t <= T0 + 40 * 60000 && !ends.length; t += 100) {
+      E.advance(t, () => {});
+      if ((t - T0) % 16000 === 0 && t > T0) {
+        const c = srv.commit(t);
+        if (!c) continue;
+        if (c.ends.length) ends = c.ends; else { verdicts.push(E.reconcile(c.check)); if (lvOf(pair[0]) >= exit && lvOf(pair[1]) < exit) apart++; }
+      }
+    }
+    const cut = two(), long = server(M, cut, { exit: true }).commit(T0 + 40 * 60000);
+    const brief = (l) => JSON.stringify(l.map((e) => [e.reason, e.at]));
+    const off = verdicts.filter((v) => v !== 'match');
+    console.log('  LV-OUTGROWN-TWO: browser closed, ' + brief(ends) + ' at Levels ' + pair.map(lvOf).join(' and ') + ', ' + apart + ' commits with one friend past the exit (one long commit: '
+      + brief(long ? long.ends : []) + '); viewed, ' + verdicts.length + ' commits before it, ' + off.length + ' off');
+    ok('LV-OUTGROWN-TWO', ends.length === 2 && ends.every((e) => e.reason === 'outgrown' && e.at === ends[0].at) && pair.every((m) => lvOf(m) >= exit),
+      'browser closed: two friends in the Cellar ended ' + brief(ends) + ' at Levels ' + pair.map(lvOf).join(' and ') + ', want both outgrown at one instant, both Level ' + exit);
+    ok('LV-OUTGROWN-TWO', apart > 0, 'browser closed: no commit saw one friend past the exit and the other under it, so nothing here was tested');
+    ok('LV-OUTGROWN-TWO', !!long && brief(long.ends) === brief(ends), 'browser closed: one long commit ended ' + brief(long ? long.ends : []) + ', 16 s commits ' + brief(ends));
+    /* a browser's peer carries no Level XP (member.js frozenSide), so it hunts on until the server's settle says both are home: never ended early */
+    ok('LV-OUTGROWN-TWO', verdicts.length >= 3 && off.length === 0 && !E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended by itself: ' + E.ended());
+  }
   { /* LV-YARD the yard never ends for no blows (Tyler 2026-11-16), viewed and with the browser closed */
     const SPAN = (M.HSD.NO_FIGHT_END_MIN + 2) * 60000;
     for (const [hunt, role, skill, weapon] of [['training_yard_ranged', 'ranger', 'ranged', 'shortbow'], ['training_yard_magic', 'mage', 'magic', 'apprentice_wand']]) {
@@ -2344,6 +2375,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 const MUTANTS = [
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
+  ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'm.hs.levelNow = lowest;', 'm.hs.levelNow = endsAt === null ? null : charLevelFromXp(m.state.levelXp);', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
   /* LV-HUD (lane/c-settle-flush): the HUD's ledger, each half planted away */
   ['the HUD ledger never counts the viewer\'s Level XP (LV-HUD)', 'src/hunt-view/hud-ledger.js', "lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx", 'lx: last.lx', /^LV-HUD: the prediction between saves/],

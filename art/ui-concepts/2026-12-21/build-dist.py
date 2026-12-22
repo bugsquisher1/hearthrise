@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Flatten one concept page (hud, work or hunts) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts <out dir>
+Usage: python3 build-dist.py hud|work|hunts|action-bar <out dir>
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
@@ -37,6 +37,13 @@ for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\
     for x in a:
         if x: put('assets/icons-bundle/pixel/items/' + x + '.png')
 for a in re.findall(r"'((?:r-)?work-\w+|bg-hearth)'", html): put('docs/design/ui-overhaul/img/' + a + '.png')
+if page == 'action-bar':
+    # the bar reads its icons from its data, so ship every icon named there and every ability tile it can show
+    for p in set(re.findall(r'"((?:hearthfire|pixel|items|armour|weapons|food|supplies)/[\w/-]+)"', html)):
+        for base in ('', 'hearthfire/', 'pixel/'):
+            if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + p + '.png')): put('assets/icons-bundle/' + base + p + '.png')
+    for f in sorted(os.listdir(os.path.join(repo, 'assets/icons-bundle/pixel/abilities'))):
+        if f[:-4] in html: put('assets/icons-bundle/pixel/abilities/' + f)
 html = html.replace('../kit/', 'kit/').replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})")
 html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window.HK_META=' + json.dumps(meta, separators=(',', ':')) + '</script>\n<script src="kit/hearth-kit.js"></script>')
 open(out + '/index.html', 'w').write(html)

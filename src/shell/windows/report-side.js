@@ -17,16 +17,17 @@ import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { nameOf, bagOf, goldOf } from '../../session/item-sections.js';
-import { staminaOf, huntBestsOf } from '../../session/hunt-sections.js';
+import { staminaOf, huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
-import { itemName, itemIconHtml } from '../widgets/bits.js';
+import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
-import { returnOf, othersOf, leaveNow } from '../return-report.js';
-import { asksFirst, askStands, dropAsk } from '../armed-ask.js';
-import { runIntent } from '../intent-words.js';
+import { returnOf, awayLinesOf } from '../return-report.js';
+import { askStands } from '../armed-ask.js';
+import { awayNowOf } from '../away-recap.js';
+import { heroesOf } from '../away-party.js';
 import '../../data/text/late/early.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
@@ -198,7 +199,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const plays = cur && cur.live && falls.length && d && d.from && d.risk && d.from !== d.risk ? d : null;
   factRow(deaths.querySelector('.rp-after'), doc, plays ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
   /* ── the heroes this hunt does not name, and the full card ── */
-  const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()], (monster) => t('early.wb_slain', { monster })) : [];
+  const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()]) : [];
   prop(others, 'hidden', !ret); prop(others.querySelector('h4'), 'hidden', !rest.length);
   rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
   /* ── Loot Kept ── */
@@ -244,14 +245,13 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   prop(home, 'hidden', !ret || !cur || !!cur.live); cls(home, 'is-primary', again.hidden || again.disabled);
 }
 
-/** The return's own presses: Leave Hunt (asked first), Return to Town, Away Details. True when it was one of them. */
-export function actSide(ctx, st, action, repaint) {
-  if (action === 'rare-home') { ctx.wm.close('hunt-summary'); return true; }
-  if (action === 'rare-away') { dropAsk(st); ctx.wm.open('away'); return true; }
-  if (action !== 'rare-leave') return false;
-  if (st.pending || asksFirst(st, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
-  runIntent(st, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
-  return true;
+/* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */
+function othersOf(ctx, slots) {
+  const list = awayLinesOf(ctx).filter((a) => !slots.includes(a.slot)), hero = (a) => ctx.peers().find((p) => p.slot === a.slot) || null;
+  /* a hero that fell and stands in town: who killed it, the server's death row */
+  const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? t('early.wb_slain', { monster: monsterName(row.monster) }) : ''; };
+  const fell = new Map(list.map((a) => [a.slot, a.work ? '' : slain(a)]));
+  return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).join(' ') }));
 }
 
 /** A stack's name: "Rare Seal", "Very Rare Seal ×2". */

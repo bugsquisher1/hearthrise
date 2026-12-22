@@ -16,11 +16,7 @@ import { trainingOf } from '../data/training.js';
 import { runRulesOf } from '../data/tower.js';
 import { liveSummaryOf, summariesOf } from '../hunt-view/summary-recorder.js';
 import { ownPartyOut, leaveOwnParty } from '../session/party-home.js';
-import { huntOf } from '../session/hunt-sections.js';
-import { deathLogOf } from '../session/character-sections.js';
-import { awayNowOf, ONE_SPAN_MS } from './away-recap.js';
-import { heroesOf } from './away-party.js';
-import { monsterName } from './widgets/bits.js';
+import { ONE_SPAN_MS } from './away-recap.js';
 
 export const awayLinesOf = (ctx) => (ctx.alerts ? ctx.alerts.list().filter((a) => a.kind === 'away') : []).sort((a, b) => a.slot - b.slot);
 export const goneOf = (a) => (a.facts && a.facts.gone) || 0;
@@ -44,14 +40,6 @@ export function returnOf(ctx) {
   /* the report leads with the hunt on now, else the newest stored one: only a line about that very hunt is its to tell */
   const top = liveSummaryOf(cs) || summariesOf(cs)[0];
   return top && top.id === a.session && !top.train ? { ms: oneSpanOf(list), list } : null;
-}
-
-export function othersOf(ctx, slots, slainWords) {
-  const list = awayLinesOf(ctx).filter((a) => !slots.includes(a.slot)), hero = (a) => ctx.peers().find((p) => p.slot === a.slot) || null;
-  /* a hero that fell and stands in town: who killed it, the server's death row */
-  const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? slainWords(monsterName(row.monster)) : ''; };
-  const fell = new Map(list.map((a) => [a.slot, a.work ? '' : slain(a)]));
-  return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).join(' ') }));
 }
 
 export function leaveNow(ctx) {

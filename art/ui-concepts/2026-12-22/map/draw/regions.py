@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import ink
 from ink import *
-SIZES = {'s': (564, 456), 't': (564, 590), 'm': (692, 593), 'n': (768, 686), 'l': (980, 930)}  # the map's box at 1366 x 768, 1440 x 900, 1600 x 900, 1920 x 1080 and 2560 x 1440
+SIZES = {'s': (564, 456), 't': (564, 590), 'm': (692, 593), 'n': (752, 688), 'l': (976, 968)}  # the map's box at 1366 x 768, 1440 x 900, 1600 x 900, 1920 x 1080 and 2560 x 1440
 EDGE, BLEED = 24, 64  # chart to paper's edge; terrain drawn past that edge, for a box a little larger than its sheet
 K = [1, 1]; FIXED = []
 

@@ -4,7 +4,7 @@
    WM.mount(el, { region, pick, next, fit(id) -> 'in'|'above'|'out', seen(id), crowned(id), name(id), show(id), tip(id) -> html, onPick(id) }) then WM.update({...}).
    Places are chart units (520 x 430, src/data/hunt-chart.js); art comes from draw/ (python3 draw/regions.py, draw/places.py). */
 const WM = (() => {
-  const EDGE = 24, BLEED = 64, FRAME = 14, SIZES = { s: [564, 456], t: [564, 590], m: [692, 593], n: [768, 686], l: [980, 930] };  // as in draw/regions.py
+  const EDGE = 24, BLEED = 64, FRAME = 14, SIZES = { s: [564, 456], t: [564, 590], m: [692, 593], n: [752, 688], l: [976, 968] };  // as in draw/regions.py
   /* isNew: a place this map proposes; the rest are the game's own. */
   const P = (id, x, y, isNew) => ({ id, x, y, isNew: !!isNew });
   const MAPS = {

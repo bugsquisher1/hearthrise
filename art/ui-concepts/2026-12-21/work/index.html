@@ -92,7 +92,7 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 .conv .it.short b,.conv .it.short span{color:#f0a090}
 .conv .mid{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:1;flex:none;margin-top:-4px}.conv .mid .station{width:128px;height:80px;background-size:100% 100%;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}.conv .mid .sn{font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#cbc3b2;text-shadow:0 1px 0 #000,0 0 3px #000}
 .conv .arrow2{width:48px;height:28px;flex:none;margin-top:0;image-rendering:pixelated;background-size:100% 100%;position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
-.bench{display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:start;cursor:help}
+.bench{display:block;cursor:help}.bench .steps{display:flex;gap:4px;margin:6px 0 4px}.bench .stp{display:block;width:22px;height:8px;background:#1a1b1e;border:1px solid #0b0c0d;box-shadow:inset 0 0 0 1px #2a2c30}.bench .stp.own{background:#a8793d;box-shadow:inset 0 1px 0 #d9a85a,inset 0 0 0 1px #6b4a22}.bench .stp.next{box-shadow:inset 0 0 0 1px #8f7445}
 .bench .station{width:128px;height:80px;background-size:100% 100%;image-rendering:pixelated;border:1px solid #0b0c0d;box-shadow:inset 0 0 0 1px #2a2c30,0 1px 0 rgba(255,255,255,.04);background-color:#141518}
 .bench .upl{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e;text-decoration:none;border-bottom:1px solid #8f7445;cursor:pointer}.bench .upl.off{color:#7d776c;border-color:#4a4540;cursor:default}
 .tiers{display:flex;flex-direction:column;gap:12px}
@@ -102,7 +102,7 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 .tc.own .station{box-shadow:inset 0 0 0 1px #8f7445}.tnote{font:500 12px/1.4 'Alegreya Sans',sans-serif;color:#b4ad9d;margin:10px 4px 0;max-width:900px;border-top:1px solid #2a2c30;padding-top:8px}.tc{width:150px}.tc .tl{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#cbc3b2}.tc .td{font:500 11px/1.25 'Alegreya Sans',sans-serif;color:#b4ad9d;text-align:center;min-height:28px}.tc .td i{color:#8f8678;font-style:italic}.tc .tp{font:500 12px 'Alegreya Sans',sans-serif;color:#c9ab6e;font-variant-numeric:lining-nums}
 .covers b{color:#efe6cf;font-variant-numeric:lining-nums}
 .facts .warn{color:#d98a78}
-.bench .bt b{display:block;font:700 14px/1.2 'Alegreya Sans',sans-serif;color:#e6dcbc}
+.bench .bt b{display:flex;justify-content:space-between;align-items:baseline;font:700 14px/1.2 'Alegreya Sans',sans-serif;color:#e6dcbc}
 .bench .bt span{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#948d80}
 .bench .bt i{display:block;font:500 12px/1.3 'Alegreya Sans',sans-serif;color:#ada697;margin-top:2px}
 .bench .bt em{font-style:normal;color:#c9ab6e;font-variant-numeric:lining-nums}
@@ -212,11 +212,11 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
  list.forEach(j=>{const r=el('div','job'+(j.id===jobId?' on':''));r.append(HK.slot({icon:IT(j.makes[0]),px:true}),el('div',null,`<div class="jn">${j.name}</div><div class="jw">${j.what}</div>`));r.onclick=()=>{jobId=j.id;n=10;render()};left.appendChild(r)});
  if(NEXT[trade]){const x=NEXT[trade];const r=el('div','job lock');r.append(HK.slot({icon:IT(x[0]),px:true}),el('div',null,`<div class="jn">${x[1]}</div><div class="jw">${x[2]}</div>`));left.appendChild(r)}
  if(!list.length)left.appendChild(el('div','note','Nothing to make here yet'));
- {const B=BENCH[trade],tier=B?B[1]:1;const bs=HK.sec(B?'Workbench':'Workstation');bs.style.marginTop='10px';left.appendChild(bs);const bn=el('div','bench');
-  const pic=el('div','station');const dr=drawnFor(trade,tier);pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(trade,tier)})`;bn.appendChild(pic);
-  const bt=el('div','bt');if(B){bt.innerHTML=`<b>${B[0]}</b><span>Tier ${B[1]} of ${B[2]}</span><i>Tier ${B[1]+1}: Level ${B[3].split(' ')[1]}</i><i><em>${fmt(B[4])} gp</em> \u00b7 <u class="upl off">Upgrade</u></i>`;bn.appendChild(bt);
+ {const B=BENCH[trade],tier=B?B[1]:1;const bs=HK.sec('Workstation');bs.style.marginTop='10px';left.appendChild(bs);const bn=el('div','bench');
+  const bt=el('div','bt');if(B){const steps=Array.from({length:B[2]},(_,i)=>`<i class="stp${i+1<=B[1]?' own':i+1===B[1]+1?' next':''}" title="Tier ${i+1} \u00b7 ${LADDER[i]}"></i>`).join('');
+   bt.innerHTML=`<b>${B[0]} <span>Tier ${B[1]} of ${B[2]} \u00b7 ${LADDER[B[1]-1]}</span></b><div class="steps">${steps}</div><i>Tier ${B[1]+1} \u00b7 ${LADDER[B[1]]}: Level ${B[3].split(' ')[1]} \u00b7 <em>${fmt(B[4])} gp</em> \u00b7 <u class="upl off">Upgrade</u></i><i><u class="upl ov">All Workstations</u></i>`;bn.appendChild(bt);bt.querySelector('.ov').onclick=()=>tiers(true);
    HK.hover(bn,()=>HK.tipHtml({name:B[0]+' Tier '+(B[1]+1),sub:'Bought once for the whole company'},[HK.tr('Opens',B[3]+' recipes'),HK.tr('Work','5% faster'),HK.tr('Price','<b>'+fmt(B[4])+' gp</b>'),HK.tr('Requires',B[5])]))}
-  else{const T=TOOL[trade];bt.innerHTML=`<b>${{mining:'Open Seam',fishing:'Bank Line',farming:'Garden Plot',woodcutting:'Coppice',artificing:'Jeweler\u2019s Tray'}[trade]}</b><span>No upgrades</span><i>${T[0]} \u00b7 ${dur(T[1])} left</i>`;bn.appendChild(bt);HK.hover(bn,()=>HK.tipHtml({name:TN(trade),sub:'Gathering needs no bench'},[HK.tr('Tool',T[0]),HK.tr('Lasts another','<b>'+dur(T[1])+'</b>'),HK.tr('Spares in Storage','<b>'+T[2]+'</b>')]))}
+  else{const T=TOOL[trade];bt.innerHTML=`<b>${STN(trade)} <span>No upgrades</span></b><i>${T[0]} \u00b7 lasts another ${dur(T[1])}</i>`;bn.appendChild(bt);HK.hover(bn,()=>HK.tipHtml({name:TN(trade),sub:'Gathering needs no bench'},[HK.tr('Tool',T[0]),HK.tr('Lasts another','<b>'+dur(T[1])+'</b>'),HK.tr('Spares in Storage','<b>'+T[2]+'</b>')]))}
   left.appendChild(bn)}
  const h=HEROES[pick];
  if(h.done){const j=J(h.done);right.appendChild(HK.sec('Finished'));right.appendChild(el('h3',null,j.name));right.appendChild(el('div','what',j.ing+' finished'));
@@ -236,7 +236,7 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
   if(day){const db=HK.btn(DAY_H+' h Supply',{sel:c.n===Math.min(day,c.max)&&c.max>0,on:()=>{n=day;render()}});HK.hover(db,()=>HK.tipHtml({name:DAY_H+' h Supply',sub:'One hunting day for the party'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day',DAY_H+' h'),HK.tr('Makes','<b>'+fmt(day*j.makes[2])+'</b> '+j.makes[1])]));am.appendChild(db)}
   am.append(HK.btn('Max',{sel:c.n===c.max&&c.max>0,on:()=>{n=c.max;render()}}),el('span','lim'));right.appendChild(am);
   am.lastChild.innerHTML=`Up to <b style="color:${c.max===0?'#d98a78':'#efe6cf'}">${fmt(c.max*j.makes[2])}</b> (${c.limit})`;
-  if(j.use){const cl=el('div','covers',`Covers <b>${Math.round(c.hours*10)/10} h</b> of party hunting \u00b7 kept in Storage, packed for the next hunt`);HK.hover(cl,()=>HK.tipHtml({name:'Party Use',sub:'From the last 7 days of hunting'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day','<b>'+fmt(DAY_H*j.use)+'</b>'),HK.tr('This order','<b>'+(Math.round(c.hours*10)/10)+' h</b>')]));right.appendChild(cl)}
+  if(j.use){const cl=el('div','covers',`Covers <b>${Math.round(c.hours*10)/10} h</b> of party hunting`);HK.hover(cl,()=>HK.tipHtml({name:'Party Use',sub:'From the last 7 days of hunting'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day','<b>'+fmt(DAY_H*j.use)+'</b>'),HK.tr('This order','<b>'+(Math.round(c.hours*10)/10)+' h</b>'),HK.tr('Kept in','Storage, packed for the next hunt','sub')]));right.appendChild(cl)}
   const T=TOOL[j.t],wears=T&&T[1]<c.sec;
   const fa=el('div','facts');fa.append(HK.row('Takes',dur(c.sec)+' \u00b7 done '+clock(NOW+c.sec)),HK.row('Earns',fmt(c.xp)+' '+TN(j.t)+' XP'));
   if(j.shop)fa.append(HK.row('Worth','<span class="gold">'+fmt(c.worth)+' gp</span> at the Shop'));
@@ -260,7 +260,7 @@ function tiers(on){tiersOn=on;document.querySelectorAll('#bar [data-b]').forEach
  for(const t of ['cooking','smithing','woodcrafting','runecutting']){const B=BENCH[t];const row=el('div','trow');row.appendChild(el('div','tn',`<b>${B[0]}</b><span>${TN(t)}</span>`));const prices=[0,150000,530000,1600000,3700000];
   for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+' \u00b7 '+LADDER[i-1]),el('span','td',TIERS[t][i-1]+(exact?'':' \u00b7 <i>proposed</i>')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
   k.appendChild(row)}
- k.appendChild(el('div','tnote','Drawn so far: Kitchen 1, 3, 5 and Forge 1 (PixelLab, 40 generations). The sketched tiers are script placeholders standing in for the silhouette. Drawing the other 13 stations: about 10 generations each, 130, plus 20 held for one redraw a bench, 150 in all. The five gathering scenes and the Artificing bench have no tiers: one picture each, about 50.'));
+ k.appendChild(el('div','tnote','Drawn: Kitchen 1, 3, 5 and Forge 1. The rest are sketches. Remaining 13 stations about 150 generations, the five gathering places about 50.'));
  st.appendChild(w.win)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  const m=HEROES[2],t=HEROES[3];delete m.job;delete m.done;delete t.done;Object.assign(t,{job:'shrimp',left:125*60,p:.30,train:'Archery'});JOBS[1].takes[0][3]=438;pick=2;trade='cooking';jobId='turnip_juice';n=10;

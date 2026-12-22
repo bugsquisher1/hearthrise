@@ -30,7 +30,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1501-work-benches-catalogue.generated.sql';
+export const OUT_NAME = '1614-full-price-tools-benches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const TOOLS_OUT_NAME = '1522-work-tools-catalogue.generated.sql';
 const TOOLS_OUT = join(ROOT, 'supabase', 'migrations', TOOLS_OUT_NAME);
@@ -182,7 +182,7 @@ export function buildToolsSql(rows) {
 --   \`node tools/gen-work-benches.mjs --check\`.
 --
 -- WHAT (09-crafting.md section 4.19): hr_trade_tools, ${rows.length} rows, rewritten whole: the item that is a trade's tool, and how long a made one lasts in
---   work-ms. The Shop's life and price stay hr_work_tool's (${OUT_NAME}).
+--   work-ms. The Shop's life and price stay hr_work_tool's (1501-work-benches-catalogue.generated.sql).
 -- READERS: 1523-work-tools.sql, dark until hr_flags 'work_benches' is lit. ORDER: after 1520 (the items) and 1521 (their recipes).
 -- Idempotent: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none here. A catalogue table, RLS on, no policy and no grant to any client role. REVERSIBLE: drop it after 1523's readers.

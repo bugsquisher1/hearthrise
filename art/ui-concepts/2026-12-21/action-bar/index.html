@@ -1495,7 +1495,7 @@ const waitRows=(cs,h)=>cs.filter(c=>!holds1(h,c)).map(c=>{const w=WAITS[c.metric
 const ST2={ready:['Ready','pos'],cast:['Casting','gold'],cool:['On Cooldown',''],wait:['Waiting','am'],off:['Disabled','sub2'],miss:['Missing Supplies','neg'],mana:['Insufficient Mana','mn'],lock:['Locked','neg']};
 function tipOf(h,a,ai){const b=a.x,st=ai==null?{k:'lock'}:stateOf(h,ai),L=b.land,v=L?rngW(L.hit||L.heal||L.shield):'',rn=b.rune&&b.rune.n;
  let r=HK.tr('Status',ST2[st.k][0],ST2[st.k][1]);
- if(st.k==='lock'){if(b.weapon)r+=`<div class="why">Requires ${b.weapon}</div>`+HK.tr('Current Weapon',WEAPON_OF[h.k]);else{const [sk,n]=b.need,left=n-h.lv;r+=`<div class="why">Requires ${sk} Level ${n}</div>`+HK.tr('Current '+sk+' Level',h.lv)+HK.tr('Levels Remaining',left)}}
+ if(st.k==='lock'){if(b.weapon)r+=`<div class="why">Requires ${b.weapon}</div>`+HK.tr('Current Weapon',WEAPON_OF[h.k]);else{const [sk,n]=b.need,cur=skLv(h,sk),left=n-cur;r+=`<div class="why">Requires ${sk} Level ${n}</div>`+HK.tr('Current '+sk+' Level',cur)+HK.tr('Levels Remaining',left)}}
  if(st.k==='ready')r+='<div class="why">All conditions are met.</div>';
  if(st.k==='cast')r+='<div class="why">In use now.</div>';
  if(st.k==='cool')r+=HK.tr('Time Remaining',Math.ceil(st.left)+'s','gold');
@@ -1524,7 +1524,9 @@ function openSlot(h,free){const s=sz(),d=el('div','ab open');d.style.width=d.sty
 
 const slotR=abSlot;abSlot=function(h,ai){const d=slotR(h,ai);if(!rf())return d;if(ai==null){live2(d,()=>HK.tipHtml({name:'Empty Slot',sub:'Action Slot'},HK.tr('Available Abilities','None')));return d}if(h.bar[ai].x.lock)lockDraw(d,h.bar[ai]);live2(d,()=>tipOf(h,h.bar[ai],ai));return d};
 /* a lock follows the hero's own Level, whatever scene set it (skills stand at the hero's Level here) */
-const relock=h=>[...h.bar,...(h.gone||[])].forEach(a=>{const n=a.x&&a.x.need;if(a.x)a.x.lock=a.x.weapon||(n&&n[1]>h.lv?n.join(' '):null)});
+/* A requirement is a skill's Level, not the hero's. The scenes' heroes hold every skill at their own Level unless `skills` says otherwise. */
+function skLv(h,sk){return h.skills&&h.skills[sk]!=null?h.skills[sk]:h.lv}
+const relock=h=>[...h.bar,...(h.gone||[])].forEach(a=>{const n=a.x&&a.x.need;if(a.x)a.x.lock=a.x.weapon||(n&&n[1]>skLv(h,n[0])?n.join(' '):null)});
 const crestR=crest;crest=function(){relock(cur());crestR();const host=$('crest');host.classList.toggle('rf',!!rf());if(!rf()||!CR)return;const h=cur(),pool=h.gone||[];
  const boxes=[...host.querySelectorAll('.gp')].filter(g=>g.querySelector('.ab:not(.sup)'));
  boxes.forEach((g,gi)=>{const rows=g.querySelectorAll('.gb2'),cells=[...rows[rows.length-1].children].filter(c=>c.classList.contains('empty'));const mine=pool.filter(a=>inGroup(h,a)===gi),free=mine.filter(a=>!a.x.lock),later=mine.filter(a=>a.x.lock).sort((a,b)=>lvOf(a)-lvOf(b));

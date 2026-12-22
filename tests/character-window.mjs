@@ -252,7 +252,7 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Hit chance': '74.5%', 'Critical chance': '4.5%', Defense: '23', 'Physical protection': '9.4%', 'Elemental protection': '4.9%', 'Max mana': '60', 'Max health': '220',
+        const want = { Damage: '1–17', 'Hit chance': '74.5%', 'Critical chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max mana': '60', 'Max health': '220',
           Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
@@ -260,7 +260,7 @@ async function checks(overrides, shots) {
         const level = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-lv').textContent);
         if (level !== 'Level 21') fails.push('CW-2 the level reads ' + JSON.stringify(level));
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="character"]').textContent);
-        for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
+        for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.replace(/(?:Physical|Elemental) Protection/g, '').includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
         if (!/7 of 119 creatures slain/.test(words)) fails.push('CW-2 the bestiary line is missing');
         const combatSkills = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill-name')).map((b) => b.textContent));
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
@@ -411,7 +411,7 @@ async function checks(overrides, shots) {
         await push(page, s);
         await page.waitForTimeout(1000);
         const L = await lines(page);
-        for (const k of ['Damage', 'Hit chance', 'Critical chance', 'Defense', 'Physical protection', 'Elemental protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
+        for (const k of ['Damage', 'Hit chance', 'Critical chance', 'Defense', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
         if (L['Max health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
         /* Max mana is a vital like max health (Tyler 10-19): the server's hunt vitals carry it when the sheet is stale. */
         if (L['Max mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));

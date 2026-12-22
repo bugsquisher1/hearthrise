@@ -107,7 +107,8 @@ const RULES = {
     for (const [a, b, want] of [['steady', 'steady', base], ['bold', 'bold', base], ['bold', 'steady', base + ' Kutz will lead, so everyone will hunt with the same Risk as Kutz: Steady.'],
       ['steady', 'bold', base + ' Kutz will lead, so everyone hunts at Bold Risk, where heroes can die.']]) if (line(a, b) !== want) bad.push(a + '/' + b + ': ' + line(a, b));
     const why = M.O.splitWhy(M.O.splitOf(world([['Pat', 20, GLADE, { role: { id: 'tank', weapon: 'shield' } }], ['Kutz', 22, GLADE, { role: { id: 'healer', weapon: 'staff' } }]]).account));
-    if (!/Pat keeps the monsters busy/.test(why) || !/Kutz heals the whole party/.test(why)) bad.push('the page says ' + why);
+    /* each hero's job in the party's own words (party.split_tank, split_healer; reworded 2026-12-22 by the wording review) */
+    if (!why.includes('Pat holds enemy attention.') || !why.includes('Kutz heals the whole party.')) bad.push('the page says ' + why);
     return !bad.length || bad.join(' | ');
   },
   'OS-PRESS': async (M) => {

@@ -45,6 +45,16 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inventory/imbue-line.js': 'an imbuement row: its band lock is the server\'s `wearable`, said on the row as "Requires Level N" (imbue-words.js imbueWornFrom), its Imbue off with it',
   'src/shell/windows/hunt-summary.js': 'a Back in town row\'s icon (the first stack it moves); its item rows are hunt-summary-lines.js, which says what each asks',
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
+  /* the new interface's (?ui=iron) */
+  'src/shell/widgets/iron-bar.js': 'the food or drink in the bar\'s supply socket',
+  'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
+  'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
+  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
+  'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
+  'src/shell/windows/shop-iron/sell.js': 'what the hero sells: a sale asks nothing of the hero',
+  'src/shell/windows/shop-iron/services.js': 'a worn piece\'s Temper slot: worn already, it asks nothing',
+  'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
+  'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 
 async function pure(base) {

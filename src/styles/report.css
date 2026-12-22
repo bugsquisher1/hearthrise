@@ -20,8 +20,9 @@
 :root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-place .hsum-reason[hidden] { display: none; }
 :root[data-ui="iron"] .rp-depth { order: 4; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .rp-depth:empty { display: none; }
-:root[data-ui="iron"] .hsum-reason:not([hidden]) + .rp-depth:not(:empty)::before { content: '\b7 '; margin-right: 10px; }
+:root[data-ui="iron"] .rp-depth:has(> .rp-depth-words:empty) { display: none; }
+:root[data-ui="iron"] .rp-dot { margin-right: 10px; }
+:root[data-ui="iron"] .hsum-reason[hidden] + .rp-depth > .rp-dot { display: none; }
 :root[data-ui="iron"] .rp-figs { display: flex; margin: 0; }
 :root[data-ui="iron"] .rp-figs > div { min-width: calc(50 * var(--m-ap)); padding-left: calc(10 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-figs > div + div { margin-left: calc(10 * var(--m-ap)); box-shadow: calc(-1 * var(--m-ap)) 0 0 var(--k-void), calc(-1 * var(--m-ap) - 1px) 0 0 var(--k-groove); }

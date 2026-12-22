@@ -41,7 +41,8 @@ export function dressReport(root, ctx) {
   const head = make('<header class="rp-head"><div class="rp-place"><p class="rp-kick"></p></div><dl class="rp-figs"></dl></header>');
   const place = head.firstElementChild;
   for (const q of ['.hsum-head', '.hsum-reason']) place.appendChild(left.querySelector(q));
-  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"></p>'));
+  /* the dot after the reason is the line's own text (tests/tally-window-pure.mjs TW-18), hidden with the reason (report.css) */
+  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7 </span><span class="rp-depth-words"></span></p>'));
   cols.before(head);
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
@@ -148,7 +149,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   text(q('.rp-kick'), cur ? t(cur.live ? 'summary.live_row' : 'summary.rp_done') : '');
   cls(q('.rp-kick'), 'is-live', !!cur && !!cur.live);
   const d = cur && cur.report && cur.report.depth, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0;
-  text(q('.rp-depth'), [deep ? t('summary.rp_depth', { depth: deep }) : '', cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : ''].filter(Boolean).join('  ·  '));
+  text(q('.rp-depth-words'), [deep ? t('summary.rp_depth', { depth: deep }) : '', cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : ''].filter(Boolean).join('  ·  '));
   rows(q('.rp-figs'), sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   cls(root, 'is-told', !!cur);

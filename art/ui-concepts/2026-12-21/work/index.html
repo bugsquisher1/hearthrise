@@ -156,7 +156,7 @@ const SKILLS=['Attack','Strength','Defense','Archery','Magic','Healing'];
 const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 function size(z){document.querySelectorAll('#bar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));const w=document.getElementById('world'),st=document.getElementById('stage');
  if(z==='fit'){document.body.classList.remove('fix');w.style.width=st.style.width=w.style.height=st.style.height=''}else{const [W,H]=z.split('x');document.body.classList.add('fix');w.style.width=st.style.width=W+'px';w.style.height=st.style.height=H+'px'}}
-const dur=s=>{const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?h+' h '+String(m).padStart(2,'0')+' m':m+' m'};
+const dur=s=>{const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?h+'h '+String(m).padStart(2,'0')+'m':m+'m'};
 const J=id=>JOBS.find(j=>j.id===id), TN=k=>TRADES.find(t=>t[0]===k)[1];
 function calc(){const j=J(jobId),h=HEROES[pick];const byMat=j.takes.length?Math.min(...j.takes.map(t=>Math.floor(t[3]/t[2]))):Infinity,byTime=Math.floor(h.today/j.sec),byGold=feeOn&&j.fee?Math.floor(gold/j.fee):Infinity;
  const max=Math.max(0,Math.min(byMat,byTime,byGold));const c=Math.max(0,Math.min(n,max));const limit=max===byMat&&byMat<=byTime?j.takes[0][1]+' held':max===byTime?'Work Day left':'Gold';
@@ -220,37 +220,37 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
   left.appendChild(bn)}
  const h=HEROES[pick];
  if(h.done){const j=J(h.done);right.appendChild(HK.sec('Finished'));right.appendChild(el('h3',null,j.name));right.appendChild(el('div','what',j.ing+' finished'));
-  const fl=el('div','flow');const it=el('div','it');it.append(HK.slot({icon:IT(j.makes[0]),px:true,rarity:null}),el('div',null,`<b>${fmt(h.out)} ${j.makes[1]}</b><span>Held ${fmt(j.makes[3])}</span>`));fl.appendChild(it);right.appendChild(fl);
-  const fa=el('div','facts');fa.append(HK.row('Experience',fmt(h.xp)+' '+TN(j.t)),HK.row('Sent to','Storage'));right.appendChild(fa);
+  const fl=el('div','flow');const it=el('div','it');it.append(HK.slot({icon:IT(j.makes[0]),px:true,rarity:null}),el('div',null,`<b>${fmt(h.out)} ${j.makes[1]}</b><span>Owned ${fmt(j.makes[3])}</span>`));fl.appendChild(it);right.appendChild(fl);
+  const fa=el('div','facts');fa.append(HK.row('XP Earned',fmt(h.xp)+' '+TN(j.t)),HK.row('Sent to','Storage'));right.appendChild(fa);
   const go=el('div','go');go.append(el('span'),HK.btn('Collect',{sel:true,on:()=>{j.makes[3]+=h.out;delete h.done;render()}}));right.appendChild(go)}
  else if(h.job){const j=J(h.job);right.appendChild(HK.sec('At Work'));const run=el('div','run');run.appendChild(el('h3',null,j.name));run.appendChild(el('div','what',j.ing));run.appendChild(HK.bar('job',h.p,Math.round(h.p*100)+'%'));
-  const fa=el('div','facts');const made=h.out||Math.round((h.bn||18)*j.makes[2]);fa.append(HK.row('Time Remaining',dur(h.left)),HK.row('Made',fmt(Math.round(h.p*made))+' / '+fmt(made)+' '+j.makes[1]),HK.row('Done at',clock(NOW+h.left)),HK.row('Then',h.train?'Train '+h.train:'Rest'));if(h.fee){fa.append(HK.row('Fee Paid',fmt(h.fee)+' gp'),HK.row('Refund on Stop',fmt(Math.round(h.fee*(1-h.p)))+' gp'))}run.appendChild(fa);
+  const fa=el('div','facts');const made=h.out||Math.round((h.bn||18)*j.makes[2]);fa.append(HK.row('Time Remaining',dur(h.left)),HK.row('Made',fmt(Math.round(h.p*made))+' / '+fmt(made)+' '+j.makes[1]),HK.row('Completion Time',clock(NOW+h.left)),HK.row('Then',h.train?'Train '+h.train:'Rest'));if(h.fee){fa.append(HK.row('Fee Paid',fmt(h.fee)+' gp'),HK.row('Refund on Stop',fmt(Math.round(h.fee*(1-h.p)))+' gp'))}run.appendChild(fa);
   const go=el('div','go');go.append(el('span','note','Stop keeps what is made.'),HK.btn('Stop Job',{on:()=>{gold+=Math.round((h.fee||0)*(1-h.p));delete h.job;render()}}));run.appendChild(go);right.appendChild(run)}
  else if(J(jobId)&&J(jobId).t===trade){const c=calc(),j=c.j;right.appendChild(HK.sec('Work Order'));right.appendChild(el('h3',null,j.name));
   const cv=el('div','conv');cv.style.backgroundImage=`url(${surface(trade)})`;
-  j.takes.forEach(t=>{const need=Math.round(Math.max(c.n,1)*t[2]);const short=t[3]<t[2];const it=el('div','it'+(short?' short':''));it.append(HK.slot({icon:IT(t[0]),px:true,size:64}),el('b',null,fmt(need)+' '+t[1]),el('span',null,'Held '+fmt(t[3])+(short?' \u00b7 Short '+fmt(t[2]-t[3]):'')));cv.appendChild(it)});
+  j.takes.forEach(t=>{const need=Math.round(Math.max(c.n,1)*t[2]);const short=t[3]<t[2];const it=el('div','it'+(short?' short':''));it.append(HK.slot({icon:IT(t[0]),px:true,size:64}),el('b',null,fmt(need)+' '+t[1]),el('span',null,'Owned '+fmt(t[3])+(short?' \u00b7 Missing '+fmt(t[2]-t[3]):'')));cv.appendChild(it)});
   if(j.takes.length){const mid=el('div','mid');const stp=el('div','station');const B=BENCH[trade],tier=B?B[1]:1,dr=drawnFor(trade,tier);stp.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(trade,tier)})`;const a=el('i','arrow2');a.style.backgroundImage=`url(${ARROW2})`;mid.append(stp,a,el('span','sn',B?B[0]+' \u00b7 Tier '+tier:STN(trade)));cv.appendChild(mid)}
   const it=el('div','it out');it.append(HK.slot({icon:IT(j.makes[0]),px:true,eq:true,size:64}),el('b',null,fmt(c.out)+' '+j.makes[1]),el('span',null,j.what));cv.appendChild(it);right.appendChild(cv);
   const day=j.use?Math.max(1,Math.ceil(DAY_H*j.use/j.makes[2])):0;
   const am=el('div','amt');am.append(el('span','lab','Make'),HK.btn('\u2212',{off:c.n<=1,on:()=>{n=c.n-1;render()}}),el('span','num',fmt(c.out)),HK.btn('+',{off:c.n>=c.max,on:()=>{n=c.n+1;render()}}));
-  if(day){const db=HK.btn(DAY_H+' h Supply',{sel:c.n===Math.min(day,c.max)&&c.max>0,on:()=>{n=day;render()}});HK.hover(db,()=>HK.tipHtml({name:DAY_H+' h Supply',sub:'One hunting day for the party'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day',DAY_H+' h'),HK.tr('Makes','<b>'+fmt(day*j.makes[2])+'</b> '+j.makes[1])]));am.appendChild(db)}
+  if(day){const db=HK.btn(DAY_H+'h Supply',{sel:c.n===Math.min(day,c.max)&&c.max>0,on:()=>{n=day;render()}});HK.hover(db,()=>HK.tipHtml({name:DAY_H+'h Supply',sub:'One hunting day for the party'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day',DAY_H+'h'),HK.tr('Makes','<b>'+fmt(day*j.makes[2])+'</b> '+j.makes[1])]));am.appendChild(db)}
   am.append(HK.btn('Max',{sel:c.n===c.max&&c.max>0,on:()=>{n=c.max;render()}}),el('span','lim'));right.appendChild(am);
-  am.lastChild.innerHTML=`Up to <b style="color:${c.max===0?'#d98a78':'#efe6cf'}">${fmt(c.max*j.makes[2])}</b> (${c.limit})`;
-  if(j.use){const cl=el('div','covers',`Covers <b>${Math.round(c.hours*10)/10} h</b> of party hunting`);HK.hover(cl,()=>HK.tipHtml({name:'Party Use',sub:'From the last 7 days of hunting'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day','<b>'+fmt(DAY_H*j.use)+'</b>'),HK.tr('This order','<b>'+(Math.round(c.hours*10)/10)+' h</b>'),HK.tr('Kept in','Storage, packed for the next hunt','sub')]));right.appendChild(cl)}
+  am.lastChild.innerHTML=`<b style="color:${c.max===0?'#d98a78':'#efe6cf'}">${fmt(c.max*j.makes[2])}</b> available (${c.limit})`;
+  if(j.use){const cl=el('div','covers',`Enough for <b>${Math.round(c.hours*10)/10} hours</b> of party hunting.`);HK.hover(cl,()=>HK.tipHtml({name:'Party Use',sub:'From the last 7 days of hunting'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day','<b>'+fmt(DAY_H*j.use)+'</b>'),HK.tr('This order','<b>'+(Math.round(c.hours*10)/10)+'h</b>'),HK.tr('Sent to','Storage, packed for the next hunt','sub')]));right.appendChild(cl)}
   const T=TOOL[j.t],wears=T&&T[1]<c.sec;
-  const fa=el('div','facts');fa.append(HK.row('Takes',dur(c.sec)+' \u00b7 done '+clock(NOW+c.sec)),HK.row('Earns',fmt(c.xp)+' '+TN(j.t)+' XP'));
-  if(j.shop)fa.append(HK.row('Worth','<span class="gold">'+fmt(c.worth)+' gp</span> at the Shop'));
+  const fa=el('div','facts');fa.append(HK.row('Duration',dur(c.sec)),HK.row('Completion Time',clock(NOW+c.sec)),HK.row('XP Earned',fmt(c.xp)+' '+TN(j.t)));
+  if(j.shop)fa.append(HK.row('Shop Value','<span class="gold">'+fmt(c.worth)+' gp</span>'));
   if(T){const tr=HK.row('Tool',T[0]+' \u00b7 '+(wears?'<span class="warn">wears out in '+dur(T[1])+'</span>':dur(T[1])+' left'));HK.hover(tr,()=>HK.tipHtml({name:T[0],sub:'One for the whole company \u00b7 lasts 12 h of work'},[HK.tr('Lasts another','<b>'+dur(T[1])+'</b>'),HK.tr('Spares in Storage','<b>'+T[2]+'</b>'),HK.tr('When it breaks',T[2]?'Taken from Storage':'Bought at the Shop, about 2,400 gp'),HK.tr('A job in hand','Never stops for a tool','sub')]));fa.append(tr)}
   if(feeOn){fa.append(HK.row('Fee','<span class="gold">'+fmt(c.fee)+' gp</span>'),HK.row('Refund on Stop',fmt(j.fee)+' gp per unworked batch'))}
   right.appendChild(fa);
   const go=el('div','go');const tr=el('div','train');const ck=el('span','hk-chk'+(train?' on':''),'<i></i>Train after this job');ck.onclick=()=>{train=!train;render()};tr.appendChild(ck);
   if(train){for(const sk of SKILLS){const b=el('span','sk'+(sk===trainSkill?' sel':''),sk);b.onclick=()=>{trainSkill=sk;render()};tr.appendChild(b)}}
   HK.hover(ck,()=>HK.tipHtml({name:'Train after this job',sub:'Uses the hero\u2019s free time'},[HK.tr('Starts','When the job is done'),HK.tr('Stops','When the hero is sent to work or to hunt'),HK.tr('Trains for','As long as you like')]));
-  go.append(tr,HK.btn('Start '+j.ing,{sel:c.n>0,off:c.n<=0,on:()=>{gold-=c.fee;j.takes.forEach(t=>t[3]-=Math.round(c.n*t[2]));Object.assign(h,{job:j.id,left:c.sec,p:0,bn:c.n,fee:c.fee,total:c.sec,out:c.out,xp:c.xp,train:train?trainSkill:null});h.today-=c.sec;render()}}));right.appendChild(go);
+  go.append(tr,HK.btn(j.ing==='Pressing'?'Press Juice':'Start '+j.ing,{sel:c.n>0,off:c.n<=0,on:()=>{gold-=c.fee;j.takes.forEach(t=>t[3]-=Math.round(c.n*t[2]));Object.assign(h,{job:j.id,left:c.sec,p:0,bn:c.n,fee:c.fee,total:c.sec,out:c.out,xp:c.xp,train:train?trainSkill:null});h.today-=c.sec;render()}}));right.appendChild(go);
   }
  else{right.appendChild(HK.sec('Work Order'));right.appendChild(el('div','note','Pick a job'))}
  cols.append(left,right);k.appendChild(cols);
- const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">Work Hours Today <b>${dur(h.today)}</b> left</span><i class="vdiv"></i><span class="cnt">New day at <b>6:00 PM</b></span>`);k.appendChild(foot);
+ const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">Work Time Remaining <b>${dur(h.today)}</b></span><i class="vdiv"></i><span class="cnt">Resets at <b>6:00 PM</b></span>`);k.appendChild(foot);
  st.appendChild(w.win)}
 
 function setTrade(t){trade=t;const f=JOBS.find(j=>j.t===t);jobId=f?f.id:null;n=10;document.querySelectorAll('#bar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
@@ -258,11 +258,11 @@ let tiersOn=false;
 function tiers(on){tiersOn=on;document.querySelectorAll('#bar [data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===(on?'1':'0')));if(!on){render();return}
  const st=document.getElementById('stage');st.innerHTML='';const A=HK.A,pad=A.FC*S+6;const w=HK.window({title:'Workbenches',w:pad*2+930,h:pad*2+800});const k=el('div','tiers');w.body.appendChild(k);
  for(const t of ['cooking','smithing','woodcrafting','runecutting']){const B=BENCH[t];const row=el('div','trow');row.appendChild(el('div','tn',`<b>${B[0]}</b><span>${TN(t)}</span>`));const prices=[0,150000,530000,1600000,3700000];
-  for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+' \u00b7 '+LADDER[i-1]),el('span','td',TIERS[t][i-1]+(exact?'':' \u00b7 <i>proposed</i>')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
+  for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+' \u00b7 '+LADDER[i-1]),el('span','td',`Level ${i===1?1:(i-1)*20+1}${i<B[2]?'\u2013'+i*20:' and up'}`+(i>1?` \u00b7 ${(i-1)*5}% faster`:'')+(exact?'':' \u00b7 <i>proposed</i>')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
   k.appendChild(row)}
  {const row=el('div','trow');row.appendChild(el('div','tn','<b>Gathering</b><span>No tiers</span>'));const CAP={mining:'A rock face with a copper seam and a pick',fishing:'A brook bank, a rod on a forked stick',farming:'Tilled rows, turnip tops, a hoe and a wattle fence',woodcutting:'Two stumps with new shoots, a felled log, an axe',artificing:'A slate tray of gems, a loupe and fine pliers'};
-  for(const t of ['mining','fishing','farming','woodcutting','artificing']){const c=el('div','tc own');const pic=el('div','station');pic.style.backgroundImage=`url(${ART}gen-work/picks/${t}.png)`;c.append(pic,el('span','tl',STN(t)),el('span','td',CAP[t]),el('span','tp',TN(t)));row.appendChild(c)}k.appendChild(row)}
- k.appendChild(el('div','tnote','Every place is drawn: the four benches and their tiers, four gathering places and the Jeweler\u2019s Tray (255 generations). Gathering places have no tiers.'));
+  for(const t of ['mining','fishing','farming','woodcutting','artificing']){const c=el('div','tc own');const pic=el('div','station');pic.style.backgroundImage=`url(${ART}gen-work/picks/${t}.png)`;c.append(pic,el('span','tl',STN(t)),el('span','td','No upgrades'),el('span','tp',TN(t)));row.appendChild(c)}k.appendChild(row)}
+
  st.appendChild(w.win)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  const m=HEROES[2],t=HEROES[3];delete m.job;delete m.done;delete t.done;Object.assign(t,{job:'shrimp',left:125*60,p:.30,train:'Archery'});JOBS[1].takes[0][3]=438;pick=2;trade='cooking';jobId='turnip_juice';n=10;

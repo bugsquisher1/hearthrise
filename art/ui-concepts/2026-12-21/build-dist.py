@@ -15,6 +15,8 @@ def put(rel, base=repo, pre='r/'):
 for f in re.findall(r"assets/fonts/([\w.-]+)", kitcss): put('assets/fonts/' + f)
 for f in ['a1','a2','b1','c1','d1','d2','e1','e2']: put('gen-hud/medallion-r2/'+f+'.png', here, 'a/')
 for f in ['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-48x24','coal-mid-32x24','coal-right-48x24']: put('gen-hud/picks/'+f+'.png', here, 'a/')
+if page == 'work' and os.path.isdir(os.path.join(here, 'gen-work/picks')):
+    for f in os.listdir(os.path.join(here, 'gen-work/picks')): put('gen-work/picks/' + f, here, 'a/')
 put('window-frame/B4-01.png', here, 'a/'); put('title-plate/B4-01.png', here, 'a/'); put('assets/icons/gold.svg')
 for p in re.findall(r"'((?:hearthfire|pixel)/[\w/]+)'", kitjs + html): put('assets/icons-bundle/' + p + '.png')
 meta = {}

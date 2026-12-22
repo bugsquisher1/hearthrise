@@ -112,6 +112,7 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 <div id="rev"><button id="revT">Review</button><div id="bar">
  <span>State</span><div><button data-s="start" class="on">New Job</button><button data-s="short">Material Shortage</button><button data-s="done">Job Complete</button></div>
  <span>Trade</span><div><button data-t="cooking" class="on">Cooking</button><button data-t="smithing">Smithing</button><button data-t="runecutting">Runecutting</button></div>
+ <span>Art</span><div><button data-a="drawn" class="on">Drawn</button><button data-a="script">Script</button></div>
  <span>Benches</span><div><button data-b="0" class="on">Window</button><button data-b="1">Tiers Strip</button></div>
  <span>Job Cost</span><div><button data-c="none" class="on">None</button><button data-c="fee">Fee</button></div>
  <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
@@ -153,6 +154,9 @@ function calc(){const j=J(jobId),h=HEROES[pick];const byMat=j.takes.length?Math.
 /* ── WORKSTATIONS (script-drawn placeholders for the PixelLab list): 64x40 art px, shown at 2x. Benches (Kitchen, Forge, Workshop, Library) gain
    pieces per tier; gathering trades and Artificing have one station and no tiers. ── */
 const C={st:'#5a5650',st2:'#74706a',st3:'#3b3936',wd:'#6b4a2a',wd2:'#8a6437',wd3:'#4a3119',ir:'#3a3d44',ir2:'#55595f',ir3:'#23252a',br:'#b59658',br2:'#e6c986',br3:'#8f7445',f1:'#c8662e',f2:'#e08a3e',f3:'#f3c25c',f4:'#fff1b0',sl:'#2d3138',sl2:'#3b4048',bl:'#7cc3e0',bl2:'#cfeeff',gr:'#6f8f3a',gr2:'#9cc27a',wa:'#2f5a7a',wa2:'#4e86ad',so:'#4a3a28',so2:'#5e4a30',cu:'#b4703a',gm:['#c84a3a','#4e9a5a','#4a73b4']};
+/* drawn stations (PixelLab, art/ui-concepts/2026-12-21/gen-work/picks, 40 generations 2026-12-22): the sample the owner judges against the script ones */
+const DRAWN={cooking:{1:'kitchen-t1',3:'kitchen-t3',5:'kitchen-t5'},smithing:{1:'forge-t1'}};let artMode='drawn';
+function drawnFor(t,tier){const d=DRAWN[t];if(!d||artMode!=='drawn')return null;let best=null;for(const k in d)if(+k<=tier)best=d[k];return best}
 const STATION={};
 function station(t,tier){const k=t+':'+tier;if(STATION[k])return STATION[k];
  STATION[k]=px(64,40,r=>{const ground=()=>{r(0,36,64,4,C.st3);r(0,36,64,1,C.st)};
@@ -198,7 +202,7 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
  if(NEXT[trade]){const x=NEXT[trade];const r=el('div','job lock');r.append(HK.slot({icon:IT(x[0]),px:true}),el('div',null,`<div class="jn">${x[1]}</div><div class="jw">${x[2]}</div>`));left.appendChild(r)}
  if(!list.length)left.appendChild(el('div','note','No Jobs Available'));
  {const B=BENCH[trade],tier=B?B[1]:1;const bs=HK.sec(B?'Workbench':'Workstation');bs.style.marginTop='10px';left.appendChild(bs);const bn=el('div','bench');
-  const pic=el('div','station');pic.style.backgroundImage=`url(${station(trade,tier)})`;bn.appendChild(pic);
+  const pic=el('div','station');const dr=drawnFor(trade,tier);pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(trade,tier)})`;bn.appendChild(pic);
   const bt=el('div','bt');if(B){bt.innerHTML=`<b>${B[0]}</b><span>Tier ${B[1]} of ${B[2]}</span><i>Tier ${B[1]+1}: Level ${B[3].split(' ')[1]}</i><i><em>${fmt(B[4])} gp</em> \u00b7 <u class="upl off">Upgrade</u></i>`;bn.appendChild(bt);
    HK.hover(bn,()=>HK.tipHtml({name:B[0]+' Tier '+(B[1]+1),sub:'Bought once for the whole company'},[HK.tr('Opens',B[3]+' recipes'),HK.tr('Batches','5% faster'),HK.tr('Price','<b>'+fmt(B[4])+' gp</b>'),HK.tr('Requires',B[5])]))}
   else{const T=TOOL[trade];bt.innerHTML=`<b>${{mining:'Open Seam',fishing:'Bank Line',farming:'Garden Plot',woodcutting:'Coppice',artificing:'Jeweler\u2019s Tray'}[trade]}</b><span>No upgrades</span><i>${T[0]} \u00b7 ${dur(T[1])} left</i>`;bn.appendChild(bt);HK.hover(bn,()=>HK.tipHtml({name:TN(trade),sub:'Gathering needs no bench'},[HK.tr('Tool',T[0]),HK.tr('Life left','<b>'+dur(T[1])+'</b>'),HK.tr('Spares in Storage','<b>'+T[2]+'</b>')]))}
@@ -243,7 +247,7 @@ let tiersOn=false;
 function tiers(on){tiersOn=on;document.querySelectorAll('#bar [data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===(on?'1':'0')));if(!on){render();return}
  const st=document.getElementById('stage');st.innerHTML='';const A=HK.A,pad=A.FC*S+6;const w=HK.window({title:'Workbenches',w:pad*2+820,h:pad*2+470});const k=el('div','tiers');w.body.appendChild(k);
  for(const t of ['cooking','smithing','woodcrafting','runecutting']){const B=BENCH[t];const row=el('div','trow');row.appendChild(el('div','tn',`<b>${B[0]}</b><span>${TN(t)}</span>`));const prices=[0,150000,530000,1600000,3700000];
-  for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');pic.style.backgroundImage=`url(${station(t,i)})`;c.append(pic,el('span','tl','Tier '+i),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
+  for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+(dr&&!exact?' \u00b7 not drawn yet':'')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
   k.appendChild(row)}
  st.appendChild(w.win)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
@@ -256,7 +260,7 @@ function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(
  document.querySelectorAll('#bar [data-s]').forEach(b=>b.onclick=()=>setState(b.dataset.s));document.querySelectorAll('#bar [data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));document.querySelectorAll('#bar [data-c]').forEach(b=>b.onclick=()=>{feeOn=b.dataset.c==='fee';document.querySelectorAll('#bar [data-c]').forEach(x=>x.classList.toggle('on',x===b));render()});if(Q.cost==='fee'){feeOn=true;document.querySelectorAll('#bar [data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c==='fee'))}
  document.getElementById('revT').onclick=()=>document.getElementById('rev').classList.toggle('shut');if(Q.rev==='0')document.getElementById('rev').classList.add('shut');
  if(Q.state)setState(Q.state);else render();if(Q.trade&&TRADES.some(t=>t[0]===Q.trade)){setTrade(Q.trade)}if(Q.tiers==='1')tiers(true);
- document.querySelectorAll('#bar [data-t]').forEach(b=>b.onclick=()=>setTrade(b.dataset.t));document.querySelectorAll('#bar [data-b]').forEach(b=>b.onclick=()=>tiers(b.dataset.b==='1'));if(Q.train==='1'){train=true;render()}if(Q.size)size(Q.size);
+ document.querySelectorAll('#bar [data-t]').forEach(b=>b.onclick=()=>setTrade(b.dataset.t));document.querySelectorAll('#bar [data-a]').forEach(b=>b.onclick=()=>{artMode=b.dataset.a;document.querySelectorAll('#bar [data-a]').forEach(x=>x.classList.toggle('on',x===b));if(tiersOn)tiers(true);else render()});if(Q.art==='script'){artMode='script';document.querySelectorAll('#bar [data-a]').forEach(x=>x.classList.toggle('on',x.dataset.a==='script'));if(tiersOn)tiers(true);else render()}document.querySelectorAll('#bar [data-b]').forEach(b=>b.onclick=()=>tiers(b.dataset.b==='1'));if(Q.train==='1'){train=true;render()}if(Q.size)size(Q.size);
  setInterval(()=>{let ch=false;HEROES.forEach(h=>{if(h.job&&h.total){h.left=Math.max(0,h.left-20);h.p=1-h.left/h.total;ch=true;if(h.left<=0){h.done=h.job;delete h.job}}});if(ch&&!document.querySelector('#tip[style*="block"]'))render()},1000)})();
 </script>
 </body></html>

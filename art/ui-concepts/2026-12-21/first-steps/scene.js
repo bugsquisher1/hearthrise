@@ -58,12 +58,16 @@ SC.draw=function(now){const c=$('world'),x=c.getContext('2d');x.imageSmoothingEn
  for(const f of [...SC.figs].sort((a,b)=>a.y-b.y)){f.cy+=(f.y-f.cy)*.16;f.cx+=(f.x-f.cx)*.16;const X=Math.round(f.cx),Y=Math.round(f.cy);let clip=f.clip,n;const C0=SC.meta.clips;
   if(f.act){const q=Math.floor((now-f.act)/100);if(q<6){clip='attack:s';n=q}else f.act=0}
   if(n==null){if(Math.abs(f.y-f.cy)>1&&!f.act&&f.y>f.cy){clip='walk:s';n=Math.floor(now/125)%6}else{if(clip==='idle:n'&&f.ph!=null){const q=(now/1000+f.ph*6.1)%17;if(q<2.2)clip=f.x<800?'idle:se':'idle:sw'}n=Math.floor(now/200+f.ph)%C0[clip].n}}
-  const l=Math.min(1,SC.k(X,Y-40,STR[L])*.75),b=f.dim?.7:f.hov?1.12:1,fill=f.bright||0;
+  const l=Math.min(1,SC.k(X,Y-40,STR[L])*.75),b=f.dim?.76:f.hov?1.12:1,fill=f.bright||0;
   const q=(a,w)=>+(Math.min(1.15,Math.max(fill,a+l*w)*b)).toFixed(2);
   const im=SC.frame(f.who,clip,n,f.dyes,q(AMB[0]+.06,.9),q(AMB[1]+.06,.72),q(AMB[2]+.02,.5));
   x.fillStyle='rgba(6,6,14,.45)';x.fillRect(X-13-SC.ox,Y-1-SC.oy,26,4);x.fillRect(X-9-SC.ox,Y-2-SC.oy,18,7);
-  if(f.on){x.fillStyle='rgba(255,196,104,.55)';for(let a=0;a<44;a++){const t=a/44*6.283;x.fillRect(Math.round(X+Math.cos(t)*19)-SC.ox,Math.round(Y+1+Math.sin(t)*6)-SC.oy,1,1)}}
+  /* the chosen hero stands in a pool of firelight with a gold edge; the one under the pointer gets a pale edge */
+  if(f.on){for(const [w,h,k] of [[27,10,.13],[22,8,.17],[17,6,.22]]){x.fillStyle=`rgba(255,178,84,${k})`;for(let b=-h;b<=h;b++){const q=Math.round(w*Math.sqrt(1-b*b/(h*h)));x.fillRect(X-q-SC.ox,Y+1+b-SC.oy,q*2,1)}}
+   x.fillStyle='#ffd98a';for(let a=0;a<64;a++){const t=a/64*6.283;x.fillRect(Math.round(X+Math.cos(t)*24)-SC.ox,Math.round(Y+1+Math.sin(t)*8)-SC.oy,1,1)}}
+  if(f.on||f.hov){const e=SC.edge(im,f.on?'#ffd98a':'#d8cba6');for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])x.drawImage(e,X-32+a-SC.ox,Y-58+b-SC.oy)}
   x.drawImage(im,X-32-SC.ox,Y-58-SC.oy)}};
+const EDGE=new WeakMap();SC.edge=(im,k)=>{let c=EDGE.get(im);if(c&&c.k===k)return c;c=el('canvas');c.k=k;c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=k;x.fillRect(0,0,64,64);EDGE.set(im,c);return c};
 SC.fig=(o)=>Object.assign({clip:'idle:s',ph:Math.random()*4,cx:o.x,cy:o.y},o);
 /* How far down a sprite's picture its head starts, so a name sits just over it. */
 const TOP_={};SC.top=who=>{if(TOP_[who])return TOP_[who];const p=SC.hx.getImageData(0,SC.meta.who.indexOf(who)*128,64,64).data;for(let i=3;i<p.length;i+=4)if(p[i]>90)return TOP_[who]=58-((i>>2)>>6);return 44};

@@ -4,10 +4,11 @@
 --
 -- STATUS: supabase/migration-notes/1629-round-bonus.sql.json (STAGED until the Coordinator applies it).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-206.
--- ORDER: after 1583-ground-weekends.sql and 1626-havora-remembers.sql, whose bodies it splices (pinned in §3). 1630 brings the hours and the prices.
+-- ORDER: after 1583-ground-weekends.sql and 1626-havora-remembers.sql, whose bodies it splices (pinned in §3). 1630 brings the hours and both ladders.
 --
--- THE SWITCH. `round_bonus` (hr_feature_switches), inserted OFF. Off: a round adds no hours, the Tavern's read says nothing of a bonus, and the
---   settle is handed []: every hunt plays exactly as it does now.
+-- THE SWITCH. `round_bonus` (hr_feature_switches), inserted OFF. Off: a powder and a round cost what they did
+--   (hr_sink_rules.prices_before), a round adds no hours, the Tavern's read says nothing of a bonus, and the settle is handed []: every hunt plays
+--   and every price reads exactly as it does now. On: the dearer ladder (`prices`) and the hours, together.
 -- THE RULE. A round bought while the switch is on adds hr_sink_rules.bonus_hours[n] hours to the buyer's account, from now or from the end of the
 --   hours it still holds. They run on the real clock, in town too. While any member standing in a party has an hour running, every hero in that
 --   party deals bonus_pm permille of its damage, once: two buyers are worth one, and another round adds time, never damage. The engine reads the
@@ -24,6 +25,8 @@ insert into public.hr_feature_switches (switch_id, scope, note) values
   ('round_bonus', 'off', '1629-round-bonus.sql: whose Tavern rounds add hours of 5% party damage. Off until it is measured with the rank and co-op bonuses.')
   on conflict (switch_id) do nothing;
 
+-- prices_before: the ladder an account pays while the switch is off for it; null, `prices` always
+alter table public.hr_sink_rules add column if not exists prices_before bigint[];
 alter table public.hr_sink_rules add column if not exists bonus_hours int[];
 alter table public.hr_sink_rules add column if not exists bonus_pm int check (bonus_pm between 1001 and 1100);
 
@@ -56,6 +59,17 @@ begin
 end $fn$;
 revoke all on function public.hr_round_windows(uuid, timestamptz, timestamptz) from public, anon, authenticated, service_role;
 
+-- ONE PRICE for a town show, by the account's own switch: the ladder before it, or hr_sink_price's.
+create or replace function public.hr_town_sink_price(p_user uuid, p_sink text, p_bought int)
+returns bigint language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+declare v_before bigint[];
+begin
+  select r.prices_before into v_before from public.hr_sink_rules r where r.sink_id = p_sink;
+  if v_before is not null and not public.hr_feature_on('round_bonus', p_user) then return v_before[p_bought + 1]; end if;
+  return public.hr_sink_price(p_sink, p_bought);
+end $fn$;
+revoke all on function public.hr_town_sink_price(uuid, text, int) from public, anon, authenticated, service_role;
+
 -- ── §3 THE SPLICES: each body the image this file was written over, or this file's own (a second apply leaves it alone) ──
 do $mig$
 declare r record; v_src text; v_def text; v_new text;
@@ -73,6 +87,9 @@ $a$,
       delete from public.account_round_hours h where h.user_id = v_uid and h.until_at < now() - interval '30 days';
     end if;
 $b$),
+    ('public.hr_town_sink_quote(uuid,text,text)', '80422b0b619ca85302d151991867bed8',
+     $a$'price', public.hr_sink_price(p_sink, v_n),$a$,
+     $b$/* ROUND-BONUS (1629-round-bonus.sql): by the account's switch */ 'price', public.hr_town_sink_price(p_user, p_sink, v_n),$b$),
     ('public.hr_town_sinks_view(integer)', '23423382a90a34b7bf64daa7df4b1079',
      $a$    'round', public.hr_town_sink_quote(v_uid, v_map, 'round'),$a$,
      $b$    -- ROUND-BONUS (1629-round-bonus.sql): the hours each round of the day adds and when the account's hours end; null while the switch is off
@@ -94,12 +111,17 @@ $b$),
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
     v_new := replace(v_def, r.was, r.now_);
     if length(v_new) - length(v_def) <> length(r.now_) - length(r.was) then raise exception 'SPLICE: % does not hold its anchor once', r.sig; end if;
+    /* the price line of hr_town_show, beside its first splice */
+    if r.sig like 'public.hr_town_show(%' then
+      v_def := v_new; v_new := replace(v_def, 'v_price := public.hr_sink_price(v_rule.sink_id, v_n);', 'v_price := public.hr_town_sink_price(v_uid, v_rule.sink_id, v_n);');
+      if length(v_new) - length(v_def) <> length('town_') + length('v_uid, ') then raise exception 'SPLICE: hr_town_show does not price a show once'; end if;
+    end if;
     execute v_new;
   end loop;
 end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
--- (a) off: a round adds no hours and nothing says there is a bonus; (b) on: 4, 12, then 20 hours end to end, a replayed key adds none, the Tavern's
+-- (a) off: a round costs the ladder before, adds no hours and nothing says there is a bonus; (b) on: the dearer ladder, 4, 12, then 20 hours end to end, a replayed key adds none, the Tavern's
 -- read says when they end; (c) the settle's read hands a hunting hero those windows, and [] with the switch off; (d) no role reaches the hours.
 do $chk$
 declare
@@ -119,17 +141,19 @@ begin
     v_map := (select m.map_id from public.hr_town_maps m where m.main);
     update public.hr_town_maps set main = false where map_id = v_map;
     insert into public.hr_town_maps select 'zz_bonus_probe', zone_id, w, h, players, heroes, view_w, view_h, margin, view_cap, true from public.hr_town_maps where map_id = v_map;
-    update public.hr_sink_rules set bonus_hours = array[4, 12, 20], bonus_pm = 1050 where sink_id = 'round';
+    update public.hr_sink_rules set prices = array[20000, 40000, 60000], prices_before = array[5000, 10000, 20000], bonus_hours = array[4, 12, 20], bonus_pm = 1050 where sink_id = 'round';
     -- (a) as the account the switch is not on for
     update public.hr_feature_switches set scope = 'accounts', accounts = array[v_u] where switch_id = 'round_bonus';
     v := public.hr_town_sinks_view(0);
     if v->'round'->'bonus' is distinct from 'null'::jsonb then raise exception 'round-bonus §4(a): off, the Tavern says %', v->'round'; end if;
-    v := public.hr_town_show(0, 'round', (v->'round'->>'price')::bigint, gen_random_uuid());
+    if (v->'round'->>'price')::bigint is distinct from 5000 then raise exception 'round-bonus §4(a): off, a round costs %', v->'round'->>'price'; end if;
+    v := public.hr_town_show(0, 'round', 5000, gen_random_uuid());
     if coalesce(v->>'ok', '') <> 'true' or exists (select 1 from public.account_round_hours where user_id = v_b) then raise exception 'round-bonus §4(a): off, a round answers % and adds hours', v; end if;
     delete from public.town_shows where map_id = 'zz_bonus_probe';
     perform set_config('request.jwt.claim.sub', v_u::text, true);
     for i in 1 .. 3 loop
       v_key := gen_random_uuid(); v_p := (public.hr_town_sinks_view(0)->'round'->>'price')::bigint;
+      if v_p is distinct from 20000 * i then raise exception 'round-bonus §4(b): round % costs %', i, v_p; end if;
       v := public.hr_town_show(0, 'round', v_p, v_key);
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'round-bonus §4(b): round % answers %', i, v; end if;
       perform public.hr_town_show(0, 'round', v_p, v_key);
@@ -155,6 +179,7 @@ begin
   if exists (select 1 from auth.users where id in (v_u, v_b)) or exists (select 1 from public.hr_town_maps where map_id = 'zz_bonus_probe') then raise exception 'round-bonus: a probe account leaked'; end if;
   foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_r) and (has_function_privilege(v_r, 'public.hr_round_windows(uuid,timestamp with time zone,timestamp with time zone)', 'execute')
+       or has_function_privilege(v_r, 'public.hr_town_sink_price(uuid,text,integer)', 'execute')
        or has_table_privilege(v_r, 'public.account_round_hours', 'select,insert,update,delete')) then raise exception 'round-bonus §4(d): % reaches the bought hours', v_r; end if;
   end loop;
   perform public.hr_assert_grant_hygiene(true);

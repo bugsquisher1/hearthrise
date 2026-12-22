@@ -23,7 +23,7 @@
 //   R12 a chest and a named fuel at once, both orders, on one account: both land, no deadlock, the named flame shows every second of its own
 //   R13 two accounts' chests at once over a burning powder: both wait on the Hearth's key, ONE window (the second extends it), the powder keeps its 30 s
 //   R14 a chest and a feed errand at once: the errand and its town read never wait on the Hearth's key the chest is held at; then the chest lands
-//   A ROUND'S PARTY DAMAGE (1629-round-bonus.sql, its switch on for the race):
+//   A ROUND'S PARTY DAMAGE (1629-round-bonus.sql, its switch on for every race here):
 //   R15 two heroes on one account buy a round at once (gate: the purse), then one round's key pressed twice: 4 hours, 12 from their end, 20 from theirs; one row a round charged
 // CI: smoke.yml's pg17 job, plain + --mutate (.github/actions/postgres-17, since 2026-11-14). Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's
 // scratch cluster. HR_PG_TEMPLATE = an existing chain database to clone, this lane's files applied over it, instead of the build of the whole chain.
@@ -109,6 +109,8 @@ async function world(plant) {
   const { db, name } = await bootPg({ template: TEMPLATE, log: (s) => console.log(s) });
   if (TEMPLATE) for (const f of LANE_FILES) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n'));
   await plantFuelRuns(db);
+  /* a round's party damage and the ladders that come with it, on for the races (1629-round-bonus.sql) */
+  await db.query("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'round_bonus'");
   if (plant) {
     const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [plant.fn])).rows[0].d).split(String.fromCharCode(13)).join('');
     if (def.split(plant.find).length !== 2) throw Object.assign(new Error('mutant anchor not found once: ' + plant.find.slice(0, 80)), { harness: true });
@@ -562,33 +564,30 @@ const RACES = {
     const out = [];
     await clearTown(w);
     const u = await account(w, 2);
-    await w.db.query("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'round_bonus'");
-    try {
-      await holdPurse(w, u);
-      const p0 = press(w.A, u, 0, 'round', 20000);
-      const b0 = await blocked(w, w.A, p0);
-      const p1 = press(w.B, u, 1, 'round', 40000);
-      const b1 = await blocked(w, w.B, p1);
-      await open(w);
-      const [r0, r1] = await Promise.all([p0, p1]);
-      if (!b0 || !b1) out.push('the race never opened: ' + JSON.stringify({ b0, b1, r0, r1 }));
-      if (r0.ok !== true || r1.ok !== true) out.push('the two rounds answered ' + JSON.stringify([r0, r1]));
-      const key = idem();
-      await holdPurse(w, u);
-      const q0 = press(w.A, u, 0, 'round', 60000, key);
-      await blocked(w, w.A, q0);
-      const q1 = press(w.B, u, 0, 'round', 60000, key);
-      await blocked(w, w.B, q1);
-      await open(w);
-      const [k0, k1] = await Promise.all([q0, q1]);
-      const k2 = k1.ok === true ? k1 : await press(w.B, u, 0, 'round', 60000, key);
-      if (k0.ok !== true || k2.ok !== true) out.push('one key twice answered ' + JSON.stringify([k0, k1, k2]));
-      if ((await purse(w, u)) !== 880000) out.push('the purse reads ' + (await purse(w, u)));
-      const rows = (await w.db.query('select extract(epoch from from_at)::float8 s, extract(epoch from until_at)::float8 e from public.account_round_hours where user_id = $1 order by from_at', [u])).rows;
-      const hours = rows.map((x) => Math.round((x.e - x.s) / 36) / 100);
-      if (JSON.stringify(hours) !== '[4,12,20]') out.push('the hours bought read ' + JSON.stringify(hours));
-      for (let i = 1; i < rows.length; i++) if (Math.abs(rows[i].s - rows[i - 1].e) > 0.001) out.push('round ' + (i + 1) + ' does not start where round ' + i + ' ends');
-    } finally { await w.db.query("update public.hr_feature_switches set scope = 'off' where switch_id = 'round_bonus'"); }
+    await holdPurse(w, u);
+    const p0 = press(w.A, u, 0, 'round', 20000);
+    const b0 = await blocked(w, w.A, p0);
+    const p1 = press(w.B, u, 1, 'round', 40000);
+    const b1 = await blocked(w, w.B, p1);
+    await open(w);
+    const [r0, r1] = await Promise.all([p0, p1]);
+    if (!b0 || !b1) out.push('the race never opened: ' + JSON.stringify({ b0, b1, r0, r1 }));
+    if (r0.ok !== true || r1.ok !== true) out.push('the two rounds answered ' + JSON.stringify([r0, r1]));
+    const key = idem();
+    await holdPurse(w, u);
+    const q0 = press(w.A, u, 0, 'round', 60000, key);
+    await blocked(w, w.A, q0);
+    const q1 = press(w.B, u, 0, 'round', 60000, key);
+    await blocked(w, w.B, q1);
+    await open(w);
+    const [k0, k1] = await Promise.all([q0, q1]);
+    const k2 = k1.ok === true ? k1 : await press(w.B, u, 0, 'round', 60000, key);
+    if (k0.ok !== true || k2.ok !== true) out.push('one key twice answered ' + JSON.stringify([k0, k1, k2]));
+    if ((await purse(w, u)) !== 880000) out.push('the purse reads ' + (await purse(w, u)));
+    const rows = (await w.db.query('select extract(epoch from from_at)::float8 s, extract(epoch from until_at)::float8 e from public.account_round_hours where user_id = $1 order by from_at', [u])).rows;
+    const hours = rows.map((x) => Math.round((x.e - x.s) / 36) / 100);
+    if (JSON.stringify(hours) !== '[4,12,20]') out.push('the hours bought read ' + JSON.stringify(hours));
+    for (let i = 1; i < rows.length; i++) if (Math.abs(rows[i].s - rows[i - 1].e) > 0.001) out.push('round ' + (i + 1) + ' does not start where round ' + i + ' ends');
     return out;
   },
 };

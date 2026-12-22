@@ -29,12 +29,12 @@ comment on table public.hr_sink_rules is
   '1630-round-bonus-gold-sinks-catalogue.generated.sql: one row per gold sink (src/data/gold-sinks.js): the (n+1)th purchase costs prices[n], or price_base + price_per_level x Level. Read only by SECURITY DEFINER verbs.';
 
 delete from public.hr_sink_rules;
-insert into public.hr_sink_rules (sink_id, scope, offers, prices, free, price_base, price_per_level, per_day, seconds, book_s, gap_s, min_level, max_letters, per_minute, bonus_hours, bonus_pm) values
-  ('crier', 'account', '{}'::text[], array[1000, 2000, 4000, 8000, 16000]::bigint[], 0, null, null, 5, null, null, 30, 10, 120, 3, null, null),
-  ('hero_colors', 'hero', '{}'::text[], '{}'::bigint[], 0, 1500, 50, 10, null, null, null, null, null, null, null, null),
-  ('house_dummy', 'account', array['melee', 'ranged', 'magic', 'defense']::text[], array[150000, 250000, 400000, 600000]::bigint[], 0, null, null, null, null, null, null, null, null, null, null, null),
-  ('powder', 'account', array['cinnabar', 'quicklime', 'borax']::text[], array[5000, 10000, 15000, 20000, 25000]::bigint[], 0, null, null, 5, 30, 300, null, null, null, 10, null, null),
-  ('round', 'account', array['round']::text[], array[20000, 40000, 60000]::bigint[], 0, null, null, 3, 45, 180, null, null, null, 10, array[4, 12, 20]::int[], 1050);
+insert into public.hr_sink_rules (sink_id, scope, offers, prices, free, price_base, price_per_level, per_day, seconds, book_s, gap_s, min_level, max_letters, per_minute, prices_before, bonus_hours, bonus_pm) values
+  ('crier', 'account', '{}'::text[], array[1000, 2000, 4000, 8000, 16000]::bigint[], 0, null, null, 5, null, null, 30, 10, 120, 3, null, null, null),
+  ('hero_colors', 'hero', '{}'::text[], '{}'::bigint[], 0, 1500, 50, 10, null, null, null, null, null, null, null, null, null),
+  ('house_dummy', 'account', array['melee', 'ranged', 'magic', 'defense']::text[], array[150000, 250000, 400000, 600000]::bigint[], 0, null, null, null, null, null, null, null, null, null, null, null, null),
+  ('powder', 'account', array['cinnabar', 'quicklime', 'borax']::text[], array[5000, 10000, 15000, 20000, 25000]::bigint[], 0, null, null, 5, 30, 300, null, null, null, 10, array[2000, 4000, 6000, 8000, 10000]::bigint[], null, null),
+  ('round', 'account', array['round']::text[], array[20000, 40000, 60000]::bigint[], 0, null, null, 3, 45, 180, null, null, null, 10, array[5000, 10000, 20000]::bigint[], array[4, 12, 20]::int[], 1050);
 
 -- §4 SELF-CHECK: the ladders climb, no row sells a setup slot, nothing sold is a named flame, and no client can write or read the table.
 do $$

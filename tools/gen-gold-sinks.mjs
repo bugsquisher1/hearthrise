@@ -33,8 +33,8 @@ import { TRAINING_SKILLS } from '../src/data/training.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-02-27-gold-sinks-catalogue.generated.sql is APPLIED history (2 free setups). 2027-03-07 re-issued the whole table (3 free, Tyler 2026-11-05);
    2027-04-16 added the house dummy (lane/c-combat-training, Tyler 2026-11-08). This forward file re-issues it without the setup_slot row
-   (lane/c-company: saving a setup is free, redesign direction 9), every other row unchanged (1050). This one raises the powders and the rounds and gives a round its hours of party damage (owner 2026-12-22;
-   1629-round-bonus.sql adds the two columns). The next number moves OUT_FILE again. */
+   (lane/c-company: saving a setup is free, redesign direction 9), every other row unchanged (1050). This one raises the powders and the rounds behind the switch `round_bonus` (prices_before while it is off) and gives a round its hours of party damage (owner 2026-12-22;
+   1629-round-bonus.sql adds the three columns). The next number moves OUT_FILE again. */
 export const OUT_FILE = '1630-round-bonus-gold-sinks-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
@@ -76,6 +76,9 @@ export function problemsOf(rules, ctx = {}) {
       if (!whole(r.bookS, r.seconds, 3600)) out.push(`${id}: bookS ${r.bookS} can't fit one show`);
       if (!(r.offers || []).length) out.push(`${id}: a show with nothing to name`);
     }
+    /* THE LADDER BEFORE THE SWITCH (1629-round-bonus.sql hr_town_sink_price): the same rungs, climbing, never dearer than the one it gives way to */
+    const was = r.pricesBefore;
+    if (was && (was.length !== ladder.length || was.some((p, i) => !whole(p, 1, ladder[i]) || (i && p <= was[i - 1])))) out.push(`${id}: pricesBefore must climb, one for each rung, none over its price`);
     /* THE HOURS OF PARTY DAMAGE (1629-round-bonus.sql): one for each rung, climbing with its price; 48 h and +10% are the table's own ceilings */
     const hrs = r.bonusHours;
     if ((hrs === undefined) !== (r.bonusPm === undefined)) out.push(`${id}: bonusHours and bonusPm go together`);
@@ -111,7 +114,7 @@ export function build(rules = SINK_RULES) {
   if (problems.length) throw new Error('gen-gold-sinks: ' + problems.join('; '));
   const rows = Object.keys(rules).sort().map((id) => {
     const r = rules[id];
-    return `  (${lit(id)}, ${lit(r.scope)}, ${texts(r.offers)}, ${bigs(r.prices)}, ${r.free === undefined ? 0 : r.free}, ${num(r.priceBase)}, ${num(r.pricePerLevel)}, ${num(r.perDay)}, ${num(r.seconds)}, ${num(r.bookS)}, ${num(r.gapS)}, ${num(r.minLevel)}, ${num(r.maxLetters)}, ${num(r.perMinute)}, ${r.bonusHours ? `array[${r.bonusHours.join(', ')}]::int[]` : 'null'}, ${num(r.bonusPm)})`;
+    return `  (${lit(id)}, ${lit(r.scope)}, ${texts(r.offers)}, ${bigs(r.prices)}, ${r.free === undefined ? 0 : r.free}, ${num(r.priceBase)}, ${num(r.pricePerLevel)}, ${num(r.perDay)}, ${num(r.seconds)}, ${num(r.bookS)}, ${num(r.gapS)}, ${num(r.minLevel)}, ${num(r.maxLetters)}, ${num(r.perMinute)}, ${r.pricesBefore ? bigs(r.pricesBefore) : 'null'}, ${r.bonusHours ? `array[${r.bonusHours.join(', ')}]::int[]` : 'null'}, ${num(r.bonusPm)})`;
   });
   return `-- ════════════════════════════════════════════════════════════════════════
 -- ${OUT_FILE} — WHAT GOLD BUYS BEYOND SUPPLIES: PRICES, CLIMBS, CAPS AND SECONDS.
@@ -144,7 +147,7 @@ comment on table public.hr_sink_rules is
   '${OUT_FILE}: one row per gold sink (src/data/gold-sinks.js): the (n+1)th purchase costs prices[n], or price_base + price_per_level x Level. Read only by SECURITY DEFINER verbs.';
 
 delete from public.hr_sink_rules;
-insert into public.hr_sink_rules (sink_id, scope, offers, prices, free, price_base, price_per_level, per_day, seconds, book_s, gap_s, min_level, max_letters, per_minute, bonus_hours, bonus_pm) values
+insert into public.hr_sink_rules (sink_id, scope, offers, prices, free, price_base, price_per_level, per_day, seconds, book_s, gap_s, min_level, max_letters, per_minute, prices_before, bonus_hours, bonus_pm) values
 ${rows.join(',\n')};
 
 -- §4 SELF-CHECK: the ladders climb, no row sells a setup slot, nothing sold is a named flame, and no client can write or read the table.
@@ -193,6 +196,7 @@ function selftest() {
   bites('no price at all', 'exactly one', { ...R, hero_colors: { scope: 'hero', offers: [] } });
   bites('a setup slot for sale again', 'saving a setup is free', { ...R, setup_slot: { scope: 'hero', offers: [], free: 3, prices: [15000, 40000] } });
   bites('a named flame for sale', 'never for sale', { ...R, powder: { ...R.powder, offers: ['honey', 'borax'] } }, { flames: { honey: {} } });
+  bites('a ladder before that is dearer', 'none over its price', { ...R, round: { ...R.round, pricesBefore: [5000, 10000, 70000] } });
   bites('a round whose hours fall', 'must climb, one for each rung', { ...R, round: { ...R.round, bonusHours: [4, 12, 8] } });
   bites('a round with hours and no size', 'go together', { ...R, round: { ...R.round, bonusPm: undefined } });
   bites('a round worth 20% damage', 'outside 1001 to 1100', { ...R, round: { ...R.round, bonusPm: 1200 } });

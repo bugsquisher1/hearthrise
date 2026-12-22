@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 40390,
+  "replay_ms": 4710,
   "counts": {
-    "tracked_names": 1494,
-    "entries": 1291
+    "tracked_names": 1504,
+    "entries": 1301
   },
   "functions": [
     {
@@ -11611,16 +11611,17 @@
         "restate"
       ],
       "touched_by": [
-        "1575-stamina-to-work.sql"
+        "1575-stamina-to-work.sql",
+        "1645-work-amounts.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "1754935e407a04390bd194025050bac5",
-        "norm_len": 717,
+        "md5": "ae126ff469a980497c9beec5794df235",
+        "norm_len": 965,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1575-stamina-to-work.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1575-stamina-to-work.sql."
+      "why": "STAGED for the v0.3.39 release by 1575-stamina-to-work.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_hunt_after_trade_start(p_session uuid)",
@@ -11630,16 +11631,17 @@
         "restate"
       ],
       "touched_by": [
-        "1575-stamina-to-work.sql"
+        "1575-stamina-to-work.sql",
+        "1645-work-amounts.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "a9d9e147c9047dda323dbc4084909682",
-        "norm_len": 3866,
+        "md5": "674cb2af3364a70a8a42e20bb31fade0",
+        "norm_len": 4404,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1575-stamina-to-work.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1575-stamina-to-work.sql."
+      "why": "STAGED for the v0.3.39 release by 1575-stamina-to-work.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_hunt_ammo_use()",
@@ -28608,6 +28610,60 @@
       "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
+      "sig": "hr_trade_fresh_quote(p_user uuid, p_slot integer, p_recipe text, p_order boolean)",
+      "name": "hr_trade_fresh_quote",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5773097b3eb5eb55dbff6ddd64f965bb",
+        "norm_len": 551,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
+      "sig": "hr_trade_hour_use(p_user uuid)",
+      "name": "hr_trade_hour_use",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1646-kit-real-hours.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d3ab9c187a5c042ee451b8c383c2a5f0",
+        "norm_len": 1535,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1646-kit-real-hours.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1646-kit-real-hours.sql."
+    },
+    {
+      "sig": "hr_trade_job_begin(p_slot integer, p_recipe text, p_count integer, p_amount bigint, p_fee bigint, p_idem uuid)",
+      "name": "hr_trade_job_begin",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "426581ec7b7435b1fad2a51ad5a90292",
+        "norm_len": 13428,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
       "sig": "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
       "name": "hr_trade_job_bound",
       "tracked_by": [
@@ -28676,7 +28732,8 @@
         "1129-terms-at-start.sql",
         "1192-job-took-from.sql",
         "1365-job-landing.sql",
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "4c7d05902b814ffabb65db89f44e7bff",
@@ -28685,11 +28742,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4c7d05902b814ffabb65db89f44e7bff",
-        "norm_len": 12113,
+        "md5": "3938a38b2d234bae058602b1449c2397",
+        "norm_len": 13630,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1110-meal-set-makes-a-kit.sql, 1129-terms-at-start.sql, 1192-job-took-from.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
@@ -28773,12 +28831,14 @@
       "sig": "hr_trade_job_land(p_slot integer)",
       "name": "hr_trade_job_land",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1365-job-landing.sql",
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "666988829e7a4122da8bf62f58754324",
@@ -28787,11 +28847,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "666988829e7a4122da8bf62f58754324",
-        "norm_len": 7578,
+        "md5": "f4292e6e7c64b0cf0766d317ebe5221d",
+        "norm_len": 7801,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
@@ -28827,7 +28888,8 @@
       ],
       "touched_by": [
         "1073-k1-job-slice.sql",
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1646-kit-real-hours.sql"
       ],
       "live": {
         "md5": "72b33bf435bf6967fabfaf90a6dd1931",
@@ -28836,11 +28898,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "72b33bf435bf6967fabfaf90a6dd1931",
-        "norm_len": 2592,
+        "md5": "6d6f909094928e5c7483968e892d5d72",
+        "norm_len": 2760,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1502-work-benches.sql, 1646-kit-real-hours.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1646-kit-real-hours.sql."
     },
     {
       "sig": "hr_trade_job_rule_ms(p_user uuid, p_slot integer, p_stop timestamp with time zone)",
@@ -28868,6 +28931,7 @@
       "sig": "hr_trade_job_start(p_slot integer, p_recipe text, p_count integer, p_fee bigint, p_idem uuid)",
       "name": "hr_trade_job_start",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
@@ -28875,7 +28939,8 @@
         "1073-k1-job-slice.sql",
         "1129-terms-at-start.sql",
         "1502-work-benches.sql",
-        "1523-work-tools.sql"
+        "1523-work-tools.sql",
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "9e22aaaac866e62a1c492fd7a92d31e4",
@@ -28884,11 +28949,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9e22aaaac866e62a1c492fd7a92d31e4",
-        "norm_len": 12477,
+        "md5": "a7e5c9de6dbbb0aa0cdfffda3e365746",
+        "norm_len": 948,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1129-terms-at-start.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_job_terms()",
@@ -28917,11 +28983,13 @@
       "sig": "hr_trade_job_wants_block(p_user uuid, p_slot integer)",
       "name": "hr_trade_job_wants_block",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1073-k1-job-slice.sql",
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "f05a57e108220439a209e157ffc6ec8c",
@@ -28930,11 +28998,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f05a57e108220439a209e157ffc6ec8c",
-        "norm_len": 920,
+        "md5": "5674f20b166126c63b75615181f6ae76",
+        "norm_len": 1007,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_jobs_prune(p_limit integer)",
@@ -28991,7 +29060,8 @@
       "touched_by": [
         "1073-k1-job-slice.sql",
         "1365-job-landing.sql",
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "f6e846d9c60d08264a7f49327f2e0275",
@@ -29000,11 +29070,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f6e846d9c60d08264a7f49327f2e0275",
-        "norm_len": 2484,
+        "md5": "26bc971008fa52b17920617b93b50101",
+        "norm_len": 2811,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_level(p_xp bigint)",
@@ -29060,6 +29131,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_trade_lot(p_out integer, p_inputs jsonb)",
+      "name": "hr_trade_lot",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "de1d46a1b69cb8c20e23d4af5a153ba7",
+        "norm_len": 548,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_master_pm(p_level integer, p_r integer, p_mastery boolean)",
@@ -29153,6 +29242,114 @@
       "agree": true
     },
     {
+      "sig": "hr_trade_order_bound(p_kind text, p_rung integer, p_level integer, p_pace integer, p_count integer, p_tail integer, p_out integer, p_elapsed_ms bigint)",
+      "name": "hr_trade_order_bound",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4f5de5cdc1d33fd2cdb3e3f5254886f8",
+        "norm_len": 1455,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
+      "sig": "hr_trade_order_decide(p_user uuid, p_slot integer, p_recipe text, p_amount bigint)",
+      "name": "hr_trade_order_decide",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b9e48985daa82c5b91690b342c7aada0",
+        "norm_len": 2241,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
+      "sig": "hr_trade_order_quote(p_slot integer, p_recipe text, p_amount bigint)",
+      "name": "hr_trade_order_quote",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "a4cc5eb8f72c6dac7eef6c3ad3b34935",
+        "norm_len": 2829,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
+      "sig": "hr_trade_order_roll(p_kind text, p_rung integer, p_level integer, p_pace integer, p_count integer, p_tail integer, p_out integer, p_elapsed_ms bigint, p_seed bigint)",
+      "name": "hr_trade_order_roll",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "c1209557cd6f7b7434efeab42818eb91",
+        "norm_len": 1400,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
+      "sig": "hr_trade_order_row(p_user uuid, p_slot integer, p_recipe text, p_level integer, p_shut jsonb, p_day bigint, p_run bigint, p_left bigint, p_stop timestamp with time zone, p_work jsonb, p_purse bigint)",
+      "name": "hr_trade_order_row",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d1e698ecee3b3b0ca93767585c819792",
+        "norm_len": 3534,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
+      "sig": "hr_trade_order_start(p_slot integer, p_recipe text, p_amount bigint, p_gold bigint, p_idem uuid)",
+      "name": "hr_trade_order_start",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "78239e988f77ab73fbb9f73efe6caf95",
+        "norm_len": 1069,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+    },
+    {
       "sig": "hr_trade_quotes_of(p_user uuid, p_slot integer, p_recipe text)",
       "name": "hr_trade_quotes_of",
       "tracked_by": [
@@ -29164,7 +29361,8 @@
         "1073-k1-job-slice.sql",
         "1109-job-quote-time-left.sql",
         "1502-work-benches.sql",
-        "1523-work-tools.sql"
+        "1523-work-tools.sql",
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "da096d33bfeeaf7887b3755751a52e40",
@@ -29173,11 +29371,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "da096d33bfeeaf7887b3755751a52e40",
-        "norm_len": 4656,
+        "md5": "7312888a9414eced44e7bce697cc5374",
+        "norm_len": 5165,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_roll(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint, p_seed bigint)",

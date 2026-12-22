@@ -31,7 +31,7 @@ if page == 'hunts':
 if os.path.isdir(os.path.join(here, page, 'map')):
     for f in os.listdir(os.path.join(here, page, 'map')): put(page + '/map/' + f, here, 'a/')
 for a in re.findall(r"AB\('(\w+)'\)|\['(\w+)','[^']+',\d+,\d+,[01]\]", html): put('assets/icons-bundle/pixel/abilities/' + (a[0] or a[1]) + '.png')
-for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','Requires", html) if page != 'hunts' else []):
+for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','(?:Requires )?\w+ \d+'\]", html) if page != 'hunts' else []):
     for x in a:
         if x: put('assets/icons-bundle/pixel/items/' + x + '.png')
 for a in re.findall(r"'((?:r-)?work-\w+|bg-hearth)'", html): put('docs/design/ui-overhaul/img/' + a + '.png')

@@ -28,6 +28,15 @@
 //   · the first row below (the lesson) takes none of the day's pays the first time a hero is paid for it (1420-tally-lesson-free.sql)
 //   · "Keep this task" takes it again the moment it pays
 //
+// THE DAILY BOARD (owner's brief 2026-12-22, backlog-triage brief 2; supabase/migrations/1555-tally-daily-board.sql, the switch
+// `tally_daily`, off until its arm file): the board gives a four a reason to pick one ground over another each day.
+//   · of a ground's TURNING tasks (`turns: true`) one sits out each UTC day, the next one the day after, so no two days running post
+//     the same board. A task the guide sends a hero to (the Cellar's, the Thicket ladder, the Rat King) never sits out
+//   · every other ground, in Level order, pays its sealed cache (src/data/ground-caches.js: a pick of one in three) with a task, and the
+//     grounds swap sides: of two grounds next to each other one pays it and the other doesn't. ONE cache a hero a UTC day
+//   · a task is taken from anywhere, a hunt included; its count starts at the settle window that opens after the take
+// The day's rule is the server's (1555's hr_tally_board); tests/tally-daily.mjs says it again in JavaScript and holds the two equal. The client reads her answer.
+//
 // A task is an evening's goal for a four and at most 2.5 h for a lone hero, whichever way it fights, so three fit
 // in a 10 h day, measured (12-targets sections 17 and 22, TL-2), the gold a share of an hour of wage (below). Postgres gets
 // hr_tally_tasks / hr_tally_pieces / hr_tally_materials GENERATED from this file
@@ -78,6 +87,9 @@ export const TALLY_RULES = Object.freeze({
                board says (QA pass 12: "2 h" over 20 Turncoats, 3.5 h for a lone shield: the tank and the staff were never in it). MEASURED on the
                real engine (timePm: her first task's one time, 4 to 7 minutes by the way it fights, 12-targets 22.9), tests/tally-hours.mjs plays three rows again (12-targets section 22: the ground's entry Level, its FLOOR kit, the start
                bar, Steady from Depth 1, 2 h x 2 seeds, all six ways, the starter four an hour), to the half hour, 6 minutes' grace. Display only
+     turns     true: it takes turns on the daily board with the ground's other turning tasks (two at least); left out, it is posted every day
+     daily     true: a row that came with the daily board, never posted while its switch is off
+     fourPm alone (soloPm null) is a count set for a four (owner 2026-12-12: nothing is tuned on a lone hero): a hero alone reads no time
      piecesFrom (optional) a hunt id: her pieces on this task are that ground's Scarce set, not its own (the Glade: lane/b-rulings-1102)
      Her materials, once every Scarce piece of the ground is given, are src/data/tally-materials.js: the client never reads them */
 /* a ground on the scale pays the wage at its refLevel, so her gold is a share of the task's hours of it (a task on a ground off the scale, none today, has
@@ -118,14 +130,14 @@ export const TALLY_TASKS = Object.freeze([
      first picks here are the Iron Platebody and Platelegs (its Scarce rows), worn at 15: a goal for Levels 8-14. */
   /* piecesFrom the Glade (lane/scale-grounds-sweep): Wickstead drops bronze since 12-targets 8.3, so her Wickstead pieces are iron's, the hand-up a tier
      over the ground's own as the Glade's are the Warrens' */
-  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 12, party: false, piecesFrom: 'mosslight_glade' }),
+  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 12, party: false, turns: true, piecesFrom: 'mosslight_glade' }),
   /* The designer's Sewer materials (2026-10-23). */
   row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, party: true, soloPm: [1000, 1500], fourPm: 1000 }),
   /* THE LEVEL 18-30 GOAL (designer 2026-11-02, lane/b-rulings-1102): no ground offered a new piece from 18 to 30, and the Glade drops Iron about hourly, so her
      Iron here paid nothing a hero lacked. She pays the Steel set instead, once each, worn at 30: a set to finish before the Warrens. Steel bids 0.14 of book
      (10-23), so it is no faucet, and paid-per-day caps it. */
-  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 24, party: false, piecesFrom: 'coppercap_warrens' }),
-  row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, party: true, soloPm: [1000, 2000] }),
+  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 24, party: false, turns: true, fourPm: 400, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, party: true, turns: true, soloPm: [1000, 2000], fourPm: 400 }),
   /* THE BARROW MARCH (designer 2026-11-15, lane/d-audit-balance-2; the playthrough audit's F28: at Level 87 her board offered nothing above the
      Warrens' Level 32). One task a March ground, five rows, which is the sample and the set. MEASURED on the real settle
      (`node tools/balance-sim/audit-table.mjs tally`, a lone tank at each floor, 2 h): the count is that monster's kills in about an hour, the gold
@@ -145,7 +157,37 @@ export const TALLY_TASKS = Object.freeze([
   row({ id: 'barrows_barrow_knights', hunt: 'muster_barrows', monster: 'muster_knight', label: 'Barrow Knights', count: 25, party: true }),
   row({ id: 'pyre_stokers', hunt: 'pyre_field', monster: 'stoker', label: 'Stokers', count: 28, party: false, piecesFrom: 'krells_hold' }),
   row({ id: 'hold_gatekeepers', hunt: 'krells_hold', monster: 'gatekeeper', label: 'Gatekeepers', count: 15, party: false, fourPm: 1000 }),
+  /* THE DAILY BOARD'S NINE (2026-12-22; owner: "let's start cranking"): three tasks a ground from Wickstead to the Warrens, so one can sit out. Each
+     count is half an hour of a FOUR's kills on the real engine (tools/balance-program/redesign/held-four.mjs: tank, bow, mage, healer, the
+     ground's entry Level, its floor kit, Steady, 2 h x 2 seeds): Barn Spiders 71 an hour, Orchard Boars 20, Walking Vines 98, Brook Bears 19.5,
+     Deserters 145, Bowmen 70, Pit Drowned 53.5, Skulkers 106, Foremen 16. The same four put Turncoats at 30, Poachers at 87 and Diggers at 97,
+     which is where those rows' party times come from. BELLSTONE CUT had no task. It drops iron, so she pays Steel there as she does at the
+     Glade, worn at 30 (each piece once a hero, whichever ground pays it first). */
+  row({ id: 'wickstead_barn_spiders', hunt: 'wickstead', monster: 'barn_spider', label: 'Barn Spiders', count: 35, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'mosslight_glade' }),
+  row({ id: 'wickstead_orchard_boars', hunt: 'wickstead', monster: 'orchard_boar', label: 'Orchard Boars', count: 8, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'mosslight_glade' }),
+  row({ id: 'glade_walking_vines', hunt: 'mosslight_glade', monster: 'walking_vine', label: 'Walking Vines', count: 50, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'glade_brook_bears', hunt: 'mosslight_glade', monster: 'brook_bear', label: 'Brook Bears', count: 8, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'bellstone_deserters', hunt: 'bellstone_cut', monster: 'banded_deserter', label: 'Banded Deserters', count: 70, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'bellstone_bowmen', hunt: 'bellstone_cut', monster: 'turncoat_bowman', label: 'Turncoat Bowmen', count: 35, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'bellstone_pit_drowned', hunt: 'bellstone_cut', monster: 'pit_drowned', label: 'Pit Drowned', count: 26, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'warrens_goblin_skulkers', hunt: 'coppercap_warrens', monster: 'goblin_skulker', label: 'Goblin Skulkers', count: 50, party: false, turns: true, daily: true, soloPm: null }),
+  row({ id: 'warrens_foremen', hunt: 'coppercap_warrens', monster: 'hobgoblin_foreman', label: 'Hobgoblin Foremen', count: 8, party: false, turns: true, daily: true, soloPm: null }),
 ]);
+
+/** What each task does on the daily board: { id: { turns, sits, groundOrd, cache } }. `turns` how many tasks of its ground take turns (null:
+    posted every day), `sits` its place among them, `groundOrd` its ground's place in Level order, `cache` the ground may pay its cache (never
+    the first task's: the lesson hunt ends itself). The generator writes these as the server's columns. Pure. */
+export function boardFacts(tasks = TALLY_TASKS) {
+  const lvl = (h) => DANGER_GROUNDS[h].entryLevel;
+  const grounds = [...new Set(tasks.map((t) => t.hunt))].filter((h) => h !== tasks[0].hunt).sort((a, b) => lvl(a) - lvl(b) || (a < b ? -1 : 1));
+  const out = {};
+  for (const t of tasks) {
+    const turning = tasks.filter((x) => x.hunt === t.hunt && x.turns === true);
+    out[t.id] = Object.freeze({ turns: t.turns === true ? turning.length : null, sits: t.turns === true ? turning.indexOf(t) : null,
+      groundOrd: grounds.indexOf(t.hunt) + 1, cache: t.hunt !== tasks[0].hunt });
+  }
+  return Object.freeze(out);
+}
 
 /** The task row of an id, or null. */
 export function tallyTask(id) {
@@ -181,6 +223,7 @@ export function validateTallyTasks(refs, rows, rules = TALLY_RULES) {
     if (typeof t.label !== 'string' || t.label.length < 3 || t.label.length > 32) out.push(at + ': label must be 3..32 characters');
     if (!Number.isInteger(t.count) || t.count < 1 || t.count > 100000) out.push(at + ': count must be 1..100000');
     if (!Number.isInteger(t.gold) || t.gold < 1 || t.gold > 1000000) out.push(at + ': gold must be 1..1000000');
+    if (t.turns === true && rows.filter((x) => x.hunt === t.hunt && x.turns === true).length < 2) out.push(at + ': takes turns alone, so some days its ground posts nothing');
     if (typeof t.party !== 'boolean') out.push(at + ': party must be a boolean');
     if (!Array.isArray(t.materials) || !t.materials.length || t.materials.length > 6) out.push(at + ': 1..6 materials');
     for (const m of t.materials || []) {

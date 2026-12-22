@@ -139,7 +139,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
-      text: t('shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
+      text: t(p.cache ? 'shell.tamsin_paid_cache_for' : 'shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor),
+        cache: pickWords({ kind: 'piece', item: p.cache }, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
   }
   /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
   out.push(...tallyAskLines(cs));

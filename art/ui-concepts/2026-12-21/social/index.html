@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Party and Friends</title>
+<meta name="claude:search" content="Clickable prototype of the Hearthrise Party and Friends windows: a pixel-art party of four around a fire, party settings, party guide, invites on parchment, and a friends list drawn as a lantern post. Example data only.">
+<!--
+PROTOTYPE DATA. Every hero, player, Level, vital, price and invite below is a stand-in. Nothing here is sent anywhere or may reach production.
+Rules are the live game's (v0.3.35), read from:
+  Party     src/shell/windows/party.js, party-roster.js, party-guide.js · src/shell/widgets/party-panel.js, party-hold.js, party-leave.js
+            src/session/party-sections.js (friendRoomOf, bringOrder), party-intents.js, party-home.js
+  Friends   src/shell/windows/friends.js, block-list.js, inspect.js · src/social/friends.js, friend-link.js · src/data/social-menu.js
+NOT ON THE SERVER TODAY (the design needs them):
+  - a player's name on a party seat. The live party names the hero only; the banner takes the name from the friends list when that player is a friend.
+  - which heroes join from an invite. The server picks at Join (bringOrder); the letter shows the likely answer.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
+body.fix{overflow:auto}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:#0b0a0c 50% 42%/cover;image-rendering:pixelated}
+#stage::after{content:'';position:absolute;inset:0;background:rgba(6,5,7,.34);pointer-events:none}
+#wins{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:26px;padding-bottom:16px}
+.nar #wins{padding-bottom:26px}
+#wins>.win{flex:none}
+.sp{flex:1}
+.mut{color:#a39b8a}.num{font-variant-numeric:lining-nums tabular-nums}
+.col{display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid #2c2f35;height:38px;flex:none}
+.top .tabs{border:0!important}
+.top .swell{margin-bottom:4px}.top .pbtn{margin-bottom:4px}
+.win .swell input.search{width:132px!important}
+.foot{height:36px;flex:none;gap:10px!important}
+.say{font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.say.bad{color:#d98a78}.say.good{color:#9cc27a}
+.badge{display:inline-block;min-width:16px;height:16px;margin-left:6px;padding:0 4px;background:#a8431a;color:#ffe9b8;font:700 12px/16px 'Alegreya Sans',sans-serif;text-align:center;letter-spacing:0}
+.cell{display:block;width:22px;height:22px;background-size:100% 100%;image-rendering:pixelated;cursor:pointer;flex:none}
+.cell:hover{filter:brightness(1.35)}.cell:active{transform:translateY(2px)}
+.off2{opacity:.45;pointer-events:none}
+/* ── the party's fire ── */
+#camp{position:relative;width:800px;height:214px;margin-top:8px;flex:none;box-shadow:0 0 0 2px #050607,inset 0 0 0 1px #3d434b;overflow:hidden}
+#camp>canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
+#camp .hot{position:absolute;top:0;bottom:0;width:200px;cursor:pointer;z-index:4}
+#camp .hero{z-index:3}
+#camp .hero.dim{filter:brightness(.42) saturate(.5)}
+#camp .hero.ghost{filter:brightness(0);opacity:.55}
+#camp .hot.on::after,#camp .hot:hover::after{content:'';position:absolute;left:50%;bottom:6px;width:12px;height:6px;margin-left:-6px;background:#e08a3e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#camp .hot:not(.on):hover::after{background:#b59658}
+.ban{position:absolute;top:0;height:50px;z-index:2;image-rendering:pixelated}
+.ban canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ban span{position:absolute;left:0;right:0;top:13px;text-align:center;font:700 14px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#f4e8c8;text-shadow:0 1px 0 #000,1px 0 0 rgba(0,0,0,.6),-1px 0 0 rgba(0,0,0,.6)}
+/* ── a seat's nameplate, under its hero ── */
+#seats{display:grid;grid-template-columns:repeat(4,200px);height:126px;flex:none}
+.seat{position:relative;padding:8px 10px 0;border-left:1px solid #24272c;min-width:0}
+.seat:first-child{border-left:0}
+.seat.on{background:linear-gradient(#201d19,transparent 80%)}
+.seat .nm{display:flex;align-items:center;gap:6px;height:20px;font:700 15px/20px Cinzel,serif;letter-spacing:.02em;color:#efe6cf;white-space:nowrap}
+.seat .nm img{width:18px;height:14px;image-rendering:pixelated;margin-top:-2px}
+.seat .nm .lv{margin-left:auto;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}.seat .nm .lv i{font-style:normal;font-weight:500;color:#b4ad9d;margin-right:4px}
+.seat .rl{display:flex;justify-content:space-between;font:500 13px/18px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-bottom:4px;white-space:nowrap}
+.seat .rl b{font-weight:500;color:#cbc3b2}.seat .rl b.warn{font-weight:700}.seat .rl b.live{color:#e08a3e;font-weight:700}
+.seat .hk-bar{height:14px;margin-bottom:3px}.seat .hk-bar *{font-size:12px}.seat .hk-bar.mp{height:14px}
+.seat .ac{display:flex;gap:6px;align-items:center;height:28px;margin-top:3px}
+.seat .ac .pbtn{font-size:12px;line-height:12px;padding:0 5px 1px;border-width:6px}
+.seat .ask{font:700 13px 'Alegreya Sans',sans-serif;color:#d98a78;white-space:nowrap}
+.seat .tag{font:700 12px/16px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#e3c77e;white-space:nowrap}
+.seat.empty .nm{color:#8f8676}
+.seat .ac.q{visibility:hidden}.seat:hover .ac.q,.seat.on .ac.q{visibility:visible}
+/* ── settings and guide ── */
+#low{display:grid;grid-template-columns:376px 1fr;gap:0 24px;padding-top:10px;flex:1;min-height:0}
+.set{display:flex;align-items:center;justify-content:space-between;height:34px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}
+.set b{color:#efe6cf}.set .seg{display:flex;gap:4px;align-items:center}
+.set .pbtn{font-size:12px;line-height:14px;padding:0 5px 1px}
+.ro .pbtn{pointer-events:none}.ro .pbtn:not(.sel){border-image-source:var(--b-off);color:#6f6a61}
+.gd{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;align-items:center;height:50px}
+.gd .t{font:700 14px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}.gd .s{font:500 13px/17px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+.gd .s .gold{font-weight:700}
+.pips{display:inline-flex;gap:3px;margin-left:8px;vertical-align:1px}.pips i{width:8px;height:8px;background:#050607;box-shadow:inset 0 0 0 2px #3d434b}.pips i.on{box-shadow:inset 0 0 0 2px #b59658;background:#e08a3e}
+.gd .pbtn{font-size:12px;line-height:14px;padding:0 6px 1px}
+/* ── invites ── */
+#mail{display:grid;grid-template-columns:1fr 232px;gap:0 26px;flex:1;min-height:0;padding-top:14px}
+.letters{display:flex;gap:18px;align-items:flex-start}
+.letter{position:relative;width:260px;height:328px;color:#3a2a1c;font:500 14px 'Alegreya Sans',sans-serif}
+.letter>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+.letter .in{position:absolute;inset:22px 24px 16px;display:flex;flex-direction:column}
+.letter .k{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#8a2a1e}
+.letter .w{font:700 24px/30px Cinzel,serif;color:#2e2014;margin:2px 0 8px}
+.letter .r{display:flex;justify-content:space-between;gap:10px;line-height:22px;color:#5a4530;white-space:nowrap}.letter .r b{color:#2e2014}
+.letter .r.red b{color:#8a2a1e}
+.letter .ln{height:1px;background:#a48d62;margin:8px 0}
+.letter .fs{display:flex;gap:8px;margin-top:4px}
+.letter .fs div{width:44px;text-align:center;font:500 12px/14px 'Alegreya Sans',sans-serif;color:#3a2a1c}
+.letter .fs .pf{width:44px;height:44px;position:relative;background:var(--sock) 0 0/100% 100%;margin-bottom:2px}
+.letter .act{margin-top:auto;display:flex;gap:8px}
+.row2{display:flex;align-items:center;justify-content:space-between;height:32px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;border-bottom:1px solid #202328}
+.row2 b{color:#efe6cf}
+.quiet{color:#948d80;font:500 14px 'Alegreya Sans',sans-serif;padding:8px 0}
+/* ── friends ── */
+#fr{display:grid;grid-template-columns:372px 244px;gap:0 24px;flex:1;min-height:0;padding-top:10px}
+#fl{position:relative;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent;padding-right:4px}
+.fh{display:flex;align-items:center;height:26px;padding-left:56px;background:var(--post) 6px 0/8px 8px repeat-y}
+.fh .sec{flex:1}
+.fr{position:relative;display:grid;grid-template-columns:56px 1fr auto;height:46px;align-items:center;cursor:pointer;background:var(--post) 6px 0/8px 8px repeat-y}
+.fr .lan{position:absolute;left:6px;top:0;width:44px;height:46px;image-rendering:pixelated}
+.fr .bx{grid-column:2/4;display:flex;align-items:center;height:42px;padding:0 10px 0 6px;border-bottom:1px solid #202328}
+.fr:hover .bx{background:#1b1e22}
+.fr.on .bx{background:linear-gradient(90deg,#2a221a,#1b1c1e 70%);box-shadow:inset 2px 0 0 #e08a3e}
+.fr .n{font:700 15px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}.fr.dk .n{color:#a39b8a}
+.fr .d{font:500 13px/16px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+.fr .tg{margin-left:auto;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e;white-space:nowrap}
+.fr .acts{margin-left:auto;display:flex;gap:6px}
+.fr .pbtn{font-size:12px;line-height:14px;padding:0 6px 1px}
+#who{position:relative;display:flex;flex-direction:column}
+#who .nic{position:relative;height:266px;margin:0 auto;width:200px;flex:none}
+#who .nic canvas,#who .nic img{position:absolute;image-rendering:pixelated}
+#who .nic .hn{position:absolute;left:0;right:0;top:34px;text-align:center;font:700 19px Cinzel,serif;color:#efe6cf;text-shadow:0 2px 0 #000;z-index:4}
+#who .nic .ht{position:absolute;left:0;right:0;top:57px;text-align:center;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#c9ab6e;text-shadow:0 1px 0 #000;z-index:4}
+#who .dim{filter:brightness(.5) saturate(.45)}
+#who .stat{padding:0}
+#who .act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#who .act .pbtn{text-align:center;padding:0 2px 2px}
+#who .act .wide{grid-column:1/3}
+#link{display:grid;grid-template-columns:auto 1fr auto auto;gap:0 10px;align-items:center;height:44px;flex:none;border-top:1px solid #2c2f35;margin-top:6px}
+#link .swell{height:32px}#link .swell input.search{width:100%!important}
+#link .lb{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e}
+/* ── the player menu, lists, the dock ── */
+.popl{position:absolute;z-index:50;padding:2px 8px 4px;min-width:172px}
+.popl .ph{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;padding:3px 0 4px;border-bottom:1px solid #3d434b;margin-bottom:2px}
+.popl .o{height:26px;display:flex;align-items:center;gap:8px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;cursor:pointer;white-space:nowrap}
+.popl .o::before{content:'';width:6px;height:6px;transform:rotate(45deg);background:#2b3037;box-shadow:0 0 0 1px #050607;flex:none}
+.popl .o:hover{color:#fff3d6}.popl .o:hover::before{background:#e08a3e}
+.popl .o.red{color:#d98a78}.popl .o.no{color:#6f6a61;pointer-events:none}
+.popl .o i{margin-left:auto;padding-left:16px;font-style:normal;font-size:13px;color:#948d80}
+#dock{position:absolute;right:14px;bottom:14px;z-index:3;padding:2px 6px 3px;display:flex;gap:2px}
+#dock .k{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:3px 9px;cursor:pointer}
+#dock .k:hover{color:#fff3d6}#dock .k.on{color:#ffe9b8;box-shadow:inset 0 -2px 0 #e08a3e}#dock .k u{text-decoration:none;color:#8f8676;margin-left:6px;font:500 12px 'Alegreya Sans',sans-serif}
+#rev{position:absolute;top:14px;left:14px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;white-space:nowrap}
+#rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
+#rev button.on{background:#8f7445;color:#111;border-color:#b59658}
+#bar{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;background:rgba(8,8,10,.92);padding:6px 8px;border-radius:6px;margin-top:4px}
+#bar div{display:flex;gap:4px}#rev.shut #bar{display:none}
+</style></head><body>
+<div id="stage"><div id="wins"></div><div id="dock" class="hk hk-panel"></div>
+<div id="rev"><button id="revT">Review</button><div id="bar">
+ <span>Party</span><div><button data-s="own">Own Four</button><button data-s="friends">With Friends</button><button data-s="member">Friend Leads</button><button data-s="hunt">Out Hunting</button><button data-s="new">New Account</button></div>
+ <span>Friends</span><div><button data-f="many">Several</button><button data-f="none">None Yet</button></div>
+ <span>Play</span><div><button id="revJoin">Friend Accepts Invite</button><button id="revMail">New Invite Arrives</button></div>
+ <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
+</div></div></div>
+<script src="../kit/hearth-kit.js"></script>
+<script>
+const $=id=>document.getElementById(id),Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const add=(p,...k)=>{p.append(...k.filter(Boolean));return p};
+const tip=(n,name,sub,rows)=>{HK.hover(n,()=>HK.tipHtml({name,sub:sub||''},rows||''));return n};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+/* ══ people ══ */
+const P=(o)=>o;
+const HERO={
+ Aldric:{role:'Melee',sh:'berserker',col:{head:15,body:5,feet:3},lv:28,hp:[1820,1820],mp:[300,300],own:1},
+ Brannoc:{role:'Tank',sh:'knight',col:{head:6,body:5},lv:29,hp:[2300,2300],mp:[180,180],own:1},
+ Maela:{role:'Healer',sh:'dawnward',col:{body:8},lv:27,hp:[900,900],mp:[520,520],own:1},
+ Tamsin:{role:'Ranger',sh:'sweeps_coat',col:{head:0,body:0,feet:3},lv:28,hp:[1120,1120],mp:[150,150],own:1},
+ Hale:{role:'Tank',sh:'knight',col:{head:8,body:12,legs:1},lv:30,hp:[2410,2410],mp:[190,190],by:'Wren'},
+ Osric:{role:'Healer',sh:'druid',lv:29,hp:[980,980],mp:[610,610],by:'Wren'},
+ Yeva:{role:'Ranger',sh:'ranger',lv:31,hp:[1240,1240],mp:[160,160],by:'Rook'},
+ Wren:{role:'Melee',sh:'berserker',col:{head:1,body:10,feet:0},lv:30,by:'Wren',title:'Wolfslayer'},
+ Rook:{role:'Mage',sh:'sorcerer',lv:31,by:'Rook'},
+ Ysolde:{role:'Healer',sh:'witch',lv:44,by:'Ysolde'},Corin:{role:'Tank',sh:'knight',col:{head:13,body:13},lv:19,by:'Corin'},
+ Bramwell:{role:'Melee',sh:'brute',lv:52,by:'Bramwell',title:'Ratcatcher'},Tilda:{role:'Ranger',sh:'ranger',lv:12,by:'Tilda'},Marrec:{role:'Mage',sh:'sorcerer',lv:23,by:'Marrec'}};
+const OWN=['Aldric','Brannoc','Maela','Tamsin'];
+const FR0=[['Wren',1,'Hunting','Wickstead'],['Rook',1,'In Town'],['Ysolde',1,'Hunting','Bellstone Cut'],['Bramwell',0],['Corin',0],['Tilda',0],['Marrec',0]];
+const isOwn=n=>OWN.includes(n),ownerOf=n=>isOwn(n)?'me':HERO[n].by;
+let PT={},wins=[],tabP='party',tabF='friends',friend='Wren',ask=null,sheets={},masks={},MENU=null;
+const GPRICE=6480; // stand-in; the server's quote
+const base=o=>Object.assign({seats:[...OWN],me:'Aldric',sel:null,lead:'Aldric',pinned:false,together:false,hold:null,out:[],hunt:null,last:'Mosslight Glade',st:{},guide:{id:null,n:0,paid:{}},say:null},o);
+const SCEN={own:()=>base({}),
+ friends:()=>base({seats:['Aldric','Hale','Yeva','Maela'],last:'Mosslight Glade'}),
+ member:()=>base({seats:['Hale','Osric','Aldric','Maela'],lead:'Hale',st:{Osric:'offline'},guide:{id:'tracker',n:2,paid:{Hale:2}}}),
+ hunt:()=>base({seats:['Aldric','Brannoc','Hale','Osric'],hunt:'Mosslight Glade',st:{Hale:'eat',Osric:'low',Brannoc:'fell'},guide:{id:'tracker',n:3,paid:{Aldric:2,Hale:1},out:1}}),
+ new:()=>base({seats:['Aldric'],fresh:true,last:null})};
+let friends=[],inbox=[],sent=[],blocked=[],mail=[],hidden=false,copied=false,sayF=null;
+function people(k){friends=k==='none'?[]:FR0.map(f=>({n:f[0],on:!!f[1],do:f[2],at:f[3]}));inbox=k==='none'?[]:['Edda','Garrick'];sent=k==='none'?[]:['Lowen'];blocked=k==='none'?[]:['Grubb'];friend=friends[0]&&friends[0].n}
+const MAIL=[{by:'Wren',from:'Hale',last:'Wickstead',lv:'8–18'},{by:'Rook',from:'Yeva',last:'Mosslight Glade',lv:'16–31'}];
+/* ══ script-drawn pieces: concept placeholders for drawn art ══ */
+const map=(rows,pal)=>px(rows[0].length,rows.length,r=>rows.forEach((q,y)=>[...q].forEach((c,x)=>{if(pal[c])r(x,y,1,1,pal[c])})));
+const PAL={k:'#050607',b:'#b59658',B:'#e6c986',d:'#6b5632',D:'#4a3b24',s:'#7d8692',t:'#3d434b',g:'#20252b',O:'#c8662e',o:'#e08a3e',y:'#f6b45a',W:'#ffe9b8',u:'#15181c',v:'#1d2228'};
+const ART2={};
+function pieces(){
+ ART2.crown=map(['k..kk..k.','BkkBBkkBk','BBkBbkBBk','kBBbbBBk.','kbbbbbbk.','.kddddk..','..kkkk...'].map(r=>r.padEnd(9,'.')),PAL);
+ const cell=g=>px(11,11,r=>{r(0,0,11,11,'#050607');r(1,1,9,9,'#5e4a2c');r(1,1,9,1,'#8f7445');r(2,2,7,7,'#15181c');r(2,2,7,1,'#0b0c0e');g(r,'#d8b46c')});
+ ART2.more=cell((r,c)=>{r(3,5,1,1,c);r(5,5,1,1,c);r(7,5,1,1,c)});
+ // the lantern post in the friends list: iron upright, one bracket and one lantern a friend
+ ART2.post=px(4,4,r=>{r(0,0,4,4,'#050607');r(1,0,1,4,'#4a505a');r(2,0,1,4,'#2a2f36')});
+ const lan=lit=>px(22,23,r=>{const K='#050607';
+  r(0,0,4,23,K);r(1,0,1,23,'#4a505a');r(2,0,1,23,'#2a2f36');
+  r(3,2,13,3,K);r(3,3,12,1,'#4a505a');r(4,5,3,1,K);r(4,6,2,1,K);r(3,5,1,3,'#3d434b');            // bracket and brace
+  r(13,4,3,3,K);r(14,4,1,2,'#8f7445');                                                              // hook
+  r(11,7,7,1,K);r(10,8,9,2,K);r(11,8,7,1,lit?'#b59658':'#6b5632');r(12,7,5,1,lit?'#8f7445':'#4a3b24'); // cap
+  r(10,10,9,9,K);r(11,10,7,8,lit?'#7c2c14':'#15191e');
+  if(lit){r(12,10,5,8,'#c8662e');r(12,12,5,5,'#e08a3e');r(13,11,3,6,'#f6b45a');r(14,13,1,4,'#ffe9b8')}else{r(12,11,1,4,'#2a3038');r(13,10,1,2,'#232930')}
+  r(14,10,1,1,K);r(10,18,9,3,K);r(11,18,7,1,lit?'#b59658':'#6b5632');r(12,19,5,1,'#4a3b24')});
+ ART2.lit=lan(true);ART2.dark=lan(false);
+ document.documentElement.style.setProperty('--post',`url(${ART2.post})`);
+ // guides, 16 art px: a paw print for the Tracker, a whistle for the Drillmaster
+ ART2.tracker=map(['................','...kkk...kkk....','..kbBk..kbBk....','..kbbk..kbbk....','..kbbk..kbbkkk..','kkkkk.kkkkkkbBk.','kbBkkkbbbbkkbbk.','kbbkkbBBBbbkbbk.','kbbkbBBbbbbkkk..','.kkkbbbbbbbbk...','...kbbbbbbbdk...','...kbbbbbbddk...','...kbdkkkbddk...','....kk...kkk....','................','................'],PAL);
+ ART2.drillmaster=map(['................','......kkkk......','.....kd..dk.....','......kddk......','...kkkkbbkkkkkk.','..kbBBBBBBBBBBbk','.kbBbbbbbkkbbbbk','.kBbbkkbbkkbbddk','.kbbkttkbbbdddk.','.kbbkttkbddkkk..','.kbbbkkbddk.....','..kbbbbddk......','...kddddk.......','....kkkk........','................','................'],PAL)}
+/* a player's cloth: hangs from the rail over that player's seats */
+const CLOTH={me:['#7a1f1c','#5a1613','#96302a'],0:['#23486a','#18334d','#33608a'],1:['#3d5a2c','#2b411f','#537840'],2:['#7a5a1f','#5a4116','#96742e']};
+function banner(w,c){const [a,b,h]=c,cv=el('canvas');const W=w/2,H=25;cv.width=W;cv.height=H;const x=cv.getContext('2d'),r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)};const rd=rng(W*7+3);
+ for(let X=4;X<W-4;X++){const u=(X-4)/(W-8),tail=Math.min(X-4,W-5-X),len=tail<9?23-Math.round(Math.abs(tail-4)*.5)+(tail<8?0:-1):19+Math.round(Math.sin(u*Math.PI*Math.max(2,Math.round(W/40)))*.8);
+  const f=Math.sin(X*.42)+Math.sin(X*.17+1);const col=f>1?h:f<-.9?b:a;r(X,3,1,len-3,col);r(X,len-3,1,1,'#b59658');r(X,len-1,1,1,b);r(X,len,1,1,'#050607');if(rd()<.05)r(X,5+Math.floor(rd()*8),1,1,b)}
+ r(4,3,1,19,'#050607');r(W-5,3,1,19,'#050607');r(0,0,W,4,'#050607');r(0,1,W,1,'#4a505a');r(0,2,W,1,'#2a2f36');r(1,0,3,4,'#8f7445');r(W-4,0,3,4,'#8f7445');for(let X=9;X<W-8;X+=18){r(X,0,3,5,'#050607');r(X+1,1,1,3,'#b59658')}
+ return cv}
+/* the hall behind the party: dressed stone, a flagged floor, light in steps from the fire */
+function hall(lit){const c=el('canvas'),W=400,H=107;c.width=W;c.height=H;c.style.cssText='left:0;top:0;width:800px;height:214px';const x=c.getContext('2d'),r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)},rd=rng(5150),FL=74;
+ r(0,0,W,H,'#0b0c0e');
+ for(let row=0;row<8;row++){const y=row*10-4;let X=-Math.floor(rd()*20);while(X<W){const w=18+Math.floor(rd()*14),k=['#191c20','#1c1f23','#16191d','#1e2226'][Math.floor(rd()*4)];r(X,y,w-1,9,k);r(X,y,w-1,1,'#262a2f');r(X,y+8,w-1,1,'#101215');if(rd()<.25)r(X+3+Math.floor(rd()*(w-8)),y+3,3,1,'#121417');X+=w}}
+ // skirting course, then flagstones with joints that run to the fire's vanishing point
+ r(0,FL-7,W,7,'#2a2e33');r(0,FL-7,W,1,'#41474e');r(0,FL-2,W,2,'#08090a');for(let X=11;X<W;X+=34)r(X,FL-6,1,5,'#121417');
+ r(0,FL,W,H-FL,'#3a3834');const Y0=[0,4,10,19,33],vx=200,vy=-40;
+ for(let q=0;q<4;q++){const y0=FL+Y0[q],y1=FL+Y0[q+1];for(let y=y0;y<y1;y++){const z=(FL+33-vy)/(y-vy);for(let X=0;X<W;X++){const u=(X-vx)*z+4000+(q%2)*26,c=Math.floor(u/52),j=u-c*52,h=(c*7+q*13)%5;x.fillStyle=y===y1-1||j<1.4?'#141412':y===y0?'#55514a':['#3b3935','#36342f','#403d38','#393733','#33312d'][h];x.fillRect(X,y,1,1)}}}
+ if(lit)for(const [rx,ry,a] of [[170,60,.05],[125,46,.06],[84,33,.08],[48,20,.1]]){x.fillStyle=`rgba(224,122,48,${a})`;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(1-(y*y)/(ry*ry)));x.fillRect(200-w,84+y,w*2,1)}}
+ return c}
+/* fire, from the Character screen */
+const FPAL=[null,'#2a100a','#4a170c','#7c2c14','#a8431a','#c8662e','#e08a3e','#f6a244','#ffbf66','#ffd994','#ffe9b8'];
+class Fire{constructor(w,h){this.w=w;this.h=h;this.g=new Float32Array(w*h);for(let i=0;i<60;i++)this.step()}
+ step(){const{w,h,g}=this,b=(h-1)*w;for(let x=0;x<w;x++){const u=Math.abs((x+.5)/w-.5)*2;g[b+x]=u<.94?10*(1-u*u*.25)*(Math.random()<.9?1:.5):0}const cool=10/(h*.95);for(let y=0;y<h-1;y++)for(let x=0;x<w;x++){const sx=Math.min(w-1,Math.max(0,x+((Math.random()*3)|0)-1)),u=Math.abs((x+.5)/w-.5)*2;g[y*w+x]=Math.max(0,g[(y+1)*w+sx]-Math.random()*cool*2*(1+u*u*.9))}}
+ draw(c){c.clearRect(0,0,this.w,this.h);for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const v=Math.round(this.g[y*this.w+x]);if(v>0){c.fillStyle=FPAL[v];c.fillRect(x,y,1,1)}}}}
+/* dyes: the rule of src/world/hero-dye.js */
+const DYES=['#2f2723','#6a6865','#e6dcbc','#8a6440','#a8743a','#5e1a1f','#c23a2a','#f2a03a','#e8c547','#6b7a38','#3d6234','#7ccf4a','#4f7a80','#2b4a6a','#4fa8e8','#5c6c7a'],KEYS={head:[255,0,0],body:[0,255,0],legs:[0,0,255],feet:[255,255,0]};
+function dyeRow(hex,v){const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),mx=Math.max(r,g,b)||1,k=(v/255)*(.4+.6*mx/255);return [r/mx*255*k,g/mx*255*k,b/mx*255*k]}
+const FC2={};
+function frame(n,dir,f){const h=HERO[n],key=n+dir+f;if(FC2[key])return FC2[key];const sh=sheets[h.sh],c=el('canvas');c.width=c.height=sh.fw;const x=c.getContext('2d'),R=sh.rows['idle:'+dir]||sh.rows['idle:s'];f=f%R.n;x.drawImage(sh.img,f*sh.fw,R.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);
+ if(h.col&&masks[h.sh]){const m=el('canvas');m.width=m.height=sh.fw;const mx=m.getContext('2d');mx.drawImage(masks[h.sh],f*sh.fw,R.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);const M=mx.getImageData(0,0,sh.fw,sh.fh).data,D=x.getImageData(0,0,sh.fw,sh.fh);
+  for(let i=0;i<M.length;i+=4){if(M[i+3]<128)continue;for(const k in KEYS){if(h.col[k]==null)continue;const q=KEYS[k];if(Math.abs(M[i]-q[0])+Math.abs(M[i+1]-q[1])+Math.abs(M[i+2]-q[2])<60){const o=dyeRow(DYES[h.col[k]],Math.max(D.data[i],D.data[i+1],D.data[i+2]));D.data[i]=o[0];D.data[i+1]=o[1];D.data[i+2]=o[2]}}}x.putImageData(D,0,0)}
+ return FC2[key]=c}
+function figure(n,dir,scale,still){const c=el('canvas','hero'),sh=sheets[HERO[n].sh];c.width=c.height=sh.fw;c.style.width=c.style.height=sh.fw*scale+'px';const x=c.getContext('2d'),go=f=>{x.clearRect(0,0,sh.fw,sh.fh);x.drawImage(frame(n,dir,f),0,0)};go(0);if(!still){const off=Math.floor(Math.random()*4);TICK.push(t=>{if(t%3===0)go((t/3+off)|0)})}return c}
+function face(n,px2){const c=el('canvas','face');c.width=c.height=16;const f=frame(n,'s',0),d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let top=0;s:for(let y=0;y<f.height;y++)for(let x=20;x<44;x++)if(d[(y*f.width+x)*4+3]>40){top=y;break s}c.getContext('2d').drawImage(f,24,Math.max(0,top-1),16,16,0,0,16,16);c.style.cssText=`left:6px;top:6px;width:${px2}px;height:${px2}px`;return c}
+let TICK=[],T=0;setInterval(()=>{T++;TICK.forEach(f=>f(T))},95);
+/* parchment and wax, the Hunts chart's recipe */
+function parchment(w,h,wax){const c=el('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),rd=rng(w*31+h+wax.length),r=(X,Y,W,H,k)=>{x.fillStyle=k;x.fillRect(X,Y,W,H)};
+ const L=[],R=[];let a=2,b=2;for(let y=0;y<h;y++){if(rd()<.22)a=Math.max(0,Math.min(3,a+(rd()<.5?1:-1)));if(rd()<.22)b=Math.max(0,Math.min(3,b+(rd()<.5?1:-1)));L[y]=a;R[y]=b}
+ for(let y=1;y<h-1;y++){const X=L[y],W=w-L[y]-R[y];r(X,y,W,1,'#4a3520');r(X+1,y,W-2,1,'#a98f60');r(X+2,y,W-4,1,'#c1aa7c');r(X+4,y,W-8,1,'#cdb88d')}
+ r(3,0,w-6,1,'#4a3520');r(3,1,w-6,1,'#a98f60');r(3,h-2,w-6,1,'#a98f60');r(3,h-1,w-6,1,'#4a3520');
+ for(let i=0;i<w*h*.035;i++)r(5+Math.floor(rd()*(w-10)),3+Math.floor(rd()*(h-6)),rd()<.3?2:1,1,rd()<.5?'#c4ae81':'#d5c299');
+ const cx=w-22,cy=22;for(const [q,k] of [[11,'#3a0f0c'],[10,'#7a1f1c'],[8,'#5a1613'],[7,'#8c2a24']])for(let y=-q;y<=q;y++){const W=Math.round(Math.sqrt(q*q-y*y));r(cx-W+(k==='#3a0f0c'&&y%5===0?-1:0),cy+y,W*2,1,k)}
+ ['...x...','...x...','..xxx..','.xx.xx.','.x.x.x.','.xx.xx.','..xxx..'].forEach((q,j)=>[...q].forEach((k,i)=>{if(k==='x')r(cx-4+i,cy-4+j,1,1,'#3f100d')}));return c}
+/* the arch of the Character screen */
+function niche(w,h,warm){const arch=34,rim=6,c=el('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),rd=rng(411);const in_=(X,Y)=>{const iw=w/2-rim,dx=Math.abs(X+.5-w/2);if(dx>iw)return false;if(Y>=arch)return true;const q=dx/iw;return (arch-Y)<=(arch-rim)*Math.sqrt(1-q*q)},out=(X,Y)=>{const dx=Math.abs(X+.5-w/2)/(w/2);return Y>=arch||(arch-Y)<=arch*Math.sqrt(Math.max(0,1-dx*dx))};
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){if(!out(X,y))continue;let k;if(in_(X,y)){const row=Math.floor(y/9),j=y%9===0||(X+(row%2)*8)%16===0;k=j?'#08090a':(row*5+Math.floor((X+(row%2)*8)/16)*3)%4===0?'#181b1f':'#131518'}
+  else if(y>=arch){const row=Math.floor((h-1-y)/5),j=(h-1-y)%5===4,v=(X+(row%2)*3)%7===0;k=j||v?'#0a0b0d':['#33363a','#2b2e32','#3a3c3e'][(row*3+Math.floor((X+(row%2)*3)/7)*5)%3]}
+  else{const a=Math.atan2(arch-y,X+.5-w/2)/Math.PI*15,q=Math.floor(a);k=a-q<.13?'#0a0b0d':['#383b3e','#2d3034','#414345'][q%3]}
+  if(!in_(X,y)){if(!out(X,y-1)||!out(X-1,y))k='#565a5c';if(!out(X+1,y))k='#1b1d20';if(warm&&(in_(X+1,y)||in_(X-1,y)||in_(X,y+1)))k='#6a4426'}x.fillStyle=k;x.fillRect(X,y,1,1)}
+ if(warm)for(const [y,a] of [[8,.05],[60,.05],[84,.07],[98,.09]]){x.fillStyle=`rgba(224,122,48,${a})`;for(let Y=y;Y<h;Y++)for(let X=6;X<w-6;X++)if(in_(X,Y))x.fillRect(X,Y,1,1)}
+ return c}
+/* ══ party rules ══ */
+const users=()=>[...new Set(PT.seats.map(ownerOf))],isLead=()=>PT.lead===PT.me,mixed=()=>users().length>1,tanks=()=>PT.seats.filter(n=>HERO[n].role==='Tank');
+const homeNow=n=>PT.st[n]==='fell'||PT.st[n]==='stam';
+const hunting=n=>!!PT.hunt&&!homeNow(n);
+/* friendRoomOf: a full party's newest own seats step out for a friend's share */
+function room(){const own=PT.seats.filter(n=>isOwn(n)&&n!==PT.me&&n!==PT.lead).reverse(),share=Math.max(1,Math.floor(4/(users().length+1))),need=Math.max(0,PT.seats.length+share-4);return {full:PT.seats.length>=4,names:own.slice(0,need),can:own.length}}
+const say=(t,c)=>{PT.say=[t,c];clearTimeout(say.t);say.t=setTimeout(()=>{PT.say=null;const n=$('sayP');if(n){n.textContent='';n.className='say'}},6000)};
+const sayFr=(t,c)=>{sayF=[t,c];clearTimeout(sayFr.t);sayFr.t=setTimeout(()=>{sayF=null;const n=$('sayF');if(n)n.textContent=''},6000)};
+function invite(n){n=cap((n||'').trim());const both=(t,c)=>{say(t,c);sayFr(t,c)};if(n.length<2)return both('Enter a player name.','bad');
+ if(PT.seats.includes(n)||PT.seats.some(s=>ownerOf(s)===n))return both(n+' is already in the party.','bad');if(PT.out.some(o=>o.n===n))return both(n+' is already invited.','bad');
+ if(isOwn(n)){if(PT.seats.length>=4)return both('Party full.','bad');PT.seats.push(n);return both(n+' joined the party.','good')}
+ const r=room();if(r.full&&!r.can)return both('Party full.','bad');if(r.full&&PT.hunt)return both('Party full while hunting. Return to town first.','bad');
+ PT.out.push({n,room:r.names});both('Invite sent to '+n+'.','good')}
+function accept(){const o=PT.out.shift();if(!o){say('No invite is out.','bad');return}const f={Wren:['Hale','Osric'],Rook:['Yeva']}[o.n]||[o.n];if(!HERO[f[0]])HERO[f[0]]={role:'Melee',sh:'brute',lv:26,hp:[1500,1500],mp:[120,120],by:o.n};f.forEach(n=>{if(!HERO[n].hp){HERO[n].hp=[1500,1500];HERO[n].mp=[200,200]}});
+ PT.seats=PT.seats.filter(n=>!o.room.includes(n));const free=4-PT.seats.length;PT.seats.push(...f.slice(0,free));say(o.n+' joined'+(o.room.length?'. '+o.room.join(' and ')+' left to make room.':'.'),'good')}
+const COME={Wren:{seats:['Hale','Osric','Aldric','Maela'],lead:'Hale'},Rook:{seats:['Yeva','Rook','Aldric','Maela'],lead:'Yeva'}};
+function join(m){mail=mail.filter(x=>x!==m);PT=base({...COME[m.by],last:m.last});HERO.Rook.hp=[860,860];HERO.Rook.mp=[640,640];tabP='party';say('Joined with Aldric and Maela.','good')}
+/* asks once, then acts */
+const armed=k=>ask===k;function twice(k,fn){if(armed(k)){ask=null;fn();render();return}ask=k;clearTimeout(twice.t);twice.t=setTimeout(()=>{if(ask===k){ask=null;render()}},8000);render()}
+/* ══ the player menu (src/data/social-menu.js), one menu everywhere ══ */
+function menu(e,n){e.preventDefault();e.stopPropagation();closeMenu();const p=el('div','popl hk hk-panel'),own=isOwn(n),f=friends.find(x=>x.n===n||x.n===(HERO[n]&&HERO[n].by)),inP=PT.seats.includes(n)||PT.seats.some(s=>ownerOf(s)===n),bl=blocked.includes(n),k='menu:'+n;
+ const o=(t,fn,c,why)=>{const r=el('div','o'+(c?' '+c:''),t+(why?`<i>${why}</i>`:''));r.onclick=ev=>{ev.stopPropagation();fn()};p.appendChild(r)};const done=fn=>()=>{closeMenu();fn();render()};
+ p.appendChild(el('div','ph',n));
+ if(!own){o('Inspect',done(()=>sayFr('Opens Inspect.')));o('Message',done(()=>sayFr('Opens Chat.')));if(!f&&!bl)o('Add Friend',done(()=>{sent.push(n);sayFr('Request sent to '+n+'.','good')}))}
+ if(!inP&&!bl){const r=room();o('Invite to Party',done(()=>invite(n)),r.full&&!r.can?'no':'',r.full&&!r.can?'Party Full':'')}
+ if(PT.seats.includes(n)&&isLead()&&n!==PT.me)o('Remove from Party',done(()=>{ask='kick:'+n;if(!wins.includes('party'))open('party')}),'red');
+ if(own&&PT.seats.includes(n)&&!PT.hunt&&n!==PT.me)o('Leave Party',done(()=>{PT.seats=PT.seats.filter(x=>x!==n);say(n+' left the party.')}),'red');
+ if(!own){const two=(id,t,fn)=>{const r=el('div','o red',t);r.onclick=ev=>{ev.stopPropagation();if(r.dataset.a){closeMenu();fn();render()}else{r.dataset.a=1;r.textContent=t+' '+n+'?'}};p.appendChild(r)};
+  if(f)two('rm','Remove Friend',()=>{friends=friends.filter(x=>x!==f);friend=friends[0]&&friends[0].n;sayFr(f.n+' removed.')});
+  if(bl)o('Unblock',done(()=>{blocked=blocked.filter(x=>x!==n)}));else two('bl','Block',()=>{blocked.push(n);friends=friends.filter(x=>x.n!==n);friend=friends[0]&&friends[0].n;sayFr(n+' blocked.')});
+  o('Report',done(()=>sayFr('Opens Report.')))}
+ place(p,e)}
+function place(p,e){const s=$('stage'),b=s.getBoundingClientRect();s.appendChild(p);MENU=p;const x=e.clientX-b.left,y=e.clientY-b.top;p.style.left=Math.min(x,s.clientWidth-p.offsetWidth-8)+'px';p.style.top=Math.min(y,s.clientHeight-p.offsetHeight-8)+'px'}
+function closeMenu(){if(MENU){MENU.remove();MENU=null}}
+addEventListener('click',closeMenu);addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
+function whoToAsk(e){e.stopPropagation();closeMenu();const p=el('div','popl hk hk-panel');const own=OWN.filter(n=>!PT.seats.includes(n)),on=friends.filter(f=>f.on&&!PT.seats.some(s=>ownerOf(s)===f.n));
+ const o=(n,i)=>{const r=el('div','o',n+`<i>${i}</i>`);r.onclick=()=>{closeMenu();invite(n);render()};p.appendChild(r)};
+ if(!PT.fresh&&own.length){p.appendChild(el('div','ph','Your Heroes'));own.forEach(n=>o(n,HERO[n].role))}if(on.length){p.appendChild(el('div','ph','Friends Online'));on.forEach(f=>o(f.n,f.do))}if(!p.children.length)p.appendChild(el('div','ph','No Friends Online'));place(p,e)}
+/* ══ Party ══ */
+function nameField(ph,btn,fn){const w=el('label','swell','<input class="search" maxlength="24">'),i=w.querySelector('input');i.placeholder=ph;const go=()=>{fn(i.value);render()};i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};return [w,HK.btn(btn,{on:go})]}
+function tabs(list,cur,set){const t=el('div','tabs');for(const [k,l,n] of list){const b=el('span','tab'+(k===cur?' on':''),l+(n?`<span class="badge">${n}</span>`:''));b.onclick=()=>{set(k);ask=null;render()};t.appendChild(b)}return t}
+const STATE={offline:['Offline',''],eat:['Eating',''],low:['Stamina 12 m','warn'],fell:['Died','warn'],stam:['Out of Stamina','warn'],away:['Away, Seat Held 7 m','']};
+function party(){const nar=1,W=HK.window({title:'Party',w:904,h:664}),k=el('div','col');W.win.dataset.w='party';W.ctl.close.onclick=()=>open('party');W.body.appendChild(k);
+ const t=el('div','top');add(t,tabs([['party','Party'],['invites','Invites',mail.length]],tabP,v=>tabP=v),el('span','sp'),...nameField('Player Name','Invite',invite));k.appendChild(t);
+ if(tabP==='invites')invites(k);else roster(k);
+ const f=el('div','foot'),s=el('span','say'+(PT.say&&PT.say[1]?' '+PT.say[1]:''),PT.say?PT.say[0]:'');s.id='sayP';f.append(s,el('span','sp'));
+ if(tabP==='party'){const back=PT.hunt&&PT.st[PT.me];
+  if(PT.seats.length>1||mixed()){
+   if(PT.hunt){const own=PT.seats.filter(n=>isOwn(n)&&hunting(n));if(own.length)f.append(tip(HK.btn(armed('home')?'Confirm Leave Hunt':own.length>1?`Leave Hunt with ${own.length}`:'Leave Hunt',{sel:armed('home'),on:()=>twice('home',()=>{PT.hunt=null;PT.st={};say('Returned to town.')})}),'Leave Hunt','Returning to Town',own.map(n=>HK.tr(n,HERO[n].role,'sub')).join('')))}
+   const lv=HK.btn(armed('leave')?'Confirm Leave':'Leave Party',{sel:armed('leave'),on:()=>twice('leave',()=>{const had=PT.seats.filter(isOwn);PT=base({seats:mixed()?had:[PT.me],lead:PT.me});say('Left the party.')})});const di=isLead()?HK.btn(armed('disband')?'Confirm Disband':'Disband',{sel:armed('disband'),on:()=>twice('disband',()=>{PT=base({seats:[PT.me]});say('Party disbanded.')})}):null;
+   if(PT.hunt)[lv,di].forEach(b=>{if(b)b.classList.add('off')});add(f,lv,di)}
+  if(isLead()&&!PT.hunt)f.append(HK.btn('Pick a Hunt',{sel:true,on:()=>{say('Opens Hunts.');render()}}))}
+ k.appendChild(f);return W.win}
+function roster(k){const c=el('div');c.id='camp';c.appendChild(hall(true));
+ // banners: one cloth for each player, over that player's seats
+ const by=[];PT.seats.forEach((n,i)=>{const u=ownerOf(n),l=by[by.length-1];if(l&&l.u===u)l.n++;else by.push({u,i,n:1})});if(PT.fresh)by[0].n=4;let q=0;const cl={};
+ for(const b of by){if(!(b.u in cl))cl[b.u]=b.u==='me'?'me':q++;const w=b.n*200-16,d=el('div','ban');d.style.left=b.i*200+8+'px';d.style.width=w+'px';d.append(banner(w,CLOTH[cl[b.u]]),el('span',null,b.u==='me'?'Your Heroes':b.u));if(b.u!=='me')d.oncontextmenu=e=>menu(e,b.u);c.appendChild(d)}
+ // the fire
+ const ring=el('canvas');ring.width=ring.height=32;ring.getContext('2d').drawImage(ART2.ring,0,0);ring.style.cssText='left:336px;top:86px;width:128px;height:128px;z-index:1';const fl=el('canvas');fl.width=26;fl.height=40;fl.style.cssText='left:374px;top:96px;width:52px;height:80px;z-index:2';const F=new Fire(26,40),fx=fl.getContext('2d');F.draw(fx);TICK.push(()=>{F.step();F.draw(fx)});c.append(ring,fl);
+ for(let i=0;i<4;i++){const n=PT.seats[i],x=i*200+100+[-14,-22,22,14][i],dir=i<2?'se':'sw',g=n||(PT.fresh?OWN[i]:null);
+  const sh=el('canvas');sh.width=26;sh.height=7;const sx=sh.getContext('2d');for(let y=-3;y<=3;y++){const w=Math.round(12*Math.sqrt(1-y*y/12));sx.fillStyle='rgba(0,0,0,.45)';sx.fillRect(13-w,3+y,w*2,1)}sh.style.cssText=`left:${x-52}px;top:178px;width:104px;height:28px;z-index:1`;if(n)c.appendChild(sh);
+  if(g){const h=figure(g,dir,4,!n);if(!n)h.classList.add('ghost');else if(PT.st[n]==='offline'||homeNow(n))h.classList.add('dim');h.style.left=x-128+'px';h.style.top=194-58*4+'px';c.appendChild(h)}
+  const hot=el('div','hot');hot.style.left=i*200+'px';if(n){hot.oncontextmenu=e=>menu(e,n);if(n===seatOn()&&PT.seats.length>1)hot.classList.add('on');hot.onclick=()=>{PT.sel=n;render()}}c.appendChild(hot)}
+ k.appendChild(c);
+ const st=el('div');st.id='seats';for(let i=0;i<4;i++)st.appendChild(seat(i));k.appendChild(st);
+ const lo=el('div');lo.id='low';lo.append(settings(),guide());k.appendChild(lo)}
+const seatOn=()=>PT.seats.includes(PT.sel)?PT.sel:PT.seats.find(n=>n!==PT.me);
+function seat(i){const n=PT.seats[i];
+ if(!n){const s=el('div','seat empty');if(PT.fresh)s.append(el('div','nm','Recruit'),el('div','rl','<span>Joins at Level 5</span>'));else{const w=PT.out[i-PT.seats.length];if(w)s.append(el('div','nm',w.n),el('div','rl','<span>Invited</span><b>Waiting</b>'));else{const a=el('div','ac');a.append(HK.btn('Invite',{on:whoToAsk}));s.append(el('div','nm','Open Seat'),a)}}return s}
+ const sel=seatOn();const h=HERO[n],s=el('div','seat'+(n===sel?' on':'')),stt=PT.st[n]&&STATE[PT.st[n]],leaves=PT.out.find(o=>o.room.includes(n));s.oncontextmenu=e=>menu(e,n);s.onclick=()=>{if(PT.sel!==n){PT.sel=n;render()}};
+ const nm=el('div','nm',n);if(n===PT.lead){const c=el('img');c.src=ART2.crown;c.alt='';nm.appendChild(tip(c,'Party Leader','Picks the hunt and the Risk'))}nm.appendChild(el('span','lv',`<i>Level</i>${PT.fresh?3:h.lv}`));
+ const hp=PT.fresh?[168,168]:PT.st[n]==='fell'?[0,h.hp[1]]:PT.hunt?[Math.round(h.hp[1]*(.62+i*.1)),h.hp[1]]:h.hp,mp=PT.fresh?[60,60]:PT.hunt?[Math.round(h.mp[1]*(.4+i*.12)),h.mp[1]]:h.mp;
+ const w=stt?stt[0]:hunting(n)?'Hunting':'In Town';s.append(nm,el('div','rl',`<span>${h.role}</span><b class="${stt?stt[1]:hunting(n)?'live':''}">${w}</b>`),HK.bar('hp',hp[0]/hp[1],fmt(hp[0])+' / '+fmt(hp[1])),HK.bar('mp',mp[0]/mp[1],fmt(mp[0])+' / '+fmt(mp[1])));
+ const a=el('div','ac'),kk='kick:'+n;
+ if(armed(kk)){a.append(HK.btn('Remove '+n,{on:()=>{PT.seats=PT.seats.filter(x=>x!==n);ask=null;say(n+' removed from the party.');render()}}),HK.btn('Cancel',{on:()=>{ask=null;render()}}))}
+ else if(leaves)a.append(el('span','tag','Leaves When '+leaves.n+' Joins'));
+ else if(PT.st[n]==='fell'&&isOwn(n))a.append(tip(HK.btn('Rejoin Party',{on:()=>{delete PT.st[n];say(n+' is on the way back.','good');render()}}),'Killed by a Brook Bear','Mosslight Glade',HK.tr('Now','In Town','sub')));
+ else if(isLead()&&n!==PT.me&&!PT.hunt){a.classList.add('q');a.append(HK.btn('Make Leader',{on:()=>{PT.lead=n;if(!mixed())PT.pinned=true;say(n+' leads the party.','good');render()}}),HK.btn('Remove',{on:()=>{ask=kk;render()}}))}
+ else if(!mixed()&&n===PT.lead&&PT.pinned&&!PT.hunt)a.append(tip(HK.btn('Front Hero Leads',{on:()=>{PT.pinned=false;PT.lead=PT.seats.find(n=>HERO[n].role==='Tank')||PT.seats[0];render()}}),'Front Hero Leads','The hero in front leads again'));
+ else if(!mixed()&&n!==PT.lead&&!PT.hunt)a.append(HK.btn('Make Leader',{on:()=>{PT.lead=n;PT.pinned=true;say(n+' leads the party.','good');render()}}));
+ else if(isLead()&&n!==PT.me)a.classList.add('q'),a.append(HK.btn('Remove',{on:()=>{ask=kk;render()}}));
+ s.appendChild(a);return s}
+function settings(){const b=el('div'),led=isLead()||!mixed();b.appendChild(HK.sec(PT.fresh?'Friends Online':'Party Settings'));
+ const row=(l,v,ro)=>{const r=el('div','set'+(ro?' ro':''),`<span>${l}</span>`);r.appendChild(v);b.appendChild(r);return r};const seg=(...x)=>add(el('div','seg'),...x);
+ if(PT.fresh){const on=friends.filter(f=>f.on);for(const f of on.slice(0,3)){const w=PT.out.some(o=>o.n===f.n);row(f.n,w?el('span','mut','Invited'):HK.btn('Invite',{on:()=>{invite(f.n);render()}}))}if(!on.length)b.appendChild(el('div','quiet','No Friends Online'));return b}
+ const r=row('When a Hero Runs Out of Stamina',el('i'));const r2=row('',seg(HK.btn('Continue Hunting',{sel:!PT.together,on:()=>{PT.together=false;render()}}),HK.btn('Return Together',{sel:PT.together,on:()=>{PT.together=true;render()}})),!led);
+ r.style.height='24px';if(!led)r2.classList.add('ro');tip(r.firstChild,'When a Hero Runs Out of Stamina',led?'Set by the party leader':'Set by '+PT.lead,HK.tr('Also Applies To','Supplies','sub')+HK.tr('','Gold Reserve','sub')+HK.tr('','Outgrown Ground','sub')+HK.rule+HK.tr('Always Returns Alone','Death','sub')+HK.tr('','Full Bag','sub')+HK.tr('','Leave Hunt','sub'));
+ if(tanks().length>1)row('Tanking',seg(HK.btn('Take Turns',{sel:!PT.hold,on:()=>{PT.hold=null;render()}}),...tanks().map(n=>HK.btn(n,{sel:PT.hold===n,on:()=>{PT.hold=n;render()}}))),!led);
+ else if(PT.last)row(PT.hunt?'Hunting Ground':'Last Hunt',el('b',null,PT.hunt||PT.last));
+ return b}
+const G={tracker:['Tracker','Rare Chance',6],drillmaster:['Drillmaster','Level XP',4]};
+function guide(){const b=el('div'),g=PT.guide;if(PT.fresh||PT.seats.length<2)return b;const h=HK.sec('Party Guide');b.appendChild(h);
+ tip(h,'Party Guide','One guide for the next hunt that drops Rares',HK.tr('Shares','Up to 4','sub')+HK.tr('Paid By','Anyone in the Party','sub'));
+ for(const id of ['tracker','drillmaster']){if(g.id&&g.id!==id)continue;const [n,w,p]=G[id],r=el('div','gd'),on=g.id===id,sk=HK.slot({icon:ART2[id],px:true});
+  r.append(sk,el('div',null,`<div class="t">${n}${on?`<span class="pips">${[0,1,2,3].map(i=>`<i class="${i<g.n?'on':''}"></i>`).join('')}</span>`:''}</div><div class="s"><span class="gold">+${p*(on?g.n:1)}%</span> ${w}${on?'':' for each share'}</div>`));
+  const k='guide:'+id;if(!g.out&&g.n<4)r.appendChild(HK.btn(armed(k)?'Confirm '+fmt(GPRICE)+' gp':(on?'Add Share for ':'Hire for ')+fmt(GPRICE)+' gp',{sel:armed(k),on:()=>twice(k,()=>{g.id=id;g.n++;g.paid[PT.me]=(g.paid[PT.me]||0)+1;say((on?'Share added.':n+' hired.')+' '+fmt(GPRICE)+' gp paid.','good')})}));else r.appendChild(el('b','gold',g.out?'On This Hunt':'All Shares Bought'));b.appendChild(r);
+  if(on){for(const w of Object.keys(g.paid))b.appendChild(HK.row(w,g.paid[w]+(g.paid[w]>1?' shares':' share')))}}
+ if(ask&&ask.startsWith('guide:'))b.appendChild(HK.row('If the Party Disbands','<span class="warn">No Refund</span>'));return b}
+/* ══ invites ══ */
+function invites(k){const m=el('div');m.id='mail';const L=el('div','letters');
+ for(const v of mail.slice(0,2)){const l=el('div','letter');l.appendChild(parchment(130,164,v.by));const n=el('div','in');n.append(el('div','k','Party Invite'),el('div','w',v.by));const r=(a,b,c)=>n.appendChild(el('div','r'+(c?' '+c:''),`<span>${a}</span><b>${b}</b>`));r('Hero',v.from);r('Last Hunt',v.last);r('Level Range',v.lv);n.appendChild(el('div','ln'));
+  n.appendChild(el('div','k','Joining'));const fs=el('div','fs');for(const h of ['Aldric','Maela']){const d=el('div'),p=el('div','pf');p.appendChild(face(h,32));d.append(p,h);fs.appendChild(d)}n.appendChild(fs);if(PT.hunt)r('Current Hunt','Ends on Join','red');else if(mixed())r('Current Party','Left on Join','red');
+  const a=el('div','act');a.append(HK.btn('Join',{sel:true,on:()=>{join(v);render()}}),HK.btn('Decline',{on:()=>{mail=mail.filter(x=>x!==v);say('Invite declined.');render()}}));n.appendChild(a);l.appendChild(n);L.appendChild(l)}
+ if(!mail.length)L.appendChild(el('div','quiet','No Invites'));
+ const R=el('div');R.appendChild(HK.sec('Invites Sent'));if(!PT.out.length)R.appendChild(el('div','quiet','—'));for(const o of PT.out)R.appendChild(el('div','row2',`<b>${o.n}</b><span class="mut">Waiting</span>`));
+ m.append(L,R);k.appendChild(m)}
+/* ══ Friends ══ */
+function friendsWin(){const W=HK.window({title:'Friends',w:744,h:664}),k=el('div','col');W.win.dataset.w='friends';W.ctl.close.onclick=()=>open('friends');W.body.appendChild(k);
+ const t=el('div','top');add(t,tabs([['friends','Friends'],['requests','Requests',inbox.length],['blocked','Blocked']],tabF,v=>tabF=v),el('span','sp'),...nameField('Player Name','Add Friend',v=>{v=cap(v.trim());if(v.length<2)return sayFr('Enter a player name.','bad');if(friends.some(f=>f.n===v))return sayFr(v+' is already a friend.','bad');if(inbox.includes(v)){inbox=inbox.filter(x=>x!==v);friends.push({n:v,on:true,do:'In Town'});HERO[v]=HERO[v]||{role:'Melee',sh:'brute',lv:17,by:v};return sayFr(v+' is now a friend.','good')}sent.push(v);sayFr('Request sent to '+v+'.','good')}));k.appendChild(t);
+ const g=el('div');g.id='fr';const L=el('div');L.id='fl';g.appendChild(L);const sec=(n,c)=>{const h=el('div','fh');h.appendChild(HK.sec(n+(c!=null?` <span style="color:#a39b8a;letter-spacing:0">${c}</span>`:'')));L.appendChild(h)};
+ const row=(n,lit,mid,right,on)=>{const r=el('div','fr'+(lit?'':' dk')+(on?' on':'')),i=el('img','lan');i.src=lit?ART2.lit:ART2.dark;i.alt='';const b=el('div','bx',`<div><div class="n">${n}</div>${mid?`<div class="d">${mid}</div>`:''}</div>`);if(right)b.appendChild(right);r.append(i,b);r.oncontextmenu=e=>menu(e,n);L.appendChild(r);return r};
+ if(tabF==='friends'){for(const [lab,on] of [['Online',true],['Offline',false]]){const l=friends.filter(f=>f.on===on);if(!l.length)continue;sec(lab,l.length);for(const f of l){const inP=PT.seats.some(s=>ownerOf(s)===f.n),inv=PT.out.some(o=>o.n===f.n);if(inP){f.do=PT.hunt?'Hunting':'In Town';f.at=PT.hunt}const r=row(f.n,on,on?f.do+(f.at?' in '+f.at:''):'',inP||inv?el('span','tg',inP?'In Party':'Invited'):null,f.n===friend);r.onclick=()=>{friend=f.n;render()}}}
+  if(!friends.length){sec('Friends',0);row('No Friends Yet',false,'')}}
+ if(tabF==='requests'){const bt=(...b)=>add(el('span','acts'),...b);sec('Received',inbox.length);for(const n of inbox)row(n,true,`Level ${HERO[n].lv} ${HERO[n].role}`,bt(HK.btn('Accept',{sel:true,on:()=>{inbox=inbox.filter(x=>x!==n);HERO[n]=HERO[n]||{role:n==='Edda'?'Mage':'Tank',sh:n==='Edda'?'witch':'knight',lv:21,by:n};friends.push({n,on:true,do:'In Town'});friends.sort((a,b)=>b.on-a.on);sayFr(n+' is now a friend.','good');render()}}),HK.btn('Decline',{on:()=>{inbox=inbox.filter(x=>x!==n);sayFr('Request declined.');render()}})),n===(inbox.includes(asker)?asker:inbox[0])).onclick=()=>{asker=n;render()};
+  sec('Sent',sent.length);for(const n of sent)row(n,false,'Waiting',bt(HK.btn('Cancel',{on:()=>{sent=sent.filter(x=>x!==n);render()}})))}
+ if(tabF==='blocked'){sec('Blocked Players',blocked.length);for(const n of blocked)row(n,false,'',add(el('span','acts'),HK.btn('Unblock',{on:()=>{blocked=blocked.filter(x=>x!==n);sayFr(n+' unblocked.');render()}})))}
+ g.appendChild(tabF==='blocked'?blockSide():portrait());k.appendChild(g);
+ const l=el('div');l.id='link';const w=el('label','swell','<input class="search" readonly value="hearthrise.gg/join/7KQ4-MOSS">');const lb=el('span','lb','Friend Link');tip(lb,'Friend Link','New players who sign up with it join the friends list');const q=el('span','hk-chk'+(hidden?' on':''),'<i></i>Hide from Player Lists');q.onclick=()=>{hidden=!hidden;render()};
+ l.append(lb,w,HK.btn(copied?'Copied':'Copy Link',{on:()=>{copied=true;setTimeout(()=>{copied=false;render()},2500);render()}}),q);k.appendChild(l);
+ const f=el('div','foot'),s=el('span','say'+(sayF&&sayF[1]?' '+sayF[1]:''),sayF?sayF[0]:'');s.id='sayF';f.style.height='24px';f.appendChild(s);k.appendChild(f);return W.win}
+function blockSide(){const d=el('div');d.append(HK.sec('While Blocked'),HK.row('Chat','Hidden'),HK.row('Messages','Blocked'),HK.row('Friend Requests','Blocked'),HK.row('Inspect','Blocked'));return d}
+let asker=null;for(const [n,h] of [['Edda',{role:'Mage',sh:'witch',lv:21,by:'Edda'}],['Garrick',{role:'Tank',sh:'knight',col:{head:4,body:9},lv:24,by:'Garrick'}]])HERO[n]=h;
+function portrait(){const d=el('div'),rq=tabF==='requests',f=rq?(inbox[0]?{n:inbox.includes(asker)?asker:inbox[0],on:true}:null):friends.find(x=>x.n===friend);d.id='who';const nw=80,nh=128,b=el('div','nic'),c=niche(nw,nh,f&&f.on);c.style.cssText=`left:20px;top:0;width:160px;height:256px`;b.appendChild(c);
+ const pd=el('img');pd.src=PX.ped2;pd.style.cssText='left:34px;top:206px;width:132px;height:45px;z-index:2';b.appendChild(pd);d.appendChild(b);if(!f){pd.classList.add('dim');return d}
+ const h=HERO[f.n],fg=figure(f.n,'s',4,!f.on);fg.style.cssText+=';left:-28px;top:-6px;z-index:3';if(!f.on){fg.classList.add('dim');pd.classList.add('dim')}b.append(fg,el('div','hn',f.n));if(h.title)b.appendChild(el('div','ht',h.title));
+ d.append(HK.row('Level',h.lv),HK.row('Role',h.role),HK.row('Status',f.on?'<span class="good">Online</span>':'Offline'));if(rq){const a=el('div','act');a.append(HK.btn('Inspect',{on:()=>{sayFr('Opens Inspect.');render()}}),HK.btn('More',{on:e=>menu(e,f.n)}));d.appendChild(a);return d}
+ if(f.on)d.appendChild(HK.row(f.at?'Hunting':'Location',f.at||'Havora'));
+ const inP=PT.seats.some(s=>ownerOf(s)===f.n),inv=PT.out.some(o=>o.n===f.n),r=room(),full=r.full&&!r.can,a=el('div','act');const ib=HK.btn(inP?'In Party':inv?'Invited':full?'Party Full':'Invite to Party',{off:inP||inv||full,sel:f.on&&!inP&&!inv&&!full,on:()=>{invite(f.n);render()}});ib.classList.add('wide');
+ a.append(ib,HK.btn('Message',{on:()=>{sayFr('Opens Chat.');render()}}),HK.btn('More',{on:e=>menu(e,f.n)}));d.appendChild(a);return d}
+/* ══ shell ══ */
+const WIN={party,friends:friendsWin},DOCK=[['party','Party','Y'],['friends','Friends','N']];
+function open(w){const nar=$('stage').classList.contains('nar');if(wins.includes(w))wins=wins.filter(x=>x!==w);else wins=nar?[w]:[...wins,w].slice(-2);wins.sort((a,b)=>DOCK.findIndex(d=>d[0]===a)-DOCK.findIndex(d=>d[0]===b));ask=null;render()}
+function render(){TICK=[];$('tip').style.display='none';const sc=$('fl')&&$('fl').scrollTop;const w=$('wins');w.innerHTML='';for(const k of wins)w.appendChild(WIN[k]());if($('fl')&&sc)$('fl').scrollTop=sc;
+ const d=$('dock');d.innerHTML='';for(const [k,l,key] of DOCK){const n=k==='party'?mail.length:inbox.length,b=el('span','k'+(wins.includes(k)?' on':''),l+(n?`<span class="badge">${n}</span>`:'')+`<u>${key}</u>`);b.onclick=()=>open(k);d.appendChild(b)}}
+function scene(k){PT=SCEN[k]();ask=null;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));mail=k==='new'?[]:MAIL.filter(m=>!PT.seats.some(n=>ownerOf(n)===m.by));render()}
+function peopleSet(k){people(k);document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===k));render()}
+function size(z){const s=$('stage');document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));if(z==='fit'){s.style.width='100vw';s.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');s.style.width=w+'px';s.style.height=h+'px';document.body.classList.add('fix')}fit()}
+function fit(){const s=$('stage'),n=s.clientWidth<1720;s.classList.toggle('nar',n);if(n&&wins.length>1)wins=[wins[0]];render()}
+(async()=>{await HK.boot({art:'../'});pieces();ART2.ring=await load(ROOT+'art/world/morrow/mh_fire_ring.png');
+ const bg=await load(ROOT+'docs/design/ui-overhaul/img/bg-hearth.png');$('stage').style.backgroundImage=`url(${bg.src})`;
+ [sheets.berserker,sheets.knight,sheets.dawnward,sheets.sweeps_coat,sheets.brute,sheets.druid,sheets.ranger,sheets.sorcerer,sheets.witch]=await Promise.all([sheet('art/world/heroes/outfit_berserker'),sheet('art/world/heroes/outfit_knight'),sheet('art/world/heroes/outfit_dawnward'),sheet('art/world/heroes/outfit_sweeps_coat'),sheet('art/world/heroes/outfit_brute'),sheet('art/world/farheroes/outfit_druid'),sheet('art/world/farheroes/outfit_ranger'),sheet('art/world/farheroes/outfit_sorcerer'),sheet('art/world/farheroes/outfit_witch')]);
+ [masks.berserker,masks.knight,masks.dawnward,masks.sweeps_coat]=await Promise.all([load(ROOT+'art/world/hunt-masks/outfit_berserker_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_knight_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_dawnward_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_sweeps_coat_mask.png')]);
+ if(document.fonts)await document.fonts.ready;
+ people(Q.friends==='none'?'none':'many');wins=(Q.win||'party,friends').split(',');if(Q.tab)tabP=Q.tab;if(Q.ftab)tabF=Q.ftab;if(Q.friend)friend=Q.friend;scene(Q.scene||'friends');if(Q.invite){invite(Q.invite);render()}size(Q.size||'fit');peopleSet(Q.friends==='none'?'none':'many');if(Q.friend){friend=Q.friend;render()}
+ if(Q.rev==='0')$('rev').style.display='none';if(innerHeight<900||innerWidth<1500)$('rev').classList.add('shut');
+ $('revT').onclick=()=>$('rev').classList.toggle('shut');document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>scene(b.dataset.s));document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>peopleSet(b.dataset.f));document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));
+ $('revJoin').onclick=()=>{if(!PT.out.length){if(PT.seats.some(n=>ownerOf(n)==='Wren'))scene('own');invite('Wren');render()}else{accept();render()}};$('revMail').onclick=()=>{const m=MAIL.find(m=>!mail.includes(m)&&!PT.seats.some(n=>ownerOf(n)===m.by));if(m)mail.push(m);tabP='invites';if(!wins.includes('party'))open('party');render()};
+ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;const k=DOCK.find(d=>d[2].toLowerCase()===e.key.toLowerCase());if(k)open(k[0]);if(e.key==='Escape'){closeMenu();if(ask){ask=null;render()}}});
+ addEventListener('resize',()=>{if(!document.body.classList.contains('fix'))fit()});document.body.dataset.ready=1})();
+</script></body></html>

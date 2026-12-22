@@ -49,9 +49,11 @@ for (const c of CHART) for (const pin of c.pins) {
   const cells = R.rollableCells(g, GEAR_STEPS.traitSlots, TRAITS), homes = S.homesOn(id), share = {}, drop = {}, pull = {};
   for (const n of [1, 2, 3, 4]) { drop[n] = at.map((s) => Math.round(E.dangerDial(g, s, n).dropPm)); pull[n] = at.map((s) => E.dangerDial(g, s, n).pull[0]); share[n] = at.map((s) => sig(E.wholePullPay(g, s, n))); }
   const line = (x) => [x.id, x.name, icon(x.id), sig(x.chance)];
+  /* the most Depths a death on Bold can cost here: danger.js CLIMB.deathSteps, never under the ground's first step */
+  let fall = 0; for (let s = open; s <= row.topStep; s++) fall = Math.max(fall, B.depthAt(id, s) - B.depthAt(id, Math.max(open, s - D.CLIMB.deathSteps)));
   out[id] = {
     name: h.name, region: c.region, band: h.band, about: h.theme || '',
-    packs: packs.length, size: [Math.min(...small.map((p) => p.length)), Math.max(...small.map((p) => p.length))], boss: small.length < packs.length, respawn: D.DANGER.respawnMs / 1000, written: g.respawnMs / 1000,
+    fall, packs: packs.length, size: [Math.min(...small.map((p) => p.length)), Math.max(...small.map((p) => p.length))], boss: small.length < packs.length, respawn: D.DANGER.respawnMs / 1000, written: g.respawnMs / 1000,
     cr: res.map((m) => [m.id, m.name, m.level, m.boss ? 'boss' : m.band, SHEET[m.id] || '']), drop, pull,
     mat: F.materialsOf(id).map((x) => [...line(x), x.carriers]), gear: F.gearOf(id).map((x) => [...line(x), x.carriers, ways(x.id)]),
     named: F.raresOf(id).map((x) => [...line(x), x.carrier.name, x.trophy ? 1 : 0, ways(x.id)]),

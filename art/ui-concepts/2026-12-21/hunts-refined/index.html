@@ -35,7 +35,6 @@ body.fix{overflow:auto}
 /* ── the Hunts window ── */
 #hunts{left:50%;top:50%;transform:translate(-50%,-50%)}
 #hunts .body{display:grid;grid-template-columns:272px 1fr 452px;gap:0 18px;font:500 13px 'Alegreya Sans',sans-serif;color:#e6dcbc}
-.big #hunts .body{grid-template-columns:320px 1fr 520px}
 .nar #hunts .body{grid-template-columns:222px 1fr 386px;gap:0 14px}
 .nar .pc{grid-template-columns:32px minmax(0,1fr);gap:0 6px;padding:3px 6px 5px 5px}.nar .pc .pface{width:32px;height:32px}.nar .pc .pface canvas{width:32px;height:32px}.nar .pc .pn{font-size:12px}.nar .pc .pl{font-size:12px}.nar .pc .pf{font-size:12px;letter-spacing:.03em}.nar .pc .ps{gap:3px}.nar .pc{gap:0 4px;padding:3px 2px 5px 3px}.nar .gx .bw{display:none}
 #hunts .col{display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -267,7 +266,7 @@ body.fix{overflow:auto}
 .lg1.had::after{content:'✓';position:absolute;left:32px;top:-1px;width:13px;height:13px;background:#0b0d10;color:#a5bd8f;font:700 12px/13px 'Alegreya Sans',sans-serif;text-align:center}
 .crh{display:flex;justify-content:space-between;align-items:baseline;margin:7px 2px 3px}.crh b{font:700 14px Cinzel,serif;color:#e3c77e}.crh span{font:500 12px 'Alegreya Sans',sans-serif;color:#9c9484}
 .wl{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:4px 6px 4px 4px;margin:0 0 4px;background:#1b1a17;border-left:3px solid #8f7445}.wl.hot{background:#241411;border-color:#c4472c;color:inherit}.wl b{display:block;font:700 14px/17px 'Alegreya Sans',sans-serif;color:#efe6cf}.wl small{font:500 13px/15px 'Alegreya Sans',sans-serif;color:#b4ad9d}.wl .ex{font:700 20px/28px Cinzel,serif;color:#f0805c;text-align:center}.wl .ic2{width:32px;height:32px;image-rendering:pixelated}.wl .pbtn.sm{padding:1px 8px 2px!important;margin:0;font-size:13px}
-.ptab{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 86px 62px;gap:5px 2px;align-items:center}.nar .ptab{grid-template-columns:minmax(0,1fr) 54px 54px 82px 58px}.big .ptab{grid-template-columns:minmax(0,1fr) 78px 78px 92px 78px}
+.ptab{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 86px 62px;gap:5px 2px;align-items:center}.nar .ptab{grid-template-columns:minmax(0,1fr) 54px 54px 82px 58px}.mid .ptab{grid-template-columns:minmax(0,1fr) 72px 72px 104px 80px}.big .ptab{grid-template-columns:minmax(0,1fr) 92px 92px 128px 104px}
 .ptab .h{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#9c9484}.ptab .c{text-align:center}
 .ph2{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 8px;align-items:center}.ph2 .pface,.ph2 .pface canvas{width:40px;height:40px;display:block;image-rendering:pixelated}.ph2 .pface{background:var(--sock) 0 0/100% 100%}.ph2 b{display:block;font:700 14px Cinzel,serif;color:#efe6cf}.ph2 small{font:500 13px 'Alegreya Sans',sans-serif;color:#b4ad9d}
 .sc{display:grid;justify-items:center;gap:1px}.sc small{font:600 12px/14px 'Alegreya Sans',sans-serif;color:#b4ad9d;white-space:nowrap}.sc small.ok{color:#a5bd8f}.sc small.gold{color:#e3c77e}.sc small.hot{color:#f0805c}.sc .bi{position:absolute;left:4px;top:4px;width:36px;height:36px;image-rendering:pixelated;background-size:392px 208px;background-position:-178px -20px}.sc .slot{position:relative}
@@ -284,6 +283,16 @@ body.fix{overflow:auto}
 #cleg span{display:inline-flex;align-items:center;height:18px}
 .trip.one b{display:inline;margin-left:8px}.warnbox .wf{display:grid;grid-template-columns:1.25fr 1fr;gap:0 22px}
 .dintro{margin:0 0 5px;font:500 14px/17px 'Alegreya Sans',sans-serif;color:#cbc3b2}.psay{text-align:center;font:500 13px/17px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin:1px 0 3px}.psay.on{color:#efe6cf}.psay.on b{font:700 13px/17px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#ffb060;margin-right:4px}
+.read>span{align-self:end}.read{grid-template-columns:max-content max-content repeat(3,1fr) max-content;align-items:end}.nar .read{column-gap:4px;grid-template-columns:max-content repeat(5,1fr)}.read>span{white-space:nowrap}.nar .read>span{white-space:normal}.short #pbody .perf{margin-bottom:0}.short #pbody .read{margin-bottom:2px}.short #pbody .dintro{margin-bottom:3px}.short .perf:not(.none)>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.short .perf:not(.none) small{display:none}.short .perf:not(.none) b{font-size:15px;line-height:18px}
+canvas.d20{image-rendering:pixelated;display:block}.grow .gs .d20{display:inline-block;vertical-align:middle;margin:-8px 0 -6px 8px}
+#page .d20h{display:flex;align-items:center;gap:7px;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#e6c986;white-space:nowrap;align-self:center;margin:-4px 0}
+/* 1920 and 2560: a wider window, a taller picture and more air, so the room goes to what is read and looked at */
+.mid #hunts .body{grid-template-columns:304px 1fr 548px;gap:0 24px}.big #hunts .body{grid-template-columns:392px 1fr 700px;gap:0 32px}
+.mid .grow{padding:9px 14px 10px;margin-bottom:8px}.big .grow{padding:14px 18px 15px;margin-bottom:10px}
+.mid .pc{grid-template-columns:60px minmax(0,1fr);gap:0 8px;padding:6px 3px 8px 5px}.mid .pc .pface,.mid .pc .pface canvas{width:60px;height:60px}.big .pc{grid-template-columns:80px minmax(0,1fr);gap:0 14px;padding:8px 14px 10px}.big .pc .pface,.big .pc .pface canvas{width:80px;height:80px}
+.mid #pbody .sec,.mid #pbody .secrow{margin-top:16px}.big #pbody .sec,.big #pbody .secrow{margin-top:24px}.mid #pbody .secrow:first-child,.big #pbody .secrow:first-child{margin-top:0}
+.mid .dintro{margin:4px 0 9px}.big .dintro{margin:6px 0 14px}.mid .trip{margin-top:10px}.big .trip{margin-top:16px}.mid .read{margin:6px 0 10px}.big .read{margin:10px 0 14px}.mid .psay{margin:4px 0}.big .psay{margin:8px 0}
+.mid #rtabs{height:34px}.big #rtabs{height:40px}.big .dends{height:20px}.mid .dends{height:17px}.mid #foot .rk3{gap:8px}.big #foot .rk3{gap:12px}.big #foot .rk3 .pbtn{padding:6px 0}.mid #foot .rk3 .pbtn{padding:3px 0}.mid #cleg,.big #cleg{padding-top:9px}.big #acts{gap:14px}
 #foot .dpen{display:grid;grid-template-columns:.95fr 1.3fr .95fr .8fr;margin-top:7px;padding:3px 0 4px;background:#2a1512;border-left:4px solid #c4472c;text-align:center}
 #foot .dpen b{display:block;font:700 15px/18px 'Alegreya Sans',sans-serif;color:#f0805c}#foot .dpen span{display:block;font:500 12px/14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#foot .dpen .ok b{color:#a5bd8f}#foot .dpen .warn b{color:#e8a55c}
 </style>
@@ -293,7 +302,7 @@ body.fix{overflow:auto}
 <canvas id="world"></canvas>
 <div id="hud" class="hk"></div>
 <div id="rev"><button id="revT">Review</button><div id="bar">
- <span>Party</span><div><button data-c="early">Early, in Town</button><button data-c="adv">Level 28, in Town</button><button data-c="hunt">Level 28, Hunting</button><button data-c="end">Level 142, in Town</button><button data-c="far">Level 7, Far Below</button></div>
+ <span>Party</span><div><button data-c="early">Early, in Town</button><button data-c="adv">Level 28, in Town</button><button data-c="d20">Level 28, Depth 20 Reached</button><button data-c="hunt">Level 28, Hunting</button><button data-c="end">Level 142, in Town</button><button data-c="far">Level 7, Far Below</button></div>
  <span>Size of Party</span><div><button data-n="4">4 Heroes</button><button data-n="2">2 Heroes</button><button data-n="1">1 Hero</button></div>
  <span>Server</span><div><button data-rc="full">With Additions</button><button data-rc="now">Today</button></div>
  <span>Page</span><div><button data-t="overview">Overview</button><button data-t="creatures">Creatures</button><button data-t="loot">Loot</button><button data-t="prep">Preparation</button></div>
@@ -306,6 +315,7 @@ body.fix{overflow:auto}
 <script src="../../2026-12-22/map/world-map.js"></script>
 <script src="../depth/depth.js"></script>
 <script src="../depth/guide.js"></script>
+<script src="scenes.js"></script>
 <script src="shared.js"></script>
 <script src="app.js"></script>
 </body></html>

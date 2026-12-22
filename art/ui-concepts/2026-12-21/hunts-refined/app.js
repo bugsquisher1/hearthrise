@@ -38,21 +38,23 @@ const REC={early:{mill_cellar:{last:4,deep:5,avg:3,xp:0,gp:0}},adv:{
  mosslight_glade:{last:14,deep:18,avg:14,xp:71200,gp:9100,risk:'steady',log:[['steady',192,14,15,64100,8300],['steady',341,16,17,71200,9100],['bold',154,8,18,66900,7600],['careful',480,11,12,52300,8700],['steady',6,9,9,0,0]]},
  wickstead:{last:18,deep:20,avg:17,xp:58600,gp:12400,risk:'steady'},millrace_sewer:{last:20,deep:20,avg:18,xp:47300,gp:11200,risk:'bold'}},end:{charwood:{last:11,deep:13,avg:10,xp:612000,gp:41200,risk:'steady'}}};
 REC.early.mill_cellar.xp=88400;REC.early.mill_cellar.gp=6100;REC.early.mill_cellar.risk='steady';REC.hunt=REC.adv;
+/* the same party once it has held Depth 20 in the Glade */
+SCEN.d20={...SCEN.adv,heroes:SCEN.adv.heroes.map(h=>({...h}))};REC.d20={...REC.adv,mosslight_glade:{...REC.adv.mosslight_glade,last:20,deep:20}};
 /* lifetime kills an account, by creature */
 const KILLS={early:{rat:1240,slime:890,hive_wasp:310,drain_rat:0},adv:{rat:2610,slime:1904,hive_wasp:733,drain_rat:9120,culvert_bat:4460,sump_slime:5230,kobold_tosher:2870,cistern_spider:610,gray_wolf:6420,gray_whelp:5110,briarcoat_wolf:2740,dire_gray:905,granary_rat:3320,barn_wasp:2210,orchard_boar:2050,barn_spider:1180,carrion_crow:6420,walking_vine:3010,glade_poacher:2760,brook_bear:640,goblin_sluicer:88,rook_poacher:0}};
-KILLS.hunt={...KILLS.adv};KILLS.end={...KILLS.adv,soot_devil:3120,dead_collier:1840,reek:212,char_oak:160,smolder:0};
+KILLS.hunt={...KILLS.adv};KILLS.d20=KILLS.adv;KILLS.end={...KILLS.adv,soot_devil:3120,dead_collier:1840,reek:212,char_oak:160,smolder:0};
 /* what this account has had from each ground (the server keeps no such list yet) */
-const HAD={early:['bones','rat_tail','slime_gel'],adv:['bones','raw_bear_meat','bear_pelt','crow_feather','iron_belt','studded_belt','adept_belt','iron_platelegs','adept_boots','iron_boots','bramble_blade','goblin_ear','oak_logs','vine_cutting']};HAD.hunt=HAD.end=HAD.adv;
+const HAD={early:['bones','rat_tail','slime_gel'],adv:['bones','raw_bear_meat','bear_pelt','crow_feather','iron_belt','studded_belt','adept_belt','iron_platelegs','adept_boots','iron_boots','bramble_blade','goblin_ear','oak_logs','vine_cutting']};HAD.hunt=HAD.d20=HAD.end=HAD.adv;
 const RISK={careful:{n:'Careful',hp:'Retreat early',word:'No Deaths',death:false},steady:{n:'Steady',hp:'Balanced progression',word:'No Deaths',death:false},bold:{n:'Bold',hp:'Push deeper',word:'Death Possible',death:true}};
 const wide=(t,w)=>`<div style="white-space:normal;max-width:${w||290}px;padding-top:4px">${t}</div>`;
 const blessedN=()=>SC().heroes.filter(h=>h.blessed).length;
-const lossRows=()=>{const hs=SC().heroes,n=blessedN(),xp=n===hs.length?'Up to 3% of total XP':n?'Up to 3% or 6% of total XP':'Up to 6% of total XP',sk=n===hs.length?'3% of level progress':n?'3% or 6% of level progress':'6% of level progress';return [['XP Lost on Death',xp],['Skill Progress Lost on Death',sk],['Depth Lost on Death','About 10 or more']]};
+const lossRows=()=>{const hs=SC().heroes,n=blessedN(),xp=n===hs.length?'Up to 3% of total XP':n?'Up to 3% or 6% of total XP':'Up to 6% of total XP',sk=n===hs.length?'3% of level progress':n?'3% or 6% of level progress':'6% of level progress';return [['XP Lost on Death',xp],['Skill Progress Lost on Death',sk],['Depths Lost on Death','Up to '+pick.h.fall+', never below Depth 1']]};
 const riskTip=k=>{const l=LINES[k];return HK.tipHtml({name:RISK[k].n,sub:'Hunting Risk'},
  wide({careful:'The party retreats early. No hero can die.',steady:'Balances progression and safety. No hero can die.',bold:'The party pushes deepest, and a strong hit can kill a hero before the retreat.'}[k])+HK.rule
  +HK.tr('Retreats Below',l.ret+'% HP')+HK.tr('Tank Retreats Below',l.retT+'% HP')+HK.tr('Advances Above',l.adv+'% HP')+HK.tr('Tank Advances Above',l.advT+'% HP')+HK.rule
  +(k==='bold'?lossRows().map(([a,b])=>HK.tr(a,b)).join('')+HK.tr('Blessings',blessedN()+'/'+SC().heroes.length)+wide('After a death, the rest of the hunt uses Steady.'):HK.tr('Death Risk','No Death Risk')))};
 /* what a death on Bold costs, under the Risk buttons on every tab the moment Bold is picked */
-function penalty(){const n=blessedN(),t=SC().heroes.length,pc=n===t?'3%':'6%',q=el('div','dpen num',[['Up to '+pc,'Total XP Lost'],['Up to '+pc,'Skill Progress Lost'],['About 10+','Depths Lost'],[n+'/'+t,'Blessings']].map(([v,l],i)=>`<div class="${i<3?'die':n<t?'warn':'ok'}"><b>${v}</b><span>${l}</span></div>`).join(''));
+function penalty(){const n=blessedN(),t=SC().heroes.length,pc=n===t?'3%':'6%',q=el('div','dpen num',[['Up to '+pc,'Total XP Lost'],['Up to '+pc,'Skill Progress Lost'],['Up to '+pick.h.fall,'Depths Lost'],[n+'/'+t,'Blessings']].map(([v,l],i)=>`<div class="${i<3?'die':n<t?'warn':'ok'}"><b>${v}</b><span>${l}</span></div>`).join(''));
  HK.hover(q,()=>HK.tipHtml({name:'Death Penalty',sub:'Each hero who dies on Bold'},lossRows().map(([a,b])=>HK.tr(a,b)).join('')+HK.tr('Blessings',n+'/'+t)+HK.rule+wide('A Blessing halves both losses for its hero, and the death uses it up. One death never takes more than 7.5 hours of hunting XP. A hero can lose a Level.')));return q}
 /* ── state ── */
 let scen='early',region='gh',pick=null,risk='steady',tab='overview',nextHunt=null,foldOut=true,psize=4,recMode='full',cmpOpen=false,lootTab='seals',lootD=0,W=null,toastT=0;
@@ -75,11 +77,15 @@ const ini=()=>$('stage').classList;
 /* ── the window ── */
 /* the map itself is ../../2026-12-22/map/world-map.js, drawn by the map thread: it keeps its own pins, panning and zoom */
 const hunted=id=>{const g=gById(id);return !!g&&!!(rec(g)||NOW()&&NOW().id===id)};
-const mapState=()=>({region:REGIONS[region].map,pick:pick&&pick.id,next:nextHunt&&nextHunt.id,fit:id=>fitOf(gById(id)),name:id=>gById(id).n,show:id=>!!gById(id),seen:hunted,
+const mapState=()=>({region:REGIONS[region].map,pick:pick&&pick.id,next:nextHunt&&nextHunt.id,fit:id=>fitOf(gById(id)),name:id=>gById(id).n,show:id=>!!gById(id),seen:hunted,crowned:id=>reached(gById(id)),
  tip:id=>{const g=gById(id);return HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+FITW[fitOf(g)]},hunted(id)?'':HK.tr('Not Yet Hunted','')+wide(`<i>${g.about}</i>`,240))},onPick:id=>setPick(gById(id))});
 const drawChart=()=>WM.update(mapState());
-function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hud.innerHTML='';const st=$('stage'),nar=ini().contains('nar'),sh=ini().contains('short'),big=st.clientWidth>=2300;st.classList.toggle('big',big);
- const WW=Math.min(st.clientWidth-60,nar?1300:big?1840:1580),HH=Math.min(st.clientHeight-50,sh?700:big?1020:860);
+/* larger screens carry larger type: every size the window uses, up one step at 1920 and three at 2560 */
+let scaled=false;function scaleText(){if(scaled)return;scaled=true;const out=[];for(const s of document.styleSheets){let R;try{R=s.cssRules}catch(e){continue}for(const r of R||[]){const f=r.style&&r.style.fontSize;if(!f||!/px$/.test(f)||/#rev|#guide|\.nar|\.short|\.big |\.gcol|\.gh2|\.grow2|#world/.test(r.selectorText))continue;const l=r.style.lineHeight;
+ for(const [k,z] of [['mid',1.13],['big',1.36]])out.push(r.selectorText.split(',').map(q=>`#stage.${k} ${q.trim()}`).join(',')+`{font-size:${Math.round(parseFloat(f)*z*2)/2}px${/px$/.test(l)?';line-height:'+Math.round(parseFloat(l)*z)+'px':''}}`)}}
+ const t=el('style');t.textContent=out.join('\n');document.head.appendChild(t)}
+function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hud.innerHTML='';const st=$('stage'),nar=ini().contains('nar'),sh=ini().contains('short'),big=st.clientWidth>=2300;st.classList.toggle('big',big);const mid=!big&&st.clientWidth>=1800&&st.clientHeight>=960;st.classList.toggle('mid',mid);scaleText();
+ const WW=Math.min(st.clientWidth-60,nar?1300:big?2260:mid?1780:1580),HH=Math.min(st.clientHeight-50,sh?700:big?1280:mid?970:860);
  W=HK.window({title:'Hunts',w:WW,h:HH});W.win.id='hunts';W.win.classList.add('shadow');W.win.style.left='50%';W.win.style.top='50%';W.win.style.transform='translate(-50%,-50%)';
  W.body.style.left=W.body.style.right=(W.pad+(nar?-10:4))+'px';W.body.style.top=(W.pad+(nar?-6:4))+'px';W.body.style.bottom=(W.pad+(nar?-10:0))+'px';
  const L=el('div','col'),C=el('div','col'),R=el('div','col');L.id='ledgerc';C.id='mapc';R.id='page';W.body.append(L,C,R);
@@ -100,8 +106,9 @@ function trim(b){b.style.maxHeight='';document.querySelectorAll('#foot .more').f
 function ledger(){const L=$('ledgerc');const keep=$('ledger')?$('ledger').scrollTop:0;L.innerHTML='';const best=recommended(),box=el('div');box.id='ledger';L.appendChild(box);
  const row=(g,cls)=>{const r=rec(g),now=NOW()&&NOW().id===g.id,n=el('div','grow '+(cls||'')+(g===pick?' sel':''));
   const rate=r&&r.xp?`<b>${fmt(r.xp)}</b> XP/h`:'';
-  n.innerHTML=`<div class="gn">${g.n}</div><div class="gs">Level ${g.b[0]}–${g.b[1]}${g.rg!==region?' · '+REGIONS[g.rg].name:''}</div><div class="gx num">${rate}</div>`+(now?'<div class="gt now">Hunting Now</div>':g===nextHunt?'<div class="gt next">Next Hunt</div>':'');
-  HK.hover(n,()=>HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+(g===best?'Recommended':FITW[fitOf(g)])},r&&r.xp?HK.tr('Best XP per Hour',fmt(r.xp))+HK.tr('Best Profit per Hour',fmt(r.gp)+' gp')+HK.tr('Last Hunt','Depth '+r.last+'/20')+(r.deep&&recMode==='full'?HK.tr('Personal Best','Depth '+r.deep+'/20'):''):wide('No hunt recorded here yet.',240)));
+  n.innerHTML=`<div class="gn">${g.n}</div><div class="gs">Level ${g.b[0]}–${g.b[1]}${reached(g)?'<i class="d20i"></i>':''}${g.rg!==region?' · '+REGIONS[g.rg].name:''}</div><div class="gx num">${rate}</div>`+(now?'<div class="gt now">Hunting Now</div>':g===nextHunt?'<div class="gt next">Next Hunt</div>':'');
+  HK.hover(n,()=>HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+(g===best?'Recommended':FITW[fitOf(g)])},r&&r.xp?HK.tr('Best XP per Hour',fmt(r.xp))+HK.tr('Best Profit per Hour',fmt(r.gp)+' gp')+HK.tr('Last Depth','Depth '+r.last+'/20')+(r.deep&&recMode==='full'?HK.tr('Deepest Reached','Depth '+r.deep+'/20'):''):wide('No hunt recorded here yet.',240)));
+  const q=n.querySelector('.d20i');if(q)q.replaceWith(emblem(true,2));
   n.onclick=()=>setPick(g,true);return n};
  const group=(t,gs,cls)=>{if(!gs.length)return;box.appendChild(HK.sec(t));for(const g of gs)box.appendChild(row(g,cls))};
  const here=G.filter(g=>g.rg===region&&g!==best).sort((a,b)=>a.b[0]-b.b[0]),by=f=>here.filter(g=>fitOf(g)===f);
@@ -127,7 +134,7 @@ function warning(g){const D=DEPTH_DATA[g.id],gap=D.entry-partyMin();if(gap<=0)re
 /* ── the ground's page ── */
 const TABS=[['overview','Overview'],['creatures','Creatures'],['loot','Loot'],['prep','Preparation']];
 function page(){const R=$('page'),old=$('pbody'),y=old&&old.dataset.k===(pick&&pick.id)+tab+lootTab?old.scrollTop:0;R.innerHTML='';const g=pick;if(!g)return;const now=NOW(),here=now&&now.id===g.id;
- R.appendChild(el('div','gh',`<span class="t">${g.n}</span>`));
+ R.appendChild(el('div','gh',`<span class="t">${g.n}</span>`));if(reached(g)){const m=el('span','d20h','<span>Depth 20 Reached</span>');m.prepend(emblem(true,ini().contains('big')?3:2));HK.hover(m,()=>HK.tipHtml({name:'Depth 20 Reached',sub:g.n},wide('A permanent mark for reaching the final Depth of this hunting ground. It grants no bonus.',250)));R.lastChild.appendChild(m)}
  const tabs=el('div');tabs.id='ptabs';for(const [k,t] of TABS){const s=el('span','tab'+(k===tab?' sel':''),t+(k==='prep'&&warnings().some(w=>w.hot)?'<i class="mk"></i>':''));s.onclick=()=>{tab=k;page();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
  const b=el('div');b.id='pbody';b.dataset.k=g.id+tab+lootTab;R.appendChild(b);
  ({overview:overviewTab,creatures:creaturesTab,loot:lootTabView,prep:prepTab})[tab](b,g);

@@ -10,27 +10,34 @@ function bust(sh){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=sh.f
  const c=el('canvas');c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-10,top-2,20,20,0,0,20,20);return c}
 /* ── Hunting Depth ── */
 const X=n=>n.toFixed(2)+'×';
-const DROWS=[['Enemy Strength','pack','Health and damage of a full pack'],['XP per Kill','xp',''],['Gold per Kill','gold',''],['Loot Chance','loot',''],['Rare Chance','rare','Chance of Rare and Very Rare equipment']];
+const DROWS=[['Enemy Strength','pack','Health and damage of a full pack'],['XP per Kill','xp',''],['Gold per Kill','gold',''],['Loot Chance','loot',''],['Rare Loot Chance','rare','Chance of Rare and Very Rare equipment']];
 /* what this party is paid at a Depth over Depth 1: XP and gold are summed over its heroes, each at its own Level */
 const dval=(g,k,d)=>{const D=DEPTH_DATA[g.id],b=D.by[SC().heroes.length];if(k!=='xp'&&k!=='gold')return D.u[b[k]][d-1];const L=Object.keys(b[k]).map(Number);let p=0,q=0;for(const h of SC().heroes){const [i,w]=b[k][Math.max(L[0],Math.min(L[L.length-1],h.lv))];p+=w*D.u[i][d-1];q+=w}return p/q};
 const PREVIEW='Preview the rewards and enemy strength at this Depth. Your party’s starting Depth is determined automatically.';
-const depthTip=(g,d,pre)=>HK.tipHtml({name:'Depth '+d+'/20',sub:'Compared with Depth 1'},DROWS.map(([l,k])=>HK.tr(l,X(dval(g,k,d)))).join('')+(pre?HK.rule+`<div style="white-space:normal;max-width:250px">${PREVIEW}</div>`:''));
+const depthTip=(g,d,pre)=>HK.tipHtml({name:'Depth '+d+'/20',sub:'Compared with Depth 1'+(d===20?' · Final Depth':'')},DROWS.map(([l,k])=>HK.tr(l,X(dval(g,k,d)))).join('')+(pre?HK.rule+`<div style="white-space:normal;max-width:250px">${PREVIEW}</div>`:''));
 function dtable(g,W,left,rows){const t=el('div','dt num');t.style.gridTemplateColumns=`${left}px repeat(3,1fr)`;t.style.width=W+'px';t.append(el('span','l h',''),...[1,10,20].map(d=>el('span','h','Depth '+d)));
  for(const [l,k,tip] of rows){const a=el('span','l',l);if(tip)HK.hover(a,()=>HK.tipHtml({name:l},`<div style="white-space:normal;max-width:220px">${tip}, compared with Depth 1.</div>`));t.append(a,...[1,10,20].map((d,i)=>el('span',['b','','g'][i]+(k==='pack'?' es':''),X(dval(g,k,d)))))}return t}
 const LEFT=()=>$('stage').classList.contains('nar')?104:118;
 function featured(g){return SHEETS['f:'+g.id]?Promise.resolve(SHEETS['f:'+g.id]):FEAT[g.id]().then(s=>SHEETS['f:'+g.id]=cutSprite(s))}
 let selD=0;
 const howBtn=()=>{const q=HK.btn('Depth Guide',{on:()=>setGuide(!guide)});q.classList.add('sm');if(guide)q.classList.add('act');return q};
-function depthSection(b,g){const r=rec(g);const hd=el('div','secrow');hd.append(HK.sec('Hunting Depth'),howBtn());b.append(hd,el('p','dintro','Your party automatically ventures deeper as it wins fights. Stronger enemies offer greater rewards.'));
+const RULE='Every hunting ground has 20 Depths. Your party automatically advances when fights go well and retreats when overwhelmed. Deeper hunts bring stronger enemies and greater rewards.';
+const BASE='Depth 1 is the baseline, shown as 1.00×. A value of 1.50× is 50% more than at Depth 1.';
+/* a ground hunted before says where this party stands; the rule itself is then in the hover and the Depth Guide */
+function intro(g,r){const s=r&&DEPTH_DATA[g.id]?DEPTH_DATA[g.id].from[r.last-1]:1,p=el('p','dintro',r?`Your last hunt ended at Depth ${r.last}. Your party will return at Depth ${s} and advance automatically.`:RULE);if(r)HK.hover(p,()=>HK.tipHtml({name:'Hunting Depth'},wide(RULE,270)));return p}
+/* the picture's size: whole art pixels, two or three screen pixels each, as tall as the window has room for */
+const sceneBox=()=>{const c=$('stage').classList;return c.contains('big')?[3,112]:c.contains('mid')?[2,104]:c.contains('short')?[2,pick&&rec(pick)?56:62]:[2,70]};
+const reached=g=>{const r=rec(g);return !!(r&&r.deep===20&&recMode==='full')};
+function depthSection(b,g){const r=rec(g);const hd=el('div','secrow');hd.append(HK.sec('Hunting Depth'),howBtn());b.append(hd,intro(g,r));
  if(!DEPTH_DATA[g.id]){b.appendChild(el('div','note','This ground is not open yet.'));return}
- const W=Math.floor((b.clientWidth-4)/2)*2,short=$('stage').classList.contains('short'),slot=el('div');slot.style.height=(short?128:140)+'px';if(!short||!warning(g))b.appendChild(slot);/* on a small screen a warning takes the picture's place; the guide still shows it */
- const draw=sp=>{if(slot.isConnected)slot.replaceChildren(depthScene(W,{ground:g.id,left:LEFT(),short,sprite:sp,pay:[1,10,20].map(d=>dval(g,'loot',d))}))};draw(null);featured(g).then(draw).catch(()=>{});
+ const W=Math.floor((b.clientWidth-4)/2)*2,short=$('stage').classList.contains('short'),slot=el('div');slot.style.height=sceneBox()[0]*sceneBox()[1]+'px';if(!short||!warning(g))b.appendChild(slot);/* on a small screen a warning takes the picture's place; the guide still shows it */
+ const draw=sp=>{if(slot.isConnected){const [k,h]=sceneBox(),c=depthScene(Math.floor(W/k)*2,{ground:g.id,left:Math.round(W*.26)*2/k,h,sprite:sp,pay:[1,10,20].map(d=>dval(g,'loot',d))});c.style.width=c.width*k+'px';c.style.height=c.height*k+'px';slot.replaceChildren(c)}};draw(null);featured(g).then(draw).catch(()=>{});
  const start=r?DEPTH_DATA[g.id].from[r.last-1]:1,sel=selD||start,deep=r&&recMode==='full'?r.deep:0,t=el('div','trip num'),cell=(l,v,ic,c)=>t.appendChild(el('div',c||'',`<img src="${ic[0]}" style="--h:${ic[1]}px">${l}<b>${v}/20</b>`));
- if(r){cell('Last Hunt',r.last,[PIN(),10]);if(deep)cell('Personal Best',deep,[PENNANT(),16])}cell('Starting Depth',start,[EMB(),16],'nx');if(!r)t.classList.add('one');t.style.gridTemplateColumns=`repeat(${t.children.length},1fr)`;b.appendChild(t);
- const read=el('div','read num'),say=el('div','psay'),show=d=>{read.innerHTML=`<span>Multipliers<b>Depth ${d}</b></span>`+DROWS.map(([l,k],i)=>`<span>${['Enemy Strength','XP','Gold','Loot','Rare Chance'][i]}<b>${X(dval(g,k,d))}</b></span>`).join('');
+ if(r){cell('Last Depth',r.last,[PIN(),10]);if(deep)cell('Deepest Reached',deep,[PENNANT(),16])}cell('Starting Depth',start,[EMB(),16],'nx');if(!r)t.classList.add('one');t.style.gridTemplateColumns=`repeat(${t.children.length},1fr)`;b.appendChild(t);
+ const read=el('div','read num'),say=el('div','psay'),show=d=>{read.innerHTML=`<span>Multipliers<b>Depth ${d}</b></span>`+DROWS.map(([l,k],i)=>`<span>${['Enemy Strength','XP per&nbsp;Kill','Gold per&nbsp;Kill','Loot Chance','Rare Loot Chance'][i]}<b>${X(dval(g,k,d))}</b></span>`).join('');
   say.className='psay'+(d===start?'':' on');say.innerHTML=d===start?'Select a Depth to preview its difficulty and rewards.':`<b>Preview Only</b> The hunt still starts at Depth ${start}.`};show(sel);
- HK.hover(read,()=>HK.tipHtml({name:'Depth Multipliers',sub:'Compared with Depth 1'},'<div style="white-space:normal;max-width:240px">XP and gold are per kill. Loot and Rare Chance are drop chances. Enemy Strength is the health and damage of a full pack.</div>'));
- const bar=depthBarLive(W,{start,deep,last:r?r.last:0,sel:selD,tip:d=>depthTip(g,d,true),over:h=>show(h||sel),pick:d=>{selD=selD===d||d===start?0:d;page()}});b.appendChild(bar);
+ HK.hover(read,()=>HK.tipHtml({name:'Depth Multipliers',sub:'Compared with Depth 1'},'<div style="white-space:normal;max-width:240px">'+BASE+' Enemy Strength is the Health and damage of a full pack.</div>'));
+ const bar=depthBarLive(W,{start,deep:deep===20?0:deep,last:r?r.last:0,sel:selD,end:deep===20,tip:d=>depthTip(g,d,true),over:h=>show(h||sel),pick:d=>{selD=selD===d||d===start?0:d;page()}});b.appendChild(bar);
  const bw=bar.firstChild.width*2,en=el('div','dends');en.style.width=bw+'px';for(const d of [1,5,10,15,20]){const q=el('span',null,d);q.style.left=(d-.5)*bw/20+'px';en.appendChild(q)}b.append(en,say,read)}
 /* ── the guide: an open book over the ground list and the map, in the Hunts window itself. The ground's own column stays ── */
 let guide=false;

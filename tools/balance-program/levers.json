@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "bc55578159d40c0c",
+ "authored": "f13895d9feb0b7e7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 899,
-  "typed": 36864,
+  "typed": 36867,
   "files": 364,
   "lever": 331,
   "notLever": 568,
@@ -14026,13 +14026,13 @@
      "tests/account-wallet.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
+     "tests/carry-on-race.mjs",
      "tests/carry-on.mjs",
      "tests/carry-over-client.mjs",
      "tests/carry-over-db.mjs",
-     "tests/charge-sheaf-db.mjs",
-     "tests/client-intent-surface.mjs"
+     "tests/charge-sheaf-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17263,14 +17263,14 @@
    "sites": [
     {
      "file": "src/data/mounts.js",
-     "line": 10,
+     "line": 13,
      "text": "export const MOUNTS = Object.freeze([",
      "binding": "MOUNTS"
     }
    ],
-   "definition": "one gold price a mount: 4,000 / 6,000 / 8,000 / 10,000, paid once for the whole account; a look ridden in town only, 0 power steps",
-   "range": "whole gold; cheap (Tyler 2026-12-14), all under an hour's wage of a Level 12 four. SQL twin hr_mounts (1568, generated from this table), charged by hr_mount_buy (1569, S-178)",
-   "touches": "a once-per-account looks sink, 28,000 gold for all four; no fight, XP or clock reads it",
+   "definition": "hours of one hero's wage at a Level, as a list price: 180 h at 20, 365 h at 60, 625 h at 100, 1,065 h at 150 (2.5M / 6M / 12M / 25M gold), paid once for the whole account; a look ridden in town only, 0 power steps",
+   "range": "a long-term goal, spread well apart (Tyler 2026-12-22: \"way more expensive\"; replaces \"cheap\"). SQL twin hr_mounts (1617, generated from this table), charged by hr_mount_buy (1569, S-178, S-200)",
+   "touches": "a once-per-account looks sink, 45.5M gold for all four; no fight, XP or clock reads it",
    "outcomes": [],
    "formulas": [],
    "reach": {
@@ -17306,7 +17306,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (lane/mounts 2026-12-22 starting values)"
+   "evidence": "STATED (starting values, 2026-12-22: about 55 / 100 / 170 / 300 hunted hours of a party of four with its running costs paid: live 19 to 22 December for the first, the gold ledger for the rest)"
   },
   {
    "id": "econ.reset-price",
@@ -22320,7 +22320,7 @@
    "keys": [
     "·"
    ],
-   "typed": 4,
+   "typed": 7,
    "bindings": 1
   },
   "src/data/talent-reset.js#TALENT_RESET": {

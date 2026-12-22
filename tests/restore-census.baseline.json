@@ -942,7 +942,7 @@
   "account_mounts": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE (bought with gold, 4,000 to 10,000 gp each). The town mounts an ACCOUNT owns, for all its heroes, one row a mount (1569-mounts.sql). Written only by hr_mount_buy under the hero lock; RLS on, no client privilege, projected by the mounts section. A rebuild returns it EMPTY: every account loses the mounts it paid for. The ledger (intent mount:<id>:<price>, gold_kind shop) re-derives it only inside the ledger's retention window. Restore it with the accounts.",
+   "note": "PLAYER VALUE (bought with gold, 2.5 to 25 million gp each). The town mounts an ACCOUNT owns, for all its heroes, one row a mount (1569-mounts.sql). Written only by hr_mount_buy under the hero lock; RLS on, no client privilege, projected by the mounts section. A rebuild returns it EMPTY: every account loses the mounts it paid for. The ledger (intent mount:<id>:<price>, gold_kind shop) re-derives it only inside the ledger's retention window. Restore it with the accounts.",
    "replay": 0
   },
   "account_play_net": {
@@ -1669,7 +1669,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 12,
+   "replay": 13,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",
@@ -2192,7 +2192,7 @@
   },
   "hr_mounts": {
    "class": "seeded",
-   "note": "Generated catalogue (1568-mounts-catalogue.generated.sql, tools/gen-mounts.mjs from src/data/mounts.js): one row a town mount by id, in shelf order, with its price in gold. Empty, hr_mount_buy answers unknown_mount and no mount can be bought, no gold moves. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (1617-mounts-dear-catalogue.generated.sql, tools/gen-mounts.mjs from src/data/mounts.js): one row a town mount by id, in shelf order, with its price in gold. Empty, hr_mount_buy answers unknown_mount and no mount can be bought, no gold moves. Rebuilt from repo, never restored.",
    "replay": 4
   },
   "hr_name_blocklist": {

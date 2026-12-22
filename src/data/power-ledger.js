@@ -27,6 +27,7 @@
 //   buildStepsMax 14       19 section 1 row 7: the choice ceiling, 10% pace (1b and 17 v3 section 9: 5 to 10%)
 //   consumableStepsMax 6   19 section 1 row 10: imbuement 2 each, draught 3, camp pot 2, held to 6
 //   temperStepsMax 5       19 section 1 row 4: ranks 1 to 5, a gear step a rank on a whole kit
+//   rankStepsMax 16        the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
 //   clanStepsMax 4         20-v030-the-roads.md: everything at once 55 + 4 = 59, under three tiers (60)
 //
 // PURE ESM. Data only. Imports nothing (src/data/gear-steps.js reads rampLevel here for maxRankAt).
@@ -37,6 +38,7 @@ export const POWER_LEDGER = Object.freeze({
   buildStepsMax: 14,
   consumableStepsMax: 6,
   temperStepsMax: 5,
+  rankStepsMax: 16,
   clanStepsMax: 4,
 });
 
@@ -50,9 +52,9 @@ export const LEDGER_SLICES = Object.freeze({
      and not another (CONFLICTS 2026-11-27 worn imbuements (2)) */
   consumable: Object.freeze({ max: POWER_LEDGER.consumableStepsMax, ramps: false, signed: false }),
   temper: Object.freeze({ max: POWER_LEDGER.temperStepsMax, ramps: false, signed: false }),
-  /* talent ranks are ON THE CURVE (19 row 2: "inside the Level, not on top. An unspent point is -1/3"): a cap of 0 on the signed net, so
-     only the idle points' cost counts (src/core/talents.js grantsOf), whole at every Level (ranks take no ramp) */
-  ranks: Object.freeze({ max: 0, ramps: false, signed: true }),
+  /* talent ranks: the idle points' cost (19 row 2: "An unspent point is -1/3", src/core/talents.js grantsOf) and the Challenge's ranks while its
+     hero holds a taunt (src/data/talents.js RANK_BONUS), whole at every Level (ranks take no ramp) */
+  ranks: Object.freeze({ max: POWER_LEDGER.rankStepsMax, ramps: false, signed: true }),
   /* closed (`open: false`): its cap is 0 until clans ship, so a row written early counts nothing */
   clan: Object.freeze({ max: POWER_LEDGER.clanStepsMax, ramps: false, signed: false, open: false }),
 });

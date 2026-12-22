@@ -13,6 +13,8 @@
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
 //   vow-weapon       a vow counts only on its own weapon
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
+//   rank-bonus       owner 2026-12-22: a rank strengthens its own move alone, whole at every Level, a quarter past rank 20; none on a move never
+//                    cast; on the real settle more ranks land more, and 10-minute and 100-second windows agree
 //   borrow-opens     17 section 3: priced by value, opens at max(20, 200 V / 14) rounded up to 10, never a native move, none unmeasured
 //   town-values      every town move measured, every town lends a move, a pick that lends nothing refused not_offered (spend, saved build)
 //   engine-rows      the cast path reads the hero's modified rows (cooldown, hold, reach); a build's conditional row holds only on its condition
@@ -258,6 +260,37 @@ const cases = {
     const away = T.grantsOf({ 'greater_mend.r1': true, 'greater_mend.r2': true }, 'shield', 3);
     if (away.idle !== 2) return 'ranks on a move a shield never casts did not count idle: ' + away.idle;
     if (!near(M.PL.clampLedger(T.grantsOf({}, 'shield', 400).ledger, 400).offense, -399 * 0.333)) return 'the idle cost ramps';
+    return null;
+  },
+  'rank-bonus': async (M) => {
+    const T = M.T, B = M.TD.RANK_BONUS, A = M.AB.ABILITIES;
+    const ranks = (m, n) => ({ [m + '.r1']: true, [m + '.r2']: true, [m + '.r3']: true, ...(n > 3 ? { [m + '.x1']: M.TD.NODE_INDEX[m + '.x1'].options[0].id } : {}) });
+    const road = (m, d, spare) => { const b = {}; for (const [id, v] of T.suggestedOrder(d, 'party')) if (id.startsWith(m + '.')) b[id] = v; return { ...b, ...(spare ? { [m + '.open']: spare } : {}) }; };
+    const upTo = (m, d) => { const b = {}; for (const [id, v] of T.suggestedOrder(d, 'party')) { b[id] = v; if (id === m + '.r3') return b; } return b; };
+    const outOf = (g, m) => (g.mods[m] || {}).outPm || 0;
+    for (const L of [6, 60, 200]) {
+      const g = T.grantsOf(ranks('mend', 3), 'sword', L);
+      if (outOf(g, 'mend') !== 30 || Object.keys(g.mods).join() !== 'mend' || g.ledger.some((x) => x.slice === 'ranks' && x.steps > 0)) return 'three ranks of Mend at Level ' + L + ' give ' + JSON.stringify(g.mods);
+    }
+    const base = outOf(T.grantsOf(road('power_strike', 'sword', 0), 'sword', 200), 'power_strike');
+    const more = (n) => outOf(T.grantsOf(road('power_strike', 'sword', n), 'sword', 200), 'power_strike') - base;
+    if (more(15) !== 150 || more(19) !== 160) return 'spare points in Power Strike past rank 20: ' + more(15) + ', ' + more(19);
+    if (T.grantsOf(ranks('greater_mend', 3), 'sword', 60).mods.greater_mend) return 'ranks strengthened a move a sword never casts';
+    /* the moves that land no number, each by its own row, as the hero casts it */
+    const cast = (m, d) => M.TR.moddedRow(A[m], T.grantsOf(upTo(m, d), d, 60).mods[m]);
+    if (cast('parry', 'sword').cdMs !== A.parry.cdMs - 300 || cast('hunters_mark', 'ranged').cdMs !== A.hunters_mark.cdMs - 300) return 'a rank of Parry or the Mark took no time off';
+    if (cast('frost_slam', 'shield').statusMs !== 200) return 'three ranks of Frost Slam hold the Chill ' + cast('frost_slam', 'shield').statusMs + ' ms longer, not 200 (150 on the 100 ms grid)';
+    const held = T.grantsOf(ranks('challenge', 3), 'shield', 60).when.find((x) => x.key === 'rank.challenge');
+    if (!held || held.when !== 'taunting' || !near(M.PL.clampLedger([held], 60).defense, 3 * B.byMove.challenge.steps)) return 'the Challenge\'s ranks: ' + JSON.stringify(held);
+    /* THE REAL SETTLE, both paths: the same points in Mend and beside it play two hunts, and one hunt in any window */
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const P = await loadPlay(M.root);
+    const go = (b, windowMs) => { const r = P.run('muster_barrows', 60, ['tank', 'ranger', 'mage', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 570 }), roads: (_, i) => (i === 1 ? b : null) }); return JSON.stringify({ t: r.totals, x: r.heroXp }); };
+    const full = T.spendSuggested({}, 'ranged', 'party', 60), open = Object.keys(full).find((k) => k.endsWith('.open')), other = { ...full, 'raking_shot.open': full[open] };
+    delete other[open];
+    const closed = go(full, 600000);
+    if (closed !== go(full, 100000)) return 'ranks settled in 10-minute and 100-second windows played two hunts';
+    if (closed === go(other, 600000)) return 'spare points in another move played the same hunt: ranks never reached the engine';
     return null;
   },
   'borrow-opens': (M) => {
@@ -697,6 +730,12 @@ const mutants = [
   { name: 'the auras forget the hero\'s rows', case: 'engine-rows', edits: [['src/core/hunt/auras.js', ' ? withTalentRows(inst, unit, auras) : auras;', ' ? auras : auras;']] },
   { name: 'the member drops the build (the settle never grants it)', case: 'real-settle-both-paths', edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),\n", '']] },
   { name: 'a hero whose build went keeps its rows', case: 'no-build-no-change', edits: [[TR, "    for (const k of TALENT_KEYS) if (k !== 'moveMods' && u[k] !== undefined) delete u[k];\n", '']] },
+  /* owner 2026-12-22: each rank strengthens its own move */
+  { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[n.move] = (ranks[n.move] || 0) + by;', 'ranks[n.move] = 0;']] },
+  { name: 'every rank past 20 gives the whole', case: 'rank-bonus', edits: [['src/data/talents.js', 'full: 20, pastPm: 250,', 'full: 20, pastPm: 999,']] },
+  { name: 'a rank bonus ramps', case: 'rank-bonus', edits: [[T, 'o[f] = (o[f] || 0) + own1[f];', 'o[f] = (o[f] || 0) + Math.round(own1[f] * k);']] },
+  { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'if (moves.has(n.move)) ranks[n.move]', 'if (true) ranks[n.move]']] },
+  { name: 'the Challenge\'s ranks count nothing', case: 'rank-bonus', edits: [['src/data/power-ledger.js', 'rankStepsMax: 16,', 'rankStepsMax: 0,']] },
   /* lane/e5-borrowing: each of a borrowed move's rules, both paths that hand one, and the member carrying a handed price */
   { name: 'a borrowed heal keeps its own clock', case: 'borrow-rules', edits: [[TR, '  if (heals(row) && row.id !== LENT_CLOCK && !Array.isArray(row.replaces)) o.replaces = Object.freeze([LENT_CLOCK]);\n', '']] },
   { name: 'a borrowed spell pays its native Magic rate', case: 'borrow-rules', edits: [[TR, '  if (row.magicXpMult > 0) o.magicXpMult = LENT_RATE;\n', '']] },

@@ -39,7 +39,7 @@
 //
 // SIZES (17 section 9, 19 section 1). Step rows in steps of DANGER.powerStep (0.35% power a step): a vow +18 on its condition and -8
 // always (a vow's cost gets a key of its own so it always bites: the ledger counts one cost a key). A rank stone and an open road are
-// ON THE CURVE: they add no row; an idle point (unspent, or a rank on a move the hero never casts) costs pointSharePm of a step on
+// ON THE CURVE: they strengthen only their own move (RANK_BONUS below); an idle point (unspent, or a rank on a move the hero never casts) costs pointSharePm of a step on
 // offense and defense (19 row 2: "An unspent point is -1/3"), never ramped. Every other number here is a STARTING VALUE for the Lab
 // (in band is enough), shown at full size (Level 200).
 //
@@ -77,6 +77,20 @@ export const TALENT_RULES = Object.freeze({
   savedBuildsMax: 32,
   /* the healing a hero receives, every source added, held to this permille either way (15 "Healing done: add"; PROVISIONAL, the Lab's) */
   healInCapPm: 300,
+});
+
+/* WHAT A RANK GIVES ITS OWN MOVE (owner 2026-12-22: "Yes, strengthen the ability"), whole at every Level, never x ramp(L). A rank is a rank stone or
+   a point in the open road of a move the hero casts: outPm more of what the move lands (a hit, a heal, a shield), or the move's own row of
+   `byMove` where it lands no number. Past `full` ranks each gives `pastPm` permille of that, and no rank is the last. steps: power steps of
+   defense while the hero holds a taunt (the ledger's ranks slice) */
+export const RANK_BONUS = Object.freeze({
+  outPm: 10, full: 20, pastPm: 250,
+  byMove: Object.freeze({
+    parry: Object.freeze({ cdMs: -100 }),
+    hunters_mark: Object.freeze({ cdMs: -100 }),
+    frost_slam: Object.freeze({ statusMs: 50 }),
+    challenge: Object.freeze({ steps: 0.3 }),
+  }),
 });
 
 /* THE BORROW BANDS (17 section 3, priced by value): V0 at full power (held steps), the penalty in permille at a border town and at the
@@ -817,10 +831,22 @@ export function reactProblems(e, moves = null) {
   return out;
 }
 
+/** Every problem with a RANK_BONUS table: whole amounts, one number a move, a known move. */
+export function rankBonusProblems(b) {
+  const out = [], whole = (v) => Number.isInteger(v) && v > 0;
+  if (!whole(b.outPm) || !whole(b.full) || !(whole(b.pastPm) && b.pastPm < 1000)) out.push('RANK_BONUS: outPm, full and pastPm (under 1000) are whole numbers over 0');
+  for (const [m, r] of Object.entries(b.byMove)) {
+    const [f, ...more] = Object.keys(r);
+    if (!TALENT_NODES.some((n) => n.kind === 'rank' && n.move === m)) out.push('RANK_BONUS: ' + m + ' is not a move');
+    if (more.length || !['cdMs', 'statusMs', 'steps'].includes(f) || !(f === 'cdMs' ? r[f] < 0 : r[f] > 0)) out.push('RANK_BONUS: ' + m + ' takes one of cdMs (under 0), statusMs or steps');
+  }
+  return out;
+}
+
 /** Every problem with the map (or `nodes`, a map of the same shape: a test plants a defective row), as strings. Empty = valid. */
 /** @param {readonly object[]} [nodes] @param {{ moves?: string[], values?: object }} [opts] */
 export function validate(nodes = TALENT_NODES, opts = {}) {
-  const out = [];
+  const out = rankBonusProblems(RANK_BONUS);
   const moves = opts.moves || null;   // a test passes the live move ids; the data module imports no ability table
   /* the borrow values (a test or gen-talents --selftest plants a defective table); every row is a MEASURED V0, so a town never offers a
      move the Lab has not sized (lane/roads-borrow-values: "never ship silently again") */

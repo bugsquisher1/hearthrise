@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (claude/project-thread-dhrdg0, 2026-12-22, systems audit item 26; Security S-196): NEEDS TYLER'S OWN YES, because it deletes history once applied: ledger detail older than 30 days (rolled into the monthly totals first, was 90) and the tallies of hunts over for 30 days that are nobody's newest. ORDER: any time after 1532. EDGE-ORDER: either (no engine reads it)."
-}

@@ -268,7 +268,7 @@ Never swap average, median, estimated value and last sale. Name the number for h
 ### Bestiary and journal
 | Use | Not | Note |
 |---|---|---|
-| Book | Adventurer's Journal **(open)** | |
+| Book | Adventurer's Journal | owner, 2026-12-22: keep Book |
 | 9 of 99 Creatures Discovered | Discovered 9/99 | |
 | Page 5 of 99 | 5/99 | |
 | Mastery | Kills | for rank progress; "641 / 2,500 Kills" |
@@ -484,9 +484,8 @@ Trait, Signature and talent lines are not affected.
 
 | # | Question | Until then |
 |---|---|---|
-| 1 | Rename the Book to "Adventurer's Journal"? | Book |
-| 2 | Workstation tier names. "Reinforced" and "Fitted" are already gear cuts (`gear-cuts.js`), so neither can name a tier | current names |
-| 3 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
+| 1 | Workstation tier names. "Reinforced" and "Fitted" are already gear cuts (`gear-cuts.js`), so neither can name a tier | current names |
+| 2 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 

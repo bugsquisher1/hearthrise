@@ -2,11 +2,10 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (9)
+## Requires my decision (8)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Book | Book | Adventurer’s Journal | Your idea. It is a good worldbuilding name but Book is what the live menu, the shortcut and the tutorial say. Not changed until you choose. |
 | Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | One name for the open channel. Global is what players see today. |
 | Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
 | Prototype | Shop | (new) Bess Tolliver, shopkeeper | (your choice) | A proposed name. The game has no named shopkeeper. |
@@ -374,10 +373,11 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (583)
+## Already corrected (584)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Book | Book | Book | You chose to keep the name on 2026-12-22. The menu, the shortcut and the tutorial already say Book. |
 | Prototype | Book · Chronicle | To Unlock | Unlock Requirement | A heading, not a fragment. |
 | Prototype | Book · Creature and ground pages | Hero Level 5–15 | Recommended Level 5–15 | It is advice, not a requirement. Same words as Hunts. |
 | Prototype | Book · Creature page | Combat Statistics | Combat | Shorter heading. |

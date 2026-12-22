@@ -84,5 +84,8 @@ s = open(os.path.join(here, 'index.html')).read()
 sub('  <div id="tasks"></div>', '  <div id="dcard"></div>\n  <div id="sbox"></div>\n  <div id="rr"><div id="rr-veil"></div><div id="rr-report" class="hk"></div><div id="rr-done"></div></div>\n  <div id="tasks"></div>')
 sub('<link rel="stylesheet" href="early.css">', '<link rel="stylesheet" href="early.css">\n<link rel="stylesheet" href="returns.css">\n<link rel="stylesheet" href="more.css">')
 sub('<script src="early.js"></script>', '<script src="seal.js"></script>\n<script src="returns.js"></script>\n<script src="town.js"></script>\n<script src="recruit.js"></script>\n<script src="depth.js"></script>\n<script src="early.js"></script>\n<script src="more.js"></script>')
+# the page starts only once every script has run: on a slow load it could start before the later files and stay empty
+k = "(async()=>{await HK.boot({art:'../'});"
+assert s.count(k) == 1; s = s.replace(k, "(async()=>{if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));await HK.boot({art:'../'});")
 open(os.path.join(here, 'index.html'), 'w').write(s)
 open(os.path.join(here, 'seal.js'), 'w').write(open(os.path.join(here, '../report/seal.js')).read().replace('SEAL=', 'SEAL2=', 1))

@@ -6968,7 +6968,7 @@ const MUTANTS = [
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] an unsaved confirm sends the window\'s track and events', file: join(FN, 'hunt-settle.js'),
     from: "hunt_server_now_ms: plan.nowMs, hunt_check: huntCheckOf(plan.inst, out, peers) } };", to: "hunt_server_now_ms: plan.nowMs, hunt_check: huntCheckOf(plan.inst, out, peers), hunt_track: out.track, hunt_events: out.events } };" },
   { arm: 'SPAN', name: '[tick-span] the settle span is the pre-fix 15 min (a backlog body runs past the edge CPU)', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_ENGINE_BUDGET_MS = 800;', to: 'export const HUNT_ENGINE_BUDGET_MS = 1600;' },
   { arm: 'TICK-2', name: '[C2 away ctx] the instance span runs with ctx.away again', file: join(FN, 'accrue-hunt.js'),

@@ -2860,6 +2860,11 @@
    "wiped_at_cutover": false,
    "note": "THE SETUP AN OPEN HUNT PLAYS UNTIL ITS SEED HORIZON — created 1005-lever-horizon.sql, ships EMPTY. One row per lever pulled mid-hunt (a bar, option, setup or First target change), written only by trigger hr_hunt_setup_hold before the lever's write lands, read by hr_hunt_setup_of, pruned at the next lever once no window can start under it (a few hundred rows at 100x players). No player value: it only holds a change back for at most 32 s plus one window. Coming back EMPTY costs that: a lever pulled in the last half minute before the backup lands at the next window instead of past its horizon. RLS enabled, zero policies, zero grants."
   },
+  "hunt_look": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "WHAT THE ENGINE FORESEES OF A WATCHED HUNT UNTIL ITS NEXT SAVE (1618-hunt-look-ahead.sql): UNLOGGED, ships EMPTY, one row per watched hunt at most, dead after its next save. Written only by hr_hunt_look and hr_hunt_look_put (SECURITY DEFINER, hr_engine). No player value: a row pays nothing until hr_hunt_apply_instance proves it. Coming back EMPTY costs one engine run a watched hunt. RLS enabled, zero policies, zero grants."
+  },
   "hunt_tick_lease": {
    "class": "operational",
    "wiped_at_cutover": false,

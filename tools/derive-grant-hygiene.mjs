@@ -491,6 +491,14 @@ export const LINKS = [
     target: '1550-market-trait-filter.sql',
     patchIds: ['market_pieces_by_trait', 'talent_test'],
   },
+  /* Link 31 (claude/project-thread-m4q94d, 2026-12-22) — ONE INSERTION, NO REMOVAL. 1618-hunt-look-ahead.sql gives the engine the watched
+     hunt's look-ahead (its ask and its store) at the HEAD of c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs
+     PART 1f-ii is EMPTY. Its base is link 30's TARGET. It is the new last toucher. */
+  {
+    base: '1550-market-trait-filter.sql',
+    target: '1618-hunt-look-ahead.sql',
+    patchIds: ['hunt_look'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -610,6 +618,20 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 31 — A WATCHED HUNT'S LOOK-AHEAD (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'hunt_look',
+    name: 'the c_engine_allow array head (link 31, a watched hunt\'s look-ahead)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-22 — HUNT-LOOK (1618-hunt-look-ahead.sql) ──────────
+    -- At the HEAD, an INSERTION. The ask moves value only by handing a save the
+    -- engine itself stored to hr_hunt_apply_instance, which proves it as it proves
+    -- every save; the store writes the one disposable row an instance has.
+    'hr_hunt_look(uuid,integer,text,bigint)',
+    'hr_hunt_look_put(uuid,bigint,text,text,bigint,jsonb,jsonb,text)',
+`,
+    where: 'after',
   },
   /* ── LINK 30 — TESTING A TALENT BUILD (an insertion at the head of c_engine_allow) ── */
   {

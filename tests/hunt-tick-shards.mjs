@@ -958,7 +958,7 @@ const MUTANTS = [
   { arm: 'CATCH-UP', name: '[tick-span] the player door settles one slice a call (a mid-hunt verb fails for minutes)', file: join(FN, 'hunt-settle.js'),
     from: "  if (mode !== 'settle' || first.outcome !== 'paid') return first;", to: '  return first;' },
   { arm: 'OUTAGE', name: '[tick-span] THE BUG: the settle span is the pre-fix 15 min', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
 ];
 const DB_MUTANTS = [
   { arm: 'PACK-LEASE-SETTLE', name: 'the packer ignores hunt_body_max (one body for everything)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',

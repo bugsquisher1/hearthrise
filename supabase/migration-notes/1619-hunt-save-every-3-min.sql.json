@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-m4q94d, 2026-12-22). A hunt nobody watches is saved every 3 minutes instead of 90 seconds (fold_windows 2), and the stall alarm reads the new line. EDGE-ORDER: after (an older edge takes 2 minutes a fire, so a 3-minute hunt would need two)."
+}

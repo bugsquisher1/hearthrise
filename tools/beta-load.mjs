@@ -390,7 +390,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   if (shape === 'lt') await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   else await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000,
-    shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
+    shards = 1, fold_windows = 2, catchup_windows = 2, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   const kit = { inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }] };
   const stacks = (await db.query(`select item_id from public.hr_items order by item_id limit 60`)).rows.map((r) => r.item_id);
@@ -841,8 +841,12 @@ async function main() {
   const sampleLag = async () => {
     const [r] = await admin.unsafe(`select count(*)::int n, coalesce(max(extract(epoch from now() - i.settled_to)), 0)::float8 mx,
         coalesce(percentile_cont(0.95) within group (order by extract(epoch from now() - i.settled_to)), 0)::float8 p95,
-        count(*) filter (where extract(epoch from now() - i.settled_to) > 125)::int stalled,
-        array_agg(extract(epoch from now() - i.settled_to)::float8) lags
+        count(*) filter (where extract(epoch from now() - i.settled_to) > 215)::int stalled,
+        /* each hunt's lag as one due at the flush would read it: a hunt open in no client is due every flush x fold_windows (1619), so its
+           wait past the first flush is by design and comes off (hr_hunt_roster_sharded's own watched test) */
+        array_agg((extract(epoch from now() - i.settled_to) - case when exists (select 1 from public.hunt_sessions h join public.character_presence cp
+            on cp.user_id = h.user_id and cp.slot = h.slot where h.instance_id = i.id and h.ended_at is null and cp.seen_at > now() - interval '75 seconds') then 0
+          else (select c.flush_seconds * (c.fold_windows - 1) from public.hr_tick_config c where c.id) end)::float8) lags
       from public.hunt_instances i where i.id in (select instance_id from public.hunt_sessions where ended_at is null)`);
     const { lags, ...row } = r;
     lagSeries.push({ t: Date.now(), ...row });

@@ -1252,6 +1252,12 @@ jobs:
         run: |
           node tests/hunt-engine-fault.mjs
           node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
+      # tests/hunt-look.mjs
+      - name: Hunt look-ahead - a watched hunt simulated once between saves plays, checks and pays exactly the same hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-look.mjs
+          node tools/mutant-gate.mjs node tests/hunt-look.mjs --mutate
       # tests/keep-going.mjs
       - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
         if: ${{ !cancelled() }}

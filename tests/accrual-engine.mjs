@@ -832,6 +832,11 @@ async function shellGuard() {
        handed over by hunt-settle.js proposeHuntSettle on the Tower's ground only, after readHuntSettle's towerPending check; never
        hr_state_of, never a client field. */
     'towerFloor',
+    /* THE LOOK-AHEAD (1618-hunt-look-ahead.sql): the hook hunt-settle.js lookAhead hands the engine to watch a span with, a function of the
+       server's own; never hr_state_of, never a client field. */
+    'onSwing',
+    /* THE RUN'S CUT (hunt-settle.js HUNT_RUN_CUT_MS): the settle's own timer, asked after every swing; never a client field. */
+    'stopRun',
     /* THE TRAIT ROLL (1071-trait-pieces.sql): each member's pity and its company flame's luck, the instance read's members[].drops
        (hr_trait_drops_of, server rows only), built by hunt-settle.js traitDropsOf only when the read's `instance.trait_drops` is true
        (the server's switch); never hr_state_of, never a client field. */

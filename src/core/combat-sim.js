@@ -45,7 +45,7 @@
 // ============================================================
 
 import { COMBAT_BALANCE } from './combat.js';
-import { endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
+import { endCertain, endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
 import { ENDS_ALONE, LEAVES_ALONE } from '../data/hunt-sessions.js';
 import { createRng } from './rng.js';
 import { charLevelFromXp } from './xp.js';
@@ -309,6 +309,7 @@ function lootStreams(ctx, sw) {
  *        flameDrops? (the Inner Flame's note of every Remains a hero picks up and when, hunt-settle.js flameDropsOf: handed only when
  *        the server says the fire is lit; the server walks the fire from it, 1074-inner-flame-luck.sql; no die is drawn),
  *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws),
+ *        onSwing?({ world, atMs, events, ending }) (after each boundary, reads only; true ends the span there as a `toMs` there would: hunt-look.js),
  *        towerFloor? (the Burning Tower, src/core/hunt/tower.js: the floor whose room stands, or stands next, at this span's start: the
  *        server's read, hr_hunt_instance_read `tower_floor`; required on the Tower's ground, never read elsewhere) }
  * @returns { world, nextSwingAtMs, swings, track, events, kinds, members: { [key]: summary (on the Tower, `tower`: { floors: the floors
@@ -542,6 +543,7 @@ export function simulateHuntInstance(inst, ctx) {
       swings += 1;
     }
     atMs += tick;
+    if (world && ctx.onSwing && ctx.onSwing({ world, atMs, events: worldEvents, ending: members.some((m) => m.left || (m.unitId !== null && endCertain(m.hs))) }) === true) break;
   }
   /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
      even when it lies past this window's end: a store use the purse could not
@@ -558,7 +560,7 @@ export function simulateHuntInstance(inst, ctx) {
   boundaryReads();
   for (const m of members) {
     if (m.left || m.unitId === null) continue;
-    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true || m.hs.fellBack === true) {
+    if (endCertain(m.hs)) {
       stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
     }
   }

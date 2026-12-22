@@ -59,8 +59,8 @@
 //                             totals only): exact, 0%
 //   statements_a_hero_hour    payload statements a hero-hour at the door's cadence: 2% (a statement more a settle is +7% or more)
 //   round_trips_a_hero_hour   network round trips a hero-hour, modelled from index.ts's transaction shapes (TRIPS, pinned below by
-//                             RT-PIN): a pooled transaction is BEGIN, SET LOCAL ROLE, [the self marker], its statements, COMMIT; the
-//                             hello's read is one transaction of six statements, five in savepoints. 2%
+//                             RT-PIN): a pooled transaction is BEGIN, SET LOCAL ROLE, [the self marker], its statements, COMMIT; a
+//                             hunter's hello is its hunt's settle alone (2026-12-22; before, the town's whole read went first). 2%
 //   ledger_rows_a_hero_hour   player_ledger rows a hero-hour (wall 4, the journal): 20%, sized from the audit's spread (43-49 over
 //                             36 windows); a row a kill is +88% (the lone Level 10, 2026-11-26) or more on every hunting fixture (MEASURED by --selftest)
 //   row_writes_a_settle       inserts + updates + deletes a settle (median, a save; WAL, wall 1): 20%
@@ -110,8 +110,9 @@ import { playedBar, PLAYED_OPTIONS } from '../tools/balance-sim/played.mjs';
 const { ROOT, loadEdge, pinDice, character, one, q, makeExec, groundsOf } = HARNESS;
 const BASELINE = join(ROOT, 'tests', 'per-player-cost.baseline.json');
 const argv = process.argv.slice(2);
-const WINDOWS = 12;          // closed door: steady 100 s world-tick windows (20 minutes of hunt)
+const WINDOWS = 12;          // closed door: steady world-tick windows (36 minutes of hunt; the town's, 20 at 100 s)
 const WINDOW_MS = 100000;
+const CLOSED_MS = 180000;       // a closed hunt's: hr_tick_config.flush_seconds x fold_windows (1619-hunt-save-every-3-min.sql)
 const POLLS = 24;            // watched door: landed settles 16 s apart (6.4 minutes of hunt)
 const POLL_MS = 16000;       // src/session/config.js's viewed-hunt poll (tools/beta-load.mjs C.huntPollMs)
 const EARLY = [3, 5];        // 0.6 early asks a poll (tools/beta-load.mjs C.earlyAsksPerPoll), spread evenly
@@ -133,21 +134,19 @@ const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) /
 export const TRIPS = Object.freeze({
   tick: 3,                                     // execTick: BEGIN, set local role hr_engine, COMMIT around its one statement
   player: 4,                                   // exec: the same and the self-echo marker
-  helloRead: Object.freeze({ statements: 6, savepoints: 5 }),   // the accrue read: one transaction, five reads in savepoints
 });
 const tripsOf = (mode) => TRIPS[mode] + 1;
-const HELLO_READ_TRIPS = TRIPS.player + TRIPS.helloRead.statements + 2 * TRIPS.helloRead.savepoints;
 /** RT-PIN: the shapes TRIPS models, read out of supabase/functions/hr-accrue/index.ts. Null = they hold. */
 export function tripsPin(src) {
   const block = (from, to) => { const a = src.indexOf(from); const b = a < 0 ? -1 : src.indexOf(to, a + from.length); return a < 0 || b < 0 ? null : src.slice(a, b); };
   const tick = block('const execTick = async', 'const out = await runTick');
   const exec = block('    const exec = async (text: string', '/* ── THE CLOSED-MODE ANSWER');
-  const read = block('const read = await sql.begin', '\n    });');
+  const fast = block('if (Number.isSafeInteger(intent.have) || intent.confirm) {', 'const read = await sql.begin');
   const count = (s, re) => (s.match(re) || []).length;
   const bad = [];
   if (!tick || count(tick, /set local role hr_engine/g) !== 1 || count(tick, /tx\.unsafe\(/g) !== 1 || /markSelf/.test(tick)) bad.push('execTick is not BEGIN, role, one statement, COMMIT');
   if (!exec || count(exec, /set local role hr_engine/g) !== 1 || count(exec, /markSelf\(tx\)/g) !== 1 || count(exec, /tx\.unsafe\(/g) !== 1) bad.push('exec is not BEGIN, role, marker, one statement, COMMIT');
-  if (!read || count(read, /tx\.savepoint\(/g) !== TRIPS.helloRead.savepoints || count(read, /hr_rate_gate/g) !== 1) bad.push(`the accrue read is not one gate and ${TRIPS.helloRead.savepoints} savepoint reads`);
+  if (!fast || count(fast, /await settleHunt\(/g) !== 1 || !/bucket: rateBucketFor\('accrue'\)/.test(fast) || /sql\.begin|await exec\(|savepoint/.test(fast)) bad.push('a hunter\'s ask is not its hunt settle alone, on the accrue bucket, before the town\'s read');
   return bad.length ? bad.join('; ') : null;
 }
 
@@ -155,7 +154,7 @@ export function tripsPin(src) {
 async function armCron(db) {
   await db.exec(SHIM_CRYPTO + SHIM_VAULT + SHIM_NET);
   await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200,
-                    lease_ms = 30000, shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32,
+                    lease_ms = 30000, shards = 1, fold_windows = 2, catchup_windows = 2, hunt_body_max = 4, hunt_bodies_max = 32,
                     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   await db.query('delete from net.http_request_queue');   // SHIM_NET: a queue table, no network
 }
@@ -390,21 +389,13 @@ const paidMs = async (db, fx) => (fx.sids.length
       where (user_id, slot) in (select x.u, x.s from unnest($1::uuid[], $2::int[]) as x(u, s))`, [fx.heroes.map((h) => h[0]), fx.heroes.map((h) => h[1])])));
 const ledgerOf = async (db, fx) => Number(await one(db, 'select count(*) from public.player_ledger where user_id = any ($1::uuid[])', [[...new Set(fx.heroes.map((h) => h[0]))]]));
 
-/** A browser's hello, as index.ts sends it: the accrue read (one transaction), the seed read, then the hunt settle as the player. */
+/** A watching browser's hello, as index.ts sends it: its hunt's settle, alone (tripsPin). */
 async function hello(db, M, stat, plant, viewer, o) {
-  const base = makeExec(db);
   const [u, s] = viewer;
-  await base(`select public.hr_rate_gate($1::uuid, $2::int, 'accrue'::text) as allowed`, [u, s]);
-  await base('select public.hr_accrue_read($1::uuid, $2::int) as state, public.hr_accrue_cap_ms($1::uuid, $2::int) as cap_ms, now() as now', [u, s]);
-  await base('select monster_id, kills from public.hr_bestiary_of($1::uuid, $2::int)', [u, s]);
-  await base('select monster_id, stage from public.hr_trophy_of($1::uuid, $2::int)', [u, s]);
-  await base('select public.hr_hunt_open_of($1::uuid, $2::int) as session', [u, s]);
-  await base('select count(*)::int as n from public.hr_collection_of($1::uuid, $2::int)', [u, s]);
-  stat.stmts += TRIPS.helloRead.statements; stat.trips += HELLO_READ_TRIPS;
+  /* the gate is the settle's own first statement (bucket); its count is cleared, for a bench asks faster than any clock */
+  await db.query('delete from public.hr_rate_counters where user_id = $1', [u]);
   const exec = countedExec(db, 'player', stat, plant);
-  await exec(`select (public.hr_seed($1::uuid, $2::int, $3) & 4294967295)::bigint as seed,
-             public.hr_seed($1::uuid, $2::int, $4)::text as salt, public.hr_perks_of($1::uuid, $2::int) as perks`, [u, s, 'accrue:x', 'intent:accrue:x']);
-  const v = await M.HS.settleHunt({ exec, user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, grounds: groundsOf(M), ...o });
+  const v = await M.HS.settleHunt({ exec, user: u, slot: s, mode: 'settle', bucket: 'accrue', project: true, live: true, look: true, grounds: groundsOf(M), ...o });
   if (v.outcome === 'paid' || v.outcome === 'confirmed') await plantExtra(exec, plant);
   return v;
 }
@@ -412,10 +403,12 @@ async function hello(db, M, stat, plant, viewer, o) {
 /** One fixture's numbers: `door` closed (the world tick's bodies), roster (the tick's town roster) or watched (the hello). */
 export async function measure(db, M, fx, door, plant, minSettles = null) {
   const n = door === 'watched' ? POLLS : WINDOWS;
-  const step = door === 'watched' ? POLL_MS : WINDOW_MS;
+  const step = door === 'watched' ? POLL_MS : door === 'closed' ? CLOSED_MS : WINDOW_MS;
   const behind = Math.ceil(((n + 2) * step) / 1000);
   await backdate(db, fx, behind);
   await armCron(db);
+  /* a bench is one flush a fire: the second window a fire may catch up on (catchup_windows, which fold_windows needs) would drain its backlog */
+  if (door === 'roster') await db.query('update public.hr_tick_config set fold_windows = 1, catchup_windows = 1 where id');
   const nowMs = Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
   const start = Math.floor((nowMs - behind * 1000) / 1000) * 1000;
   const stat = { stmts: 0, trips: 0 };
@@ -873,6 +866,8 @@ async function main() {
     arm('CONTROL: the round-trip model is index.ts\'s (RT-PIN)', pinned === null, pinned || 'pinned');
     const drift = tripsPin(readFileSync(join(ROOT, 'supabase', 'functions', 'hr-accrue', 'index.ts'), 'utf8').replace('await markSelf(tx);\n        return await tx.unsafe', 'return await tx.unsafe'));
     arm('MUTANT trips_drift: a player exec that lost its marker is red', drift !== null, drift || 'NOT red');
+    const townFirst = tripsPin(readFileSync(join(ROOT, 'supabase', 'functions', 'hr-accrue', 'index.ts'), 'utf8').replace('if (Number.isSafeInteger(intent.have) || intent.confirm) {', 'if (Number.isSafeInteger(intent.have) || intent.confirm) {\n      await exec(TOWN_READ);'));
+    arm('MUTANT hello_reads_town: a hunter\'s ask that reads the town first is red', townFirst !== null, townFirst || 'NOT red');
     arm('CONTROL: the sampler\'s edge budget is the engine\'s', (await budgetPin(db, M)) === null, (await budgetPin(db, M)) || 'pinned');
     await db.query('begin');
     try {

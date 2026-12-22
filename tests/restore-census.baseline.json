@@ -880,7 +880,7 @@
   "account_chest_names": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER DATA, small (1520-storage-chests-apart.sql): the names a player gave their Storage chests, at most five an account. Written only by hr_storage_chest_name. A rebuild returns it EMPTY: every chest shows its own name again; nothing it holds is lost.",
+   "note": "PLAYER DATA, small (1540-storage-chests-apart.sql): the names a player gave their Storage chests, at most five an account. Written only by hr_storage_chest_name. A rebuild returns it EMPTY: every chest shows its own name again; nothing it holds is lost.",
    "replay": 0
   },
   "account_coach": {
@@ -1289,7 +1289,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 301,
+   "replay": 302,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {

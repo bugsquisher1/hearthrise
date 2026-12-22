@@ -1093,7 +1093,7 @@ export const ACKNOWLEDGED = {
       "raise exception 'old-rewards-cut §4(d): a fox row is still held'; end if;",
     ],
   },
-  '1520-storage-chests-apart.sql :: dml :: update account_bank': {
+  '1540-storage-chests-apart.sql :: dml :: update account_bank': {
     verdict: 'staged-backfill',
     why: 'Section 1 is the file\'s WORK, not a self-check: the one-time placing of the kinds already in Storage into the chests '
        + 'their account built. It writes the new chest_id alone, never an item, a count or an owner, and only in the apply that adds '

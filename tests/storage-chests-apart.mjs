@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/storage-chests-apart.mjs — EACH STORAGE CHEST HOLDS ITS OWN ITEMS AND CAN BE RENAMED (1520-storage-chests-apart.sql; owner, 2026-12-22,
+// tests/storage-chests-apart.mjs — EACH STORAGE CHEST HOLDS ITS OWN ITEMS AND CAN BE RENAMED (1540-storage-chests-apart.sql; owner, 2026-12-22,
 // on the Storage prototype: "love it.").
 //
 //   node tests/storage-chests-apart.mjs            the guard
@@ -18,8 +18,8 @@
 //   CH-6 NAMES: by the hero-name rule, told in the section to its account alone, and the chest's own name back.
 // TRUE CONCURRENCY is argued, not run (PGlite is one backend): every writer of a chest holds the account's Storage key (CH-4 reads the order).
 //
-// mutant-anchors: supabase/migrations/1520-storage-chests-apart.sql
-// ci-step: db-replay-17 | Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1520)
+// mutant-anchors: supabase/migrations/1540-storage-chests-apart.sql
+// ci-step: db-replay-17 | Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1540)
 // ci-run: node tests/storage-chests-apart.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-chests-apart.mjs --mutate
 import { readFile } from 'node:fs/promises';
@@ -29,9 +29,9 @@ import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { fixture, UID } from './market-pieces-db.mjs';
 import { DEPOT_BASE_STACKS as BASE, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 
-const MIG = '1520-storage-chests-apart.sql', BEFORE = '1512-rare-storage.sql';
+const MIG = '1540-storage-chests-apart.sql', BEFORE = '1512-rare-storage.sql';
 const START = 'starter_chest', [C1, C2, C3] = STORAGE_CHESTS.map((c) => c.id), SIZE = Object.fromEntries(STORAGE_CHESTS.map((c) => [c.id, c.stacks]));
-const S = UID.S, OTHER = UID.B, OLD = '00000000-0000-4000-a000-000000152001';
+const S = UID.S, OTHER = UID.B, OLD = '00000000-0000-4000-a000-000000154001';
 const idem = () => crypto.randomUUID();
 const rows = async (db, sql, params) => (await db.query(sql, params)).rows;
 const one = async (db, sql, params) => { const r = (await rows(db, sql, params))[0]; return r ? Object.values(r)[0] : null; };

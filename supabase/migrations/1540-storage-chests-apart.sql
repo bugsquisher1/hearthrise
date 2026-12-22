@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1520-storage-chests-apart.sql — EACH STORAGE CHEST HOLDS ITS OWN ITEMS AND CAN BE RENAMED (owner, 2026-12-22, on the
+-- supabase/migrations/1540-storage-chests-apart.sql — EACH STORAGE CHEST HOLDS ITS OWN ITEMS AND CAN BE RENAMED (owner, 2026-12-22, on the
 --   Storage prototype: "love it.").
 --
--- STATUS: supabase/migration-notes/1520-storage-chests-apart.sql.json (STAGED until the Coordinator applies it).
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-148.
+-- STATUS: supabase/migration-notes/1540-storage-chests-apart.sql.json (STAGED until the Coordinator applies it).
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-160.
 -- ORDER: after 1512-rare-storage.sql (it restates that file's section).
 --
 -- THE RULE. Storage stays ONE store for the account: one row a kind, spent, sold and counted as before. A row now also says which chest it is
@@ -49,7 +49,7 @@ begin
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.own)); end if;
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) is distinct from r.pre and position('CHESTS-APART (1520-storage-chests-apart.sql)' in v_src) = 0 then
+    if md5(v_src) is distinct from r.pre and position('CHESTS-APART (1540-storage-chests-apart.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;
 end $mig$;
@@ -64,7 +64,7 @@ create table if not exists public.account_chest_names (
 );
 alter table public.account_chest_names enable row level security;
 revoke all on public.account_chest_names from public, anon, authenticated, service_role;
-comment on table public.account_chest_names is '1520-storage-chests-apart.sql: the names a player gave their Storage chests (hr_storage_chest_name), `starter_chest` included. No row: the chest''s own name. Read through the depot section, by its account alone.';
+comment on table public.account_chest_names is '1540-storage-chests-apart.sql: the names a player gave their Storage chests (hr_storage_chest_name), `starter_chest` included. No row: the chest''s own name. Read through the depot section, by its account alone.';
 
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
   ('account_chest_names', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.')
@@ -90,8 +90,8 @@ begin
   end if;
 end $mig$;
 alter table public.trait_pieces add column if not exists chest_id text;
-comment on column public.account_bank.chest_id is '1520-storage-chests-apart.sql: the built chest this kind is in; null: the starter chest.';
-comment on column public.trait_pieces.chest_id is '1520-storage-chests-apart.sql: the built chest a stored piece is in; null: the starter chest, or not stored.';
+comment on column public.account_bank.chest_id is '1540-storage-chests-apart.sql: the built chest this kind is in; null: the starter chest.';
+comment on column public.trait_pieces.chest_id is '1540-storage-chests-apart.sql: the built chest a stored piece is in; null: the starter chest, or not stored.';
 alter table public.account_bank drop constraint if exists account_bank_chest;
 alter table public.account_bank add constraint account_bank_chest foreign key (user_id, chest_id)
   references public.account_storage_chests (user_id, chest_id) on delete set null (chest_id);
@@ -154,7 +154,7 @@ AS $function$
 -- account has LISTED on the market too (their units come back here). Restated by
 -- 2027-04-13-bank-move-many.sql: the deposit / withdraw block and its journal row are
 -- hr_bank_move_stack, the one body hr_bank_move_many runs a stack at a time.
--- CHESTS-APART (1520-storage-chests-apart.sql): RESTATED WHOLE. A deposit may name the chest a NEW kind goes into (p_chest);
+-- CHESTS-APART (1540-storage-chests-apart.sql): RESTATED WHOLE. A deposit may name the chest a NEW kind goes into (p_chest);
 -- a kind already stored joins its own stack and the chest is not read. None named: the first chest with room.
 declare
   c_max_move        constant bigint := 1000000;  -- per-call blast radius (matches hr_apply c_max_item_delta)
@@ -215,7 +215,7 @@ begin
   if v_cached is not null then
     return case when v_cached ->> 'error' = 'intent_mismatch' then public.hr_note_rejection('bank_move', p_slot, v_cached) else v_cached end; end if;
 
-  -- CHESTS-APART (1520-storage-chests-apart.sql): the named chest, read under the depot's key: built, and with room for one more kind.
+  -- CHESTS-APART (1540-storage-chests-apart.sql): the named chest, read under the depot's key: built, and with room for one more kind.
   v_place := p_dir = 'deposit' and p_chest is not null
              and not exists (select 1 from public.account_bank where user_id = v_uid and item_id = p_item);
   if v_place then
@@ -271,7 +271,7 @@ declare
   v_room   int;
   v_place  boolean;
 begin
-  -- CHESTS-APART (1520-storage-chests-apart.sql): RESTATED WHOLE. A deposit line may also name a chest: a NEW kind goes into it while it has room, else into the
+  -- CHESTS-APART (1540-storage-chests-apart.sql): RESTATED WHOLE. A deposit line may also name a chest: a NEW kind goes into it while it has room, else into the
   -- first chest with room (a bulk press spills, it never stops for one full chest). A kind already stored joins its own stack.
   if v_uid is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_signed_in')); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
@@ -399,7 +399,7 @@ declare
   v_s public.hunt_sessions%rowtype; v_to text := nullif(p_chest, 'starter_chest'); v_room int; v_in int; v_item text; v_p record; v_why text;
   v_n int := 0; v_moved int := 0;
 begin
-  -- CHESTS-APART (1520-storage-chests-apart.sql): the caller's own stored stacks and free Rares into one of its chests, all or none.
+  -- CHESTS-APART (1540-storage-chests-apart.sql): the caller's own stored stacks and free Rares into one of its chests, all or none.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
   if cardinality(v_items) + cardinality(v_pieces) not between 1 and c_max or coalesce(array_ndims(v_items), 1) <> 1 or coalesce(array_ndims(v_pieces), 1) <> 1
@@ -443,7 +443,7 @@ create or replace function public.hr_storage_chest_name(p_slot int, p_chest text
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_verb constant text := 'storage_chest_name'; v_uid uuid := auth.uid(); v_ok jsonb; v_n int;
 begin
-  -- CHESTS-APART (1520-storage-chests-apart.sql): one of the caller's own chests named, or its own name back (p_name null).
+  -- CHESTS-APART (1540-storage-chests-apart.sql): one of the caller's own chests named, or its own name back (p_name null).
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
   if not public.hr_rpc_gate('bank_move') then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
@@ -477,7 +477,7 @@ CREATE OR REPLACE FUNCTION public.hr_depot_view(p_user uuid, p_slot integer)
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
 -- PLAN-CACHE (2027-02-11-settle-plan-cache-2.generated.sql): the SQL body below, verbatim, planned once per backend.
--- CHESTS-APART (1520-storage-chests-apart.sql): RESTATED WHOLE. `names` { chest: the player's name } holds only renamed chests, `in` { chest: [items] }
+-- CHESTS-APART (1540-storage-chests-apart.sql): RESTATED WHOLE. `names` { chest: the player's name } holds only renamed chests, `in` { chest: [items] }
 -- only the kinds outside the starter chest: a kind it does not list is in 'starter_chest'.
 #variable_conflict use_column
 begin
@@ -536,7 +536,7 @@ begin
   -- RARE-SEALED (1511-rare-sealed.sql): RESTATED WHOLE. A piece not opened yet is { id, rarity, found_by, session, at_ms, unopened } and no
   -- more: its item, slot, Traits, numbers, ground, price and who may have it are told once it is opened.
   -- RARE-STORAGE (1512-rare-storage.sql): RESTATED WHOLE. A piece in Storage carries `stored` true (absent otherwise) and offers no give.
-  -- CHESTS-APART (1520-storage-chests-apart.sql): RESTATED WHOLE. A stored piece outside the starter chest names its `chest` (absent: the starter chest).
+  -- CHESTS-APART (1540-storage-chests-apart.sql): RESTATED WHOLE. A stored piece outside the starter chest names its `chest` (absent: the starter chest).
   if not public.hr_flag_on('trait_pieces') then return null; end if;
   if exists (select 1 from public.trait_pieces p where p.user_id = p_user) then
     v_left := greatest(0, coalesce((select r.sell_day from public.hr_piece_value_rules r where r.id), 0)
@@ -600,11 +600,11 @@ grant execute on function public.hr_storage_chest_name(int, text, text) to authe
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_bank_move', 'hr_storage_chest_put', 'hr_storage_chest_name');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_bank_move', 'p_slot integer, p_item text, p_qty bigint, p_dir text, p_idem uuid, p_chest text', 'authenticated',
-   '1520-storage-chests-apart.sql: the bag <-> Storage move, value-neutral and journalled; p_chest names the chest a new kind goes into'),
+   '1540-storage-chests-apart.sql: the bag <-> Storage move, value-neutral and journalled; p_chest names the chest a new kind goes into'),
   ('hr_storage_chest_put', 'p_slot integer, p_chest text, p_items text[], p_pieces uuid[]', 'authenticated',
-   'added 1520-storage-chests-apart.sql: moves the caller''s own stored stacks and free Rares into one of its chests; no gold, item, count or owner moves'),
+   'added 1540-storage-chests-apart.sql: moves the caller''s own stored stacks and free Rares into one of its chests; no gold, item, count or owner moves'),
   ('hr_storage_chest_name', 'p_slot integer, p_chest text, p_name text', 'authenticated',
-   'added 1520-storage-chests-apart.sql: names one of the caller''s own chests by the hero-name rule; only its account reads it');
+   'added 1540-storage-chests-apart.sql: names one of the caller''s own chests by the hero-name rule; only its account reads it');
 
 -- ── §6 THE SELF-CHECK, on a throwaway account, rolled back ──
 --   (a) a row with no chest named fills the starter chest, then the built one; a deposit goes where it is told, or refuses a full or missing chest
@@ -612,7 +612,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 --   (c) a chest is named, told in the section, and gets its own name back; no kind stands in a chest the account did not build
 do $chk$
 declare
-  v_u constant uuid := '000000c0-0000-4000-a000-000001520001';
+  v_u constant uuid := '000000c0-0000-4000-a000-000001540001';
   v jsonb; v_c text; v_cap int; v_base int; v_new text; v_two text; v_p uuid; v_t text; v_h text; v_b text; v_ver bigint;
 begin
   begin
@@ -667,8 +667,8 @@ begin
       update public.account_bank set chest_id = (select chest_id from public.hr_storage_chests order by ord desc limit 1) where user_id = v_u and item_id = v_new;
       raise exception 'chests-apart §6(c): a kind stands in a chest the account did not build';
     exception when foreign_key_violation then null; end;
-    raise exception using errcode = 'HR520', message = 'chests-apart §6: rolled back';
-  exception when sqlstate 'HR520' then null;
+    raise exception using errcode = 'HR540', message = 'chests-apart §6: rolled back';
+  exception when sqlstate 'HR540' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from auth.users where id = v_u) then raise exception 'chests-apart §6: the probe account was left behind'; end if;

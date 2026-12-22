@@ -150,10 +150,16 @@ declare
     /* a piece's rerolls (1368-trait-reroll.sql), and the guide a party hired, who paid and the hunt he is on (1369-party-guide.sql): of
        pieces, parties and hunts the wipe clears, each keyed on one of them */
     'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
+    /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
+       clears; a wiped account starts with none open and its day's cap whole */
+    'cache_offers', 'cache_days',
     /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */
     'market_piece_listings', 'market_piece_sales',
+    /* a Wanted order (1457-market-wanted.sql): the row IS gold held out of a purse this file empties, so it goes in the same TRUNCATE (a
+       cancel or the sweep after it would hand pre-wipe gold to a post-wipe account, threat model #12) */
+    'market_wanted',
     /* each hunt's frozen flame luck and the Remains its settles burned (1074-inner-flame-luck.sql): a hunt of heroes the wipe clears;
        hunt_flame keys on hunt_sessions, so it goes in the same TRUNCATE */
     'hunt_flame',
@@ -257,6 +263,8 @@ declare
     'hr_piece_value_rules', 'hr_piece_value_hours',
     /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */
     'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts',
+    /* the rank a carried Trait takes from Item Level (1378-carry-ranks-carry-over-catalogue.generated.sql) */
+    'hr_carry_ranks',
     /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
     'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules',
@@ -265,7 +273,9 @@ declare
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
     'hr_role_weights',
     /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql) */
-    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms'];
+    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms',
+    /* each ground's sealed cache, what it may offer, its Traits, the open plans and the terms (1437-ground-caches-catalogue.generated.sql) */
+    'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans', 'hr_cache_terms'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';
   v_present text[] := '{}';

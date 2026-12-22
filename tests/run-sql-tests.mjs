@@ -720,6 +720,9 @@ const ALSO_LINTED = [
   /* THE TICK'S ALARMS SEE HUNTS (lane/hunt-recovery, 2026-12-17; engine audit findings 3 and 4): the tick summary, harvest and watch
      restated owner-only: their revokes are linted here. */
   '1276-tick-alarms-see-hunts.sql',
+  /* WANTED ORDERS (lane/market-wanted-server, 2026-12-20; Market release 1): link 29 of HR_GRANT_HYGIENE_CHAIN, the order table and its
+     ten functions (five engine doors, four owner-only fill helpers, the trigger function) and the restated bodies: their revokes. */
+  '1457-market-wanted.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1127,8 +1130,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET.
   '1271-market-pieces.sql',
   // link 28 (lane/hunt-recovery, engine audit finding 1) — the hunt engine fault report: one engine entry INSERTED at the head of
-  // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET. It is the new last toucher.
+  // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET.
   '1275-hunt-engine-fault.sql',
+  // link 29 (lane/market-wanted-server, Market release 1) — Wanted orders: five engine entries (three writes, two reads) INSERTED at the
+  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 28's TARGET. It is the new last toucher.
+  '1457-market-wanted.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

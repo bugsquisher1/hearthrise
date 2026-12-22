@@ -102,23 +102,31 @@
 // control and the probe run in every shard, so a shard's red means what the whole run's does. The arms, the proof
 // units and the dealing rule are tests/_utc-arms.mjs; tests/utc-midnight-shards.mjs (no database, client-guards) is
 // red when smoke.yml's shards do not hold each exactly once or a job they run in is booked past 75% of its timeout.
+// EIGHT SHARDS (run 50818132047, the v0.3.36 set: a 58.8 MB chain booked 365 s a replay): five held four whole replays each, 27.3 of
+// 35 min (78%). Eight deal the 13 arms 2,2,2,2,2,1,1,1 and the two proof halves to the one-arm shards 7 and 8: three replays a job.
 //
 // Exit: 0 green · 1 the chain cannot rebuild at some hour of the day ·
 //       2 harness (the control arm failed, a mutation could not be planted, or a shard holds nothing).
 //
 // No credentials; production untouched.
 //
-// ci-step: utc-midnight-replay | UTC midnight replay, arms 1 of 5 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=1/5
-// ci-step: utc-midnight-replay-2 | UTC midnight replay, arms 2 of 5 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=2/5
-// ci-step: utc-midnight-replay-3 | UTC midnight replay, arms 3 of 5 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=3/5
-// ci-step: utc-midnight-replay-4 | UTC midnight replay, arms 4 of 5 and proof 1 of 2 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=4/5
+// ci-step: utc-midnight-replay | UTC midnight replay, arms 1 of 8 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=1/8
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, arms 2 of 8 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=2/8
+// ci-step: utc-midnight-replay-3 | UTC midnight replay, arms 3 of 8 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=3/8
+// ci-step: utc-midnight-replay-4 | UTC midnight replay, arms 4 of 8 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=4/8
+// ci-step: utc-midnight-replay-5 | UTC midnight replay, arms 5 of 8 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=5/8
+// ci-step: utc-midnight-replay-6 | UTC midnight replay, arms 6 of 8 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=6/8
+// ci-step: utc-midnight-replay-7 | UTC midnight replay, arms 7 of 8 and proof 1 of 2 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=7/8
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-// ci-step: utc-midnight-replay-5 | UTC midnight replay, arms 5 of 5 and proof 2 of 2 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=5/5
+// ci-step: utc-midnight-replay-8 | UTC midnight replay, arms 8 of 8 and proof 2 of 2 - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --shard=8/8
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
 // ════════════════════════════════════════════════════════════════════════
 

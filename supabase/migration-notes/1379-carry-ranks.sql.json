@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-21 by the Coordinator (v0.3.35 ship via tools/ship-release.local.mjs --go; apply result [] and landed bodies checked; rollback snapshot kept). Was: STAGED, NOT APPLIED (lane/carry-rank, 2026-12-20; Tyler the same day): hr_carry_target and hr_carry_over restated whole (pinned to 1144's images): a carried Trait takes the rank its new piece's item Level holds, priced by 1370. LIVE AT APPLY (1144's switches are lit). MONEY: needs Security on S-135 first. EDGE: none. CLIENT: the Carry over panel reads the quote's `traits` (src/session/carry-over.js)."
+}

@@ -824,10 +824,14 @@ async function deliveryCases(plan, read, clean) {
   const page = read(BOOT_PAGE), list = gameList(read(GAME_LIST));
   const HEAD_SCRIPTS = /<script (?:async )?src="src\/platform\/(?:https-upgrade|sw-killswitch)\.js[^"]*"><\/script>\r?\n/g;
   const scriptsFirst = page.replace(HEAD_SCRIPTS, '').replace(/(<meta charset="utf-8">\r?\n)/, (all) => all + (page.match(HEAD_SCRIPTS) || []).join('').split('<script async ').join('<script '));
-  const imported = list.find((g) => list.some((f) => f !== g && (graph.get(f) || { static: [] }).static.includes(g)));
-  const listLess = read(GAME_LIST).split("'" + imported + "'").join("'src/never-listed.js'");
-  const oneSheetMore = page.replace('</head>', '<link rel="stylesheet" href="src/styles/notice.css">\n</head>');
   const pageAs = (html, listText) => ({ files, read: (p) => (p === BOOT_PAGE && html ? html : p === GAME_LIST && listText ? listText : read(p)) });
+  /* the plant takes a listed module that another listed one imports AND whose own imports run to the waterfall's floor: one at the
+     floor's height or less moves no stage's rounds (its importer's round plus its own chain is still the deepest), so it proves nothing */
+  const without = (g) => read(GAME_LIST).split("'" + g + "'").join("'src/never-listed.js'");
+  const deeper = (g) => { const b = bootPath(pageAs(null, without(g)), graph); return BOOT_STAGES.some((st) => b[st].rounds > measured[st].rounds); };
+  const imported = list.find((g) => list.some((f) => f !== g && (graph.get(f) || { static: [] }).static.includes(g)) && deeper(g));
+  const listLess = imported ? without(imported) : null;
+  const oneSheetMore = page.replace('</head>', '<link rel="stylesheet" href="src/styles/notice.css">\n</head>');
   const pinAt = (edit) => fileOf(pinLine(edit));
   /* the sign-in entry imports the game half statically (lane b-first-load's 520 files before the form, back) */
   const leaked = new Map(graph);

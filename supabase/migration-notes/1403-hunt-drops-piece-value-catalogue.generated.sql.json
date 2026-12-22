@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-21 by the Coordinator (v0.3.35 ship via tools/ship-release.local.mjs --go; apply result [] and landed bodies checked; rollback snapshot kept). Was: STAGED, NOT APPLIED (lane/hunt-drops, 2026-12-20): MONEY: a Rare is worth 20 hunted hours of wage, was 40, now that it drops every 8 hunted hours at depth 1; the store's day fuse on Rares 20 to 40. After 1402. EDGE-ORDER: before."
+}

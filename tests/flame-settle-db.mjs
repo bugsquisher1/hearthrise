@@ -246,7 +246,7 @@ async function sellRest(boot) {
 
 /* FS-8 SELL THE REST NEVER BREAKS AN HONEST gold_out (Security S-112 C-1): the reviewer's probe, kept. Without 1250's gold_out term the
    proof reads the purse after the sale credited it and refuses the window end_not_proven; the sixth refusal forfeits the hunt. */
-const SALE_ITEM = 'small_fang', SALE_BID = 294;
+const SALE_ITEM = 'wheat', SALE_BID = 294;   // a Cellar rat's wheat: small_fang retired in the junk cut (src/data/retired-drops.js)
 async function sellGoldOut(boot) {
   const problems = [];
   const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
@@ -259,7 +259,8 @@ async function sellGoldOut(boot) {
     const ex = H.makeExec(db);
     const commit = (p) => M.HS.commitHuntSettle(ex, { ...p.commit, project: null });
     let seen = null;
-    for (const start of [14, 17, 20, 24, 30, 40, 60]) {
+    /* the pinned dice give one window that ends gold_out on a claim: 16 gold with wheat (14, 15, 17 run out before the wheat drops) */
+    for (const start of [14, 15, 16, 17, 20, 24, 30, 40, 60]) {
       seen = await H.inTx(db, async () => {
         await db.query('insert into public.hr_flame_fuel (item_id, band) values ($1, 70) on conflict (item_id) do nothing', [SALE_ITEM]);
         await db.query('update public.hr_hunt_vendor_value set unit = $2 where item_id = $1', [SALE_ITEM, SALE_BID]);
@@ -323,7 +324,7 @@ async function luckRolls(boot) {
     rare: { ...DH.DROP_HOURS.rarity.rare, everyHours: PLANTED.rare }, very_rare: { ...DH.DROP_HOURS.rarity.very_rare, everyHours: PLANTED.very_rare } } } };
   const step = Object.fromEntries(['rare', 'very_rare'].map((r) => [r, pityStep({ dr: DR, dh, party: PARTY, flame: FL, danger: DG }, HUNT_GROUNDS[MUSTER], r)]));
   const edge = plant([
-    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 40, band'],
+    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 8, valueHours: 20, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 20, band'],
     ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.05, band']], ['supabase/functions/hr-accrue']);
   const run = async (which, fire) => {
     const { db } = await boot();

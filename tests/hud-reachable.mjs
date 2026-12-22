@@ -1055,7 +1055,7 @@ const MUTANTS = [
   /* two walls keep the away line out of the alerts beside the card: no line stands while the card does, and the away line is never one
      (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
   ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
-  ['the summary opens over the away card (HR-12)', 'src/shell/shell.js', "queueMicrotask(() => { if (!wm.isOpen('away')) wm.open('hunt-summary'); });", "queueMicrotask(() => wm.open('hunt-summary'));"],
+  ['the summary opens over the away card (HR-12)', 'src/shell/last-stand.js', "if (wm.isOpen('away')) return;", ''],
   ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    if (open && !up) dismissAll(ctx);\n', ''],

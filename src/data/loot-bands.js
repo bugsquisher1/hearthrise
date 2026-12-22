@@ -16,6 +16,8 @@
 //             the weapons its creatures carry. Split round-robin in a party.
 //   rare      each item every 10-20 h: next-tier pieces, named pieces, the
 //             carrier's trophies. The reveal, and the party's rare roll.
+//   cache     every 1.5-3 h: the ground's own sealed cache, opened in town
+//             (src/data/ground-caches.js). Standard drop, never a reveal.
 //   trophy    every 100-150 h, bosses only, the boss's LAST row: one named
 //             prize per boss. The reveal.
 //
@@ -28,7 +30,7 @@
 /** The bands, in the order a monster's rows list them. `key` sits after `rare`, so a key row added to a monster never moves the draw
     of a row it already had (lane/b-krells-hold-pack: the Gatekeeper's Hall Key; carried onto the set by lane/d-packs-retune so the
     staged Krell's Hold rows lint, tests/hunt-core/drop-tables.mjs). */
-export const LOOT_BANDS = Object.freeze(['common', 'uncommon', 'scarce', 'rare', 'key', 'trophy']);
+export const LOOT_BANDS = Object.freeze(['common', 'uncommon', 'scarce', 'rare', 'cache', 'key', 'trophy']);
 
 /** The bands the server reveals (a `rare_drop` event) and the party's rare roll decides. */
 export const REVEAL_BANDS = Object.freeze(['rare', 'trophy']);
@@ -48,10 +50,17 @@ export const BAND_TARGETS = Object.freeze({
   /* a hall's key: one try at a fight you can lose, used up either way (Krell's Hold, lane/b-krells-hold-pack). PROPOSED, the design's "about every
      two hours" held to [1.5, 3] the way Scarce holds its hour to [0.75, 1.5]; its pace guard (drop-tables key-pace) lands with that lane */
   key: hours(1.5, 3),
+  /* a ground's sealed cache (src/data/ground-caches.js, lane/hunt-drops-3): about one every two hunted hours, a row of the ground's own */
+  cache: hours(1.5, 3),
   /* the Bestiary's full stage multiplies a boss's relic chance by up to 1.25 (Tyler 2026-10-19): the base sits at
      125-150 h so a fully studied boss still drops it no faster than every 100 h */
   trophy: Object.freeze({ ...hours(100, 150), boostMax: 1.25 }),
 });
+
+/* ANOTHER WEIGHT'S ARMOR (lane/hunt-drops 2026-12-20, the approved drops redesign): under personal loot a hero lands its own weight's plain armor
+   at the row's whole pace and each other weight's at this share of it, permille (250; band 150 to 500), so a bag holds pieces for another seat
+   or another player. Weapons and off-hands of another way, and every named piece, still land for their own way alone (src/core/prize-fit.js) */
+export const OFF_WEIGHT_PM = 250;
 
 /* A SLOT'S HOME (designer 2026-10-23): each Scarce slot on a ground has ONE home a player can learn: one monster, or
    the ground's few slow monsters as one named group (LOOT_GROUPS), each carrying the slot's full set. A monster carries

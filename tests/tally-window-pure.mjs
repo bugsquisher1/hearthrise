@@ -234,6 +234,10 @@ async function pure(base) {
     /* said once, over her board (Tyler 2026-12-19, say it once), while a Take is still open to this hero */
     const take = [capped, open].map((x) => M.TW.takeWhyOf(Object.assign({}, x, { weight: 'heavy', held: [] }), false, null));
     if (take[0] !== 'Tamsin is done paying for today. Take a task now and she pays after the reset.' || take[1] !== '') fails.push('TW-21 over a capped day\'s board reads ' + JSON.stringify(take));
+    /* what a new task would get of today's pay (playtest loop 11): the last one said, then none; the lesson held counts for nothing */
+    const h = (task) => ({ task }), say = (held, paidToday) => M.TW.takeWhyOf(Object.assign({}, open, { weight: 'heavy', held, paidToday }), false, null);
+    const spent = [say([h('glade_poachers')], 1), say([h('glade_poachers')], 2), say([h('cellar_giant_rats')], 2), say([h('cellar_giant_rats')], 1)];
+    if (spent[0] !== 'She pays for one more task today.' || !/^You've taken today's three paid tasks/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
     if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
@@ -258,6 +262,8 @@ async function pure(base) {
 /* The twelve mutants of tests/tally-window.mjs planted where no page is needed, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each is caught by the rule the page's verdict named for it on nightly 44730692384. */
 const MUTANTS = [
+  ['a held lesson counts against the day\'s pays', 'src/shell/windows/tally.js', 'tally.held.filter((x) => x.task !== TALLY_TASKS[0].id).length', 'tally.held.length'],
+  ['the last pay of the day is not said', 'src/shell/windows/tally.js', "left === 1 && tally.held.length ? t('tally.board_last') : ''", "''"],
   /* TW-9 and TW-18: the source and stylesheet scans */
   ['her first line is the riddle again', 'src/data/text/tally.js', "say_first: 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.',",
     "say_first: 'Bring me your half of the stick when the count is done, and I pay. Coin, and a piece for your back.',"],
@@ -267,7 +273,7 @@ const MUTANTS = [
   ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', "return label + ' ' + h.kills + '/' + h.target;", "return label + ' ' + (h.kills + 1) + '/' + h.target;"],
   ['take carries a count', 'src/session/tally-intents.js', "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_idem: newIdem() }", "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_count: 1, p_idem: newIdem() }"],
   /* TW-13 a first visit (fresh-account play 11-13) */
-  ['the weight that suits is said twice', 'src/shell/windows/tally.js', "  return !tally.weight ? (suggest ? '' : t('tally.no_weight'))", "  return !tally.weight ? (suggest ? suggest.words : t('tally.no_weight'))"],
+  ['the weight that suits is said twice', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');", "  if (!tally.weight) return suggest ? suggest.words : t('tally.no_weight');"],
   ['a first Take guesses with nothing to go on', 'src/shell/windows/tally.js', "const weight = wears || WEIGHT_FOR_ROLE[role] || null;", "const weight = wears || WEIGHT_FOR_ROLE[role] || 'heavy';"],
   /* TW-14: her line per state (mocks 2026-11-11) */
   ['her line counts one kill more than the server', 'src/shell/windows/tally.js', "{ down: whole(open.kills), left: whole(open.target - open.kills) }", "{ down: whole(open.kills + 1), left: whole(open.target - open.kills - 1) }"],

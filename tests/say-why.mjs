@@ -46,6 +46,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { SHELL_TEXT } from '../src/data/text/shell.js';
 
 const ARGS = process.argv.slice(2);
 const SHOTS = ARGS.includes('--shots') ? ARGS[ARGS.indexOf('--shots') + 1] : null;
@@ -83,6 +84,8 @@ const QUIET = Object.freeze({
   /* THE FIRST MINUTE (src/app/first-hunt.js, lane/first-minute): sent once for a hero just made, not for a press of these verbs */
   'const r = await takeTask(account, cs, FIRST_TASK': 'the first minute\'s courtesy take of Tamsin\'s rat task: the hunt goes on without it, and her card in town offers the task again with its own Take, which speaks',
   'startFirstHunt(account, cs).then(done': 'the first minute\'s Enter for a hero just made: a refusal opens the hero in town on the coach\'s card, whose Enter is the press that says why',
+  /* Wanted demand (market-demand.js, lane/market-wanted-client): the bag's and Storage's one read per opening, never a press */
+  askDemand: 'the bag\'s and Storage\'s demand read on opening (market-demand.js): a refusal leaves the tips on the shop\'s value, waits five minutes, and the next opening asks again',
 });
 const RESERVED = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'return']);
 
@@ -315,6 +318,11 @@ export const REASONS = Object.freeze({
     { cond: 'v.off || !!g', words: "t('shop.offer_lost')", where: 'a Rare\'s price and chips: while a lost answer is out they hold the price that was sent, and the window\'s line says to press again' },
     { cond: 'v.off || (!g && !!s.why)', words: "text(foot.querySelector('.hw-mk-why'), s.why || f.msg);", where: 'List a Rare: its own line says the reason (set a price, under the store\'s price, over the highest price the server said, short of the fee), and data-off-why says it on a press' },
   ],
+  /* Wanted orders (market release 1, lane/market-wanted-client): Browse's Post a Wanted and the piece Wanted under Rares */
+  'src/shell/windows/market/wanted.js': [
+    { cond: 'v.off || !!g', words: "text(foot.querySelector('.hw-mk-why'), why);", where: 'a Wanted\'s fields: off while the window is off (its state line says why) or while a lost answer is out, when they hold what was sent and the press reads Try again' },
+    { cond: 'v.off || !!why', words: "text(form.querySelector('.hw-mk-why'), why);", where: 'Post a Wanted: its own line says the reason (how many, the price under the floor or over the most, short of the gold held, the Wanted limit)' },
+  ],
   'src/shell/windows/market/rares.js': [
     { cond: 'v.off || w.off', words: 'text(buy, w.label);', where: 'a Rare\'s Buy: the press itself reads what the purse is short of ("Need 24,800 gold more", buyWords), and data-off-why says it on a press' },
   ],
@@ -338,8 +346,9 @@ export const REASONS = Object.freeze({
     /* the yard turns every gear press off; in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
     { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: the yard is running, or in a hunt gear comes off in town' },
     { cond: 'locked || !!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
-    { cond: 'o.locked || short', words: 'short ? need.text : o && o.locked ? o.lockWhy', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, or that Rares go on in town (a hunt) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
+    { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: offWhy })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, the hunt\'s rule for it (huntWearWhy) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
+    { cond: 'sc.pending || !bw || !!bw.off', words: 'bw.text + (bw.off && !o.locked ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says, or the yard, which the row\'s need line says (pieceFitLines), and a press says it (data-off-why)' },
     { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
     { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || sw.press)', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
@@ -356,6 +365,14 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/reroll.js': [
     { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
     { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
+  ],
+  /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
+  /* lane/hunt-drops-3: a cache's Open; the panel's line says the ask, the purse, the day, the open offer or the server's own refusal */
+  'src/shell/windows/inventory/cache.js': [
+    { cond: 'sc.pending || !!off || !!offer', words: 'off || says)', where: 'the panel\'s line: cacheOffWhy (asking, the purse, the day, a cache not listed, the server\'s refusal), or the open offer\'s pick line while Open is hidden; data-off-why says it on a press' },
+  ],
+  'src/shell/windows/inventory/carry.js': [
+    { cond: "sc.pending || !!off || (!done && !row)", words: 'esc(said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal, or that no piece fits; data-off-why says it on a press' },
   ],
   'src/shell/windows/party-guide.js': [
     { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
@@ -407,7 +424,7 @@ export const REASONS = Object.freeze({
     { cond: '(off && !quoting) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
     { cond: '(off && !quoting) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
     { cond: '(off && !quoting) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
-    { cond: '(off && !quoting) || sc.pending', words: "v.job ? t('work.jobs_one') : ''", where: 'a job runs: the card says so in its quote\'s room, and the line above the rows names it, with its Stop' },
+    { cond: '(off && !quoting) || sc.pending', words: "v.job ? t('work.jobs_one') : v.hold", where: 'a job runs: the card says so on its line under Start, and the line above the rows names it, with its Stop' },
     { cond: '!done || sc.pending', words: "t('work.job_now'", where: 'the job line\'s Collect: off until the server\'s end, and the line says the time left' },
     { cond: '!job || done || sc.pending', words: "t('work.job_due'", where: 'the job line\'s Stop: off once the job is done, and the line says done (Collect lands it)' },
   ],
@@ -712,7 +729,8 @@ async function screens(overrides) {
             const why = b && b.nextElementSibling && b.nextElementSibling.matches('.hw-mi-why') ? b.nextElementSibling : null;
             return { off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
           });
-          if (!p.off || p.why !== 'The Shop doesn\'t buy your starting kit' || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
+          /* the words are the catalogue's (lane/practice-sell-1gp: the kit sells from the inventory, never by a loot plan) */
+          if (!p.off || !SHELL_TEXT.sell_kit_from_inventory || p.why !== SHELL_TEXT.sell_kit_from_inventory || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
           await shot('plan-kit-sell');
           await page.keyboard.press('Escape');
         }
@@ -776,7 +794,7 @@ const MUTANTS = [
     "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => t('work.job_stopped'));",
     "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => t('work.job_stopped'));"],
   ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
-  ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "v.job ? t('work.jobs_one') : ''", "''"],
+  ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "v.job ? t('work.jobs_one') : v.hold || ''", "v.hold || ''"],
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],

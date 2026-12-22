@@ -139,6 +139,24 @@ async function pure(base) {
   calls.length = 0;
   if ((await FI.setSellRest(acct({}), h0, 'yes')).error !== 'bad_intent' || calls.length) out.push('FC-4 a malformed Sell the rest press reached the server');
   calls.length = 0;
+  /* EVERY HERO'S REMAINS IN ONE PRESS (playtest loop 12): one burn a hero, the others read again once, and a full fire half way keeps the rest */
+  const turns = [];
+  const turn = (answers) => ({ characters: () => [h0, hB], server: { rpc: async (fn, args) => { turns.push([fn, args]); return answers.shift(); } } });
+  const both2 = [{ cs: h0, qty: 30 }, { cs: hB, qty: 12 }], okBurn = (burned, kept) => ({ ok: true, body: { ok: true, burned, kept, envelope: ENV } }), fullNow = { ok: true, body: { ok: false, error: 'flame_full' } };
+  let all = await FI.burnRemainsOfAll(turn([okBurn(30, 0), okBurn(12, 0)]), both2, 'bones');
+  if (!all.ok || all.burned !== 42 || all.kept !== 0 || turns.map(([f, a]) => f + ':' + a.p_slot + ':' + a.p_count).join() !== 'hr_flame_burn:0:30,hr_flame_burn:1:12') out.push('FC-4 Burn all for two heroes did ' + JSON.stringify([all, turns]));
+  all = await FI.burnRemainsOfAll(turn([okBurn(30, 0), fullNow]), both2, 'bones');
+  if (!all.ok || all.burned !== 30 || all.kept !== 12) out.push('FC-4 a fire full half way reads ' + JSON.stringify(all));
+  /* ...AND STORAGE'S, through the hero on screen: out of Storage, burned, and what the fire left goes back (a hunt-drops playtest: 165 there unseen) */
+  const moved = [], keeper = Object.assign(Object.create(h0), { moveStorage: async (item, qty, dir) => { moved.push(dir + ':' + item + ':' + qty); return { ok: true }; } });
+  turns.length = 0;
+  all = await FI.burnRemainsOfAll(turn([okBurn(30, 0), okBurn(100, 65)]), [{ cs: h0, qty: 30 }, { cs: keeper, qty: 165, stored: true }], 'bones');
+  if (!all.ok || all.burned !== 130 || all.kept !== 65 || moved.join() !== 'withdraw:bones:165,deposit:bones:65' || turns.map(([, a]) => a.p_count).join() !== '30,165') out.push('FC-4 Burn all with Storage did ' + JSON.stringify([all, moved, turns.length]));
+  moved.length = 0;
+  all = await FI.burnRemainsOfAll(turn([fullNow]), [{ cs: keeper, qty: 165, stored: true }], 'bones');
+  if (all.ok || moved.join() !== 'withdraw:bones:165,deposit:bones:165') out.push('FC-4 a full fire keeps Storage\'s Remains in the bag: ' + JSON.stringify([all, moved]));
+  all = await FI.burnRemainsOfAll(turn([fullNow]), both2, 'bones');
+  if (all.ok || all.error !== 'flame_full') out.push('FC-4 a full fire reads ' + JSON.stringify(all));
   for (const bad of [() => FI.burnRemains(acct({}), h0, 'bones', 0), () => FI.burnRemains(acct({}), h0, 'Bones!', 3), () => FI.setStoke(acct({}), h0, 'half')]) {
     const x = await bad();
     if (x.ok || x.error !== 'bad_intent') out.push('FC-4 a malformed press reads ' + JSON.stringify(x));
@@ -158,7 +176,9 @@ const MUTANTS = [
   ['a press in flight leaves Burn on', 'src/shell/hearth-model.js', 'canBurn: !full && !pending', 'canBurn: !full'],
   ['the stoke on the server\'s target can be pressed again', 'src/shell/hearth-model.js', 'can: !pending && k !== flame.keep', 'can: !pending'],
   ['the stoke forgets the rest of the rule', 'src/session/flame-intents.js', 'return sendRule(account, cs, { ...((f && f.stoke) || {}), keep }, { keep });', 'return sendRule(account, cs, { keep }, { keep });'],
-  ['a burn re-reads no other hero', 'src/session/flame-intents.js', '  await rereadOthers(account, cs);\n}', '}'],
+  ['a fire full half way says the first burn never was', 'src/session/flame-intents.js', 'return bad && !burned ? bad :', 'return bad ? bad :'],
+  ['Storage\'s Remains stay in the bag the fire left them in', 'src/session/flame-intents.js', "if (back > 0) await h.cs.moveStorage(item, back, 'deposit');", ''],
+  ['a burn re-reads no other hero', 'src/session/flame-intents.js', '  if (!more) await rereadOthers(account, cs);\n}', '}'],
   ['a burn drops its envelope', 'src/session/flame-intents.js', 'await cs.load(isObj(b.envelope) ? b.envelope : null);', 'await cs.load(null);'],
   ['the section forgets the stoke', 'src/session/flame-sections.js', "keep: stoke && STOKE_KEEPS.includes(stoke.keep) ? stoke.keep : null,", 'keep: null,'],
   ['the card drops the flame', 'src/shell/windows/away.js', "flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',", "flame: '',"],

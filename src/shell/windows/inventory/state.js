@@ -17,6 +17,7 @@
 //                     it but this window, nothing spends it.
 // Every count a pocket shows, and every action reads (`items`, `qty`), is the server's: a fuel run's spend shows on the next settle.
 // ════════════════════════════════════════════════════════════════════════
+import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
 import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
@@ -26,6 +27,7 @@ import { itemName } from '../../widgets/bits.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { ITEMS } from '../../../data/items.js';
+import { honeOf } from '../../../core/ammo.js';
 import { CONSUMABLES } from '../../../data/consumables.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
@@ -45,8 +47,10 @@ export function scratchOf(cs) {
     s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
-         Give has asked once (piece-give.js giveKey): the next press gives it */
-      sellPiece: null, givePiece: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, bundleArm: null });
+         Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
+      sellPiece: null, givePiece: null, breakPiece: null,
+      /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
+      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -132,6 +136,10 @@ export function sameAsWorn(st, id) {
   return !!s && !!st.eq && st.eq[s] === id;
 }
 
+/** Worn in the ammo slot and not yet: a shot a weapon looses, or a whetstone a blade is honed with (core/ammo.js honeOf; a hunt-drops playtest at
+    Level 16: a Whetstone had no Equip). Pure. */
+export const loadsAmmo = (st, id) => (barKind(id) === 'ammo' || honeOf({ ammo: id }, ITEMS) === id) && !!st.eq && st.eq.ammo !== id;
+
 /** The one primary action for a stack: [verb, label], or null. */
 export function primaryOf(st, id) {
   if (!id || !st.qty.has(id)) return null;
@@ -144,10 +152,12 @@ export function primaryOf(st, id) {
   if (k === 'food') return foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')];
   /* ammo a weapon looses is LOADED (worn in the quiver: the bar's "loaded" shot spends it), never a slot of its own (the same playtest: 2,000
      Mithril Arrows offered only "Put on the bar", Bronze still loaded) */
-  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];
+  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', t('prep.put_on_bar')];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
   if (namedFuelOf(id)) return ['hearth', t('hearth.burn')];
+  /* a ground's cache opens in town, its panel under the line (cache.js) */
+  if (cacheGroundOf(id)) return ['cache', t('bag.open_cache')];
   /* an outfit's bundle is USED (QA gate 2026-11-17: the strip offered only Sell for the Key Warden); once the server says the hero owns the
      outfit, the bundle is kept to sell or trade and Sell is its press */
   if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];

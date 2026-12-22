@@ -13,12 +13,18 @@
 // patched in place.
 // WHICH BOSS: in a room, the room's boss for the whole fight (the room is the fight). On a ground, a boss who stands hurt at
 // the instant shown: the party is on him. Before the first blow, and once a reset heals him, the bar steps aside.
+// HE FELL (playtest loop 7, 2026-12-20: "boss kills have no fanfare", his bar was gone the instant he died): on a ground the bar stays, empty,
+// and says Defeated for FELL_MS, then with the win the server counts once it does (the entry_gates section), FELL_WIN_MS more, never past FELL_MAX_MS.
+// WHAT HE DROPPED (playtest loop 13: "dead, no word of what he dropped"): with the win, the things only he drops that the hunt's loot gained since the
+// fight began, the server's own count, or that he dropped none of them.
 // ════════════════════════════════════════════════════════════════════════
-import { BOSS_CALL_WORDS, isGuarded } from '../../data/boss-calls.js';
+import { BOSS_CALLS, BOSS_CALL_WORDS, isGuarded } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt, isNamedAdd } from '../../data/boss-halls.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';
-import { huntOf } from '../../session/hunt-sections.js';
+import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
+import { itemNameFor } from './bits.js';
+import { callGateOf } from '../../session/gate-sections.js';
 import { text, cls, style, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 
@@ -73,6 +79,52 @@ function bossOf(cs, h) {
   return groundBossOf(cs, h);
 }
 
+/* The bar's stay after a kill, in ms of the shown clock: the word alone, then with the server's win, and the most a late count is waited for. */
+const FELL_MS = 8000, FELL_WIN_MS = 6000, FELL_MAX_MS = 45000;
+/* character session -> { monster, name, session, wins (the server's count as the fight was shown), at (when he fell, or null), won (when the count rose) } */
+const FOUGHT = new WeakMap();
+
+/* The server's count of natural wins over `monster`, or null where it keeps none. */
+function winsOver(cs, monster) {
+  const call = Object.keys(BOSS_CALLS).find((id) => BOSS_CALLS[id].of === monster), g = call ? callGateOf(cs, call) : null;
+  return g ? g.have : null;
+}
+
+/* The party's count of each thing ONLY `monster` drops (no lesser monster has it in its table), by item, or null where the server sends no loot. */
+function ownLoot(cs, monster) {
+  const a = analyzerOf(cs), view = a ? a.party || a.hero : null;
+  if (!view) return null;
+  const only = ((MONSTERS[monster] || {}).drops || []).map((d) => d.id).filter((id) => !Object.values(/** @type {Record<string, any>} */ (MONSTERS)).some((m) => !m.boss && (m.drops || []).some((d) => d.id === id)));
+  return only.length ? Object.fromEntries(only.map((id) => [id, (view.loot.find((l) => l.item === id) || { count: 0 }).count])) : null;
+}
+/* "Dropped: Grate-Iron Sliver", or that he dropped nothing of his own; '' where the server can't say. */
+function dropWords(was, now) {
+  if (!was || !now) return '';
+  const got = Object.keys(now).filter((id) => now[id] > (was[id] || 0));
+  return got.length ? t('widgets.boss_dropped', { items: got.map((id) => itemNameFor(id, now[id] - (was[id] || 0))).join(', ') }) : t('widgets.boss_no_rare');
+}
+
+/* THE GROUND'S BOSS THE PARTY JUST KILLED, { name, wins (the new count, or null until the server has it), drop (dropWords, with the count) }, or null. `boss`: the one being fought
+   now. Dead is read from the instant shown: he lies at 0 HP. A boss who walked off or healed up is not. */
+function fellOf(cs, h, boss) {
+  if (!h || h.ended || roomOfHunt(h.huntId)) { FOUGHT.delete(cs); return null; }
+  const now = cs.now();
+  let f = FOUGHT.get(cs);
+  if (boss) { if (!f || f.at !== null || f.monster !== boss.monster || f.session !== h.sessionId) FOUGHT.set(cs, { monster: boss.monster, name: boss.name, session: h.sessionId, wins: winsOver(cs, boss.monster), loot: ownLoot(cs, boss.monster), at: null, won: null }); return null; }
+  if (!f || f.session !== h.sessionId) return null;
+  const wins = winsOver(cs, f.monster), rose = wins !== null && f.wins !== null && wins > f.wins;
+  if (f.at === null) {
+    const lies = shownUnits(cs, h).filter((e) => e.kind === f.monster);
+    /* a body already cleared away leaves the server's count to say it */
+    if (!rose && !lies.some((e) => e.pm === 0 || (e.x && e.x.alive === false))) { if (lies.length) FOUGHT.delete(cs); return null; }
+    f.at = now;
+  }
+  if (rose && f.won === null) f.won = now;
+  const until = f.won !== null ? Math.max(f.at + FELL_MS, f.won + FELL_WIN_MS) : f.at + (f.wins === null ? FELL_MS : FELL_MAX_MS);
+  if (now >= until) { FOUGHT.delete(cs); return null; }
+  return { name: f.name, wins: rose ? wins : null, drop: rose ? dropWords(f.loot, ownLoot(cs, f.monster)) : '' };
+}
+
 /* A NAMED ADD standing at the instant shown (the timeline's units: one the live view placed may not be in the pose yet): { name, pm, row }. */
 function namedAddOf(cs, h) {
   for (const { row, pm } of shownUnits(cs, h)) {
@@ -102,7 +154,20 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   const h = huntOf(cs);
   const boss = bossOf(cs, h);
   const ph = boss ? (MONSTERS[boss.monster] || {}).phases || null : null;
-  cls(el, 'is-quiet', !boss);
+  const fell = fellOf(cs, h, boss);
+  cls(el, 'is-quiet', !boss && !fell);
+  cls(el.querySelector('.hs-boss'), 'is-fell', !!fell);
+  if (fell) {
+    text(el.querySelector('.hs-boss-name'), fell.name);
+    text(el.querySelector('.hs-boss-series'), fell.wins !== null ? t('widgets.boss_win', { n: fell.wins }) : '');
+    text(el.querySelector('.hs-boss-state'), t('widgets.boss_fell'));
+    style(el.querySelector('.hs-boss-fill'), 'width', '0%');
+    prop(el.querySelector('.hs-boss-add'), 'hidden', !fell.drop);
+    text(el.querySelector('.hs-boss-add-name'), fell.drop);
+    text(el.querySelector('.hs-boss-add-state'), '');
+    for (const k of ['.hs-boss-mark.is-adds', '.hs-boss-mark.is-enrage', '.hs-boss-flare']) prop(el.querySelector(k), 'hidden', true);
+    for (const k of ['is-wave', 'is-raging']) cls(el.querySelector('.hs-boss'), k, false);
+  }
   if (!boss) return;
   const now = boss.pm === null ? 1000 : boss.pm;
   const raging = !!ph && now <= ph.enragePm, wave = !!ph && now <= ph.addsPm;

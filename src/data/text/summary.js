@@ -36,9 +36,6 @@ export const SUMMARY_TEXT = Object.freeze({
   /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
   choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
   choose: 'Choose',
-  /* the bag's sidegrades (back-in-town.js `side`) */
-  side_n: { one: 'Compare 1 sidegrade', other: 'Compare {count} sidegrades' },
-  side_piece: '{name}: {trade}',
   /* Sell: every stack the loot plan marks Sell, and the junk no plan holds (balance program L03), at the shop's bids. All junk, it says so. */
   sell_n: { one: 'Sell 1 stack for {total}', other: 'Sell {count} stacks for {total}' },
   sell_junk: 'Sell junk for {total}',
@@ -53,6 +50,11 @@ export const SUMMARY_TEXT = Object.freeze({
   for_side: 'Sidegrade for {name}',
   for_side_trade: 'Sidegrade for {name}: {trade}',
   for_later: '{name} grows into it',
+  for_weight: 'Not your armor type',
+  for_spare: 'Spare',
+  /* a party's Top loot says whose each find is (loot-for.js topLoot), before its use */
+  found_by: 'Found by {name}',
+  cache_found: 'Open it in town and keep one of three finds',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',
@@ -132,6 +134,14 @@ export const SUMMARY_TEXT = Object.freeze({
   alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
+  /* the Burning Tower's first climb */
+  tower_title: 'Climb the Burning Tower',
+  tower_words: 'Each floor is harder than the last. If you lose a fight, you keep all your XP.',
+  tower_go: 'Climb',
+  /* out of stamina and idle in town (back-in-town.js `work`): the row's heading, its one fact, and its press, which opens Work on its Jobs (CLAUDE.md §11) */
+  job_title: 'Jobs',
+  job_words: 'No stamina cost',
+  job_go: 'Work',
   /* The answers. */
   selling: 'Selling…',
   depositing: 'Depositing…',

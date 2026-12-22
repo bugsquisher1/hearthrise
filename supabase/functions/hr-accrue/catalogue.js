@@ -41,6 +41,7 @@ import { cheapestShopUnitPrice } from '../../../src/core/shop-buyback.js';
 import { VENDOR_GEAR_TYPES, gearSaleRate } from '../../../src/data/loot-bands.js';
 import { dialedSale, SALE_FIT_PM, LOWER_TWIN } from '../../../src/data/loot-sale.js';
 import { baseOfCut } from '../../../src/data/gear-cuts.js';
+import { FINE } from '../../../src/data/gear-profiles.js';
 import { jobSaleBounds, jobRecipes } from '../../../src/core/trades.js';
 import { plotSaleBounds } from '../../../src/core/farm.js';
 import { ROOM_PERKS } from '../../../src/data/perks.js';
@@ -354,7 +355,11 @@ function plotCapped(id, sale) {
 function saleOf(items, id, path) {
   /* A CUT SELLS AS ITS BASE (src/data/gear-cuts.js): the same piece in another shape, never another price */
   const base = baseOfCut(id);
-  if (base !== id && catalogueGet(items, id) && catalogueGet(items, base)) return saleOf(items, base, path);
+  if (base !== id && catalogueGet(items, id) && catalogueGet(items, base)) {
+    const one = saleOf(items, base, path);
+    /* a Fine piece sells for FINE.salePm of it: only a hunt lands one, no shop or job sells or makes it, so no buy-back or job cap meets it */
+    return catalogueGet(items, id).fine === true ? Math.floor((one * FINE.salePm) / 1000) : one;
+  }
   return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));
 }
 

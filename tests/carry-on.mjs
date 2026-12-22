@@ -710,6 +710,9 @@ const SUPERSEDED = Object.freeze({
   /* 1360-talents-one-route.sql splices hr_talent_spend_plan (its journal counts a plan without its `order`), which 1130 pins at its own image;
      1130's two watched bodies (hr_company_line_set, hr_party_leave_together_of) are still its own */
   '1130-lever-sweep.sql': '1360-talents-one-route.sql',
+  /* 1420-tally-lesson-free.sql restates hr_tally_claim whole (the lesson's ordinal 0), which 1203 pins at its own image; 1203's two watched
+     bodies (hr_tally_take_on_entry, hr_carry_on) are still its own */
+  '1203-tally-own-take.sql': '1420-tally-lesson-free.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).

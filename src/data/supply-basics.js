@@ -46,7 +46,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-import { BANDED_WEAPONS } from './banded-weapons.js';
+import { BANDED_PIECES } from './banded-armor.js';
 import { RUNE_TIERS, RUNE_FAMILIES, runeId, runeName, isRune, runeTierOf, craftLevel } from './runes.js';
 import { ITEMS } from './items.js';
 import { DRINK_ITEMS } from './drinks.js';
@@ -70,9 +70,18 @@ export const BASIC_AMMO_PREMIUM = 0.5;
    casts at its price; a charge sits on its whole-gold floor, so no price dial halves it. The rest ride the hunt (action-rules.js THE SHEAF)
    and none can be sold. Server copy: hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
 export const CHARGE_SHEAF = 2;
-/** The uses one buy of store row `b` gives: CHARGE_SHEAF for a charge, 1 for a meal or a drink. */
+/* LEVER (econ.ammo-sheaf; Tyler 2026-12-20: "both iron and steel are 1 g per 2 shots? whats the point of that"): a whole gold is the
+   store's floor, so Iron and Steel both sat on it and Iron had no use once Steel opened. The weaker store arrow sells more shots a gold,
+   so a shot's price climbs with its strength: Iron 1 g for 4 (+3), Iron Bolts 1 g for 3 (+4), Steel 1 g for 2 (+5), and on up the
+   ladder at CHARGE_SHEAF. A ranger farms easy packs on the cheap arrow and keeps the strong one for a boss (a slot with a condition). */
+export const AMMO_SHEAF = Object.freeze({ plain_iron_arrows: 4, plain_iron_bolts: 3 });
+/** The uses one buy of store row `b` gives: AMMO_SHEAF's or CHARGE_SHEAF for a charge, 1 for a meal or a drink. */
 export function sheafOf(b) {
-  return b && b.kind === 'ammo' ? CHARGE_SHEAF : 1;
+  return b && b.kind === 'ammo' ? AMMO_SHEAF[b.id] || CHARGE_SHEAF : 1;
+}
+/** The uses one buy of a server store row gives (hunt_settings.store carries no sheaf: the catalogue's, by its id), CHARGE_SHEAF for none. */
+export function sheafOfStore(row) {
+  return row ? sheafOf(Object.prototype.hasOwnProperty.call(BASIC_INDEX, row.id) ? BASIC_INDEX[row.id] : row) : CHARGE_SHEAF;
 }
 
 /* THE PRICE OF A ROW (store-kit.js storePrice), from its crafted partner: the Level it is made at (a cooked food's Cooking recipe, a drink's
@@ -174,6 +183,7 @@ const HONE = 'a whetstone raises melee\'s ceiling, never its swing';
 export const FREE_RUNGS = Object.freeze(['bronze_arrows']);
 export const NO_STORE_PARTNER = Object.freeze(Object.assign(Object.create(null), {
   cooked_pikeperch: BY_SLOT, cooked_goldgill: BY_SLOT, cooked_frostfin: BY_SLOT, cooked_moonfish: BY_SLOT,
+  roast_wolf: BY_SLOT, bear_steak: BY_SLOT,
   ...Object.fromEntries(FREE_RUNGS.map((id) => [id, FREE_RUNG])),
   coarse_whetstone: HONE, iron_whetstone: HONE, steel_whetstone: HONE, mithril_whetstone: HONE,
   rune_whetstone: HONE, ember_whetstone: HONE, dawn_whetstone: HONE,
@@ -244,12 +254,15 @@ const sell = (item, kind, basic, price) => Object.freeze({ offer: 'supply.' + it
    worn from 10, at hoursPm of wage at its item Level (21,000 gp). The anchor, never the better piece: gen-alpha-catalogue refuses any other. */
 export const SHOP_ARMORY = Object.freeze({
   hoursPm: 1500,
+  /* an armor piece but a body, which costs what a weapon does: a set of six is 6.5 h of wage (the banded armor, playtest loop 8) */
+  pieceHoursPm: 1000,
   tier: 2,
   /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1) */
-  /* the banded step between Iron and Steel (banded-weapons.js): every family, sold here alone */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', ...BANDED_WEAPONS]),
+  /* the banded step between Iron and Steel (banded-weapons.js): every family, and its armor (banded-armor.js), sold here alone */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', ...BANDED_PIECES]),
 });
-export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);
+export const armoryHoursPm = (item) => (['weapon', 'body'].includes(ITEMS[item].slot) ? SHOP_ARMORY.hoursPm : SHOP_ARMORY.pieceHoursPm);
+export const armoryPrice = (item) => wageListPrice(armoryHoursPm(item), Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */
 const good = (item, kind) => sell(item, kind, null, storeAsk(Number(ITEMS[item].v) || 0));
 /* A CRAFTED PARTNER'S LIST PRICE is its store row's, never typed (lane/econ-levers): the basic's price a point times the item's own heal or

@@ -252,7 +252,7 @@ const THICKET_OPEN = { kind: 'unlock', hunt: THICKET };
 /* WHAT TO WANT, ONCE EACH (the same ruling): the Weighhouse when it opens (hr_market_config's default: the window says the live Level, and
    sewer.mjs pins this to its migration), the Roll of Honor from the first Level the gear runs thin (none from 18 to 30). It opens on either
    route the server takes (hr_market_eligible, 2027-03-03-market-bench-gate.sql): the Level, or a bench skill (skills.js `artisan`) at its own level. */
-export const WEIGHHOUSE_LEVEL = 10;
+export const WEIGHHOUSE_LEVEL = 5;
 export const WEIGHHOUSE_BENCH = 30;
 export const marketOpenFor = (level, bench) => (Number.isInteger(level) && level >= WEIGHHOUSE_LEVEL) || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH); // the Path's door (path-sections.js); an unsent bench opens nothing
 export const ROLL_LEVEL = 16;
@@ -469,16 +469,15 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Open Hunts and press Bring all.',
     'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
       inWindow: 'Press Bring all.', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
-  /* A PARTY GOES BELOW BEFORE THE WOLVES (Tyler 2026-11-18 "Yes, open at 5"): a four in the Sewer earns about 1.6x the same heroes alone in the
-     Thicket. Right after the party is made: played, "Sell junk" stood between the recruit press and the best hunt of the hour. */
-  /* HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20: a four went straight down, met her board at minute 17 and took nothing mid-hunt) */
+  /* A PARTY GOES BELOW BEFORE THE WOLVES, right after it is made (Tyler 2026-11-18 "Yes, open at 5"; 02-architecture 8b.1): a four there earns about 1.6x the same
+     heroes alone in the Thicket. HER TASK BEFORE THE DOOR (playtest loop 4: a four went straight down and took nothing from her board mid-hunt) */
   step('sewer_task', 'Tamsin will pay you to beat the Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   step('go_below', 'Into the sewer, together',
     t('coach.go_below'),
-    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, inWindow: t('coach.go_below_in') }),
+    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      Back from the first hunt on the scale, once for the account (the taught list). Not `knowledge`: a four levels together would pass it by. */
@@ -609,12 +608,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow: 'Press This hunt, then set one item to Sell.',
       hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
-  /* THE KIT'S SHRIMP ARE A JOB (the bench cut, 09-crafting 4.17): Cook Shrimp in the Work window's Jobs list. One Raw Shrimp cooks
-     into one Cooked Shrimp and a try spends 146, so the kit's 146 are exactly the one try this card asks for (lane/job-input-ratio) */
+  /* THE KIT'S SHRIMP ARE A JOB (09-crafting 4.17): its 146 are the one try this card asks for (lane/job-input-ratio). Only once the day's stamina
+     is low (playtest loop 7: with 10 h left, the job kept the whole party in town 8 minutes) */
   step('cook_catch', 'Cook your catch',
     'Open Work, go to Jobs and start Cook Shrimp.',
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */
-    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
+    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },
       inWindow: 'Press Jobs, then Start on Cook Shrimp.' }),
   step('tamsins_task', 'Tamsin\'s next task',
     TAMSIN_WAY,
@@ -635,12 +634,12 @@ export const HUNT_TUTORIAL = Object.freeze([
       hooks: ['[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
   /* ── F. Day one: each waits for the chain, then starts on its own fact ── */
   step('harvest_juice', 'Turnips are ready',
-    'Harvest on the Farm, then press Turnip Juice.',
+    'Harvest your turnips on the Farm, then press them into juice in Work.',
     'farm', { kind: 'juice_made' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'turnips' }] }),
   step('juice_slot', 'Drink your own juice',
     'Put Turnip Juice in a slot before store juice.',
     'action_bar', { kind: 'drink_slot', item: 'turnip_juice' }, { reactive: true, dayOne: true,
-      when: [{ kind: 'carries', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }),
+      when: [{ kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'carries', item: 'turnip_juice' }] }, { kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),
   /* (KLAPPA'S KLUB DROPS since the bench cut: a Gray Wolf Pup's Scarce row in the Thicket, worn by the Equip upgrades card like any drop) */
   /* GOLD WITH NOWHERE TO GO (designer's 10-31 pass ruled it a FIX; blind panel 11-03, hour 11, 15k banked: "nothing says what's next"): What next carries it in a line, but What next only
      speaks with every window shut and no card up, and a return lands on the Hunt summary. So once the purse is a real start on the next hero, one card names what exists at the server's
@@ -665,8 +664,9 @@ export const HUNT_TUTORIAL = Object.freeze([
     t('coach.bless'),
     'services', { kind: 'any', of: [{ kind: 'blessed' }, READ] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'can_die' }, { kind: 'at_free' }, { kind: 'unblessed' }],
       hooks: TO_BLESS }),
+  /* THE WEIGHHOUSE AT LEVEL 5 (market release 1, 2026-12-20): past the first hour (coach-rest.js FIRST_HOUR_BELOW), as the first Rares land */
   step('weighhouse', 'The Weighhouse is open',
-    'List items for other players to buy.',
+    'Players buy and sell here. A Wanted from another player pays more than the shop.',
     'market', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'market_open', below: WANT_BELOW }] }),
   step('roll_of_honor', 'Leaderboards',
     'Press Leaderboards to see where you stand.',
@@ -867,7 +867,7 @@ const FACTS = Object.freeze({
   job_idle: (p, f) => known(f.job, (j) => j === false),
   turnips: (p, f) => (f.land == null && f.bag == null ? null : !!(f.land && f.land.ready && f.land.ready.turnip > 0) || !!(f.bag && f.bag.turnip > 0)),
   /* made: juice in the bag, or own juice drunk (QA pass 14: the start bar names Turnip Juice, so a saved bar holding it says nothing made) */
-  juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || (used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),
+  juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || (f.bank || {}).turnip_juice > 0 || (used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),
   home_unowned: (p, f) => known(f.home, (h) => !h.owned && !!h.next),
   home_owned: (p, f) => known(f.home, (h) => h.owned),
   /* Tamsin */
@@ -910,6 +910,7 @@ const FACTS = Object.freeze({
     return own >= 0 && (st < 0 || own < st);
   },
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
+  stored_item: (p, f) => known(f.bank, (b) => b[p.item] >= (p.n || 1)), // in Storage, where a job's goods land (playtest loop 12)
   rune_unowned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) !== null : null),
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
   target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
@@ -1006,7 +1007,7 @@ const FACTS = Object.freeze({
 });
 const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
-  carries: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
+  carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
 /* One fact as true / false / null; `any` is true once one is, null when none is and one is unknown. */
 function judge(d, f, c) {
@@ -1358,7 +1359,7 @@ const SAY = Object.freeze({
     return ready ? { text: t('coach.harvest_ready') } : { text: t('coach.harvest_cook', { recipe: juice.name }), anchor: 'crafting', ring: { job: juice.id } };
   },
   juice_slot: (f) => {
-    if (!(f.carried && f.carried.turnip_juice > 0)) return null;
+    if (!(f.carried && f.carried.turnip_juice > 0) && !(f.bank && f.bank.turnip_juice > 0)) return null;
     const st = slotOf(f, (s) => isStore(s) && BASIC_INDEX[s.id].kind === 'mana' && below(s, 'self_mana_pct') !== null);
     return st < 0 ? { text: t('coach.juice_slot', { item: name('turnip_juice') }) } : { text: t('coach.juice_slot_before', { item: name('turnip_juice'), slot: slotWords([st]) }), barSlot: st };
   },

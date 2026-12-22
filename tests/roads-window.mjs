@@ -64,7 +64,8 @@
 //         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good
 //   RW-34 PLAN A ROUTE: it sends nothing until Save route; each skill offers two choices of three in words; a pick says its Level; Save is ONE
 //         hr_talent_build_save under 'hero', then ONE hr_talent_auto_set 'route'. In a hunt the first answer counts
-//   RW-35 THE WALKTHROUGH: either answer opens the tab with its three cards, the part each speaks of outlined; Got it ends it
+//   RW-35 THE WALKTHROUGH: either answer opens the tab with its three cards, the part each speaks of outlined; Got it ends it. The
+//         auto-pick first card says a reset is free until the Level of src/data/talent-reset.js, filled in (Tyler 2026-12-21)
 //   RW-36 THE PICKS (src/core/talent-picks.js, pure): for every weapon, skills of two choices, a pick brings what leads to it, taking one
 //         off takes what hung from it, every draft passes the server's check, Fill the rest leaves no choice open
 //   RW-32 EVERY CHOICE SAYS WHAT IT DOES (Tyler 2026-12-19): every crossroads option has its sentence (src/data/talent-says.js), no sentence
@@ -98,6 +99,7 @@ import { TALENT_SAYS } from '../src/data/talent-says.js';
 import * as PICKS from '../src/core/talent-picks.js';
 const { skillsOf } = PICKS;
 import { TALENTS_TEXT } from '../src/data/text/talents.js';
+import { TALENT_RESET } from '../src/data/talent-reset.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
@@ -620,9 +622,12 @@ async function checks(overrides, opts = {}) {
     const band = (page) => page.evaluate(({ W }) => { const b = document.querySelector(W + ' [data-hs-act="rd-auto"]'); return b ? { pressed: b.getAttribute('aria-pressed'), off: b.disabled } : null; }, { W });
     const calls = (s, name) => s.calls.filter((c) => c.name === name);
     const COMPANY = { company: { wear_upgrades: true, if_one_falls: 'hunt_on', plan_hunt: GROUND, heroes: 1 } };
+    /* RW-12 to RW-20 read the Character window's Talents tab and the Roads window's band side by side: the player's switch Keep several
+       windows open (src/data/the-path.js STACK_WINDOWS; off by default since Tyler 2026-12-20, one window at a time, tests/shell-core.mjs W31) */
+    const SEVERAL = { client_state: { stackWindows: { on: true, at: 1 } } };
     /* RW-12, RW-14, RW-15 on a desktop */
     {
-      const { ctx, page, errors, s } = await open(SECTION(), undefined, false, COMPANY);
+      const { ctx, page, errors, s } = await open(SECTION(), undefined, false, { ...COMPANY, ...SEVERAL });
       await openMap(page);
       await page.waitForTimeout(400);
       /* RW-11 in the page: the section reader the page itself serves */
@@ -732,7 +737,7 @@ async function checks(overrides, opts = {}) {
     }
     /* RW-19, HUNTING: the hero's own picks answer in a hunt as the automatic ones do (1366-talents-in-hunt.sql): only starting over waits for town */
     {
-      const { ctx, page, errors, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL) - 1, { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt) });
+      const { ctx, page, errors, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL) - 1, { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt), ...SEVERAL });
       const C = '[data-hs-win="character"] ';
       await openMap(page);
       const map = await page.evaluate((W) => { const go = document.querySelector(W + ' [data-hs-act="rd-auto"]'), rb = document.querySelector(W + ' [data-hs-act="rd-reset"]');
@@ -772,15 +777,18 @@ async function checks(overrides, opts = {}) {
     }
     const asked = (page) => wait(page, () => document.querySelector('[data-hs-win="talent-ask"] [data-hs-act="ta-route"] b')?.textContent, null, 5000);
     const C = '[data-hs-win="character"] ';
-    const guide = (page) => page.evaluate((C) => { const g = document.querySelector(C + '.hw-tl-guide'); return !g || g.hidden ? null : { n: g.querySelector('small').textContent, lit: [...document.querySelectorAll(C + '.is-guided')].map((e) => e.classList[0]).join() }; }, C);
+    const guide = (page) => page.evaluate((C) => { const g = document.querySelector(C + '.hw-tl-guide'); return !g || g.hidden ? null : { n: g.querySelector('small').textContent, lit: [...document.querySelectorAll(C + '.is-guided')].map((e) => e.classList[0]).join(), p: g.querySelector('p').textContent }; }, C);
     const walk = async (page, want, name) => {
+      const said = [];
       for (let i = 0; i < 3; i++) {
         const g = await guide(page);
+        said.push(g && g.p);
         if (!g || g.n !== (i + 1) + ' of 3' || g.lit !== want[i]) fails.push('RW-35 ' + name + ' card ' + (i + 1) + ' reads ' + JSON.stringify(g) + ', want ' + want[i]);
         await page.evaluate((C) => document.querySelector(C + '[data-hs-act="tl-guide-next"]').click(), C);
         await page.waitForTimeout(120);
       }
       if (await guide(page)) fails.push('RW-35 Got it leaves the ' + name + ' walkthrough up');
+      return said;
     };
     {
       const { ctx, page, s } = await open(SECTION({}, 2, 1, { asks: true }));
@@ -803,7 +811,10 @@ async function checks(overrides, opts = {}) {
       const a = calls(s, 'hr_talent_auto_set').map((c) => c.body.p_plan);
       if (a.join() !== 'party' || calls(s, 'hr_talent_build_save').length) fails.push('RW-33 Auto-pick sent ' + JSON.stringify(a));
       await page.waitForTimeout(300);
-      await walk(page, ['hw-tl-skills', 'hw-tl-next', 'hw-tl-ways'], 'auto-pick');
+      const said = await walk(page, ['hw-tl-skills', 'hw-tl-next', 'hw-tl-ways'], 'auto-pick');
+      /* the free reset's Level is the data row's, filled in, never a bare {level} (Tyler 2026-12-21: "Free until level 40") */
+      const free = TALENTS_TEXT.guide_auto_1.replace('{level}', String(TALENT_RESET.freeUntilLevel));
+      if (!free.includes('Level ' + TALENT_RESET.freeUntilLevel) || said[0] !== free) fails.push('RW-35 the auto-pick first card reads ' + JSON.stringify(said[0]) + ', want ' + JSON.stringify(free));
       const sees = await page.evaluate((C) => ({ picks: [...document.querySelectorAll(C + '.is-open [data-hs-act="tl-pick"]')].filter((b) => !b.hidden).length, rec: document.querySelectorAll(C + '.hw-tl-body .is-current').length }), C);
       if (sees.picks || !sees.rec) fails.push('RW-34 under auto-pick the tab offers presses, or shows no pick: ' + JSON.stringify(sees));
       if (errors.length) fails.push('RW-33 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -990,6 +1001,7 @@ const MUTANTS = [
   { name: 'a pick says no Level', file: 'src/shell/windows/character/talents.js', from: "t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) })", to: 'pickName(id, planned.get(id))', want: /RW-34/ },
   { name: 'the walkthrough never starts', file: 'src/shell/windows/talent-ask.js', from: 'ask.guide = { way, at: 0 };', to: '', want: /RW-35/ },
   { name: 'the walkthrough points at nothing', file: 'src/shell/windows/character/talents.js', from: "'is-guided', !!card && card[1] === c", to: "'is-guided', false", want: /RW-35/ },
+  { name: 'the guide never fills in the free reset\'s Level', file: 'src/shell/windows/character/talents.js', from: "{ level: TALENT_RESET.freeUntilLevel }", to: '{}', want: /RW-35/ },
   { name: 'a choice taken off leaves what hung from it', file: 'src/core/talent-picks.js', from: 'p.id !== id && !through(p.id, id)', to: 'p.id !== id', want: /RW-36/ },
   { name: 'Fill the rest leaves choices open', file: 'src/core/talent-picks.js', from: 'if (isChoice(id) && !has(id)) picks.push', to: 'if (false) picks.push', want: /RW-36/ },
   { name: 'the band\'s toggle is off in a hunt again', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', sc.pending);", to: "prop(go, 'disabled', hunting || sc.pending);", want: /RW-19/ },

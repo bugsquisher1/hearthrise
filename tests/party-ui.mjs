@@ -2012,7 +2012,7 @@ async function pureRules(M, base) {
      heroes in town, is the Hunt summary while that hero's hunt is over and "See the hunt" while one is open. */
   await t('AL-QA11', async () => {
     const AT = '2026-12-02T19:28:00.5+00:00', OLD = '2026-12-02T18:00:00+00:00';
-    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false }) => {
+    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false, folded = false }) => {
       const srv = fakeServer();
       srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
       srv.env[1].party.self_seat = 1;
@@ -2030,7 +2030,7 @@ async function pureRules(M, base) {
       end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
       await cs[first].load(); await cs[1 - first].load(); await cs[first].load();
       if (next) for (const i of [0, 1]) { srv.env[i].hunt = Object.assign({}, live[i], { session_id: '5d1c0f2e-0000-4000-8000-0000000000d' + i, ended: false }); await cs[i].load(); }
-      return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
+      return (folded ? M.WA.shownAlerts({ character: cs[0], peers: () => cs, wm: {}, alerts: { list: () => centre.list() } }) : centre.list()).filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
     };
     const RUN = 'the_burning_tower';
     for (const first of [0, 1]) {
@@ -2044,6 +2044,9 @@ async function pureRules(M, base) {
       const after = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD, next: true });
       if (after) return 'a climb\'s end still stands over the next hunt: ' + JSON.stringify(after);
       const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'party' });
+      /* every hero of the party fell (playtest loop 10: one "knocked out" line a hero, stacked and waiting to be closed): one line for the party */
+      const all = await run({ ground: RUN, mine: 'died', theirs: 'died', first, folded: true });
+      if (!/^Your party|^The party|^Party/.test(all) || all.includes(' / ')) return 'a party that fell together reads ' + JSON.stringify(all);
       if (shut !== 'Mira was knocked out in the Burning Tower and lost no XP.') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
     }
     /* the door */
@@ -2720,6 +2723,9 @@ async function pageRules(overrides, shots) {
         const wide = await lineOf();
         if (narrow.length !== 4 || narrow.some((d) => d.w[0] < 20)) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 and 1024 px holds ' + JSON.stringify(narrow));
         if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 or 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        /* UI-1c A TAB NEVER NARROWS (playtest loops 5 to 7: a job's end moved every tab, the press landed on the wrong hero): each holds the width it stood at */
+        const held = await page.evaluate(() => Array.from(document.querySelectorAll('.char-tab[data-app="show"]')).map((b) => [b.parentElement.style.minWidth, b.getBoundingClientRect().width]));
+        if (!held.length || held.some(([m, w]) => !(parseFloat(m) >= w - 1))) fails.push('UI-1c [' + tag + '] a tab gives its width back: ' + JSON.stringify(held));
         if (wide.some((d) => d.t !== d.full || d.cut)) fails.push('UI-1b [' + tag + '] back at full width the tabs read ' + JSON.stringify(wide));
       }
       if (!(await quietHuntPoll(page, s, 0))) fails.push(harnessFail('[' + tag + '] UI-1’s quiet moment', new Error('no moment in 20 s with character 0’s next re-read 1.5 s off')));
@@ -3229,17 +3235,17 @@ const PURE_MUTANTS = [
   ['the store paying per use still warns out of stock', 'src/shell/low-supply.js', "const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';", 'const storePays = false;'],
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
   ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(id) || 0;', 'const stock = () => 0;'],
-  ['the run-out line names no takeover', 'src/shell/alerts.js', "  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)", '  const then = false'],
-  ['another hero raises the run-out line', 'src/shell/alerts.js', ' || ev.u !== h.hero.unit) return null;', ') return null;'],
-  ["a party member's rare drop alerts this hero", 'src/shell/alerts.js', '  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;\n', '  if (!h) return null;\n'],
-  ['a rare whose owner is unproven alerts this hero (the ended party hunt, March 2026-11-14)', 'src/shell/alerts.js', 'if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;', 'if (!h || (me !== null && Number.isInteger(ev.u) && ev.u !== me)) return null;'],
-  ["the ended hunt forgets the hero's unit (its own rare raises nothing)", 'src/shell/alerts.js', 'return known && known.session === h.sessionId && Number.isInteger(known.unit) ? known.unit : null;', 'return null;'],
+  ['the run-out line names no takeover', 'src/shell/hunt-event-alerts.js', "  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)", '  const then = false'],
+  ['another hero raises the run-out line', 'src/shell/hunt-event-alerts.js', ' || ev.u !== h.hero.unit) return null;', ') return null;'],
+  ["a party member's rare drop alerts this hero", 'src/shell/hunt-event-alerts.js', '  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;\n', '  if (!h) return null;\n'],
+  ['a rare whose owner is unproven alerts this hero (the ended party hunt, March 2026-11-14)', 'src/shell/hunt-event-alerts.js', 'if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;', 'if (!h || (me !== null && Number.isInteger(ev.u) && ev.u !== me)) return null;'],
+  ["the ended hunt forgets the hero's unit (its own rare raises nothing)", 'src/shell/hunt-event-alerts.js', 'return known && known.session === h.sessionId && Number.isInteger(known.unit) ? known.unit : null;', 'return null;'],
   ['the run-out event raises nothing', 'src/shell/alerts.js', 'const c = rareOf(cs, ev, heroUnit.get(cs.slot)) || runOutOf(cs, ev);', 'const c = rareOf(cs, ev, heroUnit.get(cs.slot));'],
   ['an alert fires on every read', 'src/shell/alerts.js', '    if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;\n', ''],
   ['the shown ids are not kept for the next visit', 'src/shell/alerts.js', "    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });\n", ''],
   ['a switched-off kind still alerts', 'src/shell/alerts.js', '    if (!alertShown(cs, c.kind)) return false;\n', ''],
   ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open your inventory', share: 'Share' })", ", button: 'Open your inventory' })"],
-  ['the rare alert forgets where it was found', 'src/shell/alerts.js', 'place: huntName(h.huntId),', 'place: null,'],
+  ['the rare alert forgets where it was found', 'src/shell/hunt-event-alerts.js', 'place: huntName(h.huntId),', 'place: null,'],
   ['the card names no hero', 'src/shell/share-card.js', "f.hero && { text: t('shell.found_by', { hero: f.hero }),", "false && { text: t('shell.found_by', { hero: f.hero }),"],
   ['the icon is smoothed to a fractional scale', 'src/shell/share-card.js', 'size: icon * iconScale });', 'size: icon * iconScale + 3 });'],
   ['the card paints a literal colour', 'src/shell/share-card.js', "{ op: 'rect', x: 0, y: 0, w, h, fill: '--bg-2' },", "{ op: 'rect', x: 0, y: 0, w, h, fill: '#1a1d23' },"],
@@ -3364,6 +3370,7 @@ const PAGE_MUTANTS = [
      since lane one-kind-of-hunt moved UI-5 off the pure catalogue table onto the page (run 49064774189 in-page-13: NOT caught) */
   ['a ground\'s page says a player count again (UI-5, one kind of hunt)', 'src/shell/windows/hunt-detail.js', "  text(note, said);\n  prop(note, 'hidden', !said);", "  text(note, said || 'Recommended: 2+ players');\n  prop(note, 'hidden', false);"],
   /* QA pass 9 */
+  ['a tab gives its width back (UI-1c)', 'src/app/character-strip.js', "{ holdWidths(rows); if (cut()) loose(); }", '{}'],
   ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);', 'const cut = () => false;'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
   ['Enter after a press on a hero\'s tab presses the tab again (UI-1c)', 'src/shell/shell.js', 'byHand: handHeld, ', ''],

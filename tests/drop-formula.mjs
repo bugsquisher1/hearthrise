@@ -131,14 +131,12 @@ const CASES = {
     if (!(R.rare.everyHours < R.very_rare.everyHours)) return 'a Very Rare is not rarer than a Rare';
     if (JSON.stringify(R.plain.band) !== JSON.stringify(M.LB.BAND_TARGETS.scarce.hours)) return 'Plain is not the Scarce band';
     for (const [gid, row] of Object.entries(M.D.DANGER_GROUNDS)) {
-      /* the reference company's hold at the band's grain (src/core/bands.js refHeldOf: refHeld ?? refStep, the depth reading's middle) */
-      const held = M.B.refHeldOf(gid);
-      const d1 = M.DR.depthRarePm(gid, row.floorStep), dTop = M.DR.depthRarePm(gid, row.topStep), dRef = M.DR.depthRarePm(gid, held);
+      /* (lane/hunt-drops) the hours are DEPTH 1's, and depth 20 is twice as often, rising straight between */
+      const d1 = M.DR.depthRarePm(gid, row.floorStep), dTop = M.DR.depthRarePm(gid, row.topStep);
       if (M.DR.depthOf(gid, row.floorStep) !== 1 || M.DR.depthOf(gid, row.topStep) !== M.D.DEPTHS) return gid + ': the band does not read depth 1 to ' + M.D.DEPTHS;
-      if (!near(dTop / d1, 3, 1e-9)) return gid + ': depth 20 over depth 1 is x' + (dTop / d1) + ', not x3';
-      if (dRef !== 1000) return gid + ': the reference company\'s hold (' + held + ') reads ' + dRef + ' permille, not 1000';
-      const [lo, hi] = M.DH.DROP_HOURS.depthPm, rd = M.DR.depthOf(gid, held);
-      if (!near(d1, (1000 * lo) / (lo + ((hi - lo) * (rd - 1)) / (M.D.DEPTHS - 1)), 1e-9)) return gid + ': depth 1 reads ' + d1.toFixed(1) + ' permille, not its share of the reference depth ' + rd;
+      if (d1 !== 1000) return gid + ': depth 1 reads ' + d1 + ' permille, not 1000: a shallow hunt misses the stated hours';
+      if (!near(dTop, 2000, 1e-9)) return gid + ': depth 20 reads ' + dTop + ' permille, not 2000';
+      for (let s = row.floorStep; s < row.topStep; s++) if (M.DR.depthRarePm(gid, s + 1) < M.DR.depthRarePm(gid, s)) return gid + ': a step deeper than ' + s + ' finds fewer Rares';
       if (M.SESSION_DEPTH) for (let s = row.floorStep - 5; s <= row.topStep + 5; s++) {
         const b = M.SESSION_DEPTH(gid, s);
         if (b && b.depth !== M.DR.depthOf(gid, s)) return gid + ' step ' + s + ': the edge reads depth ' + M.DR.depthOf(gid, s) + ', the browser ' + b.depth;
@@ -169,7 +167,7 @@ const CASES = {
       if (!g) continue;
       const row = M.D.DANGER_GROUNDS[gid];
       const cells = M.TR.rollableCells(g);
-      for (const [s, ids] of Object.entries(cells)) if (ids.length > G.traitRoll.cellMax) return gid + ' ' + s + ': ' + ids.length + ' Traits in a cell, over cellMax';
+      for (const [s, ids] of Object.entries(cells)) if (ids.length > (Object.keys(cells).length === 1 ? G.traitRoll.soloCellMax : G.traitRoll.cellMax)) return gid + ' ' + s + ': ' + ids.length + ' Traits in a cell, over cellMax';
       for (const step of [row.floorStep, row.refStep, row.topStep]) {
         const sm = sampler(M, gid, step, { hours: { rare: 0.01, very_rare: 0.02 }, rolls: ['very_rare', 'rare'], luckPm: step === row.topStep ? 0 : 400 });
         for (let i = 0; i < 4000; i++) sm.kill(1);
@@ -218,8 +216,8 @@ const CASES = {
     for (let i = 0; i < 3000; i++) lucky.kill(1);
     const lt = lucky.tr.found.flatMap((p) => p.traits), lshare = (1000 * lt.filter((t) => t.rank === 3).length) / lt.length;
     if (!(lt.length > 200) || !near(lshare, M.DH.DROP_HOURS.topRankMaxPm, 0.1)) return 'with a huge flame the top rank landed ' + lshare.toFixed(0) + ' permille, not its cap ' + M.DH.DROP_HOURS.topRankMaxPm;
-    /* personal loot, luck and pity: kills to a hit, on hours that give p = 1 / 600 a kill alone, where the reference company holds (x1) */
-    const ref = M.B.refHeldOf('muster_barrows');
+    /* personal loot, luck and pity: kills to a hit, on hours that give p = 1 / 600 a kill alone, at depth 1 (x1) */
+    const ref = M.D.DANGER_GROUNDS.muster_barrows.floorStep;
     const kph = M.DR.killsHeadHour(M.grounds.HUNT_GROUNDS.muster_barrows), hrs = { rare: 600 / kph, very_rare: 1e9 };
     const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
     const q = (a, p) => [...a].sort((x, y) => x - y)[Math.floor(p * a.length)];
@@ -251,7 +249,7 @@ const CASES = {
         stated += ((584 / 4) * (shallow.rarePm / 1000)) / 600 + (146 * (deep.rarePm / 1000)) / 600;
       }
       const ratio = tr.found.length / stated;
-      if (!(shallow.rarePm < 700 && deep.rarePm > 1300)) return 'CONTROL: depth 1 and depth 20 read x' + (shallow.rarePm / 1000).toFixed(2) + ' and x' + (deep.rarePm / 1000).toFixed(2);
+      if (!(shallow.rarePm === 1000 && deep.rarePm === 2000)) return 'CONTROL: depth 1 and depth 20 read x' + (shallow.rarePm / 1000).toFixed(2) + ' and x' + (deep.rarePm / 1000).toFixed(2);
       if (!near(ratio, 1, 0.08)) return 'pity banked in a party at depth 1 and spent alone at depth 20 found ' + tr.found.length + ' against ' + stated.toFixed(0) + ' stated (x' + ratio.toFixed(2) + ')';
     }
     /* (designer, lane/designer-pity) THE BASE FITS THE FINDER: a caster in a wand and cloth on Muster finds only wands and cloth there (a
@@ -482,14 +480,14 @@ const MUTANTS = [
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.016,", "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.016,", "{ id: 'mithril_sword', ch: 0.016,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
-  { name: 'a typed chance on a base scale ground', case: 'DF-1', edits: [['src/data/monsters.js', "{ id: 'rat_tail', everyHours: 0.02565, ch: 0.42,", "{ id: 'rat_tail', ch: 0.42,"]] },
+  { name: 'a typed chance on a base scale ground', case: 'DF-1', edits: [['src/data/monsters.js', "{ id: 'bones', everyHours: 0.07685, ch: 0.347,", "{ id: 'rat_tail', ch: 0.42,"]] },
   { name: 'kills shares off the reference pull', case: 'DF-1', edits: [['src/core/drop-rate.js', 'const size = dangerDial(ground, row.refStep).pull[0];', 'const size = 3;']] },
   /* (lane/monster-roles-ford-wings) a row's chance read at the scale's kill rate, not the one its rows are written at (the Ford's 235: the
      tier path plays them as written) */
   { name: 'chances derived at the scale\'s kills, not the rows\'', case: 'DF-1', edits: [['src/core/drop-rate.js', '  return Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead : refKillsOf(ground);', '  return refKillsOf(ground);']] },
-  { name: 'depth read raw, not against the reference', case: 'DF-3', edits: [['src/core/drop-rate.js', 'return (1000 * depthPmAt(d)) / depthPmAt(ref);', 'return depthPmAt(d);']] },
-  /* (lane/depth-reading-fix) the authored hours are the reference COMPANY's: x1 where it holds, not at the pay's anchor */
-  { name: 'the Rare odds read against the pay anchor, not the reference hold', case: 'DF-3', edits: [['src/core/drop-rate.js', 'ref = depthOf(groundId, refHeldOf(groundId));', 'ref = depthOf(groundId, row.refStep); void refHeldOf;']] },
+  { name: 'depth 1 finds Rares at half the stated pace again', case: 'DF-3', edits: [['src/core/drop-rate.js', 'depthPmAt(depthOf(groundId, step)) : 1000;', '(1000 * depthPmAt(depthOf(groundId, step))) / depthPmAt(DEPTHS) : 1000;']] },
+  /* (lane/hunt-drops) the authored hours are depth 1's */
+  { name: 'depth adds nothing to the Rare odds', case: 'DF-3', edits: [['src/core/drop-rate.js', 'depthPmAt(depthOf(groundId, step)) : 1000;', '1000 : 1000;']] },
   { name: 'no divisor for the heroes at the kill', case: 'DF-4', edits: [['src/core/trait-roll.js', '((chanceOf(hours, tr.kills) || 0) / n)', '((chanceOf(hours, tr.kills) || 0) / 1)']] },
   { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));', 'const hit = rng.next() < Math.min(1, p);']] },
   /* (designer, lane/designer-pity) the second model the ruling retired: a pity of whole missed rolls, read at the current chance */
@@ -501,7 +499,7 @@ const MUTANTS = [
   { name: 'the flame left out', case: 'DF-4', edits: [['src/core/trait-roll.js', '(tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '(tr.rarePm / 1000) * whole;']] },
   { name: 'a Very Rare pair of one key', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag)) seen.add(tag);", 'if (a !== b && !banned.includes(tag)) seen.add(tag);']] },
   { name: 'a rank past the ground\'s top', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (depth >= d && i + 1 <= maxRank) top = i + 1;', 'if (depth >= d) top = i + 1;']] },
-  { name: 'the slot from the whole pool, not the dropped cells', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const slots = traitSlotsDropped(ground, GEAR_STEPS.traitSlots);', 'const slots = Object.keys(GEAR_STEPS.traitSlots);']] },
+  { name: 'the slot from the whole pool, not the dropped cells', case: 'DF-4', edits: [['src/core/drop-rate.js', 'const slots = traitSlotsDropped(ground, traitSlots);', 'const slots = Object.keys(traitSlots);']] },
   { name: 'the roll draws on the kill\'s r stream', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole)', 'ctx.rng, atMs, monId, m.worn, company, whole)']] },
   /* (lane/t1-traits-drop) the base, the step and the kill a piece carries to the server */
   { name: 'the base is always the slot\'s first', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits,', 'base: list[0], traits,']] },

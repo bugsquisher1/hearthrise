@@ -131,7 +131,7 @@ const { CharacterSession } = await mod('src/session/character-session.js');
 const { startTradeJob, endTradeJob } = await mod('src/session/trade-intents.js');
 const { landDoneTries } = await mod('src/session/town-poll.js');
 const { openJobOf } = await mod('src/session/trade-sections.js');
-const { askJobQuotes, jobListOf, pickCount, rowQuoteOf } = await mod('src/session/job-quotes.js');
+const { askJobQuotes, askAgain, jobListOf, pickCount, rowQuoteOf } = await mod('src/session/job-quotes.js');
 const { startRowOf } = await mod('src/shell/windows/work-jobs.js');
 const T = await mod('src/core/trades.js');
 const { mulberry32 } = await mod('src/core/rng.js');
@@ -1736,6 +1736,16 @@ const ARMS = {
     if (rowQuoteOf(c.cs, row).picked) p.push('999 picked something: ' + js(rowQuoteOf(c.cs, row)));
     await new Promise((res) => pickCount(c.account, c.cs, 'bar_b0', 0, res));
     if (rowQuoteOf(c.cs, row).count !== 1) p.push('0 picked ' + js(rowQuoteOf(c.cs, row).count) + ', want one try');
+    /* MOVE TO STORAGE (playtest loop 11): goods another hero put in Storage are in the list's next ask at once, not after the wait */
+    await setBank(db, u, 'copper_ore', 140);
+    if (askJobQuotes(c.account, c.cs, false, () => {})) p.push('CONTROL: the list asked again by itself, so the press proved nothing');
+    askAgain(c.cs);
+    const moved = await new Promise((res) => { if (!askJobQuotes(c.account, c.cs, false, () => res(true))) res(false); });
+    const after = jobListOf(c.cs).rows.find((x) => x.id === 'bar_b0');
+    if (!moved || !after.quote || after.quote.count !== 140) p.push('after Move to Storage the list offers ' + js(after && after.quote) + ', want 140');
+    await setBank(db, u, 'copper_ore', 143);
+    askAgain(c.cs);
+    await new Promise((res) => { if (!askJobQuotes(c.account, c.cs, false, res)) res(); });
     /* THE QA REPRO: 123 of 143, the deed's 20 kept */
     const calls0 = c.calls.length;
     await new Promise((res) => pickCount(c.account, c.cs, 'bar_b0', 123, res));

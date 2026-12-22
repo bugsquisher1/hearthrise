@@ -437,6 +437,15 @@ async function jobWordRules(base) {
   const short = JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 1 });
   if (!short || short.head !== 'Needs 2 Copper Ore, have 1' || short.places.length !== 1 || !/Mining/.test(short.places[0].words) || !short.places[0].place) fails.push('AW-J2 a short row reads ' + JSON.stringify(short));
   if (JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 2 }) || JW.shortOf(row({ ok: true, count: 1, fee: 0 }), {})) fails.push('AW-J2 a row that is not short names a material');
+  /* AW-J2c (playtest loop 6, 2026-12-20): what a short row lacks and another hero in town holds is said with that hero's name; the most first, a hero
+     out hunting or short of the lack never, and the line gives the hero in the ground's place */
+  const peer = (slot, name, n, hunt = null) => { const e = { name, inventory: { copper_ore: n }, hunt }; return { slot, status: 'open', read: (k) => e[k] ?? null }; };
+  const me = peer(0, 'Tess', 1), held = JW.holderOf([me, peer(1, 'Wren', 3), peer(2, 'Bryn', 312)], me, short);
+  if (!held || held.slot !== 2 || held.qty !== 312 || held.item !== 'copper_ore') fails.push('AW-J2c the holder of 312 Copper Ore reads ' + JSON.stringify(held));
+  want('AW-J2c a short row a hero can fill', WJ.quoteParts(short, '', held).join('|'), 'Needs 2 Copper Ore, have 1. Bryn holds 312');
+  if (JW.holderOf([me, peer(1, 'Wren', 0)], me, short) || JW.holderOf([peer(0, 'Tess', 99)].slice(0, 0), me, short)) fails.push('AW-J2c a hero with none is named');
+  const away = peer(3, 'Dorn', 500, { session_id: '5d1c0f2e-0000-4000-8000-000000000001', hunt_id: 'mill_cellar', ended: false });
+  if (JW.holderOf([me, away], me, short)) fails.push('AW-J2c a hero out hunting is asked to hand it over');
   /* A JOB PAST ITS END IS READ AGAIN (QA P1-3: the list said done with Collect on and the bag stayed old), each read further from the last, until
      the record no longer holds it; never before its end, never for a hero with none */
   let loads = 0; const ended = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 4 * 3600000); ended.load = async () => { loads++; return true; };
@@ -651,7 +660,8 @@ async function checks(overrides, shots, opts) {
         if (limited.why !== 'Too fast, job prices update shortly' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
         s.quotesGate = null;
         if (await reloadAndPlay(page) && await openWin(page, 'g', 'skills-trade')) {
-          await wait(page, (w) => document.querySelector(w + ' .hw-jobs-why').textContent.trim() !== '', W);
+          /* the hold line stands while the list is read (work-window-tidy), so wait for the read's own answer */
+          await wait(page, (w) => /Game Master/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
           const gm = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').getClientRects().length }), W);
           if (gm.why !== 'Not with a Game Master\'s account' || gm.loading) fails.push('AW-22 a Game Master\'s Jobs list reads ' + JSON.stringify(gm));
         } else fails.push('AW-22 the reload did not come back');
@@ -741,6 +751,15 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 2, W, 14000);
         await pickJob('meal_b0');
         await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
+        /* BEFORE A START (playtest loop 11): the list says the job stops the hunt, and 1 h picks the count that fills an hour of the 4 h quote, at
+           the server's own quote for it; All day gives the whole count back */
+        const holds = await page.evaluate((w) => document.querySelector(w + ' .hw-jobs-why').textContent, W);
+        if (!/can't hunt while this job runs/.test(holds)) fails.push('AW-22 nothing says a job stops the hunt: ' + JSON.stringify(holds));
+        const amount = (n) => wait(page, ([w, c]) => document.querySelector(w + ' .hw-job[data-id="meal_b0"] .hw-job-count').value === c, [W, n], 6000);
+        await page.click(W + ' [data-hs-act="tjob-span"][data-hours="1"]');
+        if (!(await amount('2')) || !sent(s, 'hr_trade_job_count_quote').some((c) => c.body.p_count === 2)) fails.push('AW-22 the 1 h press did not pick an hour\'s count at the server\'s quote');
+        await page.click(W + ' [data-hs-act="tjob-span"][data-hours="0"]');
+        if (!(await amount('10'))) fails.push('AW-22 All day did not give the whole count back');
         /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own: the whole day's 10 (fit bar C5) */
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
@@ -763,6 +782,10 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         const running = await jobLine();
         if (!running || !running.on || !/^Cook Shrimp is done in \d+\u00a0h(\u00a0\d+\u00a0m)?\. The goods go to Storage\.$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        /* playtest loop 9: "A hero does one job at a time" was printed over the job's own name */
+        const over = await page.evaluate((w) => { const one = document.querySelector(w + ' .hw-jobs-detail .hw-job-one').getBoundingClientRect();
+          return [...document.querySelectorAll(w + ' .hw-jobs-detail :is(.hw-job-name, .hw-job-about, .hw-job-inputs, .hw-work-go)')].filter((e) => { const q = e.getBoundingClientRect(); return q.height && one.height && q.top < one.bottom - 2 && one.top < q.bottom - 2 && q.left < one.right && one.left < q.right; }).map((e) => e.className).concat(one.height ? [] : ['unsaid']); }, W);
+        if (over.length) fails.push('AW-22 the busy line lies over ' + JSON.stringify(over));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
         /* IT OPENS ON THE JOB JUST RUN, not the first that can start, so Collect then Start is enough (audit 2026-12-18) */
         const tj = s.env.trade_jobs, was = [tj.recipes.slice(), tj.job];
@@ -989,6 +1012,8 @@ const MUTANTS = [
   ['AW-22 a held Start is never sent', 'src/shell/windows/work-jobs.js', 'if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint();', 'repaint();'],
   ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', '  if (!r || !startable(r, v)) {', '  if (!r || !r.quote) {'],
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) : ', ' : '],
+  ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !(huntOf(o) && !huntOf(o).ended)', 'o !== cs'],
+  ['jobs: a job names the first holder, not the fullest (AW-J2c)', 'src/shell/job-words.js', 'b.qty - a.qty || a.slot - b.slot', 'a.slot - b.slot'],
   ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'const v = { purse, job, off: list.off, why: startJobBlock(cs),', "const v = { purse, job, off: list.off, why: '',"],
   ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "list.off && !list.loading ? offWords(list.why) : ''", "''"],
@@ -999,6 +1024,8 @@ const MUTANTS = [
   ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
+  ['AW-22 nothing says a job stops the hunt', 'src/shell/windows/work-jobs.js', 'hold: jobHoldWords(cs)', "hold: ''"],
+  ['AW-22 an hour picks the whole day', 'src/shell/windows/work-spans.js', '  if (!hours) return q.count;', '  if (hours < 2) return q.count;'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],

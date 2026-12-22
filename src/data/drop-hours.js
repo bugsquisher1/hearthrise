@@ -17,16 +17,15 @@
 //
 // THE RARITY LADDER (02 package 2: Plain, Rare, Very Rare, Signature), each in hunted hours a hero at the reference:
 //   plain       a base piece of the ground's tier, no Trait: the Scarce band (loot-bands.js BAND_TARGETS.scarce), about one an hour a slot a weight
-//   rare        a piece with ONE Trait, ANY slot, rolled by the ground (not by a monster row): one in 15 (lane loot-choices; 13-market 3.2 had 40)
+//   rare        a piece with ONE Trait, ANY slot, rolled by the ground (not by a monster row): one in 8 at depth 1 (lane/hunt-drops)
 //   very_rare   TWO Traits (the pair rule, 12-targets 8.1): 13-market 3.2's one in 400
 //   signature   ONE given Signature on its home, 15-signature-candidates: 30 to 60. Not built: the ladder holds its hours for the content lane
 //               (24 section 3.5) and nothing rolls one. The flame never reads it (21 D-5) and neither does depth
 // `band` is each rung's [min, max]: the Lab tunes inside it, a value outside is red (tests/drop-formula.mjs DF-3).
 //
-// DEPTH RAISES THE RARE ODDS (12-targets 3.3): x1 at depth 1 to x3 at depth 20 (DEPTHS), straight in permille, Rare and Very Rare only.
-// The authored hours are the REFERENCE COMPANY's, so the multiplier is read against its own depth, where it holds (src/core/bands.js
-// refHeldOf; on a formula ground refStep is the pay's anchor and the company holds over it): the reference company finds a Rare every
-// 40 h; at depth 1 about half as often, at depth 20 about 1.5x as often (Muster, its reference at depth 10: 78 h / 40 h / 26 h).
+// DEPTH RAISES THE RARE ODDS (12-targets 3.3; re-anchored by lane/hunt-drops, 2026-12-20): x1 at depth 1 to x2 at depth 20 (DEPTHS), straight
+// in permille, Rare and Very Rare only. The authored hours are DEPTH 1's: a shallow hunt finds a Rare every 8 h and depth only adds to it. (It
+// was read against the reference company's own depth, so depth 1, where most heroes hunt, found them half as often as the number said.)
 // THE TOP RANK (21 D-4): depth opens ranks (gear-steps.js rankDepths), the flame's luck lifts how often the top open rank lands:
 //   topRankPm x (1 + luck), at most topRankMaxPm, else one rank below
 // THE TRAIT CELL (24 G8; the designer's GEAR_STEPS.traitRoll, lane/band-floor): the roller rolls the SLOT first, among the Trait slots the
@@ -35,9 +34,9 @@
 // A MADE PIECE (capes and jewelry are bench-made, never dropped: the 14 Traits on those slots roll here; the designer's call, made in this
 // lane at the band-floor lane's ask). A cape or a jewel made with a ground's PART (`made.part`: the field on the part one of its bodies drops,
 // imbuements.js's one-a-body rule) rolls a Trait from that ground's (ground, slot) cell with the same roller and the same hours: each make is
-// worth the hunted hours its part took to find, so a make rolls Rare at partHours / 40 and Very Rare at partHours / 400 (never pity: a bench
-// press is not a kill; never depth: a part carries none, so its odds and its rank roll as at the ground's reference step, the flame's luck
-// read as on a drop). One Trait piece per 40 hunted hours of parts, made or found: the market sees the same Trait supply either way.
+// worth the hunted hours its part took to find, so a make rolls Rare at partHours / 8 and Very Rare at partHours / 400 (never pity: a bench
+// press is not a kill; never depth: a part carries none, so its odds and its rank roll as at depth 1, the flame's luck
+// read as on a drop). One Trait piece per 8 hunted hours of parts, made or found: the market sees the same Trait supply either way.
 //
 // PITY (04 guard 5, 21 section 4.2, gear-steps.js GEAR_STEPS.pity; THE ONE PITY, designer, lane/designer-pity, 2026-11-26, 12-targets 8.6):
 // a hero's chance rises with the finds it was owed and missed, reset on a hit, so the long-run rate is the stated one and the unlucky tail
@@ -55,12 +54,13 @@ export const DROP_HOURS = Object.freeze({
   chDigits: 3,
   rarity: Object.freeze({
     plain: Object.freeze({ band: BAND_TARGETS.scarce.hours }),
-    /* one in 15 hunted hours a hero (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md; was 40):
-       a four at its ground's reference finds one about every 4 hunted hours, one or two from an evening's hunt. Tyler 2026-12-12: "I want to
-       look forward to hopping on to see if I looted xyz item to either a sell or b use". valueHours 40: the hours its PRICE reads
-       (src/core/piece-value.js), so a Rare the company won't wear still sells for about an hour of pay at its item Level, and the Very
-       Rare's and the Signature's prices (which read their own drop hours) don't move. Selling one stays a real choice */
-    rare: Object.freeze({ everyHours: 15, valueHours: 40, band: Object.freeze([10, 24]) }),
+    /* one in 8 hunted hours a hero at DEPTH 1 (lane/hunt-drops 2026-12-20, the approved drops redesign: live heroes found one every 22 h, the
+       old 15 being the reference company's deeper pace), so a four finds one about every 2 hunted hours anywhere, two or three an evening. Tyler 2026-12-12: "I want to
+       look forward to hopping on to see if I looted xyz item to either a sell or b use". valueHours 20 (was 40): the hours its PRICE reads
+       (src/core/piece-value.js), halved as the finds came twice as often and more, so what a hunt's Rares sell for an hour stays within the 5% the
+       redesign holds coin to; one sells for about half an hour of pay at its item Level. The Very Rare's and the Signature's prices (their own
+       drop hours) don't move */
+    rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),
     very_rare: Object.freeze({ everyHours: 400, band: Object.freeze([300, 600]) }),
     signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),
   }),
@@ -69,8 +69,8 @@ export const DROP_HOURS = Object.freeze({
      ['very_rare', 'rare'], in the patch that ships it, once V7's pair step plays every ground a second Trait can come from (12-targets 8.1
      step 4, 8.12). Its hours, band, pity and pair rule stay as data; a rarity not listed draws no die and moves no pity (trait-roll.js) */
   rolls: Object.freeze(['rare']),
-  /* x1 at depth 1, x3 at depth 20 (12-targets 3.3), permille */
-  depthPm: Object.freeze([1000, 3000]),
+  /* x1 at depth 1, x2 at depth 20 (lane/hunt-drops 2026-12-20; band 1.5 to 3 at the top), permille */
+  depthPm: Object.freeze([1000, 2000]),
   topRankPm: 500,
   topRankMaxPm: 800,
   /* A MADE PIECE'S ROLL (the header): the Trait slots the bench makes, and what names a made piece's ground (its part's home) */

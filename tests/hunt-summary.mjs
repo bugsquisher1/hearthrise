@@ -72,6 +72,8 @@
 //       gate), power leads again once it is owned, and the Shop names the House or the next work the purse covers beside another buy
 //   T12 THE ARMORY (designer 2026-12-11, lane/gold-sink): a Level 7 club with 21,590 gold reads "Next buy: Iron Warhammer (21,000 gp, Level 10)",
 //       short of it the nearest with how much more, at most three Levels ahead, its own family; the edge sells it at the shown price
+//   T12f OUT OF STAMINA, A JOB (Tyler 2026-12-21): a hunt that ended `stamina`, its hero idle and not rested, has Jobs as its first row and Work as
+//       the gold press, ahead of the chores (Hunt again is spent); rested, at a job or another end, no such row
 // No ?v= on imports here (tests/**).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt summary - mutation proof"):
@@ -852,6 +854,79 @@ async function runTests(M) {
     const d = SBUY.buyDelta(r.offer, 1);
     eq([d.gold, d.items, 21590 + d.gold >= 0], [-21000, { iron_warhammer: 1 }, true], 'one hammer for 21,000 gold, out of 21,590');
   });
+  await t('T12d a party\'s climb says its figures once (playtest loop 9): the table holds the Level, the XP and the gold', async () => {
+    const { climbResult } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
+    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, { key: 'gold' }, { key: 'kills' }] };
+    eq([climbResult(r, 4).level, climbResult(r, 4).figs.map((f) => f.key), climbResult(r, 4).ups.length, climbResult(r, 1)], [null, ['kills'], 1, r], 'a party of four, and a lone climber');
+  });
+
+  await t('T12e a climb that ended on a fall says the floor\'s Level beside the hero\'s (playtest loop 10)', async () => {
+    const { climbEnd, wallWords } = await import(pathToFileURL(join(ROOT, 'src/shell/tower-words.js')).href);
+    const tw = { last: { session: 's1', top: 42, start: 41, bestBefore: 42, board: null, firstGold: 0, withheld: 0, keys: [] }, pays: null, chest: null };
+    const end = (reason) => climbEnd(tw, { id: 's1', hunt: 'burning_tower', reason }, 'burning_tower');
+    eq([wallWords(end('died'), 'Brannoch', 17), wallWords(end('died'), 'Brannoch', 43), wallWords(end('floor_time'), 'Brannoch', 17)],
+      ['The monsters on Floor 43 are Level 43, and Brannoch is Level 17. To climb higher, gain Levels or wear better gear.', '', ''], 'under the floor, level with it, and out of time');
+  });
+
+  await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
+    const { townSteps } = await import(pathToFileURL(join(ROOT, 'src/shell/back-in-town.js')).href);
+    const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);
+    const base = { plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null };
+    const a = townSteps({ ...base, tower: true }), row = a.steps.find((s) => s.id === 'tower');
+    eq([a.primary, row && targetOf(row.place)], ['tower', { win: 'tower', tab: 'climb', find: null }], 'the gold press opens the climb');
+    eq(townSteps({ ...base, tower: true, plan: { picks: [{ id: 'iron_sword', slot: 'weapon', drops: [], gains: [] }], ops: {}, choices: [] } }).primary, 'equip', 'the chores first');
+    eq([townSteps({ ...base, tower: true, led: true }).steps.length, townSteps(base).primary], [0, 'again'], 'a led seat, and a hero who has climbed, read no such row');
+  });
+
+  await t('T12f out of stamina (Tyler 2026-12-21: "if they come back with zero stamina they can go gather/craft"): a job in town is the first row and the press', async () => {
+    const { targetOf } = await import(pathToFileURL(join(ROOT, 'src/shell/goto.js')).href);
+    const base = { plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null };
+    const a = TN.townSteps({ ...base, work: true }), row = a.steps.find((s) => s.id === 'work');
+    eq([a.primary, row && row.verb, row && targetOf(row.place)], ['work', 'Work', { win: 'skills-trade', tab: 'jobs', find: null }], 'the gold press opens Work\'s Jobs');
+    /* ...ahead of a chore, at the top of the list (1440x900: a fourth row sat under the fold, behind a gold Equip) */
+    const busy = TN.townSteps({ ...base, work: true, plan: { picks: [{ id: 'iron_sword', slot: 'weapon', drops: [], gains: [] }], ops: {}, choices: [] } });
+    eq([busy.primary, busy.steps.map((s) => s.id)], ['work', ['work', 'equip']], 'the job first, the chores after it');
+    /* FROM A SESSION: the server's end, its stamina and the hero's pointer decide it */
+    const home = async (reason, ms, kind) => {
+      const e = clone(FIX);
+      e.version = 9;
+      e.hunt = Object.assign({}, e.hunt, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: reason, ended_at: '2026-10-18T10:01:00Z' } });
+      delete e.hunt_analyzer;
+      delete e.hunt_events;
+      e.stamina = { ms, max_ms: 10 * 3600000, hunting: false, at: '2026-10-18T10:01:00Z' };
+      e.state = Object.assign({}, e.state, { active_kind: kind, active_id: kind === 'idle' ? null : 'copper_rock' });
+      const cs = sessionOn([], () => e);
+      ok(await cs.load(), 'the envelope applied');
+      return TN.townStepsOf(cs, new Map());
+    };
+    const has = (r) => r.steps.some((s) => s.id === 'work');
+    eq([has(await home('stamina', 0, 'idle')), (await home('stamina', 0, 'idle')).primary], [true, 'work'], 'out of stamina and idle: Work, never Hunt again');
+    eq([has(await home('stamina', 5 * 3600000, 'idle')), has(await home('stamina', 0, 'gather')), has(await home('heals_out', 0, 'idle'))], [false, false, false],
+      'rested again, already at a job, or another end: no such row');
+  });
+
+  await t('T12b the banded armor (playtest loop 8): a Level 20 hero in Iron is sold its own weight, every piece under Steel, and the server sells it', async () => {
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const BA = await import(pathToFileURL(join(ROOT, 'src/data/banded-armor.js')).href);
+    const IT = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS;
+    const { shelfFor } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/shop.js')).href);
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const iron = { weapon: 'iron_sword', helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', gloves: 'iron_gauntlets', belt: 'iron_belt' };
+    const cs = (equipment) => ({ slot: 0, read: (k) => ({ equipment, level: { level: 20 } }[k] ?? null) });
+    const shelf = shelfFor(cs(iron), offers).filter((o) => BA.BANDED_ARMOR.includes(o.item)).map((o) => o.item).sort();
+    eq(shelf, ['banded_belt', 'banded_boots', 'banded_gauntlets', 'banded_helm', 'banded_platebody', 'banded_platelegs'], 'a hero in plate reads the six plate pieces');
+    eq(shelfFor(cs({}), offers).length, offers.length, 'a hero with no weight yet reads all three');
+    eq(shelfFor(cs(iron), offers).filter((o) => !BA.BANDED_ARMOR.includes(o.item)).length, offers.length - 18, 'nothing else leaves the shelf');
+    for (const id of BA.BANDED_ARMOR) {
+      const it = IT[id], from = IT[BA.bandedArmorFrom(id)], next = Object.values(IT).find((x) => x.slot === it.slot && x.armourClass === it.armourClass && x.step === 2 && !x.cutOf && !x.statsAs);
+      const power = (x) => ['defB', 'rangeAtkB', 'magicAtkB', 'magicStrB'].reduce((n, k) => n + Math.max(0, x[k] || 0), 0);
+      ok(power(it) > power(from) && power(next) > power(it) && it.reqLv === 20, id + ' stands between ' + from.n + ' and ' + next.n + ': ' + [from, it, next].map(power));
+      const r = SBUY.resolveOffer('supply.' + id);
+      ok(r.ok && r.offer.gold === SB.armoryPrice(id), id + ' is sold at the armory\'s price');
+    }
+  });
+
   await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
     const { NB } = M;
     /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
@@ -891,11 +966,15 @@ async function runTests(M) {
     /* power before a look (playtest loop 2026-12-20: "Saving for: Weapon glow (2,010,600 gp)" at Level 17 with 315,000 gold): the hero's next weapon
        and the ground that drops it stand in the look's place; a hero who wears the last weapon of its family saves for the look */
     const last = { ...geared, weapon: 'wolfram_warhammer' };
-    const nx = goals(day2);
+    const unbanded = { offers: offers.filter((x) => !/^banded_/.test(x.item)), bids: new Map() };
+    const nx = goals({ ...day2, shop: unbanded });
     eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
     eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
-    eq(goals({ ...day2, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
-    const two = goals({ ...day2, equipment: last });
+    eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
+    /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
+    const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
+    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'The Shop sells it for ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp.', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
+    const two = goals({ ...day2, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
     eq(two[1].title, 'Saving for: Weapon glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
@@ -912,7 +991,7 @@ async function runTests(M) {
     const works = { owned: 0, count: HW.HALL_WORKS.rows.length, open: true, missing: 0, level: 40, perDay: 1, boughtToday: 0, available: true, why: null,
       next: { work: 0, price: W.wagePrice(HW.HALL_WORKS.firstPm, 40) }, last: null, rule: null };
     const glow40 = { ...glow15, level: 40, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 40) } };
-    const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band' };
+    const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', ...Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((s) => [s, 'boarhide_' + s])) };
     const geared40last = { ...geared40, weapon: 'wolfram_warhammer' };
     const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
     eq(see(wk), [['work', 'Next buy: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
@@ -1546,6 +1625,29 @@ async function runTests(M) {
     ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
   });
 
+  /* EC-20 THE END CARD'S READS (playtest 2026-12-20): a party's Top loot names every own hero's finds and whose each is; Sell spare gear says what it
+     sells; a Rare never reads "Item Level 0"; an item named in the plural takes no "A" ("A leather boots") */
+  await t('EC-20 END CARD READS: whose find, what a spare sale sells, a Rare\'s real Level, no "A" before a plural', async () => {
+    const u = (f) => pathToFileURL(join(M.ROOT, f)).href;
+    const LF = await import(u('src/shell/loot-for.js')), PW = await import(u('src/shell/piece-words.js')), PL = await import(u('src/data/plurals.js'));
+    const ID = (await import(u('src/data/item-descriptions.js'))).ITEM_DESC, IT = (await import(u('src/data/items.js'))).ITEMS;
+    const top = LF.topLoot([], [['rat_tail', 3]], [{ hero: null, name: 'Wren', loot: [['bat_wing', 2], ['rat_tail', 1]] }], 'Brannoc');
+    eq(top.map((x) => [x.it, x.n, x.by, x.use]), [['rat_tail', 3, 'Brannoc', 'Found by Brannoc'], ['bat_wing', 2, 'Wren', 'Found by Wren'], ['rat_tail', 1, 'Wren', 'Found by Wren']], 'the party\'s finds, each with its finder');
+    eq(LF.topLoot([], [['rat_tail', 3]]), [{ it: 'rat_tail', n: 3, use: '' }], 'a hero alone names no finder');
+    const lines = (ids) => ids.map((item) => ({ item, qty: 1 }));
+    const spare = (count, ids) => ({ id: 'spare', count, title: 'spare', words: 'Outgrown: x', gold: 10, done: false, lines: lines(ids) });
+    const fold = M.CC.companyTown([{ slot: 0, name: 'Hollis', town: { steps: [spare(3, ['bronze_helm', 'iron_boots', 'leather_body'])], primary: 'spare' } },
+      { slot: 1, name: 'Wren', town: { steps: [spare(2, ['bronze_sword', 'iron_helm'])], primary: 'spare' } }]);
+    const said = row(fold, 'spare').words.replace(/\u00a0/g, ' ');
+    ok(/^Outgrown: .+, .+, .+, .+ and 1 more · Hollis 3 pieces · Wren 2 pieces$/.test(said), 'the company\'s spare sale says what it sells: ' + said);
+    eq([PW.pieceLevel({ base: 'iron_boots', il: 0 }) === PW.pieceLevel({ base: 'iron_boots' }), PW.pieceLevel({ base: 'iron_boots', il: 0 }) > 0, PW.pieceLevel({ base: 'nothing_here', il: 0 }),
+      PW.levelWords({ base: 'nothing_here', il: 0 }), PW.levelWords({ base: 'iron_boots', il: 42 })], [true, true, null, '', 'Item Level 42'], 'a Rare\'s Level is its own, else its base\'s, never 0');
+    eq([PL.aName('Leather Boots'), PL.aName('Iron Helm'), PL.aName('Bronze Cuirass'), PL.aName('Bundle of Bolts')], ['Leather boots', 'An iron helm', 'A bronze cuirass', 'A bundle of bolts'], 'the article');
+    const plural = Object.entries(ID).filter(([id]) => /_(reinforced|fitted|true|heavy)$/.test(id)).map(([, d]) => d).filter((d) => /^An? \S+ \S*s (reinforced|fitted|balanced|weighted) /.test(d));
+    eq(plural, [], 'a cut of a piece named in the plural reads "A ... boots"');
+    ok(IT.iron_boots && /^Iron boots reinforced .+\. They sit /.test(ID.iron_boots_reinforced || '') && /^An iron helm .+\. It /.test(ID.iron_helm_reinforced || ''), 'the reinforced Iron boots read ' + ID.iron_boots_reinforced);
+  });
+
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
   await t('PT-1 the summary names the hunt gain Profit and keeps its labels in the text home', async () => {
     const W = await import(pathToFileURL(join(M.ROOT, 'src/render/player-text.js')).href);
@@ -1719,7 +1821,7 @@ const MUTANTS = [
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
   { test: 'T14', file: NEXT, from: "  return [ready(buy), next || hall || save, block].filter(Boolean);", to: '  return [ready(buy), next || save, block].filter(Boolean);' },
   /* the look holds the line over the next weapon; a piece on its way in a hunt is named again */
-  { test: 'T13', file: NEXT, from: "&& LOOKS.includes(goal.kind) &&", to: '&& false &&' },
+  { test: 'T13', file: NEXT, from: "goal && LOOKS.includes(goal.kind) ? nextStep", to: 'goal && false ? nextStep' },
   { test: 'T13', file: NEXT, from: "else eq[p.slot] = p.item; }", to: '}' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },

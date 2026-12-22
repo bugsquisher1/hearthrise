@@ -72,7 +72,7 @@ export const COACH = {
   press_touch: 'Segure',
   party_own: 'Abra Caçadas e pressione {bring}.',
   party_own_at: 'Abra Caçadas, escolha {ground} e pressione {bring}.',
-  harvest_ready: 'Abra a Fazenda e pressione Colher, depois pressione Suco de Nabo.',
+  harvest_ready: 'Colha seus nabos na Fazenda e depois faça suco com eles em Trabalho.',
   harvest_cook: 'Abra Trabalho, vá em Serviços e comece {recipe}.',
   juice_slot: 'Ponha {item} num espaço vazio.',
   juice_slot_before: 'Ponha {item} num espaço antes de {slot}.',

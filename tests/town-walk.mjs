@@ -13,6 +13,7 @@
 //       town nobody reads, one stamp per keepaliveMs (inside the 30 s its tile lasts), and a lost one is asked again one poll on.
 // TW-33 one keepalive an account: parked heroes opened apart fall into one beat, one call naming them all (1183-presence-batch.sql).
 // TW-34 behind a hidden page every hero is stamped at once, held (p_away), then one call a keepaliveAwayMs; shown, keepaliveMs again.
+// TW-36 a hero AT WORK left off its stand (switched away mid-walk, or a reload) walks back to it by itself, unviewed, then lets its steered tile go.
 // TW-35 [page] a plain press on another player's hero in town opens its Inspect, asked once for THAT hero (id and slot), and the viewed hero
 //       stays where it stands; a press on open ground still walks and asks nothing (Tyler 2026-12-17: people in town see what others wear).
 // mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
@@ -759,6 +760,42 @@ async function pureRules(M) {
       fail('TW-19 go() sent ' + JSON.stringify(gos.map((c) => c.args)));
     tp.destroy();
   }
+  // TW-36 (Tyler 2026-12-20: "i click to one thats doing sawing and he's just walking to a tree"; "they should move to the location
+  // without being selected"): a hero AT WORK left off its stand walks back by itself, unviewed: switched away from mid-walk, and
+  // after a reload with its old steered tile still held. It publishes the walk to its stand, then lets the steered tile go
+  // (hr_town_move, no map: a hero at work keeps its body) once the walk is over. An idle hero left off its stand stays put.
+  {
+    const run = async (o) => {
+      const sent = [];
+      const server = { rpc: (name, args) => { sent.push({ name, args });
+        const me = name === 'hr_town_here' ? Object.fromEntries(args.p_slots.map((s) => [s, o.stand])) : o.stand;
+        return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me } }); } };
+      let now = 0, fn = null;
+      const tp = new M.town.TownPresence({ server, slot: 0, self: () => TYLER, town: 'town_common',
+        timers: { setTimer: (f) => { fn = f; return 1; }, clearTimer: () => {} }, now: () => now });
+      if (o.viewed) { tp.show('town_common'); await settle(); now += L.publishMinMs; tp.publish(o.viewed); await settle(); now += L.publishMinMs; tp.park(); }
+      else { tp.stand(); now += L.keepaliveMs; fn(); }
+      await settle();
+      for (let i = 0; i < 40; i++) { now += L.pollMs; fn(); await settle(); }
+      const moves = sent.filter((c) => c.name === 'hr_town_move').map((c) => c.args);   // before destroy's own leave
+      tp.destroy();
+      return moves;
+    };
+    const work = ME(7, 8, { station: 'smithy_benches', work: true, since_ms: 5 });
+    const a = await run({ stand: work, viewed: at(20, 8, 7, 8, 'w') });
+    if (a.length < 2 || a.at(-1).p_map !== null || a.some((m) => m.p_map && (m.p_gx !== 7 || m.p_gy !== 8)))
+      fail('TW-36 a working hero switched away from mid-walk did not finish its walk to its stand and let its tile go: ' + JSON.stringify(a));
+    const b = await run({ stand: ME(30, 20, { station: 'smithy_benches', work: true, since_ms: 5, gx: 30, gy: 20, at: [7, 8] }) });
+    const walk = b.find((m) => m.p_map);
+    if (!walk || walk.p_x !== 30 || walk.p_y !== 20 || walk.p_gx !== 7 || walk.p_gy !== 8 || b.at(-1).p_map !== null)
+      fail('TW-36 a working hero the server shows off its stand at boot did not walk back to it: ' + JSON.stringify(b));
+    /* this fake never moves it: the walk back is tried, not looped (two tries a stand, then the keepalive alone) */
+    if (b.filter((m) => m.p_map === null).length > 2) fail('TW-36 a hero the server keeps off its stand is walked back over and over: ' + b.length + ' moves');
+    const c = await run({ stand: ME(30, 20, { gx: 30, gy: 20, at: [7, 8] }) });
+    if (c.length) fail('TW-36 an IDLE hero left off its stand was walked somewhere: ' + JSON.stringify(c));
+    const d = await run({ stand: work, viewed: at(7, 8) });
+    if (d.some((m) => m.p_map === null)) fail('TW-36 a working hero already on its stand let its tile go: ' + JSON.stringify(d));
+  }
   // TW-12: the fake above keys a body by user AND slot; the real server (the chain's last word) must too.
   {
     const order = loadApplyOrder(ROOT).order;
@@ -1197,7 +1234,7 @@ const PURE_MUTANTS = [
   ['a tile is published before the server stand', 'src/session/town-presence.js', '    if (!this.me()) return false;\n    this._want = place;', '    this._want = place;'],
   ['the body never takes the server stand', 'src/session/town-presence.js', '    return m ? [m.x, m.y] : null;\n', '    return null;\n'],
   ['a shown-again body has no place of its own', 'src/session/town-presence.js', '    if (p) return [p.x, p.y];\n', ''],
-  ['a parked body the server moved keeps its old place', 'src/session/town-presence.js', '    if (moved && this._parked) { this._want = null; this._sent = null; }\n', ''],
+  ['a parked body the server moved keeps its old place', 'src/session/town-presence.js', '    if (moved && this._parked) { this._want = null; this._sent = null; this._homing = null; }\n', ''],
   ['the stand never changes once known', 'src/session/town-presence.js', '    const s = standOf(raw);', '    const s = this._me || standOf(raw);'],
   ['viewing another character leaves town', 'src/session/town-presence.js', '    if (!this._map) { this.stand(); return; }\n    this._parked = true;\n', '    if (!this._map) { this.stand(); return; }\n    this.show(null); return;\n'],
   ['a parked character never keeps alive', 'src/session/town-presence.js', '      if (this._now() - this._stampAt() >= this._herald.pace()) this.here();\n', ''],
@@ -1209,7 +1246,7 @@ const PURE_MUTANTS = [
   ['a town at rest stays slow although someone moved', 'src/session/town-presence.js', '    this._quiet = walking || heard !== this._heard ? 0 : this._quiet + 1;', '    this._quiet++;'],
   ['a town at rest stays slow although the hero stepped', 'src/session/town-presence.js', "    if (!samePlace(place, this._want)) this._quiet = 0;   // the hero's own step: who is near it changes\n", ''],
   ['a town drawn again waits for the poll', 'src/session/town-presence.js', '    if (this._map && !this._parked && now - this._drawnAt > 2 * this.limits.pollMs) this.read();\n', ''],
-  ['a parked character that hunts stays in town', 'src/session/town-presence.js', '      if (this._busy()) { this._leave(); return; }\n', ''],
+  ['a parked character that hunts stays in town', 'src/session/town-presence.js', '      if (this._busy()) { this._homing = null; this._leave(); return; }\n', ''],
   ['go names more than a station', 'src/session/town-presence.js', "rpc('hr_town_go', { p_slot: this._slot, p_station: station })", "rpc('hr_town_go', { p_slot: this._slot, p_station: station, p_x: 1 })"],
   ['go sends a bad station', 'src/session/town-presence.js', "(station !== null && !(typeof station === 'string' && STATION.test(station)))", 'false'],
   ['an unviewed character has no body after a boot', 'src/session/account-session.js', '    this._towns.get(slot).stand();\n', ''],
@@ -1218,7 +1255,7 @@ const PURE_MUTANTS = [
   ['boot opens only the viewed character', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));\n', '    void want;\n'],
   ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
   ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')),", "busy: () => !!cs.read('hunt'),"],
-  ['an ended hunt section is an open hunt', 'src/session/account-session.js', " && h.ended !== true;\n}", ';\n}'],
+  ['an ended hunt section is an open hunt', 'src/session/roster-read.js', " && h.ended !== true;\n}", ';\n}'],
   ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/1104-weapon-glow-seen.sql',
     "'role', public.hr_role_view(p_user, p_slot)->>'id',", "'role', public.hr_chat_role_pick(p_user, p_slot),"],
   ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],
@@ -1231,7 +1268,9 @@ const PAGE_MUTANTS = [
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],
   ['the World never walks the hero to its new stand', 'src/world/world-boot.js', '      if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }', '      if (k && k !== walkStand) { walkStand = k; }'],
   ['set down mid-walk, the hero stays where it was set down', 'src/world/world-boot.js',
-    '      if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;\n', ''],
+    /* both lines: a hero at work set down off its stand walks on by the second (job-walk-home), so the first alone leaves nothing to see */
+    '      if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;\n'
+      + '      if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it\n', ''],
   ['a press on another hero only walks', 'src/world/world-boot.js', "    if (who && emit('person', who)) return;\n", ''],
   ['a press on another hero opens it and walks too', 'src/world/world-boot.js', "if (who && emit('person', who)) return;", "if (who) emit('person', who);"],
   ['the hero jumps to its new stand', 'src/world/walk-scene.js', '    goTo(to, now) { steer.walkTo(to, now, false); },', '    goTo(to, now) { steer.walkTo(to, now - 600000, false); },'],

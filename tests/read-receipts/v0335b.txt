@@ -1,0 +1,16 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-dOqBr7e 0Nqgt8hw 0TEvs9XW 0bQHmSnT 0qB8MKKT 0zL_jSY5 1IyBa7KB 2DCj-yHU 2XBN9NP2 2ZI3c2D3 2n4RmK1q 34DD-Qg1 3G8D42JK 3Jy8FM42 3nVN84-9 3nfnM3WK
+3oWcEEhp 3pNjDkIu 5AoLVHRQ 5bOZLvAH 5wIL_zxA 6JQPkicB 6MKAv9nV 6RyjA99C 6bOFp-6h 6gTI5uUM 6nEzh_hx 7fFVa4rs 7yHovyfI 87ay0TQb 8eaQFa_i 96de0stS
+9Dknr43b 9J4durp8 9a9d3qnG 9eKOcI3_ 9jYBzSuK A-3Cov10 A6Eo0gdp AOKfdrBQ AnOQ_rZ1 B8BjuyMa B8TWqGEW B8WIcz5s BWm3_Gys Bku10pYz CHg2uihc DNwxQRzl
+DSaQxyIY DjXtqYoK Dvy2lNCL E6IWnOtQ EJa-P56r EKXI2NvP Er_ArvYc F0Vcs2Ex F34HqjR2 F8DnOb7Q F8txEUxS FCMqFwFc FKSs9u0f F_Wijaik GD3B1AkR GFxBHXx3
+GNVflEmG Ge0FSLta Gev3eQpa Ghzl1Ni_ H7RM9TZE HEK6QCjV Hk1euUzg HldjMGIJ HmQpvT__ Hq4zayW4 Hta9N7v9 Hv3Icy9w I21kegUy IEVkez_4 IIRtMB8Y Ikf8efsO
+IuZbt_4P IxQ19LZ- JH7PmA8W JKcoA0OY JO_xoNzc JojSSj_p JvKqJoDm KBATA8sX KwUfdrCU LKABE9u6 MGgJizgD MZJ1yR6l MbwNgbY_ NAiIbfsj NEv5SXx- Nczb2k5K
+No7DhlmA Nr4LP2Za Nu_cnZS3 ObkNXddi OcG5I7hw P2MwZTyJ PG7lK_sH PKPI2__Z Pk290aOD PnqxTlYH PrE_-SK4 Q3aXJqvD Q9Kn8Yj- QVU00VFP QWD58_Nl Qy9kUeQM
+R6QzmEBW SeUwcerx Swhp3otW Sy0ZINtK Sy6mOSD6 TXDLNw_g TZaFnUr4 TdKcMCEV TgSvXKOk TzK46ZID UJiD61nU UoJvZty4 V_4KwMBu VgumUPQR WIOB2UMg WIXodvgm
+WNjKQwTX WRjVHgsl WhUZcnmA WmzINBb0 X3NW7QfZ XIwwlq0o XQnYIalZ XSkQi40E Y08ZNdsa Y7xMDAKY YBFIqEUC YtZ-9Er2 Z2zW5YBJ ZI7cz-Q9 ZKjDcjXt Zd8ACz75
+Zl4pWPVd _9rfgL0a _cm9TYlz _g_-E7uc _jnwCVN2 a-i25Zwx bACK9b7v bDL6VjnS c5fV3kL_ c9ilnT8i cEGkOgfi cEh5p_q5 ckKgQfKL d3Fwm-fS drf7nmzW dwgxCJrD
+esbYymSc fL3qn0aV fccrbw96 g3_uo4lQ gEo049-p gWHpopc- gi9sWfs9 gjjJQhpx h3Kwo3eb hSZLXmvm hnuErBnw iBcEjaaT iSgjFYG1 iWz53Sj0 ibWscO3u ip5Fr8xK
+iwpxOaSG jZZvcFvw j_J9ksks jjXP8O9E jj_mEuML k9UQn4di kCA12avB kRLIK-5F kXIh5Opi kdKrTOa5 lSpIrMLC lYMTr1YK m3nO3jeC mCSq1ZfM mTKwyCMh mqZsVj2E
+n11RGdKp nAm3x8pc nksCgaU_ p6KdVCZi pPqbatGp pcgvUXOC pftw9ir4 qLD8vH5F qaChe8J9 rF2eUUY5 rG7Ff2RN rQFKWZ6p rznhKNXo s3ukit8E sE8nBrS5 sJtlW0_G
+socOgGSR spwoh5jV sr9St88D tM7yW0ON tMjILHL5 tMmNZ1Rf tVbg8hSd tfhIacRh tqiCEhyZ uaSUmO5t v0vi4xTJ v47BF5ky v7fE4PvC vDJFSdkF vFmrVKBW wN7egyka
+wbeKtZoT weGEGe5Z wsSGtHDh x0qHDCpX xQIrs05Z xdBQ0CkS yFtLbN48 yVG46yMI z-98j_c3 zD9o7V3H ziRLAJlG zni5shSQ

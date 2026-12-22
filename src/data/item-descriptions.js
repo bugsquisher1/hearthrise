@@ -16,10 +16,12 @@ import { DRINK_DESC } from './drinks.js';
 import { IMBUE_DESC } from './imbuements.js';
 import { STYLE_GEAR_DESC } from './style-gear.js';
 import { BANDED_DESC } from './banded-weapons.js';
+import { BANDED_ARMOR_DESC } from './banded-armor.js';
 import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
 import { CHEST_ITEM_DESC } from './chests.js';
+import { CACHE_ITEM_DESC } from './ground-caches.js';
 import { CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { TOWER_WEAPON_DESC } from './tower-weapons.js';
 import { GEAR_ITEMS, STEP_MATERIALS } from './gear-tiers.js';
@@ -27,6 +29,7 @@ import { SHIELD_ITEMS } from './shields.js';
 import { SLOT_ITEMS } from './slot-ladders.js';
 import { CUT_OF } from './gear-cuts.js';
 import { ITEMS } from './items.js';
+import { aName, namedMany } from './plurals.js';
 
 /* THE LINES OF A TIER WITH HOMES (lane/gear-phase-b; src/data/gear-tiers.js STEP_MATERIALS). A tier brings four words (its metal, wood, leather and cloth)
    and each word one line here, its root; every piece the lane adds reads "A <its name>." and its word's line, so a new tier is four lines
@@ -87,10 +90,11 @@ export const ITEM_DESC = {
   ...CHAMPION_DESC,   // W0: the five field champions' relics
   ...DRINK_DESC,      // lane S2: the six mana drinks
   ...IMBUE_DESC,      // lane c-loot-loop: the imbuement slot's items
-  ...BANDED_DESC,
+  ...BANDED_DESC, ...BANDED_ARMOR_DESC,
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill
+  ...CACHE_ITEM_DESC,    // the ground caches
   ...CHEST_ITEM_DESC,    // lane/c-tower-chest: the Tower's four keys and its Cinders
   /* lane/c-catacombs: the Catacomb armor that ships now, its flavour line (the house's: no digit, no closing stop). The attribute's sentence
      with its number is the card's, from the item's own field and CATACOMB_ATTRS say (catacomb-armor.js), never a written line */
@@ -178,7 +182,7 @@ export const ITEM_DESC = {
   'rat_kings_knot': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns marsh-gas blue. It\'s the Rat King\'s knotted tails',
   'mosslight_clump': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire glows blue-green. It\'s moss off a Walking Vine',
   'verdigris_cake': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns copper green. It\'s scraped off Coppercap\'s pots',
-  'bronze_bar': 'A bar of bronze, smelted from twice the copper ore. It\'s the first mixed metal you can make',
+  'bronze_bar': 'A bar of bronze, smelted from copper ore. It\'s the first metal you can make',
   'bronze_belt': 'A sturdy bronze belt that you can hang your gear on',
   'bronze_boots': 'Bronze boots for someone who\'s just starting out',
   'bronze_gauntlets': 'Bronze gauntlets that protect your hands in your first fights',
@@ -198,11 +202,13 @@ export const ITEM_DESC = {
   'cooked_lobster': 'Buttered lobster claw meat. Eat it and you\'ll have better luck with loot',
   'cooked_moonfish': 'A soft moonfish fillet. Every skill you train learns faster while it lasts',
   'cooked_pikeperch': 'Pikeperch grilled on a stick by the river. Eat it and you\'ll gather faster',
+  'roast_wolf': 'Wolf meat roasted slow over the coals. It\'s tough, but it heals more than shrimp',
+  'bear_steak': 'A fat bear steak, grilled until it drips. It heals more than trout',
   'cooked_shark': 'A thick seared shark steak that fighters eat to hit harder',
   'cooked_shrimp': 'A warm handful of cooked shrimp. It\'s the first thing every new cook learns to make',
   'cooked_swordfish': 'A thick swordfish steak. It\'s a big meal, and it makes you hit harder',
   'cooked_trout': 'Trout crisped over the coals. Eat it and your skills train a little faster',
-  'copper_ore': 'Soft copper ore, smelted into copper bars, or into bronze at twice the ore',
+  'copper_ore': 'Soft copper ore. Smelt it into bronze bars at the forge',
   'copper_ring': 'A plain copper ring that gives your attack and strength a small boost',
   'dark_sigil': 'A sigil with runes cut into it that\'s always cold to the touch',
   'dawn_bar': 'A glowing bar of dawnsteel. A smith forges it into Dawnsteel Arrowheads and grinds it into Dawnsteel Whetstones',
@@ -313,6 +319,11 @@ export const ITEM_DESC = {
   'wolfram_ore': 'Heavy gray ore the vault cutters under Havora struck. The old name means wolf\'s foam. A smith smelts it into Wolfram Bars',
   'wolfram_bar': 'A bar of wolfram, heavier than it looks. The smith mixes three of them into the salts that temper Wolfram gear',
   'wolfram_temper_salts': 'Three Wolfram Bars ground down to a gray grit. The smith tempers Wolfram, Eelskin and Cerecloth gear with them',
+  'imbue_brute_ward': 'Wasp stings sewn under the lining of body armor. Brutes hit you a little softer for twenty hours of hunting',
+  'imbue_small_brute_edge': 'Kobold scale ground into a weapon\'s edge. It bites a little deeper into Brutes for twenty hours of hunting',
+  'imbue_small_life_leech': 'Bat fangs set inside a helmet. For twenty hours of hunting, each hit you land gives back a little health',
+  'imbue_small_mana_leech': 'Glowing moss tucked inside a helmet. For twenty hours of hunting, each hit you land gives back a little mana',
+  'imbue_swarm_edge': 'Thicket burrs pressed into a weapon\'s edge. It cuts a little deeper into Swarms for twenty hours of hunting',
   'imbue_fire_ward': 'Ford weed bound with bones. Worked into body armor, it turns some of the fire aside for twenty hours of hunting',
   'imbue_fire_edge': 'A rake tine from the Pyre Field, bound with grave dust. Worked into a weapon, it burns as it cuts for twenty hours of hunting',
   'imbue_brute_edge': 'A pike ferrule bound with grave dust. Worked into a weapon, it bites deeper into Brutes for twenty hours of hunting',
@@ -373,8 +384,8 @@ export const ITEM_DESC = {
   'pumpkin_seed': 'Pumpkin seed that grows the biggest crop in your field',
   'crown_shard': 'A sliver of the Rat King\'s crown, hammered from drain-grate iron. A trader pays well for it',
   'rat_tail': 'A scrawny rat tail. It\'s junk, but the shop will give you a coin for it',
-  'raw_bear_meat': 'A thick, fatty slab of raw bear. The shop pays better for it than for wolf',
-  'raw_wolf_meat': 'A tough cut of raw wolf meat. The shop gives a few coins for it',
+  'raw_bear_meat': 'A thick, fatty slab of raw bear. Cooking turns it into a Bear Steak',
+  'raw_wolf_meat': 'A tough cut of raw wolf meat. Cooking turns it into Roast Wolf',
   'razor_claw': 'A claw sharp enough to shave with. It burns well in the Great Hearth',
   'riftmaw_husk': 'The empty shell the Riftmaw left behind when it died. Keep it to prove you were there',
   'ruby': 'A deep-red ruby, a fine gem for rings, amulets and inlay',
@@ -403,7 +414,7 @@ export const ITEM_DESC = {
   'shark': 'A slab of raw shark from open water. Sear it and it\'s a big meal',
   'shortbow': 'A simple carved shortbow for shooting at close range',
   'shrimp': 'A pinch of pink shellfish pulled raw from the shallows. Cook it before you trust it',
-  'silk_thread': 'Fine thread wound off spider webs and the silk caps on a wasp nest. It goes into cloth, wand grips and bowstrings',
+  'silk_thread': 'Fine thread wound off spider webs and the silk caps of wasp nests. The House needs it for the Library, the Glasshouse and the Lathe',
   'slagheart_core': 'A Hunt boss\'s molten heart, and it\'s still glowing',
   'slime_gel': 'Wobbly ooze scraped off a dead slime. The shop takes it, and nobody asks what for',
   'small_fang': 'A little fang from a small animal. Klappa set teeth like this into his club',
@@ -472,7 +483,7 @@ export const ITEM_DESC = {
   'willow_longbow': 'A bendy willow longbow that holds steady for a good shot',
   'willow_plank': 'A flexible willow plank, mid-tier crafting timber',
   'willow_staff': 'A bendy willow staff that makes your heals stronger',
-  'wolf_pelt': 'A gray wolf pelt that gets tanned into leather for light armor',
+  'wolf_pelt': 'A gray wolf pelt. It goes on the first Trophy Wall at your House',
   'worldroot_seed': 'A seed cut from the root of the world tree. It doesn\'t do anything, it\'s just a keepsake for whoever found it',
   'wraith_veil': 'A wraith\'s torn shroud, cold to the touch. It burns in the Great Hearth like dry paper',
   'wyrm_gilding': 'Gold flaked off an old wyrm\'s scales. You won\'t find much that\'s rarer',
@@ -502,9 +513,21 @@ const CUT_LINES = Object.freeze({
   fitted: '{a} fitted close so it moves with you. It stops a little less',
   true: '{a} balanced true so it lands where you aim. It hits a little lighter',
   heavy: '{a} weighted heavy so it hits harder. It is harder to aim',
+  fine: '{n} made with care. Better than the plain {one} in every way',
 });
-const named = (n) => { const w = String(n).toLowerCase(); return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w; };
+const bare = (n) => { const w = String(n).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
+/* ...and a piece named in the plural says "they" (playtest 2026-12-20: "A leather boots ... It sits stiff") */
+const CUT_LINES_MANY = Object.freeze({
+  reinforced: '{a} reinforced to turn a blow better. They sit stiff when you swing',
+  fitted: '{a} fitted close so they move with you. They stop a little less',
+  true: '{a} balanced true so they land where you aim. They hit a little lighter',
+  heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
+  fine: CUT_LINES.fine,
+});
+/* "A bronze helm", and a name in the plural with none ("Leather boots", never "A leather boots": plurals.js aName). Fine names its piece bare
+   ("Steel platelegs made with care"), so a pair reads as well as a helm */
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
-  if (ITEMS[c.base]) ITEM_DESC[id] = CUT_LINES[c.cut].replace('{a}', named(ITEMS[c.base].n));
+  if (ITEMS[c.base]) ITEM_DESC[id] = (namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
+    .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

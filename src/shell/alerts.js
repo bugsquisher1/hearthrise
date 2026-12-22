@@ -58,7 +58,7 @@ export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
-import { nameOf, huntLootOf } from '../session/item-sections.js';
+import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
@@ -88,8 +88,9 @@ import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 import { deathLine, wayBackOf, seatKiller } from './fallen.js';
+import { who, rareOf, runOutOf } from './hunt-event-alerts.js';
+export { runOutOf };
 
-const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
 /* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that
@@ -165,7 +166,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true,
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log, ...partyEndFold(cs, h),
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
@@ -197,14 +198,6 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   return out;
 }
 
-/** This character's own unit in hunt `h`: the snapshot's, else the one an earlier read of the SAME session named
-    (`known`: { session, unit }; an ended hunt's section names no hero), else null. */
-function ownUnitOf(h, known) {
-  if (!h) return null;
-  if (Number.isInteger(h.hero.unit)) return h.hero.unit;
-  return known && known.session === h.sessionId && Number.isInteger(known.unit) ? known.unit : null;
-}
-
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
@@ -214,33 +207,6 @@ const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
    hidden): told once on a page, NEVER saved as seen, so every load raises the line again for as long as the server lists the ask. The ask
    answered (anywhere) takes the line down (social-watch.js, the invite's own retire below). */
 const WAITS = new Set(['friend', 'invite']);
-
-/** The rare-drop alert for one arriving timeline event, or null. */
-function rareOf(cs, ev, known) {
-  if (!ev || ev.type !== 'rare_drop' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
-  const h = huntOf(cs);
-  /* A PARTY MEMBER'S RARE IS THEIRS: only this character's own hero raises it, and an owner it cannot prove raises nothing
-     (CLAUDE.md §6, one CharacterSession per hero). The kill that ended a party hunt reached a hero whose section no longer
-     named its unit, and "Rare drop for Tankard" named the wrong hero for Mender's staff (March play-through 2026-11-14). */
-  const me = ownUnitOf(h, known);
-  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;
-  /* hero, place and at are the shareable card's facts (src/shell/share-card.js): display only. */
-  return { id: 'rare:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'rare',
-    session: h.sessionId, item: ev.item, text: t('shell.rare_drop_for', { name: who(cs), item: itemName(ev.item) }),
-    hero: who(cs), place: huntName(h.huntId), at: Number.isFinite(ev.atMs) ? ev.atMs : null };
-}
-
-/** The run-out alert for one arriving `slot_dry` event of this character's hero, or null. */
-export function runOutOf(cs, ev) {
-  if (!ev || ev.type !== 'slot_dry' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
-  const h = huntOf(cs);
-  if (!h || !h.hero || !Number.isInteger(ev.u) || ev.u !== h.hero.unit) return null;
-  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)
-    ? t('shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
-    : t('shell.and_no_slot_takes_over_hunts_on', { name: who(cs) });
-  return { id: 'out:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'low', session: h.sessionId, item: ev.item,
-    text: t('shell.s_ran_out', { name: who(cs), item: itemName(ev.item), next: then }) };
-}
 
 /**
  * @param {object} account  the AccountSession (its open characters, and 'opening' / 'closed')
@@ -260,6 +226,13 @@ export function createAlertCenter(account, opts) {
   const listeners = new Set();
   /* The slots whose next read is a RETURN: this page's first of the hero, or the first after it was left (leaving). A hunt in view is never "away". */
   const returning = new Set();
+  /* THE RETURN IS JUDGED FROM A READ THAT CAME AFTER IT (Tyler 2026-12-20, a party of four 2 h 48 min away: one hero "Reached Level 19 and earned
+     27,409 gp", three "earned 1,060 gp", all four the same 949 kills and ~37,800 gp on the server). A page left hidden holds each hero's record as
+     it was when it hid; shown again, the heroes not on screen were judged on their first event (any emit, not only their catch-up read), so the
+     card said the hunt's first minutes against the whole absence. slot -> the hero's `receivedAt` when the page was left: its return waits for
+     an envelope applied after that (page-away.js catchUp, or a pushed frame). A hero never read then has nothing stale to wait out. */
+  const heardWhenLeft = new Map();
+  const caughtUp = (cs) => !heardWhenLeft.has(cs.slot) || cs.receivedAt !== heardWhenLeft.get(cs.slot);
   let n = 0;
 
   /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
@@ -454,7 +427,8 @@ export function createAlertCenter(account, opts) {
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
     const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who), !!(wayBackOf(account, cs) || {}).hunt, (s) => seatKiller(account, cs, s));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
-    const judged = returning.has(cs.slot) && !hiddenPage;
+    const judged = returning.has(cs.slot) && !hiddenPage && caughtUp(cs);
+    if (judged) heardWhenLeft.delete(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
     if (away) { now.push(away); markBack(cs, away.session, away.at); } else if (judged) backWithNoStamp(cs);
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
@@ -591,10 +565,18 @@ export function createAlertCenter(account, opts) {
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
       if (!idle) for (const cs of account.characters()) stampAway(cs, true);   // looked away first: the absence began then
       for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
-      for (const cs of account.characters()) returning.add(cs.slot);
+      for (const cs of account.characters()) {
+        returning.add(cs.slot);
+        if (Number.isFinite(cs.receivedAt)) heardWhenLeft.set(cs.slot, cs.receivedAt); else heardWhenLeft.delete(cs.slot);
+      }
     },
     /** The page is shown again (boot.js): each hero's next read judges its return. */
-    shown() { hiddenPage = false; },
+    shown() {
+      if (!hiddenPage) return;
+      hiddenPage = false;
+      /* a read that came while hidden (the viewed hero streams on for awayAfterMs) is still from before the absence: the catch-up is the one */
+      for (const cs of account.characters()) if (returning.has(cs.slot) && Number.isFinite(cs.receivedAt)) heardWhenLeft.set(cs.slot, cs.receivedAt);
+    },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
   };
 }

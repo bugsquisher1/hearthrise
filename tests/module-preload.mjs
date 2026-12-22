@@ -86,6 +86,7 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
   'src/shell/windows/work.js': 'the Work window: src/shell/windows/work-door.js loads it on the window\'s first open',
+  'src/styles/carry.css': 'the Carry over page\'s stylesheet, loaded with the page',
   'src/styles/work.css': 'the Work window\'s Jobs board stylesheet, loaded with the window',
   'src/shell/windows/farm-body.js': 'the Farm: src/shell/windows/farm.js loads it on the window\'s first open',
   'src/shell/windows/honor.js': 'the Leaderboards: src/shell/windows/honor-door.js loads it on the window\'s first open',

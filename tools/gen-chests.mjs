@@ -47,7 +47,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    gains every cut weapon in its base's family (a hero in a True Iron Sword is a sword hero for a key's weapon roll); no key, roll or odds move */
 /* 1372-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1247 is APPLIED history and this forward file carries it
    whole. hr_chest_weapon_families gains the seven (a hero in a Banded Sword is a sword hero for a key's weapon roll); no key, roll or odds move. ORDER: after 1360. */
-export const OUT_NAME = '1372-banded-weapons-chest-catalogue.generated.sql';
+/* 1453-tower-pays-chest-catalogue (lane/tower-pays, 2026-12-21): 1401 is staged before it and this forward file carries it whole. hr_chest_luck's
+   warmth 1750 a dry key, cap 50000: a Bronze key's weapon by the fourth key. No key, weapon or price moves. */
+export const OUT_NAME = '1453-tower-pays-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /** The catalogue's rows, or a throw naming every problem. Pure. */

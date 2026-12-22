@@ -80,9 +80,9 @@ export const ACCEPTED = Object.freeze([
   { col: 'player_item_rules.*', verbs: ['hr_hunt_preset_apply'],
     why: 'a setup writes each rule\'s restock count only: locked and loot_rule pass through hr_item_rule_put as the row holds them' },
   { col: 'trait_pieces.*', verbs: ['hr_chest_open', 'hr_piece_sell'],
-    why: 'a settle reads only worn pieces (hr_worn_traits_of): a sale refuses a worn piece (piece_worn), and a Chest\'s Signature lands unworn (1163, worn_slot null); wearing it is hr_piece_wear, which answers hunt_open' },
+    why: 'a settle reads only worn pieces (hr_worn_traits_of): a sale refuses a worn piece (piece_worn), and a Chest\'s Signature lands unworn (1163, worn_slot null); wearing it is hr_piece_wear, which answers hunt_open, or in a hunt hr_hunt_equip, which lands at the seed horizon (1490-hunt-equip-pieces.sql)' },
   { col: 'trait_pieces.user_id', verbs: ['hr_piece_give'],
-    why: 'every settle read of trait_pieces is of a WORN piece (the read: hr_worn_traits_of, hr_worn_signature_of; the commit: hr_hunt_carry_land, hr_setup_gear_write, hr_apply\'s equip op, each on worn_slot): a give moves only a FREE piece, refused piece_worn once it holds the row (for update), and lands it unworn, so no window before or after the give reads it and the commit\'s worn-piece locks never wait on it (its row is unworn in every snapshot). Wearing it is hr_piece_wear, which answers hunt_open (1267-piece-give.sql, Security S-114)' },
+    why: 'every settle read of trait_pieces is of a WORN piece (the read: hr_worn_traits_of, hr_worn_signature_of; the commit: hr_hunt_carry_land, hr_setup_gear_write, hr_apply\'s equip op, each on worn_slot): a give moves only a FREE piece, refused piece_worn once it holds the row (for update), and lands it unworn, so no window before or after the give reads it and the commit\'s worn-piece locks never wait on it (its row is unworn in every snapshot). Wearing it is hr_piece_wear, which answers hunt_open, or in a hunt hr_hunt_equip, which lands at the seed horizon (1267-piece-give.sql, Security S-114)' },
   { col: 'player_training_gear.*', verbs: ['hr_training_gear_open', 'hr_training_gear_switch'],
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
@@ -91,7 +91,7 @@ export const ACCEPTED = Object.freeze([
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
   { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
-    why: 'the first Rare\'s seed (1376-first-rare-sooner.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
+    why: 'the first Rare\'s seed (1409-first-rare-hours.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
   /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the
      engine: the window was rolled by the read, so a write here can move what the commit LANDS or does after the fight, never the fight. ── */
   { col: 'company_flame.*', side: 'apply', verbs: ['hr_flame_burn', 'hr_hearth_burn'],

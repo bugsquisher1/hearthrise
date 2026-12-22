@@ -5,6 +5,42 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.35 — 2026-12-20 (Better Finds)
+
+**Rares drop more often.** Expect about one every 8 hours you hunt, at any Depth.
+
+**Early hunting grounds have Traits of their own.** Eighteen new Traits drop on the six grounds under Level 40.
+
+**Fine gear.** Some pieces now drop as Fine. They are a little stronger and the Shop pays half again as much for them.
+
+**Break down a Rare you don't want.** You get parts from the hunting ground its Trait comes from. Press Break down in your Inventory to see what you would get first.
+
+**Carry over can raise a Trait's rank.** A Trait moved onto better gear grows to the highest rank that gear can hold. It costs more, and you see the price before you pay.
+
+**The Book lists every Trait.** It shows where each one drops and how Carry over and Reroll work.
+
+**Armor of every weight drops.** Your hunts now also find armor for the other kinds of hero in your party. Older armor of another weight goes when you sell spare gear.
+
+**Bigger differences between cuts.** A cut piece gains and gives up twice as much as before, never more than half of one stat.
+
+**New armor at Level 20.** The Shop sells Banded armor for plate, leather and cloth, a step between Iron and Steel.
+
+**Hunts leave you some stamina.** A hunt now ends with 2 hours of stamina left, so you can still play when you come back. You can change it under More settings, in Stamina to keep.
+
+**Tamsin's first task is free.** Her rat task no longer uses one of the day's three paid tasks.
+
+**Heroes at work show as working.** Friends, your clan and the online count see a hero on a job as working, not offline.
+
+**Heroes walk to their job.** A hero at work goes back to its station by itself.
+
+**The Burning Tower is clearer.** It says what stopped your party, and when a hero falls you watch another hero who is still climbing.
+
+**A beaten boss says what he dropped.** His bar names his own drops, or tells you nothing rare dropped.
+
+**You can farm the Rat King early.** When you call him, he's now Level 16 instead of 25, and his Drain Rats are Level 14. His drops are the same.
+
+**A new hunting ground says Depth 1 pays less.** You learn this before your first hunt there.
+
 ## v0.3.34 — 2026-12-20 (Stick Together)
 
 **Put all your heroes in one party with one press.** Invite all does it from the hero bar, a hunt's page or an alert. A party of your own heroes now stays together while you're away.

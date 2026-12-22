@@ -444,7 +444,27 @@ export const WORLD_FIELDS_READ = Object.freeze({
    EDGE: this file first, then the hr-accrue with the same training.js (the new rate under the old bound is refused value_over). */
 /* 1374-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1361 is APPLIED history and this forward file carries it
    whole. The seven are priced for the Sell tab; no ground, spawn, bound or end reason moves. ORDER: after 1360. EDGE: the hr-accrue carrying the items right after. */
-export const OUT_NAME = '1374-banded-weapons-hunt-sessions-catalogue.generated.sql';
+/* 1396-banded-armor-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1374 is staged before it and this forward file carries it
+   whole. The eighteen banded armor pieces are added; no row moves. */
+/* 1398-stamina-keep-hunt-sessions-catalogue (lane/playtest-loop, 2026-12-20; hunt-sessions.js STAMINA_KEEP): 1384 is staged before it and this forward file carries it
+   whole. stamina_kept joins the end reasons, its range the limits, stamina_keep the set's options. Read by 1399-stamina-keep.sql, right after it. */
+/* 1450-rat-king-call-low-hunt-sessions-catalogue (lane/rat-king-call-low, 2026-12-21; Tyler 2026-12-20: "lower rat king so people can farm him early"):
+   1404 is staged before it and this forward file carries it whole. hr_boss_calls.boss_level for the Rat King's call reads 16 (was 25), the quote's
+   "Level N vs your lowest" line with it. No ground, spawn, bound or end reason moves. EDGE: the hr-accrue carrying the same monsters.js right after. */
+/* 1459-junk-cut-hunt-sessions-catalogue (lane/hunt-drops-2, 2026-12-20; was 1434, renumbered on lane/v0336 past 1450 and every file that goes before the engine): 1450 is staged before it and this forward file carries it whole. The drop
+   bounds lose the 14 cut junk Commons, the shop bids the new meals. AFTER THE ENGINE, once the old one has drained. */
+/* 1460-ground-caches-hunt-sessions-catalogue (lane/hunt-drops-3, 2026-12-20; was 1436, renumbered on lane/v0336): 1459 is staged before it and this forward file carries it whole. Each open
+   ground's drop bounds hold its cache as personal loot. AFTER THE ENGINE with 1459, whose cut bounds it carries. */
+/* 1461-practice-sell-hunt-sessions-catalogue (lane/practice-sell-1gp, 2026-12-20; Tyler: sell the practice items for 1 gp each; was 1391, renumbered on lane/v0336): 1460 is staged before it and this
+   forward file carries it whole. The practice pieces bid 1 gp each (hr_hunt_vendor_value), so the Shop's Sell tab offers them; no ground,
+   spawn, bound or end reason moves. ORDER: after 1458 and 1460. AFTER THE ENGINE with 1459 and 1460, whose bounds it carries. */
+/* 1462-ammo-sheaf-hunt-sessions-catalogue (was 1390, renumbered on lane/v0336; thread "Make ammo choice clear and worth it", Tyler 2026-12-20: "both iron and steel are 1 g per 2 shots? whats the point of
+   that"): 1461 is staged before it and this forward file carries it whole. Only hr_hunt_basic_supplies.sheaf moves (supply-basics.js
+   AMMO_SHEAF: Plain Iron Arrows 4, Plain Iron Bolts 3, the rest 2). AFTER THE ENGINE with 1459 to 1461, whose bounds it carries (the engine reads the sheaf from this table, so either side of the deploy is safe for it). */
+/* 1481-stamina-keep-out-hunt-sessions-catalogue (lane/stamina-keep-out, 2026-12-21; Tyler: "remove it"): 1462 is staged before it and this forward file
+   carries it whole (1459 to 1462's bounds, sheaf and bids). stamina_kept leaves the end reasons and hunt_sessions.end_reason's CHECK, stamina_keep_min and _max the limits, stamina_keep the
+   set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
+export const OUT_NAME = '1481-stamina-keep-out-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1667,6 +1687,11 @@ begin
     raise exception 'PRECONDITION: apply 2027-02-01-level-curve.generated.sql first (a Level curve function still reads hr_hunt_limits)'; end if;
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%death_xp_base%') then
     raise exception 'PRECONDITION: apply 2027-03-25-death-share.sql first (a hunt body still reads hr_hunt_limits.death_xp_base)'; end if;
+  -- AN END REASON END_ORDER DROPS (1480-stamina-keep-out.sql moved every stamina_kept end to stamina): the CHECK below would refuse the row
+  if exists (select 1 from public.hunt_sessions h where h.end_reason is not null and h.end_reason not in (${endList})) then
+    raise exception 'PRECONDITION: a hunt ended by a reason END_ORDER no longer holds (apply 1480-stamina-keep-out.sql first)'; end if;
+  if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%stamina_keep%') then
+    raise exception 'PRECONDITION: apply 1480-stamina-keep-out.sql first (a hunt body still reads the stamina keep)'; end if;
 end $$;
 --
 -- Server-only: RLS on, NO policy, no client grant (the client reads src/data).

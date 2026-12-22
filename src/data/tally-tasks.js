@@ -25,6 +25,7 @@
 //     visits her in town): gold into the account purse, the pick into the bag
 //   · at most TALLY_RULES.paidPerDay paid per hero per server (UTC) day; one
 //     finished over that pays the next day
+//   · the first row below (the lesson) takes none of the day's pays the first time a hero is paid for it (1420-tally-lesson-free.sql)
 //   · "Keep this task" takes it again the moment it pays
 //
 // A task is an evening's goal for a four and at most 2.5 h for a lone hero, whichever way it fights, so three fit

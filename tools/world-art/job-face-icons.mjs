@@ -41,7 +41,10 @@ function rampFrom(id) {
 }
 
 /* each imbuement's element ramp (src/data/imbue-rules.js: two fire, one brute, a life and a mana leech) */
-const IMBUE_RAMP = Object.freeze({ fire_ward: 'ember', fire_edge: 'ember', brute_edge: 'wolfram', life_leech: 'drakehide', mana_leech: 'cobalt' });
+const IMBUE_RAMP = Object.freeze({ fire_ward: 'ember', fire_edge: 'ember', brute_edge: 'wolfram', life_leech: 'drakehide', mana_leech: 'cobalt',
+  swarm_edge: 'drakehide', small_brute_edge: 'wolfram', brute_ward: 'cerecloth', small_life_leech: 'samite', small_mana_leech: 'cobalt' });
+/* the early five (lane/hunt-drops-2) are the wax seals of the later ones, re-dyed, so one kind reads as one seal */
+const IMBUE_SEAL = Object.freeze({ swarm_edge: 'brute_edge', small_brute_edge: 'brute_edge', brute_ward: 'fire_ward', small_life_leech: 'life_leech', small_mana_leech: 'mana_leech' });
 
 /* the six arrowheads left for their own drawing (tools/world-art/arrowhead-icons.mjs, Art Director 2026-11-28) */
 const rows = [['dawn_temper_salts', 'ember_temper_salts', () => RAMPS.dawn], ['rune_ore', 'mithril_ore', () => rampFrom('rune_bar')],
@@ -50,10 +53,12 @@ const rows = [['dawn_temper_salts', 'ember_temper_salts', () => RAMPS.dawn], ['r
   ['cobalt_ore', 'dawnstone_ore', () => RAMPS.cobalt], ['cobalt_bar', 'mithril_bar', () => RAMPS.cobalt],
   ['cobalt_temper_salts', 'ember_temper_salts', () => RAMPS.cobalt],
   ['wolfram_ore', 'iron_ore', () => RAMPS.wolfram], ['wolfram_bar', 'rune_bar', () => RAMPS.wolfram],
-  ['wolfram_temper_salts', 'ember_temper_salts', () => RAMPS.wolfram]];
+  ['wolfram_temper_salts', 'ember_temper_salts', () => RAMPS.wolfram],
+  /* the two roasts (lane/hunt-drops-2): the raw cut browned, in a cooked meal's own colours */
+  ['roast_wolf', 'raw_wolf_meat', () => rampFrom('imbue_brute_edge')], ['bear_steak', 'raw_bear_meat', () => ['#17141a', '#2a1c14', '#3d2a1d', '#a88457', '#c49a5c', '#ffd36a']]];
 for (const j of IMBUE_JOBS) {
   if (!IMBUE_RAMP[j.imbue] || !RAMPS[IMBUE_RAMP[j.imbue]]) throw new Error('job-face-icons: ' + j.imbue + ' has no ramp');
-  rows.push([j.face, j.part, () => RAMPS[IMBUE_RAMP[j.imbue]]]);
+  rows.push([j.face, IMBUE_SEAL[j.imbue] ? 'imbue_' + IMBUE_SEAL[j.imbue] : j.part, () => RAMPS[IMBUE_RAMP[j.imbue]]]);
 }
 /** id -> () => the icon, for every good the job slice makes an item. */
 /* 2026-12-06: an id import-item-icons-2026-12-05.mjs now finishes from a PixelLab pick (ITEM_PICK_IDS_D4B) is no longer drawn here (withoutPicks) */

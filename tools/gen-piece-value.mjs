@@ -34,16 +34,18 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* lane loot-choices (2026-12-12): the Rare's drop hours fell 40 to 15 and its price reads its valueHours, 40 (src/data/drop-hours.js), so
    every row 1072 holds is what this writes: no new file.
    lane/market-pieces (2026-12-15): the piece's book value V joins the twin (hr_piece_book, the market's ceiling), a new function, so a new
-   file. The rows are 1072's, re-issued whole. */
-export const OUT_NAME = '1270-market-pieces-piece-value-catalogue.generated.sql';
+   file. The rows are 1072's, re-issued whole.
+   lane/hunt-drops (2026-12-20): a Rare's valueHours 40 to 20 and the day fuse 20 to 40; the two functions are unchanged. */
+export const OUT_NAME = '1403-hunt-drops-piece-value-catalogue.generated.sql';
 /* hr_piece_store_bid's first home, named inside its body: the store's price is the same text it has been since 1072, so the money body this
    file re-issues stays byte-identical (live-hash-drift reads no move) */
 const BID_HOME = '1072-piece-verbs-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
-/* THE FUSE (a server safety clamp, not a balance number): the most pieces one account may sell the store in a UTC day. An honest company
-   of four finds about two a day at the drop table's rates (a Rare every 40 hunted hours a hero); twenty lets a week away sell in one
-   visit, and caps what a defect upstream of the sale (a forged piece) could turn into gold in a day. */
-export const SELL_DAY = 20;
+/* THE FUSE (a server safety clamp, not a balance number): the most pieces one account may sell the store in a UTC day. An honest company of
+   four hunting a day through finds 12 at depth 1 and 24 at depth 20 (a Rare every 8 hunted hours a hero, twice as often deep: lane/hunt-drops,
+   2026-12-20; it was 20 at one in 15 hours); 40 clears that day's finds and a day away's, and caps what a defect upstream of the sale (a
+   forged piece) could turn into gold in a day. */
+export const SELL_DAY = 40;
 /* the rarities trait_pieces holds (1071-trait-pieces.sql's check) */
 const PIECE_RARITIES = ['rare', 'very_rare', 'signature'];
 const PIN_LEVELS = [0, 1, 20, 40, 60, 80, 100, 140, 200, 500, 1000, 2000, 4000];

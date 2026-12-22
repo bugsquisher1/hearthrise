@@ -36,7 +36,7 @@ const ROOT = resolve(HERE, '..', '..', '..', '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 
 const { wage } = await imp('src/data/wage.js');
-const { levelStep, blockPriceOf } = await imp('src/core/wage.js');
+const { levelStep, blockPriceOf, houseBlockPrice } = await imp('src/core/wage.js');
 const { levelHoursOf } = await imp('src/data/core-model.js');
 const { STANDING, TIME_BLOCKS } = await imp('src/data/time-blocks.js');
 const { TEMPER_STEPS } = await imp('src/data/temper.js');
@@ -45,6 +45,7 @@ const { rankQuote } = await imp('src/core/temper-steps.js');
 const { DANGER_GROUNDS } = await imp('src/data/danger.js');
 const { bankRungPrice, BANK_RUNGS, KEY_RING_GOLD } = await imp('src/data/gold-ladders.js');
 const { SHOP_OFFERS } = await imp('src/data/shops.js');
+const { PROPERTY_TIERS } = await imp('src/data/homestead-tiers.js');
 const FW = await imp('tools/balance-program/redesign/sinks/first-weeks.mjs');
 const { hourOf, houseRows, goodsNights, SHAPES, DAY_H, HOUSE_RESERVE_H, GOODS_FROM_DAY } = FW;
 
@@ -96,6 +97,8 @@ export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = h
   const hero = policy.bag ? heroRows() : [];
   const bought = new Set();
   const heroBought = new Set();
+  /* what the house held takes off a hunting block (homestead-tiers.js blockOffPm, 12-targets 37) */
+  const blockAt = (level, n) => houseBlockPrice(blockPriceOf(blockRow, level, n), Math.max(0, ...PROPERTY_TIERS.filter((t) => bought.has('deed ' + t.id)).map((t) => t.blockOffPm)));
   let L = 1, into = 0, purse = 0, offeredOn = null, ranks = 0;
   const out = [];
   for (let day = 1; day <= maxDays && L <= to; day++) {
@@ -105,7 +108,7 @@ export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = h
     let blocks = 0;
     if (policy.blocks && offeredOn !== null && day > offeredOn) {
       for (let n = 1; n <= policy.blocks; n++) {
-        const g = blockPriceOf(blockRow, L, n);
+        const g = blockAt(L, n);
         const reserve = STANDING.reserveHours * wage(levelStep(L));
         for (let h = 0; h < heroes; h++) { if (g !== null && purse - g >= reserve) { purse -= g; spent.blocks += g; blocks++; } }
       }
@@ -147,7 +150,7 @@ export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = h
       + hero.filter((r) => !heroBought.has(r.what)).reduce((s, r) => s + r.gold * heroes, 0);
     /* THE BLOCK CARD (time-blocks.js STANDING.offerDays; hr_time_offer_of): offered once the purse holds offerDays of the company's day of pay */
     if (offeredOn === null && purse >= offerDays * DAY_H * heroes * wage(levelStep(L))) offeredOn = day;
-    const blockGoal = policy.blocks && offeredOn !== null ? heroes * [1, 2].slice(0, policy.blocks).reduce((s, n) => s + blockPriceOf(blockRow, L, n), 0) : 0;
+    const blockGoal = policy.blocks && offeredOn !== null ? heroes * [1, 2].slice(0, policy.blocks).reduce((s, n) => s + blockAt(L, n), 0) : 0;
     const spend = Object.values(spent).reduce((s, x) => s + x, 0);
     out.push({ day, fromL: startL, L, blocks, gross, kit: gross - net, net, spent, spend, purse, purseDays: purse / net,
       openLeft, idleDays: Math.max(0, purse - openLeft - blockGoal) / net, offered: offeredOn !== null && day >= offeredOn });

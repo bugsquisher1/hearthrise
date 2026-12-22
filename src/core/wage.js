@@ -87,6 +87,9 @@ export function blockPrice({ kind, level, n }) {
   return blockPriceOf(Object.prototype.hasOwnProperty.call(TIME_BLOCKS, kind) ? TIME_BLOCKS[kind] : null, level, n);
 }
 
+/** A hunting block's price once the account's house takes `offPm` permille off it (homestead-tiers.js `blockOffPm`; hr_time_quote's twin). */
+export const houseBlockPrice = (price, offPm) => (price === null ? null : Math.ceil(price * (1000 - (offPm || 0)) / 1000));
+
 /** The gold the Blessing costs a hero of Level `level` (`row`, a BLESSING-shaped row, the shipped one by default): free under its Level. */
 export function blessingPrice(level, row = BLESSING) {
   const L = Math.max(1, Math.floor(Number(level) || 1));

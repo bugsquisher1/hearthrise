@@ -2092,3 +2092,15 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 **Known.** The plain Level 30 Seam Jasper Band costs 1,500 gp, so a perk ring is a sidegrade past Level 30, not a rung. A healer holding the Farmhouse Crook (Surge 20%) gains nothing from the Bellows Ring, because a perk counts once a hero, and takes one of the other two.
 
 **Not done.** Necklaces and a Level 20 off-hand step.
+
+## 37. A larger house makes hunting blocks cheaper (2026-12-22, designer; systems audit item 11)
+
+**How it plays:** the Farmstead takes 10% off every hunting block for the whole account, the Manor 15%, the Keep 20%, the Castle 25%. The deed says so before the purchase, and the Shop shows the House Discount beside the block it lowers.
+
+**Found.** A deed past the House added two farm beds and opened rooms that are off sale. Nobody had bought one since December 19, though Level 22 to 24 accounts held 610,000 to 1,050,000 gp. Hunting blocks were 64% of all gold spent in the Shop.
+
+**Why this one.** A home never grants XP or goods (Master Design Reference 9), so a stat was out. The discount lands on the purchase players already make most, changes what they pay the same day, and needs no new system.
+
+**Worth.** At Level 20 a party's first blocks of the day cost about 222,000 gp and its second about 333,000. The Farmstead (270,000 and goods) takes 22,000 off the first and 55,000 off both, so it pays back in about 12 days at one block a hero a day, or 5 days at two. A party that buys no blocks gains only the farm beds.
+
+**Bounds.** The price lever's band is 1.5 to 2.5 hours of wage an hour; the largest discount leaves 1.5, so a block still costs more than it earns (Tyler 2026-11-22: "pretty pricey"). EL-FIRST, EL-WEEK, EL-STAGE and EL-SINK read green with the discount in `stages.mjs` and `ledger.mjs`.

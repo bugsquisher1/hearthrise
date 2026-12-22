@@ -499,6 +499,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/hunting-blocks.mjs', 'the wage twin at every step, the day, two blocks at x1.5 priced on the wage, the third refused']], testReads: ['TIME_BLOCKS', 'blockPrice'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/stamina-day.mjs models the day'),
     ev: 'MEASURED (lane/w-wage 2026-11-22, tools/balance-program/redesign/w/fit.mjs: the first block costs 2.0x the gross gold its 2 h pay on Steady at Levels 60, 63 and 70)' }),
+  L('econ.house-block-off', 'economy', 'global', 'What a larger house takes off a hunting block', {
+    at: [at('src/data/homestead-tiers.js', 'const HOUSE_BLOCK_OFF_PM =')],
+    def: 'permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)',
+    range: '0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block\'s band floor',
+    touches: 'what a deed past the House is worth to a company that buys hunting', out: [], f: [],
+    tests: [['tests/hunting-blocks.mjs', 'the twin by house size, the discounted price charged, the list price refused']], testReads: ['PROPERTY_TIERS'],
+    perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it'),
+    ev: 'CONFIRMED (systems audit 2026-12-22 item 11: no deed past the House bought since December 19)' }),
   L('econ.work-block', 'economy', 'global', 'Bought town-work block price', {
     at: [at('src/data/time-blocks.js', 'work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),')],
     def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 1.0, 1.5, 2.25 and 3.375 hours of the hero\'s wage; each adds 2 h to today\'s town-work cap, 4 a day, refused when today cannot use it whole',

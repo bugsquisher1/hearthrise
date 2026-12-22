@@ -39,15 +39,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 55 | 42 | 2 | 11 | 0 | 0 | 49 | 42 |
-| **All** | **258** | 145 | 30 | 57 | 26 | 25 | 146 | 150 |
+| Economy sources and sinks | 56 | 43 | 2 | 11 | 0 | 0 | 50 | 43 |
+| **All** | **259** | 146 | 30 | 57 | 26 | 25 | 147 | 151 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 892 (in 363 files, 36806 typed numbers) |
-| Claimed by a lever | 334 |
+| Top-level bindings in the rule code that hold a typed number | 893 (in 363 files, 36812 typed numbers) |
+| Claimed by a lever | 335 |
 | Claimed by a not-a-lever reason | 557 |
 | Unclaimed | 1 |
 | Exceptions, intentional and accidental | 17 and 9 |
@@ -324,6 +324,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.hearth` The Hearth: named fuels and their burn | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.hero-slots` Hero slots | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.house` House: property, rooms, chests, room perks | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
+| outside-hunt | `econ.house-block-off` What a larger house takes off a hunting block | Economy sources and sinks | a block is bought in town or mid-hunt, never by a cell. Tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it |
 | outside-hunt | `econ.hunt-block` Bought hunting block price | Economy sources and sinks | a block is bought in town or mid-hunt, never by a cell. Tools/balance-program/stamina-day.mjs models the day |
 | outside-hunt | `econ.jewelry-crafting` Jewelry tiers, Hallmark and rolls | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.job-fee` The job fee | Economy sources and sinks | a gold sink of town work |

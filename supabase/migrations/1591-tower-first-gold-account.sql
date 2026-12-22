@@ -38,6 +38,10 @@ create table if not exists public.hr_tower_first_paid (
   landing int not null check (landing >= 0)
 );
 alter table public.hr_tower_first_paid enable row level security;
+-- the account's data (1322-account-privacy.sql): deleted with it, in its export
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why)
+  values ('hr_tower_first_paid', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs: the highest Tower landing the account was paid for. Its foreign key deletes it.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 revoke all on public.hr_tower_first_paid from public, anon, authenticated, service_role;
 comment on table public.hr_tower_first_paid is '1591-tower-first-gold-account.sql: the highest Burning Tower landing an account''s first clear has been paid to. Written only by hr_tower_first_pay; no client reads it.';
 insert into public.hr_tower_first_paid (user_id, landing)

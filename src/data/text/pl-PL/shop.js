@@ -104,6 +104,7 @@ export const SHOP = {
   block_used: 'Dziś kupiono już wszystkie ({max}). Następne o północy UTC.',
   goal_head: 'Na co wydać złoto',
   gear_note: 'Pancerz trenuje Obronę.',
+  block_house: 'Zniżka za dom: {pct}%',
   goal_block: 'Blok polowania ({price})',
   goal_next: 'Następna broń: {item} (Poziom {level})',
   goal_next_armor: 'Następny pancerz: {item} (Poziom {level})',

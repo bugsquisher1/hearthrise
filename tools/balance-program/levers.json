@@ -6,7 +6,7 @@
   "commit": "861ae52e3",
   "found": false
  },
- "authored": "ee095a81f2aa2c57",
+ "authored": "54526396b0e025fc",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 258,
+  "levers": 259,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -82,12 +82,12 @@
    "rare-drops": 9,
    "equipment": 28,
    "imbuements": 2,
-   "economy": 55,
+   "economy": 56,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 145,
+   "global": 146,
    "archetype": 30,
    "content": 57,
    "exception-intentional": 17,
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 82,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 41,
+   "not-playable:outside-hunt": 42,
    "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 57,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 150,
+   "asserted": 151,
    "mentioned only": 88,
    "none": 20
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 892,
-  "typed": 36806,
+  "bindings": 893,
+  "typed": 36812,
   "files": 363,
-  "lever": 334,
+  "lever": 335,
   "notLever": 557,
   "unclaimed": 1
  },
@@ -15632,6 +15632,52 @@
    "evidence": "MEASURED (lane/w-wage 2026-11-22, tools/balance-program/redesign/w/fit.mjs: the first block costs 2.0x the gross gold its 2 h pay on Steady at Levels 60, 63 and 70)"
   },
   {
+   "id": "econ.house-block-off",
+   "category": "economy",
+   "name": "What a larger house takes off a hunting block",
+   "sites": [
+    {
+     "file": "src/data/homestead-tiers.js",
+     "line": 68,
+     "text": "const HOUSE_BLOCK_OFF_PM = Object.freeze([0, 0, 100, 150, 200, 250]);",
+     "binding": "HOUSE_BLOCK_OFF_PM"
+    }
+   ],
+   "definition": "permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)",
+   "range": "0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block's band floor",
+   "touches": "what a deed past the House is worth to a company that buys hunting",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunting-blocks.mjs",
+      "what": "the twin by house size, the discounted price charged, the list price refused",
+      "reads": [
+       "PROPERTY_TIERS"
+      ]
+     }
+    ],
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (systems audit 2026-12-22 item 11: no deed past the House bought since December 19)"
+  },
+  {
    "id": "econ.work-block",
    "category": "economy",
    "name": "Bought town-work block price",
@@ -17492,13 +17538,13 @@
    "sites": [
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 66,
+     "line": 71,
      "text": "export const PROPERTY_TIERS = Object.freeze([",
      "binding": "PROPERTY_TIERS"
     },
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 140,
+     "line": 151,
      "text": "export const ROOM_RUNGS = Object.freeze({",
      "binding": "ROOM_RUNGS"
     },
@@ -17540,10 +17586,10 @@
      "tests/craft-wages.mjs",
      "tests/home-tiers.mjs",
      "tests/hunt-summary.mjs",
-     "tests/perk-channel.mjs",
-     "tests/qa11-words.mjs"
+     "tests/hunting-blocks.mjs",
+     "tests/perk-channel.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -22065,6 +22111,14 @@
     "priceHourPm"
    ],
    "typed": 7,
+   "bindings": 1
+  },
+  "src/data/homestead-tiers.js#HOUSE_BLOCK_OFF_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 3,
    "bindings": 1
   },
   "src/data/time-blocks.js#STANDING": {

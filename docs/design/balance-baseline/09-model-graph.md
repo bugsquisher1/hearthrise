@@ -53,7 +53,7 @@ No fact is copied. The formulas and their edges stay in `formulas-architecture.j
 | Typed edges (one writes what another reads) | 325 |
 | Edges the formula register declares | 191 |
 | Calls between formula homes, read from the code | 41 |
-| Levers joined, and knobs | 258, 29 |
+| Levers joined, and knobs | 259, 29 |
 | Targets joined, and how many reach a measured outcome | 100, 37 |
 <!-- /graph:counts -->
 
@@ -215,7 +215,7 @@ CAREER      over many hunts, through earned XP becoming Levels and skill, it als
 <!-- graph:source -->
 Measured data: sensitivity-matrix, GitHub run 44969087150,44971044252,44972398698,44976040886, tree 0,1,2,3, 68 cells, 0+4 seeds. Rule: the sensitivity lane's own rule: an effect is resolved beyond Student's t times its standard error over the seeds, and beyond half a percent.
 
-Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 233 of 258.
+Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 234 of 259.
 <!-- /graph:source -->
 
 **How a direction is predicted.** A quantity's depth is the fewest mechanics between the lever and it. Its predicted direction is the direction of its shortest paths. If two shortest paths disagree the answer is "mixed" and the graph does not call it. A longer path that disagrees is kept and printed as the counter-path. This is a reading of a graph. It knows directions, never sizes.
@@ -349,7 +349,7 @@ A ghost edge is a pair of mechanics that share a quantity or a call with no decl
 | `writers` | ghost edge: two mechanics write one quantity, no declared edge | 53 |
 | `carrier` | ghost edge: a declared edge with no shared quantity | 43 |
 | `call` | ghost edge: the code calls it, no declared read | 14 |
-| `lever-reader` | a lever's number is read by a formula the lever does not name | 4 |
+| `lever-reader` | a lever's number is read by a formula the lever does not name | 5 |
 | `sign` | the trace's predicted direction disagrees with the measured one | 7 |
 | `undeclared-move` | a measured movement no lever declared | 57 |
 | `dead` | a played lever that moved nothing | 4 |

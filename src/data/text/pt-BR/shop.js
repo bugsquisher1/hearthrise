@@ -106,6 +106,7 @@ export const SHOP = {
   block_used: 'Você já comprou todos os {max} de hoje. Mais à meia-noite UTC.',
   goal_head: 'Para o seu ouro',
   gear_note: 'Armadura treina Defesa.',
+  block_house: 'Desconto da casa: {pct}%',
   goal_block: 'Bloco de caça ({price})',
   goal_next: 'Próxima arma: {item} (Nível {level})',
   goal_next_armor: 'Próxima armadura: {item} (Nível {level})',

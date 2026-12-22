@@ -108,6 +108,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
   /* THE PARTY'S PAY (lane/party-pay, 12-targets 31): two or more heroes are each paid partyPay / heroes of a kill's lone share, so hr_danger_level_xp_max
      (one hero alone at the gap ceiling) bounds every party's share only while it stays under two; and a party never pays a head less than alone */
   if (!(typeof PAY.partyPay === 'number' && PAY.partyPay >= 1 && PAY.partyPay < 2)) throw new Error('gen-danger: PAY.partyPay ' + PAY.partyPay + ' is not from 1 to under 2 (the server\'s ceiling a kill is a hero alone\'s)');
+  /* THE CO-OP BONUS on top of it (PAY.friendPay): the two together stay under the same two */
+  if (!(typeof PAY.friendPay === 'number' && PAY.friendPay >= 0 && PAY.partyPay + PAY.friendPay < 2)) throw new Error('gen-danger: PAY.friendPay ' + PAY.friendPay + ' takes a party to twice a hero alone or more');
   for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top']) {
     if (!Number.isInteger(rules[k]) || rules[k] < 0) throw new Error('gen-danger: ' + k + ' ' + rules[k] + ' is not a whole number');
   }
@@ -402,6 +404,7 @@ async function selftest() {
   tryRows('a last line over its fall line', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, lastPm: d.RISKS.bold.fallPm } } }));
   tryRows('a last line on a stance that breaks off at its fall line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, lastPm: 100 } } }));
   tryRows('a party paid twice a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 2 } }));
+  tryRows('the co-op bonus takes a party to twice a hero alone', (d) => ({ PAY: { ...d.PAY, friendPay: 0.9 } }));
   tryRows('a party paid less a head than a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 0.9 } }));
   tryRows('a ground that is no hunting ground', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, the_burning_tower: { refStep: 10 } } }));
   tryRows('a ground unknown', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, nowhere: { refStep: 10 } } }));

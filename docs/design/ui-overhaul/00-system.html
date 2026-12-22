@@ -1,0 +1,179 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Design system</title>
+<link rel="stylesheet" href="ds.css">
+<script src="../../../src/data/glyphs.js"></script>
+<style>
+html, body { height: auto; overflow: visible; }
+body { padding: 40px 48px 56px; background: #0a090b; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 34px; letter-spacing: .1em; color: var(--gold-2); text-transform: uppercase; }
+.lead { color: var(--ink-2); font-size: var(--t-body); margin-top: 6px; max-width: 900px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 26px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px 32px; }
+.box { position: relative; }
+.box > h4 { font-family: var(--f-label); font-weight: 700; font-size: 17px; letter-spacing: .06em; color: var(--gold); text-transform: lowercase; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; }
+.box > h4::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, var(--gold-3), transparent); }
+.cap { font-size: var(--t-micro); color: var(--ink-3); margin-top: 6px; line-height: 1.35; }
+.sw { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw div { width: 92px; }
+.sw i { display: block; height: 40px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.sw b { display: block; font-size: 13.5px; margin-top: 4px; } .sw span { font-size: 12.5px; color: var(--ink-3); }
+.ty div { display: flex; align-items: baseline; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+.ty span.k { width: 120px; flex: none; font-size: 13px; color: var(--ink-3); }
+.rules p { display: flex; gap: 10px; font-size: var(--t-small); color: var(--ink-2); padding: 5px 0; line-height: 1.35; }
+.rules p b { color: var(--ink); }
+.rules p::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: 7px; background: var(--gold); transform: rotate(45deg); }
+.demo { position: relative; padding: 18px; background: url('img/bg-hunt.png') -500px -300px; image-rendering: pixelated; min-height: 120px; }
+.st { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.st > div { text-align: center; font-size: 12.5px; color: var(--ink-3); }
+.st > div > :first-child { margin: 0 auto 6px; }
+.sp4 { display: flex; gap: 14px; align-items: flex-end; }
+.sp4 div { background: var(--gold-3); }
+</style></head>
+<body>
+<h1>Hearthrise design system</h1>
+<p class="lead">One set of parts for every screen. The world is the hero of every screenshot; the chrome is blackened iron with a thread of gold, and gold always means "this matters" or "press this".</p>
+
+<div class="grid2">
+  <div class="box rules">
+    <h4>seven rules</h4>
+    <p><span><b>The world comes first.</b> The HUD lives at the four corners and the bottom edge. The middle third of the screen stays clear while you hunt.</span></p>
+    <p><span><b>One headline, one next step.</b> Every window opens on one plain sentence and at most one gold button.</span></p>
+    <p><span><b>Gold is a promise.</b> Titles, the one primary button, the selection and numbers you chase. Never decoration.</span></p>
+    <p><span><b>Three surfaces only.</b> Windows wear the Gilt Iron frame. HUD plates wear the thin frame over the world. Feeds and chat are bare.</span></p>
+    <p><span><b>Show, then explain.</b> Icons and numbers first. The sentence that explains them sits one hover or one click away.</span></p>
+    <p><span><b>One way to do a thing.</b> One verb, one place. Right-click always offers the full list.</span></p>
+    <p><span><b>Pixels stay whole.</b> Art and frames at 1 art px = 2 screen px. Never a blurred or half-scaled icon.</span></p>
+  </div>
+  <div class="box">
+    <h4>surfaces</h4>
+    <div class="demo" style="display:flex;gap:22px;align-items:flex-start;min-height:210px">
+      <div class="win" style="position:relative;width:250px;height:170px;box-shadow:none">
+        <div class="win-head" style="height:40px"><h2 style="font-size:17px">Window</h2><span class="sp"></span><span class="icon-btn" style="width:28px;height:28px;font-size:14px">✕</span></div>
+        <div class="win-body t-body" style="padding:12px">Gilt Iron frame, opaque soot. Inventory, Hero, Work, the Map.</div>
+      </div>
+      <div class="plate" style="position:relative;width:200px;padding:12px"><div class="t-label">hud plate</div><div class="t-body" style="margin-top:6px">Thin frame, 82% soot. The world shows through.</div></div>
+      <div style="width:200px;padding:8px 10px;background:linear-gradient(90deg,rgba(8,7,9,.66),rgba(8,7,9,0))"><div class="t-label">bare</div><div class="t-body" style="margin-top:6px">Chat, loot feed, the place name. No frame at all.</div></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h4>color</h4>
+    <div class="sw">
+      <div><i style="background:var(--bg-0)"></i><b>bg-0</b><span>#08070a void</span></div>
+      <div><i style="background:var(--bg-1)"></i><b>bg-1</b><span>#110f11 window</span></div>
+      <div><i style="background:var(--bg-2)"></i><b>bg-2</b><span>#181516 raised</span></div>
+      <div><i style="background:var(--bg-3)"></i><b>bg-3</b><span>#231f1d hover</span></div>
+      <div><i style="background:var(--iron-2)"></i><b>iron-2</b><span>#4e4844 frame</span></div>
+      <div><i style="background:var(--ink)"></i><b>ink</b><span>#ece6da text</span></div>
+      <div><i style="background:var(--ink-2)"></i><b>ink-2</b><span>#b9b0a2 body</span></div>
+      <div><i style="background:var(--ink-3)"></i><b>ink-3</b><span>#857c70 label</span></div>
+      <div><i style="background:var(--gold)"></i><b>gold</b><span>#c9a24a primary</span></div>
+      <div><i style="background:var(--gold-2)"></i><b>gold-2</b><span>#e3c77e title</span></div>
+      <div><i style="background:var(--hp)"></i><b>hp</b><span>#c2412f</span></div>
+      <div><i style="background:var(--mp)"></i><b>mp</b><span>#3f7fd0</span></div>
+      <div><i style="background:var(--sta)"></i><b>stamina</b><span>#6f8f3e</span></div>
+      <div><i style="background:var(--gain)"></i><b>gain</b><span>#8fc25a</span></div>
+      <div><i style="background:var(--loss)"></i><b>loss</b><span>#e0614c</span></div>
+      <div><i style="background:var(--warn)"></i><b>warn</b><span>#e8a33a</span></div>
+      <div><i style="background:var(--rar-rare)"></i><b>rare</b><span>#4fa8e8 frost</span></div>
+      <div><i style="background:var(--rar-sig)"></i><b>signature</b><span>#e8c547</span></div>
+    </div>
+    <p class="cap">Surfaces move from cool slate to warm soot so the chrome sits in the same light as the world's torches. Red and green mean only loss and gain. Rarity colors are the world's own.</p>
+  </div>
+  <div class="box ty">
+    <h4>type</h4>
+    <div><span class="k">place, 24 Cinzel</span><span class="t-place" style="font-size:24px">Mill Cellar</span></div>
+    <div><span class="k">title, 21 Cinzel</span><span class="t-title" style="font-size:21px">Inventory</span></div>
+    <div><span class="k">hero number, 27</span><span class="t-hero goldc">4,320</span><span class="t-hero gain" style="font-size:24px">+3,979</span></div>
+    <div><span class="k">row title, 18.5</span><span class="t-head">Banded Sword</span></div>
+    <div><span class="k">body, 16</span><span class="t-body">Whetstones are the charges your melee heroes burn.</span></div>
+    <div><span class="k">label, 14.5 SC</span><span class="t-label">profit an hour</span></div>
+    <div><span class="k">section, 16.5 SC</span><span class="sect first" style="margin:0;flex:1"><span>what comes next</span></span></div>
+    <p class="cap">Cinzel names places, windows and the one primary. Alegreya Sans carries every sentence and number, tabular so columns line up. Nothing under 14.5 px.</p>
+  </div>
+
+  <div class="box">
+    <h4>buttons</h4>
+    <div class="st">
+      <div><span class="btn gold">Hunt here</span>primary, one a window</div>
+      <div><span class="btn">Equip</span>secondary</div>
+      <div><span class="btn hover">Equip</span>hover</div>
+      <div><span class="btn down">Equip</span>pressed</div>
+      <div><span class="btn focus">Equip</span>keyboard focus</div>
+      <div><span class="btn off">Dispatch</span>off, says why</div>
+      <div><a class="link">Full analyzer</a><br><br>link, goes somewhere</div>
+      <div><span class="icon-btn">✕</span>icon</div>
+      <div><span class="key">B</span><br>key hint</div>
+    </div>
+    <p class="cap">An off button always has its reason beside it ("Dispatch works in town"). A spend is never gold: gold invites, a spend asks.</p>
+  </div>
+  <div class="box">
+    <h4>tabs, lists and fields</h4>
+    <div class="tabs" style="margin-bottom:14px"><span class="tab on">progress</span><span class="tab">talents <span class="pip gold">3</span></span><span class="tab">traits</span><span class="tab">outfit</span></div>
+    <div style="display:grid;grid-template-columns:200px 1fr;gap:18px">
+      <div class="rail"><div class="rail-item on">Smithing</div><div class="rail-item">Cooking</div><div class="rail-item">Crafting</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><div class="field"><i data-g="uiSearch" style="width:16px;height:16px"></i>Search the bag</div><div class="field select" style="color:var(--ink)">All kinds</div><div class="seg3" style="display:flex;height:30px"><span style="flex:1;display:grid;place-items:center;font-weight:700;color:var(--ink-3);background:#0b090a;box-shadow:inset 0 0 0 1px var(--iron-1)">Bold</span><span style="flex:1;display:grid;place-items:center;font-weight:700;color:#1d1408;background:var(--gold)">Steady</span><span style="flex:1;display:grid;place-items:center;font-weight:700;color:var(--ink-3);background:#0b090a;box-shadow:inset 0 0 0 1px var(--iron-1)">Careful</span></div></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h4>item slots</h4>
+    <div class="st">
+      <div><div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_sword.png"></div>plain</div>
+      <div><div class="slot rare"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"></div>rare</div>
+      <div><div class="slot sig"><img src="../../../assets/icons-bundle/pixel/items/coalbearers_sword.png"></div>signature</div>
+      <div><div class="slot"><img src="../../../assets/icons-bundle/pixel/items/steel_helm.png"><span class="up"></span></div>upgrade</div>
+      <div><div class="slot cant"><img src="../../../assets/icons-bundle/pixel/items/steel_platebody.png"></div>can't wear yet</div>
+      <div><div class="slot sel"><img src="../../../assets/icons-bundle/pixel/items/cooked_shrimp.png"><span class="ct">146</span><span class="use" style="--u:var(--use-cook)"></span></div>picked, use band</div>
+      <div><div class="slot" style="--cd:60%"><span class="kb">2</span><img src="../../../assets/icons-bundle/pixel/abilities/rend.png"><span class="cd"></span><span class="cdn">3</span></div>cooldown</div>
+      <div><div class="slot ready"><span class="kb">1</span><img src="../../../assets/icons-bundle/pixel/abilities/power_strike.png"></div>ready</div>
+      <div><div class="slot empty"></div>empty</div>
+    </div>
+    <p class="cap">One socket for the bag, the doll, the bar and the shop. The frame says rarity, the triangle says upgrade, the bottom band says what a material is for (lane/item-tip-uses colors).</p>
+  </div>
+  <div class="box">
+    <h4>progress</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 18px">
+      <div class="bar hp" style="--v:61%;height:20px"><i></i><b style="line-height:20px">134 / 220</b></div>
+      <div class="bar mp" style="--v:66%;height:20px"><i></i><b style="line-height:20px">40 / 60</b></div>
+      <div class="bar xp" style="--v:43%;height:8px"><i></i></div>
+      <div class="bar sta" style="--v:70%;height:8px"><i></i></div>
+      <div class="row t-body">Tally <span class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span> 5 of 7</div>
+      <div class="row t-body">Ranks <span class="rk" style="display:flex;gap:3px"><i style="width:8px;height:8px;transform:rotate(45deg);background:var(--gold)"></i><i style="width:8px;height:8px;transform:rotate(45deg);background:var(--gold)"></i><i style="width:8px;height:8px;transform:rotate(45deg);background:var(--iron-2)"></i></span></div>
+    </div>
+    <p class="cap">Numbers live inside the bar. Health is always red and on the left, mana blue on the right, XP a gold line on top.</p>
+  </div>
+
+  <div class="box">
+    <h4>tooltip: the item card</h4>
+    <div style="position:relative;height:330px">
+      <div class="tip" style="--rar:var(--rar-rare);--nm:var(--rar-rare);left:0;top:0">
+        <div class="tip-head"><div class="slot rare sm"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"></div><div><div class="nm">Banded Sword</div><div class="t-dim" style="font-size:var(--t-micro)">Rare sword, Keen trait</div></div></div>
+        <div class="tip-sec" style="color:var(--gain);font-size:var(--t-small)">Needs Melee 20. Maela has 22.</div>
+        <div class="tip-sec"><div class="tip-row"><span>Damage</span><b>6 to 12</b></div><div class="tip-row"><span>Melee accuracy</span><b>+14</b></div><div class="tip-row"><span>Keen</span><b style="color:var(--rar-rare)">Crits hit 20% harder</b></div></div>
+        <div class="tip-sec" style="font-size:var(--t-small)"><span class="gain">▲ +4 accuracy</span>&nbsp;&nbsp;<span class="gain">▲ +3 damage</span><div class="t-dim" style="font-size:var(--t-micro)">versus your Iron Sword</div></div>
+        <div class="tip-foot"><span><span class="coin"></span> 310 gp</span><span>Item Level 22</span></div>
+      </div>
+      <div class="tip" style="left:316px;top:0;width:250px">
+        <div class="tip-head"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/giant_rat_hide.png"></div><div><div class="nm">Giant Rat Hide</div><div class="t-dim" style="font-size:var(--t-micro)">Material, 14 in bag</div></div></div>
+        <div class="banner-use" style="--u:var(--use-craft)">crafting: tanned into leather</div>
+        <div class="tip-sec t-body">Brannock can tan it at Crafting 3.</div>
+        <div class="tip-foot"><span><span class="coin"></span> 4 gp each</span><span>Loot plan: keep</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="box">
+    <h4>teaching and feedback</h4>
+    <div class="demo" style="min-height:250px">
+      <div class="coach" style="position:relative;width:300px"><p style="font-size:var(--t-small);line-height:1.4">Maela drinks Goldenroot Tea from this socket when her mana drops under 30%. Click it to change when.</p><div class="row" style="margin-top:10px"><span class="t-dim" style="font-size:var(--t-micro)">2 of 7</span><span class="sp"></span><a class="link">Next</a></div></div>
+      <div style="position:absolute;right:18px;top:18px;width:240px;display:flex;flex-direction:column;gap:4px">
+        <div class="toast" style="--tc:var(--rar-rare)"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png" style="width:32px;height:32px;image-rendering:pixelated"><b style="color:var(--rar-rare)">Banded Sword</b></div>
+        <div class="toast" style="--tc:var(--gold)"><i data-g="uiStar" style="color:var(--gold-2)"></i><span>Level 8! 1 talent point</span></div>
+        <div class="toast" style="--tc:var(--loss)"><i data-g="uiWarn" style="color:var(--loss)"></i><span>Food runs out in 12 m</span></div>
+      </div>
+    </div>
+    <p class="cap">A coach card points at the thing it teaches and never covers the hero. Toasts stack at the bottom right, fade in 4 s and never block a click.</p>
+  </div>
+</div>
+<script src="proto.js"></script>
+</body></html>

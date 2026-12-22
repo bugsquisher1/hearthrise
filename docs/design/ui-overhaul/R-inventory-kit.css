@@ -1,0 +1,55 @@
+/* Shared HUD and window chrome for R-inventory, R-character and R-heroes (refinement pass, Dec 20).
+   Built on materials.css: every size is in art px (--ap), every colour a palette value, every text size a MATERIALS.md role. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:var(--bone0);font:500 var(--t-row)/1.35 var(--sans);-webkit-font-smoothing:antialiased}
+img{image-rendering:pixelated}
+.num,.t-num{font-variant-numeric:lining-nums tabular-nums}
+/* the world: integer scale only (2x at 1920, 3x at 2560 for the 1440 town plate; the Thicket plate 1x and 2x) */
+.world{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated;background-position:center}
+.world.town{background-image:url(img/bg-hearth.png);background-size:2880px 1800px;background-position:52% 38%}
+.world.thicket{background-image:url(img/bg-party.png);background-size:1920px 1080px}
+@media (min-width:2400px){.world.town{background-size:4320px 2700px}.world.thicket{background-size:3840px 2160px}}
+
+/* the place banner, top menu, purse, party plate and chat dock are shell.js and shell.css (shell pass, Dec 21) */
+.face{width:calc(32*var(--ap));height:calc(32*var(--ap));flex:none;background-repeat:no-repeat;image-rendering:pixelated;
+  background-size:calc(128*var(--ap)) calc(128*var(--ap));background-color:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--iron0)}
+.face.maela{background-image:url(img/hero-druid.png);background-position:calc(-46*var(--ap)) calc(-46*var(--ap))}
+.face.brannoc{background-image:url(img/hero-knight.png);background-position:calc(-48*var(--ap)) calc(-38*var(--ap))}
+.face.aldric{background-image:url(img/hero-berserker.png);background-position:calc(-48*var(--ap)) calc(-38*var(--ap))}
+.face.tamsin{background-image:url(img/hero-ranger.png);background-position:calc(-44*var(--ap)) calc(-46*var(--ap))}
+.face.dim{filter:none;opacity:.55}
+.badge{position:absolute;left:calc(26*var(--ap));top:calc(1*var(--ap));min-width:calc(9*var(--ap));height:calc(9*var(--ap));padding:0 calc(2*var(--ap));
+  background:var(--blood0);box-shadow:0 0 0 var(--ap) var(--void);font:700 var(--t-label)/calc(9*var(--ap)) var(--sans);color:var(--bone1);text-align:center}
+
+/* ---------------------------------------------------------------- windows */
+.win{position:absolute;display:flex;flex-direction:column;z-index:2}
+.win>.in{flex:1;display:flex;flex-direction:column;min-height:0;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap))}
+.wt{display:flex;align-items:center;gap:calc(5*var(--ap));padding:calc(1*var(--ap)) 0 calc(4*var(--ap))}
+.wt .t-title{white-space:nowrap}
+.wt .who{font:700 var(--t-headline)/1 var(--sans);color:var(--stone4)}
+.wt .sp{flex:1}
+.wt .esc{display:flex;gap:calc(3*var(--ap));align-items:center}
+.wt .q{width:calc(11*var(--ap));height:calc(11*var(--ap));display:grid;place-items:center;font:700 var(--t-row)/1 var(--sans);color:var(--stone4);
+  box-shadow:inset 0 0 0 var(--ap) var(--iron1),inset 0 calc(-1*var(--ap)) 0 var(--ap) var(--void)}
+.r-tabs .ct{font:700 var(--t-label)/1 var(--sans);color:var(--void);background:var(--br3);padding:calc(1*var(--ap)) calc(2*var(--ap))}
+.hl{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(4*var(--ap)) 0 calc(5*var(--ap))}
+.hl .t-headline{flex:1}
+.rule{height:calc(2*var(--ap));background:url(img/m-rule.png) 0 0/calc(4*var(--ap)) calc(2*var(--ap)) repeat-x;flex:none}
+.sec{display:flex;align-items:center;gap:calc(4*var(--ap));margin:0 0 calc(3*var(--ap))}
+.sec::after{content:"";flex:1;height:calc(2*var(--ap));background:url(img/m-rule.png) 0 0/calc(4*var(--ap)) calc(2*var(--ap)) repeat-x}
+.sec .aside{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4);letter-spacing:0;font-family:var(--sans);order:3}
+.chip{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--stone4);padding:calc(2*var(--ap)) calc(4*var(--ap)) calc(3*var(--ap));white-space:nowrap}
+.chip.on{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.sel{display:inline-flex;align-items:center;gap:calc(3*var(--ap))}
+.sel .m-input{padding-right:calc(5*var(--ap))}
+.sel .dd{width:0;height:0;border-left:calc(3*var(--ap)) solid transparent;border-right:calc(3*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid var(--stone4);margin-left:calc(2*var(--ap))}
+/* a hover card or popover: steel plate over charcoal, it floats outside the window edge */
+.card{position:absolute;z-index:6;padding:calc(4*var(--ap)) calc(6*var(--ap))}
+/* segmented iron switch, a single lit state (DECISIONS: tactics and choices are never gold) */
+.r-seg span img{width:calc(8*var(--ap));height:calc(8*var(--ap))}
+.why{font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4)}
+.why.warn{color:var(--torch0);font-weight:700}
+.icon16{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.icon24{width:calc(24*var(--ap));height:calc(24*var(--ap))}
+.icon32{width:calc(32*var(--ap));height:calc(32*var(--ap))}
+.annot{position:absolute;font:600 var(--t-meta)/1.3 var(--sans);color:var(--void);background:var(--torch1);padding:2px 8px;z-index:50;border:2px solid var(--void);max-width:340px}

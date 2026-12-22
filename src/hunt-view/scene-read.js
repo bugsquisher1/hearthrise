@@ -56,7 +56,7 @@ export function readHunt(cs, peers) {
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
-    groundLoot: groundLootOf(cs), level: h?.hero.level ?? null,   // which drops show (ground-loot.js)
+    groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */

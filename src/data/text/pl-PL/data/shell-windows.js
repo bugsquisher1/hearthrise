@@ -27,7 +27,7 @@ export const SHELL_WINDOWS = {
   'Offline Progress': 'Postęp offline',
   'Configure action': 'Ustaw akcję',
   Defeated: 'Porażka',
-  'Hero Limit Reached': 'Osiągnięto limit bohaterów',
+  'Hero Limit Reached': 'Limit bohaterów',
   Inspect: 'Podgląd',
   Settings: 'Ustawienia',
   'Bestiary': 'Bestiariusz',

@@ -6,7 +6,7 @@
 //   ENTRY REQUIREMENTS   Level Range, Party Eligibility (a hero alone: its Level), Party, the Depth the hunt starts at, stands at or last held
 //   RISK                 the three presses, each with what it means under it (company-pane.js patchStance patches them)
 //   DEATH PENALTY        Death, Experience Loss, Skill Loss, Blessings, with the rule as its footnote
-//   HUNTING              XP/h and Gold/h (the server's estimate, per hero), Personal Best
+//   HUNTING              XP/h, Gold/h, Supply Cost/h and Profit/h (the server's estimate, per hero), Personal Best
 // Every number is the server's (the envelope's level, blessings, danger, gold_estimate and hunt_bests sections, read by the callers
 // in hunts.js) or the shared rule's own constant (src/data/hunt-sessions.js): nothing here computes a reward or gates a press.
 // ════════════════════════════════════════════════════════════════════════
@@ -20,16 +20,17 @@ import { DEATH_XP_LOSS, DEATH_HOURS } from '../../data/hunt-sessions.js';
 import { dec } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
-import { deathXpPreview, bestXpH, seatsOutgrown } from '../hunt-list.js';
+import { deathXpPreview, bestXpH, seatsOutgrown, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
 
 const safe = (risk) => risk === 'careful' || risk === 'steady';
 const LOSS_PCT = Math.round(DEATH_XP_LOSS * 100);
 
 /**
- * The three blocks as rows: { entry, death, hunting, foot } where each row is [labelKey, value, tone] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
+ * The three blocks as rows: { entry, death, hunting, foot } where each row is [labelKey, value, tone, tooltip?] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
  * `v`: { r (huntRows row), level, party (partyMembershipOf), risk (riskOn: null off the Danger scale), cut (this hero's Blessing permille),
- * levelXp, stakes (go-ask.js stakesOf: this account's other heroes going), est (estimateOf), best (XP an hour, or null),
+ * levelXp, stakes (go-ask.js stakesOf: this account's other heroes going), best (this hero's best recorded XP an hour there, or null: never an
+ * estimate, owner 2026-12-22),
  * depth ({ depth, of, live } where the hunt stands or last stood, null for a ground never held, undefined off the scale) }. Pure.
  */
 export function groundFacts(v) {
@@ -46,6 +47,9 @@ export function groundFacts(v) {
     entry.push(['hunts.f_hero_level', (ok ? '✓ ' : '! ') + whole(level), ok ? 'ok' : 'warn']);
   }
   entry.push(['hunts.f_party', t('hunts.f_party_of', { n: r.heroes }), '']);
+  /* A HERO FAR UNDER THE PARTY'S HIGHEST LEVEL KEEPS LESS LEVEL XP (xp-share.js): a row each, its name saying which hero, the rule in the
+     row's tooltip (play-through 2026-12-22: "Hale's Level XP share: 36% (far under Level 25)" stood as a sentence over the block) */
+  for (const s of shareSeats(r, party, level)) entry.push([s.name ? '~' + t('hunts.f_share_seat', { name: s.name }) : 'hunts.f_share', s.pct + '%', 'warn', t('hunts.f_share_tip', { top: s.top })]);
   if (v.depth !== undefined) {
     const d = v.depth;
     entry.push(d ? [d.live ? 'hunts.f_depth_now' : 'hunts.f_depth_held', t('hunts.f_of', { n: d.depth, of: d.of }), 'sub'] : ['hunts.f_starts', '1', 'sub']);
@@ -66,20 +70,17 @@ export function groundFacts(v) {
     death.push(['hunts.f_skill_loss', t(Math.max(...cuts) > least ? 'hunts.f_skill_loss_to' : 'hunts.f_skill_loss_of', { pct }), '']);
     foot = t('hunts.f_death_foot', { pct: LOSS_PCT, hours: dec(DEATH_HOURS) });
   }
+  const blessed = (cut > 0 ? 1 : 0) + others.filter((o) => o.cut > 0).length, all = others.length + 1;
   if (others.length) {
-    const blessed = (cut > 0 ? 1 : 0) + others.filter((o) => o.cut > 0).length, all = others.length + 1;
     death.push(['hunts.f_blessings', (!can ? '' : blessed === all ? '✓ ' : '! ') + t('hunts.f_of', { n: blessed, of: all }), !can ? 'sub' : blessed === all ? 'ok' : 'warn']);
   } else death.push(['hunts.f_blessing', cut > 0 ? '✓ ' + t('hunts.f_blessing_on') : t('hunts.f_none'), cut > 0 ? 'ok' : can ? 'warn' : 'sub']);
   /* THE NEXT BLESSING'S PRICE, beside the row it raises: the server's Blessings section, and only while it costs gold */
   if (can && v.nextBlessing > 0) death.push(['hunts.f_next_blessing', gold(v.nextBlessing), 'gold']);
 
-  const hunting = [];
-  if (v.est && v.est.xp > 0) {
-    hunting.push(['hunts.f_xp_h', whole(v.est.xp), '']);
-    hunting.push(['hunts.f_gold_h', gold(v.est.gold), 'gold']);
-  }
-  if (Number.isInteger(v.best) && v.best > 0) hunting.push(['hunts.f_best', t('hunts.f_per_h', { n: whole(v.best), unit: 'XP' }), 'sub']);
-  return { entry, death, hunting, foot, est: !!v.est && v.est.xp > 0, perHero: !!seats || others.length > 0 };
+  /* HUNTING: this hero's best recorded hour on the ground, and nothing before there is one (no estimate: it differs for every party) */
+  const hunting = Number.isInteger(v.best) && v.best > 0 ? [['hunts.f_best', t('hunts.f_per_h', { n: whole(v.best), unit: 'XP' }), '']] : [];
+  /* `bless`: a hero who can die goes unblessed, so the block offers the Shop's Blessings (final walkthrough 2026-12-22 #8: "1/4" and nothing to press) */
+  return { entry, death, hunting, foot, bless: can && blessed < all };
 }
 
 const blk = (k, head, inner = '') => '<section class="hf-blk hf-' + k + '"><div class="ik-sec hf-h" role="heading" aria-level="4"><span>' + esc(t(head)) + '</span><small class="hf-note"></small></div><dl class="hf-rows"></dl>' + inner + '</section>';
@@ -102,8 +103,9 @@ export function riskWords(risk) {
 
 /** The Overview's rows, the Risk between who may enter and what a death takes. */
 export function factsHtml() {
-  return '<div class="hf">' + blk('entry', 'hunts.f_head_entry') + riskHtml() + blk('death', 'hunts.f_head_death', '<p class="hf-foot" hidden></p>')
-    + blk('hunting', 'hunts.f_head_hunting', '<p class="hf-foot" hidden>' + esc(t('hunts.f_est_foot')) + '</p>') + '</div>';
+  /* Death Penalty and Hunting are one pair: side by side in a short World, so the Overview stands whole at 1366 x 768 (play-through fin2 4) */
+  return '<div class="hf">' + blk('entry', 'hunts.f_head_entry') + riskHtml() + '<div class="hf-pair">' + blk('death', 'hunts.f_head_death', '<p class="hf-foot" hidden></p><button type="button" class="hh-tool hf-bless" data-hs-act="hunt-bless" hidden>' + esc(t('away.needs_bless')) + '</button>')
+    + blk('hunting', 'hunts.f_head_hunting') + '</div></div>';
 }
 
 /** Rows [labelKey, or '~' and the words themselves, value, tone] under `dl`, patched in place. */
@@ -111,7 +113,7 @@ export function patchRows(dl, ctx, list) {
   rows(dl, list, {
     key: (x) => x[0],
     build: () => element(ctx.doc, '<div class="hf-row ik-row"><dt></dt><dd></dd></div>'),
-    patch: (el, x) => { text(el.firstElementChild, x[0][0] === '~' ? x[0].slice(1) : t(x[0])); text(el.lastElementChild, x[1]); attr(el.lastElementChild, 'data-tone', x[2] || null); },
+    patch: (el, x) => { text(el.firstElementChild, x[0][0] === '~' ? x[0].slice(1) : t(x[0])); text(el.lastElementChild, x[1]); attr(el.lastElementChild, 'data-tone', x[2] || null); attr(el, 'title', x[3] || null); },
   });
 }
 
@@ -124,12 +126,12 @@ export function patchFacts(det, ctx, v) {
   patchRows(box.querySelector('.hf-death .hf-rows'), ctx, f.death);
   patchRows(box.querySelector('.hf-hunting .hf-rows'), ctx, f.hunting);
   prop(box.querySelector('.hf-hunting'), 'hidden', !f.hunting.length);
-  text(box.querySelector('.hf-hunting .hf-note'), f.est && f.perHero ? t('hunts.f_per_hero') : '');
-  prop(box.querySelector('.hf-hunting .hf-foot'), 'hidden', !f.est);
+  prop(box.querySelector('.hf-bless'), 'hidden', !f.bless);
   const foot = box.querySelector('.hf-death .hf-foot');
   prop(foot, 'hidden', !f.foot);
   text(foot, f.foot || '');
   text(box.querySelector('.hf-risk-said'), riskWords(v.risk));
+  for (const b of box.querySelectorAll('.hf-risks > [data-risk]')) attr(b, 'title', riskWords(b.getAttribute('data-risk')) || null);
 }
 
 /** The Hunts page's call: the ground's best hour, the next Blessing and the Depth come from the same server reads as the lines beside them.

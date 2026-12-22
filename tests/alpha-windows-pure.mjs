@@ -212,7 +212,7 @@ async function planRules(base) {
     if (JSON.stringify(yard) !== JSON.stringify(['Stop training to change gear', 'Stop training to equip', 'Stop training to change gear', busy, busy])
       /* IN A HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql) gear is not off whole: each press says the hunt's own rule; a bare-handed hero
          takes up a weapon in town (its type would change) */
-      || JSON.stringify(hunt) !== JSON.stringify(['', '', 'Take up a weapon after the hunt', 'Dispatch Loot only works in town',
+      || JSON.stringify(hunt) !== JSON.stringify(['', '', 'Unarmed heroes can equip a weapon only in town.', 'Dispatch Loot only works in town',
         'Not available while hunting']))
       fails.push('AW-32 the town controls\' why at the yard and on a hunt read ' + JSON.stringify({ yard, hunt }));
     /* Storage's note, its press's answer and the bag's Deposit (storage-model.js storeAwayWords): "Storage is in town" read as if the hero had left town */
@@ -531,6 +531,12 @@ async function planRules(base) {
     if (chartPinOf('the_slake').chart.region !== 'barrow_march' || chartPinOf('no_such_ground') !== null) fails.push('AW-27M chartPinOf answers wrong');
     if (chartRegionOf({ pick: 'the_slake' }) !== 'barrow_march' || chartRegionOf({ pick: 'the_slake', chartRegion: 'greenhaven' }) !== 'greenhaven'
       || chartRegionOf({ pick: null }) !== HUNT_CHART[0].region) fails.push('AW-27M the shown region does not follow the pick and the tab');
+    /* an undrawn region's paper is inked with the picked ground's name, else the region's, never left blank (final play-through 2026-12-22 s11b) */
+    const { blankNameOf } = await imp('src/shell/windows/hunt-chart.js'), bare = HUNT_CHART.find((c) => !c.art), drawn = HUNT_CHART.find((c) => c.art);
+    const there = huntRows().find((r) => (r.region || '') === (bare && bare.region)) || huntRows().find((r) => bare && chartRegionOf({ pick: r.hunt }) === bare.region);
+    if (bare && there && blankNameOf(bare, there.hunt, huntRows()) !== there.name) fails.push('AW-27M the bare ' + bare.region + ' paper reads ' + JSON.stringify(blankNameOf(bare, there.hunt, huntRows())) + ', not ' + there.name);
+    if (bare && !/\w/.test(blankNameOf(bare, 'mill_cellar', huntRows()) || '') || blankNameOf(drawn, 'mill_cellar', huntRows()) !== null) fails.push('AW-27M a bare paper with another region\'s pick is blank, or a drawn chart is inked over');
+    if (bare && bare.marks.length) fails.push('AW-27M the bare ' + bare.region + ' paper sets a mark over its name');
   }
   /* AW-27H THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js and its page; owner-approved prototype 2026-12-22): four places in the strip, a region's
      tab picks a ground of that region, the facts are the server's and the engine's own rule, and the page's formats are the language guide's. */
@@ -558,7 +564,37 @@ async function planRules(base) {
     if (!/f_death=None/.test(read(steady.death)) || /f_xp_loss|f_skill_loss/.test(read(steady.death))) bad('Steady threatens a death', read(steady.death));
     if (!/f_death=Yes \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
     if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
-    if (steady.hunting.length || steady.est) bad('a ground the server has not measured shows an estimate', steady.hunting);
+    /* NO ESTIMATE BESIDE A GROUND (owner 2026-12-22: "It's going to be different for everyone"): the Hunting block holds this hero's best recorded hour
+       and nothing else, whatever estimate the server sent; with no record it holds nothing at all (no "no record" line) */
+    if (steady.hunting.length) bad('a ground with no record shows a Hunting row', steady.hunting);
+    const pays = { open: 1, xp: 900, gold: 500, cost: 120 };
+    const told = (o) => read(HF.groundFacts({ ...base27, risk: 'steady', ...o }).hunting);
+    if (told({ est: pays }) !== '') bad('an estimate stands beside the ground', told({ est: pays }));
+    if (told({ est: pays, best: 4321 }) !== 'f_best=4,321 XP/h') bad('the best recorded hour reads', told({ est: pays, best: 4321 }));
+    if (told({ best: 0 }) !== '' || told({ best: null }) !== '') bad('a missing record says something', [told({ best: 0 }), told({ best: null })]);
+    /* ...and each ground's plaque says the hero's best recorded hour (hunt-list.js bestLine over the server's hunt_bests), never the server's estimate */
+    { const src = readFileSync(join(base, 'src/shell/windows/hunts-iron.js'), 'utf8');
+      if (/estimateOf/.test(src) || !src.includes("text(li.querySelector('.hw-hunt-pay'), bestLine(bests, r.hunt) || '')")) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
+    /* AW-FIN3-8 (final walkthrough 2026-12-22): a hero who can die goes unblessed, and the Death Penalty offers Bless; never on Steady or all blessed */
+    if ([bold.bless, steady.bless, even.bless].join() !== 'true,false,false') bad('AW-FIN3-8 the Blessings row offers Bless', [bold.bless, steady.bless, even.bless]);
+    /* AW-FIN3-11 a card whose row was redrawn under the pointer goes once the pointer is over anything else (no mouseout ever came) */
+    { const TIP = await imp('src/shell/windows/item-tip.js'), cl = new Set(), el = { classList: { add: (c) => cl.add(c), remove: (c) => cl.delete(c) }, setAttribute() {}, getAttribute: () => null, style: {}, offsetWidth: 100, offsetHeight: 50, innerHTML: '' };
+      const doc = { documentElement: { classList: { contains: () => false } }, querySelector: () => el, defaultView: { innerWidth: 1366, innerHeight: 768 } };
+      const row = { isConnected: true, contains: (n) => n === row, closest: () => null, getBoundingClientRect: () => ({ left: 400, right: 500, top: 100 }) };
+      TIP.showHtml(doc, row, 'k', () => 'x'); TIP.tipLeft(doc, row); const kept = cl.has('is-on');
+      row.isConnected = false; TIP.tipLeft(doc, { id: 'the new row' });
+      if (!kept || cl.has('is-on')) bad('AW-FIN3-11 the card over a redrawn row', { kept, still: cl.has('is-on') }); }
+    /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
+       never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
+    { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };
+      const share = HF.groundFacts({ r: moss, level: 25, party: duo, risk: 'steady', cut: 0, levelXp: 1, stakes: [] }).entry.find((x) => x[0] === '~Level XP Share · Hale');
+      if (!share || !/^\d+%$/.test(share[1]) || !/\(25\)/.test(share[3] || '')) bad('the Level XP share is no row of the Party block', share);
+      const { enterAskOf } = await imp('src/shell/go-ask.js'), was = globalThis.document;
+      try {
+        globalThis.document = { documentElement: { getAttribute: () => 'iron' } };
+        const ask = enterAskOf({ r: moss, party: duo, level: 25, risk: 'steady', free: [], full: [] });
+        if (!ask || !/Party notified\.$/.test(ask.words) || /again/i.test(ask.words)) bad('the party\'s warning under the switch reads', ask && ask.words);
+      } finally { globalThis.document = was; } }
     const line = (id) => String((RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10);
     for (const id of ['careful', 'steady', 'bold']) if (!HF.riskWords(id).includes(' ' + line(id) + '%')) bad(id + ' does not name the engine\'s line', HF.riskWords(id));
     if (!HF.riskWords('steady').includes(String(RISKS.steady.fallPm * HOLDER.linePm / 10000) + '%') || !/can die/.test(HF.riskWords('bold')) || HF.riskWords(null) !== '') bad('the Risk lines read', HF.riskWords('steady'));
@@ -790,13 +826,13 @@ async function planRules(base) {
       const said = (l) => l.map((x) => x.text + ' ' + x.label + (x.delta === undefined ? '' : x.delta > 0 ? ' (gain)' : ' (loss)')).join(', ');
       for (const [got, want] of [
         [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee accuracy, +' + IT0.iron_sword.strB + ' Melee damage, +40% Damage to Plant monsters'],
-        [said(BM.statLines('cauldron_lid')), '+' + IT0.coppercap_shield.defB + ' Defense, −10% Fire damage taken'],
+        [said(BM.statLines('cauldron_lid')), '+' + IT0.coppercap_shield.defB + ' Defense, −6.5% Fire damage taken'],
         [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee accuracy, +' + IT0.iron_sword.strB + ' Melee damage, +10% Damage to Vermin monsters'],
         /* a named piece is its tier's numbers (28-named-pieces.md): the compare is its rule alone */
         [said(BM.compare('kingstooth', 'iron_sword')), '+10% Damage to Vermin monsters (gain)'],
         [said(BM.compare('iron_sword', 'kingstooth')), '−10% Damage to Vermin monsters (loss)'],
-        [said(BM.compare('cauldron_lid', 'coppercap_shield')), '−10% Fire damage taken (gain)'],
-        [said(BM.compare('coppercap_shield', 'cauldron_lid')), '+10% Fire damage taken (loss)'],
+        [said(BM.compare('cauldron_lid', 'coppercap_shield')), '−6.5% Fire damage taken (gain)'],
+        [said(BM.compare('coppercap_shield', 'cauldron_lid')), '+6.5% Fire damage taken (loss)'],
       ]) if (got !== want) fails.push('AW-21 a piece\'s own attribute: wanted "' + want + '", read "' + got + '"');
       if (!BM.statLines('bramble_blade').some((s) => s.key === 'bane.plant')) fails.push('AW-21 the Bramble Blade\'s bane line is not keyed bane.plant (the special catalogue reads the card by field and class)');
     }
@@ -810,7 +846,7 @@ async function planRules(base) {
       const want = [
         ['bramble_blade', 'mosslight_glade', '{"ground":"Mosslight Glade","lines":["+40% damage vs Walking Vine"]}'],
         ['kingstooth', 'mill_cellar', '{"ground":"Mill Cellar","lines":["+10% damage vs every monster here"]}'],
-        ['cauldron_lid', 'coppercap_warrens', '{"ground":"Coppercap Warrens","lines":["−10% Fire damage from Goblin Digger and Chief Coppercap"]}'],
+        ['cauldron_lid', 'coppercap_warrens', '{"ground":"Coppercap Warrens","lines":["−6.5% Fire damage from Goblin Digger and Chief Coppercap"]}'],
         ['aw_resist_helm', 'wickstead', '{"ground":"Wickstead","lines":["−10% Fire damage from Turncoat"]}'],
         ['bramble_blade', 'wickstead', 'null'], ['aw_resist_helm', 'meadowbrook_thicket', 'null'], ['aw_guard_helm', 'wickstead', 'null'],
         ['iron_sword', 'mosslight_glade', 'null'], ['bramble_blade', null, 'null']];
@@ -822,18 +858,22 @@ async function planRules(base) {
       const BM = await imp('src/shell/bag-model.js');
       const line = (id, key) => { const s = BM.statLines(id).find((x) => x.key === key); return s ? s.label + ' ' + s.text : 'no line'; };
       if (line('banded_legguards', 'resistPm.physical') !== 'Physical damage taken −3%') fails.push('AW-21 the Banded Legguards\' card reads ' + line('banded_legguards', 'resistPm.physical') + ', not Physical damage taken −3%');
-      if (line('krells_tollgate', 'resistPm.ember') !== 'Fire damage taken −10%') fails.push('AW-21 Krell\'s Tollgate\'s card reads ' + line('krells_tollgate', 'resistPm.ember') + ', not Fire damage taken −10%');
+      if (line('krells_tollgate', 'resistPm.ember') !== 'Fire damage taken −6.5%') fails.push('AW-21 Krell\'s Tollgate\'s card reads ' + line('krells_tollgate', 'resistPm.ember') + ', not Fire damage taken −6.5%');
       /* (its guard is its tier's plain shield's, the Dawnsteel Shield's: tests/special-attributes.mjs SA2) */
       if (line('krells_tollgate', 'defB') !== 'Defense +' + IT0.dawn_shield.defB || BM.statLines('krells_tollgate').length !== 2) fails.push('AW-21 Krell\'s Tollgate\'s card is not its guard and its one attribute: ' + JSON.stringify(BM.statLines('krells_tollgate')));
       if (BM.statLines('dawn_platelegs').some((s) => /^resistPm/.test(s.key))) fails.push('AW-21 a piece with no resistance shows a resistance line');
-      /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Dodge armor"), never "Defense" */
-      if (line('leather_gloves', 'defB') !== 'Dodge armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Dodge armor');
-      /* QA pass 6: a light body against a medium one gains its Ward and loses the Dodge, never "-1 Ward armor" (bag-model.js compare) */
+      /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Medium armor"), never "Defense" */
+      if (line('leather_gloves', 'defB') !== 'Medium armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Medium armor');
+      /* a loss on a card takes the true minus sign, as the comparison beside it does (play-through 2026-12-22: the Rare card read "-1" beside "−1") */
+      { const neg = Object.keys(IT0).map((id) => BM.statLines(id).find((x) => x.value < 0)).find(Boolean);
+        if (!neg) fails.push('AW-21 CONTROL: no item has a stat below zero to read');
+        else if (!/^−\d/.test(neg.text)) fails.push('AW-21 a stat below zero reads ' + JSON.stringify(neg.text) + ', not the minus sign') }
+      /* QA pass 6: a light body against a medium one gains its Light armor and loses the Medium, never "-1 Light armor" (bag-model.js compare) */
       {
         const body = (w) => Object.keys(IT0).find((id) => IT0[id].slot === 'body' && IT0[id].defB > 0 && BM.statLines(id).some((x) => x.key === 'defB' && x.label === w + ' armor'));
-        const lt = body('Ward'), md = body('Dodge');
+        const lt = body('Light'), md = body('Medium');
         const cmp = lt && md ? BM.compare(lt, md).filter((x) => / armor$/.test(x.label)).map((x) => x.text + ' ' + x.label).join(', ') : 'no pair';
-        if (cmp !== '+' + IT0[lt].defB + ' Ward armor, −' + IT0[md].defB + ' Dodge armor') fails.push('AW-21 a light body against a medium one reads ' + cmp);
+        if (cmp !== '+' + IT0[lt].defB + ' Light armor, −' + IT0[md].defB + ' Medium armor') fails.push('AW-21 a light body against a medium one reads ' + cmp);
       }
       /* QA pass 3: a shield over a two-handed weapon names the weapon it takes off (the bag asks first); a one-hander takes nothing off */
       const club = { weapon: 'practice_club' }, sword = { weapon: 'iron_sword' };
@@ -911,8 +951,8 @@ async function planRules(base) {
       if (ops2(gain) !== '{"pants":"aw21_fire_legs"}' || UP.upgradeWords(gain) !== 'Upgrade: Fireproof Legs (\u221210% Fire damage taken)') fails.push('AW-21 fire resistance where fire is dealt reads ' + ops2(gain) + ' / ' + UP.upgradeWords(gain));
       if (Object.keys(legs('bronze_platelegs', 'aw21_fire_legs', 20).ops).length) fails.push('AW-21 fire resistance counts with no fire in range');
       const keep = legs('aw21_fire_legs', 'iron_platelegs', 17);
-      if (ops2(keep) !== '{}' || JSON.stringify(keep.choices) !== '[{"slot":"pants","ids":["iron_platelegs"],"keeps":"aw21_fire_legs","lost":[{"resist":"ember","pct":10}],"gain":"+' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Absorb armor"}]'
-        || UP.upgradeWords(keep) !== 'No Clear Upgrade: Iron Platelegs adds +' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Absorb armor, Fireproof Legs cuts fire damage by 10%')
+      if (ops2(keep) !== '{}' || JSON.stringify(keep.choices) !== '[{"slot":"pants","ids":["iron_platelegs"],"keeps":"aw21_fire_legs","lost":[{"resist":"ember","pct":10}],"gain":"+' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Heavy armor"}]'
+        || UP.upgradeWords(keep) !== 'No Clear Upgrade: Iron Platelegs adds +' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Heavy armor, Fireproof Legs cuts fire damage by 10%')
         fails.push('AW-21 a worn fire resistance against bigger plain numbers where fire is dealt reads ' + ops2(keep) + ' / ' + JSON.stringify(keep.choices) + ' / ' + UP.upgradeWords(keep));
       const gone = legs('aw21_fire_legs', 'iron_platelegs', 20);
       if (ops2(gone) !== '{"pants":"iron_platelegs"}' || gone.choices.length) fails.push('AW-21 a fire resistance with no fire in range holds the bigger numbers off: ' + ops2(gone) + ' / ' + JSON.stringify(gone.choices));
@@ -940,7 +980,7 @@ async function planRules(base) {
      stays off either way. A heavy hero's bare belt takes the medium Studded Leather Belt, or the Bronze Belt that beats it. */
   const bagOf = (ids) => ids.map((id) => ({ id, qty: 1 }));
   const mage = UP.upgradePlan({ equipment: { weapon: 'practice_wand' }, bag: bagOf(['apprentice_helmet', 'leather_gloves', 'bronze_belt']), skills: lv1, level: 1, prefer: 'light', chosen: 'light' });
-  if (ops2(mage) !== '{"gloves":"leather_gloves","helmet":"apprentice_helmet"}' || UP.upgradeWords(mage) !== 'Upgrade: Apprentice Hat (+2 Magic accuracy) and Leather Gloves (+1 Dodge armor)')
+  if (ops2(mage) !== '{"gloves":"leather_gloves","helmet":"apprentice_helmet"}' || UP.upgradeWords(mage) !== 'Upgrade: Apprentice Hat (+2 Magic accuracy) and Leather Gloves (+1 Medium armor)')
     fails.push('AW-21 the Level 1 light Mage puts on ' + ops2(mage) + ': ' + UP.upgradeWords(mage) + ' (want the hat and the gloves, never the heavy belt)');
   const beltOf = (bag, belt) => ops2(UP.upgradePlan({ equipment: { ...kit, body: 'bronze_platebody', ...(belt ? { belt } : {}) }, bag: bagOf(bag), skills: lv1, level: 15, prefer: 'heavy', chosen: 'heavy' }));
   const belts = [beltOf(['studded_belt']), beltOf(['studded_belt', 'bronze_belt'])];
@@ -951,7 +991,7 @@ async function planRules(base) {
      nothing moves a worn piece to another weight. */
   const heavyIn = (worn, bag, chosen) => UP.upgradePlan({ equipment: { ...kit, body: 'bronze_platebody', ...worn }, bag: bagOf(bag), skills: lv1, level: 9, prefer: 'heavy', chosen });
   const moved = heavyIn({ gloves: 'leather_gloves' }, ['bronze_gauntlets'], 'heavy');
-  if (ops2(moved) !== '{"gloves":"bronze_gauntlets"}' || UP.upgradeWords(moved) !== 'Upgrade: Bronze Gauntlets (+1 Absorb armor, −1 Dodge armor)')
+  if (ops2(moved) !== '{"gloves":"bronze_gauntlets"}' || UP.upgradeWords(moved) !== 'Upgrade: Bronze Gauntlets (+1 Heavy armor, −1 Medium armor)')
     fails.push('AW-21 a heavy hero\'s worn Leather Gloves with Bronze Gauntlets in the bag: ' + ops2(moved) + ' / ' + UP.upgradeWords(moved));
   const stays = [beltOf(['bronze_belt'], 'studded_belt'), ops2(heavyIn({ boots: 'bronze_boots' }, ['leather_boots'], 'heavy')), ops2(heavyIn({ boots: 'leather_boots' }, ['bronze_boots'], null))];
   if (stays.some((s) => s !== '{}')) fails.push('AW-21 a lower tier, the reverse, or no weight chosen moved a worn piece: ' + JSON.stringify(stays));
@@ -960,7 +1000,7 @@ async function planRules(base) {
   const bow = { weapon: 'practice_bow' };
   const once = UP.upgradePlan({ equipment: bow, bag: bagOf(['leather_boots', 'bronze_boots']), skills: lv1, level: 5, prefer: 'heavy', chosen: 'heavy' });
   const twice = UP.upgradePlan({ equipment: { ...bow, ...once.ops }, bag: bagOf(['leather_boots']), skills: lv1, level: 5, prefer: 'heavy', chosen: 'heavy' });
-  if (ops2(once) !== '{"boots":"bronze_boots"}' || ops2(twice) !== '{}' || UP.upgradeWords(once) !== 'Upgrade: Bronze Boots (+2 Absorb armor)')
+  if (ops2(once) !== '{"boots":"bronze_boots"}' || ops2(twice) !== '{}' || UP.upgradeWords(once) !== 'Upgrade: Bronze Boots (+2 Heavy armor)')
     fails.push('AW-21 a heavy bow hero\'s bare boots take ' + ops2(once) + ' (' + UP.upgradeWords(once) + '), then ' + ops2(twice));
   /* NO HERO STAYS BARE FOR WANT OF A CHOICE (played 2026-11-04: Marlow fought a night in nothing over 140 pieces; Sorrel, a hammer, was bare at hour 16): her pick, else what the hero wears most, else its role's. */
   const weightIs = [['medium', { weapon: 'practice_sword', body: 'bronze_platebody' }, 'tank', 'medium'], [null, { weapon: 'practice_sword', body: 'leather_body', boots: 'leather_boots' }, 'tank', 'medium'], [null, kit, 'melee_dps', 'heavy'], [null, kit, 'ranger', 'medium'], [null, kit, 'healer', 'light'], [null, kit, null, null]];
@@ -1086,7 +1126,7 @@ async function planRules(base) {
     if ([...scO.sel].sort().join() !== 'bronze_helm,houndskin_cloak') fails.push('AW-70b Select outgrown leaves the selection ' + [...scO.sel].sort().join() + ' (a locked stack in, or the old one kept)');
     const ST = await imp('src/shell/windows/inventory/state.js');
     const words = ST.confirmWords({}, { empty: false, plan: { ...p95, lines: Array.from({ length: 63 }, () => ({ item: 'bronze_helm', qty: 1 })).concat([{ item: 'houndskin_cloak', qty: 1 }]), kept: [], unpriced: [] } }).join(' | ');
-    if (!/Remaining: 31 stacks/.test(words) || !/Rares: 1\b/.test(words)) fails.push('AW-70b the bag\'s confirmation reads ' + JSON.stringify(words) + ' (want Remaining: 31 stacks and Rares: 1)');
+    if (!/Remaining: 31 stacks/.test(words) || !/Rare Drops: 1\b/.test(words)) fails.push('AW-70b the bag\'s confirmation reads ' + JSON.stringify(words) + ' (want Remaining: 31 stacks and Rare Drops: 1)');
     /* THE CATEGORY'S SELL ALL (club playthrough 2026-12-18: "Sell all gear" offered the Bronze Helm the same tab called an upgrade): the press
        names every gear stack shown but what Equip upgrades wants, and says the stacks the shop prices nothing in plain grammar */
     {
@@ -1098,6 +1138,13 @@ async function planRules(base) {
       actInventory({ character: cs }, {}, 'sell-cat', { type: 'click' }, null, () => {});
       const ask = ST.scratchOf(cs).confirm, sold = ask && ask.plan.lines.map((l) => l.item).join();
       if (sold !== 'bronze_platelegs') fails.push('AW-70b Sell all gear would sell ' + sold + ', want bronze_platelegs (the Bronze Helm is an upgrade)');
+      /* A MATE'S UPGRADE STAYS TOO (blind player 2026-12-22: Select outgrown picked two teammates' upgrades): with a hero of the company in no
+         platelegs, neither the category's Sell all nor Select outgrown takes the Bronze Platelegs; alone, both do */
+      const mateEnv = { equipment: { weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {}, name: 'Wren' };
+      const mate = { slot: 1, status: 'ready', read: (k) => mateEnv[k], record: { residue: {} } };
+      const lone = ST.stateOf({ character: cs }), four = ST.stateOf({ character: cs, peers: () => [cs, mate] });
+      if (lone.outgrown.join() !== 'bronze_platelegs' || ST.sellCatIds(lone).join() !== 'bronze_platelegs') fails.push('AW-70b CONTROL: alone, the bulk presses take ' + JSON.stringify([lone.outgrown, ST.sellCatIds(lone)]));
+      if (four.outgrown.length || ST.sellCatIds(four).length) fails.push('AW-70b a mate\'s upgrade is taken in bulk: ' + JSON.stringify([four.outgrown, ST.sellCatIds(four)]));
       const unpriced = (n) => ST.confirmWords({}, { empty: false, plan: { lines: [{ item: 'bronze_helm', qty: 1 }], kept: [], short: [], unpriced: Array(n).fill('x') } })[1];
       if (unpriced(1) !== '1 stack has no shop price and stays.' || unpriced(8) !== '8 stacks have no shop price and stay.') fails.push('AW-70b the unpriced stacks read ' + JSON.stringify([unpriced(1), unpriced(8)]));
     }
@@ -1578,7 +1625,7 @@ async function panelLeftovers(base) {
       };
       const taken = await refused({ ok: false, error: 'name_taken', index: 1 }, ['Morra', 'Lark']);
       const short = await refused({ ok: false, error: 'bad_name', index: 0, reason: 'length' }, ['Bo', '']);
-      if (taken !== 'Lark: Name taken|Lark' || short !== 'Bo: Names are 3 to 20 letters, numbers and spaces.|Bo') fails.push('AW-63x a refused name reads ' + JSON.stringify([taken, short]));
+      if (taken !== 'Lark: Name taken|Lark' || short !== 'Bo: Names are 3 to 20 characters: letters A–Z, numbers, spaces and - \' . _ only.|Bo') fails.push('AW-63x a refused name reads ' + JSON.stringify([taken, short]));
     }
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
        ended with nothing logged says the log is kept on screen only */
@@ -1837,7 +1884,7 @@ const MUTANTS = [
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
   ['item truth: Before you go never looks in Storage', 'src/shell/hunt-go.js', 'const could = drawable(carried, stored);', 'const could = carried;'],
-  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s)) : '';", "const spare = '';"],
+  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s), carriedOnly) : '';", "const spare = '';"],
   ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));", 'const barNames = () => new Set();'],
   ['item truth: no drink slot, no word', 'src/shell/hunt-go.js', "if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'", "if (false) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'"],
   ['item truth: panel: own stock goes behind the store again', 'src/shell/bar-assign.js', 'const store = named ? -1 : storeSlotFor(wire, id);', 'const store = -1;'],
@@ -1919,6 +1966,8 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
+  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "bestLine(bests, r.hunt) || ''", "(estimateOf(cs, r.hunt) || {}).xp || ''"],
+  ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  const hunting = Number.isInteger(v.best) && v.best > 0 ?", "  const hunting = v.est ? [['hunts.f_best', String(v.est.xp), '']] : Number.isInteger(v.best) && v.best > 0 ?"],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],
@@ -1958,8 +2007,8 @@ const MUTANTS = [
   ['plans: AW-65 a spell whose runes are above the level says only that the server refused', 'src/shell/action-facts.js', "    if (sl.usable === false && sl.why === 'rune_level') {", '    if (false) {'],
   ['plans: AW-65 a store rune above the level says only that the server refused', 'src/shell/action-facts.js', "    if (sl.usable === false && sl.why === 'store_level') {", '    if (false) {'],
   ['plans: AW-27 a store rune above the level is promised as what casts', 'src/shell/hunt-go.js', "  const off = sl.why === 'store_off' || sl.why === 'store_level';", "  const off = sl.why === 'store_off';"],
-  ['plans: AW-64 a worn slot with none left is not said', 'src/shell/hunt-go.js', 'const parts = (dry ? [dry] : [])', 'const parts = []'],
-  ['plans: AW-64 a stack no shot reaches is not said', 'src/shell/hunt-go.js', "(spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '')", "''"],
+  ['plans: AW-64 a worn slot with none left is not said', 'src/shell/hunt-go.js', "const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : (dry ? [dry] : [])", "const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : []"],
+  ['plans: AW-64 a stack no shot reaches is not said', 'src/shell/hunt-go.js', ": t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '')", ": '' : '')"],
   ['plans: AW-64 a whetstone reads as a spare arrow', 'src/shell/hunt-go.js', ': carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot', ': carried.filter((r) => r.qty > 0 && ammoPerShot'],
   /* the loaded slot's shot is read where its cost line is (cast-facts.js stockOf since v0.2.111; bar-draft storeOf no longer sees `worn`) */
   ['plans: AW-64 the loaded slot names a store shot it never buys', 'src/shell/cast-facts.js', "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? worn : a.id;", "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? 'steel_arrows' : a.id;"],
@@ -1971,6 +2020,7 @@ const MUTANTS = [
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],
   ['plans: AW-70 spare gear overrides a Keep plan', 'src/shell/bag-model.js', "    && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);", "    ).map((r) => r.id);"],
+  ['plans: AW-70b Select outgrown takes a mate\'s upgrade', 'src/shell/windows/inventory/state.js', "wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])])", 'wantedOf(cs, list, [cs])'],
   ['plans: AW-70b Sell all gear sells an upgrade', 'src/shell/windows/inventory/actions.js', 'askSell(st, sellCatIds(st), ', 'askSell(st, st.shown.map((r) => r.id), '],
   ['plans: AW-70b many unpriced stacks "stays"', 'src/data/text/satchel.js', "no shop price and stay.' }),", "no shop price and stays.' }),"],
   ['plans: AW-70 a sale past the engine\'s line cap', 'src/shell/bag-model.js', '    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n', ''],

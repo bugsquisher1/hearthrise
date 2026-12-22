@@ -277,8 +277,8 @@ ARMS['NY-BLESS'] = async (X) => {
   const tiers = [{ tier: 1, permille: 500, price: 100, held: false }];
   const row = (over) => Object.assign({ id: 9, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 135906, xp_lost: { level: 135906 } }, over);
   const CASES = [
-    ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP and is now used up.', 'A Blessing saved 135,905 Level XP and is now used up.', 'Blessings saved 135,905 Level XP'],
-    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP + skill XP and is now used up.', 'A Blessing saved 135,905 Level XP and 40 Melee XP and is now used up.', 'Blessings saved 135,905 Level XP + skill XP'],
+    ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP and is now used up.', 'A Blessing saved 135,905 Level XP and is now used up.', 'Saved by Blessings: 135,905 Level XP'],
+    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP + skill XP and is now used up.', 'A Blessing saved 135,905 Level XP and 40 Melee XP and is now used up.', 'Saved by Blessings: 135,905 Level XP + skill XP'],
     ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing was used up.', 'A Blessing was used up.', ''],
     ['none', row({ saved: null }), 'Ulla died and lost 135,906 Level XP. No Blessing was active.', 'You had no Blessing to cut the loss.', 'No Blessing was active.'],
     ['not said', row({}), 'Ulla died and lost 135,906 Level XP.', '', ''],

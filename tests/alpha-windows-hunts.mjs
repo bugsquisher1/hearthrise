@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-hunts.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-hunts.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/shell/widgets/amount.js src/shell/windows/float-menu.js src/shell/bag-model.js src/shell/windows/hunts.js src/shell/hunt-list.js src/shell/hunt-ground-facts.js src/shell/windows/hunt-detail.js src/render/creature-sprite.js src/shell/hunt-go.js src/data/refusal-words.js src/styles/windows.css src/data/shell-windows.js src/shell/carry-in.js src/shell/prep-draft.js src/shell/windows/hunt-prep/builder.js src/shell/windows/hunt-prep/setups.js src/session/preset-read.js src/shell/window-head.js
+// mutant-anchors: src/shell/widgets/amount.js src/shell/windows/float-menu.js src/shell/bag-model.js src/core/rare-items.js src/shell/windows/hunts.js src/shell/hunt-list.js src/shell/hunt-ground-facts.js src/shell/windows/hunt-detail.js src/render/creature-sprite.js src/shell/hunt-go.js src/data/refusal-words.js src/styles/windows.css src/data/shell-windows.js src/shell/carry-in.js src/shell/prep-draft.js src/shell/windows/hunt-prep/builder.js src/shell/windows/hunt-prep/setups.js src/session/preset-read.js src/shell/window-head.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -296,6 +296,21 @@ async function huntsPure(imp) {
   /* QA pass 2: a hero hunting (the server's open `hunt` section) is not "Staying in town"; one whose hunt ended is. */
   const hunter = (ended) => ({ slot: 2, status: 'ready', read: (k) => (k === 'name' ? 'Brannoc' : k === 'hunt' ? { session_id: 's1', hunt_id: 'mill_cellar', ended } : null) });
   if (freeHeroes(me, [me, hunter(false)]).length || freeHeroes(me, [me, hunter(true)]).length !== 1) fails.push('AW-28b Bring your heroes names a hero that is hunting');
+  /* AW-FIN3 (final walkthrough 2026-12-22) THE WINDOW SPEAKS FOR THE PLAYER'S OWN LEADER, AND A PARTY'S HEROES SHARE ITS PICK: #1 Una on screen (her
+     own leader Bran) read "Bran leads the party" with Risk and Enter off; #2 a switch to another hero of the party lost the picked ground; #7 the coach's
+     "Choose a Risk" opened on the last tab, not the Overview the Risk stands on */
+  {
+    const HS = { ...(await imp('src/shell/windows/hunt-scratch.js')), ...(await imp('src/shell/windows/hunts.js')) }, PID = '0a47c0de-0000-4000-a000-00000000f1a3';
+    const own = (slot, lead, id = PID) => ({ slot, status: 'ready', read: (k) => (k === 'party' ? { id, members: [{ seat: 0, name: 'Bran' }, { seat: 1, name: 'Una' }], self_seat: slot, leader_seat: lead } : null) });
+    const bran = own(0, 0), una = own(1, 0), other = own(1, 0, '0a47c0de-0000-4000-a000-00000000f1a4'), alone = { slot: 2, status: 'ready', read: () => null };
+    const who = [HS.huntHeroOf(una, [bran, una]), HS.huntHeroOf(bran, [bran, una]), HS.huntHeroOf(other, [bran, other]), HS.huntHeroOf(una, [una]), HS.huntHeroOf(alone, [bran, alone])];
+    if (who.join() !== [bran, bran, other, una, alone].join() || who[0] !== bran || who[2] !== other || who[3] !== una) fails.push('AW-FIN3-1 the window speaks for ' + JSON.stringify(who.map((o) => o.slot)) + ', want the own leader, else the hero on screen');
+    HS.pickHunt(bran, 'wickstead');
+    if (HS.scratchOf(una) !== HS.scratchOf(bran) || HS.pickedHuntOf(una) !== 'wickstead' || HS.scratchOf(alone) === HS.scratchOf(bran)) fails.push('AW-FIN3-2 a party\'s heroes keep their own picks: ' + JSON.stringify([HS.pickedHuntOf(una), HS.pickedHuntOf(bran)]));
+    const sc = { opened: true, tab: 'loot' }, later = { opened: false, tab: 'loot' }, free = { opened: true, tab: 'loot' };
+    HS.coachedTab(sc, 'wickstead'); HS.coachedTab(later, 'wickstead'); HS.coachedTab(free, null);
+    if (sc.tab !== 'overview' || later.tab !== 'loot' || free.tab !== 'loot') fails.push('AW-FIN3-7 a coached opening stands on ' + [sc.tab, later.tab, free.tab].join());
+  }
   return fails;
 }
 
@@ -1268,7 +1283,7 @@ const MUTANTS = [
   ['AW-29 the hand\'s pick gives way inside one opening (QA pass 15)', 'src/shell/windows/hunts.js', '  if (sc.opened && !sc.auto && !sc.door) {', '  if (!sc.auto && !sc.door) {'],
   /* The Hunts window, master-detail (designer plan 2026-10-22): AW-25 .. AW-29. */
   ['AW-25 every creature reads common', 'src/shell/hunt-ground-facts.js', "  if (share >= SHARE_BANDS.common) return 'common';", "  return 'common';"],
-  ['AW-25 a Scarce piece reads as the ground\'s Rare (odds, not the band)', 'src/shell/bag-model.js', 'd.ch < 1 && REVEAL_BANDS.includes(bandOf(d));', 'd.ch < 1 && d.ch <= 0.05;'],
+  ['AW-25 a Scarce piece reads as the ground\'s Rare (odds, not the band)', 'src/core/rare-items.js', 'd.ch < 1 && REVEAL_BANDS.includes(bandOf(d));', 'd.ch < 1 && d.ch <= 0.05;'],
   ['AW-25 every line says Right for your level', 'src/shell/hunt-list.js', "if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');", "return t('hunts.tag_right_level');"],
   ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
   ['AW-25 a ground with no best says nothing', 'src/shell/hunt-list.js', 'none: best ? null :', 'none: true ? null :'],

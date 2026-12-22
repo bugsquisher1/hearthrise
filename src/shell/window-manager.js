@@ -68,7 +68,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
-import { ironWidth, IRON_DOCK_MAX, IRON_LAP } from './iron-sizes.js';
+import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
 import { validateWindowRows } from './window-rows.js';
 /* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
 export { validateWindowRows, leavingFor } from './window-rows.js';
@@ -173,7 +173,7 @@ export function createWindowManager(o) {
   let opener = null;             // the window a press is being handled inside (from), or null
   let returning = false;         // back() is reopening a window: its own way back is kept
 
-  const isModal = (id) => rows.get(id).modal === true;
+  const isModal = (id) => rows.get(id).modal === true || (iron() && !isPhone() && sizeClass(id) === 'r');   /* the iron Hunt Report stands centred */
   /* THE SIZE CLASS a window draws at under the switch: its tab's (`tabSize`, the Talents map is L), else its row's; null with the switch off */
   const sizeClass = (id) => { const r = rows.get(id); return iron() ? (r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null : null; };
   /* Over the dock: with the switch off, a row marked `over` (wider than the dock); on, an L only (a map or a board: every S and M docks) */
@@ -186,7 +186,7 @@ export function createWindowManager(o) {
   /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: (iron() && r.ironWidth && Math.min(r.ironWidth, world().width - 2 * DOCK_EDGE)) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
+    if (!r.resizable) return { w: (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
     const s = sized.get(id) || sizeOf(id) || {};
     const wd = world();
     const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
@@ -558,7 +558,7 @@ export function createWindowManager(o) {
       out.push(e);
     }
     entering.clear();
-    return out;
+    return iron() && !phone ? asideOf(out, world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
   }
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }

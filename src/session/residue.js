@@ -122,11 +122,14 @@ function sanitizeBagView(v) {
   return stampView(v, out);
 }
 
-/** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), and `press: 'all'` when a plain press moves a whole stack. */
+/** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), `press: 'all'` when a plain press moves a whole stack,
+    and the chest that stands open, or every chest in one grid (`combined`). */
 function sanitizeStoreView(v) {
   const out = sanitizeBagView(v);
   delete out.advanced;
   if (isObj(v) && v.press === 'all') out.press = 'all';
+  if (isObj(v) && typeof v.chest === 'string' && ID.test(v.chest)) out.chest = v.chest;
+  if (isObj(v) && v.combined === true) out.combined = true;
   return out;
 }
 

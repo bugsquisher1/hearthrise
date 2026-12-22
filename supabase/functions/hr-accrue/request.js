@@ -162,7 +162,10 @@ export const VERBS = Object.freeze(
     'gm_stop',
     /* "WEAR UPGRADES" AT THE COMPANY'S START (lane/c-company, ./company-wear.js). The wire carries `slots` (the account's own heroes
        going out) and NOTHING ELSE: no item, no equip slot. The pieces are the server's own pick over hr_state_of. */
-    'company_wear']);
+    'company_wear',
+    /* TEST A TALENT BUILD (./talent-test.js; 1565-talent-test.sql). The wire carries `draft` (readDraft: talents by node id) and NOTHING ELSE:
+       the hero, its company, its ground and every number are the server's. A read: nothing is spent, saved or paid. */
+    'talent_test']);
 export const DEFAULT_VERB = 'accrue';
 
 /* THE BODY CAP (Security, reopen review 2026-10-19). A player intent is read through the ONE bounded
@@ -264,7 +267,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
     which is the direction that matters. */
 export const INTENT_KEYS = Object.freeze(
   ['slot', 'verb', 'intentId', 'activity', 'offer', 'item', 'qty',
-    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown'],
+    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft'],
 );
 
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
@@ -273,7 +276,9 @@ export const MARKET_KEYS = Object.freeze(
     /* the piece verbs' (1271-market-pieces.sql) */
     'piece', 'ask', 'max', 'slot', 'rarity',
     /* the Wanted orders' (1457-market-wanted.sql) */
-    'traits', 'min_rank', 'wanted', 'pieces'],
+    'traits', 'min_rank', 'wanted', 'pieces',
+    /* the piece browse by Trait (1550-market-trait-filter.sql); its rank is `min_rank` */
+    'trait'],
 );
 /** The rarities a piece listing has (market_piece_listings.rarity's CHECK). */
 export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
@@ -361,6 +366,7 @@ export function parseIntent(body) {
   out.slots = readSlots(body);
   out.confirm = readConfirm(body);
   out.shown = readShown(body);
+  out.draft = readDraft(body);
   return out;
 }
 
@@ -381,6 +387,31 @@ export function readHave(body) {
   if (!Object.prototype.hasOwnProperty.call(body, 'have')) return null;
   const n = body.have;
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/** The most talents a draft may name: more than any Level has points for. */
+export const MAX_DRAFT_NODES = 400;
+/** A talent's id on the map ('challenge.r1', 'shield.open'), and a pick's. */
+export const NODE_ID_RE = /^[a-z0-9_]{1,40}(?:\.[a-z0-9_]{1,40}){0,3}$/;
+/**
+ * A TALENT BUILD TO TEST: `draft: { nodeId: true | whole | pickId }` (./talent-test.js). Whole-object: one unreadable entry and the draft is
+ * null. Shape only: hr_talent_test_read judges it against the map and the hero's own points. Freshly built, null-prototype.
+ */
+export function readDraft(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  if (!Object.prototype.hasOwnProperty.call(body, 'draft')) return null;
+  const d = body.draft;
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const keys = Object.keys(d);
+  if (keys.length > MAX_DRAFT_NODES) return null;
+  const out = Object.create(null);
+  for (const k of keys) {
+    const v = d[k];
+    if (!NODE_ID_RE.test(k)) return null;
+    if (!(v === true || readWhole(v, 4000) !== null || (typeof v === 'string' && NODE_ID_RE.test(v)))) return null;
+    out[k] = v;
+  }
+  return out;
 }
 
 /**
@@ -430,7 +461,8 @@ function readUuid(v) {
  *   after    a catalogue-shaped id (the browse's keyset)    limit  whole, 1..MAX_MARKET_ITEMS
  *   piece    a canonical lowercase uuid      ask / max  whole, 1..MAX_MARKET_PRICE (the piece verbs)
  *   slot     an equip slot (PIECE_SLOT_RE)   rarity  one of PIECE_RARITIES
- *   traits   0..MAX_WANT_TRAITS distinct catalogue-shaped ids    min_rank  whole, 1..MAX_WANT_RANK (a piece order)
+ *   traits   0..MAX_WANT_TRAITS distinct catalogue-shaped ids    min_rank  whole, 1..MAX_WANT_RANK (a piece order, a piece browse)
+ *   trait    a catalogue-shaped id (a piece browse)
  *   wanted   a canonical lowercase uuid (an order)   pieces  0..MAX_MARKET_ITEMS canonical lowercase uuids (the caller's pieces)
  *
  * @returns a null-prototype object, or `null` when `market` is absent or not a plain object.
@@ -462,6 +494,7 @@ export function readMarket(body) {
       && a.every((x) => typeof x === 'string' && CATALOGUE_ID_RE.test(x))) ? a.slice() : null;
   }
   if (own('min_rank')) out.min_rank = readWhole(m.min_rank, MAX_WANT_RANK);
+  if (own('trait')) out.trait = (typeof m.trait === 'string' && CATALOGUE_ID_RE.test(m.trait)) ? m.trait : null;
   if (own('wanted')) out.wanted = readUuid(m.wanted);
   if (own('traits')) {
     const a = m.traits;

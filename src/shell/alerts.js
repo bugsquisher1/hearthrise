@@ -74,7 +74,8 @@ import { askPastHunt } from '../session/past-hunt.js';
 import { jobDoneOf, titleNewsOf, renameNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
-import { pieceNewsOf } from './piece-words.js';
+import { pieceNewsOf, pieceNewsOver } from './piece-words.js';
+import { piecesOf } from '../session/piece-sections.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
 import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
@@ -139,7 +140,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
-      text: t('shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
+      text: t(p.cache ? 'shell.tamsin_paid_cache_for' : 'shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor),
+        cache: pickWords({ kind: 'piece', item: p.cache }, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
   }
   /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
   out.push(...tallyAskLines(cs));
@@ -471,6 +473,8 @@ export function createAlertCenter(account, opts) {
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
       /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
+      if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);

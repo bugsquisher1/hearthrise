@@ -18,6 +18,7 @@ import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
 import { listWords, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
@@ -25,6 +26,7 @@ import { recruitCompany, finishSeats } from '../../session/recruit-intents.js';
 import { bringOwnHeroes } from '../../session/party-intents.js';
 import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
+import '../../data/text/late/roster.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
 /* The press's scratch, per viewed hero: a press out, its answer in words, the key kept until the server answers. */
@@ -116,7 +118,7 @@ export function patchRecruits(root, ctx) {
     },
   });
   const go = el.querySelector('[data-hs-act="recruit-go"]');
-  text(go, sc.pending ? t('heroes.recruiting') : t('heroes.recruits_go', { count }));
+  text(go, sc.pending ? t('heroes.recruiting') : t(uiIron(ctx.doc) ? 'roster.recruits_go' : 'heroes.recruits_go', { count }));
   prop(go, 'disabled', sc.pending || !o || !o.ready);
 }
 

@@ -62,12 +62,12 @@ export const BAG_TEXT = Object.freeze({
   select_outgrown: 'Select Outgrown Gear ({count})',
   select_outgrown_tip: 'Gear at or below the tier worn in its slot',
   /* A sale's confirmation: the Rares in it, and the stacks one sale leaves for the next press (64 a sale). */
-  confirm_rares: 'Rares: {count}',
+  confirm_rares: 'Rare Drops: {count}',
   confirm_super_rares: 'Super Rare: {count}',
   confirm_remaining: { one: 'Remaining: {count} stack', other: 'Remaining: {count} stacks' },
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Depositing…',
-  put_away: { one: 'Put away {count} stack', other: 'Put away {count} stacks' },
+  put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
   storage_away: 'Come back to town to use Storage.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
@@ -85,14 +85,14 @@ export const BAG_TEXT = Object.freeze({
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */
   store_search: 'Search items',
-  store_in_storage: 'In storage',
+  store_in_storage: 'In Storage',
   store_in_bag: 'In bag',
   /* the bag's count beside its head, worded as the storage's beside it ('3 of 100 stacks'): side by side, 'In bag Bag 23 / 100' said Bag twice */
   store_bag_of: '{n} of {cap} stacks',
   store_no_match: 'No matches',
   store_empty: 'Storage empty',
   store_bag_empty: 'Bag empty',
-  store_reading: 'Loading storage…',
+  store_reading: 'Opening Storage…',
   /* a worn slot with a trade-off Equip upgrades leaves to the player (the doll's mark) */
   slot_choice: 'Gear choice waiting',
   /* what a plain press moves, remembered (storePrefsOf `press`) */
@@ -163,7 +163,7 @@ export const BAG_TEXT = Object.freeze({
   hunt_goes_on: 'Your hero puts it on within a minute.',
   hunt_going_on: 'Going on: {item}',
   hunt_weapon_only: 'Only another {type} while hunting',
-  hunt_weapon_town: 'Take up a weapon after the hunt',
+  hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
   hunt_type_axe: 'pair of axes',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
@@ -243,7 +243,7 @@ export const BAG_TEXT = Object.freeze({
   iv_sort_value: 'Sort by Value',
   iv_sell_junk: 'Sell Junk',
   iv_more: 'More',
-  iv_this_hunt: 'This Hunt',
+  iv_this_hunt: 'Hunt Loot',
   iv_rules_apply: 'Apply Loot Rules',
   iv_rules_applying: 'Applying loot rules…',
   iv_rules_note: 'Loot rules deposit and sell items in town',

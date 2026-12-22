@@ -74,13 +74,13 @@ const cases = {
     const snapOf = (worn) => { const { eq, setBonus, profile } = M.member.loadoutOf(worn, M.ITEMS);
       return M.member.heroSnapshot({ skills: { melee: 0, defense: 0 }, levelXp: 0 }, { eq, equipment: worn, items: M.ITEMS, bonus: () => 0, setBonus, profile }); };
     const CAPED = { ...IRON, cape: 'houndskin_cloak' };
-    if (snapOf(CAPED).armorPm !== 70) return 'a Houndskin Cloak snaps to ' + snapOf(CAPED).armorPm;
+    if (snapOf(CAPED).armorPm !== 20) return 'a Houndskin Cloak snaps to ' + snapOf(CAPED).armorPm;
     if (snapOf(CAPED).def !== snapOf(IRON).def) return 'a cape moved the to-hit roll: ' + snapOf(CAPED).def + ' against ' + snapOf(IRON).def;
     if (snapOf({ ...IRON, shield: 'ironbound_shield' }).def !== snapOf(IRON).def + M.ITEMS.ironbound_shield.defB || !(M.ITEMS.ironbound_shield.defB > 0)) return 'the Ironbound Shield no longer guards';
     if ('armorPm' in snapOf(IRON) || 'blowsPm' in snapOf(CAPED)) return 'a hero with no cape carries a cut, or a caped one a blow raise';
     const rng = rngOf(M, 5);
-    const mean = landed(4000, () => mitigate(1000, 1000, NO_MITIGATION, 70, rng)) / 4000;
-    if (Math.abs(mean - 930) > 1) return 'a 1000 blow through 7% lands ' + mean;
+    const mean = landed(4000, () => mitigate(1000, 1000, NO_MITIGATION, 20, rng)) / 4000;
+    if (Math.abs(mean - 980) > 1) return 'a 1000 blow through 2% lands ' + mean;
     return null;
   },
   /* A food's buff is the same cut, sized like a cape's step, and never the to-hit roll: a +4 food was -40% at the Warrens. What the row pays, the words say. */
@@ -107,7 +107,8 @@ const cases = {
       const v = M.mitigation.armourValues({ x: id }, M.ITEMS); return !(v.heavy || v.medium || v.light); });
     return bad.length ? 'to-hit guard outside a shield: ' + bad.join(', ') : null;
   },
-  /* A cape steps as an armor piece steps (balance ruling section 9, 3-5% less actual damage): each tier's best keeps 95-97% of what the tier below lets through. */
+  /* Each cape is better than the last (owner 2026-12-22): a hunt lands what its card says, so a tier is a small honest step beside the cape's item
+     Level, 0.3 to 1 point of damage (balance ruling section 9 asked for 3-5%, which the scale held to 0). */
   'a-cape-steps-like-armor': (M) => {
     const capes = Object.values(M.ITEMS).filter((it) => it.slot === 'cape');
     const none = capes.filter((it) => !(it.steadyPm > 0)).map((it) => it.n);
@@ -117,8 +118,8 @@ const cases = {
     const tiers = Object.keys(best).map(Number).sort((a, b) => a - b);
     if (tiers.length < 8) return 'the ladder has ' + tiers.length + ' tiers';
     for (let i = 1; i < tiers.length; i++) {
-      const keeps = (1000 - best[tiers[i]]) / (1000 - best[tiers[i - 1]]);
-      if (keeps < 0.95 || keeps > 0.97) return 'tier ' + tiers[i] + ' keeps ' + (keeps * 100).toFixed(1) + '% of tier ' + tiers[i - 1] + '\'s damage, outside 95-97%';
+      const more = (best[tiers[i]] - best[tiers[i - 1]]) / (tiers[i] - tiers[i - 1]);
+      if (more < 3 || more > 10) return 'tier ' + tiers[i] + ' takes off ' + more + ' permille more than tier ' + tiers[i - 1] + ', outside 3 to 10';
     }
     return null;
   },
@@ -139,11 +140,11 @@ const mutants = [
   { name: 'the buff back on its old flat key', case: 'a-food-cuts-and-never-guards', edits: [['src/core/buffs.js', "defense: { label: 'Damage cut', bonusKey: 'steady', isPercent: true, glyph: 'uiShield' },", "defense: { label: 'Defense', bonusKey: 'defense', isPercent: false, isFlat: true, glyph: 'uiShield' },"]] },
   { name: 'a Frostfin Supper past a cape step', case: 'a-food-cuts-and-never-guards', edits: [['src/data/items.js', "buff:{type:'defense', magnitude:5,", "buff:{type:'defense', magnitude:12,"]] },
   { name: 'the words still promise guard', case: 'a-food-cuts-and-never-guards', edits: [['src/data/item-descriptions.js', "'A hot frostfin dinner. For six minutes after you eat it, you take a little less damage from every hit'", "'A hot frostfin dinner, a hearty plate that stiffens your guard'"]] },
-  { name: 'a cape guards again', case: 'guard-is-a-shields-alone', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 70 }', 'reqLv: 22 }'], ['src/data/gear-stats.generated.js', '"houndskin_cloak": f({', '"houndskin_cloak": f({ defB: 4, strB: 1 }), "houndskin_cloak~shipped": f({']] },
+  { name: 'a cape guards again', case: 'guard-is-a-shields-alone', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 20 }', 'reqLv: 22 }'], ['src/data/gear-stats.generated.js', '"houndskin_cloak": f({', '"houndskin_cloak": f({ defB: 4, strB: 1 }), "houndskin_cloak~shipped": f({']] },
   /* a piece's stats are the generated table's (src/data/gear-stats.generated.js, lane/gear-catalogue-steps): a planted guard edits it */
   { name: 'a stud guards again', case: 'guard-is-a-shields-alone', edits: [['src/data/gear-stats.generated.js', '"copper_studs": f({', '"copper_studs": f({ defB: 1, atkB: 1, strB: 1, rangeAtkB: 1, rangeStrB: 1, magicAtkB: 1, magicStrB: 1 }), "copper_studs~shipped": f({']] },
-  { name: 'a Houndskin Cloak past the step', case: 'a-cape-steps-like-armor', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 70 }', 'reqLv: 22, steadyPm: 120 }']] },
-  { name: 'a cape with nothing on it', case: 'a-cape-steps-like-armor', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 70 }', 'reqLv: 22 }']] },
+  { name: 'a Houndskin Cloak past the step', case: 'a-cape-steps-like-armor', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 20 }', 'reqLv: 22, steadyPm: 70 }']] },
+  { name: 'a cape with nothing on it', case: 'a-cape-steps-like-armor', edits: [['src/data/slot-ladders.js', 'reqLv: 22, steadyPm: 20 }', 'reqLv: 22 }']] },
 ];
 
 await suite('hunt-core/steady-cut', cases, mutants);

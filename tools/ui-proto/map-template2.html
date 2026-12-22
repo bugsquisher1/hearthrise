@@ -1,0 +1,185 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearth Ironwork (hybrid): Hunting grounds map</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+.world{background-image:url(img/bg-hearth.png);background-position:right center}
+.shade{position:absolute;left:0;top:0;bottom:0;width:760px;background:rgba(11,10,12,.56)}
+/* HUD plates, copied from H-hunt */
+.party{position:absolute;left:0;top:0;width:calc(170*var(--ap));padding:2px 4px 4px 0}
+.hero{display:flex;gap:8px;align-items:center;padding:5px 6px;position:relative}
+.hero+.hero{box-shadow:0 calc(-1*var(--ap)) 0 var(--raised)}
+.hero.view{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.hero .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero .nm{display:flex;align-items:baseline;gap:6px;font:700 16px var(--sans)}
+.hero .nm .lv{font:700 14.5px var(--sc);color:var(--stone)}
+.hero .nm .r{margin-left:auto;font:600 14.5px var(--sans);color:var(--stone)}
+.hero .bar .t{font-size:13px;justify-content:flex-end;padding-right:4px}
+.hero .bar.hp{height:calc(7*var(--ap))} .hero .bar.mp{height:calc(3*var(--ap))}
+.place{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;padding:0 22px 2px;min-width:calc(200*var(--ap))}
+.place h1{font:700 26px var(--head);color:var(--bone1);letter-spacing:.04em}
+.place .row{display:flex;gap:16px;justify-content:center;font:600 15px var(--sans);color:var(--stone)}
+.place .row b{color:var(--bone1)}
+.menu{position:absolute;right:0;top:0;display:flex;align-items:stretch;padding:0 2px 2px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 7px;position:relative}
+.mi img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.mi span{font:700 13px var(--sc);color:var(--stone);letter-spacing:.04em}
+.mi.on{background:var(--raised);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)} .mi.on span{color:var(--bone1)}
+.mi .pip{position:absolute;top:2px;right:6px}
+.purse{display:flex;align-items:center;gap:6px;padding:0 10px;box-shadow:inset var(--ap) 0 0 var(--earth2);margin-left:4px;font:700 17px var(--sans)}
+.coin{width:14px;height:14px;background:var(--gold);box-shadow:inset -2px -2px 0 var(--br2),0 0 0 2px var(--void);display:inline-block}
+.chat{position:absolute;left:0;bottom:0;width:calc(205*var(--ap));padding:2px 8px 4px 2px;font:500 15px var(--sans)}
+.chat .tabs{display:flex;gap:14px;font:700 14.5px var(--sc);color:var(--stone);margin-bottom:3px}
+.chat .tabs b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.chat p span{font-weight:700}
+
+/* THE HUNTING GROUNDS WINDOW */
+.win{position:absolute;right:6px;top:94px;bottom:6px;left:414px;background:var(--body);display:flex;flex-direction:column;padding:4px 10px 6px 14px}
+.win .wline{padding:8px 0 8px}
+.win .wline .btn-g{font-size:18px;padding:6px 30px}
+.win .wline .dim{font:600 15px var(--sans)}
+.bd{flex:1;min-height:0;display:grid;grid-template-columns:1fr 392px;gap:18px}
+.mapcol{display:flex;flex-direction:column;gap:8px;min-height:0}
+.vel{flex:1;position:relative;overflow:hidden;background:url(img/v2-vellum.png) 0 0/64px 64px;image-rendering:pixelated;border:calc(4*var(--ap)) solid transparent;border-image:url(img/v2-vellum-frame.png) 4 fill / calc(4*var(--ap)) stretch}
+.chart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.chart image{image-rendering:pixelated}
+.chart text{font-family:var(--sans);fill:var(--earth1)}
+.chart .t-name{font:700 7.5px var(--head);letter-spacing:.02em}
+.chart .t-lv{font:600 7px var(--sans);fill:var(--earth2)}
+.chart .t-town{font:700 9px var(--head)}
+.chart .t-sm{font:600 6.5px var(--sans);fill:var(--earth3)}
+.chart .t-it{font:italic 500 7px var(--sans);fill:var(--water1)}
+.chart .halo{stroke:var(--bone0);stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.chart .g-dim{opacity:.6}
+.chart .g-pick .t-name{font-size:8.5px;fill:var(--cloth1)}
+.cart{position:absolute;left:18px;top:14px;color:var(--earth1);padding:6px 14px 8px;background:var(--bone0);box-shadow:inset 0 0 0 var(--ap) var(--earth2),inset 0 0 0 calc(3*var(--ap)) var(--bone0),inset 0 0 0 calc(4*var(--ap)) var(--earth4)}
+.cart b{display:block;font:700 24px var(--head);letter-spacing:.06em}
+.cart span{font:600 15px var(--sans);color:var(--earth3)}
+/* the side panel: the picked ground */
+.side{display:flex;flex-direction:column;gap:14px;padding:2px 2px 2px 0;min-height:0}
+.side h3{font:700 26px var(--head);color:var(--bone1);letter-spacing:.03em;line-height:1.1}
+.side .lv{font:600 15px var(--sans);color:var(--stone);margin-top:3px}
+.side .ready{font:500 17px/1.4 var(--sans);color:var(--bone0);padding:8px 12px;background:var(--void);box-shadow:inset calc(2*var(--ap)) 0 0 var(--leaf)}
+.side .ready b{color:var(--gold)} .side .ready strong{color:var(--bone1)}
+.side .ready small{display:block;font:600 14.5px var(--sans);color:var(--stone);margin-top:2px}
+/* monsters: a row of heads, the bestiary's way of naming them */
+.mons{display:flex;justify-content:space-between;gap:2px}
+.mon{width:74px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.mon .hd{width:64px;height:64px;background:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--iron0);display:grid;place-items:center;position:relative}
+.mon .hd img{width:64px;height:64px}
+.mon .n{font:700 14.5px/1.1 var(--sans);color:var(--bone1)}
+.mon .l{font:600 13px var(--sans);color:var(--stone)}
+.mon.boss .hd{box-shadow:inset 0 0 0 var(--ap) var(--br1)}
+/* worth finding: sockets, what each one is under it */
+.drops{display:flex;justify-content:space-between}
+.drp{width:90px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.drp .sock{width:76px;height:76px}
+.drp .n{font:700 14.5px/1.1 var(--sans);color:var(--bone1)}
+.drp .o{font:500 13px var(--sans);color:var(--stone)}
+.dep{display:flex;align-items:center;gap:12px;font:600 15px var(--sans);color:var(--stone)}
+.dep .seg span.lk{color:var(--stone2)}
+.here{font:500 15.5px var(--sans);color:var(--bone0);display:flex;gap:10px;align-items:center}
+.here .fs{display:flex}.here .fs .face{width:32px;height:32px;background-size:128px 128px;background-position:-48px -44px;box-shadow:0 0 0 var(--ap) var(--void)}
+.best{font:500 15.5px var(--sans);color:var(--stone)}.best b{color:var(--bone1)}
+.rec{display:flex;flex-direction:column}
+.rec p{display:grid;grid-template-columns:108px 76px 1fr;gap:8px;font:500 15px var(--sans);color:var(--stone);padding:5px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.rec p span:nth-child(2){color:var(--bone0);text-align:right}
+.rec b{color:var(--bone1)}
+.foot{display:flex;flex-direction:column;gap:10px;padding-top:12px;box-shadow:inset 0 var(--ap) 0 var(--earth2)}
+@media (max-width:1500px){
+  .party{width:300px}.chat{width:250px;font-size:14.5px}.chat p:first-of-type{display:none}
+  .mi{padding:2px 4px}.mi img{width:28px;height:28px}
+  .place h1{font-size:22px}.place .row{gap:10px}
+  .shade{width:400px}
+  .win{left:6px;top:72px;padding:2px 8px 4px 10px}
+  .win .wline{padding:5px 0}
+  .win .wline p{font-size:17px}
+  .win .wline .btn-g{font-size:16px;padding:4px 22px}
+  .bd{grid-template-columns:1fr 330px;gap:12px}
+  .party,.chat{display:none}
+  .chart{top:-205px;transform:translateX(-50%)}
+  .cart{left:auto;top:auto;right:12px;bottom:10px;padding:4px 10px 6px}.cart b{font-size:20px}.cart span{font-size:14px}
+  .side{gap:8px}.side h3{font-size:22px}.side .ready{font-size:15.5px;padding:6px 8px}
+  .mon{width:64px}.mon .hd{width:36px;height:36px}.mon .hd img{width:32px;height:32px}.mon .n{font-size:13px}
+  .drp{width:76px}.drp .sock{width:44px;height:44px}.drp .sock img{width:32px;height:32px}.drp .n{font-size:13px}.drp .o{display:none}
+  .rec p:nth-child(3){display:none}.rec p{grid-template-columns:96px 66px 1fr;font-size:14px;padding:3px 0}.here{font-size:14.5px}
+  .rec{display:flex;flex-direction:column}
+.rec p{display:grid;grid-template-columns:108px 76px 1fr;gap:8px;font:500 15px var(--sans);color:var(--stone);padding:5px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.rec p span:nth-child(2){color:var(--bone0);text-align:right}
+.rec b{color:var(--bone1)}
+.foot{padding-top:8px;gap:6px}
+}
+</style></head><body>
+
+<div class="world"></div><div class="shade"></div>
+
+<div class="party f-br">
+  <div class="hero"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
+    <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">500 / 500</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+    <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">470 / 470</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+    <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">314 / 314</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
+    <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">288 / 288</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+</div>
+
+<div class="place f-br">
+  <h1>Havora</h1>
+  <div class="row"><span>By the hearth</span><span>Hunting left today <b class="num">6 h 40 m</b></span></div>
+</div>
+
+<div class="menu f-br">
+  <div class="mi on"><img src="img/ic-map.png"><span>Hunts H</span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party P</span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag B</span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-hero.png"><span>Hero C</span></div>
+  <div class="mi"><img src="img/ic-work.png"><span>Work G</span></div>
+  <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
+  <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
+  <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
+  <div class="purse"><i class="coin"></i><span class="num">5,200</span></div>
+</div>
+
+<div class="chat f-br">
+  <div class="tabs"><b>All</b><span>Party</span><span>Trade</span><span>Clan</span></div>
+  <p><span style="color:var(--leaf)">Party</span> <span>Tamsin:</span> ready when you are, thicket again?</p>
+  <p><span>Wren:</span> anyone selling wolf pelts?</p>
+  <p><span style="color:var(--torch0)">Trade</span> <span>Odo:</span> buying Grayjaw whiskers 40 each</p>
+</div>
+
+<div class="win f-win">
+  <div class="whead"><h2>Hunting grounds</h2><span class="key">H</span><div class="x"><span class="key">Esc</span></div></div>
+  <div class="wline"><p>Meadowbrook Thicket suits your party best.</p><span class="dim">Supplies last about 6 h</span><span class="btn-g">Hunt here</span></div>
+  <div class="bd">
+    <div class="mapcol">
+      <div class="wtabs"><b>For this party</b><span>All grounds</span></div>
+      <div class="vel">
+      %%SVG%%
+      <div class="cart"><b>Greenhaven</b><span>The country round Havora</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div><h3>Meadowbrook Thicket</h3><div class="lv">Level 5 to 15. Gray wolves den along the brook.</div></div>
+      <div class="ready"><strong>Your party is ready.</strong> Expect about <b class="num">14,800 XP</b> and <b class="num">2,100 gp</b> an hour.</div>
+      <div class="dep"><span class="lab">Depth</span><span class="seg"><span>1</span><span>2</span><span class="on">3</span><span class="lk">4</span></span><span>Depth 4 opens at your next den kill.</span></div>
+      <div class="sect">Monsters</div>
+      <div class="mons">%%MONS%%</div>
+      <div class="sect">Worth finding</div>
+      <div class="drops">%%DROPS%%</div>
+      <div class="sect">Your hunts here</div>
+      <div class="rec">
+        <p><span>Two days ago</span><span class="num">3 h 10 m</span><span><b class="num">16,200</b> XP an hour, your best</span></p>
+        <p><span>Yesterday</span><span class="num">2 h 05 m</span><span><b class="num">14,100</b> XP an hour</span></p>
+        <p><span>Four days ago</span><span class="num">1 h 30 m</span><span><b class="num">12,900</b> XP an hour</span></p>
+        <p><span>Last week</span><span class="num">4 h</span><span>Graypelt Cloak found</span></p>
+      </div>
+      <div class="foot">
+        <div class="here"><span class="fs"><span class="face" style="background-image:url(img/hero-berserker.png)"></span><span class="face" style="background-image:url(img/hero-knight.png)"></span></span><span>11 players hunt here now, Wren among them.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

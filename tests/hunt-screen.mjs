@@ -122,7 +122,7 @@
 //         in the analyzer's own words
 //   HS-30 A TRAINING SESSION'S HUNT BAR says what is happening (lane/a-training-display): "Training Melee at the Training Yard",
 //         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
-//   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since, the analyzer's kills; no Hunt again),
+//   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since or Hunting now, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
 //   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
 //         its Session sections and the party's DPS and HPS start folded, a press is kept in the residue (hudFolds) and holds over a
@@ -930,7 +930,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         if (free.basic.some((x) => !x) || !free.supplies) fails.push('HS-4 a free character does not see the basic analyzer rows: ' + JSON.stringify(free));
         if (free.premium.some((x) => x)) fails.push('HS-4 a free character sees a premium analyzer row: ' + JSON.stringify(free.premium));
-        if (free.more !== 'More detail: premium') fails.push('HS-4 a free character has no quiet premium line: ' + JSON.stringify(free.more));
+        if (free.more !== 'More Detail with Premium') fails.push('HS-4 a free character has no quiet premium line: ' + JSON.stringify(free.more));
         s.env.premium = { active: true, premium_until: '2099-01-01T00:00:00Z' };
         await pushEnvelope(page, s);
         const paid = await page.evaluate(() => {
@@ -1439,7 +1439,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const mid = await page.evaluate(() => Array.from(document.querySelectorAll('.ca-form button, .ca-form select, .ca-form input')).every((b) => b.disabled));
           if (!mid) fails.push('HS-7 Configure action stayed on while its intent was in flight');
           /* ...as a plain sentence, the words Configure action uses (core-loop play 2026-10-30: "When My HP % below 50%.") */
-          if (!/When my HP is at most 50%/.test(tipBefore)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tipBefore);
+          if (!/When your HP is at most 50%/.test(tipBefore)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tipBefore);
           await until(() => s.sent('hr_action_set_options').length >= 1);
           s.release('options');
           const sent = s.calls.filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_opts);
@@ -1450,7 +1450,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           }
           const done = await wait(page, () => !document.querySelector('[data-hs-win="configure-action"]'), null);
           const tipAfter = await page.evaluate(() => { const li = document.querySelector('.hb-slot[data-slot="2"]'); li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.hb-tip').textContent; });
-          if (!done || !/When my HP is below 40%/.test(tipAfter)) fails.push('HS-7 after the server confirmed, the slot did not show the server’s new test and close: ' + tipAfter);
+          if (!done || !/When your HP is below 40%/.test(tipAfter)) fails.push('HS-7 after the server confirmed, the slot did not show the server’s new test and close: ' + tipAfter);
           /* A refusal: shown inline on the condition the server names; the server's bar stays. */
           s.optionsReply = { ok: false, error: 'bad_value', slot: 0, condition: 0 };
           await page.click('.hb-slot[data-slot="0"]');
@@ -1551,7 +1551,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await drag(0, 2);
         const menu = await page.evaluate(() => ({ on: document.querySelector('.hb-drop').classList.contains('is-on'), title: document.querySelector('.hb-drop-t').textContent,
           swap: document.querySelector('.hb-drop [data-x="swap"]').textContent, insert: document.querySelector('.hb-drop [data-x="insert"]').textContent }));
-        if (!menu.on || menu.title !== 'Power Strike' || menu.swap !== 'Swap with Cooked Trout' || menu.insert !== 'Insert here') fails.push('HS-19 the drop menu reads ' + JSON.stringify(menu));
+        if (!menu.on || menu.title !== 'Power Strike' || menu.swap !== 'Swap with Cooked Trout' || menu.insert !== 'Insert Here') fails.push('HS-19 the drop menu reads ' + JSON.stringify(menu));
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
         if (await menuOn() || sent().length !== 1) fails.push('HS-19 Escape did not cancel the drop (menu or an intent left)');
@@ -1608,7 +1608,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await drag(0, 2);
         if (await menuOn()) await page.evaluate(() => document.querySelector('.hb-drop [data-x="swap"]').click()); else fails.push('HS-19 the drop menu did not open for the timeout');
         await until(() => sent().length > nHeld);
-        const timedOut = (await drive(page, { maxMs: BAR_MS + 500, pred: () => /^I couldn't connect\. Try again\.$/.test(document.querySelector('.hb-plaque .hh-intent-msg').textContent) })).ok;
+        const timedOut = (await drive(page, { maxMs: BAR_MS + 500, pred: () => /^Couldn't connect\. Try again\.$/.test(document.querySelector('.hb-plaque .hh-intent-msg').textContent) })).ok;
         if (!timedOut) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(await line()));
         s.release('options');   // the late answer lands (its effect is the re-read, like any other)
         await resumeClock(page);
@@ -1862,7 +1862,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             return { title: w.querySelector('.hsum-title').textContent, when: w.querySelector('.hsum-when').textContent, again: !!w.querySelector('[data-hs-act="again"]:not([hidden])'),
               text: w.querySelector('.hsum-card').textContent, past: Array.from(w.querySelectorAll('.hsum-past b')).map((b) => b.textContent) }; });
           const kills = FIXTURE.hunt_analyzer.hero.kills.toLocaleString('en-US');
-          if (!sum || sum.title !== 'Mill Cellar' || !/^Hunting since/.test(sum.when) || sum.again || !sum.text.includes(kills) || !sum.past.includes('Wickstead'))
+          if (!sum || sum.title !== 'Mill Cellar' || !/^Hunting (since|now)\b/i.test(sum.when) || sum.again || !sum.text.includes(kills) || !sum.past.includes('Wickstead'))
             fails.push('HS-32 Summary in a hunt shows ' + JSON.stringify(sum && { title: sum.title, when: sum.when, again: sum.again, past: sum.past, kills: sum.text.includes(kills) }) + ', not the hunt on now (' + kills + ' kills) over the earlier one');
         }
         await ctx.close();
@@ -2305,13 +2305,13 @@ const MUTANTS = [
   ['the countdown line is not shown', 'src/shell/widgets/hunt-topbar.js', "  prop(line, 'hidden', !leaving || over);", "  prop(line, 'hidden', true);"],
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
   ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
-  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
+  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: shortTime(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
   ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "options(METRICS.map((m) => [m.id, m.say]))", "options([['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']])"],
   ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
   ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],
   ['the comparison never shows', 'src/shell/windows/configure-action.js', '  const cmp = hover && picked && hover !== picked ? compareLines(hover, picked) : [];', '  const cmp = [];'],
   ['a party member presses the Risk', 'src/shell/windows/company-pane.js', "    prop(b, 'disabled', !d || o.pending || o.follower);", "    prop(b, 'disabled', !d || o.pending);"],
-  ['the modal docks instead of centring', 'src/shell/window-manager.js', "  const isModal = (id) => rows.get(id).modal === true;", "  const isModal = () => false;"],
+  ['the modal docks instead of centring', 'src/shell/window-manager.js', "  const isModal = (id) => rows.get(id).modal === true ||", "  const isModal = (id) => false ||"],
   ['the mana gauge hides for a hero with no pool', 'src/shell/widgets/vitals-hub.js', "  fill(el.querySelector('.hb-arc.is-mana'), share(v.mana, v.manaMax));", "  fill(el.querySelector('.hb-arc.is-mana'), share(v.mana, v.manaMax));\n  el.querySelector('.hb-read.is-mana').style.display = v.manaMax > 0 ? '' : 'none';"],
   ['the hub keeps the first level it drew', 'src/shell/widgets/vitals-hub.js', '  const level = v.level;', '  const level = 24;'],
   ['the HP arc does not follow the server', 'src/shell/widgets/vitals-hub.js', "  fill(el.querySelector('.hb-arc.is-hp'), share(v.hp, v.hpMax));", "  fill(el.querySelector('.hb-arc.is-hp'), 1);"],

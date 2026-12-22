@@ -45,6 +45,8 @@
 // the queue and says why: nothing more is sent on a guess.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -75,11 +77,14 @@ import { keylessOn } from '../key-words.js';
 import { moreHtml } from '../more.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }); SCRATCH.set(cs, s); } return s; };
+/* THE NEW STORAGE (?ui=iron: storage-iron.js, its words and its sheet), asked for the first time the window is drawn under the switch; at this module's own stamp */
+const IRON = bodyLoader(new URL('./storage-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-storage.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-storage'));
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [], iron: false, ask: null, form: null, next: false }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 const LONG_PRESS_MS = 500;
 
 /* ...its view the newest pick of any hero (shared-view.js), the rest this hero's own */
-const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });
+export const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });
 /* The bag's own "new" marks (the Inventory writes them); none yet reads as all seen, as the Inventory does. */
 const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.map((r) => [r.id, [r.qty, 0]]));
 
@@ -87,12 +92,13 @@ const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.m
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
   /* THE NEW INTERFACE (?ui=iron; owner 2026-12-21: "Storage opens beside the bag, never inside it"): Storage is a small window of its own
-     stock, and the bag stands beside it, opened with it (windows.css "IRON · inventory" hides this window's copy of the bag). */
+     own, and the bag stands beside it, opened with it. */
   if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
     const view = ctx.doc.defaultView;
     if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
   }
   demandOpened(ctx.character, 'storage');
+  if (uiIron(ctx.doc)) return '<div class="stg"></div>';
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
@@ -182,38 +188,21 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces, rares
    pocket in view whole. Measured with both wells at their top only (a well the player scrolled keeps its height, nothing jumps under the hand),
    on every patch and when the window's box changes. A phone's sheet scrolls as one and is left alone. Layout reads, then style writes. */
 function snapWells(root, phone) {
-  /* the new interface (?ui=iron) draws one well, Storage's own (the bag stands beside it in its own window), in a cut iron border: a hidden
-     well is not measured, and the well's bottom border is added below the cut (a scroll box clips at its padding edge), so the box's visible floor
-     is the cut and the last row it keeps shows whole */
-  const iron = uiIron(root.ownerDocument);
-  const wells = Array.from(root.querySelectorAll('.hw-store-well')).filter((w) => !iron || w.getClientRects().length);
+  const wells = Array.from(root.querySelectorAll('.hw-store-well'));
   if (wells.some((w) => w.scrollTop > 0)) return;
   for (const w of wells) if (w.style.maxHeight) w.style.maxHeight = '';
-  if (phone || wells.length < (iron ? 1 : 2)) return;
-  /* THE IRON WELL FILLS ITS WINDOW (build-thread gate 08:59: at 1366 it kept 2 rows in a window 39 px short of its cap): the well is folded
-     shut to read what the window holds without it, so its floor is wherever the window's cap lets it reach, and it keeps every row whole above it */
-  const frame = iron ? root.closest('.hs-win') : null;
-  const cap = frame ? parseFloat(frame.style.maxHeight) || parseFloat(root.ownerDocument.defaultView.getComputedStyle(frame).maxHeight) : NaN;
-  const shut = Number.isFinite(cap) ? wells.map((w) => { w.style.maxHeight = '0px'; return w.offsetHeight; }) : null;
-  const grow = shut ? Math.max(0, Math.floor(cap - frame.offsetHeight)) : 0;
+  if (phone || wells.length < 2) return;
   let end = Infinity;
-  wells.forEach((w, i) => {
-    if (!shut && w.scrollHeight <= w.clientHeight + 1) return;
-    const cs = iron ? root.ownerDocument.defaultView.getComputedStyle(w) : null;
-    const px = (k) => (cs ? parseFloat(cs[k]) || 0 : 0);
-    const top = w.getBoundingClientRect().top;
-    const foot = shut ? top + shut[i] + grow - px('borderBottomWidth') : top + w.clientTop + w.clientHeight;
-    let cut = Infinity;
+  for (const w of wells) {
+    if (w.scrollHeight <= w.clientHeight + 1) continue;
+    const top = w.getBoundingClientRect().top, foot = top + w.clientTop + w.clientHeight;
+    let cut = foot;
     for (const li of w.querySelectorAll('.hw-pocket')) {
       const q = li.getBoundingClientRect();
-      if (q.height > 0 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
+      if (q.height > 0 && q.top < foot - 0.5 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
     }
-    if (!Number.isFinite(cut)) { if (!shut) cut = foot; else return; }   // every row fits under the cap: the well takes its own height
-    /* the box's height to the cut and its own foot, less what max-height leaves out on a content-box well */
-    const edge = cs && cs.boxSizing === 'content-box' ? px('paddingTop') + px('borderTopWidth') + px('paddingBottom') + px('borderBottomWidth') : 0;
-    end = Math.min(end, Math.floor(cut - top + px('borderBottomWidth') - edge));
-  });
-  if (shut) for (const w of wells) w.style.maxHeight = '';
+    end = Math.min(end, Math.floor(cut - top));
+  }
   if (Number.isFinite(end)) for (const w of wells) w.style.maxHeight = end + 'px';
 }
 
@@ -235,6 +224,12 @@ function fitWells(root) {
 renderStorage.patch = function patchStorage(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const iron = body.querySelector('.stg');
+  if (iron) {
+    if (!IRON.body) { text(iron, IRON.words()); IRON.load(() => ctx.refresh('storage')); return; }
+    IRON.body.patchIron(iron, ctx, sc);
+    return;
+  }
   const root = body.querySelector('.hw-store');
   const bank = bankOf(cs), bag = bagOf(cs);
   /* what other players want of what it shows: one read an opening (market-demand.js) */
@@ -307,7 +302,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   fitWells(root);
 };
 
-renderStorage.events = Object.freeze(['input', 'mouseover', 'mouseout', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel']);
+renderStorage.events = Object.freeze(['input', 'mouseover', 'mouseout', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'dragstart', 'dragover', 'dragleave', 'drop']);
 
 /* The chip, the sort or what a press moves, remembered (residue `storeView`, display only). */
 function setPref(cs, key, value) {
@@ -322,11 +317,11 @@ const materialsOf = (cs) => materialsToStore(bagOf(cs) || [], bankOf(cs), depotO
 /* ONE hr_bank_move_many naming whole stacks (the server's counts, all or nothing); both grids change only from the re-read envelope. */
 function moveMany(account, cs, sc, repaint, ids, dir) {
   return runIntent(sc, repaint, () => moveStorageMany(account, cs, ids, dir), dir === 'withdraw' ? t('bag.store_taking') : t('bag.putting_away'),
-    (r) => t(dir === 'withdraw' ? 'bag.store_took_stacks' : 'bag.put_away', { count: r.count }), cs);
+    (r) => (sc.iron && IRON.body ? IRON.body.movedStacks(dir, r.count) : t(dir === 'withdraw' ? 'bag.store_took_stacks' : 'bag.put_away', { count: r.count })), cs);
 }
 
 /* A press: queued (merged with a queued press on the same stack), then the queue is sent in turn. While one is out the line says how many wait. */
-function press(account, cs, sc, repaint, p) {
+export function press(account, cs, sc, repaint, p) {
   sc.queue = queuePress(sc.queue, p);
   if (sc.pending) { sc.msg = t('bag.store_queued', { count: sc.queue.length }); repaint(); return; }
   pump(account, cs, sc, repaint);
@@ -352,7 +347,7 @@ async function pump(account, cs, sc, repaint) {
 /* ONE hr_bank_move naming exactly `qty`; both grids change only from the re-read envelope. */
 function move(cs, sc, repaint, id, qty, dir) {
   return runIntent(sc, repaint, () => cs.moveStorage(id, qty, dir), dir === 'withdraw' ? t('bag.store_taking') : t('bag.store_putting'),
-    () => t(dir === 'withdraw' ? 'bag.store_took' : 'bag.store_put', { n: whole(qty), item: itemNameFor(id, qty) }));
+    () => (sc.iron && IRON.body ? IRON.body.movedWords(dir, id, qty) : t(dir === 'withdraw' ? 'bag.store_took' : 'bag.store_put', { n: whole(qty), item: itemNameFor(id, qty) })));
 }
 
 /* ONE unlock_buy naming the server's offer id; the cap and the next price change only from the answer's envelope. */
@@ -367,10 +362,10 @@ function expand(cs, sc, repaint) {
 }
 
 /* "How many?" beside the stack: Deposit X / Withdraw X, up to the stack the server last sent. */
-function askAmount(ctx, body, cs, sc, repaint, row, dir, at) {
+export function askAmount(ctx, body, cs, sc, repaint, row, dir, at, title = '') {
   hideTip(ctx.doc);
   const verb = dir === 'withdraw' ? t('controls.withdraw') : t('controls.deposit');
-  openFloatMenu(ctx.doc, amountHtml({ title: t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: title || t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go' }), at, {
     label: t('bag.store_how_many_label', { verb }),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');
@@ -388,6 +383,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderStorage.patch(body, ctx);
+  if (body.querySelector('.stg')) return !!IRON.body && IRON.body.actIron(ctx, body, sc, action, ev, el, repaint);
   if (action === 'search' && ev.type === 'input') { sc.query = el.value.slice(0, 40); repaint(); return false; }
   if (action === 'sort' && ev.type === 'change') { setPref(cs, 'sort', el.value); repaint(); return false; }
   if (action === 'press-moves' && ev.type === 'change') { setPref(cs, 'press', el.value); repaint(); return false; }

@@ -300,7 +300,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* ONE LINE INSIDE A WINDOW (newcomer panel 2026-11-01: at 1366x768 a window under its card showed 1 to 3 rows): the ring shows the
      control, the words run to the line's end, and More (fitCoachLine: only when they don't fit) opens the whole card for that window's stay. */
   const line = !!inWin && !min;
-  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close && min ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
+  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
     + esc(card.id + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
   if (min) {
     return head + '<button type="button" class="hs-coach-tab" data-hs-act="coach-open" aria-expanded="false" aria-label="'
@@ -319,8 +319,8 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   const also = Array.isArray(card.also) && card.also.length ? card.also : null;
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
-    /* ONE WAY TO CLOSE AN OPEN CARD (iron play-test P2-7): Got It; the dash folds it; the cross is the folded tab's alone */
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button><b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
+    /* the switch off keeps the open card's cross (play-through 2026-12-22); ?ui=iron hides it (iron play-test P2-7: Got It and the dash, iron.css) */
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')
@@ -478,10 +478,9 @@ export const coachGround = (card) => (card && !card.spent && card.anchor === 'hu
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
    ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest
-   step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row
-   draws its own ring (renderLaunchers, coachIcon). A card whose controls live in a window shows inside it
-   (src/shell/shell.js, hunt-tutorial.js coachWindow). Display only: gates, spends and stores nothing (CLAUDE.md §6). */
-const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q;
+   step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row draws its own ring (renderLaunchers,
+   coachIcon). A card whose controls live in a window shows inside it (shell.js, coachWindow). Display only: gates, spends and stores nothing (§6). */
+const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-launchers [data-hs-open="talents"]';
 
 /**
  * THE RING'S WAY: the selectors of the controls `card` names, deepest first (the first one on screen is ringed).
@@ -497,10 +496,11 @@ export function ringPlan(card, at) {
     /* A CARD ABOUT THE RETURN RINGS ITS ROW ON THE OPEN HUNT SUMMARY (UX flow audit 2026-11-11, flow C: "Sell what only pays coin" rings the
        summary's Sell step, never the summary's gold press and not the Shop's icon while that row is on screen): of the card's hooks, those
        inside a window that is OPEN come before the icon of the closed window its way starts in, deepest first. */
-    const near = (card.hooks || []).filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && open(m[1]); }).reverse();
-    /* a grouped window's icon is an item of its group's menu: that item while the menu is open, else the group's own icon */
-    const group = groupOfWindow(icon);
-    return near.concat(['.hs-launchers [data-hs-open="' + icon + '"]'], group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
+    /* a grouped window's icon is an item of its group's menu (that item while the menu is open, else the group's icon). ?ui=iron gives Talents a socket
+       (play-through 2026-12-22 P1): a Talents card rings it, Character only in a row without it (switch off); the Talents window open, neither */
+    const near = (card.hooks || []).filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && open(m[1]); }).reverse(), group = groupOfWindow(icon);
+    const way = card.anchor === 'talents' && icon === 'character' ? (open('talents') ? [] : [TALENTS_DOOR]).concat(['.hs-launchers:not(:has(' + TALENTS_DOOR.slice(14) + ')) [data-hs-open="character"]']) : ['.hs-launchers [data-hs-open="' + icon + '"]'];
+    return near.concat(way, group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
   }
   switch (card.anchor) {
     case 'hunt_picker': {

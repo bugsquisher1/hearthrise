@@ -410,7 +410,7 @@ const STATS = Object.freeze([
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
 
-/* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Dodge armor" on the plan). */
+/* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
 const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
@@ -440,7 +440,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -459,7 +459,7 @@ export function compare(id, worn, hero) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];
   for (const [k, label, kind] of STATS) {
-    /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Ward armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
+    /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
     if (k === 'defB' && a && b && statLabel(a, k, label) !== statLabel(b, k, label)) {
       const va = statValue(a, k), vb = statValue(b, k);
@@ -469,7 +469,7 @@ export function compare(id, worn, hero) {
     }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);

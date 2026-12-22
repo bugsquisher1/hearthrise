@@ -7,7 +7,7 @@ export const LINK_TEXT = Object.freeze({
   a_hunt: 'a hunt',
   hunting_in: 'Hunting in {hunt}',
   not_read_yet: 'Not read yet',
-  in_town_idle: 'In town, idle',
+  in_town_idle: 'Idle in {town}',
   in_town: 'In town, {what}',
   tally: 'Tally',
   in: '{label} in {where}',

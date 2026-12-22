@@ -630,7 +630,7 @@ const MUTANTS = [
   { name: 'a called boss drops above his ground\'s rates', edits: [['src/data/monsters.js', JOIN, JOIN.replace('({ id, ch, band })),', '({ id, ch: Math.min(1, ch * 2), band })),')]], want: /BC-ROW/ },
   /* A CALL-ONLY PIECE IS NEVER A COPY, AND IS ITS TIER'S SIZE (coherence pass 2026-11-15 C1, C2; lane/d-coherence-fixes, re-landed by lane/a-honesty-rescue) */
   { name: 'Kingstooth loses its bane: the Iron Sword again', edits: [['src/data/boss-calls.js', "bane: Object.freeze({ class: 'vermin', mult: 1.1 }), effects: Object.freeze(['bane']),", '']], want: /BC-ROW/ },
-  { name: 'the Cauldron Lid loses its fire: the Coppercap Shield again', edits: [['src/data/boss-calls.js', '    resistPm: Object.freeze({ ember: 100 }), tier: 3,', '    tier: 3,']], want: /BC-ROW/ },
+  { name: 'the Cauldron Lid loses its fire: the Coppercap Shield again', edits: [['src/data/boss-calls.js', '    resistPm: Object.freeze({ ember: 65 }), tier: 3,', '    tier: 3,']], want: /BC-ROW/ },
   { name: 'the Cauldron Lid cuts every hit at tier 3', edits: [['src/data/boss-calls.js', "cauldron_lid: Object.freeze({ n: 'Cauldron Lid',", "cauldron_lid: Object.freeze({ steadyPm: 50, n: 'Cauldron Lid',"]], want: /BC-ROW/ },
   { name: 'Kingstooth\'s bane past its tier\'s size', edits: [['src/data/boss-calls.js', "class: 'vermin', mult: 1.1 }", "class: 'vermin', mult: 1.2 }"]], want: /BC-ROW/ },
   { name: 'a called boss without his call-only piece', edits: [['src/data/monsters.js', KING_TAIL, '    drops: [],']], want: /BC-ROW/ },

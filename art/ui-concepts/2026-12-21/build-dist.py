@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
+<<<<<<< HEAD
 """Flatten one concept page (hud, work, hunts, early or items) into a self-contained folder for upload as an artifact.
 Usage: python3 build-dist.py hud|work|hunts|early|items <out dir>
+=======
+"""Flatten one concept page (hud, work or hunts) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts <out dir>
+>>>>>>> origin/claude/project-thread-883qzy
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
@@ -37,7 +42,11 @@ for s in re.findall(r"load\(ROOT\+'([\w/.-]+)'\)", html): put(s)
 for s in re.findall(r"load\(ART\+'([\w/.-]+)'\)", html): put(s, here, 'a/')
 if page == 'hunts':
     for m in re.findall(r"\['[^']+','(\w+)',\d+,'", html): put('assets/icons-bundle/pixel/heads/' + m + '.png')
+<<<<<<< HEAD
     for f in re.findall(r"""['"]((?:items|armour|weapons|food|supplies)/\w+)['"]""", html):
+=======
+    for f in re.findall(r"'((?:items|armour|weapons|food|supplies)/\w+)'", html):
+>>>>>>> origin/claude/project-thread-883qzy
         for base in ('hearthfire/', 'pixel/'):
             if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + f + '.png')): put('assets/icons-bundle/' + base + f + '.png')
 if os.path.isdir(os.path.join(here, page, 'map')):

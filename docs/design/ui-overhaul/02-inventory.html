@@ -1,0 +1,163 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Inventory</title>
+<link rel="stylesheet" href="ds.css">
+<script src="../../../src/data/glyphs.js"></script>
+<style>
+.world { background-image: url('img/bg-hearth.png'); background-position: -250px 0; background-color: #07070a; }
+.win.inv { right: 14px; top: 72px; width: 808px; height: 790px; }
+.headline { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 -4px; background: linear-gradient(90deg, rgba(143,194,90,.10), transparent 70%); border-bottom: 1px solid var(--line-soft); }
+.headline .up { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 12px solid var(--gain); }
+.headline p { font-size: var(--t-lead); font-weight: 700; }
+.headline p span { display: block; font-size: var(--t-small); font-weight: 400; color: var(--ink-3); }
+.cols { display: grid; grid-template-columns: 286px 1fr; gap: 20px; padding: 16px 12px 0; }
+/* DOLL */
+.doll { position: relative; height: 470px; }
+.doll .plinth { position: absolute; left: 63px; top: 50px; width: 160px; height: 260px; background: radial-gradient(ellipse 60% 22% at 50% 88%, rgba(201,162,74,.16), transparent 70%); }
+.doll .fig { position: absolute; left: 47px; top: 48px; width: 192px; height: 192px; image-rendering: pixelated; }
+.doll .col { position: absolute; top: 0; display: flex; flex-direction: column; gap: 10px; }
+.doll .col.l { left: 0; } .doll .col.r { right: 0; }
+.doll .hands { position: absolute; left: 50%; transform: translateX(-50%); top: 262px; display: flex; gap: 10px; }
+.doll .slot.empty::after { --ghost: none; }
+.doll .ghost { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-4); }
+.doll .ghost i[data-g] { width: 26px; height: 26px; }
+.statline { position: absolute; left: 0; right: 0; top: 344px; }
+.statline .r { display: flex; justify-content: space-between; padding: 4px 2px; font-size: var(--t-small); color: var(--ink-2); border-bottom: 1px solid var(--line-soft); }
+.statline .r b { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* BAG */
+.tools { display: flex; gap: 8px; }
+.tools .field { flex: 1; }
+.tools .select { width: 150px; flex: none; color: var(--ink); }
+.cap { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; font-size: var(--t-micro); color: var(--ink-3); }
+.cap .bar { flex: 1; height: 6px; }
+.grid { display: grid; grid-template-columns: repeat(7, 58px); gap: 6px; }
+.grid .slot { width: 58px; height: 58px; }
+/* DETAILS: fixed height, one state at a time */
+.details { margin-top: 14px; height: 172px; padding: 14px; background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--iron-1); display: grid; grid-template-columns: 64px 1fr; gap: 14px; }
+.details .nm { font-weight: 700; font-size: var(--t-lead); color: var(--rar-rare); }
+.details .kind { font-size: var(--t-micro); color: var(--ink-3); }
+.cmp { margin-top: 8px; display: grid; grid-template-columns: auto auto; gap: 2px 16px; justify-content: start; font-size: var(--t-small); }
+.cmp .g::before { content: '▲ '; font-size: 11px; } .cmp .l::before { content: '▼ '; font-size: 11px; }
+.details .acts { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; margin-top: -2px; }
+.foot { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.foot .num { font-size: var(--t-lead); }
+/* HUD bits that stay */
+.party { left: 14px; top: 14px; width: 240px; padding: 8px 10px; }
+.menu { position: absolute; right: 14px; top: 10px; display: flex; gap: 2px; padding: 4px 6px; align-items: center; }
+.purse { display: flex; gap: 6px; align-items: center; padding: 0 12px 0 6px; margin-right: 4px; border-right: 1px solid var(--line-soft); height: 30px; }
+.purse .num { font-size: var(--t-lead); }
+.mi { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-2); }
+.mi i[data-g] { width: 24px; height: 24px; }
+.mi.on { color: var(--gold-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.mi .pip { position: absolute; right: -2px; top: -4px; }
+.place { position: absolute; left: 310px; top: 16px; }
+.place .t-place { font-size: 22px; }
+.place .meta { font-size: var(--t-micro); color: var(--ink-3); margin-top: 2px; }
+.mem { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; row-gap: 2px; padding: 6px 0; align-items: center; }
+.mem + .mem { border-top: 1px solid var(--line-soft); }
+.mem .nm { font-weight: 700; } .mem .st { font-size: var(--t-micro); color: var(--ink-3); }
+.mem .face { grid-row: span 2; }
+.chat { position: absolute; left: 14px; bottom: 14px; width: 330px; font-size: var(--t-micro); color: var(--ink-2); }
+.chat .lines { padding: 8px 10px; background: linear-gradient(90deg, rgba(8,7,9,.66), rgba(8,7,9,0)); line-height: 1.45; }
+.tipwrap { position: absolute; }
+</style></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+
+<div class="place"><div class="t-place">Havora</div><div class="meta">The Great Hearth</div></div>
+
+<div class="plate party">
+  <div class="mem"><div class="face me" style="background-image:url('img/hero-berserker.png')"></div><div class="nm">Maela <span class="t-dim" style="font-weight:500;font-size:var(--t-micro)">Lv 7</span></div><div class="st">In town</div></div>
+  <div class="mem"><div class="face" style="background-image:url('img/hero-druid.png')"></div><div class="nm">Mira <span class="t-dim" style="font-weight:500;font-size:var(--t-micro)">Lv 8</span></div><div class="st">In town</div></div>
+  <div class="mem"><div class="face" style="background-image:url('img/hero-berserker.png')"></div><div class="nm">Brannock <span class="t-dim" style="font-weight:500;font-size:var(--t-micro)">Lv 6</span></div><div class="st" style="color:var(--use-craft)">Smelting, 2 h 10 m left</div></div>
+</div>
+
+<div class="plate menu">
+  <div class="purse"><span class="coin"></span><span class="num">5,200</span></div>
+  <div class="mi"><i data-g="uiMap"></i></div>
+  <div class="mi on"><i data-g="navInventory"></i></div>
+  <div class="mi"><i data-g="navCharacter"></i><span class="pip">3</span></div>
+  <div class="mi"><i data-g="uiAnvil"></i></div>
+  <div class="mi"><i data-g="uiCastle"></i></div>
+  <div class="mi"><i data-g="uiPeople"></i></div>
+  <div class="mi"><i data-g="uiBook"></i></div>
+  <div class="mi"><i data-g="uiSettings"></i></div>
+</div>
+
+<div class="win inv">
+  <div class="win-head"><i data-g="navInventory" style="color:var(--gold);width:22px;height:22px"></i><h2>Inventory</h2><span class="sub">Maela</span><span class="sp"></span><span class="key">B</span><span class="icon-btn">✕</span></div>
+  <div class="headline"><span class="up"></span><p>2 better pieces in your bag<span>The Banded Sword and the Steel Helm beat what Maela wears.</span></p><span class="sp"></span><span class="btn gold">Equip both</span></div>
+  <div class="cols">
+    <div>
+      <div class="doll">
+        <div class="plinth"></div>
+        <img class="fig" src="img/hero-berserker.png">
+        <div class="col l">
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_helm.png"><span class="up" style="border-bottom-color:var(--gain)"></span></div>
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_platebody.png"></div>
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_platelegs.png"></div>
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_boots.png"></div>
+        </div>
+        <div class="col r">
+          <div class="slot empty"><span class="ghost"><i data-g="uiAmulet"></i></span></div>
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_gauntlets.png"></div>
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_belt.png"></div>
+          <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/copper_ring.png"></div>
+        </div>
+        <div class="hands">
+          <div class="slot lg"><img src="../../../assets/icons-bundle/pixel/items/iron_sword.png"><span class="up"></span></div>
+          <div class="slot lg"><img src="../../../assets/icons-bundle/pixel/items/bronze_rimmed_shield.png"></div>
+          <div class="slot lg"><img src="../../../assets/icons-bundle/pixel/items/coarse_whetstone.png"><span class="ct">84</span></div>
+        </div>
+        <div class="statline">
+          <div class="sect first"><span>what aldric wears gives</span></div>
+          <div class="r"><span>Max health</span><b>220</b></div>
+          <div class="r"><span>Damage</span><b>4 to 9</b></div>
+          <div class="r"><span>Armor</span><b>18</b></div>
+          <div style="margin-top:10px"><a class="link">All stats</a></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="tools"><div class="field"><i data-g="uiSearch" style="width:16px;height:16px"></i>Search the bag</div><div class="field select">All kinds</div></div>
+      <div class="cap"><span>26 of 40 spaces</span><div class="bar" style="--v:65%"><i style="--c:var(--ink-3)"></i></div></div>
+      <div class="grid">
+        <div class="slot rare sel"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"><span class="up"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/steel_helm.png"><span class="up"></span></div>
+        <div class="slot cant"><img src="../../../assets/icons-bundle/pixel/items/steel_platebody.png"></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bronze_sword.png"></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/cooked_shrimp.png"><span class="ct">146</span><span class="use" style="--u:var(--use-cook)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/goldenroot_tea.png"><span class="ct">6</span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/turnip_juice.png"><span class="ct">12</span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/giant_rat_hide.png"><span class="ct">14</span><span class="use" style="--u:var(--use-craft)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/copper_ore.png"><span class="ct">40</span><span class="use" style="--u:var(--use-craft)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/iron_ore.png"><span class="ct">22</span><span class="use" style="--u:var(--use-craft)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/oak_log.png"><span class="ct">30</span><span class="use" style="--u:var(--use-craft)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/shrimp.png"><span class="ct">120</span><span class="use" style="--u:var(--use-cook)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/hive_wasp_stinger.png"><span class="ct">5</span><span class="use" style="--u:var(--use-carry)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/rat_tail.png"><span class="ct">31</span><span class="use" style="--u:var(--use-sell)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/slime_gel.png"><span class="ct">12</span><span class="use" style="--u:var(--use-sell)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/lamp_jelly.png"><span class="ct">8</span><span class="use" style="--u:var(--use-sell)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bone_chips.png"><span class="ct">40</span><span class="use" style="--u:var(--use-sell)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/coal.png"><span class="ct">9</span><span class="use" style="--u:var(--use-craft)"></span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/turnip_seed.png"><span class="ct">6</span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/iron_arrows.png"><span class="ct">200</span></div>
+        <div class="slot"><img src="../../../assets/icons-bundle/pixel/items/bone_key_bronze.png"></div>
+        <div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div>
+      </div>
+      <div class="details">
+        <div class="slot rare lg"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"></div>
+        <div>
+          <div class="nm">Banded Sword</div>
+          <div class="kind">Rare sword with the Keen trait. Needs Melee 20, Maela has 22.</div>
+          <div class="cmp"><span class="gain g">+4 Melee accuracy</span><span class="gain g">+3 Damage</span><span class="loss l">−1 Attack speed</span><span class="t-dim">versus your Iron Sword</span></div>
+        </div>
+        <div class="acts"><span class="btn">Equip</span><span class="btn">Sell for 310 gp</span><a class="link">More</a><span class="sp"></span><span class="t-dim" style="font-size:var(--t-micro)">Right-click any item for every action</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="t-label">account gold</span><span class="coin"></span><span class="num">5,200</span><span class="sp"></span><span class="t-dim" style="font-size:var(--t-micro)">Sells every item your loot plan marks</span><span class="btn">Dispatch loot</span></div>
+</div>
+
+<div class="chat"><div class="lines"><p><b>Osric:</b> the Sewer drops Banded gear past depth 4</p><p style="color:var(--gold-2)">Tamsin paid Maela 420 gp for Giant Rats.</p></div></div>
+<script src="proto.js"></script>
+</body></html>

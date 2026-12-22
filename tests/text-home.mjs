@@ -54,7 +54,9 @@ const TOWN = TEXT_DIR + 'town.js', LATE_DIR = TEXT_DIR + 'late/', GAME_LIST = 's
 export const DIRS = ['src/shell/', 'src/hunt-view/', 'src/app/', 'src/social/'];
 
 /* Strings the tokenizer takes for player text that no player reads. Each names its file, its exact text and why. */
-export const ALLOW = Object.freeze([]);
+export const ALLOW = Object.freeze([
+  { file: 'src/shell/windows/market/iron-scales.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the Weighhouse scales stand still for it' },
+]);
 
 // ── The tokenizer the review page uses (.claude/text-review/extract.mjs imports it) ──────────────────
 

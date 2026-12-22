@@ -71,10 +71,20 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
+  /* the Weighhouse under ?ui=iron: its Buy asks on the same scratch */
+  'src/shell/windows/market/iron-browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/index.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/outfit-bundle.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
+  /* the new interface's Heroes markup: its rename asks on the window's own scratch */
+  'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
+  /* the new interface's Shop: its sales and services ask on the Shop's own scratch */
+  'src/shell/windows/shop-iron/parts.js': 'src/shell/windows/shop.js', 'src/shell/windows/shop-iron/sell.js': 'src/shell/windows/shop.js',
+  /* the new interface's Storage: Expand Storage asks on Storage's own scratch, Upgrade Bag beside it on the Inventory's */
+  'src/shell/windows/storage-iron/over.js': 'src/shell/windows/storage.js', 'src/shell/windows/inventory/store-row.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
+  /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
+  'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',
   /* lane/imbue-live: the slot line's replace question is asked on the Inventory's scratch */
@@ -426,6 +436,11 @@ async function checks(overrides, shots, opts = {}) {
           const name = r.request().url().split('?')[0].split('/').pop(), ok = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
           const money = { hr_clan_found: 1, hr_title_buy: 1, hr_town_show: 1, hr_town_works_give: 1, hr_crier_send: 1 };
           if (money[name]) { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: false, error: 'rate_limited' }); }
+          if (name === 'hr_clan_claim') { s.calls.push({ name, body: {} }); s.claimed = true; return ok({ ok: true, role: 'leader' }); }
+          if (name === 'hr_clan_roster' && s.absent) return ok({ ok: true, role: s.claimed ? 'leader' : 'officer', me: UID_ME, price: null, invites: [], invited: [], requests: [],
+            leadership: s.claimed ? null : { away_days: 15, can_claim: true, wait: null, officer_days: 14, member_days: 28 },
+            clan: { id: 'eeeeeeee-0000-4000-8000-0000000000e1', name: 'The Wardens', tag: 'WRD', join_policy: 'open', members: 2, member_cap: 30, leader: 'Kell' },
+            members: [{ id: UID_KELL, name: 'Kell', slot: 0, role: s.claimed ? 'officer' : 'leader', level: 9, online: false }, { id: UID_ME, name: 'Me', slot: 0, role: s.claimed ? 'leader' : 'officer', level: 8, online: true }] });
           if (name === 'hr_clan_rank') { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: true }); }
           /* a clan of its own once CP-HAND plays: this account leads it, Kell is a member */
           if (name === 'hr_clan_roster') return ok(s.mine ? { ok: true, role: 'leader', me: UID_ME, price: null, invites: [], invited: [],
@@ -521,6 +536,24 @@ async function checks(overrides, shots, opts = {}) {
               await press(page, B, 'CP-GOLD', { ms: 600 });
               if (s.calls.filter((c) => c.name === rpc).length !== n0 + 1) fails.push('CP-GOLD the answer to the clan\'s ' + act + ' sent ' + (s.calls.filter((c) => c.name === rpc).length - n0));
             }
+          }
+        }
+        /* 1572-clan-basics.sql: claiming a clan asks once, naming who steps down; the answer sends ONE hr_clan_claim and the button goes */
+        if (s.mine) {
+          s.absent = true;
+          await press(page, K + '[data-hs-act="policy"]', 'CP-GOLD', { ms: 900 });
+          const CLAIM = K + '[data-hs-act="claim"]', claims = () => s.calls.filter((c) => c.name === 'hr_clan_claim').length;
+          const shown = (q) => { const b = document.querySelector(q); return !!b && !!b.offsetParent; };
+          if (!(await wait(page, shown, CLAIM))) fails.push('CP-GOLD CONTROL: an officer of an absent leader has no Claim Leadership');
+          else {
+            await apart(page);
+            await press(page, CLAIM, 'CP-GOLD', { dbl: true, ms: 700 });
+            const q = await says2(CLAIM, K + '.hcl-msg');
+            if (claims() !== 0 || q !== 'Sure? | Claim leadership of The Wardens? The current leader, Kell, becomes an Officer.') fails.push('CP-GOLD Claim Leadership sent ' + claims() + ' on a double-click and reads ' + JSON.stringify(q));
+            await shot(page, 'clan-claim');
+            await apart(page);
+            await press(page, CLAIM, 'CP-GOLD', { ms: 900 });
+            if (claims() !== 1 || await page.evaluate(shown, CLAIM)) fails.push('CP-GOLD the answer to Claim Leadership sent ' + claims() + ', and the button ' + (await page.evaluate(shown, CLAIM) ? 'stands' : 'is gone'));
           }
         }
         if (await openWin(page, 'x', 'havora')) {
@@ -918,6 +951,7 @@ const MUTANTS = [
   ['CP-SHORT the Crier offers its price under its Level', 'src/shell/windows/chat-crier.js', "  prop(body.querySelector('.hc-crier-do'), 'hidden', !!need);\n", ''],
   ['CP-GOLD the Key Ring is unlocked on one press', 'src/shell/windows/inventory/key-ring.js', "  if (paysFirst(st.sc, st.cs, 'ring', shown)) { repaint(); return; }\n", ''],
   ['CP-GOLD a clan member is removed on one press', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: actKey(action, id, to),", '    if (false && asksFirst(st, { key: actKey(action, id, to),'],
+  ['CP-GOLD Claim Leadership takes the clan on one click', 'src/shell/windows/clan.js', 'if (asksFirst(st, { key: \'claim\',', 'if (false && asksFirst(st, { key: \'claim\','],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
   ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'false;'],

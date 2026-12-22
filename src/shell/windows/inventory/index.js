@@ -271,5 +271,7 @@ renderInventory.inner = (ctx) => (carrying(ctx) ? 'carry-back' : null);
 renderInventory.title = (ctx) => (carrying(ctx) ? t('bag.carry') : null);
 renderInventory.events = INVENTORY_EVENTS;
 renderInventory.act = function act(ctx, body, action, ev, el) {
-  return actInventory(ctx, body, action, ev, el, () => renderInventory.patch(body, ctx));
+  const repaint = () => renderInventory.patch(body, ctx);
+  if (IRON.body && ev.type === 'click' && IRON.body.actStoreRow(ctx, action, repaint)) return true;   // ?ui=iron: its row beside Storage
+  return actInventory(ctx, body, action, ev, el, repaint);
 };

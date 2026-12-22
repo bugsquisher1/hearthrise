@@ -27,7 +27,7 @@ export const WORK_TEXT = Object.freeze({
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',
   block_quote_short: 'You need {short} more to buy {hours}.',
-  block_used: 'You bought all {max} for today. More at midnight UTC.',
+  block_used: 'Daily Limit Reached ({max}), Resets 00:00 UTC',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */
   block_day_ending: 'It\'s too late today to use {hours} more. You can buy again after midnight UTC.',
@@ -70,7 +70,7 @@ export const WORK_TEXT = Object.freeze({
   job_stop: 'Stop',
   /* the two presses' tooltips: Collect waits for the end, Stop is the early exit */
   job_collect_tip: 'Ready when the job ends',
-  job_stop_tip: 'End the job early',
+  job_stop_tip: 'Keeps finished items and returns unused ingredients and fees.',
   /* over the Jobs list while this hero could start one (src/shell/job-words.js jobHoldWords) */
   job_holds: '{name} can\'t hunt while this job runs.',
   job_holds_party: 'Your party can\'t hunt while {name} works.',
@@ -123,7 +123,7 @@ export const WORK_TEXT = Object.freeze({
   job_fee: 'Costs {fee}',
   job_fee_short: 'Costs {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'Stop the running job first',
+  jobs_one: 'Stop the current job first.',
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
@@ -158,7 +158,7 @@ export const WORK_TEXT = Object.freeze({
   job_gone: 'Already collected',
   /* the list's own lines over the rows, while its last read was refused or lost (every Start is off until the next one) */
   jobs_fast: 'Too fast, job prices update shortly',
-  jobs_lost: 'I couldn\'t load job prices. I\'m trying again…',
+  jobs_lost: 'Couldn\'t load job prices. Retrying…',
   /* A HERO AT A JOB DOES NOTHING ELSE, AND A HUNTING HERO STARTS NONE (src/shell/job-words.js): what the press says while it is off, and the
      hero's line in the strip and the roster */
   doing: 'Working: {name}',
@@ -199,8 +199,8 @@ export const WORK_TEXT = Object.freeze({
   /* the running job, picked (work-iron.js patchRun): its time left and what it already put in Storage */
   ir_left: 'Time Left',
   ir_stored: 'In Storage',
-  of_supply_real: 'Party Use (7 Days): {n} {item} per Hunting Hour',
-  of_supply_est: 'Estimated Use (1 Hero): {n} {item} per Hunting Hour',
+  of_supply_real: 'Party Use (7 Days): {n} {item} per Hour of Hunting',
+  of_supply_est: 'Estimated Use (1 Hero): {n} {item} per Hour of Hunting',
   ot_fee: 'Fee',
   ot_fee_v: 'Charged at Start',
   ot_stop: 'Stop Early',

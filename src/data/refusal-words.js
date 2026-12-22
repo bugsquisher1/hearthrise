@@ -61,7 +61,7 @@ const REROLL_WORDS = Object.freeze({
   piece_worn: 'Another hero is wearing this. Take it off first.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
-  bad_quote: 'I couldn\'t get the price. Try again.',
+  bad_quote: 'Price unavailable. Try again.',
   quote_changed: 'The price changed. Check it again.',
   reroll_day_cap: 'You\'ve used all your rerolls for today.',
   no_offer: 'That offer is gone. Reroll to see new Traits.',
@@ -70,11 +70,14 @@ const REROLL_WORDS = Object.freeze({
 });
 
 const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
-  bad_value: 'Auto-open Seals Did Not Change', bad_intent: 'The Rare Did Not Open' });
+  bad_value: 'Seal Setting Not Saved', bad_intent: 'The Rare Did Not Open' });
 /* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
 const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piece_worn: 'Unequip It First', piece_escrowed: 'In Use or Listed for Sale',
   piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
   bad_intent: 'The Rare Did Not Move' });
+/* A chest of Storage's own: items moved into it, and its name (1540-storage-chests-apart.sql; src/session/storage-chests.js) */
+const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, hunt_open: 'Stacks can only be moved in town.', insufficient_bank: 'That item is no longer in Storage.', unknown_chest: 'That chest is not built.',
+  bad_items: 'Nothing was moved.', bad_intent: 'Nothing was moved.', bad_name: 'That name can\'t be used.' });
 /* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
 const CACHE_WORDS = Object.freeze({
   not_open: 'You can\'t open caches yet.',
@@ -87,7 +90,7 @@ const CACHE_WORDS = Object.freeze({
   cache_day_cap: 'You\'ve opened all the caches you can today.',
   no_plan: 'Pick how to open this cache first.',
   pieces_dark: 'You can\'t take Rare pieces right now. Pick one of the other rewards.',
-  bad_quote: 'I couldn\'t get the price. Try again.',
+  bad_quote: 'Price unavailable. Try again.',
   quote_changed: 'The price changed. Check it again.',
   insufficient_gold: 'Not enough gold',
 });
@@ -99,6 +102,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   piece_open: RARE_OPEN_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,
   piece_store: RARE_STORE_WORDS,
+  storage_chest_put: CHEST_WORDS,
+  storage_chest_name: CHEST_WORDS,
   market_list: MARKET_WORDS,
   market_cancel: MARKET_WORDS,
   market_buy: MARKET_WORDS,
@@ -154,7 +159,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     party_hunting: 'Your party is hunting. Hire a guide when it\'s back in town.',
     guide_locked: 'Your party already has the other guide.',
     guide_full: 'All shares bought',
-    bad_quote: 'I couldn\'t get the price. Try again.',
+    bad_quote: 'Price unavailable. Try again.',
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
@@ -174,7 +179,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     work_daily_cap: 'You\'ve hit today\'s limit. It resets at midnight UTC.',
     work_out_of_order: 'Works are built in order',
     bad_work: 'Not a hall work',
-    bad_quote: 'I couldn\'t get the price. Try again.',
+    bad_quote: 'Price unavailable. Try again.',
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
     catalogue_missing: 'Not for sale yet',
@@ -185,7 +190,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unknown_tier: 'Not a glow',
     glow_owned: 'Glow already owned',
     glow_out_of_order: 'Glows are bought in order',
-    bad_quote: 'I couldn\'t get the price. Try again.',
+    bad_quote: 'Price unavailable. Try again.',
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
     catalogue_missing: 'Not for sale yet',
@@ -193,6 +198,21 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   weapon_glow_pick: Object.freeze({
     bad_tier: 'Not a glow',
     glow_not_owned: 'Glow not owned',
+  }),
+  /* The town mounts (1569-mounts.sql hr_mount_buy / hr_mount_pick, src/session/mount-intents.js). */
+  mount_buy: Object.freeze({
+    bad_mount: 'Unknown mount',
+    unknown_mount: 'Unknown mount',
+    mount_owned: 'Mount already owned',
+    mounts_closed: 'Not for sale yet',
+    bad_quote: 'Price unavailable. Try again.',
+    quote_changed: 'The price changed. Check it again.',
+    insufficient_gold: 'Not enough gold',
+  }),
+  mount_pick: Object.freeze({
+    bad_mount: 'Unknown mount',
+    mount_not_owned: 'Mount not owned',
+    mounts_closed: 'Mounts unavailable',
   }),
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'Your party is out hunting. Invite when it comes home.' }),
@@ -218,7 +238,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_open: 'Jobs are not open yet',
     bad_recipe: 'Not a job you can run',
     bad_count: 'Pick how many first',
-    bad_quote: 'I couldn\'t get the price. Try again.',
+    bad_quote: 'Price unavailable. Try again.',
     busy: 'This hero is busy',
     rung_locked: 'Trade Level too low',
     band_locked: 'Hunt a ground of this metal first',
@@ -240,6 +260,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bag_full: 'Your bag is full, so nothing was taken out.',
     item_locked: 'A locked item blocked the move. Nothing moved.',
     too_many_items: 'That\'s too many stacks. Pick fewer.',
+    unknown_chest: 'That chest is not built.',
   }),
   item_lock_many: Object.freeze({
     too_many_items: 'That\'s too many items. Pick fewer.',
@@ -377,7 +398,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     name_taken: 'Clan name taken',
     tag_taken: 'Tag taken',
     bad_name: 'Name must be 3 to 24 letters or digits',
-    name_charset: 'Letters, digits and spaces only',
+    name_charset: 'Use letters A–Z, numbers, spaces and - \' . _ only. Start and end with a letter or number.',
     name_blocked: 'Pick another name',
     bad_tag: 'Tag must be 2 to 4 letters or digits',
     tag_blocked: 'Pick another tag',
@@ -390,6 +411,15 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_gold: 'Not enough gold',
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
+    /* 1572-clan-basics.sql: requests to join, and an absent leader's place */
+    clan_open: 'This clan is open. Search again and press Join.',
+    has_invite: 'Invitation already received. Accept it under Invitations.',
+    request_declined: 'This clan declined your request. Try again later.',
+    too_many_requests: 'Too many open requests. Cancel one first.',
+    no_request: 'That request is no longer open',
+    already_leader: 'Already the clan leader',
+    leader_active: 'The leader was online too recently',
+    too_new: 'Not enough time in the clan',
   }),
   /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
   inspect: Object.freeze({ no_character: 'That hero is gone' }),
@@ -457,6 +487,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_points: 'No points',
   vow_level: 'Requires a higher Level',
   vow_slots: 'No free vow slot',
+  /* Testing a talent build (supabase/functions/hr-accrue/talent-test.js) */
+  test_no_fight: 'The test fight didn\'t start. Your party never found an enemy.',
+  test_busy: 'The test didn\'t finish. Try again in a moment.',
   needs_crossroads: 'Requires a choice in both weapons',
   borrow_max: 'Borrowed moves full',
   /* Spend on plan (1073-talents-plan-server.sql hr_talent_spend_plan) */
@@ -537,11 +570,11 @@ export const REFUSAL_WORDS = Object.freeze({
   works_done: 'It\'s finished, and nothing else is being built.',
   settle_first: 'Your hunt is still catching up. Try again in a moment.',
   /* The connection (src/session/server.js, press-keys.js): an answer that never came says nothing of what the server did. */
-  network: 'I couldn\'t connect. Try again.',
-  unanswered: 'I couldn\'t connect. Pressing it again is safe.',
+  network: 'Couldn\'t connect. Try again.',
+  unanswered: 'Couldn\'t connect. It\'s safe to try again.',
   held: 'Still checking your last press. Try again in a moment.',
   offline: 'You\'re offline. Nothing was sent.',
-  timeout: 'I couldn\'t connect. Try again.',
+  timeout: 'Couldn\'t connect. Try again.',
   busy: 'Still saving. Try again in a moment.',
   count_stale: 'Still counting who\'s online…',
   town_full: 'There\'s no free spot. Try again.',
@@ -552,13 +585,13 @@ export const REFUSAL_WORDS = Object.freeze({
   closed: 'Character closed',
   http_404: 'Not available yet',
   http_429: 'Too many changes at once. Try again in a moment.',
-  http_500: 'Something went wrong on my end. Nothing changed.',
-  server_error: 'Something went wrong on my end. Nothing changed.',
+  http_500: 'Something went wrong in the game. Nothing changed.',
+  server_error: 'Something went wrong in the game. Nothing changed.',
   engine_unconfigured: 'The game is starting up. Try again in a moment.',
-  tick_failed: 'Something went wrong on my end. Nothing changed.',
+  tick_failed: 'Something went wrong in the game. Nothing changed.',
   refused: 'That wasn\'t allowed. Nothing changed.',
   apply_failed: 'That didn\'t go through. Nothing changed.',
-  sqlstate: 'Something went wrong on my end. Nothing changed.',
+  sqlstate: 'Something went wrong in the game. Nothing changed.',
   idem_required: 'That didn\'t work. Nothing changed.',
   body_too_large: 'Too much at once',
   method_not_allowed: 'That didn\'t work. Nothing changed.',
@@ -591,6 +624,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Storage full',
+  chest_full: 'Chest full',
   storage_full: 'Storage full',
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
@@ -621,6 +655,10 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  /* The town mounts (1569): the same words anywhere. */
+  mount_owned: 'Mount already owned',
+  mount_not_owned: 'Mount not owned',
+  mounts_closed: 'Mounts unavailable',
   /* Gear. requirement_not_met is said with its numbers (intent-words.js requirementWords): the hero's Level for gear
      (Tyler 2026-10-24), a skill for ammo in the ammo slot. This line is the one with no item named. */
   requirement_not_met: 'Requirement not met',
@@ -654,7 +692,7 @@ export const REFUSAL_WORDS = Object.freeze({
   needs_previous: 'Buy the previous Blessing first',
   unknown_tier: 'No such Blessing',
   name_taken: 'Name taken',
-  bad_name: 'Names are 3 to 20 letters, numbers and spaces.',
+  bad_name: 'Names are 3 to 20 characters: letters A–Z, numbers, spaces and - \' . _ only.',
   needs_name: 'Name this hero first',
   /* A new name (2026-12-04-hero-rename.sql): the first name is free, a change costs gold. */
   same_name: 'Same name',
@@ -859,7 +897,7 @@ export const REFUSAL_WORDS = Object.freeze({
   slow_mode: 'Global chat is busy. Wait a moment.',
   not_in_clan: 'Not in a clan',
   /* Clans and the friend link (1041-social-clans.sql, 1044-friend-link.sql): the codes no other verb answers. */
-  name_charset: 'Letters, digits and spaces only',
+  name_charset: 'Use letters A–Z, numbers, spaces and - \' . _ only. Start and end with a letter or number.',
   name_blocked: 'Pick another name',
   tag_blocked: 'Pick another tag',
   name_reserved: 'That name is reserved. Pick another.',
@@ -868,6 +906,12 @@ export const REFUSAL_WORDS = Object.freeze({
   /* 1129-clan-review-d.sql: an invite the clan's leader must lift the ban for, or one the player already declined */
   target_banned: 'Only the leader can lift that ban',
   declined: 'They declined your invite. Try again later.',
+  /* 1572-clan-basics.sql: a request to join, asked and answered, wherever it is read without its verb */
+  banned: 'You were removed from this clan. Try again later.',
+  target_in_clan: 'Already in another clan',
+  clan_open: 'This clan is open. Search again and press Join.',
+  has_invite: 'Invitation already received. Accept it under Invitations.',
+  request_declined: 'This clan declined your request. Try again later.',
   cannot_invite_self: 'That is you',
   cannot_rank_self: 'That is you',
   clan_full: 'Clan full',
@@ -890,6 +934,7 @@ export const REFUSAL_WORDS = Object.freeze({
   weight_needed: 'Pick an armor weight first',
   tally_full: 'Your tally is full. Finish or abandon a task first.',
   tally_in_town: 'Tamsin\'s board is in town',
+  not_posted: 'Not on today\'s board',
   tally_pays_in_town: 'Tamsin pays in town',
   unknown_task: 'No such task',
   not_held: 'Task not held',

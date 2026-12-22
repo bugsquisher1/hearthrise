@@ -53,9 +53,7 @@ import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name
 import { renameActionSet } from '../../session/preset-intents.js';
 import { fightTipEvent, patchFightTip, hideFightTip } from './fight-tips.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
-import { uiIron } from '../../render/ui-skin.js';
-import { ironBarHtml, patchIronBar, actIronBar, closePop } from './iron-bar.js';
-import { patchStaminaRow } from './iron-stamina.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 
@@ -125,7 +123,8 @@ function prepDoorHtml(g) {
 /** The skeleton (built once). */
 export function renderActionBar(ctx) {
   const g = ctx.glyphs;
-  if (uiIron(ctx.doc)) return ironBarHtml(ctx, { slotHtml, prepDoor: prepDoorHtml(g) });   // ?ui=iron: the approved HUD's bar over the same slots
+  const hud = ironHud(ctx.doc);
+  if (hud) return hud.ironBarHtml(ctx, { slotHtml, prepDoor: prepDoorHtml(g) });   // ?ui=iron: the approved HUD's bar over the same slots
   /* Each row of ten splits round the hub: its first half on the left, its second on the right. */
   const half = BAR_SLOTS.cols / 2;
   const side = (right) => {
@@ -266,9 +265,9 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const h = huntOf(cs);
   const s = settingsOf(cs);
   cls(el.querySelector('.hb-bar'), 'is-town', !h);
-  const iron = !!el.querySelector('.hi-bar');
+  const iron = el.querySelector('.hi-bar') ? drawnHud() : null;
   if (!iron) { watchPage(el); patchHub(el, ctx); }
-  if (iron) patchStaminaRow(el, ctx); else patchStaminaBuy(el, ctx);
+  if (iron) iron.patchStaminaRow(el, ctx); else patchStaminaBuy(el, ctx);
   const slots = s ? Array.from({ length: SLOTS }, (_, i) => s.slots[i] || { empty: true }) : [];
   const wires = slots.map((x) => wireSlot(x));
   const conflicts = s ? conflictsOf(wires, s) : new Map();
@@ -286,7 +285,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
     cls(li, 'is-next', i === next);
     patchCooldown(li, sl, casts, now);
   }
-  if (iron) patchIronBar(el, ctx, slots);
+  if (iron) iron.patchIronBar(el, ctx, slots);
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   text(nm.querySelector('.hs-name-t'), set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
@@ -438,7 +437,8 @@ function openOn(ctx, i, kind) {
 
 renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   if (fightTipEvent(el, ctx, ev, hit) || action === 'tip') return;
-  if (actIronBar(ctx, el, action, ev, hit, { repaint: () => renderActionBar.patch(el, ctx), openOn })) return;
+  const iron = drawnHud();
+  if (iron && iron.actIronBar(ctx, el, action, ev, hit, { repaint: () => renderActionBar.patch(el, ctx), openOn })) return;
   /* The panel: target, stance, chase, distance — ONE intent each, the controls off until the server answers (settings-intent.js). */
   if (action === 'opt') {
     /* A button acts on its click, a select on its change; the bar's other events (pointer, drag, key) never send. */
@@ -456,7 +456,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   }
   if (action === 'set-rename-key') return renameSet(ctx, el, ev, hit);
   if (action === 'slot-page' && ev.type === 'click') { pageSlots(el); return; }
-  if (action === 'setups' && ev.type === 'click') { closePop(el); ctx.show('hunt-prep'); return; }
+  if (action === 'setups' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.show('hunt-prep'); return; }
   if (action === 'ammo' && ev.type === 'click') {
     const s = settingsOf(ctx.character);
     const i = s ? ammoSlotOf(s) : null;

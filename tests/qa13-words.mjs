@@ -45,6 +45,16 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inventory/imbue-line.js': 'an imbuement row: its band lock is the server\'s `wearable`, said on the row as "Requires Level N" (imbue-words.js imbueWornFrom), its Imbue off with it',
   'src/shell/windows/hunt-summary.js': 'a Back in town row\'s icon (the first stack it moves); its item rows are hunt-summary-lines.js, which says what each asks',
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
+  /* the new interface's (?ui=iron) */
+  'src/shell/widgets/iron-bar.js': 'the food or drink in the bar\'s supply socket',
+  'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
+  'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
+  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
+  'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
+  'src/shell/windows/shop-iron/sell.js': 'what the hero sells: a sale asks nothing of the hero',
+  'src/shell/windows/shop-iron/services.js': 'a worn piece\'s Temper slot: worn already, it asks nothing',
+  'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
+  'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 
 async function pure(base) {
@@ -120,9 +130,10 @@ async function pure(base) {
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
-    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'Ground outgrown at Level 5'], ['heals_out', 'Out of supplies']]) {
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'You\'ve outgrown this hunting ground.'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
-      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + said + '.'], ['Sol’s hunt in Mill Cellar ended. ' + said + '.']], 'a hero off screen whose hunt ended ' + why);
+      const end = said.endsWith('.') ? said : said + '.';   /* a reason that is its own sentence keeps one period */
+      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + end], ['Sol’s hunt in Mill Cellar ended. ' + end]], 'a hero off screen whose hunt ended ' + why);
     }
   }
 

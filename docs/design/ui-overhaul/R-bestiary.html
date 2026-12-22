@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, refinement: the Bestiary</title>
+<link rel="stylesheet" href="materials.css">
+<!-- R-bestiary: the bestiary is a hunter's field guide, an open book set in iron. Facts from src/shell/monster-facts.js (dumped by
+     tools/ui-proto/r-screens-data.mjs). Field-guide plates drawn from the world sprites by tools/ui-proto/r_bestiary_plates.py (a procedural stand-in for an artist pass).
+     States: ?state=early | unslain | advanced | formulas (the Formulas page Level XP in a party, lane/book-party-xp, Dec 20). Kill counts are placeholders. The Kill marks block is a PROPOSAL. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);-webkit-font-smoothing:antialiased}
+:root{--x1:32px;--hero:64px;--gap:calc(6*var(--ap))}
+.world{position:absolute;inset:0;background:url(img/bg-party.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background:url(img/bg-party-2560.png) 0 0/2560px 1440px}}
+.scrim{position:absolute;inset:0;background:rgba(11,10,12,.55)}
+/* HUD: the top bar, as on every screen */
+
+/* THE WINDOW */
+.win{position:absolute;left:var(--sh-left);right:var(--sh-right);top:var(--sh-top);bottom:var(--sh-bottom);display:flex;flex-direction:column;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap))}
+.hl{display:flex;align-items:center;gap:calc(8*var(--ap));padding:calc(4*var(--ap)) 0 calc(4*var(--ap))}
+.hl .t-headline{flex:1}
+.hl .day{text-align:right}
+
+/* THE BESTIARY: a hunter's field guide. One open book set in an iron mat. The pages are parchment because a field guide is a written record. */
+.book{flex:1;min-height:0;margin-top:calc(3*var(--ap));display:flex}
+.book>.m-parchment{flex:1;display:grid;grid-template-columns:35fr calc(12*var(--ap)) 65fr;padding:0;min-height:0}
+.gutter{background:url(img/r-bestiary-gutter.png) 0 0/calc(12*var(--ap)) calc(8*var(--ap)) repeat-y;image-rendering:pixelated;margin:calc(-10*var(--ap)) 0}
+.pg{min-height:0;display:flex;flex-direction:column;padding:calc(3*var(--ap)) calc(8*var(--ap)) calc(3*var(--ap))}
+.pg h2{font:700 var(--t-title)/1.15 var(--head);letter-spacing:.03em;color:var(--ink)}
+.idxhead{display:flex;align-items:baseline;gap:12px}
+.idxhead .t-meta{margin-left:auto}
+.done{display:flex;align-items:center;gap:calc(4*var(--ap));margin-top:calc(2*var(--ap))}
+.inkbar{flex:1;height:calc(3*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--ink2)}
+.inkbar i{display:block;height:100%;background:var(--ink2)}
+.toggle{display:flex;gap:calc(5*var(--ap));margin-top:calc(3*var(--ap))}
+.toggle span{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--ink2);padding-bottom:calc(1.5*var(--ap))}
+.toggle span.on{color:var(--ink);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--ink)}
+.idx{flex:1;min-height:0;overflow:hidden;margin-top:calc(2*var(--ap))}
+.gh{display:flex;align-items:baseline;gap:10px;margin-top:calc(3*var(--ap));padding-bottom:calc(1*var(--ap));box-shadow:0 var(--ap) 0 var(--earth5)}
+.gh .t-meta{margin-left:auto}
+.mr{display:grid;grid-template-columns:32px 1fr auto;gap:calc(4*var(--ap));align-items:center;padding:calc(1*var(--ap)) calc(2*var(--ap))}
+.mr img{width:32px;height:32px;image-rendering:pixelated}
+.mr .nm{color:var(--ink);font-weight:700}
+.mr.un .nm{font-weight:500;color:var(--ink2)}
+.mr .r{text-align:right;white-space:nowrap}
+.mr.on{box-shadow:inset calc(2*var(--ap)) 0 0 var(--ink);background:rgba(168,132,87,.35)}
+.fold{padding:calc(2*var(--ap)) calc(2*var(--ap)) 0}
+/* the entry */
+.ent{display:grid;grid-template-columns:auto 1fr;gap:calc(4*var(--ap)) calc(10*var(--ap));margin-top:calc(3*var(--ap))}
+/* a field-guide plate: a 128x100 art px drawing (tools/ui-proto/r_bestiary_plates.py) tipped into the page, with its caption under it */
+.plate{width:calc(128*var(--ap));height:calc(100*var(--ap));box-shadow:calc(1*var(--ap)) calc(1*var(--ap)) 0 var(--earth5)}
+.plate img{display:block;width:calc(128*var(--ap));height:calc(100*var(--ap));image-rendering:pixelated}
+.platewrap{display:flex;flex-direction:column;gap:calc(2*var(--ap));align-items:flex-start}
+.cap{display:flex;flex-direction:column;gap:2px;max-width:calc(128*var(--ap))}
+.cap .no{font:700 var(--t-label)/1.2 var(--lab);color:var(--ink2);letter-spacing:.01em}
+.cap .t-meta{color:var(--ink2)}
+.facts{display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:calc(1*var(--ap)) calc(8*var(--ap));align-items:baseline}
+.kv .k{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--ink2)}
+.slain{display:flex;align-items:baseline;gap:12px}
+.slain .t-num-big{color:var(--ink)}
+.ladder{display:grid;grid-template-columns:calc(62*var(--ap)) 1fr;gap:calc(1*var(--ap)) calc(4*var(--ap));align-items:center;margin-top:calc(2*var(--ap))}
+/* the trail: a ruled ink line with four notches. Inked solid as far as the company has come, dotted beyond */
+.trail{position:relative;height:calc(26*var(--ap));margin:0 calc(10*var(--ap)) 0 calc(4*var(--ap))}
+.trail .ln{position:absolute;left:0;right:0;top:calc(12*var(--ap));height:var(--ap);background:url(img/r-bestiary-dash.png) 0 0/calc(4*var(--ap)) var(--ap) repeat-x;image-rendering:pixelated}
+.trail .ink{position:absolute;left:0;top:calc(11*var(--ap));height:calc(3*var(--ap));background:var(--ink)}
+.trail .st{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.trail .st b{font:700 var(--t-label)/1.15 var(--lab);color:var(--ink2)}
+.trail .st i{width:calc(5*var(--ap));height:calc(5*var(--ap));margin:calc(1*var(--ap)) 0;background:var(--bone1);box-shadow:inset 0 0 0 var(--ap) var(--ink2);transform:rotate(45deg)}
+.trail .st.got b{color:var(--ink)} .trail .st.got i{background:var(--ink);box-shadow:none}
+.trail .st .t-meta{line-height:1.1;color:var(--ink2)}
+.two{display:grid;grid-template-columns:auto auto 1fr;gap:calc(10*var(--ap));margin-top:calc(4*var(--ap))}
+.drops{margin-top:calc(4*var(--ap));display:grid;grid-template-columns:32px 1.3fr .7fr auto 1.4fr;gap:calc(1*var(--ap)) calc(5*var(--ap));align-items:center}
+.drops img{width:32px;height:32px;image-rendering:pixelated}
+.drops .hd{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--ink2)}
+.drops .r{text-align:right}
+.drops .nm{color:var(--ink);font-weight:700}
+.unslain{margin-top:calc(2*var(--ap));padding:calc(2*var(--ap)) calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--ink)}
+.prop2{font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--ink2);box-shadow:inset 0 0 0 var(--ap) var(--ink2);padding:2px 6px 3px}
+@media (min-width:2400px){ .mr{padding:calc(.5*var(--ap)) calc(2*var(--ap))} .gh{margin-top:calc(2*var(--ap))} .two{margin-top:calc(3*var(--ap))} .drops{margin-top:calc(3*var(--ap))} }
+.mr.fl{grid-template-columns:1fr;padding:calc(2*var(--ap)) calc(3*var(--ap))}
+.fx-rule{display:flex;flex-direction:column;gap:calc(2*var(--ap));margin-top:calc(4*var(--ap));max-width:calc(380*var(--ap))}
+.fx-rule p{color:var(--ink);font-size:var(--t-body);line-height:1.45}
+.fx-rule p.last{font-weight:700}
+.fx-ex{max-width:calc(380*var(--ap));color:var(--ink)}
+.fx{max-width:calc(440*var(--ap));margin-top:calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.fx-h{display:grid;grid-template-columns:calc(40*var(--ap)) 1fr calc(56*var(--ap)) calc(46*var(--ap)) calc(46*var(--ap));gap:calc(5*var(--ap));align-items:center}
+.fx-h .t-row{color:var(--ink)} .fx-h .t-num{text-align:right}
+.fx-h.hd .k{font:700 var(--t-label)/1.2 var(--lab);color:var(--ink2);text-align:right}
+.fx-bar{height:calc(5*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--ink2)}
+.fx-bar i{display:block;height:100%;background:var(--ink2)}
+</style>
+<script>window.SHELL = { place: {} };</script>
+<script src="shell.js" data-active="book" data-place="Havora" data-sub="By the hearth" data-plate="rail"></script></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+<section class="win m-window m-steel-frame" id="win"></section>
+<script>
+const S = new URLSearchParams(location.search).get('state') || 'early';
+const HEAD = (id, ink) => ink ? 'img/r-bestiary-head-' + id + '-ink.png' : '../../../assets/icons-bundle/pixel/heads/' + id + '.png';
+const IT = (id) => '../../../assets/icons-bundle/pixel/items/' + id + '.png';
+const BAND = { common: 'Common', uncommon: 'Uncommon', scarce: 'Scarce', rare: 'Rare' };
+const EARLY_IDX = [
+  ['Mill Cellar', 'Levels 1 to 8', [['rat', 'Giant Rat', 2, '214'], ['slime', 'Slime', 2, '96'], ['hive_wasp', 'Hive Wasp', 4, '51']]],
+  ['Meadowbrook Thicket', 'Levels 5 to 15', [['gray_whelp', 'Gray Wolf Pup', 5, '2,980'], ['gray_wolf', 'Gray Wolf', 8, '3,412'], ['briarcoat_wolf', 'Briarcoat Wolf', 10, '1,105'], ['dire_gray', 'Dire Gray', 13, '386'], ['grayjaw', 'Old Grayjaw', 15, null]]],
+  ['The Sewer', 'Levels 5 to 19', [['drain_rat', 'Drain Rat', 10, null], ['sump_slime', 'Sump Slime', 10, null], ['kobold_tosher', 'Sewer Kobold', 13, null], ['culvert_bat', 'Culvert Bat', 15, null], ['cistern_spider', 'Cistern Spider', 20, null], ['rat_king', 'Rat King, boss', 25, null]]]];
+const ADV_IDX = [
+  ['Hask\'s Ford', 'Levels 40 to 52', [['banded_pikeman', 'Banded Pikeman', 45, '9,880'], ['fordsunk', 'Fordsunk', 50, '4,210'], ['wight', 'Ledger Wight', 51, '1,904'], ['bannerman', 'Bannerman', 56, null]]],
+  ['The Icehouse', 'Levels 45 to 54', [['ice_block', 'Ice Block', 45, '6,320'], ['ice_cutter', 'Ice Cutter', 47, '3,018'], ['sleet_sprite', 'Sleet Sprite', 49, '611'], ['frozen_pikeman', 'Frozen Pikeman', 51, '2,744'], ['coldwell', 'Coldwell', 57, null]]],
+  ['The Muster Barrows', 'Levels 55 to 75', [['barrow_pikeman', 'Barrow Pikeman', 57, '41,602'], ['cairn_wight', 'Cairn Wight', 60, '18,240'], ['barrow_knight', 'Barrow Knight', 66, '12,975'], ['captain_hask', 'Captain Hask, boss', 75, '38']]],
+  ['The Pyre Field', 'Levels 70 to 90', [['charred_pikeman', 'Charred Pikeman', 70, '220'], ['lurcher', 'Ash Wolf', 72, null], ['stoker', 'Stoker', 74, null]]]];
+const E = {
+  gray_wolf: { plate: 5, name: 'Gray Wolf', kind: 'Mammal, Level 8', art: 'gray_wolf', slain: '3,412', where: [['Meadowbrook Thicket', 'Levels 5 to 15, common']],
+    hp: '19', hit: '21', speed: '2.0 s', type: 'Physical', weak: 'Bows and crossbows: +20% damage, +15% accuracy', el: '15% less from Fire', xp: '38', gold: '2 to 6 gp',
+    mark: [['Gray Wolf', 'trophy', 3412, [['Quarry', 2500], ['Stalker', 5000], ['Slayer', 10000], ['Nemesis', 20000]]], ['Mammals', 'class', 7883, [['Studied', 25], ['Marked', 100], ['Hunter', 500], ['Banesworn', 2000]]]],
+    drops: [['raw_wolf_meat', 'Raw Wolf Meat', 'common', '37.5%', 'Sell it at the shop'], ['bones', 'Bones', 'common', '37.5%', 'Used in Runecutting and Artificing'], ['gray_dewclaw', 'Gray Dewclaw', 'uncommon', '6%', 'Used to carry Traits over'],
+      ['bronze_helm', 'Bronze Helm', 'scarce', '0.68%', 'Worn in the helmet slot'], ['leather_helmet', 'Leather Hood', 'scarce', '0.68%', 'Worn in the helmet slot'], ['apprentice_helmet', 'Apprentice Hat', 'scarce', '0.68%', 'Worn in the helmet slot'],
+      ['graypelt_cloak', 'Graypelt Cloak', 'rare', '0.07%', 'Worn in the cape slot'], ['leather_belt', 'Leather Belt', 'rare', '0.05%', 'Worn in the belt slot'], ['apprentice_belt', 'Apprentice Sash', 'rare', '0.05%', 'Worn in the belt slot']] },
+  grayjaw: { plate: 8, name: 'Old Grayjaw', kind: 'Mammal, Level 15', art: 'grayjaw', ink: true, slain: null, where: [['Meadowbrook Thicket', 'Levels 5 to 15, rare']],
+    hp: '38', hit: '21', speed: '2.0 s', type: 'Physical', weak: 'Bows and crossbows: +20% damage, +15% accuracy', el: '15% less from Fire', xp: '112', gold: '4 to 13 gp',
+    mark: [['Mammals', 'class', 7883, [['Studied', 25], ['Marked', 100], ['Hunter', 500], ['Banesworn', 2000]]]],
+    drops: [['wolf_pelt', 'Wolf Pelt', 'common', 'Always', 'Used in the House'], ['bones', 'Bones', 'common', 'Always', 'Used in Runecutting and Artificing'], ['grayjaw_whisker', 'Grayjaw Whisker', 'uncommon', '11.2%', 'Sell it at the shop'],
+      ['alpha_fang', 'Alpha Fang', 'rare', '0.23%', 'Sell it at the shop'], ['grayjaws_ruff', 'Grayjaw\'s Ruff', 'rare', '0.23%', 'Worn in the cape slot']] },
+  cairn_wight: { plate: 46, name: 'Cairn Wight', kind: 'Undead, Level 60', art: 'cairn_wight', slain: '18,240', where: [['The Muster Barrows', 'Levels 55 to 75, uncommon']],
+    hp: '207', hit: '136', speed: '2.0 s', type: 'Physical', weak: 'Bows and crossbows: +20% damage, +15% accuracy', el: '15% less from Fire<br>25% more from Ice<br>50% more from Poison', xp: '1,189', gold: '16 to 49 gp',
+    mark: [['Cairn Wight', 'trophy', 18240, [['Quarry', 2500], ['Stalker', 5000], ['Slayer', 10000], ['Nemesis', 20000]]], ['Undead', 'class', 162400, [['Studied', 25], ['Marked', 100], ['Hunter', 500], ['Banesworn', 2000]]]],
+    drops: [['grave_dust', 'Grave Dust', 'common', '30%', 'Used in Runecutting and Artificing'], ['urn_shard', 'Urn Shard', 'uncommon', '8%', 'Used in Artificing, carries Traits over'], ['mithril_platelegs', 'Mithril Platelegs', 'scarce', '4.8%', 'Worn in the pants slot'],
+      ['snakeskin_pants', 'Snakeskin Chaps', 'scarce', '4.8%', 'Worn in the pants slot'], ['warlock_pants', 'Warlock Robe Bottom', 'scarce', '4.8%', 'Worn in the pants slot'], ['maple_staff', 'Maple Staff', 'scarce', '4.8%', 'Worn in the weapon slot'],
+      ['maple_wand', 'Maple Wand', 'rare', '0.33%', 'Worn in the weapon slot'], ['maple_spellbook', 'Maplebound Spellbook', 'rare', '0.33%', 'Worn in the offhand slot']] } };
+const cfg = { early: ['gray_wolf', EARLY_IDX, 7, 'Wickstead and 19 more grounds. 87 creatures not slain yet.'], formulas: ['gray_wolf', EARLY_IDX, 7, ''], unslain: ['grayjaw', EARLY_IDX, 7, 'Wickstead and 19 more grounds. 87 creatures not slain yet.'],
+  advanced: ['cairn_wight', ADV_IDX, 61, 'Mill Cellar to Coppercap Warrens: 36 of 37 slain. The Slake: 4 of 4. Later grounds: 9 of 34.'] }[S];
+const e = E[cfg[0]];
+const HL = { formulas: 'A Level 15 and a Level 19 take about the same time per Level.', early: 'Your company has slain 3,412 Gray Wolves.', unslain: 'Old Grayjaw lives in the Thicket, but your company has not slain one yet.', advanced: 'Your company has slain 18,240 Cairn Wights.' }[S];
+const h = [];
+h.push('<div class="r-head"><h1 class="t-title">Book</h1><span class="r-key">/</span><div class="r-tabs"><span class="">Chronicle</span><span class=" on">Bestiary</span><span class="">Skills</span><span class="">Grounds</span><span class="">Formulas</span></div><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
+h.push('<div class="hl"><p class="t-headline">' + HL + '</p><span class="m-link t-row">Open its ground in Hunts</span></div>');
+const idx = cfg[1].map(([g, lv, rows]) => '<div class="gh"><span class="t-section">' + g + '</span><span class="t-meta">' + lv + '</span></div>'
+  + rows.map(([id, nm, l, k]) => '<div class="mr' + (k ? '' : ' un') + (id === cfg[0] ? ' on' : '') + '"><img src="' + HEAD(id, !k) + '"><span class="t-row nm">' + nm + ' <span class="t-meta">Level ' + l + '</span></span><span class="t-meta r">' + (k ? k + ' slain' : 'Not slain yet') + '</span></div>').join('')).join('');
+// notches sit at even steps along the trail; the solid ink runs to the company's place between the last notch passed and the next
+const ladder = (m) => { const st = m[3], n = st.length; let k = 0; while (k < n && m[2] >= st[k][1]) k++;
+  const pos = (i) => (i + 0.5) / n * 100; const lo = k ? st[k - 1][1] : 0, hi = k < n ? st[k][1] : lo;
+  const at = k >= n ? 100 : (k ? pos(k - 1) : 0) + (pos(k) - (k ? pos(k - 1) : 0)) * (m[2] - lo) / (hi - lo);
+  return '<div class="ladder"><span class="t-row"><b>' + m[0] + '</b><br><span class="t-meta">' + m[2].toLocaleString('en-US') + ' slain</span></span>'
+  + '<div class="trail"><span class="ln"></span><span class="ink" style="width:' + at.toFixed(1) + '%"></span>'
+  + st.map(([nm, a], i) => '<span class="st' + (m[2] >= a ? ' got' : '') + '" style="left:' + pos(i) + '%"><b>' + nm + '</b><i></i><span class="t-meta">' + a.toLocaleString('en-US') + '</span></span>').join('') + '</div></div>'; };
+const page = '<div class="pg"><div class="idxhead"><h2>' + e.name + '</h2><span class="t-row" style="color:var(--ink2)">' + e.kind + '</span></div>'
+  + '<div class="ent"><div class="platewrap"><div class="plate"><img src="img/r-bestiary-plate-' + e.art + (e.ink ? '-ink' : '') + '.png" alt=""></div><div class="cap"><span class="no">Plate ' + e.plate + '. ' + e.name + '</span><span class="t-meta">' + (e.ink ? 'Sketched from hunters\' accounts' : 'Drawn as your hunters saw it') + '</span></div></div>'
+  + '<div class="facts"><span class="t-section">Where it lives</span>' + e.where.map(([g, w]) => '<p class="t-row"><span class="m-link">' + g + '</span> ' + w + '</p>').join('')
+  + '<span class="t-section" style="margin-top:calc(2*var(--ap))">Your company</span>'
+  + (e.slain ? '<div class="slain"><span class="t-num-big">' + e.slain + '</span><span class="t-row">slain</span></div>' : '<div class="unslain"><p class="t-row">Not slain yet. Its picture fills in after the first kill.</p></div>')
+  + '<div style="display:flex;align-items:center;gap:10px;margin-top:calc(2*var(--ap))"><span class="t-section">Kill marks</span><span class="prop2">Proposal</span></div>' + e.mark.map(ladder).join('') + '</div></div>'
+  + '<div class="two"><div><span class="t-section">In a fight</span><div class="kv" style="margin-top:calc(1*var(--ap))"><span class="k">Health</span><span class="t-row t-num">' + e.hp + '</span><span class="k">Max Hit</span><span class="t-row t-num">' + e.hit + '</span><span class="k">Attack Speed</span><span class="t-row t-num">' + e.speed + '</span><span class="k">Damage Type</span><span class="t-row">' + e.type + '</span></div></div>'
+  + '<div><span class="t-section">What a kill gives</span><div class="kv" style="margin-top:calc(1*var(--ap))"><span class="k">Level XP</span><span class="t-row t-num">' + e.xp + '</span><span class="k">Gold</span><span class="t-row t-num">' + e.gold + '</span></div></div>'
+  + '<div><span class="t-section">Weak to</span><p class="t-row">' + e.weak + '</p><span class="t-section" style="display:block;margin-top:calc(2*var(--ap))">Elements</span><p class="t-row">' + e.el + '</p></div></div>'
+  + '<div class="drops"><span></span><span class="hd">Drops</span><span class="hd">How often</span><span class="hd r">Chance per kill</span><span class="hd">What it is for</span>'
+  + e.drops.map(([ic, nm, b, c, u]) => '<img src="' + IT(ic) + '"><span class="t-row nm">' + nm + '</span><span class="t-meta">' + BAND[b] + '</span><span class="t-row t-num r">' + c + '</span><span class="t-meta">' + u + '</span>').join('') + '</div></div>';
+h.push('<div class="book m-mat"><div class="m-parchment"><div class="pg" data-fit="index"><div class="idxhead"><h2>Field guide</h2></div><div class="done"><span class="t-row"><b>' + cfg[2] + ' of 99</b> creatures slain</span><div class="inkbar"><i style="width:' + Math.round(cfg[2] / 99 * 100) + '%"></i></div></div>'
+  + '<div class="toggle"><span class="on">By ground</span><span>By family</span><span>Not slain yet</span></div><div class="idx">' + idx + '<p class="t-meta fold">' + cfg[3] + '</p></div></div><div class="gutter"></div>' + page.replace('<div class="pg">', '<div class="pg" data-fit="entry">') + '</div></div>');
+
+/* THE FORMULAS PAGE, Level XP in a party (lane/book-party-xp a47cc8c7b, Tyler 2026-12-20: "explain it in the book. so everyone can understand it").
+   Words: src/data/text/wiki.js party_xp_*, filled by src/shell/wiki-model.js formulaPages (kills 140, party 1.15, step 0.7%, Mosslight Glade at its
+   reference depth, a party of 4: Level 15 needs 82,792 XP over 1 h 51 m and gets 91 a kill; Level 19 needs 138,900 over 2 h 25 m and gets 124). */
+if (S === 'formulas') {
+  h.length = 0;
+  h.push('<div class="r-head"><h1 class="t-title">Book</h1><span class="r-key">/</span><div class="r-tabs"><span>Chronicle</span><span>Bestiary</span><span>Skills</span><span>Grounds</span><span class="on">Formulas</span></div><span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div><div class="m-rule"></div>');
+  h.push('<div class="hl"><p class="t-headline">' + HL + '</p></div>');
+  const F = ['Hit chance', 'Max Hit', 'Monster hit chance', 'Monster Max Hit', 'Level XP', 'Combat skill XP', 'The cost of a death', 'Level XP in a party'];
+  const W = ['Every kill pays each hero a slice of that hero\'s own next Level.',
+    'The slice is the XP to your next Level, spread over the hours that Level should take at 140 kills an hour.',
+    'Holding deeper pays 0.7% more a step. A hero under the ground\'s best Level gets a few steps more, one past its band a few less.',
+    'In a party the slice is split between the heroes alive at the kill, then × 1.15 for hunting together.',
+    'Every hero is paid for every kill, whoever lands the blow.',
+    'So a lower hero gets less XP a kill, but needs less for its Level: every hero takes about the same time per Level.'];
+  /* the two heroes drawn to one scale: the XP each Level needs as an ink bar, its hours and its XP a kill beside it */
+  const hero = (lv, need, w, hrs, kill) => '<div class="fx-h"><span class="t-row"><b>Level ' + lv + '</b></span><div class="fx-bar"><i style="width:' + w + '%"></i></div>'
+    + '<span class="t-row t-num">' + need + ' XP</span><span class="t-row t-num">' + hrs + '</span><span class="t-row t-num"><b>' + kill + '</b> a kill</span></div>';
+  h.push('<div class="book m-mat"><div class="m-parchment"><div class="pg" data-fit="index"><div class="idxhead"><h2>Formulas</h2></div>'
+    + '<div class="idx" style="margin-top:calc(4*var(--ap))">' + F.map((n) => '<div class="mr fl' + (n === 'Level XP in a party' ? ' on' : '') + '"><span class="t-row nm">' + n + '</span></div>').join('') + '</div></div>'
+    + '<div class="gutter"></div><div class="pg" data-fit="entry"><div class="idxhead"><h2>Level XP in a party</h2></div>'
+    + '<div class="fx-rule">' + W.map((w, i) => '<p class="t-row' + (i === W.length - 1 ? ' last' : '') + '">' + w + '</p>').join('') + '</div>'
+    + '<span class="t-section" style="margin-top:calc(6*var(--ap));display:block">Worked example</span>'
+    + '<p class="t-row fx-ex" style="margin-top:calc(1*var(--ap))">On Mosslight Glade at its usual depth, in a party of 4: a Level 15 hero needs 82,792 XP, meant to take 1 h 51 m, and gets 91 XP a kill. A Level 19 hero needs 138,900 XP, meant to take 2 h 25 m, and gets 124.</p>'
+    + '<div class="fx"><div class="fx-h hd"><span></span><span></span><span class="k">To the next Level</span><span class="k">Meant to take</span><span class="k">Level XP</span></div>'
+    + hero(15, '82,792', 60, '1 h 51 m', 91) + hero(19, '138,900', 100, '2 h 25 m', 124) + '</div>'
+    + '<p class="t-meta" style="color:var(--ink2);margin-top:calc(3*var(--ap))">Same party, same kills. Each hero reaches the next Level in about two hours.</p>'
+    + '</div></div></div>');
+}
+document.getElementById('win').innerHTML = h.join('');
+SHELL.place.purse = S === 'advanced' ? '3,842,150' : '48,620'; SHELL.place.roster = (S === 'advanced' ? '3,842,150' : '48,620').split(',').length > 2 ? 'advanced' : 'early';
+const AP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ap')) || 2;
+for (const im of document.querySelectorAll('img[data-k]')) { const f = () => { const k = AP * (+im.dataset.k); im.style.width = im.naturalWidth * k + 'px'; im.style.height = im.naturalHeight * k + 'px'; }; im.complete ? f() : im.addEventListener('load', f); }
+</script>
+</body></html>

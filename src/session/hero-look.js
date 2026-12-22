@@ -15,6 +15,7 @@ import { partyOf, selfMemberOf } from './hunt-sections.js';
 import { roleOf } from './item-sections.js';
 import { outfitOf } from './character-sections.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
+import { mountKeyOf } from '../data/mounts.js';
 
 /** This character's four colors as the look's key (the `outfit` section, the server's), or null: drawn as the art is. */
 export function heroDye(cs) {
@@ -26,6 +27,12 @@ export function heroDye(cs) {
 export function heroGlow(cs) {
   const w = cs && typeof cs.read === 'function' ? cs.read('weapon_glow') : null;
   return w && typeof w === 'object' ? glowKeyOf(w.shown) : null;
+}
+
+/** The mount this hero rides in town (the `mounts` section's `riding`, the server's), or null: it walks. */
+export function heroMount(cs) {
+  const m = cs && typeof cs.read === 'function' ? cs.read('mounts') : null;
+  return m && typeof m === 'object' ? mountKeyOf(m.riding) : null;
 }
 
 /** The sprite id of this character's hero: the hunt's outfit sprite, failing safe to the knight's. */

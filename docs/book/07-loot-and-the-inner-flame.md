@@ -212,7 +212,7 @@ Not final: every number above is a starting value for the Balance Lab.
 What exists today and changes in 0.3:
 - Burning fuel at the Great Hearth trains the **Inner Flame** skill, which sets each hero's health and mana regeneration. That link is cut.
 - Up to 20 named-fuel burns a day.
-- **Hearth shows (gold sinks):** colored powder for the fire (Cinnabar red, Quicklime white, Borax green) at 2,000 to 10,000 gold, up to 5 a day. A round of sparks at 5,000 / 10,000 / 20,000 gold, up to 3 a day. Pure show, no power. **[Unchanged]**
+- **Hearth shows (gold sinks):** colored powder for the fire (Emberdust red, Frostsalt white, Verdant Ash green) at 2,000 to 10,000 gold, up to 5 a day. A round of sparks at 5,000 / 10,000 / 20,000 gold, up to 3 a day. Pure show, no power. **[Unchanged]**
 
 ## 7.16 Hearthrise, the town's fire
 **[Unchanged]**

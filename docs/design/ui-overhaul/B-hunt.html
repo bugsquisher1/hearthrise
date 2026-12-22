@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Direction B, Ledger and Codex: four-hero hunt</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+.world{background-image:url(img/bg-party.png);left:430px}
+/* the field journal: a leather-bound book along the left edge */
+.book{position:absolute;left:0;top:0;bottom:0;width:440px;background:url(img/v2-leather.png) 0 0/64px 64px;image-rendering:pixelated;box-shadow:inset -12px 0 0 var(--earth0),inset -14px 0 0 var(--void)}
+.ribbons{position:absolute;left:18px;top:0;display:flex;gap:6px}
+.rib{width:44px;height:74px;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:6px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+.rib img{width:32px;height:32px}
+.rib span{font:700 12.5px var(--sc);color:var(--bone1)}
+.rib.on{height:92px}
+.page{position:absolute;left:18px;right:30px;top:100px;bottom:18px;background:url(img/v2-vellum.png) 0 0/64px 64px;image-rendering:pixelated;border:calc(4*var(--ap)) solid transparent;border-image:url(img/v2-vellum-frame.png) 4 fill / calc(4*var(--ap)) stretch;color:var(--earth1);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.page h1{font:700 24px var(--head);color:var(--earth0);letter-spacing:.03em}
+.page .sub{font:600 16px var(--sans);color:var(--earth3);margin-top:-6px}
+.page .sect{color:var(--cloth1)} .page .sect::after{background:var(--earth5)}
+.roster{display:flex;flex-direction:column;gap:6px}
+.rr{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+.rr .face{background-color:var(--earth1);box-shadow:0 0 0 2px var(--earth3)}
+.rr .top{display:flex;gap:6px;align-items:baseline;font:700 16px var(--sans);color:var(--earth0)}
+.rr .top em{font:600 14.5px var(--sans);font-style:normal;color:var(--earth3);margin-left:auto}
+.rr .bars{display:flex;gap:4px;margin-top:3px}
+.ink{height:12px;background:var(--earth5);box-shadow:0 0 0 2px var(--earth2);position:relative;flex:1}
+.ink>i{position:absolute;inset:0 auto 0 0;background:var(--blood0)}
+.ink.mp{flex:.5}.ink.mp>i{background:var(--water1)}
+.rr.view .top b{text-decoration:underline;text-decoration-color:var(--cloth1);text-decoration-thickness:2px}
+.log{font:500 15.5px/1.45 var(--sans);color:var(--earth1)}
+.log p{display:grid;grid-template-columns:46px 1fr}
+.log p span{color:var(--earth4);font-weight:600}
+.log b{color:var(--earth0)}
+.log .r{color:var(--water1);font-weight:700}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.tally div{border-right:2px solid var(--earth5)} .tally div:last-child{border:0}
+.tally b{display:block;font:700 22px var(--head);color:var(--earth0)}
+.tally span{font:600 14.5px var(--sc);color:var(--earth3)}
+.pg-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font:600 15px var(--sans);color:var(--earth3)}
+.pg-foot .btn-g{font-size:15px}
+/* minimal world HUD: a wax-seal place tag and a slim belt for the viewed hero */
+.tag{position:absolute;left:460px;top:14px;display:flex;align-items:center;gap:10px;text-shadow:0 2px 0 var(--void),0 0 4px var(--void)}
+.seal{width:44px;height:44px;border-radius:0;background:var(--cloth1);box-shadow:0 0 0 2px var(--void),inset 3px 3px 0 #8e1f1f;display:grid;place-items:center;font:700 18px var(--head);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.tag h2{font:700 22px var(--head)} .tag p{font:600 15px var(--sans);color:var(--bone0)}
+.belt{position:absolute;left:calc(430px + (100% - 430px)/2);transform:translateX(-50%);bottom:12px;display:flex;gap:4px;align-items:center;padding:6px 10px;background:linear-gradient(var(--earth1),var(--earth1));box-shadow:0 0 0 2px var(--void),inset 0 2px 0 var(--earth3);}
+.belt .sock{width:60px;height:60px}.belt .sock img{width:48px;height:48px}
+.belt .k{position:absolute;left:2px;top:-2px;font:700 13px var(--sans);color:var(--bone0);text-shadow:0 1px 0 var(--void)}
+.belt .cd{position:absolute;inset:0;background:rgba(11,10,12,.62);display:grid;place-items:center;font:700 16px var(--sans)}
+.belt .who{display:flex;flex-direction:column;width:150px;margin-right:6px;gap:3px;font:700 15px var(--sans)}
+.belt .bar{height:calc(5*var(--ap))}
+.purse{position:absolute;right:14px;top:14px;font:700 18px var(--sans);display:flex;gap:6px;align-items:center;text-shadow:0 2px 0 var(--void)}
+.coin{width:14px;height:14px;background:var(--gold);box-shadow:inset -2px -2px 0 var(--br2),0 0 0 2px var(--void)}
+.chatl{position:absolute;right:14px;bottom:14px;width:380px;font:500 15px var(--sans);text-shadow:0 2px 0 var(--void),0 0 3px var(--void);text-align:right}
+</style></head><body>
+<div class="world"></div>
+<div class="book">
+  <div class="ribbons">
+    <div class="rib on" style="background:var(--cloth1)"><img src="img/ic-map.png"><span>Hunt</span></div>
+    <div class="rib" style="background:var(--earth3)"><img src="img/ic-party.png"><span>Party</span></div>
+    <div class="rib" style="background:var(--leaf2)"><img src="img/ic-bag.png"><span>Bag</span></div>
+    <div class="rib" style="background:var(--water1)"><img src="img/ic-hero.png"><span>Hero</span></div>
+    <div class="rib" style="background:var(--br1)"><img src="img/ic-work.png"><span>Work</span></div>
+    <div class="rib" style="background:var(--iron1)"><img src="img/ic-town.png"><span>Town</span></div>
+    <div class="rib" style="background:var(--stone2)"><img src="img/ic-book.png"><span>Social</span></div>
+    <div class="rib" style="background:var(--iron0)"><img src="img/ic-menu.png"><span>Menu</span></div>
+  </div>
+  <div class="page">
+    <h1>The Thicket, day 3</h1>
+    <div class="sub">Grey wolves in packs. 6 h 40 m of hunting left today.</div>
+    <div class="sect">The party</div>
+    <div class="roster">
+      <div class="rr view"><div class="face" style="background-image:url(img/hero-berserker.png)"></div><div><div class="top"><b>Aldric</b> Level 6 <em>holding the pack</em></div><div class="bars"><div class="ink"><i style="width:82%"></i></div><div class="ink mp"><i style="width:60%"></i></div></div></div></div>
+      <div class="rr"><div class="face" style="background-image:url(img/hero-knight.png)"></div><div><div class="top"><b>Brannoc</b> Level 6 <em>38 damage a second</em></div><div class="bars"><div class="ink"><i style="width:47%"></i></div><div class="ink mp"><i style="width:35%"></i></div></div></div></div>
+      <div class="rr"><div class="face" style="background-image:url(img/hero-druid.png)"></div><div><div class="top"><b>Maela</b> Level 6 <em style="color:var(--cloth1)">two drinks left</em></div><div class="bars"><div class="ink"><i style="width:96%"></i></div><div class="ink mp"><i style="width:22%"></i></div></div></div></div>
+      <div class="rr"><div class="face" style="background-image:url(img/hero-ranger.png)"></div><div><div class="top"><b>Tamsin</b> Level 6 <em>44 damage a second</em></div><div class="bars"><div class="ink"><i style="width:100%"></i></div><div class="ink mp"><i style="width:70%"></i></div></div></div></div>
+    </div>
+    <div class="sect">This hour</div>
+    <div class="tally"><div><b class="num">14,820</b><span>XP</span></div><div><b class="num">+2,140</b><span>gold</span></div><div><b class="num">1 h 10 m</b><span>to Level 7</span></div></div>
+    <div class="sect">The hunt so far</div>
+    <div class="log">
+      <p><span>14:02</span><span><b>Tamsin</b> pulled the pack by the bridge.</span></p>
+      <p><span>14:03</span><span><b>Aldric</b> held five wolves at once.</span></p>
+      <p><span>14:04</span><span><b>Maela</b> drank Turnip Juice. Two left.</span></p>
+      <p><span>14:05</span><span>The pack fell. Wolf Pelt ×2, Gray Dewclaw.</span></p>
+      <p><span>14:05</span><span class="r">A Graypelt Cloak, rare. It is better than Tamsin's cloak.</span></p>
+      <p><span>14:06</span><span><b>Brannoc</b> is down to half health.</span></p>
+    </div>
+    <div class="pg-foot"><span>Turn the page for the full report</span><span class="btn-g">Equip the cloak</span></div>
+  </div>
+</div>
+<div class="tag"><div class="seal">3</div><div><h2>Meadowbrook Thicket</h2><p>Depth 3, Steady stance</p></div></div>
+<div class="purse"><i class="coin"></i><span class="num">5,200</span></div>
+<div class="belt">
+  <div class="who"><span>Aldric</span><div class="bar hp"><i style="width:82%"></i></div><div class="bar mp"><i style="width:60%"></i></div></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/supplies/salted_trout.png"></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/supplies/thin_turnip_juice.png"></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/power_strike.png"><span class="k">1</span></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/challenge.png"><span class="k">2</span><span class="cd">4</span></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/stagger.png"><span class="k">3</span></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/parry.png"><span class="k">4</span><span class="cd">11</span></div>
+  <div class="sock"><img src="../../../assets/icons-bundle/pixel/abilities/turning_cut.png"><span class="k">5</span></div>
+</div>
+<div class="chatl"><p><b>Wren:</b> anyone selling wolf pelts?</p><p><b style="color:var(--torch0)">Trade</b> <b>Odo:</b> buying Grayjaw whiskers 40 each</p></div>
+</body></html>

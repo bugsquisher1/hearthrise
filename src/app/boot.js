@@ -95,7 +95,7 @@ function loadGameHalf(doc) {
   }
   /* in another language the game's tables are read and put in it first (in-language.js), so every module of the game half finds its words */
   const ready = pageLang() === 'en' ? Promise.resolve() : import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href);
-  return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
+  return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m.loadIronHud(doc).then(() => m); });
 }
 
 /** A private broadcast topic on the shared client: (topic, onMessage, onStatus) => leave. */
@@ -131,7 +131,7 @@ function startApp(win) {
   const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
-  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) showPane(true); });   // the size class crossed the phone query: the game again, in the skin now drawn
+  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); });   // the size class crossed the phone query: the game again, in the skin now drawn
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);
@@ -407,7 +407,7 @@ function startApp(win) {
         if (a !== account) return false;
         roster = read;
         rosterSlots = read.filter((r) => r.exists).map((r) => r.slot);
-        /* THE FIRST MINUTE (first-hunt.js): the hero just made opens in the Mill Cellar, fighting, its rat task taken */
+        /* THE FIRST MINUTE (first-entry.js): the hero just made opens in town at the Great Hearth, its rat task taken */
         return play(slot, rosterSlots, true);
       },
       back: () => showCharacters(),
@@ -428,8 +428,8 @@ function startApp(win) {
     }
     if (a !== account) return false;
     a.view(slot);
-    /* a refusal leaves the hero in town with the coach, as any refused press does; a call with no answer stops waiting (first-hunt.js FIRST_WAIT_MS) */
-    if (first) await G.firstHuntWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
+    /* taken before the game shows, so the coach's first card is the hunt; a call with no answer stops waiting (first-entry.js FIRST_WAIT_MS) */
+    if (first) await G.firstTaskWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
     if (a !== account) return false;
     const next = new Set(others);
     soon = next;

@@ -13,7 +13,7 @@ export const WIDGETS_TEXT = Object.freeze({
   chase: 'Chase',
   distance: 'Distance',
   drop_the_action: 'Drop the action',
-  insert_here: 'Insert here',
+  insert_here: 'Insert Here',
   new_name_for_this_setup: 'Setup Name',
   slot_2: 'Slot {li}: {actionName}',
   empty_press_to_configure: 'empty, press to configure',

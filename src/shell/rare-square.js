@@ -17,7 +17,7 @@ import { t } from '../render/player-text.js';
 const ART = bodyLoader(new URL('./windows/report-parchment.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 
 export function rareSquareHtml() {
-  return '<button type="button" class="m-socket rr-square" data-hs-act="rare-square" hidden><canvas class="rr-seal" width="24" height="24"></canvas><span class="n"></span></button>';
+  return '<button type="button" class="m-socket rr-square" data-hs-act="rare-square" hidden><canvas class="rr-seal" width="22" height="22"></canvas><span class="n"></span></button>';
 }
 
 /** Paint the square; answers how many wait. */

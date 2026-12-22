@@ -26,7 +26,7 @@ export const HUD_TEXT = Object.freeze({
   mana: 'Mana',
   mana_k: 'MP',
   mana_rate: 'Mana regen per second',
-  medal: 'Level and experience',
+  medal: 'Level and XP',
   lv: 'Lv',
   level: 'Level',
   level_to_next: 'Level {level}: {pct}% to {next}',
@@ -118,7 +118,7 @@ export const HUD_TEXT = Object.freeze({
      every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they
      are doing. {n} a whole number. online_none: no fresh answer from the server. */
   online_n: { one: '{n} player online', other: '{n} players online' },
-  online_none: '— online',
+  online_none: '— players online',
   online_heroes: 'Heroes {n}',
   online_hunting: 'Hunting {n}',
   online_tower: 'Tower {n}',
@@ -235,9 +235,12 @@ export const HUD_TEXT = Object.freeze({
   an_close: 'Close the hunt analyzer',
   an_close_title: 'Close',
   an_wait: 'Collecting data…',
-  an_ended: 'Hunt ended: session summary',
+  an_ended: 'Last Hunt',
   an_session: 'Session',
   /* THE NEW HUD'S OWN WORDS (?ui=iron; owner's language brief 2026-12-22 sections 1, 2 and 14): the lines beside them stay today's */
+  /* the players-online line under the switch, short (the approved HUD's "214 online"), as it shares the line over the dock with the zoom */
+  ir_online: '{n} online',
+  ir_online_none: '— online',
   ir_party_xp: 'Party XP/h',
   ir_party_profit: 'Party Profit/h',
   ir_xp: 'XP Earned',
@@ -287,7 +290,7 @@ export const HUD_TEXT = Object.freeze({
   an_stock: 'Stamina & Supplies',
   an_page: 'Statistics',
   an_next: 'Next level in',
-  an_more: 'More detail: premium',
+  an_more: 'More Detail with Premium',
   an_per_hour: '{n}/h',
   an_next_in: 'next level in {time}',
   an_from_bag: 'from bag',

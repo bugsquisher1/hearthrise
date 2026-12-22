@@ -57,7 +57,7 @@ import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
 import { menuHtml, giveTargets } from './menu.js';
-import { bagShows, junkIds } from './iron-kinds.js';
+import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
@@ -72,6 +72,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
+import { depositChest } from '../../open-chest.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
 import { pressRareSquare } from '../../rare-square.js';
 
@@ -81,6 +82,8 @@ export const INVENTORY_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu'
   'dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout']);
 /** A bag stack in a drag (the action bar and the doll read it). */
 export const DRAG_TYPE = 'application/x-hearthrise-item';
+/** ...and one of the account's free Rares, by its piece id (?ui=iron: onto a Storage chest). */
+export const DRAG_PIECE = 'application/x-hearthrise-piece';
 const LONG_PRESS_MS = 500;
 /* "Link in chat": the item's id goes into the account's chat draft (ctx.account.social, src/social/chat-store.js
    addLink — the name and rarity render from the catalogue) and the chat shows. False when chat is not connected. */
@@ -280,7 +283,7 @@ function doDeposit(st, repaint, only) {
   if (!ids.length) return;
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
-  bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit'), t('bag.putting_away'), 'bag.put_away');
+  bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit', depositChest()), t('bag.putting_away'), 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */
@@ -432,6 +435,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
     ev.dataTransfer.effectAllowed = 'move';
     return false;
   }
+  if (action === 'piece-open' && type === 'dragstart') { hideTip(ctx.doc); ev.dataTransfer.setData(DRAG_PIECE, el.getAttribute('data-piece')); ev.dataTransfer.effectAllowed = 'move'; return false; }
   if (type !== 'click') return false;
   if (action === 'slot') { const s = el.getAttribute('data-slot'); sc.slot = sc.slot === s ? null : s; sc.msg = ''; sc.msgAt = null; repaint(); return true; }
   if (action === 'wear' && sc.slot) { wear(st, repaint, sc.slot, el.getAttribute('data-item'), 'slot'); return true; }
@@ -461,7 +465,7 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
   if (type === 'mouseover') { tipFor(ctx, st, el); if (action === 'pocket') commitSeen(st.cs, [id]); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (action === 'loot-row') return false;
-  if (type === 'dragstart') { hideTip(ctx.doc); ev.dataTransfer.setData(DRAG_TYPE, id); ev.dataTransfer.setData('text/plain', itemName(id)); ev.dataTransfer.effectAllowed = 'copy'; return false; }
+  if (type === 'dragstart') { hideTip(ctx.doc); ev.dataTransfer.setData(DRAG_TYPE, id); ev.dataTransfer.setData('text/plain', itemName(id)); ev.dataTransfer.effectAllowed = 'copyMove'; return false; }
   if (type === 'contextmenu') { openMenu(ctx, body, st, id, { x: ev.clientX, y: ev.clientY }, repaint); return true; }
   if (type === 'pointerdown') sc.touch = !!ev.pointerType && ev.pointerType !== 'mouse';   // a finger has no Ctrl: see the click below
   if (type === 'pointerdown' && ev.pointerType && ev.pointerType !== 'mouse') {
@@ -510,7 +514,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
-    case 'tab': sc.tab = st.group && sc.tab === el.getAttribute('data-tab') ? 'bag' : el.getAttribute('data-tab'); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
+    case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
     case 'rare-square': pressRareSquare(ctx); return true;

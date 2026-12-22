@@ -103,3 +103,12 @@ export function pieceNewsOf(cs, told, who, nowMs) {
     hero: who, place: '', at: p.given.atMs }));
   return [...found, ...gifts];
 }
+
+/** Is a drop moment's line for `piece` over: its seal broken, or the piece worn, sold or given (final walkthrough 2026-12-22 #17: "Rare Seal for Una"
+ *  and its badge stood on after the piece was opened and worn)? Read on the account's newest list `sec` (piecesOf); false with none read. Pure. */
+export function pieceNewsOver(sec, piece) {
+  if (!sec || !piece || typeof piece.id !== 'string') return false;
+  if (piece.unopened) return !sec.sealed.some((p) => p.id === piece.id);
+  const p = sec.pieces.find((x) => x.id === piece.id);
+  return !p || !!p.worn;
+}

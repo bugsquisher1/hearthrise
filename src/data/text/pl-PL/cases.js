@@ -6,6 +6,7 @@ import { objectOf } from './plurals.js';
 
 /* name: where a hero is | where a hero goes | where a thing comes from */
 const PLACES = {
+  'Havora': ['w Havorze', 'do Havory', 'z Havory'],
   'Piwnica Młyna': ['w Piwnicy Młyna', 'do Piwnicy Młyna', 'z Piwnicy Młyna'],
   'Skraj Cierni': ['na Skraju Cierni', 'na Skraj Cierni', 'ze Skraju Cierni'],
   'Nora Goblinów': ['w Norze Goblinów', 'do Nory Goblinów', 'z Nory Goblinów'],

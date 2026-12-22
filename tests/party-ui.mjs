@@ -77,7 +77,7 @@
 //         an ok re-reads every own character the verb touched; a malformed one sends nothing
 //   UI-3  the Hunts window is where a party starts: the leader's Enter reads "Enter with party"
 //         and is ONE hr_hunt_party_start naming the picked hunt, off until the server
-//         answered, and a refusal names who was not ready; a member's Enter stays off. The
+//         answered, and a refusal names who was not ready; a member's Enter stays off under another player's leader (under the account's own, the leader's). The
 //         Party window is Your party + Invites (no finder: 1059-no-party-finder.sql): Invites opens
 //         with no party, Join is ONE hr_hunt_party_join_with (1238: it brings the joiner's share)
 //   UI-AWAY (QA pass 15 B, 1127-party-start-leaves-away.sql) a seat the server says is away is asked about first: "Mira is
@@ -273,7 +273,7 @@ async function pureRules(M, base) {
     /* board 2026-10-25 #10: a hero back from a hunt that has since cooked or chopped and stopped is idle, not "the
        hunt is over" (the strip said so long after); the hunt's end is its summary's to say */
     const after = { read: (k) => (k === 'state' ? { active_kind: 'idle', active_id: null } : k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended: true } : null) };
-    if (M.PS.assignmentOf(after).text !== 'In town, idle') return 'an idle hero after a hunt reads ' + JSON.stringify(M.PS.assignmentOf(after).text);
+    if (M.PS.assignmentOf(after).text !== 'Idle in Havora') return 'an idle hero after a hunt reads ' + JSON.stringify(M.PS.assignmentOf(after).text);
     return true;
   });
 
@@ -842,7 +842,7 @@ async function pureRules(M, base) {
     /* THE FAR PICK'S WARNING, REFUSED OR LOST: its words say the party was not warned and why, a burst how long to wait; a burst re-reads nobody (A20). */
     const rpc = srv.rpc;
     for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Party not warned. Too many changes at once. Try again in a minute.'],
-      [{ ok: false, status: 0, error: 'network', closed: false }, 'I couldn\'t connect. Try again.']]) {
+      [{ ok: false, status: 0, error: 'network', closed: false }, 'Couldn\'t connect. Try again.']]) {
       srv.calls.length = 0;
       srv.rpc = async (n, args) => (n === 'hr_hunt_party_warn' ? (srv.calls.push([n, args]), answer) : rpc(n, args));
       const w = await M.PI.warnPartyGround(acc, c0, 'krells_hold');
@@ -2702,7 +2702,7 @@ async function pageRules(overrides, shots) {
         name: b.querySelector('.char-tab-name').textContent, doing: b.querySelector('.char-tab-doing').textContent, badge: b.querySelector('.char-badge').textContent, on: b.classList.contains('is-shown') })));
       const t0 = tabs.find((x) => x.slot === '0'), t1 = tabs.find((x) => x.slot === '1');
       if (!t0 || t0.name !== 'Tyler' || t0.doing !== 'Hunting in The Sewer' || t0.badge !== '1') fails.push('UI-1 [' + tag + '] tab 0 reads ' + JSON.stringify(t0));
-      if (!t1 || t1.name !== 'Druid' || t1.doing !== 'In town, idle' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
+      if (!t1 || t1.name !== 'Druid' || t1.doing !== 'Idle in Havora' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
       /* UI-BADGE [page]: the number's hover is the waiting line's own words and where a click goes, never a bare "1 alert" */
       const hover = await page.evaluate(() => { const b = document.querySelector('.char-tab[data-slot="0"] .char-badge'); return b && { title: b.getAttribute('title'), app: b.getAttribute('data-app'), slot: b.getAttribute('data-slot') }; });
       if (!hover || hover.app !== 'alert' || hover.slot !== '0' || !hover.title || /^\d+ alerts?$/.test(hover.title) || !hover.title.endsWith('\nClick the number to see the newest one'))
@@ -2923,7 +2923,7 @@ async function pageRules(overrides, shots) {
         const w1 = sent(s, 'hr_hunt_party_warn').slice(warned0);
         if (w1.length !== 1 || w1[0].body.p_hunt !== 'millrace_sewer' || sent(s, 'hr_hunt_party_start').length !== started0) fails.push('UI-TRUTH [' + tag + '] the first press sent warn ' + JSON.stringify(w1.map((c) => c.body)) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0));
         const warnSaid = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-warn').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-        if (!/^Under Level \d+ \(death risk\): Mira \(3\)\. Your party was warned\. Press again to go\.$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
+        if (!/^Under Level \d+ \(death risk\): Mira \(3\)\. Party notified\. Press again to enter\.$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
         /* Someone sits down under the floor after that warning: this press tells them too, and still starts nothing. */
         const late = Object.assign(clone(mira), { seat: 2, unit: null, name: 'Oren', level: 3 });
         s.env[0].party.members.push(late);
@@ -2940,7 +2940,7 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(500);
         const toldAgain = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
         if (unasked !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
-          || !/\(death risk\): Mira \(3\), Oren \(3\)\. Your party was warned\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
+          || !/\(death risk\): Mira \(3\), Oren \(3\)\. Party notified\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
           + ', warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0) + ', then ' + JSON.stringify(toldAgain));
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
         await page.click(go);
@@ -3063,12 +3063,19 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(700);
         const ac = sent(s, 'hr_hunt_party_join_with').slice(acc1);
         if (ac.length !== 1 || ac[0].body.p_slot !== 1 || ac[0].body.p_invite !== 'bbbbbbbb-0000-4000-8000-000000000002') fails.push('UI-3 [' + tag + '] Join sent ' + JSON.stringify(ac.map((c) => c.body)));
-        /* A member (not the leader) cannot start: its Enter stays off, the leader picks the ground. */
-        s.env[1].party = Object.assign(clone(s.env[0].party), { self_seat: 1, leader_seat: 0 });
+        /* A member (not the leader) cannot start: its Enter stays off, the leader picks the ground. Under another player's leader: a party none of
+           this account's heroes leads (its own id). Under the account's own leader the window speaks for that leader (final walkthrough 2026-12-22 #1). */
+        s.env[1].party = Object.assign(clone(s.env[0].party), { id: 'bbbbbbbb-0000-4000-8000-0000000000f3', self_seat: 1, leader_seat: 0 });
         await pushEnvelope(page, s, 1);
         if (await openWin(page, 'h', 'hunts')) {
-          const b = await page.evaluate(() => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return e && { off: e.disabled, text: e.textContent }; });
+          const enterOf = () => page.evaluate(() => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return e && { off: e.disabled, text: e.textContent }; });
+          const b = await enterOf();
           if (!b || !b.off || b.text !== 'Enter') fails.push('UI-3 [' + tag + '] a member’s Enter reads ' + JSON.stringify(b));
+          s.env[1].party = Object.assign(clone(s.env[0].party), { self_seat: 1, leader_seat: 0 });
+          await pushEnvelope(page, s, 1);
+          await wait(page, () => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return !!e && e.textContent === 'Enter with party'; }, null, 3000);
+          const own = await enterOf();
+          if (!own || own.text !== 'Enter with party') fails.push('UI-3 [' + tag + '] a member under the account’s own leader reads ' + JSON.stringify(own) + ', want the leader’s Enter with party');
         } else fails.push('UI-3 [' + tag + '] H did not open the Hunts window for character 1');
         /* UI-9 (Tyler live v0.2.53, "the party screen is not working"): IN TOWN, in a party of two, the Party window
            opens on Your party: both seats by name with the leader's crown, the member's next step, and a Leave party
@@ -3290,7 +3297,7 @@ const PURE_MUTANTS = [
   ['a guarding tank reads as too weak (Tyler 2026-10-22)', 'src/hunt-view/live-engine.js', ": picked ? 'guard' : 'weak');", ": 'weak');"],
   ['a pick made mid-lap reads as in force', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: runs + lap }'],
   ['a weak pick raises no warning', 'src/shell/widgets/party-hold.js', '    if (own && underHoldFloor(own, known)) warn =', '    if (false) warn ='],
-  ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', !r.anyHunting);", "  prop(expand, 'hidden', false);"],
+  ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);", "  prop(expand, 'hidden', iron ? !r.members.length : false);"],
   /* UI-LEAVE-OWN (newcomer audit v0.3.10): the account's own heroes leave in one press */
   ['the own-heroes Leave sends on the first press', 'src/shell/widgets/party-leave.js', '  if (!sc.leaveOwnArmed) {\n', '  if (false) {\n'],
   ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
@@ -3305,7 +3312,7 @@ const PURE_MUTANTS = [
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
   ['a press on what the server holds is sent', 'src/shell/widgets/party-leave.js', ' || want === v.together || sc.pending) return true;', ' || sc.pending) return true;'],
-  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader });", "  const label = t('away.line_falls');"],
+  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));", "  const label = says || t('away.line_falls');"],
   ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],

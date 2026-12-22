@@ -718,10 +718,18 @@ async function runTests(M) {
   const plan = UP.upgradePlan({ equipment: { weapon: 'bronze_sword' }, bag, skills: { defense: { level: 1 }, melee: { level: 1 } }, level: 5 });
   const steps = (over) => TN.townSteps(Object.assign({ plan, bag, rules, bids, blessings, purse: 100, did: new Map() }, over || {}));
 
+  /* T-FIN3 (final walkthrough 2026-12-22): Sell Spare Gear asks first and its question names the pieces; a paid Blessing asks by its price; a free one never */
+  await t('T-FIN3 Sell Spare Gear asks with its list first', () => {
+    const spare = TN.townAsk({ id: 'spare', count: 3, gold: 120, title: 'Sell 3 spare pieces for 120 gp', words: 'Outgrown: Bronze Helm, Iron Boots and Leather Body' });
+    eq(spare, { key: 'spare:3:120', words: 'Sell 3 spare pieces for 120 gp?\nOutgrown: Bronze Helm, Iron Boots and Leather Body' }, 'the spare sale\'s question');
+    eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
+    eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
+  });
+
   await t('T1 the steps come from the server\'s sections, in order, each with its real count and value', () => {
     const r = steps();
     eq(r.steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'the four steps, in the order a player does them');
-    eq(r.steps.map((s) => s.title), ['Equip 2 better pieces', 'Sell 2 stacks for 246 gp', 'Deposit 1 stack worth 21 gp', 'Bless I, II and III'], 'the titles carry the count and the value');
+    eq(r.steps.map((s) => s.title), ['Equip Upgrades (2)', 'Sell 2 stacks for 246 gp', 'Deposit 1 stack worth 21 gp', 'Bless I, II and III'], 'the titles carry the count and the value');
     eq(r.steps.map((s) => s.verb), ['Equip', 'Sell', 'Deposit', 'Bless'], 'the presses are the glossary\'s words');
     const sell = r.steps[1];
     /* the LOOT PLAN's rule, Dispatch loot's own (Coordinator 2026-11-11): never a locked stack (Sticky Core), the kit (Shrimp) or a stack with no bid (Bones) */
@@ -730,7 +738,7 @@ async function runTests(M) {
     eq(r.steps[0].ops, { gloves: 'leather_gloves', belt: 'bronze_belt' }, 'Equip is the plan\'s ONE delta');
     /* the gloves' numbers are the gear formula's (src/data/gear-stats.generated.js: leather is Defense, Ranged and 0.2% critical chance), so a
        sword hero's first gain is the Defense */
-    eq(r.steps[0].words, 'Upgrade: Leather Gloves (+1 Dodge armor) and Bronze Belt (+2 Absorb armor)', 'Equip says what goes on');
+    eq(r.steps[0].words, 'Upgrade: Leather Gloves (+1 Medium armor) and Bronze Belt (+2 Heavy armor)', 'Equip says what goes on');
     eq(r.steps[2].lines, [{ item: 'wolf_pelt', qty: 3 }], 'Deposit names the plan\'s Deposit stacks whole');
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
@@ -745,10 +753,10 @@ async function runTests(M) {
       'Cost 2,000 gp', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */
     const one = steps({ blessings: { tiers: [{ tier: 1, price: 0, held: false, permille: 750 }], freeUntil: 30 } }).steps.find((s) => s.id === 'bless');
-    eq(one && [one.title, one.verb], ['Not blessed', 'Bless'], 'one Blessing reads Not blessed, its press Bless');
+    eq(one && [one.title, one.verb], ['Receive a Blessing', 'Bless'], 'one Blessing is the objective Receive a Blessing, its press Bless (owner 2026-12-22: never Blessed, the hero\'s status)');
     /* QA pass 9 F4: once pressed and on, the done row said the state it was pressed in ("Not blessed · Done") */
-    const on = steps({ blessings: { tiers: [{ tier: 1, price: 90, held: true, permille: 300 }], freeUntil: null }, did: new Map([['bless', 'Not blessed']]) }).steps.find((s) => s.id === 'bless');
-    eq(on && [on.done, on.title], [true, 'Blessed'], 'a Blessing bought from the card reads Blessed, done');
+    const on = steps({ blessings: { tiers: [{ tier: 1, price: 90, held: true, permille: 300 }], freeUntil: null }, did: new Map([['bless', 'Receive a Blessing']]) }).steps.find((s) => s.id === 'bless');
+    eq(on && [on.done, on.title], [true, 'Receive a Blessing'], 'a Blessing bought from the card keeps its objective, done (the objective is never "Blessed", owner 2026-12-22)');
     /* one sale's worth of lines: 70 planned stacks sell 64 now, the rest on the next press */
     const many = Array.from({ length: 70 }, (_, i) => ({ id: 'stack_' + i, qty: 1 }));
     const r70 = steps({ bag: many, rules: { locked: new Set(), loot: Object.fromEntries(many.map((x) => [x.id, 'sell'])) }, bids: new Map(many.map((x) => [x.id, 3])) });
@@ -779,7 +787,7 @@ async function runTests(M) {
   await t('T2 the first open step is the one gold press, else Hunt again', () => {
     eq(steps().primary, 'equip', 'Equip first');
     eq(steps({ plan: { ops: {}, picks: [] } }).primary, 'sell', 'with nothing to wear, Sell');
-    const did = new Map([['equip', 'Equip 2 better pieces'], ['sell', 'Sell 2 stacks for 246 gp']]);
+    const did = new Map([['equip', 'Equip Upgrades (2)'], ['sell', 'Sell 2 stacks for 246 gp']]);
     const r = steps({ plan: { ops: {}, picks: [] }, bag: bag.filter((x) => x.id !== 'rat_tail' && x.id !== 'sticky_core'), rules: { locked: new Set(), loot: { wolf_pelt: 'deposit' } }, did });
     eq([r.steps.map((s) => s.id + (s.done ? ':done' : '')), r.primary], [['equip:done', 'sell:done', 'deposit', 'bless'], 'deposit'], 'past the done rows, the first open step');
   });
@@ -1112,7 +1120,7 @@ async function runTests(M) {
     /* a bare slot first, though dearer; a piece worse than the worn one, another style's, or past the purse is never named */
     /* at Level 12, where the Bronze Belt is one tier behind (23.8: past that a bare slot is a find) */
     const bare = buy({ equipment: noBelt, level: 12, shop: shop(['ironbound_shield', 200], ['bronze_belt', 250]) });
-    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Absorb armor, +12 health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
+    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Heavy armor, +12 health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
     /* A TANK'S SHIELD BEHIND ITS LEVEL IS A FIND (12-targets 22.9; QA pass 13: Practice Shield to Level 38, no shield ever suggested): the best it may wear and where
        it drops; none past the worn one's tier */
     const kept = { ...tank, shield: 'coppercap_shield' }, off = buy({ shop: shop() });
@@ -1148,7 +1156,7 @@ async function runTests(M) {
     /* the Shop's Bronze Belt moves a worn Leather Belt to the chosen weight, and the line says what the move gives up beside what it adds; a worn
        Studded Leather Belt (tier 2) is never moved to it (a lower tier) */
     const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, level: 12, shop: shop(['bronze_belt', 220]) });
-    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +12 health, −1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
+    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Heavy armor, +12 health, −1 Medium armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
     eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */
@@ -1230,15 +1238,15 @@ async function runTests(M) {
     const bandOf = (id) => 'Levels ' + HUNT_INDEX[id].band[0] + '–' + HUNT_INDEX[id].band[1];
     const at7 = await home('mill_cellar', 7);
     /* ONE KIND OF HUNT (Tyler 2026-12-12): the Sewer is no party ground, so a hero at 7 is sent where its hour pays most, the Sewer */
-    eq(ground(at7), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Level 7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
-      'the Cellar at the server\'s Level 7: the Sewer, the Hunts list\'s Recommended ground, its Show opening it');
+    eq(ground(at7), ['Next Hunting Ground', 'The Sewer · ' + bandOf('millrace_sewer'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
+      'the Cellar at the server\'s Level 7: the Sewer, the Hunts list\'s Recommended ground, its Show opening it (owner 2026-12-22: "Next Hunting Ground" over the ground and its band, never "recommended for" the heroes\' Levels)');
     ok(at7.primary !== 'ground', 'it points, so it is never the gold press');
     const ids = at7.steps.map((s) => s.id), gi = ids.indexOf('ground');
     ok(ids.slice(0, gi).every((x) => ['equip', 'sell', 'deposit', 'bless'].includes(x)) && ids.slice(gi + 1).every((x) => x === 'buy'), 'after the chores, before the next buy: ' + ids.join());
     /* the server's Level, never one worked out here: a block saying Level 3 over the fixture's level_xp (a Level 7's) keeps the Cellar the advice */
     eq(ground(await home('mill_cellar', 3)), null, 'at Level 3 the Cellar is still the advice: no line');
     /* (Wickstead opens at Level 10 since 2026-12-12, level-curve C6) */
-    eq(ground(await home('mill_cellar', 10))[0], 'Next ground: Wickstead', 'at Level 10 the list recommends Wickstead, and so does the card');
+    eq(ground(await home('mill_cellar', 10)).slice(0, 2), ['Next Hunting Ground', 'Wickstead · ' + bandOf('wickstead')], 'at Level 10 the list recommends Wickstead, and so does the card');
     /* never a step down, and never a ground the list does not hold */
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
@@ -1248,13 +1256,13 @@ async function runTests(M) {
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
     /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
-    eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
+    eq(ground(await home('mill_cellar', 7, party)), ['Next Hunting Ground', 'The Sewer · ' + bandOf('millrace_sewer'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
       'a new party of four at 6 and 7: the Sewer first');
-    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
+    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer')), ['Next Hunting Ground', 'Meadowbrook Thicket · ' + bandOf('meadowbrook_thicket'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
       'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
-    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Ground outgrown at Level 5', 'an outgrown Cellar names its Level');
+    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'You\'ve outgrown this hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
@@ -1276,8 +1284,8 @@ async function runTests(M) {
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
       ['party', '3 recruits ready', 'Recruit Starting Level: 5', 'Recruit Party', 'navProfile',
-        { kind: 'recruits' }, 'Hunt on at Meadowbrook Thicket'],
-      'the first Level 5 with the recruits ready: Recruit your party, then Go on alone');
+        { kind: 'recruits' }, 'Next Hunting Ground'],
+      'the first Level 5 with the recruits ready: Recruit your party, then the Next Hunting Ground, its press Go (never "Hunt on at", owner 2026-12-22)');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
       'Recruit Starting Level: 8', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
@@ -1294,7 +1302,7 @@ async function runTests(M) {
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
       ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 19] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
-    eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next ground: The Sewer'],
+    eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next Hunting Ground'],
       'a hero in a full party gets no Recruit your party and no Go on alone');
     /* friends playthrough 2026-12-13 F6: a member home from the outgrown Cellar read a gold "Go to Meadowbrook Thicket" its leader's pick kept it from */
     const led = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,

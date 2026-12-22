@@ -1,0 +1,134 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Character progression</title>
+<link rel="stylesheet" href="ds.css">
+<script src="../../../src/data/glyphs.js"></script>
+<style>
+.world { background-image: url('img/bg-hearth.png'); background-position: -330px 0; background-color: #07070a; }
+.win.ch { right: 14px; top: 72px; width: 1000px; height: 812px; }
+.menu { position: absolute; right: 14px; top: 10px; display: flex; gap: 2px; padding: 4px 6px; align-items: center; }
+.purse { display: flex; gap: 6px; align-items: center; padding: 0 12px 0 6px; margin-right: 4px; border-right: 1px solid var(--line-soft); height: 30px; }
+.purse .num { font-size: var(--t-lead); }
+.mi { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-2); }
+.mi i[data-g] { width: 24px; height: 24px; }
+.mi.on { color: var(--gold-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.mi .pip { position: absolute; right: -2px; top: -4px; }
+.tabsbar { padding: 0 16px; margin: 0 -4px; background: var(--bg-0); }
+.body { display: grid; grid-template-columns: 300px 1fr; height: 670px; overflow: hidden; }
+/* HERO COLUMN */
+.hero { position: relative; padding: 18px 18px; border-right: 1px solid var(--line-soft); background: radial-gradient(ellipse 80% 40% at 50% 34%, rgba(201,162,74,.10), transparent 70%); }
+.hero .fig { display: block; margin: 0 auto; width: 192px; height: 192px; image-rendering: pixelated; }
+.hero .nm { text-align: center; font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .06em; margin-top: -8px; }
+.hero .ttl { text-align: center; color: var(--gold); font-size: var(--t-small); margin-top: 2px; }
+.lvring { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 18px; }
+.lvring .big { font-family: var(--f-display); font-weight: 700; font-size: 46px; color: var(--gold-2); line-height: 1; }
+.lvring .lab { font-family: var(--f-label); font-weight: 700; color: var(--ink-3); font-size: var(--t-h3); }
+.hero .bar.xp { height: 14px; margin-top: 10px; }
+.hero .xpt { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--t-micro); color: var(--ink-3); }
+.hero .kv { margin-top: 18px; }
+.hero .kv .r { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line-soft); color: var(--ink-2); }
+.hero .kv .r b { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* RIGHT */
+.main { padding: 18px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-content: start; }
+.next { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.ms { position: relative; padding: 14px 14px 12px; background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--iron-1); }
+.ms.now { box-shadow: inset 0 0 0 1px var(--gold-3), inset 0 2px 0 var(--gold); background: linear-gradient(180deg, rgba(201,162,74,.08), var(--bg-0) 60%); }
+.ms .when { font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); color: var(--ink-3); }
+.ms .what { display: flex; gap: 10px; align-items: center; margin-top: 8px; font-weight: 700; font-size: var(--t-lead); }
+.ms .what img { width: 32px; height: 32px; image-rendering: pixelated; }
+.ms .why { margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.35; }
+.ms .btn { margin-top: 12px; }
+.sk { display: grid; grid-template-columns: 26px 1fr auto; gap: 3px 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+.sk i[data-g] { width: 22px; height: 22px; color: var(--ink-2); }
+.sk .n { font-weight: 700; font-size: var(--t-lead); }
+.sk .lv { font-weight: 800; font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sk .bar { grid-column: 2 / 4; height: 6px; }
+.sk .u { grid-column: 2 / 4; font-size: var(--t-micro); color: var(--ink-3); }
+.sk .u b { color: var(--ink-2); }
+.tal { padding: 14px; background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--iron-1); }
+.road { position: relative; height: 92px; margin: 4px 0 8px; }
+.road svg { position: absolute; inset: 0; }
+.trait { display: flex; gap: 12px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+.trait .slot.sm { flex: none; }
+.trait .n { font-weight: 700; } .trait .d { font-size: var(--t-micro); color: var(--ink-3); }
+.rk { margin-left: auto; display: flex; gap: 3px; } .rk i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--iron-2); } .rk i.on { background: var(--gold); }
+</style></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+<div class="plate menu">
+  <div class="purse"><span class="coin"></span><span class="num">5,200</span></div>
+  <div class="mi"><i data-g="uiMap"></i></div><div class="mi"><i data-g="navInventory"></i></div>
+  <div class="mi on"><i data-g="navCharacter"></i><span class="pip">3</span></div>
+  <div class="mi"><i data-g="uiAnvil"></i></div><div class="mi"><i data-g="uiCastle"></i></div><div class="mi"><i data-g="uiPeople"></i></div><div class="mi"><i data-g="uiBook"></i></div><div class="mi"><i data-g="uiSettings"></i></div>
+</div>
+
+<div class="win ch">
+  <div class="win-head"><i data-g="navCharacter" style="color:var(--gold);width:22px;height:22px"></i><h2>Hero</h2><span class="sub">Maela</span><span class="sp"></span><span class="key">C</span><span class="icon-btn">✕</span></div>
+  <div class="tabsbar"><div class="tabs"><span class="tab on">progress</span><span class="tab">talents <span class="pip gold">3</span></span><span class="tab">traits</span><span class="tab">outfit</span><span class="tab">titles</span><span class="tab">deaths</span></div></div>
+  <div class="body">
+    <div class="hero">
+      <img class="fig" src="img/hero-berserker.png">
+      <div class="nm">Maela</div>
+      <div class="ttl">the Ratcatcher</div>
+      <div class="lvring"><span class="lab">level</span><span class="big">7</span></div>
+      <div class="bar xp" style="--v:43%"><i></i></div>
+      <div class="xpt"><span>4,120 of 9,600 XP</span><span>1 h 30 m to Level 8</span></div>
+      <div class="kv">
+        <div class="r"><span>Max health</span><b>220</b></div>
+        <div class="r"><span>Max mana</span><b>60</b></div>
+        <div class="r"><span>Hunting left today</span><b>7 h 43 m</b></div>
+        <div class="r"><span>Creatures slain</span><b>1,204</b></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="sect first" style="grid-column:1/-1"><span>what comes next</span></div>
+      <div class="next">
+        <div class="ms now">
+          <div class="when">ready now</div>
+          <div class="what"><i data-g="uiStar" style="width:28px;height:28px;color:var(--gold-2)"></i>3 talent points</div>
+          <div class="why">Each point makes one of Maela's moves stronger. The suggested road is already marked.</div>
+          <span class="btn gold">Spend points</span>
+        </div>
+        <div class="ms">
+          <div class="when">melee 10, in about 40 m</div>
+          <div class="what"><img src="../../../assets/icons-bundle/pixel/abilities/gash.png">Gash</div>
+          <div class="why">A deep cut that bleeds a foe for 6 seconds. It joins your bar by itself.</div>
+        </div>
+        <div class="ms">
+          <div class="when">level 10, in about 4 h</div>
+          <div class="what"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png">Banded gear</div>
+          <div class="why">The Smithy sells Banded weapons. The Sewer drops them too.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sect"><span>combat skills</span></div>
+        <div class="sk"><i data-g="uiSword"></i><span class="n">Melee</span><span class="lv">9</span><div class="bar xp" style="--v:72%"><i></i></div><span class="u">Next: <b>Gash at 10</b></span></div>
+        <div class="sk"><i data-g="uiShield"></i><span class="n">Defense</span><span class="lv">6</span><div class="bar xp" style="--v:31%"><i></i></div><span class="u">Next: <b>Steel armor at 10</b></span></div>
+        <div class="sk" style="opacity:.55"><i data-g="uiBow"></i><span class="n">Ranged</span><span class="lv">1</span><div class="bar xp" style="--v:0%"><i></i></div><span class="u">Trains when Maela uses a bow</span></div>
+        <div class="sk" style="opacity:.55"><i data-g="uiStaff"></i><span class="n">Magic</span><span class="lv">1</span><div class="bar xp" style="--v:0%"><i></i></div><span class="u">Trains when Maela casts with a staff or wand</span></div>
+      </div>
+      <div>
+        <div class="sect"><span>talents</span></div>
+        <div class="tal">
+          <div class="row"><span class="t-head">Sword road</span><span class="sp"></span><span class="t-dim" style="font-size:var(--t-micro)">4 of 7 owned</span></div>
+          <div class="road"><svg viewBox="0 0 380 128" preserveAspectRatio="xMidYMid meet" width="100%" height="92">
+            <g stroke="#4e4844" stroke-width="2" fill="none"><path d="M20 64 H360"/><path d="M200 64 L260 20 H340"/><path d="M200 64 L260 108 H340"/></g>
+            <path d="M20 64 H170" stroke="#c9a24a" stroke-width="4"/>
+            <path d="M170 64 H200" stroke="#c9a24a" stroke-width="2" stroke-dasharray="4 4"/>
+            <g fill="#c9a24a" stroke="#000" stroke-width="2"><rect x="12" y="56" width="16" height="16"/><rect x="62" y="58" width="12" height="12"/><rect x="108" y="58" width="12" height="12"/><rect x="154" y="58" width="12" height="12"/></g>
+            <g fill="#0b090a" stroke="#e3c77e" stroke-width="2"><rect x="192" y="56" width="16" height="16" transform="rotate(45 200 64)"/></g>
+            <g fill="#0b090a" stroke="#4e4844" stroke-width="2"><rect x="254" y="14" width="12" height="12"/><rect x="254" y="102" width="12" height="12"/><rect x="334" y="58" width="12" height="12"/><rect x="334" y="14" width="12" height="12"/><rect x="334" y="102" width="12" height="12"/></g>
+            <text x="200" y="98" fill="#e3c77e" font-family="Alegreya Sans" font-weight="700" font-size="19" text-anchor="middle">Pick 1 of 3</text>
+            <text x="20" y="40" fill="#857c70" font-family="Alegreya Sans" font-size="18">Power Strike</text>
+          </svg></div>
+          <div class="t-body">Next on the suggested road: <b style="color:var(--ink)">Heavy Strike</b>, Power Strike hits 12% harder.</div>
+        </div>
+        <div class="sect"><span>traits</span></div>
+        <div class="trait"><div class="slot sm rare"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"></div><div><div class="n">Keen</div><div class="d">Banded Sword, rank 2 of 3</div></div><span class="rk"><i class="on"></i><i class="on"></i><i></i></span></div>
+        <div class="trait"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/steel_helm.png"></div><div><div class="n">Steadfast</div><div class="d">Steel Helm, rank 1 of 3</div></div><span class="rk"><i class="on"></i><i></i><i></i></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="proto.js"></script>
+</body></html>

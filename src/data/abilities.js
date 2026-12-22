@@ -479,7 +479,9 @@ export function blowShare(maxHit, row) {
     step, runes.js versionStep). A row with no `versions` casts every version at its own mana and share (outPm 1000). */
 export function versionOf(row, n) {
   const mana = row && Array.isArray(row.versions) ? row.versions[n - 1] : undefined;
-  return Number.isInteger(mana) ? { mana, outPm: versionStep(n) } : { mana: row ? row.mana : 0, outPm: 1000 };
+  /* (`full`: the cost before a talent's saving, src/core/hunt/talent-rows.js moddedRow; absent on a row that saves nothing) */
+  if (Number.isInteger(mana)) return { mana, outPm: versionStep(n), ...(row.versionsFull ? { full: row.versionsFull[n - 1] } : {}) };
+  return { mana: row ? row.mana : 0, outPm: 1000, ...(row && row.manaFull ? { full: row.manaFull } : {}) };
 }
 
 /** Every problem with the table (or `rows`, a table of the same shape: a test plants a defective row), as strings. Empty = valid. */

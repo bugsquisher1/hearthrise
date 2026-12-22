@@ -254,14 +254,14 @@ async function checks(overrides) {
     if (pn.one.off || pn.one.line !== 'Goblin Totem: 1' || !/^Open /.test(pn.one.press)) fails.push('BH-1 with a key the pane reads ' + JSON.stringify(pn.one));
     if (pn.two.off || pn.two.line !== 'Goblin Totem: 2') fails.push('BH-1 with two keys the pane reads ' + JSON.stringify(pn.two));
     /* a member holding a key is told it counts: any seat's key opens the hall, the leader makes the press (lane/c-krell-daily; the hand play
-       2026-11-14: a key dropped to seat 2 had to be walked to the leader) */
-    if (!pn.member.off || pn.member.line !== 'Goblin Totem: 1, your leader opens the hall') fails.push('BH-1 a member with a key reads ' + JSON.stringify(pn.member));
+       2026-11-14: a key dropped to seat 2 had to be walked to the leader). In the 12-21 voice (CLAUDE.md §11) the line names the party leader, no pronoun */
+    if (!pn.member.off || pn.member.line !== 'Goblin Totem: 1. Only the party leader can open the hall.') fails.push('BH-1 a member with a key reads ' + JSON.stringify(pn.member));
     if (!pn.memberNone.off || pn.memberNone.line !== 'Party leader only') fails.push('BH-1 a member with no key reads ' + JSON.stringify(pn.memberNone));
     if (!pn.hunting.off || pn.hunting.line !== 'Not while hunting') fails.push('BH-1 while hunting the pane reads ' + JSON.stringify(pn.hunting));
     if (pn.leader.off) fails.push('BH-1 a party\'s leader with a key is off');
     if (!pn.noHall.hidden) fails.push('BH-1 a ground with no hall shows the section');
-    /* Labels (lane/d-labels-sweep, Tyler 2026-11-14 "Those are much better"): the food floor, then the "What wins" label over the tips. */
-    if (pn.shrimp.bars !== 'Bring Salted Lobster or better on every bar What wins'
+    /* Labels (lane/d-labels-sweep, Tyler 2026-11-14 "Those are much better"): the food floor, then the tips' heading, Strategy (CLAUDE.md §11). */
+    if (pn.shrimp.bars !== 'Bring Salted Lobster or better on every bar Strategy'
       || pn.shrimp.tips !== 'Healer: Greater Mend under 85%|Everyone: Eat under 75%' || pn.shrimp.food !== 'Salted Shrimp in slot 1 is too weak here. Use Salted Lobster.') fails.push('BH-1 the hall\'s food and bar lines read ' + JSON.stringify(pn.shrimp));
     /* QA pass 5: the hall's measured four reads as advice, and the party it would take is named from each seat's own kit (a ranger is a Ranger) */
     {
@@ -286,7 +286,7 @@ async function checks(overrides) {
     const d = r.daily;
     if (d.seatKey.off || d.seatKey.line !== 'Goblin Totem: held by Mender') fails.push('BH-5 a leader whose party holds the key in another seat reads ' + JSON.stringify(d.seatKey));
     if (!d.seatKeyNoParty.off || d.seatKeyNoParty.line !== pn.none.line) fails.push('BH-5 a lone hero reads another seat\'s key: ' + JSON.stringify(d.seatKeyNoParty));
-    if (!d.memberHolds.off || d.memberHolds.line !== 'Goblin Totem: 2, your leader opens the hall') fails.push('BH-5 a member holding two reads ' + JSON.stringify(d.memberHolds));
+    if (!d.memberHolds.off || d.memberHolds.line !== 'Goblin Totem: 2. Only the party leader can open the hall.') fails.push('BH-5 a member holding two reads ' + JSON.stringify(d.memberHolds));
     if (!d.memberSeat.off || d.memberSeat.line !== 'Goblin Totem: held by Mender') fails.push('BH-5 a member with none, the key in another seat, reads ' + JSON.stringify(d.memberSeat));
     if (!d.seatWarn.warn || !/^Uses Mender's Goblin Totem, win or lose\n/.test(d.seatWarn.b)) fails.push('BH-5 the warning for another seat\'s key reads ' + JSON.stringify(d.seatWarn.b));
     if (d.seatSent.join() !== 'hr_boss_hall_enter') fails.push('BH-5 the confirm for another seat\'s key sent ' + JSON.stringify(d.seatSent));
@@ -308,8 +308,8 @@ async function checks(overrides) {
       fails.push('BH-1 Krell\'s hall food line reads ' + JSON.stringify(kf));
     /* BH-1 one food a hero: the door names the stronger of the hall's floor and the hero's Level's food, and a party hero under it is told */
     const kd = r.krellTable.door;
-    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar What wins' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
-      || kd.card5 !== 'Bring Salted Lobster or better on every bar What wins') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar Strategy' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
+      || kd.card5 !== 'Bring Salted Lobster or better on every bar Strategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */
     const ktank = r.krellTable.tank;

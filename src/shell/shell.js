@@ -53,7 +53,7 @@ import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
-import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
+import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
@@ -65,7 +65,7 @@ import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } fro
 import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
-import { leftDockOf, clearPart } from './iron-place.js';
+import { leftDockOf, clearPart, softPart, plateUnder } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
@@ -204,6 +204,7 @@ export function mountShell(root, o) {
       /* A modal the player dragged (desktop) sits where it was put: no longer centred by its CSS. */
       const moved = !!p.modal && Number.isFinite(p.x);
       el.classList.toggle('is-moved', moved);
+      el.classList.toggle('is-aside', !!p.aside);   // ?ui=iron: a docked window opened over it (iron-sizes.js asideOf)
       el.style.left = p.docked || (p.modal && !moved) ? '' : p.x + 'px';
       el.style.top = p.docked || (p.modal && !moved) || home ? '' : p.y + 'px';
       el.style.bottom = home ? p.bottom + 'px' : '';
@@ -342,7 +343,16 @@ export function mountShell(root, o) {
   /* Desktop: a docked window whose column crosses the bottom bar's home ends above it (hud.js dockCap), so a window
      that grows (a Settings tab) never moves the bar, and the home window (Chat) stands above it. The phone's sheet is
      full height, in town and in a hunt alike; the bar narrows beside it (hunt.css). */
+  const targetSeen = new WeakMap();   // the hunt bar's widget -> where its target's frame last stood (capDock)
+  /* ?ui=iron: a window's title plate under a centred window over it is hidden with the rest of it (iron-place.js plateUnder) */
+  function platesUnder() {
+    const iron = uiIron(doc), wins = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'));
+    const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
+    const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
+    for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+  }
   function capDock() {
+    platesUnder();
     const b = shell.getBoundingClientRect();
     const rel = (e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; };
     const shown = Array.from(worldHud.querySelectorAll('[data-hs-widget]'));
@@ -350,8 +360,11 @@ export function mountShell(root, o) {
     const hunting = fightOn(opts);
     const bars = phoneMq.matches ? [] : shown.filter((e) => hud.layoutOf(e.getAttribute('data-hs-widget')).anchor === 'bc').map(rel);
     /* ...and a docked desktop window starts under the hunt bar (hud-widgets.js keepClear); the phone's waits beside the sheet (clearOfDock). */
-    const keep = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear).map((e) => rel(clearPart(e)));
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    const keepers = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear), keep = keepers.map((e) => rel(clearPart(e)));
+    /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
+       kept while it hides between fights, so the window never hops as targets come and go. */
+    const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep, soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
@@ -458,7 +471,8 @@ export function mountShell(root, o) {
        (launcher-coach.js shown, getClientRects), and asked after the patches below it forced a whole layout inside the
        tick (perf lane 2026-10-28: up to 79 ms of an 81 ms tick at 4x CPU). A control that appears on this tick is
        ringed on the next, 250 ms later. One gold plate per window reads the same laid-out page (window-head.js). */
-    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);
+    const ironNow = uiIron(doc);
+    for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); if (ironNow) fitTitle(w); }
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();

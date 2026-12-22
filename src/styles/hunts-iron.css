@@ -13,6 +13,7 @@
 :root[data-ui="iron"] .is-iron .hi-note:empty { display: none; }
 /* a ground's fit, everywhere it is said: quiet inks, never green and red (those compare equipment) */
 :root[data-ui="iron"] .is-iron .hi-fit { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hi-fit { letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hi-fit[data-tone="rec"] { color: var(--k-xp-0); }
 :root[data-ui="iron"] .is-iron .hi-fit:is([data-tone="above"], [data-tone="far"]) { color: var(--k-fit-above); }
 :root[data-ui="iron"] .is-iron .hi-fit[data-tone="below"] { color: var(--m-stone-3); }
@@ -30,6 +31,11 @@
 :root[data-ui="iron"] .is-iron .hw-hunt-name { grid-column: 1 / -1; font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hw-hunt :is(.hw-hunt-lv, .hw-hunt-pay) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-hunt-pay { justify-self: end; font-weight: 700; color: var(--k-ink); }
+/* the pay stands under the Levels, as on a short world: its line is full in Portuguese and Polish */
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt > .hi-fit { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt > .hw-hunt-pay { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt > .hw-hunt-pay:empty { display: none; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hw-hunt.is-past :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay) { color: var(--m-stone-3); }
 :root[data-ui="iron"] .is-iron :is(.hw-hunt-tally, .hw-hunt-events) { grid-column: 1 / -1; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tally:empty { display: none; }
@@ -89,6 +95,13 @@
 :root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
 :root[data-ui="iron"] .hmap-pin:focus-visible .hmap-seal { outline: var(--m-ap) solid var(--k-map-wax); outline-offset: var(--m-ap); }
 :root[data-ui="iron"] .hmap-legend { display: flex; flex-wrap: wrap; gap: 0 calc(7 * var(--m-ap)); margin: 0; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-meta); }
+/* a region with no chart yet (hunt-chart.js blankNameOf): the bare paper, the ground's name set in the map's ink over Uncharted, and no legend */
+:root[data-ui="iron"] .hmap.is-blank :is(.hmap-chart, .hmap-legend) { display: none; }
+:root[data-ui="iron"] .hmap.is-blank .hmap-sheet { cursor: default; }
+:root[data-ui="iron"] .hmap-blank { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--m-ap)); margin: 0; pointer-events: none; text-align: center; }
+:root[data-ui="iron"] .hmap-blank[hidden] { display: none; }
+:root[data-ui="iron"] .hmap-blank-name { font: 700 var(--t-h1)/1.1 var(--f-display); letter-spacing: .04em; color: var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-blank-note { padding-top: calc(3 * var(--m-ap)); border-top: var(--m-ap) solid var(--k-map-mark); font: italic 600 var(--t-small)/1 var(--f-ui); letter-spacing: .04em; color: var(--k-map-mark); }
 :root[data-ui="iron"] .hmap-key { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .hmap-key::before { content: ''; box-sizing: border-box; width: calc(5 * var(--m-ap)); height: calc(5 * var(--m-ap)); background: var(--k-map-bone); border: var(--m-ap) solid var(--k-map-ink); }
 :root[data-ui="iron"] .hmap-key.is-above::before { opacity: .62; }
@@ -100,10 +113,12 @@
 :root[data-ui="iron"] .is-iron .hi-face { position: relative; display: block; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-empty-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hi-face canvas { position: absolute; left: var(--m-ap); top: var(--m-ap); width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); image-rendering: pixelated; }
 /* the fit word takes the card's whole last row: beside the face it has room for "In Range" and no longer word */
-:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "face name" "face lv" "face st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
+/* the name has the seat's whole width and wraps before it is ever cut (walkthrough 2026-12-22: "Branno…") */
+:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name name" "face lv" "face st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
-:root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; margin-top: var(--m-ap); overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hi-seat > .hi-fit { margin-inline: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hi-seat-lv { grid-area: lv; }
 :root[data-ui="iron"] .is-iron .hi-seat-st { grid-area: st; font-weight: 700; color: var(--k-ink); }
@@ -224,6 +239,7 @@
 /* A SHORT WORLD (1366 x 768) */
 @media (max-height: 899px) {
   :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 396px; column-gap: calc(7 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .is-iron > .hw-hunts-cols { grid-template-columns: 260px minmax(0, 1fr) 396px; }
   /* the plaque's pay stands under its Levels, so nothing is cut */
   :root[data-ui="iron"] .is-iron .hw-hunt { padding: 0 calc(2 * var(--m-ap)) var(--m-ap); margin-bottom: var(--m-ap); grid-template-columns: auto minmax(0, 1fr) auto; }
   :root[data-ui="iron"] .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }
@@ -235,4 +251,13 @@
   :root[data-ui="iron"] .is-iron .hi-party { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hi-seat { padding: 0 var(--m-ap); column-gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hi-seat-name { font-size: var(--t-micro); }
+  /* Death Penalty and Hunting side by side, so the Overview stands whole (play-through fin2 4: Supply Cost/h and Profit/h under the fold, the
+     whole Hunting block in Portuguese). A value that cannot share its label's line drops under it, never over it. The estimate's footnote
+     and each Risk's retreat rule are tooltips here, on the Hunting head and on each Risk press (hunt-facts.js patchFacts) */
+  :root[data-ui="iron"] .is-iron .hf-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(7 * var(--m-ap)); align-items: start; }
+  :root[data-ui="iron"] .is-iron .hf-risk-said { display: none; }
+  :root[data-ui="iron"] .is-iron .hf-pair .hf-row { flex-wrap: wrap; gap: 0 calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hf-pair .hf-row > dd { margin-left: auto; }
+  :root[data-ui="iron"] .is-iron .hf-pair .hf-h { flex-wrap: wrap; white-space: normal; }
+  :root[data-ui="iron"] .is-iron .hf-hunting > .hf-foot { display: none; }
 }

@@ -1,0 +1,251 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearth Ironwork (hybrid): Work window</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+.world{background-image:url(img/bg-hearth.png);background-position:right center}
+.shade{position:absolute;left:0;top:0;bottom:0;width:760px;background:rgba(11,10,12,.56)}
+/* HUD plates, copied from H-hunt */
+.party{position:absolute;left:0;top:0;width:calc(170*var(--ap));padding:2px 4px 4px 0}
+.hero{display:flex;gap:8px;align-items:center;padding:5px 6px;position:relative}
+.hero+.hero{box-shadow:0 calc(-1*var(--ap)) 0 var(--raised)}
+.hero.view{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.hero .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero .nm{display:flex;align-items:baseline;gap:6px;font:700 16px var(--sans)}
+.hero .nm .lv{font:700 14.5px var(--sc);color:var(--stone)}
+.hero .nm .r{margin-left:auto;font:600 14.5px var(--sans);color:var(--stone)}
+.hero .bar .t{font-size:13px;justify-content:flex-end;padding-right:4px}
+.hero .bar.hp{height:calc(7*var(--ap))} .hero .bar.mp{height:calc(3*var(--ap))}
+.place{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;padding:0 22px 2px;min-width:calc(200*var(--ap))}
+.place h1{font:700 26px var(--head);color:var(--bone1);letter-spacing:.04em}
+.place .row{display:flex;gap:16px;justify-content:center;font:600 15px var(--sans);color:var(--stone)}
+.place .row b{color:var(--bone1)}
+.menu{position:absolute;right:0;top:0;display:flex;align-items:stretch;padding:0 2px 2px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 7px;position:relative}
+.mi img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.mi span{font:700 13px var(--sc);color:var(--stone);letter-spacing:.04em}
+.mi.on{background:var(--raised);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)} .mi.on span{color:var(--bone1)}
+.mi .pip{position:absolute;top:2px;right:6px}
+.purse{display:flex;align-items:center;gap:6px;padding:0 10px;box-shadow:inset var(--ap) 0 0 var(--earth2);margin-left:4px;font:700 17px var(--sans)}
+.coin{width:14px;height:14px;background:var(--gold);box-shadow:inset -2px -2px 0 var(--br2),0 0 0 2px var(--void);display:inline-block}
+.chat{position:absolute;left:0;bottom:0;width:calc(205*var(--ap));padding:2px 8px 4px 2px;font:500 15px var(--sans)}
+.chat .tabs{display:flex;gap:14px;font:700 14.5px var(--sc);color:var(--stone);margin-bottom:3px}
+.chat .tabs b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.chat p span{font-weight:700}
+
+/* THE WORK WINDOW */
+.win{position:absolute;right:6px;top:94px;bottom:6px;width:1170px;background:var(--body);display:flex;flex-direction:column}
+.win{padding:4px 10px 6px 14px}
+.win .wline .day{font:600 15px var(--sans);color:var(--stone)}.win .wline .day b{color:var(--bone1)}
+.win .wline .btn-g{font-size:18px;padding:6px 30px}
+/* who works: the four heroes, a portrait each, their running job beside it */
+/* a picker, not tabs: four separate plates, the picked one ringed in bone with a bronze foot */
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wk{display:flex;gap:10px;align-items:center;padding:7px 12px 8px;position:relative;background:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--iron0)}
+.wk.on{background:var(--raised);box-shadow:inset 0 0 0 var(--ap) var(--bone0),inset 0 calc(-3*var(--ap)) 0 var(--br2)}
+.wk.on .nm b{color:var(--bone1)} .wk:not(.on) .nm b{color:var(--bone0)}
+.wk .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wk .nm{font:700 17px var(--sans);display:flex;gap:8px;align-items:baseline}
+.wk .nm .r{margin-left:auto;font:700 15px var(--sans);color:var(--bone0)}
+.wk .job{font:500 14.5px var(--sans);color:var(--stone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk .free{font:700 15px var(--sans);color:var(--leaf)}
+.wk .bar{height:calc(2*var(--ap))} .wk .bar>i{background:var(--br2)}
+.wk img.mk{width:32px;height:32px;flex:none}
+/* the body: the job list and the ledger page */
+.bd{flex:1;min-height:0;display:grid;grid-template-columns:450px 1fr;gap:16px;padding:12px 0 0}
+.list{display:flex;flex-direction:column;min-height:0}
+/* the trade tabs: All, then one emblem per profession (its name on hover) */
+.list .wtabs{gap:12px;align-items:flex-end;padding:0 4px 6px;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth2)}
+.list .wtabs b,.list .wtabs span{padding-bottom:5px;display:flex;align-items:center;gap:6px;height:38px}
+.list .wtabs img{width:32px;height:32px;image-rendering:pixelated}
+.list .wtabs span img{opacity:.8}
+.rows{flex:1;overflow:hidden;display:flex;flex-direction:column;padding-top:4px}
+.rows .sect{margin:10px 4px 4px}
+.job{display:grid;grid-template-columns:40px 1fr 32px 44px;gap:0 10px;align-items:center;padding:4px 8px 4px 4px}
+.job img.pe{grid-column:3;grid-row:1/3;width:32px;height:32px;image-rendering:pixelated}
+.job.lock img.pe{filter:none;opacity:.55}
+.job img{width:32px;height:32px;grid-column:1;grid-row:1/3;justify-self:center}
+.job .n{grid-column:2;grid-row:1} .job .s{grid-column:2;grid-row:2}
+.job .n{font:700 16px var(--sans);color:var(--bone1)}
+.job .s{font:500 14.5px var(--sans);color:var(--stone)}
+.job .t{grid-column:4;grid-row:1/3;font:600 15px var(--sans);color:var(--bone0);text-align:right}
+.job.on{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.job .short{color:var(--torch0);display:flex;align-items:center;gap:6px}
+.job.lock img{filter:grayscale(1) brightness(.5)} .job.lock .n{color:var(--stone)}
+.more{font:600 14.5px var(--sans);color:var(--stone);padding:8px 4px 0}
+/* the ledger page: vellum, ruled in ink */
+.page{position:relative;background:url(img/v2-vellum.png) 0 0/64px 64px;image-rendering:pixelated;border:calc(4*var(--ap)) solid transparent;border-image:url(img/v2-vellum-frame.png) 4 fill / calc(4*var(--ap)) stretch;color:var(--earth1);padding:16px 30px 16px 30px;display:flex;flex-direction:column;min-height:0}
+.page .trd{font:700 15px var(--sc);color:var(--earth3);letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center}
+.page .trd .em{display:flex;align-items:center;gap:8px}.page .trd img{width:32px;height:32px;image-rendering:pixelated}
+.page h3{font:700 30px var(--head);color:var(--earth1);letter-spacing:.03em;margin:2px 0 2px}
+.page .use{font:500 17px var(--sans);color:var(--earth2)}
+.ink{height:var(--ap);background:var(--earth4);margin:14px 0}
+.ink.dbl{height:calc(3*var(--ap));background:none;box-shadow:inset 0 var(--ap) 0 var(--earth4),inset 0 calc(-1*var(--ap)) 0 var(--earth4)}
+.tm{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px 18px}
+.tm .hd{font:700 14.5px var(--sc);color:var(--earth3);letter-spacing:.05em}
+.tm .it{display:flex;gap:14px;align-items:center}
+.tm .it img{width:64px;height:64px}
+.pres{width:76px;height:76px;display:grid;place-items:center;box-shadow:inset 0 0 0 var(--ap) var(--earth4),inset 0 0 0 calc(3*var(--ap)) var(--bone0),inset 0 0 0 calc(4*var(--ap)) var(--earth5)}
+.tm .q{font:700 26px var(--sans);color:var(--earth1);line-height:1}
+.tm .q small{display:block;font:600 16px var(--sans);color:var(--earth2);margin-top:3px}
+.tm .have{font:500 15px var(--sans);color:var(--earth3)}
+.arr{width:70px;height:20px;position:relative}
+.arr::before{content:"";position:absolute;left:0;right:8px;top:8px;height:calc(2*var(--ap));background:var(--earth2)}
+.arr::after{content:"";position:absolute;right:0;top:2px;border-left:14px solid var(--earth2);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.bt{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-items:start}
+.bt .lab2{font:700 14.5px var(--sc);color:var(--earth3);letter-spacing:.05em;padding-top:8px}
+.step{display:inline-flex;align-items:stretch;border:calc(2*var(--ap)) solid var(--earth2);background:var(--bone1)}
+.step span{padding:2px 14px;font:700 20px var(--sans);color:var(--earth1);display:grid;place-items:center}
+.step span.v{min-width:64px;box-shadow:inset var(--ap) 0 0 var(--earth4),inset calc(-1*var(--ap)) 0 0 var(--earth4);font-size:22px}
+.most{font:700 15px var(--sc);color:var(--earth2);letter-spacing:.04em;margin-left:12px;align-self:center;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth4)}
+.sent{font:500 18px/1.45 var(--sans);color:var(--earth1)} .sent b{font-weight:700}
+.byhd{display:flex;gap:14px;align-items:center}
+.byhd .face{box-shadow:0 0 0 calc(2*var(--ap)) var(--earth2)}
+.go{margin-top:auto;display:flex;align-items:center;gap:18px;padding-top:12px}
+.go .when{font:600 16px var(--sans);color:var(--earth2)}.go .when b{color:var(--earth1)}
+.go .sp{flex:1}
+.page .link{color:var(--earth2);text-decoration-color:var(--earth4);font:600 15px var(--sans)}
+.led{display:flex;flex-direction:column}
+.led p{display:flex;align-items:baseline;gap:10px;font:500 17px var(--sans);color:var(--earth1);padding:5px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth5)}
+.led p span:first-child{color:var(--earth2)}
+.led p i{flex:1}
+.led p b{font-weight:700}
+.led .hd{font:700 14.5px var(--sc);color:var(--earth3);letter-spacing:.05em;margin-bottom:2px}
+@media (max-width:1500px){
+  .party{width:300px}.chat{width:250px;font-size:14.5px}.chat p:first-of-type{display:none}
+  .mi{padding:2px 4px}.mi img{width:28px;height:28px}
+  .place h1{font-size:22px}.place .row{gap:10px}
+  .shade{width:400px}
+  .win{width:966px;top:72px}
+  .win{padding:2px 8px 4px 10px}.win .wline{padding:5px 0}.win .wline p{font-size:17px}.win .wline .btn-g{font-size:16px;padding:4px 22px}
+  .who{gap:6px}
+  .wk{padding:6px 8px 7px;gap:8px}.wk .job{font-size:13.5px}.wk .nm{font-size:16px}.wk .nm .r{font-size:14px}
+  .bd{grid-template-columns:350px 1fr;gap:10px;padding-top:8px}
+  .list .wtabs{gap:6px}.list .wtabs b,.list .wtabs span{height:36px}
+  .job{padding:2px 6px 2px 2px}.job .n{font-size:15px}.job .s{font-size:13.5px}
+  .rows .sect{margin:6px 4px 2px}
+  .job.hide-s{display:none}
+  .page{padding:10px 20px}
+  .page h3{font-size:25px}.page .use{font-size:16px}
+  .ink{margin:9px 0}
+  .tm .it img{width:64px;height:64px}.tm{gap:4px 12px}.tm .q{font-size:23px}
+  .sent{font-size:16.5px;line-height:1.4}
+  .wl{display:none}.tm .have{font-size:14px}
+}
+</style></head><body>
+<div class="world"></div><div class="shade"></div>
+
+<div class="party f-br">
+  <div class="hero"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
+    <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">500 / 500</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+    <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">470 / 470</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+    <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">314 / 314</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
+    <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 6</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">288 / 288</span></div><div class="bar mp"><i style="width:100%"></i></div></div></div>
+</div>
+
+<div class="place f-br">
+  <h1>Havora</h1>
+  <div class="row"><span>By the hearth</span><span>Hunting left today <b class="num">6 h 40 m</b></span></div>
+</div>
+
+<div class="menu f-br">
+  <div class="mi"><img src="img/ic-map.png"><span>Hunts<i class="kk">H</i></span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party<i class="kk">P</i></span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag<i class="kk">B</i></span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-hero.png"><span>Hero<i class="kk">C</i></span></div>
+  <div class="mi on"><img src="img/ic-work.png"><span>Work<i class="kk">G</i></span></div>
+  <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
+  <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
+  <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
+  <div class="purse"><i class="coin"></i><span class="num">5,200</span></div>
+</div>
+
+<div class="chat f-br">
+  <div class="tabs"><b>All</b><span>Party</span><span>Trade</span><span>Clan</span></div>
+  <p><span style="color:var(--leaf)">Party</span> <span>Tamsin:</span> back in an hour, planks first</p>
+  <p><span>Wren:</span> anyone selling wolf pelts?</p>
+  <p><span style="color:var(--torch0)">Trade</span> <span>Odo:</span> buying Grayjaw whiskers 40 each</p>
+</div>
+
+<div class="win f-win">
+  <div class="whead"><h2>Work</h2><span class="key">G</span><div class="x"><span class="key">Esc</span></div></div>
+  <div class="wline"><p>Maela is free. Pick a job for her.</p><span class="day">Work left today <b class="num">7 h 40 m</b></span><span class="btn-g">Start 4 batches</span></div>
+
+  <div class="who">
+    <div class="wk"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
+      <div class="mid"><div class="nm"><b>Aldric</b><span class="r num">1 h 12 m</span></div>
+        <span class="job">Smelt Bronze Bars, 3 of 5</span><div class="bar"><i style="width:58%"></i></div></div></div>
+    <div class="wk"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+      <div class="mid"><div class="nm"><b>Brannoc</b><span class="r num">40 m</span></div>
+        <span class="job">Grind Coarse Whetstones</span><div class="bar"><i style="width:80%"></i></div></div></div>
+    <div class="wk on"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+      <div class="mid"><div class="nm"><b>Maela</b></div>
+        <span class="free">Free</span></div></div>
+    <div class="wk"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
+      <div class="mid"><div class="nm"><b>Tamsin</b><span class="r num">2 h 05 m</span></div>
+        <span class="job">Saw Normal Planks, 2 of 6</span><div class="bar"><i style="width:30%"></i></div></div></div>
+  </div>
+
+  <div class="bd">
+    <div class="list">
+      <div class="wtabs"><b>All</b><span title="Cooking"><img src="img/work-cooking.png"></span><span title="Smithing"><img src="img/work-smithing.png"></span><span title="Farming"><img src="img/work-farming.png"></span><span title="Mining"><img src="img/work-mining.png"></span><span title="Fishing"><img src="img/work-fishing.png"></span><span title="Woodcrafting"><img src="img/work-woodcrafting.png"></span><span title="Runes"><img src="img/work-runes.png"></span></div>
+      <div class="rows">
+        <div class="sect">Ready now</div>
+        <div class="job on"><img src="../../../assets/icons-bundle/pixel/items/turnip_juice.png"><span class="n">Press Turnip Juice</span><span class="t num">48 m</span><img class="pe" src="img/work-cooking.png"><span class="s">Cooking</span></div>
+        <div class="job"><img src="../../../assets/icons-bundle/pixel/items/cooked_shrimp.png"><span class="n">Cook Shrimp</span><span class="t num">8 m</span><img class="pe" src="img/work-cooking.png"><span class="s">Cooking</span></div>
+        <div class="job"><img src="../../../assets/icons-bundle/pixel/items/bronze_bar.png"><span class="n">Smelt Bronze Bars</span><span class="t num">30 m</span><img class="pe" src="img/work-smithing.png"><span class="s">Smithing</span></div>
+        <div class="job hide-s"><img src="../../../assets/icons-bundle/pixel/items/turnip.png"><span class="n">Pull Turnips</span><span class="t num">40 m</span><img class="pe" src="img/work-farming.png"><span class="s">Farming</span></div>
+        <div class="job hide-s"><img src="../../../assets/icons-bundle/pixel/items/copper_ore.png"><span class="n">Mine Copper Ore</span><span class="t num">40 m</span><img class="pe" src="img/work-mining.png"><span class="s">Mining</span></div>
+        <div class="job"><img src="../../../assets/icons-bundle/pixel/items/shrimp.png"><span class="n">Catch Shrimp</span><span class="t num">40 m</span><img class="pe" src="img/work-fishing.png"><span class="s">Fishing</span></div>
+        <div class="job hide-s"><img src="../../../assets/icons-bundle/pixel/items/normal_plank.png"><span class="n">Saw Normal Planks</span><span class="t num">25 m</span><img class="pe" src="img/work-woodcrafting.png"><span class="s">Woodcrafting</span></div>
+        <div class="sect">Favorites</div>
+        <div class="job"><img src="../../../assets/icons-bundle/pixel/items/coarse_whetstone.png"><span class="n">Grind Coarse Whetstones</span><span class="t num">35 m</span><img class="pe" src="img/work-smithing.png"><span class="s short">Short 2 Bronze Bars</span></div>
+        <div class="job"><img src="../../../assets/icons-bundle/pixel/items/chalked_fire_rune.png"><span class="n">Cut Chalked Fire Runes</span><span class="t num">50 m</span><img class="pe" src="img/work-runes.png"><span class="s short">Short 12 Blank Runes</span></div>
+        <div class="sect">Next to unlock</div>
+        <div class="job lock"><img src="../../../assets/icons-bundle/pixel/items/carrot_juice.png"><span class="n">Press Carrot Juice</span><span class="t num">55 m</span><img class="pe" src="img/work-cooking.png"><span class="s">Needs Cooking 11</span></div>
+        <div class="job lock"><img src="../../../assets/icons-bundle/pixel/items/iron_arrowheads.png"><span class="n">Forge Iron Arrowheads</span><span class="t num">40 m</span><img class="pe" src="img/work-smithing.png"><span class="s">Needs Smithing 11</span></div>
+        <div class="job lock hide-s"><img src="../../../assets/icons-bundle/pixel/items/iron_arrows.png"><span class="n">Fletch Iron Arrows</span><span class="t num">45 m</span><img class="pe" src="img/work-woodcrafting.png"><span class="s">Needs Woodcrafting 11</span></div>
+        <div class="more">25 more jobs to unlock</div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="trd"><span class="em"><img src="img/work-cooking.png">Cooking 7</span><span>A batch takes 48 m</span></div>
+      <h3>Press Turnip Juice</h3>
+      <div class="use">Juice brings back mana on a hunt. Maela drinks the most of it.</div>
+      <div class="ink dbl"></div>
+      <div class="tm">
+        <span class="hd">Takes</span><span></span><span class="hd">Makes</span><span></span>
+        <div class="pres"><img src="../../../assets/icons-bundle/pixel/items/turnip.png" style="width:64px;height:64px"></div>
+        <div class="it"><div class="q num">50<small>Turnips</small></div><div class="arr" style="margin-left:auto"></div></div>
+        <div class="pres"><img src="../../../assets/icons-bundle/pixel/items/turnip_juice.png" style="width:64px;height:64px"></div>
+        <div class="it"><div class="q num">50<small>Turnip Juice</small></div></div>
+        <span></span><span class="have">You have 1,000</span><span></span><span class="have">You have 12 now</span>
+      </div>
+      <div class="ink"></div>
+      <div class="bt">
+        <span class="lab2">Batches</span>
+        <div>
+          <div style="display:flex"><span class="step"><span>−</span><span class="v num">4</span><span>+</span></span><span class="most">All 20</span></div>
+          <p class="sent" style="margin-top:10px">You have enough for <b class="num">20 batches</b>.<br>All 4 batches take about <b class="num">3 h 12 m</b> and make <b class="num">200 Turnip Juice</b>.</p>
+        </div>
+      </div>
+      <div class="ink"></div>
+      <div class="byhd"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+        <p class="sent"><b>Maela</b> does it. She stays in Havora until the juice is done.</p></div>
+      <div class="ink wl"></div>
+      <div class="led wl"><span class="hd">What 4 batches are worth</span>
+        <p><span>Hunting it covers for Maela</span><i></i><b class="num">about 9 h</b></p>
+        <p><span>The same 200 at the shop</span><i></i><b class="num">640 gp</b></p>
+        <p><span>Cooking XP</span><i></i><b class="num">1,920</b></p>
+      </div>
+      <div class="go"><span class="when">Done at <b class="num">18:24</b></span><span class="sp"></span><span class="link">Details</span></div>
+    </div>
+  </div>
+</div>
+</body></html>

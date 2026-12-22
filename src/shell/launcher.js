@@ -14,12 +14,12 @@ import { huntOf } from '../session/hunt-sections.js';
 import { talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
-import { pointerFor, actCoach, rowRing, coachFactsOf } from './launcher-coach.js';
+import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { goldOf } from '../session/item-sections.js';
 import { whole } from '../render/format.js';
-import { dockHtml } from './iron-dock.js';
+import { ironHud } from './widgets/iron-door.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -111,13 +111,14 @@ function purseHtml(ctx) {
  *  or moves a ring after it. The shell redraws the row only when this string changes (src/render/paint.js markup). */
 export function renderLaunchers(ctx) {
   const open = new Set(ctx.wm.openIds());
-  const ring = rowRing(ctx, open);
+  /* the new interface (?ui=iron) gives Talents its own socket: a card that points at Character's Talents tab rings that socket instead */
+  const rung = rowRing(ctx, open), ring = rung === 'character' && uiIron(ctx.doc) && (heldCard(ctx) || {}).anchor === 'talents' && !open.has('talents') ? 'talents' : rung;
   const menu = menuOpenOf(ctx);
   const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
   const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const row = uiIron(ctx.doc) ? dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 

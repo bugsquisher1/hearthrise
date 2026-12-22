@@ -38,6 +38,8 @@
 //   AW-60 the windows say what an item is for (the Shop's Sell all junk, the House's short material, a ground's materials, a stack no one buys)
 //   AW-17 the skills are two ledgers (the combat one inside the Character window, tests/character-window.mjs); neither ledger scrolls at 922x423
 //         (the trades are the Work window's Skills tab); a character that has never fought sees the pointer to Hunts
+//   AW-J9 THE IRON WORK WINDOW IN A HUNT AT 1366x768 (fin3, 20-work-hunting): the picked job's sheet ends inside its column (it scrolls inside its own
+//         border), and while no job can start what the job is worth stands before the off Start
 //   AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
@@ -276,7 +278,7 @@ async function jobWordRules(base) {
   const busy = at(job());
   want('the strip', JSON.stringify(PS.assignmentOf(busy)), JSON.stringify({ kind: 'busy', where: null, text: 'Working: Catch Shrimp' }));
   want('the strip past its end', PS.assignmentOf(at(job({ due: true }))).text, 'Job done: Catch Shrimp');
-  want('the strip of a free hero', PS.assignmentOf(at(null)).text, 'In town, idle');
+  want('the strip of a free hero', PS.assignmentOf(at(null)).text, 'Idle in Havora');
   want('the roster', AS.heroOf({ ok: true, name: 'Marlow', now, state: { active_kind: 'idle' }, trade_jobs: { trades: {}, job: job() } }).doing, 'Working: Catch Shrimp');
   /* THE PRESSES IT STOPS, before they are made: its own, and a party's by the own hero's name */
   want('a hunt and training for a hero at a job', JW.jobBlock(busy), 'Your job (Catch Shrimp) is still running. Stop the job first.');
@@ -901,6 +903,39 @@ async function checks(overrides, shots, opts) {
       }
     }
 
+    if (runs('AW-J9')) { // AW-J9 the iron Work window in a hunt at 1366x768 keeps the picked job's sheet whole (fin3, 20-work-hunting)
+      const W = '[data-hs-win="skills-trade"]';
+      const hunting = (e) => {
+        e.state = Object.assign({}, e.state, { bank_cap: 40 });
+        e.work_day = { cap_ms: 36000000, today_ms: 0, left_ms: 36000000, premium: false };
+        e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
+      };
+      const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+      if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-J9 the hunt\'s Work window did not open under the switch');
+      else {
+        await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-job-why'), W, 4000).catch(() => {});
+        await page.waitForTimeout(700);
+        const r = await page.evaluate((w) => {
+          const win = document.querySelector(w), side = win && win.querySelector('.hw-jobs-side'), sheet = win && win.querySelector('.hw-jobs-detail');
+          if (document.documentElement.getAttribute('data-ui') !== 'iron' || !side || !sheet || !sheet.querySelector('.hw-job')) return null;
+          const b = (e) => e.getBoundingClientRect(), sd = b(side), sh = b(sheet), wn = b(win);
+          const foot = Math.min(sd.top + side.clientTop + side.clientHeight, wn.bottom);
+          const go = sheet.querySelector('.hw-work-go'), worth = sheet.querySelector('.hw-job-why');
+          return { out: !!win.querySelector('.hw-jobs.is-out'), sheetFoot: Math.round(sh.bottom), foot: Math.round(foot), sheetTop: Math.round(sh.top),
+            worthFirst: !!go && !!worth && b(worth).top < b(go).top };
+        }, W);
+        if (!r) fails.push('AW-J9 the Work window drew no picked job under the switch');
+        else {
+          if (!r.out) fails.push('AW-J9 in a hunt the Jobs board does not say that no job can start');
+          if (r.sheetFoot > r.foot + 1) fails.push('AW-J9 the job\'s sheet is cut by its column: its foot at ' + r.sheetFoot + ', the column ends at ' + r.foot);
+          if (!r.worthFirst) fails.push('AW-J9 in a hunt the off Start stands before what the job is worth');
+        }
+        await shot(page, 'work-iron-1366-hunt');
+      }
+      if (errors.length) fails.push('AW-J9 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('AW-17', 'AW-17b', 'AW-73')) { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
       /* A character that has killed nothing: Level XP 0 (the core rebuild: Level comes from kills only). */
       const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now);
@@ -935,7 +970,7 @@ async function checks(overrides, shots, opts) {
           const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hunts"] > .hs-win-coach .hs-pointer'); return p ? p.textContent : null; });
           if (r1.join() !== 'mill_cellar') fails.push('AW-17b with Hunts open on the phone the ring is on ' + JSON.stringify(r1) + ', wanted the Mill Cellar line');
           /* inside the window it says its words for there (board 2026-10-25 #20: never "Open Hunts" over the open Hunts), and the ringed line first (playtest 10-29) */
-          if (!inWin || !/Press the Mill Cellar, then Enter/.test(inWin) || /Open Hunts/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
+          if (!inWin || !/Select Mill Cellar, then Enter/.test(inWin) || /Open Hunts/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
           if (shots) await shot(page, 'alpha-922x423-first-minute-hunts');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
@@ -1028,6 +1063,8 @@ const MUTANTS = [
   ['AW-22 an hour picks the whole day', 'src/shell/windows/work-spans.js', '  if (!hours) return q.count;', '  if (hours < 2) return q.count;'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
+  ['AW-J9 the job\'s sheet is cut by its column again', 'src/styles/work.css', ':root[data-ui="iron"] .hw-jobs-detail { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }', ''],
+  ['AW-J9 in a hunt the off Start comes first again', 'src/styles/work.css', ':root[data-ui="iron"] .hw-jobs.is-out .hw-jobs-detail > .hw-work-row > :is(.hw-job-spans, .hw-job-amt, .hw-work-go) { order: 11; }', ''],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl.firstElementChild, !day ? '' : leftMs > 0", "  text(dayEl.firstElementChild, true ? '' : leftMs > 0"],
   /* (the hearth line's two, never shown and its Stop sending nothing, and the watched fuel run's re-read, retired with the fuel runs:

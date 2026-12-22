@@ -18,6 +18,17 @@ export const TALLY_MATERIALS = Object.freeze({
   slake_mudlarks: [{ item: 'grave_dust', qty: 8 }, { item: 'coal', qty: 8 }, { item: 'copper_ore', qty: 10 }],
   barrows_barrow_knights: [{ item: 'grave_dust', qty: 10 }, { item: 'big_bones', qty: 8 }, { item: 'bone_chips', qty: 10 }],
   pyre_stokers: [{ item: 'grave_dust', qty: 12 }, { item: 'coal', qty: 12 }, { item: 'big_bones', qty: 10 }],
+  /* THE DAILY BOARD'S NINE (2026-12-22): goods a bench or Temper takes, never a part that only sells (catalogue-coherence C18b).
+     Tempering Salts from the Glade up (Temper opens at Level 15) */
+  wickstead_barn_spiders: [{ item: 'silk_thread', qty: 4 }, { item: 'copper_ore', qty: 8 }],
+  wickstead_orchard_boars: [{ item: 'wolf_pelt', qty: 6 }, { item: 'bones', qty: 8 }],
+  glade_walking_vines: [{ item: 'mosslight_tendril', qty: 5 }, { item: 'temper_salts', qty: 3 }],
+  glade_brook_bears: [{ item: 'bear_pelt', qty: 4 }, { item: 'temper_salts', qty: 3 }],
+  bellstone_deserters: [{ item: 'temper_salts', qty: 3 }, { item: 'wolf_pelt', qty: 6 }],
+  bellstone_bowmen: [{ item: 'temper_salts', qty: 3 }, { item: 'wolf_pelt', qty: 6 }],
+  bellstone_pit_drowned: [{ item: 'temper_salts', qty: 3 }, { item: 'grave_dust', qty: 6 }],
+  warrens_goblin_skulkers: [{ item: 'fine_temper_salts', qty: 3 }, { item: 'iron_ore', qty: 6 }],
+  warrens_foremen: [{ item: 'fine_temper_salts', qty: 3 }, { item: 'coal', qty: 8 }],
   hold_gatekeepers: [{ item: 'grave_dust', qty: 14 }, { item: 'coal', qty: 14 }, { item: 'rune_ore', qty: 6 }],
 });
 

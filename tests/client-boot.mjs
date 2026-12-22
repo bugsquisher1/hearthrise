@@ -211,22 +211,24 @@ async function townStands() {
     return comp.composeFrame(map, book, { hero: { x, y } }, view, tables, T).shadows.some((sh) => sh.type === 'cast' && sh.sprite.set === 'havora' && !meets(castBox(sh.sprite, sh.m)));
   };
   const stand = (s, i) => ({ station: s.id, no: i + 1, x: s.stands[i][0], y: s.stands[i][1] });
-  /* THE QUIET STAND: the stand a new hero takes in a quiet town (the first idle station's first, hearth_square #1 by the Hearth's west
-     end: stations.js THE FIRST FRAME). Its view must leave the Havora sheet out, so that sheet can be held behind it, and meet the v0.2.97
-     case. v0.2.138's ragged Hearth laid Havora scree in that view (sites.js (111, 45)) and B-21 moved to Tamsin's tally; hearth-wings-139
-     took the scree out, so B-21 is back on the first stand. When the map puts Havora in that view again, B-21 says so (a new player's
-     first phone view then waits for that sheet) and names the first stand that would still serve the harness. */
+  /* THE QUIET STAND: the first stand of the new hero's own station whose view leaves the Havora sheet out, so that sheet can be held behind it,
+     and meets the v0.2.97 case. The stand a new hero takes (hearth_square #1) must leave the sheet out too (`first`): a new player's first phone
+     view would wait for it. v0.2.138's ragged Hearth laid Havora scree in that view (sites.js (111, 45)); hearth-wings-139 took it out. Until
+     2026-12-22 one stand was both; the front row before the fire (stations.js HEARTH_FRONT) has no Havora shadow just off its view, so the
+     shadow is judged on the west flank, the new hero's stand until then. */
   const idle = STATIONS.filter((s) => s.kind === 'idle');
   const fits = (s, i) => { const [x, y] = s.stands[i], d = drawn(x, y, 440, 210); return !d.includes('havora') && shadowOff(x, y) ? Object.assign(stand(s, i), { drawn: d }) : null; };
-  let quiet = fits(idle[0], 0);
+  const first = Object.assign(stand(idle[0], 0), { drawn: drawn(idle[0].stands[0][0], idle[0].stands[0][1], 440, 210) });
+  let quiet = null;
+  for (let i = 0; i < idle[0].stands.length && !quiet; i++) quiet = fits(idle[0], i);
   if (!quiet) {
     let other = null;
-    for (const s of idle.concat(STATIONS.filter((s) => s.kind !== 'idle'))) { for (let i = 0; i < (s.stands || []).length && !other; i++) other = fits(s, i); if (other) break; }
-    quiet = Object.assign(stand(idle[0], 0), { drawn: drawn(idle[0].stands[0][0], idle[0].stands[0][1], 440, 210), off: true, other });
+    for (const s of STATIONS) { for (let i = 0; i < (s.stands || []).length && !other; i++) other = fits(s, i); if (other) break; }
+    quiet = Object.assign({}, first, { off: true, other });
   }
   let onHavora = null;
   for (const s of STATIONS) { for (let i = 0; i < (s.stands || []).length && !onHavora; i++) if (drawn(s.stands[i][0], s.stands[i][1], 120, 80).includes('havora')) onHavora = stand(s, i); if (onHavora) break; }
-  return { quiet, onHavora };
+  return { first, quiet, onHavora };
 }
 const TOWN_VIEWS = await townStands();
 /* a set name may carry a hyphen (havora-floor: the first such set the town draws) */
@@ -402,11 +404,17 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       for (const [tag, file] of [['a file of the entry\'s graph', 'src/app/legal-reader.js'], ['a classic script', 'src/vendor/supabase-js-']]) {
         const s = await fresh();
         const docs = docsOf(s.page);
-        let hits = 0;
-        await s.page.route(FAILS(file), (r) => (++hits === 1 ? answer503(r) : r.fallback()));
+        let hits = 0, healed = false;
+        /* Chrome 158 (Chromium build 1243) asks again for a module whose preload failed (build 1234, Playwright's pin, keeps the failure in the module map): the page's import got
+           the file in the same document, so the page needed no reload and must take none (want 1); a file only a new load can bring, 2 */
+        await s.page.route(FAILS(file), (r) => { if (++hits > 1 && docs.n === 1) healed = true; return hits === 1 ? answer503(r) : r.fallback(); });
         await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
         if (!(await atSignIn(s.page))) fails.push('B-19 [' + tag + '] one 503 on ' + file + ' stopped the page: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 120)));
-        else if (docs.n !== 2) fails.push('B-19 [' + tag + '] the page took ' + docs.n + ' document load(s), want 2');
+        else {
+          if (healed) await s.page.waitForTimeout(1500);   // past the first reload's pause (load-shell.js RETRY_PAUSES): none may come under the player
+          const want = healed ? 1 : 2;
+          if (docs.n !== want) fails.push('B-19 [' + tag + '] the page took ' + docs.n + ' document load(s), want ' + want);
+        }
         if (!hits) fails.push('B-19 [' + tag + '] CONTROL: the route never answered');
         await s.ctx.close();
       }
@@ -729,7 +737,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await dead.page.goto(base + '/play.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired', { waitUntil: 'load' });
       await wait(dead.page, () => document.querySelector('form[data-auth="sign-in"]'));
       const said = await dead.page.evaluate(() => ({ line: document.querySelector('.auth-message')?.textContent || '', hash: location.hash }));
-      if (!/expired or was already used/.test(said.line) || !/Forgot your password/.test(said.line)) fails.push('B-6 a dead email link lands on sign-in with ' + JSON.stringify(said.line));
+      if (!/expired or was already used/.test(said.line) || !/Forgot password\?/.test(said.line)) fails.push('B-6 a dead email link lands on sign-in with ' + JSON.stringify(said.line));
       if (said.hash) fails.push('B-6 a dead email link stays in the address: ' + JSON.stringify(said.hash));
       /* The email typed once stays typed: a wrong password, then Forgot your password, never asks for it again. */
       await dead.page.fill('input[name=email]', 'stranger@example.test');
@@ -1211,10 +1219,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const res = await r.fetch(), body = await res.text();
         return r.fulfill({ response: res, body: body.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') });
       });
+      if (TOWN_VIEWS.first.drawn.includes('havora')) fails.push('B-21 a new player\'s first phone view (' + TOWN_VIEWS.first.station + ' #1) draws the Havora sheet, so it waits for it: take it out of the view');
       if (TOWN_VIEWS.quiet.off || !late.includes('havora')) {
         const q = TOWN_VIEWS.quiet, o = q.other;
-        fails.push('B-21 harness: the stand a new hero takes (' + q.station + ' #1) no longer leaves the Havora sheet out of its phone view with a Havora shadow just off it (it draws '
-          + q.drawn.join() + '), so a new player\'s first view waits for that sheet: take it out of the view' + (o ? ', or judge B-21 on ' + o.station + ' #' + o.no : ', or hold another sheet'));
+        fails.push('B-21 harness: no stand of ' + q.station + ' leaves the Havora sheet out of its phone view with a Havora shadow just off it (#1 draws '
+          + q.drawn.join() + ')' + (o ? ': judge B-21 on ' + o.station + ' #' + o.no : ': hold another sheet'));
       }
 
       { // the first view opens with its other sheets held, asks for none of them on the town's start while the server has yet to name its stand, and asks for them all as it opens
@@ -1559,7 +1568,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const quietFrom = errors.length;
         o.loadDown = true;
         await page.reload({ waitUntil: 'load' });
-        const waits = await wait(page, () => /couldn.t connect/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
+        const waits = await wait(page, () => /couldn.t connect/i.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
         if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;
@@ -1784,7 +1793,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); document.execCommand = () => false; getSelection().removeAllRanges(); });
         await page.click(COPY);
         await wait(page, (q) => /couldn.t copy it/.test(document.querySelector(q + ' .auth-message').textContent), NOTICE, 3000);
-        if (!/couldn.t copy it/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
+        if (!/couldn.t copy the ID/i.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
         if ((await page.evaluate(() => String(getSelection()))) !== UID) fails.push('B-7 a refused copy did not leave the id selected');
 
         /* Check again: off while it asks, a no says why, no answer says so. */
@@ -1795,7 +1804,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^I couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 
@@ -1907,8 +1916,8 @@ const MUTANTS = [
   ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */
   ['a hero this tab never opened is missing from the strip again (B-9)', 'src/app/character-strip.js', 'const unopened = o.account.notOpen().filter(', 'const unopened = [].filter('],
-  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot);\n", ''],
-  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) a.view(slot);\n', '    if (r.ok) void slot;\n'],
+  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));\n", ''],
+  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) { openAfter = winId; a.view(slot); }\n', '    if (r.ok) { openAfter = winId; void slot; }\n'],
   ['a hero not open shows live bars (B-9)', 'src/app/character-strip.js', `<small class="char-tab-doing"></small></span></span></button></li>';`,
     `<small class="char-tab-doing"></small></span><span class="char-bars"><i class="char-bar is-hp"><i></i></i></span></span></button></li>';`],
   ['the heroes a reload reopens show Play on the way (B-9)', 'src/app/boot.js', ', soon: () => soon });', ' });'],

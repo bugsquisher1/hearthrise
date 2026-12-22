@@ -20,7 +20,7 @@
 //   marketWantCancel(account, cs, wanted, key)                          the held gold that is left comes back
 //   marketWants(cs, items)                                              a read: other accounts' Wanted for these items (<= 50)
 //   marketPieceWants(cs, pieces)                                        a read: other accounts' Wanted each of these pieces would fill
-// The answers ride on the write's result: `wanted`, `canceled`, and a listing's `soldNow` (edge-intents.js marketSaid).
+// The answers ride on the write's result: `wanted`, `boughtNow`, `canceled`, and a listing's `soldNow` (edge-intents.js marketSaid).
 // The server prices, caps, escrows and journals everything (hr-accrue market.js
 // -> 2027-01-12-market-account.sql); `askEach` is the seller's own price for their
 // own goods and `maxEach` the most the buyer agreed to pay (it can only refuse).
@@ -121,11 +121,12 @@ export function marketPieceBuy(account, cs, o) {
   return written(account, cs, () => cs.edgeIntent('market_piece_buy', { market: { listing: o.listing, max: o.max } }, false, key));
 }
 
-/** The open piece listings, cheapest first: one equip slot and one rarity when named, the page after the cursor `after`. */
+/** The open piece listings, cheapest first: one equip slot, one rarity, one Trait and its lowest rank when named, the page after the cursor `after`. */
 export function marketPieces(cs, o) {
   if (!usable(cs)) return refuse();
   const m = {};
-  for (const k of ['slot', 'rarity', 'after', 'limit']) if (o && o[k] !== undefined && o[k] !== null) m[k] = o[k];
+  for (const k of ['slot', 'rarity', 'after', 'limit', 'trait']) if (o && o[k] !== undefined && o[k] !== null) m[k] = o[k];
+  if (o && o.minRank) m.min_rank = o.minRank;
   return cs.edgeIntent('market_pieces', { market: m }, true);
 }
 

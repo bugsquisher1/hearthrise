@@ -1,0 +1,56 @@
+/* Shared HUD plates for the H-hero, H-talents and H-return prototypes: copied from H-hunt.html so the screens read as one product. */
+
+.world{background-image:url(img/bg-party.png)}
+@media (max-width:1500px){.world{background-image:url(img/bg-party-1366.png)}}
+.party{position:absolute;left:0;top:0;width:calc(170*var(--ap));padding:2px 4px 4px 0}
+.hero{display:flex;gap:8px;align-items:center;padding:5px 6px;position:relative}
+.hero+.hero{box-shadow:0 calc(-1*var(--ap)) 0 var(--raised)}
+.hero.view{background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.hero .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hero .nm{display:flex;align-items:baseline;gap:6px;font:700 16px var(--sans)}
+.hero .nm .lv{font:700 14.5px var(--sc);color:var(--stone)}
+.hero .nm .r{margin-left:auto;font:600 14.5px var(--sans);color:var(--stone)}
+.hero .bar .t{font-size:13px;justify-content:flex-end;padding-right:4px}
+.hero .bar.hp{height:calc(7*var(--ap))} .hero .bar.mp{height:calc(3*var(--ap))}
+.hero .sup{font:600 14.5px var(--sans);color:var(--stone);display:flex;gap:10px}
+.hero .sup.warn{color:var(--torch0)}
+.place{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;padding:0 22px 2px;min-width:calc(250*var(--ap))}
+.place h1{font:700 26px var(--head);color:var(--bone1);letter-spacing:.04em}
+.place .row{display:flex;gap:16px;justify-content:center;font:600 15px var(--sans);color:var(--stone)}
+.place .row b{color:var(--bone1)}
+.menu{position:absolute;right:0;top:0;display:flex;align-items:stretch;padding:0 2px 2px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 7px;position:relative}
+.mi img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.mi span{font:700 13px var(--sc);color:var(--stone);letter-spacing:.04em}
+.mi .pip{position:absolute;top:2px;right:6px}
+.purse{display:flex;align-items:center;gap:6px;padding:0 10px;box-shadow:inset var(--ap) 0 0 var(--earth2);margin-left:4px;font:700 17px var(--sans)}
+.coin{width:14px;height:14px;background:var(--gold);box-shadow:inset -2px -2px 0 var(--br2),0 0 0 2px var(--void);display:inline-block}
+/* action bar: the viewed hero's moves and tactics only */
+.ab{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:2px 8px 0;display:flex;flex-direction:column;gap:6px}
+.xp{display:flex;align-items:center;gap:10px;font:600 14.5px var(--sans);color:var(--stone)}
+.xp .bar{flex:1;height:calc(3*var(--ap))} .xp b{color:var(--bone1)}
+.slots{display:flex;gap:6px;align-items:flex-end}
+.slot{width:calc(38*var(--ap));height:calc(38*var(--ap))}
+.slot img{width:calc(32*var(--ap));height:calc(32*var(--ap))}
+.slot .k{position:absolute;left:2px;top:0;font:700 13px var(--sans);color:var(--stone);text-shadow:0 1px 0 var(--void)}
+.slot .n{position:absolute;right:2px;bottom:0;font:700 14.5px var(--sans);text-shadow:0 2px 0 var(--void)}
+.slot .cd{position:absolute;inset:0;background:rgba(11,10,12,.62);display:grid;place-items:center;font:700 18px var(--sans)}
+.slot .prio{position:absolute;left:-2px;bottom:-2px;width:20px;height:20px;background:var(--br1);box-shadow:0 0 0 2px var(--void);display:grid;place-items:center;font:700 13px var(--sans)}
+.slot.lock img{filter:grayscale(1) brightness(.45)}
+.grp{display:flex;flex-direction:column;gap:1px;align-items:center}
+.grp .lab{font-size:13px}
+.sep{width:var(--ap);align-self:stretch;background:var(--earth2);margin:0 3px}
+.tac{display:flex;gap:14px;align-items:center;font:600 15px var(--sans);color:var(--stone);padding-bottom:4px}
+.tac .g{display:flex;gap:6px;align-items:center}
+.tac .sp{flex:1}
+.leave{white-space:nowrap;font:700 14.5px var(--sc);color:var(--stone);letter-spacing:.04em;display:flex;gap:6px;align-items:center}
+.chat{position:absolute;left:0;bottom:0;width:calc(205*var(--ap));padding:2px 8px 4px 2px;font:500 15px var(--sans);background:transparent}
+.chat .tabs{display:flex;gap:14px;font:700 14.5px var(--sc);color:var(--stone);margin-bottom:3px}
+.chat .tabs b{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.chat p span{font-weight:700}
+
+@media (max-width:1500px){
+  .party{width:300px}.chat{width:250px;font-size:14.5px}.slot{width:56px;height:56px}.slot img{width:48px;height:48px}.slots{gap:4px}.tac{gap:8px}.tac .seg span{padding:2px 6px}.leave{display:none}
+  .place h1{font-size:22px}.place .row{gap:10px}.mi{padding:2px 4px}.mi img{width:28px;height:28px}
+}
+.mi.on span{color:var(--bone1)} .mi.on{box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}

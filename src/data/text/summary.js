@@ -26,13 +26,13 @@ export const SUMMARY_TEXT = Object.freeze({
   fig_in: 'in {time}',
   /* The hunt on now (src/hunt-view/summary-recorder.js liveSummaryOf): its card's time line, and its row under Earlier hunts. */
   live_when: 'Hunting since {time}',
-  live_row: 'Hunting now',
+  live_row: 'Hunting Now',
   town_head: 'Town Tasks',
   done: 'Done',
   /* The one press of each row: the glossary's words (src/data/text/controls.js: Equip, Sell, Deposit); Bless is the Services tab's own word. */
   bless: 'Bless',
   /* Equip: what Equip upgrades would put on (src/shell/upgrade-plan.js), its words under the count. */
-  equip_n: { one: 'Equip 1 better piece', other: 'Equip {count} better pieces' },
+  equip_n: { one: 'Equip an Upgrade', other: 'Equip Upgrades ({count})' },
   /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
   choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
   choose: 'Choose',
@@ -71,8 +71,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Bless: the Blessings not on, each at the price the server quotes now. */
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
-  bless_none: 'Not blessed',
-  bless_on: 'Blessed',
+  bless_none: 'Receive a Blessing',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
   bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
   bless_free: 'Free below Level {level}',
@@ -122,8 +121,8 @@ export const SUMMARY_TEXT = Object.freeze({
   buy_need: 'Need {short} more',
   /* THE NEXT GROUND (src/shell/hunt-list.js nextGroundFrom; audit 2026-11-18 A12: Hunt again kept a hero in the Mill Cellar all night after Level 5):
      the Hunts list's Recommended ground when it is a step up from the one just hunted. {band} its Levels, {levels} the hero's (or the party's) */
-  ground_up: 'Next ground: {ground}',
-  ground_up_words: '{band}, recommended for {levels}',
+  ground_up: 'Next Hunting Ground',
+  ground_up_words: '{ground} · {band}',
   /* ...and after a ground outgrown, the card's gold press (audit 2026-11-19 L2), on the summary's foot and the away card: it opens that ground in Hunts */
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
@@ -132,7 +131,6 @@ export const SUMMARY_TEXT = Object.freeze({
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit Party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
-  alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* the Burning Tower's first climb */
@@ -191,7 +189,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_party_member_left: 'A party member left',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Ground outgrown at Level {level}',
+  end_outgrown: 'You\'ve outgrown this hunting ground.',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',
   end_ammo_out: 'Ran out of ammo',
@@ -257,20 +255,52 @@ export const SUMMARY_TEXT = Object.freeze({
   rr_break: 'Break Seal',
   rr_square: { one: 'Rare Seal', other: 'Rare Seal ×{n}' },
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
-  rr_auto: 'Auto-open Seals',
+  rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
-  rr_on: 'On',
-  rr_off: 'Off',
   rr_opening: 'Opening',
   rr_worn: 'Equipped',
   rr_empty: 'Empty',
+  /* the approved report's own groups, presses and rows (src/shell/windows/report-side.js) */
+  rp_done: 'Hunt Complete',
+  rp_depth: 'Depth {depth}',
+  rp_levels: { one: '1 Level Gained', other: '{count} Levels Gained' },
+  rp_party_levels: { one: '1 Party Level Gained', other: '{count} Party Levels Gained' },
+  rp_gold_h: '{gold}/h',
+  rp_kills_h: '{amount} kills/h',
+  rp_seals: 'Seals',
+  /* {rarity} is item.rarity_* */
+  rp_seal: { one: '{rarity} Seal', other: '{rarity} Seal ×{n}' },
+  rp_found_now: 'Found This Hunt',
+  rp_found_before: 'From Earlier Hunts',
+  rp_slain: '{name} was slain by {monster}.',
+  rp_died: '{name} was slain.',
+  rp_xp_lost: 'XP Lost',
+  rp_blessing_used: 'Used, {xp} XP Saved',
+  rp_loot: 'Loot Kept',
+  rp_gone: 'No longer in the inventory',
+  rp_highlights: 'Hunt Highlights',
+  /* Hunt Highlights: a creature this hero had never killed before, and the hunt that beat the hero's best (the hero named where the party has several) */
+  rp_first: 'First Kill',
+  rp_best_by: 'Personal Best ({name})',
+  /* one hero's part of the party's damage, healing or damage taken */
+  rp_share: '{pct}% of Party Total',
+  rp_standing: '{side} Standing',
+  rp_spare: 'Sell Spare Gear',
+  rp_next: 'Next Seal',
+  rp_all_kind: 'Open All {rarity} ({count})',
+  rp_all: 'Open All ({count})',
+  rp_tab_res: 'Hunt Results',
+  rp_in_town: 'Deposit in Town',
+  rp_effect: 'Signature Effect',
+  rp_more: '{count} More',
+  rp_to_next: '{pct}% to Level {level}',
   rr_best: 'Recommended',
   rr_up: 'Upgrade',
   rr_side: 'Trade-off',
   rr_down: 'Downgrade',
   rr_type: 'Different Weapon Type',
-  rr_all_accuracy: 'All accuracy',
-  rr_all_damage: 'All damage',
+  rr_all_accuracy: 'All Accuracy',
+  rr_all_damage: 'All Damage',
   rr_gained: 'New',
   rr_lost: 'Lost',
   rr_item_level: 'Item Level',

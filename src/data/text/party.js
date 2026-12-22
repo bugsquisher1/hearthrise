@@ -16,7 +16,7 @@ export const PARTY_TEXT = Object.freeze({
   depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
-  leader_mark: 'Party leader',
+  leader_mark: 'Party Leader',
   details: 'Party Details',
   show_hero: 'Show {name}',
   /* a lone first hero's seats to come (party-panel.js recruitRows): dim until the server's Level, then lit */
@@ -77,7 +77,7 @@ export const PARTY_TEXT = Object.freeze({
   bold_pick_bare: '{who} picked Bold, so {name} can die here and has no Blessing.',
   /* OWN HEROES OUT ON ONE GROUND, EACH ALONE (src/shell/own-party.js): the alert and the ground page; then its press, on its way and done */
   split: '{names} are each hunting {ground} alone. In one party they hunt deeper, and each of them gets more XP and gold.',
-  split_tank: '{name} keeps the monsters busy so they leave the others alone.',
+  split_tank: '{name} holds enemy attention.',
   split_healer: '{name} heals the whole party.',
   split_risk: '{name} will lead, so everyone will hunt with the same Risk as {name}: {risk}.',
   split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',

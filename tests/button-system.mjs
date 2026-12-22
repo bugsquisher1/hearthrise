@@ -55,20 +55,31 @@ export const CONTROLS = Object.freeze({
   'ik-cell': 'head',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hpi-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
+  // the new Shop (shop-iron/*, iron-shop.css): a ware on its shelf, a hero in the comparison and a savings goal are rows pressed whole; a service's room is the picked choice
+  'sp-ware': 'row', 'sp-fit': 'row', 'sp-goal': 'row', 'sp-niche': 'choice',
+  // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
+  'stg-chest': 'choice', 'stg-quill': 'head',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',
   'hw-soil': 'choice', 'ca-rs': 'choice', 'ca-item': 'choice',
   // rows pressed whole: a list's line, a doll's slot, a landing, a page in a table of contents, a name
   'hw-go': 'row', 'hw-mi': 'row', 'hw-slot': 'row', 'tt-lbl': 'row', 'ca-row': 'row', 'hw-dl-head': 'row', 'mf-open': 'row', 'mf-ix-row': 'row',
-  'hw-icon-name': 'row', 'hc-name': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row',
+  'hw-icon-name': 'row', 'hc-name': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row', 'hz-pick': 'row',
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
+  // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
+  'ik-sock': 'row', 'rr-auto': 'choice',
+  // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
+  'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
   // talents (character/talents.js, talent-ask.js): the two ways to spend, a pair of wells; a skill's line, opened whole to its choices
   'hw-tl-way': 'choice', 'hw-tl-head': 'row',
+  // the Weighhouse under ?ui=iron (windows/market/iron*.js): the kit's tabs, the ledger's index tabs, the sheet's two faces, a line of an open list, and the small stamp inked on the
+  // ledger's paper (Cancel, List Again), where a steel frame has no place
+  'ik-tab': 'tab', 'mk-tabx': 'tab', 'mk-face': 'tab', 'mk-opt': 'row', 'mk-ink': 'row',
   // the chat's own: its tab's x and the "New messages" pill over the log
   'hc-x': 'head', 'hc-pill': 'head',
   // the top bar and the icon row (the HUD over the World, not a window): its icons, its group menus' lines, the hero tabs' tools

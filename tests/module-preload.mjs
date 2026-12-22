@@ -82,6 +82,7 @@ export const ON_NEED = Object.freeze({
   'src/core/personal-loot.js': 'personal loot dealing (the engine\'s)',
   'src/shell/windows/talents/index.js': 'the Roads map: src/shell/windows/talents.js loads it on the window\'s first open',
   'src/session/clan-intents.js': 'the clan\'s intents: the Clan window loads them, and a clan invite\'s Accept (src/shell/widgets/alerts.js) by URL (lane/signin-weight)',
+  'src/styles/heroes.css': 'the Heroes window\'s stylesheet under ?ui=iron, loaded with the window',
   'src/styles/roads.css': 'the Roads map\'s stylesheet, loaded with the map',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',

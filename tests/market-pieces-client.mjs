@@ -84,7 +84,11 @@ async function pure(base) {
     ok('MPC-1', !!body('market_pieces', {}), 'market_pieces refuses an unfiltered first page');
     const pb = body('market_pieces', { slot: 'helmet', rarity: 'very_rare', after: CURSOR, limit: 25 });
     ok('MPC-1', pb && same(pb.market, { slot: 'helmet', rarity: 'very_rare', after: CURSOR, limit: 25 }), 'market_pieces drops a filter or the cursor: ' + JSON.stringify(pb));
+    const pt = body('market_pieces', { slot: 'helmet', trait: 'last_file', min_rank: 2 });
+    ok('MPC-1', pt && same(pt.market, { slot: 'helmet', trait: 'last_file', min_rank: 2 }), 'market_pieces drops the Trait or its rank: ' + JSON.stringify(pt));
     for (const [why, verb, m] of [
+      ['a Trait that is no id', 'market_pieces', { trait: 'Last File' }],
+      ['a rank of nothing', 'market_pieces', { trait: 'last_file', min_rank: 0 }],
       ['a piece that is no id', 'market_piece_list', { piece: 'steel_helm', ask: 30000 }],
       ['no ask', 'market_piece_list', { piece: HELM }],
       ['a zero ask', 'market_piece_list', { piece: HELM, ask: 0 }],
@@ -190,7 +194,7 @@ async function pure(base) {
     ok('MPC-4', lines.traits === 'Last File II · Item Level 40' && lines.found === 'Found at The Muster Barrows, depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
     ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 40', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
     const l = { id: LIST, ask: 30000, expiresAt: NOW + 7 * 86400000, mine: false, piece: helm };
-    ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gp? Left after: 70,000 gp' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gp?',
+    ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gp? Gold After Purchase: 70,000 gp' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gp?',
       'the row\'s question does not say the price and what it leaves: ' + R.askWords(l, 100000));
     const plain = R.buyWords(l, { held: false, asking: false, purse: 100000 });
     ok('MPC-4', plain.label === 'Buy' && plain.off === false, 'a row a purse covers does not read Buy: ' + JSON.stringify(plain));

@@ -32,6 +32,16 @@ export const JOB_WHYS = Object.freeze({
   rune_ice: 'Ice Spells',
   rune_poison: 'Poison Spells',
   rune_rupture: 'Rupture Spells',
+  haft: 'Tool Crafting',
+  tool_pick: 'Mining',
+  tool_axe: 'Woodcutting',
+  tool_rod: 'Fishing',
+  tool_hoe: 'Farming',
+  tool_knife: 'Cooking',
+  tool_hammer: 'Smithing',
+  tool_saw: 'Woodcrafting',
+  tool_chisel: 'Runecutting',
+  tool_graver: 'Artificing',
   imbue: 'Lasting Gear Bonuses',
 });
 

@@ -40,6 +40,8 @@ import { regionOf } from './hunt-chart.js';
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
 /* a creature in its socket is drawn at one screen px an art px, as the approved page draws it: the ground's biggest boss fits the same socket */
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
+/* the Loot tab's three sections and their heads, each id named whole so tests/text-home.mjs sees it read */
+const LOOT_HEADS = Object.freeze([['rares', 'hunts.head_rares'], ['gear', 'hunts.head_gear'], ['materials', 'hunts.head_materials']]);
 const h4 = (k, c = '') => IK.sec(t(k), { cls: c, attrs: { role: 'heading', 'aria-level': 4 } });
 
 /** The page's skeleton. `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
@@ -52,7 +54,7 @@ export function ironPageHtml(v) {
     + pane('overview', '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-warn"></p><p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', '<ul class="hi-mons"></ul><p class="hi-note hw-hunt-facts"></p><p class="hi-note hw-hd-bigpull" hidden></p>' + depthHtml())
-    + pane('loot', ['rares', 'gear', 'materials'].map((k) => '<section class="hi-loot" data-loot="' + k + '">' + h4('hunts.head_' + k) + '<ul class="hi-drops"></ul></section>').join('')
+    + pane('loot', LOOT_HEADS.map(([k, id]) => '<section class="hi-loot" data-loot="' + k + '">' + h4(id) + '<ul class="hi-drops"></ul></section>').join('')
       + '<p class="hi-note">' + esc(t('hunts.loot_foot')) + '</p><p class="hi-note hw-hunt-traits"></p>')
     + pane('prepare', '<p class="hi-note hw-hunt-pack"></p><div class="hi-heroes"></div>'
       + '<section class="hi-store">' + h4('hunts.head_runs_out') + '<dl class="hf-rows"></dl></section>'

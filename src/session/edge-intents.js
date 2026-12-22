@@ -79,7 +79,7 @@ export const MARKET_FIELDS = Object.freeze({
   market_item: Object.freeze(['item']),
   market_piece_list: Object.freeze(['piece', 'ask']),
   market_piece_buy: Object.freeze(['listing', 'max']),
-  market_pieces: Object.freeze(['slot', 'rarity', 'after', 'limit']),
+  market_pieces: Object.freeze(['slot', 'rarity', 'after', 'limit', 'trait', 'min_rank']),
   market_want_place: Object.freeze(['item', 'qty', 'max_each']),
   market_want_piece_place: Object.freeze(['slot', 'traits', 'min_rank', 'rarity', 'max']),
   market_want_cancel: Object.freeze(['wanted']),
@@ -122,6 +122,7 @@ const MARKET_SUB = Object.freeze({
   /* Wanted (buy orders): a piece Wanted's Traits (none to three, any of them) and its lowest rank, a Wanted's id, the pieces a demand read names */
   traits: (v) => Array.isArray(v) && v.length <= WANT_TRAITS && v.every((x) => typeof x === 'string' && ID.test(x)) && new Set(v).size === v.length,
   min_rank: (v) => Number.isInteger(v) && v >= 1 && v <= 5,
+  trait: (v) => typeof v === 'string' && ID.test(v),
   wanted: (v) => typeof v === 'string' && UUID.test(v),
   pieces: (v) => Array.isArray(v) && v.length <= EDGE_LIMITS.marketItems && v.every((x) => typeof x === 'string' && UUID.test(x)),
 });
@@ -207,9 +208,9 @@ export function edgeBody(slot, verb, fields, intentId) {
   return body;
 }
 
-/* A Wanted's answer beside the envelope (market_want_*: `wanted`, `canceled`) and a listing that filled Wanted orders on arrival
+/* A Wanted's answer beside the envelope (market_want_*: `wanted`, `bought_now` for what filled as it was placed, `cancelled`) and a listing that filled Wanted orders on arrival
    (market_list / market_piece_list `sold_now`), on the answer or its receipt (a replay's `decided`); null when it carries none. */
-const MARKET_SAID = Object.freeze([['wanted', 'wanted'], ['canceled', 'canceled'], ['sold_now', 'soldNow']]);
+const MARKET_SAID = Object.freeze([['wanted', 'wanted'], ['bought_now', 'boughtNow'], ['cancelled', 'canceled'], ['sold_now', 'soldNow']]);
 function marketSaid(body, receipt) {
   let out = null;
   for (const [k, as] of MARKET_SAID) {

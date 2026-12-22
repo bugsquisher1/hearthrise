@@ -121,7 +121,7 @@ export const PREP_TEXT = Object.freeze({
   saved_on: 'Saved and equipped {name}',
   putting_on: 'Equipping setup…',
   swapping: 'Swapping bar…',
-  bar_swapped: 'I swapped your action bar. Your gear stays the same.',
+  bar_swapped: 'Action Bar swapped. Your gear stays the same.',
   put_on: 'Setup equipped',
   replaced: 'Saved equipped gear and Action Bar to {name}',
   deleting: 'Deleting…',

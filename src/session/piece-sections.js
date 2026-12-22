@@ -51,7 +51,7 @@ function pieceOf(r) {
     signature: typeof r.signature === 'string' && NAME.test(r.signature) ? r.signature : null,
     il: whole(r.il) ? r.il : null, ground: typeof r.ground === 'string' ? r.ground : null, depth: whole(r.depth) ? r.depth : null,
     foundBy: Number.isInteger(r.found_by) ? r.found_by : null, session: typeof r.session === 'string' ? r.session : null,
-    atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, stored: r.stored === true, sell: whole(r.sell) ? r.sell : null,
+    atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, stored: r.stored === true, chest: r.stored === true && typeof r.chest === 'string' && NAME.test(r.chest) ? r.chest : null, sell: whole(r.sell) ? r.sell : null,
     give: giveOf(r.give), given: givenOf(r.given),
   });
 }

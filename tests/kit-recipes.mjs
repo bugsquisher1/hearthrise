@@ -134,8 +134,12 @@ const ARMS = {
       7: metal,
       8: metal,
     };
+    /* THE TOOLS (09 4.19), outside the bands' wholes: hidden until work_benches is lit, one row a trade and the haft they are fitted to */
+    const isTool = (r) => !!(KR.KINDS[r.kind] && KR.KINDS[r.kind].ships === 'tools');
+    const tools = all.filter(isTool).map((r) => KR.faceOf(r.kind, r.band)).sort(), wantTools = ['tool_haft', ...Object.keys(KR.TRADES).map(KR.toolItemOf).filter(Boolean)].sort();
+    if (tools.join() !== wantTools.join()) out.push('KR-ROWS the tools are ' + tools.join(', ') + ', not the haft and one a trade (' + wantTools.join(', ') + ')');
     for (const b of WHOLE_BANDS) {
-      const rows = all.filter((r) => r.band === b), kinds = rows.map((r) => r.kind);
+      const rows = all.filter((r) => r.band === b && !isTool(r)), kinds = rows.map((r) => r.kind);
       if (kinds.slice().sort().join() !== want[b].slice().sort().join()) out.push('KR-ROWS band ' + b + ' is ' + kinds.join(', ') + ', not its whole (' + want[b].join(', ') + ')');
       /* Runecutting has a job at every band a rune tier is left for (runes.js RUNE_TIERS: band b cuts tier b + 1), Woodcutting and
          Woodcrafting at every band an arrow rung is left for, and Farming at every band a mana drink is (drinks.js DRINK_ITEMS: a crop's use
@@ -349,6 +353,7 @@ async function runPure(X, only = null) {
 
 /* each row: name, the arm that must name it, the file (a literal, so tools/guard-anchors.mjs reads it), the anchor, its replacement */
 const MUTANTS = [
+  ['a trade without its tool (Artificing buys every graver)', 'KR-ROWS', 'src/data/trades.js', "    kitRow('tool_graver', 1, 'Forge Gravers'),\n", ''],
   ['band 0 carries a kind the first day does not hold (the bolt)', 'KR-ROWS', 'src/data/trades.js',
     "  kitRow('drink', 0, 'Press Turnip Juice'),\n", "  kitRow('drink', 0, 'Press Turnip Juice'),\n  kitRow('bolt', 0, 'Fletch Bronze Bolts'),\n"],
   ['band 1 without its planks (Iron Arrows and Bolts have no shaft once the bench is cut; band 0 makes no arrow, 12-targets 23.6)', 'KR-CLOSED', 'src/data/trades.js',

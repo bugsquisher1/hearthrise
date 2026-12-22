@@ -20,8 +20,9 @@
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
-import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, isSuperRare, cookOf } from '../../bag-model.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
+import { wantedOf } from '../../loot-for.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
 import { itemName } from '../../widgets/bits.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
@@ -53,7 +54,9 @@ export function scratchOf(cs) {
          Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
       sellPiece: null, givePiece: null, breakPiece: null,
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
-      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null });
+      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
+      /* Upgrade Bag's question beside Storage (store-row.js) */
+      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -96,12 +99,15 @@ export function stateOf(ctx) {
   const group = uiIron(ctx.doc) ? groupOf(prefs.cat) : null;
   const shown = view(group ? list.filter((r) => inGroup(r.id, group)) : list, { cat: group ? 'all' : prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
   const rules = rulesOf(cs), eq = equipmentOf(cs) || {}, upgrade = upgradeOf(cs);
+  /* what no bulk press takes: this hero's upgrades and what another hero of the company has a use for (loot-for.js wantedOf, as Sell spare
+     gear; blind player 2026-12-22: Select outgrown took two mates' upgrades) */
+  const wanted = wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])]);
   return { cs, account: ctx.account || null, items: list, loaded: !!items, cap: bagCapOf(cs), gold: goldOf(cs), rules, shop, eq,
     bar: settingsOf(cs), prefs, group, sc, seen, unmarked: !stored, shown, qty: new Map(list.map((r) => [r.id, r.qty])),
     /* What "Equip upgrades" would put on (src/shell/upgrade-plan.js), from the same server sections. */
-    upgrade,
+    upgrade, wanted,
     /* What "Select outgrown" selects (bag-model.js outgrownIds, Rares in): read off the server's bag, worn set and rules; never a locked stack. */
-    outgrown: outgrownIds(list, eq, rules, { wanted: upgradeWanted(upgrade) }).filter((id) => !(rules && rules.locked.has(id))),
+    outgrown: outgrownIds(list, eq, rules, { wanted }).filter((id) => !(rules && rules.locked.has(id))),
     /* the window manager, for a press that is a link (Cook: the job's row in the Work window, bury.js) */
     wm: ctx.wm || null, refresh: typeof ctx.refresh === 'function' ? ctx.refresh : null };
 }
@@ -173,10 +179,9 @@ export function primaryOf(st, id) {
   return null;
 }
 
-/** What the category's Sell all names: the stacks shown, never one Equip upgrades would put on (bag-model.js upgradeWanted, as Select outgrown). */
+/** What the category's Sell all names: the stacks shown, never one a hero of the company has a use for (stateOf `wanted`, as Select outgrown). */
 export function sellCatIds(st) {
-  const wanted = upgradeWanted(st.upgrade);
-  return st.shown.map((r) => r.id).filter((id) => !wanted.has(id));
+  return st.shown.map((r) => r.id).filter((id) => !st.wanted.has(id));
 }
 
 /**

@@ -38,3 +38,10 @@ export function bagShows(st, setPref) {
   st.sc.cache = null;
   if (st.prefs.advanced) setPref(st.cs, 'advanced', false);
 }
+
+/** A foot page pressed (This Hunt, Key Ring): it shows, and a second press shows the bag again. A slot's list, a cache's offers and Advanced view give
+ *  way to it as to a tab (final walkthrough 2026-12-22 #10: with a slot's list open the two presses changed nothing on screen). The tab to show. */
+export function pageShows(st, setPref, tab) {
+  bagShows(st, setPref);
+  return st.group && st.sc.tab === tab ? 'bag' : tab;
+}

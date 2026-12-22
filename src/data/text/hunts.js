@@ -77,7 +77,6 @@ export const HUNTS_TEXT = Object.freeze({
   share_you: 'Level XP share: {pct}% (far under Level {top})',
   share_seat: '{name}\'s Level XP share: {pct}% (far under Level {top})',
 
-  level_one: 'Level {level}',
   levels_range: 'Levels {lo}–{hi}',
   tag_right_level: 'Recommended',
   tag_next_step: 'Better gear',
@@ -241,7 +240,9 @@ export const HUNTS_TEXT = Object.freeze({
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
-  party_warned: 'Your party was warned. Press again to go.',
+  party_warned: 'Party notified. Press again to enter.',
+  /* the same under the new interface (?ui=iron): the press already reads Enter Anyway */
+  party_warned_iron: 'Party notified.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
   party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
@@ -297,19 +298,14 @@ export const HUNTS_TEXT = Object.freeze({
   f_xp_loss: 'XP Loss on Death',
   f_xp: '{xp} XP',
   f_up_to: 'Up to {xp} XP',
-  f_xp_h: 'XP/h',
-  f_gold_h: 'Gold/h',
   f_best: 'Personal Best',
   f_per_h: '{n} {unit}/h',
-  f_per_hero: 'Est. per Hero',
   f_of: '{n}/{of}',
   level_range: '{lo}–{hi}',
   /* THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js, hunt-iron-page.js; the owner-approved prototype, 2026-12-22) */
   where: '{region} · Level {lo}–{hi}',
   band_short: 'Level {lo}–{hi}',
   head_grounds: 'Hunting Grounds',
-  rec_pay: '{xp} XP/h · {gold} gp/h',
-  rec_pay_each: '{xp} XP/h · {gold} gp/h per Hero',
   next_mark: 'Next Hunt',
   region_morrow_hills: 'The Morrow Hills',
   map_uncharted: 'Uncharted',
@@ -326,13 +322,16 @@ export const HUNTS_TEXT = Object.freeze({
   f_party: 'Party Size',
   f_party_of: '{n} Heroes',
   f_starts: 'Starting Depth',
+  /* a hero far under the party's highest Level keeps less Level XP (hunt-facts.js): the row's label, its tooltip */
+  f_share: 'Level XP Share',
+  f_share_seat: 'Level XP Share · {name}',
+  f_share_tip: 'A hero far below the party\'s highest Level ({top}) earns less Level XP.',
   f_depth_now: 'Current Depth',
   f_depth_held: 'Last Depth',
   f_skill_loss: 'Skill Loss on Death',
   f_skill_loss_of: '{pct}% of skill level progress',
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
   f_death_foot: '* {pct}% of total XP, at most {hours}h of hunting XP. Can cost a Level. Blessings reduce the loss.',
-  f_est_foot: 'Measured on Steady, before supply costs.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */

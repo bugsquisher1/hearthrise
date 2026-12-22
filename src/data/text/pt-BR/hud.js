@@ -50,7 +50,7 @@ export const HUD = {
   ammo_store: '{n} por {price}',
   ammo_none: 'Sem munição',
   ammo_free_title: 'Munição: {item}, grátis e ilimitada.',
-  ammo_n_title: 'Munição: {item}, {n} na bolsa. Quando acabar, é reposta na loja.',
+  ammo_n_title: 'Munição: {item}, {n} na bolsa. Quando acabar, mais unidades são compradas na loja.',
   ammo_store_title: 'Munição: {item} da loja, {n} tiros por {price}.',
   ammo_none_title: 'Sem munição. O herói não pode atacar.',
   ammo_press: 'Clique para escolher a munição e quando trocar.',

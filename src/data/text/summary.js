@@ -26,7 +26,7 @@ export const SUMMARY_TEXT = Object.freeze({
   fig_in: 'in {time}',
   /* The hunt on now (src/hunt-view/summary-recorder.js liveSummaryOf): its card's time line, and its row under Earlier hunts. */
   live_when: 'Hunting since {time}',
-  live_row: 'Hunting now',
+  live_row: 'Hunting Now',
   town_head: 'Town Tasks',
   done: 'Done',
   /* The one press of each row: the glossary's words (src/data/text/controls.js: Equip, Sell, Deposit); Bless is the Services tab's own word. */
@@ -304,8 +304,8 @@ export const SUMMARY_TEXT = Object.freeze({
   rr_side: 'Trade-off',
   rr_down: 'Downgrade',
   rr_type: 'Different Weapon Type',
-  rr_all_accuracy: 'All accuracy',
-  rr_all_damage: 'All damage',
+  rr_all_accuracy: 'All Accuracy',
+  rr_all_damage: 'All Damage',
   rr_gained: 'New',
   rr_lost: 'Lost',
   rr_item_level: 'Item Level',

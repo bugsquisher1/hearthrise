@@ -9,7 +9,7 @@
 //   node tests/read-receipts.mjs --selftest
 //
 // A machine can ban a shape (tests/plain-words.mjs). It can't hear a line in the wrong voice (CLAUDE.md §11: the interface's MMORPG terms and
-// labeled values, the world's narrative voice). The reader is asked to judge exactly that (ASK, rewritten for §11 on 2026-12-21). The reader pass that can was a thing a lane
+// labeled values, the world's narrative voice). The reader is asked to judge exactly that (ASK, from HEARTHRISE-LANGUAGE-GUIDE.md since 2026-12-22). The reader pass that can was a thing a lane
 // might remember, so it was skipped and the same writing came back. Now a new or reworded line has no receipt, and the release stops on it.
 // THE READER is an agent who wrote none of the lines and is given only what --list prints. The writer never signs their own lines.
 // A receipt is the language and the text, hashed: moving a line or renaming its key needs no new read, changing one word does.
@@ -48,14 +48,18 @@ const rows = (/** @type {string[]} */ s) => { const out = []; for (let i = 0; i 
 
 const ASK = `You are an experienced MMORPG player and you have never seen this game. Below is every new line of text in it, each with its key
 (the key says where it sits: a heading, a label, a button, a tooltip, a message, a character's line, lore). Read each as a player would, in its own
-language. The game has two voices (its rules, CLAUDE.md §11):
+language. The game has two writing styles (HEARTHRISE-LANGUAGE-GUIDE.md):
   INTERFACE (headings, labels, buttons, tabs, stat rows, tooltips, errors, system messages): the standard term an experienced RPG player already
   knows, in title case for headings, labels and buttons ("Entry Requirements", "Death Penalty", "View Talents", "Return to Town"). A fact is a label
   with a value ("Experience Loss  3%"), never a sentence. No question or narration as a heading, no he, she, his, her, they or their in a label, no
-  "you" in a heading, never "we", no reassurance, no explaining what the screen already shows. A tooltip, warning or message is one short, correct
-  plain-English sentence; a system message is a past-tense fact ("Sold 22 Grayjaw Whisker. +803 gp.").
+  "you" in a heading (Your Heroes and Your Listings are allowed: they tell the player's own things from someone else's), never "I" or "we", no
+  reassurance, no explaining what the screen already shows. A button is a verb and what it acts on ("Sell", "Deposit Materials"). A tooltip, warning
+  or message is one or two short, correct plain-English sentences that make clear who does what to whom: a hero's own health is never confused with
+  the enemy's. A confirmation says the whole act as a question ("Sell Iron Sword for 200 gp?"). A system message is a past-tense fact with its
+  number ("Iron Sword sold for 200 gp."). Numbers: 1,250 gp, 12,500 XP, +15% Damage, 2h 35m, Level 25, 1 in 2,000.
   WORLD (names of places, creatures, items, factions, a character's spoken line, lore, item and creature descriptions): concrete, plain English,
-  written with care; personality belongs here. No filler names (Shadow, Void, Ancient, Eternal, Dark, Forgotten), no trailer voice.
+  written with care, sometimes funny ("Webs the top of the cistern and waits underneath. Everyone looks up."); personality belongs here, and a
+  character may say "I". No filler names (Shadow, Void, Ancient, Eternal, Dark, Forgotten), no trailer voice.
 PASS a line only when all of this is true:
   it is in the right voice for where it sits, and reads as if a professional MMORPG studio wrote it;
   you understand it the first time, without knowing how the game works inside;
@@ -64,7 +68,7 @@ PASS a line only when all of this is true:
 Otherwise FLAG it, say what is wrong, and write the line you would use instead. Being correct is not enough. Being short is not enough.
 FLAG a fault, never a taste: a line that is clear, correct and in the right voice is a PASS even when you would have worded it another way
 (2026-12-21: six readers in turn each rewrote one clear tooltip into their own wording, and no line could ever be signed).
-Words in {braces} are filled in by the game. A button or label is one to three words, and that is fine.
+Words in {braces} are filled in by the game. A button or label is one to four words, and that is fine.
 Answer every line, one row each, starting with its code:
   <code> PASS
   <code> FLAG what is wrong | the line you would use

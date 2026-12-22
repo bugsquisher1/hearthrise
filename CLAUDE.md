@@ -186,7 +186,7 @@ Before EA: the one full adversarial Security review (§2) is GO with its changes
 - **Assets:** new icons go in `assets/icons-bundle/` (`buildings/ monsters/ resources/ medieval/`), wired via the art manifests (`src/data/item-art.js`, `monster-art.js`); world art goes through `tools/world-art`. Never reference `icons3/`, `assets/raw-bundle/` or `.legacy/snapshots/`.
 - **Supabase wiring:** `src/net/supabase-bootstrap.js` (anon key only) and `src/net/auth.js`; server reads, intents and the envelope live in `src/session/` (`server.js`, `envelope.js`, `edge-intents.js`, `residue.js`). Bug reports: the `bug-report-bridge` Edge Function.
 - **Prototypes are frozen** (`prototypes/**`, including `hunt-sim`): never a source or a reference for new work. New work builds to the redesign and Tyler's rulings (§3.5). The hunt sim is only a quality floor: the live hunt must not look or play worse (Tyler, 2026-10-19).
-- **Docs:** no new `.md`/`.docx`/`.pdf` unless Tyler asks. Maintain the CHANGELOG, `docs/planning/PRIORITY_BOARD.md`, `docs/design/redesign/` and the three §10 standards docs.
+- **Docs:** no new `.md`/`.docx`/`.pdf` unless Tyler asks. Maintain the CHANGELOG, `docs/planning/PRIORITY_BOARD.md`, `docs/design/redesign/`, `HEARTHRISE-LANGUAGE-GUIDE.md` and the three §10 standards docs.
 
 ---
 
@@ -230,34 +230,31 @@ Hearthrise must feel handcrafted and be recognisable from a screenshot without i
 
 This section is the ONLY voice rule for interface text. It replaces the 11-09 "Tyler's voice", the 11-16 "natural RPG voice" and the 12-19 "one plain-sentence headline, one next step" rulings, which produced a conversational, narrated interface. Tyler on the UI overhaul prototype: the interface was "excessively conversational, over-explanatory, unnaturally personalized, and occasionally patronizing", and it "makes the game feel artificially whimsical, juvenile, and AI-generated." Hearthrise is a mature, immersive, old-school fantasy MMORPG with considerable mechanical depth.
 
+**The words are in `HEARTHRISE-LANGUAGE-GUIDE.md`** (Tyler's language brief, 2026-12-22): approved terms, capitals, numbers, plurals, buttons, tooltips, confirmations, Trait text, lore, and the facts that are easy to misstate. Every session or agent that writes a visible string reads it first. It details this section and wins over every older word list; Tyler's newer words win over it.
+
 **Two voices, kept apart.**
 - **Operational language** (window titles, headings, labels, buttons, tabs, stat rows, errors, tooltips): standard MMORPG terms an experienced RPG player already knows, headings in title case, facts as label/value rows. No sentences where a label, number, icon, bar or state says it.
-- **Narrative voice** (proper names, lore, creature and item descriptions, discoveries, factions, achievements): this is where personality goes, written with care.
+- **Narrative voice** (proper names, lore, creature and item descriptions, discoveries, factions, achievements): this is where personality goes: atmospheric, memorable, specific, sometimes funny. The model is the Cistern Spider: "Everyone looks up."
 
 **Naming rule (Tyler, 2026-12-21 evening).** Personality lives in proper names: The Roads (liked as the talent system's name), The Weighhouse, The Hearth, places, factions. Buttons and headings stay standard: View Talents, Buy / Sell, Return to Town, Entry Requirements.
 
 **Stat blocks are label/value rows**, label left, value right:
 ```
-ENTRY REQUIREMENTS
-Level Range          5–15
-Party Eligibility    ✓ 4/4
+RECOMMENDED LEVEL
+Level                5–15
+Heroes in Range      ✓ 4/4
 
 DEATH PENALTY
 Blessings            ✓ 4/4
-Experience Loss      3%*
-* of the experience required for the level
+XP Loss on Death     up to 3% of total XP
 ```
+A value is the game's real rule, checked in the code: a ground's Levels are advice, not a requirement, and a death takes a share of total XP, not of a Level (guide §14).
 
 **No pronouns in labels.** Never he, she, his, her, they or their in a label, heading or button ("Open her Road" is "View Talents"). A hero's name appears only where it resolves which hero, such as when managing several.
 
-**Still in force beside this section:** no filler names (§10 Identity, `docs/DESIGN_STANDARDS.md` §2); controls use the genre's standard word (`docs/DESIGN_STANDARDS.md` §3 "Controls say one word"); never "we" in player-facing text, patch notes or Discord notes (Tyler, 2026-12-21); a sentence that remains (tooltip, onboarding step, warning, error) is correct plain English with no semicolons, em dashes or server talk; warnings and real consequences stay visible, as labeled facts beside the control they belong to. No reassurance and no standing instructions; explanations go in tooltips and onboarding.
+**Still in force beside this section:** no filler names (§10 Identity, `docs/DESIGN_STANDARDS.md` §2); controls use the genre's standard word (`docs/DESIGN_STANDARDS.md` §3 "Controls name their action"); never "we" in player-facing text, patch notes or Discord notes (Tyler, 2026-12-21); never "I" outside a character's own line; a sentence that remains (tooltip, onboarding step, warning, error) is correct plain English with no semicolons or server talk, and the one em dash is between a service and its price ("Bless Aldric — 16,629 gp"); warnings and real consequences stay visible, as labeled facts beside the control they belong to. No reassurance and no standing instructions; explanations go in tooltips and onboarding.
 
-**The detailed style guide** is `docs/design/ui-overhaul/STYLE-GUIDE.md` (from the UI overhaul lane, `claude/project-thread-f5rq57`: term list, row patterns, before and after). Every session or agent that writes a visible string reads it first. It details this section and cannot loosen it.
-
-**Guards are behind this ruling.** These were written for the old sentence voice and are OUTDATED for UI labels. They must be rewritten to this section, with mutation proofs, before the UI overhaul goes to production. Until then they still gate `src/` (§2: never skipped or loosened); a line this section requires that a guard refuses is a guard to fix, never a reason to write a sentence.
-- `tests/plain-words.mjs`: each rule's `instead` and `good` lines teach sentences (`dot-chain` "Your party came home. {member} was carried up and lost no XP.", `machinery` "I couldn't connect. Press it again.", `at-once-label` "You can play one hero at a time."); `dot-chain` reads a line of more than one ` · ` as a telegram, and the selftest requires the old conversational lines ("You're out of {item}. Your next food or drink slot takes over.") to pass every rule.
-- `tests/window-rules.mjs`: runs those plain-words rules on lines as drawn, so a stat row that renders its parts on one line with dots goes red; its `density` score weighs each number double, so rows that replace a sentence can read as the window filling up.
-- `tests/read-receipts.mjs`: the reader signs a line when "a person would say it, in those words, to somebody across a table", which judges a label by the conversational voice.
+**The guards follow this section** (Tyler, 2026-12-22: "Yes, update them"). `tests/plain-words.mjs` refuses the old voice and holds the guide's exceptions by name (`APPROVED`), `tests/read-receipts.mjs` has a fresh reader judge each line against the guide, and `tests/window-rules.mjs` runs the same rules on lines as drawn. An approved term a guard refuses is added there with its proof, never reworded into a sentence. Older lines still in the wrong form are listed in `tests/plain-words.owed.json`, which only shrinks. Portuguese and Polish change with the English line.
 
 ### Tyler's brief (2026-12-21, verbatim)
 

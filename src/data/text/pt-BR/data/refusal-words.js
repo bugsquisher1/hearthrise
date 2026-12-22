@@ -553,7 +553,7 @@ export const REFUSAL_WORDS = {
   'That Rare Is Gone': 'Este Raro Não Existe Mais',
   'Rares Cannot Be Opened Now': 'Raros Não Podem Ser Abertos Agora',
   'Hero Not Found': 'Herói Não Encontrado',
-  'Auto-open Seals Did Not Change': 'Abrir Lacres Automaticamente Não Mudou',
+  'Seal Setting Not Saved': 'Configuração de Lacres Não Salva',
   'The Rare Did Not Open': 'O Raro Não Abriu',
   'Unequip It First': 'Desequipe Primeiro',
   'In Use or Listed for Sale': 'Em Uso ou Anunciado para Venda',

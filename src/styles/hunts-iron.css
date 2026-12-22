@@ -99,13 +99,14 @@
 :root[data-ui="iron"] .is-iron .hi-party { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .is-iron .hi-face { position: relative; display: block; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-empty-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hi-face canvas { position: absolute; left: var(--m-ap); top: var(--m-ap); width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); image-rendering: pixelated; }
-:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "face name name" "face fit fit" "lv lv st"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
+/* the fit word takes the card's whole last row: beside the face it has room for "In Range" and no longer word */
+:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "face name" "face lv" "face st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
 :root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; align-self: start; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .is-iron .hi-seat-lv { grid-area: lv; margin-top: var(--m-ap); }
-:root[data-ui="iron"] .is-iron .hi-seat-st { grid-area: st; justify-self: end; margin-top: var(--m-ap); font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; margin-top: var(--m-ap); overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hi-seat-lv { grid-area: lv; }
+:root[data-ui="iron"] .is-iron .hi-seat-st { grid-area: st; font-weight: 700; color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .hi-seat.is-open { display: grid; place-items: center; grid-template: none; }
 :root[data-ui="iron"] .is-iron .hi-seat-open { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-meta); }
 
@@ -232,10 +233,6 @@
   :root[data-ui="iron"] .is-iron .hf-row { padding-block: 0; font-size: var(--t-small); }
   :root[data-ui="iron"] .is-iron .hw-hd-pane section + section > .ik-sec, :root[data-ui="iron"] .is-iron .hf-blk > .ik-sec, :root[data-ui="iron"] .is-iron .hf-risk > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hi-party { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
-  /* the fit word takes the card's whole last row: beside the face it has room for "In Range" and no longer word */
   :root[data-ui="iron"] .is-iron .hi-seat { padding: 0 var(--m-ap); column-gap: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .is-iron .hi-seat:not(.is-open) { grid-template-areas: "face name name" "face lv lv" "face st st" "fit fit fit"; }
-  :root[data-ui="iron"] .is-iron .hi-seat > :is(.hi-seat-lv, .hi-seat-st) { align-self: start; margin-top: 0; justify-self: start; line-height: 1.2; }
-  :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { margin-top: var(--m-ap); }
   :root[data-ui="iron"] .is-iron .hi-seat-name { font-size: var(--t-micro); }
 }

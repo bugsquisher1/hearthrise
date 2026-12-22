@@ -115,7 +115,7 @@ async function checks(overrides, shots, opts) {
           await go(page, W + '.stg-grow');
           await go(page, W + '.stg-grow');
           const q = await page.$eval(W + '.stg-over', (e) => e.textContent);
-          if (!/Add 50 Storage slots for 4,000 gp\?/.test(q) || builds()) fails.push('ST-3 Expand Storage asked ' + JSON.stringify(q) + ', sent ' + builds());
+          if (!/Add 50 storage slots for 4,000 gp\?/.test(q) || builds()) fails.push('ST-3 Expand Storage asked ' + JSON.stringify(q) + ', sent ' + builds());
           else {
             await go(page, W + '[data-hs-act="over-no"]');
             if (builds()) fails.push('ST-3 Cancel built it');

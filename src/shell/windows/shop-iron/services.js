@@ -132,14 +132,14 @@ function askOf(ctx, st, view, key) {
   const h = heroAt(ctx, Number(arg));
   if (what === 'stam') {
     const q = huntBlockOf(h);
-    return q && q.available && canPay(st, q.price) ? { q: staminaAsk(q, h), rows: [[t('stall.price'), gold(q.price)], left(q.price)], yes: t('stall.buy') } : null;
+    return q && q.available && canPay(st, q.price) ? { q: staminaAsk(q, h), rows: [left(q.price)], yes: t('stall.buy') } : null;
   }
   const r = temperRow(h, view);
   if (!r || r.fee === null || r.why || !canPay(st, r.fee)) return null;
   return r.kind === 'seat' ? { q: t('stall.restore_ask', { slot: slotWord(r.slot), price: gold(r.fee) }), rows: [left(r.fee)], yes: t('stall.restore_verb') }
     : { q: t('stall.temper_ask', { slot: slotWord(r.slot), rank: r.rank + 1, price: gold(r.fee) }), rows: [[t('stall.item_level'), r.level + ' → ' + (r.level + 1)], [itemName(r.kit), whole(r.kits)], left(r.fee)], yes: t('stall.temper_plain') };
 }
-const staminaAsk = (q, h) => (q.party ? t('stall.stam_ask_party', { hours: span(q.blockMs), count: q.heroes.length }) : t('stall.stam_ask', { hours: span(q.blockMs), name: nameOf(h) || '' }));
+const staminaAsk = (q, h) => (q.party ? t('stall.stam_ask_party', { hours: span(q.blockMs), count: q.heroes.length, price: gold(q.price) }) : t('stall.stam_ask', { hours: span(q.blockMs), name: nameOf(h) || '', price: gold(q.price) }));
 
 /** Draw the rooms (`box`) and the picked one's counter (`host`). */
 export function patchServices(box, host, ctx, st, sc, view) {

@@ -76,8 +76,8 @@ const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pie
   piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
   bad_intent: 'The Rare Did Not Move' });
 /* A chest of Storage's own: items moved into it, and its name (1540-storage-chests-apart.sql; src/session/storage-chests.js) */
-const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, hunt_open: 'Stacks move only in town', insufficient_bank: 'That Item Is No Longer Stored', unknown_chest: 'That Chest Is Not Built',
-  bad_items: 'Nothing Was Moved', bad_intent: 'Nothing Was Moved', bad_name: 'That Name Can\'t Be Used' });
+const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, hunt_open: 'Stacks can only be moved in town.', insufficient_bank: 'That item is no longer in Storage.', unknown_chest: 'That chest is not built.',
+  bad_items: 'Nothing was moved.', bad_intent: 'Nothing was moved.', bad_name: 'That name can\'t be used.' });
 /* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
 const CACHE_WORDS = Object.freeze({
   not_open: 'You can\'t open caches yet.',
@@ -245,7 +245,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bag_full: 'Your bag is full, so nothing was taken out.',
     item_locked: 'A locked item blocked the move. Nothing moved.',
     too_many_items: 'That\'s too many stacks. Pick fewer.',
-    unknown_chest: 'That Chest Is Not Built',
+    unknown_chest: 'That chest is not built.',
   }),
   item_lock_many: Object.freeze({
     too_many_items: 'That\'s too many items. Pick fewer.',

@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "369c702c7df571ec7e0149a2d4967b9bee07d3fd1a59152481ae309210888da2",
+ "digest": "01a2e833304369e0a5b85ba5b0cff38f99a3ca0a5618733f836ad3d11ad47d79",
  "counts": {
   "relations": 451,
-  "functions": 1230,
+  "functions": 1231,
   "policies": 127,
   "indexes": 661,
   "triggers": 159,
@@ -1540,6 +1540,7 @@
    "hr_tower_section(p_user uuid, p_slot integer)",
    "hr_tower_start(p_slot integer, p_landing integer, p_idem uuid)",
    "hr_tower_write(p_user uuid, p_slot integer, p_session uuid, p_tw jsonb, p_kills bigint, p_to timestamp with time zone)",
+   "hr_town_back_at(p_map text, p_user uuid, p_slot integer, p_hunt text)",
    "hr_town_bodies_at(p_map text, p_inst integer, p_since timestamp with time zone, p_user uuid, p_slot integer)",
    "hr_town_crier_quote(p_user uuid)",
    "hr_town_doing(p_user uuid, p_slot integer)",

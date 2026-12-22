@@ -1,0 +1,142 @@
+# Profession emblems for H-work.html: 16x16 pixel art, palette colors only, shown at 32 CSS px.
+from PIL import Image
+import json
+P = json.load(open('/home/user/hearthrise/art/world/palette.json'))['ramps']
+C = {'o': P['shadow'][0], 'i': P['iron'][1], 'I': P['iron'][2], 'L': P['iron'][3], 'b': P['bronze'][1], 'B': P['bronze'][2], 'H': P['bronze'][3],
+     't': P['torch'][0], 'T': P['torch'][1], 'e': P['earth'][2], 'E': P['earth'][4], 'F': P['earth'][5], 'g': P['leaf'][3], 'G': P['leaf'][5], 'd': P['leaf'][1],
+     'w': P['water'][1], 's': P['steel'][1], 'S': P['steel'][2], 'Z': P['steel'][3], 'x': P['stone'][1], 'X': P['stone'][2], 'y': P['stone'][3], 'f': P['frost'][0], 'F2': None,
+     'k': P['bone'][1], 'm': P['mithril'][2]}
+E = {
+'cooking': [
+ "................",
+ "......k...k.....",
+ ".....k...k......",
+ "......k...k.....",
+ "...oooooooooo...",
+ "..oHBBBBBBBBHo..",
+ "..ooooooooooooo.",
+ "..oLIIIIIIIIIo..",
+ ".ooLIIIIIIIIiooo",
+ "..oLIIIIIIIIio..",
+ "...oIIIIIIIio...",
+ "....oiiiiiio....",
+ "...o.oooooo.o...",
+ "....tTt.tTt.....",
+ "...eeeeeeeeee...",
+ "................"],
+'smithing': [
+ "................",
+ "......ooooo.....",
+ ".....oLLLIIo....",
+ ".....oLIIIio....",
+ "......ooEoo.....",
+ ".......oEo......",
+ ".......oEo......",
+ ".......oEo......",
+ "........o.......",
+ ".oooooooooooo...",
+ ".oLLLLLLLLLLIo..",
+ "..oIIIIIIIIIIo..",
+ "....oIIIIIio....",
+ "....oiiiiiio....",
+ "...oiiiiiiiio...",
+ "...oooooooooo..."],
+'farming': [
+ "................",
+ ".......oo.......",
+ "......oGGo......",
+ "..oo..oGgo..oo..",
+ ".oGGo..og..oGGo.",
+ ".ogGGo.og.oGGgo.",
+ "..oggGoGgoGggo..",
+ "...oogGggGgoo...",
+ ".....ooGgoo.....",
+ ".......og.......",
+ ".......og.......",
+ "..ooooooooooooo.",
+ ".oEEFEEEFEEEFEo.",
+ ".oeeEeeeEeeeEeo.",
+ "..ooooooooooooo.",
+ "................"],
+'mining': [
+ "................",
+ "....oooooo......",
+ "...oLLLLLLoo....",
+ "..oLIo..ooIIo...",
+ "..oIo.....oIo...",
+ "..oo....oEoIo...",
+ ".......oEo.oo...",
+ "......oEo.......",
+ ".....oEo........",
+ "....oEo...oooo..",
+ "...oEo...oBHbbo.",
+ "..oEo...oBBHbbo.",
+ "..oo....obBbbbo.",
+ "........oobbboo.",
+ "..........ooo...",
+ "................"],
+'fishing': [
+ "................",
+ "................",
+ "........ooooo...",
+ "......ooSZZZSoo.",
+ "..o..oSZoZZZZSo.",
+ ".oSooSSZZZZZZSSo",
+ ".oSSsSSSSSSSSSo.",
+ ".oSooSssssssso..",
+ "..o..ossssssoo..",
+ "......ooooooo...",
+ "................",
+ "..wwww...wwwww..",
+ ".w....www.....w.",
+ "................",
+ "................",
+ "................"],
+'woodcrafting': [
+ "................",
+ "................",
+ "................",
+ "..oooooooooo....",
+ ".oLLLLLLLLLIooo.",
+ ".oIIIIIIIIIIoEEo",
+ ".oiiiiiiiiiioEFo",
+ "..oioioioioioEEo",
+ "...o.o.o.o.o.oo.",
+ "................",
+ "..oooooooooooo..",
+ ".oFFEFFFFEFFFFo.",
+ ".oEEeEEEEeEEEEo.",
+ "..oooooooooooo..",
+ "................",
+ "................"],
+'runes': [
+ "................",
+ "....oooooooo....",
+ "...oyyyyyyyyo...",
+ "..oyXXXXXXXXyo..",
+ "..oyXXXfXXXXxo..",
+ "..oyXXXfXXXXxo..",
+ "..oyXXfXfXXXxo..",
+ "..oyXXfXXfXXxo..",
+ "..oyXXXfXXXXxo..",
+ "..oyXXXfXXXXxo..",
+ "..oyXXXfXXXXxo..",
+ "..oyXXXXXXXXxo..",
+ "...oxxxxxxxxo...",
+ "....oooooooo....",
+ "................",
+ "................"],
+}
+OUT = '/home/user/hearthrise/docs/design/ui-overhaul/img/'
+for name, rows in E.items():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            v = C.get(ch)
+            if v: im.putpixel((x, y), (int(v[1:3], 16), int(v[3:5], 16), int(v[5:7], 16), 255))
+    im.save(OUT + f'work-{name}.png')
+if __name__ == '__main__':
+    ims = [Image.open(OUT + f'work-{n}.png') for n in E]
+    s = Image.new('RGBA', (len(ims) * 20, 20), (23, 20, 26, 255))
+    for i, im in enumerate(ims): s.alpha_composite(im, (i * 20 + 2, 2))
+    s.resize((s.width * 8, s.height * 8), Image.NEAREST).save('/tmp/emb.png')

@@ -395,7 +395,7 @@ function tryCast(inst, hero, h, row, slot, cx, sc, react) {
        row's share of the caster's blow, at the rune's share (a store rune: the basic version). */
     const v = versionOf(row, s.version);
     /* (on the scale the version's mana is its share of the reference: amount.js manaOn) */
-    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana);
+    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana, v.full);
     if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };
     const pm = Math.floor((v.outPm * s.pm) / 1000);
     /* A self-shield recasts only to land MORE than its standing shell (a full shell waits; a stronger version, or a
@@ -658,7 +658,7 @@ export function fire(inst, u, pick, sc) {
   const pm = Math.floor(((Number.isInteger(pick.pm) ? pick.pm : 1000) * (1000 + raise)) / 1000);
   /* THE MANA THE CAST COSTS: its version's, less a self-shield's refund of the shell it replaces (shieldRefund). The
      cast event carries the NET (Magic XP is paid on the mana spent, xp-share.js magicXpFor: a refunded point pays none). */
-  const written = Number.isInteger(pick.mana) ? pick.mana : manaOn(inst, u, row.mana);
+  const written = Number.isInteger(pick.mana) ? pick.mana : manaOn(inst, u, row.mana, row.manaFull);
   /* A CAST A WORN SIGNATURE PAYS ANOTHER WAY (signature-costs.js castCostOf, lane/signatures-batch-4: Ledger Ring, Lychgate Leggings, Pyre
      Priest's Hood): its mana, or none, or health for it, and the counts, window and clock it writes; a hero with none pays as written */
   const cost = typeof u.signature === 'string' ? castCostOf(u, row, written, sc.atMs) : null;

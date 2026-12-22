@@ -414,6 +414,42 @@ const cases = {
     if (!M.RX.cutCooldown(u, 'challenge', 5000, 4000, 7000) || u.cds.challenge !== 16000) return 'a new cycle kept the old cap: ' + u.cds.challenge;
     return null;
   },
+  /* A MANA SAVING NEVER ROUNDS AWAY (owner 2026-12-22): every talent that only lowers a move's mana takes at least 1 off every version of it, at
+     every Level it can be learned, on every ground of the scale, two of them at least 2, and no cost falls under 1 */
+  'mana-saved': (M) => {
+    const savers = [];
+    const walk = (n, v, fx) => { for (const e of fx || []) if (e.kind === 'mod' && (e.mana < 0 || e.manaPm < 0)) savers.push({ id: n.id, v, move: e.move, pm: e.manaPm || 0 }); };
+    for (const n of M.TD.TALENT_NODES) { if (n.options) for (const o of n.options) walk(n, o.id, o.effects); else walk(n, true, n.effects); }
+    if (savers.length < 24) return 'CONTROL: ' + savers.length + ' talents save mana';
+    const grounds = Object.keys(M.DG.DANGER_GROUNDS), all = {};
+    for (const s of savers) (all[s.move] ||= []).push(s);
+    /* a crossroads the test walks through takes an option that leaves mana alone */
+    const through = (id) => { const n = M.TD.NODE_INDEX[id]; return n && n.options ? (n.options.find((o) => !(o.effects || []).some((e) => e.mana || e.manaPm)) || n.options[0]).id : true; };
+    let read = 0;
+    for (const [move, list] of Object.entries(all)) {
+      const row = M.AD.ABILITIES[move];
+      if (!row) continue;
+      for (const set of [...list.map((x) => [x]), ...(list.length > 1 ? [list.slice(0, 2)] : [])]) {
+        const build = Object.assign({}, ...set.map((x) => ({ ...road(move, through(move + '.x1'), through(move + '.x2'), true) })), ...set.map((x) => ({ [x.id]: x.v })));
+        for (const L of [1, 5, 8, 12, 20, 35, 50, 64, 100, 200]) for (const d of row.disciplines) {
+          const g = M.T.grantsOf(build, d, L).mods[move];
+          if (!g || !(g.mana < 0 || g.manaSavers)) continue;
+          read++;
+          const mod = { mana: g.mana, manaPm: g.manaPm, manaSavers: g.manaSavers }, r = M.TR.moddedRow(row, mod);
+          for (const ver of [1, 2, 3, 4, 5]) {
+            const was = M.AD.versionOf(row, ver), is = M.AD.versionOf(r, ver);
+            for (const id of grounds) {
+              const inst = { world: { risk: 'steady', units: [] }, ground: { id } }, u = { side: 'hero', heroLv: L };
+              const a = M.AM.manaOn(inst, u, was.mana), b = M.AM.manaOn(inst, u, is.mana, is.full);
+              if (b < 1 || (b >= a && a > 1)) return set.map((x) => x.id).join('+') + ' at Level ' + L + ' on ' + id + ': ' + move + ' costs ' + b + ', ' + a + ' without it';
+            }
+            if (set.length > 1 && is.mana > Math.max(1, was.mana - 2)) return 'two savings on ' + move + ' take ' + (was.mana - is.mana) + ' off at Level ' + L;
+          }
+        }
+      }
+    }
+    return read > 200 ? null : 'CONTROL: only ' + read + ' builds saved mana';
+  },
   'mana-returns': (M) => {
     const rest = (x2, y) => ({ ...road('greater_mend', 'split_mending', x2), ...(y || {}) });
     /* Thrifty Mending: half the mana back on a heal of an ally near the line, none otherwise */
@@ -597,11 +633,14 @@ const mutants = [
   { name: 'a reaction sets off another', case: 'reactions', edits: [['src/core/hunt/react-queue.js', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;', '  if (!inst || !reactsOn(u, on)) return;']] },
   { name: 'a melee filter reads any hit', case: 'reactions', edits: [[DM, 'melee: isMonster(source) && cheb(source, target) <= 1,', 'melee: false,']] },
   { name: 'a reaction ignores its clock', case: 'reactions', edits: [[RX, '  if (row.clockMs && readyAt(u.cds, key) > sc.atMs) return;\n', '']] },
-  { name: 'a free cast costs its mana', case: 'reactions', edits: [[AB, '    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana);', '    const mana = manaOn(inst, hero, v.mana);']] },
+  { name: 'a free cast costs its mana', case: 'reactions', edits: [[AB, '    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana, v.full);', '    const mana = manaOn(inst, hero, v.mana, v.full);']] },
   { name: 'a reaction reads every move', case: 'reactions', edits: [[RX, '  if (row.of && ctx.ability !== row.of) return;\n', '']] },
   { name: 'a taunt lost queues nothing', case: 'reactions', edits: [[TG, "  if (was && m.holdMs > 0 && isHero(was) && was.alive === true) queueOn(inst, was, 'taunt_lost', { m });\n", '']] },
   { name: 'a cut has no cap', case: 'cooldown-reset-cap', edits: [[RX, '  const next = Math.max(atMs, orig - capMs, ready - ms);', '  const next = Math.max(atMs, ready - ms);']] },
   { name: 'a new cast keeps the old cycle', case: 'cooldown-reset-cap', edits: [[RX, '  const orig = readyAt(u.cds, key) >= ready ? readyAt(u.cds, key) : ready;', '  const orig = Number.isInteger(u.cds[key]) ? u.cds[key] : ready;']] },
+  { name: 'a flat saving rounds away again', case: 'mana-saved', edits: [['src/core/talents.js', 'Math.min(-1, Math.round(e.mana * k))', 'Math.round(e.mana * k)']] },
+  { name: 'a share saving rounds away again', case: 'mana-saved', edits: [['src/core/hunt/talent-rows.js', 'mod.manaPm < 0 && mod.manaSavers > 0', 'false']] },
+  { name: 'the saving lost at the hero\'s Level', case: 'mana-saved', edits: [['src/core/hunt/amount.js', 'return full > n ?', 'return false ?']] },
   { name: 'no mana back near the line', case: 'mana-returns', edits: [[HR, '  if (fx.manaBackNearPm > 0 && cast.near && cast.spent > 0)', '  if (false)']] },
   { name: 'a ward never recasts over its own', case: 'mana-returns', edits: [[AB, "  if (!(row.fx && row.fx.refund === true) || !shells(row) || !a || a.alive !== true || !isAlly(hero, a) || a.shieldBy !== hero.id) return false;", '  return false;']] },
   { name: 'stillness never counts', case: 'mana-returns', edits: [[AB, "  if (u.stillMs > 0 && u.stillRegenPm > 0 && atMs - readyAt(u.cds, '~cast') >= u.stillMs)", '  if (false)']] },

@@ -119,7 +119,7 @@ export default definePack({
        is the Crag Wyvern's Rare row (lane/named-piece-drops): 26.5 h at the reference, about 15 h a lone tank at the floor (drop-tables
        rare-pace). Its icon is a placeholder (tools/world-art/named-piece-icons.mjs) until the Art Director's pass; tests/gear-stats.mjs GSF-11 */
     burnt_crag_leg_plates: { n: 'Burnt Crag Leg Plates', icon: '🛡️', type: 'armor', slot: 'pants', armourClass: 'plate',
-      resistPm: { ember: 100 }, rarity: 'rare', reqSkill: 'level', statsAs: 'cobalt_platelegs' },
+      resistPm: { ember: 65 }, rarity: 'rare', reqSkill: 'level', statsAs: 'cobalt_platelegs' },
   },
   itemText: {
     eggshell: 'A piece of wyvern eggshell as thick as a roof tile. The fledglings kick them off the ledges',

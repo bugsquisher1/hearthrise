@@ -47,7 +47,7 @@ export const ROWS = Object.freeze([
 ]);
 /* FG-6's cells: [the hero's Level, the far ground, the Risk, what its line must say, [style, the new hero's bar?] x 2] */
 export const WORDS = Object.freeze([
-  [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [22, 'hasks_ford', 'careful', 'can', ['hammer', true], ['hammer', false]],
+  [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [22, 'hasks_ford', 'careful', 'can', ['tank', true], ['hammer', false]],
   [69, 'krells_hold', 'steady', 'can', ['hammer', true], ['hammer', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
   [30, 'pyre_field', 'careful', 'loses', ['hammer', true], ['hammer', false]], [40, 'pyre_field', 'careful', 'loses', ['hammer', true], ['bow', false]],
   [40, 'krells_hold', 'careful', 'loses', ['hammer', true], ['hammer', false]], [10, 'muster_barrows', 'steady', 'loses', ['bow', true], ['bow', false]],

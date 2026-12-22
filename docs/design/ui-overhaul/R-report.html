@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>R-report: the hunt report, the quartermaster's tally board</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="R-hunt.css">
+<script src="R-hunt-data.js"></script>
+<script src="shell.js" data-mode="hunt" data-plate="rail" data-active="none" data-risk="Steady"></script>
+<style>
+/* The hunt report is the quartermaster's tally board (fix round 2, critique fix 11): an oak board hung behind the
+   hunt, an iron header rail with one page tab per question, and one question answered at a time. Lists sit in iron
+   troughs (.m-list-well) set into the oak, the two figures that matter most on screwed brass plaques, and the bar's
+   score as a rack of ten slots a trough, read in the belt's own order. No parchment: the hunt is still running, so
+   these are live numbers, not a record. Art: img/r-report-*.png from tools/ui-proto/r_report_art.py. */
+.win{position:absolute;z-index:4;top:var(--sh-top);left:calc(var(--sh-left) + (100% - var(--sh-left) - var(--sh-right) - var(--rw)) / 2);width:var(--rw);
+  max-height:calc(100% - var(--sh-top) - var(--sh-bottom));display:flex;flex-direction:column;
+  background:url(img/r-report-board.png) 0 0/calc(96*var(--ap)) calc(96*var(--ap)) repeat !important;background-clip:padding-box !important}
+:root{--rw:calc(780*var(--ap))}
+/* the iron header rail: charcoal, cut off from the oak by a forged edge */
+.rail{background:var(--body) url(img/m-charcoal.png) 0 0/calc(128*var(--ap)) calc(128*var(--ap)) repeat;padding:calc(4*var(--ap)) calc(8*var(--ap)) 0;
+  box-shadow:0 var(--ap) 0 var(--void),0 calc(2*var(--ap)) 0 var(--iron2),0 calc(3*var(--ap)) 0 var(--iron0),0 calc(4*var(--ap)) 0 var(--void);position:relative;z-index:1}
+.rail .r-head{padding-bottom:calc(2*var(--ap))}
+.rail .r-tabs{margin-left:0;gap:calc(10*var(--ap))}
+.rail .r-tabs>span{padding-bottom:calc(4*var(--ap))}
+.rail .r-tabs .t-meta{margin-left:auto;font:500 var(--t-meta)/1 var(--sans);letter-spacing:0}
+.board{padding:calc(8*var(--ap)) calc(10*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column;gap:calc(5*var(--ap));min-height:0}
+.board .r-line{padding:0}
+.board .r-line .t-headline{color:var(--bone1)}
+.cols{display:grid;gap:calc(10*var(--ap));align-items:start}
+.cols.two{grid-template-columns:1fr 1fr}
+.col{display:flex;flex-direction:column;gap:calc(4*var(--ap));min-width:0}
+.sec{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.sec .t-meta{margin-left:auto;color:var(--bone0)}
+.board .t-meta{color:var(--stone4)}
+/* brass plaques for the figures that matter */
+.plaques{display:grid;grid-template-columns:1fr 1fr;gap:calc(5*var(--ap))}
+.plaque{border:calc(5*var(--ap)) solid transparent;border-image:url(img/r-report-plaque.png) 5 fill / calc(5*var(--ap)) stretch;padding:calc(2*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));display:flex;flex-direction:column;gap:var(--ap)}
+.plaque b{font:700 calc(var(--t-num-big) + 8px)/1.05 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--gold)}
+.plaque .t-label{color:var(--bone0)}
+/* the troughs */
+.m-list-well .lw-row{display:grid;align-items:center;gap:0 calc(5*var(--ap));font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0)}
+.lw-row b{color:var(--bone1)}
+.lw-row .n{text-align:right;font-weight:700;color:var(--bone1);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.lw-row .s{text-align:right;color:var(--stone4);font:500 var(--t-meta)/1.25 var(--sans);white-space:nowrap}
+.lw-row .s.warn,.warn{color:var(--torch0) !important;font-weight:700}
+.lw-row .g{color:var(--gold)}
+/* the analyzer reads like a ledger (lane/hunt-bar-redesign 97cc395ee): gains green, spend red (bold 18 px, the loss red's floor) */
+.lw-row .n.up{color:var(--leaf5)} .lw-row .n.down{color:var(--blood1);font-size:var(--t-body)}
+.xpnote{margin:0;color:var(--bone0) !important}
+.lw-row img{width:32px;height:32px}
+.lw-row small{display:block;font:500 var(--t-meta)/1.25 var(--sans);color:var(--stone4)}
+.lw-row.prem>*{color:var(--stone3)}
+.lw-row.hd{padding-top:calc(2*var(--ap));padding-bottom:calc(2*var(--ap))}
+.lw-row.hd>*{font:700 var(--t-label)/1 var(--lab);color:var(--stone4)}
+.ledger .lw-row{grid-template-columns:1fr auto;padding-top:calc(2*var(--ap));padding-bottom:calc(2*var(--ap))}
+.face16{width:calc(16*var(--ap));height:calc(16*var(--ap));background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));background-position:calc(-25*var(--ap)) calc(-23*var(--ap));image-rendering:pixelated;box-shadow:0 0 0 var(--ap) var(--void)}
+/* how close it came: a stamped verdict */
+.verdict{display:flex;align-items:center;gap:calc(6*var(--ap))}
+.word{font:700 var(--t-headline)/1 var(--head);letter-spacing:.04em;padding:calc(3*var(--ap)) calc(6*var(--ap));border:calc(4*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(4*var(--ap)) stretch}
+.word.safe{color:var(--leaf5)} .word.close{color:var(--torch0)}
+.lines{display:flex;flex-direction:column;gap:calc(1*var(--ap));font:500 var(--t-row)/1.4 var(--sans);color:var(--bone0)}
+.lines b{color:var(--bone1)}
+/* plan tags on loot rows */
+.plan{font:700 var(--t-label)/1 var(--lab);padding:calc(1*var(--ap)) calc(3*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--iron1);color:var(--stone4);white-space:nowrap;justify-self:end}
+.plan.sell{color:var(--bone0)} .plan.keep{color:var(--leaf5);box-shadow:inset 0 0 0 var(--ap) var(--leaf4)} .plan.dep{color:var(--frost1);box-shadow:inset 0 0 0 var(--ap) var(--water1)}
+/* the rack: what the bar did. A tag per slot, the icon, what it is and when it fires, its uses, and a share rail
+   notched every 10 percent */
+.rack .lw-row{grid-template-columns:calc(14*var(--ap)) 32px 1fr calc(28*var(--ap)) calc(64*var(--ap));padding-top:calc(2*var(--ap));padding-bottom:calc(2*var(--ap))}
+.tag{width:calc(14*var(--ap));height:calc(14*var(--ap));display:grid;place-items:center;padding-top:var(--ap);border:calc(4*var(--ap)) solid transparent;border-image:url(img/r-report-tag.png) 4 fill / calc(2*var(--ap)) stretch;
+  font:700 var(--t-label)/1 var(--sans);color:var(--bone1);font-variant-numeric:lining-nums tabular-nums;box-sizing:border-box;border-width:calc(2*var(--ap))}
+.rack .w{min-width:0}
+.rack .w b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rack .w small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rack .w small.warn{font-weight:700}
+.rail2{display:flex;align-items:center;gap:calc(3*var(--ap))}
+.rail2 .tr{flex:1;height:calc(6*var(--ap));background:var(--void);box-shadow:inset 0 var(--ap) 0 var(--iron0);position:relative}
+.rail2 .tr>i.f{position:absolute;left:0;top:var(--ap);bottom:0;background:var(--br3);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2),inset 0 var(--ap) 0 var(--torch1)}
+.rail2 .tr>i.f.h{background:var(--leaf5);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--leaf4),inset 0 var(--ap) 0 var(--venom)}
+.rail2 .tr>i.k{position:absolute;top:0;bottom:0;width:var(--ap);background:var(--iron1);z-index:1}
+.rail2 .pc{width:calc(20*var(--ap));text-align:right;font:700 var(--t-row)/1 var(--sans);color:var(--bone1);font-variant-numeric:lining-nums tabular-nums}
+.rack .lw-row.never .pc{color:var(--stone3)}
+.rack .lw-row.never{background:var(--void)}
+.rack .lw-row.bang{box-shadow:inset calc(2*var(--ap)) 0 0 var(--torch0)}
+.key{display:inline-flex;align-items:center;gap:calc(2*var(--ap))}
+.key i{width:calc(8*var(--ap));height:calc(4*var(--ap));display:inline-block;background:var(--br3)} .key i.h{background:var(--leaf5)}
+/* bars on the Taken and Dealt pages */
+.hb .lw-row{grid-template-columns:32px 1fr calc(40*var(--ap)) calc(16*var(--ap))}
+.hb .tr{grid-column:2;height:calc(5*var(--ap));background:var(--void);box-shadow:inset 0 var(--ap) 0 var(--iron0);position:relative;margin-top:var(--ap)}
+.hb .tr i{position:absolute;left:0;top:var(--ap);bottom:0;background:var(--blood1);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--blood0)}
+.hb .tr i.d{background:var(--br3);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--br2)}
+.hb .tr i.v{background:var(--venom);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--leaf4)}
+.hb .nm{grid-column:2;color:var(--bone1);font-weight:700}
+.skill .lw-row{grid-template-columns:32px 1fr auto}
+.skill .m-bar{grid-column:2 / span 2;height:calc(3*var(--ap));margin-top:var(--ap)}
+.foot{display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) calc(10*var(--ap)) calc(4*var(--ap));
+  background:var(--body) url(img/m-charcoal.png) 0 0/calc(128*var(--ap)) calc(128*var(--ap)) repeat;box-shadow:0 calc(-1*var(--ap)) 0 var(--void),0 calc(-2*var(--ap)) 0 var(--iron1)}
+</style>
+</head><body>
+<div class="world" id="world"></div>
+<div id="hud"></div>
+<script>
+const STATE = new URLSearchParams(location.search).get('state') || 'early';
+const { AB, SU, IT, HD } = RH;
+const $ = (h) => document.getElementById('hud').insertAdjacentHTML('beforeend', h);
+const SK = (s) => `img/hero-ui-skill-${s}.png`;
+
+/* ---------------------------------------------------------------- content (real names; numbers as before) */
+const EARLY = {
+  ground: 'Meadowbrook Thicket', depth: [4, 5], left: '9 h 46 m', purse: '2,840', who: 'Aldric', lv: 'Level 7', clock: '14 m 20 s', view: 'This hero', premium: false,
+  headline: 'Aldric makes <b class="t-chased">112,600</b> Level XP and <b class="t-chased">10,400</b> in coins and loot an hour here.',
+  tally: `<div class="big2"><div><span class="t-label">Level XP an hour</span><b>112,600</b></div><div><span class="t-label">Coins and loot an hour</span><b>10,400</b></div></div>
+    <div class="ledger"><span>Session</span><span>14 m 20 s</span><span>Monsters killed</span><span>141</span><span>Level XP</span><span>26,900</span><span>Coins</span><span>640</span><span>Unsold loot value</span><span>1,850</span>
+    <span>Supplies bought</span><span>0</span><span>Supplies bought per hour</span><span>0</span></div>
+    <div class="ledger"><span class="p">Profit and profit an hour</span><span class="p">Premium</span><span class="p">Base Level XP an hour, no bonuses</span><span class="p">Premium</span><span class="p">Next level in</span><span class="p">Premium</span></div>
+    <p class="t-meta">More detail comes with Premium. The numbers above are free for every hero.</p>`,
+  supplies: [
+    [IT + 'cooked_shrimp.png', 'Cooked Shrimp', 'from bag, 131 left', 9, 'lasts about 3 h 20 m'],
+    [IT + 'turnip_juice.png', 'Turnip Juice', 'from bag, 24 left', 6, 'lasts about 56 m'],
+    [IT + 'chalked_rupture_rune.png', 'Chalked Rupture Rune', 'from bag, 86 left, then the rune shop', 52, 'lasts about 24 m', true],
+    [IT + 'cooked_trout.png', 'Cooked Trout', '40 in the bag', 0, 'not on the bar, never eaten', true],
+  ],
+  loot: [
+    [IT + 'raw_wolf_meat.png', 'Raw Wolf Meat', 21, '84', 'keep', 'Keep'], [IT + 'bones.png', 'Bones', 30, '60', 'sell', 'Sell'],
+    [IT + 'wolf_pelt.png', 'Wolf Pelt', 6, '330', 'dep', 'Deposit'], [IT + 'gray_dewclaw.png', 'Gray Dewclaw', 3, '420', 'dep', 'Deposit'],
+    [IT + 'whelp_milk_tooth.png', 'Pup Milk Tooth', 2, '180', 'sell', 'Sell'], [IT + 'briar_burr.png', 'Briar Burr', 1, '95', 'sell', 'Sell'],
+  ],
+  lootLine: 'Worth <b>1,850</b> if you sold it all today. Your loot plan runs in town.',
+  bar: RH.bars.aldric6, used: [[9, 31, 'h'], [6, null], [14, 69, 'h'], [41, 38, 'd'], [52, 27, 'd'], [0, null, null, 'requires Melee 12']],
+  word: 'safe', wordT: 'Safe', risk: ['Aldric’s lowest health <b>61%</b> (Gray Wolf)', 'Never under 25% health', 'Held <b>Depth 4 of 20</b> on Steady, the deepest you reached', 'The party never fell back'],
+  ledger: ['Party healing: Maela 72%, Mend 18%, Cooked Shrimp 10%', 'Damage taken: Brannoc 58%, Aldric 31%, Tamsin 7%, Maela 4%', 'XP/h counts toward each hero’s own next Level. Lower-Level heroes need less XP, so their XP/h shows lower, but they level up sooner.'],
+  primary: 'Tune the bar',
+};
+const ADV = {
+  world: 'barrows', ground: 'The Muster Barrows', depth: [14, 15], left: '7 h 19 m', purse: '1,284,300', who: 'Maela', lv: 'Level 60', clock: '2 h 41 m', view: 'Party', premium: true,
+  headline: 'Your party keeps <b class="t-chased">58,920</b> gold an hour after supplies, and each hero makes about <b class="t-chased">232,000</b> Level XP.',
+  partyRows: [
+    ['f-aldric', 'Aldric', 'Lv 61', '236,100', '14,210', '16,900'], ['f-brannoc', 'Brannoc', 'Lv 60', '229,800', '12,480', '16,200'],
+    ['f-maela', 'Maela', 'Lv 60', '231,400', '16,360', '16,800'], ['f-tamsin', 'Tamsin', 'Lv 60', '233,700', '15,870', '17,300']],
+  tally: `<div class="ledger"><span>Monsters killed</span><span>1,486</span><span>Level XP</span><span>621,000</span><span>Coins</span><span>9,870</span><span>Unsold loot value</span><span>35,200</span>
+    <span>Supplies bought</span><span>1,170</span><span>Profit</span><span class="g">43,900</span><span>Base Level XP an hour, no bonuses</span><span>202,300</span><span>Next level in</span><span>2 h 26 m</span></div>`,
+  supplies: [
+    [IT + 'cooked_swordfish.png', 'Cooked Swordfish', 'from bag, 46 left', 31, 'lasts about 4 h'],
+    [IT + 'goldenroot_tea.png', 'Goldenroot Tea', 'from bag, 112 left', 214, 'lasts about 1 h 25 m'],
+    [SU + 'thin_goldenroot_tea.png', 'Thin Goldenroot Tea', 'store, 1,170 gp in all', 15, 'before you carried more in'],
+    [IT + 'carved_water_rune.png', 'Carved Water Rune', 'from bag, 214 left, then the rune shop', 1180, 'lasts about 29 m', true],
+    [IT + 'carved_poison_rune.png', 'Carved Poison Rune', 'from bag, 188 left', 410, 'lasts about 1 h 14 m'],
+    [IT + 'carved_earth_rune.png', 'Carved Earth Rune', 'from bag, 96 left', 160, 'lasts about 1 h 37 m'],
+    [IT + 'cooked_lobster.png', 'Cooked Lobster', '60 in the bag', 0, 'not on the bar, never eaten', true],
+  ],
+  loot: [
+    [IT + 'bones.png', 'Bones', 312, '624', 'sell', 'Sell'], [IT + 'bone_chips.png', 'Bone Chips', 260, '1,040', 'sell', 'Sell'], [IT + 'big_bones.png', 'Big Bones', 54, '1,620', 'dep', 'Deposit'],
+    [IT + 'grave_dust.png', 'Grave Dust', 88, '2,640', 'dep', 'Deposit'], [IT + 'coffin_nail.png', 'Coffin Nail', 41, '3,280', 'dep', 'Deposit'], [IT + 'urn_shard.png', 'Urn Shard', 19, '2,850', 'sell', 'Sell'],
+    [IT + 'mithril_helm.png', 'Mithril Helm', 2, '3,600', 'sell', 'Sell'], [IT + 'mithril_boots.png', 'Mithril Boots', 1, '1,200', 'sell', 'Sell'], [IT + 'maple_wand.png', 'Maple Wand', 1, '1,800', 'sell', 'Sell']],
+  lootLine: 'Maela’s share is worth <b>35,200</b>. Copy her loot plan to the others from the plan.',
+  bar: RH.bars.maela60,
+  used: [[11, 11, 'h'], [142, 22, 'h'], [158, 24, 'h'], [31, 3, 'h'], [214, null], [88, 7, 'h'], [96, 14, 'h'], [61, 9, 'h'], [12, 2, 'h'], [244, 52, 'd'],
+    [166, 31, 'd'], [0, null, null, 'slot 4 went first'], [15, null], [9, 1, 'h'], [33, 4, 'h'], [18, 2, 'h'], [0, null, null, 'Never fires. Slot 11 always goes first', true], [0, null, null, 'condition never met'], [12, 1, 'h'], [37, 9, 'd']],
+  word: 'close', wordT: 'Close', risk: ['Maela’s lowest health <b>41%</b> (Barrow Knight)', 'Never under 25% health', 'Held <b>Depth 14 of 20</b> on Steady. Deepest reached: Depth 15 of 20', 'The party fell back 3 times, last when a <b>Barrow Knight</b> took <b>Brannoc</b> to 19% health'],
+  ledger: ['Party healing: Maela 81%, Cooked Swordfish 7%, Mend 6%, Shelter 6%', 'Damage taken: Brannoc 63%, Aldric 21%, Maela 9%, Tamsin 7%', 'Supplies bought per hour at Depth 14: 436'],
+  primary: 'Tune the bar',
+};
+/* the Tally page's figures, as rows (the same numbers the old one-sheet report drew) */
+EARLY.plaques = [['Level XP an hour', '112,600'], ['Coins and loot an hour', '10,400']];
+EARLY.totals = [['Session', '14 m 20 s'], ['Monsters killed', '141'], ['Level XP', '26,900', 'up'], ['Coins', '640', 'up'], ['Unsold loot value', '1,850', 'up'], ['Supplies bought', '0'], ['Supplies bought per hour', '0']];
+EARLY.prem = [['Profit and profit an hour', 'Premium'], ['Base Level XP an hour, no bonuses', 'Premium'], ['Next level in', 'Premium']];
+ADV.plaques = [['Party profit an hour', '58,920'], ['Level XP an hour, each hero', '232,000']];
+ADV.totals = [['Monsters killed', '1,486'], ['Level XP', '621,000', 'up'], ['Coins', '9,870', 'up'], ['Unsold loot value', '35,200', 'up'], ['Supplies bought', '1,170', 'down'], ['Profit', '43,900', 'g'], ['Base Level XP an hour, no bonuses', '202,300'], ['Next level in', '2 h 26 m']];
+ADV.prem = [];
+
+const PAGE = { early: 'Tally', advanced: 'Tally', bar: 'What the bar did', supplies: 'Supplies and loot', taken: 'Taken', dealt: 'Dealt', training: 'Training' }[STATE] || 'Tally';
+const D = STATE === 'early' ? EARLY : ADV;
+const view = STATE === 'early' ? 'This hero' : ['advanced', 'taken'].includes(STATE) ? 'Party' : 'This hero';
+const well = (cls, rows) => `<div class="m-list-well ${cls}">${rows.join('')}</div>`;
+const fmt = (n) => n.toLocaleString('en-US');
+
+/* ---------------------------------------------------------------- pages: one question each */
+const P = {};
+P['Tally'] = () => {
+  const plaques = `<div class="plaques">${D.plaques.map(([l, v]) => `<div class="plaque"><span class="t-label">${l}</span><b>${v}</b></div>`).join('')}</div>`;
+  const totals = `<div class="sec"><span class="t-section">${view === 'Party' ? 'Maela’s totals' : 'Totals'}</span><span class="t-meta">${D.clock}</span></div>`
+    + well('ledger', D.totals.map(([k, v, g]) => `<div class="lw-row"><span>${k}</span><span class="n ${g || ''}">${v}</span></div>`)
+    );
+  const prem = D.prem.length ? `<div class="sec"><span class="t-section">With Premium</span></div>` + well('ledger', D.prem.map(([k, v]) => `<div class="lw-row prem"><span>${k}</span><span class="s">${v}</span></div>`)) : '';
+  const hero = D.partyRows ? `<div class="sec"><span class="t-section">Each hero</span><span class="t-meta">An hour</span></div>`
+    + well('party', [`<div class="lw-row hd" style="grid-template-columns:calc(16*var(--ap)) 1fr calc(40*var(--ap)) calc(34*var(--ap)) calc(56*var(--ap))"><span></span><span>Hero</span><span style="text-align:right">Level XP</span><span style="text-align:right">Profit</span><span style="text-align:right">Coins and loot</span></div>`]
+      .concat(D.partyRows.map(([f, n, l, x, p, g]) => `<div class="lw-row ${n === 'Maela' ? 'on' : ''}" style="grid-template-columns:calc(16*var(--ap)) 1fr calc(40*var(--ap)) calc(34*var(--ap)) calc(56*var(--ap))"><span class="face16 sh-${f}"></span><span><b>${n}</b> <span class="t-meta">${l}</span></span><span class="n">${x}</span><span class="n g">${p}</span><span class="n">${g}</span></div>`))) : '';
+  const close = `<div class="sec"><span class="t-section">How close it came</span></div>
+    <div class="verdict"><span class="word ${D.word}">${D.wordT}</span><div class="lines">${D.risk.slice(0, 2).map((l) => `<span>${l}</span>`).join('')}</div></div>
+    <div class="lines">${D.risk.slice(2).map((l) => `<span>${l}</span>`).join('')}</div>`;
+  const shares = well('ledger', D.ledger.map((l) => `<div class="lw-row" style="grid-template-columns:1fr"><span>${l}</span></div>`));
+  const note = D.premium ? '' : `<p class="t-meta">The Training, Taken and Dealt pages come with Premium too. Every other number on this board is free for every hero.</p>`;
+  return D.partyRows ? `<div class="cols two"><div class="col">${plaques}${hero}<p class="t-meta xpnote">XP/h counts toward each hero’s own next Level. Lower-Level heroes need less XP, so their XP/h shows lower, but they level up sooner.</p><div class="sec"><span class="t-section">Shares</span><span class="t-meta">The party</span></div>${shares}</div><div class="col">${close}${totals}</div></div>`
+    : `<div class="cols two"><div class="col">${plaques}${totals}</div><div class="col">${close}${shares}${prem}${note}</div></div>`;
+};
+P['What the bar did'] = () => {
+  const row = (s, k) => {
+    const [n, pc, kind, why, bang] = D.used[k];
+    const when = 'When ' + s.when.join(' and ');
+    const sub = n ? `<small>${when}</small>` : `<small class="warn">${bang ? why : 'Never used, ' + why}</small>`;
+    const ticks = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((t) => `<i class="k" style="left:${t * 10}%"></i>`).join('');
+    return `<div class="lw-row ${n ? '' : 'never'} ${bang ? 'bang' : ''}"><span class="tag">${k + 1}</span><img src="${s.i}" alt=""><span class="w"><b>${s.name}</b>${sub}</span>
+      <span class="n">${n ? fmt(n) : '0'}<small style="text-align:right">uses</small></span>
+      <span class="rail2"><span class="tr">${pc ? `<i class="f ${kind === 'h' ? 'h' : ''}" style="width:${pc}%"></i>` : ''}${ticks}</span><span class="pc">${pc ? pc + '%' : ''}</span></span></div>`;
+  };
+  const half = (a, b) => well('rack', D.bar.slice(a, b).map((s, k) => row(s, a + k)));
+  return `<div class="cols two"><div class="col"><div class="sec"><span class="t-section">Slots 1–10</span><span class="t-meta">Fire first, left to right</span></div>${half(0, 10)}</div>
+    <div class="col"><div class="sec"><span class="t-section">Slots 11–20</span><span class="t-meta">Fire when 1–10 do not</span></div>${half(10, 20)}</div></div>
+    <div class="sec"><span class="t-meta" style="margin-left:0">Each rail is the slot’s share of Maela’s <span class="key"><i></i>damage</span> or <span class="key"><i class="h"></i>healing</span>, notched every 10%.</span></div>`;
+};
+P['Supplies and loot'] = () => {
+  const sup = well('stock', [`<div class="lw-row hd" style="grid-template-columns:32px 1fr calc(30*var(--ap)) calc(86*var(--ap))"><span></span><span>Supply</span><span style="text-align:right">Used</span><span style="text-align:right">Left</span></div>`]
+    .concat(D.supplies.map(([i, n, sub, u, l, w]) => `<div class="lw-row" style="grid-template-columns:32px 1fr calc(30*var(--ap)) calc(86*var(--ap))"><img src="${i}" alt=""><span><b>${n}</b><small>${sub}</small></span><span class="n">${fmt(u)}</span><span class="s ${w ? 'warn' : ''}">${l}</span></div>`)));
+  const loot = well('loot', D.loot.map(([i, n, q, v, c, p]) => `<div class="lw-row" style="grid-template-columns:32px 1fr auto calc(30*var(--ap))"><img src="${i}" alt=""><span><b>${n}</b> <span class="t-meta">${fmt(q)}</span></span><span class="s">${v} gp</span><span class="plan ${c}">${p}</span></div>`));
+  return `<div class="cols two"><div class="col"><div class="sec"><span class="t-section">Supplies used</span><span class="t-meta">Own first, then the store</span></div>${sup}</div>
+    <div class="col"><div class="sec"><span class="t-section">Loot collected</span><span class="t-meta">In town the plan does</span></div>${loot}
+    <div class="sec"><p class="t-meta" style="margin:0;color:var(--bone0)">${D.lootLine}</p><span class="m-btn sm" style="margin-left:auto">Loot plan</span></div></div></div>`;
+};
+P['Taken'] = () => {
+  const mon = [[HD + 'barrow_pikeman.png', 'Barrow Pikeman', '458,300', 41, 'Max Hit 100'], [HD + 'barrow_knight.png', 'Barrow Knight', '412,600', 37, 'Max Hit 135'], [HD + 'cairn_wight.png', 'Cairn Wight', '246,900', 22, 'Max Hit 136']];
+  const bar = (img, nm, v, p, cls, w) => `<div class="lw-row">${img ? `<img src="${img}" alt="" style="grid-row:span 2">` : '<span style="grid-row:span 2"></span>'}<span class="nm">${nm}</span><span class="n" style="grid-row:span 2">${v}</span><span class="s" style="grid-row:span 2">${p}%</span><span class="tr"><i class="${cls || ''}" style="width:${w}%"></i></span></div>`;
+  return `<div class="cols two"><div class="col"><div class="sec"><span class="t-section">From each monster</span><span class="t-meta">The party, 2 h 41 m</span></div>
+    ${well('hb', mon.map(([i, n, v, p, m]) => bar(i, `${n} <span class="t-meta" style="font-weight:500">${m}</span>`, v, p, '', p * 2.2)))}
+    <div class="sec"><span class="t-section">By damage type</span></div>${well('hb', [bar(null, 'Physical', '1,117,800', 100, '', 100)])}
+    <p class="t-meta" style="color:var(--bone0)">Every Barrows monster hits with weapons. Frost and poison hurt them more, ember less.</p></div>
+    <div class="col"><div class="sec"><span class="t-section">By each hero</span></div>
+    ${well('hb', [['Brannoc', '704,200', 63], ['Aldric', '234,700', 21], ['Maela', '100,600', 9], ['Tamsin', '78,300', 7]].map(([n, v, p]) => bar(null, n, v, p, '', p * 1.5)))}</div></div>`;
+};
+P['Dealt'] = () => {
+  const att = [[AB + 'green_sickness.png', 'Green Sickness', '74,800', 74, 'v'], [IT + 'maple_staff.png', 'Maple Staff swings', '26,300', 26, 'd']];
+  const bar = (img, nm, v, p, cls, w) => `<div class="lw-row">${img ? `<img src="${img}" alt="" style="grid-row:span 2">` : '<span style="grid-row:span 2"></span>'}<span class="nm">${nm}</span><span class="n" style="grid-row:span 2">${v}</span><span class="s" style="grid-row:span 2">${p}%</span><span class="tr"><i class="${cls || ''}" style="width:${w}%"></i></span></div>`;
+  return `<div class="cols two"><div class="col"><div class="sec"><span class="t-section">By each attack</span><span class="t-meta">Maela, 2 h 41 m</span></div>
+    ${well('hb', att.map(([i, n, v, p, c]) => bar(i, n, v, p, c, p * 1.3)))}</div>
+    <div class="col"><div class="sec"><span class="t-section">By damage type</span></div>
+    ${well('hb', [bar(null, 'Poison', '74,800', 74, 'v', 96), bar(null, 'Physical', '26,300', 26, 'd', 34)])}
+    <p class="t-meta" style="color:var(--bone0)">Healing is on the What the bar did page. A healer’s damage is a small share by design.</p></div></div>`;
+};
+P['Training'] = () => {
+  const sk = [['magic', 'Magic', 87, 64, '3 h 10 m', '15,100'], ['defense', 'Defense', 71, 22, '9 h 40 m', '2,410'], ['melee', 'Melee', 18, 40, '6 h 05 m', '310'], ['ranged', 'Ranged', 9, 8, 'not trained here', '0']];
+  return `<div class="cols two"><div class="col"><div class="plaques"><div class="plaque"><span class="t-label">Training XP</span><b>48,200</b></div><div class="plaque"><span class="t-label">Training XP an hour</span><b>17,960</b></div></div>
+    <p class="t-body" style="color:var(--bone0)">Training XP is counted apart from Level XP. Each skill levels the moves that use it.</p>
+    ${well('ledger', [['Level XP', '621,000'], ['Training XP', '48,200']].map(([k, v]) => `<div class="lw-row"><span>${k}</span><span class="n">${v}</span></div>`))}</div>
+    <div class="col"><div class="sec"><span class="t-section">By skill</span><span class="t-meta">An hour, then the next level</span></div>
+    ${well('skill', sk.map(([i, n, l, p, nx, h]) => `<div class="lw-row"><img src="${SK(i)}" alt="" style="grid-row:span 2"><span><b>${n} ${l}</b> <span class="t-meta">${p}% to ${l + 1}</span></span><span class="s">${nx === 'not trained here' ? 'Not trained here' : h + ' an hour, next in ' + nx}</span><div class="m-bar thin"><i class="xp" style="width:${p}%"></i></div></div>`))}</div></div>`;
+};
+const HEAD = {
+  'Tally': D.headline,
+  'What the bar did': 'Green Sickness in slots 10 and 11 does <b class="t-chased">83%</b> of Maela’s damage. Slot 17 can never fire.',
+  'Supplies and loot': 'Carved Water Runes run out first, in about <b class="t-chased">29 minutes</b>.',
+  'Taken': 'Brannoc takes <b class="t-chased">63%</b> of the damage, most of it from Barrow Pikemen.',
+  'Dealt': 'Green Sickness deals <b class="t-chased">74%</b> of Maela’s damage.',
+  'Training': 'Maela trains Magic fastest here, <b class="t-chased">15,100</b> an hour.',
+};
+
+/* ---------------------------------------------------------------- build */
+if (D.world) document.getElementById('world').classList.add(D.world);
+window.SHELL = { place: { place: D.ground, depth: D.depth[0] + ',' + D.depth[1], left: D.left, purse: D.purse, roster: D === EARLY ? 'early' : 'advanced', view: D === EARLY ? 'aldric' : 'maela' } };
+const tabs = ['Tally', 'What the bar did', 'Supplies and loot', 'Training', 'Taken', 'Dealt'].map((t) => `<span class="${t === PAGE ? 'on' : ''} ${!D.premium && ['Training', 'Taken', 'Dealt'].includes(t) ? 'lock' : ''}">${t}</span>`).join('');
+$(`<section class="win m-window m-steel-frame">
+  <div class="rail"><div class="r-head"><h2 class="t-title">Hunt report</h2><span class="t-meta">${D.ground}, ${D.clock}</span>
+    <span class="r-seg" style="margin-left:calc(6*var(--ap))"><span class="${view === 'This hero' ? 'on' : ''}">This hero</span><span class="${view === 'Party' ? 'on' : ''}">Party</span></span>
+    <span class="sel">${D.who}, ${D.lv}</span>
+    <span class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></span></div>
+    <div class="r-tabs">${tabs}<span class="t-meta">${D.premium ? 'Premium' : 'Training, Taken and Dealt come with Premium'}</span></div></div>
+  <div class="board">
+    <div class="r-line"><p class="t-headline">${HEAD[PAGE]}</p><span class="m-btn primary">Tune the bar<span class="k-cap" style="color:var(--ink)">K</span></span></div>
+    ${P[PAGE]()}
+  </div>
+  <div class="foot"><span class="t-meta">Rates count from minute 10. Every number here is the server’s.</span><span class="sp"></span><span class="m-link t-meta">Hunt summary</span><span class="k-cap">L</span><span class="m-link t-meta">Hunt bests for this ground</span></div>
+</section>`);
+</script>
+</body></html>

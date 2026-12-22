@@ -1298,6 +1298,11 @@
         "bytes": 4139027,
         "on": "2026-12-22",
         "why": "the talent build test: talent-test.js, core/practice-run.js and core/hunt/practice.js (claude/project-thread-8uknw7, S-177)"
+      },
+      {
+        "bytes": 4145143,
+        "on": "2026-12-22",
+        "why": "set/v0.3.37 merge: armor and mana fixes (+5,895 B, AMOUNT.cutSteps, capes, protection) raised on claude/project-thread-0syooh from an older base; their raise and the talent-test raise (practice.js) did not add"
       }
     ]
   }

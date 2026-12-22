@@ -124,8 +124,8 @@ export function gainsOf(before, after, cost = false) {
   const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), crit: t('shell.critical_chance_2'), hp: t('shell.health_word'), mana: t('shell.mana_word') };
   const out = [];
   for (const k of DIMS) {
-    /* QA pass 2: armor's def is not the sheet's Defense. Each weight's value feeds its own line (Heavy Absorb, Medium Dodge, Light
-       Ward, core/mitigation.js); only the rest (a shield, a cape) is the to-hit Defense. Named by the stat it moves. */
+    /* QA pass 2: armor's def is not the sheet's Defense. Each weight's value feeds its own line (Heavy, Medium or Light armor,
+       src/core/hunt/amount.js defenseGearPm); only the rest (a shield, a cape) is the to-hit Defense. Named by the stat it moves. */
     if (k === 'def' && before.armor && after.armor) { for (const g of defGains(before, after, cost)) out.push(g); continue; }
     const d = cost ? before[k] - after[k] : after[k] - before[k];
     if (d < EPS) continue;

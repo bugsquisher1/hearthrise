@@ -440,7 +440,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);

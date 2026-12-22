@@ -353,6 +353,8 @@
   font: 700 var(--t-lead)/1 var(--f-display); letter-spacing: .1em; color: var(--k-title); text-shadow: 0 var(--m-ap) 0 var(--k-void);
 }
 :root[data-ui="iron"] .hs-win-head > .hs-win-title { letter-spacing: .1em; }
+/* a plate under a centred window over its window (shell.js platesUnder): it rises above its frame, so it would show over that window's edge */
+:root[data-ui="iron"] .hs-win.is-plate-under > .hs-win-head > .hs-win-title { visibility: hidden; }
 :root[data-ui="iron"] .ik-win > .ik-plate { top: calc(-15 * var(--m-ap)); }
 :root[data-ui="iron"] .ik-win > .ik-cells { position: absolute; z-index: 3; top: calc(-9 * var(--m-ap)); right: calc(12 * var(--m-ap)); display: flex; }
 :root[data-ui="iron"] .ik-cells > .ik-cell + .ik-cell { margin-left: calc(-1 * var(--m-ap)); }

@@ -531,6 +531,12 @@ async function planRules(base) {
     if (chartPinOf('the_slake').chart.region !== 'barrow_march' || chartPinOf('no_such_ground') !== null) fails.push('AW-27M chartPinOf answers wrong');
     if (chartRegionOf({ pick: 'the_slake' }) !== 'barrow_march' || chartRegionOf({ pick: 'the_slake', chartRegion: 'greenhaven' }) !== 'greenhaven'
       || chartRegionOf({ pick: null }) !== HUNT_CHART[0].region) fails.push('AW-27M the shown region does not follow the pick and the tab');
+    /* an undrawn region's paper is inked with the picked ground's name, else the region's, never left blank (final play-through 2026-12-22 s11b) */
+    const { blankNameOf } = await imp('src/shell/windows/hunt-chart.js'), bare = HUNT_CHART.find((c) => !c.art), drawn = HUNT_CHART.find((c) => c.art);
+    const there = huntRows().find((r) => (r.region || '') === (bare && bare.region)) || huntRows().find((r) => bare && chartRegionOf({ pick: r.hunt }) === bare.region);
+    if (bare && there && blankNameOf(bare, there.hunt, huntRows()) !== there.name) fails.push('AW-27M the bare ' + bare.region + ' paper reads ' + JSON.stringify(blankNameOf(bare, there.hunt, huntRows())) + ', not ' + there.name);
+    if (bare && !/\w/.test(blankNameOf(bare, 'mill_cellar', huntRows()) || '') || blankNameOf(drawn, 'mill_cellar', huntRows()) !== null) fails.push('AW-27M a bare paper with another region\'s pick is blank, or a drawn chart is inked over');
+    if (bare && bare.marks.length) fails.push('AW-27M the bare ' + bare.region + ' paper sets a mark over its name');
   }
   /* AW-27H THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js and its page; owner-approved prototype 2026-12-22): four places in the strip, a region's
      tab picks a ground of that region, the facts are the server's and the engine's own rule, and the page's formats are the language guide's. */
@@ -564,6 +570,17 @@ async function planRules(base) {
     const nets = [120, undefined].map((cost) => HF.groundFacts({ ...base27, risk: 'steady', est: { ...pays, cost } }).net);
     if (nets.join() !== 'true,false') bad('the footnote says the costs are left out beside a profit', nets);
     if (/ir_cost_h|an_hero_profit/.test(paid(pays))) bad('a cost the server is not sure of is shown', paid(pays));
+    /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
+       never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
+    { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };
+      const share = HF.groundFacts({ r: moss, level: 25, party: duo, risk: 'steady', cut: 0, levelXp: 1, stakes: [] }).entry.find((x) => x[0] === '~Level XP Share · Hale');
+      if (!share || !/^\d+%$/.test(share[1]) || !/\(25\)/.test(share[3] || '')) bad('the Level XP share is no row of the Party block', share);
+      const { enterAskOf } = await imp('src/shell/go-ask.js'), was = globalThis.document;
+      try {
+        globalThis.document = { documentElement: { getAttribute: () => 'iron' } };
+        const ask = enterAskOf({ r: moss, party: duo, level: 25, risk: 'steady', free: [], full: [] });
+        if (!ask || !/Party notified\.$/.test(ask.words) || /again/i.test(ask.words)) bad('the party\'s warning under the switch reads', ask && ask.words);
+      } finally { globalThis.document = was; } }
     const line = (id) => String((RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10);
     for (const id of ['careful', 'steady', 'bold']) if (!HF.riskWords(id).includes(' ' + line(id) + '%')) bad(id + ' does not name the engine\'s line', HF.riskWords(id));
     if (!HF.riskWords('steady').includes(String(RISKS.steady.fallPm * HOLDER.linePm / 10000) + '%') || !/can die/.test(HF.riskWords('bold')) || HF.riskWords(null) !== '') bad('the Risk lines read', HF.riskWords('steady'));
@@ -833,6 +850,10 @@ async function planRules(base) {
       if (BM.statLines('dawn_platelegs').some((s) => /^resistPm/.test(s.key))) fails.push('AW-21 a piece with no resistance shows a resistance line');
       /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Dodge armor"), never "Defense" */
       if (line('leather_gloves', 'defB') !== 'Dodge armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Dodge armor');
+      /* a loss on a card takes the true minus sign, as the comparison beside it does (play-through 2026-12-22: the Rare card read "-1" beside "−1") */
+      { const neg = Object.keys(IT0).map((id) => BM.statLines(id).find((x) => x.value < 0)).find(Boolean);
+        if (!neg) fails.push('AW-21 CONTROL: no item has a stat below zero to read');
+        else if (!/^−\d/.test(neg.text)) fails.push('AW-21 a stat below zero reads ' + JSON.stringify(neg.text) + ', not the minus sign') }
       /* QA pass 6: a light body against a medium one gains its Ward and loses the Dodge, never "-1 Ward armor" (bag-model.js compare) */
       {
         const body = (w) => Object.keys(IT0).find((id) => IT0[id].slot === 'body' && IT0[id].defB > 0 && BM.statLines(id).some((x) => x.key === 'defB' && x.label === w + ' armor'));

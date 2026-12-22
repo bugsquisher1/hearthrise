@@ -385,3 +385,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] :is(.hi-hearth, .hi-fireglow, .hi-clasps, .hi-trail > i, .hi-ticks > i, .hi-bar .hb-slot) { animation: none; }
 }
+
+/* the hunt's coach card, docked beside a bar that clips its column: as wide as the room hud-room.js coachBeside leaves it */
+:root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) { width: var(--coach-cw, 260px); }

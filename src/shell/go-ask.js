@@ -30,6 +30,7 @@ import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { blessingsOf, nameOf, bagRoomOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { listWords, whole } from '../render/format.js';
 
 let ROWS = null;
@@ -73,12 +74,15 @@ export function enterAskOf(o) {
     words: [t(names.length > 1 ? 'hunts.seats_away' : 'hunts.seat_away', { names: listWords(names) }), ask && ask.words].filter(Boolean).join(' ') };
 }
 
+/* Is the new interface drawn (?ui=iron)? Its press already reads Enter Anyway, so the line says only that the party was told (play-through 2026-12-22). */
+const ironPage = () => typeof document !== 'undefined' && uiIron(document);
+
 /* The rule's floor half: a seat under the ground's floor (told first), this account's idle heroes, this hero above whom it stands. */
 function floorAskOf(o, lead) {
   const { r, party, level } = o;
   /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
   const under = lead ? seatsUnder(r, lead, level).under : [];
-  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: sentence(underWords(r, under, o.risk)) + ' ' + t('hunts.party_warned'), tell: true };
+  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false };
   return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;

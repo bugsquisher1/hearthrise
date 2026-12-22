@@ -77,8 +77,23 @@ export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newe
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
     STAGE.body.patchStage(root, stage, ctx, { cur: told ? cur : null, rares: rares || [], mates, loot, newest, town });
+    growLeft(cols);
   }
   return on;
+}
+
+/** THE LEFT COLUMN SHOWS WHAT IT HOLDS WHILE THE WORLD HAS ROOM (final play-through 2026-12-22 f06: the Town Tasks sat under the fold of a
+ *  column as tall as the stage): the row's height `row` grows by what its column `view` tall hides of `scroll`, up to the World's `spare`
+ *  px under the window, and shrinks back as the column needs less (the stage holds its own floor). Pure. */
+export const leftRoom = (row, view, scroll, spare) => Math.round(row + Math.min(Math.max(0, spare), scroll - view));
+
+/* The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
+   16 px (shell.css .hs-win.is-modal max-height). */
+function growLeft(cols) {
+  const left = cols.querySelector(':scope > .rr-left'), win = cols.closest('.hs-win'), world = win && win.parentElement;
+  if (!left || !world || !cols.classList.contains('is-staged') || !left.clientHeight) return;
+  const v = leftRoom(cols.clientHeight, left.clientHeight, left.scrollHeight, world.clientHeight - 16 - win.offsetHeight) + 'px';
+  if (cols.style.minHeight !== v) cols.style.minHeight = v;
 }
 
 /** A press on the stage; true when it was the stage's. */

@@ -50,6 +50,25 @@ export function leftDock(edge, gap, panels, bar = null) {
 /** What no window covers of the top widget `e`: under ?ui=iron the hunt's bar alone, never the target's frame hung under it, which has no press. */
 export const clearPart = (e) => e.querySelector('.ht-bar.is-iron') || e;
 
+/** The target's frame hung under the hunt's bar (iron-target.js), while it shows: the part a window clears when it has the room. */
+export const softPart = (e) => e.querySelector('.hi-target:not([hidden])');
+
+/** Where a docked window at `top` (its column `left`..`right`, `h` tall) stands so it also clears the target's frame `soft` (a box, or null):
+ *  one gap under it while its foot still ends one gap above `floor` (the action bar's top), else where it was, over the frame (final
+ *  play-through 2026-12-22 s16: at 1920 the bag covered the target with room to spare under it; at 1366 it has none). Pure. */
+export function underTarget(top, left, right, h, soft, floor, gap) {
+  if (!soft || !(soft.width > 0 && soft.height > 0) || soft.left >= right + gap || left >= soft.left + soft.width + gap || soft.top + soft.height + gap <= top) return top;
+  const y = Math.round(soft.top + soft.height + gap);
+  return y + h + gap <= floor ? y : top;
+}
+
+/** Does a centred window over `win` (`modals`: boxes with their z) stand across the column of its title plate, so the plate, which rises above
+ *  the frame, would show over that window's edge (final play-through 2026-12-22 r05: "INVENTORY" over the Hunt Report at 1920)? Pure. */
+export function plateUnder(win, modals) {
+  const mid = win.left + win.width / 2;
+  return modals.some((m) => m.z > win.z && m.left <= mid && mid <= m.left + m.width && m.top < win.top + win.height && win.top < m.top + m.height);
+}
+
 /** The same, read off the HUD on screen. */
 export function leftDockOf(shell, hud, edge, gap) {
   const b = shell.getBoundingClientRect();

@@ -19,6 +19,8 @@
 //   IH-10 an open pop-up of the bar stands over the panels beside it (play-through 2026-12-22 P1: Advanced Combat Settings under the Analyzer)
 //   IH-11 a panel the HUD sends to wait under a window (is-under-dock) is hidden whole: the sheet's "pieces stay visible" rule never beats it
 //         (play-through 2026-12-22 P2: the Analyzer under the Inventory or the Hunt Report still drew, half its title over their edge)
+//   IH-12 the hunt's coach card keeps its column beside a bar that clips it, narrowed (final play-through 2026-12-22 s14: at 1366 the controls
+//         sent it across the field)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -44,6 +46,7 @@ import { HUD as pl } from '../src/data/text/pl-PL/hud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
+import { coachBeside } from '../src/shell/hud-room.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const SHEET = readFileSync(join(ROOT, 'src', 'styles', 'iron-hud.css'), 'utf8');
@@ -83,7 +86,7 @@ export function waitingPiece(css) {
   return v ? v[1] : '';
 }
 
-const REAL = { ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -146,6 +149,11 @@ export function check(M) {
   ok('IH-10', popLift(M.sheet) > 0, 'the bar\'s widget does not rise while a pop-up is open');
   /* IH-11 */
   ok('IH-11', waitingPiece(M.sheet) === 'hidden', 'a waiting widget\'s pieces are drawn (' + (waitingPiece(M.sheet) || 'no rule') + ')');
+  /* IH-12 */
+  const bar = (left) => ({ left, top: 555, width: 822, height: 196 });
+  ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
+  ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
+  ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
   ok('IH-7', own.length > 20, 'only ' + own.length + ' of the HUD\'s own words');
@@ -172,6 +180,9 @@ const MUTANTS = [
   ['IH-9', 'the Talents socket rings while its window is open', { ringPlan: (c, at) => ['.hs-launchers [data-hs-open="talents"]'].concat(ringPlan(c, at)) }],
   ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
   ['IH-11', 'the pieces stay visible under a window', { sheet: SHEET.replace(/:root\[data-ui="iron"\] \.hs-widget\.is-under-dock :is\(\.hi-bar, \.hi-piece\) \{[^}]*\}/, '') }],
+  ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
+  ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
+  ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -188,5 +199,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-11 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-12 hold');
 process.exit(reds.length ? 1 : 0);

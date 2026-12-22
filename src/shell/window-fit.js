@@ -22,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
+import { underTarget } from './iron-place.js';
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -74,7 +75,7 @@ export function dockedHeight(w) {
  *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not; an L window covers it (iron-hud.css). */
 export function fitDocked(layer, bars, gap, hunt = null, floor = []) {
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
-    if (hunt) clearTops(w, hunt.tops, gap);
+    if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
     const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, stand = w.classList.contains('is-size-l') ? [] : floor;
     const under = bars.concat(stand), cap = under.length ? dockCap(at, under, gap) : null;
@@ -102,11 +103,15 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = []) {
 
 
 /* A docked window in a hunt: its own top (its CSS), or one gap under the lowest top bar whose column it crosses. */
-function clearTops(w, tops, gap) {
+function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   if (w.style.top) w.style.top = '';
   const home = w.offsetTop, left = w.offsetLeft, right = left + w.offsetWidth;
   const under = tops.filter((q) => q.width > 0 && q.height > 0 && q.left < right + gap && left < q.left + q.width + gap && q.top + q.height + gap > home);
-  if (under.length) w.style.top = Math.round(Math.max(...under.map((q) => q.top + q.height)) + gap) + 'px';
+  let top = under.length ? Math.round(Math.max(...under.map((q) => q.top + q.height)) + gap) : home;
+  /* ...and below a part that only needs the room (the target's frame under ?ui=iron) while the window still ends above the bar */
+  const floor = Math.min(foot, ...bars.filter((q) => q.left < right && left < q.left + q.width).map((q) => q.top));
+  for (const q of soft || []) top = underTarget(top, left, right, w.offsetHeight, q, floor, gap);
+  if (top !== home) w.style.top = top + 'px';
 }
 
 /* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged). */

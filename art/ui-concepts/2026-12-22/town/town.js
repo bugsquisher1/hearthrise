@@ -137,7 +137,12 @@ function fits(g){const rows=heroes().map(h=>{const w=ST.worn[h.k][g.slot]||null,
   if(g.slot==='shield'&&TWOH.includes(wcls(mh)))return {h,w,v:'no',why:mh.n+' uses both hands'};
   const r=roleWith(g,h);if(r)return {h,w,v:'role',why:`${h.role} becomes ${r}`};
   const d=score(g,h)-score(w,h)+((g.traits||[]).length-(w&&w.traits||[]).length)*.5;return {h,w,d,v:d>0?'up':d<0?'down':'side'}});
- let best=null;for(const r of rows)if(r.v==='up'&&(!best||r.d>best.d))best=r;if(best)best.v='best';return rows}
+ for(const r of rows)if(r.v==='up'&&Object.keys(KEYW[r.h.role]).some(f=>((g.st||{})[f]||0)<((r.w&&r.w.st||{})[f]||0)))r.v='side';
+ /* one hero is recommended only when the gain is clearly the largest, and the reason is the number that made it so */
+ const ups=rows.filter(r=>r.v==='up').sort((a,b)=>b.d-a.d),best=ups[0];if(best&&ups.length>1&&best.d>ups[1].d){best.v='best';best.say=reason(g,best,ups)}return rows}
+function reason(g,b,ups){if(!b.w&&ups.slice(1).every(r=>r.w))return `Fills an empty ${SLOTN[g.slot]} slot.`;
+ const gain=(r,f)=>((g.st||{})[f]||0)-((r.w&&r.w.st||{})[f]||0),k=KEYW[b.h.role],f=Object.keys(k).filter(f=>gain(b,f)>0).sort((x,y)=>k[y]*gain(b,y)-k[x]*gain(b,x))[0];if(!f)return '';const n=STATS.find(s=>s[1]===f)[0];
+ if(ups.slice(1).every(r=>gain(r,f)<gain(b,f)))return `Largest ${n} gain in the party.`;return k[f]>1?`${n} is a ${b.h.role}\u2019s main stat.`:''}
 const VPX={},VW={best:['Recommended','up'],up:['Upgrade','up'],side:['Trade-off','side'],worn:['Equipped','side'],down:['Downgrade','down'],role:['Different Build','side'],no:['Cannot Equip','no']};
 const chip=v=>`<span class="vd ${VW[v][1]}${v==='best'?' best':''}"><i style="background-image:url(${VPX[VW[v][1]]})"></i>${VW[v][0]}</span>`;
 const wants=g=>g.slot&&fits(g).some(r=>r.v==='up'||r.v==='best');
@@ -145,7 +150,7 @@ const statRows=g=>g.st?STATS.filter(s=>g.st[s[1]]).map(([n,f])=>[n,(g.st[f]>0?'+
 /* what changes on that hero: the numbers their role uses first, three at most, then Traits lost (the piece's own Traits stand above the list) */
 function diff(g,r){const k=KEYW[r.h.role],p=STATS.map(([n,f])=>[n,((g.st||{})[f]||0)-((r.w&&r.w.st||{})[f]||0),k[f]||0]).filter(a=>a[1]).sort((a,b)=>b[2]-a[2]||Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([n,v])=>`<span class="${v>0?'pos':'neg'}">${n} ${v>0?'+':'\u2212'}${Math.abs(v)}</span>`);
  const a=(g.traits||[]).map(t=>t[0]),b=(r.w&&r.w.traits||[]).map(t=>t[0]);b.filter(x=>!a.includes(x)).forEach(x=>p.push(`<span class="neg">Lost: ${x}</span>`));return p}
-function fitBlock(g){const f=el('div','fit');for(const r of fits(g)){const d=r.why?[]:diff(g,r);f.innerHTML+=`<div class="fr"><span class="hn">${r.h.n}</span><span class="wn">${r.why||(r.w?r.w.n:'Empty Slot')}</span>${chip(r.v)}${r.why?'':`<span class="df">${d.join('')||'No difference'}</span>`}</div>`}return f}
+function fitBlock(g){const f=el('div','fit');for(const r of fits(g)){const d=r.why?[]:diff(g,r);f.innerHTML+=`<div class="fr"><span class="hn">${r.h.n}</span><span class="wn">${r.why||(r.w?r.w.n:'Empty Slot')}</span>${chip(r.v)}${r.why?'':`<span class="df">${d.join('')||'No difference'}</span>`}${r.say?`<span class="rs">${r.say}</span>`:''}</div>`}return f}
 /* an item's numbers, two to a row */
 function statGrid(rows){const g=el('div','sg');rows.forEach(r=>g.appendChild(HK.row(r[0],r[1])));return g}
 const RARC=g=>g.rarity?`var(--rar-${g.rarity})`:'var(--ink)';
@@ -171,6 +176,7 @@ function wood(){const v=(k,u)=>document.documentElement.style.setProperty(k,`url
  v('--chain',px(2,6,r=>{r(0,0,2,6,'#050607');r(0,0,1,2,'#8f7445');r(1,3,1,2,'#6b5632')}));
  v('--tag',px(10,10,r=>{r(1,0,8,10,WD.k);r(0,1,10,8,WD.k);r(1,1,8,8,'#cdb88d');r(1,1,8,1,'#e2d0a6');r(1,8,8,1,'#a28c62')}));
  v('--drop',px(7,8,r=>{r(3,0,1,1,WD.k);r(2,1,3,1,WD.k);r(1,2,5,2,WD.k);r(0,4,7,3,WD.k);r(1,7,5,1,WD.k);r(3,1,1,1,'#a9d3e8');r(2,2,3,2,'#6fa3c4');r(1,4,5,2,'#5a8db0');r(2,6,3,1,'#44708f');r(2,4,1,1,'#cfe8f2')}));
+ v('--quill',px(8,8,r=>{r(5,0,3,1,'#050607');r(4,1,4,1,'#e8dfc6');r(3,2,4,1,'#cbbf9d');r(2,3,4,1,'#e8dfc6');r(2,4,3,1,'#a8996f');r(1,5,2,1,'#cbbf9d');r(1,6,1,1,'#8a6a3a');r(0,7,1,1,'#8a6a3a')}));
  v('--lock',px(5,6,r=>{r(0,0,5,6,WD.k);r(1,0,3,1,'#b59658');r(1,1,1,1,'#b59658');r(3,1,1,1,'#b59658');r(0,2,5,4,'#8f7445');r(0,2,5,1,'#d8b46c');r(2,3,1,2,WD.k)}));
  VPX.up=px(7,7,r=>{r(3,0,1,1,'#c3d4b0');r(2,1,3,1,'#8fa87a');r(1,2,5,1,'#8fa87a');r(0,3,7,1,'#8fa87a');r(2,4,3,3,'#8fa87a')});VPX.down=px(7,7,r=>{r(2,0,3,3,'#b8776a');r(0,3,7,1,'#b8776a');r(1,4,5,1,'#b8776a');r(2,5,3,1,'#b8776a');r(3,6,1,1,'#d9a79b')});VPX.side=px(7,7,r=>{r(1,2,5,1,'#d8b46c');r(1,4,5,1,'#b59658')});VPX.no=px(7,7,r=>r(1,3,5,1,'#8f8676'))}
 /* the striped awning of the General Store, seen from below its edge */
@@ -193,6 +199,18 @@ function world(){const c=$('world'),s=$('stage');c.width=s.clientWidth;c.height=
 /* the day turns at midnight UTC; players see it on their own clock */
 const resetAt=()=>{const d=new Date();d.setUTCHours(24,0,0,0);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 /* a small question over a window: rows, then two buttons */
+/* the Character screen's stone niche (approved 2026-12-22), copied from 2026-12-21/hud/index.html at 95a135562 */
+function nrng(seed){let t=seed>>>0;return()=>{t=(t*1103515245+12345)&0x7fffffff;return t/0x7fffffff}}
+function brick(c,w,h,arch,rim,cold){const r=nrng(411);const in_=(x,y)=>{const cx=w/2,iw=w/2-rim;const dx=Math.abs(x+.5-cx);if(dx>iw)return false;if(y>=arch)return true;const q=dx/iw;return (arch-y)<=(arch-rim)*Math.sqrt(1-q*q)};
+ const out=(x,y)=>{const cx=w/2,dx=Math.abs(x+.5-cx)/(w/2);if(y>=arch)return true;return (arch-y)<=arch*Math.sqrt(Math.max(0,1-dx*dx))};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!out(x,y))continue;if(in_(x,y)){c.fillStyle='#0b0a0b';c.fillRect(x,y,1,1);continue}
+  let col;if(y>=arch){const row=Math.floor((h-1-y)/5),j=(h-1-y)%5===4,v=(x+(row%2)*3)%7===0;col=j||v?'#0a0b0d':['#33363a','#2b2e32','#3a3c3e'][(row*3+Math.floor((x+(row%2)*3)/7)*5)%3]}
+  else{const a=Math.atan2(arch-y,x+.5-w/2),k=Math.floor(a/Math.PI*15);const e=Math.abs(a/Math.PI*15-k);col=e<.13?'#0a0b0d':['#383b3e','#2d3034','#414345'][k%3]}
+  if(r()<.07)col='#24262a';const edge=!out(x,y-1)||!out(x-1,y);if(edge)col='#565a5c';if(!out(x+1,y))col='#1b1d20';c.fillStyle=col;c.fillRect(x,y,1,1);if(in_(x,y+1)||in_(x+1,y)||in_(x-1,y)){c.fillStyle=cold?'rgba(0,0,0,.35)':'rgba(224,122,48,.28)';c.fillRect(x,y,1,1)}}
+ return in_}
+function stoneNiche(){if(PX.nicheC){const d=el('canvas');d.width=PX.nicheC.width;d.height=PX.nicheC.height;d.getContext('2d').drawImage(PX.nicheC,0,0);return d}const nw=70,nh=118,c=el('canvas');c.width=nw;c.height=nh;const x=c.getContext('2d'),in_=brick(x,nw,nh,34,6,true);
+ for(let y=8;y<nh;y++)for(let q=6;q<nw-6;q++){if(!in_(q,y))continue;const row=Math.floor(y/9),j=y%9===0||(q+(row%2)*8)%16===0;x.fillStyle=j?'#08090a':(row*5+Math.floor((q+(row%2)*8)/16)*3)%4===0?'#15181b':'#111315';x.fillRect(q,y,1,1)}
+ [[84,.05],[89,.06],[94,.08],[99,.1]].forEach(([y,a])=>{x.fillStyle=`rgba(224,122,48,${a})`;x.fillRect(6,y,nw-12,nh-y)});PX.nicheC=c;return stoneNiche()}
 function ask(host,title,rows,yes,on){const pad=HK.A.FC*2+6;const v=el('div','ask');const w=HK.window({title,w:380,h:pad*2+rows.reduce((n,r)=>n+(Array.isArray(r)?21:r.length>44?48:28),0)+52,controls:['close']});w.ctl.close.onclick=()=>v.remove();rows.forEach(r=>w.body.appendChild(Array.isArray(r)?HK.row(r[0],r[1]):el('div','askq',r)));const a=el('div','acts');a.append(HK.btn('Cancel',{on:()=>v.remove()}),HK.btn(yes,{sel:true,on:()=>{v.remove();on()}}));w.body.appendChild(a);v.appendChild(w.win);v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40';host.querySelectorAll('.ask').forEach(x=>x.remove());host.appendChild(v)}
 const WINDOWS={};
 function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hud.innerHTML='';WINDOWS[win].build(hud);sync()}

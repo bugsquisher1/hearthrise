@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/session/piece-intents.js src/shell/windows/storage-rares.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -22,6 +22,8 @@
 //        reads in game words, and nothing is sent for a piece with no id; a page with no seal opens what waits, once a find
 //   RC-4 THE HEROES (report-stage.js verdictFor, foldStyles): an empty slot reads Upgrade, a worn piece Equipped, another weapon type is no
 //        fit; a bonus all three styles share is one row, and three different ones stay three
+//   RC-5 IN STORAGE (1512-rare-storage.sql): a stored Rare is out of the free ones, so nothing sells, gives or breaks it, and still the hero's to
+//        put on; one press sends that one piece and its direction, during a hunt too; the kind and the search narrow both sides; a refusal in game words
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -35,7 +37,7 @@ const shut = (n, rarity = 'rare') => ({ id: ID(n), rarity, found_by: 0, session:
 
 async function pure(base) {
   const load = (p) => import(pathToFileURL(join(base, p)).href);
-  const [S, R, W, G, I] = await Promise.all(['src/session/piece-sections.js', 'src/session/rare-open.js', 'src/shell/piece-words.js', 'src/shell/windows/report-stage.js', 'src/shell/intent-words.js'].map(load));
+  const [S, R, W, G, I, P, T] = await Promise.all(['src/session/piece-sections.js', 'src/session/rare-open.js', 'src/shell/piece-words.js', 'src/shell/windows/report-stage.js', 'src/shell/intent-words.js', 'src/session/piece-intents.js', 'src/shell/windows/storage-rares.js'].map(load));
   const out = [], is = (rule, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) out.push(rule + ': got ' + a + ', want ' + b); };
   /* newest first, as the server sends them: a sword and a necklace wait, a helm was opened */
   const hero = (over = {}, more = {}) => {
@@ -86,9 +88,27 @@ async function pure(base) {
   const row = (label, text) => ({ label, text });
   is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All accuracy', 'Defense']);
   is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
+
+  const kept = hero({ pieces: [raw(1, 'bronze_helm', 'helmet', { stored: true }), raw(2, 'bronze_sword', 'weapon'), raw(3, 'bronze_helm', 'helmet')] });
+  is('RC-5 stored is not free', [S.storedPiecesOf(kept).map((p) => p.id), S.freePiecesOf(kept).map((p) => p.id)], [[ID(1)], [ID(2), ID(3)]]);
+  is('RC-5 a stored one still suits a hero', v(raw(1, 'hunter_necklace', 'necklace', { stored: true })), 'up');
+  const ctx = { account: a, character: kept }, sc = { pending: false, msg: '' };
+  sent.length = 0;
+  T.moveRare(ctx, sc, () => {}, ID(3), 'bag'); await new Promise((ok) => setTimeout(ok, 5));
+  is('RC-5 Deposit is one ask, in a hunt', sent.splice(0), [['hr_piece_store', { p_slot: 0, p_pieces: [ID(3)], p_stored: true }]]);
+  T.moveRare(ctx, sc, () => {}, ID(1), 'bank'); await new Promise((ok) => setTimeout(ok, 5));
+  is('RC-5 Withdraw is one ask', sent.splice(0), [['hr_piece_store', { p_slot: 0, p_pieces: [ID(1)], p_stored: false }]]);
+  is('RC-5 the wrong side sends nothing', [T.moveRare(ctx, sc, () => {}, ID(1), 'bag'), sent.splice(0)], [false, []]);
+  const seen = (o) => T.raresShown(kept, 'bag', Object.assign({ cat: 'all', query: '' }, o)).map((p) => p.id);
+  is('RC-5 the kind and the search', [seen({}), seen({ cat: 'food' }), seen({ cat: 'gear' }), seen({ query: 'sword' })], [[ID(2), ID(3)], [], [ID(2), ID(3)], [ID(2)]]);
+  const shutUp = await P.storePieces(account({ ok: true, body: { ok: false, error: 'piece_sealed' } }), cs, [{ id: ID(1) }], true);
+  is('RC-5 a refusal in game words', [I.refusalWords(shutUp.error, shutUp.verb), I.refusalWords('piece_stored', 'piece_sell')], ['Break Its Seal First', 'In Storage. Withdraw it first.']);
+  sent.length = 0;
+  is('RC-5 one twice sends nothing', [(await P.storePieces(a, cs, [{ id: ID(1) }, { id: ID(1) }], true)).ok, sent.splice(0)], [false, []]);
   return out;
 }
 
+const PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
   ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],
@@ -104,6 +124,10 @@ const MUTANTS = [
   ['RC-4 an empty slot is a sidegrade', RS, "if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };", ''],
   ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
+  ['RC-5 a stored Rare can be sold', PS, '!p.escrow && !p.stored', '!p.escrow'],
+  ['RC-5 Withdraw deposits', PI, 'p_stored: stored === true', 'p_stored: true'],
+  ['RC-5 a press takes from the wrong side', SR, "side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs)", 'storedPiecesOf(cs).concat(freePiecesOf(cs))'],
+  ['RC-5 the search is not heard', SR, ' && (!q ||', ' && (true ||'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/rare-open-client.mjs', pure, mutants: MUTANTS,

@@ -7,6 +7,8 @@
 //   wornPiecesOf(cs)          every piece this hero wears, { equip slot: piece } (Equip upgrades weighs them: src/core/upgrade-pick.js)
 // The list is the ACCOUNT's newest any open hero was told (item-sections.js accountSection), so one hero's wear or sale shows on the others.
 //   freePiecesOf(cs)          the account's pieces no hero wears and nothing holds (the market, or a hunting hero's slot it is going on), newest first
+//                             and out of Storage: what can be sold, given, broken down or changed now
+//   storedPiecesOf(cs)        the account's pieces in Storage (1512-rare-storage.sql), newest first: they can be put on or listed from there
 //   pieceById(cs, id)         the account's piece `id`, or null
 //   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
 //   unopenedOf(cs)            the account's unopened Rares, oldest first. The server says only { id, rarity, foundBy, session, atMs } of one
@@ -14,7 +16,7 @@
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
 // A PIECE is { id, base, slot, rarity, traits: [{ id, rank }], signature, il, ground, depth, foundBy, session, atMs, worn: { slot,
-//   equipSlot } | null, escrow, sell, give, given }: `sell` is what the store pays for it now (the server's price, sent back as is by the Sell
+//   equipSlot } | null, escrow, stored, sell, give, given }: `sell` is what the store pays for it now (the server's price, sent back as is by the Sell
 //   press), null where it buys none. `give` (1267-piece-give.sql) { untilMs, to: [{ user, slot, name }] }: the friends' heroes that sat in
 //   the hunt it dropped in and may have it now, until untilMs; null when it can go to nobody. `given` { by, atMs }: a piece a friend gave
 //   this account (by: the giver's hero's name), else null. The shape src/shell/item-standing.js standingOf reads (base, rarity, traits,
@@ -49,7 +51,7 @@ function pieceOf(r) {
     signature: typeof r.signature === 'string' && NAME.test(r.signature) ? r.signature : null,
     il: whole(r.il) ? r.il : null, ground: typeof r.ground === 'string' ? r.ground : null, depth: whole(r.depth) ? r.depth : null,
     foundBy: Number.isInteger(r.found_by) ? r.found_by : null, session: typeof r.session === 'string' ? r.session : null,
-    atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, sell: whole(r.sell) ? r.sell : null,
+    atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, stored: r.stored === true, sell: whole(r.sell) ? r.sell : null,
     give: giveOf(r.give), given: givenOf(r.given),
   });
 }
@@ -96,10 +98,16 @@ export function pieceById(cs, id) {
   return (sec && sec.pieces.find((p) => p.id === id)) || null;
 }
 
-/** The account's pieces no hero wears and nothing holds, newest first (the server's order). */
+/** The account's pieces no hero wears, nothing holds and Storage does not keep, newest first (the server's order). */
 export function freePiecesOf(cs) {
   const sec = piecesOf(cs);
-  return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow) : [];
+  return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow && !p.stored) : [];
+}
+
+/** The account's pieces in Storage, newest first. */
+export function storedPiecesOf(cs) {
+  const sec = piecesOf(cs);
+  return sec ? sec.pieces.filter((p) => p.stored) : [];
 }
 
 /** The account's unopened Rares, oldest first: what the one square counts and the next Break Seal opens. */

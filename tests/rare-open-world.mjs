@@ -16,6 +16,7 @@
 //   RW-6  with the switch off the page opens what waits, so the same account sees every Rare as it always did
 //   RW-8  a Rare opens with a hunt on, and the hunt goes on
 //   RW-9  the return card shows the seal and its count, never the Rare's name, and its press opens the report on the seal
+//   RW-10 a Rare goes into Storage from the Hunt Report during a hunt, stands there after a reload, and comes out from the Storage window
 //   RW-7  no console error, nothing left the machine
 // mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/rare-open-db.mjs
 // ════════════════════════════════════════════════════════════════════════
@@ -119,8 +120,23 @@ try {
   await press('.rr-break');
   await p.page.waitForTimeout(2500);
   const going = (await sql(last, [uid]))[0];
-  step('RW-8 opened with the hunt on, and the hunt goes on', (await section()).pieces.filter((x) => x.unopened).length === 1 && !going.ended_at, JSON.stringify([await section(), going]));
+  step('RW-8 opened with the hunt on, and the hunt goes on', (await section()).pieces.every((x) => !x.unopened) && !going.ended_at, JSON.stringify([await section(), going]));
   await p.shot('rare-in-hunt-open');
+  const kept = async () => (await section()).pieces.filter((x) => x.stored === true).map((x) => x.base).join();
+  await press('.rr-store');
+  await p.page.waitForTimeout(1500);
+  step('RW-10 Deposit in the hunt', (await kept()) === FINDS[1][0], JSON.stringify(await section()));
+  await p.shot('rare-stored');
+  await enter('?ui=iron');
+  await p.page.keyboard.press('t');
+  const BANK = '[data-hs-win="storage"] [data-side="bank"] [data-piece]';
+  await p.page.waitForSelector(BANK, { timeout: 20000 });
+  await p.page.waitForTimeout(800);
+  await p.shot('rare-in-storage');
+  step('RW-10 ...where the hunt\'s note says a Rare still moves', /Rares can still be moved/.test(await p.page.evaluate(() => document.querySelector('[data-hs-win="storage"]').innerText)));
+  await p.page.click(BANK);
+  await p.page.waitForTimeout(1500);
+  step('RW-10 ...and Withdraw from the Storage window', (await kept()) === '' && !(await p.page.$(BANK)), JSON.stringify(await section()));
   if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => [...document.querySelectorAll(w + ' .rr-left > *')].filter((e) => e.offsetHeight).map((e) => e.className + ' ' + e.offsetHeight + ' ' + e.innerHTML.slice(0, 90)).join('\n'), WIN));
 
   /* the page closed while the hunt runs on, and the return card: the seal and its count, never the name */
@@ -133,7 +149,7 @@ try {
   await p.page.waitForTimeout(1500);
   const told = await p.page.evaluate((w) => document.querySelector(w).innerText, AWAY);
   await p.shot('rare-return-card');
-  step('RW-9 the return card shows the seal and names nothing', /Unopened Rare/i.test(told) && !/Bronze Sword/i.test(told), told);
+  step('RW-9 the return card shows the seal and names nothing', /Rare Seal/i.test(told) && !/Bronze Sword/i.test(told), told);
   await p.page.click(AWAY + ' button[data-hs-act="rare-square"]:not(.rr-square)');
   await p.page.waitForSelector(WIN + ' .rr-break:not([hidden])', { timeout: 20000 });
   step('RW-9 its press opens the Hunt Report on the seal', true);

@@ -19,7 +19,8 @@ import { lookColors } from '../../data/outfits.js';
 import { heroSprite } from '../../session/hero-look.js';
 import { outfitOf, levelOf } from '../../session/character-sections.js';
 import { nameOf, equipmentOf, skillsOf, roleOf } from '../../session/item-sections.js';
-import { piecesOf, unopenedOf, wornPieceOf } from '../../session/piece-sections.js';
+import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piece-sections.js';
+import { storePieces } from '../../session/piece-intents.js';
 import { openRare, setAutoOpen } from '../../session/rare-open.js';
 import { huntName } from '../../session/party-sections.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
@@ -57,6 +58,7 @@ export function stageHtml() {
     + '<button type="button" class="hh-tool rr-break" data-hs-act="rare-break">' + t('summary.rr_break') + '</button>'
     + '<div class="rr-ink" hidden><span class="rr-item"></span><div class="rr-name"><span class="rr-kick"></span><b></b><ul class="rr-traits"></ul></div><dl class="rr-stats"></dl></div></div>'
     + '<div class="rr-bar">' + rareSquareHtml() + '<ul class="rr-finds"></ul><p class="rr-msg" role="status" aria-live="polite"></p>'
+    + '<button type="button" class="hh-tool rr-store" data-hs-act="rare-store" hidden></button>'
     + '<button type="button" class="hh-tool rr-auto" data-hs-act="rare-auto" hidden><span></span><b></b></button></div>'
     + '<ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div>';
 }
@@ -191,6 +193,9 @@ export function patchStage(el, ctx, { cur, rares, crew }) {
   rows(el.querySelector('.rr-finds'), finds, { key: (x) => x.id,
     build: (x) => element(ctx.doc, '<li><button type="button" class="m-socket" data-hs-act="rare-show" data-piece="' + x.id + '">' + itemIconHtml(ctx.glyphs, x) + '</button></li>'),
     patch: (li, x) => { const b = li.firstElementChild, on = x.id === st.pick; cls(b, 'is-sel', on); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'title', pieceName(x)); attr(b, 'aria-label', pieceName(x)); } });
+  const put = el.querySelector('.rr-store');   // the picked Rare into Storage, or out of it (1512-rare-storage.sql)
+  prop(put, 'hidden', !inked || !!p.worn || !!p.escrow); prop(put, 'disabled', st.pending);
+  text(put, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
   const auto = el.querySelector('.rr-auto'), can = !!sec && typeof sec.autoOpen === 'boolean';
   prop(auto, 'hidden', !can); prop(auto, 'disabled', st.pending);
   text(auto.querySelector('span'), t('summary.rr_auto')); text(auto.querySelector('b'), t(can && sec.autoOpen ? 'summary.rr_on' : 'summary.rr_off'));
@@ -254,6 +259,12 @@ export function actStage(ctx, el, action, target, repaint) {
       play(el, ctx, st, repaint);
       return '';
     }, cs);
+    return true;
+  }
+  if (action === 'rare-store') {
+    const p = pieceById(cs, st.pick);
+    if (p && !p.worn && !p.escrow) runIntent(st, repaint, () => storePieces(ctx.account, cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'),
+      () => t(p.stored ? 'bag.store_took_rare' : 'bag.store_put_rare', { item: pieceName(p) }), cs);
     return true;
   }
   if (action === 'rare-wear') {

@@ -110,6 +110,9 @@ export const BAG_TEXT = Object.freeze({
   /* the answer: {n} the count, {item} its name, {slower} the tool-loss line or nothing */
   store_took: 'Withdrew {n} {item}',
   store_put: 'Deposited {n} {item}',
+  store_took_rare: 'Withdrew {item}',
+  store_put_rare: 'Deposited {item}',
+  store_rares_now: 'Rares can still be moved.',
   store_aria_take: '{item}: withdraw',
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },

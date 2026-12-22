@@ -250,4 +250,13 @@
   :root[data-ui="iron"] .is-iron .hi-party { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hi-seat { padding: 0 var(--m-ap); column-gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hi-seat-name { font-size: var(--t-micro); }
+  /* Death Penalty and Hunting side by side, so the Overview stands whole (play-through fin2 4: Supply Cost/h and Profit/h under the fold, the
+     whole Hunting block in Portuguese). A value that cannot share its label's line drops under it, never over it. The estimate's footnote
+     and each Risk's retreat rule are tooltips here, on the Hunting head and on each Risk press (hunt-facts.js patchFacts) */
+  :root[data-ui="iron"] .is-iron .hf-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(7 * var(--m-ap)); align-items: start; }
+  :root[data-ui="iron"] .is-iron .hf-risk-said { display: none; }
+  :root[data-ui="iron"] .is-iron .hf-pair .hf-row { flex-wrap: wrap; gap: 0 calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hf-pair .hf-row > dd { margin-left: auto; }
+  :root[data-ui="iron"] .is-iron .hf-pair .hf-h { flex-wrap: wrap; white-space: normal; }
+  :root[data-ui="iron"] .is-iron .hf-hunting > .hf-foot { display: none; }
 }

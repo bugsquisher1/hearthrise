@@ -111,8 +111,9 @@ export function riskWords(risk) {
 
 /** The Overview's rows, the Risk between who may enter and what a death takes. */
 export function factsHtml() {
-  return '<div class="hf">' + blk('entry', 'hunts.f_head_entry') + riskHtml() + blk('death', 'hunts.f_head_death', '<p class="hf-foot" hidden></p>')
-    + blk('hunting', 'hunts.f_head_hunting', '<p class="hf-foot" hidden></p>') + '</div>';
+  /* Death Penalty and Hunting are one pair: side by side in a short World, so the Overview stands whole at 1366 x 768 (play-through fin2 4) */
+  return '<div class="hf">' + blk('entry', 'hunts.f_head_entry') + riskHtml() + '<div class="hf-pair">' + blk('death', 'hunts.f_head_death', '<p class="hf-foot" hidden></p>')
+    + blk('hunting', 'hunts.f_head_hunting', '<p class="hf-foot" hidden></p>') + '</div></div>';
 }
 
 /** Rows [labelKey, or '~' and the words themselves, value, tone] under `dl`, patched in place. */
@@ -133,13 +134,16 @@ export function patchFacts(det, ctx, v) {
   patchRows(box.querySelector('.hf-death .hf-rows'), ctx, f.death);
   patchRows(box.querySelector('.hf-hunting .hf-rows'), ctx, f.hunting);
   prop(box.querySelector('.hf-hunting'), 'hidden', !f.hunting.length);
-  text(box.querySelector('.hf-hunting .hf-note'), f.est && f.perHero ? t('hunts.f_per_hero') : '');
-  const said = box.querySelector('.hf-hunting .hf-foot');
-  prop(said, 'hidden', !f.est); text(said, f.est ? t(f.net ? 'hunts.f_est_foot_net' : 'hunts.f_est_foot') : '');
+  const note = box.querySelector('.hf-hunting .hf-note'), said = box.querySelector('.hf-hunting .hf-foot'), est = f.est ? t(f.net ? 'hunts.f_est_foot_net' : 'hunts.f_est_foot') : '';
+  text(note, f.est && f.perHero ? t('hunts.f_per_hero') : '');
+  prop(said, 'hidden', !f.est); text(said, est);
+  /* a short World hides the footnote under the pair (hunts-iron.css), so the head carries it too */
+  attr(box.querySelector('.hf-hunting .hf-h'), 'title', est || null);
   const foot = box.querySelector('.hf-death .hf-foot');
   prop(foot, 'hidden', !f.foot);
   text(foot, f.foot || '');
   text(box.querySelector('.hf-risk-said'), riskWords(v.risk));
+  for (const b of box.querySelectorAll('.hf-risks > [data-risk]')) attr(b, 'title', riskWords(b.getAttribute('data-risk')) || null);
 }
 
 /** The Hunts page's call: the ground's best hour, the next Blessing and the Depth come from the same server reads as the lines beside them.

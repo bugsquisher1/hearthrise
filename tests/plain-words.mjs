@@ -105,6 +105,14 @@ export const RULES = [
       ['pt-BR', 'Estas são as habilidades da sua arma.', 'talents.guide_auto_1'], ['pl-PL', 'To umiejętności twojej broni.', 'talents.guide_auto_1']],
     good: [['en', 'your target is Marked', 'condition-metrics.js METRICS.15.say'], ['en', 'yourself', 'a word table (loc)'], ['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
       ['en', 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.']] },
+  /* play-through fin2 7 (2026-12-22): a step said "Press Talents" beside the button View Talents, and "Press the Mill Cellar" as though a place were a control */
+  { id: 'press-a-place', why: 'A step names a control as it is drawn. A hunting ground is selected, not pressed, and Talents is opened by View Talents.',
+    instead: 'Select {ground}, then Enter. View Talents and spend Talent Points.',
+    hit: { en: (s) => /\bPress (?:the )?(?:\{ground\}|Talents\b|\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+,)/u.test(s), 'pt-BR': (s) => /\b(?:Pressione|Clique em) (?:o |a )?(?:\{ground\}|Talentos\b|Porão)/u.test(s),
+      'pl-PL': (s) => /\bKliknij (?:łowisko |Piwnicę |Talenty\b)/u.test(s) },
+    bad: [['en', 'Press the Mill Cellar, then Enter.'], ['en', 'Press the {ground}, then Enter.'], ['en', 'Press Talents and spend Talent Points.'],
+      ['pt-BR', 'Pressione {ground}, depois Entrar.'], ['pt-BR', 'Clique em Talentos e gaste os Pontos de Talento.'], ['pl-PL', 'Kliknij łowisko {ground}, potem Wejdź.'], ['pl-PL', 'Kliknij Talenty i wydaj Punkty Talentów.']],
+    good: [['en', 'Select {ground}, then Enter.'], ['en', 'View Talents and spend Talent Points.'], ['en', 'Press the Take button beside {label}.'], ['en', 'Press Take on a task.']] },
 ];
 /* a named character's own line, by its key */
 const SPOKEN = /\.sa(?:y|id)_/;

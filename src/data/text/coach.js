@@ -94,7 +94,7 @@ export const COACH_TEXT = Object.freeze({
   plant_land_in: 'Press Plant on each empty plot.',
   back_down_title: 'Requires Level {level}',
   back_down: 'Open Hunts, pick the {ground} and press Enter.',
-  back_down_in: 'Press the {ground}, then Enter.',
+  back_down_in: 'Select {ground}, then Enter.',
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
@@ -117,7 +117,7 @@ export const COACH_TEXT = Object.freeze({
   /* a Talent point to spend (the `talents` section, 1064-roads-sample.sql): the Character window's Talents tab, then its two ways */
   talent_point_title: 'Talent Point',
   talent_point: 'View Talents and spend Talent Points.',
-  talent_point_in: 'Press Talents and spend Talent Points.',
+  talent_point_in: 'View Talents and spend Talent Points.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
   depth: 'A hunt goes deeper over time. Deeper monsters are tougher and give more XP and loot.',

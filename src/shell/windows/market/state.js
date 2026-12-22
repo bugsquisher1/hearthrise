@@ -257,8 +257,14 @@ export function patchReads(ctx, cs, sc, want) {
 
 /** Everything the open window shows, read again. */
 export function rereadAll(ctx, cs, sc) {
-  const out = [readMine(ctx, cs, sc), readForSale(ctx, cs, sc)];
-  if (sc.tab === 'offers') out.push(readOfferRows(ctx, cs, sc));
+  /* the account's own read works with trading off and says so: until a read says the market is open, the rest wait for it, and a closed
+     market is not asked (play-through fin2 6: a 409 market_browse on every opening) */
+  const mine = readMine(ctx, cs, sc), offers = sc.tab === 'offers' ? readOfferRows(ctx, cs, sc) : null;
+  const rest = sc.rules && !sc.closed ? readOpen(ctx, cs, sc) : mine.then(() => (sc.closed ? undefined : readOpen(ctx, cs, sc)));
+  return Promise.all([mine, offers, rest]);
+}
+function readOpen(ctx, cs, sc) {
+  const out = [readForSale(ctx, cs, sc)];
   const id = sc.tab === 'sell' ? stackPick(sc) : sc.tab === 'offers' ? sc.iron.look : sc.pick;
   if (id) out.push(readItem(ctx, cs, sc, id));
   /* the Rares read so far, read again from their first page; the Sell sheet's open asks too */

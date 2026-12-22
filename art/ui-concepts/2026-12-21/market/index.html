@@ -284,8 +284,11 @@ function icon(p,cb){if(iconCache[p])return cb(iconCache[p]);load(IC(p)).then(i=>
 const HEAP=[[[0,0,30]],[[-8,1,22],[8,0,22]],[[1,8,20],[-11,1,20],[11,0,20]],[[-7,9,18],[8,9,18],[-15,1,18],[14,1,18],[0,0,19]],[[0,17,16],[-9,10,16],[9,10,16],[-17,2,16],[17,2,16],[-7,0,17],[7,0,17]]];
 const heapOf=q=>HEAP[q>=1000?4:q>=100?3:q>=10?2:q>=2?1:0];
 /* gold: coin places sorted so a pile grows outward and upward together */
-const COINS=(()=>{const R=rng(23),o=[];for(let j=0;j<13;j++){const W=20-j*1.45;for(let X=-W;X<=W;X+=6.4)o.push([Math.round(X+(R()-.5)*3),j,j*1.25+Math.abs(X)*.34+R()*1.6,R()])}return o.sort((a,b)=>a[2]-b[2])})();
-const coinsFor=t=>t?Math.min(COINS.length,Math.max(1,Math.round(1.45*Math.pow(Math.log10(t+1),2.15)))):0,sacks=t=>t>=100000?2:t>=10000?1:0;
+const COINS=(()=>{const R=rng(23),o=[];for(let j=0;j<9;j++){const W=20-j*2.3;for(let X=-W;X<=W;X+=7.6)o.push([Math.round(X+(R()-.5)*3),j,j*1.25+Math.abs(X)*.34+R()*1.6,R()])}for(const c of o)for(const b of o)if(b[1]===c[1]-1&&Math.abs(b[0]-c[0])<8)c[2]=Math.max(c[2],b[2]+.01);return o.sort((a,b)=>a[2]-b[2])})();
+const coinsFor=t=>t?Math.min(COINS.length,Math.max(1,Math.round(.85*Math.pow(Math.log10(t+1),2.1)))):0,sacks=t=>t>=100000?2:t>=10000?1:0;
+/* drawn pieces (PixelLab, 2026-12-22): shown at whole 2x pixels. Which of them are in use is a review option. */
+const DR={},goldTier=t=>t<100?'gold-a':t<1000?'gold-b':t<10000?'gold-c':t<100000?'gold-d':'gold-e';let drawn='counter';
+const dCounter=()=>drawn!=='script'&&DR.weights&&DR.inkwell,dGold=()=>drawn==='all'&&DR['gold-e'];
 function drawScene(){const cv=$('sc');if(!cv)return;const x=cv.getContext('2d'),w=SN.w,h=SN.h;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w*2,h*2);x.setTransform(2,0,0,2,0,0);const r=(X,Y,W,H,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),W,H)};
  const cx=Math.floor(w/2),hy=SN.hy,arm=SN.arm,ct=h-24,L=SN.cord,dy=u=>Math.round(u*SN.a); // u -1..1 along the beam
  const y0=X=>hy+dy((X-cx)/arm)-Math.round(Math.cos((X-cx)/arm*1.45)*4)+3,panY=s=>y0(cx+s*arm)+2+L;
@@ -298,7 +301,8 @@ function drawScene(){const cv=$('sc');if(!cv)return;const x=cv.getContext('2d'),
  for(const s of [-1,1]){const gap=Math.max(0,ct-(panY(s)+8)),k=gap<3?0:gap<9?1:gap<16?2:3,W=[15,18,21,24][k],c=['#1b1d1f','#26292b','#2d3033','#34373a'][k],X=cx+s*arm+SN.s[(s+1)/2];r(X-W,ct+2,W*2,2,c);r(X-W+4,ct+1,W*2-8,1,c);r(X-W+4,ct+4,W*2-8,1,c)}
  /* between the pans: brass weights, then inkwell and quill */
  const wt=(X,W,H)=>{r(X+W/2-2,ct-H-4,4,1,'#050607');r(X+W/2-1,ct-H-3,2,3,BZ[2]);r(X-1,ct-H,W+2,H+2,'#050607');r(X,ct-H+1,W,H,BZ[2]);r(X,ct-H+1,W,1,BZ[0]);r(X,ct-H+2,1,H-1,BZ[1]);r(X+W-2,ct-H+2,2,H-1,BZ[3]);r(X,ct,W,1,BZ[4]);r(X-1,ct+1,W+3,1,'#2d3033')};
- {const l=cx-arm+33;wt(l,9,11);wt(l+12,7,7);wt(l+21,5,4);const q=cx+arm-49;r(q,ct-8,13,10,'#050607');r(q+1,ct-7,11,8,'#2b3037');r(q+1,ct-7,11,1,'#4a505a');r(q+3,ct-9,7,2,'#050607');r(q+4,ct-8,5,1,'#171a1e');r(q-1,ct+1,16,1,'#2d3033');
+ if(dCounter()){x.imageSmoothingEnabled=false;const l=cx-arm+31,q=cx+arm-52;r(l+2,ct+1,30,1,'#2d3033');x.drawImage(DR.weights,l,ct-18);r(q+4,ct+1,16,1,'#2d3033');x.drawImage(DR.inkwell,q,ct-33)}
+ else{const l=cx-arm+33;wt(l,9,11);wt(l+12,7,7);wt(l+21,5,4);const q=cx+arm-49;r(q,ct-8,13,10,'#050607');r(q+1,ct-7,11,8,'#2b3037');r(q+1,ct-7,11,1,'#4a505a');r(q+3,ct-9,7,2,'#050607');r(q+4,ct-8,5,1,'#171a1e');r(q-1,ct+1,16,1,'#2d3033');
   for(let i=0;i<20;i++){const X=q+7+Math.floor(i*.36),Y=ct-9-i;r(X,Y,1,1,'#e2d9c5');if(i>6){r(X+1,Y,Math.min(3,1+Math.floor((20-i)/3)),1,i%4?'#cbbf9f':'#a8987a');r(X-1,Y,1,1,'#efe6cf')}}}
  /* the hanger: a bronze plate bolted to the window's top rail, and an iron chain */
  for(let y=4;y<hy-9;y+=5){r(cx-2,y,4,5,'#050607');r(cx-1,y,2,4,y%2?'#4a505a':'#6b727c')}
@@ -316,6 +320,7 @@ function drawScene(){const cv=$('sc');if(!cv)return;const x=cv.getContext('2d'),
  const pan=(s,fill)=>{const hx=cx+s*arm,Y=y0(hx)+2,sw=SN.s[(s+1)/2],X=hx+Math.round(sw),py=Y+L;
   const cord=(o,e,front)=>{for(let i=0;i<=L+e;i++){const xx=hx+Math.round((o+sw)*i/L);r(xx-1,Y+i,3,1,'#050607')}for(let i=0;i<=L+e;i++){const xx=hx+Math.round((o+sw)*i/L);if(i%3!==2)r(xx,Y+i,1,1,front?(i%3?'#7b828c':'#a3aab4'):'#4a505a')}};
   cord(0,-RY,false);
+  if(drawn==='all'&&DR.pan){x.imageSmoothingEnabled=false;x.drawImage(DR.pan,X-28,py-7);fill(X,py);x.imageSmoothingEnabled=false;x.save();x.beginPath();for(let i=-28;i<28;i++){const e=Math.round(4*Math.sqrt(1-i*i/784));x.rect(X+i,py+e,1,12)}x.clip();x.drawImage(DR.pan,X-28,py-7);x.restore();cord(-PW+2,0,true);cord(PW-2,0,true);return}
   for(let i=-PW;i<=PW;i++){const e=lip(i);r(X+i,py-e-1,1,e*2+2,'#050607')}for(let i=-PW+1;i<PW;i++){const e=lip(i);r(X+i,py-e,1,e*2+1,BZ[4]);r(X+i,py-e,1,1,BZ[2])}
   fill(X,py);
   for(let i=-PW;i<=PW;i++){const e=lip(i),u=i/PW,d=Math.round(5*Math.sqrt(1-u*u)*(1-u*u*.35));r(X+i,py+e,1,d+2,'#050607')}
@@ -323,11 +328,12 @@ function drawScene(){const cv=$('sc');if(!cv)return;const x=cv.getContext('2d'),
   cord(-PW+2,0,true);cord(PW-2,0,true);r(X-PW+1,py-1,3,3,BZ[0]);r(X+PW-3,py-1,3,3,BZ[1])};
  pan(-1,(X,py)=>{const I=SN.icon;if(!I)return;const hp=heapOf(SN.qty);if(SN.drop<2)r(X-15,py+1,30,1,'#1d160d');x.save();x.imageSmoothingQuality='high';for(const [ox,up,z] of hp){let W,H;if(SN.px){const f=z>=30?1:.5;W=I.w*f;H=I.h*f;x.imageSmoothingEnabled=false}else{const f=z/Math.max(I.w,I.h);W=I.w*f;H=I.h*f;x.imageSmoothingEnabled=true}x.drawImage(I.i,I.x,I.y,I.w,I.h,Math.round((X+ox-W/2)*2)/2,Math.round((py+3-up-H-SN.drop)*2)/2,W,H)}x.restore()});
  pan(1,(X,py)=>{const n=Math.round(SN.coins);if(!n)return;
+  if(dGold()){const g=DR[goldTier(SN.total)],k=SN.coinT?Math.min(1,SN.coins/SN.coinT):1,H=Math.max(2,Math.round(26*k));x.imageSmoothingEnabled=false;r(X-14,py+1,28,1,'#1d160d');x.drawImage(g,0,40-H,48,H,X-24,py+3-H,48,H);if(k<1)for(let i=0;i<3;i++){const a=X-7+i*7,b=py-H-3-((n*5+i*9)%16);r(a-4,b-1,9,4,'#050607');r(a-3,b,7,2,'#c89b3c');r(a-2,b,5,1,'#f0d27c')}return}
   const sack=(a,b)=>{const H=17,Y=py-7-H;for(let j=0;j<H;j++){const W=j<3?4-j:j<5?2:Math.round(3+7*Math.sqrt(1-Math.pow((j-12)/8,2)));r(a-W-1,Y+j,W*2+2,1,'#050607')}r(a-3,Y-1,7,1,'#050607');for(let j=0;j<H-1;j++){const W=j<3?4-j:j<5?2:Math.round(3+7*Math.sqrt(1-Math.pow((j-12)/8,2)));r(a-W,Y+j,W*2,1,j===3||j===4?'#c9ab6e':'#7a5636');r(a-W,Y+j,Math.max(1,W-3),1,j===3||j===4?'#e6c986':'#94704a');r(a+W-2,Y+j,2,1,'#5a3c26')}};
   const k=sacks(SN.total);if(k&&n>8){sack(X-13);if(k>1)sack(X+13)}
-  const on=COINS.slice(0,n).map((c,i)=>[...c,i]).sort((p,q)=>p[1]-q[1]||p[0]-q[0]).map(([ox,j,,z,i])=>[X+ox,py-j*2+(Math.abs(ox)>13?0:1)-Math.round(i>=n-3&&SN.fall?SN.fall*(1+(n-1-i)*.7):0),z]);
-  for(const [a,b] of on)r(a-4,b-1,9,4,'#050607');
-  for(const [a,b,z] of on){r(a-3,b+1,7,1,z<.3?'#6d4a14':'#8a6320');r(a-3,b,7,1,z<.2?'#a87a2c':'#c89b3c');r(a-2,b-1,5,1,z>.65?'#ffe19a':'#f0d27c');if(z>.4)r(a-1,b-1,2,1,'#fff0c4')}});
+  const on=COINS.slice(0,n).map((c,i)=>[...c,i]).sort((p,q)=>p[1]-q[1]||p[0]-q[0]).map(([ox,j,,z,i])=>[X+ox,py-j*3+(Math.abs(ox)>13?-1:0)-Math.round(i>=n-3&&SN.fall?SN.fall*(1+(n-1-i)*.7):0),z]);
+  for(const [a,b] of on){r(a-4,b-2,9,4,'#050607');r(a-3,b-3,7,6,'#050607')}
+  for(const [a,b,z] of on.reverse()){r(a-4,b-1,9,3,'#4a300e');r(a-3,b-2,7,5,'#4a300e');const k=(a-X)*.02+z*.7;r(a-3,b-1,7,2,k>.55?'#a87a2c':'#c89b3c');r(a-2,b-2,5,1,k>.55?'#c89b3c':'#f0d27c');r(a-2,b-1,4,1,k>.55?'#c89b3c':'#f0d27c');if(k<.3)r(a-2,b-2,2,1,'#fff0c4');r(a-2,b+1,5,1,'#8a6320')}});
 }
 /* one 60th of a second. Heavier trades swing slower. A pan that reaches the stone stops on it. */
 function step(){const m=1+Math.log10(SN.total+1)*.22;SN.v+=(SN.t-SN.a)*.03/m;SN.v*=.945;SN.a+=SN.v;if(Math.abs(SN.a)>SN.max){SN.a=Math.sign(SN.a)*SN.max;SN.v*=-.22}
@@ -502,14 +508,15 @@ function history(b){const L=el('div','leaf l'),R=el('div','leaf r');b.append(L,R
   const l=L.querySelector('.rowsb'),[r1,r2]=R.querySelectorAll('.rowsb');for(const h of A.hist)(h[0]==='sold'?r1:h[0]==='bought'||h[0]==='listed'?l:r2).append(row(h));for(const x of [l,r1,r2])if(!x.children.length)x.append(el('div','none','None'))}
  else{const cols='44px minmax(0,1fr) 74px 92px 84px 84px';L.style.setProperty('--cols',cols);R.style.setProperty('--cols',cols);const H='<div class="lh"><span class="ic"></span><span>Item</span><span class="r">Date</span><span></span><span class="r acct">Paid</span><span class="r sub">Received</span></div><div class="rowsb" style="overflow:hidden"></div>';L.innerHTML=H;R.innerHTML=H+`<div class="sums"><div class="stat"><span>Paid, 30 Days</span><b class="g">${gp(out)}</b></div><div class="stat"><span>Received, 30 Days</span><b class="g">${gp(inn)}</b></div></div>`;const l=L.querySelector('.rowsb'),r=R.querySelector('.rowsb');const n=Math.floor(l.clientHeight/46);A.hist.forEach((h,i)=>(i<n?l:r).append(row(h,true)));r.style.overflow='hidden auto'}}
 /* ── review ── */
-const ROWS=[['Account','sc',[['early','Level 12'],['adv','Level 64']]],['Tab','tab',[['browse','Browse'],['sell','Sell'],['offers','Offers'],['mine','My Listings'],['history','History']]],['Browse','cat',[['all','Goods'],['rares','Rares']]],['State','st',[['open','Open'],['level','Below Level'],['lost','No Answer'],['empty','No Listings'],['paused','Paused']]],['History','hv',[['double','Two Pages (recommended)'],['date','By Date']]],['Size','size',[['fit','Fit'],['1366x768','1366 × 768'],['1920x1080','1920 × 1080']]]];
-const get=k=>({sc,tab,cat:cat==='rares'?'rares':'all',st,hv,size})[k];
+const ROWS=[['Account','sc',[['early','Level 12'],['adv','Level 64']]],['Tab','tab',[['browse','Browse'],['sell','Sell'],['offers','Offers'],['mine','My Listings'],['history','History']]],['Browse','cat',[['all','Goods'],['rares','Rares']]],['State','st',[['open','Open'],['level','Below Level'],['lost','No Answer'],['empty','No Listings'],['paused','Paused']]],['History','hv',[['double','Two Pages (recommended)'],['date','By Date']]],['Drawn Pieces','drawn',[['script','None'],['counter','Counter (recommended)'],['all','Counter, Gold and Pans']]],['Size','size',[['fit','Fit'],['1366x768','1366 × 768'],['1920x1080','1920 × 1080']]]];
+const get=k=>({sc,drawn,tab,cat:cat==='rares'?'rares':'all',st,hv,size})[k];
 function rev(){const b=$('bar');b.innerHTML='';for(const [t,k,os] of ROWS){b.appendChild(el('span','',t));const d=el('div');for(const [v,n] of os){const x=el('button',get(k)===v?'on':'',n);x.onclick=()=>set(k,v);d.appendChild(x)}b.appendChild(d)}}
-function set(k,v){say('');ask1=false;cxl=null;if(k==='sc'){start(v);build()}else if(k==='tab')return go(v);else if(k==='cat'){cat=v;tab='browse';build()}else if(k==='st'){st=v;if((v==='empty'||v==='lost'||v==='paused')&&tab!=='browse')tab='browse';build()}else if(k==='hv'){hv=v;tab='history';build()}else if(k==='size'){sizeTo(v)}rev()}
+function set(k,v){say('');ask1=false;cxl=null;if(k==='sc'){start(v);build()}else if(k==='tab')return go(v);else if(k==='cat'){cat=v;tab='browse';build()}else if(k==='st'){st=v;if((v==='empty'||v==='lost'||v==='paused')&&tab!=='browse')tab='browse';build()}else if(k==='hv'){hv=v;tab='history';build()}else if(k==='drawn'){drawn=v;drawScene()}else if(k==='size'){sizeTo(v)}rev()}
 function sizeTo(z){size=z;const s=$('stage');if(z==='fit'){s.style.width='100vw';s.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');s.style.width=w+'px';s.style.height=h+'px';document.body.classList.add('fix')}world();build()}
 (async()=>{await HK.boot({art:'../'});
  const tryL=async f=>{try{return await f()}catch(e){return null}};
  WB.g=await tryL(()=>load(ROOT+'art/world/havora/havora_earth_setts.png'));WB.w=await tryL(()=>load(ROOT+'art/world/havora/havora_weighhouse_finished.png'));WB.a=await tryL(()=>load(ROOT+'art/world/havora/havora_guild_hall.png'));WB.b=await tryL(()=>load(ROOT+'art/world/havora/havora_home_p01.png'));WB.c=await tryL(()=>load(ROOT+'art/world/havora/havora_hand_crane.png'));if(WB.g){WB.gx=0;WB.gy=WB.g.height-64}
+ for(const [k,f] of [['pan',()=>load(ART+'gen-market/picks/pan.png')],['weights',()=>load(ART+'gen-market/picks/weights.png')],['inkwell',()=>load(ART+'gen-market/picks/inkwell.png')],['gold-a',()=>load(ART+'gen-market/picks/gold-a.png')],['gold-b',()=>load(ART+'gen-market/picks/gold-b.png')],['gold-c',()=>load(ART+'gen-market/picks/gold-c.png')],['gold-d',()=>load(ART+'gen-market/picks/gold-d.png')],['gold-e',()=>load(ART+'gen-market/picks/gold-e.png')]])DR[k]=await tryL(f);if(Q.drawn)drawn=Q.drawn;
  if(document.fonts)await Promise.all(["700 15px Cinzel","700 13px 'Alegreya Sans SC'","700 14px 'Alegreya Sans'","500 14px 'Alegreya Sans'"].map(f=>document.fonts.load(f)));
  start(Q.scene==='adv'?'adv':'early');if(Q.tab)tab=Q.tab;if(Q.cat)cat=Q.cat;if(Q.state)st=Q.state;if(Q.view)hv=Q.view;if(Q.pick&&IT[Q.pick])pick=Q.pick;if(Q.want)want=isNaN(+Q.want)?Q.want:+Q.want;if(Q.src)src=Q.src;if(Q.sub)sub=Q.sub;if(Q.offer)of=Q.offer==='none'?null:Q.offer;else if(tab==='offers')of=A.inc.length?'i0':null;if(Q.ask)ask1=true;
  sizeTo(Q.size||'fit');rev();if(Q.rev==='0')$('rev').classList.add('shut');$('revT').onclick=()=>$('rev').classList.toggle('shut');addEventListener('resize',()=>{if(size==='fit'){world();build()}});window.READY=1})();

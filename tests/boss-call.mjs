@@ -17,6 +17,8 @@
 //   BC-ROW     a called row is xp 0, gp [0, 0], no yield trick; a called boss drops only his ground boss's rows at their rates and his call-only piece (worn, no jewelry,
 //              dropped by nothing else, never another piece's stat mix, its attribute at its tier's size in the special catalogue), an add drops nothing; it stands in its own room and nowhere else: no ground list, no roster, no Bestiary, no activity
 //   (BC-TIER, a difficulty tier never reaching the room, left with the tiers: lane/retire-tier-chain 2026-11-26)
+//   BC-HOOK    (Tyler 2026-12-22) the Rat King is the first boss a player meets: his ground page shows him within a Level of the Sewer's top, over every monster beside
+//              him, and 5 wins unlock his Call Out; the Chief keeps 10
 //   BC-PAY     a win pays only items from his own table, in the window he fell in, by any path: a lone seat, a pair, a four, Tempering, a bestiary boost; every
 //              other window is the settle's allowlist; no XP or coin ever; his table is rolled once a win (his call-only piece at certain odds lands once)
 //   BC-HP      the boss's one spawn is his row's HP for any party that walks in (no party scale since 2026-11-08)
@@ -68,6 +70,7 @@ async function loadAll(root) {
   return { play, root,
     B: await import(u('src/data/boss-calls.js')),
     G: await import(u('src/data/hunt-grounds.js')),
+    DANGER_GROUNDS: (await import(u('src/data/danger.js'))).DANGER_GROUNDS,
     H: await import(u('src/data/hunts.js')),
     M: await import(u('src/data/monsters.js')),
     BE: await import(u('src/data/bestiary.js')),
@@ -134,9 +137,17 @@ function paysOf(delta, monster, table) {
 
 async function guard(X) {
   const bad = [];
-  const { B, G, H, M, BE } = X;
+  const { B, G, H, M, BE, DANGER_GROUNDS } = X;
   const calls = Object.values(B.BOSS_CALLS);
   const rows = Object.entries(M.MONSTERS).filter(([, m]) => m.called === true);
+
+  /* BC-HOOK: the Level the page shows is a label (monsters.js shownLevelOf): the fight reads the ground's own, so only this says it fits. */
+  const hook = B.BOSS_CALLS.rat_king, kingLv = M.shownLevelOf(M.MONSTERS[hook.of]), top = DANGER_GROUNDS[hook.from].topLevel;
+  if (!(kingLv >= top && kingLv <= top + 1)) bad.push('BC-HOOK the Rat King shows Level ' + kingLv + ' on a ground hunted to Level ' + top);
+  for (const p of G.HUNT_GROUNDS[hook.from].pockets) for (const s of p.spawns) {
+    if (s.monster !== hook.of && !(M.shownLevelOf(M.MONSTERS[s.monster]) < kingLv)) bad.push('BC-HOOK ' + s.monster + ' shows Level ' + M.shownLevelOf(M.MONSTERS[s.monster]) + ', no lower than the Rat King');
+  }
+  if (hook.wins !== 5 || B.BOSS_CALLS.chief_coppercap.wins !== 10) bad.push('BC-HOOK the calls open after ' + hook.wins + ' and ' + B.BOSS_CALLS.chief_coppercap.wins + ' wins, not 5 and 10');
 
   /* BC-ROW: a boss and his adds, and an add that pays is as red as a boss that does. */
   const addIds = new Set(calls.flatMap((c) => G.CALLED_GROUNDS[c.hunt] ? G.CALLED_GROUNDS[c.hunt].pockets.flatMap((p) => p.adds || []).map((s) => s.monster) : []));
@@ -621,6 +632,9 @@ const DOOR_DEATH = "    } else if (members.has(ev.t)) {\n      const k = unitOf(
 const PAY_HERE = "{ const ids = livingAt(world, members, fell, i); const row = (ctx.monsters || MONSTERS)[boss]; if (ids.length && row) payDrops(ids.map((id) => members.get(id)), ids, members.get(ids[0]), row, ctx, world, ev.atMs); }";
 const ROW_ADD = "hp: 200, atk: 42, aim: 18, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },";
 const MUTANTS = [
+  { name: 'the Rat King shown at Level 25 again', edits: [['src/data/monsters.js', "rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25, shownLevel: 10,", "rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25,"]], want: /BC-HOOK the Rat King shows/ },
+  { name: 'a spider shown over the Rat King', edits: [['src/data/monsters.js', "name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, shownLevel: 8,", "name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20,"]], want: /BC-HOOK cistern_spider/ },
+  { name: 'the Rat King called after 10 wins again', edits: [['src/data/boss-calls.js', 'wins: 5,', 'wins: 10,']], want: /BC-HOOK the calls open/ },
   /* THE ROOM'S TIME COSTS NO STAMINA (each fight is charged by the server as it starts) */
   { name: 'a called room drains the pool and ends on it', edits: [['src/core/combat-sim.js', '  if (call) for (const m of members) m.hs.staminaMs = null;\n', '']], want: /BC-STAMINA/ },
   /* THE SWITCH: shut, a win pays nothing */

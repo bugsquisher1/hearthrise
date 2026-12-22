@@ -81,6 +81,10 @@ export function monsterLevelOf(row) {
   if (Number.isInteger(row.level) && row.level > 0) return row.level;
   return MONSTER_LEVEL_BY_TIER[row.tier] || 0;
 }
+/* THE LEVEL A PAGE SHOWS (Tyler 2026-12-22: the Rat King reads about 10, not 25): `shownLevel` where the row has one, else the Level above. The Sewer opens at 5 and
+   its monsters fight at the ground's own reference Level (src/core/hunt/monster-formula.js), so their Levels of 10 to 25 told a new party to stay away from a
+   King it beats on its first trip. `level` still cuts the row's coin, its part's book value and the Defense XP of a blow, so no pay moves with the label. */
+export const shownLevelOf = (row) => (row && Number.isInteger(row.shownLevel) ? row.shownLevel : monsterLevelOf(row));
 
 export function monsterSpeedOf(row) {
   if (row && row.dummy === true) return 0;   // a training dummy is a post in the ground (src/data/training.js)
@@ -699,30 +703,30 @@ export const MONSTERS = {
      boots are bronze's; bronze's weapons are the practice kit (rung 1 merged into it) and its shield the outfitter's, so the iron
      weapons, the Ironbound Shield and the oak caster pieces left for the Glade with the iron helmets and boots. Roles from the hunt-grounds.js header: the rat swarm, the slime and the
      spider brutes, the bat a stalker (it reaches the back line), the kobold a shooter (its thrown muck), the Rat King a caster (his Squeal). ══════════ */
-  drain_rat: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
+  drain_rat: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 10, shownLevel: 5, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'swarm',
     hp: 45, atk: 6, aim: 11, evasion: 10, def: 0, xp: 78, gp: [6, 17], formula: true, speed: 3400,
     drops: [{ id: 'bones', everyHours: 0.07685, ch: 0.347, band: 'common' }, { id: 'rat_incisor', everyHours: 0.3366, ch: 0.0792, band: 'uncommon' },
       { id: 'bronze_platelegs', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }, { id: 'leather_pants', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }] },
-  sump_slime: { name: 'Sump Slime', icon: '🟢', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
+  sump_slime: { name: 'Sump Slime', icon: '🟢', tier: 1, level: 10, shownLevel: 5, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): the sump shrugs off half of every element. */
     elements: { ember: 50, frost: 50, poison: 50 },
     role: 'brute',
     hp: 56, atk: 6, aim: 9, evasion: 15, def: 2, xp: 107, gp: [7, 22], formula: true, speed: 2400,
     drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.05, band: 'scarce' }] },
-  culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, cls: 'vermin', family: 'Vermin', formation: true,
+  culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, shownLevel: 7, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'stalker',
     hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400,
     drops: [{ id: 'bones', everyHours: 0.07004, ch: 0.476, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0762, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'leather_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }] },
-  cistern_spider: { name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, cls: 'vermin', family: 'Vermin', formation: true,
+  cistern_spider: { name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, shownLevel: 8, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): venomous, so poison is only a quarter off, not the vermin half. */
     elements: { frost: -15, poison: 25 },
     role: 'brute',
     hp: 120, atk: 7, aim: 15, evasion: 20, def: 6, xp: 317, gp: [16, 46], formula: true, speed: 3600,
     drops: [{ id: 'silk_thread', everyHours: 0.2919, ch: 0.343, band: 'common' }, { id: 'cistern_venom_gland', everyHours: 0.875, ch: 0.114, band: 'uncommon' }] },
-  kobold_tosher: { name: 'Sewer Kobold', icon: '🦎', tier: 1, level: 13, cls: 'humanoid', family: 'Humanoid', formation: true,
+  kobold_tosher: { name: 'Sewer Kobold', icon: '🦎', tier: 1, level: 13, shownLevel: 6, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'shooter',
     hp: 70, atk: 7, aim: 13, evasion: 12, def: 1, xp: 135, gp: [9, 27], formula: true, speed: 3200,
     /* its spell: a fistful of outfall muck thrown at its target's tile, which a ranged hero steps off (lane/d-spell-tuning) */
@@ -730,7 +734,7 @@ export const MONSTERS = {
     /* junk: the Bone Chips it sifts out of the outfalls (the reachable source of Iron Fitting's chips, and a Hearth fuel) */
     drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'bone_chips', everyHours: 0.1, ch: 0.5, band: 'common' }, { id: 'kobold_scale', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_boots', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_boots', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 1, ch: 0.05, band: 'scarce' }] },
-  rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, boss: true,
+  rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25, shownLevel: 10, cls: 'vermin', family: 'Vermin', formation: true, boss: true,
     /* one override (element): fire glances off the knot; frost is the exam's answer. */
     elements: { ember: 25, frost: -15, poison: 50 },
     role: 'caster',

@@ -139,7 +139,7 @@ function contract(R, cs, body, tl) {
     'towerGateOf yields ' + JSON.stringify(tg) + ' from ' + JSON.stringify(body.entry_gates));
   for (const id of Object.keys(R.BC.BOSS_CALLS)) {
     const cg = R.GT.callGateOf(cs, id);
-    need('entry_gates', !!cg && cg.boss === R.BC.BOSS_CALLS[id].of && cg.need === R.BC.BOSS_CALL_RULES.winsToCall && cg.ok === (cg.have >= cg.need && cg.short.length === 0)
+    need('entry_gates', !!cg && cg.boss === R.BC.BOSS_CALLS[id].of && cg.need === R.BC.BOSS_CALLS[id].wins && cg.ok === (cg.have >= cg.need && cg.short.length === 0)
       && cg.short.every((x) => !!x.name && x.have < cg.need), 'callGateOf(' + id + ') yields ' + JSON.stringify(cg) + ' from ' + JSON.stringify(body.entry_gates));
   }
   // party (the hunt panel's and the party window's readers, one shape)

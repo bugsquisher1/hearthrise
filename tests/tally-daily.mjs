@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/tally-daily.mjs — TAMSIN'S DAILY BOARD (1554-tally-daily-catalogue.generated.sql + 1555-tally-daily-board.sql).
+// tests/tally-daily.mjs — TAMSIN'S DAILY BOARD (1637-early-levels-tally-catalogue.generated.sql + 1555-tally-daily-board.sql).
 //
 //   node tests/tally-daily.mjs             the guard
 //   node tests/tally-daily.mjs --selftest  every planted defect must turn its arm red

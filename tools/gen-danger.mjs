@@ -57,7 +57,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1431-junk-cut-danger-catalogue (lane/hunt-drops-2, 2026-12-20): 1353 is APPLIED (v0.3.28); the kill bounds without the cut junk drops. */
 /* 1602-wickstead-pay-danger-catalogue (claude/project-thread-fshsik, 2026-12-22): 1431 is APPLIED (v0.3.36); Wickstead's pay reference step and coin. */
 /* 1607-ash-gardens-coin-danger-catalogue (systems audit item 19, 2026-12-22): the Ash Gardens' coin; 1431 is live. */
-export const OUT_NAME = '1607-ash-gardens-coin-danger-catalogue.generated.sql';
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1607-ash-gardens-coin-danger-catalogue.generated.sql is history; the danger catalogue whole: the three grounds' steps, coin levels and holds at their new Levels. */
+export const OUT_NAME = '1634-early-levels-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

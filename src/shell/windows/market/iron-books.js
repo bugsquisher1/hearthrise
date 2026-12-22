@@ -69,15 +69,18 @@ export function patchMine(v) {
 /* ── HISTORY ── */
 const HEAD = (k) => [[t('market.mi_item')], [t('market.mi_date'), 'r'], [''], [k, 'r is-acct']];
 export const historyHtml = () => '<div class="mk-leaf is-l">' + title(t('market.mi_spent')) + leafHtml('hist', HEAD(t('market.mi_paid')), 'spent', { cls: 'is-two' }) + '<div class="mk-sums" data-s="spent" hidden></div></div>'
-  + '<div class="mk-leaf is-r">' + title(t('market.mi_gold_received')) + leafHtml('hist', HEAD(t('market.mi_received')), 'got', { cls: 'is-two' }) + title(t('market.mi_returned')) + leafHtml('hist', HEAD(''), 'back', { cls: 'is-two is-back' }) + '<div class="mk-sums" data-s="received" hidden></div></div>';
+  + '<div class="mk-leaf is-r">' + title(t('market.mi_gold_received')) + leafHtml('hist', HEAD(t('market.mi_received')), 'got', { cls: 'is-two' }) + '<div class="mk-sums" data-s="received" hidden></div>' + title(t('market.mi_returned')) + leafHtml('hist', HEAD(''), 'back', { cls: 'is-two is-back' }) + '</div>';
 
-const KIND = Object.freeze({ sold: 'market.mi_sold', bought: 'market.mi_bought', listed: 'market.ir_fee', wanted: 'market.mi_wanted_posted', returned: 'market.mi_expired', cancelled: 'market.mi_canceled_kind', declined: 'market.mi_declined' });
+const KIND = Object.freeze({ sold: 'market.mi_sold', bought: 'market.mi_bought', listed: 'market.ir_fee', wanted: 'market.mi_post_fee', returned: 'market.mi_expired', cancelled: 'market.mi_canceled_kind', declined: 'market.mi_declined' });
+const WANTED_BACK = Object.freeze({ returned: 'market.mi_wanted_expired', cancelled: 'market.mi_wanted_canceled' });
 const again = (h, free) => { const back = h.what === 'returned' || h.what === 'cancelled' || h.what === 'declined';
   return h.isWanted ? null : h.piece ? (back && h.piece.id && free.has(h.piece.id) ? 'mk-list-again' : null) : h.what === 'bought' ? 'mk-buy-again' : back ? 'mk-list-again' : null; };
 export function patchHistory(v) {
   const { cs, sc, root, ctx } = v, mine = sc.mine, now = Date.now(), all = mine ? mine.history.filter((h) => h.gold || (h.what !== 'listed' && h.what !== 'wanted')) : [], free = new Set(freePiecesOf(cs).map((p) => p.id));
-  const part = { got: all.filter((h) => h.what === 'sold'), spent: all.filter((h) => h.gold < 0), back: [] };
-  part.back = all.filter((h) => !part.got.includes(h) && !part.spent.includes(h));
+  /* a Wanted's posting took its fee and the gold it holds: only the fee is spent (the sum below says the same), the rest is on My Listings */
+  const moved = (h) => (h.what === 'wanted' ? h.fee || 0 : Math.abs(h.gold));
+  const part = { got: all.filter((h) => h.what === 'sold'), spent: all.filter((h) => h.gold < 0 && moved(h)), back: [] };
+  part.back = all.filter((h) => h.what !== 'sold' && h.gold >= 0);
   for (const k of ['spent', 'got', 'back']) {
     rows(root.querySelector('[data-l="' + k + '"]'), part[k], {
       key: (h) => [h.at, h.what, h.item, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
@@ -86,9 +89,9 @@ export function patchHistory(v) {
         return rowEl(ctx, 'hist', h.piece || h.item, {}, [['at', 'r'], ['do', 'r', a ? '<button type="button" class="mk-ink" data-hs-act="' + a + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '"' + (h.piece && h.piece.id ? ' data-piece="' + esc(h.piece.id) + '"' : '') + '>' + esc(t(a === 'mk-buy-again' ? 'market.mi_buy_again' : 'market.mi_list_again')) + '</button>' : ''], ['gold', 'r g is-acct']], { two: true, plain: true, rarity: h.piece ? h.piece.rarity : '' });
       },
       patch: (li, h) => {
-        const kind = t(KIND[h.what] || 'market.mi_canceled_kind'), each = h.each ? gp(h.each) : '';
+        const kind = t((h.isWanted && WANTED_BACK[h.what]) || KIND[h.what] || 'market.mi_canceled_kind'), each = h.each ? gp(h.each) : '';
         setRow(li, h.piece ? pieceName(h.piece) : h.qty ? whole(h.qty) + ' ' + itemNameFor(h.item, h.qty) : itemName(h.item), !each ? kind : t(h.qty > 1 ? 'market.mi_kind_each' : 'market.mi_named', { name: kind, value: each }));
-        text(cell(li, 'at'), agoShort(h.at, now)); text(cell(li, 'gold'), h.gold ? gp(Math.abs(h.gold)) : '');
+        text(cell(li, 'at'), agoShort(h.at, now)); text(cell(li, 'gold'), h.gold ? gp(moved(h)) : '');
         const b = li.querySelector('button'); if (b) prop(b, 'disabled', sc.pending);
       },
     });

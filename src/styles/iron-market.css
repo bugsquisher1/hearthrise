@@ -19,9 +19,12 @@
 :root[data-ui="iron"] .mk-tools > .ik-search { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .mk-tools > .mk-sp { flex: 1; }
 :root[data-ui="iron"] .mk-tools > .hh-tool, :root[data-ui="iron"] .mk-drops > .hh-tool { flex: none; white-space: nowrap; }
+/* four lists at once (a Trait and its rank picked) keep to the ledger's width: a long word gives way, never the row */
+:root[data-ui="iron"] .mk-drops:has(> :nth-child(4)) { min-width: 0; }
+:root[data-ui="iron"] .mk-drops > .hh-tool:nth-child(3):nth-last-child(2) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .mk-drops { display: flex; gap: calc(2 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .mk-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
-:root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(50 * var(--m-ap)); }
+:root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(60 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-pop { position: absolute; z-index: 5; min-width: calc(75 * var(--m-ap)); max-height: calc(165 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
 :root[data-ui="iron"] .mk-pop > button { display: block; width: 100%; padding: calc(1.5 * var(--m-ap)) calc(3 * var(--m-ap)); border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .mk-pop > button:is(:hover, :focus-visible) { color: var(--k-btn-hover); background: var(--k-mk-iron-0); outline: none; }
@@ -117,6 +120,7 @@
 :root[data-ui="iron"] .mk-purse { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-count > b { color: var(--k-value); }
 :root[data-ui="iron"] .mk-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--k-value); }
+:root[data-ui="iron"] .mk-foot > .hh-tool { flex: none; margin-left: auto; }
 :root[data-ui="iron"] .mk-msg.ik-warn { color: var(--k-loss); }
 
 /* ── THE COUNTER: the scales, then the sheet ── */

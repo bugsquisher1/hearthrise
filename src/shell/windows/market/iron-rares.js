@@ -46,7 +46,7 @@ export function raresDrops(sc) {
   if (!sc.rares.byTrait) return out;
   const traits = [['', t('market.mi_all_traits')]].concat(traitPicks(f.slot)), ranks = RANKS.map((n) => [String(n), n === 1 ? t('market.mi_any_rank') : t('market.mi_rank_up', { rank: ROMAN[n] })]);
   out.push({ id: 'trait', label: at(traits, f.trait), opts: traits, on: f.trait });
-  if (f.trait) out.push({ id: 'rank', label: at(ranks, String(f.rank)), opts: ranks, on: String(f.rank) });
+  if (f.trait) out.push({ id: 'rank', label: at(ranks, String(f.rank)), short: f.rank > 1 ? t('market.mi_rank_plus', { rank: ROMAN[f.rank] }) : '', opts: ranks, on: String(f.rank) });
   return out;
 }
 let ALL = null;
@@ -120,10 +120,10 @@ export function patchRareSheet(v) {
 
 /* ── THE RARE WANTED: a slot, a rarity, up to three Traits (any of them) at a lowest rank, and a price ── */
 export const pieceWantHtml = () => '<div class="mk-hd"><h3 class="mk-t">' + esc(t('market.mi_rare_wanted')) + '</h3></div>'
-  + '<div class="mk-form"><div class="mk-scr">' + field(t('market.want_slot'), '<button type="button" class="hh-tool mk-drop" data-hs-act="mi-drop" data-drop="wslot" aria-haspopup="listbox"></button>')
-  + field(t('market.want_rarity'), WANT_RARITIES.map((r) => press(t('item.rarity_' + r), 'mi-wrarity', { 'data-v': r })).join(''))
-  + field(t('market.mi_traits'), '<span class="mk-traits" role="group" aria-label="' + esc(t('market.mi_traits')) + '"></span>', { cls: 'is-wrap', f: 'traits' })
-  + field(t('market.mi_min_rank'), RANKS.map((n) => press(ROMAN[n], 'mw-prank', { 'data-rank': n })).join('')) + '</div></div>' + dealHtml(field(t('market.want_price'), well('mw-pmax', { label: t('market.want_price') })));
+  + '<div class="mk-form"><div class="mk-scr">' + field(t('market.want_slot'), '<button type="button" class="hh-tool mk-drop" data-hs-act="mi-drop" data-drop="wslot" aria-haspopup="listbox"></button><span class="mk-fl is-end">' + esc(t('market.want_rarity')) + '</span>'
+    + WANT_RARITIES.map((r) => press(t('item.rarity_' + r), 'mi-wrarity', { 'data-v': r })).join(''))
+  + field(t('market.mi_traits'), '<span class="mk-traits" role="group" aria-label="' + esc(t('market.mi_traits')) + '"></span>', { cls: 'is-wrap', f: 'traits' }) + '</div></div>' + dealHtml(field(t('market.want_price'), well('mw-pmax', { label: t('market.want_price') })
+    + '<span class="mk-fl is-end">' + esc(t('market.mi_min_rank')) + '</span>' + RANKS.map((n) => press(ROMAN[n], 'mw-prank', { 'data-rank': n })).join('')));
 
 /** The Rare Wanted's Slot list: a list here as over the ledger, twelve presses are three rows of the sheet. */
 export function wantSlotDrop(sc) {

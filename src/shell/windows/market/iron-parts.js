@@ -190,7 +190,7 @@ export function patchMarket(root, v, id, page, plan) {
       cls(li, 'is-take', take > 0);
       if (own.getAttribute('data-keys') !== key) {
         attr(own, 'data-keys', key);
-        own.innerHTML = '<b></b>' + mine.map((l) => (plan ? '<button type="button" class="mk-lk" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '"></button>' : '<em>' + esc(t('shop.piece_yours')) + '</em>')).join(' ');
+        own.innerHTML = '<b></b>' + (plan ? mine : mine.slice(0, 1)).map((l) => (plan ? '<button type="button" class="mk-lk" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '"></button>' : '<em>' + esc(t('shop.piece_yours')) + '</em>')).join(' ');
       }
       text(own.querySelector('b'), take ? whole(take) : '');
       for (const b of own.querySelectorAll('button')) { prop(b, 'disabled', sc.pending); text(b, cancelWord(sc, b.getAttribute('data-listing')) === t('controls.cancel') ? t('market.mi_yours_cancel') : t('market.mi_confirm_cancel')); }

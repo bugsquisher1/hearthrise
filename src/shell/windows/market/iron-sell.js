@@ -124,7 +124,7 @@ export function patchSellRare(v) {
   patchChip(sheet, 'match', chip('match') ? t('market.mi_match_shop', { n: whole(chip('match').ask) }) : '', off); patchChip(sheet, 'last', chip('last') ? t('market.mi_my_last', { n: whole(chip('last').ask) }) : '', off);
   const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null;
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
-  patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('shop.fact_none_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
+  patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('market.mi_nothing_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
     [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);
   const ask = g ? g.ask : whole0(f.pask), cut = r ? ask - netEachOf(r, ask) : 0, fee = r && ask ? feeOf(r, 1, ask) : 0;
   const why = p.sell === null ? [t('market.mi_untradeable'), null, 'warn'] : !ask ? [t('market.mi_enter_price'), null, 'warn'] : ask < p.sell ? [t('market.mi_min_price'), gp(p.sell), 'warn'] : top !== null && ask > top ? [t('market.mi_max_price'), gp(top), 'warn']

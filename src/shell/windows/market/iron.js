@@ -48,7 +48,7 @@ export function buildIron(root, ctx) {
   root.innerHTML = '<div class="mk-in"><div class="mk-top">' + IK.tabs(MARKET_TABS.map(([id, l]) => '<button type="button" role="tab" class="ik-tab" data-hs-act="tab" data-tab="' + id + '">' + esc(TAB_WORD[id] ? t(TAB_WORD[id]) : l) + '<span class="ik-n" hidden></span></button>').join('')) + '<div class="mk-tools"></div></div>'
     + '<div class="mk-book"><canvas aria-hidden="true"></canvas><div class="mk-idx" role="group" aria-label="' + esc(t('controls.show')) + '"></div><div class="mk-leaves"></div></div>'
     + '<div class="mk-ctr"><div class="mk-scene"></div><div class="mk-sheet"></div></div>'
-    + '<div class="mk-foot"><span class="mk-purse"><img src="' + esc(new URL('assets/icons/gold.svg', ctx.doc.baseURI).href) + '" alt="" width="16" height="16"><b class="ik-gold"></b></span>' + IK.vdiv() + '<span class="mk-count">' + esc(t('market.mi_listings')) + ' <b></b></span><span class="mk-msg" role="status" aria-live="polite"></span></div>'
+    + '<div class="mk-foot"><span class="mk-purse"><img src="' + esc(new URL('assets/icons/gold.svg', ctx.doc.baseURI).href) + '" alt="" width="16" height="16"><b class="ik-gold"></b></span>' + IK.vdiv() + '<span class="mk-count">' + esc(t('market.mi_listings')) + ' <b></b></span><span class="mk-msg" role="status" aria-live="polite"></span>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }) + '</div>'
     + '<div class="mk-pop ik-panel" role="listbox" hidden></div></div>';
   VIEWS.set(root, { scales: makeScales(root.querySelector('.mk-scene'), t('market.mi_plate')), leaf: '', sheet: '', tools: '', book: '' });
   /* a press anywhere else shuts the open list */
@@ -61,15 +61,16 @@ export function buildIron(root, ctx) {
 
 /* ── THE LEFT PAGE ── */
 const isRares = (v) => viewOf(v.cs).cat === RARES_KIND && !v.sc.query;
-/* closed: nothing is read, so Browse has no pages: the ledger is shut */
+/* closed: no price is read, so Browse and Sell have no pages: the ledger is shut */
 function leafOf(v) {
   const { sc } = v;
-  if (sc.tab === 'browse') return sc.closed ? 'closed' : isRares(v) ? 'rares' : 'goods';
+  if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';
+  if (sc.tab === 'browse') return isRares(v) ? 'rares' : 'goods';
   if (sc.tab === 'sell') return sellSource(v) === 'pieces' ? 'own' : 'stacks';
   return sc.tab;
 }
 const LEAVES = Object.freeze({ goods: [goodsLeaf, patchGoods], rares: [raresLeaf, patchRareList], stacks: [stacksLeaf, patchStacks], own: [ownRaresLeaf, patchOwnRares], offers: [offersLeaf, patchOffersList], mine: [mineHtml, patchMine], history: [historyHtml, patchHistory],
-  closed: [() => '<div class="mk-shut"><b>' + esc(t('market.mi_closed')) + '</b><p>' + esc(t('market.mi_closed_note')) + '</p><button type="button" class="hh-tool" data-hs-act="tab" data-tab="mine">' + esc(t('market.my_listings')) + '</button></div>', () => {}] });
+  closed: [() => '<div class="mk-shut"><b>' + esc(t('market.mi_closed')) + '</b><p>' + esc(t('market.mi_closed_note')) + '</p><span><button type="button" class="hh-tool" data-hs-act="tab" data-tab="mine">' + esc(t('market.my_listings')) + '</button> ' + IK.btn(t('controls.refresh'), { act: 'refresh' }) + '</span></div>', () => {}] });
 const WIDE = Object.freeze(['mine', 'history']);
 
 function patchIndex(v, leaf) {
@@ -82,7 +83,7 @@ function patchIndex(v, leaf) {
 
 const TOOLS = Object.freeze({
   goods: () => IK.search({ placeholder: t('market.mi_search'), label: t('market.search_items'), attrs: { 'data-hs-act': 'mk-search' } }) + '<span class="mk-drops"></span>',
-  rares: () => '<span class="mk-drops"></span><i class="mk-sp"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),
+  rares: () => '<span class="mk-drops"></span><i class="mk-sp"></i>',
   stacks: () => '<i class="mk-sp"></i>', own: () => '<span class="mk-note"></span><i class="mk-sp"></i>',
   offers: () => '<i class="mk-sp"></i>' + IK.btn(t('market.mi_new_offer'), { act: 'mi-new' }),
 });
@@ -91,15 +92,16 @@ function patchTools(v, leaf, view) {
   if (view.tools !== leaf) { view.tools = leaf; host.innerHTML = TOOLS[leaf] ? TOOLS[leaf]() + IK.btn(t('controls.refresh'), { act: 'refresh' }) : ''; }
   prop(host, 'hidden', !TOOLS[leaf]);
   const drops = leaf === 'goods' ? [sortDrop(cs)] : leaf === 'rares' ? raresDrops(sc) : [], at = host.querySelector('.mk-drops');
-  if (at) markup(at, drops.map((d) => '<button type="button" class="hh-tool mk-drop" data-hs-act="mi-drop" data-drop="' + d.id + '" aria-haspopup="listbox">' + esc(d.label) + '</button>').join(''));
+  if (at) markup(at, drops.map((d) => '<button type="button" class="hh-tool mk-drop" data-hs-act="mi-drop" data-drop="' + d.id + '" aria-haspopup="listbox">' + esc(d.short || d.label) + '</button>').join(''));
   if (at) for (const b of at.children) attr(b, 'aria-expanded', String(b.getAttribute('data-drop') === sc.iron.drop));
   const q = host.querySelector('[data-hs-act="mk-search"]');
   if (q && ctx.doc.activeElement !== q) prop(q, 'value', sc.query);
   const note = host.querySelector('.mk-note');
   if (note) text(note, sellNote(v));
-  const nw = host.querySelector('[data-hs-act="mi-new"]'), pw = host.querySelector('[data-hs-act="mw-popen"]'), re = host.querySelector('[data-hs-act="refresh"]');
+  const nw = host.querySelector('[data-hs-act="mi-new"]'), pw = root.querySelector('.mk-foot > [data-hs-act="mw-popen"]'), re = host.querySelector('[data-hs-act="refresh"]');
   if (nw) attr(nw, 'aria-pressed', String(sc.iron.offer === 'new'));
-  if (pw) { attr(pw, 'aria-pressed', String(!!sc.wform.piece)); prop(pw, 'disabled', v.off); }
+  /* a Rare Wanted has no row to stand on, so its press is under the Rares: the lists above need the whole row */
+  prop(pw, 'hidden', leaf !== 'rares'); attr(pw, 'aria-pressed', String(!!sc.wform.piece)); prop(pw, 'disabled', v.off);
   if (re) prop(re, 'disabled', sc.pending);
 }
 function patchPop(v, leaf) {

@@ -41,7 +41,7 @@ const HAVORA=WINDOWS.havora={tab:'hearth',powder:'cinnabar',out:'0',stage:'live'
   p.append(HK.row('Level XP Bonus','+'+(10+3*m)+'%'),HK.row('Lights In','3d 4h'),HK.row('Fuel to Next Mark','1,240'));
   const ft=this.foot(),out=this.out==='1',no=pr==null||ST.gold<pr||out;ft.append(HK.row('Gold',gp(ST.gold)));if(pr!=null)ft.append(out?HK.row('Status','<span class="warn">Available in Town</span>'):SHOP.rem(pr));const a=el('div','acts');
   const b=HK.btn(pr==null?'Daily Limit Reached':`Throw ${POWDER[this.powder][0]} \u2014 ${fmt(pr)} gp`,{sel:!no,off:no,on:()=>{ST.gold-=pr;this.thrown++;this.flame=this.powder;this.flare=true;this.said=POWDER[this.powder][0]+' thrown.';clearTimeout(this.ft);this.ft=setTimeout(()=>{this.flame=null;if(win==='havora'&&this.tab==='hearth')build()},30000);build()}});b.classList.add('wide');
-  const t=HK.btn('Burning Tower',{on:()=>{this.said='The Burning Tower has its own window.';build()}});t.classList.add('wide');a.append(b,t);ft.appendChild(a)},
+  const t=HK.btn('Burning Tower',{on:()=>{/* drawn in the first-steps prototype, on its own page */const l=el('a');l.href='https://claude.ai/artifact/K82MqcyQHoXQoZxRynw8wM#screen=tower';l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove()}});t.classList.add('wide');a.append(b,t);ft.appendChild(a)},
  /* ── Round ── */
  t_round(w,h){const top=h-204,X0=(w-384)/2|0;this.B.appendChild(pxCanvas(w,h,(r,x)=>{this.night(x,r,w,h,h);if(this.lit){lit(x,w*.3,top-26,110,.16,'255,200,110');lit(x,w*.72,top-30,110,.14,'150,200,255')}}));
   const sky=el('div');sky.style.cssText='position:absolute;inset:0;overflow:hidden';this.B.appendChild(sky);

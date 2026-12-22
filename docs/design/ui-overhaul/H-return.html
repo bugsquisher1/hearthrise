@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearth Ironwork: the Return card, back after 7 hours</title>
+<link rel="stylesheet" href="v2.css"><link rel="stylesheet" href="H-hud.css">
+<style>
+/* back in Havora: the town under a flat dim, never a gradient */
+.world{background-image:url(img/bg-hearth.png)!important;background-position:62% 50%}
+.dim{position:absolute;inset:0;background:rgba(11,10,12,.66)}
+/* THE RETURN CARD: the hunt's own page held in the iron frame */
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1000px;background:var(--body);display:flex;flex-direction:column}
+.card .whead span.t{font:600 16px var(--sans);color:var(--stone)}
+/* the page: hand-made parchment. Edge vignette in hard palette bands (9-slice), fibers and two folds as 1 art px lines */
+.page{position:relative;border:calc(16*var(--ap)) solid transparent;border-image:url(img/ret-page.png) 16 fill / calc(16*var(--ap)) repeat;image-rendering:pixelated;margin:2px 0 0}
+.page::before{content:"";position:absolute;inset:-12px;background:url(img/ret-fibers.png) 0 0/480px 320px;image-rendering:pixelated}
+.page .fold{position:absolute;background:var(--earth6);box-shadow:0 var(--ap) 0 var(--bone1)}
+.page .fold.h{top:52%;height:var(--ap);width:44px} .page .fold.h.a{left:-20px} .page .fold.h.b{right:-20px;width:30px}
+.page .fold.v{left:38%;width:var(--ap);height:26px;box-shadow:var(--ap) 0 0 var(--bone1)} .page .fold.v.a{top:-20px} .page .fold.v.b{bottom:-20px;height:36px}
+.page>.pin{position:relative;margin:-10px -6px -8px;display:flex;flex-direction:column;gap:12px;color:var(--earth0)}
+.sub{font:700 14.5px var(--sc);color:var(--earth2);letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.sub::after{content:"";flex:1;height:var(--ap);background:var(--earth5)}
+
+/* 1. the find, first: the item in its rarity frame, against what she wears, and the press that puts it on */
+.find{display:grid;grid-template-columns:auto 1fr auto;gap:4px 18px;align-items:center;padding-bottom:2px}
+.find .sock{width:80px;height:80px;grid-row:1/3}
+.find .sock img{width:64px;height:64px}
+.find .sock::after{content:"";position:absolute;inset:calc(-6*var(--ap));border:calc(3*var(--ap)) solid transparent;border-image:url(../../../assets/ui/std-frame-rare.png) 3 / calc(3*var(--ap)) stretch;image-rendering:pixelated;pointer-events:none}
+.find .sock{margin:12px}
+.find .what{font:600 18px/1.35 var(--sans);color:var(--earth0)} .find .what b{color:var(--water1)}
+.find .rk{font:700 14.5px var(--sc);color:var(--water1);letter-spacing:.05em;margin-right:8px}
+.find .cmp{grid-column:2/3;display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font:500 16px var(--sans);color:var(--earth1)}
+.find .cmp .l{font:700 14.5px var(--sc);color:var(--earth2);letter-spacing:.04em}
+.find .cmp .up{color:var(--leaf2);font-weight:700}
+.find .act{grid-row:1/3;grid-column:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.find .act .btn-i{font-size:15px}
+.find .act span.alt{font:600 14.5px var(--sans);color:var(--earth2)}
+
+/* 2. what happened, in sentences, by the hunt's own clock */
+.log{display:flex;flex-direction:column;gap:4px}
+.log p{display:grid;grid-template-columns:96px 1fr;gap:12px;font:500 17px/1.35 var(--sans);color:var(--earth1)}
+.log p>span:first-child{font:700 15px var(--sans);color:var(--earth2);text-align:right;padding-top:2px}
+.log b{color:var(--earth0)} .log .safe{color:var(--leaf2);font-weight:700} .log .warn{color:var(--blood0);font-weight:700}
+
+/* 3. a line a hero */
+.heroes{display:flex;flex-direction:column}
+.heroes .r{display:grid;grid-template-columns:48px 110px 120px 120px 1fr 80px;gap:0 14px;align-items:center;padding:3px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth5)}
+.heroes .r:last-child{box-shadow:none}
+.heroes .r.h{box-shadow:none;padding:0 0 2px;font:700 14.5px var(--sc);color:var(--earth2);letter-spacing:.04em}
+.heroes .face{box-shadow:0 0 0 var(--ap) var(--earth2)}
+.heroes .nm{font:700 17px var(--sans);color:var(--earth0)}
+.heroes .lv{font:600 16px var(--sans);color:var(--earth1);display:flex;align-items:center;gap:6px} .heroes .lv b{font:700 18px var(--head);color:var(--earth0)}
+.heroes .lv .ar{color:var(--earth2)}
+.heroes .xp{font:700 16px var(--sans);color:var(--earth0)}
+.heroes .loot{font:500 16px var(--sans);color:var(--earth1);display:flex;gap:12px;flex-wrap:wrap}
+.heroes .loot .rare{color:var(--water1);font-weight:700} .heroes .loot .unc{color:var(--leaf2);font-weight:700} .heroes .loot .com{color:var(--earth2)}
+.heroes .k{font:600 16px var(--sans);color:var(--earth1);text-align:right}
+.tal{font:500 16px var(--sans);color:var(--earth2)}
+
+/* 4. the gold, in one sentence */
+.gold-l{font:500 18px/1.4 var(--sans);color:var(--earth1);padding-top:8px;box-shadow:inset 0 var(--ap) 0 var(--earth4)} .gold-l b{color:var(--earth0)} .gold-l .kept{color:var(--earth0);font-weight:700;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth0)}
+.foot{display:flex;align-items:center;gap:14px;padding:10px 2px 0}
+.foot .now{flex:1;font:600 16px var(--sans);color:var(--bone0)} .foot .now b{color:var(--bone1)}
+.foot .link{font-size:15px}
+
+/* 1366: the card fills the clear ground between the party and the right edge, under the menu, and covers no HUD plate */
+@media (max-width:1500px){
+  .card{left:308px;right:6px;top:78px;width:auto;transform:none}
+  .card .whead h2{font-size:18px}
+  .wline{padding:5px 0} .wline p{font-size:16px} .wline .btn-g{font-size:15px;padding:4px 14px}
+  .page>.pin{gap:7px;margin:-12px -8px -12px}
+  .find{gap:2px 14px}
+  .find .sock{width:64px;height:64px;margin:10px} .find .sock img{width:48px;height:48px}
+  .find .what{font-size:16px} .find .cmp{font-size:14.5px;gap:0 12px}
+  .log{gap:0} .log p{font-size:15px;grid-template-columns:80px 1fr;line-height:1.3;gap:10px} .log p>span:first-child{font-size:14.5px;padding-top:0}
+  .heroes .r{padding:1px 0;grid-template-columns:48px 86px 96px 96px 1fr 60px;gap:0 10px}
+  .heroes .face{height:40px;background-position:-72px -70px}
+  .heroes .nm{font-size:16px} .heroes .loot{font-size:14.5px;gap:10px} .heroes .xp,.heroes .k{font-size:15px}
+  .gold-l{font-size:16px;padding-top:5px} .tal{font-size:14.5px}
+  .foot{padding:6px 2px 0} .foot .now{font-size:15px}
+}
+</style></head><body>
+<div class="world"></div><div class="dim"></div>
+
+<div class="party f-br">
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
+    <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 8</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">560 / 560</span></div><div class="bar mp"><i style="width:100%"></i></div>
+      <div class="sup warn"><span class="pip"></span><span>No food left</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+    <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 8</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">526 / 526</span></div><div class="bar mp"><i style="width:100%"></i></div>
+      <div class="sup warn"><span class="pip"></span><span>No food left</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+    <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 7</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">342 / 342</span></div><div class="bar mp"><i style="width:100%"></i></div>
+      <div class="sup"><span>4 trout</span><span>6 juice</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
+    <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 8</span><span class="r">in Havora</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">322 / 322</span></div><div class="bar mp"><i style="width:100%"></i></div>
+      <div class="sup warn"><span class="pip"></span><span>No food left</span></div></div></div>
+</div>
+<div class="place f-br">
+  <h1>Havora</h1>
+  <div class="row"><span>By the hearth</span><span>Hunting left today <b class="num">4 h 48 m</b></span></div>
+</div>
+<div class="menu f-br">
+  <div class="mi"><img src="img/ic-map.png"><span>Hunts<i class="kk">H</i></span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party<i class="kk">P</i></span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag<i class="kk">B</i></span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-hero.png"><span>Hero<i class="kk">C</i></span><i class="pip"></i></div>
+  <div class="mi"><img src="img/ic-work.png"><span>Work<i class="kk">G</i></span></div>
+  <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
+  <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
+  <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
+  <div class="purse"><i class="coin"></i><span class="num">13,920</span></div>
+</div>
+<div class="chat f-br">
+  <div class="tabs"><b>All</b><span>Party</span><span>Trade</span><span>Clan</span></div>
+  <p><span>Wren:</span> anyone selling wolf pelts?</p>
+  <p><span style="color:var(--torch0)">Trade</span> <span>Odo:</span> buying Grayjaw whiskers 40 each</p>
+</div>
+
+<div class="card f-win">
+  <div class="whead"><h2>While you were away</h2><span class="t num">7 h 0 m</span><div class="x"><span class="key">Esc</span></div></div>
+  <div class="wline"><p>Your party hunted Meadowbrook Thicket for 5 hours and found a Rare.</p><span class="btn-g">Dispatch loot and hunt again</span></div>
+  <div class="page"><i class="fold h a"></i><i class="fold h b"></i><i class="fold v a"></i><i class="fold v b"></i><div class="pin">
+    <div class="find">
+      <div class="sock"><img src="../../../assets/icons-bundle/pixel/items/leather_boots.png"></div>
+      <div class="what"><span class="rk">Rare</span>A pair of <b>Leather Boots</b> dropped for Tamsin. They carry Ledge Footing.</div>
+      <div class="act"><span class="btn-i">Put them on Tamsin</span><span class="alt">or keep them in the bag</span></div>
+      <div class="cmp">
+        <span class="l">Ledge Footing</span><span><span class="up">+4% damage</span> while no one in the party is below 90% health</span>
+        <span class="l">Against hers</span><span>The same 1 armor and 1 ranged. The Trait is all gain.</span>
+      </div>
+    </div>
+
+    <div class="sub">What happened</div>
+    <div class="log">
+      <p><span class="num">at 2 h 41 m</span><span><b>Brannoc</b> fell to 18% against a Dire Gray. Steady stance pulled the party back, and <span class="safe">nobody died</span>.</span></p>
+      <p><span class="num">at 5 h 12 m</span><span>The food <span class="warn">ran out</span>. The party walked home to Havora.</span></p>
+      <p><span class="num">since then</span><span>Everyone waited by the hearth for the last <b>1 h 48 m</b>.</span></p>
+    </div>
+
+    <div class="sub">The heroes</div>
+    <div class="heroes">
+      <div class="r h"><span></span><span>Hero</span><span>Level</span><span>Level XP</span><span>Loot</span><span style="text-align:right">Wolves</span></div>
+      <div class="r"><div class="face" style="background-image:url(img/hero-berserker.png)"></div><span class="nm">Aldric</span><span class="lv"><b>6</b><span class="ar">to</span><b>8</b></span><span class="xp num">+19,440</span>
+        <span class="loot"><span class="unc">3 Uncommon</span><span class="com">142 Common</span></span><span class="k num">388</span></div>
+      <div class="r"><div class="face" style="background-image:url(img/hero-knight.png)"></div><span class="nm">Brannoc</span><span class="lv"><b>6</b><span class="ar">to</span><b>8</b></span><span class="xp num">+19,180</span>
+        <span class="loot"><span class="unc">2 Uncommon</span><span class="com">131 Common</span></span><span class="k num">402</span></div>
+      <div class="r"><div class="face" style="background-image:url(img/hero-druid.png)"></div><span class="nm">Maela</span><span class="lv"><b>6</b><span class="ar">to</span><b>7</b></span><span class="xp num">+14,910</span>
+        <span class="loot"><span class="unc">1 Uncommon</span><span class="com">96 Common</span></span><span class="k num">37</span></div>
+      <div class="r"><div class="face" style="background-image:url(img/hero-ranger.png)"></div><span class="nm">Tamsin</span><span class="lv"><b>6</b><span class="ar">to</span><b>8</b></span><span class="xp num">+19,620</span>
+        <span class="loot"><span class="rare">1 Rare</span><span class="unc">4 Uncommon</span><span class="com">158 Common</span></span><span class="k num">451</span></div>
+    </div>
+    <div class="tal">Spend as suggested placed the 7 new talent points.</div>
+    <div class="gold-l">The hunt looted <b class="num">11,130 gp</b>. Supplies cost <b class="num">2,410 gp</b>, so you kept <span class="kept num">8,720 gp</span>.</div>
+  </div></div>
+  <div class="foot">
+    <div class="now">There is stamina to hunt for another <b class="num">4 h 48 m</b> today.</div>
+    <span class="link">Hunt summary</span>
+  </div>
+</div>
+</body></html>

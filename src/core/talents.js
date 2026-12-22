@@ -393,6 +393,10 @@ export function grantsOf(nodesIn, discipline, level) {
       else if (e.kind === 'mod') for (const m of groupOf(e.move, moves)) {
         const r = raw[m] || (raw[m] = {});
         for (const f of Object.keys(e)) if (f !== 'kind' && f !== 'move') r[f] = MOD_FLAGS.includes(f) ? true : own(MOD_WORDS, f) ? e[f] : (r[f] || 0) + e[f];
+        /* A MANA SAVING NEVER ROUNDS AWAY (owner 2026-12-22): each talent that lowers a cost takes at least 1 mana off, from the Level it is learned */
+        if (e.mana < 0) r.manaFlatOff = (r.manaFlatOff || 0) + e.mana;
+        if (e.mana < 0) r.manaOff = (r.manaOff || 0) + Math.min(-1, Math.round(e.mana * k));
+        if (e.manaPm < 0) r.manaSavers = (r.manaSavers || 0) + 1;
       }
     }
   };
@@ -416,6 +420,7 @@ export function grantsOf(nodesIn, discipline, level) {
   for (const m of new Set([...Object.keys(raw), ...Object.keys(penalty)])) {
     const r = raw[m] || {}, o = {};
     for (const f of MOD_NUMBERS) {
+      if (f === 'mana' && r.manaOff) { const m = r.manaOff + Math.round((r.mana - r.manaFlatOff) * k); if (m) o.mana = m; continue; }
       if (!Number.isInteger(r[f]) || r[f] === 0) continue;
       const v = MOD_WHOLE.includes(f) ? r[f] : r[f] * k;
       const g = f === 'cdMs' || f === 'statusMs' || f === 'holdMs' ? Math.round(v / STEP) * STEP : Math.round(v);
@@ -423,6 +428,7 @@ export function grantsOf(nodesIn, discipline, level) {
     }
     for (const f of MOD_FLAGS) if (r[f]) o[f] = true;
     for (const f of Object.keys(MOD_WORDS)) if (typeof r[f] === 'string') o[f] = r[f];
+    if (r.manaSavers) o.manaSavers = r.manaSavers;
     if (penalty[m]) o.penaltyPm = penalty[m];
     if (Object.keys(o).length) mods[m] = Object.freeze(o);
   }

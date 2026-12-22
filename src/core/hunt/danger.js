@@ -27,6 +27,7 @@
 import { DANGER, CLIMB, RISKS, PAY, DANGER_GROUNDS, GEAR_STEPS, HOLDER, payRefOf } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
+import { AMOUNT } from '../../data/amount.js';
 import { WAGE, powSquare } from '../../data/wage.js';
 import { levelHoursOf } from '../../data/core-model.js';
 import { charXpForLevel } from '../xp.js';
@@ -246,6 +247,8 @@ export const itemLevelOf = (it) => {
   const n = Math.floor(Number(it && (Number.isInteger(it.iL) ? it.iL : it.reqLv)));
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
+/* A weapon's cut on the scale (data/amount.js cutSteps): Heavy adds item Levels to the offense rating, True takes them. 0 for any other piece. */
+const weaponCutSteps = (it) => (!it || it.slot !== 'weapon' ? 0 : it.cut === 'heavy' ? AMOUNT.cutSteps.weapon : it.cut === 'true' ? -AMOUNT.cutSteps.weapon : 0);
 /**
  * A HERO'S GEAR PART, in thousandths of a step (member.js heroSnapshot, from the server's gear and the catalogue): each worn piece's item
  * Level x its slot's weight (GEAR_STEPS.slotPm; a two-handed weapon also carries GEAR_STEPS.twoHand's other slots). A whole kit at item
@@ -256,7 +259,7 @@ export const itemLevelOf = (it) => {
 export function gearPartPm(equipment, items, temperSteps) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
-  const levelOn = (slot) => { const il = itemLevelOf(at(slot)); return il > 0 ? il + temperLevelsOn(temperSteps, slot) : 0; };
+  const levelOn = (slot) => { const it = at(slot), il = itemLevelOf(it); return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };
   const weapon = at('weapon');
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let sum = 0;

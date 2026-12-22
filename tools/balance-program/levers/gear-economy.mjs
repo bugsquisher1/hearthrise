@@ -29,9 +29,9 @@ export const GEAR_ECONOMY = [
     flags: [flag('ineffective', 'A tier of armor is worth 23 to 58% early and nothing once a set is at the 60% cap', '12-balance-pass item 6, MEASURED')],
     ev: 'CONFIRMED (read)' }),
   L('gear.accessories', 'equipment', 'content', 'Jewelry and cloaks', {
-    at: [at('src/data/slot-ladders.js', 'export const SLOT_ITEMS'), at('src/data/slot-ladders.js', 'const STEP_JEWELS = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_TOP = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_KEEP_PM = ')],
+    at: [at('src/data/slot-ladders.js', 'export const SLOT_ITEMS'), at('src/data/slot-ladders.js', 'const STEP_JEWELS = '), at('src/data/slot-ladders.js', 'const STEP_CAPE = ')],
     rows: rows('rings, earrings, necklaces and cloaks on SLOT_ITEMS', [home('src/data/slot-ladders.js#SLOT_ITEMS', 'keys'), home('src/data/slot-ladders.js#TIER_VALUE', 'count'), home('src/data/slot-ladders.js#priced', 'count')], field('src/data/slot-ladders.js', 'SLOT_ITEMS', 'atkB')),
-    def: 'a point of attack and strength a tier for every style (rings tiers 1-3, studs and necklaces 1-2), cloaks steadyPm; tiers 4 to 7 ruled, not built',
+    def: 'a point of attack and strength a tier for every style (rings tiers 1-3, studs and necklaces 1-2), cloaks steadyPm (1.5% at tier 1 to 5% at tier 8, landed whole on a scaled ground); tiers 4 to 7 ruled, not built',
     range: 'whole',
     touches: 'damage (plain jewelry is worth 9 to 23% Level pace to a lone hero, more than a weapon step)', out: KILL, f: ['C-JEWEL-PERKS'],
     perturb: P('patches/items-2.json gives the accessories tier 7 numbers; it needs its plan.jewelryStandIn step (matrix-plan.mjs: x0.5 from Level 110 to 185, x1.0 from 186; rows as the tree holds them under 110)'),

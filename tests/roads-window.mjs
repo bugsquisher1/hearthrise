@@ -261,8 +261,10 @@ function tipFails() {
     ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
-  const mana = at('turning_cut.w2', null, 5);
-  if (mana.tip !== 'Turning Blow −1 mana' || mana.from !== 51) out.push('RW-30 a mana stone that gives nothing yet says ' + JSON.stringify(mana));
+  /* a mana saving takes at least 1 off at once (2026-12-22); a time that rounds to nothing still says where it starts */
+  const mana = at('turning_cut.w2', null, 5), later = at('parry.x1', 'long_parry', 5);
+  if (mana.tip !== 'Turning Blow −1 mana' || mana.from !== null) out.push('RW-30 a mana stone at Level 5 says ' + JSON.stringify(mana));
+  if (later.tip !== 'Parried +0.1 s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
   for (const n of TALENT_NODES) for (const o of n.options || [null]) {
     const tip = (o ? o.tip : n.tip) || '', fx = (o ? o.effects : n.effects) || [];
     if (!tip) continue;

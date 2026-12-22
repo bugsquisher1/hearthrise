@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Inventory prototypes: ember frame A / B / C</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../../../../assets/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Cinzel;src:url(../../../../assets/fonts/cinzel-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Alegreya Sans';src:url(../../../../assets/fonts/alegreya-sans-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Alegreya Sans';src:url(../../../../assets/fonts/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Alegreya Sans';src:url(../../../../assets/fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Alegreya Sans SC';src:url(../../../../assets/fonts/alegreya-sans-sc-latin-700-normal.woff2) format('woff2');font-weight:700}
+:root{--rar-common:#aaa49a;--rar-uncommon:#73944c;--rar-rare:#4fa8e8;--rar-epic:#9b72d0;--rar-legendary:#f2a03a;--bronze:#b59658;--bronze-d:#8f7445;--ink:#e6dcbc;--ink-2:#aaa49a;--ink-3:#7d776c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
+#world{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+body.black #world{display:none}
+/* the review bar: not part of the design */
+#bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:6px;align-items:center;
+  background:rgba(8,8,10,.86);padding:6px 8px;border-radius:6px;font:500 13px 'Alegreya Sans',sans-serif;color:#cfc8b8}
+#bar button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:5px 12px;cursor:pointer}
+#bar button.on{background:#8f7445;color:#111;border-color:#b59658}
+#bar .sep{width:1px;height:20px;background:#3a3d44;margin:0 4px}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+/* ── the window ── */
+.win{position:relative;image-rendering:pixelated;color:var(--ink)}
+.win .frame{position:absolute;inset:0;pointer-events:none;border-style:solid}
+.win .ember{position:absolute;pointer-events:none;background-repeat:repeat-x;mix-blend-mode:screen;filter:brightness(1.9) saturate(1.3);opacity:0}
+.win .ember.flick{animation:flick 7s infinite steps(1)}
+@keyframes flick2{0%,100%{opacity:.55}30%{opacity:.8}33%{opacity:.6}36%{opacity:.85}60%{opacity:.5}74%{opacity:.75}}
+.win .ember.flick.steady{animation-name:flick2;filter:none;mix-blend-mode:normal}
+@keyframes flick{0%{opacity:0}38%{opacity:.5}41%{opacity:.12}44%{opacity:.55}52%{opacity:0}78%{opacity:.35}83%{opacity:0}100%{opacity:0}}
+.win .plate{position:absolute;left:50%;transform:translateX(-50%);border-style:solid;display:flex;align-items:center;justify-content:center;white-space:nowrap;z-index:3}
+.win .ctrls{position:absolute;display:flex;gap:4px;z-index:4}
+.win .ctrls span{display:block;cursor:pointer;image-rendering:pixelated;background-size:100% 100%}
+.win .ctrls span:hover{filter:brightness(1.3)}
+.win .inner{position:absolute;display:grid;z-index:2}
+.tabs{display:flex;gap:2px}
+.tab{cursor:pointer;user-select:none}
+.doll{position:relative}
+.slot{position:relative;cursor:pointer;image-rendering:pixelated}
+.slot img.icon{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;image-rendering:auto;pointer-events:none}
+.slot .q{position:absolute;right:3px;bottom:1px;font:700 12px 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:0 1px 0 #000,0 0 2px #000;pointer-events:none}
+.slot .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#5d5a55;text-transform:lowercase;pointer-events:none}
+.grid{display:grid}
+.foot{display:flex;align-items:center;gap:10px}
+.coin{display:flex;align-items:center;gap:6px}
+.coin img{width:16px;height:16px}
+.btn{cursor:pointer;user-select:none;white-space:nowrap}
+input.search{outline:none}
+.hero{position:absolute;image-rendering:pixelated;pointer-events:none}
+/* tooltip */
+#tip{position:fixed;z-index:60;pointer-events:none;display:none;min-width:220px;max-width:280px;image-rendering:pixelated}
+#tip .t-name{font-weight:700}
+#tip .row{display:flex;justify-content:space-between;gap:16px}
+#tip .neg{color:#c97a6a}
+#tip .pos{color:#9cc27a}
+
+/* ════ A · CURRENT ════ */
+.vA{font-family:Georgia,serif}
+.vA .plate{color:#d9c08a;font:700 15px Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
+.vA .tab{font:13px Georgia,serif;color:#aaa49a;padding:5px 7px;border:1px solid #4a3d28;background:#1f1d1b}
+.vA .tab.on{color:#e6dcbc;background:#2a2520;border-color:#8f7445}
+.vA .slot{background:#121212;border:1px solid #3a3226}
+.vA .slot:hover{border-color:#b59658}
+.vA .sec{font:700 12px Georgia,serif;color:#b59658;letter-spacing:.08em;text-transform:uppercase}
+.vA .btn{font:13px Georgia,serif;color:#e6dcbc;background:#2a2520;border:1px solid #8f7445;padding:5px 12px}
+.vA input.search{font:13px Georgia,serif;background:#121212;color:#e6dcbc;border:1px solid #3a3226;padding:5px 8px;width:140px}
+.vA .foot{font:14px Georgia,serif}
+.vA .ctrls span.txt{color:#b59658;font:700 16px Georgia,serif;padding:0 3px}
+#tip.tA{background:#1a1816;border:1px solid #8f7445;padding:10px 12px;font:13px Georgia,serif;color:#e6dcbc}
+
+/* ════ B · RESTRAINED ════ */
+.vB{font-family:'Alegreya Sans',sans-serif}
+.vB .plate{color:#e3d2a6;font:700 14px Cinzel,serif;letter-spacing:.08em}
+.vB .tab{font:500 14px 'Alegreya Sans',sans-serif;color:#9a958b;padding:4px 8px;border-bottom:2px solid transparent}
+.vB .tab:hover{color:#e6dcbc}
+.vB .tab.on{color:#e6dcbc;border-bottom-color:#b59658}
+.vB .slot:hover{filter:brightness(1.35)}
+.vB .sec{font:700 12px 'Alegreya Sans SC',sans-serif;color:#b59658;letter-spacing:.08em}
+.vB .btn{font:500 14px 'Alegreya Sans',sans-serif;color:#e6dcbc;background:#1c1f23;border:1px solid #5e4a2c;padding:4px 12px;border-radius:2px}
+.vB .btn:hover{border-color:#b59658}
+.vB input.search{font:14px 'Alegreya Sans',sans-serif;background:#0f1114;color:#e6dcbc;border:1px solid #2c2f35;padding:4px 8px;width:140px}
+.vB .foot{font:500 15px 'Alegreya Sans',sans-serif}
+#tip.tB{background:#121417;border:1px solid #5e4a2c;box-shadow:0 0 0 1px #000;padding:9px 11px;font:14px 'Alegreya Sans',sans-serif;color:#e6dcbc}
+
+/* ════ C · INTERPRETATION ════ */
+.vC{font-family:'Alegreya Sans',sans-serif;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)) drop-shadow(0 0 18px rgba(0,0,0,.55))}
+.vC .plate{color:#ead9ad;font:700 15px Cinzel,serif;letter-spacing:.1em;text-shadow:0 1px 0 #000}
+.vC .tabs{gap:0;border-bottom:1px solid #2c2f35}
+.vC .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#8a857b;padding:6px 8px 7px;position:relative}
+.vC .tab:hover{color:#d8cdb0}
+.vC .tab.on{color:#f0e3c0}
+.vC .tab.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);animation:coal 4s ease-in-out infinite}
+@keyframes coal{0%,100%{opacity:.75}50%{opacity:1}}
+.vC .tab .n{font:500 11px 'Alegreya Sans',sans-serif;color:#6d685f;margin-left:4px}
+.vC .slot:hover{filter:brightness(1.4)}
+.vC .slot.well{background:#0e1013;box-shadow:inset 0 2px 0 rgba(0,0,0,.55),inset 0 0 0 1px #24272c}
+.vC .slot.well:hover{box-shadow:inset 0 2px 0 rgba(0,0,0,.55),inset 0 0 0 1px #8f7445;filter:none}
+.vC .slot.r-rare::before,.vC .slot.r-uncommon::before,.vC .slot.r-legendary::before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;transform:rotate(45deg);z-index:2}
+.vC .slot.r-rare::before{background:var(--rar-rare)}
+.vC .slot.r-uncommon::before{background:var(--rar-uncommon)}
+.vC .slot.r-legendary::before{background:var(--rar-legendary)}
+.vC .sec{font:700 11px 'Alegreya Sans SC',sans-serif;color:#9c8458;letter-spacing:.12em;display:flex;align-items:center;gap:8px}
+.vC .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#5e4a2c,transparent)}
+.vC .btn{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#e6dcbc;background:#1a1d21;border:1px solid #5e4a2c;border-top-color:#8f7445;padding:4px 12px}
+.vC .btn:hover{border-color:#b59658;color:#fff3d6}
+.vC input.search{font:14px 'Alegreya Sans',sans-serif;background:#0d0f12;color:#e6dcbc;border:1px solid #2c2f35;border-bottom-color:#4a3d28;padding:4px 8px;width:150px}
+.vC .foot{font:500 15px 'Alegreya Sans',sans-serif}
+.vC .stat{display:flex;justify-content:space-between;font:14px 'Alegreya Sans',sans-serif;color:#aaa49a;padding:1px 0}
+.vC .stat b{color:#e6dcbc;font-weight:500}
+#tip.tC{background:#111316;border:1px solid #4a3d28;border-top:2px solid #8f7445;box-shadow:0 8px 20px rgba(0,0,0,.6);padding:10px 12px;font:14px 'Alegreya Sans',sans-serif;color:#e6dcbc}
+#tip.tC .t-name{font:700 15px Cinzel,serif;letter-spacing:.03em}
+#tip.tC .rule{height:1px;background:#2c2f35;margin:6px 0}
+#note{position:fixed;left:12px;bottom:10px;z-index:50;font:13px 'Alegreya Sans',sans-serif;color:#cfc8b8;background:rgba(8,8,10,.8);padding:6px 10px;border-radius:5px;max-width:560px}
+</style></head>
+<body>
+<canvas id="world"></canvas>
+<div id="bar">
+  <button data-v="A">A · Current</button><button data-v="B">B · Restrained</button><button data-v="C" class="on">C · Interpretation</button>
+  <span class="sep"></span><button id="bg">Background: Hunt</button>
+</div>
+<div id="stage"></div>
+<div id="tip"></div>
+<div id="note"></div>
+<script>
+const ROOT='../../../../', ART='../';
+const S=2; // pixel scale for frame art
+const NOTES={
+ A:'A · Current: the revised ember frame exactly as approved. Original corners and plate, wide padding, warm interior, even row of coals, Georgia serif.',
+ B:'B · Restrained: your list applied. Corners about 20% smaller, simple plate ends, cool charcoal interior, tighter padding, irregular coals, Alegreya Sans body with Cinzel title, bronze window buttons.',
+ C:'C · Interpretation: B, plus a shadow so the window holds over the hunt, coals only on the active tab (they mean "selected"), rarity as a small gem instead of coloured borders, stat summary beside the hero, thin bronze section rules.'
+};
+const SLOTS=[['helmet','Helmet'],['necklace','Neck'],['earrings','Ears'],['cape','Cape'],['weapon','Weapon'],['shield','Offhand'],['ammo','Ammo'],['ring1','Ring'],['body','Body'],['ring2','Ring'],['gloves','Gloves'],['belt','Belt'],['pants','Legs'],['boots','Boots']];
+// paper-doll layout on a 5-col x 5-row grid around the hero (col,row)
+const DOLL={helmet:[0,0],necklace:[0,1],cape:[0,2],body:[0,3],gloves:[0,4],pants:[0,5],earrings:[4,0],ring1:[4,1],ring2:[4,2],belt:[4,3],boots:[4,4],ammo:[4,5],weapon:[1,5],shield:[3,5]};
+const DR=6;
+const KINDS=[['all','All'],['gear','Gear'],['food','Food'],['material','Materials'],['rare','Rare'],['junk','Junk']];
+const load=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(src);i.src=src});
+function crop(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);
+ const d=x.getImageData(0,0,c.width,c.height).data;let a=1e9,b=1e9,e=-1,g=-1;
+ for(let y=0;y<c.height;y++)for(let X=0;X<c.width;X++)if(d[(y*c.width+X)*4+3]>16){a=Math.min(a,X);b=Math.min(b,y);e=Math.max(e,X);g=Math.max(g,y)}
+ const o=document.createElement('canvas');o.width=e-a+1;o.height=g-b+1;o.getContext('2d').drawImage(c,a,b,o.width,o.height,0,0,o.width,o.height);return o}
+// corner size: walk in from the top-left along the diagonal-ish: first column where the top edge becomes uniform for 4px
+// corner size: the bronze bracket's run along the first row that has bronze, plus one pixel of air
+function cornerSize(fr){const d=fr.getContext('2d').getImageData(0,0,fr.width,fr.height).data,w=fr.width;const warm=(x,y)=>{const i=(y*w+x)*4;return d[i+3]>16&&d[i]>100&&d[i]-d[i+2]>40};
+ for(let y=0;y<8;y++){let x0=-1;for(let x=0;x<w/2;x++){if(warm(x,y)){x0=x;break}}if(x0<0)continue;let x=x0;while(x<w/2&&(warm(x,y)||warm(x+1,y)))x++;return Math.min(Math.floor(w/2)-6,x+1)}
+ return Math.round(w*0.2)}
+function nine(fr,FC){const N=document.createElement('canvas'),G=8;N.width=N.height=FC*2+G;const n=N.getContext('2d');const w=fr.width,h=fr.height,s=FC,m=Math.floor(w/2)-4,mh=Math.floor(h/2)-4;
+ n.drawImage(fr,0,0,s,s,0,0,s,s);n.drawImage(fr,w-s,0,s,s,s+G,0,s,s);n.drawImage(fr,0,h-s,s,s,0,s+G,s,s);n.drawImage(fr,w-s,h-s,s,s,s+G,s+G,s,s);
+ n.drawImage(fr,s+1,0,G,s,s,0,G,s);n.drawImage(fr,(fr._px||s+1),h-s,G,s,s,s+G,G,s);n.drawImage(fr,0,s+1,s,G,0,s,s,G);n.drawImage(fr,w-s,s+1,s,G,s+G,s,s,G);
+ n.drawImage(fr,m,mh,G,G,s,s,G,G);return N.toDataURL()}
+// the bottom edge's quietest 8px (fewest warm coal pixels): the repeated edge never carries a coal
+function plainX(fr,FC){const d=fr.getContext('2d').getImageData(0,fr.height-FC,fr.width,FC).data,w=fr.width;const hot=x=>{let n=0;for(let y=0;y<FC;y++){const i=(y*w+x)*4;if(d[i+3]>16&&d[i]>150&&d[i]-d[i+2]>70)n++}return n};
+ let best=FC+1,bs=1e9;for(let x=FC+1;x<w-FC-9;x++){let s=0;for(let k=0;k<8;k++)s+=hot(x+k);if(s<bs){bs=s;best=x}}return best}
+// coals scattered at uneven gaps: copies of the art's own clusters, never an even row
+function scatter(fr,FC,lenPx,seed){const src=document.createElement('canvas');const sw=fr.width-2*FC-2;src.width=sw;src.height=FC;const sx=src.getContext('2d');sx.drawImage(fr,FC+1,fr.height-FC,sw,FC,0,0,sw,FC);
+ const d=sx.getImageData(0,0,sw,FC);for(let i=0;i<d.data.length;i+=4){const r=d.data[i],b=d.data[i+2];if(!(r>150&&r-b>70))d.data[i+3]=0}sx.putImageData(d,0,0);
+ const out=document.createElement('canvas');out.width=lenPx;out.height=FC;const o=out.getContext('2d');let x=0,r=seed||7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+ while(x<lenPx){const seg=Math.floor(sw*(0.25+rnd()*0.35)),from=Math.floor(rnd()*(sw-seg));o.drawImage(src,from,0,seg,FC,x,0,seg,FC);x+=seg+Math.floor(20+rnd()*90)}
+ return out.toDataURL()}
+function bottomStrip(fr,FC,x0,len){const c=document.createElement('canvas');c.width=len;c.height=FC;c.getContext('2d').drawImage(fr,x0,fr.height-FC,len,FC,0,0,len,FC);return c.toDataURL()}
+
+let DATA, ART_SET={}, V='C', BG='hunt', kind='all';
+async function boot(){
+ DATA=await (await fetch('data.json')).json();
+ const fA=crop(await load(ART+'window-frame/B3-01.png')), pA=crop(await load(ART+'title-plate/B3-01.png'));
+ let fB=fA,pB=pA;try{fB=crop(await load(ART+'window-frame/B4-01.png'))}catch(e){}try{pB=crop(await load(ART+'title-plate/B4-01.png'))}catch(e){}
+ const ctl={};for(const k of ['close','minimize','pin']){try{ctl[k]=crop(await load(ART+'window-controls/'+k+'-01.png')).toDataURL()}catch(e){}}
+ let slotImg=null;try{slotImg=crop(await load(ART+'slot/inventory-01.png')).toDataURL()}catch(e){}
+ const pack=(fr,pl,plain)=>{const FC=cornerSize(fr);if(plain)fr._px=plainX(fr,FC);const TC=Math.max(6,Math.round(pl.width*0.09));
+   return {fr,FC,url:nine(fr,FC),plate:pl.toDataURL(),TC,ph:pl.height,ember:bottomStrip(fr,FC,FC+1,Math.max(8,fr.width-2*FC-2))}};
+ ART_SET.A=pack(fA,pA,false); ART_SET.B=pack(fB,pB,true); ART_SET.C=ART_SET.B; ART_SET.ctl=ctl; ART_SET.slot=slotImg;
+ ART_SET.gold=ROOT+'assets/icons/gold.svg';
+ document.querySelectorAll('#bar [data-v]').forEach(b=>b.onclick=()=>{V=b.dataset.v;document.querySelectorAll('#bar [data-v]').forEach(x=>x.classList.toggle('on',x===b));render()});
+ bg.onclick=()=>{BG=BG==='hunt'?'black':'hunt';document.body.classList.toggle('black',BG==='black');bg.textContent='Background: '+(BG==='hunt'?'Hunt':'Black')};
+ render(); world();
+}
+const fmt=n=>n.toLocaleString('en-US');
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function render(){
+ const st=document.getElementById('stage');st.innerHTML='';note.textContent=NOTES[V];
+ const A=ART_SET[V], v=V;
+ // geometry per variant
+ const pad = v==='A' ? A.FC*S+22 : A.FC*S+(v==='C'?6:8);
+ const slot = v==='A'?44:42, gap=v==='A'?6:4, cols=8, rows=Math.ceil(DATA.bagSize/cols);
+ const dollW=5*slot+4*gap+ (v==='C'?150:0), bagW=cols*slot+(cols-1)*gap, colGap=v==='A'?30:20;
+ const W=pad*2+dollW+colGap+bagW, H=pad*2+ (v==='A'?34:30) + 8 + DR*slot+(DR-1)*gap + 16 + 44;
+ const win=el('div','win v'+v);win.style.width=W+'px';win.style.height=H+'px';
+ const fr=el('div','frame');fr.style.borderWidth=A.FC*S+'px';fr.style.borderImage=`url(${A.url}) ${A.FC} fill / ${A.FC*S}px round`;
+ if(v!=='A'){fr.style.filter='none'}
+ win.appendChild(fr);
+ // embers: A even row flickers as one; B/C the art's own irregular coals with a slow flicker
+ const em=el('div','ember flick');em.style.left=A.FC*S+'px';em.style.right=A.FC*S+'px';em.style.bottom='0';em.style.height=A.FC*S+'px';
+ if(v==='A'){em.style.backgroundImage=`url(${A.ember})`;em.style.backgroundSize=`auto ${A.FC*S}px`}else{const len=Math.ceil((W-2*A.FC*S)/S);em.style.backgroundImage=`url(${scatter(A.fr,A.FC,len,v==='C'?11:5)})`;em.style.backgroundSize=`${len*S}px ${A.FC*S}px`;em.style.backgroundRepeat='no-repeat';em.classList.add('steady')}if(v==='C')em.style.animationDuration='11s';win.appendChild(em);
+ // title plate
+ const pl=el('div','plate');pl.textContent='Inventory';pl.style.height=A.ph*S+'px';pl.style.top=(v==='C'? -Math.round(A.ph*S*0.35) : -Math.round(A.ph*S/2))+'px';
+ pl.style.borderWidth=`0 ${A.TC*S}px`;pl.style.borderImage=`url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*S}px stretch`;pl.style.padding='0 10px';win.appendChild(pl);
+ // window controls
+ const cs=el('div','ctrls');cs.style.top=(A.FC*S*0.5-10)+'px';cs.style.right=(A.FC*S+4)+'px';
+ if(v==='A'){cs.appendChild(el('span','txt','×'))} else for(const k of ['pin','minimize','close']){const s=el('span');s.title={pin:'Pin',minimize:'Minimize',close:'Close'}[k];
+   if(ART_SET.ctl[k]){s.style.backgroundImage=`url(${ART_SET.ctl[k]})`;s.style.width=s.style.height='22px'}else{s.textContent={pin:'•',minimize:'–',close:'×'}[k];s.style.color='#b59658'}cs.appendChild(s)}
+ win.appendChild(cs);
+ // inner layout
+ const inner=el('div','inner');inner.style.left=inner.style.right=pad+'px';inner.style.top=pad+(v==='A'?4:0)+'px';inner.style.bottom=pad+'px';
+ inner.style.gridTemplateColumns=`${dollW}px ${bagW}px`;inner.style.columnGap=colGap+'px';inner.style.gridTemplateRows='auto 1fr auto';inner.style.rowGap='8px';
+ // headers
+ const h1=el('div','sec','Equipment');const tabs=el('div','tabs');
+ for(const [k,l] of KINDS){const n=k==='all'?DATA.bag.length:DATA.bag.filter(b=>b.kind===k).length;const t=el('div','tab'+(k===kind?' on':''),l+(v==='C'?`<span class="n">${n}</span>`:''));t.onclick=()=>{kind=k;render()};tabs.appendChild(t)}
+ const left=el('div');left.style.gridRow='1 / span 2';left.appendChild(h1);
+ // doll
+ const dollWrap=el('div');dollWrap.style.display='flex';dollWrap.style.gap='14px';dollWrap.style.marginTop='8px';
+ const doll=el('div','doll');doll.style.width=(5*slot+4*gap)+'px';doll.style.height=(DR*slot+(DR-1)*gap)+'px';
+ const hero=el('canvas','hero');hero.width=64;hero.height=64;const hs=3;hero.style.width=hero.style.height=(64*hs)+'px';
+ hero.style.left=((5*slot+4*gap)/2-32*hs)+'px';hero.style.top=((5*slot+4*gap)/2-32*hs-6)+'px';doll.appendChild(hero);HERO_CANVAS=hero;
+ for(const [k,l] of SLOTS){const [cx,cy]=DOLL[k];const it=DATA.equipped[k];const s=mkSlot(it,l,slot,v);s.style.position='absolute';s.style.left=cx*(slot+gap)+'px';s.style.top=cy*(slot+gap)+'px';doll.appendChild(s)}
+ dollWrap.appendChild(doll);
+ if(v==='C'){const sp=el('div');sp.style.flex='1';sp.style.paddingTop='4px';
+   const eq=Object.values(DATA.equipped).filter(Boolean);const sum=f=>eq.reduce((a,b)=>a+(b[f]||0),0);
+   sp.innerHTML=`<div class="sec" style="margin-bottom:6px">Combat</div>`+[['Defense',sum('defB')],['Melee Attack',sum('atkB')],['Melee Strength',sum('strB')],['Ranged Attack',sum('rangeAtkB')],['Magic Attack',sum('magicAtkB')]].map(([a,b])=>`<div class="stat"><span>${a}</span><b class="${b<0?'neg':''}">${b>0?'+':''}${b}</b></div>`).join('')+
+   `<div class="sec" style="margin:12px 0 6px">Hero</div><div class="stat"><span>Level</span><b>34</b></div><div class="stat"><span>Item Level</span><b>40</b></div>`;
+   dollWrap.appendChild(sp)}
+ left.appendChild(dollWrap);
+ const right=el('div');right.appendChild(tabs);
+ const grid=el('div','grid');grid.style.gridTemplateColumns=`repeat(${cols},${slot}px)`;grid.style.gap=gap+'px';grid.style.marginTop='8px';
+ const shown=DATA.bag.filter(b=>kind==='all'||b.kind===kind);
+ for(let i=0;i<DATA.bagSize;i++){grid.appendChild(mkSlot(shown[i],null,slot,v))}
+ right.appendChild(grid);
+ const foot=el('div','foot');foot.style.gridColumn='1 / span 2';
+ foot.innerHTML=`<span class="coin"><img src="${ART_SET.gold}" alt=""> ${fmt(DATA.gold)}</span><span style="color:var(--ink-3)">${DATA.bag.length} / ${DATA.bagSize}</span><span style="flex:1"></span><input class="search" placeholder="Search"><span class="btn">Sort</span><span class="btn">Sell Junk</span>`;
+ inner.append(left,right,foot);win.appendChild(inner);st.appendChild(win);
+}
+function mkSlot(it,label,size,v){const s=el('div','slot'+(it&&it.rarity?' r-'+it.rarity:''));s.style.width=s.style.height=size+'px';
+ if(v==='C'&&label==null){s.classList.add('well')}else if(v!=='A'&&ART_SET.slot){s.style.backgroundImage=`url(${ART_SET.slot})`;s.style.backgroundSize='100% 100%'}else if(v!=='A'){s.style.background='#0f1114';s.style.border='1px solid #2c2f35'}
+ if(v==='A'&&it&&it.rarity)s.style.borderColor=`var(--rar-${it.rarity})`;
+ if(it){const im=el('img','icon');im.src=ROOT+it.icon;s.appendChild(im);if(it.q>1)s.appendChild(el('span','q',fmt(it.q)));
+   s.onmouseenter=e=>tip(it,e);s.onmousemove=e=>place(e);s.onmouseleave=()=>tipEl.style.display='none'}
+ else if(label)s.appendChild(el('span','lbl',label));
+ return s}
+const tipEl=document.getElementById('tip');
+const TYPE=it=>it.slot?({weapon:(it.weaponType?it.weaponType[0].toUpperCase()+it.weaponType.slice(1):'Weapon'),ammo:'Ammo',ring:'Ring',necklace:'Necklace',earrings:'Earrings',cape:'Cape'}[it.slot]||(it.armourClass?it.armourClass[0].toUpperCase()+it.armourClass.slice(1)+' ':'')+({helmet:'Helmet',body:'Body',pants:'Legs',boots:'Boots',gloves:'Gloves',belt:'Belt'}[it.slot]||'')):({food:'Food',material:'Material',junk:'Junk',rare:'Valuable'}[it.kind]||'');
+function tip(it,e){const v=V;tipEl.className='t'+v;const col=it.rarity?`var(--rar-${it.rarity})`:'var(--ink)';
+ const rows=[['Defense',it.defB],['Attack',it.atkB],['Strength',it.strB],['Ranged Attack',it.rangeAtkB],['Magic Attack',it.magicAtkB],['Heals',it.heals]].filter(r=>r[1]);
+ const R=([a,b])=>`<div class="row"><span>${a}</span><span class="${b<0?'neg':'pos'}">${a==='Heals'?b:(b>0?'+':'')+b}</span></div>`;
+ const rule=v==='C'?'<div class="rule"></div>':'<div style="height:6px"></div>';
+ tipEl.innerHTML=`<div class="t-name" style="color:${col}">${it.n}</div><div style="color:var(--ink-2);font-size:13px">${[it.rarity?it.rarity[0].toUpperCase()+it.rarity.slice(1):null,TYPE(it)].filter(Boolean).join(' · ')}${it.iL?` · Item Level ${it.iL}`:''}</div>`+
+  (rows.length?rule+rows.map(R).join(''):'')+rule+
+  (it.reqLv?`<div class="row"><span>Requires Level</span><span>${it.reqLv}</span></div>`:'')+
+  `<div class="row"><span>Value</span><span>${fmt(it.v)} gold${it.q>1?` <span style="color:var(--ink-3)">(${fmt(it.v*it.q)})</span>`:''}</span></div>`;
+ tipEl.style.display='block';place(e)}
+function place(e){const r=tipEl.getBoundingClientRect();let x=e.clientX+18,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=innerHeight-r.height-8;tipEl.style.left=x+'px';tipEl.style.top=y+'px'}
+
+/* ── the hunt behind the window: the real Meadowbrook ground, the knight and rats from art/world ── */
+let HERO_CANVAS=null;
+async function sheet(path){const [img,meta]=await Promise.all([load(ROOT+path+'.png'),fetch(ROOT+path+'.json').then(r=>r.json())]);
+ const fw=meta.anchor_px[0]*2;const DIRS=['s','e','n','w','se','sw','ne','nw'];const rows={};let r=0;
+ for(const a of meta.anims){for(const d of DIRS){if(a.dirs[d]!=null){rows[a.name+':'+d]={row:r,n:a.dirs[d],fps:a.fps};r++}}}
+ return {img,fw,fh:fw,rows}}
+async function world(){
+ const cv=document.getElementById('world'),x=cv.getContext('2d');
+ const ground=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png');
+ const knight=await sheet('art/world/heroes/outfit_knight'), rat=await sheet('art/world/hunt/rat');
+ const Z=2;let t0=performance.now();const camX0=380,camY0=230;
+ const rats=[{x:520,y:330,d:'w'},{x:600,y:390,d:'w'},{x:300,y:520,d:'e'}];
+ function fr(sh,key,t){const R=sh.rows[key]||sh.rows['idle:s'];const f=Math.floor(t*R.fps)%R.n;return [f*sh.fw,R.row*sh.fh]}
+ function draw(now){const t=(now-t0)/1000;if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}x.imageSmoothingEnabled=false;
+  const camX=380+Math.sin(t*0.05)*120, camY=230+Math.cos(t*0.04)*70;
+  x.drawImage(ground,camX,camY,cv.width/Z,cv.height/Z,0,0,cv.width,cv.height);
+  const W=(wx,wy)=>[(wx-camX)*Z,(wy-camY)*Z];
+  const K=[camX0+70,camY0+62];
+  {const [sx,sy]=fr(knight,'attack:e',t);const [X,Y]=W(K[0]-32,K[1]-58);x.drawImage(knight.img,sx,sy,64,64,X,Y,64*Z,64*Z)}
+  [[46,-6,'attack:w'],[70,12,'walk:w'],[60,-26,'idle:w']].forEach(([dx,dy,a],i)=>{const [sx,sy]=fr(rat,a,t+i*0.37);const [X,Y]=W(K[0]+dx-24+Math.sin(t*0.7+i)*3,K[1]+dy-40);x.drawImage(rat.img,sx,sy,rat.fw,rat.fh,X,Y,rat.fw*Z,rat.fh*Z)});
+  const K2=[camX0+470,camY0+330];{const [sx,sy]=fr(knight,'walk:s',t);const [X,Y]=W(K2[0]-32,K2[1]-58+((t*14)%60));x.globalAlpha=1;x.drawImage(knight.img,sx,sy,64,64,X,Y,64*Z,64*Z)}
+  if(HERO_CANVAS&&HERO_CANVAS.isConnected){const h=HERO_CANVAS.getContext('2d');h.imageSmoothingEnabled=false;h.clearRect(0,0,64,64);const [sx,sy]=fr(knight,'idle:s',t);h.drawImage(knight.img,sx,sy,64,64,0,0,64,64)}
+  requestAnimationFrame(draw)}
+ requestAnimationFrame(draw)}
+boot();
+</script>
+</body></html>

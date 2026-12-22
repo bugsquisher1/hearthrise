@@ -82,16 +82,6 @@ export function sheetKeep(inset, layer, width) {
   }
   return k.left > 0 || k.right > 0 ? Object.assign(inset, { keep: { left: Math.round(k.left), right: Math.round(k.right), top: 0, bottom: 0 } }) : inset;
 }
-/**
- * A PANEL WHOSE HEAD A WINDOW LIES ON WAITS (?ui=iron, desktop; play-through 2026-12-22 P2: the Inventory or the Hunt Report opened over the Hunt
- * Analyzer, and the top half of its title plate, which rises out of its frame, stood beside theirs over the window's edge): a window whose top
- * edge crosses the panel's head band (its top, `plate` px either way) over at least half the panel's width. Boxes in one frame's px. Pure.
- */
-export const headUnder = (q, wins, plate) => wins.some((w) => Math.min(q.left + q.width, w.left + w.width) - Math.max(q.left, w.left) >= q.width / 2
-  && w.top <= q.top + plate && w.top + w.height > q.top + plate);
-/* The head band of a framed panel: its title plate rises 35% of its height (about 26 px) out of the frame (IRON-KIT.md, Title plate). */
-const PLATE_BAND_PX = 40;
-
 /* The hero's spot around the point the camera frames: the sprite with its name plate and bars (docs/ART_DIRECTION.md §4: about 40 art px, drawn at up to x3). */
 const HERO_HALF_W = 48, HERO_UP = 80, HERO_DOWN = 44;
 
@@ -362,20 +352,11 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     return { floor, ceil: Math.min(ceil, floor - ALERTS_MIN_ROOM) };
   }
 
-  /* The panels a window's edge lies on wait hidden (headUnder), as one waits under the dock: the class the dock's pass clears and sets again each pass
-     (hud.js squeezeInto), so this only adds it. Not the bars. */
-  function waitUnderWindows() {
-    if (!uiIron(worldHud.ownerDocument)) return;
-    const rel = relTo(worldHud), wins = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')).filter((w) => w.offsetWidth).map(rel);
-    if (wins.length) for (const e of worldEls()) if (e.offsetWidth && !isBar(e) && idOf(e) !== HUNT_BAR && headUnder(rel(e), wins, PLATE_BAND_PX)) e.classList.add('is-under-dock');
-  }
-
   /* The screen's plates, after the World's panels have settled. */
   function clearPlates() {
     const alerts = screenHud.querySelector('[data-hs-widget="alerts"]');
     const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter(Boolean);
     if (isPhone()) { if (alerts) { setRoom(alerts, null); alerts.removeAttribute('data-shown'); } return; }
-    waitUnderWindows();
     const rel = relTo(screenHud), width = screenHud.clientWidth;
     const way = inTheWay();
     for (const plate of plates) {

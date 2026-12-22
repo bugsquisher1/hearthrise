@@ -5,6 +5,9 @@
    ══════════════════════════════════════════════════════════════════════════ */
 /* ══ IRON · hunting hud — every rule from here on is scoped to the switch ══ */
 :root[data-ui="iron"] :is(.hi-bar, .hi-piece) { visibility: visible; }
+/* ...except in a widget waiting under a window (shell.css .is-under-dock; play-through 2026-12-22 P2: the Analyzer told to wait under the
+   Inventory or the Hunt Report still drew, since a child that says visible shows inside a hidden parent: half its title over their edge) */
+:root[data-ui="iron"] .hs-widget.is-under-dock :is(.hi-bar, .hi-piece) { visibility: hidden; }
 
 /* ── THE ACTION BAR (iron-bar.js): a framed bar, the medallion set through its top edge, supplies in recesses at both ends ── */
 :root[data-ui="iron"] .hs-widget.is-action-bar { max-width: none; }

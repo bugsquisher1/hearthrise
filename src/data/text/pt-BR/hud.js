@@ -93,7 +93,7 @@ export const HUD = {
   stam_skip_full: '{name} (Vigor cheio)',
   stam_cost: 'Isso é cerca de {hours} do que se ganha caçando em {ground}.',
   online_n: { one: '{n} jogador online', other: '{n} jogadores online' },
-  online_none: 'Contando jogadores…',
+  online_none: 'Jogadores online: —',
   online_heroes: 'Heróis {n}',
   online_hunting: 'Caçando {n}',
   online_tower: 'Torre {n}',

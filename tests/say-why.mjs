@@ -203,6 +203,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
+  'src/shell/windows/report-cache.js': [
+    { cond: 'live ||', words: "if (item && live) return refusalWords('hunt_open', 'cache_open')", where: 'Open on a cache during a hunt: the small line under its name says caches open after the hunt' },
+  ],
   'src/shell/windows/training.js': [
     /* live audit 2026-12-07: Buy off on a purse short of it; the row's price line says "need N more" */
     { cond: '!!why', words: "text(row.querySelector('.tw-gear-fig'), gearPriceWords(o.price, purse))", where: 'Training Buy: the row\'s price line says how much more gold it needs, and data-off-why and the title say it on a press' },

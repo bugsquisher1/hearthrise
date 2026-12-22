@@ -262,7 +262,8 @@ export function patchTools(root, st, ctx) {
   patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
   const line = buryLine(st.cs);
   const bl = root.querySelector('.hw-burying');
-  cls(bl, 'is-on', !!line);
+  /* ?ui=iron: the hero strip says the job and the Work window stops it; a line over the grid for hours was in the way (Tyler 2026-12-22) */
+  cls(bl, 'is-on', !!line && !root.querySelector('.iv-page'));
   text(bl.querySelector('.hw-burying-q'), line);
   /* a job's Stop and Collect are its row's: the press is a link there (goto.js), as Cook's is */
   const stop = bl.querySelector('[data-hs-act="bury-stop"]'), jobLink = jobLinkOf(st.cs);
@@ -335,13 +336,15 @@ export function patchTools(root, st, ctx) {
 
 function patchHuntPane(root, st, ctx) {
   const pane = root.querySelector('[data-pane="hunt"]');
-  const loot = huntLoot(st.cs) || [];
+  /* ?ui=iron in town: the LOOT RULES page, the last hunt's finds and every other item a rule is set on (iron.js) */
+  const h = huntOf(st.cs), rules = !!root.querySelector('.iv-page') && !(h && !h.ended), got = huntLoot(st.cs) || [];
+  const loot = !rules || !st.rules ? got : got.concat(Object.keys(st.rules.loot).filter((id) => st.rules.loot[id] !== 'keep' && !got.some((l) => l.item === id)).sort().map((item) => ({ item, count: 0 })));
   const bids = st.shop ? st.shop.bids : null;
   let worth = 0, priced = true;
   for (const l of loot) if (bids && bids.has(l.item)) worth += bids.get(l.item) * l.count; else priced = false;
   const n = loot.reduce((s, l) => s + l.count, 0);
   const coin = new Set(lootToSell(loot.map((l) => ({ id: l.item, qty: l.count })), upgradeNeeds(homeOf(st.cs), chestsOf(st.cs))));
-  text(pane.querySelector('.hw-loot-sum'), loot.length ? t('satchel.this_hunt_items', { count: n, n: whole(n), gold: bids ? t('satchel.worth', { worth: gold(worth), x: priced ? '' : ' ' + t('satchel.or_more') }) : '' }) : '');
+  text(pane.querySelector('.hw-loot-sum'), n ? t(rules ? 'bag.iv_last_hunt' : 'satchel.this_hunt_items', { count: n, n: whole(n), gold: bids ? t('satchel.worth', { worth: gold(worth), x: priced ? '' : ' ' + t('satchel.or_more') }) : '' }) : '');
   rows(pane.querySelector('.hw-loot'), loot, {
     key: (l) => l.item,
     build: (l) => element(ctx.doc, '<li class="hw-loot-row" data-hs-act="loot-row" data-item="' + esc(l.item) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span>'
@@ -352,7 +355,7 @@ function patchHuntPane(root, st, ctx) {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
       const offWhy = [...new Set(choicesFor(l.item).map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
-      text(li.querySelector('.hw-loot-got'), t('satchel.loot_got', { vcount: whole(l.count) }));
+      text(li.querySelector('.hw-loot-got'), l.count ? t('satchel.loot_got', { vcount: whole(l.count) }) : '');
       text(li.querySelector('.hw-loot-held'), t('satchel.loot_held', { inBag: whole(inBag) }));
       text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy].filter(Boolean).join('. '));
       const sel = li.querySelector('select');
@@ -367,6 +370,7 @@ function patchHuntPane(root, st, ctx) {
     },
   });
   cls(pane.querySelector('.hw-loot-none'), 'is-on', !loot.length);
+  text(pane.querySelector('.hw-loot-none'), t(rules ? 'bag.iv_rules_none' : 'satchel.nothing_picked_up_yet'));
   text(pane.querySelector('.hw-loot-note'), st.rules ? tw('satchel.dispatch_loot_stores_and_sells_by_plan')
     : tw('satchel.loading_loot_plans'));
 }

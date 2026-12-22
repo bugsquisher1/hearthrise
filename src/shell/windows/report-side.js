@@ -3,7 +3,7 @@
 //
 //   THE HEADER   Hunt Complete or Hunting Now, the ground, why it ended and at which Depth, and four figures: Duration, XP Gained, Net Profit
 //                and Kills. The party's sums when every seat's card is this account's to read, else the hero on screen's own, with its name.
-//   THE COLUMN   Seals (one stack a rarity, the Rares opened or found), Deaths, Loot Kept with its Deposit, Net Profit, Hunt Highlights; the
+//   THE COLUMN   Seals (one stack a rarity, the Rares opened or found), Deaths, Loot Kept with its Deposit and a cache's Open, Net Profit, Hunt Highlights; the
 //                card's own Town Tasks, details and Hunt History stand between and under them, the same nodes with the same presses.
 //   THE FOOT     the gold, the stamina left, Sell Spare Gear, Continue Hunting.
 // Display and presses only: every number is a stored summary's or a section's (the server's), and one the server never sent leaves its row out.
@@ -22,6 +22,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
+import { cacheOpenHtml, cacheBoxHtml, patchReportCache } from './report-cache.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { returnOf, awayLinesOf } from '../return-report.js';
@@ -54,7 +55,7 @@ export function dressReport(root, ctx) {
   const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
-  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></div>'));
+  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'), make(cacheBoxHtml()));
   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
   net.append(make('<div class="rp-rows"></div>'));
   const high = sec('rp-high', t('summary.rp_highlights'));
@@ -219,11 +220,13 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
       text(b.querySelector('.ik-q'), r.n > 1 ? whole(r.n) : '');
     } });
   text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : '');
-  const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('button'), mine = pick && here ? holds(pick) : [];
+  const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [];
+  /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
+  const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });
   text(act.querySelector('b'), pick ? itemName(pick.it) + (pick.n > 1 ? ' ×' + whole(pick.n) : '') : '');
-  text(act.querySelector('small'), !pick ? '' : cur.live ? t('summary.rp_in_town') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || '');
+  text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || ''));
   attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
-  prop(stow, 'hidden', !here || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || !!(cur && cur.live));
+  prop(stow, 'hidden', !here || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || !!(cur && cur.live) || !!(st.box && st.box.sc.pending));
   st.stow = mine;
   /* ── Net Profit and what else is worth a line ── */
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');

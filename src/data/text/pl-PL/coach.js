@@ -223,4 +223,5 @@ export const COACH = {
   next_recruit_town: 'Zrekrutuj bohaterów',
   go_below: 'Otwórz Polowania, wybierz Kanały i kliknij Wejdź z drużyną. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
   go_below_in: 'Kliknij Wejdź z drużyną. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',
+  loot_rules_iv: 'W Ekwipunku kliknij Więcej, potem Zasady łupów, i ustaw jeden przedmiot na Sprzedaj.',
 };

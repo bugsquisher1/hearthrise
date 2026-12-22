@@ -221,6 +221,7 @@ export const SUMMARY = {
   rp_all: 'Abrir Todos ({count})',
   rp_tab_res: 'Resultados da Caçada',
   rp_in_town: 'Depositar na Cidade',
+  rp_cache: 'Escolha 1 de {count} Recompensas',
   rp_effect: 'Efeito Exclusivo',
   rp_more: 'Mais {count}',
   rp_to_next: '{pct}% para o Nível {level}',

@@ -286,4 +286,5 @@ export const COACH_TEXT = Object.freeze({
   back_to_party: 'Open Hunts, pick {ground} and press Enter. The party is still hunting there.',
   back_to_party_in: 'Press Enter on {ground}.',
   what_next: 'Next Steps',
+  loot_rules_iv: 'In the Inventory, press More, then Loot Rules, and set one item to Sell.',
 });

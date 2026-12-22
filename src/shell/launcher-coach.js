@@ -18,6 +18,7 @@ import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
 import { TIPS } from '../data/tips.js';
 import { switchOn, setSwitch } from '../session/player-switch.js';
+import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
 import { keepLastWords } from '../render/format.js';
 import { lootSale, upgradeNeeds } from './bag-model.js';
@@ -32,7 +33,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
-import { keylessOn, withoutKeys } from './key-words.js';
+import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { restsNow, readMs, firstHourOf } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
@@ -288,9 +289,7 @@ const ALSO_OPEN = new WeakMap();
  *  drawn inside the window the card points into, where it says its words for there (card.textIn: "Press Enter",
  *  never "Open Hunts" over the open Hunts, board 2026-10-25 #20). */
 export function coachHtml(cs, card, inWin, rest, keyless) {
-  if (inWin && card.textIn) card = Object.assign({}, card, { text: card.textIn });
-  /* a screen with no keys is told no key (key-words.js; QA pass 9 F8) */
-  if (keyless) card = Object.assign({}, card, { text: withoutKeys(card.text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also });
+  card = coachWords(card, inWin, keyless, typeof document !== 'undefined' && uiIron(document));
   const folded = coachFoldOf(cs, card);
   const fresh = folded.fresh, min = folded.min || !!rest;
   /* Close (x): only where a read finishes the card and this client can record it; it records the read. */

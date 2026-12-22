@@ -822,6 +822,7 @@
   "bug_reports": "51 rows of player-submitted support history with screenshots. Real diagnostic value, zero player value: nothing a player earned is in here, and a lost report costs a triage thread rather than progression.",
   "clan_bans": "Clan moderation state — who a clan has barred. Officer-recreatable in one action, and empty in production. Losing it un-bans someone, which is a moderation redo rather than a value loss.",
   "clan_invites": "Transient outstanding clan invitations, empty in production. Re-issuable by any officer in one click; a lost invite costs a click.",
+  "clan_requests": "Transient requests to join a clan (1572-clan-basics.sql), each gone in 14 days or at the next seat. Asked again in one press; a lost request costs a press.",
   "game_events": "Telemetry, 7-day retention (trim-game-events). Reached 1,598,269 rows / 229 MB — 94% of a 244 MB database — before the retention job; 352 rows at the last measurement. Zero player value; total loss acceptable at any moment.",
   "game_saves": "The RETIRED client-authored blob. server-authority.md §2a-iv is explicit — 'Starting state is FRESH. game_saves.snapshot is never read' — so post-cutover a restore has no reason to bring it back, and reading it would launder the forged values the audit found. One row survives as an artefact. Exempt because restoring it is not merely unnecessary, it is forbidden.",
   "hr_import_marker": "Operator bookkeeping for the one-time cutover import: which snapshot sha was imported for which character, what was written and what was refused. Six rows. The VALUE it describes landed in player_state/inventory/skills, which are all on the manifest; this is the audit of that event, not the event. Still classified restore_only, because an irreplaceable record of an irreversible action deserves a backup — but 'it holds a player's stuff' is not why it matters.",
@@ -2017,7 +2018,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1378,
+   "replay": 1388,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2077,7 +2078,7 @@
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1452,
+   "replay": 1462,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2686,8 +2687,13 @@
   },
   "hr_trade_recipes": {
    "class": "seeded",
-   "replay": 134,
+   "replay": 144,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/core/trades.js jobRecipes): one row a recipe a kit-trade job may run, its kind, band, rung, face and inputs a set. Empty, every hr_trade_job_start answers bad_recipe. Rebuilt from repo, never restored."
+  },
+  "hr_trade_tools": {
+   "class": "seeded",
+   "replay": 9,
+   "note": "Generated catalogue (1522-work-tools-catalogue.generated.sql, tools/gen-work-benches.mjs from src/data/trades.js WORK_TOOL and toolItemOf): each trade's tool as an item and a made one's life. Empty, every worn tool is bought and a made one is never used. Rebuilt from repo, never restored."
   },
   "hr_trade_xp": {
    "class": "seeded",

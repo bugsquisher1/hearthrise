@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "029c6b121bed157c",
+ "authored": "a30d221ab122f4ca",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,14 +117,19 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36713,
-  "files": 361,
-  "lever": 332,
-  "notLever": 555,
-  "unclaimed": 0
+  "bindings": 888,
+  "typed": 36789,
+  "files": 362,
+  "lever": 331,
+  "notLever": 556,
+  "unclaimed": 1
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/data/mounts.js#MOUNTS:10 holds 4 typed number(s) [4000 6000 8000 10000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -983,7 +988,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -8148,7 +8153,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8384,7 +8389,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8477,7 +8482,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11949,7 +11954,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11964,7 +11969,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11972,7 +11977,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -12047,7 +12052,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12065,7 +12070,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 1124,
       "distinct": 36,
       "low": 1,
@@ -12073,7 +12078,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 725,
       "distinct": 106,
       "low": -1,
@@ -12827,7 +12832,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12902,7 +12907,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12984,7 +12989,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14125,9 +14130,10 @@
      "tests/ground-caches-db.mjs",
      "tests/pglite-template.mjs",
      "tests/return-load.mjs",
+     "tests/tally-daily.mjs",
      "tests/town-presence.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14810,7 +14816,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14828,7 +14834,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14836,7 +14842,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1501,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -16672,13 +16678,13 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 109,
-     "text": "export const WORK_TOOL = Object.freeze({ hours: 12, shopHours: 0.1875 });",
-     "binding": "WORK_TOOL"
+     "line": 110,
+     "text": "export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),",
+     "binding": "WORK_BENCHES"
     }
    ],
-   "definition": "one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero's wage (2,425 gold at Level 1, 4,395 at 150); the first is owned",
-   "range": "life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated)",
+   "definition": "one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero's wage (2,425 gold at Level 1, 4,395 at 150); the first is owned. A made one (Smithing, trade Level 11) works 15 hours and goes into use first",
+   "range": "life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated), hr_trade_tools (1522, generated)",
    "touches": "a small standing gold cost of every trade's work, gathering included",
    "outcomes": [],
    "formulas": [],
@@ -16692,7 +16698,7 @@
     "asserts": [
      {
       "file": "tests/work-benches.mjs",
-      "what": "WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once",
+      "what": "WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once; WB-MADE: a made one is used first, once, for 15 hours",
       "reads": [
        "WORK_TOOL"
       ]
@@ -16843,13 +16849,13 @@
     {
      "file": "src/data/trades.js",
      "line": 82,
-     "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
+     "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 0.5 }),",
      "binding": "TRADE_LEVERS"
     }
    ],
-   "definition": "a Plain tool lasts 12 work-hours (Fine 15, Master 18), holds 1 work-hour of goods (a smithed head on a cut haft), works at full speed on a job at or under its band and by the contest curve behind (93% a band); the store rents one a tier behind at storeCeiling",
+   "definition": "a Plain tool lasts 12 work-hours (Fine 15, Master 18), holds half a work-hour of goods (`work`) (a smithed head on a cut haft), works at full speed on a job at or under its band and by the contest curve behind (93% a band); the store rents one a tier behind at storeCeiling",
    "range": "RULED (Tyler 2026-11-22): 12 hours. 09 4.7: lifeRung 0.15 to 0.35, work 0.5 to 1.5. Ships with the Crown tools (20 section 1.4). SQL twins hr_trade_tool_life_ms, hr_trade_tool_speed_pm, hr_trade_tool_rent (1063)",
-   "touches": "a steady Smithing and Woodcrafting demand: 0.023 hours of wage a work-hour, a twelfth more labor",
+   "touches": "a steady Smithing and Woodcrafting demand: half a work-hour of goods for every 12 to 15 worked",
    "outcomes": [],
    "formulas": [],
    "reach": {
@@ -16949,7 +16955,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 188,
+     "line": 190,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -17336,7 +17342,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17862,7 +17868,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 97,
+     "line": 109,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -17883,14 +17889,14 @@
     "mentions": [
      "tests/catalogue-coherence.mjs",
      "tests/qa11-words.mjs",
+     "tests/tally-daily.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-hours.mjs",
      "tests/tally-ladder.mjs",
      "tests/tally-tasks.mjs",
-     "tests/tally-window-pure.mjs",
-     "tests/wage-prices.mjs"
+     "tests/tally-window-pure.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -18032,12 +18038,12 @@
    "sites": [
     {
      "file": "src/data/clans.js",
-     "line": 22,
+     "line": 27,
      "text": "foundGold: 100000,",
      "binding": "CLAN_RULES"
     }
    ],
-   "definition": "a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days",
+   "definition": "a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, 30 members, invites last 7 days, requests to join 14 (3 open at most); an absent leader can be replaced after 14 days by an officer, 28 by a member",
    "range": "whole",
    "touches": "a one-off gold sink",
    "outcomes": [],
@@ -18617,7 +18623,7 @@
   },
   {
    "at": "src/data/clans.js#*",
-   "why": "clan names, tags and invite days (the founding gold is econ.clans)"
+   "why": "clan names, tags, the member limit, and the days an invite, a request and an absent leader wait: who is in a clan and who leads it, never gold, items or XP (the founding gold is econ.clans)"
   },
   {
    "at": "src/data/danger.js#DEPTHS",
@@ -20056,7 +20062,7 @@
    "keys": [
     "qty"
    ],
-   "typed": 29,
+   "typed": 47,
    "bindings": 1
   },
   "src/data/tally-tasks.js#BOARD_HOURS": {
@@ -22081,9 +22087,10 @@
     "speedAt99",
     "steps",
     "windowLevels",
+    "work",
     "xpPerHour"
    ],
-   "typed": 33,
+   "typed": 34,
    "bindings": 1
   },
   "src/data/trades.js#WORK_BENCHES": {
@@ -22094,15 +22101,6 @@
     "speedStep"
    ],
    "typed": 6,
-   "bindings": 1
-  },
-  "src/data/trades.js#WORK_TOOL": {
-   "pin": "count",
-   "keys": [
-    "hours",
-    "shopHours"
-   ],
-   "typed": 2,
    "bindings": 1
   },
   "src/data/factions.js#FACTION_STOCK": {
@@ -22318,7 +22316,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 28,
+   "typed": 39,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {
@@ -22346,13 +22344,18 @@
    "pin": "count",
    "keys": [
     "browserMax",
+    "claimMemberDays",
+    "claimOfficerDays",
     "foundGold",
     "inviteDays",
+    "memberCap",
     "nameMax",
     "nameMin",
+    "requestDays",
+    "requestMax",
     "tagMax"
    ],
-   "typed": 6,
+   "typed": 11,
    "bindings": 1
   }
  }

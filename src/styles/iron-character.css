@@ -116,6 +116,8 @@
 :root[data-ui="iron"] .ic-skills > .ik-sec { margin-top: 0; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(82 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-doll { height: calc(107 * var(--m-ap)); }
+/* a longer language's combat skills keep their head on one line: the column takes from the fourth, which has room (play-through fin2 3) */
+:root[data-ui="iron"]:not(:lang(en)) .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over :is(.ic-niche, .ic-title, .ic-next) { display: none; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(38 * var(--m-ap)); top: calc(1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }

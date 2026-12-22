@@ -81,15 +81,24 @@ export function patchShelves(host, ctx, st, view) {
   const n = new Map(CATS.map(([k]) => [k, k === 'mount' ? mounts.length : k === 'all' ? offers.length + mounts.length : offers.filter((o) => catOf(o) === k).length]));
   if (!n.get(view.cat)) view.cat = 'all';
   markup(host.querySelector('.sp-cats'), CATS.filter(([k]) => n.get(k)).map(([k, w]) => IK.tab(t(w), { on: k === view.cat, n: n.get(k), act: 'cat', attrs: { 'data-cat': k } })).join(''));
-  const box = host.querySelector('.sp-case'), cols = Math.max(3, Math.floor((box.clientWidth || 830) / WARE_W));
-  const v = { heroes, owned: ownedOf(ctx), gold: st.gold };
-  const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
-  const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
-    + wares.join('') + blank(wares) + '</div>';
-  const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelf(s, s.offers.map((o) => wareHtml(ctx, o, v))));
-  /* the town's mounts stand last, on a shelf of their own */
-  if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelf({ head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
-  markup(box, shown.join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
+  const box = host.querySelector('.sp-case'), v = { heroes, owned: ownedOf(ctx), gold: st.gold };
+  const draw = (cols) => {
+    const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
+    const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
+      + wares.join('') + blank(wares) + '</div>';
+    const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelf(s, s.offers.map((o) => wareHtml(ctx, o, v))));
+    /* the town's mounts stand last, on a shelf of their own */
+    if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelf({ head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
+    markup(box, shown.join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
+  };
+  /* A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through fin2 3: "Escudo de Borda de Bron…" in Portuguese): a
+     shelf whose board cannot hold a name stands one column fewer, down to three. The count found is kept while the width and the shelf stay
+     the same, so a repaint draws once */
+  const width = box.clientWidth || 830, key = width + '|' + view.cat + '|' + offers.length + '|' + mounts.length, kept = box.spCols;
+  let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
+  draw(cols);
+  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
+  box.spCols = { key, cols };
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
   paintMounts(box, ctx.doc);
 }

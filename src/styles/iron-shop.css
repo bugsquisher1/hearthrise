@@ -142,7 +142,10 @@
 :root[data-ui="iron"] .sp-face > canvas { display: block; }
 :root[data-ui="iron"] .sp-pu { display: grid; grid-template-columns: auto 58px minmax(0, 1fr) auto; gap: calc(3 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .sp-pu > b:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .sp-its { display: flex; min-width: 0; }
+/* more upgrades than the row holds fan over each other inside their own column, never over the price (play-through fin2 5) */
+:root[data-ui="iron"] .sp-its { display: flex; min-width: 0; overflow: hidden; }
+:root[data-ui="iron"] .sp-its > .ik-sock { position: relative; }
+:root[data-ui="iron"] .sp-its > .ik-sock:is(:hover, :focus-visible) { z-index: 1; }
 :root[data-ui="iron"] .sp-its > .ik-sock:last-child { flex-shrink: 0; }
 :root[data-ui="iron"] .sp-its > .ik-sock { flex: 0 1 34px; width: 32px; min-width: 0; height: 32px; background: none; }
 :root[data-ui="iron"] .sp-its > .ik-sock:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--k-ember-2) 22%, transparent); }

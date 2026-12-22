@@ -78,6 +78,8 @@
 :root[data-ui="iron"] .mk-lr.is-dim .hh-icon { opacity: .6; }
 /* the account-book rule before the money column; a fainter one before a second */
 :root[data-ui="iron"] .mk-lr > :is(.is-acct, .is-sub) { height: var(--mk-rh); line-height: var(--mk-rh); }
+/* a word longer than the price column wraps in its row, never cut (play-through fin2 3: Portuguese "Não Negociável") */
+:root[data-ui="iron"]:not(:lang(en)) .mk-lr.mk-g-sell > .is-sub { display: flex; align-items: center; justify-content: flex-end; white-space: normal; line-height: 1.05; }
 :root[data-ui="iron"] .is-acct { border-left: 3px double color-mix(in srgb, var(--k-map-wax) 60%, transparent); }
 :root[data-ui="iron"] .is-sub { border-left: 1px solid color-mix(in srgb, var(--k-map-wax) 35%, transparent); }
 :root[data-ui="iron"] .mk-lh > :is(.is-acct, .is-sub) { border-color: transparent; }

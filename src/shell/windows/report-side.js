@@ -56,7 +56,9 @@ export function dressReport(root, ctx) {
   high.append(make('<div class="rp-rows"></div>'));
   left.append(seals, deaths, loot, net, high);
   const actions = root.querySelector('.hsum-actions');
-  actions.prepend(make('<p class="rp-purse"><span class="rp-coin"><i aria-hidden="true"></i><b></b></span><span class="rp-stam">' + t('hud.ir_stamina_left') + ' <b></b></span></p>'));
+  actions.prepend(make('<p class="rp-purse"><span class="rp-coin"><i aria-hidden="true"></i><b></b></span><span class="rp-stam"><i aria-hidden="true"></i><span class="rp-stam-w">' + t('hud.ir_stamina_left') + '</span> <b></b></span></p>'));
+  /* a longer language draws the pip alone (report.css), so the words stay its name */
+  attr(actions.querySelector('.rp-stam'), 'title', t('hud.ir_stamina_left'));
   const again = actions.querySelector('[data-hs-act="again"]');
   again.before(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));

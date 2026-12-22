@@ -51,7 +51,7 @@ export const SHELL = {
   ranged_damage: 'Obrażenia dystansowe',
   magic_accuracy: 'Celność magiczna',
   magic_damage: 'Obrażenia magiczne',
-  critical_chance: 'Szansa na trafienie krytyczne',
+  critical_chance: 'Trafienie krytyczne',
   armor: '{w} pancerz',
   a_shield_tank: 'Tank z tarczą',
   a_melee_hero: 'DPS wręcz',

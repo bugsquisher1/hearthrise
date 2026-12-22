@@ -1345,9 +1345,8 @@ const SAY = Object.freeze({
     const seats = sewerSeats(f);
     if (!seats.length) return null;
     const me = seats.find((s) => s.name === f.name);
-    const others = seats.filter((s) => s !== me).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }));
-    const lead = me ? [t('coach.sewer_you_' + me.role)] : [];
-    return { text: t('coach.sewer_party', { roles: listed([...lead, ...others]) }) };
+    /* the viewed hero first, by its own name like the rest (copy-tonight QA #5: "(this hero)" is narration, guide §2 rule 9) */
+    return { text: t('coach.sewer_party', { roles: listed([me, ...seats.filter((s) => s !== me)].filter(Boolean).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }))) }) };
   },
   /* only for a hero that follows (the engine: a follower hits the monster the fight's leader is on) and only while a tank sits in the party */
   sewer_target: (f) => {

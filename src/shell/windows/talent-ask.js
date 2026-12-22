@@ -42,7 +42,7 @@ renderTalentAsk.act = function actTalentAsk(ctx, body, action, ev) {
   const cs = ctx.character, sc = scratchOf(cs), ask = talentAsk(cs);
   const go = (way) => { ask.guide = { way, at: 0 }; ctx.wm.close('talent-ask');
     /* the new interface keeps Talents in its own window (character/index.js IRON_TABS) */
-    if (uiIron(ctx.doc)) ctx.wm.openTab('talents', 'build'); else ctx.wm.openTab('character', 'talents'); };
+    if (uiIron(ctx.doc)) ctx.wm.open('talents'); else ctx.wm.openTab('character', 'talents'); };
   if (action === 'ta-later') { ctx.wm.close('talent-ask'); return true; }
   if (sc.pending) return true;
   if (action === 'ta-route') { ask.planning = true; go('route'); return true; }

@@ -56,9 +56,6 @@ export function validateWindowRows(rows) {
     if ((r.ironWidth !== undefined && !(r.size && Number.isInteger(r.ironWidth) && r.ironWidth >= 280)) || (r.keepsPlace !== undefined && (r.keepsPlace !== true || !r.size || r.home || r.modal))) throw new Error('shell windows: ' + r.id + ' ironWidth and keepsPlace are for a docked row with a size');
     /* its width while window `id` is open too, on a World under IRON_COMPACT_BELOW (?ui=iron: the bag beside Storage) */
     if (r.besideWidth !== undefined && !(r.ironWidth && r.besideWidth && Number.isInteger(r.besideWidth.w) && r.besideWidth.w >= 280 && r.besideWidth.w < r.ironWidth && (r.beside || []).includes(r.besideWidth.id))) throw new Error('shell windows: ' + r.id + ' besideWidth names a partner and a width under its ironWidth');
-    /* a tab that draws at another size class under the switch ({ roads: 'l' }: the Talents window's map); its renderer says the tab it shows */
-    if (r.tabSize !== undefined && !(r.size && r.tabSize && typeof r.tabSize === 'object' && Object.entries(r.tabSize).length
-      && Object.entries(r.tabSize).every(([k, z]) => /^[a-z][a-z0-9_-]*$/.test(k) && ['s', 'm', 'r', 'l'].includes(z)))) throw new Error('shell windows: ' + r.id + ' tabSize names tabs and their size classes, on a row with a size');
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
     if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');

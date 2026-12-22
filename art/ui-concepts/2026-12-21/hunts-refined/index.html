@@ -5,7 +5,7 @@
 <!--
 WHAT IS REAL AND WHAT STANDS IN. Nothing here is loaded by the game.
 - REAL, generated from the game's own rules (make-data.mjs, ../depth/make-data.mjs): grounds, Levels, creatures and how common each is, packs, creatures per pack,
-  respawn, every drop chance and how Depth and party size change it, seal chances, Traits and ranks, Signatures, Depth multipliers, the server's own estimates.
+  respawn, every drop chance and how Depth and party size change it, seal chances, Traits and ranks, Signatures, Depth multipliers.
 - STAND-INS for what the server holds: the heroes, their supplies and what the last hunt used an hour, gold, records, kills, items obtained and the hunt under way.
 - NOT SENT BY THE SERVER TODAY: kills per creature, items obtained before, supplies used an hour while in town.
 - The map drawing is the old one: the redrawn map is a separate piece of work.
@@ -291,7 +291,6 @@ body.fix{overflow:auto}
 <div id="rev"><button id="revT">Review</button><div id="bar">
  <span>Party</span><div><button data-c="early">Early, in Town</button><button data-c="adv">Level 28, in Town</button><button data-c="hunt">Level 28, Hunting</button><button data-c="far">Far Above Level</button></div>
  <span>Size of Party</span><div><button data-n="4">4 Heroes</button><button data-n="2">2 Heroes</button><button data-n="1">1 Hero</button></div>
- <span>Estimates</span><div><button data-es="0">Recorded Only</button><button data-es="1">Estimate Until Recorded</button></div>
  <span>Server</span><div><button data-rc="full">With Additions</button><button data-rc="now">Today</button></div>
  <span>Page</span><div><button data-t="overview">Overview</button><button data-t="creatures">Creatures</button><button data-t="loot">Loot</button><button data-t="prep">Preparation</button></div>
  <span>Screen</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button><button data-z="2560x1440">2560 × 1440</button></div>

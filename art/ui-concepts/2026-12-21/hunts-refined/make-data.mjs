@@ -4,7 +4,7 @@
 // A row a hunting ground on the chart:
 //   packs, size [min, max], boss, respawn   what stands on its route, and the engine's respawn on the Danger scale
 //   cr     its creatures, most common first: [id, name, Level, common | uncommon | rare | boss, its sprite sheet]
-//   pull   creatures in a pack by Depth, for 1 to 4 heroes          pay   what the server's estimate says a four earns an hour from Depth 1, by Level
+//   pull   creatures in a pack by Depth, for 1 to 4 heroes
 //   drop   [permille of a row's own chance at Depth 1 to 20] for 1 to 4 heroes (danger.js dangerDial dropPm), with the engine's cap
 //   mat, gear   [id, name, icon, chance a kill of ANY creature here at a dial of 1, [carriers], [share of the chance a sword, a sword and shield, a healer and a bow land]]
 //   named  items on a Rare or Trophy row: [id, name, icon, chance a kill of ITS creature, creature, trophy, shares]
@@ -22,7 +22,6 @@ const WORDS = Object.fromEntries([...readFileSync(join(root, 'HEARTHRISE-LANGUAG
 const R = await imp('src/core/drop-rate.js'), S = await imp('src/core/signature-roll.js'), { SIGNATURES } = await imp('src/data/signatures.js'), { TRAITS } = await imp('src/data/traits.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js'), { DROP_HOURS, chanceOf } = await imp('src/data/drop-hours.js'), { ITEMS } = await imp('src/data/items.js'), { MONSTERS } = await imp('src/data/monsters.js');
 const { HUNT_GROUNDS } = await imp('src/data/hunt-grounds.js'), { HUNT_INDEX } = await imp('src/data/hunts.js'), { HUNT_CHART } = await imp('src/data/hunt-chart.js'), { pathFor } = await imp('src/data/item-art.js');
-const { estimate } = await imp('src/core/gold-estimate.js');
 const PCT = GEAR_STEPS.shownPct;
 const { lootShareOf } = await imp('src/core/prize-fit.js');
 /* the four ways to fight in the sample party: what share of a gear row's chance each one lands (its own way's whole, another weight's plain armor a quarter, else none) */
@@ -45,14 +44,13 @@ for (const c of HUNT_CHART) for (const pin of c.pins) {
   for (let s = open; s <= row.topStep; s++) steps[B.depthAt(id, s) - 1].push(s);
   const at = steps.map((l, i) => (i === 0 ? open : i === D.DEPTHS - 1 ? row.topStep : l[l.length >> 1]));
   const res = F.residentsOf(id), packs = g.route.map((i) => g.pockets[i].spawns), small = packs.filter((p) => !p.some((s) => (MONSTERS[s.monster] || {}).boss));
-  const cells = R.rollableCells(g, GEAR_STEPS.traitSlots, TRAITS), homes = S.homesOn(id), share = {}, drop = {}, pull = {}, pay = {};
+  const cells = R.rollableCells(g, GEAR_STEPS.traitSlots, TRAITS), homes = S.homesOn(id), share = {}, drop = {}, pull = {};
   for (const n of [1, 2, 3, 4]) { drop[n] = at.map((s) => Math.round(E.dangerDial(g, s, n).dropPm)); pull[n] = at.map((s) => E.dangerDial(g, s, n).pull[0]); share[n] = at.map((s) => sig(E.wholePullPay(g, s, n))); }
-  for (let L = h.band[0]; L <= h.band[1]; L++) { const e = estimate(id, { level: L, me: L, size: 4, role: null, own: 2, open }); if (e) pay[L] = [e.xp, e.gold, e.cost === undefined ? null : e.cost]; }
   const line = (x) => [x.id, x.name, icon(x.id), sig(x.chance)];
   out[id] = {
     name: h.name, region: c.region, band: h.band, x: pin.x, y: pin.y, anchor: pin.anchor || '', head: pin.head, about: h.theme || '',
     packs: packs.length, size: [Math.min(...small.map((p) => p.length)), Math.max(...small.map((p) => p.length))], boss: small.length < packs.length, respawn: D.DANGER.respawnMs / 1000, written: g.respawnMs / 1000,
-    cr: res.map((m) => [m.id, m.name, m.level, m.boss ? 'boss' : m.band, SHEET[m.id] || '']), drop, pull, pay,
+    cr: res.map((m) => [m.id, m.name, m.level, m.boss ? 'boss' : m.band, SHEET[m.id] || '']), drop, pull,
     mat: F.materialsOf(id).map((x) => [...line(x), x.carriers]), gear: F.gearOf(id).map((x) => [...line(x), x.carriers, ways(x.id)]),
     named: F.raresOf(id).map((x) => [...line(x), x.carrier.name, x.trophy ? 1 : 0, ways(x.id)]),
     seal: { p: sig(chanceOf(DROP_HOURS.rarity.rare.everyHours, R.killsHeadHour(g))), hours: DROP_HOURS.rarity.rare.everyHours, pm: at.map((s) => Math.round(R.depthRarePm(id, s))), share,

@@ -49,7 +49,7 @@ const riskTip=k=>{const l=LINES[k];return HK.tipHtml({name:RISK[k].n,sub:'Huntin
  +HK.tr('Retreats Below',l.ret+'% HP')+HK.tr('Tank Retreats Below',l.retT+'% HP')+HK.tr('Advances Above',l.adv+'% HP')+HK.tr('Tank Advances Above',l.advT+'% HP')+HK.rule
  +(k==='bold'?lossRows().map(([a,b])=>HK.tr(a,b)).join('')+HK.tr('Blessings',blessedN()+'/'+SC().heroes.length)+wide('After a death, the rest of the hunt uses Steady.'):HK.tr('Death Risk','No Death Risk')))};
 /* ── state ── */
-let scen='early',region='gh',pick=null,risk='steady',tab='overview',nextHunt=null,foldOut=true,psize=4,recMode='full',est=false,cmpOpen=false,lootTab='seals',lootD=0,W=null,toastT=0;
+let scen='early',region='gh',pick=null,risk='steady',tab='overview',nextHunt=null,foldOut=true,psize=4,recMode='full',cmpOpen=false,lootTab='seals',lootD=0,W=null,toastT=0;
 const FULL={};
 const SC=()=>{const s=SCEN[scen];FULL[scen]=FULL[scen]||s.heroes;if(s.heroes.length!==psize)s.heroes=FULL[scen].slice(0,psize);return s};
 const NOW=()=>SC().now||null;
@@ -63,7 +63,6 @@ const FITW={in:'In Range',above:'Above Your Level',out:'Outgrown'};
 function recommended(){return G.filter(g=>SC().heroes.every(h=>fitOf(g,h.lv)==='in')).sort((a,b)=>b.b[0]-a.b[0])[0]||null}
 const startOf=g=>{const r=rec(g);return r?DEPTH_DATA[g.id].from[r.last-1]:1};
 /* the server's own estimate for a party of four starting here at Depth 1 (its gold_estimate), shown only when the review switch asks for it */
-const estOf=g=>{const L=partyMin(),p=g.h.pay[L];return p&&psize===4?{xp:p[0],gp:p[2]==null?null:p[1]-p[2]}:null};
 const dur=m=>{m=Math.floor(m);const h=Math.floor(m/60);return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const odds=p=>p<=0?'–':p>=.01?(p*100>=10?Math.round(p*100):(p*100).toFixed(1).replace(/\.0$/,''))+'%':'1 in '+fmt(Math.round(1/p));
 const ini=()=>$('stage').classList;
@@ -92,10 +91,10 @@ function trim(b){b.style.maxHeight='';document.querySelectorAll('#foot .more').f
  const m=el('div','more'),dn=()=>m.classList.toggle('up',b.scrollTop+b.clientHeight>=b.scrollHeight-2);m.onclick=()=>b.scrollTo({top:m.classList.contains('up')?0:b.scrollTop+b.clientHeight-40,behavior:'smooth'});b.onscroll=dn;dn();$('foot').querySelector('.sec').appendChild(m)}
 /* ── the ground list: a heading says a group's standing once, so a row is a name, its Levels and the party's own record ── */
 function ledger(){const L=$('ledgerc');const keep=$('ledger')?$('ledger').scrollTop:0;L.innerHTML='';const best=recommended(),box=el('div');box.id='ledger';L.appendChild(box);
- const row=(g,cls)=>{const r=rec(g),e=est&&!(r&&r.xp)?estOf(g):null,now=NOW()&&NOW().id===g.id,n=el('div','grow '+(cls||'')+(g===pick?' sel':''));
-  const rate=r&&r.xp?`<b>${fmt(r.xp)}</b> XP/h`:e?`<i>Est.</i> <b>${fmt(e.xp)}</b> XP/h`:'';
+ const row=(g,cls)=>{const r=rec(g),now=NOW()&&NOW().id===g.id,n=el('div','grow '+(cls||'')+(g===pick?' sel':''));
+  const rate=r&&r.xp?`<b>${fmt(r.xp)}</b> XP/h`:'';
   n.innerHTML=`<div class="gn">${g.n}</div><div class="gs">Level ${g.b[0]}–${g.b[1]}${g.rg!==region?' · '+REGIONS[g.rg].name:''}</div><div class="gx num">${rate}</div>`+(now?'<div class="gt now">Hunting Now</div>':g===nextHunt?'<div class="gt next">Next Hunt</div>':'');
-  HK.hover(n,()=>HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+(g===best?'Recommended':FITW[fitOf(g)])},r&&r.xp?HK.tr('Best XP per Hour',fmt(r.xp))+HK.tr('Best Profit per Hour',fmt(r.gp)+' gp')+HK.tr('Last Hunt','Depth '+r.last+'/20')+(r.deep&&recMode==='full'?HK.tr('Personal Best','Depth '+r.deep+'/20'):''):e?HK.tr('Estimated XP per Hour',fmt(e.xp))+wide('An average for a party of four starting at Depth 1. Your own hunts replace it.',240):wide('No hunt recorded here yet.',240)));
+  HK.hover(n,()=>HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+(g===best?'Recommended':FITW[fitOf(g)])},r&&r.xp?HK.tr('Best XP per Hour',fmt(r.xp))+HK.tr('Best Profit per Hour',fmt(r.gp)+' gp')+HK.tr('Last Hunt','Depth '+r.last+'/20')+(r.deep&&recMode==='full'?HK.tr('Personal Best','Depth '+r.deep+'/20'):''):wide('No hunt recorded here yet.',240)));
   n.onclick=()=>setPick(g,true);return n};
  const group=(t,gs,cls)=>{if(!gs.length)return;box.appendChild(HK.sec(t));for(const g of gs)box.appendChild(row(g,cls))};
  const here=G.filter(g=>g.rg===region&&g!==best).sort((a,b)=>a.b[0]-b.b[0]),by=f=>here.filter(g=>fitOf(g)===f);
@@ -141,10 +140,9 @@ function overviewTab(b,g){const now=NOW(),r=rec(g);
  if(now&&now.id!==g.id){const n=gById(now.id),s=el('div','nowbar',`<span>Current Hunt</span><b>${n.n}</b><span class="num">Depth ${now.depth}/20 · ${RISK[now.risk].n} · ${dur(now.mins)}</span>`);s.onclick=()=>setPick(n,true);b.appendChild(s)}
  const w=warning(g);if(w)b.appendChild(w);
  depthSection(b,g);
- const e=est?estOf(g):null,perf=el('div','perf');b.appendChild(HK.sec('Hunting Performance'));
+ const perf=el('div','perf');b.appendChild(HK.sec('Hunting Performance'));
  const cell=(l,v,s,c)=>perf.appendChild(el('div',c||'',`<span>${l}</span><b class="num">${v}</b><small>${s}</small>`));
  if(r&&r.xp){cell('Best XP per Hour',fmt(r.xp),r.risk?'Recorded on '+RISK[r.risk].n:'Recorded');cell('Best Profit per Hour',fmt(r.gp)+' gp','After supplies','gold')}
- else if(e){cell('Estimated XP per Hour','~'+fmt(e.xp),'Estimated per Hero');cell('Estimated Profit per Hour',e.gp==null?'–':'~'+fmt(e.gp)+' gp','Estimated per Hero','gold')}
  else{perf.classList.add('none');perf.innerHTML='<span>No Record Yet</span><small>Recorded per hero after a hunt of 10 minutes or longer.</small>'}
  b.appendChild(perf);
  if(RISK[risk].death){b.appendChild(HK.sec('Death Penalty'));for(const [a,c] of lossRows())b.appendChild(HK.row(a,c));const n=blessedN(),t=SC().heroes.length;const q=HK.row('Blessings',`<span class="${n===t?'ok':'warn'}">${n===t?'✓':'!'} ${n}/${t}</span>`);HK.hover(q,()=>HK.tipHtml({name:'Blessings'},wide('A Blessing halves both losses for its hero, and the death uses it up. One death never takes more than 7.5 hours of hunting XP. A hero can lose a Level.')));b.appendChild(q)}
@@ -241,14 +239,14 @@ function prepTab(b,g){const s=SC(),sz=$('stage').classList.contains('short')?40:
 /* ── switching grounds: the hunt under way beside the ground picked, over the map ── */
 function setCompare(v){cmpOpen=v;if(v)guide=false;page();guideView();compareView();revSync()}
 function compareView(){const old=$('cmp');if(old)old.remove();const now=NOW(),g=pick;if(!now||!cmpOpen||!g){W&&W.win.classList.remove('cmpon');return}
- W.win.classList.add('cmpon');const n=gById(now.id),same=n===g,r=rec(g),e=est&&!(r&&r.xp)?estOf(g):null,o=el('div','hk-panel');o.id='cmp';$('mapc').appendChild(o);const p=$('party');o.style.bottom=(p.offsetHeight+8)+'px';
+ W.win.classList.add('cmpon');const n=gById(now.id),same=n===g,r=rec(g),o=el('div','hk-panel');o.id='cmp';$('mapc').appendChild(o);const p=$('party');o.style.bottom=(p.offsetHeight+8)+'px';
  const face=(x,k)=>{const d=el('div','cf');const a=el('div','well');featured(x).then(s=>{if(!a.isConnected)return;const c=el('canvas'),z=Math.max(1,Math.floor(($('stage').classList.contains('short')?60:94)/Math.max(s.width,s.height)));c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);c.style.width=s.width*z+'px';c.style.height=s.height*z+'px';a.appendChild(c)}).catch(()=>{});d.append(el('span','ck1',k),a,el('b',null,x.n),el('small',null,'Level '+x.b[0]+'–'+x.b[1]+(k==='Current Hunt'?'':' · '+FITW[fitOf(x)])));return d};
  const top=el('div','ctop');top.append(face(n,'Current Hunt'),el('div','arr'),face(g,same?'Restarted Hunt':'New Hunt'));o.appendChild(top);
  const t=el('div','ct3 num');const row=(l,a,b,ca,cb)=>t.append(el('span','l',l),el('span',ca||'',a),el('span',cb||'',b));const none='<i>No Record Yet</i>';
- const sub=(v,w)=>v+(w?`<small>${w}</small>`:''),R2=r&&r.xp,mark=R2?'Best Recorded':'Estimated per Hero';
+ const sub=(v,w)=>v+(w?`<small>${w}</small>`:''),R2=r&&r.xp,mark='Best Recorded';
  row('Starting Depth',`${now.start}/20`,`${startOf(g)}/20`);row('Current Depth',`${now.depth}/20`,'–');
- row('XP per Hour',sub(fmt(now.xp),'Measured This Hunt'),R2?sub(fmt(r.xp),mark):e?sub('~'+fmt(e.xp),mark):none);
- row('Profit per Hour',sub(fmt(now.gp)+' gp','Measured This Hunt'),R2?sub(fmt(r.gp)+' gp',mark):e&&e.gp!=null?sub('~'+fmt(e.gp)+' gp',mark):none,'gold',R2||e?'gold':'');
+ row('XP per Hour',sub(fmt(now.xp),'Measured This Hunt'),R2?sub(fmt(r.xp),mark):none);
+ row('Profit per Hour',sub(fmt(now.gp)+' gp','Measured This Hunt'),R2?sub(fmt(r.gp)+' gp',mark):none,'gold',R2?'gold':'');
  row('Hunting Risk',RISK[now.risk].n,RISK[risk].n);row('Death Risk',RISK[now.risk].death?'Possible':'No Death Risk',RISK[risk].death?'Possible':'No Death Risk',RISK[now.risk].death?'die':'',RISK[risk].death?'die':'');
  o.appendChild(t);
  o.appendChild(HK.sec('What Happens'));const back=DEPTH_DATA[n.id].from[now.depth-1];
@@ -260,7 +258,7 @@ function setRegion(k){region=k;const r=recommended();pick=r&&r.rg===k?r:G.filter
 function setRisk(k){risk=k;page();guideView();compareView();revSync()}
 function scene(k){scen=k;selD=0;lootD=0;cmpOpen=false;foldOut=true;pick=gById(SC().pick);region=pick.rg;build();revSync()}
 function far(){scen='early';risk='bold';tab='overview';region='bm';cmpOpen=false;pick=gById('hasks_ford');build();revSync()}
-function revSync(){const on=(k,v)=>document.querySelectorAll(`#bar [data-${k}]`).forEach(b=>b.classList.toggle('on',b.dataset[k]===v));on('c',scen);on('n',String(psize));on('t',tab);on('rc',recMode);on('es',est?'1':'0')}
+function revSync(){const on=(k,v)=>document.querySelectorAll(`#bar [data-${k}]`).forEach(b=>b.classList.toggle('on',b.dataset[k]===v));on('c',scen);on('n',String(psize));on('t',tab);on('rc',recMode)}
 function size(z){const st=$('stage');document.querySelectorAll('#bar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
  if(z==='fit'){st.style.width='100vw';st.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');st.style.width=w+'px';st.style.height=h+'px';document.body.classList.add('fix')}fit()}
 function fit(){const st=$('stage');st.classList.toggle('nar',st.clientWidth<=1500);st.classList.toggle('short',st.clientHeight<=820);world();build()}
@@ -273,14 +271,14 @@ function fit(){const st=$('stage');st.classList.toggle('nar',st.clientWidth<=150
  await WM.load(window.HK_PACK?'map/art/':'../../2026-12-22/map/art/',WM_PLACES);
  for(const h of SCEN.early.heroes){try{SHEETS[h.k]=await sheet('art/world/heroes/'+h.sheet)}catch(e){}}
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- if(Q.party)psize=+Q.party;if(Q.risk&&RISK[Q.risk])risk=Q.risk;if(Q.tab)tab=Q.tab;if(Q.loot)lootTab=Q.loot;if(Q.est)est=Q.est==='1';if(Q.records)recMode=Q.records;if(Q.gt)gtab=Q.gt;if(Q.ld)lootD=+Q.ld;
+ if(Q.party)psize=+Q.party;if(Q.risk&&RISK[Q.risk])risk=Q.risk;if(Q.tab)tab=Q.tab;if(Q.loot)lootTab=Q.loot;if(Q.records)recMode=Q.records;if(Q.gt)gtab=Q.gt;if(Q.ld)lootD=+Q.ld;
  const ld=lootD;scene(SCEN[Q.scene]?Q.scene:'early');lootD=ld;
  if(Q.pick&&gById(Q.pick)){pick=gById(Q.pick);region=pick.rg}
  if(Q.size)size(Q.size);else fit();if(Q.guide==='1')setGuide(true);if(Q.compare==='1')setCompare(true);revSync();
  if(Q.rev==='0')$('rev').classList.add('shut','gone');
  if(innerWidth<1700)$('rev').classList.add('shut');$('revT').onclick=()=>$('rev').classList.toggle('shut');
  const on=(k,f)=>document.querySelectorAll(`#bar [data-${k}]`).forEach(b=>b.onclick=()=>f(b.dataset[k]));
- on('n',v=>{psize=+v;build();revSync()});on('c',v=>v==='far'?far():scene(v));on('t',v=>{tab=v;page();revSync()});on('rc',v=>{recMode=v;build();revSync()});on('es',v=>{est=v==='1';build();revSync()});on('z',size);
+ on('n',v=>{psize=+v;build();revSync()});on('c',v=>v==='far'?far():scene(v));on('t',v=>{tab=v;page();revSync()});on('rc',v=>{recMode=v;build();revSync()});on('z',size);
  addEventListener('resize',()=>{if(!document.body.classList.contains('fix'))fit()});
  document.body.dataset.ready='1';
 })();

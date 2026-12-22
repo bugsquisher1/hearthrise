@@ -199,7 +199,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Use | Not | Note |
 |---|---|---|
 | Trait Effects, No Active Traits | No Traits Equipped | only when no Trait is worn |
-| Time Hunted, Best XP/h, Next Level | Hours Hunted | |
+| Total Hunting Time, Highest XP/h, Highest Profit/h, Next Level in 3h 12m | Time Hunted, Best XP/h | owner, 2026-12-22 review. "Hunting Time" in a narrow column |
 | View Talents, View Talent Tree | Open Her Road, Open the Full Map | |
 | Points Invested | Spent | |
 | Available | Open Road | |
@@ -207,11 +207,13 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Next Unlocks | Upcoming | |
 | No Rank Limit | Maximum Points: Unlimited | |
 | +1 per Level | Every Level | |
-| 1 Talent Point | Cost 1 Point | |
+| Learn Talent, Cost 1 Talent Point | Learn, Cost 1 Point | owner, 2026-12-22 review |
+| Current · Level 22, Preview · Level 200 | Level 22, Level 200 | owner, 2026-12-22 review |
+| Active Bonuses, Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
 | 0/2 Borrowed Talents | 0/2 Borrowed | |
 | Show Recommended Path | Recommended Path | shows only |
-| Apply Recommended Build | Auto-pick Recommended Route | spends points |
-| Reset Talents, Free until Level 40 | Start Over in Town | |
+| Auto-Allocate Points | Auto-pick Recommended Route, Apply Recommended Build | owner, 2026-12-22 review. On or Off; spends present and future points |
+| Reset Talents, Free Until Level 40, First Reset Free, Confirm Reset | Start Over in Town | owner, 2026-12-22 review |
 | Talent Guide | How This Works | |
 
 Name a branch for what its choices share instead of repeating "Choose 1 of 3". Keep "Choose 1 of 3" only where they share nothing.
@@ -319,16 +321,16 @@ A sentence, present tense, starting with what it does. State whose health, whose
 
 1. **Damage:** "Deals 2.5% more damage while below 70% health." The unnamed subject is always the hero wearing it.
 2. **Damage taken:** "Reduces damage taken by 1.5% while above 90% health."
-3. **Healing:** "Increases healing by 2.5% while …"
+3. **Healing:** "Increases healing and shields by 2.5% while …" for a Trait. A healing talent raises healing only.
 4. **Whole party:** "The party deals 2.5% more damage to bosses."
-5. Conditions on the enemy name the enemy: "to enemies above 70% health".
+5. Conditions on an enemy's health read the hero's own target: "while your target is above 70% health". Status conditions name the enemy: "to bleeding enemies". Status names keep their capital: Chilled, Sick.
 6. A drawback is in the same sentence or the next one, never hidden.
 7. Exact thresholds stay wherever the rule has one number. Where the game says "low health", the threshold moves with Risk (below 60% on Careful, 40% on Steady, 23% on Bold, lower for the tank), so write "at low health" and explain it once in a hover: "Low health means within 15% of the point where the party retreats." `talent-rows.js` NEAR_FALL_PM
 
 **A talent** shows, in this order: what it does, current values, cost and cooldown, trade-off, requirement, next rank. Ranks don't make an ability stronger. A rank gives about 0.12% damage or damage reduction to the hero, so the next-rank line says that and nothing more.
 
 ### The Traits, rewritten
-`{x}` is the rank's shown value. Conditions checked in `src/data/traits.js`.
+`{x}` is the rank's shown value. Conditions checked in `src/data/traits.js`. Three things the game does that the words must keep: a health condition on an enemy reads the hero's own target, even for an area attack; healing Traits also raise shields; the status is named Sick, not poisoned.
 
 | Trait | Text |
 |---|---|
@@ -336,17 +338,17 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Soft Scale | Deals {x}% more damage to enemies weak to the attack. |
 | Ram's Head | Deals {x}% more damage to enemies that resist the attack. |
 | Worrier | Deals {x}% more damage to bleeding enemies. |
-| Snuffed | The party deals {x}% more damage to chilled enemies. |
+| Snuffed | The party deals {x}% more damage to Chilled enemies. |
 | Last File | Reduces damage taken by {x}% while below 70% health. |
 | Bailey Stand | Reduces damage taken from bosses by {x}%. |
 | Barred Door | Reduces damage taken by {x}% while 2 or more party members are below 70% health. |
 | Tarred Through | Reduces damage taken by {x}% while an enemy is casting a spell. |
 | First Rank | Reduces damage taken by {x}% while your target is above 70% health. |
-| Pyre Tender | Increases healing by {x}% while 2 or more party members are below 50% health. |
-| Empty Wagon | Increases healing by {x}% while below 15% mana. |
+| Pyre Tender | Increases healing and shields by {x}% while 2 or more party members are below 50% health. |
+| Empty Wagon | Increases healing and shields by {x}% while below 15% mana. |
 | Slack Water | Deals {x}% more damage while the party's health is above 95%. |
 | Goaded | Deals {x}% more damage while 2 or more party members are below 70% health. |
-| Keeper's Carry | Increases healing on allies below 50% health by {x}%. |
+| Keeper's Carry | Increases healing and shields on allies below 50% health by {x}%. |
 | Full Wick | Spells deal {x}% more damage while above 80% mana. |
 | Pauper's Share | Reduces damage taken by {x}% while your healer is below 30% mana. |
 | Floodmark | Reduces damage taken by {x}% while an enemy is casting a spell against you. |
@@ -354,58 +356,58 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Carter's Flight | Reduces damage taken by {x}% while the party's health is below 75%. |
 | Scorched Grip | Deals {x}% more damage while below 70% health. |
 | Slate Hand | Deals {x}% more damage while an enemy is casting a spell. |
-| Behind the Bar | Increases healing by {x}% while below 50% health. |
+| Behind the Bar | Increases healing and shields by {x}% while below 50% health. |
 | Banked Coals | Spells deal {x}% more damage while below 30% mana. |
-| Numbed | Reduces damage taken from chilled enemies by {x}%. |
-| Long Rite | Increases healing by {x}% while the party's health is below 80%. |
+| Numbed | Reduces damage taken from Chilled enemies by {x}%. |
+| Long Rite | Increases healing and shields by {x}% while the party's health is below 80%. |
 | Captain's Due | Deals {x}% more damage to bosses. |
 | Raised Colors | The party deals {x}% more damage to bosses. |
 | Crag Shelter | Reduces damage taken by {x}% while below 30% mana. |
-| Lime Pit | Deals {x}% more damage to poisoned enemies. |
-| Dunn's Warning | Increases healing by {x}% while an enemy is casting a spell. |
-| Early Start | Deals {x}% more damage to enemies above 70% health. |
+| Lime Pit | Deals {x}% more damage to Sick enemies. |
+| Dunn's Warning | Increases healing and shields by {x}% while an enemy is casting a spell. |
+| Early Start | Deals {x}% more damage while your target is above 70% health. |
 | Banded Oath | Reduces damage the party takes by {x}% while 2 or more party members are below 50% health. |
 | Lookout's Promise | Deals {x}% more damage while your tank is below 50% health. |
-| Full Cellar | Increases healing by {x}% while above 80% mana. |
+| Full Cellar | Increases healing and shields by {x}% while above 80% mana. |
 | Bottom of the Quiver | Ranged attacks deal {x}% more damage with 50 or fewer arrows left. Requires starting the hunt with 100 or more. |
 | Hask's Bargain | Deals {gain}% more damage while below 90% health, but takes {x}% more damage. |
-| Stair Bearer | Increases healing on your tank by {x}% while your tank is below 50% health. |
+| Stair Bearer | Increases healing and shields on your tank by {x}% while your tank is below 50% health. |
 | Bolting Team | Deals {x}% more damage while the party's health is below 50%. |
-| Sour Vault | Reduces damage taken from poisoned enemies by {x}%. |
+| Sour Vault | Reduces damage taken from Sick enemies by {x}%. |
 | Packed Ice | Reduces damage taken by {x}% while above 90% health. |
 | Clear Head | Deals {x}% more damage while no enemy is casting a spell against you. |
-| Pruning Cut | Deals {x}% more damage to enemies below 50% health. |
+| Pruning Cut | Deals {x}% more damage while your target is below 50% health. |
 | Deep Roots | Reduces damage taken by {x}% while any party member is below 70% health. |
-| Long Draw | Ranged attacks deal {x}% more damage to enemies above 70% health. |
+| Long Draw | Ranged attacks deal {x}% more damage while your target is above 70% health. |
 | Liquor Soak | Reduces damage taken by {x}% while 2 or more enemies are casting spells. |
 | Slaked Lime | Spells deal {x}% more damage to enemies weak to them. |
-| Kiln Watch | Increases healing by {x}% while the party's health is below 50%. |
+| Kiln Watch | Increases healing and shields by {x}% while the party's health is below 50%. |
 | Bog Footing | Reduces damage taken by {x}% while below 50% health. |
 | Drowned Oath | Deals {x}% more damage while any party member is below 50% health. |
-| Candle Stub | Increases healing on allies below 30% health by {x}%. |
-| Seam Sense | Deals {x}% more damage to enemies below 30% health. |
+| Candle Stub | Increases healing and shields on allies below 30% health by {x}%. |
+| Seam Sense | Deals {x}% more damage while your target is below 30% health. |
 | Hangman's Knot | Reduces damage taken by {x}% while 2 or more party members are below 50% health. |
 | Short Drop | Deals {x}% more damage while below 50% health. |
-| Damped Down | Increases healing by {x}% while 2 or more enemies are casting spells. |
+| Damped Down | Increases healing and shields by {x}% while 2 or more enemies are casting spells. |
 | Ash Walker | Reduces damage taken by {x}% while your target winds up an attack. |
 | Low Beam | Reduces damage taken by {x}% while your target is below 50% health. |
-| Rat Catcher | Deals {x}% more damage to enemies below 40% health. |
+| Rat Catcher | Deals {x}% more damage while your target is below 40% health. |
 | Held Stair | Deals {x}% more damage while your tank is below 70% health. |
 | Den Watch | Reduces damage taken by {x}% while your healer is below 70% health. |
-| Scatter the Pack | Spells deal {x}% more damage to enemies above 60% health. |
-| Briar Salve | Increases healing on your tank by {x}% while your tank is below 60% health. |
+| Scatter the Pack | Spells deal {x}% more damage while your target is above 60% health. |
+| Briar Salve | Increases healing and shields on your tank by {x}% while your tank is below 60% health. |
 | Sluice Rush | Deals {x}% more damage while the party's health is below 80%. |
-| Down the Drain | Spells deal {x}% more damage to enemies below 50% health. |
-| High and Dry | Increases healing by {x}% while below 40% mana. |
+| Down the Drain | Spells deal {x}% more damage while your target is below 50% health. |
+| High and Dry | Increases healing and shields by {x}% while below 40% mana. |
 | Hue and Cry | Deals {x}% more damage while any party member is below 70% health. |
-| Hayloft | Deals {x}% more damage to marked enemies. |
+| Hayloft | Deals {x}% more damage while your target is marked. |
 | Low Lamp | Spells deal {x}% more damage while below 50% mana. |
 | Stand Between | Reduces damage taken by {x}% while any party member is below 50% health. |
 | Last Light | Deals {x}% more damage while your healer is below 50% mana. |
-| Spore Dust | Deals {x}% more damage to poisoned enemies. |
+| Spore Dust | Deals {x}% more damage to Sick enemies. |
 | Covering Shot | Deals {x}% more damage while your healer is below 70% health. |
-| First Blast | Spells deal {x}% more damage to enemies above 70% health. |
-| Field Dressing | Increases healing by {x}% while 2 or more party members are below 70% health. |
+| First Blast | Spells deal {x}% more damage while your target is above 70% health. |
+| Field Dressing | Increases healing and shields by {x}% while 2 or more party members are below 70% health. |
 
 ## 11. Worldbuilding
 
@@ -468,6 +470,8 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 11. **Talent resets** are free below Level 40. `TALENT_RESET`
 12. **The day** resets at midnight UTC. Show the player's own clock time.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
+
+- **Absorb, Dodge and Ward descriptions are on hold.** On hunting grounds that use the newer damage scale, the code that lands a hit skips the dodge roll (`src/core/hunt/damage.js` landHit). Do not describe what these three do until that is checked in full.
 
 ## 15. Waiting for the owner
 

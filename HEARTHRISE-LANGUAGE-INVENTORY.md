@@ -16,10 +16,11 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Storage | (new) named chests as tabs | (your choice) | Storage is one shared space in the game and a chest only adds slots. Separate chests need a server change. |
 | Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Reinforced · Artisan · Masterwork · Hearthforged | Your suggestions. “Reinforced” and “Fitted” are already names of gear cuts in the game, so a tier with either name would clash. |
 
-## Requires mechanical verification (9)
+## Requires mechanical verification (10)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Character and Traits | Absorb, Dodge and Ward descriptions | Hold until checked | On grounds that use the newer damage scale, the code that lands a hit skips the dodge roll (damage.js landHit, amount.js stepsOn), so these three may do nothing there. |
 | Prototype | Shop, Storage and Services | (none) | Deposit Matching Items | New button the owner asked for. The game has no such action yet |
 | Prototype | Sign-in and Heroes | Letters, numbers, spaces, hyphens and apostrophes only. | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | Full rule. The live game words this rule two ways, see Doubts |
 | Prototype | Work | Stop keeps what is made. | Stop Job. The hover text says what is kept. | What a stopped job keeps has to match the game’s own rule before the line is written. |
@@ -30,15 +31,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (340)
+## Requires correction (335)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Character · Deaths | Experience Lost | XP Lost | Same word as the Hunt Report and the Hunts window. |
-| Prototype | Character · Faction | First Flame Standing 40 h | First Flame Standing 40h | Standard duration format. |
-| Prototype | Character · Statistics | Speed 3.2 Tiles / s | Movement Speed 3.2 tiles/s | One rate format, like XP/h. |
-| Prototype | Character · Talents | at low Health | at low health, with a hover: Low health means within 15% of the point where the party retreats. | The threshold follows the Risk: below 60% on Careful, 40% on Steady, 23% on Bold, and lower for the tank. One hover explains it once. Read in talent-rows.js and danger.js. |
-| Prototype | Character · Talents | above 70% Health | above 70% health | Lower case in a sentence, the same as every Trait line. |
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
 | Prototype | Work | Pick a job (empty work order) | Choose a Recipe | Matches “Locked Recipes” on the same screen. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
@@ -375,7 +371,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (553)
+## Already corrected (583)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -408,6 +404,18 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Book · Rare Drops | Not Found | Not Yet Found | “Not Found” reads as an error. |
 | Prototype | Book · Skills | Maximum Level: None | Maximum Level: No Limit | “None” could mean there is no Level. |
 | Prototype | Book · Skills | Health and access to harder hunting grounds | Health, equipment and talent points | No hunting ground is locked by Level. Equipment and talent points are. |
+| Prototype | Character | Next Level 3 h 12 m | Next Level in 3h 12m | Owner's words |
+| Prototype | Character | Best XP/h, Best Profit/h | Highest XP/h, Highest Profit/h | Owner's words, and the same for profit |
+| Prototype | Character | Time Hunted | Total Hunting Time. "Hunting Time" where the column is narrow | Owner's words |
+| Prototype | Character | Experience Lost | XP Lost | Guide |
+| Prototype | Character | 40 h, 2.0 s, 3.2 Tiles / s | 40h, 2s, 3.2 tiles/s | Guide |
+| Prototype | Character | No Traits | No Active Traits | Guide |
+| Prototype | Character | Home and Renown | House and Renown | The House is the game's name for it |
+| Prototype | Character | Critical hits deal double damage. | The chance for a basic attack to deal 50% more damage. Abilities do not critically hit. | combat.js critMult 1.5. The old line was wrong |
+| Prototype | Character | (none) | Next Milestone, Upcoming Milestones, Permanent, 42m Left, Ends in 1d 14h | New labels for the owner's review points |
+| Prototype | Character and Traits | to enemies above 70% health | while your target is above 70% health | The game reads the hero’s own target, even for an area attack (conditions.js target_hp_pct). |
+| Prototype | Character and Traits | Increases healing (Traits) | Increases healing and shields | Healing Traits also raise shields (amount.js healAmount). Healing talents do not. |
+| Prototype | Character and Traits | poisoned enemies | Sick enemies | Sickness is the status the Trait checks (traits.js, statuses.js). Poison is a different one. |
 | Prototype | Chat | Cry It for 1,000 gp | Announce — 2,000 gp | Plain verb; the example is the day's second. Checked in the game code. |
 | Prototype | Chat | Today 1 / 3 | Announcements 1/5 | The limit is 5 a day an account. Checked in the game code: src/data/gold-sinks.js. |
 | Prototype | Chat | (missing) | The price doubles with each announcement and returns to 1,000 gp daily. | 1,000 / 2,000 / 4,000 / 8,000 / 16,000 gp. Checked in the game code. |
@@ -825,6 +833,24 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | (missing) | Weak Password / Email Refused / Email Delayed / Failed | Missing before |
 | Prototype | Storage | (new) | Rename Chest · Restore Name · Only you see this name. · Use at least 3 characters. | New lines, written to the guide. |
 | Prototype | Storage | Expand Storage (+20) for gold (from the brief) | Upgrade Bag (+20 Slots) | Gold buys bag slots. Storage grows by building House chests. |
+| Prototype | Talents | Recommended Path / Auto-Apply Recommended Build | Auto-Allocate Points, with On or Off | Owner's words |
+| Prototype | Talents | (tooltip) Spends new Talent Points on the recommended build | Automatically spends available and future Talent Points along the recommended path, even while offline. Vows must be chosen manually. | Owner's words |
+| Prototype | Talents | Level 22 / Level 200 | Current · Level 22 / Preview · Level 200 | Owner's words |
+| Prototype | Talents | Learn | Learn Talent | Owner's words |
+| Prototype | Talents | 1 Talent Point | Cost 1 Talent Point | Owner's words |
+| Prototype | Talents | Free below Level 40 | Free Until Level 40 | Owner's words |
+| Prototype | Talents | Free First Reset | First Reset Free | Owner's words |
+| Prototype | Talents | Total Bonuses | Active Bonuses | Owner's words |
+| Prototype | Talents | Power or Guard | Offense & Defense | Owner's words |
+| Prototype | Talents | Damage or Mana | Damage & Efficiency | Owner's words |
+| Prototype | Talents | Lasting Effect | Lingering Effects | Owner's words |
+| Prototype | Talents | Reset Aldric's talents? | Reset Talents / 63 Talent Points will be refunded. / Reset Cost / Gold Remaining / Cancel, Confirm Reset | Owner's layout. The real cost at Level 64 is 8,315 gp, not 8,314 |
+| Prototype | Talents | Level 24 | Unlocks at Level 24 | The number needs its meaning. The low channel shows only "Level 24" because the full label overlaps there |
+| Prototype | Talents | Reduces Power Strike's mana cost, starting at Level 42. | No benefit until Level 42, then reduces Power Strike's mana cost. | The delay has to be the first thing read |
+| Prototype | Talents | Recommended (on a talent that does nothing yet) | Recommended from Level 17 | It was not true yet |
+| Prototype | Talents | (none) | After Learning, Vow Slots, Maximum Rank None, Applies to All Damage, Planned, Learned, Add to Plan | New labels for the owner's review points |
+| Prototype | Talents | near fall-back / Low Health | at low health, with a Low Health tooltip | Guide |
+| Prototype | Talents, Character | Health, Mana inside a sentence | health, mana | Guide |
 | Prototype | The Burning Tower | Hunting. The Tower opens to this hero when the hunt ends. | Aldric is hunting. Entry is available from town. | Direct, standard wording |
 | Prototype | The Burning Tower | Tamsin is at Work. Stop the job to climb. | Tamsin is working. Stop the job to enter. | Direct, standard wording |
 | Prototype | The Burning Tower | Only the party leader starts a climb. | Only the party leader can start a climb. | Direct, standard wording |

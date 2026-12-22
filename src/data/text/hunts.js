@@ -317,7 +317,6 @@ export const HUNTS_TEXT = Object.freeze({
   strip_stamina: 'Stamina',
   strip_open: 'Open Spot',
   head_runs_out: 'When Supplies Run Out',
-  loot_foot: 'Chance per kill. Each drop goes to one hero.',
   cr_casts: 'Casts {spells}',
   cr_rare: 'Drops {items}',
   how_common: 'Common',

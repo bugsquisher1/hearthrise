@@ -5,7 +5,7 @@
 //   the ground cut open at Depths 1, 10 and 20; Last Hunt, Personal Best and Starting Depth; the 20-segment bar; what the Depth being read pays
 //   HUNTING PERFORMANCE: the hero's best XP and Profit an hour there, once a hunt of ten minutes stands: recorded, never an estimate
 //   the Depth Guide's press, and the guide itself over the ground list and the map (./depth-guide.js, fetched the first time it opens)
-//   the fixed Hunting Risk's tooltips
+//   the fixed Hunting Risk's tooltips, and the Loot tab, which reads the same previewed Depth (./hunt-loot.js)
 //
 // patchDepth(root, ctx, sc, v)   after every patch of the page. sc.guide, sc.gtab, sc.cmp, sc.stat: the guide's own place; sc.seen: the Depth being read
 // actDepth(sc, action, el, repage)  the section's and the guide's presses. None of them sends anything.
@@ -29,6 +29,7 @@ import { readingAt } from '../depth-math.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
 import { drawScene, drawMark, sceneFit } from './depth-scene.js';
 import { riskTip } from './hunt-facts.js';
+import { patchLoot } from './hunt-loot.js';
 
 export { modeBest };
 
@@ -90,6 +91,7 @@ export function patchDepth(root, ctx, sc, v) {
   prop(box, 'hidden', !f);
   wireRisks(det, { ctx, v, risk });
   if (f) patchSection(box, ctx, sc, hunt, f);
+  patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
   attr(box.querySelector('.hd-guide'), 'aria-pressed', String(!!sc.guide && !!f));
   const open = !!f && !!sc.guide;
   cls(root, 'is-guide', open && !!GUIDE.body);
@@ -162,6 +164,7 @@ function openGuide(sc, f) {
 export function actDepth(root, ctx, sc, action, el, repage) {
   if (action === 'depth-guide' && !sc.guide) { const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
   else if (action === 'depth-guide' || action === 'depth-map') sc.guide = false;
+  else if (action === 'depth-loot') sc.lootTab = el.getAttribute('data-tab');
   else if (action === 'depth-tab') sc.gtab = el.getAttribute('data-tab');
   else return false;
   repage();

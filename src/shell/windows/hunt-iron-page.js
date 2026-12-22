@@ -4,7 +4,7 @@
 // The owner-approved Hunts prototype's page (2026-12-22): the ground's name and its Depth 20 mark, then four tabs over one scroll box.
 //   Overview      any warning (./hunt-facts.js), Hunting Depth and the hero's recorded best (./hunts-depth.js), its theme and what is on there now
 //   Creatures     each in a recessed socket: its Level, how common it is, and what it casts or carries
-//   Loot          Rare Drops, Equipment and Materials, each with its chance per kill. Loot with no use but its price is left out
+//   Loot          Rare and Signature Seals, Rare Drops, Equipment and Materials, each at the Depth being read (./hunt-loot.js)
 //   Preparation   what each hero going carries, what the store sells once that is gone, and the hunt's own choices
 // Every control is today's own (hunts.js and company-pane.js act on the same data-hs-act), so the two interfaces send the same intents.
 // This module draws; it holds no state and sends nothing. Loaded with ./hunts-iron.js on the window's first open.
@@ -12,8 +12,7 @@
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
-import { itemIconHtml, factionIconHtml } from '../widgets/bits.js';
-import { withNeed } from '../gear-gate.js';
+import { factionIconHtml } from '../widgets/bits.js';
 import { factionOf } from '../../session/faction-sections.js';
 import { sideName } from '../faction-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
@@ -21,8 +20,8 @@ import { healerNote, fitWords } from '../hunt-list.js';
 import { heroVitalsOf, levelOf } from '../../session/character-sections.js';
 import { nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js';
-import { residentsOf, raresOf, gearOf, materialsOf, bigPullParts } from '../hunt-ground-facts.js';
-import { chance, listWords, gold, whole } from '../../render/format.js';
+import { residentsOf, raresOf, bigPullParts } from '../hunt-ground-facts.js';
+import { listWords, gold } from '../../render/format.js';
 import { gotoAttr, patchParts } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { t } from '../../render/player-text.js';
@@ -40,13 +39,12 @@ import { patchCrown } from './hunt-crown.js';
 import { DEPTHS } from '../../data/danger.js';
 import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
 import { packsOf } from '../depth-math.js';
+import { lootHtml } from './hunt-loot.js';
 import { lastDepthReached } from './hunt-chart.js';
 
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
 /* a creature in its socket is drawn at one screen px an art px, as the approved page draws it: the ground's biggest boss fits the same socket */
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
-/* the Loot tab's three sections and their heads, each id named whole so tests/text-home.mjs sees it read */
-const LOOT_HEADS = Object.freeze([['rares', 'hunts.head_rares'], ['gear', 'hunts.head_gear'], ['materials', 'hunts.head_materials']]);
 const h4 = (k, c = '') => IK.sec(t(k), { cls: c, attrs: { role: 'heading', 'aria-level': 4 } });
 
 /** The page's skeleton. `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
@@ -59,8 +57,7 @@ export function ironPageHtml(v) {
     + pane('overview', nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', '<ul class="hi-mons"></ul><p class="hi-note hw-hunt-facts"></p><p class="hi-note hw-hd-bigpull" hidden></p>')
-    + pane('loot', LOOT_HEADS.map(([k, id]) => '<section class="hi-loot" data-loot="' + k + '">' + h4(id) + '<ul class="hi-drops"></ul></section>').join('')
-      + '<p class="hi-note">' + esc(t('hunts.loot_foot')) + '</p><p class="hi-note hw-hunt-traits"></p>')
+    + pane('loot', lootHtml())
     + pane('prepare', '<p class="hi-note hw-hunt-pack"></p><div class="hi-heroes"></div>'
       + '<section class="hi-store">' + h4('hunts.head_runs_out') + '<dl class="hf-rows"></dl></section>'
       + '<section class="hi-loadout">' + h4('hunts.head_go_as') + '<div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
@@ -99,17 +96,11 @@ const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '
   + '<span class="hi-mon-main"><button type="button" class="hi-mon-name mf-open"></button><small class="hi-mon-sub"></small></span>'
   + '<span class="hi-mon-side"><b class="hi-mon-lv"></b><small class="hi-mon-how"></small></span></li>';
 
-const dropHtml = (glyphs, x, rare) => '<li class="hi-drop" data-item="' + esc(x.id) + '"><span class="ik-sock' + (rare ? ' r-rare' : '') + '">' + itemIconHtml(glyphs, x.id) + '</span>'
-  + '<span class="hi-drop-main"><b class="hi-drop-name' + (rare ? ' is-rare' : '') + '"></b><small class="hi-drop-by"></small></span><span class="hi-drop-odds"></span></li>';
-
 /** "6 packs of 7–8 and a boss. Respawn in 15s.", as the engine sizes a pack for `heroes` on the Depth scale; elsewhere the ground's own row. Pure. */
 export function packLine(r, heroes = 1) {
   const p = packsOf(r.hunt, heroes) || { min: r.packMin, max: r.packMax, respawnS: r.respawnS };
   return t(r.boss ? 'hunts.pack_line_boss' : 'hunts.pack_line', { count: r.packs, secs: p.respawnS, size: p.min === p.max ? String(p.min) : t('hunts.pack_size', { min: p.min, max: p.max }) });
 }
-
-/** A drop's odds a kill: a percentage from 1%, "1 in 667" under it (HEARTHRISE-LANGUAGE-GUIDE.md section 4). Pure. */
-export const oddsWords = (p) => (p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
 
 /** Write the ground's facts for row `r` into the page `det` (patched in place). `o`: { level, equipment, repaint }, as hunt-detail.js patchGround's. */
 export function patchIronGround(det, ctx, r, o) {
@@ -155,21 +146,6 @@ export function patchIronGround(det, ctx, r, o) {
   const bigPull = det.querySelector('.hw-hd-bigpull'), bigParts = bigPullParts(r.hunt, factsTarget);
   patchParts(bigPull, bigParts);
   prop(bigPull, 'hidden', !bigParts.length);
-
-  const loot = { rares: rares.map((x) => ({ ...x, by: x.carrier.name })), gear: gearOf(r.hunt, o.equipment), materials: materialsOf(r.hunt, o.equipment) };
-  for (const box of det.querySelectorAll('.hi-loot')) {
-    const k = box.getAttribute('data-loot'), list = loot[k];
-    prop(box, 'hidden', !list.length);
-    rows(box.querySelector('.hi-drops'), list, {
-      key: (x) => x.id + ':' + (x.carrier ? x.carrier.id : ''),
-      build: (x) => element(ctx.doc, dropHtml(ctx.glyphs, x, k === 'rares')),
-      patch: (li, x) => {
-        text(li.querySelector('.hi-drop-name'), x.name);
-        text(li.querySelector('.hi-drop-by'), withNeed(cs, x.id, x.by || listWords(x.carriers)));
-        text(li.querySelector('.hi-drop-odds'), oddsWords(x.chance));
-      },
-    });
-  }
 }
 
 /* A SUPPLY LINE AS A ROW (CLAUDE.md §11): hunt-go.js writes "<Label>: <value>"; what follows the value's first stop (food no slot uses, a Cook

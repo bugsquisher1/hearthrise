@@ -4,6 +4,7 @@
 //
 //   factorsOf(hunt, levels)  { pack, xp, gold, loot, rare }: twenty numbers each, a kill at that Depth over a kill at Depth 1. pack is a whole
 //                            pack's Health and its blows (one ratio for both); xp and gold are summed over the heroes, each at its own Level
+//   stepAt(hunt, depth)      the engine's step a Depth is read at
 //   packsOf(hunt, heroes)    { min, max, respawnS }: the creatures in a pack for that many heroes, Depth 1 to 20, and a pack's respawn
 //   startOf(hunt, step)      the Depth the next hunt opens at once one ended on `step` (DANGER.startMargin)
 //   landing(hunt, depth)     { back, dead, next }: [shallowest, deepest] Depth a retreat and a death on Bold land on from there, and the next
@@ -40,6 +41,9 @@ function stepsOf(hunt) {
   }
   return STEPS.get(hunt);
 }
+
+/** The engine's step a Depth is read at. */
+export const stepAt = (hunt, depth) => stepsOf(hunt).at[depth - 1];
 
 export function factorsOf(hunt, levels) {
   const party = levels.filter((l) => Number.isInteger(l) && l >= 1).slice(0, 4).sort((a, b) => a - b), key = hunt + ':' + party.join();

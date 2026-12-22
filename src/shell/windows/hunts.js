@@ -443,7 +443,7 @@ function patchPage(det, ctx, sc, v) {
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
   /* The packs: the new interface says the size the engine pulls for this party, today's the ground as built. */
   text(det.querySelector('.hw-hunt-facts'), page ? page.packLine(r, party ? party.seats.length : 1) : packWords(r, null));
-  text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
+  if (!page) text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
 }
 
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */

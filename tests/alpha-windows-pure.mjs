@@ -731,6 +731,8 @@ async function planRules(base) {
         /* a named piece is its tier's numbers (28-named-pieces.md): the compare is its rule alone */
         [said(BM.compare('kingstooth', 'iron_sword')), '+7% Damage to Vermin monsters (gain)'],
         [said(BM.compare('iron_sword', 'kingstooth')), '−7% Damage to Vermin monsters (loss)'],
+        [said(BM.compare('farmhouse_crook', 'apprentice_staff')), '+20% Surge (gain)'],
+        [said(BM.compare('apprentice_staff', 'farmhouse_crook')), '−20% Surge (loss)'],
         [said(BM.compare('cauldron_lid', 'coppercap_shield')), '−6.5% Fire damage taken (gain)'],
         [said(BM.compare('coppercap_shield', 'cauldron_lid')), '+6.5% Fire damage taken (loss)'],
       ]) if (got !== want) fails.push('AW-21 a piece\'s own attribute: wanted "' + want + '", read "' + got + '"');
@@ -1640,6 +1642,9 @@ async function playtestRules(base) {
   const arrows = [['mithril_arrows', 2000], ['steel_arrows', 40], ['rune_arrows', 9]];
   const q = [quiver(arrows, 45), quiver(arrows, 20), quiver(arrows, 45, { weapon: 'bronze_sword' }), quiver([['steel_arrows', 9]], 45, { ...BOW, ammo: 'mithril_arrows' })];
   if (q.join() !== 'mithril_arrows,steel_arrows,,') fails.push('AW-81 Equip upgrades loads ' + JSON.stringify(q) + ' (want Mithril at Ranged 45, Steel at 20, nothing for a sword, never a lower rung over Mithril)');
+  /* a +7% bane is offered however small the blow it is laid on: read out of a whole largest hit it rounded away (played 2026-12-22) */
+  const wand = pickUpgrades({ bag: [{ id: 'wasp_sting', qty: 1 }], equipment: { weapon: 'apprentice_wand' }, skills: { magic: { xp: 1, level: 13 } }, level: 13 }).ops.weapon;
+  if (wand !== 'wasp_sting') fails.push('AW-81 Equip upgrades over an Apprentice Wand at Level 13 answers ' + JSON.stringify(wand) + ', want Wasp Sting (the same wand with +7% against Vermin)');
   const hero = (slot, bag) => ({ slot, input: { bag, equipment: { ...BOW }, skills: ranged(45), level: 45, chosen: null, prefer: null, pieces: {} } });
   const lines = (heroes) => companyWearLines(heroes).filter((l) => l.equip_slot === 'ammo').map((l) => l.slot + ':' + l.item + (l.from !== undefined ? '<' + l.from : ''));
   const own = lines([hero(0, [{ id: 'mithril_arrows', qty: 2000 }])]), lent = lines([hero(0, []), hero(1, [{ id: 'mithril_arrows', qty: 2000 }])]);

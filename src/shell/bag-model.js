@@ -54,6 +54,7 @@ import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
 import { dec, fold } from '../data/lang.js';
+import { perkSwaps } from '../render/source-names.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
    kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
@@ -487,12 +488,10 @@ export function compare(id, worn, hero) {
     const d = baneValue(a, c) - baneValue(b, c);
     if (Math.abs(d) > 1e-9) out.push({ label: baneLabel(c), delta: d, text: (d > 0 ? '+' : '−') + pctWords(Math.abs(d)) });
   }
-  return out.concat(vitalsSwap(id, worn, hero));
+  return out.concat(perkSwaps(a, b), vitalsSwap(id, worn, hero));
 }
 
-/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7: Studded vs a worn Platebody said nothing of the health the heavy piece gave): heavy
-   pieces raise max health, light ones max mana (src/core/vitals.js, the engine's formula), so with the hero's Level and worn set known the
-   compare says each change. Nothing without them. Pure. */
+/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7), by the engine's formula (src/core/vitals.js), when the hero's Level and worn set are known. Pure. */
 function vitalsSwap(id, worn, hero) {
   const it = ITEMS[id];
   if (!hero || !Number.isInteger(hero.level) || !it || !it.slot) return [];

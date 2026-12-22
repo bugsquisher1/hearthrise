@@ -463,6 +463,13 @@ export const REASONS = Object.freeze({
     { cond: 'follower', words: "t('hunts.lead_follower')", where: 'the page lead for a party member' },
     { cond: '!!now', words: 'carriedWords(carried)', where: 'a running hunt: the page says what it carries; the top bar has Leave' },
   ],
+  'src/shell/windows/hunt-compare.js': [
+    { cond: ".hw-hunt-enter').disabled", words: "root.querySelector('.hw-hd-foot .hw-hunt-enter').disabled", where: 'the comparison\'s switch follows the foot\'s own press, and the foot\'s line under it (hunts.js .hw-enter-why) stays in view and says why' },
+  ],
+  'src/shell/windows/hunt-map.js': [
+    { cond: 's === ZOOM', words: "t('hunts.map_zoom_in')", where: 'Zoom In at the closest zoom: the map shows it, and Zoom Out beside it is on' },
+    { cond: 's === 1', words: "t('hunts.map_zoom_out')", where: 'Zoom Out with the whole map in view: the map shows it, and Zoom In beside it is on' },
+  ],
   'src/shell/windows/hunt-after-pane.js': [
     { cond: '!!v.now', words: "t('away.after_hunting')", where: 'When the hunt ends: while a hunt runs the control is off, and the line under it says that hunt\'s own plan and that it can be changed once the hunt is over' },
   ],

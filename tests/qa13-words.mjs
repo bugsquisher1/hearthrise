@@ -49,6 +49,7 @@ const NO_ROW = Object.freeze({
   'src/shell/widgets/iron-bar.js': 'the food or drink in the bar\'s supply socket',
   'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
   'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
+  'src/shell/windows/hunt-iron-prep.js': 'the food, drink and shots each hero\'s bar uses already: no press; what the store sells is a name and a price',
   'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
   'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
   'src/shell/windows/shop-iron/sell.js': 'what the hero sells: a sale asks nothing of the hero',

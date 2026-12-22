@@ -407,6 +407,7 @@ export const REFUSAL_WORDS = Object.freeze({
   pieces_dark: 'Not open yet',
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
+  piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
   store_budget: 'Town goods limit reached today',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much

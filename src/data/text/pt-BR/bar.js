@@ -59,7 +59,7 @@ export const BAR = {
   effect_floor: 'Nunca menos de {points}',
   effect_status: 'Causa {status}',
   effect_status_for: 'Causa {status} por {secs} s',
-  effect_status_for_slow: 'Causa {status} por {secs} s, ataques e feitiços {pct}% mais lentos',
+  effect_status_for_slow: 'Aplica {status} por {secs} s: o inimigo causa {pct}% menos dano',
   effect_status_for_taken: 'Causa {status} por {secs} s, {pct}% mais dano sofrido',
   effect_status_for_parry: 'Você não sofre dano do próximo ataque dele em até {secs} s',
   effect_interrupt: 'Interrompe uma preparação',

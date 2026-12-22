@@ -153,9 +153,9 @@ function derivedRow(row, groundId) {
   const L = g.refLevel;
   /* a ground's own health dial (DANGER_GROUNDS hpPm, permille; absent 1000): the Mill Cellar, a room played alone */
   const hpPm = Number.isInteger(g.hpPm) && g.hpPm > 0 ? g.hpPm : 1000;
-  /* ...and an event room's blow dial (EVENT_GROUNDS blowPm): one boss presses a four that a whole pull presses elsewhere */
-  const blowPm = Number.isInteger(g.blowPm) && g.blowPm > 0 && row.boss === true ? g.blowPm : 1000;
-  const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000)), atk: r3((s.maxHit / m / scaleOf(row)) * (blowPm / 1000)), level: L,
+  /* ...and an event room's blow dial (EVENT_GROUNDS bossBlowPm): one boss presses a four that a whole pull presses elsewhere */
+  const bossBlowPm = Number.isInteger(g.bossBlowPm) && g.bossBlowPm > 0 && row.boss === true ? g.bossBlowPm : 1000;
+  const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000)), atk: r3((s.maxHit / m / scaleOf(row)) * (bossBlowPm / 1000)), level: L,
     aim: Math.max(1, Math.round(aimFor(F.REF.hit, L))), evasion: Math.max(1, Math.round(evasionFor(F.REF.heroHit, L, 1))),
     def: Math.max(0, Math.round(F.REF.defPerLevel * L)), armorPm: s.armorPm, formula: 'role' };
   const ids = Object.keys(s.spells);

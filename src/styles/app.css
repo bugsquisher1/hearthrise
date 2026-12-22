@@ -563,6 +563,8 @@
 }
 .turn-phone-card { text-align: center; }
 .turn-phone-card .auth-title { justify-content: center; }
+.turn-phone .turn-phone-go { min-height: 44px; margin-top: 12px; padding: 0 24px; }
+.turn-phone .turn-phone-go[hidden] { display: none; }
 @media (orientation: portrait) and (max-width: 600px) and (hover: none) and (pointer: coarse) {
   .turn-phone { display: flex; }
 }

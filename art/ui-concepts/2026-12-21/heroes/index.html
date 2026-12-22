@@ -97,16 +97,16 @@ const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 const BASE=[{k:'aldric',n:'Aldric',role:'Melee',sheet:'outfit_berserker'},{k:'brannoc',n:'Brannoc',role:'Tank',sheet:'outfit_knight'},{k:'maela',n:'Maela',role:'Healer',sheet:'outfit_dawnward'},{k:'tamsin',n:'Tamsin',role:'Ranger',sheet:'outfit_sweeps_coat'}];
 const SCEN={
  town:{gold:5200,heroes:[
-  {lv:7,hp:[310,310],mp:[90,90],st:'9 h 40 m',do:{kind:'town'},bag:1240,party:'Leads a party of 4',ready:true,alerts:[]},
-  {lv:7,hp:[380,380],mp:[60,60],st:'9 h 40 m',do:{kind:'town'},bag:860,party:'In Aldric\u2019s party',ready:true,alerts:[]},
-  {lv:6,hp:[240,240],mp:[180,180],st:'8 h 15 m',do:{kind:'town'},bag:410,party:'In Aldric\u2019s party',ready:false,short:'Drink',alerts:[{t:'Drink is low',b:'12 Thin Carrot Juice left. The next hunt buys from the shop.',w:'Now',k:'warn'}]},
-  {lv:7,hp:[260,260],mp:[70,70],st:'9 h 40 m',do:{kind:'town'},bag:1580,party:'In Aldric\u2019s party',ready:true,alerts:[]}],
+  {lv:7,hp:[310,310],mp:[90,90],st:'9h 40m',do:{kind:'town'},bag:1240,party:'Party Leader',ready:true,alerts:[]},
+  {lv:7,hp:[380,380],mp:[60,60],st:'9h 40m',do:{kind:'town'},bag:860,party:'Aldric\u2019s Party',ready:true,alerts:[]},
+  {lv:6,hp:[240,240],mp:[180,180],st:'8h 15m',do:{kind:'town'},bag:410,party:'Aldric\u2019s Party',ready:false,short:'Low on Drinks',alerts:[{t:'Low on Drinks',b:'12 Thin Carrot Juice left.',w:'Now',k:'warn'}]},
+  {lv:7,hp:[260,260],mp:[70,70],st:'9h 40m',do:{kind:'town'},bag:1580,party:'Aldric\u2019s Party',ready:true,alerts:[]}],
   seat:false,pick:0},
  mixed:{gold:18420,heroes:[
-  {lv:28,hp:[1460,1820],mp:[210,300],st:'4 h 05 m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2 h 40 m'},bag:null,party:'Leads a party of 2',ready:false,alerts:[{t:'Rare Drop',b:'Bear Claw, from a Brook Bear. Equip it from the Hunt Report.',w:'12 m ago',k:'rare'}]},
-  {lv:29,hp:[2100,2300],mp:[120,180],st:'4 h 05 m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2 h 40 m'},bag:null,party:'In Aldric\u2019s party',ready:false,alerts:[]},
-  {lv:27,hp:[900,900],mp:[520,520],st:'6 h 50 m',do:{kind:'work',job:'Press Turnip Juice',left:'40 m'},bag:2210,party:'No party',ready:false,short:'Working',alerts:[{t:'Title earned',b:'Brookwarden. Claim it for 400 gp.',w:'1 h ago',k:'title'}]},
-  {lv:28,hp:[1120,1120],mp:[150,150],st:'9 h 10 m',do:{kind:'town'},bag:3940,party:'No party',ready:true,alerts:[{t:'Rename needed',b:'A Game Master reset this name. The new one is free.',w:'3 h ago',k:'warn'}]}],
+  {lv:28,hp:[1460,1820],mp:[210,300],st:'4h 5m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2h 40m'},bag:null,party:'Party Leader',ready:false,alerts:[{t:'Rare Drop',b:'Bear Claw dropped by a Brook Bear.',w:'12m ago',k:'rare'}]},
+  {lv:29,hp:[2100,2300],mp:[120,180],st:'4h 5m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2h 40m'},bag:null,party:'Aldric\u2019s Party',ready:false,alerts:[]},
+  {lv:27,hp:[900,900],mp:[520,520],st:'6h 50m',do:{kind:'work',job:'Turnip Juice',left:'40m'},bag:2210,party:'No Party',ready:false,short:'Working',alerts:[{t:'Title Earned',b:'Brookwarden. Claim for 400 gp.',w:'1h ago',k:'title'}]},
+  {lv:28,hp:[1120,1120],mp:[150,150],st:'9h 10m',do:{kind:'town'},bag:3940,party:'No Party',ready:true,alerts:[{t:'Rename Required',b:'A Game Master reset this hero’s name. The new name is free.',w:'3h ago',k:'warn'}]}],
   seat:false,pick:0}};
 let scen='town',pick=0,tab='hero',typed='',confirm=false,SHEETS={};
 const SC=()=>SCEN[scen];const H=i=>Object.assign({},BASE[i],SC().heroes[i]);
@@ -114,8 +114,8 @@ function bust(sh,px){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=s
  search:for(let y=0;y<sh.fh;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){top=y;break search}
  for(let y=top;y<top+12;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){a=Math.min(a,X);b=Math.max(b,X)}
  const n=px||20;const c=el('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-n/2,top-2,n,n,0,0,n,n);return c}
-const doing=h=>h.do.kind==='hunt'?`Hunting in <b>${h.do.where}</b> · Depth ${h.do.depth}`:h.do.kind==='work'?`Working: <b>${h.do.job}</b>`:'In town';
-const sub=h=>h.do.kind==='hunt'?`${h.do.hours} hunted · ${h.party}`:h.do.kind==='work'?`${h.do.left} left · ${h.party}`:(h.ready?'Ready to hunt':'Not ready: '+h.short)+' · '+h.party;
+const doing=h=>h.do.kind==='hunt'?`Hunting in <b>${h.do.where}</b> · Depth ${h.do.depth}`:h.do.kind==='work'?`Making <b>${h.do.job}</b>`:'In Town';
+const sub=h=>h.do.kind==='hunt'?`Session ${h.do.hours} · ${h.party}`:h.do.kind==='work'?`${h.do.left} Remaining · ${h.party}`:(h.ready?'Ready to Hunt':h.short)+' · '+h.party;
 const WB={};
 function world(){const c=$('world'),st=$('stage');c.width=st.clientWidth;c.height=st.clientHeight;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#0b0a0c';x.fillRect(0,0,c.width,c.height);
  if(WB.img){const s=Math.max(1,Math.ceil(Math.max(c.width/WB.img.width,c.height/WB.img.height)));const w=WB.img.width*s,h=WB.img.height*s;x.drawImage(WB.img,Math.round((c.width-w)/2),Math.round((c.height-h)/2),w,h)}
@@ -127,42 +127,41 @@ function build(){const hud=$('hud');hud.innerHTML='';const st=$('stage');const n
  W.body.style.left=W.body.style.right=(W.pad+14)+'px';W.body.style.top=(W.pad+18)+'px';W.body.style.bottom=(W.pad+16)+'px';
  const L=el('div','col'),R=el('div','col');R.id='side';W.body.append(L,R);
  const hd=el('div');hd.appendChild(HK.sec('Your Heroes'));L.appendChild(hd);const ro=el('div');ro.id='roster';L.appendChild(ro);
- const n=SC().heroes.length,inP=SC().heroes.filter(h=>!/No party/.test(h.party)).length;
- L.appendChild(el('div',null,`<div id="foot"><span>${n} of 4 heroes</span><i class="vdiv"></i><span>Parties <b>${inP} of ${n}</b> in a party</span><i class="vdiv"></i><span>Playing now <b>${SC().heroes.filter(h=>h.do.kind==='hunt').length}</b> hunting, <b>${SC().heroes.filter(h=>h.do.kind==='work').length}</b> working</span><span style="margin-left:auto"><span class="gold">${fmt(SC().gold)} gp</span> shared</span></div>`));
+ const n=SC().heroes.length,inP=SC().heroes.filter(h=>!/No Party/.test(h.party)).length;
+ L.appendChild(el('div',null,`<div id="foot"><span>Heroes <b>${n}/4</b></span><i class="vdiv"></i><span>In a Party <b>${inP}/${n}</b></span><i class="vdiv"></i><span>Hunting <b>${SC().heroes.filter(h=>h.do.kind==='hunt').length}</b></span><i class="vdiv"></i><span>Working <b>${SC().heroes.filter(h=>h.do.kind==='work').length}</b></span><span style="margin-left:auto">Account Gold <span class="gold">${fmt(SC().gold)} gp</span></span></div>`));
  hud.appendChild(W.win);roster();side()}
+const view=i=>{const b=HK.btn('View Hero',{sel:i===pick,on:e=>{e.stopPropagation();pick=i;tab='hero';roster();side();revSync()}});HK.hover(b,()=>HK.tipHtml({name:'View Hero'},'<div style="white-space:normal;max-width:220px">Switches the game view to this hero. Other heroes keep hunting and working.</div>'));return b};
 function roster(){const ro=$('roster');ro.innerHTML='';SC().heroes.forEach((_,i)=>{const h=H(i);const r=el('div','hr'+(i===pick?' sel':''));
   const f=el('div','pface');if(SHEETS[h.k])f.appendChild(bust(SHEETS[h.k],40));f.appendChild(el('span','lv',h.lv));
-  const mid=el('div',null,`<div class="nm">${h.n}<span>${h.role}</span></div><div class="do${h.do.kind==='town'&&h.ready?' ready':''}">${doing(h)}</div><div class="sub">${sub(h)}${h.bag!=null?' · Bag worth <span class="gold">'+fmt(h.bag)+' gp</span>':''}</div>`);
+  const mid=el('div',null,`<div class="nm">${h.n}<span>${h.role}</span></div><div class="do${h.do.kind==='town'&&h.ready?' ready':''}">${doing(h)}</div><div class="sub">${sub(h)}${h.bag!=null?' · Bag <span class="gold">'+fmt(h.bag)+' gp</span>':''}</div>`);
   const v=el('div','vit');v.append(HK.bar('hp',h.hp[0]/h.hp[1],`${fmt(h.hp[0])} / ${fmt(h.hp[1])}`),HK.bar('mp',h.mp[0]/h.mp[1],`${fmt(h.mp[0])} / ${fmt(h.mp[1])}`),HK.bar('xp',1,'Stamina '+h.st));
-  const a=el('div','acts');a.append(HK.btn('Show',{sel:i===pick,on:e=>{e.stopPropagation();pick=i;tab='hero';roster();side();revSync()}}),HK.btn('Rename',{on:e=>{e.stopPropagation();pick=i;tab='rename';typed='';confirm=false;roster();side();revSync()}}));
+  const a=el('div','acts');a.append(view(i),HK.btn('Rename',{on:e=>{e.stopPropagation();pick=i;tab='rename';typed='';confirm=false;roster();side();revSync()}}));
   if(h.alerts.length)r.appendChild(el('span','al',h.alerts.length+(h.alerts.length>1?' Alerts':' Alert')));
   r.append(f,mid,v,a);r.onclick=()=>{pick=i;roster();side();revSync()};ro.appendChild(r)});
- if(SC().seat){const r=el('div','hr seat');r.append(el('div','pface'),el('div',null,'<div class="nm">Recruits</div><div class="do">3 recruits join in one press at Level 5.</div><div class="sub">Shown only while the account has fewer than four heroes.</div>'),HK.btn('Recruit',{off:true}));ro.appendChild(r)}}
+ if(SC().seat){const r=el('div','hr seat');r.append(el('div','pface'),el('div',null,'<div class="nm">Recruits</div><div class="do">Unlocks at Level 5</div><div class="sub">Adds 3 heroes to the account.</div>'),HK.btn('Recruit',{off:true}));ro.appendChild(r)}}
 function side(){const R=$('side');R.innerHTML='';const h=H(pick);
  const hd=el('div','hd');const f=el('div','pface');if(SHEETS[h.k])f.appendChild(bust(SHEETS[h.k],60));hd.append(f,el('div',null,`<div class="t">${h.n}</div><div class="s">Level ${h.lv} · ${h.role}</div>`));R.appendChild(hd);
- const tabs=el('div');tabs.id='stabs';for(const [k,t] of [['hero','Hero'],['rename','Rename'],['alerts','Alerts'+(h.alerts.length?' · '+h.alerts.length:'')]]){const s=el('span','tab'+(k===tab?' sel':''),t);s.onclick=()=>{tab=k;side();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
+ const tabs=el('div');tabs.id='stabs';for(const [k,t] of [['hero','Hero'],['rename','Rename'],['alerts','Alerts'+(h.alerts.length?' ('+h.alerts.length+')':'')]]){const s=el('span','tab'+(k===tab?' sel':''),t);s.onclick=()=>{tab=k;side();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
  const b=el('div');b.id='sbody';R.appendChild(b);
  if(tab==='hero'){
-  b.append(HK.sec('Now'),HK.row('Doing',doing(h)),HK.row(h.do.kind==='hunt'?'Hunted':h.do.kind==='work'?'Time Left':'Ready to Hunt',h.do.kind==='hunt'?h.do.hours:h.do.kind==='work'?h.do.left:(h.ready?'<span class="ok">✓ Yes</span>':'<span class="warn">! '+h.short+'</span>')),HK.row('Party',h.party),HK.row('Stamina',h.st));
-  b.append(HK.sec('Vitals'),HK.row('Health',`${fmt(h.hp[0])} / ${fmt(h.hp[1])}`),HK.row('Mana',`${fmt(h.mp[0])} / ${fmt(h.mp[1])}`));
-  b.append(HK.sec('Bag'),HK.row('Bag Worth',h.bag!=null?'<span class="gold">'+fmt(h.bag)+' gp</span>':'Counted after the hunt','sub'),HK.row('Gold','Shared by the account','sub'));
-  const sa=el('div');sa.id='sact';sa.append(HK.btn('Invite to Party',{off:h.do.kind==='hunt'}),HK.btn('Open Character',{}));b.appendChild(sa);
-  b.appendChild(el('div','note',h.do.kind==='hunt'?'Show switches the screen to this hunt. The others keep playing on the server.':'Show switches the screen to this hero. The others keep playing on the server.'));
+  b.append(HK.sec('Status'),HK.row('Activity',doing(h)),HK.row(h.do.kind==='hunt'?'Session Duration':h.do.kind==='work'?'Time Remaining':'Readiness',h.do.kind==='hunt'?h.do.hours:h.do.kind==='work'?h.do.left:(h.ready?'<span class="ok">✓ Ready to Hunt</span>':'<span class="warn">! '+h.short+'</span>')),HK.row('Party',h.party),HK.row('Stamina',h.st));
+  b.append(HK.sec('Vitals'),HK.row('HP',`${fmt(h.hp[0])} / ${fmt(h.hp[1])}`),HK.row('MP',`${fmt(h.mp[0])} / ${fmt(h.mp[1])}`));
+  b.append(HK.sec('Bag'),HK.row('Bag Value',h.bag!=null?'<span class="gold">'+fmt(h.bag)+' gp</span>':'Available After the Hunt','sub'),HK.row('Gold','Account-wide','sub'));
+  const sa=el('div');sa.id='sact';sa.append(HK.btn('Invite to Party',{off:h.do.kind==='hunt'}),HK.btn('View Character',{}));b.appendChild(sa);
  } else if(tab==='rename'){
-  const price=h.lv>=10?600+h.lv*40:0;const free=h.alerts.some(a=>a.t==='Rename needed')||price===0;
+  const price=h.lv>=10?600+h.lv*40:0;const free=h.alerts.some(a=>a.t==='Rename Required')||price===0;
   b.append(HK.sec('Rename '+h.n));
-  if(h.do.kind==='hunt')b.append(HK.row('Available','After the hunt'),el('div','note',h.n+' is hunting. Rename after the hunt.'));
-  else{b.append(HK.row('Price',free?'Free':`<span class="gold">${fmt(price)} gp</span> at Level ${h.lv}`),HK.row('Renames Today','0 of 1','sub'));
-   const w=el('div','well focus');w.innerHTML=typed?typed:'<span style="color:#6f6a60">New name</span>';w.appendChild(el('i'));b.appendChild(w);
-   b.append(el('div','note','A name is 3 to 20 letters, numbers and spaces. No refunds. Other players can take the old name after this.'));
-   const sa=el('div');sa.id='sact';if(!confirm)sa.append(HK.btn('Type a name',{on:()=>{typed='Aldwin';side()}}),HK.btn(free?'Save Name':'Rename for '+fmt(price)+' gp',{off:typed.length<3,sel:typed.length>=3,on:()=>{confirm=true;side()}}));
-   else{b.append(HK.sec('Confirm'),HK.row('Change',`${h.n} to <b>${typed}</b>`),HK.row('Pay',free?'Nothing':`<span class="gold">${fmt(price)} gp</span>`));sa.append(HK.btn('Back',{on:()=>{confirm=false;side()}}),HK.btn(free?'Save Name':'Pay '+fmt(price)+' gp',{sel:true,on:()=>{BASE[pick].n=typed;typed='';confirm=false;tab='hero';roster();side()}}))}
+  if(h.do.kind==='hunt')b.append(HK.row('Available','After the Hunt'));
+  else{b.append(HK.row('Price',free?'Free':`<span class="gold">${fmt(price)} gp</span>`),HK.row('Renames Today','0/1','sub'));
+   const w=el('div','well focus');w.innerHTML=typed?typed:'<span style="color:#6f6a60">New Name</span>';w.appendChild(el('i'));b.appendChild(w);
+   b.append(el('div','note','3–20 letters, numbers or spaces. No refund. The old name becomes available to other players.'));
+   const sa=el('div');sa.id='sact';if(!confirm)sa.append(HK.btn('Enter Name',{on:()=>{typed='Aldwin';side()}}),HK.btn(free?'Rename':'Rename for '+fmt(price)+' gp',{off:typed.length<3,sel:typed.length>=3,on:()=>{confirm=true;side()}}));
+   else{b.append(HK.sec(`Rename ${h.n} to ${typed}?`),HK.row('Cost',free?'Free':`<span class="gold">${fmt(price)} gp</span>`));sa.append(HK.btn('Cancel',{on:()=>{confirm=false;side()}}),HK.btn(free?'Rename':'Rename for '+fmt(price)+' gp',{sel:true,on:()=>{BASE[pick].n=typed;typed='';confirm=false;tab='hero';roster();side()}}))}
    b.appendChild(sa)}
  } else {
-  if(!h.alerts.length)b.appendChild(el('div','note','No alerts from '+h.n+'.'));
+  if(!h.alerts.length)b.appendChild(el('div','note','No alerts.'));
   for(const a of h.alerts){const r=el('div','alert');r.append(el('i','ic '+a.k),el('div',null,`<div class="at">${a.t}</div><div class="ab">${a.b}</div>`),el('span','aw',a.w));b.appendChild(r)}
   if(h.alerts.length){const sa=el('div');sa.id='sact';sa.append(HK.btn('Mark All Read',{on:()=>{SC().heroes[pick].alerts=[];roster();side()}}));b.appendChild(sa)}
-  b.appendChild(el('div','note','Alerts from the hero on screen also show over the hunt. The rest wait here.'));
  }}
 function revSync(){const on=(sel,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',b.dataset[Object.keys(b.dataset)[0]]===v));on('#bar [data-c]',scen);on('#bar [data-t]',tab)}
 function scene(k){scen=k;pick=SC().pick;tab='hero';build();revSync()}

@@ -117,6 +117,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Choose Next Hunt, Hunt Settings | What Next | |
 | Recommended Level 5–15 | Level Requirements **(open)** | nothing stops a low-Level hero, see 14.1 |
 | Heroes in Range 4/4 | Party Eligibility, Eligible Heroes **(open)** | same reason |
+| In Range, Underleveled, Outgrown | Above Level | a hero compared with a ground |
 | Maximum Level | Outgrown At | only grounds that end a hunt at a Level |
 | Death Penalty | Who Can Die | |
 | XP Loss on Death, Skill Loss on Death | Experience Loss | |
@@ -134,6 +135,11 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Promote to Leader | Make Leader |
 | Remove from Party | Remove, Kick |
 | Leave Party, Disband Party | Leave, Disband |
+| Transfer Leadership | Hand Over (a clan) |
+| Party Bonus +15% Level XP | a gold bonus, which does not exist |
+| Rare Drop Chance +6%, Level XP +4% per Share | Combat XP +4% |
+| View Profile | Inspect |
+| Announce (Town Crier) | Cry It |
 | Party Guides | Party Guide, Sinks |
 | Last Hunt | Previous Session |
 | Clan | Guild |
@@ -250,6 +256,8 @@ A production quote is an amount and what it covers: "Turnip Juice ×730" and "En
 | Tempering, +1 Item Level per Rank | Temper, +1 Item Level a rank | |
 | Bold Hunts Only, Death Risk | Deaths Happen On | |
 | Active During Beta | On During the Beta | |
+| Extra Hunting Time | Hunting Block | the service heading. Its text says "Restores 2h of Stamina." |
+| Reserved | | gold a purchase leaves untouched. Not the hunt's Gold Reserve |
 | Savings Goals | Saving For | only where a goal is really tracked |
 | Hire Tracker — 6,480 gp | Hire | |
 
@@ -275,6 +283,7 @@ Never swap average, median, estimated value and last sale. Name the number for h
 ## 7. Buttons
 
 - A verb, then what it acts on: Sell, Equip on Aldric, Deposit Materials, Reset Talents.
+- A short window title such as "Upgrade Kitchen" may sit above the question when the full question does not fit the title plate.
 - The button on a confirmation repeats the verb in the question. Never OK, Yes, Confirm or Proceed. The other button is Cancel.
 - **Prices:** buying and selling use "for" ("Sell for 200 gp"). A service uses a dash between the action and its price ("Bless Aldric — 16,629 gp"). That dash is the only em dash in the interface.
 - If the action can't be undone or ends a hunt, the confirmation says so in one sentence.
@@ -374,6 +383,29 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Bog Footing | Reduces damage taken by {x}% while below 50% health. |
 | Drowned Oath | Deals {x}% more damage while any party member is below 50% health. |
 | Candle Stub | Increases healing on allies below 30% health by {x}%. |
+| Seam Sense | Deals {x}% more damage to enemies below 30% health. |
+| Hangman's Knot | Reduces damage taken by {x}% while 2 or more party members are below 50% health. |
+| Short Drop | Deals {x}% more damage while below 50% health. |
+| Damped Down | Increases healing by {x}% while 2 or more enemies are casting spells. |
+| Ash Walker | Reduces damage taken by {x}% while your target winds up an attack. |
+| Low Beam | Reduces damage taken by {x}% while your target is below 50% health. |
+| Rat Catcher | Deals {x}% more damage to enemies below 40% health. |
+| Held Stair | Deals {x}% more damage while your tank is below 70% health. |
+| Den Watch | Reduces damage taken by {x}% while your healer is below 70% health. |
+| Scatter the Pack | Spells deal {x}% more damage to enemies above 60% health. |
+| Briar Salve | Increases healing on your tank by {x}% while your tank is below 60% health. |
+| Sluice Rush | Deals {x}% more damage while the party's health is below 80%. |
+| Down the Drain | Spells deal {x}% more damage to enemies below 50% health. |
+| High and Dry | Increases healing by {x}% while below 40% mana. |
+| Hue and Cry | Deals {x}% more damage while any party member is below 70% health. |
+| Hayloft | Deals {x}% more damage to marked enemies. |
+| Low Lamp | Spells deal {x}% more damage while below 50% mana. |
+| Stand Between | Reduces damage taken by {x}% while any party member is below 50% health. |
+| Last Light | Deals {x}% more damage while your healer is below 50% mana. |
+| Spore Dust | Deals {x}% more damage to poisoned enemies. |
+| Covering Shot | Deals {x}% more damage while your healer is below 70% health. |
+| First Blast | Spells deal {x}% more damage to enemies above 70% health. |
+| Field Dressing | Increases healing by {x}% while 2 or more party members are below 70% health. |
 
 ## 11. Worldbuilding
 
@@ -432,7 +464,7 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 7. **When something runs out.** One party setting covers stamina, supplies, the Gold Reserve, stop rules and a ground's maximum Level. A death or a full bag sends only that hero home. `hunt-sessions.js`
 8. **Slots.** Gold expands the hero's bag. Storage grows by building chests in the House. `text/bag.js`, `house.js`
 9. **Party guides.** Tracker: +6% Rare drop chance per share. Drillmaster: +4% **Level XP** per share, not skill XP. Up to 4 shares, added together. Each further share costs 1.5 times the last. Any party member can pay, every hero in the party benefits, and it lasts for the party's next hunt. No refund if the party breaks up. `group-sinks.js`
-10. **Party bonus.** There is no flat party XP or gold bonus. A party earns more because it can hunt deeper. Never print a "+15% XP" row.
+10. **Party bonus.** +15% Level XP while two or more heroes are alive at a kill. It does not apply in the Burning Tower or the Catacombs, does not raise skill XP, and there is no gold bonus. `danger.js` PAY.partyPay
 11. **Talent resets** are free below Level 40. `TALENT_RESET`
 12. **The day** resets at midnight UTC. Show the player's own clock time.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
@@ -449,6 +481,7 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 | 6 | "Expand Storage (+20)" for gold would be false | Upgrade Bag |
 | 7 | "When Stamina Runs Out" also decides supplies and the Gold Reserve | show it with "When Supplies Run Out" as one setting: When Stamina or Supplies Run Out |
 | 8 | The rank "Stalker" is also the name of a monster family | keep both |
+| 9 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
 
 ## 16. Check before you hand over a screen
 

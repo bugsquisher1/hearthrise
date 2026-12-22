@@ -147,18 +147,18 @@ const REGIONS={
  gh:{name:'Greenhaven',map:'hunts/map/greenhaven.png',marks:[['Bellstone Ridge',260,64],['Copper Hill',517,59,'end'],['Meadowbrook',438,194,'water'],['to the Barrow March',517,256,'end'],['South Road',212,422]]},
  bm:{name:'The Barrow March',map:'hunts/map/barrow-march.png',marks:[["Hask's River",173,50,'water'],['from Havora',3,144,'start'],['Pine Slope',84,194]]}};
 const G=[
- {id:'mill_cellar',n:'Mill Cellar',rg:'gh',b:[1,8],x:110,y:318,seal:'rat',xp:[420,900],gp:[38,60],sup:[9,14],
+ {id:'mill_cellar',n:'Mill Cellar',rg:'gh',b:[1,4],x:110,y:318,seal:'rat',xp:[420,900],gp:[38,60],sup:[9,14],
   cr:[['Giant Rat','rat',2,'Common'],['Slime','slime',2,'Common'],['Hive Wasp','hive_wasp',4,'Uncommon']],
   loot:{eq:[['Rat Stick','weapons/rat_stick','1 in 40']],mat:[['Rat Tail','items/rat_tail','Common'],['Slime Gel','items/slime_gel','Common'],['Bone Chips','items/bone_chips','Uncommon']],rare:[['Copper Studs','items/copper_studs','1 in 400']]},
-  about:'A flooded cellar under the old mill. Rats and slime, nothing that bites back hard. Where a party learns to hunt.'},
+  about:'A flooded cellar under the old mill. The miller wants his grain back, and the rats have other plans.'},
  {id:'millrace_sewer',n:'The Sewer',rg:'gh',b:[5,19],x:226,y:330,seal:'drain_rat',xp:[980,2400],gp:[61,110],sup:[14,18],
   cr:[['Drain Rat','drain_rat',10,'Common'],['Culvert Bat','culvert_bat',15,'Common'],['Sump Slime','sump_slime',10,'Common'],['Sewer Kobold','kobold_tosher',13,'Uncommon'],['Cistern Spider','cistern_spider',20,'Rare']],
   loot:{eq:[['Leather Boots','armour/leather_boots','1 in 60'],['Copper Ring','items/copper_ring','1 in 120']],mat:[['Rat Tail','items/rat_tail','Common'],['Bat Wing','items/bat_wing','Common'],['Slime Gel','items/slime_gel','Common'],['Spider Eye','items/spider_eye','Uncommon']],rare:[['Spidersilk Choker','items/spidersilk_choker','1 in 300']]},
-  about:'The millrace runs under Havora into brick culverts. Kobolds work the grates; something larger spins in the cistern.'},
+  about:'The millrace runs under Havora into brick culverts. Kobolds work the grates, and something larger spins in the cistern.'},
  {id:'meadowbrook_thicket',n:'Meadowbrook Thicket',rg:'gh',b:[5,15],x:300,y:158,seal:'gray_wolf',xp:[1150,2100],gp:[54,90],sup:[16,19],
   cr:[['Gray Wolf Pup','gray_whelp',5,'Common'],['Gray Wolf','gray_wolf',8,'Common'],['Briarcoat Wolf','briarcoat_wolf',10,'Uncommon'],['Dire Gray','dire_gray',13,'Rare']],
   loot:{eq:[['Leather Body','armour/leather_body','1 in 70']],mat:[['Wolf Pelt','items/wolf_pelt','Common'],['Small Fang','items/small_fang','Common'],['Raw Wolf Meat','food/raw_wolf_meat','Common']],rare:[['Wolfbone Torc','items/wolfbone_torc','1 in 320']]},
-  about:'Wolf country along the brook. Packs hit together and run when one falls. Open ground, so the healer stays busy.'},
+  about:'Wolf country along the brook. If you can hear one of them, the others have already heard you.'},
  {id:'wickstead',n:'Wickstead',rg:'gh',b:[10,18],x:372,y:294,seal:'granary_rat',xp:[1600,2900],gp:[72,130],sup:[18,21],
   cr:[['Granary Rat','granary_rat',9,'Common'],['Barn Wasp','barn_wasp',11,'Common'],['Orchard Boar','orchard_boar',12,'Common'],['Barn Spider','barn_spider',13,'Uncommon'],['Turncoat','turncoat',16,'Rare']],
   loot:{eq:[['Studded Gloves','armour/studded_gloves','1 in 80'],['Shortbow','weapons/shortbow','1 in 90']],mat:[['Wheat','food/wheat','Common'],['Venom Sac','items/venom_sac','Uncommon'],['Spider Eye','items/spider_eye','Uncommon']],rare:[["Hunter's Necklace",'items/hunter_necklace','1 in 340']]},
@@ -166,7 +166,7 @@ const G=[
  {id:'mosslight_glade',n:'Mosslight Glade',rg:'gh',b:[16,31],x:452,y:92,seal:'carrion_crow',xp:[2200,9400],gp:[80,310],sup:[22,34],
   cr:[['Carrion Crow','carrion_crow',16,'Common'],['Glade Poacher','glade_poacher',19,'Common'],['Walking Vine','walking_vine',22,'Uncommon'],['Brook Bear','brook_bear',24,'Uncommon'],['Goblin Sluicer','goblin_sluicer',26,'Rare']],
   loot:{eq:[['Boarhide Body','armour/boarhide_body','1 in 90'],['Maple Bow','weapons/maple_bow','1 in 110']],mat:[['Bear Pelt','items/bear_pelt','Common'],['Raw Bear Meat','food/raw_bear_meat','Common'],['Goblin Ear','items/goblin_ear','Uncommon']],rare:[['Bear Claw','items/bear_claw','1 in 280']]},
-  about:'Old growth where the light comes through green. Poachers run the sluices; the bears do not care who holds them.'},
+  about:'Old growth where the light comes through green. Poachers moved in for the bears. The bears have not moved out.'},
  {id:'bellstone_cut',n:'Bellstone Cut',rg:'gh',b:[24,35],x:86,y:118,seal:'banded_deserter',xp:[2800,14200],gp:[95,480],sup:[30,46],
   cr:[['Banded Deserter','banded_deserter',24,'Common'],['Cut Jackdaw','cut_jackdaw',26,'Common'],['Turncoat Bowman','turncoat_bowman',29,'Uncommon'],['Pit Drowned','pit_drowned',30,'Uncommon'],['Sergeant Brill','sergeant_brill',35,'Boss']],
   loot:{eq:[['Iron Platebody','armour/iron_platebody','1 in 120'],['Iron Sword','weapons/iron_sword','1 in 140']],mat:[['Banded Signet','items/banded_signet','Common'],['Iron Ore','items/iron_ore','Common'],['Bones','items/bones','Common']],rare:[['Oak Spellbook','items/oak_spellbook','1 in 300','pixel'],['Iron Gauntlets','armour/iron_gauntlets','1 in 500']]},
@@ -178,7 +178,7 @@ const G=[
  {id:'gallowgate',n:'Gallowgate',rg:'gh',b:[157,168],x:200,y:170,seal:'body_taker',anchor:'start',xp:[0,0],gp:[0,0],sup:[0,0],
   cr:[['Body Taker','body_taker',157,'Common'],['Gibbet Crow','gibbet_crow',160,'Common'],['Hangman Crale','hangman_crale',168,'Boss']],
   loot:{eq:[],mat:[['Grave Dust','items/grave_dust','Common'],['Death Steel','items/death_steel','Uncommon']],rare:[['War Crown','items/war_crown','1 in 600']]},
-  about:'The gallows field outside the west gate. Nothing here belongs to a young party.'},
+  about:'The gallows field outside the west gate. Graves here do not stay full for long.'},
  {id:'hasks_ford',n:"Hask's Ford",rg:'bm',b:[40,49],x:196,y:110,seal:'farmhand',anchor:'end',xp:[0,21500],gp:[0,700],sup:[0,62],
   cr:[['Farmhand','farmhand',40,'Common'],['Drover','drover',42,'Common'],["Hask's Lookout",'hasks_lookout',46,'Uncommon'],['Captain Hask','captain_hask',49,'Boss']],
   loot:{eq:[['Steel Platebody','armour/steel_platebody','1 in 160']],mat:[['Iron Bar','items/iron_bar','Common'],['Big Bones','items/big_bones','Common']],rare:[["Captain's Medal",'items/captain_medal','1 in 400']]},
@@ -213,22 +213,22 @@ const G=[
 const CS={rat:()=>sheet('art/world/hunt/rat'),slime:()=>sheet('art/world/hunt/slime'),hive_wasp:()=>sheet('art/world/mill/hive_wasp'),drain_rat:()=>sheet('art/world/sewer/drain_rat'),culvert_bat:()=>sheet('art/world/hunt/culvert_bat'),sump_slime:()=>sheet('art/world/sewer/sump_slime'),kobold_tosher:()=>sheet('art/world/hunt/kobold_tosher'),cistern_spider:()=>sheet('art/world/hunt/cistern_spider'),gray_whelp:()=>sheet('art/world/forest/gray_whelp'),gray_wolf:()=>sheet('art/world/forest/gray_wolf'),briarcoat_wolf:()=>sheet('art/world/forest/briarcoat_wolf'),dire_gray:()=>sheet('art/world/forest/dire_gray'),orchard_boar:()=>sheet('art/world/forest/orchard_boar'),granary_rat:()=>sheet('art/world/stead/granary_rat'),barn_spider:()=>sheet('art/world/stead/barn_spider'),barn_wasp:()=>sheet('art/world/stead/barn_wasp'),turncoat:()=>sheet('art/world/stead/turncoat')};
 const SHEETS={};
 const SCEN={
- early:{i:0,heroes:[{k:'aldric',n:'Aldric',role:'Melee',lv:7,sheet:'outfit_berserker',st:'9 h 40 m',food:['Cooked Shrimp','items/cooked_shrimp',144],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',90]},
-  {k:'brannoc',n:'Brannoc',role:'Tank',lv:7,sheet:'outfit_knight',st:'9 h 40 m',food:['Cooked Shrimp','items/cooked_shrimp',120],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',60]},
-  {k:'maela',n:'Maela',role:'Healer',lv:6,sheet:'outfit_dawnward',st:'8 h 15 m',food:['Cooked Shrimp','items/cooked_shrimp',160],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',210]},
-  {k:'tamsin',n:'Tamsin',role:'Ranger',lv:7,sheet:'outfit_sweeps_coat',st:'9 h 40 m',food:['Cooked Shrimp','items/cooked_shrimp',140],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',80],ammo:['Iron Arrows','supplies/plain_iron_arrows',600]}],
-  fallback:['Salted Shrimp','supplies/salted_shrimp','3 to 5 gp'],bless:4,pick:'millrace_sewer'},
- adv:{i:1,heroes:[{k:'aldric',n:'Aldric',role:'Melee',lv:28,sheet:'outfit_berserker',st:'9 h 10 m',food:['Cooked Trout','food/cooked_trout',210],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',140]},
-  {k:'brannoc',n:'Brannoc',role:'Tank',lv:29,sheet:'outfit_knight',st:'9 h 10 m',food:['Cooked Trout','food/cooked_trout',180],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',90]},
-  {k:'maela',n:'Maela',role:'Healer',lv:27,sheet:'outfit_dawnward',st:'6 h 50 m',food:['Cooked Trout','food/cooked_trout',240],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',320]},
-  {k:'tamsin',n:'Tamsin',role:'Ranger',lv:28,sheet:'outfit_sweeps_coat',st:'9 h 10 m',food:['Cooked Trout','food/cooked_trout',200],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',110],ammo:['Steel Arrows','supplies/plain_steel_arrows',900]}],
-  fallback:['Salted Trout','supplies/salted_trout','9 to 12 gp'],bless:3,pick:'bellstone_cut'}};
-const RISK={careful:{n:'Careful',line:'No Death · Shallow',xp:.82,gp:.85,death:false},steady:{n:'Steady',line:'No Death · Deeper',xp:1,gp:1,death:false},bold:{n:'Bold',line:'Death Risk · Deepest',xp:1.24,gp:1.2,death:true}};
+ early:{i:0,heroes:[{k:'aldric',n:'Aldric',role:'Melee',lv:7,sheet:'outfit_berserker',st:'9h 40m',food:['Cooked Shrimp','items/cooked_shrimp',144],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',90]},
+  {k:'brannoc',n:'Brannoc',role:'Tank',lv:7,sheet:'outfit_knight',st:'9h 40m',food:['Cooked Shrimp','items/cooked_shrimp',120],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',60]},
+  {k:'maela',n:'Maela',role:'Healer',lv:6,sheet:'outfit_dawnward',st:'8h 15m',food:['Cooked Shrimp','items/cooked_shrimp',160],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',210]},
+  {k:'tamsin',n:'Tamsin',role:'Ranger',lv:7,sheet:'outfit_sweeps_coat',st:'9h 40m',food:['Cooked Shrimp','items/cooked_shrimp',140],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',80],ammo:['Iron Arrows','supplies/plain_iron_arrows',600]}],
+  fallback:['Salted Shrimp','supplies/salted_shrimp','3–5 gp'],bless:4,pick:'millrace_sewer'},
+ adv:{i:1,heroes:[{k:'aldric',n:'Aldric',role:'Melee',lv:28,sheet:'outfit_berserker',st:'9h 10m',food:['Cooked Trout','food/cooked_trout',210],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',140]},
+  {k:'brannoc',n:'Brannoc',role:'Tank',lv:29,sheet:'outfit_knight',st:'9h 10m',food:['Cooked Trout','food/cooked_trout',180],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',90]},
+  {k:'maela',n:'Maela',role:'Healer',lv:27,sheet:'outfit_dawnward',st:'6h 50m',food:['Cooked Trout','food/cooked_trout',240],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',320]},
+  {k:'tamsin',n:'Tamsin',role:'Ranger',lv:28,sheet:'outfit_sweeps_coat',st:'9h 10m',food:['Cooked Trout','food/cooked_trout',200],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',110],ammo:['Steel Arrows','supplies/plain_steel_arrows',900]}],
+  fallback:['Salted Trout','supplies/salted_trout','9–12 gp'],bless:3,pick:'bellstone_cut'}};
+const RISK={careful:{n:'Careful',tip:'The party retreats to a shallower Depth when a hero drops below 45% health. The tank holds until 32%. Heroes cannot die.',line:'Retreats at 45% HP',xp:.82,gp:.85,death:false},steady:{n:'Steady',tip:'The party retreats to a shallower Depth when a hero drops below 25% health. The tank holds until 18%. Heroes cannot die.',line:'Retreats at 25% HP',xp:1,gp:1,death:false},bold:{n:'Bold',tip:'Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die.',line:'Heroes Can Die',xp:1.24,gp:1.2,death:true}};
 let scen='early',region='gh',pick=null,risk='steady',tab='overview',nextHunt=null,foldOut=true;
 const SC=()=>SCEN[scen];
 const partyMin=()=>Math.min(...SC().heroes.map(h=>h.lv));
 function fitOf(g,lv){lv=lv==null?partyMin():lv;return lv<g.b[0]?'above':lv>g.b[1]?'out':'in'}
-const FITW={in:'In Range',above:'Above Level',out:'Outgrown'};
+const FITW={in:'In Range',above:'Underleveled',out:'Outgrown'};
 const est=g=>({xp:Math.round(g.xp[SC().i]*RISK[risk].xp/10)*10,gp:Math.round(g.gp[SC().i]*RISK[risk].gp),sup:g.sup[SC().i]});
 function recommended(){const c=G.filter(g=>g.rg===region&&fitOf(g)==='in'&&g.xp[SC().i]>0);c.sort((a,b)=>est(b).xp-est(a).xp);return c[0]||null}
 const gById=id=>G.find(g=>g.id===id);
@@ -288,12 +288,12 @@ function build(){const hud=$('hud');hud.innerHTML='';const st=$('stage');const n
  const wrap=el('div');wrap.id='chartwrap';const rt=el('div');rt.id='rtabs';for(const k in REGIONS){const t=el('span','tab'+(k===region?' sel':''),REGIONS[k].name);t.onclick=()=>setRegion(k);rt.appendChild(t)}
  const ch=el('div');ch.id='chart';const cv=el('canvas');cv.id='chartc';ch.appendChild(cv);
   for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const t=el('span','tack');t.style[a?'right':'left']='6px';t.style[b?'bottom':'top']='6px';ch.appendChild(t)}
- wrap.append(rt,ch);C.appendChild(wrap);const lg=el('div',null,'<span><i></i>In Range</span><span class="above"><i></i>Above Level</span><span class="out"><i></i>Outgrown</span><span class="next"><i></i>Next Hunt</span>');lg.id='cleg';C.appendChild(lg);const ps=el('div');ps.id='party';C.appendChild(ps);
+ wrap.append(rt,ch);C.appendChild(wrap);const lg=el('div',null,'<span><i></i>In Range</span><span class="above"><i></i>Underleveled</span><span class="out"><i></i>Outgrown</span><span class="next"><i></i>Next Hunt</span>');lg.id='cleg';C.appendChild(lg);const ps=el('div');ps.id='party';C.appendChild(ps);
  hud.appendChild(W.win);chartEvents();
  ledger();partyStrip();page();chartSize();if(pick)panTo(pick);drawChart()}
 function ledger(){const L=$('ledgerc');L.innerHTML='';const rec=recommended();
  L.appendChild(HK.sec('Hunting Grounds'));
- L.appendChild(el('div','recl',rec?`Recommended: <b>${rec.n}</b> · ${fmt(est(rec).xp)} XP/h · ${fmt(est(rec).gp)} gp/h per hero`:'No ground in range for this party here.'));
+ L.appendChild(el('div','recl',rec?`Recommended: <b>${rec.n}</b> · ${fmt(est(rec).xp)} XP/h · ${fmt(est(rec).gp)} gp/h per hero`:'No recommended ground in this region.'));
  const box=el('div');box.id='ledger';L.appendChild(box);
  const gs=G.filter(g=>g.rg===region).map(g=>({g,f:fitOf(g)}));const order={in:0,above:1,out:2};gs.sort((a,b)=>order[a.f]-order[b.f]||a.g.b[0]-b.g.b[0]);
  const outs=gs.filter(x=>x.f==='out');let shownOut=0;
@@ -301,51 +301,50 @@ function ledger(){const L=$('ledgerc');L.innerHTML='';const rec=recommended();
   const e=est(g);const r=el('div','grow'+(f==='out'?' out':'')+(g===pick?' sel':''));
   r.innerHTML=`<div class="gn">${g.n}</div><div class="gs">Level ${g.b[0]}–${g.b[1]}${g===nextHunt?' · Next Hunt':''}</div><div class="gx num">${e.xp?fmt(e.xp)+' XP/h':''}<span class="gf ${g===rec?'rec':f}">${g===rec?'Recommended':FITW[f]}</span></div>`;
   r.onclick=()=>setPick(g,true);box.appendChild(r);if(f==='out')shownOut++}
- if(outs.length>1){const fd=el('div','fold',foldOut?`${outs.length} outgrown grounds`:'Hide outgrown grounds');fd.onclick=()=>{foldOut=!foldOut;ledger()};box.appendChild(fd)}}
+ if(outs.length>1){const fd=el('div','fold',foldOut?`Show Outgrown (${outs.length})`:'Hide Outgrown');fd.onclick=()=>{foldOut=!foldOut;ledger()};box.appendChild(fd)}}
 function partyStrip(){const p=$('party');p.innerHTML='';for(const h of SC().heroes){const f=pick?fitOf(pick,h.lv):'in';const c=el('div','pc');const fc=el('div','pface');if(SHEETS[h.k])fc.appendChild(bust(SHEETS[h.k]));
   c.append(fc,el('div',null,`<div class="pn">${h.n}</div><div class="pl"><span>Level <b>${h.lv}</b></span><span class="pf ${f}">${pick?FITW[f]:''}</span></div><div class="pl ps"><span>Stamina</span><b class="num">${h.st}</b></div>`));p.appendChild(c)}}
 function bust(sh){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=sh.fw;const tx=t.getContext('2d');tx.drawImage(sh.img,0,r.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);const d=tx.getImageData(0,0,sh.fw,sh.fh).data;let top=0,a=sh.fw,b=0;
  search:for(let y=0;y<sh.fh;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){top=y;break search}
  for(let y=top;y<top+12;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){a=Math.min(a,X);b=Math.max(b,X)}
  const c=el('canvas');c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-10,top-2,20,20,0,0,20,20);return c}
-function page(){const R=$('page');R.innerHTML='';const g=pick;if(!g){R.appendChild(el('div','note','Pick a ground on the chart.'));return}
- const f=fitOf(g),e=est(g),hs=SC().heroes,elig=hs.filter(h=>h.lv>=g.b[0]).length,rk=RISK[risk];
+function page(){const R=$('page');R.innerHTML='';const g=pick;if(!g){R.appendChild(el('div','note','Choose a hunting ground.'));return}
+ const f=fitOf(g),e=est(g),hs=SC().heroes,elig=hs.filter(h=>fitOf(g,h.lv)==='in').length,rk=RISK[risk];
  R.appendChild(el('div','gh',`<span class="t">${g.n}</span><span class="s">${REGIONS[g.rg].name} · Level ${g.b[0]}–${g.b[1]}</span>`));
  const tabs=el('div');tabs.id='ptabs';for(const [k,t] of [['overview','Overview'],['creatures','Creatures'],['loot','Loot'],['prep','Preparation']]){const s=el('span','tab'+(k===tab?' sel':''),t);s.onclick=()=>{tab=k;page();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
  const b=el('div');b.id='pbody';R.appendChild(b);
  if(tab==='overview'){
   b.appendChild(el('div','note',g.about));
-  b.append(HK.sec('Entry Requirements'),HK.row('Level Range',`${g.b[0]}–${g.b[1]}`),HK.row('Party Eligibility',`<span class="${elig===4?'ok':'warn'}">${elig===4?'✓':'!'} ${elig} / 4</span>`),HK.row('Party','4 Heroes'),HK.row('Starts at','Depth 1','sub'));
-  b.append(HK.sec('Risk'));const sg=el('div','seg');for(const k in RISK)sg.appendChild(HK.btn(RISK[k].n,{sel:k===risk,on:()=>setRisk(k)}));b.appendChild(sg);
+  b.append(HK.sec('Party'),HK.row('Recommended Level',`${g.b[0]}–${g.b[1]}`),HK.row('Heroes in Range',`<span class="${elig===4?'ok':'warn'}">${elig===4?'✓':'!'} ${elig}/4</span>`),HK.row('Party Size','4 Heroes'),HK.row('Starting Depth','1','sub'));
+  b.append(HK.sec('Risk'));const sg=el('div','seg');for(const k in RISK){const rb=HK.btn(RISK[k].n,{sel:k===risk,on:()=>setRisk(k)});HK.hover(rb,()=>HK.tipHtml({name:'Risk: '+RISK[k].n},`<div style="white-space:normal;max-width:250px">${RISK[k].tip}</div>`));sg.appendChild(rb)}b.appendChild(sg);
   const rl=el('div','risk');for(const k in RISK)rl.appendChild(el('span',k===risk?'on':'',RISK[k].line));b.appendChild(rl);
   b.append(HK.sec('Death Penalty'));
-  if(rk.death)b.append(HK.row('Death','Possible'),HK.row('Experience Loss','6% of Level XP*'),HK.row('Skill Loss','6% toward next level'),HK.row('Blessings',`<span class="${SC().bless===4?'ok':'warn'}">${SC().bless===4?'✓':'!'} ${SC().bless} / 4</span>`),el('div','note','*At most 7.5 h of hunting. Blessings cut both. A death can take a Level, never below Level 1.'));
-  else b.append(HK.row('Death','Not Possible'),HK.row('Experience Loss','None'),HK.row('Blessings',`${SC().bless} / 4`,'sub'));
-  b.append(HK.sec('Hunting Est. per Hero'),HK.row('XP/h',e.xp?fmt(e.xp):'—'),HK.row('Gold/h',e.xp?`<span class="gold">${fmt(e.gp)} gp</span>`:'—'),HK.row('Supply Cost/h',e.xp?`${fmt(e.sup)} gp`:'—'),HK.row('Profit/h',e.xp?`<span class="gold">${fmt(e.gp-e.sup)} gp</span>`:'—'),el('div','note',e.xp?'From the party\'s recent hunts at this Risk.':'Beyond this party\'s reach for now.'));
+  if(rk.death)b.append(HK.row('Death Risk','Yes'),HK.row('XP Loss on Death',(SC().bless===4?'Up to 3%':'Up to 6%')+' of total XP*'),HK.row('Skill Loss on Death',(SC().bless===4?'3%':'6%')+' of level progress'),HK.row('Blessings',`<span class="${SC().bless===4?'ok':'warn'}">${SC().bless===4?'✓':'!'} ${SC().bless}/4</span>`),el('div','note','*Never more than 7.5h of hunting. A Blessing halves both losses and is consumed. A hero can lose a Level.'));
+  else b.append(HK.row('Death Risk','None'),HK.row('Blessings',`${SC().bless}/4`,'sub'));
+  b.append(HK.sec('Estimates per Hero'),HK.row('XP/h',e.xp?fmt(e.xp):'—'),HK.row('Gold/h',e.xp?`<span class="gold">${fmt(e.gp)} gp</span>`:'—'),HK.row('Supply Cost/h',e.xp?`${fmt(e.sup)} gp`:'—'),HK.row('Profit/h',e.xp?`<span class="gold">${fmt(e.gp-e.sup)} gp</span>`:'—'),el('div','note',e.xp?'Based on recent hunts at this Risk.':'No estimate available.'));
  } else if(tab==='creatures'){
   for(const [n,id,lv,how] of g.cr){const r=el('div','cr');const w=el('div','well');r.appendChild(w);
    if(CS[id]){(SHEETS['c:'+id]?Promise.resolve(SHEETS['c:'+id]):CS[id]().then(s=>SHEETS['c:'+id]=s)).then(sh=>{if(!w.isConnected)return;const R0=sh.rows['idle:s'],c=el('canvas');c.width=c.height=sh.fw;c.getContext('2d').drawImage(sh.img,0,R0.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);c.style.width=c.style.height=sh.fw+'px';w.appendChild(c)}).catch(()=>head())}else head();
    function head(){const i=el('img');i.src=IC('pixel/heads/'+id);i.width=i.height=32;i.style.width=i.style.height='32px';w.appendChild(i)}
-   const dl=lv-partyMin();r.append(el('div',null,`<div class="cn">${n}</div><div class="cs">${how==='Boss'?'Boss of the ground':how==='Rare'?'Seen deeper in':how==='Uncommon'?'Roams the middle depths':'Everywhere here'}</div>`),el('div',null,`<div class="cl">Level ${lv}</div><div class="cm">${how}${dl>4?' · '+dl+' above':''}</div>`));b.appendChild(r)}
-  b.appendChild(el('div','note','Hover a creature in the Book for its full page. Levels are the creature\'s, not a requirement.'));
+   const dl=lv-partyMin();r.append(el('div',null,`<div class="cn">${n}</div><div class="cs">${how}</div>`),el('div',null,`<div class="cl">Level ${lv}</div><div class="cm">${dl>4?dl+' Levels Higher':''}</div>`));b.appendChild(r)}
  } else if(tab==='loot'){
-  const sec=(t,rows,rare)=>{if(!rows.length)return;b.appendChild(HK.sec(t));for(const [n,ic,c,px] of rows){const r=el('div','lr');const s=HK.slot({icon:IC((px?'pixel/':'hearthfire/')+ic),size:44,rarity:rare?'rare':null,px:!!px});r.append(s,el('div',null,`<div class="ln${rare?' r-rare':''}">${n}</div><div class="ls">${rare?'Rare Drop':t==='Equipment'?'Equipment':'Material'}</div>`),el('div','lc',c));b.appendChild(r)}};
+  const sec=(t,rows,rare)=>{if(!rows.length)return;b.appendChild(HK.sec(t));for(const [n,ic,c,px] of rows){const r=el('div','lr');const s=HK.slot({icon:IC((px?'pixel/':'hearthfire/')+ic),size:44,rarity:rare?'rare':null,px:!!px});r.append(s,el('div',null,`<div class="ln${rare?' r-rare':''}">${n}</div>`),el('div','lc',c));b.appendChild(r)}};
   sec('Rare Drops',g.loot.rare,true);sec('Equipment',g.loot.eq);sec('Materials',g.loot.mat);
-  b.appendChild(el('div','note','Chances are per kill of the creature that carries it. Rares drop from Level 1.'));
+  b.appendChild(el('div','note','Drop chances are per kill.'));
  } else {
-  b.appendChild(HK.sec('Before Entering'));
+  b.appendChild(HK.sec('Party Supplies'));
   for(const h of SC().heroes){const hf=fitOf(g,h.lv);const r=el('div','pr');const fc=el('div','pface');if(SHEETS[h.k])fc.appendChild(bust(SHEETS[h.k]));
    const rows=[HK.row('Food',`<img class="ic" src="${IC((h.food[1].startsWith('supplies')?'pixel/':'pixel/')+h.food[1])}">${h.food[2]} ${h.food[0]}`),HK.row('Drink',`<img class="ic" src="${IC('pixel/'+h.drink[1])}">${h.drink[2]} ${h.drink[0]}`)];
    if(h.ammo)rows.push(HK.row('Ammo',`<img class="ic" src="${IC('pixel/'+h.ammo[1])}">${h.ammo[2]} ${h.ammo[0]}`));
-   rows.push(HK.row('Blessing',SC().bless===4||h.k!=='tamsin'?'<span class="ok">✓ Blessed</span>':'<span class="warn">! None</span>'));
+   rows.push(HK.row('Blessing',SC().bless===4||h.k!=='tamsin'?'<span class="ok">✓ Active</span>':'<span class="warn">! None</span>'));
    const d=el('div');d.appendChild(el('div','ph',`<span>${h.n}</span><span>Level ${h.lv} · <span class="pf ${hf}" style="font:700 11px 'Alegreya Sans SC';letter-spacing:.08em">${FITW[hf]}</span></span>`));for(const x of rows)d.appendChild(x);r.append(fc,d);b.appendChild(r)}
-  const fb=SC().fallback;b.append(HK.sec('When Carried Supplies Run Out'),HK.row('Food',`<img class="ic" src="${IC('pixel/'+fb[1])}">${fb[0]} from the shop`),HK.row('Price',fb[2]+' each','sub'),HK.row('Gold Reserve','150 gp','sub'),el('div','note','The hunt keeps going on shop supplies and ends when the Gold Reserve is reached.'));
-  b.append(HK.sec('Loadout'),HK.row('Fighting Style','Balanced'),HK.row('Target','Nearest'),HK.row('Chase','On','sub'),el('div','note','Set in the Hunting HUD. Rares can be equipped in a hunt.'));
+  const fb=SC().fallback;b.append(HK.sec('When Supplies Run Out'),HK.row('Buying Food',`<img class="ic" src="${IC('pixel/'+fb[1])}">${fb[0]}`),HK.row('Price',fb[2]+' each','sub'),HK.row('Gold Reserve','150 gp','sub'),el('div','note','Buying stops at the Gold Reserve. The hunt ends when supplies run out.'));
+  b.append(HK.sec('Combat Settings'),HK.row('Fighting Style','Balanced'),HK.row('Target','Nearest'),HK.row('Chase','On','sub'),el('div','note','Change these during a hunt from the action bar.'));
  }
- const acts=el('div');acts.id='acts';const main=HK.btn('Enter with party',{on:()=>enter(g)});main.classList.add('big');if(elig<1)main.classList.add('off');
+ const acts=el('div');acts.id='acts';const main=HK.btn('Enter with Party',{on:()=>enter(g)});main.classList.add('big');
  const next=HK.btn(g===nextHunt?'Next Hunt ✓':'Set as Next Hunt',{sel:g===nextHunt,on:()=>{nextHunt=g===nextHunt?null:g;ledger();page();drawChart()}});
  acts.append(main,next);R.appendChild(acts)}
-function enter(g){const b=$('pbody');const n=el('div','note',`Sending the party to ${g.n} at ${RISK[risk].n} Risk. The server answers with the hunt, and the Hunting HUD opens.`);n.style.color='#e6c986';b.prepend(n);setTimeout(()=>n.remove(),2600)}
+function enter(g){const b=$('pbody');const n=el('div','note',`The party is entering ${g.n}. Risk: ${RISK[risk].n}.`);n.style.color='#e6c986';b.prepend(n);setTimeout(()=>n.remove(),2600)}
 function setPick(g,pan){pick=g;ledger();partyStrip();page();if(pan)panTo(g);drawChart();revSync()}
 function setRegion(k){region=k;pick=recommended()||G.find(g=>g.rg===k);tab=tab;build();revSync()}
 function setRisk(k){risk=k;ledger();page();revSync()}

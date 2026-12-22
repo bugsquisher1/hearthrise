@@ -24,7 +24,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (334)
+## Requires correction (343)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -65,6 +65,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Chat, Friends and Party | No invites | No Invitations | The approved term, the same on every screen. (social.js:61) |
 | Live game | Chat, Friends and Party | Waiting for an answer | Awaiting Reply | The approved term, the same on every screen. (social.js:39) |
 | Live game | Chat, Friends and Party | {from}: party invite | Party invitation from {from} | Names the action, so the player can predict what the press does. (social.js:58) |
+| Live game | Chat, party tab | No messages yet | No party messages yet. | The party tab. Other tabs name their own channel. Owner, 2026-12-22 13:46 UTC. |
 | Live game | Clan | Invites for you | Clan Invitations | The approved term, the same on every screen. (clan.js:13) |
 | Live game | Clan | Invite only | Invitation Only | The approved term, the same on every screen. (clan.js:23) |
 | Live game | Clan | You founded {name}, and you lead it. | {name} was founded. | Conversational. A standard label or state says it faster. (clan.js:38) |
@@ -109,6 +110,8 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Heroes | How this hero fights | Combat Role | The approved term, the same on every screen. (heroes.js:143) |
 | Live game | Heroes | {names} joined you. They're waiting in town. | {names} joined. Waiting in town. | Uses a pronoun for a hero or a character. (heroes.js:165) |
 | Live game | Heroes | Short: {what} | Missing: {what} | The approved term, the same on every screen. (heroes.js:173) |
+| Live game | Heroes and HUD | In town, idle | Idle in Havora | The hero's real location fills the name. Owner, 2026-12-22 13:46 UTC. |
+| Live game | Hunt Loot | This Hunt | Hunt Loot | Heading of the loot list Owner, 2026-12-22 13:46 UTC. |
 | Live game | Hunt Preparation | Fights as | Combat Role | The approved term, the same on every screen. (prep.js:50) |
 | Live game | Hunt Preparation | Fighting style | Combat Stance | Names the action, so the player can predict what the press does. (prep.js:62) |
 | Live game | Hunt Preparation | You run up to your target. | Moves into melee range of the target. | Unclear who or what is affected. (prep.js:72) |
@@ -134,6 +137,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Hunt Report | {what} never used ({why}) | {what}: not used ({why}) | Conversational. A standard label or state says it faster. (report.js:89) |
 | Live game | Hunt Report | down to the gold you wanted to keep | Gold Reserve reached | “Gold you wanted to keep” is a description. Gold Reserve is the term. (report.js:98) |
 | Live game | Hunt Report | {monster} took {name} down to {pct}% health. | {monster} reduced {name} to {pct}% HP. | Conversational. A standard label or state says it faster. (report.js:109) |
+| Live game | Hunt Report | Ground outgrown at Level 5 | You've outgrown this hunting ground. | A sentence: the hunt ended at the ground's maximum Level. The number stays in Maximum Level. Owner, 2026-12-22 13:46 UTC. |
 | Live game | Hunt summary | Coins | Gold Collected | The approved term, the same on every screen. (summary.js:22) |
 | Live game | Hunt summary | {amount} per hour | {amount}/h | Standard number and time format. (summary.js:25) |
 | Live game | Hunt summary | Equip {count} better pieces | Equip Upgrades ({count}) | The approved term, the same on every screen. (summary.js:35) |
@@ -192,6 +196,9 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Hunts | {count} packs of {size}, respawn {secs} s | {count} packs of {size}, respawn {secs}s | Standard number and time format. (hunts.js:39) |
 | Live game | Hunts | {count} pack of {size} + boss, respawn {secs} s | {count} pack of {size} + boss, respawn {secs}s | Standard number and time format. (hunts.js:40) |
 | Live game | Hunts | {count} packs of {size} + boss, respawn {secs} s | {count} packs of {size} + boss, respawn {secs}s | Standard number and time format. (hunts.js:40) |
+| Live game | Hunts | Next ground | Next Hunting Ground | Full term Owner, 2026-12-22 13:46 UTC. |
+| Live game | Inventory | More | Item Details | Only where that is what it opens. Owner, 2026-12-22 13:46 UTC. |
+| Live game | Inventory | Slots 14 / 100 | 14 / 100 Slots | Count first Owner, 2026-12-22 13:46 UTC. |
 | Live game | Inventory and Storage | Put on the bar | Add to Action Bar | Names the action, so the player can predict what the press does. (bag.js:23) |
 | Live game | Inventory and Storage | Your plan opened 1 cache. | 1 cache was opened by your Loot Rules. | The approved term, the same on every screen. (bag.js:20) |
 | Live game | Inventory and Storage | Loot plan | Loot Rules | The approved term, the same on every screen. (bag.js:30) |
@@ -222,6 +229,8 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Market | {d} h ago | {d}h ago | Standard number and time format. (market.js:19) |
 | Live game | Market | {d} h left | {d}h left | Standard number and time format. (market.js:23) |
 | Live game | Monster | {secs} s | {secs}s | Standard number and time format. (monster.js:35) |
+| Live game | Objectives | Equip 1 better piece | Equip an Upgrade | For one upgrade. With a count, Equip Upgrades (3). Owner, 2026-12-22 13:46 UTC. |
+| Live game | Objectives | Blessed | Receive a Blessing | The objective only. The status on a hero stays Blessed. Owner, 2026-12-22 13:46 UTC. |
 | Live game | Party | Lead | Promote to Leader | The approved term, the same on every screen. (party.js:25) |
 | Live game | Party | Let the front lead | Reset Party Leader | Names the action, so the player can predict what the press does. (party.js:26) |
 | Live game | Party | The hero in front leads again | Reset Party Leader | Names the action, so the player can predict what the press does. (party.js:30) |
@@ -509,7 +518,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Hunt Report | 7 Levels Gained | 7 Party Levels Gained (one hero: 4 Levels Gained) | The guide’s term. |
 | Prototype | Hunt Report | Returned Together / Party Fell Back | Party Returned / Party Retreated | The guide’s term. |
 | Prototype | Hunt Report | Stamina Spent / Stamina Left | Out of Stamina / Stamina Remaining | The guide’s term. |
-| Prototype | Hunt Report | Ground Outgrown at Level 5 | Level Limit Reached | The game ends the hunt at a ground’s Level limit, so the line is true. |
+| Prototype | Hunt Report | Ground Outgrown at Level 5 | You've outgrown this hunting ground. | Owner, 2026-12-22 13:46 UTC. Replaces Level Limit Reached. |
 | Prototype | Hunt Report | Break All Rare / Break All Seals | Open All Rare (9) / Open All (14) | The guide’s term. |
 | Prototype | Hunt Report | Auto Open | Auto-open Seals | The guide’s term. |
 | Prototype | Hunt Report | Continue | Continue Hunting | The guide’s term. |

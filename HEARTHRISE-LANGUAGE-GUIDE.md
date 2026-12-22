@@ -541,6 +541,22 @@ These win over any older word in this guide.
 - Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
 - Powders: **Emberdust** (red), **Frostsalt** (white) and **Verdant Ash** (green), not Cinnabar, Quicklime and Borax (owner, 05:54 UTC). Built for v0.3.37. Portuguese: Pó de Brasa, Sal Gélido, Cinza Verdejante. Polish: Pył Żaru, Mroźna Sól, Zielony Popiół. The ids in code stay `cinnabar`, `quicklime` and `borax`. The Quicklime Wight and the Lime Kilns keep their names: there, quicklime is the real thing.
 
+### Early game (owner's review, 13:46 UTC)
+
+These win over any older word in this guide.
+
+| Use | Instead of | Note |
+|---|---|---|
+| You've outgrown this hunting ground. | Ground outgrown at Level 5 | A sentence: the hunt ended at the ground's maximum Level. The number stays in Maximum Level. |
+| Equip an Upgrade | Equip 1 better piece | For one upgrade. With a count, Equip Upgrades (3). |
+| Receive a Blessing | Blessed | The objective only. The status on a hero stays Blessed. |
+| Next Hunting Ground | Next ground | Full term |
+| Idle in Havora | In town, idle | The hero's real location fills the name. |
+| Item Details | More | Only where that is what it opens. |
+| Hunt Loot | This Hunt | Heading of the loot list |
+| 14 / 100 Slots | Slots 14 / 100 | Count first |
+| No party messages yet. | No messages yet | The party tab. Other tabs name their own channel. |
+
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
 ## 16. Check before you hand over a screen

@@ -971,8 +971,7 @@ for (const [id, row] of Object.entries(foldRows('monster', {}, GROUND_PACKS, (p)
   MONSTERS[id] = { ...row };
 }
 
-/* THE WORLD BOSS'S ROOM (src/data/world-boss.js): his row and his poachers', a copy each as a pack's. */
-for (const [id, row] of Object.entries(WORLD_BOSS_MONSTERS)) MONSTERS[id] = { ...row };
+for (const [id, row] of Object.entries(WORLD_BOSS_MONSTERS)) MONSTERS[id] = { ...row }; // his row and his poachers', a copy each as a pack's
 
 /* CALLED TABLES (boss-calls.js BOSS_CALLS; tools/gen-hunt-sessions.mjs holds the rule): a called boss's win drops his field row's table at
    its rates, then his call-only piece, so a field row re-derived from its hours (tools/gen-drop-hours.mjs) carries his called twin along */

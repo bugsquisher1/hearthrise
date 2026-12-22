@@ -704,7 +704,6 @@ export const MORE_WORDS = {
   'Frozen solid. You can hear something move when you shake it': 'Zamarznięta na kamień. Gdy nią potrząśniesz, słychać, że coś się w środku rusza',
   'It washed up off one of the barges, still nailed shut': 'Spadła z jednej z barek i woda wyrzuciła ją na brzeg, wciąż zabitą gwoździami',
   'Mother Brannock kept the best hides and the money in here': 'Matka Brannock trzymała tu najlepsze skóry i pieniądze',
-  /* the world boss (src/data/world-boss.js) */
   'The Mill Pond': 'Młyński Staw',
   'World boss': 'Boss świata',
   'Swipe': 'Cios łapą',

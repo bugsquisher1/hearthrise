@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: a752c3262e5db7c7ea18c6a55856c48ad0784e5d4bc23f3eaa2ded5a11b1a492
+--   catalogue digest: 37bd70ad84941b08d44be37f6da5b005abf7bd858e7d357353ba2112c7cd297f
 --   rows: 1473 items (27 untradeable) ·
 --         1147 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 214 activities ·
@@ -1651,26 +1651,26 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('moonbloom','Moonbloom',true,null,850,null,null,240,true,null,false),
   ('moonbloom_seed','Moonbloom Seed',true,null,280,null,null,null,false,null,false),
   ('moonfish','Raw Moonfish',true,null,110,null,null,288,true,null,false),
-  ('mossback_cloak_defense_1','Mossback Cloak of Defense',true,'armor',145,'level',12,null,false,null,false),
-  ('mossback_cloak_defense_2','Mossback Cloak of Defense',true,'armor',310,'level',22,null,false,null,false),
-  ('mossback_cloak_defense_3','Mossback Cloak of Defense',true,'armor',1200,'level',30,null,false,null,false),
-  ('mossback_cloak_defense_4','Mossback Cloak of Defense',true,'armor',10800,'level',63,null,false,null,false),
-  ('mossback_cloak_defense_5','Mossback Cloak of Defense',true,'armor',31200,'level',90,null,false,null,false),
-  ('mossback_cloak_focus_1','Mossback Cloak of Focus',true,'armor',145,'level',12,null,false,null,false),
-  ('mossback_cloak_focus_2','Mossback Cloak of Focus',true,'armor',310,'level',22,null,false,null,false),
-  ('mossback_cloak_focus_3','Mossback Cloak of Focus',true,'armor',1200,'level',30,null,false,null,false),
-  ('mossback_cloak_focus_4','Mossback Cloak of Focus',true,'armor',10800,'level',63,null,false,null,false),
-  ('mossback_cloak_focus_5','Mossback Cloak of Focus',true,'armor',31200,'level',90,null,false,null,false),
-  ('mossback_cloak_melee_1','Mossback Cloak of Melee',true,'armor',145,'level',12,null,false,null,false),
-  ('mossback_cloak_melee_2','Mossback Cloak of Melee',true,'armor',310,'level',22,null,false,null,false),
-  ('mossback_cloak_melee_3','Mossback Cloak of Melee',true,'armor',1200,'level',30,null,false,null,false),
-  ('mossback_cloak_melee_4','Mossback Cloak of Melee',true,'armor',10800,'level',63,null,false,null,false),
-  ('mossback_cloak_melee_5','Mossback Cloak of Melee',true,'armor',31200,'level',90,null,false,null,false),
-  ('mossback_cloak_ranged_1','Mossback Cloak of Ranged',true,'armor',145,'level',12,null,false,null,false),
-  ('mossback_cloak_ranged_2','Mossback Cloak of Ranged',true,'armor',310,'level',22,null,false,null,false),
-  ('mossback_cloak_ranged_3','Mossback Cloak of Ranged',true,'armor',1200,'level',30,null,false,null,false),
-  ('mossback_cloak_ranged_4','Mossback Cloak of Ranged',true,'armor',10800,'level',63,null,false,null,false),
-  ('mossback_cloak_ranged_5','Mossback Cloak of Ranged',true,'armor',31200,'level',90,null,false,null,false),
+  ('mossback_cloak_defense_1','Mossback Defense Cloak',true,'armor',145,'level',12,null,false,null,false),
+  ('mossback_cloak_defense_2','Mossback Defense Cloak',true,'armor',310,'level',22,null,false,null,false),
+  ('mossback_cloak_defense_3','Mossback Defense Cloak',true,'armor',1200,'level',30,null,false,null,false),
+  ('mossback_cloak_defense_4','Mossback Defense Cloak',true,'armor',10800,'level',63,null,false,null,false),
+  ('mossback_cloak_defense_5','Mossback Defense Cloak',true,'armor',31200,'level',90,null,false,null,false),
+  ('mossback_cloak_focus_1','Mossback Focus Cloak',true,'armor',145,'level',12,null,false,null,false),
+  ('mossback_cloak_focus_2','Mossback Focus Cloak',true,'armor',310,'level',22,null,false,null,false),
+  ('mossback_cloak_focus_3','Mossback Focus Cloak',true,'armor',1200,'level',30,null,false,null,false),
+  ('mossback_cloak_focus_4','Mossback Focus Cloak',true,'armor',10800,'level',63,null,false,null,false),
+  ('mossback_cloak_focus_5','Mossback Focus Cloak',true,'armor',31200,'level',90,null,false,null,false),
+  ('mossback_cloak_melee_1','Mossback Melee Cloak',true,'armor',145,'level',12,null,false,null,false),
+  ('mossback_cloak_melee_2','Mossback Melee Cloak',true,'armor',310,'level',22,null,false,null,false),
+  ('mossback_cloak_melee_3','Mossback Melee Cloak',true,'armor',1200,'level',30,null,false,null,false),
+  ('mossback_cloak_melee_4','Mossback Melee Cloak',true,'armor',10800,'level',63,null,false,null,false),
+  ('mossback_cloak_melee_5','Mossback Melee Cloak',true,'armor',31200,'level',90,null,false,null,false),
+  ('mossback_cloak_ranged_1','Mossback Ranged Cloak',true,'armor',145,'level',12,null,false,null,false),
+  ('mossback_cloak_ranged_2','Mossback Ranged Cloak',true,'armor',310,'level',22,null,false,null,false),
+  ('mossback_cloak_ranged_3','Mossback Ranged Cloak',true,'armor',1200,'level',30,null,false,null,false),
+  ('mossback_cloak_ranged_4','Mossback Ranged Cloak',true,'armor',10800,'level',63,null,false,null,false),
+  ('mossback_cloak_ranged_5','Mossback Ranged Cloak',true,'armor',31200,'level',90,null,false,null,false),
   ('mossbacks_claw','Mossback''s Claw',true,'trophy',0,null,null,null,false,null,false),
   ('mosslight_clump','Mosslight Clump',true,null,180,null,null,null,false,null,false),
   ('mosslight_tendril','Mosslight Tendril',true,null,44,null,null,null,false,null,false),
@@ -4368,7 +4368,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, 'a752c3262e5db7c7ea18c6a55856c48ad0784e5d4bc23f3eaa2ded5a11b1a492', now())
+  values (true, '37bd70ad84941b08d44be37f6da5b005abf7bd858e7d357353ba2112c7cd297f', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4402,8 +4402,8 @@ begin
   if v_n <> 1473 then raise exception 'hr_items has % rows, generator emitted 1473', v_n; end if;
   -- THE NAMES (2026-11-11): every landed display name is the source's, byte for byte (ids unchanged, the count above).
   -- A rename that reaches the client but not hr_items, or an old name a re-apply leaves behind, fails here.
-  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> '25fc378af6020b5d5e43987cc0d96417' then
-    raise exception 'hr_items names differ from src/data (expected digest 25fc378af6020b5d5e43987cc0d96417)';
+  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> '78f63bd408acc6a2787855c099c236e5' then
+    raise exception 'hr_items names differ from src/data (expected digest 78f63bd408acc6a2787855c099c236e5)';
   end if;
   -- SMALL CALLS (2026-11-11): the row this file exists for, pinned to the source row's value (never hand-typed). The Cook Wolf Meat
   -- bench row's pin left with the bench (lane/bench-cut-server, 09 4.17): a pin on a bench row would die when the data lane cuts it.
@@ -4616,7 +4616,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest a752c3262e5db7c7ea18c6a55856c48ad0784e5d4bc23f3eaa2ded5a11b1a492',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 37bd70ad84941b08d44be37f6da5b005abf7bd858e7d357353ba2112c7cd297f',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

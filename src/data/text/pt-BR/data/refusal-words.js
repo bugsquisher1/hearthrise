@@ -385,7 +385,7 @@ export const REFUSAL_WORDS = {
   'Enter from the World Boss panel': 'Entre pelo painel do Chefe Mundial',
   'World boss not active': 'Chefe mundial inativo',
   'Level too low for the world boss': 'Nível baixo demais para o chefe mundial',
-  'Party member\'s Level too low for the world boss': 'Nível de um membro do grupo baixo demais para o chefe mundial',
+  'Party member\'s Level too low for the world boss': 'Membro do grupo com nível baixo demais para o chefe mundial',
   'No rewards to claim': 'Nenhuma recompensa para resgatar',
   'Level too low for the Catacombs': 'Nível baixo demais para as Catacumbas',
   'Party member\'s Level too low for the Catacombs': 'Nível de um membro do grupo baixo demais para as Catacumbas',

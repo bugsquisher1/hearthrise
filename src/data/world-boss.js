@@ -101,7 +101,7 @@ export function worldBossItems(items) {
   for (const c of WORLD_BOSS_CLOAKS) {
     const base = items && Object.hasOwn(items, c.twin) ? items[c.twin] : null, cut = WORLD_BOSS_CLOAK_CUTS[c.cut];
     if (!base) throw new Error('src/data/world-boss.js: ' + c.id + ' has no twin ' + c.twin);
-    out[c.id] = { ...base, n: 'Mossback Cloak of ' + cut.word, rarity: 'unique', statsAs: c.twin,
+    out[c.id] = { ...base, n: 'Mossback ' + cut.word + ' Cloak', rarity: 'unique', statsAs: c.twin,
       ...(cut.perk ? { jewelPerks: { [cut.perk]: cut.at[c.rung] } } : { [cut.field]: cut.at[c.rung] }) };
   }
   return out;

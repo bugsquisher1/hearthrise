@@ -168,6 +168,6 @@ export const HUNTS = {
   stance_under_careful: 'Não morre · Recua',
   stance_under_steady: 'Não morre · Profundidade segura',
   stance_under_bold: 'Pode morrer · O mais fundo',
-  stance_line_bold: 'Pode morrer · O mais fundo',
-  stance_top_bold: 'Pode morrer · Profundidade máxima',
+  stance_line_bold: 'Pode morrer · Raros +25%',
+  stance_top_bold: 'Pode morrer · Raros +25%',
 };

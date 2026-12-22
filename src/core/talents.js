@@ -27,7 +27,7 @@
 
 import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
-import { ROLE_RULES } from '../data/rule-subjects.js';
+import { ROLE_RULES, ROUTE_LATE } from '../data/rule-subjects.js';
 import { ROLE_KEYS, SHIELD_ARM } from '../data/hunt-roles.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
@@ -174,7 +174,7 @@ export function barMovesOf(discipline, spare) {
   const key = Object.keys(ROLE_KEYS).find((k) => ROLE_KEYS[k] && ROLE_KEYS[k].discipline === discipline);
   const role = key ? ROLE_KEYS[key].roles[0] : null;
   if (!role || !own(ROLE_RULES, role)) return [];
-  return ROLE_RULES[role].filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte')).map((s) => s.action.id)
+  return ROLE_RULES[role].filter((s) => !spare || ROUTE_LATE.includes(s.action.id) || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte')).map((s) => s.action.id)
     .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 

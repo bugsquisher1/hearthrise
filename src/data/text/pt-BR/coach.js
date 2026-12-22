@@ -47,7 +47,7 @@ export const COACH = {
   fell_back: 'Seu grupo recuou uma Profundidade para sobreviver. O seu Risco decide quando isso acontece.',
   risk_pick_title: 'Escolha um Risco',
   risk_pick: 'Abra Caçadas, escolha {ground} e defina um Risco.',
-  risk_pick_in: 'Você está no Firme, e nele ninguém morre. O Ousado vai mais fundo e dá mais XP e espólios, mas seus heróis podem morrer.',
+  risk_pick_in: 'Você está no Firme, e nele ninguém morre. O Ousado encontra 25% mais Raros, mas seus heróis podem morrer.',
   bless_title: 'Abençoe antes do Ousado',
   stamina_low: 'Pressione + ao lado do Vigor para comprar mais tempo de caça.',
   styles: 'Equipe outra arma na cidade para trocar de estilo.',

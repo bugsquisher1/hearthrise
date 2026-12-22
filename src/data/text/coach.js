@@ -126,7 +126,7 @@ export const COACH_TEXT = Object.freeze({
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Pick a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
-  risk_pick_in: 'You\'re on Steady, where your heroes can\'t die. Bold goes deeper for more XP and loot, but they can die there.',
+  risk_pick_in: 'You\'re on Steady, where your heroes can\'t die. Bold finds 25% more Rares, but they can die there.',
   /* a Blessing matters only where a hero can die: Bold, or after a death */
   bless_title: 'Bless before Bold',
   /* stamina low: the redesign's top-up is a hunting block (src/data/time-blocks.js) */

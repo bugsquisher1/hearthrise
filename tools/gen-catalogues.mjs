@@ -1785,7 +1785,7 @@ end $$;
 const { defaultSettings } = await imp('src/core/hunt/roles.js');
 const { HUNT_ROLES: ROLE_ROWS } = await imp('src/data/hunt-roles.js');
 const { PARTY } = await imp('src/data/party.js');
-const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '2027-01-25-hunt-role-defaults.generated.sql');
+const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '1621-party-styles-role-defaults.generated.sql');
 const ROLE_IDS = Object.keys(ROLE_ROWS).sort();
 const optsOf = (d) => ({ chase: d.chase, distance: d.dist, stance: d.stance, target_mode: d.tmode });
 /* THE SERVER'S RULE (hr_hunt_role_default, 2027-01-25-town-defaults.sql), stated once more here so it can be proved. */
@@ -1836,8 +1836,10 @@ const sqlRoleDefaults = `-- ═════════════════�
 -- (solo = alone; party = a party with a Melee seat; party_nomelee = one without), read
 -- through hr_hunt_role_default. Server-only.
 --
--- APPLY ORDER: after 2027-01-20-tutorial-facts.sql (and any 01-22..01-24 file); BEFORE
---              2027-01-25-town-defaults.sql, whose §0 refuses without it. SAFE TO RE-RUN (create or replace).
+-- THE STYLES (the decision audit, 2026-12-22): the tank Defensive, everyone else Offensive (src/data/rule-subjects.js
+-- ROLE_DEFAULTS). Restates 2027-01-25-hunt-role-defaults.generated.sql, which stays as applied.
+--
+-- APPLY ORDER: the sequence in this file's name, with the hr-accrue that plays the same defaults. SAFE TO RE-RUN.
 -- ════════════════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_role_defaults()

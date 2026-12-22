@@ -7,8 +7,7 @@
 // no "your" is the one struck or the one striking; a healing Trait raises shields too. Pure; the words are data/text/character.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/character.js';
-import { TRAITS } from '../data/traits.js';
-import { GEAR_STEPS } from '../data/gear-steps.js';
+import { TRAITS, GEAR_STEPS } from '../data/gear-steps.js';   // the Traits through their one door (tests/gear-steps.mjs GS-6)
 import { dec } from '../data/lang.js';
 import { t } from './player-text.js';
 

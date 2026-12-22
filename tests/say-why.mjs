@@ -493,6 +493,10 @@ export const REASONS = Object.freeze({
     { cond: '!can', words: "t('heroes.rename_short', { gold: gold(purse) })", where: 'the rename quote: price, why not available, or the gold you have' },
     { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
   ],
+  'src/shell/windows/storage-iron.js': [
+    { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
+    { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },
+  ],
   'src/shell/windows/characters-iron.js': [
     { cond: 'viewed || !ctx.goTo', words: "t(viewed ? 'heroes.on_screen'", where: 'the button reads Viewing' },
     { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party full")' },

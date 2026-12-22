@@ -703,79 +703,7 @@
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 
-/* ══ IRON · inventory — lane 4: Storage, item tooltips (the Inventory's own sheet is iron-inventory.css, loaded with it). Only this lane writes between this line and the next IRON mark. ══ */
-/* THE BAG, ITS STAND AND STORAGE IN HEARTH IRONWORK (docs/design/ui-overhaul/P/screens/p-inventory.js; owner 2026-12-21). One socket for
-   every item: a 32 px icon at x1 in a 4 art px iron cut (48 px), its rarity a ring on the cut, not a frame on the art. The bag keeps x1 for
-   its density (a 100 to 160 space bag; Tyler 10-18, "the items are far too big"); the worn set stands at x2 where the window is tall enough. */
-:root[data-ui="iron"] .hw-store {
-  --iv-sock: calc(24 * var(--m-ap)); --iv-gap: var(--m-ap);
-  font: 500 var(--t-body)/1.35 var(--f-ui); color: var(--m-bone-0);
-}
-/* the toolbar: the search an iron slot, the sort beside it */
-:root[data-ui="iron"] .hw-store .hw-search { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/input.png') 4 fill / calc(4 * var(--m-ap)) stretch;
-  background: none; box-shadow: none; padding: 0 calc(2 * var(--m-ap)); color: var(--m-stone-3); }
-:root[data-ui="iron"] .hw-store .hw-search .hw-q { font: 500 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); min-height: calc(12 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store .hw-search .hw-q::placeholder { color: var(--m-stone-3); }
-:root[data-ui="iron"] .hw-store .hw-sort { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-store .hh-select { font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--m-bone-1); background-color: var(--m-void); border: 0;
-  box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1), inset 0 var(--m-ap) 0 var(--m-ap) var(--m-void); }
-
-/* THE SOCKET: every pocket of the bag, Storage and the doll. The rarity ring replaces the standout frame on the art (hunt.css .hh-std). */
-:root[data-ui="iron"] .hw-store .hw-pockets { grid-template-columns: repeat(auto-fill, var(--iv-sock)); gap: var(--iv-gap); }
-:root[data-ui="iron"] .hw-store .hw-pocket {
-  width: var(--iv-sock); height: var(--iv-sock); background: none; box-shadow: none;
-  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/socket.png') 4 fill / calc(4 * var(--m-ap)) stretch;
-  image-rendering: pixelated; outline: 0;
-}
-:root[data-ui="iron"] .hw-store .hw-pocket:hover { background: none; border-image-source: url('../../assets/ui/iron/socket-selected.png'); }
-:root[data-ui="iron"] .hw-store .hw-pocket:has(.hh-std.is-rare) { border-image-source: url('../../assets/ui/iron/socket-rare.png'); }
-:root[data-ui="iron"] .hw-store .hw-pocket:has(.hh-std.is-very_rare) { border-image-source: url('../../assets/ui/iron/socket-legendary.png'); }
-:root[data-ui="iron"] .hw-store .hw-pocket:has(.hh-std.is-signature) { border-image-source: url('../../assets/ui/iron/socket-unique.png'); }
-:root[data-ui="iron"] .hw-store .hw-pocket .hh-std::before { display: none; }
-:root[data-ui="iron"] .hw-store :is(.hw-pocket.is-cur, .hw-pocket[aria-selected="true"]) {
-  border-image-source: url('../../assets/ui/iron/socket-selected.png'); background: none; box-shadow: none; outline: 0; }
-:root[data-ui="iron"] .hw-store .hw-pocket[aria-selected="true"]::after { content: ''; position: absolute; inset: calc(-4 * var(--m-ap)); pointer-events: none;
-  box-shadow: inset 0 0 0 var(--m-ap) var(--m-bone-1); }
-:root[data-ui="iron"] .hw-store .hw-pocket:focus-visible { outline: var(--m-ap) solid var(--m-bone-1); outline-offset: var(--m-ap); }
-:root[data-ui="iron"] .hw-store .hw-pocket.is-drop { border-image-source: url('../../assets/ui/iron/socket-selected.png'); }
-:root[data-ui="iron"] .hw-store .hw-pocket.is-space { background: none; opacity: .55; }
-:root[data-ui="iron"] .hw-store .hw-count { right: calc(-2 * var(--m-ap)); bottom: calc(-3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui);
-  font-variant-numeric: lining-nums tabular-nums; color: var(--m-bone-1); -webkit-text-stroke: 0;
-  text-shadow: var(--m-ap) 0 0 var(--m-void), calc(-1 * var(--m-ap)) 0 0 var(--m-void), 0 var(--m-ap) 0 var(--m-void), 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-store .hw-count.is-ahead { color: var(--m-torch-1); }
-:root[data-ui="iron"] .hw-store .hw-new { right: calc(-3 * var(--m-ap)); top: calc(-3 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap));
-  background: var(--m-torch-1); box-shadow: 0 0 0 var(--m-ap) var(--m-void); }
-:root[data-ui="iron"] .hw-store .hw-lock { left: calc(-3 * var(--m-ap)); bottom: calc(-3 * var(--m-ap)); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-store .hw-barkey { left: calc(-2 * var(--m-ap)); top: calc(-3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3);
-  -webkit-text-stroke: 0; text-shadow: var(--m-ap) 0 0 var(--m-void), calc(-1 * var(--m-ap)) 0 0 var(--m-void), 0 var(--m-ap) 0 var(--m-void), 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-store .hw-need { top: auto; bottom: calc(-3 * var(--m-ap)); color: var(--m-torch-0); }
-
-:root[data-ui="iron"] .hw-store .hw-why { color: var(--m-torch-0); font: 500 var(--t-small)/1.3 var(--f-ui); }
-:root[data-ui="iron"] .hw-store .hh-intent-msg { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
-
-/* STORAGE (size S): its own stock only; the bag stands beside it in its own window (storage.js opens it), so this window's copy of the bag
-   is not drawn. One well, one column; the bulk moves under it. */
-:root[data-ui="iron"] .hw-store { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "find find" "cats cats" "bankh bankh" "bank bank" "do do" "more msg"; }
-/* THE WELL TAKES THE WINDOW'S ROOM (build-thread gate 08:59: at 1366 the well held 2 rows): a press's answer stands beside Details, not on a
-   row of its own under it, and the well's least height is one whole row of sockets (storage.js snaps it to whole rows under the window's cap) */
-:root[data-ui="iron"] .hw-store:has(> .hw-store-more[open]) { grid-template-areas: "find find" "cats cats" "bankh bankh" "bank bank" "do do" "more more" "msg msg"; }
-:root[data-ui="iron"] .hw-store > .hh-intent-msg { align-self: end; margin: 0; padding: 0 calc(2 * var(--m-ap)); text-align: right; }
-:root[data-ui="iron"] .hw-store:has(> .hw-store-more[open]) > .hh-intent-msg { text-align: left; }
-:root[data-ui="iron"] .hw-store > .hh-intent-msg:not(:empty) { padding: 0 calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hh-intent-msg:empty { min-height: 1lh; }
-/* the rows around the well keep the art grid's spacing, no more: 2 art px between the search and the head, 2 above the bulk moves and Details */
-:root[data-ui="iron"] .hw-store > .hw-find { margin-bottom: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-store-do { margin-top: calc(2 * var(--m-ap)); row-gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-store-more { margin-top: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-store-note { align-self: end; margin: 0; text-align: right; }
-:root[data-ui="iron"] .hw-store-well { min-height: calc(var(--iv-sock) + 16 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > :is(.hw-store-baghead, [data-well="bag"]) { display: none; }
-:root[data-ui="iron"] .hw-store .hw-ledger-head.is-on { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-store .hw-store-n { font: 500 var(--t-small)/1 var(--f-ui); letter-spacing: 0; color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-store-well { background: none; box-shadow: none; padding: calc(2 * var(--m-ap));
-  border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-store > .hw-store-do { border-top: 0; box-shadow: inset 0 var(--m-ap) 0 var(--m-void), inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1); padding-top: calc(3 * var(--m-ap)); }
-
+/* ══ IRON · item tooltips (the Inventory's own sheet is iron-inventory.css, Storage's iron-storage.css, each loaded with it). ══ */
 /* THE ITEM TIP: the kit's bronze-framed plate (IK.tip's). The name in Cinzel (a Rare's in its rarity's colour), the kind under it, then label and value rows; section
    heads in bronze small caps; gains green and losses red, each with its sign. */
 :root[data-ui="iron"] .hw-tip { width: calc(150 * var(--m-ap)); padding: calc(3 * var(--m-ap)) calc(6 * var(--m-ap));
@@ -802,19 +730,6 @@
 :root[data-ui="iron"] .hw-tip-line.is-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(6 * var(--m-ap)); font-weight: 700; color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: none; }
 :root[data-ui="iron"] .hw-tip-line.is-row + .hw-tip-line.is-row { margin-top: var(--m-ap); }
-
-/* STORAGE, at every size (gate 08:59: 3 whole rows at 1366; play-test 2026-12-21 P2-18: at 1920 the kinds wrapped and left Other alone on a line):
-   the kinds fold into the picker beside the search, and Sort stands on the bank's head line, so the well keeps its rows */
-:root[data-ui="iron"] .hw-store > .hw-cats { display: none; }
-:root[data-ui="iron"] .hw-store .hw-catpick:not(.is-off) { display: block; flex: none; }
-:root[data-ui="iron"] .hw-store { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(3 * var(--m-ap));
-  grid-template-areas: "find find pick" "cats cats cats" "bankh bankh sort" "bank bank bank" "do do do" "more msg msg"; }
-:root[data-ui="iron"] .hw-store:has(> .hw-store-more[open]) { grid-template-areas: "find find pick" "cats cats cats" "bankh bankh sort" "bank bank bank" "do do do" "more more more" "msg msg msg"; }
-:root[data-ui="iron"] .hw-store > .hw-find { display: contents; }
-:root[data-ui="iron"] .hw-store > .hw-find > .hw-search { grid-area: find; margin-bottom: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-find > .hw-catpick { grid-area: pick; align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-find > .hw-sort { grid-area: sort; align-self: center; justify-self: end; margin: 0 0 calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-store > .hw-store-bankhead { align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
 
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
@@ -884,54 +799,6 @@
   padding: calc(1 * var(--m-ap)) 0; box-shadow: inset 0 calc(-.5 * var(--m-ap)) 0 var(--m-void); font: 500 var(--t-body)/1.35 var(--f-ui); }
 :root[data-ui="iron"] :is(.hw-shop, .hw-farm, .hw-house, .hw-havora) .hw-row > span { color: var(--m-stone-4); }
 :root[data-ui="iron"] :is(.hw-shop, .hw-farm, .hw-house, .hw-havora) .hw-row > b { color: var(--m-bone-1); font-weight: 700; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-/* the Shop: one shelf at a time (a tab rail like Work's trades), its quantity picked once, the price in one column, the list in a well */
-:root[data-ui="iron"] .hw-shelves:not([hidden]) { display: flex; gap: calc(var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap));
-  background: url('../../assets/ui/iron/rule.png') 0 100% / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; }
-:root[data-ui="iron"] .hw-shelf { flex: 1 1 0; display: inline-flex; justify-content: center; align-items: center; gap: calc(3 * var(--m-ap)); min-height: calc(16 * var(--m-ap));
-  padding: 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); background: none; border: 0; border-bottom: var(--m-ap) solid transparent; cursor: pointer; }
-:root[data-ui="iron"] .hw-shelf[hidden] { display: none; }
-:root[data-ui="iron"] .hw-shelf:hover { color: var(--m-bone-0); background: var(--m-hover); }
-:root[data-ui="iron"] .hw-shelf[aria-selected="true"] { color: var(--m-bone-1); background: var(--m-raised); border-bottom-color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-shelf small { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-qtybar:not([hidden]) { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .hw-qtybar-l { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-qtybar-n { display: inline-flex; gap: calc(var(--m-ap)); }
-:root[data-ui="iron"] .hw-qtybar .hh-seg { min-width: calc(18 * var(--m-ap)); min-height: calc(13 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui);
-  color: var(--m-bone-0); background: none; border: 0; box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-qtybar .hh-seg:hover { background: var(--m-hover); }
-:root[data-ui="iron"] .hw-qtybar .hh-seg[aria-pressed="true"] { color: var(--m-bone-1); background: var(--m-raised); box-shadow: inset 0 0 0 var(--m-ap) var(--m-bronze-2); }
-:root[data-ui="iron"] .hw-buy-cols:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) calc(52 * var(--m-ap)) calc(104 * var(--m-ap)); margin: 0;
-  padding: 0 calc(6 * var(--m-ap)) var(--m-ap) calc(28 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-buy-cols > span:nth-child(2) { text-align: right; }
-:root[data-ui="iron"] .hw-shop .hw-buy-head, :root[data-ui="iron"] .hw-shop .hw-buy-note, :root[data-ui="iron"] .hw-shop [data-pane="buy"] .hw-qty { display: none; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list:not([hidden]) { margin: 0; border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list[hidden] { display: none; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr) calc(52 * var(--m-ap)) calc(104 * var(--m-ap)); column-gap: 0;
-  min-height: calc(22 * var(--m-ap)); padding: var(--m-ap) 0; border-top: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line:hover { background: var(--m-hover); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line .hw-ico { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background: none; box-shadow: none;
-  border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/socket.png') 4 fill / calc(2 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line .hw-ico .hh-icon { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name { padding-left: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); white-space: nowrap; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name small { display: flex; flex-wrap: wrap; gap: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name small:empty { display: none; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list .hw-line-name small .is-warn { color: var(--m-torch-0); font-weight: 700; }
-:root[data-ui="iron"] .hw-line-price:not([hidden]) { text-align: right; font: 700 var(--t-body)/1 var(--f-ui); color: var(--m-gold); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-shop .hw-buy-list > .hw-line > [data-hs-act="buy"] { justify-self: end; min-width: calc(48 * var(--m-ap)); }
-/* Next Purchase: one recessed band over the shelves, each goal a row with its press at the right */
-:root[data-ui="iron"] .hw-shop .hw-goal:not(:empty) { margin: 0; padding: 0 calc(3 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-shop .hw-goal-row { min-height: calc(22 * var(--m-ap)); border-top: 0; }
-:root[data-ui="iron"] .hw-shop .hw-goal-row + .hw-goal-row { box-shadow: inset 0 var(--m-ap) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-shop .hw-goal-row .hw-ico { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background: none; box-shadow: none; }
-:root[data-ui="iron"] .hw-shop .hw-goal-row .hw-line-name b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-shop .hw-goal-row .hw-line-name small { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
-/* the Sell tab's and Services' lists: the same engraved rows */
-:root[data-ui="iron"] .hw-shop :is(.hw-sell-list, .hw-sell-pieces) > .hw-line { min-height: calc(22 * var(--m-ap)); border-top: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-shop :is(.hw-sell-list, .hw-sell-pieces) .hw-line-name small { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-shop .hw-sell-spare-say { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-shop .hw-bless-why { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); margin: 0 0 calc(2 * var(--m-ap)); }
 /* the Farm: the plots in a well, Pending Work and Soil as rows */
 :root[data-ui="iron"] .hw-farm .hw-field { padding: calc(3 * var(--m-ap)); border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .hw-farm .hw-tend-bill { margin: 0 0 calc(2 * var(--m-ap)); padding: 0; list-style: none; }

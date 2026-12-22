@@ -1,0 +1,124 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/shop-iron/counter.js — THE COUNTER (?ui=iron): Bess's stall over the panel, with nothing picked (the party's upgrades, where
+// the gold goes, what it is saved for) and with a ware picked (its numbers, what it is to each hero, how many, what is left after).
+//
+// THE PURCHASE IS THE SHOP'S OWN (../shop.js buyOffer): one `shop_buy` at the price shown, for the hero the comparison has lit. Party Upgrades is
+// ../../party-outfit.js outfitPlan, whose last 500 gp is never spent: the Gold bar shows that as Reserved. Every number is the server's.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/stall.js';
+import { IK } from '../../../render/iron-kit.js';
+import { ITEMS } from '../../../data/items.js';
+import { CROPS } from '../../../data/gathering.js';
+import { bagOf, huntBlockOf, nameOf } from '../../../session/item-sections.js';
+import { gold, whole } from '../../../render/format.js';
+import { cls, markup } from '../../../render/paint.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { statLines } from '../../bag-model.js';
+import { toolEffect } from '../../item-lore.js';
+import { outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
+import { gearPicksOf, savingsOf } from '../../next-buy.js';
+import { upgradeOf } from '../../widgets/upgrade-line.js';
+import { gearLockWhy } from '../../gear-gate.js';
+import { targetOf, gotoKey } from '../../goto.js';
+import { buyFacts } from '../shop.js';
+import { t } from '../../../render/player-text.js';
+import { heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
+import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
+import { typeWords, levelOfItem } from './kinds.js';
+import { ownedOf } from './shelves.js';
+
+const QTYS = Object.freeze({ gear: [1, 2], tool: [1, 5, 10, 25], seed: [1, 5, 10, 25, 50, 100] });
+/** The counts a ware is sold in at the counter. Pure. */
+export const qtysOf = (o) => QTYS[o.kind] || QTYS.tool;
+
+/** The stall: the picked piece on the cloth, the till's gold on the front board, Bess and what she says. */
+export function stageHtml(ctx, st, view, item) {
+  return (item ? '<span class="sp-obj">' + itemIconHtml(ctx.glyphs, item) + '</span>' : '')
+    + '<span class="sp-till"><i class="sp-coin"></i><b>' + (st.gold === null ? gold(null) : whole(st.gold)) + '</b></span>'
+    + '<span class="sp-keep"><b>' + esc(t('stall.keeper')) + '</b><small>' + esc(t('stall.keeper_role')) + '</small></span>'
+    + (view.say ? '<p class="sp-say" role="status">' + esc(view.say) + '</p>' : '');
+}
+
+/** A picked thing's head: its name in its rarity's color, what it is, and the way back to the counter. */
+export const headHtml = (name, type, back, cls = '') => '<header class="sp-hd"><div><h3 class="sp-nm' + cls + '">' + esc(name) + '</h3><p class="sp-ty">' + esc(type) + '</p></div>'
+  + IK.btn(back, { act: 'back' }) + '</header>';
+
+/** What the shelves hold for the party: { plan (outfitPlan's), next: { name, slot, id, offer, gold } | null }, `next` the cheapest upgrade the plan leaves. */
+export function partyWants(ctx, st) {
+  const cs = ctx.character, heroes = heroesOf(ctx), plan = outfitPlan(outfitHeroes(cs, heroes.filter((h) => h !== cs)), st.gold);
+  const inPlan = new Set((plan ? plan.buys : []).map((b) => b.slot + ':' + b.id));
+  const all = heroes.filter((h) => !gearLockWhy(h)).flatMap((h) => gearPicksOf(h, upgradeOf(h), Number.MAX_SAFE_INTEGER).map((p) => ({ name: nameOf(h) || '', slot: h.slot, id: p.id, offer: p.offer, gold: p.gold })));
+  return { plan, next: all.filter((p) => !inPlan.has(p.slot + ':' + p.id)).sort((a, b) => a.gold - b.gold)[0] || null };
+}
+
+const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp-goal" ' + attrs + '>'
+  + IK.row(label, free >= price ? t('stall.affordable') : gold(price), { tone: free >= price ? 'gain' : 'gold' }) + IK.bar('xp', price > 0 ? free / price : 1, '', 'thin') + '</button>';
+
+/* PARTY UPGRADES, THEN WHERE THE GOLD GOES */
+function restHtml(ctx, st, sc) {
+  const { plan, next } = partyWants(ctx, st), purse = st.gold || 0, spent = plan ? plan.total : 0;
+  const kept = Math.min(KEEP_GP, purse - spent), free = Math.max(0, purse - spent - KEEP_GP);
+  let html = IK.sec(t('stall.sec_party'));
+  const foot = saidHtml(sc.msg) + (plan ? '<div class="sp-acts">' + IK.btn(t('stall.buy_all', { price: gold(plan.total) }), { act: 'outfit', primary: true, off: sc.pending, cls: 'is-wide' }) + '</div>' : '');
+  if (plan) {
+    html += heroesOf(ctx).map((h) => {
+      const mine = plan.buys.filter((b) => b.slot === h.slot);
+      return mine.length ? '<div class="sp-pu">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + mine.map((b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id)
+        + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>').join('') + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
+    }).join('');
+  } else html += IK.row(t('stall.for_sale'), t(next && next.gold > purse ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
+  /** @type {[string, string, number][]} */
+  const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];
+  const seg = parts.filter(([k, , v]) => v > 0 || k !== 'a');
+  html += IK.sec(t('stall.sec_gold')) + '<div class="sp-split" aria-hidden="true">' + seg.map(([k, , v]) => (v > 0 ? '<i class="is-' + k + '" style="flex-grow:' + v + '"></i>' : '')).join('') + '</div>'
+    + '<div class="sp-legend">' + seg.map(([k, label, v]) => '<span title="' + esc(t('stall.tip_' + label)) + '"><i class="is-' + k + '"></i>' + esc(t('stall.gold_' + label)) + '<b class="ik-gold">' + gold(v) + '</b></span>').join('') + '</div>';
+  const block = huntBlockOf(ctx.character), save = savingsOf(ctx.character)[0];
+  const goals = [next ? goalHtml(t('stall.goal_piece', { item: itemName(next.id), name: next.name }), next.gold, free, 'data-hs-act="ware" data-offer="' + esc(next.offer) + '" data-item="' + esc(next.id) + '"') : '',
+    block && block.available ? goalHtml(t('stall.goal_stamina', { hours: span(block.blockMs) }), block.price, free, 'data-hs-act="svc" data-svc="stam"') : '',
+    save ? goalHtml(save.name, save.gold, free, 'data-hs-goto="' + esc(gotoKey(targetOf(save.place)) || '') + '"') : ''].filter(Boolean);
+  return { pan: html + (goals.length ? IK.sec(t('stall.sec_goals')) + goals.join('') : ''), foot };
+}
+
+/** What a purchase of `o` stands at: { n, to, total, facts (buyFacts), ready: the heroes whose Inventory holds one they would put on }. */
+export function buyingOf(ctx, st, view, o, fits) {
+  const qtys = qtysOf(o), n = qtys.includes(view.qty) ? view.qty : 1;
+  const to = view.to !== null ? heroAt(ctx, view.to) : fits ? buyerOf(fits, ctx.character) : ctx.character;
+  const ready = fits ? fits.map((f) => f.cs).filter((h) => wantsIt(h, o.item) && (bagOf(h) || []).some((r) => r.id === o.item)) : [];
+  return { n, to, total: o.price * n, facts: buyFacts(o, n, st.gold), ready };
+}
+
+/** A gear piece's or a plain item's numbers, two to a line. */
+export const statsHtml = (id) => { const list = statLines(id); return list.length ? pairsHtml(list.map((l) => [l.label, l.text])) : ''; };
+
+/* A WARE ON THE COUNTER */
+function pickedHtml(ctx, st, sc, view, o) {
+  const it = ITEMS[o.item] || {}, seed = o.kind === 'seed', gear = o.kind === 'gear';
+  const fits = gear ? fitsOf(heroesOf(ctx), o.item) : null, b = buyingOf(ctx, st, view, o, fits), needs = o.needs || {};
+  const lv = levelOfItem(o.item), held = ownedOf(ctx).get(o.item) || 0;
+  let pan = headHtml(itemName(o.item), gear && lv ? typeWords(o.item) + ' · ' + t('stall.item_level') + ' ' + lv : typeWords(o.item), t('stall.sec_party'));
+  if (gear) pan += '<div class="sp-stats">' + statsHtml(o.item) + (it.reqLv > 1 ? IK.row(t('stall.required_level'), whole(it.reqLv), { tone: fits.every((f) => f.verdict === 'no') ? 'loss' : '' }) : '') + '</div>';
+  if (o.kind === 'tool' && toolEffect(o.item)) pan += '<p class="sp-desc">' + esc(toolEffect(o.item)) + '</p>';
+  if (seed && CROPS[it.seed]) pan += IK.row(t('stall.grows_in'), span(CROPS[it.seed].hours * 3600000)) + IK.row(t('stall.farming_level'), whole(CROPS[it.seed].req), { tone: needs.farming ? 'loss' : '' });
+  if (seed && needs.plot_tier && needs.plot_tier.need) pan += IK.row(t('stall.plot_tier'), whole(needs.plot_tier.need), { tone: 'loss' });
+  if (fits) pan += IK.sec(t('stall.sec_compare')) + fitsHtml(fits, b.to);
+  const short = b.facts.short, name = itemName(o.item);
+  let foot = IK.sec(t('stall.sec_purchase')) + '<div class="sp-qty" role="group" aria-label="' + esc(t('stall.quantity')) + '">'
+    + qtysOf(o).map((n) => '<button type="button" class="hh-seg" data-hs-act="qty" data-n="' + n + '" aria-pressed="' + (n === b.n) + '">' + n + '</button>').join('') + '</div>'
+    + pairsHtml([[t('stall.total'), gold(b.total), { tone: 'gold' }], short ? [t('stall.gold_needed'), gold(short), { tone: 'loss' }] : [t('stall.gold_left'), gold((st.gold || 0) - b.total)],
+      [t('stall.owned'), whole(held)], gear && heroesOf(ctx).length > 1 ? [t('stall.goes_to'), nameOf(b.to) || ''] : ['', '']]);
+  foot += '<div class="sp-acts">' + IK.btn(b.n > 1 ? t('stall.buy_many', { n: b.n, price: gold(b.total) }) : t('stall.buy_one', { price: gold(b.total) }), { act: 'buy', primary: !b.ready.length, off: sc.pending || b.facts.off, attrs: { 'data-offer': o.offer, 'data-off-why': b.facts.why, 'aria-label': name } })
+    + (gear ? IK.btn(t('widgets.equip_upgrades'), { act: 'equip-picked', primary: b.ready.length > 0, off: sc.pending || !b.ready.length })
+      : seed ? IK.btn(t('stall.open_farm'), { attrs: { 'data-hs-goto': gotoKey(targetOf({ kind: 'farm' })) } }) : '') + '</div>' + saidHtml(sc.msg);
+  return { pan, foot };
+}
+
+/** Draw the counter for the Buy side. */
+export function patchCounter(host, ctx, st, sc, view) {
+  const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null;
+  markup(host.querySelector('.sp-stage'), stageHtml(ctx, st, view, o ? o.item : null));
+  cls(host, 'is-picked', !!o);
+  const { pan, foot } = o ? pickedHtml(ctx, st, sc, view, o) : restHtml(ctx, st, sc);
+  markup(host.querySelector('.sp-pan'), pan);
+  markup(host.querySelector('.sp-foot'), foot);
+}

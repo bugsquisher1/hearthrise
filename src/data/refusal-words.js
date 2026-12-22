@@ -75,6 +75,9 @@ const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piec
 const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piece_worn: 'Unequip It First', piece_escrowed: 'In Use or Listed for Sale',
   piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
   bad_intent: 'The Rare Did Not Move' });
+/* A chest of Storage's own: items moved into it, and its name (1540-storage-chests-apart.sql; src/session/storage-chests.js) */
+const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, hunt_open: 'Stacks can only be moved in town.', insufficient_bank: 'That item is no longer in Storage.', unknown_chest: 'That chest is not built.',
+  bad_items: 'Nothing was moved.', bad_intent: 'Nothing was moved.', bad_name: 'That name can\'t be used.' });
 /* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
 const CACHE_WORDS = Object.freeze({
   not_open: 'You can\'t open caches yet.',
@@ -99,6 +102,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   piece_open: RARE_OPEN_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,
   piece_store: RARE_STORE_WORDS,
+  storage_chest_put: CHEST_WORDS,
+  storage_chest_name: CHEST_WORDS,
   market_list: MARKET_WORDS,
   market_cancel: MARKET_WORDS,
   market_buy: MARKET_WORDS,
@@ -240,6 +245,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bag_full: 'Your bag is full, so nothing was taken out.',
     item_locked: 'A locked item blocked the move. Nothing moved.',
     too_many_items: 'That\'s too many stacks. Pick fewer.',
+    unknown_chest: 'That chest is not built.',
   }),
   item_lock_many: Object.freeze({
     too_many_items: 'That\'s too many items. Pick fewer.',
@@ -591,6 +597,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Storage full',
+  chest_full: 'Chest full',
   storage_full: 'Storage full',
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */

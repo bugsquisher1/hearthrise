@@ -1,0 +1,137 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-storage.css — STORAGE AS A ROW OF CHESTS (src/shell/windows/storage-iron.js; the owner's approved Storage, 2026-12-22). Loaded with
+   that body and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"]. Art: assets/ui/iron/storage/, drawn at 1 art px and shown at 2
+   (--m-ap): each chest's front, and its open body with its own foot.
+   The presses are the kit's, painted in shell.css; what is here is the chests. A socket's step is the Inventory's, 24 art px.
+   ════════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .hs-win[data-hs-win="storage"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .stg { position: relative; flex: 0 1 auto; display: flex; flex-direction: column; box-sizing: border-box; height: 760px; min-height: 0; color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
+:root[data-ui="iron"] .stg [hidden] { display: none; }
+:root[data-ui="iron"] .stg :is(p, h4) { margin: 0; }
+:root[data-ui="iron"] .stg > * { flex: none; }
+
+/* ── THE TABS AND THE TOOLS ── */
+:root[data-ui="iron"] .stg-tabs .ik-tab { white-space: nowrap; }
+:root[data-ui="iron"] .stg-tabs .ik-tab > .ik-n { margin-left: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-tabs { height: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-find { display: flex; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-find > .ik-search { flex: 1; min-width: 0; margin: 0; }
+:root[data-ui="iron"] .stg-find > button { flex: none; margin: 0; padding-inline: calc(4 * var(--m-ap)); white-space: nowrap; }
+
+/* ── THE CHESTS, side by side; the one that can be built stands locked at the end ── */
+:root[data-ui="iron"] .stg-chests { display: flex; gap: calc(2 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-chest { position: relative; flex: 1; min-width: 0; height: calc(56 * var(--m-ap)); margin: 0; padding: 0 2px 5px; border: 0; background: color-mix(in srgb, var(--k-body) 45%, var(--k-void)); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .stg-chest > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; }
+:root[data-ui="iron"] .stg-chest > small { font: 500 var(--t-micro)/1.15 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .stg-chest-art { display: block; margin-bottom: calc(2 * var(--m-ap)); background: center bottom / 100% 100% no-repeat; }
+:root[data-ui="iron"] .stg-chest-art.is-0 { width: calc(28 * var(--m-ap)); height: calc(19 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-0.png'); }
+:root[data-ui="iron"] .stg-buy-art.is-0 { width: calc(56 * var(--m-ap)); height: calc(38 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-0.png'); }
+:root[data-ui="iron"] .stg-chest-art.is-1 { width: calc(31 * var(--m-ap)); height: calc(22 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-1.png'); }
+:root[data-ui="iron"] .stg-buy-art.is-1 { width: calc(62 * var(--m-ap)); height: calc(44 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-1.png'); }
+:root[data-ui="iron"] .stg-chest-art.is-2 { width: calc(33 * var(--m-ap)); height: calc(24 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-2.png'); }
+:root[data-ui="iron"] .stg-buy-art.is-2 { width: calc(66 * var(--m-ap)); height: calc(48 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-2.png'); }
+:root[data-ui="iron"] .stg-chest-art.is-3 { width: calc(35 * var(--m-ap)); height: calc(26 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-3.png'); }
+:root[data-ui="iron"] .stg-buy-art.is-3 { width: calc(70 * var(--m-ap)); height: calc(52 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-3.png'); }
+:root[data-ui="iron"] .stg-chest-art.is-4 { width: calc(36 * var(--m-ap)); height: calc(28 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-4.png'); }
+:root[data-ui="iron"] .stg-buy-art.is-4 { width: calc(72 * var(--m-ap)); height: calc(56 * var(--m-ap)); background-image: url('../../assets/ui/iron/storage/chest-4.png'); }
+:root[data-ui="iron"] .stg-chest[aria-pressed]:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .stg-chest[aria-pressed="true"] { background: color-mix(in srgb, var(--k-ember-1) 14%, color-mix(in srgb, var(--k-body) 45%, var(--k-void))); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); color: var(--k-btn-sel); }
+:root[data-ui="iron"] .stg-chest[aria-pressed="true"]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 2px; background: linear-gradient(90deg, transparent, var(--k-ember-2) 15%, var(--k-ember-3) 50%, var(--k-ember-2) 85%, transparent); }
+:root[data-ui="iron"] .stg-chest.is-shut > .stg-chest-art { filter: brightness(.62) saturate(.6); }
+:root[data-ui="iron"] .stg-chest.is-shut::before { content: ''; position: absolute; left: 8px; top: 8px; width: calc(5 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: url('../../assets/ui/iron/shop/lock.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .stg-chest.is-drop { background: color-mix(in srgb, var(--k-ember-1) 30%, color-mix(in srgb, var(--k-body) 45%, var(--k-void))); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-ember-3); }
+:root[data-ui="iron"] .stg-chest:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-2 * var(--m-ap)); }
+
+/* ── THE OPEN CHEST: its lid with the name, the sockets inside, its own foot ── */
+:root[data-ui="iron"] .stg > .stg-body { position: relative; flex: 1 1 0; min-height: calc(76 * var(--m-ap)); max-height: calc(306 * var(--m-ap)); width: calc(302 * var(--m-ap)); margin: calc(4 * var(--m-ap)) auto 0; overflow: hidden; background: 0 0 / calc(302 * var(--m-ap)) calc(306 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .stg-floor { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(14 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; pointer-events: none; }
+:root[data-ui="iron"] .stg[data-art="0"] > .stg-body { background-image: url('../../assets/ui/iron/storage/open-0-m.png'); }
+:root[data-ui="iron"] .stg[data-art="0"] .stg-floor { background-image: url('../../assets/ui/iron/storage/foot-0-m.png'); }
+:root[data-ui="iron"] .stg[data-art="1"] > .stg-body { background-image: url('../../assets/ui/iron/storage/open-1-m.png'); }
+:root[data-ui="iron"] .stg[data-art="1"] .stg-floor { background-image: url('../../assets/ui/iron/storage/foot-1-m.png'); }
+:root[data-ui="iron"] .stg[data-art="2"] > .stg-body { background-image: url('../../assets/ui/iron/storage/open-2-m.png'); }
+:root[data-ui="iron"] .stg[data-art="2"] .stg-floor { background-image: url('../../assets/ui/iron/storage/foot-2-m.png'); }
+:root[data-ui="iron"] .stg[data-art="3"] > .stg-body { background-image: url('../../assets/ui/iron/storage/open-3-m.png'); }
+:root[data-ui="iron"] .stg[data-art="3"] .stg-floor { background-image: url('../../assets/ui/iron/storage/foot-3-m.png'); }
+:root[data-ui="iron"] .stg[data-art="4"] > .stg-body { background-image: url('../../assets/ui/iron/storage/open-4-m.png'); }
+:root[data-ui="iron"] .stg[data-art="4"] .stg-floor { background-image: url('../../assets/ui/iron/storage/foot-4-m.png'); }
+:root[data-ui="iron"] .stg-body.is-drop::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--k-ember-3); }
+:root[data-ui="iron"] .stg-lid { position: absolute; left: 18%; right: 18%; top: 6px; height: calc(11 * var(--m-ap)); display: flex; align-items: center; justify-content: center; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-lid > b { overflow: hidden; text-overflow: ellipsis; white-space: pre; font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .05em; font-variant-numeric: lining-nums; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
+:root[data-ui="iron"] .stg-quill { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; background: url('../../assets/ui/iron/shop/quill.png') center / calc(8 * var(--m-ap)) calc(8 * var(--m-ap)) no-repeat; cursor: pointer; opacity: .8; }
+:root[data-ui="iron"] .stg-quill:hover, :root[data-ui="iron"] .stg-quill:focus-visible { opacity: 1; filter: drop-shadow(0 0 3px var(--k-ember-3)); outline: none; }
+:root[data-ui="iron"] .stg-well { position: absolute; left: calc(9 * var(--m-ap)); right: calc(7 * var(--m-ap)); top: calc(28 * var(--m-ap)); bottom: calc(9 * var(--m-ap)); z-index: 1; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; }
+:root[data-ui="iron"] .stg[data-mode="next"] .stg-well { display: none; }
+:root[data-ui="iron"] .stg .hw-pockets { display: grid; grid-template-columns: repeat(auto-fill, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .stg .hw-pocket.ik-sock { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; box-shadow: none; outline: none; cursor: pointer; }
+:root[data-ui="iron"] .stg .hw-pocket.ik-sock.is-space { cursor: default; }
+:root[data-ui="iron"] .stg .ik-sock > .hw-ico { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: none; box-shadow: none; }
+:root[data-ui="iron"] .stg .ik-sock .hh-icon { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .stg .ik-sock .hh-std::before { display: none; }
+:root[data-ui="iron"] .stg .ik-sock > .hw-count { position: absolute; right: calc(2 * var(--m-ap)); bottom: var(--m-ap); left: auto; top: auto; pointer-events: none; -webkit-text-stroke: 0; font: 700 var(--t-micro)/1.1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .stg .hw-need { left: calc(2 * var(--m-ap)); top: auto; bottom: var(--m-ap); font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--k-loss); -webkit-text-stroke: 0; text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .stg .hw-pocket.is-still > .hw-ico { opacity: .5; }
+:root[data-ui="iron"] .stg .hw-pocket.is-still { cursor: default; }
+:root[data-ui="iron"] .stg-none { position: absolute; left: 0; right: 0; top: 36%; text-align: center; font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--k-label); pointer-events: none; }
+
+/* ── THE CHEST THAT CAN BE BUILT ── */
+:root[data-ui="iron"] .stg-next { display: none; }
+:root[data-ui="iron"] .stg[data-mode="next"] .stg-next { position: absolute; left: calc(12 * var(--m-ap)); right: calc(12 * var(--m-ap)); top: calc(28 * var(--m-ap)); bottom: calc(10 * var(--m-ap)); display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--m-ap)); overflow: hidden auto; }
+:root[data-ui="iron"] .stg-buy-art { flex: none; background: 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--k-void) 55%, transparent)); }
+:root[data-ui="iron"] .stg-buy-rows { flex: 0 1 300px; min-width: 0; }
+
+/* ── OVER THE CHEST: a purchase's question, the name, a stored Rare's heroes ── */
+:root[data-ui="iron"] .stg-over { display: none; }
+:root[data-ui="iron"] .stg-over.is-on { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--k-void) 62%, transparent); }
+:root[data-ui="iron"] .stg-over > .stg-panel { box-sizing: border-box; width: min(100%, 360px); max-height: 100%; overflow: hidden auto; margin: 0; padding: calc(6 * var(--m-ap)) calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-panel-h { margin: 0 0 calc(4 * var(--m-ap)); text-align: center; font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .05em; color: var(--k-title); }
+:root[data-ui="iron"] .stg .hw-confirm-q { margin: 0 0 calc(3 * var(--m-ap)); font: 700 var(--t-body)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-value); }
+:root[data-ui="iron"] .stg :is(.hw-confirm-do, .stg-acts) { display: flex; gap: calc(3 * var(--m-ap)); margin: calc(5 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .stg :is(.hw-confirm-do, .stg-acts) > button { flex: 1 1 auto; min-width: 0; margin: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .stg-name { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-name > input { flex: 1; min-width: 0; height: calc(17 * var(--m-ap)); box-sizing: border-box; text-align: left; font: 600 var(--t-body)/1.2 var(--f-ui); }
+:root[data-ui="iron"] .stg-name-n { font: 500 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .stg .stg-name-why { margin-top: calc(2 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .stg .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .stg-eq-item { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-eq-item > .ik-sock > .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-eq-item b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--rar-rare); }
+:root[data-ui="iron"] .stg-eq-item b.is-very_rare { color: var(--rar-epic); }
+:root[data-ui="iron"] .stg-eq-item b.is-signature { color: var(--rar-unique); }
+:root[data-ui="iron"] .stg :is(.stg-eq-item, .stg-eq) small { display: block; font: 500 var(--t-small)/1.3 var(--f-ui); }
+:root[data-ui="iron"] .stg-eq { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--m-ap)); padding: calc(2 * var(--m-ap)) 0; border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .stg-eq b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .stg-eq em { margin-left: calc(4 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-gain); }
+:root[data-ui="iron"] .stg-eq > button { flex: none; margin: 0; }
+
+/* ── THE FOOT ── */
+:root[data-ui="iron"] .stg-foot { display: flex; flex-wrap: wrap; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-foot > button { flex: 1 1 auto; min-width: 0; margin: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .stg-qty { flex: none; display: flex; align-items: center; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-qty > span { margin-right: calc(2 * var(--m-ap)); font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .stg-qty > button { margin: 0; padding-inline: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .stg .stg-say { min-height: 1.3em; margin-top: calc(3 * var(--m-ap)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-micro)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .stg .stg-say:is(.is-said, .is-answer) { font-size: var(--t-small); white-space: normal; color: var(--k-xp-0); }
+
+/* ── A SHORT SCREEN: the gaps close, a chest's count lies over its corner as a stack's does, an answer lies over the sockets' foot, as the Inventory's do ── */
+:root[data-ui="iron"] .stg-say > span + span { margin-left: calc(6 * var(--m-ap)); }
+
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .stg { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg > * + * { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg > .stg-body { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg-chest { height: calc(40 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg-chest > .stg-chest-art { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .stg-chest > small { position: absolute; right: calc(3 * var(--m-ap)); bottom: calc(11 * var(--m-ap)); font-weight: 700; color: var(--k-value); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 4px var(--k-void); }
+  :root[data-ui="iron"] .stg-buy-rows > * { min-height: 0; padding-block: 1px; font-size: var(--t-small); line-height: 1.35; }
+  :root[data-ui="iron"] .stg-foot { flex-wrap: nowrap; }
+  :root[data-ui="iron"] .stg-foot > .stg-qty { flex: 0 1 auto; min-width: 0; }
+  :root[data-ui="iron"] .stg-qty > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root[data-ui="iron"] .stg-qty > button { flex: none; }
+  :root[data-ui="iron"] .stg-foot > .stg-grow { flex: 1 0 auto; }
+  :root[data-ui="iron"] .stg-well { bottom: calc(7 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg .stg-say:not(.is-said, .is-answer) { display: none; }
+  :root[data-ui="iron"] .stg .stg-say.is-answer { position: absolute; left: 50%; bottom: calc(26 * var(--m-ap)); z-index: 3; max-width: 90%; transform: translateX(-50%); margin: 0; padding: var(--m-ap) calc(5 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; pointer-events: none; }
+}

@@ -14,14 +14,11 @@ import { whole, gold, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
-import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../render/outfit-sprite.js';
-import { lookColors } from '../../data/outfits.js';
 import { ALERT_INDEX } from '../../data/alerts.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { HERO_SLOTS } from '../../data/shops.js';
 import { PARTY } from '../../data/party.js';
-import { heroSprite } from '../../session/hero-look.js';
-import { outfitOf, levelOf } from '../../session/character-sections.js';
+import { levelOf } from '../../session/character-sections.js';
 import { goldOf, renameOf } from '../../session/item-sections.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
@@ -30,6 +27,7 @@ import { lazySheet } from '../lazy-sheet.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { ironMarks } from '../widgets/hunt-topbar.js';
 import { closeSplit } from '../own-party.js';
+import { paintHead } from '../hero-face.js';
 
 export const HERO_TABS = Object.freeze(['hero', 'rename', 'alerts']);
 
@@ -110,22 +108,6 @@ function patchBar(el, label, cur, max, words) {
   attr(el, 'aria-valuemax', known ? Math.round(max) : null);
 }
 
-/* THE FACES: the hero's own outfit sprite in its own colors, drawn once a look when the art lands (outfit-sprite.js keeps each set once a page) */
-function paintFace(doc, canvas, cs, px) {
-  const sprite = heroSprite(cs), dyes = dyesOf(lookColors(sprite, (outfitOf(cs) || {}).base || null), doc), sig = sprite + '|' + dyes.join(',');
-  if (!doc.baseURI || canvas.getAttribute('data-look') === sig) return;
-  attr(canvas, 'data-look', sig);
-  const v = new URL(import.meta.url).searchParams.get('v') || '';
-  const draw = (art, masks) => {
-    const at = canvas.getAttribute('data-look') === sig ? outfitHead(art, sprite) : null;
-    if (at) drawOutfit(canvas, art, sprite, { dir: 's', scale: 2, dyes, masks, crop: [Math.round(at.cx - px / 2), at.top - 2, px, px] });
-  };
-  outfitArt(doc, v, [sprite]).then((art) => {
-    draw(art, null);
-    if (dyes.some(Boolean)) outfitMasks(doc, v, [sprite]).then((masks) => draw(art, masks)).catch(() => {});   // no masks: the outfit as it is drawn
-  }).catch(() => { if (canvas.getAttribute('data-look') === sig) attr(canvas, 'data-look', null); });   // the next paint asks again
-}
-
 /* one server clock for every row: a hero nobody watches heard the time only at its last answer, and the freshest answer is the time */
 const clockOf = (ctx, cs) => { const at = [cs, ctx.character, ...ctx.peers()].map(serverNowOf).filter(Number.isFinite); return at.length ? Math.max(...at) : null; };
 
@@ -157,7 +139,7 @@ function patchHero(li, x, ctx, sc) {
   const { sum, cs } = x, v = sum.vitals, viewed = sum.slot === ctx.character.slot, lv = levelOf(cs), at = activityFacts(cs, sum.doing, clockOf(ctx, cs)), slot = String(sum.slot);
   const picked = sum.slot === sc.pick;
   cls(li, 'is-sel', picked);
-  paintFace(ctx.doc, li.querySelector('canvas'), cs, FACE_ROW);
+  paintHead(ctx.doc, li.querySelector('canvas'), cs, FACE_ROW);
   text(li.querySelector('.hz-lv'), lv ? whole(lv.level) : '');
   attr(li.querySelector('.hz-lv'), 'aria-label', lv ? t('heroes.strip_level', { level: lv.level }) : null);
   text(li.querySelector('.hz-name'), sum.name);
@@ -274,7 +256,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   const x = sums.find((o) => o.sum.slot === sc.pick);
   if (!x) return;
   const { sum, cs } = x, lv = levelOf(cs), v = sum.vitals;
-  paintFace(ctx.doc, root.querySelector('.hz-head canvas'), cs, FACE_PAGE);
+  paintHead(ctx.doc, root.querySelector('.hz-head canvas'), cs, FACE_PAGE);
   text(root.querySelector('.hz-head-name'), sum.name);
   text(root.querySelector('.hz-head-sub'), [lv ? t('heroes.strip_level', { level: lv.level }) : '', roleWord(sum.role)].filter(Boolean).join(' '));
   for (const b of root.querySelectorAll('[data-hs-act="hero-tab"]')) {

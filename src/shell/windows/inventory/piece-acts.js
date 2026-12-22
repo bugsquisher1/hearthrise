@@ -16,6 +16,8 @@ import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { freePiecesOf, storedPiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece, breakPiece, storePieces } from '../../../session/piece-intents.js';
+import { putInChest } from '../../../session/storage-chests.js';
+import { depositChest } from '../../open-chest.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
 
@@ -94,7 +96,8 @@ function storePieceAt(st, id, send) {
   const sc = st.sc, p = heldPiece(st, id);
   if (sc.pending || !p) return;
   sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;
-  send(() => storePieces(st.account, st.cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'), null, 'slot');
+  const chest = p.stored ? null : depositChest();   // the Storage chest open beside the bag (?ui=iron)
+  send(chest ? () => putInChest(st.account, st.cs, chest, { pieces: [p.id] }) : () => storePieces(st.account, st.cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'), null, 'slot');
 }
 
 /** One piece press: the piece the button names (data-piece), on the slot the line is open on; true when it was one (each answer is the

@@ -1,0 +1,228 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-shop.css — THE SHOP AS A STALL (src/shell/windows/shop-iron.js; the owner's approved Shop, 2026-12-22). Loaded with that body
+   and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"]. Art: assets/ui/iron/shop/, drawn at 1 art px and shown at 2 (--m-ap).
+   The presses are the kit's, painted in shell.css; what is here is the stall: signs, shelves, tags, the counter, the four service rooms.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* the L coal bed: this window's rail is about its length */
+:root[data-ui="iron"] .hs-win[data-hs-win="shop"] > .ik-fire .ik-coals::before { background: url('../../assets/ui/iron/kit/fire-l-l.png') left bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .hs-win[data-hs-win="shop"] > .ik-fire .ik-coals::after { background: url('../../assets/ui/iron/kit/fire-l-r.png') right bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+
+/* one height whatever the tab, so a tab never moves the window; each side scrolls by itself */
+:root[data-ui="iron"] .hs-win[data-hs-win="shop"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .sp { position: relative; flex: 0 1 auto; display: grid; grid-template: 74px minmax(0, 1fr) / minmax(0, 1fr) 372px; column-gap: calc(8 * var(--m-ap)); height: 700px; min-height: 0; margin: 0; color: var(--k-ink); image-rendering: pixelated; }
+:root[data-ui="iron"] .sp [hidden] { display: none; }
+:root[data-ui="iron"] .sp :is(p, h3, h4) { margin: 0; }
+
+/* ── THE AWNING, its four signs on their chains, the purse ── */
+:root[data-ui="iron"] .sp-awning { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 2; pointer-events: none; }
+:root[data-ui="iron"] .sp-awning::before { content: ''; position: absolute; left: calc(-3 * var(--m-ap)); right: calc(-3 * var(--m-ap)); top: calc(-4 * var(--m-ap)); height: calc(18 * var(--m-ap)); background: url('../../assets/ui/iron/shop/awning.png') 0 0 / calc(600 * var(--m-ap)) calc(18 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-signs { position: absolute; left: calc(7 * var(--m-ap)); top: 38px; display: flex; gap: calc(5 * var(--m-ap)); pointer-events: auto; }
+:root[data-ui="iron"] .sp .sp-sign { position: relative; flex: none; display: inline-flex; align-items: center; height: calc(15 * var(--m-ap)); min-height: 0; margin: 0; padding: 0 calc(5 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/shop/sign.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; box-shadow: none; cursor: pointer; font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .05em; color: var(--k-map-bone); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .sp .sp-sign::before, :root[data-ui="iron"] .sp .sp-sign::after { content: ''; position: absolute; top: calc(-10 * var(--m-ap)); bottom: auto; width: calc(2 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/shop/chain.png') 0 0 / calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); box-shadow: none; }
+:root[data-ui="iron"] .sp .sp-sign::before { left: calc(2 * var(--m-ap)); right: auto; }
+:root[data-ui="iron"] .sp .sp-sign::after { right: calc(2 * var(--m-ap)); left: auto; }
+:root[data-ui="iron"] .sp .sp-sign:hover { border-image-source: url('../../assets/ui/iron/shop/sign-h.png'); color: var(--k-btn-hover); }
+:root[data-ui="iron"] .sp .sp-sign[aria-selected="true"] { border-image-source: url('../../assets/ui/iron/shop/sign-on.png'); color: var(--k-btn-sel); text-shadow: 0 1px 0 var(--k-void), 0 0 9px color-mix(in srgb, var(--k-ember-3) 65%, transparent); }
+:root[data-ui="iron"] .sp .sp-sign:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }
+:root[data-ui="iron"] .sp-purse { position: absolute; right: var(--m-ap); top: 46px; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
+:root[data-ui="iron"] .sp:is([data-tab="buy"], [data-tab="sell"]) .sp-purse { display: none; }
+:root[data-ui="iron"] .sp-coin { flex: none; width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: linear-gradient(var(--k-xp-0) 25%, var(--k-bronze-d) 25% 38%, var(--k-gold) 38% 63%, var(--k-bronze-d) 63% 76%, var(--k-gold) 76%); box-shadow: 0 0 0 1px var(--k-void); }
+
+/* ── THE SHELVES ── */
+:root[data-ui="iron"] .sp-left { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .sp-cats { flex: none; margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .sp:not([data-tab="buy"]) .sp-cats { display: none; }
+:root[data-ui="iron"] .sp-case { flex: 1; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: url('../../assets/ui/iron/shop/back.png') 0 0 / calc(128 * var(--m-ap)) calc(64 * var(--m-ap)) local; box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .sp-head { display: flex; justify-content: space-between; align-items: center; height: calc(13 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); background: linear-gradient(color-mix(in srgb, var(--k-void) 90%, transparent), color-mix(in srgb, var(--k-void) 35%, transparent)); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .sp-head > span { font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
+:root[data-ui="iron"] .sp-shelf { --sp-cols: 4; display: grid; grid-template-columns: repeat(var(--sp-cols), minmax(0, 1fr)); }
+:root[data-ui="iron"] .sp-ware { position: relative; display: block; height: 116px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .sp-ware.is-blank { cursor: default; }
+:root[data-ui="iron"] .sp-ic { position: absolute; left: 50%; top: var(--m-ap); width: 64px; height: 64px; margin-left: -32px; filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--k-void) 55%, transparent)); }
+:root[data-ui="iron"] .sp-ic .hh-icon { display: block; width: 64px; height: 64px; }
+:root[data-ui="iron"] .sp-bd { position: absolute; left: 0; right: 0; top: 66px; height: calc(11 * var(--m-ap)); padding: 0 2px; overflow: hidden; text-overflow: ellipsis; background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(11 * var(--m-ap)); text-align: center; white-space: nowrap; font: 700 var(--t-micro) var(--f-ui); line-height: calc(11 * var(--m-ap)); letter-spacing: -.01em; color: var(--k-map-bone); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .sp-pt { position: absolute; left: 0; right: 0; top: 92px; display: flex; align-items: center; justify-content: center; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-tag { position: relative; box-sizing: border-box; height: calc(10 * var(--m-ap)); padding: 0 var(--m-ap); border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/shop/tag.png') 3 fill / calc(3 * var(--m-ap)) stretch; font: 700 var(--t-micro) var(--f-ui); line-height: calc(4 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; color: var(--k-map-ink); }
+:root[data-ui="iron"] .sp-tag.is-short { color: var(--k-map-wax); }
+:root[data-ui="iron"] .sp-pt > .sp-tag::before { content: ''; position: absolute; left: 50%; top: calc(-6 * var(--m-ap)); width: var(--m-ap); height: calc(3 * var(--m-ap)); background: var(--k-bronze-d); }
+:root[data-ui="iron"] .sp-req { box-sizing: border-box; height: calc(10 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)); background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); font: 700 var(--t-micro) var(--f-ui); line-height: calc(10 * var(--m-ap)); font-variant-numeric: lining-nums; white-space: nowrap; color: var(--k-value); }
+:root[data-ui="iron"] .sp-ware.is-lock .sp-ic { filter: brightness(.9) saturate(.85) drop-shadow(0 3px 0 color-mix(in srgb, var(--k-void) 55%, transparent)); }
+:root[data-ui="iron"] :is(.sp-up, .sp-pad) { position: absolute; left: calc(50% - 54px); top: 26px; }
+:root[data-ui="iron"] .sp-up { width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/shop/v-up.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] :is(.sp-pad, .sp-lk) { width: calc(5 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: url('../../assets/ui/iron/shop/lock.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .sp-held { position: absolute; right: var(--m-ap); top: 12px; display: flex; flex-direction: column; align-items: center; padding: 2px 3px 1px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze-dd); font: 700 var(--t-micro)/1.05 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-btn-sel); }
+:root[data-ui="iron"] .sp-held > small { font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: -.02em; color: var(--k-label); }
+:root[data-ui="iron"] .sp-ware:not(.is-blank):hover .sp-bd { background-image: url('../../assets/ui/iron/shop/board-h.png'); color: var(--k-btn-hover); }
+:root[data-ui="iron"] .sp-ware:not(.is-blank):hover::before { content: ''; position: absolute; inset: 0 0 50px; background: radial-gradient(ellipse 60px 44px at 50% 100%, color-mix(in srgb, var(--k-ember-3) 24%, transparent), transparent 75%); }
+:root[data-ui="iron"] .sp-ware[aria-pressed="true"]::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70px 62px at 50% 46%, color-mix(in srgb, var(--k-ember-3) 36%, transparent), transparent 78%); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze), inset 0 0 22px 2px color-mix(in srgb, var(--k-ember-2) 35%, transparent); }
+:root[data-ui="iron"] .sp-ware[aria-pressed="true"] .sp-bd { left: 4px; right: 4px; background-image: url('../../assets/ui/iron/shop/board-on.png'); color: var(--k-btn-sel); }
+:root[data-ui="iron"] .sp-ware:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+
+/* ── THE COUNTER: Bess's stall, the panel, the foot that never scrolls away ── */
+:root[data-ui="iron"] .sp-counter { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .sp:is([data-tab="buy"], [data-tab="sell"]) .sp-counter { grid-row: 1 / -1; padding-top: 24px; }
+:root[data-ui="iron"] .sp-stage { position: relative; flex: none; width: calc(186 * var(--m-ap)); height: calc(104 * var(--m-ap)); background: url('../../assets/ui/iron/shop/stall-tall.png') 0 0 / calc(186 * var(--m-ap)) calc(104 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .sp:not([data-tab="buy"], [data-tab="sell"]) .sp-stage { display: none; }
+:root[data-ui="iron"] .sp-obj { position: absolute; left: 92px; bottom: 34px; width: 64px; height: 64px; transform: translateX(-50%); filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
+:root[data-ui="iron"] .sp-obj .hh-icon { display: block; width: 64px; height: 64px; }
+:root[data-ui="iron"] :is(.sp-obj, .sp-lots, .sp-tslots, .sp-line) .hh-std::before { display: none; }
+:root[data-ui="iron"] .sp-till { position: absolute; left: 10px; bottom: 5px; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-btn-sel); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .sp-keep { position: absolute; right: 8px; bottom: 4px; white-space: nowrap; text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .sp-keep > b { font: 700 var(--t-micro)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ui="iron"] .sp-keep > small { margin-left: 7px; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .sp-say { position: absolute; left: 10px; top: 10px; z-index: 3; box-sizing: border-box; width: 178px; padding: 6px 10px 7px; background: var(--k-paper); box-shadow: 0 0 0 2px var(--k-void), inset 0 2px 0 var(--k-map-slip), inset 0 -2px 0 var(--k-paper-e1); font: italic 500 var(--t-small)/1.15 var(--f-ui); color: var(--k-map-ink); }
+:root[data-ui="iron"] .sp-say::after { content: ''; position: absolute; left: 100%; top: 20px; width: 8px; height: 6px; background: var(--k-paper); box-shadow: 0 -2px 0 var(--k-void), 0 2px 0 var(--k-void), 2px 0 0 var(--k-void); }
+:root[data-ui="iron"] .sp-pan { flex: 1; min-height: 0; padding: calc(4 * var(--m-ap)) 2px 0; overflow: hidden auto; }
+:root[data-ui="iron"] .sp-foot { flex: none; padding: 0 2px; }
+:root[data-ui="iron"] .sp-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(5 * var(--m-ap)); align-items: start; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-nm { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ui="iron"] .sp-nm.is-room { font-size: var(--t-h2); }
+:root[data-ui="iron"] .sp-nm.is-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .sp-nm.is-very_rare { color: var(--rar-epic); }
+:root[data-ui="iron"] .sp-nm.is-signature { color: var(--rar-legendary); }
+:root[data-ui="iron"] .sp-ty { font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .sp-pairs { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(11 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-pairs > .ik-row:has(> span:empty) { visibility: hidden; }
+:root[data-ui="iron"] .sp .sp-counter .ik-row { gap: calc(4 * var(--m-ap)); font-size: var(--t-small); line-height: 1.4; }
+:root[data-ui="iron"] .sp-desc { margin: calc(2 * var(--m-ap)) 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .sp-note { padding: calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .sp-counter .sp-note { padding: 0; }
+:root[data-ui="iron"] .sp .sp-desc { margin: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .sp-said { min-height: calc(10 * var(--m-ap)); font: 500 var(--t-small) var(--f-ui); line-height: calc(10 * var(--m-ap)); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
+:root[data-ui="iron"] .sp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-acts > button { min-width: 0; margin: 0; padding-inline: calc(2 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .sp-acts > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"] .sp-qty { display: flex; gap: calc(2 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .sp .sp-qty > .hh-seg { flex: 1; min-width: 0; min-height: calc(14 * var(--m-ap)); margin: 0; padding: 0 var(--m-ap); }
+:root[data-ui="iron"] .sp-ask { margin: calc(3 * var(--m-ap)) 0; }
+
+/* a piece of many numbers (an all-round ring has six) lets the comparison read first, so every hero is seen without a scroll */
+:root[data-ui="iron"] .sp-counter.is-picked .sp-pan { display: flex; flex-direction: column; }
+:root[data-ui="iron"] .sp-counter.is-picked .sp-pan > * { flex-shrink: 0; }
+:root[data-ui="iron"] .sp-stats:has(.ik-row:nth-child(5)) { order: 1; margin-top: calc(3 * var(--m-ap)); }
+
+/* the comparison: a hero a row, pressed whole to pick whose Inventory the purchase goes to */
+:root[data-ui="iron"] .sp-fit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; box-sizing: border-box; width: 100%; margin: 0; padding: 2px calc(3 * var(--m-ap)) 3px; border: 0; background: none; text-align: left; color: var(--k-label); font: 500 var(--t-micro)/1.25 var(--f-ui); }
+:root[data-ui="iron"] .sp-fit[aria-pressed] { cursor: pointer; }
+:root[data-ui="iron"] .sp-fit[aria-pressed]:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }
+:root[data-ui="iron"] .sp-fit[aria-pressed="true"] { background: color-mix(in srgb, var(--k-ember-1) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-ember-2); }
+:root[data-ui="iron"] .sp-fit:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-fit-n { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .sp-fit-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-count); }
+:root[data-ui="iron"] :is(.sp-fit-d, .sp-fit-s) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: calc(6 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .sp-fit-d > .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .sp-fit-d > .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .sp-fit-s { color: var(--k-gold); }
+:root[data-ui="iron"] .sp-v { display: inline-flex; align-items: center; gap: calc(2 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .03em; white-space: nowrap; color: var(--k-meta); }
+:root[data-ui="iron"] .sp-v > i { flex: none; width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/shop/v-no.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .sp-v.is-up { color: var(--k-gain); }
+:root[data-ui="iron"] .sp-v.is-up > i { background-image: url('../../assets/ui/iron/shop/v-up.png'); }
+:root[data-ui="iron"] .sp-v.is-down { color: var(--k-loss); }
+:root[data-ui="iron"] .sp-v.is-down > i { background-image: url('../../assets/ui/iron/shop/v-down.png'); }
+:root[data-ui="iron"] .sp-v.is-side { color: var(--k-gold); }
+:root[data-ui="iron"] .sp-v.is-side > i { background-image: url('../../assets/ui/iron/shop/v-side.png'); }
+
+/* the party's upgrades, the gold bar, the goals */
+:root[data-ui="iron"] .sp-face { display: grid; place-items: center; box-sizing: border-box; padding: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .sp-face > canvas { display: block; }
+:root[data-ui="iron"] .sp-pu { display: grid; grid-template-columns: auto 58px minmax(0, 1fr) auto; gap: calc(3 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
+:root[data-ui="iron"] .sp-pu > b:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .sp-its { display: flex; min-width: 0; }
+:root[data-ui="iron"] .sp-its > .ik-sock:last-child { flex-shrink: 0; }
+:root[data-ui="iron"] .sp-its > .ik-sock { flex: 0 1 34px; width: 32px; min-width: 0; height: 32px; background: none; }
+:root[data-ui="iron"] .sp-its > .ik-sock:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--k-ember-2) 22%, transparent); }
+:root[data-ui="iron"] .sp-its .hh-icon { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .sp-split { display: flex; gap: var(--m-ap); height: calc(5 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0; padding: var(--m-ap); background: var(--k-void); box-shadow: 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .sp-split > i { flex-basis: 0; min-width: 6px; box-shadow: inset 0 2px 0 color-mix(in srgb, var(--k-value) 22%, transparent); }
+:root[data-ui="iron"] :is(.sp-split, .sp-legend) .is-a { background: var(--k-ember-1); }
+:root[data-ui="iron"] :is(.sp-split, .sp-legend) .is-k { background: var(--k-meta); }
+:root[data-ui="iron"] :is(.sp-split, .sp-legend) .is-f { background: var(--k-gold); }
+:root[data-ui="iron"] .sp-legend { display: flex; justify-content: space-between; }
+:root[data-ui="iron"] .sp-legend > span { display: grid; grid-template-columns: auto auto; column-gap: calc(3 * var(--m-ap)); align-items: center; font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .sp-legend i { width: calc(4 * var(--m-ap)); height: calc(4 * var(--m-ap)); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .sp-legend b { grid-column: 2; }
+:root[data-ui="iron"] .sp-goal { display: block; box-sizing: border-box; width: 100%; margin: 0 0 calc(3 * var(--m-ap)); padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; text-decoration: none; }
+:root[data-ui="iron"] .sp-goal:hover .ik-row > span { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .sp-goal .ik-row > span { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .sp-goal:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
+
+/* ── SELL: the Inventory laid out on the shop's own shelves ── */
+:root[data-ui="iron"] .sp[data-tab="sell"] .sp-case { padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-lots { display: grid; grid-template-columns: repeat(auto-fill, 78px); gap: calc(4 * var(--m-ap)) calc(2 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-lot { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.sp-lot, .sp-tslot, .sp-line) .hw-ico { display: block; position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: 32px; height: 32px; background: none; border: 0; box-shadow: none; }
+:root[data-ui="iron"] :is(.sp-lot, .sp-tslot, .sp-line) .hw-ico .hh-icon { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .sp-lot.is-off .sp-tag { color: var(--k-map-mark); }
+:root[data-ui="iron"] .sp-lot.is-off .hw-ico { filter: brightness(.75) saturate(.7); }
+:root[data-ui="iron"] .sp-lk { position: absolute; left: calc(2 * var(--m-ap)); bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(4 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
+
+/* ── SERVICES: four rooms, each its own drawing over a board that says one fact ── */
+:root[data-ui="iron"] .sp[data-tab="services"] .sp-case { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); overflow: hidden; background: none; box-shadow: none; }
+:root[data-ui="iron"] .sp-niche { position: relative; min-width: 0; margin: var(--m-ap); padding: 0; border: 0; overflow: hidden; cursor: pointer; background: var(--k-void) 50% 100% / calc(196 * var(--m-ap)) calc(104 * var(--m-ap)) no-repeat; background-position: 50% calc(100% - 46px); box-shadow: 0 0 0 var(--m-ap) var(--k-void); font: inherit; }
+:root[data-ui="iron"] .sp-niche.is-bless { background-image: url('../../assets/ui/iron/shop/svc-bless.png'); }
+:root[data-ui="iron"] .sp-niche.is-stam { background-image: url('../../assets/ui/iron/shop/svc-stam.png'); }
+:root[data-ui="iron"] .sp-niche.is-temper { background-image: url('../../assets/ui/iron/shop/svc-temper.png'); }
+:root[data-ui="iron"] .sp-niche.is-prem { background-image: url('../../assets/ui/iron/shop/svc-prem.png'); }
+:root[data-ui="iron"] .sp-niche-b { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; height: 46px; background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(11 * var(--m-ap)); box-shadow: 0 calc(-1 * var(--m-ap)) 0 var(--k-void); text-align: center; text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .sp-niche-b > b { font: 700 var(--t-body)/1.2 var(--f-display); letter-spacing: .05em; color: var(--k-title); }
+:root[data-ui="iron"] .sp-niche-b > span { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-map-bone); }
+:root[data-ui="iron"] .sp-niche:hover .sp-niche-b { background-image: url('../../assets/ui/iron/shop/board-h.png'); }
+:root[data-ui="iron"] .sp-niche[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 var(--m-ap) var(--k-bronze), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-void); }
+:root[data-ui="iron"] .sp-niche[aria-pressed="true"] .sp-niche-b { background-image: url('../../assets/ui/iron/shop/board-on.png'); }
+:root[data-ui="iron"] .sp-niche:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-who { display: flex; gap: var(--m-ap); margin: calc(3 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .sp .sp-who > .hh-seg { flex: 1; min-width: 0; height: auto; display: flex; flex-direction: column; align-items: center; gap: var(--m-ap); margin: 0; padding: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .sp-who > .hh-seg > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .sp-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(5 * var(--m-ap)); align-items: center; padding: var(--m-ap) 0; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .sp-hero b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .sp-hero small { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .sp-ok { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-gain); }
+:root[data-ui="iron"] .sp-ok > i { width: calc(2 * var(--m-ap)); height: calc(4 * var(--m-ap)); margin-top: calc(-1.5 * var(--m-ap)); border: solid var(--k-gain); border-width: 0 var(--m-ap) var(--m-ap) 0; transform: rotate(45deg); }
+:root[data-ui="iron"] .sp-tslots { display: grid; grid-template-columns: repeat(6, 44px); justify-content: space-between; gap: calc(3 * var(--m-ap)) 0; margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .sp-tslot { display: block; }
+:root[data-ui="iron"] .sp-pips { display: flex; justify-content: center; gap: var(--m-ap); margin-top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-pips > i { width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-body); box-shadow: inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .sp-pips > .is-on { background: var(--k-ember-2); box-shadow: inset 0 0 0 1px var(--k-job-2); }
+:root[data-ui="iron"] .sp-pips > .is-off { background: var(--k-job-2); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); }
+:root[data-ui="iron"] .sp-nm.is-small { font-size: var(--t-body); }
+:root[data-ui="iron"] .sp .sp-counter .sp-give { white-space: normal; }
+:root[data-ui="iron"] .sp-give > b { text-align: right; }
+
+/* ── THE WARDROBE: today's tab, under the same awning ── */
+:root[data-ui="iron"] .sp-wardrobe { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .sp-wardrobe > .hw-pane { display: block; flex: 1; min-height: 0; overflow: hidden auto; }
+:root[data-ui="iron"] .sp:not([data-tab="wardrobe"]) .sp-wardrobe, :root[data-ui="iron"] .sp[data-tab="wardrobe"] :is(.sp-left, .sp-counter) { display: none; }
+
+/* ── SHORT SCREENS (1366×768): the lower stall; TALL ONES: the taller rooms ── */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .sp-stage { height: calc(80 * var(--m-ap)); background: url('../../assets/ui/iron/shop/stall.png') 0 0 / calc(186 * var(--m-ap)) calc(80 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-pan { padding-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-said:empty { min-height: 0; }
+  /* a thing picked: the stall cropped to Bess and her till, so its numbers and every hero's row have the room */
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(13 * var(--m-ap)); background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(13 * var(--m-ap)); box-shadow: 0 calc(-1 * var(--m-ap)) 0 var(--k-void); }
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-obj { bottom: 28px; }
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-say { top: 6px; }
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-foot > .ik-sec { display: none; }
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-qty { margin: var(--m-ap) 0; }
+  :root[data-ui="iron"] .sp .sp-counter.is-picked .sp-qty > .hh-seg { min-height: calc(12 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-acts { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp .sp-counter .ik-row { line-height: 1.3; }
+  :root[data-ui="iron"] .sp-counter .ik-sec { margin-top: calc(2 * var(--m-ap)); }
+  /* who it helps reads before the numbers it carries: both are there, the first without a scroll */
+  :root[data-ui="iron"] .sp-counter.is-picked .sp-stats { order: 1; margin-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-who { margin: calc(2 * var(--m-ap)) 0; }
+  :root[data-ui="iron"] .sp .sp-who > .hh-seg { flex-direction: row; justify-content: center; gap: calc(2 * var(--m-ap)); padding: 0 var(--m-ap); }
+  :root[data-ui="iron"] .sp .sp-who .sp-face { transform-origin: 50% 50%; width: 32px; height: 32px; padding: 0; overflow: hidden; background: none; }
+  :root[data-ui="iron"] .sp-tslots { margin: calc(2 * var(--m-ap)) 0; gap: var(--m-ap) 0; }
+}
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"] .sp-niche { background-size: calc(204 * var(--m-ap)) calc(150 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-niche.is-bless { background-image: url('../../assets/ui/iron/shop/svc-bless-t.png'); }
+  :root[data-ui="iron"] .sp-niche.is-stam { background-image: url('../../assets/ui/iron/shop/svc-stam-t.png'); }
+  :root[data-ui="iron"] .sp-niche.is-temper { background-image: url('../../assets/ui/iron/shop/svc-temper-t.png'); }
+  :root[data-ui="iron"] .sp-niche.is-prem { background-image: url('../../assets/ui/iron/shop/svc-prem-t.png'); }
+}

@@ -1,0 +1,88 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/shop-iron/shelves.js — THE GOODS ON THE SHELVES (?ui=iron): the Buy side's category tabs and drawn shelves.
+//
+// Every offer the server sends stands on a shelf with its price on a parchment tag: gear by the Level it is worn at (the banded armor by its
+// weight, all three: the party buys here, not the viewed hero alone), then tools, then seeds. A ware is pressed whole, which picks it for the
+// counter (./counter.js); a green arrow says some hero of the party would put it on, a padlock what the server still asks or the Level it needs.
+// The shelves are built from the offers and the party alone; which ware is picked is a class set after, so a pick redraws no picture.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/stall.js';
+import { IK } from '../../../render/iron-kit.js';
+import { ITEMS } from '../../../data/items.js';
+import { bandedArmorFrom } from '../../../data/banded-armor.js';
+import { weightOf } from '../../../core/upgrade-pick.js';
+import { bagOf, bankOf } from '../../../session/item-sections.js';
+import { gold, whole } from '../../../render/format.js';
+import { markup, attr } from '../../../render/paint.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { rowNeed } from '../../gear-gate.js';
+import { t } from '../../../render/player-text.js';
+import { heroesOf } from './parts.js';
+import { wantsIt } from './compare.js';
+
+/* the narrowest a ware stands, css px: how many go on a shelf */
+const WARE_W = 138;
+/* the categories, in order; one with nothing in it has no tab */
+const CATS = Object.freeze([['all', 'shell.all'], ['weapon', 'shop.shelf_weapons'], ['armor', 'shop.shelf_armor'], ['jewelry', 'shop.shelf_jewelry'], ['tool', 'town.tools'], ['seed', 'town.seeds']]);
+
+/** The category an offer stands under. Pure. */
+export function catOf(o) {
+  if (o.kind !== 'gear') return o.kind;
+  const { type, slot } = ITEMS[o.item] || {};
+  return type === 'jewelry' ? type : type === 'armor' || slot === 'shield' ? 'armor' : 'weapon';
+}
+const levelNeeded = (id) => Number((ITEMS[id] || {}).reqLv) || 1;
+const WEIGHTS = Object.freeze([['heavy', 'stall.shelf_plate'], ['medium', 'stall.shelf_leather'], ['light', 'stall.shelf_cloth']]);
+
+/** The shelves: [{ head, note, offers }], gear by Level (the banded armor a weight a shelf), then tools, then seeds. Pure. */
+export function shelvesOf(offers) {
+  const gear = offers.filter((o) => o.kind === 'gear'), banded = gear.filter((o) => bandedArmorFrom(o.item) !== null), plain = gear.filter((o) => !banded.includes(o));
+  const levels = [...new Set(gear.map((o) => levelNeeded(o.item)))].sort((a, b) => a - b);
+  const out = [];
+  for (const level of levels) {
+    const here = plain.filter((o) => levelNeeded(o.item) === level), suits = banded.filter((o) => levelNeeded(o.item) === level);
+    out.push({ head: t(suits.length && here.every((o) => catOf(o) === 'weapon') ? 'stall.shelf_weapons' : 'stall.shelf_gear', { level }), note: '', offers: here });
+    for (const [w, head] of WEIGHTS) out.push({ head: t(head), note: t('stall.level', { level }), offers: suits.filter((o) => weightOf(ITEMS[o.item]) === w) });
+  }
+  out.push({ head: t('town.tools'), note: '', offers: offers.filter((o) => o.kind === 'tool') }, { head: t('town.seeds'), note: '', offers: offers.filter((o) => o.kind === 'seed') });
+  return out.filter((s) => s.offers.length);
+}
+
+/** How many of each item the account holds: every open hero's Inventory and Storage. */
+export function ownedOf(ctx) {
+  const n = new Map(), add = (list) => { for (const r of list || []) n.set(r.id, (n.get(r.id) || 0) + r.qty); };
+  for (const h of heroesOf(ctx)) add(bagOf(h));
+  add(bankOf(ctx.character));
+  return n;
+}
+
+/** What holds a ware back, short enough for its shelf: the server's gate on a seed, or the Level no open hero has ('' for none). */
+function lockOf(o, heroes) {
+  const needs = o.needs;
+  if (needs) return needs.farming && needs.farming.need ? t('stall.farming', { level: needs.farming.need }) : needs.plot_tier && needs.plot_tier.need ? t('stall.plots', { tier: needs.plot_tier.need }) : t('stall.locked');
+  return heroes.every((h) => rowNeed(h, o.item)) ? t('stall.level', { level: levelNeeded(o.item) }) : '';
+}
+
+function wareHtml(ctx, o, v) {
+  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && v.heroes.some((h) => wantsIt(h, o.item)), held = v.owned.get(o.item) || 0, name = itemName(o.item);
+  const label = [t('stall.ware', { name, price: gold(o.price) }), lock, up ? t('stall.ware_up') : '', held ? t('stall.owned') + ' ' + whole(held) : ''].filter(Boolean).join(', ');
+  return '<button type="button" class="sp-ware' + (lock ? ' is-lock' : '') + '" data-hs-act="ware" data-offer="' + esc(o.offer) + '" data-item="' + esc(o.item) + '" data-hs-find="' + esc(o.item) + '" aria-label="' + esc(label) + '">'
+    + '<span class="sp-ic">' + itemIconHtml(ctx.glyphs, o.item) + '</span><span class="sp-bd">' + esc(name) + '</span>'
+    + '<span class="sp-pt"><span class="sp-tag' + (v.gold !== null && v.gold < o.price ? ' is-short' : '') + '">' + gold(o.price) + '</span>' + (lock ? '<span class="sp-req">' + esc(lock) + '</span>' : '') + '</span>'
+    + (lock ? '<i class="sp-pad"></i>' : up ? '<i class="sp-up"></i>' : '') + (held ? '<span class="sp-held"><small>' + esc(t('stall.owned')) + '</small>' + whole(held) + '</span>' : '') + '</button>';
+}
+
+/** Draw the Buy side: `st` is the Shop's read of the server ({ shop, gold }), `view` the window's own picks ({ cat, pick }). */
+export function patchShelves(host, ctx, st, view) {
+  const offers = st.shop ? st.shop.offers : [], heroes = heroesOf(ctx), n = new Map(CATS.map(([k]) => [k, k === 'all' ? offers.length : offers.filter((o) => catOf(o) === k).length]));
+  if (!n.get(view.cat)) view.cat = 'all';
+  markup(host.querySelector('.sp-cats'), CATS.filter(([k]) => n.get(k)).map(([k, w]) => IK.tab(t(w), { on: k === view.cat, n: n.get(k), act: 'cat', attrs: { 'data-cat': k } })).join(''));
+  const box = host.querySelector('.sp-case'), cols = Math.max(3, Math.floor((box.clientWidth || 830) / WARE_W));
+  const v = { heroes, owned: ownedOf(ctx), gold: st.gold };
+  const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
+  const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat));
+  markup(box, shown.map((s) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
+    + s.offers.map((o) => wareHtml(ctx, o, v)).join('') + blank(s.offers) + '</div>').join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
+  for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
+}

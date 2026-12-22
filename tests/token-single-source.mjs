@@ -103,6 +103,7 @@ const COMPONENT_SCOPED = {
   '--hp-groove': 'the new interface (?ui=iron): the groove under a Hunts/Prep/Party row; local to those three windows',
   '--iv-sock': 'the new interface (?ui=iron): the Inventory and Storage socket size; local to .hw-inv / .hw-store, re-declared per screen class',
   '--iv-gap': 'the new interface (?ui=iron): the Inventory and Storage socket gap; local to .hw-inv / .hw-store',
+  '--sp-cols': 'the new interface (?ui=iron): how many wares stand side by side on a Shop shelf; set per shelf by src/shell/windows/shop-iron/shelves.js',
   '--iv-step': 'the new interface (?ui=iron): one Inventory socket and its gap, the grid unit of the bag and the worn set; local to .iv (iron-inventory.css)',
   '--iv-rows': 'the new interface (?ui=iron): the rows the Inventory shows, 6 or the short form\'s 4; local to .iv',
   '--iv-c': 'the new interface (?ui=iron): a worn slot\'s column on the doll; varies per .hw-slot and per form',

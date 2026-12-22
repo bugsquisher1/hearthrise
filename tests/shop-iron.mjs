@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/shop-iron.mjs — THE SHOP UNDER THE NEW INTERFACE (?ui=iron; the owner's approved Shop prototype, 2026-12-22):
+// src/shell/windows/shop-iron.js and shop-iron/*, its sheet src/styles/iron-shop.css.
+//
+//   node tests/shop-iron.mjs                 every rule, in the real page on a stub server
+//   node tests/shop-iron.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                          the window at each size, for the visual gate
+//
+//   SI-1  at 1366×768 and 1920×1080: the shelves, a picked piece's comparison (every hero, a verdict each) and its Buy stand in view, over no action bar
+//   SI-2  picking a ware sends nothing; Buy sends ONE purchase, of that ware, at the shown price, for the hero the comparison has lit
+//   SI-3  a gear sale asks first: Cancel sends nothing, the yes sends one sale of that piece; a plain stack sells at once, the amount picked and no more
+//   SI-4  a service that costs gold asks first with its price; Cancel sends nothing
+//   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
+//   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
+// ci-run: node tests/shop-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
+// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/services.js src/shell/windows/shop.js src/styles/iron-shop.css
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
+
+const W = '[data-hs-win="shop"] ';
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const gear = (item, price) => ({ offer: 'gear.' + item, item, kind: 'gear', price });
+const account = (e) => {
+  for (const k of HUNT) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(31) });
+  e.gold = 9000;
+  e.hero_slots = [0, 1, 2, 3];
+  e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  e.equipment = { weapon: 'bronze_sword' };
+  e.inventory = { iron_sword: 1, iron_bar: 40 };
+  e.shop = { offers: [gear('copper_ring', 180), gear('banded_signet', 390), gear('iron_warhammer', 8000)], bids: { iron_sword: 70, iron_bar: 6 } };
+  e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 110, held: false }] };
+};
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const ROW = '[data-hs-act="ware"][data-item="banded_signet"]';
+const openShop = async (page) => await openWin(page, 'v', 'shop') && wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).position === 'relative'; }, W + '.sp-ware', 8000);
+const tab = async (page, name) => { await page.click(W + '.sp-sign[data-tab="' + name + '"]'); await page.waitForTimeout(250); };
+const buys = (s) => s.calls.filter((c) => c.body && ['shop_buy', 'vendor_sell_many', 'vendor_sell'].includes(c.body.verb)).map((c) => ({ verb: c.body.verb, slot: c.body.slot, p: JSON.stringify(c.body) }));
+
+/* the picked ware's counter, as a player sees it */
+const LOOK = (w) => {
+  const root = document.querySelector(w + '.sp'), pan = root && root.querySelector('.sp-pan');
+  if (!pan) return null;
+  const v = pan.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar'), buy = root.querySelector('[data-hs-act="buy"]');
+  const inWin = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.bottom <= win.bottom && b.top >= win.top; };
+  const fits = Array.from(root.querySelectorAll('.sp-fit')).map((f) => ({ said: f.querySelector('.sp-v').textContent, lit: f.getAttribute('aria-pressed') === 'true', seen: f.getBoundingClientRect().top + 16 <= v.bottom, slot: f.getAttribute('data-slot') }));
+  return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+};
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    if (runs('SI-1')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: account });
+      if (!up || !(await openShop(page))) fails.push('SI-1 the Shop did not open' + at);
+      else {
+        await shot(page, 'shop-iron-' + viewport.width);
+        await page.click(W + ROW);
+        await page.waitForTimeout(300);
+        const r = await page.evaluate(LOOK, W);
+        await shot(page, 'shop-iron-picked-' + viewport.width);
+        if (!r || r.wares < 3 || !r.fits.length || r.fits.some((f) => !f.said) || !r.fits[0].seen || !r.buy || r.over) fails.push('SI-1 the picked piece' + at + ' reads ' + JSON.stringify(r));
+        if (viewport.height > 1000 && r && r.fits.some((f) => !f.seen)) fails.push('SI-1 a hero\'s row is out of view' + at);
+        for (const name of ['sell', 'wardrobe', 'services']) { await tab(page, name); await shot(page, 'shop-iron-' + name + '-' + viewport.width); }
+      }
+      if (errors.length) fails.push('SI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('SI-2', 'SI-3', 'SI-4')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
+      if (!up || !(await openShop(page))) fails.push('SI-2 CONTROL: the Shop did not open');
+      else {
+        if (runs('SI-2')) {
+          await page.click(W + ROW);
+          await page.waitForTimeout(250);
+          const lit = (await page.evaluate(LOOK, W)).fits.find((f) => f.lit);
+          if (buys(s).length) fails.push('SI-2 picking a ware sent ' + JSON.stringify(buys(s)));
+          await page.click(W + '[data-hs-act="buy"]');
+          await wait(page, () => false, null, 500);
+          const b = buys(s);
+          if (b.length !== 1 || b[0].verb !== 'shop_buy' || !/"gear\.banded_signet"/.test(b[0].p) || !/390/.test(b[0].p) || !lit || !new RegExp('"slot":' + lit.slot + '\\b').test(b[0].p)) fails.push('SI-2 Buy sent ' + JSON.stringify(b) + ' with hero ' + JSON.stringify(lit) + ' lit');
+        }
+        if (runs('SI-3')) {
+          await tab(page, 'sell');
+          const n = buys(s).length, act = (a) => page.click(W + '.sp-counter [data-hs-act="' + a + '"]'), pick = async (id) => { await page.click(W + '[data-hs-act="good"][data-item="' + id + '"]'); await page.waitForTimeout(200); };
+          await pick('iron_sword');
+          await act('sell');
+          await page.waitForTimeout(200);
+          const q = await page.$eval(W + '.sp-foot', (e) => e.textContent);
+          if (!/Sell Iron Sword for 70 gp\?/.test(q) || buys(s).length !== n) fails.push('SI-3 a gear sale asked ' + JSON.stringify(q) + ' and sent ' + (buys(s).length - n));
+          else {
+            await act('confirm-no');
+            await page.waitForTimeout(300);
+            if (buys(s).length !== n) fails.push('SI-3 Cancel sold it');
+            await act('sell');
+            await page.waitForTimeout(200);
+            await act('confirm-yes');
+            await page.waitForTimeout(400);
+            const b = buys(s).slice(n);
+            if (b.length !== 1 || !/"iron_sword"/.test(b[0].p)) fails.push('SI-3 the yes sent ' + JSON.stringify(b));
+          }
+          await wait(page, (w) => !document.querySelector(w + '.sp.is-pending'), W, 4000);
+          await pick('iron_bar');
+          await page.click(W + '.sp-qty [data-n="10"]');
+          const m = buys(s).length;
+          await act('sell');
+          await page.waitForTimeout(400);
+          const c = buys(s).slice(m);
+          if (c.length !== 1 || !/"iron_bar"/.test(c[0].p) || !/"qty":10\b/.test(c[0].p)) fails.push('SI-3 10 of a plain stack sent ' + JSON.stringify(c));
+        }
+        if (runs('SI-4')) {
+          await tab(page, 'services');
+          await page.click(W + '[data-hs-act="svc"][data-svc="bless"]');
+          const n = sent(s, 'hr_blessing_buy').length;
+          await page.click(W + '.sp-counter [data-hs-act="bless"]');
+          await page.waitForTimeout(250);
+          const q = await page.$eval(W + '.sp-foot', (e) => e.textContent);
+          if (!/^Bless .+ for 110 gp\?/.test(q) || sent(s, 'hr_blessing_buy').length !== n) fails.push('SI-4 a paid blessing asked ' + JSON.stringify(q) + ', sent ' + (sent(s, 'hr_blessing_buy').length - n));
+          else {
+            await page.click(W + '[data-hs-act="confirm-no"]');
+            await page.waitForTimeout(250);
+            if (sent(s, 'hr_blessing_buy').length !== n) fails.push('SI-4 Cancel bought it');
+          }
+        }
+      }
+      if (errors.length) fails.push('SI-2 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('SI-5')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
+      if (!up || !(await openWin(page, 'v', 'shop')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-shop-list li, ' + w + '[data-hs-act="buy"]'), W, 5000))) fails.push('SI-5 the live window did not open');
+      const r = await page.evaluate((w) => ({ sp: document.querySelectorAll('.sp, .sp-ware').length, tabs: document.querySelectorAll(w + '.hw-tab').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-shop|shop-iron|assets\/ui\/iron\/shop/.test(u)) }), W);
+      if (r.sp || r.tabs < 4 || r.asked.length) fails.push('SI-5 with the switch off the window is not the live one: ' + JSON.stringify(r));
+      await ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }', '.sp-counter.is-picked .sp-stage { height: calc(170 * var(--m-ap)); }'],
+  ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
+  ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],
+  ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
+];
+
+async function main() {
+  const g = { guard: 'tests/shop-iron.mjs', green: 'a picked piece, its comparison and its Buy stand in view at both sizes; one purchase a press, for the lit hero; gear sales and paid services ask first; the switch off is the live window',
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

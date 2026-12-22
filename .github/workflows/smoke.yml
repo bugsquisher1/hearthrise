@@ -6478,6 +6478,18 @@ jobs:
         run: |
           node tests/heroes-iron.mjs
           node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
+      # tests/shop-iron.mjs
+      - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shop-iron.mjs
+          node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
+      # tests/storage-iron.mjs
+      - name: Storage under the new interface - chests hold their own items, one move a press, purchases ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/storage-iron.mjs
+          node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-61: the Tower window's rules and its mutants shard 1 of 2, out of in-page-39 (lane/inpage-timeouts4, 2026-12-04; see there). On

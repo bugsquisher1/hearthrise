@@ -818,7 +818,7 @@ async function checks(overrides, shots, opts) {
         const pre = await page.evaluate(() => { const l = document.querySelector('.hw-inv .hw-upgrade'); return { on: l.classList.contains('is-on'), q: l.querySelector('.hw-upgrade-q').textContent, off: l.querySelector('button').disabled }; });
         /* Every step below presses or reads this line: when it is already wrong the catch is made, so stop here rather than click a line a mutant
            reshaped (nightly run 42678595702: a 6 s click timeout on a loaded runner read as HARNESS, not the catch it was). */
-        if (!pre.on || pre.off || !/^Upgrade: Iron Helm \(\+\d+ Absorb armor\)/.test(pre.q) || /Steel|Mithril|Rune/.test(pre.q)) { fails.push('AW-21 the preview line is wrong before the press: ' + JSON.stringify(pre)); break aw21; }
+        if (!pre.on || pre.off || !/^Upgrade: Iron Helm \(\+\d+ Heavy armor\)/.test(pre.q) || /Steel|Mithril|Rune/.test(pre.q)) { fails.push('AW-21 the preview line is wrong before the press: ' + JSON.stringify(pre)); break aw21; }
         /* THE DOLL LISTS WHAT FITS (first session 2026-12-17: "pick one on the doll", and a pressed slot showed its name alone, its pieces drawn into the
            Imbue block's hidden list): the helmet slot lists the bag's Iron Helm, its press on and reachable, the line's own list in view. The slot closes again after. */
         await page.click('.hw-slot[data-slot="helmet"]');

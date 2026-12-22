@@ -31,11 +31,12 @@ export const SPECIAL_TIERS = Object.freeze([2, 3, 4, 5, 6, 7]);
    every blow, spell and guard. It was `skillB`, which nothing reads, so the Mudlark's Mitts would have shipped as nothing.
    tests/special-attributes.mjs SA3 holds the map to the engine's. A reader asks `typeof field === 'string' ? field : field[key]`. ── */
 export const SPECIAL_ATTRIBUTES = Object.freeze({
-  /* 10% less damage from one element, the same at every tier. Linings (imbuements.js) share the cap, so a Sealed lining
+  /* 6.5% less damage from one element, the same at every tier: the most the scale lands whole (amount.js holds a resistance to 20 steps, 6.7%;
+     a card that said 10% gave 6.7, owner 2026-12-22). Linings (imbuements.js) share the cap, so a Sealed lining
      (30%) and one piece is the top, and so is a Stitched lining (20%) and two. Only fire has a job today (the bosses). */
   resist_element: Object.freeze({
     field: 'resistPm', keys: Object.freeze(['ember', 'frost', 'poison']), unit: 'permille',
-    at: Object.freeze({ 2: 100, 3: 100, 4: 100, 5: 100, 6: 100, 7: 100 }),
+    at: Object.freeze({ 2: 65, 3: 65, 4: 65, 5: 65, 6: 65, 7: 65 }),
     cap: Object.freeze({ value: 400, where: 'src/data/elements.js HERO_RESIST_PM.max' }),
     slots: Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt', 'cape', 'shield']), hook: null,
   }),
@@ -91,7 +92,7 @@ export const SPECIAL_ATTRIBUTES = Object.freeze({
 const SAMPLE = {
   krells_tollgate: Object.freeze({
     row: Object.freeze({ n: 'Krell\'s Tollgate', icon: '🛡️', v: 43200, type: 'offhand', slot: 'shield', offhand: 'shield',
-      resistPm: Object.freeze({ ember: 100 }), tier: 7, rarity: 'mythic', reqSkill: 'level' }),
+      resistPm: Object.freeze({ ember: 65 }), tier: 7, rarity: 'mythic', reqSkill: 'level' }),
     base: null, attr: Object.freeze(['resist_element', 'ember']),
     source: Object.freeze({ monster: 'lord_krell', ground: 'krells_hold', how: 'daily', pm: 30 }), use: 'worn', shipped: true,
     text: 'Krell had his toll house gate cut down into a shield. Every coin that crossed the ford went through it.',

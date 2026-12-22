@@ -86,7 +86,7 @@
 // open tabs (concurrencyBand below): a regression past CONCURRENCY.band is red there. The release path runs only this replay.
 //
 // BUDGET-PIN. The capacity sampler (1002-ops-capacity-sample.sql) reads a body's CPU against
-// hr_ops.capacity_config.edge_limit_ms (1619-edge-alarm-limit.sql); this run also holds that number to the shipped EDGE_CPU_MS.
+// hr_ops.capacity_config.edge_limit_ms (1574-edge-alarm-limit.sql); this run also holds that number to the shipped EDGE_CPU_MS.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Per-hero server cost ratchet and client writes answer with the envelope (rules 10, 11)"):
 //  ARCHITECTURE AUDIT RULES 10 AND 11 (CLAUDE.md §6, lane/c-ops-gates 2026-11-19). per-player-cost: statements a settle, ledger rows
@@ -659,7 +659,7 @@ async function calibrationSpread(db, plant = null) {
   return { spread: Math.max(...readings) / Math.min(...readings), readings };
 }
 
-/* THE CAPACITY SAMPLER READS THE SAME LIMIT (supabase/migrations/1619-edge-alarm-limit.sql): its edge wall is a body's
+/* THE CAPACITY SAMPLER READS THE SAME LIMIT (supabase/migrations/1574-edge-alarm-limit.sql): its edge wall is a body's
    CPU over hr_ops.capacity_config.edge_limit_ms, which must be the shipped engine's EDGE_CPU_MS, or the
    wall reads the wrong ceiling. Null = the sampler is not in this chain. */
 async function budgetPin(db, M) {

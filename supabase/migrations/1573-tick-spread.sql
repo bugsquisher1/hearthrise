@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1618-tick-spread.sql — A QUIET WORLD TICK GIVES EACH FOUR-HERO PARTY ITS OWN SERVER CALL, AND PACKS PARTIES
+-- supabase/migrations/1573-tick-spread.sql — A QUIET WORLD TICK GIVES EACH FOUR-HERO PARTY ITS OWN SERVER CALL, AND PACKS PARTIES
 --   TOGETHER ONLY AS MORE ARE DUE (lane/tick-spread, 2026-12-20; the Edge CPU alarm of that morning).
 --
--- STATUS: supabase/migration-notes/1618-tick-spread.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1573-tick-spread.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §3 self-check.
 --
@@ -44,7 +44,7 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_tick_config' and column_name = 'hunt_body_heroes') then
     raise exception 'PRECONDITION: the tick config or its heroes dial (1004) is missing'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_roster_sharded(text,integer,integer)');
-  if v_md5 is distinct from 'b8b1612f063bc6db4cb0a9f8afdc1e3f' and v_md5 is distinct from '5108263b47adb8364ea015207abfad58' then
+  if v_md5 is distinct from 'b8b1612f063bc6db4cb0a9f8afdc1e3f' and v_md5 is distinct from 'b2bed3a467cdfe366240540c79a84149' then
     raise exception 'PIN: hr_hunt_roster_sharded is neither 1004''s image nor this file''s own: md5 % - re-pin', v_md5; end if;
 end $mig$;
 
@@ -56,7 +56,7 @@ begin
     alter table public.hr_tick_config add constraint hr_tick_config_hunt_body_spread_ck check (hunt_body_spread between 1 and 64); end if;
 end $mig$;
 comment on column public.hr_tick_config.hunt_body_spread is
-  'added 1618-tick-spread.sql: the heroes one world-tick hunt body carries while a fire has calls free (at most half of hunt_bodies_max used); it packs up to hunt_body_heroes as more are due. 64 = off.';
+  'added 1573-tick-spread.sql: the heroes one world-tick hunt body carries while a fire has calls free (at most half of hunt_bodies_max used); it packs up to hunt_body_heroes as more are due. 64 = off.';
 
 -- ── §2 THE PACKER (RESTATED WHOLE) ───────────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.hr_hunt_roster_sharded(p_prefix text, p_body_max integer, p_lease_ms integer DEFAULT 30000)
@@ -72,7 +72,7 @@ declare
   c_bodies  int;
   -- TICK-PACK (1004-tick-pack-heroes.sql): the HEROES one body carries, hr_tick_config.hunt_body_heroes, clamped 1..64.
   c_heroes  int;
-  -- TICK-SPREAD (1618-tick-spread.sql): the heroes a body carries while calls are free, hr_tick_config.hunt_body_spread, clamped 1..64.
+  -- TICK-SPREAD (1573-tick-spread.sql): the heroes a body carries while calls are free, hr_tick_config.hunt_body_spread, clamped 1..64.
   c_spread  int;
   v_role    text;
   v_per     int;

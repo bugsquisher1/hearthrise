@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1619-edge-alarm-limit.sql — THE EDGE CPU ALARM READS THE HOST'S REAL LIMIT, AND COUNTS THE CALLS THE HOST STOPPED.
+-- supabase/migrations/1574-edge-alarm-limit.sql — THE EDGE CPU ALARM READS THE HOST'S REAL LIMIT, AND COUNTS THE CALLS THE HOST STOPPED.
 --   (claude/project-thread-e3fh32, reliability, 2026-12-22; the "Capacity: Edge CPU" alerts of 2026-12-20 to 12-22)
 --
--- STATUS: supabase/migration-notes/1619-edge-alarm-limit.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Independent of 1618; either may land first.
+-- STATUS: supabase/migration-notes/1574-edge-alarm-limit.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Independent of 1573; either may land first.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- EDGE: none. CLIENT: none. Owner-only operator functions; no player row is read for value or written.
 --
@@ -40,7 +40,7 @@ begin
   for r in select * from (values
       ('capacity_walls',  '0dc92f53fba8024a0712c12710269f68', '8c4694051cd5b179b9dfac13231aaa8a'),
       ('capacity_alarm',  '737dc69749708ce7e114746940236e80', 'ce79af25566777f19157df92e04a4367'),
-      ('capacity_sample', '019389958e1024a40ee3aa08353fa922', 'a4a85e8d23c569f27738e68e681e9bb4')) x(fn, was, own) loop
+      ('capacity_sample', '019389958e1024a40ee3aa08353fa922', '0dc4184a1ad6f15c84fff6fab867fa87')) x(fn, was, own) loop
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'hr_ops' and p.proname = r.fn;
     if v_md5 is distinct from r.was and v_md5 is distinct from r.own then
@@ -187,7 +187,7 @@ begin
         into v_edge_bodies, v_edge_max, v_edge_def;
     exception when others then v_edge_err := sqlstate; v_edge_bodies := null;   -- unreadable: null, never a false 0%
     end;
-    -- EDGE-LIMIT (1619-edge-alarm-limit.sql): a stopped call answers 546 and no summary, so it is counted by its status.
+    -- EDGE-LIMIT (1574-edge-alarm-limit.sql): a stopped call answers 546 and no summary, so it is counted by its status.
     begin execute $q$ select count(*)::int from net._http_response r where r.created > now() - interval '1 hour' and r.status_code = 546 $q$ into v_stops;
     exception when others then v_edge_err := coalesce(v_edge_err, sqlstate); end;
   end if;
@@ -243,20 +243,20 @@ begin
     begin
       execute 'delete from net._http_response where status_code = 546';
       execute 'insert into net._http_response (id, status_code, content, timed_out, created)
-                 select -161900 - g, 546, ''{"code":"WORKER_RESOURCE_LIMIT"}'', false, now() - case when g = 6 then interval ''61 minutes'' else interval ''20 minutes'' end
+                 select -157400 - g, 546, ''{"code":"WORKER_RESOURCE_LIMIT"}'', false, now() - case when g = 6 then interval ''61 minutes'' else interval ''20 minutes'' end
                    from generate_series(1, 6) g';
-      v := hr_ops.capacity_sample('selfcheck-1619-', interval '1 hour');
+      v := hr_ops.capacity_sample('selfcheck-1574-', interval '1 hour');
       select (s.detail->>'edge_stops')::int into v_n from hr_ops.capacity_samples s order by s.id desc limit 1;
       if v_n is distinct from 5 or (v->>'edge')::numeric is distinct from 100 then
         raise exception 'edge-alarm-limit §4(b): five stopped calls in the hour read as % (edge %)', v_n, v->>'edge'; end if;
-      raise exception 'HR1619_ROLLBACK_OK';
+      raise exception 'HR1574_ROLLBACK_OK';
     exception when others then
-      if sqlerrm <> 'HR1619_ROLLBACK_OK' then raise; end if;
+      if sqlerrm <> 'HR1574_ROLLBACK_OK' then raise; end if;
     end;
   end if;
 
   for r in select * from (values ('capacity_walls', '8c4694051cd5b179b9dfac13231aaa8a'), ('capacity_alarm', 'ce79af25566777f19157df92e04a4367'),
-                                 ('capacity_sample', 'a4a85e8d23c569f27738e68e681e9bb4')) x(fn, own) loop
+                                 ('capacity_sample', '0dc4184a1ad6f15c84fff6fab867fa87')) x(fn, own) loop
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'hr_ops' and p.proname = r.fn;
     if v_md5 is distinct from r.own then

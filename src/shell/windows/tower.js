@@ -48,6 +48,8 @@ import { stageHtml, stageModel, patchStage, climbLabels, scrollToFloor } from '.
 import { chestHtml, patchChest, actChest } from './tower-chest.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { catacombHtml, patchCatacombs, actCatacomb } from './tower-catacombs.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { buildChest, patchChest as patchIC, actChest as actIC } from './tower-iron/chest.js';
 import { afterHtml, patchAfter, actAfter } from './hunt-after-pane.js';
 
 /* The tabs, in order, each with its label row. Catacombs (./tower-catacombs.js) shows only while the server sends the `catacomb` section
@@ -317,6 +319,7 @@ renderTower.patch = function patchTower(body, ctx) {
   text(root.querySelector('.tt-story-link'), t(sc.story ? 'tower.story_hide' : 'tower.story_link'));
   if (sc.tab === 'climb') patchClimb(root, cs, tw, sc, ctx.peers());
   else if (sc.tab === 'catacomb' && cat) patchCatacombs(root.querySelector('[data-pane="catacomb"]'), cs, cat, sc, towerBeforeLines, ctx.peers());
+  else if (uiIron(ctx.doc)) { const p = root.querySelector('[data-pane="chest"]'); if (!p.querySelector('.ic-chest')) { buildChest(p, ctx); body.style.cssText = 'display:flex;flex-direction:column;overflow:hidden;min-height:0'; root.style.cssText = 'display:flex;flex-direction:column;flex:0 1 auto;height:740px;min-height:0;margin:0'; root.querySelector('.tt-top').style.cssText = 'height:31px;min-height:0;margin:0 0 8px;padding:0'; } p.style.cssText = 'display:flex;flex-direction:column;flex:1;min-height:0'; patchIC(p, ctx, sc); }
   else patchChest(root.querySelector('[data-pane="chest"]'), cs, tw, sc);
   /* WHEN THE HUNT ENDS at both doors (a climb's end and a descent's run the hero's plan as a hunt's does): the server's choice and fee,
      off while a press is out; while a run or hunt goes, that run's own plan (frozen at Enter) */
@@ -325,8 +328,8 @@ renderTower.patch = function patchTower(body, ctx) {
   if (sc.tab !== 'chest') patchFoldedAfter(pane, sc, hunting);
   /* the answer to a press stands in the shown tab's foot, over the press it answers: under the foot it lay on Start and Enter (QA pass 13) */
   const msg = root.querySelector('.hh-intent-msg'), foot = pane.querySelector('.tt-foot');
-  if (msg.parentNode !== foot) foot.append(msg);
-  text(msg, sc.msg);
+  if (foot && msg.parentNode !== foot) foot.append(msg);
+  text(msg, foot ? sc.msg : '');
 };
 
 /* THE BAND'S NAME (window-head.js paintHead): on the Catacombs tab the window is the Catacombs' ("Unmarked Catacombs"), else the row's own
@@ -365,6 +368,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   }
   if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
   if (action === 'story') { sc.story = !sc.story; repaint(); return true; }
+  if (uiIron(ctx.doc) && actIC(ctx, body.querySelector('[data-pane="chest"]'), sc, action, ev, el, repaint)) return true;
   if (actChest(ctx, cs, tw, sc, action, el, repaint)) return true;
   if (sc.pending || !ctx.account) return false;
   if (action === 'tower-enter') {

@@ -533,10 +533,11 @@ These win over any older word in this guide.
 | Crimson Flame, Ivory Flame, Emerald Flame | Red Fire, White Fire, Green Fire |
 
 - Great Hearth: "Change the color of the Great Hearth for 30 seconds. Everyone in Havora will see who kindled the flame."
-- Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks."
+- Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks." With the bonus (prototype): "Buy a round for everyone in Havora. Your party deals more damage, and fireworks light up Hearth Square for 45 seconds."
 - Town project: "Help the people of Havora build a new stone hall on the east bank."
 - Hearthrise rows: Current XP Bonus, Next XP Bonus, Fuel Required, Next Hearthrise. **Current XP Bonus is what the next Hearthrise will give. It is not active yet**, so a line beside it says so. Below: "Flame powders change the fire's appearance only."
-- The tavern's name is **The Copper Tankard** in the prototype; its tab stays Tavern. "Buying a round is a town celebration and grants no bonuses."
+- The tavern's name is **The Copper Tankard** in the prototype; its tab stays Tavern.
+- **Tavern bonus: prototype only.** The owner asked (14:13 UTC) for a round to give the party 5% more damage. The prototype shows Party Bonus, Damage Dealt +5% and Time Remaining. The live game gives no bonus, so its lines promise none until the bonus ships.
 - Finished town project: "Once completed, the Weighhouse Hall will stand on Havora's east bank as a gathering place for merchants and travelers." Below: "This project changes the town's appearance and grants no gameplay bonuses."
 - Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
 - Powders: **Emberdust** (red), **Frostsalt** (white) and **Verdant Ash** (green), not Cinnabar, Quicklime and Borax (owner, 05:54 UTC). Built for v0.3.37. Portuguese: Pó de Brasa, Sal Gélido, Cinza Verdejante. Polish: Pył Żaru, Mroźna Sól, Zielony Popiół. The ids in code stay `cinnabar`, `quicklime` and `borax`. The Quicklime Wight and the Lime Kilns keep their names: there, quicklime is the real thing.

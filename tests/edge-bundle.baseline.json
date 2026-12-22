@@ -1303,6 +1303,11 @@
         "bytes": 4145143,
         "on": "2026-12-22",
         "why": "set/v0.3.37 merge: armor and mana fixes (+5,895 B, AMOUNT.cutSteps, capes, protection) raised on claude/project-thread-0syooh from an older base; their raise and the talent-test raise (practice.js) did not add"
+      },
+      {
+        "bytes": 4145660,
+        "on": "2026-12-22",
+        "why": "a shared hunt ends outgrown when its last hero reaches the exit (combat-sim.js readLevels), so two friends leave the Mill Cellar together"
       }
     ]
   }

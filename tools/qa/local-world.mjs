@@ -175,6 +175,12 @@ export async function moveClocks(tx, ms, how = {}) {
   if ((await columnsOf(tx, 'hunt_parties', ['timestamp with time zone'])).includes('hold_seat_from')) {
     await tx.query(`update public.hunt_parties set hold_seat_from = hold_seat_from - make_interval(secs => $1::float8 / 1000) where hold_seat_from is not null`, [ms]);
   }
+  /* A task taken DURING a hunt (1555-tally-daily-board.sql) counts from the first window starting past the take: left on the wall while the
+     hunt moved back, every kill of the skip read as made before it. Only those rows move, and only while their hunt is open. */
+  if ((await columnsOf(tx, 'hero_tally_tasks', ['uuid'])).includes('taken_in')) {
+    await tx.query(`update public.hero_tally_tasks t set taken_at = t.taken_at - make_interval(secs => $1::float8 / 1000)
+      where exists (select 1 from public.hunt_sessions s where s.id = t.taken_in and s.ended_at is null)`, [ms]);
+  }
   /* History moves with the clock: an open session moved behind an ended one would read as the older (played 10-31: the
      Thicket's analyzer showed the Cellar hunt that ended before it, "Hunt ended", after a skip of 25 minutes) */
   for (const s of (await tx.query(`select id from public.hunt_sessions where ended_at is not null`)).rows) {

@@ -32,8 +32,10 @@ function boardRow(r) {
   const p = r.pick && typeof r.pick === 'object' && /^[a-z0-9_]{1,64}$/.test(String(r.pick.item))
     ? Object.freeze({ kind: r.pick.pick === 'piece' ? 'piece' : 'material', item: r.pick.item, qty: n(r.pick.qty) || 1 }) : null;
   if (n(r.target) === null || n(r.gold) === null) return null;
+  /* the sealed cache this row pays (1555-tally-daily-board.sql), an item id */
+  const cache = typeof r.cache === 'string' && /^cache_[a-z0-9_]{1,57}$/.test(r.cache) ? r.cache : null;
   return Object.freeze({ task: r.task, hunt: r.hunt, monster: r.monster, target: r.target, gold: r.gold, party: r.party === true,
-    bandMin: n(r.band_min), held: r.held === true, pick: p });
+    bandMin: n(r.band_min), held: r.held === true, pick: p, cache });
 }
 
 async function settled(ans, cs) {
@@ -56,6 +58,8 @@ export function tallyBoard(account, cs) {
     if (!(ans && ans.ok && b.ok === true)) return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused' };
     return { ok: true, board: Object.freeze((Array.isArray(b.board) ? b.board : []).map(boardRow).filter(Boolean)),
       hunting: b.hunting === true, tally: parseTally(b.tally),
+      /* THE DAILY BOARD, or null while the server has it off: today's cache was paid, and a task may be taken during a hunt */
+      daily: b.daily && typeof b.daily === 'object' ? Object.freeze({ cachePaid: b.daily.cache_paid === true }) : null,
       /* what she let go in the last 24 hours, newest first: a task on a ground the hero outgrew (1133-tally-outgrown.sql) */
       released: Object.freeze((Array.isArray(b.released) ? b.released : [])
         .filter((x) => x && ID.test(String(x.task)) && ID.test(String(x.hunt)) && typeof x.at === 'string')

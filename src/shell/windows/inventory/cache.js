@@ -29,6 +29,7 @@ import { traitSeat } from '../../../render/source-names.js';
 import { CACHE } from '../../../data/ground-caches.js';
 import { imbueJobLine } from '../../imbue-words.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
 import { lootFor, lootForWords } from '../../loot-for.js';
 
@@ -44,6 +45,9 @@ export function cacheLineHtml() {
 
 /** WHY OPEN IS OFF, in words, or '' when it may go: `c` the held answer (cachesOf). Pure. */
 export function cacheOffWhy(st, c, item) {
+  /* the server refuses an open while the hero's hunt is open (1438 hunt_open): the press is off from the first look, on the server's hunt section */
+  const h = huntOf(st.cs);
+  if (h && !h.ended) return refusalWords('hunt_open', VERB);
   if (c.loading) return t('sinks.asking');
   if (c.off || !c.q) return refusalWords(c.why, VERB);
   if (!c.q.caches[item]) return refusalWords('no_cache', VERB);
@@ -115,7 +119,8 @@ export function patchCache(box, st, ctx) {
   });
   const pay = box.querySelector('[data-hs-act="cache-pay"]'), asking = !off && !offer && askStands(sc, 'cache:' + item);
   const fee = c.q && c.q.caches[item] ? c.q.caches[item].fee : null;
-  prop(pay.parentElement, 'hidden', !!offer);
+  /* a pick that took the last of this cache leaves its words in view (slot-doors.js patchCacheLine) and no Open under them */
+  prop(pay.parentElement, 'hidden', !!offer || !(st.qty && st.qty.has(item)));
   text(pay, asking ? t('controls.sure') : fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(fee) }));
   cls(pay, 'is-primary', asking);
   prop(pay, 'disabled', sc.pending || !!off || !!offer);

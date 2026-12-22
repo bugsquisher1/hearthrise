@@ -915,7 +915,7 @@ const ARMS = {
        The patch itself, on the elements it reads: the walk measures them in a browser */
     if (/hv-works-today|hv-works-msg/.test(X.WK.worksHtml())) out.push('the pane draws its own day\'s line or answer, in the flow');
     const footed = await footOf(X, await as(db, A, 'select public.hr_town_works_view(0)'));
-    if (footed.day !== 'You can give ' + (CAP).toLocaleString('en-US') + ' gp more today.') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
+    if (footed.day !== 'Remaining Today: ' + (CAP).toLocaleString('en-US') + ' gp') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
     if (footed.said !== 'Minimum gift: 100 gp') out.push('the foot\'s answer reads ' + JSON.stringify(footed.said));
     /* A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (v0.2.97 gate: a 500 gp purse saw "Give 1,000 gp", "Give 5,000 gp" and "Give the 25,000 gp left
        today" live, and "Not enough gold." only after the press). The purse is the envelope's; the room is the server's; the last button gives the smaller. */
@@ -938,7 +938,7 @@ const ARMS = {
     if (unsaid.gifts.some((g) => g.off) || unsaid.max.words !== 'Give the ' + (CAP).toLocaleString('en-US') + ' gp left today' || unsaid.why) out.push('with no purse stated the window judges for the server: ' + JSON.stringify(unsaid));
     const empty = await giftsOf(X, room, 0), crumbs = await giftsOf(X, room, 50);
     if (empty.gifts.some((g) => !g.off) || !empty.max.hidden || !empty.typed || empty.why !== 'Not enough gold' || empty.sent.length) out.push('an empty purse reads ' + JSON.stringify(empty));
-    if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum gift: 100 gp, have 50 gp') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
+    if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum Gift: 100 gp (Gold: 50 gp)') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
     /* THE SERVER'S ANSWER, read field by field */
     await give(db, A, 0, 2000);
     const view = await as(db, A, 'select public.hr_town_works_view(0)');
@@ -951,13 +951,13 @@ const ARMS = {
       if (X.WK.maxWords(w) !== 'Give the ' + (CAP - 2000).toLocaleString('en-US') + ' gp left today') out.push('the last button reads ' + X.WK.maxWords(w));
       if (X.WK.stageWords(w, row) !== `Staked out: 2,000 of ${gp(GOAL)} gp`) out.push('the stage line reads ' + X.WK.stageWords(w, row));
       if (X.WK.nextWords(w, row) !== `${gp(ST[1] - 2000)} gp more and it has its footings.`) out.push('the next line reads ' + X.WK.nextWords(w, row));
-      if (X.WK.todayWords(w) !== 'You can give ' + (CAP - 2000).toLocaleString('en-US') + ' gp more today.') out.push('today\'s line reads ' + X.WK.todayWords(w));
+      if (X.WK.todayWords(w) !== 'Remaining Today: ' + (CAP - 2000).toLocaleString('en-US') + ' gp') out.push('today\'s line reads ' + X.WK.todayWords(w));
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
-      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
+      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'Daily gift limit reached (25,000 gp). Resets at midnight UTC.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
-      if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: none yet') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
+      if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: None') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
       if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));
       /* QA pass 4: the give's answer goes on screen at once (the old totals stood ~2 s after "Gave 75,000"), the view's own max_gift rule */
       const after = X.WK.worksAfterGift(w, { ok: true, project: w.project, amount: 3000, total: 5000, goal: GOAL, stage: 0, givenToday: 5000, leftToday: CAP - 5000 });

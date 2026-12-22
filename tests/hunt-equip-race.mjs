@@ -23,6 +23,8 @@
 //   E5b  the same, the settle first: the earlier piece is on, the press is judged against it and lands later; and in both, no window
 //        settled short of a piece's lands_at put it on
 //   E6   a press and a Storage deposit of the hero's last helm at once: one lands, the other insufficient_item
+//   E10  one Rare (1490-hunt-equip-pieces.sql), put on by the hunting hero and by the account's other hero in town at once: one wears or awaits
+//        it, the other piece_worn or piece_escrowed; the row is the only copy and no base reaches a bag
 //   E7   a party's settle (the instance lock, then each hero) with a press on each hero, two accounts: no deadlock, both land, both conserve
 //   E8   a press and a carry (hr_hunt_restock) on one hero at once: both wait for one horizon; carry_at is the earliest of both pending tables
 //   E9   the storm: every round a real settle, two presses, a replayed key and a Storage move all at once; the book after every round, and
@@ -34,7 +36,7 @@
 // THE TWO SERIALIZERS. Every 'hunt'-bucket press of an account upserts its rate bucket (hr_rpc_gate) and holds that row to commit, so two
 // presses of one account queue there BY ACCIDENT. The contract is the character lock (hr_hunt_lock) and the bag row FOR UPDATE: the controls
 // take the bucket out and must stay green on those alone.
-// mutant-anchors: supabase/migrations/1175-hunt-equip.sql
+// mutant-anchors: supabase/migrations/1490-hunt-equip-pieces.sql
 // ci-step: pg17 | Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
 // ci-run: node tests/hunt-equip-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate
@@ -50,7 +52,7 @@ import { HARNESS as H } from './hunt-sessions-settle.mjs';
 const MUTATE = process.argv.includes('--mutate');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const TEMPLATE = process.env.HR_PG_TEMPLATE || undefined;
-const LANE_FILES = ['1175-hunt-equip.sql'];
+const LANE_FILES = ['1175-hunt-equip.sql', '1490-hunt-equip-pieces.sql'];
 const UID = H.UIDS[0];
 const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
 const SHRIMP = 'cooked_shrimp';
@@ -292,6 +294,25 @@ const RACES = {
     w.notes.push(`press ${ok(a) ? 'landed' : a && a.error}, deposit ${ok(b) ? 'landed' : b && b.error}`);
     return w;
   },
+  async E10(M) {
+    const w = await world(M, HERO);
+    await w.db.query("update public.hr_flags set enabled = true where key = 'trait_pieces'");
+    const made = await asClient(w.C, UID, 'select public.hr_create_character(1) r', []);
+    await w.db.query("update public.player_state set active_kind = 'idle', active_id = null, level_xp = (select level_xp from public.player_state where user_id = $1 and slot = 0) where user_id = $1 and slot = 1", [UID]);
+    const id = (await w.db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+      values ($1, 0, 'bronze_boots', 'boots', 5, 'rare', jsonb_build_array(jsonb_build_object('id', (select trait_id from public.hr_piece_traits order by n limit 1), 'rank', 1)),
+              'mill_cellar', 0, 1, gen_random_uuid(), 0, 1) returning id`, [UID])).rows[0].id;
+    await settle(w, M, FROM + 10000);
+    await w.pin(FROM + 12000);
+    const [a, b] = await race(w, [[w.A, (c) => equip(c, { boots: { piece: id } })],
+      [w.B, (c) => asClient(c, UID, "select public.hr_piece_wear(1, $1::uuid, 'boots', $2::uuid) r", [id, idem()])]]);
+    if ([a, b].filter(ok).length !== 1 || ![a, b].some((r) => r && ['piece_worn', 'piece_escrowed'].includes(r.error))) w.problems.push(`E10: one Rare, two heroes answered ${js([made && made.ok, short(a), short(b)])}`);
+    const n = (await w.db.query(`select (select count(*) from public.trait_pieces where user_id = $1)::int as rows, (select count(*) from public.hunt_equip_pending where piece_id = $2)::int as way,
+      (select count(*) from public.trait_pieces where id = $2 and worn_slot = 1 and escrow is null)::int as worn, (select count(*) from public.player_inventory where user_id = $1 and item_id = 'bronze_boots')::int as bag`, [UID, id])).rows[0];
+    if (n.rows !== 1 || n.way + n.worn !== 1 || n.bag !== 0) w.problems.push(`E10: the Rare is ${js(n)}`);
+    w.notes.push(`hunt ${ok(a) ? 'landed' : a && a.error}, town ${ok(b) ? 'landed' : b && b.error}`);
+    return w;
+  },
   async E7(M) {
     const w = await world(M, { fromMs: FROM, party: [{ ...HERO }, { ...HERO }] });
     const [u0, u1] = H.UIDS;
@@ -473,7 +494,7 @@ const MUTANTS = {
     edits: [["  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", ''],
       ['  v_s := public.hr_hunt_lock(v_uid, p_slot);\n', '  select * into v_s from public.hunt_sessions where user_id = v_uid and slot = p_slot and ended_at is null;\n']] },
   lost_at_end: { fn: LAND, races: ['E4a'], want: /UNITS|ended hunt left/, why: 'a piece on its way is lost when the hunt ends first',
-    edits: [['      if v_r.item_id is not null then\n        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (new.user_id, new.slot, v_r.item_id, 1)\n          on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n      end if;\n', '']] },
+    edits: [['      if v_r.item_id is not null and v_r.piece_id is null then\n        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (new.user_id, new.slot, v_r.item_id, 1)\n          on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n      end if;\n', '']] },
   lands_early: { fn: LAND, races: ['E5b'], want: /landed before its lands_at/, why: 'a piece goes on at the next commit, before its lands_at',
     edits: [['  v_upto := new.settled_to;\n', "  v_upto := 'infinity'::timestamptz;\n"]] },
   slot_twice: { fn: EQUIP, races: ['E2'], want: /two helms for one slot/, why: 'a slot on its way takes a second piece',

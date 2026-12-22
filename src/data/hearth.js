@@ -12,9 +12,8 @@
 //                 Hearth's fire for everyone in Havora for `secs` (a second named fuel queues behind it) and, while the company
 //                 flame is lit, bursts that company's flame (21 section 1.2, 1155-retire-old-flame-regen.sql). Rows are mirrored
 //                 into the server catalogue hr_hearth_named by tools/gen-hearth-catalogue.mjs (--check is the twin guard).
-//   FAMILY_FUELS  a creature with NO skeleton drops its family's remains in its bones row instead (Tyler 10-25): Lamp Jelly
-//                 (slimes), Dry Husk (insects and spiders), Pithwood (walking plants). A drop-table rule (tests/hunt-core/
-//                 drop-tables.mjs four-slots), not a fuel: no scale ground drops one, so none is the company flame's Remains.
+//   (A creature with NO skeleton drops no remains. Its family's own, Lamp Jelly, Dry Husk and Pithwood, burned on nothing once the fuel
+//   runs left, so they left the drop tables with the junk cut, 2026-12-20: src/data/catalogue-coherence.js RETIRED_DROPS.)
 //
 // NAMES (DESIGN_STANDARDS §2): each named fuel is a thing from its creature or
 // its ground, never a mood word: the wax comb from the hive's heart, the knot the
@@ -29,10 +28,6 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-
-/* THE FAMILY REMAINS: a boneless creature's bones row (Tyler 10-25): slimes, insects and spiders, walking plants. Each is its dropper's
-   BONES ROW, not its own product (tests/hunt-core/drop-tables.mjs four-slots reads this list). A new family is one id here plus its item. */
-export const FAMILY_FUELS = Object.freeze(['lamp_jelly', 'dry_husk', 'pithwood']);
 
 /* ── THE NAMED FUELS (the sample of five, one per live ground; Tyler 10-25: "awesome") ─────────────────
    { flame (a FLAMES key), secs (how long the square burns its colour), chunk (the world sprite thrown) }. Any hero who holds one may

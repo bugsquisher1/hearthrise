@@ -13,7 +13,7 @@ import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { lookColors } from '../../data/outfits.js';
 import { itemIconHtml, itemName, skillName } from '../widgets/bits.js';
 import { standingOf } from '../item-standing.js';
-import { pieceName, traitWords } from '../piece-words.js';
+import { pieceName, traitWords, pieceLevel } from '../piece-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../render/outfit-sprite.js';
 import { rows, text, element, cls, attr, prop } from '../../render/paint.js';
@@ -93,7 +93,7 @@ renderInspect.act = function actInspect(ctx, body, action, ev, el) {
   if (action !== 'item') return false;
   if (ev.type === 'mouseover' || ev.type === 'click') {
     const g = v && v.gear && v.gear.find((x) => x.slot === el.getAttribute('data-slot'));
-    if (g) showTip(ctx.doc, el, g.item, { piece: g.piece, temper: g.temper ? { rank: g.temper, seated: true, ...(g.piece && g.piece.il !== null ? { itemLevel: g.piece.il } : {}) } : null });
+    if (g) showTip(ctx.doc, el, g.item, { piece: g.piece, temper: g.temper ? { rank: g.temper, seated: true, ...(pieceLevel(g.piece) ? { itemLevel: pieceLevel(g.piece) } : {}) } : null });
   } else if (ev.type === 'mouseout' && !el.contains(ev.relatedTarget)) hideTip(ctx.doc);
   return false;
 };

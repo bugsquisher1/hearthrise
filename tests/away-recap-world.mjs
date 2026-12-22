@@ -31,12 +31,23 @@
 //   AR-12 THE NIGHT AFTER (audit 2026-11-29 R-01, lane L2): the same Cellar ends itself at Level 5 WITH THE HUNT VIEWED, the player closes the
 //         game for ten hours: one card says the hero waited in town and why the hunt ended, with no figure, and its press is the next ground
 //         (AR-11 is the other path, the browser closed). Before R-01 this return said nothing at all (the casual's day 3, the phone's night).
+//   AR-13 A PAGE LEFT OPEN BUT HIDDEN FOUR HOURS (UI audit 2026-12-21 away-fresh-read; Tyler 2026-12-20's stale "Reached Level 19"): a party of four
+//         hunts the Sewer, the game's tab is HIDDEN FOR REAL (another tab brought to the front of its window, over a raw DevTools link: a page
+//         Playwright is attached to reads 'visible' whatever is in front of it), four hours pass, the tab comes back: one card within 35 s, every
+//         hero's Level on it the server's own after the return. The absence is aged with { away: true }: a hidden page renews no stamp, so the
+//         stamp is as old as the hours that passed (a wait without it leaves the stamp a minute old, and no card is the right answer).
 // AR-6 and AR-9 hunt the Thicket at Level 6 (the Cellar's hunt ends at 5, so a fresh hero's Cellar can no longer run for hours).
 // The return is its own card (src/shell/windows/away.js): every check reads the card, never the alert lines.
 // mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in shell-core.mjs and hud-reachable.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
-import { openWorld } from '../tools/qa/local-world.mjs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+/* the DevTools link AR-13 drives a hidden tab by: the world refuses this process's off-machine fetches, so the plain one is kept first */
+const devFetch = globalThis.fetch;
+import { openWorld, LOCAL_PASSWORD } from '../tools/qa/local-world.mjs';
 
 const args = process.argv.slice(2);
 /* --only AR-6[,AR-9]: run those sections alone (AR-8 always), e.g. to repeat one */
@@ -122,7 +133,103 @@ const levelTo = async (p, L, gold) => {
   await p.page.waitForSelector('.hs-launchers');
 };
 
+/* A TAB THAT IS REALLY HIDDEN (AR-13): its own Chrome on a DevTools port. Playwright signs in and sets the party up, then lets go, since a page it
+   is attached to always reads 'visible'; from there a raw link reads the page, and a second tab in the same window hides it. */
+async function hiddenTabWorld(account) {
+  const { chromium } = await import('playwright');
+  const { launchOptions } = await import('./_chrome.mjs');
+  const exe = launchOptions({ headless: false }).executablePath || chromium.executablePath();
+  const port = 9300 + Math.floor(Math.random() * 600), dev = 'http://127.0.0.1:' + port;
+  const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'ar13-')), '--no-first-run',
+    '--no-default-browser-check', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+  let browser = null;
+  for (let i = 0; i < 40 && !browser; i++) { await new Promise((ok) => setTimeout(ok, 250)); browser = await chromium.connectOverCDP(dev).catch(() => null); }
+  const page = browser.contexts()[0].pages()[0];
+  page.setDefaultTimeout(120000);
+  page.on('pageerror', (e) => errors.push(account + ': ' + e.message));
+  await page.setViewportSize(VIEW);
+  await page.goto(world.url, { waitUntil: 'load' });
+  const email = account + '@local-world.test';
+  await page.click('[data-auth-go="create"]');
+  await page.fill('input[name=email]', email); await page.fill('input[name=password]', LOCAL_PASSWORD); await page.fill('input[name=confirm]', LOCAL_PASSWORD);
+  await page.click('.auth-submit');
+  await page.waitForFunction(() => /Check your email/.test(document.querySelector('.auth-message')?.textContent || ''));
+  await page.click('[data-auth-go="sign-in"]');
+  await page.fill('input[name=email]', email); await page.fill('input[name=password]', LOCAL_PASSWORD);
+  await page.click('.auth-submit');
+  await page.waitForSelector('.char-row, .hs-launchers');
+  const tab = async () => {
+    const t = (await (await devFetch(dev + '/json/list')).json()).find((x) => x.type === 'page' && /play\.html/.test(x.url));
+    const ws = new WebSocket(t.webSocketDebuggerUrl);
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+    let id = 0; const waits = new Map();
+    ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waits.has(d.id)) { waits.get(d.id)(d); waits.delete(d.id); } };
+    const ask = (method, params) => new Promise((ok) => { const i = ++id; waits.set(i, ok); ws.send(JSON.stringify({ id: i, method, params })); });
+    let other = null;
+    return {
+      read: async (expr) => ((await ask('Runtime.evaluate', { expression: expr, returnByValue: true })).result || {}).result?.value,
+      /* another tab in front of it: the game's tab is hidden as a player's is; closing that tab and bringing this one back shows it */
+      async hide() { other = await (await devFetch(dev + '/json/new?about:blank', { method: 'PUT' })).json(); },
+      async show() { await devFetch(dev + '/json/activate/' + t.id); await devFetch(dev + '/json/close/' + other.id); },
+      close: () => ws.close(),
+    };
+  };
+  return { page, email, letGo: async () => { await browser.close(); return tab(); }, close: () => chrome.kill() };
+}
+/* AR-13's look at the page: the away card's text once it says how long, else null */
+const CARD_TEXT = "(() => { const w = document.querySelector('[data-hs-win=\"away\"] [data-hs-body]'); return w && /\\bAway \\d/.test(w.innerText) ? w.innerText.replace(/\\s+/g, ' ') : null; })()";
+
 try {
+  if (want('AR-13')) { // AR-13 a page left open but hidden four hours, on a really hidden tab
+    const h = await hiddenTabWorld('hiddentab');
+    try {
+      const { page } = h;
+      await page.click('[data-app="create"][data-slot="0"]');
+      await page.fill('.hero-name', 'Hidda');
+      await page.click('.hero-way[data-hero-set="club"]');
+      await page.click('.hero-confirm');
+      await page.waitForSelector('[data-hs-act="leave"]');
+      const uid = (await world.db.query('select id from auth.users where email = $1', [h.email])).rows[0].id;
+      const last = 'select ended_at from public.hunt_sessions where user_id = $1 order by entered_at desc limit 1';
+      for (let i = 0; i < 12 && !(await world.db.query(last, [uid])).rows[0].ended_at; i++) await world.skip(5);
+      /* Level 5: the Cellar's end card, Recruit your party, one press, then the four enter the Sewer together */
+      await page.waitForSelector('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]:not([hidden])', { timeout: 60000 });
+      await page.waitForTimeout(800);
+      await page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
+      await page.click('[data-hs-win="characters"] .hw-recruits:not([hidden]) [data-hs-act="recruit-go"]');
+      await page.waitForFunction(() => document.querySelectorAll('.char-tab').length >= 4, null, { timeout: 30000 });
+      await page.waitForTimeout(1500);
+      await page.keyboard.press('Escape');
+      await page.click('[data-hs-open="hunts"]');
+      await page.click('.hw-hunt[data-hunt="millrace_sewer"]');
+      await page.click('.hw-hunt-enter');
+      await page.waitForSelector('[data-hs-act="leave"]');
+      await world.skip(2);
+      await page.waitForTimeout(6000);
+      const levels = async () => (await world.db.query('select public.hr_level_of(user_id, slot) as lv from public.player_state where user_id = $1 order by slot', [uid])).rows.map((r) => r.lv);
+      const hunting = (await world.db.query('select count(*)::int as n from public.hunt_sessions where user_id = $1 and ended_at is null and hunt_id = $2', [uid, 'millrace_sewer'])).rows[0].n;
+      step('CONTROL AR-13 four heroes hunt the Sewer', hunting === 4, hunting);
+      const tab = await h.letGo();
+      await tab.read("window.__vis = []; document.addEventListener('visibilitychange', () => __vis.push(document.visibilityState)); 1");
+      await tab.hide();
+      await new Promise((ok) => setTimeout(ok, 20000));   // past awayAfterMs (src/session/config.js): the page is away and asks nothing
+      const hid = await tab.read('document.visibilityState');
+      await world.wait(240, { away: true });
+      await tab.show();
+      const back = Date.now();
+      let card = null;
+      while (!card && Date.now() - back < 35000) { await new Promise((ok) => setTimeout(ok, 1000)); card = await tab.read(CARD_TEXT); }
+      const after = Math.round((Date.now() - back) / 1000);
+      const seen = await tab.read('JSON.stringify(__vis)');
+      step('CONTROL AR-13 the tab was hidden for real, then shown', hid === 'hidden' && seen === '["hidden","visible"]', JSON.stringify({ hid, seen }));
+      const said = card ? Array.from(card.matchAll(/Reached Level (\d+)/g), (m) => Number(m[1])).sort((a, b) => a - b) : [];
+      const held = (await levels()).sort((a, b) => a - b);
+      step('AR-13 a page hidden four hours comes back to its card within 35 s, every hero\'s Level the server\'s',
+        !!card && /Away 4 h/.test(card) && said.length === 4 && JSON.stringify(said) === JSON.stringify(held),
+        JSON.stringify({ after, said, held, card: card && card.slice(0, 400) }));
+      tab.close();
+    } finally { h.close(); }
+  }
   if (want('AR-1')) { // AR-1 a hero who has only ever worked, away eight of its ten hours: still at it
     const p = await open('gatherer');
     await p.createHero('Tessel');
@@ -413,9 +520,9 @@ try {
     /* a fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053; back-in-town.js `party`): the summary's foot
        leads with Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
     step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt again',
-      !!summary && /outgrew this ground at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
+      !!summary && /Ground outgrown at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
       && await q.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w.querySelector('[data-hs-act="again"]'), go = w.querySelector('[data-hs-act="next-ground"]');
-        return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit your party'
+        return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit Party'
           && !!w.querySelector('.hsum-step[data-step="ground"] [data-hs-act="town"]'); }),
       summary);
     await q.close();

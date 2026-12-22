@@ -47,7 +47,6 @@ import { LINK_TEXT } from './link.js';
 import { SOCIAL_TEXT } from './social.js';
 import { SHELL_TEXT } from './shell.js';
 import { HUNTING_TEXT } from './hunting.js';
-import { MARKET_TEXT } from './market.js';
 import { WIDGETS_TEXT } from './widgets.js';
 import { PANES_TEXT } from './panes.js';
 import { TOWN_WINDOWS_TEXT } from './town-windows.js';
@@ -94,7 +93,6 @@ export const TEXT = Object.freeze({
   social: SOCIAL_TEXT,
   shell: SHELL_TEXT,
   hunting: HUNTING_TEXT,
-  market: MARKET_TEXT,
   widgets: WIDGETS_TEXT,
   panes: PANES_TEXT,
   town: TOWN_WINDOWS_TEXT,

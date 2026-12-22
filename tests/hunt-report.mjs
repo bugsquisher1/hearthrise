@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js
+// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -23,6 +23,7 @@
 //   HR-WORDS     the lines are genre labels (no semicolon or dash; a colon only as "Label: value", never joining clauses, Tyler
 //                2026-11-14, the GE-WORDS rule: the earned line's "Coins and loot/hr: 4,812" passes), the word first, the swing and the spell in the house's
 //                voice, a death's hunting time from the hunt's own Level XP an hour, the change line with what the slot did before
+//   HR-ROOM      under ?ui=iron the report's left column grows into the World's room to show what it holds (the Town Tasks), and gives it back
 //   HR-CAUSE     THE CAUSE LINE on the Danger scale (lane R5): from a fixture hunt section with the report's `deep` and two `falls` and the
 //                session's risk_end / danger_end, "Held Depth 12 of 20 (Steady) · Deepest Depth 14 of 20 · Fell back 2 times (last Bran
 //                at 23%, Giant Rat)" (depths read off src/core/bands.js depthAt, never hand-computed), the same off the free analyzer (browser closed), off the
@@ -162,17 +163,17 @@ const ARMS = {
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
     const risk = X.W.riskLines(f, 10000).map((l) => l.text), rules = X.W.rulesLines(f, null).map((l) => l.text);
     const want = ['Near death', 'Lowest health 6% (Giant Rat)', '2 close calls under 25% health', 'Out of Cooked Shrimp at 1 h 15 min',
-      'The hunt ended when you ran out of food', 'Death cost 5,000 Level XP + skill XP (about 30 min of hunting)', 'Blessings saved 1,250 Level XP'];
+      'The hunt ended when you ran out of food', 'Death cost 5,000 Level XP + skill XP (about 30 min of hunting)', 'Saved by Blessings: 1,250 Level XP'];
     if (JSON.stringify(risk) !== JSON.stringify(want)) out.push('the risk block reads ' + JSON.stringify(risk) + '\n      want ' + JSON.stringify(want));
     if (!X.W.riskLines(f, 10000)[0].word) out.push('the word is not the first line');
-    if (rules.length !== 4 || rules[0] !== 'Power Strike used 40 times, for 40% of your damage' || rules[2] !== 'Mend never used (on cooldown)'
+    if (rules.length !== 4 || rules[0] !== 'Power Strike used 40 times, for 40% of damage dealt' || rules[2] !== 'Mend never used (on cooldown)'
         || !/ never used \(condition never met\)$/.test(rules[3])) out.push('the rules block reads ' + JSON.stringify(rules));
     const spell = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom({ low: { pm: 900, by: 'rat', blow: 'gnaw', at: 1 } }), {}), null).map((l) => l.text);
     if (spell[0] !== 'Safe' || !/^Lowest health 90% \(Giant Rat, .+\)$/.test(spell[1]) || spell[2] !== 'Never under 25% health') out.push('a spell\'s fall reads ' + JSON.stringify(spell));
     /* the change line: slot 1's rule is new since the last hunt here, and the old hunt's Power Strike did 14% */
     const prev = { rules: [['e0000old1', 'power_strike', 0, 10, '', 'd', 140], ['e0001bb02', 'mend', 1, 2, '', 'h', 500]] };
     const ch = X.W.rulesLines(f, prev).map((l) => l.text);
-    if (ch[ch.length - 1] !== 'Slot 1 changed to Power Strike, now 40% of your damage (was 14%)') out.push('the change line reads ' + JSON.stringify(ch[ch.length - 1]));
+    if (ch[ch.length - 1] !== 'Slot 1 changed to Power Strike, now 40% of damage dealt (was 14%)') out.push('the change line reads ' + JSON.stringify(ch[ch.length - 1]));
     if (X.W.rulesLines(f, { rules: f.rules }).length !== 4) out.push('an unchanged bar has a change line');
     /* a Label: value colon is the genre's own (the earned line), so it is in the list and must pass */
     const all = [...risk, ...rules, ...spell, ...ch, X.W.earnedLine({ goldH: 4812, wasteH: 950 })];
@@ -339,7 +340,7 @@ const ARMS = {
     const risk = X.W.riskLines(kept, null).map((l) => l.text);
     if (risk[0] !== 'Near death' || risk[2] !== 'Yeva died' || risk.includes('Never under 25% health')) out.push('the leader\'s card with Yeva dead reads ' + JSON.stringify(risk.slice(0, 3)));
     if (risk.some((l) => /Maelis/.test(l)) || !risk.some((l) => /^Damage taken: Bran \d+%, Yeva \d+%$/.test(l))) out.push('the seats read ' + JSON.stringify(risk.filter((l) => /Damage taken/.test(l))) + ', want Bran and Yeva, never Maelis 0%');
-    if (!X.W.rulesLines(kept, null).some((l) => l.text === 'Power Strike used 6,573 times, for 100% of your damage' || /^Power Strike used 6,573 times/.test(l.text))) out.push('a count over a thousand reads ' + JSON.stringify(X.W.rulesLines(kept, null)[0]));
+    if (!X.W.rulesLines(kept, null).some((l) => l.text === 'Power Strike used 6,573 times, for 100% of damage dealt' || /^Power Strike used 6,573 times/.test(l.text))) out.push('a count over a thousand reads ' + JSON.stringify(X.W.rulesLines(kept, null)[0]));
     const alone = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { low: { pm: 900, by: 'rat', blow: 'basic', at: START }, close: 0 })), {}), null).map((l) => l.text);
     if (alone[0] !== 'Safe' || alone[2] !== 'Never under 25% health') out.push('CONTROL: a hunt with no death reads ' + JSON.stringify(alone.slice(0, 3)));
     /* QA-LATE-1211 d: "Lowest health 44%" (the viewed hero's) stood beside "Fell back 12+ times (last Wren at 28%)" (the party's) with no
@@ -364,6 +365,14 @@ const ARMS = {
     if (!win.includes("x.report) || null, nameOf(cs) || '', crew.length > 1);") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt));')) out.push('the end card does not name its hero on a party\'s report');
     const blocks = readFileSync(join(X.ROOT, 'src/shell/hunt-report.js'), 'utf8');
     if (!blocks.includes('cur ? cur.xpH : null, cur, partyScopeName(r, name, party))')) out.push('the report block does not scope its risk lines by partyScopeName');
+    return out;
+  },
+  /* HR-ROOM (?ui=iron; final play-through 2026-12-22 f06): the report's left column shows the Town Tasks it holds while the World has room */
+  'HR-ROOM': async (X) => {
+    const out = [], { leftRoom } = await import(pathToFileURL(join(X.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
+    if (leftRoom(321, 321, 725, 188) !== 509) out.push('at 1366 the report\'s column stays ' + leftRoom(321, 321, 725, 188) + ' px tall with 188 px of World under the window, not 509');
+    if (leftRoom(321, 321, 400, 188) !== 400 || leftRoom(509, 509, 400, 0) !== 400) out.push('the column grows past what it holds, or never gives it back: ' + [leftRoom(321, 321, 400, 188), leftRoom(509, 509, 400, 0)]);
+    if (leftRoom(321, 321, 725, -20) !== 321) out.push('a window already at the World\'s edge grows ' + leftRoom(321, 321, 725, -20));
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -410,7 +419,7 @@ const MUTANTS = [
   ['the cap is not said', 'HR-CAUSE', 'src/shell/hunt-report.js', 'd.n >= HUNT_REPORT.fallsMax', 'd.n > HUNT_REPORT.fallsMax'],
   ['the residue keeps a step as a depth', 'HR-CAUSE', 'src/session/hunt-summaries.js', 'n >= 1 && n <= of ? n : null', 'n >= 1 ? n : null'],
   ['the return card drops the cause line', 'HR-CAUSE', 'src/shell/windows/away.js', 'depthWords = causeLine(depth);', "depthWords = '';"],
-  ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {n} times, for {pct}% of your healing' }", "other: '{what} used {n} times: it did {pct}% of your healing' }"],
+  ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {n} times, for {pct}% of healing done' }", "other: '{what} used {n} times: it did {pct}% of healing done' }"],
   /* THE LEDGER (19-power-ledger L7) */
   ['a party\'s card says nothing of the XP split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", ''],
   ['a hero alone is told of a split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", "out.push(t('report.ledger_xp'));"],
@@ -445,6 +454,8 @@ const MUTANTS = [
   ['a live party card names no scope (its report\'s seats unread)', 'HR-PARTY', 'src/shell/hunt-report.js', '(party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1))', '(party)'],
   ['a hero alone\'s card is named too', 'HR-PARTY', 'src/shell/hunt-report.js', 'return name && (party ||', 'return name && (true ||'],
   ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, partyScopeName(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
+  ['the report\'s column stays the stage\'s height (f06)', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), scroll - view))', 'Math.round(row)'],
+  ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), scroll - view))', 'Math.round(row + scroll - view)'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

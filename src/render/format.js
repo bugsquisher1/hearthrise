@@ -126,3 +126,6 @@ export function chance(f) {
   if (p === 0) return '0%';
   return p < 0.01 ? say('under 0.01%') : dec(Number(p.toPrecision(2))) + '%';
 }
+
+/** A length of time as the new HUD writes it: 9h 42m, 42m (hoursWords, each number beside its unit). */
+export const shortTime = (ms) => hoursWords(ms).replace(/(\d)\s(?=[^\d\s])/g, '$1');

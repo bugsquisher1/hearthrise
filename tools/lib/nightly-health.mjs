@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
-import { readNightly, STALE_MS } from './ci-history.mjs';
+import { JOB_PAGE, JOB_PAGES, readNightly, runJobsAsync, STALE_MS } from './ci-history.mjs';
 
 export const REPO = 'bugsquisher1/hearthrise';
 const CACHE = join(tmpdir(), 'hr-nightly-health.json');
@@ -31,9 +31,10 @@ const TTL_MS = 30 * 60000;
    reads the other jobs' results): neither is a job a release re-proves, whatever it ended. */
 const NO_PROOFS = new Set(['release-proven', 'gate']);
 const RED = new Set(['failure', 'timed_out']);
-/* GitHub lists at most 100 jobs a page, and every reader here (ci-history's readNightly, release-check's red jobs) reads one
-   page: a job past it is never seen. The selftest holds smoke.yml under it (82 jobs at lane/ci-speed). */
-export const JOBS_PAGE = 100;
+/* GitHub lists at most 100 jobs a page. Every reader of a run's jobs (ci-history's readNightly, release-check's red jobs)
+   pages through runJobs / runJobsAsync, JOB_PAGE at a time for at most JOB_PAGES pages: a job past that is never seen.
+   The selftest holds smoke.yml under it and proves the async reader reads every page (103 jobs at the v0.3.36 set). */
+export const JOBS_PAGE = JOB_PAGE * JOB_PAGES;
 
 const hours = (ms) => (ms < 3600e3 ? `${Math.max(1, Math.round(ms / 60e3))} min` : `${Math.round(ms / 3600e3)} h`);
 
@@ -222,7 +223,7 @@ function scheduledSelftest(now) {
 }
 
 // ── --selftest ─────────────────────────────────────────────────────────────
-function selftest() {
+async function selftest() {
   const now = Date.parse('2026-11-18T12:00:00Z');
   const at = (h) => new Date(now - h * 3600e3).toISOString();
   const names = ['release-proven', 'in-page', 'db-replay', 'client-guards'];
@@ -269,17 +270,43 @@ function selftest() {
   /* every job of smoke.yml fits the one page of jobs each reader asks for */
   const n = workflowJobs(join(dirname(fileURLToPath(import.meta.url)), '..', '..')).length;
   const fits = n > 1 && n <= JOBS_PAGE;
-  console.log(`  ${fits ? 'ok      ' : 'FAILED  '} smoke.yml's ${n} jobs fit one page of GitHub's jobs list (${JOBS_PAGE}); past it, a job is never read`);
+  console.log(`  ${fits ? 'ok      ' : 'FAILED  '} smoke.yml's ${n} jobs fit the pages each reader asks for (${JOBS_PAGE}); past them, a job is never read`);
   if (!fits) fails.push('jobs page');
+  /* the async reader (release-check) reads every page, and an unread page is no list at all */
+  const paged = (total, broken = 0) => (p) => {
+    const page = Number(/[?&]page=(\d+)/.exec(p)?.[1]);
+    if (page === broken) return Promise.resolve(null);
+    const jobs = Array.from({ length: Math.max(0, Math.min(JOB_PAGE, total - (page - 1) * JOB_PAGE)) }, (_, i) => ({ name: `j${(page - 1) * JOB_PAGE + i}`, conclusion: 'success' }));
+    return Promise.resolve({ total_count: total, jobs });
+  };
+  const pageCases = async (read) => [
+    [(await read(paged(n), 1))?.length === n, `the async reader names all ${n} jobs of a smoke.yml run`],
+    [(await read(paged(JOB_PAGE * 2 + 3, 3), 1)) === null, 'a page that cannot be read makes the list unreadable, not short'],
+  ];
+  /* and release-check reads its red jobs through it, not a one-page call of its own */
+  const rc = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'release-check.local.mjs'), 'utf8');
+  const wired = /^\s*jobs: \(id\) => runJobsAsync\(api, id\),$/m.test(rc) && !/\/jobs\?/.test(rc);
+  console.log(`  ${wired ? 'ok      ' : 'FAILED  '} release-check reads a run's jobs through runJobsAsync, every page`);
+  if (!wired) fails.push('release-check pages');
+  for (const [g, label] of await pageCases(runJobsAsync)) { console.log(`  ${g ? 'ok      ' : 'FAILED  '} ${label}`); if (!g) fails.push(label); }
+  const pageMutants = [
+    ['the async reader reads one page', async (get, id) => (await get(`/actions/runs/${id}/jobs?per_page=${JOB_PAGE}&page=1`))?.jobs || null],
+    ['an unread page ends the list short', async (get, id) => { const all = []; for (let page = 1; page <= JOB_PAGES; page++) { const r = await get(`/actions/runs/${id}/jobs?per_page=${JOB_PAGE}&page=${page}`); if (!r) break; all.push(...r.jobs); if (r.jobs.length < JOB_PAGE) break; } return all; }],
+  ];
+  for (const [label, impl] of pageMutants) {
+    const missed = (await pageCases(impl)).every(([g]) => g);
+    console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`);
+    if (missed) fails.push(`mutant missed: ${label}`);
+  }
   console.log('  -- every other scheduled workflow');
   const sched = scheduledSelftest(now);
   fails.push(...sched.fails);
-  console.log(fails.length ? `\nnightly-health --selftest: ${fails.length} failed` : `\nnightly-health --selftest: green, red, cancelled, stale, none and unreadable read right; ${mutants.length}/${mutants.length} sweep mutants and ${sched.mutants}/${sched.mutants} scheduled-workflow mutants caught`);
+  console.log(fails.length ? `\nnightly-health --selftest: ${fails.length} failed` : `\nnightly-health --selftest: green, red, cancelled, stale, none and unreadable read right; ${mutants.length}/${mutants.length} sweep mutants, ${pageMutants.length}/${pageMutants.length} job-page mutants and ${sched.mutants}/${sched.mutants} scheduled-workflow mutants caught`);
   return fails.length ? 1 : 0;
 }
 
 if (isMain(import.meta.url)) {
-  if (process.argv.includes('--selftest')) process.exit(selftest());
+  if (process.argv.includes('--selftest')) process.exit(await selftest());
   const fresh = process.argv.includes('--fresh');
   console.log(nightlyHealth({ fresh }).line);
   console.log(scheduledHealth({ fresh }).line);

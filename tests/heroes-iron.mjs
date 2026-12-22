@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/heroes-iron.mjs — THE HEROES WINDOW UNDER THE NEW INTERFACE (?ui=iron; the owner's approved Heroes prototype, 2026-12-22):
+// src/shell/windows/characters-iron.js, its presses in characters.js, its sheet src/styles/heroes.css.
+//
+//   node tests/heroes-iron.mjs                 every rule, in the real page on a stub server
+//   node tests/heroes-iron.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                            the window at each size, for the visual gate
+//
+//   HI-1  one row a hero (name, Level, what it is doing), and every row stands whole in view at 1366×768 and 1920×1080, in town and in a
+//         hunt, with nothing to scroll and the action bar uncovered
+//   HI-2  a press on a row opens that hero's page and changes nothing else: no ask is sent and the game keeps the hero on screen; View shows it
+//   HI-3  Rename: a row's press opens the tab for that hero; the price is the server's; one ask, for that hero, at that price, after Yes
+//   HI-4  Alerts: the settings are the picked hero's own
+//   HI-5  the switch off: the live window as it was, and the new stylesheet never asked for
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
+// ci-run: node tests/heroes-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
+// mutant-anchors: src/shell/windows/characters-iron.js src/shell/windows/characters.js src/styles/heroes.css
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+
+const W = '[data-hs-win="characters"] ';
+const PRICE = 40;
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const inTown = (e) => { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); e.gold = 5000; };
+const account = (town) => (e) => {
+  if (town) inTown(e);
+  e.hero_slots = [0, 1, 2, 3];
+  e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  e.rename = { price: PRICE, level: 12, available: town, why: town ? null : 'hunt_open' };
+};
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+
+/* the page as a player sees it: the rows, how many stand whole in the list's view, what the page beside them says */
+const LOOK = (w) => {
+  const root = document.querySelector(w + '.hz'), list = root && root.querySelector('.hz-scroll');
+  if (!list) return null;
+  if (getComputedStyle(root).visibility !== 'visible' || !document.querySelector('link[href*="heroes.css"]')) return null;
+  const v = list.getBoundingClientRect(), bar = document.querySelector('.hb-bar'), win = root.closest('.hs-win').getBoundingClientRect();
+  const li = Array.from(root.querySelectorAll('.hz-list > .hz-row'));
+  const q = (s) => { const e = root.querySelector(s); return e ? e.textContent.trim() : null; };
+  return { rows: li.map((r) => ({ name: r.querySelector('.hz-name').textContent, level: r.querySelector('.hz-lv').textContent, doing: r.querySelector('.hz-doing').textContent, on: r.classList.contains('is-sel') })),
+    whole: li.filter((r) => { const b = r.getBoundingClientRect(); return b.height > 40 && b.top >= v.top - 1 && b.bottom <= v.bottom + 1; }).length,
+    scrolls: list.scrollHeight > list.clientHeight + 1, win: Math.round(win.bottom), bar: bar && Math.round(bar.getBoundingClientRect().top), overBar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1,
+    tab: Array.from(root.querySelectorAll('[data-hs-act="hero-tab"]')).filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.getAttribute('data-tab')).join(),
+    panes: Array.from(root.querySelectorAll('.hz-pane')).filter((p) => p.getClientRects().length).map((p) => p.getAttribute('data-pane')).join(),
+    price: q('[data-row="price"] > :last-child') };
+};
+/* the server lets four play at once, so the page opens the account's four itself */
+const openFour = async (page) => await openWin(page, 'o', 'characters') && wait(page, (w) => document.querySelectorAll(w + '.hz-list > .hz-row').length === 4, W, 6000);
+const shown = () => { const b = document.querySelector('.char-tab.is-shown'); return b && b.getAttribute('data-slot'); };
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    if (runs('HI-1')) {
+      for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) for (const town of [true, false]) {
+        const at = ' at ' + viewport.width + 'x' + viewport.height + (town ? ' in town' : ' in a hunt');
+        const { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: account(town) });
+        if (!up || !(await openFour(page))) fails.push('HI-1 four heroes did not open' + at);
+        else {
+          await page.waitForTimeout(500);
+          const r = await page.evaluate(LOOK, W);
+          if (process.env.HI_SAY) console.log(at, JSON.stringify(r));
+          await shot(page, 'heroes-iron-' + viewport.width + (town ? '-town' : '-hunt'));
+          if (!r || r.rows.length !== 4) fails.push('HI-1 not one row a hero' + at + ' ' + JSON.stringify(r));
+          else {
+            if (r.rows.some((x) => !x.name || !/^\d+$/.test(x.level) || !x.doing)) fails.push('HI-1 a row does not say its name, Level and activity' + at + ' ' + JSON.stringify(r.rows));
+            if (r.whole !== 4 || r.scrolls) fails.push('HI-1 only ' + r.whole + ' of 4 heroes stand whole in view' + at);
+            if (r.overBar) fails.push('HI-1 the window lies over the action bar' + at);
+            if (!town) {   // a rename waits for the hunt's end: the tab says so, whole, with nothing to press
+              await page.click(W + '[data-hs-act="hero-tab"][data-tab="rename"]');
+              await page.waitForTimeout(250);
+              const p = await page.$eval(W + '[data-pane="rename"]', (e) => ({ says: e.innerText, field: !!e.querySelector('input').getClientRects().length, press: !!e.querySelector('[data-hs-act="rename-ask"]').getClientRects().length, cut: e.scrollHeight > e.clientHeight + 1 }));
+              if (!/After the Hunt/.test(p.says) || p.field || p.press || p.cut) fails.push('HI-1 the Rename tab in a hunt' + at + ' ' + JSON.stringify(p));
+            }
+          }
+        }
+        if (errors.length) fails.push('HI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+    }
+    if (runs('HI-2', 'HI-3', 'HI-4')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account(true) });
+      if (!up || !(await openFour(page))) fails.push('HI-2 CONTROL: four heroes did not open');
+      else {
+        const row = (n) => page.locator(W + '.hz-list > .hz-row').nth(n);
+        if (runs('HI-2')) {
+          const before = await page.evaluate(shown), asks = s.calls.length;
+          await row(2).click({ position: { x: 160, y: 20 } });
+          await page.waitForTimeout(250);
+          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
+          if (!r) { fails.push('HI-2 a press on a row closed the window'); await ctx.close(); return; }
+          if (r.rows.map((x) => +x.on).join('') !== '0010' || r.tab !== 'hero' || r.panes !== 'hero') fails.push('HI-2 a press on the third row opened ' + JSON.stringify([r.rows.map((x) => x.on), r.tab, r.panes]));
+          if (now !== before || moved.length) fails.push('HI-2 picking a row changed the game: hero ' + before + ' to ' + now + ', asks ' + JSON.stringify(moved));
+          await row(2).locator('.hw-char-show').click();
+          if (!(await wait(page, () => { const b = document.querySelector('.char-tab.is-shown'); return !!b && b.getAttribute('data-slot') === '2'; }, null, 4000))) fails.push('HI-2 View does not put the hero on screen');
+          await wait(page, () => !!document.querySelector('#panel-world[data-slot="2"] .hs-launchers'), null, 4000);   // the view changed hands: its windows start shut
+          await page.waitForTimeout(500);
+        }
+        if (runs('HI-3')) {
+          await openFour(page);
+          await row(1).locator('[data-hs-act="rename"]').click();
+          await page.waitForTimeout(250);
+          const r = await page.evaluate(LOOK, W);
+          if (r.tab !== 'rename' || r.panes !== 'rename' || !r.rows[1].on) fails.push('HI-3 a row\'s Rename opened ' + JSON.stringify([r.tab, r.panes, r.rows.map((x) => x.on)]));
+          if (!new RegExp('^' + PRICE + '\\b').test(r.price || '')) fails.push('HI-3 the price reads ' + r.price + ', the server says ' + PRICE);
+          await page.fill(W + '.hw-rename-in', 'Wrenna');
+          await page.click(W + '[data-hs-act="rename-ask"]');
+          if (sent(s, 'hr_hero_rename').length) fails.push('HI-3 the first press spends the gold');
+          const ask = await page.$eval(W + '.hw-confirm', (e) => e.textContent);
+          if (!ask.includes(r.rows[1].name + ' to Wrenna?') || !new RegExp('\\b' + PRICE + ' gp').test(ask)) fails.push('HI-3 the confirmation does not say the whole act: ' + ask);
+          await page.click(W + '[data-hs-act="rename-yes"]');
+          await page.waitForTimeout(400);
+          const b = sent(s, 'hr_hero_rename').map((c) => c.body);
+          if (b.length !== 1 || b[0].p_slot !== 1 || b[0].p_name !== 'Wrenna' || b[0].p_price !== PRICE) fails.push('HI-3 the rename asked ' + JSON.stringify(b));
+        }
+        if (runs('HI-4')) {
+          await openFour(page);
+          await row(3).click({ position: { x: 160, y: 20 } });
+          await page.click(W + '[data-hs-act="hero-tab"][data-tab="alerts"]');
+          await page.click(W + '.hw-alertset summary');
+          await page.click(W + '.hw-alert-kinds input >> nth=0');
+          await page.waitForTimeout(250);
+          const mine = await page.$eval(W + '.hw-alert-kinds input', (e) => e.checked);
+          await row(0).click({ position: { x: 160, y: 20 } });
+          await page.waitForTimeout(250);
+          const other = await page.$eval(W + '.hw-alert-kinds input', (e) => e.checked);
+          if (mine !== false || other !== true) fails.push('HI-4 one hero\'s alert switched off reads ' + JSON.stringify({ mine, other }));
+        }
+      }
+      if (errors.length) fails.push('HI-2 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('HI-5')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account(true) });
+      if (!up || !(await openWin(page, 'o', 'characters'))) fails.push('HI-5 the live window did not open');
+      else {
+        await wait(page, (w) => document.querySelectorAll(w + '.hw-char').length === 4, W, 4000);
+        const r = await page.evaluate((w) => ({ rows: document.querySelectorAll(w + '.hw-chars > .hw-char').length, hz: document.querySelectorAll('.hz, .hz-row').length, sheet: !!document.querySelector('link[href*="heroes.css"]') }), W);
+        if (r.rows !== 4 || r.hz || r.sheet) fails.push('HI-5 with the switch off the window is not the live one: ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['HI-1 the rows keep their full height in a hunt', 'src/shell/windows/characters-iron.js', "cls(root, 'is-hunting', !!hunt && !hunt.ended);", "cls(root, 'is-hunting', false);"],
+  ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }', '}'],
+  ['HI-2 a press on a row shows the hero in the game', 'src/shell/windows/characters.js', "if (action === 'hero-pick') sc.pick = Number(el.getAttribute('data-slot'));", "if (action === 'hero-pick') { sc.pick = Number(el.getAttribute('data-slot')); ctx.goTo(sc.pick, null); }"],
+  ['HI-3 a row\'s Rename stays on the hero in view', 'src/shell/windows/characters.js', "    sc.pick = sc.slot; sc.tab = 'rename';", "    sc.pick = ctx.character.slot; sc.tab = 'rename';"],
+  ['HI-4 the alert settings write to the hero on screen', 'src/shell/windows/characters.js', '(iron && ctx.peers().find((cs) => cs.slot === scratchOf(ctx.character).pick)) || ctx.character', 'ctx.character'],
+  ['HI-5 the new window is drawn for everyone', 'src/shell/windows/characters.js', 'if (uiIron(ctx.doc)) return heroesIronHtml(', 'if (true) return heroesIronHtml('],
+  ['HI-1 the window never asks for its stylesheet', 'src/shell/windows/characters-iron.js', '  dress(root, ctx);\n', ''],
+];
+
+async function main() {
+  const g = { guard: 'tests/heroes-iron.mjs', green: 'one row a hero whole in view at both sizes, in town and in a hunt; a row opens its page and moves nothing; rename asks once at the server\'s price; alerts are each hero\'s own; the switch off is the live window',
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

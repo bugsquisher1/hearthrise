@@ -56,7 +56,7 @@ import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import * as GS from '../src/core/gear-stats.js';
 import { fightItems } from '../src/core/combat-sim.js';
-import { GEAR_STAT_FIELDS, RARITY_PM, GEAR_SCALE_STAT_PM, GEAR_CURVES, GEAR_CURVE_TOP, cutDelta } from '../src/data/gear-profiles.js';
+import { GEAR_STAT_FIELDS, RARITY_PM, GEAR_SCALE_STAT_PM, GEAR_CURVES, GEAR_CURVE_TOP, FINE, cutDelta } from '../src/data/gear-profiles.js';
 import { CUT_IDS } from '../src/data/gear-cuts.js';
 import { GEAR_LADDERS, MATERIAL_TIERS } from '../src/data/gear-tiers.js';
 import { DANGER_GROUNDS, GEAR_STEPS, tierLevel } from '../src/data/danger.js';
@@ -97,7 +97,7 @@ export function check(o) {
   try { all = deriveAll(o.GS, o.items, o.fists, sample, o.scale); } catch (e) { out.push((/statPlus/.test(String(e && e.message)) ? 'GSF-2 ' : 'GSF-1 ') + 'the formula refuses the catalogue: ' + (e && e.message)); }
   if (all) {
     for (const b of readBack(all, { GS: o.GS, ITEMS: o.items, SPECIAL_SAMPLE: o.sample, GEAR_STAT_FIELDS })) out.push('GSF-1 ' + b);
-    if (o.table !== render(all, o.items)) out.push('GSF-1 src/data/gear-stats.generated.js is not what tools/gen-gear.mjs writes');
+    if (o.table !== render(all, o.items, GEAR_STAT_FIELDS)) out.push('GSF-1 src/data/gear-stats.generated.js is not what tools/gen-gear.mjs writes');
   }
   /* GSF-2: a gear row's line (it names a slot) carries no `stat: number` (ammo is a supply, sized by hand), and no row states an offset */
   const STAT = new RegExp('\\b(' + GEAR_STAT_FIELDS.join('|') + ')\\s*:\\s*-?[\\d.]+');
@@ -339,10 +339,20 @@ function stepLadder(o) {
     for (const [cut, id] of Object.entries(cuts)) {
       const r = o.items[id];
       if (!r) { out.push('GSF-12 ' + id + ' (' + cut + ' ' + base + ') is no item'); continue; }
+      /* FINE is no cut: FINE.levels item Levels over its base, the same wear Level, tier, book and slot, no number lower and one or more higher */
+      if (cut === 'fine') {
+        if (r.iL !== b.iL + FINE.levels) out.push('GSF-12 ' + id + ' iL ' + r.iL + ' is not its base\'s ' + b.iL + ' and ' + FINE.levels);
+        for (const k of ['reqLv', 'tier', 'v', 'slot']) if (r[k] !== b[k]) out.push('GSF-12 ' + id + ' ' + k + ' ' + r[k] + ' is not its base\'s ' + b[k]);
+        if (r.cut !== undefined || r.fine !== true) out.push('GSF-12 ' + id + ' reads as a cut, or not as Fine');
+        const less = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) < (b[k] || 0)), more = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) > (b[k] || 0));
+        if (less.length || !more.length) out.push('GSF-12 ' + id + ' raises ' + JSON.stringify(more) + ' and lowers ' + JSON.stringify(less) + ': a Fine piece is better, never a trade');
+        continue;
+      }
       for (const k of ['iL', 'reqLv', 'tier', 'v', 'slot']) if (r[k] !== b[k]) out.push('GSF-12 ' + id + ' ' + k + ' ' + r[k] + ' is not its base\'s ' + b[k]);
       const mv = cutDelta(cut, o.GS.profileKeyOf(b)) || {};
       const up = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) > (b[k] || 0)), down = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) < (b[k] || 0));
       const want = (sign) => Object.keys(mv).filter((k) => Math.sign(mv[k]) === sign);
+      for (const k of down) if (b[k] > 1 && (r[k] || 0) < b[k] / 2) out.push('GSF-12 ' + id + ' keeps ' + (r[k] || 0) + ' of its base\'s ' + b[k] + ' ' + k + ': a cut gives up at most half');
       if (up.join() !== want(1).join() || down.join() !== want(-1).join()) out.push('GSF-12 ' + id + ' moves ' + JSON.stringify({ up, down }) + ', its cut ' + JSON.stringify({ up: want(1), down: want(-1) }) + ': a cut is a trade of its two numbers');
     }
   }
@@ -448,6 +458,9 @@ const MUTANTS = [
   ['GSF-11', 'a home its dropper never spawns on', (o) => { lateCopy(o).homes.keepers_leg_plates = { grounds: ['catacomb_bone_wing'], monster: 'keeper_dunn' }; }],
   ['GSF-11', 'a piece on a ground off its tier', (o) => { lateCopy(o).homes.burnt_crag_leg_plates = { grounds: ['catacomb_flooded_wing'], monster: 'keeper_dunn' }; }],
   ['GSF-12', 'a cut that only adds (a plain upgrade)', (o) => { const r = o.items.iron_helm_reinforced; o.items = { ...o.items, iron_helm_reinforced: { ...r, atkB: o.items.iron_helm.atkB } }; }],
+  ['GSF-12', 'a Fine piece that only looks better', (o) => { const b = o.items.iron_helm; o.items = { ...o.items, iron_helm_fine: { ...o.items.iron_helm_fine, ...Object.fromEntries(GEAR_STAT_FIELDS.map((k) => [k, b[k]])) } }; }],
+  ['GSF-12', 'a Fine piece at its base\'s item Level', (o) => { o.items = { ...o.items, iron_helm_fine: { ...o.items.iron_helm_fine, iL: o.items.iron_helm.iL } }; }],
+  ['GSF-12', 'a Fitted robe with no armor left', (o) => { const r = { ...o.items.apprentice_body_fitted }; delete r.defB; o.items = { ...o.items, apprentice_body_fitted: r }; }],
   ['GSF-12', 'a cut sized a tier up', (o) => { o.items = { ...o.items, iron_sword_heavy: { ...o.items.iron_sword_heavy, iL: o.items.iron_sword_heavy.iL + 10 } }; }],
   ['GSF-12', 'a cut priced over its base', (o) => { o.items = { ...o.items, steel_helm_fitted: { ...o.items.steel_helm_fitted, v: o.items.steel_helm_fitted.v * 2 } }; }],
   ['GSF-12', 'a cut row gone', (o) => { const { iron_sword_true, ...r } = o.items; void iron_sword_true; o.items = r; }],

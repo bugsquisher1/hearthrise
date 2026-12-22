@@ -150,7 +150,7 @@
 .hw-tl-body .hw-line.is-current .hw-line-name b { color: var(--gold-2); }
 .hw-tl-body .hw-line-name b { white-space: normal; }
 .hw-tl-body .hw-line-name small { line-height: 1.35; }
-.hw-tl-body .hw-tl-says { color: var(--ink); }
+.hw-tl-body .hw-tl-says { color: var(--ink); white-space: pre-line; }
 .hw-tl-flag { flex: none; font-size: var(--t-micro); color: var(--gold-2); }
 .hw-tl-flag:empty { display: none; }
 .hw-tl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }

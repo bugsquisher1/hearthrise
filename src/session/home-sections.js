@@ -70,8 +70,10 @@ export function homeOf(cs) {
 }
 
 /** `depot`'s chest ladder: { used, cap, chests: [{ chest, name, stacks, tier, built, gold, items }], next }, or null. */
-export function chestsOf(cs) {
-  const d = read(cs, 'depot');
+export const chestsOf = (cs) => chestLadder(read(cs, 'depot'));
+
+/** The same off one `depot` section (storage-chests.js reads the account's newest). Pure. */
+export function chestLadder(d) {
   if (!isObj(d) || count(d.used) === null || !count(d.cap) || !Array.isArray(d.chests)) return null;
   const chests = [];
   for (const c of d.chests.slice(0, 16)) {

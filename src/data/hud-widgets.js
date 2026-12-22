@@ -56,6 +56,7 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'online', label: 'Players online', about: 'How many players are online now', layer: 'screen', anchor: 'bl', dx: 21, dy: 196,
     min: Object.freeze([96, 22]), opacity: 0.85, visible: true, removable: true, when: 'always',
+    iron: Object.freeze({ anchor: 'br', dx: 14, dy: 172 }),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
   /* CHAT, SMALL (src/shell/widgets/chat-peek.js; 02-architecture.md 8b.4, lane/ux-first-screen-2): Chat's last two lines and a press that
@@ -64,6 +65,7 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'chat-peek', label: 'Small chat', about: 'The last two chat lines while Chat is closed', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
     min: Object.freeze([96, 22]), opacity: 0.9, visible: true, removable: true, when: 'always',
+    iron: Object.freeze({ anchor: 'bl', dx: 14, dy: 12 }),
     phone: Object.freeze({ visible: false, dx: 4, dy: 30 }),
   }),
   /* LIVE EVENTS (src/shell/widgets/event-plate.js; mocks 2026-11-10 SPEC §2): a plate an event on now or starting within a day,
@@ -74,11 +76,12 @@ export const HUD_WIDGETS = Object.freeze([
     id: 'events', label: 'Live events', about: 'Events on now or starting soon', layer: 'world', anchor: 'tl', dx: 4, dy: 12,
     min: Object.freeze([120, 26]), opacity: 1, visible: true, removable: true, when: 'always',
     below: Object.freeze(['party']), section: 'live_events',
+    iron: Object.freeze({ anchor: 'br', dx: 6, dy: 190 }),
     phone: Object.freeze({ dx: 12, dy: 12 }),
   }),
   /* The hunt screen (HUNT_SCREEN_SPEC §1.4): built once, patched in place. */
   Object.freeze({
-    id: 'hunt-topbar', label: 'Hunt bar', about: 'Where you hunt, how far along you are, and Leave hunt', layer: 'world', anchor: 'tc', dx: 0, dy: 8,
+    id: 'hunt-topbar', label: 'Hunt bar', about: 'Hunting ground, progress and Leave Hunt', layer: 'world', anchor: 'tc', dx: 0, dy: 8,
     min: Object.freeze([300, 40]), opacity: 1, visible: true, removable: true, when: 'hunt', keepClear: true,
     phone: Object.freeze({ anchor: 'tr', dx: 4, dy: 4 }),
   }),
@@ -91,7 +94,7 @@ export const HUD_WIDGETS = Object.freeze([
   /* On a phone it shares the top-right corner with the hunt bar, so it STACKS under it (`below`): open, it never
      covers Hunt analyzer, Summary or Leave hunt (QA phone playtest 10-24: one press on it hid all three). */
   Object.freeze({
-    id: 'analyzer', label: 'Hunt analyzer', about: 'XP, gold and loot of the hunt you are on', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
+    id: 'analyzer', label: 'Hunt analyzer', about: 'XP, gold and loot of the current hunt', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
     min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true,
     below: Object.freeze(['hunt-topbar']),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
@@ -109,13 +112,13 @@ export const HUD_WIDGETS = Object.freeze([
   }),
   /* A boss's bar, under the hunt bar: a called boss's, or a ground's boss with lines while he is fought. Otherwise it is quiet and takes no room (widgets/boss-bar.js). */
   Object.freeze({
-    id: 'boss-bar', label: 'Boss bar', about: 'A boss\'s HP while you fight it', layer: 'world', anchor: 'tc', dx: 0, dy: 56,
+    id: 'boss-bar', label: 'Boss bar', about: 'A boss\'s HP during the fight', layer: 'world', anchor: 'tc', dx: 0, dy: 56,
     min: Object.freeze([320, 40]), opacity: 1, visible: true, removable: true, when: 'hunt',
     below: Object.freeze(['hunt-topbar']), phone: Object.freeze({ dy: 44 }),
   }),
   Object.freeze({
     /* Shown in town too, so the bar is set up before leaving (its vitals show only in a hunt). */
-    id: 'action-bar', label: 'Action bar', about: 'What your hero uses in a hunt, and when', layer: 'world', anchor: 'bc', dx: 0, dy: 8,
+    id: 'action-bar', label: 'Action bar', about: 'Hunt supplies, spells and use conditions', layer: 'world', anchor: 'bc', dx: 0, dy: 8,
     min: Object.freeze([320, 64]), opacity: 1, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ dy: 2 }),
   }),

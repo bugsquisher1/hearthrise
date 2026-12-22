@@ -43,8 +43,8 @@ export async function refRows(root = ROOT) {
   const XP = await import(u('src/core/xp.js'));
   const { LEVEL_PACE } = await import(u('src/data/core-model.js'));
   const gear = await loadGear(root);
-  /* a weapon gold buys never sets how hard a monster is to hit: the banded weapons (src/data/banded-weapons.js) are the player's own gain */
-  const { BANDED_WEAPONS } = await import(u('src/data/banded-weapons.js'));
+  /* a piece gold buys never sets how hard a monster is to hit: the banded step (src/data/banded-armor.js) is the player's own gain */
+  const { BANDED_PIECES } = await import(u('src/data/banded-armor.js'));
   const lines = loadLines(join(root, 'tools', 'balance-sim', 'skill-lines.json'));
   if (!lines) throw new Error('gen-ref-hero: no tools/balance-sim/skill-lines.json');
   const top = lines.top;
@@ -55,7 +55,7 @@ export async function refRows(root = ROOT) {
   const ctx = { XP, targets: LEVEL_PACE.targets, asMeasured: true };
   const project = (k, L) => skillsAt(lines, 'alone', 'hammer', L, ctx)[k];
   const accOf = (L) => {
-    const kit = gear.kitOf('hammer', Math.min(L, KIT_TOP), { uniques: true, exclude: BANDED_WEAPONS });
+    const kit = gear.kitOf('hammer', Math.min(L, KIT_TOP), { uniques: true, exclude: BANDED_PIECES });
     let a = 0;
     for (const id of Object.values(kit.equipment || kit)) { const it = gear.ITEMS[id]; if (it) a += it.atkB || 0; }
     return a;

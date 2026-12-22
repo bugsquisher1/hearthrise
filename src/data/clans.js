@@ -17,18 +17,26 @@
      nameMin/Max a clan's name, in characters (the clans table's own check)
      tagMin/Max  a clan's tag, letters and digits, shown in capitals beside a name on the roster, the browser and the presence strip
      browserMax  clans one browser read lists at most (the server clamps any ask)
-     inviteDays  an invite stands this many days */
+     inviteDays  an invite stands this many days; a declined invite or request holds the next one this long
+     memberCap   members a clan holds, from the day it is founded (owner, 2026-12-22: 30; never sold through the Clan Castle)
+     requestDays a request to join stands this many days
+     requestMax  requests to join one account may have waiting at once
+     claimOfficerDays / claimMemberDays   days without the leader before an officer, then any member, can claim leadership; a member
+                 must also have been in the clan claimOfficerDays, so nobody joins a quiet clan to take it */
 export const CLAN_RULES = Object.freeze({
   foundGold: 100000,
   nameMin: 3, nameMax: 24,
   tagMin: 2, tagMax: 4,
   browserMax: 50,
   inviteDays: 7,
+  memberCap: 30,
+  requestDays: 14, requestMax: 3,
+  claimOfficerDays: 14, claimMemberDays: 28,
 });
 
 /* THE RANKS, in the roster's order (MM-8: leader, officer, member). A leader and an officer may invite and remove members; only the
    leader sets a rank or hands the clan on. */
 export const CLAN_RANKS = Object.freeze(['leader', 'officer', 'member']);
 
-/* HOW ONE JOINS: open (anyone joins from the browser) or invite (only an invited account). */
+/* HOW ONE JOINS: open (anyone joins from the browser) or invite (an invited account, or one whose request is accepted). */
 export const CLAN_POLICIES = Object.freeze(['open', 'invite']);

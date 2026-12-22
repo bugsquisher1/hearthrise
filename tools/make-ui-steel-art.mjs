@@ -15,6 +15,8 @@
 //   steel-arrow.png        3x5: the dark arrow on a primary that goes somewhere (Enter)
 //   ground-shadow.png     24x5: the shadow a creature stands on in a window (shadow at half alpha)
 //   std-frame-rare.png     7x7, slice 3: the Rare frame under an item's icon (frost and water; hunt.css .hh-std)
+//   iron/map/paper.png   256x256, tiles: the Hunts map's paper, drawn at 1 screen px (the owner-approved Hunts prototype's own specks and colours)
+//   iron/map/tack.png      6x6: the bronze tack in each corner of the map (?ui=iron)
 //   std-frame-signature.png 7x7, slice 3: the Signature frame (gold, bronze and a torch-lit corner point)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createImage, encodePNG, decodePNG } from './world-art/png.mjs';
@@ -154,7 +156,28 @@ function groundShadow() {
   return im;
 }
 
-export const ART = {
+export /* THE HUNTS MAP'S PAPER (the owner-approved Hunts prototype, 2026-12-22): flat parchment, a dark, a light and a brown speck a px long, three px
+   now and then, and a few long fibres. One fixed seed, and a speck that leaves one edge comes back on the other, so the tile has no seam. */
+function paper() {
+  const S = 256, im = img(S);
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) im.put(x, y, '#cdb88d');
+  for (let i = 0; i < (S * S) / 26; i++) {
+    const x = Math.floor(rnd() * S), y = Math.floor(rnd() * S), k = rnd(), c = k < 0.55 ? '#c4ae82' : k < 0.85 ? '#d5c296' : '#b9a378';
+    for (let n = 0; n < (k > 0.97 ? 3 : 1); n++) im.put((x + n) % S, y, c);
+  }
+  for (let i = 0; i < (S * S) / 900; i++) { const x = Math.floor(rnd() * S), y = Math.floor(rnd() * S); im.put(x, y, '#beab82'); im.put((x + 1) % S, y, '#beab82'); }
+  return im;
+}
+function tack() {
+  const im = img(6), box = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) im.put(i, j, c); };
+  box(1, 0, 4, 6, '#050607'); box(0, 1, 6, 4, '#050607');
+  box(1, 1, 4, 4, '#8f7445'); box(2, 1, 2, 1, '#e6c986'); box(1, 2, 1, 2, '#b59658'); box(3, 3, 2, 2, '#5e4a2c');
+  return im;
+}
+
+const ART = {
   'steel-frame.png': frame,
   'steel-frame-thin.png': thin,
   'steel-grain.png': grain,
@@ -165,6 +188,7 @@ export const ART = {
   'ground-shadow.png': groundShadow,
   'std-frame-rare.png': rareFrame,
   'std-frame-signature.png': signatureFrame,
+  'iron/map/paper.png': paper, 'iron/map/tack.png': tack,
 };
 
 const urlOf = (name) => new URL('../assets/ui/' + name, import.meta.url);

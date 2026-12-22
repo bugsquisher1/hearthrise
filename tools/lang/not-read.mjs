@@ -3,7 +3,7 @@
 export const NOT_READ = Object.freeze([
   [/ FORMULA_EXCEPTIONS\./, 'why a monster sits off the stat formula'],
   [/ WAVE1_REJECTED\./, 'why a piece of art was refused'],
-  [/ (ENGINE_SKILL_CONSUMERS|UNREACHABLE_FATES|CODED_SOURCES)\./, 'the catalogue guard\'s labels'],
+  [/ (ENGINE_SKILL_CONSUMERS|UNREACHABLE_FATES|CODED_SOURCES|CODED_USES)\./, 'the catalogue guard\'s labels'],
   [/ TRAIT_CRAFT_DOOR$/, 'the catalogue guard\'s label'],
   [/\.(xpFit|gpFit|blowCap)\.why$/, 'why a ground\'s pay or a boss\'s blow is fitted'],
   [/ TUTORIAL_ANCHORS\.\w+\.about$/, 'what a tutorial mark points at, for the code\'s reader'],

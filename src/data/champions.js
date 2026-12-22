@@ -52,7 +52,7 @@ export const CHAMPION_ITEMS = withGearStats({
   },
   barrowking_mantle: {
     n: "Barrow-King's Mantle", icon: '🦸', v: 1700, type: 'armor', slot: 'cape',
-    steadyPm: 150, rarity: 'epic', tier: 4, reqSkill: 'level', reqLv: 52,
+    steadyPm: 30, rarity: 'epic', tier: 4, reqSkill: 'level', reqLv: 52,
   },
   jarls_rimetorc: {
     n: "Jarl's Collar", icon: '📿', v: 3300, type: 'jewelry', slot: 'necklace',  /* Rime Necklace -> Collar (designer 2026-11-11, lane/d-small-calls): the text says what it is, a frozen iron neck ring; one plain noun like Charm, Band, Drops, Mantle */

@@ -57,6 +57,7 @@
 //       C11c the fate tells the truth: a planned door's items are reached with every planned
 //           door open and not without their own; a no-door fate's items are never reached;
 //       C11d the rows outside `staged` stay under UNREACHABLE_CEILING, which only falls.
+//       C11e the tools (`workTools`, outside the ceiling too) are exactly the faces hr_flags work_benches opens.
 //   C12 a house price a player can pay (Andy's report, 2026-10-31: the Keep asked for Bear Pelts for months, and C1 and
 //       C7 counted the pelt as a source because monsters no ground spawns dropped it; only C11's door counts):
 //       C12a every unlock-granting shop row and storage chest not held costs only items reachableSources() reaches;
@@ -134,7 +135,7 @@ import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
   itemSources, itemUses, skillConsumers, deadEffectKinds, obtainableItemIds,
-  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
+  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER, RETIRED_DROPS,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
@@ -452,11 +453,15 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   const awaiting = new Set(AWAITING_ROSTER);
   const staleAwait = AWAITING_ROSTER.filter((id) => !ITEMS[id] || src.has(id));
   if (staleAwait.length) fails.push(`C1 stale AWAITING_ROSTER row(s) — the id gained a source or left ITEMS, delete the row: ${staleAwait.join(', ')}`);
-  const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !PENDING_SOURCE[id]);
+  /* RETIRED_DROPS: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
+  const retired = new Set(RETIRED_DROPS);
+  const staleRetired = RETIRED_DROPS.filter((id) => !ITEMS[id] || src.has(id));
+  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
+  const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !retired.has(id) && !PENDING_SOURCE[id]);
   const stalePendingSource = Object.keys(PENDING_SOURCE).filter((id) => !ITEMS[id] || src.has(id));
   if (stalePendingSource.length) fails.push(`C1 stale PENDING_SOURCE row(s) — the id gained a source or left ITEMS, delete the row: ${stalePendingSource.join(', ')}`);
   if (noSource.length) fails.push(`C1 ${noSource.length} item(s) with NO SOURCE (no drop, node, recipe, shop, reward or coded grant): ${noSource.join(', ')}`);
-  const noUse = ids.filter((id) => !uses.has(id) && !PENDING_USE[id] && !awaiting.has(id));
+  const noUse = ids.filter((id) => !uses.has(id) && !PENDING_USE[id] && !awaiting.has(id) && !retired.has(id));
   if (noUse.length) fails.push(`C2 ${noUse.length} item(s) with NO USE (nothing spends, wears, eats, plants or redeems them): ${noUse.join(', ')}`);
   const staleUse = Object.keys(PENDING_USE).filter((id) => !ITEMS[id] || uses.has(id));
   if (staleUse.length) fails.push(`C2 stale PENDING_USE row(s) — the gap is closed, delete the row: ${staleUse.join(', ')}`);
@@ -508,7 +513,7 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   // C7 — the Collection Log counts what can be got, and that is everything.
   const ob = obtainableItemIds();
   const pendingSrc = Object.keys(PENDING_SOURCE).filter((id) => ITEMS[id] && !src.has(id)).length;
-  if (ob.size + awaiting.size + pendingSrc !== ids.length) fails.push(`C7 obtainableItemIds() has ${ob.size} of ${ids.length} items (${awaiting.size} awaiting the roster, ${pendingSrc} pending a source) — the Collection Log would be unfinishable`);
+  if (ob.size + awaiting.size + pendingSrc + retired.size !== ids.length) fails.push(`C7 obtainableItemIds() has ${ob.size} of ${ids.length} items (${awaiting.size} awaiting the roster, ${pendingSrc} pending a source, ${retired.size} retired drops) — the Collection Log would be unfinishable`);
   // C8 — armour climbs.
   fails.push(...armourLadderFails());
   // C9 — the start kit's farm plots are the first property rung's (designer 2026-10-22: the kit made 4 plot rows
@@ -582,7 +587,13 @@ export function reachFails({ src = itemSources(), awaiting = new Set(AWAITING_RO
   }
   /* Only `staged` sits outside the ceiling. The bench cut's traitBase and jobFind did too, under lists that filled themselves (every
      sourceless step ring, every unpaid trophy): both are typed now, and C11a owns a new one. */
-  const held = [...fateOf.values()].filter((f) => f !== 'staged').length;
+  /* THE TOOLS (09-crafting 4.19) sit outside it as a staged ground does: built, and waiting on one switch. C11e keeps that from being a
+     way round the ceiling: the row is exactly what the switch opens, no item more. */
+  const held = [...fateOf.values()].filter((f) => f !== 'staged' && f !== 'workTools').length;
+  const dark = new Set(jobFaces().map((j) => j.output));
+  const opens = [...new Set(jobFaces({ tools: true }).map((j) => j.output))].filter((id) => !dark.has(id)).sort();
+  const filed = [...fateOf].filter(([, f]) => f === 'workTools').map(([id]) => id).sort();
+  if (opens.join() !== filed.join()) out.push(`C11e UNREACHABLE.workTools is ${filed.join(', ')}, not the faces the switch opens (${opens.join(', ')}): it sits outside the ceiling only for those`);
   if (held > UNREACHABLE_CEILING) out.push(`C11d ${held} out-of-reach rows outside \`staged\`, over the ceiling ${UNREACHABLE_CEILING}: the list only shrinks — source the item instead`);
   if (held < UNREACHABLE_CEILING) out.push(`C11d ${held} out-of-reach rows outside \`staged\`, under the ceiling ${UNREACHABLE_CEILING}: lower UNREACHABLE_CEILING to ${held}`);
   return { fails: out, counts: { outOfReach: fateOf.size, reachable: reach.size } };
@@ -798,6 +809,11 @@ async function mutate() {
     const [row] = SHOP_OFFERS.splice(at, 1);
     return { restore: () => { SHOP_OFFERS.splice(at, 0, row); } };
   });
+  run('a retired drop back on a body', 'C1', () => {
+    const row = { id: 'rat_tail', ch: 0.5, band: 'common' };
+    MONSTERS.drain_rat.drops.push(row);
+    return { restore: () => { MONSTERS.drain_rat.drops.pop(); } };
+  });
   run('an item with no source', 'C1', () => {
     ITEMS.__mut_orphan = { n: 'Orphan', v: 1, type: 'weapon', slot: 'weapon' };
     return { restore: () => { delete ITEMS.__mut_orphan; } };
@@ -932,6 +948,8 @@ async function mutate() {
     const restore = farFind('__mut_far2');
     return { unreachable: { ...UNREACHABLE, cut: [...UNREACHABLE.cut, '__mut_far2'] }, restore };
   });
+  run('an out-of-reach item filed with the tools, outside the ceiling', 'C11e', () => ({ unreachable: retag('dragon_gem', 'later', 'workTools') }));
+  run('a tool filed as a cut', 'C11e', () => ({ unreachable: retag('graver', 'workTools', 'cut') }));
   /* the bench cut's two held lists (traitBase, jobFind) are typed, inside the ceiling, and hold only what their own door opens */
   run('a row moved under the Trait craft\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'traitBase') }));
   run('a row moved under the job find\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'jobFind') }));
@@ -1020,9 +1038,9 @@ async function mutate() {
   await planted('a job reads as open with no ground that opens its band', 'C11b', 'runewood_plank', [['src/data/catalogue-coherence.js', 'j.output && j.band <= deepest && !m.has', 'j.output && !m.has'], SHUT]);
   await planted('a band\'s job goods leave the staged list', 'C11a', 'cobalt_bar', [['src/data/catalogue-coherence.js', '    ...stagedJobGoods(),\n', ''], SHUT]);
   /* C18 — Junk's rule, each clause */
-  run('a Junk drop\'s words promise a smelter again', 'C18a gold_ore', () => { DESC_PLANT = { ...ITEM_DESC, gold_ore: 'Gleaming gold ore, smelted into bars for fine jewelry' }; return { restore: () => { DESC_PLANT = null; } }; });
-  run('Raw Wolf Meat says cook it, and nothing cooks it', 'C18a raw_wolf_meat', () => { DESC_PLANT = { ...ITEM_DESC, raw_wolf_meat: 'A tough cut of raw wolf meat. Cook it first' }; return { restore: () => { DESC_PLANT = null; } }; });
-  run('Tamsin pays Slime Gel again', 'C18b Tamsin\'s cellar_giant_rats pays slime_gel', () => { TALLY_PLANT = TALLY_TASKS.map((x, i) => (i ? x : { ...x, materials: [{ item: 'slime_gel', qty: 4 }] })); return { restore: () => { TALLY_PLANT = null; } }; });
+  run('a Junk drop\'s words promise a smelter again', 'C18a nibbs_ore', () => { DESC_PLANT = { ...ITEM_DESC, nibbs_ore: 'A lump of blue cobalt ore, smelted into bars for fine jewelry' }; return { restore: () => { DESC_PLANT = null; } }; });
+  run('a burnt meal says cook it, and nothing cooks it', 'C18a burnt_food', () => { DESC_PLANT = { ...ITEM_DESC, burnt_food: 'It\'s burned black. Cook it again over the fire' }; return { restore: () => { DESC_PLANT = null; } }; });
+  run('Tamsin pays Giant Rat Hide, which only sells', 'C18b Tamsin\'s cellar_giant_rats pays giant_rat_hide', () => { TALLY_PLANT = TALLY_TASKS.map((x, i) => (i ? x : { ...x, materials: [{ item: 'giant_rat_hide', qty: 4 }] })); return { restore: () => { TALLY_PLANT = null; } }; });
   run('the Bear Claw is Junk again (a Rare with no job)', 'C18c bear_claw', () => { TRASH_PLANT = [...VENDOR_TRASH, 'bear_claw']; return { restore: () => { TRASH_PLANT = null; } }; });
   run('a keepsake no table drops', 'C18c stale KEEPSAKES row bear_claw', () => { KEEP_PLANT = [...KEEPSAKES, 'bear_claw']; return { restore: () => { KEEP_PLANT = null; } }; });
   run('the Junk list is empty (the rule judges nothing)', 'C18 only 0', () => { TRASH_PLANT = []; return { restore: () => { TRASH_PLANT = null; } }; });

@@ -13,7 +13,7 @@
 // anywhere draws the same numbers. Rarest first, only the rarities DROP_HOURS.rolls lists (Rares alone in v0.3.0: a rarity not listed draws
 // no die and moves no pity; the Lab's what-if `drops.rolls` may list others, the server's never does, hunt-settle.js traitDropsOf):
 //   p(rarity) = chanceOf(its hours, the ground's reference kills a head an hour) / heroes at the kill
-//               x depthRarePm (x1 at depth 1 to x3 at depth 20, read against the reference's depth)
+//               x depthRarePm (x1 at depth 1 to x2 at depth 20)
 //               x (1000 + luckPm) / 1000 (the hero's company flame, 21 section 1.2: after depth, before pity)
 //               x the small company's share of a whole monster (danger.js wholePullPay, S-125: 1 for a four)
 //   then pity, one draw: a hit ends the kill's roll for that hero, a miss counts toward the next. THE ONE PITY (designer, lane/designer-pity,
@@ -44,7 +44,7 @@
 import { GEAR_STEPS, TRAITS } from '../data/gear-steps.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
-import { killsHeadHour, depthOf, depthRarePm, traitSlotsDropped, traitBasesOf, kindOf } from './drop-rate.js';
+import { killsHeadHour, depthOf, depthRarePm, traitBasesOf, kindOf, rollableCells as cellsOf } from './drop-rate.js';
 import { pityChance, pityAfter } from './personal-loot.js';
 import { ITEMS } from '../data/items.js';
 import { WEAPON_ROLES, wornRoleKey } from '../data/hunt-roles.js';
@@ -65,16 +65,9 @@ export function veryRarePairs(traits, banned, source, slot) {
   return [...seen].sort().map((tag) => tag.split('+'));
 }
 
-/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots it drops a piece of that hold a Trait whose home it is. */
-export function rollableCells(ground, traits = TRAITS) {
-  const slots = traitSlotsDropped(ground, GEAR_STEPS.traitSlots);
-  const out = {};
-  for (const s of slots) {
-    const ids = Object.keys(traits).filter((id) => traits[id].source === ground.id && traits[id].slot === s).sort();
-    if (ids.length) out[s] = ids;
-  }
-  return out;
-}
+/** A ground's ROLLABLE CELLS, { slot: [Trait ids] } (drop-rate.js rollableCells, the read the cache catalogue shares without importing the
+    roller, drop-formula DF-6), on the live Trait slots and Traits. */
+export const rollableCells = (ground, traits = TRAITS) => cellsOf(ground, GEAR_STEPS.traitSlots, traits);
 
 /* the armor Trait slots (GEAR_STEPS.traitSlots): a bare one reads the weight of the hero's other armor under baseFit 'seat' */
 const ARMOR_TRAIT_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);

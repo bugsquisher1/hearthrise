@@ -141,13 +141,22 @@ export function createCanvasBackend(o) {
     return { img: s, sx: 0, sy: 0 };
   }
 
+  /* One frame of `img` at the entry's place. A seated rider's leaves out `cut` [row, rows]: what is under them moves up (core/riding.js RIDER_CUT). */
+  function drawCut(g, img, sx, sy, d, view) {
+    const x = d.x - view.ox, y = d.y - view.oy;
+    if (!d.cut) { g.drawImage(img, sx, sy, d.w, d.h, x, y, d.w, d.h); return; }
+    const [row, rows] = d.cut, rest = d.h - row - rows;
+    g.drawImage(img, sx, sy, d.w, row, x, y, d.w, row);
+    g.drawImage(img, sx, sy + row + rows, d.w, rest, x, y + row, d.w, rest);
+  }
+
   function blit(g, d, view) {
     if (d.kind === 'void') { g.fillStyle = tone('void'); g.fillRect(d.x - view.ox, d.y - view.oy, d.w, d.h); return; }
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
-    g.drawImage(s.img, s.sx, s.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
-    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
+    drawCut(g, s.img, s.sx, s.sy, d, view);
+    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
 
   /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto the --world-corpse-0..4

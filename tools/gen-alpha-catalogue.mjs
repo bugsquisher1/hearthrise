@@ -40,7 +40,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { SUPPLY_SHOP_OFFERS, BASIC_INDEX, SHOP_GEAR_SLOTS, SHOP_ARMORY, armoryPrice } from '../src/data/supply-basics.js';
+import { SUPPLY_SHOP_OFFERS, BASIC_INDEX, SHOP_GEAR_SLOTS, SHOP_ARMORY, armoryPrice, armoryHoursPm } from '../src/data/supply-basics.js';
 import { storeAsk } from '../src/data/store-kit.js';
 import { SUPPLIES } from '../src/data/supplies.js';
 import { ITEMS } from '../src/data/items.js';
@@ -81,7 +81,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    rows at its hours of wage (src/data/supply-basics.js SHOP_ARMORY) in this forward file, the same full delete+insert replace. No other row moves. */
 /* 1371-banded-weapons (lane/playtest-loop, 2026-12-20; src/data/banded-weapons.js): 1206 is APPLIED history and this forward file carries it
    whole. The armory sells the seven banded weapons at its hours of wage; no other row moves. ORDER: after 1360. */
-export const OUT_NAME = '1371-banded-weapons-alpha-catalogue.generated.sql';
+/* 1394-banded-armor-alpha-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1371 is staged before it and this forward file carries it
+   whole. The eighteen banded armor pieces are added; no row moves. */
+export const OUT_NAME = '1394-banded-armor-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */
@@ -126,14 +128,14 @@ export function supplyRows(offers = SUPPLY_SHOP_OFFERS, { items = ITEMS, supplie
       if (it.bop || !(Number(it.v) > 0)) throw new Error(`gear offer ${o.item} is bound or has no book value`);
       return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
     }
-    if (o.kind === 'gear' && items[o.item].slot === 'weapon') {
-      /* THE ARMORY (designer 2026-12-11, lane/gold-sink; src/data/supply-basics.js SHOP_ARMORY): a listed, plain, unbound weapon of the
+    if (o.kind === 'gear' && (items[o.item].slot === 'weapon' || SHOP_ARMORY.items.includes(o.item))) {
+      /* THE ARMORY (designer 2026-12-11, lane/gold-sink; src/data/supply-basics.js SHOP_ARMORY): a listed, plain, unbound piece of the
          armory's tier (no Rare, no Trait, no named piece, never a Tower weapon), at its hours of wage at its own item Level. The anchor,
          never the better piece. */
       const it = items[o.item];
-      if (!SHOP_ARMORY.items.includes(o.item) || o.basic !== null) throw new Error(`gear offer ${o.item} is a weapon the armory does not list (SHOP_ARMORY.items) or has a basic`);
-      if ((Number(it.tier) || 1) !== SHOP_ARMORY.tier || !['common', 'uncommon'].includes(it.rarity || 'common') || it.bop) throw new Error(`gear offer ${o.item} is not a plain, unbound tier-${SHOP_ARMORY.tier} weapon`);
-      if (o.price !== armoryPrice(o.item)) throw new Error(`gear offer ${o.item} at ${o.price} g is not its armory price ${armoryPrice(o.item)} (${SHOP_ARMORY.hoursPm} milli-hours of wage at item Level ${it.iL})`);
+      if (!SHOP_ARMORY.items.includes(o.item) || o.basic !== null) throw new Error(`gear offer ${o.item} is a piece the armory does not list (SHOP_ARMORY.items) or has a basic`);
+      if ((Number(it.tier) || 1) !== SHOP_ARMORY.tier || !['common', 'uncommon'].includes(it.rarity || 'common') || it.bop) throw new Error(`gear offer ${o.item} is not a plain, unbound tier-${SHOP_ARMORY.tier} piece`);
+      if (o.price !== armoryPrice(o.item)) throw new Error(`gear offer ${o.item} at ${o.price} g is not its armory price ${armoryPrice(o.item)} (${armoryHoursPm(o.item)} milli-hours of wage at item Level ${it.iL})`);
       return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
     }
     if (o.kind === 'gear') {

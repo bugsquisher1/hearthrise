@@ -35,7 +35,7 @@ export const HOTKEYS = Object.freeze([
   Object.freeze({ key: 'Esc', does: 'Close the top window, or open Settings if none is open' }),
   /* keys-2: Leave hunt stood up to 69 Tabs away. Every letter is a window's or a walk key, so the key that goes back. A leave cannot be
      taken back, so it asks for a second press (QA pass 14: one stray Backspace after an Escape started one): `twice`, the words the first says. */
-  Object.freeze({ key: 'Backspace', code: 'Backspace', does: 'Leave hunt', help: 'Press this key twice to leave the hunt you are in', widget: 'hunt-topbar', act: 'leave', twice: 'hud.leave_twice' }),
+  Object.freeze({ key: 'Backspace', code: 'Backspace', does: 'Leave hunt', help: 'Press twice to leave the current hunt', widget: 'hunt-topbar', act: 'leave', twice: 'hud.leave_twice' }),
 ]);
 
 export const WEAPON_WORDS = Object.freeze({

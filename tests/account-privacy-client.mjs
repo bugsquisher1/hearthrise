@@ -149,7 +149,7 @@ async function startedChecks(browser, port, fails) {
   if (!g) return;
   const { ctx, pg } = g;
   await pg.click('[data-leaving="keep"]');
-  if (!(await wait(pg, () => /deletion has begun/.test(document.querySelector('[data-account-leaving] .auth-message').textContent)))) {
+  if (!(await wait(pg, () => /Deletion has begun/.test(document.querySelector('[data-account-leaving] .auth-message').textContent)))) {
     fails.push('APC-9 a Keep refused purge_started reads: "' + await pg.evaluate(() => document.querySelector('[data-account-leaving] .auth-message').textContent) + '"');
   }
   if (await pg.locator('[data-leaving="keep"]').isVisible()) fails.push('APC-9 Keep is still offered after the deletion has begun');
@@ -200,7 +200,7 @@ async function checks(overrides) {
     await pg.fill(WIN + ' [name="ac-word"]', 'DELETE');
     await pg.fill(WIN + ' [name="ac-password"]', '');
     if (!(await off())) fails.push('APC-2 Delete my account is on with no password');
-    if ((await need()) !== 'Type DELETE and your password first') fails.push('APC-2 the line beside an off Delete my account reads "' + await need() + '"');
+    if ((await need()) !== 'Type DELETE and enter the account password first.') fails.push('APC-2 the line beside an off Delete my account reads "' + await need() + '"');
     await pg.fill(WIN + ' [name="ac-password"]', 'pw');
     if (await off() || await need()) fails.push('APC-2 with both typed Delete my account is ' + (await off() ? 'off' : 'on') + ' and the line beside it reads "' + await need() + '"');
     await pg.fill(WIN + ' [name="ac-password"]', '');
@@ -219,7 +219,7 @@ async function checks(overrides) {
     }
     if (!(await wait(pg, (w) => document.querySelector(w + ' [data-said="data"]').textContent === 'Downloaded', WIN))) fails.push('APC-3 a saved file does not say Downloaded');
     await pg.click(WIN + ' [data-hs-act="export"]');
-    if (!(await wait(pg, (w) => /reached today.s limit/.test(document.querySelector(w + ' [data-said="data"]').textContent), WIN))) fails.push('APC-3 the daily limit does not read: "' + await pg.evaluate((w) => document.querySelector(w + ' [data-said="data"]').textContent, WIN) + '"');
+    if (!(await wait(pg, (w) => /Daily limit reached/.test(document.querySelector(w + ' [data-said="data"]').textContent), WIN))) fails.push('APC-3 the daily limit does not read: "' + await pg.evaluate((w) => document.querySelector(w + ' [data-said="data"]').textContent, WIN) + '"');
     const exports = io.asked.filter((a) => a.name === 'hr_account_export');
     if (exports.length !== 2 || exports.some((a) => Object.keys(a.body).length)) fails.push('APC-3 hr_account_export asked ' + JSON.stringify(exports) + ', want twice with no argument');
 
@@ -228,7 +228,7 @@ async function checks(overrides) {
     await pg.evaluate(() => localStorage.removeItem('sb-stub-auth-token'));
     await pg.fill(WIN + ' [name="ac-password"]', 'pw');
     await pg.click(WIN + ' [data-hs-act="delete"]');
-    if (!(await wait(pg, (w) => /nothing was deleted/.test(document.querySelector(w + ' [data-said="delete"]').textContent), WIN))) fails.push('APC-4 a refused request does not say nothing was deleted');
+    if (!(await wait(pg, (w) => /nothing was deleted/i.test(document.querySelector(w + ' [data-said="delete"]').textContent), WIN))) fails.push('APC-4 a refused request does not say nothing was deleted');
     if (!(await pg.evaluate(() => localStorage.getItem('sb-stub-auth-token')))) fails.push('APC-5 the request went without signing in again with the password');
     const after = await pg.evaluate((w) => ({ word: document.querySelector(w + ' [name="ac-word"]').value, pass: document.querySelector(w + ' [name="ac-password"]').value }), WIN);
     if (after.word !== 'DELETE' || after.pass !== '') fails.push('APC-4 after a refusal the fields read ' + JSON.stringify(after) + ', want the word kept and the password cleared');
@@ -236,7 +236,7 @@ async function checks(overrides) {
     /* a hero still out hunting: the server's own refusal, in its own words (1322: the request is never a way out of a hunt) */
     await pg.fill(WIN + ' [name="ac-password"]', 'pw');
     await pg.click(WIN + ' [data-hs-act="delete"]');
-    if (!(await wait(pg, (w) => /still out hunting, so nothing was deleted/.test(document.querySelector(w + ' [data-said="delete"]').textContent), WIN))) {
+    if (!(await wait(pg, (w) => /still hunting\. Nothing was deleted/.test(document.querySelector(w + ' [data-said="delete"]').textContent), WIN))) {
       fails.push('APC-4 a request refused hunt_open reads: "' + await pg.evaluate((w) => document.querySelector(w + ' [data-said="delete"]').textContent, WIN) + '"');
     }
 

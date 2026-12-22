@@ -107,6 +107,8 @@ function scene(M, id) {
     target_hp_pct: (on) => { s.w.target = s.mon.id; pctHp(s.mon, sides(c.op, c.value)[on ? 0 : 1]); },
     /* a move still winding up on the hero's own target (conditions.js): Ash Walker */
     target_winding_up: (on) => { s.w.target = s.mon.id; s.mon.cast = on ? { left: 500 } : null; },
+    /* a ranger's mark still running on the hero's own target: Hayloft */
+    target_marked: (on) => { s.w.target = s.mon.id; s.mon.markPm = on ? 100 : 0; s.mon.markUntil = on ? 1000 : 0; },
     effect_missing: (on) => { s.mon.statuses = on ? [{ s: c.value }] : []; },
     item_qty: (on) => { s.h = { hs: { bag: { bronze_arrows: { loaded: 2 * c.value, left: on ? c.value : c.value + 20 } } }, ammo: 'bronze_arrows' }; },
   };
@@ -367,7 +369,7 @@ const cases = {
     for (const [id, t] of Object.entries(T)) {
       const w = t.when, tip = String(t.tip);
       if (PCT.has(w.metric) && !tip.includes(' ' + w.value + '% ')) return id + '\'s tooltip "' + tip + '" never says ' + w.value + '%, the line its when reads';
-      if (w.metric === 'allies_below' && w.value > 0 && !(tip.includes(w.value + '+ ') && tip.includes(String(w.subject).slice(6) + '% '))) return id + '\'s tooltip "' + tip + '" is not ' + w.value + '+ under ' + String(w.subject).slice(6) + '%';
+      if (w.metric === 'allies_below' && w.value > 0 && !(tip.includes(w.value === 1 ? 'any party member is below ' : w.value + '+ ') && tip.includes(String(w.subject).slice(6) + '% '))) return id + '\'s tooltip "' + tip + '" is not ' + w.value + '+ under ' + String(w.subject).slice(6) + '%';
       if (w.metric === 'enemy_casting' && !tip.includes(w.op === 'eq' && w.value === 0 ? 'no monster is casting' : w.value === 1 ? 'an enemy is casting' : w.value + '+ enemies are casting')) return id + '\'s tooltip "' + tip + '" does not say ' + w.value + ' casting';
     }
     return null;

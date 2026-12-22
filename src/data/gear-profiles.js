@@ -123,17 +123,24 @@ export const GEAR_PROFILES = Object.freeze({
      weapon true        its style's accuracy up, its damage down
             heavy       its style's damage up, its accuracy down
    STARTING VALUES, NOT RULINGS (the designer's levers; 30-gear-cuts.md section 4 measures them on a four):
-     pm      the permille of the profile moved (150: a plate body's armor 15% up or down)
-     dropPm  the share of a plain drop that lands as each cut (250 each, so half the drops are the standard piece) */
+     pm      the permille of the profile moved (300, band 200 to 400: a plate body's armor 30% up or down. It was 150 until lane/hunt-drops
+             2026-12-20: a cut moved one number a point or two, too small to feel)
+     dropPm  the share of a plain drop that lands as each cut (250 each; FINE below takes its own share, the standard piece the rest) */
 export const CUT_AIM = Object.freeze({ plate: 'atkB', leather: 'rangeAtkB', cloth: 'magicAtkB',
   sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB' });
 export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB' });
 export const GEAR_CUTS = Object.freeze({
-  reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 150, dropPm: 250 }),
-  fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 150, dropPm: 250 }),
-  true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 150, dropPm: 250 }),
-  heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 150, dropPm: 250 }),
+  reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),
+  fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),
+  true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),
+  heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),
 });
+/* FINE (lane/hunt-drops 2026-12-20, the approved drops redesign): the one shape of a plain piece that is BETTER, not traded. Every stat by the
+   same formula `levels` item Levels up, worn at its base's Level, never cut as well. STARTING VALUES, in bands tests/gear-cuts.mjs GC-8 holds:
+     dropPm  the share of a plain drop that lands Fine (200: one in five; band one in eight to one in three)
+     levels  the item Levels it adds (3, a seventh of a tier; band 2 to 4)
+     salePm  its sale over its base's (1500: one and a half times) */
+export const FINE = Object.freeze({ dropPm: 200, levels: 3, salePm: 1500 });
 /** The stat delta cut `cut` puts on profile `profile`, in profile permille ({ field: +-pm }), or null where the cut does not fit the profile
     (a cut of the other kind, a shield, a spellbook, a cloak, a jewel, the hidden fists). */
 export function cutDelta(cut, profile) {

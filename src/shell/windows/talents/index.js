@@ -27,7 +27,6 @@ import { nodeStates, routeTo, nextSuggested, stonesFor, vowsOf } from '../../../
 import { talentsOf } from '../../../session/talent-sections.js';
 import { setTalentAuto, spendTalent, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
@@ -39,6 +38,11 @@ import { fitScale, tierOf, scaleOf, toMap, clampCam, zoomAbout, stepScale, tierI
 import { roadPlanOf, actPlan } from './road-plan.js';
 import { findTalents, stoneToward } from './find.js';
 import { keyBelongsToField } from '../../../utils/dom.js';
+import { uiIron } from '../../../render/ui-skin.js';
+/* THE BUILD TAB (new interface only): the Character window's simple Talents card, moved here whole (owner 2026-12-21: Talents is its own
+   window, opened by View Talents; The Roads stays the system's name). Its draft and pick live in the Character window's scratch, as before. */
+import { talentsHtml as buildHtml, patchTalents as patchBuild, actTalents as actBuild } from '../character/talents.js';
+import { scratchOf as buildScratchOf } from '../character/state.js';
 
 /* the plan the map reads the suggested road for (the company joins at Level 5, 17 section 13): the card's and the tab's */
 const PLAN = 'party';
@@ -54,7 +58,9 @@ const scratchOf = (cs) => {
       /* the phone's sheet held open with nothing picked */
       sheet: false,
       /* the reset price the first Reset press asked about (the second sends it), or null */
-      resetArm: null };
+      resetArm: null,
+      /* the new interface's tab: 'build' (the simple card) or 'roads' (this map) */
+      tab: 'build' };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -66,8 +72,13 @@ const VIEWS = Object.freeze(['mine', 'all']);
 
 /** The skeleton (built once per opening): an opening starts where the hero is (the camera is chosen at the first paint). */
 export function renderBody(ctx) {
-  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.all = false; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; }
-  return '<div class="rdw">'
+  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.all = false; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; sc.tab = 'build'; }
+  const iron = uiIron(ctx.doc);
+  return '<div class="rdw' + (iron ? ' is-iron' : '') + '"' + (iron ? ' data-tab="build"' : '') + '>'
+    /* THE NEW INTERFACE: two tabs over one window, the Build (the simple card) and The Roads (this map) */
+    + (iron ? '<div class="hw-tabs rdi-tabs" role="tablist">'
+      + [['build', t('talents.tab_build')], ['roads', t('talents.tab_roads')]].map(([k, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="rd-tab" data-tab="' + k + '" aria-selected="' + (i === 0) + '">' + l + '</button>').join('')
+      + '</div><div class="rdi-build">' + buildHtml() + '</div>' : '')
     + '<div class="rdw-band">'
     + '<p class="rdw-stat"><span></span><b class="rdw-points"></b></p><p class="rdw-stat"><span></span><b class="rdw-vows"></b></p>'
     /* the band's one toggle (18 section 8): the standing rule, as the server holds it */
@@ -140,6 +151,20 @@ export function patchBody(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const root = body.querySelector('.rdw');
+  if (root.classList.contains('is-iron')) {
+    /* opened on a tab (View Talents, the first point's ask): the wish is taken once */
+    const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('talents') : null;
+    if (want === 'build' || want === 'roads') sc.tab = want;
+    attr(root, 'data-tab', sc.tab);
+    for (const b of root.querySelectorAll('.rdi-tabs [data-tab]')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
+    if (sc.tab === 'build') {
+      patchBuild(body, ctx, buildScratchOf(cs));
+      /* the running sum of what the talents give is a column of its own here, never folded */
+      const gives = root.querySelector('.hw-tl-gives');
+      if (gives && !gives.hasAttribute('data-iron-open')) { gives.open = true; gives.setAttribute('data-iron-open', ''); }
+      return;
+    }
+  }
   const tl = talentsOf(cs, roleKeyOf(cs), PLAN);
   const memo = memoOf(sc, tl);
   const plan = roadPlanOf(cs, tl);
@@ -156,27 +181,25 @@ export function patchBody(body, ctx) {
   prop(bandStats[1], 'hidden', !vw.open);
   /* Auto-pick, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
      press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while a
-     press is out (its busy line says so). In a hunt too (1366-talents-in-hunt.sql): only Reset waits for town, and says so */
-  const open = huntOf(cs);
-  const hunting = !!open && !open.ended;
+     press is out (its busy line says so). In a hunt too (1366-talents-in-hunt.sql), and Reset as well (1491-talent-reset-in-hunt.sql) */
   const on = !!(tl && tl.auto && tl.auto !== 'route');
   const go = root.querySelector('[data-hs-act="rd-auto"]');
   text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
   attr(go, 'aria-pressed', String(on));
   prop(go, 'disabled', sc.pending);
   /* RESET: the section's quote (talent-sections.js resetOf), its price in the label; the first press asks with that price, the second
-     sends it. Off with nothing spent, no quote (the day's resets spent: its words say so), in a hunt, or a press out. */
+     sends it. Off with nothing spent, no quote (the day's resets spent: its words say so), or a press out. */
   const rq = tl && tl.spent > 0 ? tl.reset : null;
   if (!rq || sc.resetArm !== rq.price) sc.resetArm = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   const rb = root.querySelector('[data-hs-act="rd-reset"]');
-  text(rb, !tl || !tl.spent ? t('talents.reset') : hunting ? t('talents.reset_town') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
+  text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
   cls(rb, 'is-primary', sc.resetArm !== null);
   /* what the asked Reset leaves: it turns Auto-pick off, and idle points weaken the hero (talents.js UNSPENT_STEP_SHARE) */
   const rn = root.querySelector('.rdw-reset-note');
   text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');
   prop(rn, 'hidden', sc.resetArm === null);
-  prop(rb, 'disabled', hunting || sc.pending || !rq);
+  prop(rb, 'disabled', sc.pending || !rq);
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');
   text(sheet, t('talents.sheet'));
   attr(sheet, 'aria-expanded', String(sc.sheet && !sc.sel));
@@ -365,6 +388,8 @@ export function actBody(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   if (ev.type !== 'click') return actKeys(ctx, body, sc, action, ev, el);
   const repaint = () => patchBody(body, ctx);
+  if (action === 'rd-tab') { sc.tab = el.getAttribute('data-tab') === 'roads' ? 'roads' : 'build'; repaint(); return true; }
+  if (/^tl-/.test(String(action))) return actBuild(ctx, buildScratchOf(cs), action, ev, el, repaint);
   const v = sc.view;
   const tlOf = () => talentsOf(cs, roleKeyOf(cs), PLAN);
   if (actPlan(ctx, sc, action, el, repaint, tlOf, PLAN)) return true;

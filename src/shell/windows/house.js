@@ -180,7 +180,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
       text(li.querySelector('b'), tier.name);
       const opens = home.rooms.filter((r) => r.opens === tier.tier && !r.held).map((r) => t('house.deed_opens_room', { room: r.name }));
       const at = PROPERTY_TIERS[tier.tier], under = PROPERTY_TIERS[tier.tier - 1], beds = at && under ? at.plots - under.plots : 0;
-      const gives = [beds > 0 ? t('house.deed_beds', { count: beds }) : '', opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : ''].filter(Boolean).join(' ');
+      const gives = [beds > 0 ? t('house.deed_beds', { count: beds }) : '', opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : ''].filter(Boolean).join('\n');
       text(li.querySelector('small'), tier.owned ? (tier.tier === home.tier ? t('house.deed_yours_home') : t('house.deed_yours'))
         : isNext ? gives || t('house.deed_next_home') : t('house.deed_after', { tier: tierName(tier.tier - 1) }));
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), isNext ? tier : null, purse, bag, bank);
@@ -229,7 +229,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
       const can = isNext && chests.next.canBuild;
       text(li.querySelector('.hw-estate-n'), '');
       text(li.querySelector('b'), c.name);
-      text(li.querySelector('small'), [t('house.chest_stacks', { stacks: whole(c.stacks) }), c.built ? t('house.chest_built') : can ? '' : t('house.chest_needs', { tier: tierName(c.tier) })].filter(Boolean).join(' '));
+      text(li.querySelector('small'), [t('house.chest_stacks', { stacks: whole(c.stacks) }), c.built ? t('house.chest_built') : can ? '' : t('house.chest_needs', { tier: tierName(c.tier) })].filter(Boolean).join('\n'));
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), can ? c : null, purse, bag, bank);
       patchAsk(li.querySelector('[data-hs-act="house-ask"]'), 'chest', can ? c.chest : null, t('house.build'), can && afford && !sc.pending);
       cls(li, 'is-held', c.built);

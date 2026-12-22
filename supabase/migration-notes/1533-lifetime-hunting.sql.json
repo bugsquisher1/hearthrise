@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-w2po5k, 2026-12-22; Security S-158): counts a hero's hunts, hunting time and Rare drops for life in player_progress (`life:hunts`, `life:hunt_ms`, `life:rares`), by two triggers, and counts once what is left of the past (the last 20 hunts a hero, the Rares in the journal). Hunts older than that cannot be counted. EDGE-ORDER: either (no edge change). Display only."
+}

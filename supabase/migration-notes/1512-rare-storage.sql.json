@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Rares in Storage, 2026-12-22; owner: \"yes to the rares going into storage\"): hr_piece_store marks the account's own free, opened Rares as in Storage or takes them out; the row never moves or copies, takes no room and works during a hunt. Equipping or listing takes it out by itself; the store sale, Break Down, a gift, Carry Over and a reroll refuse it (piece_stored). Adds trait_pieces.stored with a check and a trigger. Restates hr_trait_pieces_view (1511), hr_piece_sell, hr_piece_give (1267), hr_carry_piece_refusal (1144) and hr_reroll_refusal (1368), each md5-pinned. ON THE PRE-EA SECURITY LIST (13-security-list.md S-146). After 1511. EDGE-ORDER: either (no edge change). CLIENT: apply before the client that shows Deposit on a Rare."
+}

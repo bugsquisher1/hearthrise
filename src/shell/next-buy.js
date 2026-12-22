@@ -119,8 +119,9 @@ export function gearPicks(o) {
   return picks.map((p) => Object.assign({}, p, { gold: price.get(p.id), offer: offer.get(p.id) }));
 }
 
-/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
-export const gearPicksOf = (cs, plan) => (Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)) : []);
+/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
+    instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
+export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => (Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })) : []);
 
 function gearBuy(o) {
   const p = gearPicks(o)[0];
@@ -219,8 +220,8 @@ function findPiece(o) {
    { kind, gold, title, words, icon, glyph, place }. A rung that needs a material, a property tier or a free dummy the hero has not got is
    never a candidate, so gold alone stands between the purse and every one. A new sink is one reader in SHELF. */
 
-/* { what, title } of a shelf rung: its name and price, and the Next buy line over them. */
-const named = (name, price) => { const w = what(name, price); return { what: w, title: buyLine(w) }; };
+/* { name, what, title } of a shelf rung: its name, its name and price, and the Next buy line over them. */
+const named = (name, price) => { const w = what(name, price); return { name, what: w, title: buyLine(w) }; };
 
 /* The House's next room rungs the house is ready for, materials in hand (the bag, then Storage), cheapest first. */
 function roomRows(o) {
@@ -373,6 +374,15 @@ function inputsOf(cs, plan) {
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }
 
+/** What gold buys outside the Shop, for the new Shop's Savings Goals: the House's next deed first, then every other rung cheapest first
+    ({ name, gold, place }), [] with no purse read. */
+export function savingsOf(cs) {
+  const o = inputsOf(cs, null);
+  if (!Number.isSafeInteger(o.purse)) return [];
+  const rest = [roomRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows].flatMap((read) => read(o)).sort((a, b) => a.gold - b.gold);
+  return deedRows(o).concat(rest);
+}
+
 /** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */
 export function nextBuyOf(cs, plan) {
   return nextBuy(inputsOf(cs, plan));
@@ -407,6 +417,26 @@ function nextWeapon(o) {
   return null;
 }
 
+/* The Shop's next armor step (playtest loop 10, 2026-12-20: Banded armor at Level 20 sat in the Buy list while the goal named a Level 30 weapon): the
+   piece of the hero's own weight at the lowest Level still ahead, the dearest of that step first (the body). One row or null. */
+const ARMOR_AHEAD = 10;   // Levels: a step further off is no next step yet
+function nextArmor(o) {
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const rows = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && ITEMS[x.item] && ITEMS[x.item].type === 'armor' && Number.isSafeInteger(x.price)
+    && ITEMS[x.item].reqLv > level && ITEMS[x.item].reqLv <= level + ARMOR_AHEAD);
+  if (level === null || !rows.length) return null;
+  const at = Math.min(...rows.map((x) => ITEMS[x.item].reqLv)), step = rows.filter((x) => ITEMS[x.item].reqLv === at), price = new Map(step.map((x) => [x.item, x.price]));
+  const plan = upgradePlan({ bag: step.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: at, pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
+  const p = plan.picks.filter((x) => price.has(x.id) && !inBag(o, x.id)).sort((a, b) => price.get(b.id) - price.get(a.id))[0];
+  return p ? { kind: 'next', title: t('shop.goal_next_armor', { item: itemName(p.id), level: at }), words: t('shop.goal_next_price', { price: gold(price.get(p.id)) }), icon: p.id,
+    place: { kind: 'shop', item: p.id } } : null;
+}
+/* The sooner of the two steps: the armor's before a weapon of a later Level. */
+function nextStep(o) {
+  const a = nextArmor(o), w = weaponRows(o).length ? null : nextWeapon(o);
+  return a && w ? (ITEMS[a.icon].reqLv <= ITEMS[w.icon].reqLv ? a : w) : a || w;
+}
+
 /* A goal that is only a look: the weapon glow and the hall's works. */
 const LOOKS = ['glow', 'work'];
 
@@ -433,8 +463,8 @@ export function shopGoals(o) {
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
   /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
      as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
-  /* power before a look: the next weapon stands in a look's place, unless the Shop has the hero's next one */
-  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) && !weaponRows(shelf).length ? nextWeapon(shelf) : null;
+  /* power before a look: the next weapon or armor step stands in a look's place; a weapon only when the Shop has none the hero is close to */
+  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) ? nextStep(shelf) : null;
   return [ready(buy), next || hall || save, block].filter(Boolean);
 }
 

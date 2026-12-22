@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-pu04um, 2026-12-22; Security S-180). The clan basics' numbers, generated from src/data/clans.js by tools/gen-social-catalogue.mjs: hr_clan_rules gains member_cap 30, request_days 14, request_max 3, claim_officer_days 14 and claim_member_days 28. No function changes. Apply before 1572. EDGE: none. CLIENT: either order."
+}

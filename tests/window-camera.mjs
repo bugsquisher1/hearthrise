@@ -5,7 +5,7 @@
 //   node tests/window-camera.mjs           the rules, in a real Chromium
 //   node tests/window-camera.mjs --mutate  every planted defect must turn a rule RED
 //
-// mutant-anchors: src/shell/window-manager.js src/shell/shell.js src/world/core/camera.js src/world/render/canvas-backend.js src/styles/world.css src/hunt-view/scene.js src/world/world-boot.js src/world/town-zoom.js src/session/residue.js src/data/world/hunt-light.js
+// mutant-anchors: src/shell/window-manager.js src/shell/shell.js src/shell/window-drag.js src/world/core/camera.js src/world/render/canvas-backend.js src/styles/world.css src/hunt-view/scene.js src/world/world-boot.js src/world/town-zoom.js src/session/residue.js src/data/world/hunt-light.js
 // mutant-writes-tree: no — mutants are served overrides
 //
 // Tyler's playtest, 2026-10-18 (v0.2.1), on play.html with supabase-js and the
@@ -55,7 +55,7 @@
 //         each edge at least 80% as bright as the tile inside it), never a dark band
 //   WC-12 THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (the UI audit's town camera): on hearth_square's
 //         first stand, at 1440x900 the camera looks up the Hearth until its top shows or the hero
-//         stands one tile over the action bar; at 1920x1080 its whole top shows
+//         stands one tile over the action bar; at 1920x1080 it shows from its banner's rod down
 //   WC-13 THE FIGHT IN VIEW ON A PHONE (QA phone pass 2026-12-11: a healer at Distance 5 watched an empty
 //         corridor at 922x423): the Mill Cellar, a rat four tiles north of the hero, its figure in the World
 //         the panels leave; a 1280x800 desktop keeps the WC-7 rules with a rat seven tiles north
@@ -524,24 +524,25 @@ async function fightInView(browser, base) {
    fresh login never showed the Hearth's chimney, banner and crest) ──
    The hero on hearth_square's first stand (the server's `me`). At 1440x900 the camera looks up the Hearth until its top
    shows or the hero stands one tile over the action bar (the art, 390 px, is taller than the World over the bar, 325:
-   the hero cannot stay in view with the cupola too); at 1920x1080 its whole top shows. Either way the hero stands a
+   the hero cannot stay in view with the cupola too); at 1920x1080 it shows from the banner's rod down (58 art px under the
+   chimney's cap: the owner 2026-12-22 put the stand before the fire, stations.js HEARTH_FRONT). Either way the hero stands a
    tile clear of the bar. */
 async function hearthFrame(browser, base) {
-  const fails = [];
+  const fails = [], ROD_PX = 58;
   const [hx, hy] = HEARTH_STAND;
-  for (const [tag, vp, whole] of [['1440x900', { width: 1440, height: 900 }, false], ['1920x1080', { width: 1920, height: 1080 }, true]]) {
+  for (const [tag, vp, banner] of [['1440x900', { width: 1440, height: 900 }, false], ['1920x1080', { width: 1920, height: 1080 }, true]]) {
     const { ctx, page, errors, up } = await playOne(browser, base, vp, townEnvFor(0), Object.assign({}, STAND, { station: 'hearth_square', x: hx, y: hy, gx: hx, gy: hy, at: [hx, hy] }));
     try {
       if (!up || !(await wait(page, ([x, y]) => { const t = window.__world.stats(); return t.kind === 'town' && t.walk && t.walk.cell[0] === x && t.walk.cell[1] === y; }, HEARTH_STAND))) { fails.push('WC-12 [' + tag + '] the town did not mount with the hero on ' + HEARTH_STAND); continue; }
       await page.waitForTimeout(450);
       const v = await page.evaluate(([x, y, top]) => {
         const w = window.__world, s = w.stats(), c = document.querySelector('#panel-world canvas').getBoundingClientRect();
-        return { p: w.screenOf(x, y), top: w.screenOf(x, top).y, tile: 32 * s.z / s.dpr, edge: c.bottom - s.inset.bottom, canvasTop: c.top };
+        return { p: w.screenOf(x, y), top: w.screenOf(x, top).y, px: s.z / s.dpr, tile: 32 * s.z / s.dpr, edge: c.bottom - s.inset.bottom, canvasTop: c.top };
       }, [hx, hy, HEARTH_TOP / 32 - 0.5]);
       const over = v.edge - v.p.y, topShown = v.top >= v.canvasTop - 1;
       if (over < v.tile - 2) fails.push('WC-12 [' + tag + '] the hero stands ' + Math.round(over) + ' px over the action bar, under a tile');
       if (!topShown && Math.abs(over - v.tile) > 2) fails.push('WC-12 [' + tag + '] the Hearth\'s top is ' + Math.round(v.canvasTop - v.top) + ' px off the World with the hero ' + Math.round(over) + ' px over the bar: the camera could look further up');
-      if (whole && !topShown) fails.push('WC-12 [' + tag + '] the Hearth\'s top is ' + Math.round(v.canvasTop - v.top) + ' px off the World');
+      if (banner && v.top + ROD_PX * v.px < v.canvasTop - 1) fails.push('WC-12 [' + tag + '] the Hearth\'s banner is cut by ' + Math.round(v.canvasTop - v.top - ROD_PX * v.px) + ' px at the World\'s top');
     } finally {
       if (errors.length) fails.push('WC-12 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -564,6 +565,9 @@ function pagesOf(name) {
 }
 
 /* `pages`: the pages to run (null: all) */
+/* WC-1 and WC-3 read the dock, several windows side by side: the player's switch Keep several windows open (src/data/the-path.js
+   STACK_WINDOWS; off by default since Tyler 2026-12-20, one window at a time, which tests/shell-core.mjs W31 plays) */
+const SEVERAL = Object.freeze({ stackWindows: { on: true, at: 1 } });
 async function checks(overrides, pages = null) {
   const fails = [];
   const on = (p) => !pages || pages.has(p);
@@ -572,7 +576,7 @@ async function checks(overrides, pages = null) {
   const browser = await leaseBrowser(chromium);
   try {
     if (on('wide')) { // WC-1, WC-2 on a wide screen (three windows dock side by side inside 60% of the World)
-      const { ctx, page, errors, up } = await enter(browser, base, { width: 2560, height: 1200 });
+      const { ctx, page, errors, up } = await enter(browser, base, { width: 2560, height: 1200 }, SEVERAL);
       if (!up) fails.push('WC-1 the town did not mount');
       else {
         for (const k of ['e', 'r', 'g']) { await page.keyboard.press(k); await settle(page); }
@@ -667,7 +671,7 @@ async function checks(overrides, pages = null) {
     }
 
     if (on('desk')) { // WC-3 no snap; WC-4 right-click; WC-6 at 1440x900
-      const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 });
+      const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 }, SEVERAL);
       if (!up) fails.push('WC-3 the town did not mount');
       else {
         /* Chat stands open at its home from the start (lane/a-chat-opens, CW-12): shut it first, so the steps below open a window
@@ -949,13 +953,13 @@ const SHOTS = process.argv.includes('--shots') ? process.argv[process.argv.index
 
 const MUTANTS = [
   /* (WC-11's "the hunt coach card yields its column to Chat at home" left: since 2026-11-21 that is the rule, D-1 1.3 rule 5, the game never moves Chat; art review #8) */
-  ['a modal never drags (WC-5b)', 'src/shell/shell.js', '    if (!head || e.button !== 0 || phoneMq.matches) return;', '    if (!head || e.button !== 0 || phoneMq.matches || wm.row(id).modal) return;'],
+  ['a modal never drags (WC-5b)', 'src/shell/window-drag.js', '  if (!head || e.button !== 0 || phoneMq.matches) return;', '  if (!head || e.button !== 0 || phoneMq.matches || wm.row(id).modal) return;'],
   ['a dragged modal keeps its centring transform (WC-5b)', 'src/styles/shell.css', '.hs-win.is-modal.is-moved { transform: none; }', '.hs-win.is-modal.is-moved { }'],
-  ['a modal is clamped by a 48 px head, not its height (WC-5b)', 'src/shell/shell.js', '    const h = wm.row(id).modal ? r.height : undefined;', '    const h = undefined;'],
+  ['a modal is clamped by a 48 px head, not its height (WC-5b)', 'src/shell/window-drag.js', '  const h = wm.row(id).modal ? r.height : undefined;', '  const h = undefined;'],
   ['the dock follows the focus order (WC-1)', 'src/shell/window-manager.js', "else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE,",
     "else Object.assign(e, { docked: true, right: DOCK_EDGE + open.slice(i + 1).filter((d) => !floating.has(d)).reduce((s, d) => s + width(d) + DOCK_GAP, 0),"],
   ['a docked window that grows runs over the bar (WC-6)', 'src/shell/shell.js', '    capDock();\n', ''],
-  ['a click that wanders a pixel drags the window off the dock (WC-1)', 'src/shell/shell.js', 'const DRAG_SLOP_PX = 5;', 'const DRAG_SLOP_PX = 0;'],
+  ['a click that wanders a pixel drags the window off the dock (WC-1)', 'src/shell/window-drag.js', 'const DRAG_SLOP_PX = 5;', 'const DRAG_SLOP_PX = 0;'],
   ['the stage can scroll (WC-2)', 'src/styles/world.css', 'overflow: clip;   /* never scrollable', 'overflow: hidden;   /* never scrollable'],
   ['the pane can scroll (WC-2)', 'src/styles/world.css', '  overflow: clip;\n}', '  overflow: hidden;\n}'],
   ['a docked window takes the World again (WC-3)', 'src/shell/shell.js', '    const inset = insetNow();', '    const inset = Object.assign(insetNow(), { right: wm.openIds().length ? 420 : 0 });'],

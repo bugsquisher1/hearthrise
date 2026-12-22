@@ -30,7 +30,7 @@ import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
-import { HERO_LINES, TOWN_LINES, noticeLine } from '../data/server-words.js';
+import { CLAN_LINES, HERO_LINES, TOWN_LINES, noticeLine } from '../data/server-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -141,6 +141,11 @@ export function lineOf(row, o = {}) {
     return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null,
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]
         : partsOf(noticeLine(TOWN_LINES, name + ' ' + body), true), toId: null, toName: null, system: true };
+  }
+  /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
+  if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId: null, name, level: null, role: null,
+      slot: null, parts: [{ text: noticeLine(CLAN_LINES, name + ' ' + body) }], toId: null, toName: null, system: true };
   }
   return {
     id: row.id,

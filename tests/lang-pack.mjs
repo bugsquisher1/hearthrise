@@ -31,6 +31,8 @@
 //         plural(n, 'time', 'times')); glossary.js keeps its forms, which only tests read. It is a { one, other } text row, so it has its translation.
 //   LP-13 THE FORMS IN A SENTENCE (Polish, src/data/lang.js formsIn and bend): every "[one|few|many]" holds three, every "{name:form}" asks for a form there
 //         is, and a data row that holds either is filled by a reader that knows them (say, fill, putIn: FILLED lists each), never by a bare replace().
+//   LP-14 A DENIED TEST SAYS SO: every yes/no test of the Action Bar (condition-metrics.js) reads differently with its "not", in English and in the language,
+//         in its sentence and its tooltip (bar-draft.js denied: 'walka trwa' and "Target winding up" read the same both ways until 2026-12-22).
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language pack - the game reads in Portuguese and in Polish, whole
 // ci-run: node tools/mutant-gate.mjs node tests/lang-pack.mjs --selftest
@@ -120,7 +122,7 @@ const bare = (s) => s.replace(/\{[^}]*\}/g, '·');
 const FORM = /\[[^[\]|]*(?:\|[^[\]|]*)+\]/g;   // "[one|few|many]" in a Polish sentence
 const digits = (s) => (bare(s).match(/\d+/g) || []).map(Number).sort((a, b) => a - b).join();
 /** Every fault in the pack against the texts. Pure, so the selftest can plant one. `world`: { TEXT, src (a Set of English keys), rows, say, glossary, lang (a LANGS row), cases }. */
-export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, lang, cases, filled }) {
+export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, lang, cases, filled, yesNo }) {
   const out = [], same = new Set(glossary.same), terms = Object.entries(glossary.terms).map(([en, pt]) => [new RegExp('(?<![\\w-])' + en + '(?![\\w-])'), pt.map((p) => p.toLowerCase()), en]);
   for (const en of door.keys()) if (!own(signIn, en) && !own(signIn, keyOf(en))) out.push('LP-2 the sign-in screen says ' + JSON.stringify(en) + ' before the game loads: its ' + lang.name + ' goes in sign-in.js');
   const pair = (where, en, pt, numbers = true, one = en) => {
@@ -163,6 +165,11 @@ export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, 
     if (asks(src[key]) && !filled.some((k) => (typeof k === 'string' ? k === en : k.test(where)))) out.push('LP-13 ' + where + ' holds forms, and no reader that knows them is named for it (FILLED): ' + JSON.stringify(en));
   }
   for (const key of Object.keys(src)) if (!asked.has(key)) out.push('LP-2 the pack holds a sentence nothing asks for: ' + JSON.stringify(key));
+  const deniable = (s, is) => new RegExp(' (' + is + ') ').test(s);
+  for (const en of yesNo) {
+    if (!deniable(en, TEXT.bar.cond_is)) out.push('LP-14 its "not" is lost in English: ' + JSON.stringify(en));
+    if (src[en] && !deniable(src[en], rows['bar.cond_is'])) out.push('LP-14 its "not" is lost in ' + lang.name + ': ' + JSON.stringify(src[en]));
+  }
   return out;
 }
 
@@ -187,8 +194,10 @@ async function world(code) {
   const { SIGN_IN } = await import(at(text + 'sign-in.js'));
   const door = sayTexts(ROOT, [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/"modulepreload" href="([^"?]+)/g)].map((m) => m[1]).filter((f) => !f.includes('/text/')));
   const { keyOf } = await import(at('src/data/lang.js'));
+  const { METRICS } = await import(at('src/data/condition-metrics.js'));
+  const yesNo = METRICS.filter((m) => m.value === 'bool').flatMap((m) => (m.tip ? [m.say, m.tip] : [m.say]));
   const cases = lang.forms ? lang.forms : [], filled = [...says.keys(), ...FILLED];
-  return { code, lang, door, signIn: SIGN_IN.src, cases, filled, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
+  return { code, lang, door, signIn: SIGN_IN.src, cases, filled, yesNo, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
 }
 
 const run = (code) => {
@@ -327,6 +336,9 @@ if (process.argv.includes('--selftest')) {
     plant('a text left in English', 'LP-4', (c) => { c.rows['satchel.sold'] = c.TEXT.satchel.sold; }),
     plant('an English word left', 'LP-4', (c) => { c.rows['satchel.sold'] = 'Vendido the.'; }),
     plant('another word for Stamina', 'LP-5', (c) => { const [k] = Object.entries(c.TEXT.prep).find(([, v]) => typeof v === 'string' && /\bStamina\b/.test(v) && !/\{/.test(v)) || []; c.rows['prep.' + k] = 'Energia'; }),
+    plant('a yes/no test with no word to deny', 'LP-14', (c) => { c.src['the fight is on'] = 'luta em andamento'; }),
+    plant('the same in Polish', 'LP-14', (c) => { c.src['the fight is on'] = 'walka trwa'; }, pl),
+    plant('an English tooltip that reads the same denied', 'LP-14', (c) => { c.yesNo = [...c.yesNo, 'Target winding up']; }),
     plant('a semicolon', 'LP-6', (c) => { c.rows['satchel.sold'] = 'Vendido; pronto.'; }),
     plant('a row with no Polish', 'LP-1', (c) => { delete c.rows['hunts.level_band']; }, pl),
     plant('an English word left in Polish', 'LP-4', (c) => { c.rows['satchel.sold'] = 'Sprzedano the.'; }, pl),

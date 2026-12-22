@@ -64,10 +64,11 @@ try {
   await page.waitForFunction(() => { const c = document.querySelector('.hero-preview'); return c && c.getContext('2d').getImageData(96, 96, 1, 1) && c.toDataURL().length > 2000; }, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const hash = (q) => page.evaluate((s) => document.querySelector(s).toDataURL(), q);
-  const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
+  /* the outfit row's value (a label/value row, CLAUDE.md §11: hero-create.js startRowsHtml) */
+  const note = await page.evaluate(() => document.querySelector('.hero-note dd').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
-  step('CW-2 the step names no outfit before a weapon is picked', note === startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
+  step('CW-2 the step names no outfit before a weapon is picked', note === t('heroes.create_start') + startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
   /* ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"): a part the outfit shown leaves as drawn is not offered; a pick whose outfit
      shows it brings its colors (the Hooded Leathers' skirt panel, the Fur Wraps' boots), and the pick repaints the big preview */
   const offered = () => page.evaluate(() => Array.from(document.querySelectorAll('.hero-region')).filter((f) => f.getClientRects().length).map((f) => f.querySelector('[data-hero-legend]').getAttribute('data-hero-legend')).join(','));
@@ -96,11 +97,8 @@ try {
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */
-  /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js). This walk is a town walk (CW-6 needs the body in town, CW-10 enters the hunt
-     itself), so the page's two first-hunt calls are refused here exactly as local-world's createHero does by default. Without it the
-     hero hunted from creation: no town body for the second account to see (CW-6), and a level gained mid-walk moved the per-level
-     price under the button (CW-9/CW-10 "Prices changed" or a charge). */
-  const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+  /* The task a new hero's first entry takes (src/app/first-entry.js) is refused here, exactly as local-world's createHero does by default. */
+  const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
   const refuseFirst = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
   await page.route(FIRST, refuseFirst);
   await page.fill('.hero-name', 'Marlow');

@@ -8,16 +8,17 @@ import { rows, text, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
-import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
+import { pieceName, traitWords, traitRules, standingWord, levelWords } from '../piece-words.js';
 import { t } from '../../render/player-text.js';
 
 const li = (doc, markup) => element(doc, markup);
 
 /* A loot or supply line, as the Bag and the analyzer show an item: its pixel icon, its name (where a supply came
-   from under it, or who a find is for: `use`), the count at the right. `items`: [{ it, n, from, use }]; the icon is written once per row. */
+   from under it, or who a find is for: `use`), the count at the right. `items`: [{ it, n, from, use, by }] (`by` a party's finder, so two
+   heroes' finds of one item are two rows); the icon is written once per row. */
 export function itemLines(host, ctx, items) {
   rows(host, items, {
-    key: (x) => x.it + '|' + (x.from || ''),
+    key: (x) => x.it + '|' + (x.from || '') + '|' + (x.by || ''),
     build: (x) => li(ctx.doc, '<li class="hsum-item"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'
       + '<span class="hsum-name"><b></b><small></small></span><span class="hsum-n"></span></li>'),
     patch: (el, x) => {
@@ -28,14 +29,15 @@ export function itemLines(host, ctx, items) {
   });
 }
 
-/* A RARE'S ROW: its icon, its standing (and who found it, a mate's), its name and Traits, and what each Trait does under them. */
+/* A RARE'S ROW: its icon, its standing (and who found it, a mate's) and its item Level (piece-words.js levelWords: never 0), its name and
+   Traits, and what each Trait does under them. */
 export function rareLines(host, ctx, list) {
   rows(host, list, {
     key: (x) => x.p.id,
     build: (x) => li(ctx.doc, '<li class="hsum-item hsum-rare"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.p) + '</span>'
       + '<span class="hsum-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
     patch: (el, x) => {
-      text(el.querySelector('small'), x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p));
+      text(el.querySelector('small'), [x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p), levelWords(x.p)].filter(Boolean).join(' · '));
       text(el.querySelector('b'), pieceName(x.p) + (traitWords(x.p) ? ' · ' + traitWords(x.p) : ''));
       text(el.querySelector('.hsum-rule'), traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · '));
     },

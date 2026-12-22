@@ -104,7 +104,8 @@ const HEX_RE = /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![0-9a-z])/gi;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 /* A THEME BLOCK is where the token ladder is allowed to hold raw values. Only
-   these shapes qualify; an empty selector (top level) never does. */
+   these shapes qualify; an empty selector (top level) never does. The skin switch (<html|body data-ui="iron">) is a theme
+   like data-theme; tests/token-single-source.mjs keeps every such block in tokens.css. */
 function isThemeBlock(sel) {
   const s = String(sel || '').trim();
   if (!s) return false;
@@ -112,7 +113,7 @@ function isThemeBlock(sel) {
     const p = part.trim();
     if (!p) return false;
     return /^:root(\[[^\]]*\])?$/.test(p)
-      || /^(html|body)\[data-theme[^\]]*\]$/.test(p)
+      || /^(html|body)\[data-(?:theme|ui)[^\]]*\]$/.test(p)   // data-ui: the interface skin (?ui=iron, src/render/ui-skin.js), a theme block in tokens.css
       || /^\[data-theme[^\]]*\]$/.test(p)
       || /^:root\s*,?$/.test(p);
   });

@@ -29,9 +29,9 @@
 //
 // A METRIC ROW:
 //   id       the wire name
-//   label    the test as a yes/no statement (a bool reads it: "My target is a boss")
+//   label    the test as a yes/no statement (a bool reads it: "Your target is a boss")
 //   say      how the test's sentence starts, in the picker and in the slot's summary,
-//            which repeat each other word for word ("when my HP is at most 45%",
+//            which repeat each other word for word ("when your HP is at most 45%",
 //            "when it would hit at least 2 monsters": Configure action, Tyler 2026-11-08
 //            "at or above 2 what?")
 //   unit     a number test's unit, read after the number: '%' for a percent, a count's
@@ -68,7 +68,7 @@ export const MAX_IGNORED = 8;
 /* A stop rule's hold, in ms: whole sub-steps, at most ten minutes. */
 export const STOP_HOLD_MS = Object.freeze({ min: 0, max: 600000, step: 100 });
 
-/* The comparison in plain words, by what it compares (Tyler 2026-11-08): a percent after "is" ("my HP is at most 45%"), a
+/* The comparison in plain words, by what it compares (Tyler 2026-11-08): a percent after "is" ("your HP is at most 45%"), a
    count before its noun ("it would hit at least 2 monsters"), a yes/no or an effect by `say`. */
 /** @type {Readonly<Record<string, Readonly<{ say?: string, pct?: string, count?: string }>>>} */
 export const OPERATORS = loc(Object.freeze({
@@ -85,12 +85,12 @@ export const OPERATORS = loc(Object.freeze({
 const NUM = Object.freeze(['lt', 'lte', 'gt', 'gte', 'eq', 'ne']);
 /* "Whose": the lowest ally, YOURSELF (roadmap p23: a heal aimed at its own caster, ruling 10-18), or the first hero
    of a role (by unit id). */
-const ALLY = Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 'yourself' },
-  Object.fromEntries(Object.entries(HUNT_ROLES).map(([id, r]) => [id, 'the ' + r.label]))));
+const ALLY = loc(Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 'yourself' },
+  Object.fromEntries(Object.entries(HUNT_ROLES).map(([id, r]) => [id, 'the ' + r.label])))));
 
 const PCT = '%';
 const noun = (one, other) => loc(Object.freeze([one, other]));
-/* THE STATUSES THAT STACK (statuses.js maxStacks over 1: Bleed today): the subjects of "my target has at least 3 Bleed stacks", and the
+/* THE STATUSES THAT STACK (statuses.js maxStacks over 1: Bleed today): the subjects of "your target has at least 3 Bleed stacks", and the
    most any of them carries, its range's top. A new stacking status is a row there and is a subject here by itself. */
 const STACKING = Object.freeze(Object.values(/** @type {Record<string, any>} */ (STATUSES)).filter((s) => s.maxStacks > 1 && !s.hidden && !s.ground));
 const STACKS = Object.freeze(Object.fromEntries(STACKING.map((s) => [s.id, s.name + ' stacks'])));
@@ -99,8 +99,8 @@ const STACK_MAX = STACKING.reduce((n, s) => Math.max(n, s.maxStacks), 1);
     range?: readonly number[], subject?: Readonly<Record<string, string>>, slotOnly?: boolean }} Metric */
 /** @type {readonly Metric[]} */
 export const METRICS = Object.freeze([
-  Object.freeze({ id: 'self_hp_pct', say: 'my HP', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
-  Object.freeze({ id: 'self_mana_pct', say: 'my mana', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
+  Object.freeze({ id: 'self_hp_pct', say: 'your HP', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
+  Object.freeze({ id: 'self_mana_pct', say: 'your mana', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
   Object.freeze({ id: 'ally_hp_pct', say: 'the HP of', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]), subject: ALLY }),
   Object.freeze({ id: 'ally_mana_pct', say: 'the mana of', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]), subject: ALLY }),
   Object.freeze({ id: 'allies_below', say: 'the party has', unit: noun('hero under', 'heroes under'), subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 5]),
@@ -109,37 +109,37 @@ export const METRICS = Object.freeze([
   /* THE AREA SPELLS' CONDITIONS (Tyler 2026-11-08: "make sure the conditions are available that make sense"; the board's
      "2026-11-08 Area spells" §2b). Every true/false `say` holds " is ": the slot's words deny it by " is not " (bar-draft.js conditionWords). */
   Object.freeze({ id: 'party_hp_pct', say: 'the party’s HP', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
-  /* the monsters winding up a spell whose mark covers me, or anyone in the party (a group strike covers everyone):
-     "the pack has at least 1 monster casting at me" */
+  /* the monsters winding up a spell whose mark covers the hero, or anyone in the party (a group strike covers everyone):
+     "the pack has at least 1 monster casting at you" */
   Object.freeze({ id: 'enemy_casting', say: 'the pack has', unit: noun('monster casting at', 'monsters casting at'), subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 8]),
-    subject: Object.freeze({ self: 'me', any: 'anyone' }) }),
+    subject: loc(Object.freeze({ self: 'you', any: 'anyone' })) }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the slot's own element against its aim (else my target): it takes more from it, or less */
-  Object.freeze({ id: 'target_weak', say: 'my target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
-  Object.freeze({ id: 'target_resists', say: 'my target is resistant to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
-  Object.freeze({ id: 'target_is_boss', say: 'my target is a boss', value: 'bool', ops: Object.freeze(['eq']) }),
-  /* (its subject is its unit: "I have at most 5 of my food left") */
-  Object.freeze({ id: 'item_qty', say: 'I have', subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 100000]),
-    subject: Object.freeze({ item: 'of this item left', food: 'of my food left', drink: 'of my drinks left', ammo: 'of the loaded ammo left' }) }),
+  Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
+  Object.freeze({ id: 'target_resists', say: 'your target is resistant to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
+  Object.freeze({ id: 'target_is_boss', say: 'your target is a boss', value: 'bool', ops: Object.freeze(['eq']) }),
+  /* (its subject is its unit: "you have at most 5 of your food left") */
+  Object.freeze({ id: 'item_qty', say: 'you have', subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 100000]),
+    subject: Object.freeze({ item: 'of this item left', food: 'of your food left', drink: 'of your drinks left', ammo: 'of the loaded ammo left' }) }),
   Object.freeze({ id: 'effect_missing', say: 'an effect', value: 'effect', ops: Object.freeze(['has_effect', 'lacks_effect']),
     /* Whose effect: my target, me, or the ally this slot's conditions picked (its heal target; else the lowest ally).
        The effect ids are the status registry's (statuses.js), never invented here. */
-    subject: Object.freeze({ target: 'on my target', self: 'on me', ally: 'on the ally I would heal' }) }),
+    subject: Object.freeze({ target: 'on your target', self: 'on you', ally: 'on the ally you would heal' }) }),
   /* THE ROADS' FOUR (18-roads-review §3 item 4, §9 step 1; lane/bar-metrics, Systems 2026-11-22): the tests a finishing strike, a strike
      on a Marked target, a Bleed builder and a rotation need. Each reads the world the one engine settles, viewed or closed alike. */
   /* the hero's own target's HP, a share of its max (no target: nobody, the test fails) */
-  Object.freeze({ id: 'target_hp_pct', say: 'my target’s HP', tip: 'Target health', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
+  Object.freeze({ id: 'target_hp_pct', say: 'your target’s HP', tip: 'Target health', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
   /* the hero's own target carries a Hunter's Mark still running (abilities.js `mark`: markUntil, read at the sub-step's instant) */
-  Object.freeze({ id: 'target_marked', say: 'my target is Marked', tip: 'Target is Marked', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'target_marked', say: 'your target is Marked', tip: 'Target is Marked', value: 'bool', ops: Object.freeze(['eq']) }),
   /* THE WIND-UP ANSWERS' TEST (docs/design/redesign/23-spell-audit.md section 7, wave 3: Stagger and Parry start on it): the hero's own
      target is winding up a spell or a heavy blow now (monster-spells.js `cast`, persisted with the world), the moment either answers */
-  Object.freeze({ id: 'target_winding_up', say: 'my target is winding up', tip: 'Target winding up', value: 'bool', ops: Object.freeze(['eq']) }),
-  /* the stacks of one stacking status on the hero's own target: "my target has at least 3 Bleed stacks" */
-  Object.freeze({ id: 'target_stacks', say: 'my target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
+  Object.freeze({ id: 'target_winding_up', say: 'your target is winding up', tip: 'Target is winding up', value: 'bool', ops: Object.freeze(['eq']) }),
+  /* the stacks of one stacking status on the hero's own target: "your target has at least 3 Bleed stacks" */
+  Object.freeze({ id: 'target_stacks', say: 'your target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
     range: Object.freeze([0, STACK_MAX]), subject: STACKS }),
   /* the last ability this hero cast in this hunt ON THE SLOT'S OWN LANE (a supply slot or a stop rule: on any lane), so a Mark between two
-     strikes never breaks a rotation (abilities.js fire writes it; persisted with the world): "my last move is Rend" */
-  Object.freeze({ id: 'last_move', say: 'my last move', tip: 'Last move', value: 'move', ops: Object.freeze(['eq', 'ne']) }),
+     strikes never breaks a rotation (abilities.js fire writes it; persisted with the world): "your last move is Rend" */
+  Object.freeze({ id: 'last_move', say: 'your last move', tip: 'Last move', value: 'move', ops: Object.freeze(['eq', 'ne']) }),
 ]);
 
 /* What a slot can do: the action types and where each type's ids come from. */

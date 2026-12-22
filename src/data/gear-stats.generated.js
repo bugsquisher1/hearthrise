@@ -26,10 +26,28 @@ export const GEAR_STATS = f({
   "archmage_gloves": f({ iL: 100, defB: 8, atkB: -7, rangeAtkB: -5, magicAtkB: 16, magicStrB: 3 }),
   "archmage_helmet": f({ iL: 100, defB: 15, atkB: -12, rangeAtkB: -10, magicAtkB: 30, magicStrB: 6 }),
   "archmage_pants": f({ iL: 100, defB: 22, atkB: -18, rangeAtkB: -14, magicAtkB: 43, magicStrB: 8 }),
+  "banded_belt": f({ iL: 30, defB: 7, rangeAtkB: -2, magicAtkB: -4 }),
+  "banded_boots": f({ iL: 30, defB: 7, rangeAtkB: -2, magicAtkB: -4 }),
   "banded_crossbow": f({ iL: 30, rangeAtkB: 14, rangeStrB: 12 }),
+  "banded_gauntlets": f({ iL: 30, defB: 5, rangeAtkB: -1, magicAtkB: -3 }),
   "banded_hatchets": f({ iL: 30, atkB: 14, strB: 12 }),
+  "banded_helm": f({ iL: 30, defB: 10, rangeAtkB: -3, magicAtkB: -5 }),
+  "banded_leather_belt": f({ iL: 30, defB: 4, rangeAtkB: 4, magicAtkB: -1, critB: 0.007 }),
+  "banded_leather_body": f({ iL: 30, defB: 12, rangeAtkB: 11, magicAtkB: -3, critB: 0.007 }),
+  "banded_leather_boots": f({ iL: 30, defB: 4, rangeAtkB: 4, magicAtkB: -1, critB: 0.007 }),
+  "banded_leather_gloves": f({ iL: 30, defB: 3, rangeAtkB: 3, magicAtkB: -1, critB: 0.007 }),
+  "banded_leather_helmet": f({ iL: 30, defB: 6, rangeAtkB: 5, magicAtkB: -2, critB: 0.007 }),
+  "banded_leather_pants": f({ iL: 30, defB: 8, rangeAtkB: 8, magicAtkB: -2, critB: 0.007 }),
   "banded_legguards": f({ iL: 120, defB: 87, rangeAtkB: -22, magicAtkB: -43 }),
   "banded_longbow": f({ iL: 30, rangeAtkB: 15, rangeStrB: 12 }),
+  "banded_platebody": f({ iL: 30, defB: 21, rangeAtkB: -5, magicAtkB: -11 }),
+  "banded_platelegs": f({ iL: 30, defB: 15, rangeAtkB: -4, magicAtkB: -8 }),
+  "banded_robe_belt": f({ iL: 30, defB: 2, atkB: -2, rangeAtkB: -1, magicAtkB: 4, magicStrB: 1 }),
+  "banded_robe_body": f({ iL: 30, defB: 6, atkB: -5, rangeAtkB: -4, magicAtkB: 13, magicStrB: 2 }),
+  "banded_robe_boots": f({ iL: 30, defB: 2, atkB: -2, rangeAtkB: -1, magicAtkB: 4, magicStrB: 1 }),
+  "banded_robe_gloves": f({ iL: 30, defB: 2, atkB: -1, rangeAtkB: -1, magicAtkB: 3, magicStrB: 1 }),
+  "banded_robe_helmet": f({ iL: 30, defB: 3, atkB: -3, rangeAtkB: -2, magicAtkB: 6, magicStrB: 1 }),
+  "banded_robe_pants": f({ iL: 30, defB: 5, atkB: -4, rangeAtkB: -3, magicAtkB: 9, magicStrB: 2 }),
   "banded_signet": f({ iL: 20, atkB: 2, strB: 2, rangeAtkB: 2, rangeStrB: 2, magicAtkB: 2, magicStrB: 2 }),
   "banded_staff": f({ iL: 30, magicAtkB: 12, magicStrB: 16 }),
   "banded_sword": f({ iL: 30, atkB: 14, strB: 11 }),
@@ -368,8 +386,20 @@ export const GEAR_STATS = f({
 // Each cut base's step (src/data/gear-cuts.js cutStatsOf): the points its cuts move one stat up and another down, one a base in the
 // order items.js makes the cut rows (CUT_IDS order).
 export const CUT_STEPS =
-  "1 1 2 4 6 7 9 10 12 1 2 4 8 12 15 18 21 25 1 2 3 5 8 11 13 15 17 1 1 1 3 4 5 6 7 8 1 1 1 2 3 4 5 6 6 1 1 1 3 4 5 6 7 8 1" +
-  " 1 2 4 6 7 9 10 12 1 2 4 8 12 15 18 21 25 1 2 3 5 8 11 13 15 17 1 1 1 3 4 5 6 7 8 1 1 1 2 3 4 5 6 6 1 1 1 3 4 5 6 7 8 1 " +
-  "1 2 4 6 7 9 10 12 1 2 4 8 12 15 18 21 25 1 2 3 5 8 11 13 15 17 1 1 1 3 4 5 6 7 8 1 1 1 2 3 4 5 6 6 1 1 1 3 4 5 6 7 8 2 3" +
-  " 4 6 7 9 10 11 2 4 6 8 10 12 14 16 2 4 6 8 10 12 14 16 2 4 6 8 10 12 14 16 2 3 4 6 7 9 10 11 2 4 6 8 10 12 14 16 2 3 4 6" +
-  " 7 9 10 11";
+  "1 2 4 7 11 15 18 21 24 2 4 9 15 23 31 37 43 49 1 3 6 11 16 22 26 30 35 1 1 3 5 8 10 12 14 16 1 1 2 4 6 8 9 11 13 1 1 3 5" +
+  " 8 10 12 14 16 1 2 3 6 9 12 15 17 20 1 3 7 12 19 25 30 36 41 1 2 5 9 13 18 21 25 29 1 1 2 4 6 8 10 12 13 1 1 2 3 5 6 8 9" +
+  " 10 1 1 2 4 6 8 10 12 13 1 1 2 3 5 7 9 10 12 1 2 4 7 12 15 18 22 25 1 1 3 5 8 11 13 15 17 1 1 1 2 4 5 6 7 8 1 1 1 2 3 4 " +
+  "5 5 6 1 1 1 2 4 5 6 7 8 3 5 8 11 14 17 20 23 4 7 10 14 18 22 25 29 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 " +
+  "14 17 20 23 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23";
+// Each cut base's Fine piece (gear-cuts.js fineStatsOf): the fields it moves by place, and by how much, in the same order.
+export const FINE_STEPS =
+  "01 01 02 01 02 01 01 01 01 01 02 02 03 04 03 03 03 03 01 02 02 02 03 03 02 03 02 01 01 01 01 01 01 01 01 01 01 01 01 01 " +
+  "01 01 01 01 01 01 01 01 01 01 01 01 01 01 01,31 01 01,31,71 31,71 01,31,72 01,31,71 01,31,71 01,31 01,31,71 01 01,31 02," +
+  "31,71 02,32,71 02,32,72 02,32,71 01,32,71 01,31 02,31,71 01 31 02,31,71 01,31,71 02,32,72 01,31,71 01,32,71 01,31 01,31," +
+  "71 01 31 01,71 01,31,71 01,31,72 31,71 31,71 01 01,31,71 01 01 01,71 01,31,71 01,31,72 01,31,71 01,71 01,31 01,71 01 31 " +
+  "01,71 01,31,71 01,31,72 31,71 31,71 01 01,31,71 51 51 01 01,51 01,51 01,51 01,51 01,51 01,51 51 01,51 01,51,61 02,53 01," +
+  "52 01,52,61 01,52 01,52 01,52,61 51,61 01,51 01,51,61 01,52 01,52 01,52 51 01,51,61 01,51 51 01 51 01,51 51 01,51 01 51 " +
+  "51 01 51 01 61 51 51 51 51 51 51 01 51 01,51 51 01,51 01 51 51 11,21 11,21 11,22 12,22 11,21 12,21 11,21 12,21 22 22 12," +
+  "23 11,22 11,23 11,22 11,23 11,22 31 31,41 31,41 32,42 32,41 32,41 31,42 31,41 61 51,61 51,62 52,62 51,61 51,62 52,62 51," +
+  "62 51,61 51,61 51,61 52,62 51,62 52,62 51,61 52,61 11,21 11,21 11,22 12,21 11,22 12,21 11,22 12,21 31,41 31,41 31,41 32," +
+  "41 31,41 31,41 32,41 32,42";

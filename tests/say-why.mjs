@@ -553,6 +553,9 @@ export const REASONS = Object.freeze({
     { cond: 'viewed || !ctx.goTo', words: "t(viewed ? 'heroes.on_screen'", where: 'the button reads Viewing' },
     { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party full")' },
   ],
+  'src/shell/windows/character/iron-rename.js': [
+    { cond: '!q.available || short', words: "text(box.querySelector('.ic-ask-why')", where: 'the line over the buttons says why (renamed today), and the Gold Needed row stands above for a purse under the price' },
+  ],
   'src/shell/windows/character/outfit.js': [
     { cond: '!owned || !!noVersion || (o.worn || null) === d.outfit', words: "(noVersion ? ', ' + noVersion : o && !owned ? t('sheet.not_owned') : '')", where: 'the picked outfit\'s name under the preview says not owned, or that this weapon has no version of the look ("No Sword version"; a tile so is dimmed and says so on the pointer); Equip needs another outfit' },
     { cond: '!offer', words: "cls(save, 'is-on', offer)", where: 'with nothing to pay for the button isn\'t shown at all, and the line above the picker says what this outfit shows or why it has no colors' },

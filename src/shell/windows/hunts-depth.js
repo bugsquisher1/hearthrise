@@ -13,7 +13,7 @@
 import '../../data/text/late/depth.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole } from '../../render/format.js';
+import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';

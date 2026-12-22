@@ -54,6 +54,7 @@ import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
 import { DEPTH } from './depth.js';
 import { MARKET } from './market.js';
+import { WORLD_BOSS } from './boss.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
 import { TOWN } from './town.js';
@@ -156,6 +157,7 @@ const SURFACES = {
   hunting: HUNTING,
   depth: DEPTH,
   market: MARKET,
+  boss: WORLD_BOSS,
   widgets: WIDGETS,
   panes: PANES,
   town: TOWN,

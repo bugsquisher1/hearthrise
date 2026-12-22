@@ -22,6 +22,9 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   lead: '{who} gave {name} the lead',
   /* a friend joined with their share and this hero stepped out to make room; it stays grouped with the rest that did (1238-party-join-with.sql) */
   room: '{who} joined, so {name} stepped out to make room',
+  /* the leader was away and a friend of theirs leads now (1587-friends-stay-grouped.sql); a friend's Carry on took this hero hunting (1588) */
+  led: '{who} now leads the party',
+  brought: '{who} started a hunt at {ground} with {name}',
   /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });

@@ -1184,8 +1184,8 @@ export async function runTick(opts) {
        backlog never drained). No settle STARTS once it is spent: the rest are `deferred` (reason cpu_budget), owed on
        their unmoved clocks, leased to this body until the lease ends; the roster orders a body most behind first
        (2027-02-04-tick-span.sql): the longer an instance waits, the earlier it rides, and a body's head always runs.
-       `opts.engineBudgetMs` / `opts.engineClock` are the guard's seams; index.ts passes neither. */
-    const engine = engineBudget(Number.isFinite(opts.engineBudgetMs) ? opts.engineBudgetMs : HUNT_ENGINE_BUDGET_MS, opts.engineClock);
+       `opts.engineBudgetMs` / `opts.engineClock` / `opts.swingClock` are the guards' seams; index.ts passes none. */
+    const engine = engineBudget(Number.isFinite(opts.engineBudgetMs) ? opts.engineBudgetMs : HUNT_ENGINE_BUDGET_MS, opts.engineClock, opts.swingClock);
     /* ONE SETTLE AN INSTANCE A FIRE (2027-02-02-settle-cost.sql). A party's members ride one body (the roster packs an
        instance whole); the first one's landed settle settles them all and says whom (hunt-settle.js `covers`). A later
        selector of any of them is not re-read: it is `nothing`, `instance_settled`. A backlog past the span cap is the

@@ -25,6 +25,7 @@ export const SOCIAL_TEXT = Object.freeze({
   no_clan_messages: 'No clan messages yet.',
   s_player: '{name}’s player',
   hunting_in: 'hunting in {hunt}',
+  doing_by: '{doing} ({name})',
   in_town: 'in town',
   online: 'Online',
   offline: 'Offline',

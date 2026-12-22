@@ -93,7 +93,7 @@ function namesHtml(L, chart, s) {
   }).join('') + '</svg>';
 }
 
-const pinHtml = (p, x, y) => '<button type="button" class="hmap-pin" data-hs-act="pick" data-hunt="' + esc(p.hunt) + '" title="' + esc(p.tip) + '" style="left:' + x + 'px;top:' + y + 'px">'
+const pinHtml = (p, x, y) => '<button type="button" class="hmap-pin" data-hs-act="pick" data-hunt="' + esc(p.hunt) + '" title="' + esc(p.tip) + '" style="' + ['left:' + x + 'px', 'top:' + y + 'px'].join(';') + '">'
   + '<span class="hmap-hit"></span><b class="hmap-name">' + esc(p.name) + '</b></button>';
 
 /** The map in `host`. */

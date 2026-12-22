@@ -152,6 +152,8 @@ export const ICONS = Object.freeze([
   /* the Icehouse's seven (lane 10a3fc2; Coldwell's Daybook a black daybook on an iron chain, Cutter's Mitts wool with leather palms) */
   ...['ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' seven (lane a34d18b; Marl's Billhooks two crossed grey billhooks on green-stained handles) */
   ...['briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown', 'marls_billhooks', 'sowers_apron'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
+  /* the early gaps' three (lane art-gen-2026-12-14, items-gaps/icon-picks.json): Wickstead's Wasp Sting and Farmhouse Crook, Bellstone Cut's Quarry Chain */
+  ...['wasp_sting', 'farmhouse_crook'].map((id) => [id, `${G14}/items-gaps/picks/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

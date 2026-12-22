@@ -74,9 +74,9 @@ const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piec
 /* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
 const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piece_worn: 'Unequip It First', piece_escrowed: 'In Use or Listed for Sale',
   piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
-  bad_intent: 'The Rare Did Not Move' });
+  bad_intent: 'The Rare Did Not Move', hunt_open: 'Come back to town to use Storage.' });   // in town only (1627-rare-storage-town.sql)
 /* A chest of Storage's own: items moved into it, and its name (1540-storage-chests-apart.sql; src/session/storage-chests.js) */
-const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, hunt_open: 'Stacks can only be moved in town.', insufficient_bank: 'That item is no longer in Storage.', unknown_chest: 'That chest is not built.',
+const CHEST_WORDS = Object.freeze({ ...RARE_STORE_WORDS, insufficient_bank: 'That item is no longer in Storage.', unknown_chest: 'That chest is not built.',
   bad_items: 'Nothing was moved.', bad_intent: 'Nothing was moved.', bad_name: 'That name can\'t be used.' });
 /* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
 const CACHE_WORDS = Object.freeze({
@@ -762,6 +762,8 @@ export const REFUSAL_WORDS = Object.freeze({
   no_stamina: 'No stamina left',
   /* Carry on (1024-carry-on.sql): a hero in another account's party waits for that leader's Start; a press with every hero busy. */
   party_leader: 'Waits for its party leader to start',
+  /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
+  bold_own: 'Each player must join a Bold hunt themselves',
   nothing_to_carry_on: 'Every hero is busy, so there\'s nothing to carry on.',
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
@@ -779,6 +781,12 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The Tower's Level (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the refusal carries need, have (and who for a seat); the window says the numbers. */
   tower_level: 'Level too low for the Tower',
   tower_party_level: 'Party member\'s Level too low for the Tower',
+  /* The world boss (1562-world-boss.sql: hr_world_boss_enter and _claim; the ordinary door answers world_boss_only for his room). */
+  world_boss_only: 'Enter from the World Boss panel',
+  world_boss_closed: 'World boss not active',
+  world_boss_level: 'Level too low for the world boss',
+  world_boss_party_level: 'Party member\'s Level too low for the world boss',
+  nothing_to_claim: 'No rewards to claim',
   /* The Unmarked Catacombs' descent (2027-05-08-catacombs.sql: hr_catacomb_start, the wing row's Level). Drafts for the Catacombs tab's lane. */
   catacomb_level: 'Level too low for the Catacombs',
   catacomb_party_level: 'Party member\'s Level too low for the Catacombs',

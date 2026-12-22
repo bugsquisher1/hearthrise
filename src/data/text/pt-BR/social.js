@@ -36,6 +36,7 @@ export const SOCIAL = {
   no_clan_messages: 'Nenhuma mensagem do clã ainda.',
   s_player: 'jogador de {name}',
   hunting_in: 'caçando em {hunt}',
+  doing_by: '{doing} ({name})',
   in_town: 'na cidade',
   a_players_name: 'Nome do jogador',
   add_friend: 'Adicionar amigo',

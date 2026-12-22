@@ -567,8 +567,8 @@ const ARMS = {
     if (X.HC.START_OUTFIT !== 'knight' || /Plate Harness/.test(X.HC.startWords()) || !/^Plate Harness/.test(X.HC.startWords('tank'))) out.push('the step says ' + X.HC.startWords() + ' / ' + X.HC.startWords('tank'));
     const start = X.SK.START_EQUIPMENT;
     if (!start.shield || start.weapon !== 'practice_sword') out.push('the start kit moved: the step previews the tank\'s outfit');
-    /* the picks shown on the small outfits together show every region */
-    const shownRegions = new Set([X.HC.START_OUTFIT, ...X.HC.OTHER_OUTFITS].flatMap((id) => X.OF.OUTFIT_ROWS[id].regions));
+    /* the outfits on the ways' cards together show every region */
+    const shownRegions = new Set(Object.keys(X.SK.STARTER_SETS).map(X.HC.outfitFor).flatMap((id) => X.OF.OUTFIT_ROWS[id].regions));
     for (const g of X.OF.BASE_REGIONS) if (!shownRegions.has(g)) out.push(`no outfit in the creation step shows ${g}`);
     /* THE WINDOW'S READ: the server's number, or nothing; never a default */
     const reads = [{ ok: true, body: { ok: true, price: 2400 } }, { ok: true, body: { ok: true } }, { ok: true, body: { ok: false, error: 'rate_limited' } }];

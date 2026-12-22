@@ -13,6 +13,11 @@ export const PARTY_TEXT = Object.freeze({
   /* a label and its value, the why in its tooltip (iron play-test P1-4: "...so each of you gets more XP and gold.") */
   depth_label: 'Party Bonus',
   depth_pay: 'Higher Depth in {place}',
+  /* THE CO-OP BONUS (src/data/danger.js PAY.friendPay, owner 2026-12-22): one fact row of the Your party tab, what it pays or what it needs */
+  coop_label: 'Co-op Bonus',
+  coop_on: '+{pct}% Level XP',
+  coop_needs: 'Requires another player',
+  coop_tip: 'Extra Level XP per kill while heroes from two or more players are alive in the same hunt. Not paid in the Burning Tower or the Catacombs.',
   depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */

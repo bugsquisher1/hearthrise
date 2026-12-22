@@ -9,6 +9,7 @@
 // Every control is today's own (hunts.js and company-pane.js act on the same data-hs-act), so the two interfaces send the same intents.
 // This module draws; it holds no state and sends nothing. Loaded with ./hunts-iron.js on the window's first open.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/depth.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
@@ -43,7 +44,7 @@ import { huntLog } from './hunt-log.js';
 import { lastDepthReached } from './hunt-chart.js';
 
 /* the three facts of a ground's packs, each a key of data/text/depth.js */
-const SPAWNS = Object.freeze(['packs', 'per_pack', 'respawn']);
+const SPAWNS = Object.freeze([['packs', 'depth.packs'], ['per_pack', 'depth.per_pack'], ['respawn', 'depth.respawn']]);
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
 /* a creature in its socket is drawn at one screen px an art px, as the approved page draws it: the ground's biggest boss fits the same socket */
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
@@ -58,7 +59,7 @@ export function ironPageHtml(v) {
     + '<div class="hw-hd-page" data-tab="overview">'
     + pane('overview', nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
-    + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map((k) => '<div data-k="' + k + '"><b></b><span>' + esc(t('depth.' + k)) + '</span></div>').join('') + '</div>'
+    + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
       + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml()
@@ -103,7 +104,7 @@ const TRIOS = new WeakMap();   // the trio -> { p, n } its tooltip reads
 function patchSpawns(box, r, n, depth) {
   const p = packsOf(r.hunt, n), size = (a, b) => (a === b ? String(a) : a + '–' + b);
   const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: (p ? p.respawnS : r.respawnS) + 's' };
-  for (const k of SPAWNS) text(box.querySelector('[data-k="' + k + '"] b'), say[k]);
+  for (const [k] of SPAWNS) text(box.querySelector('[data-k="' + k + '"] b'), say[k]);
   if (!TRIOS.has(box)) hover(box, () => { const v = TRIOS.get(box); return v.p ? tipCard(t('depth.spawns'), t('depth.party_size', { count: v.n }), [1, DEPTHS].map((d) => tipRow(t('depth.per_pack_at', { n: d }), String(v.p.at(d)))).join('') + tipLine(t('depth.packs_grow'))) : ''; });
   TRIOS.set(box, { p, n });
 }

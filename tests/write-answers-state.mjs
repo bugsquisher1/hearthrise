@@ -36,7 +36,9 @@
 //            presence, the idempotency journal) answers with its own result and
 //            is judged 'other': there is no envelope for it to carry.
 //   CARRIES  the body builds its answer from the projection: hr_state_of( or
-//            hr_apply( (which returns the envelope it computed).
+//            hr_apply( (which returns the envelope it computed); or its answer IS a
+//            helper's (`return public.hr_x(...);`) and that helper's body does
+//            (hr_trade_job_start and hr_trade_order_start -> hr_trade_job_begin).
 // A WRITE that does not CARRY is red unless it is on the allowlist in
 // tests/write-answers-state.baseline.json, which only SHRINKS: an entry whose
 // function now carries, or is no longer on the client surface, is red as STALE
@@ -76,7 +78,8 @@ export function judge(fns, allow, projected, helpers = new Map()) {
       .map((m) => helpers.get(m[1].toLowerCase()) || '')];
     const touches = [...new Set(reach.flatMap((b) => [...dmlTargets(b)]))].filter((t) => projected.has(t));
     const write = f.volatile === 'v' && (touches.length > 0 || /\bhr_apply\s*\(/i.test(body));
-    const carries = CARRIES.test(body);
+    const handed = [...body.matchAll(/\breturn\s+public\.(hr_[a-z0-9_]+)\s*\([^;]*\)\s*;/gi)].map((m) => helpers.get(m[1].toLowerCase()) || '');
+    const carries = CARRIES.test(body) || handed.some((b) => CARRIES.test(b));
     seen.add(f.key);
     const verdict = !write ? 'other' : carries ? 'carries' : (allow[f.key] ? 'allowed' : 'RED');
     rows.push({ key: f.key, verdict });
@@ -145,6 +148,14 @@ function selftest(fns, allow, projected, helpers) {
   const e = judge([...fns, viaHelper], allow, projected,
     new Map([...helpers, ['hr_planted_helper', 'begin update public.player_state set gold = gold + 1; end']]));
   expect('NEW: a write done through a helper is still a write (one level)', e.red.join(','), e.red.includes(viaHelper.key));
+  const handed = { ...viaHelper, key: 'hr_planted_handed(p_slot integer)', src: 'begin return public.hr_planted_helper(p_slot); end' };
+  const mute = 'begin update public.player_state set gold = gold + 1; ';
+  const f1 = judge([...fns, handed], allow, projected, new Map([...helpers, ['hr_planted_helper', mute + 'end']]));
+  expect('NEW: a verb whose answer is a helper that answers without the envelope is red', f1.red.join(','), f1.red.includes(handed.key));
+  const f2 = judge([...fns, handed], allow, projected, new Map([...helpers, ['hr_planted_helper', mute + 'return public.hr_state_of(auth.uid(), 0); end']]));
+  expect('CONTROL: a verb whose answer is a helper that carries the envelope carries it', f2.red.join(','), !f2.red.includes(handed.key));
+  const called = judge([...fns, viaHelper], allow, projected, new Map([...helpers, ['hr_planted_helper', mute + 'return public.hr_state_of(auth.uid(), 0); end']]));
+  expect('NEW: a helper that carries, called and not answered with, does not count', called.red.join(','), called.red.includes(viaHelper.key));
   const readOnly = { key: 'hr_planted_read(p_slot integer)', volatile: 's', src: "begin return (select jsonb_build_object('n', count(*)) from public.player_state); end" };
   const d = judge([...fns, readOnly], allow, projected, helpers);
   expect('CONTROL: a stable read is not judged a write', '', !d.red.includes(readOnly.key));

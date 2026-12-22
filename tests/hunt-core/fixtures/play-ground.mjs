@@ -174,6 +174,8 @@ export async function loadPlay(root) {
     if (opts.prizeLeft !== undefined) members.forEach((m, i) => { m.prizeLeft = typeof opts.prizeLeft === 'function' ? opts.prizeLeft(roles[i], i) === true : opts.prizeLeft === true; });
     /* opts.prizeFirst: whether that roll is the hero's first on the boss, ever (`prize_first`): true for everyone, or (role, seat) -> boolean */
     if (opts.prizeFirst !== undefined) members.forEach((m, i) => { m.prizeFirst = typeof opts.prizeFirst === 'function' ? opts.prizeFirst(roles[i], i) === true : opts.prizeFirst === true; });
+    /* opts.liveFinds ((role, seat) -> [[from, to, pm]] | null): a hero's ground weekend windows as the server's read hands them (`live_finds`) */
+    if (typeof opts.liveFinds === 'function') members.forEach((m, i) => { m.liveFinds = opts.liveFinds(roles[i], i); });
     /* opts.buffs: the server's timed buff rows for every hero, player_state.buffs as the settle reads them */
     if (typeof opts.buffs === 'function') for (const m of members) m.buffs = opts.buffs(m);
     /* THE HERO'S OVERRIDES (m.heroOver), laid over every build of it (the window loop builds it again at each window's start Level) */

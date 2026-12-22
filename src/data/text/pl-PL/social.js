@@ -36,6 +36,7 @@ export const SOCIAL = {
   no_clan_messages: 'Brak wiadomości klanu.',
   s_player: 'Gracz, który prowadzi bohatera {name}',
   hunting_in: 'poluje {hunt:w}',
+  doing_by: '{doing} ({name})',
   in_town: 'w mieście',
   a_players_name: 'Imię gracza',
   add_friend: 'Dodaj znajomego',

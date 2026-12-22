@@ -91,9 +91,10 @@ async function dataArm(db, M) {
   const want = Object.values(S).map((m) => [m.id, m.id === D, m.deathLossPm, m.blessings, m.xpPm, m.coin, m.drops, m.bestiary, m.stamina]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const got = srv.map((r) => [r.mode_id, r.is_default, Number(r.death_loss_pm), r.blessings, Number(r.xp_pm), r.coin, r.drops, r.bestiary, r.stamina]);
   if (JSON.stringify(got) !== JSON.stringify(want)) bad.push('MD-DATA the server holds ' + JSON.stringify(got) + ', the data ' + JSON.stringify(want));
-  /* the grounds that name a mode: the server's rows are the data's (lane/c-tower-climb: the Burning Tower names `tower`) */
+  /* the grounds that name a mode: the server's rows are the data's (lane/c-tower-climb: the Burning Tower names `tower`; the world boss's room `world_boss`) */
   const G = await import(pathToFileURL(join(M.root, 'src/data/hunt-grounds.js')).href + V);
-  const named = [G.OPEN_GROUNDS, G.CALLED_GROUNDS, G.OPEN_HALL_GROUNDS, G.TRAINING_GROUNDS, G.TOWER_GROUNDS].flatMap((t) => Object.values(t))
+  const { WORLD_BOSS_GROUNDS } = await import(pathToFileURL(join(M.root, 'src/data/world-boss.js')).href + V);
+  const named = [G.OPEN_GROUNDS, G.CALLED_GROUNDS, G.OPEN_HALL_GROUNDS, G.TRAINING_GROUNDS, G.TOWER_GROUNDS, WORLD_BOSS_GROUNDS].flatMap((t) => Object.values(t))
     .filter((g) => g.mode !== undefined).map((g) => [g.hunt, g.mode]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const onSrv = (await q(db, 'select hunt_id, mode_id from public.hr_ground_session_modes order by hunt_id')).map((r) => [r.hunt_id, r.mode_id]);
   if (JSON.stringify(onSrv) !== JSON.stringify(named)) bad.push('MD-DATA the server maps ' + JSON.stringify(onSrv) + ' to modes, the data ' + JSON.stringify(named));

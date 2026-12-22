@@ -44,6 +44,8 @@ import { TALENT_NODES } from '../data/talents.js';
 import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
+import { JEWEL_PERKS } from '../data/jewelry.js';
+import { dec } from '../data/lang.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { traitSlotsDropped } from '../core/drop-rate.js';
 import { t, hasText } from './player-text.js';
@@ -170,3 +172,10 @@ const spelled = (id) => { const s = String(id).replace(/_/g, ' '); return s.char
 export function sourceName(id) {
   return nameOf(id) || spelled(id);
 }
+
+/** What wearing item `a` in place of `b` does to its perks, as a compare's rows: a perk is a side-grade's worth (Farmhouse Crook read
+    "−1 Magic damage" against the Practice Staff and nothing else, played 2026-12-22). */
+export const perkSwaps = (a, b) => Object.keys(JEWEL_PERKS).flatMap((p) => {
+  const pm = ((a && a.jewelPerks && a.jewelPerks[p]) || 0) - ((b && b.jewelPerks && b.jewelPerks[p]) || 0);
+  return pm ? [{ label: JEWEL_PERKS[p].name, delta: pm / 1000, text: (pm > 0 ? '+' : '\u2212') + dec(Math.round(Math.abs(pm)) / 10) + '%' }] : [];
+});

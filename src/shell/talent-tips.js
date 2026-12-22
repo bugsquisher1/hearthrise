@@ -5,12 +5,13 @@
 //   tipAt(n, pick, level)      the tip with each growing number at its size there: { tip, from, ramps }
 //   tipWords(n, pick, level)   the same as one line
 //   effectRows(n, pick, level) an option's effects as label/value rows, one a line ('' when no number)
+//   rankWords(move)            what one rank gives that move
 //   rankCounts(...)            does a rank stone's point count for this hero's weapon
 // ════════════════════════════════════════════════════════════════════════
-import { grantsOf, suggestedPick } from '../core/talents.js';
+import { grantsOf, rankGives, suggestedPick } from '../core/talents.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
-import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
-import { ABILITIES, DISCIPLINE_IDS } from '../data/abilities.js';
+import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
+import { ABILITIES, DISCIPLINE_IDS, heals, shells } from '../data/abilities.js';
 import { tenth } from '../session/talent-sections.js';
 import { DANGER } from '../data/danger.js';
 import { t } from '../render/player-text.js';
@@ -125,4 +126,17 @@ export function effectRows(n, pick, level) {
 export function rankCounts(nodes, move, discipline, level) {
   if (!discipline || !ABILITIES[move]) return true;
   return ABILITIES[move].disciplines.includes(discipline) || grantsOf(nodes, discipline, level).borrowed.includes(move);
+}
+
+/** What one rank gives `move` (core/talents.js rankGives, the engine's own rule), for the rank tips' {bonus}, and how many points of its open
+    road give that much again ({per}). A move not on the bar's catalogue: nothing. */
+export function rankWords(move) {
+  const a = ABILITIES[move];
+  if (!a) return {};
+  const row = RANK_BONUS.byMove[move] || {}, whole = rankGives(move, RANK_BONUS.full), of = (v) => dec(Math.round((Math.abs(v) / RANK_BONUS.full) * 100) / 100);
+  const bonus = row.cdMs ? t('talents.rank_cd', { value: of(whole.cdMs / 1000) }) : row.statusMs ? t('talents.rank_status', { value: of(whole.statusMs / 1000) })
+    : row.steps ? t('talents.rank_taunt', { value: dec(tenth(row.steps * DANGER.powerStep * 100)) })
+      : t(heals(a) ? 'talents.rank_heal' : shells(a) ? 'talents.rank_shield' : 'talents.rank_damage', { value: of(whole.outPm / 10) });
+  /* (an open road's points start after its move's rank stones, which are the `full` ranks: data/talents.js rankBonusProblems) */
+  return { bonus, per: 1000 / RANK_BONUS.pastPm };
 }

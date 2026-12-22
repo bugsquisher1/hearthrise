@@ -712,6 +712,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/faction-ground-balance.mjs', 'FG-PRICE: the wage hours at the Level, rounded up, growing with it; FG-STOCK: no power key']], testReads: ['FACTION_STOCK', 'stockPrice'],
     perturb: NP('outside-hunt', 'a piece is claimed or bought in town, never by a cell'),
     ev: 'STATED (25-factions.md section 2.4 starting values)' }),
+  L('econ.mount-price', 'economy', 'content', 'The town mounts\' prices', {
+    at: [at('src/data/mounts.js', 'export const MOUNTS = Object.freeze([')],
+    def: 'one gold price a mount: 4,000 / 6,000 / 8,000 / 10,000, paid once for the whole account; a look ridden in town only, 0 power steps',
+    range: 'whole gold; cheap (Tyler 2026-12-14), all under an hour\'s wage of a Level 12 four. SQL twin hr_mounts (1568, generated from this table), charged by hr_mount_buy (1569, S-178)',
+    touches: 'a once-per-account looks sink, 28,000 gold for all four; no fight, XP or clock reads it', out: [], f: [],
+    tests: [['tests/mounts-buy.mjs', 'the price is charged once, and a price the player did not see is refused']], testReads: ['MOUNTS', 'mounts.js'],
+    perturb: NP('outside-hunt', 'a mount is bought in town, never by a cell'),
+    ev: 'STATED (lane/mounts 2026-12-22 starting values)' }),
   L('econ.reset-price', 'economy', 'global', 'Talent reset price', {
     at: [at('src/data/talent-reset.js', '  hoursPm: 500,'), at('src/data/talent-reset.js', '  growthNum: 2,'), at('src/data/talent-reset.js', '  perDay: 16,'), at('src/data/talent-reset.js', '  freeUntilLevel: 40,')],
     def: 'every reset under Level freeUntilLevel is free, any number of times, and none is counted; from it a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a hero\'s first ever and Premium\'s first of the day are free and not counted; perDay is a blast radius',

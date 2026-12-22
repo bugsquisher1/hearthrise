@@ -45,7 +45,7 @@
 // ============================================================
 
 import { COMBAT_BALANCE } from './combat.js';
-import { endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
+import { endCertain, endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
 import { ENDS_ALONE, LEAVES_ALONE } from '../data/hunt-sessions.js';
 import { createRng } from './rng.js';
 import { charLevelFromXp } from './xp.js';
@@ -55,6 +55,7 @@ import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
+import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
@@ -150,36 +151,36 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    (roles.js / damage.js read them there): the hero's options, its role and its
    gear, skills and Level as they stand NOW, and the bar and borrows that Level places (hunt-spawn.js heroAtLevel), so a level gained mid-window counts
    from the next swing however the window was cut. Max HP and max mana are
-   raise-only inside a hunt (a Level is never lost in one: a death ends it).
-   `roles`: the party standing in the world at this instant (inWorld), whose
+   raise-only inside a hunt (a Level is never lost in one: a death ends it). `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
+const roundPmAt = (ctx, ms, atMs) => (typeof ctx.dmgPmOf === 'function' ? ctx.dmgPmOf(inWorld(ms), atMs) - 1000 : 0);   // A TAVERN ROUND: permille on every member's damage (partyDmgFor)
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
-function syncUnit(u, m, roles, atMs) {
+function syncUnit(u, m, roles, atMs, roundPm) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */
   u.heroLv = snap.level;
   /* THE ARMOUR (ruling K7, mitigation.js): the member's gear values at every boundary, never persisted, so a decoded world gets them back here before any blow; each blow prices them against its attacker. */
   u.armour = snap.armour || null;
-  /* THE GEAR PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
-  u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;
-  /* THE SKILL PART (the same power step, lane/foundations-block), the same: never persisted. */
-  u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;
+  /* THE GEAR PART and THE SKILL PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
+  u.gearPm = pipeOf(snap, 'gearPm'); u.skillGapPm = pipeOf(snap, 'skillGapPm');
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
   u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
+  if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) delete u.ammoSt;
+  if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) delete u.temperPm;   // (the ammo's steps and Temper's part, off the scale)
+  if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) delete u.roundPm;   // a Tavern round's (roundPmAt), never persisted, absent with none
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) delete u.wornCutPm;
-  /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). */
+  /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). THE BANE its moves read, too (damage.js moveBanePm). */
   if (snap.followPm) u.followPm = snap.followPm; else if (u.followPm) delete u.followPm;
-  if (snap.surgePm) u.surgePm = snap.surgePm; else if (u.surgePm) delete u.surgePm;
+  if (snap.surgePm) u.surgePm = snap.surgePm; else if (u.surgePm) delete u.surgePm; if (snap.bane) u.bane = snap.bane; else if (u.bane) delete u.bane;
   if (snap.focusPm) u.focusPm = snap.focusPm; else if (u.focusPm) delete u.focusPm;
   /* ELEMENTAL RESISTANCE (Tyler 2026-11-08), the same: from the gear the server holds, never persisted, absent with none (targeting.js elementOn). */
   if (snap.resistPm) u.resistPm = snap.resistPm; else if (u.resistPm) delete u.resistPm;
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
-  /* BORROWED MOVES' BLOWS (src/core/borrow-blow.js): each one's native weapon's reference blow at the hero's Level now, the same: never
-     persisted, absent with nothing borrowed (abilities.js blowOf). */
+  /* BORROWED MOVES' BLOWS (src/core/borrow-blow.js): each one's native weapon's reference blow at the hero's Level now, the same: never persisted, absent with nothing borrowed (abilities.js blowOf). */
   const bb = borrowBlowsOf(m.hero.borrowed, snap.level);
   if (bb) u.borrowBlows = bb; else if (u.borrowBlows) delete u.borrowBlows;
   syncTalents(u, m.hero, snap.level);   // THE ROADS' grants at the Level now, the same (talent-rows.js syncTalents): none with no build
@@ -243,13 +244,11 @@ function cascadeFrom(m, why, members, own, at, room) {
   }
 }
 
-/* OUTGROWN (action-rules.js): each member's Level off its Level XP now, and the ground's `endsAt`. A browser's peer carries no Level XP
-   (member.js frozenSide), so only the server and the hero's own browser end it. */
+/* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, so a party goes home when its last hero reaches the ground's `endsAt`
+   (2026-12-22). A browser's peer carries no Level XP (member.js frozenSide): a viewed party hunts on until the server's settle ends it. */
 function readLevels(members, endsAt) {
-  for (const m of members) {
-    m.hs.endsAtLevel = endsAt;
-    m.hs.levelNow = endsAt === null ? null : charLevelFromXp(m.state.levelXp);
-  }
+  const here = endsAt === null ? [] : members.filter((m) => !m.left), lowest = here.length ? Math.min(...here.map((m) => charLevelFromXp(m.state.levelXp))) : null;
+  for (const m of members) Object.assign(m.hs, { endsAtLevel: endsAt, levelNow: lowest });
 }
 
 function endMember(m, why, atMs, world, out) {
@@ -302,15 +301,15 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, onSwing?: (at: { world: any, atMs: number, events: any[], ending: boolean }) => boolean | void, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
- *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId),
+ *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId), dmgPmOf?(members, atMs) (a Tavern round's party damage, permille),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
  *        personalLoot? (true: PERSONAL LOOT, each hero that took part in a kill rolls its own drops on its own stream, hunt-rewards.js
  *        payPersonal; the instance's own frozen rule, hr_hunt_instance_read `personal_loot`; absent, the party's one roll as before),
  *        flameDrops? (the Inner Flame's note of every Remains a hero picks up and when, hunt-settle.js flameDropsOf: handed only when
  *        the server says the fire is lit; the server walks the fire from it, 1074-inner-flame-luck.sql; no die is drawn),
- *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws),
+ *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws), onSwing?({ world, atMs, events, ending }) (after each boundary, reads only; true ends the span there as a `toMs` there would: hunt-look.js),
  *        towerFloor? (the Burning Tower, src/core/hunt/tower.js: the floor whose room stands, or stands next, at this span's start: the
  *        server's read, hr_hunt_instance_read `tower_floor`; required on the Tower's ground, never read elsewhere) }
  * @returns { world, nextSwingAtMs, swings, track, events, kinds, members: { [key]: summary (on the Tower, `tower`: { floors: the floors
@@ -388,10 +387,10 @@ export function simulateHuntInstance(inst, ctx) {
     m.left = !!m.hs.endedReason;
     m.hs._events = out.get(m.key).events;
   }
-  const roles0 = rolesOf(inWorld(members));
+  const roles0 = rolesOf(inWorld(members)), round0 = roundPmAt(ctx, members, atMs);
   for (const m of members) {
     const u = world && m.unitId !== null ? world.units.find((x) => x.id === m.unitId) : null;
-    if (u) syncUnit(u, m, roles0, atMs);
+    if (u) syncUnit(u, m, roles0, atMs, round0);
   }
   /* A HERO WITH NO MEMBER walks out first: a session the database closed between
      settles (a kick, a leave at once — hr_hunt_close clears unit_id, not the world)
@@ -465,7 +464,7 @@ export function simulateHuntInstance(inst, ctx) {
        flagged ends (a death, gold out, a stop rule) are stamped after the loop and never meet it. */
     if (!members.some((m) => !m.left) && atMs > startMs) break;
     /* THE PARTY AT THIS BOUNDARY, after its ends and arrivals (inWorld): the same members the density, hold and tier picks below read. */
-    const roles = rolesOf(inWorld(members));
+    const roles = rolesOf(inWorld(members)), round = roundPmAt(ctx, members, atMs);
     const byUnit = new Map();
     for (const m of here) {
       const u = world.units.find((x) => x.id === m.unitId);
@@ -479,7 +478,7 @@ export function simulateHuntInstance(inst, ctx) {
       if (train) trainingTick(m, train, tick);
       /* The whetstone wears on this swing (member.js wear), so the snapshot below already drops a spent one. */
       if (typeof m.wear === 'function') m.wear(atMs);
-      if (u) syncUnit(u, m, roles, atMs);
+      if (u) syncUnit(u, m, roles, atMs, round);
       byUnit.set(m.unitId, m);
     }
     // (2) ONE world swing for the whole instance, then what it paid each member.
@@ -508,7 +507,7 @@ export function simulateHuntInstance(inst, ctx) {
       /* the floor standing's table on the Tower (read before the swing: a room cleared in it stands again only after the stair) */
       if (tw) play.monsters = towerMonsters(world.towerFloor, tw);
       const r = stepSwing(world, { atMs, swingMs: tick, rng: createRng(seedOf(ctx, 's', sw)),
-        ground, grid: ctx.grid, heroes, tier: scale, ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
+        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
         ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }), ...(roomFall ? { room: roomFall } : {}) });
       if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;
       seen(r.events); for (const t of r.track) track.push(t);
@@ -520,6 +519,7 @@ export function simulateHuntInstance(inst, ctx) {
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw)), traitTables) } : {}),
+        ...(typeof ctx.findMultOf === 'function' ? { findMultOf: ctx.findMultOf } : {}),   // A GROUND WEEKEND (live-events.js findMultFor): the server's windows
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */
         ...(ctx.personalLoot === true ? { personal: true, lootRngOf: lootStreams(ctx, sw) } : {}),
@@ -543,6 +543,7 @@ export function simulateHuntInstance(inst, ctx) {
       swings += 1;
     }
     atMs += tick;
+    if (world && ctx.onSwing && ctx.onSwing({ world, atMs, events: worldEvents, ending: members.some((m) => m.left || (m.unitId !== null && endCertain(m.hs))) }) === true) break;
   }
   /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
      even when it lies past this window's end: a store use the purse could not
@@ -559,7 +560,7 @@ export function simulateHuntInstance(inst, ctx) {
   boundaryReads();
   for (const m of members) {
     if (m.left || m.unitId === null) continue;
-    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true || m.hs.fellBack === true) {
+    if (endCertain(m.hs)) {
       stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
     }
   }

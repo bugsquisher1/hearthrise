@@ -10,7 +10,7 @@ import { COMBAT_BALANCE } from '../../../src/core/combat.js';
    hunt instance, solo or party, priced only by accrueHunt below. */
 import { simulateHuntInstance, fightItems } from '../../../src/core/combat-sim.js';
 /* A LIVE EVENT'S XP DIAL at each kill's own time, from the windows the server read for each member (2027-03-22-live-events.sql). */
-import { xpMultFor } from '../../../src/core/live-events.js';
+import { xpMultFor, findMultFor, partyDmgFor } from '../../../src/core/live-events.js';
 /* HUNT SESSIONS (ruling HR-2026-10-14, lane C2). The session model is
    action-rules.js's (newHuntSession builds the engine shape the span walks);
    the bag's kinds are supplies.js's; the per-swing seed is the edge's keyed
@@ -22,7 +22,7 @@ import { seederFor } from './hunt-seed.js';
 import { memberSide, sharePurses } from '../../../src/core/member.js';
 /* THE INSTANCE WORLD a settle resumes and leaves (src/core/hunt/world-state.js),
    and the analyzer's tally of what each hero dealt, took and healed. */
-import { encode as encodeWorldRow, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';
+import { encodeText, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';
 import { tallyEvents } from '../../../src/core/hunt/tally.js';
 import { reportProposal, barPlayedOf, gearWornOf } from '../../../src/core/hunt/report.js';
 import { dangerOn } from '../../../src/core/hunt/danger.js';
@@ -32,7 +32,7 @@ import { roomOf } from '../../../src/core/hunt/boss-room.js';
    refuses a world past it before anything is proposed (accrueHunt). */
 import { HUNT_TUNING } from '../../../src/data/hunt-tuning.js';
 import { xpFracChanges } from '../../../src/core/progression.js';
-import { skillLevelFromXp, charLevelFromXp } from '../../../src/core/xp.js';
+import { skillLevelFromXp, charLevelFromXp, charXpForLevel, skillXpForLevel } from '../../../src/core/xp.js';
 /* THE DAILY/QUEST COUNTER CONTRACT (Designer Ruling 3.1). The key shapes, the
    day key, the clamp and the vocabulary live in ONE module that both this
    engine and the guard read; see its header for why `kind='daily'`/`kind='stat'`
@@ -71,7 +71,7 @@ function decodeWorld(stored) {
   const enc = typeof stored === 'string' ? JSON.parse(stored) : stored;
   return decodeWorldRow(enc);
 }
-export function encodeWorld(world) { return JSON.stringify(encodeWorldRow(world)); }
+export const encodeWorld = encodeText;
 
 /* The world bound is measured in UTF-8 bytes of the compact text (SKIP.WORLD_TOO_LARGE). */
 const utf8Bytes = (text) => new TextEncoder().encode(text).length;
@@ -168,12 +168,16 @@ export function accrueHunt(inp) {
   const seed = seederFor(String(inp.secret ?? ''), String(inp.instance.id));
   /* A LIVE EVENT (hr_live_xp_windows through the instance read): each member's own windows; none live, no hook, the hunt as it always ran. */
   const xpMultOf = xpMultFor(sides, (sd) => sd.mi.liveXp);
+  /* A GROUND WEEKEND (hr_live_find_windows through the same read): how much likelier each member's Rares are, by a kill's own time; none, no hook. */
+  const findMultOf = findMultFor(sides, (sd) => sd.mi.liveFinds);
+  /* A TAVERN ROUND (hr_round_windows through the same read): the hours each member's account bought; one covers the party standing; none, no hook. */
+  const dmgPmOf = partyDmgFor(sides, (sd) => sd.mi.roundBonus);
   /* THE SESSION MODE (src/data/session-modes.js): the instance's, frozen by the server at its start (hunt-settle.js reads it back). A
      death is priced at its share, so in a mode that costs nothing the proposal's death_xp is empty; the database bounds it again. */
   const sim = simulateHuntInstance(
     { world: world0, worldSwing: worldSwing0, nextSwingAtMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), members: sides.map((s) => s.member) },
     { toMs, tickMs, seed, ground: inp.ground, grid: inp.grid, monsters: ctx.monsters, items: ctx.items,
-      ...(xpMultOf ? { xpMultOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}),
+      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), ...(dmgPmOf ? { dmgPmOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}),
       /* THE TRAIT ROLL (hunt-settle.js traitDropsOf, only when the server's read says it is on; 1071-trait-pieces.sql): its found list and
          pity are the objects the caller reads back */
       ...(inp.traitDrops ? { traitDrops: inp.traitDrops } : {}),
@@ -184,7 +188,9 @@ export function accrueHunt(inp) {
          engine notes each Remains a hero picks up, and when, onto its list; the server walks the company's fire from it */
       ...(inp.flameDrops ? { flameDrops: inp.flameDrops } : {}),
       /* PERSONAL LOOT (hunt-settle.js, only when the instance's frozen rule says so): every roller's own drops on its own stream */
-      ...(inp.personalLoot === true ? { personalLoot: true } : {}) });
+      ...(inp.personalLoot === true ? { personalLoot: true } : {}),
+      /* THE LOOK-AHEAD (hunt-look.js): reads every swing's world and may end the span at one */
+      ...(typeof inp.onSwing === 'function' ? { onSwing: watching(inp.onSwing, sides) } : typeof inp.stopRun === 'function' ? { onSwing: () => inp.stopRun() } : {}) });
   const unitIds = [...new Set(Object.values(sim.members).map((m) => m.unitIdEver).filter(Number.isInteger))];
   /* THE LEDGER'S WINDOW (analyzerOf): on the scale, the swings this settle played and the seat of each hero (the server's hunt_sessions.seat) */
   const ledger = sim.world && dangerOn(sim.world) ? { step: sim.world.danger, fromMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), toMs: sim.nextSwingAtMs,
@@ -227,6 +233,22 @@ export function accrueHunt(inp) {
     members: out,
     ...(faults.length ? { faults } : {}),
   };
+}
+
+/* THE LOOK-AHEAD'S EYES: the engine's hook with what memberDelta below would tell of the span so far that no world event dates (a Level or a
+   skill gained, a find, a day's prize): `gained`, true from the swing it came in. */
+function watching(onSwing, sides) {
+  const next = new Map();   // the xp the next Level of a hero's skill needs, worked out once
+  const past = (s, k, before, gain, levelOf, xpOf) => {
+    if (!(gain > 0)) return false;
+    const at = s.mi.key + k;
+    if (!next.has(at)) next.set(at, xpOf(levelOf(before) + 1));
+    return before + Math.floor(gain) >= next.get(at);
+  };
+  const told = (s) => (s.mi.hearthfindReady && s.finds.length > 0) || s.hs.prizeRolled === true
+    || past(s, ':level', s.levelXp0, s.levelGained(), charLevelFromXp, charXpForLevel)
+    || Object.keys(s.xpGained).some((k) => past(s, ':' + k, nat(s.skills0[k], 0), s.xpGained[k], (x) => skillLevelFromXp(k, x), (lv) => skillXpForLevel(k, lv)));
+  return (at) => onSwing({ ...at, gained: sides.some(told) });
 }
 
 /* ONE MEMBER'S PROPOSAL: the hr_apply delta and the session half. */

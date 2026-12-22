@@ -4,6 +4,7 @@
 //
 //   factorsOf(hunt, levels)  { pack, xp, gold, loot, rare }: twenty numbers each, a kill at that Depth over a kill at Depth 1. pack is a whole
 //                            pack's Health and its blows (one ratio for both); xp and gold are summed over the heroes, each at its own Level
+//   stepAt(hunt, depth)      the engine's step a Depth is read at
 //   packsOf(hunt, heroes)    { min, max, respawnS }: the creatures in a pack for that many heroes, Depth 1 to 20, and a pack's respawn
 //   startOf(hunt, step)      the Depth the next hunt opens at once one ended on `step` (DANGER.startMargin)
 //   landing(hunt, depth)     { back, dead, next }: [shallowest, deepest] Depth a retreat and a death on Bold land on from there, and the next
@@ -12,6 +13,7 @@
 //   readingAt(facts, sel)    { own, read }: the party's own Depth, and the one its multipliers are read at
 //   linesOf(risk)            { retreat, advance, tankRetreat, tankAdvance, ends }: the Risk's lines, percent of a hero's Health
 //   entryBonus(hunt, short)  { xp, gold }: the entry bonus over the ground's plain pay, percent, `short` Levels under its lowest Level
+//   judgesByKit(), readyPmOf(hunt)   whether this engine judges a hero under a ground's Level by gear and skill, and what a company starting there brings
 //   kitExample(hunt)         a hero 5 Levels under the ground: { level, lo, hi, ok, low, pct }, or null where the ground starts too low to show it
 //                            or this engine judges a low Level by Level alone (judgesByKit)
 //
@@ -40,6 +42,9 @@ function stepsOf(hunt) {
   return STEPS.get(hunt);
 }
 
+/** The engine's step a Depth is read at. */
+export const stepAt = (hunt, depth) => stepsOf(hunt).at[depth - 1];
+
 export function factorsOf(hunt, levels) {
   const party = levels.filter((l) => Number.isInteger(l) && l >= 1).slice(0, 4).sort((a, b) => a - b), key = hunt + ':' + party.join();
   if (!party.length || !DANGER_GROUNDS[hunt]) return null;
@@ -58,11 +63,11 @@ export function factorsOf(hunt, levels) {
   return FACTORS.get(key);
 }
 
-/** The creatures a pull of `heroes` meets, at Depth 1 and at Depth 20, and the seconds a cleared pack stays away; null off the Depth scale. */
+/** The creatures a pull of `heroes` meets, `at` a Depth and from least to most (Depth 1, Depth 20), and the seconds a cleared pack stays away; null off the Depth scale. */
 export function packsOf(hunt, heroes) {
   if (!DANGER_GROUNDS[hunt]) return null;
-  const { at } = stepsOf(hunt), of = (s) => dangerDial(HUNT_GROUNDS[hunt], s, Math.max(1, Math.min(4, heroes))).pull[0], ends = [of(at[0]), of(at[DEPTHS - 1])];
-  return { min: Math.min(...ends), max: Math.max(...ends), respawnS: DANGER.respawnMs / 1000 };
+  const { at } = stepsOf(hunt), of = (s) => dangerDial(HUNT_GROUNDS[hunt], s, Math.max(1, Math.min(4, heroes))).pull[0], ends = [of(at[0]), of(at[DEPTHS - 1])], one = (/** @type {number} */ depth) => of(at[depth - 1]);
+  return { at: one, min: Math.min(...ends), max: Math.max(...ends), respawnS: DANGER.respawnMs / 1000 };
 }
 
 const down = (hunt, s, by) => depthAt(hunt, Math.max(stepsOf(hunt).open, s - by));
@@ -87,6 +92,7 @@ export function entryBonus(hunt, short) {
 
 /** Does this engine judge a hero under a ground's Level by gear and skill (owner 2026-12-22)? Before it, the guide says nothing on it. */
 export const judgesByKit = () => Number.isInteger(KIT.underKitSteps) && typeof readyPm === 'function';
+export const readyPmOf = (hunt) => (typeof readyPm === 'function' ? readyPm(hunt) : null);
 
 export function kitExample(hunt) {
   if (!judgesByKit()) return null;

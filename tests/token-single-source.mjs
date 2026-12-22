@@ -80,14 +80,17 @@ const SOURCE_SHEET = 'tokens.css';
 
 /* B — the whole allowlist. Each entry says WHY it is local; an entry without a
    reason is an entry nobody defended. */
+const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
 const COMPONENT_SCOPED = {
+  /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
+  ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
+  '--hmap-s': 'the Hunts parchment map: its zoom, a whole number, which every picture on it is drawn at; local to .hmap, written by hunt-map.js',
   '--hi-slot': 'the Hunting HUD\'s action bar: one slot\'s side, which its groups and second row are cut from; local to .hi-bar',
   '--hi-sup': 'the Hunting HUD\'s action bar: one supply socket\'s side; local to .hi-bar',
   '--hi-core': 'the Hunting HUD\'s action bar: the medallion\'s room between the groups; local to .hi-bar',
   '--hi-in': 'the Hunting HUD\'s action bar: the drawn frame\'s own edge, which the rows stand inside; local to .hi-bar',
   '--hi-up': 'the Hunting HUD\'s action bar: how far its content rises into the frame\'s top edge; local to .hi-bar',
   '--ht-glow': 'the hunt plate\'s Depth while it lights: gold for an advance, ember for a retreat, read by its one keyframe; local to .ht-fact.is-depth[data-glow]',
-  '--hmap-pad': 'the Hunts parchment map: the chart\'s margin in map units (hunt-chart.js PAD), which the art, pins and marks are inset by; local to .hmap-chart',
   '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',
   '--coach-foot': 'the phone coach card foot row (Got it and the tips switch): --tap on a card with a foot, 0px without; local to .hs-pointer',
@@ -117,6 +120,8 @@ const COMPONENT_SCOPED = {
   '--ic-gap': 'the new interface (?ui=iron): the Character doll\'s socket gap; local to .ic',
   '--ic-c': 'the new interface (?ui=iron): a doll socket\'s column; varies per socket and per form',
   '--ic-r': 'the new interface (?ui=iron): a doll socket\'s row; varies per socket and per form',
+  '--iv-tight': 'the new interface (?ui=iron): the Inventory\'s width while Item Details stands beside it in a hunt at 1366; set by src/shell/windows/inventory/item-place.js',
+  '--it-rar': 'the new interface (?ui=iron): the rarity colour of the item Item Details is open on, a --rar-* token by its class; local to .it-head',
   '--iv-step': 'the new interface (?ui=iron): one Inventory socket and its gap, the grid unit of the bag and the worn set; local to .iv (iron-inventory.css)',
   '--iv-rows': 'the new interface (?ui=iron): the rows the Inventory shows, 6 or the short form\'s 4; local to .iv',
   '--mk-lw': 'the new interface (?ui=iron): the Weighhouse ledger\'s width; local to .hw-mk.is-iron, smaller on a short screen',
@@ -215,7 +220,7 @@ export function measure(root) {
         defined.add(d.prop);
       } else {
         componentUses.push({ file: f, line: d.line, sel: d.sel, prop: d.prop });
-        if (!COMPONENT_SCOPED[d.prop]) badComponent.push(`${f}:${d.line}  ${d.sel} { ${d.prop} } — not in the component-scoped allowlist`);
+        if (!COMPONENT_SCOPED[d.prop] && !COMPONENT_SCOPED[d.prop + ' @ ' + d.sel]) badComponent.push(`${f}:${d.line}  ${d.sel} { ${d.prop} } — not in the component-scoped allowlist`);
         else defined.add(d.prop);
       }
     }
@@ -343,6 +348,10 @@ function selftest() {
     writeFileSync(victim, orig + '\n.some-card { --undeclared-local: 4px; }\n');
     if (!probe().B) fails.push('SELFTEST: a non-allowlisted component variable was NOT caught (B)');
 
+    // 2a · B — a type step the big Hunts window may set, set by another rule
+    writeFileSync(victim, orig + '\n:root[data-ui="iron"] .is-iron { --t-micro: 18px; }\n');
+    if (!probe().B) fails.push('SELFTEST: a type step re-declared outside its one named rule was NOT caught (B)');
+
     // 2b · B — an allowlisted one is fine
     writeFileSync(victim, orig + '\n.td-doll-variant { --td-cell: 52px; }\n');
     if (probe().B) fails.push('SELFTEST: an ALLOWLISTED component variable was reported — the allowlist does not work (B)');
@@ -384,8 +393,8 @@ function selftest() {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 
   if (fails.length) { for (const f of fails) console.error('  ✗ ' + f); return 1; }
-  console.log('✓ token-single-source --selftest: 11 planted mutations judged correctly '
-    + '(root ladder in another sheet, themed root ladder, undefended component var, allowlisted var, '
+  console.log('✓ token-single-source --selftest: 12 planted mutations judged correctly '
+    + '(root ladder in another sheet, themed root ladder, undefended component var, a type step outside its one rule, allowlisted var, '
     + 'bare undefined var, that same var WITH a fallback, a JS-declared token, a ratcheted var, '
     + 'a correct use, a commented-out block, and a clean starting tree)');
   return 0;

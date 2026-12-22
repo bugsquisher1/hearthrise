@@ -33,11 +33,11 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random, no Math.log or Math.pow: multiplications, one division and Math.round.
 // ============================================================
 
-import { DANGER, DANGER_GROUNDS, GEAR_STEPS, POWER } from '../../data/danger.js';
+import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
-import { ratingPm, bandAbs } from '../bands.js';
+import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
 import { ledgerSteps, clampLedger } from '../power-ledger.js';
 import { temperLevelsOn } from '../temper-steps.js';
 import { auraRowsOn } from './auras.js';
@@ -60,15 +60,21 @@ export const refHealth = refHealthOf;
 /** The display curve of mana at Level `level`, the same. */
 export const refMana = (level) => VITALS.manaBase + VITALS.manaPerLevel * (Math.max(1, Math.floor(Number(level) || 1)) - 1);
 
-const groundRow = (ground) => (ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null);
+const groundRow = (ground) => (ground ? scaleRowOf(ground.id) : null);
 const refLevelOf = (ground) => { const g = groundRow(ground); return g && Number.isInteger(g.refLevel) ? g.refLevel : null; };
-/** THE STEPS UNDER THE ENTRY (data/danger.js POWER.underEntrySteps): a hero's Levels under its ground's entryLevel x the lever, 0 at or over it.
+/** THE STEPS UNDER THE ENTRY (data/danger.js POWER; owner 2026-12-22, "we shouldn't be giving people DR because their level is lower"): a hero under its
+    ground's entryLevel is measured by its gear and its skill, the middle of the two, against what a company starting there brings (bands.js
+    entryReadyPm). The first underKitFree Levels short are free, each one past them is underKitSteps; never more than underEntrySteps a Level under
+    the entry, so the rule meets 0 at the entry and is never harder than the Level rule it replaced. 0 at or over the entry.
     On every stance its blows, heals and shields land that many steps weaker (12-targets 11); on Bold alone the blows at it land harder
     (underEntryTaken: Careful and Steady fall back before a death, C-3). */
 export function underEntrySteps(inst, u) {
   const g = inst ? groundRow(inst.ground) : null;
   if (!g || !Number.isInteger(g.entryLevel) || !isHero(u)) return 0;
-  return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);
+  const under = g.entryLevel - lvOf(u), ready = under > 0 ? entryReadyPm(inst.ground.id) : null;
+  if (ready === null) return 0;
+  const short = ready - (int(u.gearPm) + skillPmOf(u)) / 2 - 1000 * POWER.underKitFree;
+  return Math.min(under * POWER.underEntrySteps, Math.max(0, Math.round((short * POWER.underKitSteps) / 1000)));
 }
 const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0);
 
@@ -105,6 +111,13 @@ export function ratioOf(steps) {
   }
   return r;
 }
+/** The same between two whole steps: a straight line from ratioOf(n) to ratioOf(n + 1), read to a thousandth of a step (plain arithmetic, so the
+    browser and the edge agree to the last bit). WHAT A BLOW READS. It was rounded to whole steps until 2026-12-22, and one Temper rank on a
+    whole kit is under half a step, so the first rank a player paid for did nothing (systems audit item 16). */
+export function ratioAt(steps) {
+  const m = Math.round(steps * 1000), n = Math.floor(m / 1000), f = m - n * 1000;
+  return f ? ratioOf(n) * (1 + (f / 1000) * (S - 1)) : ratioOf(n);
+}
 const STEPS = new Map();
 /** THE WHOLE STEPS NEAREST A MULTIPLIER `mult` (> 0): the n whose ratioOf(n) is closest to it, by bisection on the exact ratios (no
     logarithm, so the browser and the edge agree). 0 for 1 or for anything that is not a positive number. */
@@ -138,7 +151,7 @@ export function protectionPct(snap, ward) {
   const u = { ...snap, heroLv: snap.level };
   const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000;
   const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
-  return Math.max(0, (1 - 1 / ratioOf(steps)) * 100);
+  return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
 /** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
     hit. Null for any other buff, which pays its own number. */
@@ -176,7 +189,11 @@ export function defenseGearPm(equipment, items, temperSteps) {
 /** A hero's TOP SHARE of a basic blow, hundredths of a percent of a reference health (data/amount.js blowTopBp by its weapon type). */
 export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ? u.blowBp : AMOUNT.blowTopBp.neutral);
 
-/* the D-8 multipliers a hero carries, as ledger rows of the gear slice (crit, the answer to this monster), the consumable slice (a damage
+/** THE STEPS THE AMMO `id` ADDS to its hero's attacks and abilities (data/amount.js ammoSteps; a store shot's share `sharePm`): 0 for the free
+    rungs and for no ammo. */
+export const ammoStepsOf = (id, sharePm) => (own(AMOUNT.ammoSteps, id) ? (AMOUNT.ammoSteps[id] * (Number.isInteger(sharePm) ? sharePm : 1000)) / 1000 : 0);
+
+/* the D-8 multipliers a hero carries, as ledger rows of the consumable slice (a damage
    food, and its worn imbuements: src/core/imbue.js, each firing on its own condition or waiting and taking its room, 21 D-11) and the
    temper slice (a steady meal's cut, at its cap of 5; a cape's and boots' own cut is gear, blowAmount below; Temper itself is item Levels in the gear part, defenseGearPm above). `other` is the monster on the
    blow's other side */
@@ -191,19 +208,41 @@ function heroRows(u, channel, c, inst, other) {
   if (channel === 'offense' || channel === 'heal') {
     add('consumable', stepsOf(1 + int(u.buffDmgPm) / 1000), 'food');
   }
-  if (channel === 'offense') {
-    add('gear', stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1)), 'crit');
-    const answer = stepsOf(int(c.answerPm || 1000) / 1000);
-    if (answer > 0) add('gear', answer, 'answer');
-  }
   if (channel === 'defense') add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), 'steady');
   return rows;
+}
+
+/* CRIT, THE WEAPON WEAKNESS AND BANE, each held to the conditional ceiling on its own, as a mark, a slow and an element's answer are (27 D-8).
+   They shared the gear slice with the worn Traits until 2026-12-22, and a crit build with the right weapon filled it alone, so every damage
+   Trait it wore added nothing. */
+const strikeSteps = (u, c) => held(stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1)))
+  + Math.max(0, held(stepsOf(int(c.answerPm || 1000) / 1000))) + Math.max(0, held(stepsOf(int(c.banePm || 1000) / 1000)));
+
+/**
+ * THE OLD CHAIN'S CONDITIONAL STEPS (damage.js hurt, abilities.js and status.js off the scale: Krell's Hall, the Catacombs, the Burning Tower).
+ * That chain reads its own food, crit, weakness, bane, ammo and steady cut; the worn Traits, the imbuements, the talents' and auras' rows and
+ * Temper have no other door there and did nothing until 2026-12-22. Steps for hero `u` in `channel`; `c` as blowAmount's (or { to } of
+ * a heal), `other` the monster on the blow's other side. 0 for a hero with none of them, so its fight is unchanged.
+ */
+export function chainSteps(inst, u, channel, c, other) {
+  const rows = heroRows(u, channel, c, inst, other).filter((r) => r.key !== 'food' && r.key !== 'steady');
+  const t = u.temperPm || null;
+  const temper = !t ? 0 : channel !== 'defense' ? t.offense : c.ward ? t.ward : t.armor;
+  /* never the unspent talent points' cost (`idle`): the scale's Rating counts a hero whole, this chain never did */
+  const own = { heroLv: u.heroLv, ledger: (u.ledger || []).filter((r) => r.key !== 'idle') };
+  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000;
+}
+/** `n` moved by those steps (a heal or a shell off the scale), a whole number of at least 1; `n` itself at 0 steps. */
+export function chainHeal(inst, u, n, c) {
+  const steps = n > 0 && isHero(u) ? chainSteps(inst, u, 'heal', c, null) : 0;
+  return steps ? Math.max(1, Math.round(n * ratioAt(steps))) : n;
 }
 
 /**
  * ONE BLOW ON THE SCALE (damage.js hurt): c = { source, target, mean (the move's mean, in the source's units: a hero's thousandths of its top,
  * a monster's row blow), mult (permille: a version's step, a store shot's share, stances, a guard), el (the target's element permille for
- * this blow), ward (the blow has an element: it reads ward), answerPm (a hero's weapon weakness x bane x enchant, permille), markPm (the
+ * this blow), ward (the blow has an element: it reads ward), answerPm (a hero's weapon weakness x enchant, permille), banePm (its bane), ammoSt (the steps
+ * of the ammo this shot spent, else the worn one's: the unit's `ammoSt`), markPm (the
  * target's mark and marking statuses), slowPm (the source's slow), critMult, rng, trace?, tag? (the hit's tag: the move a worn Trait's `move`
  * reads) }. Answers the whole HP it lands (at least 1); the worn Traits that held on it are left on c.traits (trait-rules.js withTraits).
  */
@@ -216,8 +255,11 @@ export function blowAmount(inst, c) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
+      /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
+      if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
-      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c));
+      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c)
+        + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);
     }
     /* the monster's element answer: a weakness is a held gain, a resistance a whole cost */
     const e = stepsOf(c.el / 1000);
@@ -240,11 +282,11 @@ export function blowAmount(inst, c) {
   if (c.markPm) cond += held(stepsOf(Math.max(1, 1000 + c.markPm) / 1000));
   if (c.dealerPm) cond += held(stepsOf(Math.max(1, 1000 + c.dealerPm) / 1000));
   if (c.slowPm > 0) cond -= held(stepsOf(1 + c.slowPm / 1000));
-  const steps = Math.round(gap + cond);
+  const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   const roll = c.rng.int(1000 - sp, 1000 + sp);
-  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioOf(steps)));
-  if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioOf(steps), roll, n });
+  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps)));
+  if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioAt(steps), roll, n });
   return n;
 }
 
@@ -258,11 +300,11 @@ export function healAmount(inst, u, mean, c) {
   const base = c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L);
   const gap = (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c));
-  const steps = Math.round(gap + cond);
+  const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   /* (no stream: the mean, for an estimate that draws nothing, abilities.js landsShield) */
   const roll = c.rng ? c.rng.int(1000 - sp, 1000 + sp) : 1000;
-  const n = Math.max(1, Math.round(base * (roll / 1000) * ratioOf(steps)));
+  const n = Math.max(1, Math.round(base * (roll / 1000) * ratioAt(steps)));
   if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, gap, cond, steps, roll, n });
   return n;
 }

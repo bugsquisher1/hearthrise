@@ -322,8 +322,8 @@ export function startedSaid(sc, ans) {
 /** The window's answer line: "Job started · Used 146 Raw Shrimp from Storage" while Job started stands, else the answer. Pure. */
 export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sentences([sc.msg, sc.took]) : sc.msg);
 
-/* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
-const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
+/** Why the list has no say now: the server's refusal in the trades' words, or that it is asked again (work-iron/order.js reads it too). */
+export const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 /* the list's own why while its last read was refused or lost (every Start off), else '' */
 const listWhyOf = (list) => (list.off && !list.loading ? offWords(list.why) : '');
 const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;

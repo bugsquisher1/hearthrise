@@ -140,6 +140,8 @@ const TICK_SECRET = Deno.env.get('HR_TICK_SHARED_SECRET') ?? '';
 
 /* THE FLUSH'S OFF SWITCH: secret HR_HUNT_FLUSH=off and every viewed poll saves again (hunt-settle.js flushDue). */
 const HUNT_FLUSH = (Deno.env.get('HR_HUNT_FLUSH') ?? '') !== 'off';
+/* THE LOOK-AHEAD'S OFF SWITCH: secret HR_HUNT_LOOK=off and every viewed check replays the hunt from its last save again (hunt-look.js). */
+const HUNT_LOOK = (Deno.env.get('HR_HUNT_LOOK') ?? '') !== 'off';
 
 /* Constraint 2, enforced at MODULE LOAD rather than per request. A copy-pasted
    session-mode connection string is the single most likely way the pooler rule
@@ -392,6 +394,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         await markSelf(tx);
         return await tx.unsafe(text, params as any[]);
       }) as unknown as Record<string, any>[];
+
+    /* A HUNTER'S ANSWER from its settle: what it paid or why not. One that could not settle (refused, busy) answers 200 with the reason, the
+       hero's version and the server's clock, so the page neither reloads nor counts it as an answer; `env` is the read that has them. */
+    const hunterAnswer = async (hv: Record<string, any>, env?: Record<string, any>): Promise<Response> => {
+      if (hv.status !== 200) {
+        const st = env ?? (await exec('select public.hr_accrue_read($1::uuid, $2::int) as state', [user, slot]))[0]?.state;
+        return json({ ok: true, accrued: false, reason: SKIP.HUNT_OPEN, version: st?.version, now: st?.now,
+          hunt: { outcome: hv.outcome, reason: hv.reason ?? null } });
+      }
+      return json({ version: env?.version, now: env?.now, ...hv.body, ok: true, accrued: hv.outcome === 'paid',
+        reason: hv.outcome === 'paid' ? null : (hv.reason ?? SKIP.HUNT_OPEN) });
+    };
 
     /* ── THE CLOSED-MODE ANSWER (Security, closed-mode review item 4) ────────
        Every verb's answer leaves through here. A rate-gate refusal is asked
@@ -679,6 +693,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     if (intent.verb === 'gm_stop') {
       const out = await runGmStop({ exec, gm: user, stop: intent.gmStop, intentId: intent.intentId });
       return await reply(out.body, out.status);
+    }
+
+    /* ── A HUNTER'S OWN ASK GOES STRAIGHT TO ITS HUNT ────────────────────────
+       `have` or `confirm` rides only a hunter's ask (src/session/hunt-ask.js). It used to run the town's whole read first (six statements
+       in one transaction, then the seed and perks in another) and drop every answer: 28 of a watched ask's round trips (measured
+       2026-12-22). The settle's own first statement passes the same rate gate, first, on the same bucket. Only when no hunt is open does
+       the ask go on to the read below. What `have` says is never trusted: it picks the shorter road, and both price from the server's rows. */
+    if (Number.isSafeInteger(intent.have) || intent.confirm) {
+      const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: rateBucketFor('accrue'), project: true, live: true, have: intent.have,
+        confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end', look: HUNT_LOOK });
+      if (hv.outcome === 'limited') return await reply({ ok: false, error: 'rate_limited' }, 429);
+      if (hv.outcome !== 'none') return await hunterAnswer(hv);
     }
 
     // ── READ. One transaction, engine role, rate gate FIRST. ───────────────
@@ -1078,18 +1104,11 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
          client's `settle_first` recovery — "run accrue, retry" — working
          for a hunter. Nothing else settles here: the rested bank that rode
          this path left the game on 2026-11-21 (S-9). */
-      const huntOpenHere = out.reason === SKIP.HUNT_OPEN;
-      const respond = async (auxOut: Record<string, any>): Promise<Response> => {
-        if (!huntOpenHere) return json(auxOut);
+      if (out.reason === SKIP.HUNT_OPEN) {
         const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: null, project: true, live: true, have: intent.have,
-          confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end' });
-        if (hv.status !== 200) {
-          return json({ ...auxOut, hunt: { outcome: hv.outcome, reason: hv.reason ?? null } });
-        }
-        return json({ ...auxOut, ...hv.body, ok: true,
-          accrued: hv.outcome === 'paid',
-          reason: hv.outcome === 'paid' ? null : (hv.reason ?? auxOut.reason ?? null) });
-      };
+          confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end', look: HUNT_LOOK });
+        return await hunterAnswer(hv, env);
+      }
       // Nothing to pay. NOTHING IS WRITTEN — in particular the watermark is not
       // advanced, so a sub-threshold call cannot confiscate the time it
       // declined to pay for. The rate budget HAS been spent (see the gate
@@ -1101,7 +1120,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
          (applyEnvelopeState) never runs on it, so anything carried only by the
          accrued path would be invisible to exactly the player who opens the
          Bestiary after a reload. Nothing is minted here; it is a read. */
-      return await respond({ ok: true, accrued: false, reason: out.reason, version: env.version, now: env.now,
+      return json({ ok: true, accrued: false, reason: out.reason, version: env.version, now: env.now,
         ...(bestiary ? { bestiary } : {}),
         ...(collection ? { collection } : {}) });
     }

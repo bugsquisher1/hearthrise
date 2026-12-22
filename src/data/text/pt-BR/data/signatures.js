@@ -45,7 +45,7 @@ export const SIGNATURES = {
   'Greened Bracers': 'Braçadeiras Esverdeadas',
   'Green Sickness: your next Greater Mend heals #% more': 'Mal Verde: sua próxima Cura Maior cura #% mais',
   'Slake Waders': 'Botas do Lodaçal',
-  'While you hunt alone: each kill heals you for #% of max health': 'Enquanto você caça só: cada abate cura #% da sua vida máxima',
+  'Each kill heals you for #% of max health': 'Cada abate cura #% da sua vida máxima',
   'Stoker\'s Ring': 'Anel do Foguista',
   'Ice rune spells: your next Fire rune spell deals #% more damage': 'Feitiços de runa de Gelo: seu próximo feitiço de runa de Fogo causa #% mais dano',
   'Thrower\'s Ring': 'Anel do Arremessador',
@@ -102,4 +102,6 @@ export const SIGNATURES = {
   'Flame Strike: your party deals #% more damage for # s': 'Golpe Flamejante: seu grupo causa #% mais dano por # s',
   'Grave Lantern': 'Lanterna de Cova',
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Quando um bando ataca seu grupo: um escudo de #% da sua vida máxima por monstro do bando, até #%',
+  'Quarry Chain': 'Corrente da Pedreira',
+  'When hit while # or more monsters attack you: take #% less damage for #s (once every #s)': 'Ao ser atingido com # ou mais monstros te atacando: recebe #% menos dano por #s (uma vez a cada #s)',
 };

@@ -90,7 +90,7 @@ function memberHtml(m, st, r) {
   const me = m.id === r.me, on = st.pick === m.id, tools = on && !me ? toolsFor(r.role, m, r.me) : [];
   const acts = tools.length ? tools.map(([act, words, to]) => IK.btn(words, { act, off: st.pending, attrs: { 'data-id': m.id, 'data-rank': to || null } })).join('') : on && !me ? IK.btn(t('crew.view_profile'), { act: 'cl-profile', attrs: { 'data-id': m.id } }) : esc(whereOf(m));
   return '<div class="so-mem' + (m.online ? ' is-up' : '') + (on ? ' is-on' : '') + (tools.length ? ' is-acts' : '') + '" data-hs-act="cl-pick" data-id="' + esc(m.id) + '"><i aria-hidden="true"></i><b>' + esc(m.name) + (me ? '<small>' + esc(t('crew.you')) + '</small>' : '') + '</b><span>'
-    + (m.level ? esc(t('clan.level', { level: whole(m.level) })) : '') + '</span><span class="so-mem-a">' + acts + '</span></div>';
+    + (m.level ? esc(t('clan.level', { level: whole(m.level) })) : '') + '</span><span class="so-mem-a"' + (m.doing && m.doing.by ? ' title="' + esc(t('social.doing_by', { doing: whereOf(m), name: m.doing.by })) + '"' : '') + '>' + acts + '</span></div>';
 }
 function membersHtml(st, r, absent) {
   return absent + [['leader', 'clan.rank_leader'], ['officer', 'crew.cl_officers'], ['member', 'clan.roster_head']].map(([role, head]) => {
@@ -243,6 +243,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   if (action === 'cl-form-policy') { st.form = { ...st.form, policy: id }; repaint(); return true; }
   if (action === 'cl-search') { search(); return true; }
   if (action === 'cl-invite') { asks(); return true; }
+  if (action === 'cl-decline') { run(decline(account, id), t('crew.cl_invite_no')); return true; }
   if (action === 'cl-found') { foundPress(ctx, st, r, tell, repaint, run); return true; }
   const wait = (key, words, verb, go) => { ask(st, key, words, verb, go); repaint(); return true; };
   if (r.clan) return mineAct(ctx, st, r, action, id, el, wait, run);
@@ -251,7 +252,6 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   if (action === 'cl-join') run(join(account, id), t('crew.cl_joined', { clan: c.name }));
   else if (action === 'cl-ask') run(askJoin(account, id), t('crew.cl_ask_sent', { clan: c.name }));
   else if (action === 'cl-unask') run(withdrawAsk(account, id), t('crew.cl_ask_back'));
-  else if (action === 'cl-decline') run(decline(account, id), t('crew.cl_invite_no'));
   else return false;
   return true;
 }

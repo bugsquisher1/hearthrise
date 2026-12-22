@@ -32,8 +32,9 @@ import { uiIron } from '../render/ui-skin.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
-/* A pending confirmation outranks the window's own primary: it is the question the player was just asked. */
-const CONFIRM = '.hw-confirm, [role="alertdialog"], .is-confirm';
+/* A pending confirmation outranks the window's own primary: it is the question the player was just asked. So does the item just picked (?ui=iron:
+   the Item Details window beside the Inventory, inventory/iron-item.js). */
+const CONFIRM = '.hw-confirm, [role="alertdialog"], .is-confirm, .iv-item';
 const ZONE_RANK = Object.freeze({ confirm: 0, body: 1, coach: 2 });
 
 /** A window's help line: its row's sentence, then "H opens this window." when there is a key to press. Pure. */

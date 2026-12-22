@@ -63,12 +63,12 @@ function underTable(g){const D=DEPTH_DATA[g.id],t=el('div','ct lt num');t.append
 /* src/data/danger.js POWER: 5 Levels short free, then 40 steps of 0.35% each, never over 14 steps a Level under the ground */
 function underText(g){const D=DEPTH_DATA[g.id],ok=Math.ceil(D.kit/100-5),low=ok-3,st=Math.min(5*14,Math.round((D.kit/100-5-low)*40)),pc=Math.round((1-Math.pow(1.0035,-st))*100);
  return 'Example: a Level '+(D.entry-5)+' hero in '+g.n+' (Level '+D.band[0]+'–'+D.band[1]+') loses no strength if equipment and combat skills average Level '+ok+'. At an average of '+low+', damage and healing are '+pc+'% lower.'}
-const boldWarn=()=>el('div','dwarn','<b>Death on Bold</b><p>Your party falls back about 10 Depths or more, often to Depth 1, and switches to Steady for the rest of the hunt.</p>');
+const boldWarn=()=>el('div','dwarn','<b>Death on Bold</b><p>Your party can fall back as far as Depth 1 and switches to Steady for the rest of the hunt.</p>');
 function guideBlocks(g,cw,ph){const L=el('div','gcol'),R=el('div','gcol'),W=Math.floor(cw/2)*2,r=rec(g),D=DEPTH_DATA[g.id],start=r?D.from[r.last-1]:1;
  if(gtab==='rewards'){
   L.append(gh('Hunting Depth',g.n),gp('Every hunting ground has 20 Depths. Deeper monsters are stronger and give greater rewards.'));
   const big=$('stage').classList.contains('big'),H=Math.max(72,Math.min(big?230:120,Math.floor((ph-(ph>650?345:260))/2))),slot=el('div','gscene');slot.style.height=H*2+'px';L.appendChild(slot);const draw=sp=>{const k=big?3:2,c=depthScene(Math.floor(W/k)*2,{ground:g.id,left:LEFT()*2/k,h:Math.floor(H*2/k),sprite:sp,pay:[1,10,20].map(d=>dval(g,'loot',d))});c.style.width=c.width*k+'px';c.style.height=c.height*k+'px';slot.replaceChildren(c)};draw(null);featured(g).then(draw).catch(()=>{});
-  L.append(dtable(g,W,LEFT(),DROWS),el('p','fine','For '+partyWords()+'. Depth 1 is 1.00×. Rare Chance covers Rare and Very Rare equipment.'));
+  L.append(dtable(g,W,LEFT(),DROWS),el('p','fine','For '+partyWords()+'. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.'));
   R.append(gh('Compare Depths','Preview Only'),compare(g,W,ph));
  }else if(gtab==='moves'){
   L.append(gh('Advancing'),gp('Your party advances after two consecutive fights in which every hero remains above their advancement threshold. Continued success makes each advance longer, up to several Depths at a time.'),
@@ -85,7 +85,7 @@ function guideBlocks(g,cw,ph){const L=el('div','gcol'),R=el('div','gcol'),W=Math
    gp('Heroes near a ground’s lowest Level earn bonus XP and gold. Below it, the bonus shrinks:'),underTable(u));
   R.append(gh('Hunting Records',(SC().heroes[0].n)+(SC().heroes.length>1?' · Party Hunts':' · Solo Hunts')));
   if(!r)R.append(gr('Starting Depth','1/20'),el('p','fine','No hunts recorded here yet.'));
-  else{const q=el('div','g2 num'),full=recMode==='full',c=(l,v)=>v&&q.appendChild(gr(l,v));c('Last Hunt',r.last+'/20');c('Best XP/h',r.xp&&fmt(r.xp));c('Personal Best',full&&r.deep+'/20');c('Best Profit/h',r.gp&&fmt(r.gp)+' gp');c('Starting Depth',start+'/20');c('Average Depth',full&&r.avg+'/20');R.append(q);
+  else{const q=el('div','g2 num'),full=recMode==='full',c=(l,v)=>v&&q.appendChild(gr(l,v));c('Last Depth',r.last+'/20');c('Best XP/h',r.xp&&fmt(r.xp));c('Deepest Reached',full&&r.deep+'/20');c('Best Profit/h',r.gp&&fmt(r.gp)+' gp');c('Starting Depth',start+'/20');c('Average Depth',full&&r.avg+'/20');R.append(q);
    if(full&&r.log)R.append(gh('Recent Hunts','Best Results Marked'),huntLog(r.log))}
   R.append(gh('Qualifying Hunts'),gp('Hunts of 10 minutes or longer count. XP/h and Profit/h are this hero’s own, over the full hunt, without event bonus XP. Solo and party hunts are recorded separately.'),
    gh('Find Your Ideal Risk'),gp('Compare your recent hunts to discover which risk setting produces the best results for your party.'));

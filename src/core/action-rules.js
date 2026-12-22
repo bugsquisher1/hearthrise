@@ -288,7 +288,7 @@ const END_CHECKS = Object.freeze({
      (combat-sim.js cascadeFrom); a flag of the span, never stored. */
   party_member_died: (hs) => hs.partyEnd === 'died' && hs.died !== true,
   party_member_left: (hs) => hs.partyEnd === 'left' && hs.died !== true,
-  /* OUTGROWN: the hero's Level at this boundary stands at its ground's endsAtLevel (hunt-grounds.js) or over; both working values of
+  /* OUTGROWN: the lowest Level in the hero's party at this boundary (alone, its own) stands at its ground's endsAtLevel (hunt-grounds.js) or over; both working values of
      the span, set by combat-sim.js readLevels, never stored. */
   outgrown: (hs) => Number.isInteger(hs.endsAtLevel) && Number.isInteger(hs.levelNow) && hs.levelNow >= hs.endsAtLevel,
   heals_out: (hs) => essentialOut(hs, 'heal'),
@@ -322,6 +322,11 @@ const END_CHECKS = Object.freeze({
 for (const k of END_ORDER) {
   if (typeof END_CHECKS[k] !== 'function') throw new Error('action-rules: END_ORDER names "' + k + '" and no check implements it');
 }
+
+/** AN END NO LATER SWING CAN UNDO: a purse that could not pay, a full bag, a stop rule met, runes gone, a death, the room's boss down, a
+    fall back. Stamped at the hero's next boundary, even one past the window's end (combat-sim.js). */
+export const endCertain = (hs) => hs.goldOut === true || hs.bagFull === true || typeof hs.ruleStop === 'string' || typeof hs.runesOut === 'string'
+  || hs.died === true || hs.bossFelled === true || hs.fellBack === true;
 
 /** Why the hunt ends at this swing boundary, first match in END_ORDER; null when it hunts on. */
 export function endReasonAt(hs, atMs) {

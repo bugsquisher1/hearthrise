@@ -19,53 +19,53 @@
  },
  "cost": {
   "new": {
-   "statementsADay": 5460,
-   "rowWritesADay": 34128,
-   "ledgerRowsADay": 900,
-   "dbSADay": 193,
-   "journalRowsADay": 2757
+   "statementsADay": 1421,
+   "rowWritesADay": 11011,
+   "ledgerRowsADay": 540,
+   "dbSADay": 122,
+   "journalRowsADay": 773
   },
   "ownfour": {
-   "statementsADay": 5460,
-   "rowWritesADay": 118765,
-   "ledgerRowsADay": 2880,
-   "dbSADay": 605,
-   "journalRowsADay": 11482
+   "statementsADay": 1421,
+   "rowWritesADay": 35165,
+   "ledgerRowsADay": 1579,
+   "dbSADay": 322,
+   "journalRowsADay": 3550
   },
   "heavy": {
-   "statementsADay": 5460,
-   "rowWritesADay": 118765,
-   "ledgerRowsADay": 2880,
-   "dbSADay": 608,
-   "journalRowsADay": 11634
+   "statementsADay": 1421,
+   "rowWritesADay": 35165,
+   "ledgerRowsADay": 1579,
+   "dbSADay": 325,
+   "journalRowsADay": 3702
   },
   "premium": {
-   "statementsADay": 5460,
-   "rowWritesADay": 118765,
-   "ledgerRowsADay": 2880,
-   "dbSADay": 605,
-   "journalRowsADay": 11482
+   "statementsADay": 1421,
+   "rowWritesADay": 35165,
+   "ledgerRowsADay": 1579,
+   "dbSADay": 322,
+   "journalRowsADay": 3550
   },
   "ceiling": {
-   "statementsADay": 10921,
-   "rowWritesADay": 237531,
-   "ledgerRowsADay": 5760,
-   "dbSADay": 1181,
-   "journalRowsADay": 21445
+   "statementsADay": 2842,
+   "rowWritesADay": 70330,
+   "ledgerRowsADay": 3158,
+   "dbSADay": 616,
+   "journalRowsADay": 5580
   },
   "whale": {
-   "statementsADay": 5460,
-   "rowWritesADay": 118765,
-   "ledgerRowsADay": 2880,
-   "dbSADay": 591,
-   "journalRowsADay": 10722
+   "statementsADay": 1421,
+   "rowWritesADay": 35165,
+   "ledgerRowsADay": 1579,
+   "dbSADay": 308,
+   "journalRowsADay": 2790
   },
   "friends": {
-   "statementsADay": 1365,
-   "rowWritesADay": 29691,
-   "ledgerRowsADay": 720,
-   "dbSADay": 193,
-   "journalRowsADay": 2795
+   "statementsADay": 355,
+   "rowWritesADay": 8791,
+   "ledgerRowsADay": 395,
+   "dbSADay": 123,
+   "journalRowsADay": 811
   }
  },
  "values": {
@@ -253,6 +253,11 @@
    "at": "2026-11-29",
    "commit": "f050891540",
    "why": "the bench cut (09-crafting 4.17, lane/bc-reds-econ): G14 food-xp-buffs 11 -> 4 rows (the feasts left with the bench), so a new XP food is over its pin again; the staged kits wear the Trait craft's bases (CONFLICTS 2026-11-29), so G1 on the staged grounds reads the set's kits; G16 re-read on per-player-cost's own baseline (refhero-recut step 2 dc0eadf855, its cause in that file), 1.00-1.01"
+  },
+  {
+   "at": "2026-12-22",
+   "commit": "f050891540",
+   "why": "cost: a watched hunt saves every 90 s (it was modelled at 198 an hour), a closed one every 3 minutes (1619)"
   }
  ]
 }

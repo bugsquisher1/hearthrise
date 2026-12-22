@@ -10,7 +10,7 @@
 //   node tests/tower-chest.mjs --arm=odds   one arm
 //   node tests/tower-chest.mjs --mutate     every planted defect must turn its arm red (--mutant=<part of a name>)
 //
-// mutant-anchors: src/data/tower.js, supabase/migrations/1375-tower-first-gold.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
+// mutant-anchors: src/data/tower.js, supabase/migrations/1591-tower-first-gold-account.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
 //
 //   TCH-DATA    the table is the formulas' (first landings 40 / 80 / 120 / 140 where the floor's Level reaches the weapons' item Level, odds 16 / 8 / 4 / 2%
 //               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +175% of base a dry key to 50x at 28: lane/tower-pays);
@@ -28,7 +28,8 @@
 //               table on a run's own row, split over windows, each landing once
 //   TCH-FIRST   the gold of a hero's first climbs (1375-tower-first-gold.sql; playtest loop 3): the server's rows are src/data/tower.js TOWER_FIRST_GOLD's,
 //               all under the first key's landing; a real climb on both doors pays each landing it clears past the hero's best once, at commit, with
-//               the window still settling; a second climb through the same landings pays nothing; the section's last climb says the sum
+//               the window still settling; a second climb through the same landings pays nothing; the section's last climb says the sum;
+//               a party of four landing together is paid once, not four times (1591-tower-first-gold-account.sql)
 //   TCH-HELD    the held limit: a hero at the Tower family's held_max (bag plus Storage) gets no new key, the skip journalled with no item;
 //               under it again, keys drop again; keys of another family never count
 //   TCH-RING    THE KEY RING (lane/c-key-ring, Tyler 2026-11-16), the happy path: locked, the section offers it at the server's price; the
@@ -382,10 +383,19 @@ async function firstArm(db, M) {
       await db.query("update public.tower_runs set ended_at = now(), end_reason = 'died' where session_id = $1::uuid", [sid]);
       out.push(Number((await one(db, 'select public.hr_tower_section($1, 0)', [UID])).last.first_gold));
     }
-    return out;
+    /* ONCE AN ACCOUNT (1591): the other three heroes land on 40 with the first, a party's climb: the account is paid 40's row alone, and every hero's section says 40 */
+    const g0 = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID]));
+    await db.query('insert into public.player_state select (jsonb_populate_record(ps, jsonb_build_object(\'slot\', s))).* from public.player_state ps, generate_series(1, 3) s where ps.user_id = $1 and ps.slot = 0', [UID]);
+    await db.query("insert into public.tower_progress (user_id, slot, hunt_id, best_floor, best_landing) select $1, s, 'the_burning_tower', 41, 40 from generate_series(0, 3) s on conflict (user_id, slot, hunt_id) do update set best_floor = 41, best_landing = 40", [UID]);
+    const party = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID])) - g0;
+    const says = [];
+    for (let s = 0; s < 4; s++) says.push((await one(db, 'select public.hr_tower_section($1, $2)', [UID, s])).first_paid);
+    return { out, party, says };
   });
   const sum = (a, b) => TOWER_FIRST_GOLD.filter((x) => x.landing > a && x.landing <= b).reduce((n, x) => n + x.gold, 0);
-  if (JSON.stringify(again) !== JSON.stringify([sum(0, 20), 0, sum(20, 30)])) bad.push(`TCH-FIRST three climbs to 23, 23 and 31 say they paid ${JSON.stringify(again)}`);
+  if (JSON.stringify(again.out) !== JSON.stringify([sum(0, 20), 0, sum(20, 30)])) bad.push(`TCH-FIRST three climbs to 23, 23 and 31 say they paid ${JSON.stringify(again.out)}`);
+  if (again.party !== sum(30, 40)) bad.push(`TCH-FIRST a party of four to landing 40 was paid ${again.party}, not ${sum(30, 40)} once`);
+  if (JSON.stringify(again.says) !== '[40,40,40,40]') bad.push(`TCH-FIRST the four heroes' sections say the account is paid to ${JSON.stringify(again.says)}`);
   return bad;
 }
 
@@ -1027,7 +1037,9 @@ const ARMS = { data: dataArm, odds: oddsArm, mint: mintArm, first: firstArm, hel
 const CHEST_SQL = 'supabase/migrations/2027-04-27-tower-chest.sql';
 const MUTANTS = [
   { name: 'a landing pays every climb', arm: 'first', want: /^TCH-FIRST three climbs/, fn: 'public.hr_tower_first_pay()',
-    find: "  if tg_op = 'UPDATE' then v_from := coalesce(old.best_landing, 0); end if;\n  if coalesce(new.best_landing, 0) <= v_from then return null; end if;", replace: '' },
+    find: '  select f.landing into v_from from public.hr_tower_first_paid f where f.user_id = new.user_id for update;', replace: '  v_from := 0;' },
+  { name: 'every hero of a party is paid', arm: 'first', want: /^TCH-FIRST a party of four/, fn: 'public.hr_tower_first_pay()',
+    find: '  select f.landing into v_from from public.hr_tower_first_paid f where f.user_id = new.user_id for update;', replace: '' },
   { name: 'the data and the server pay different gold', arm: 'first', want: /^TCH-FIRST the server pays/, file: 'src/data/tower.js',
     from: 'landing: 20, gold: 7000', to: 'landing: 20, gold: 7100' },
   { name: 'the chance ignores the warmth', arm: 'data', want: /^TCH-DATA the server's chance/, fn: 'public.hr_chest_chance_ppm(integer,integer,integer)',

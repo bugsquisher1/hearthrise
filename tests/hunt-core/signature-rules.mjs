@@ -55,7 +55,7 @@
 //   near-fall-ready   #19 Lock-Keeper's Chain: an ally crossing its near-fall line readies Spring Tide, once a 30 s clock
 //   cast-steeped      #20 Greened Bracers: a Green Sickness cast Steeps its caster (not its monster: `to: 'self'`), its next Greater Mend
 //                     casts 30% stronger and spends it
-//   alone-kill-heal   #22 Slake Waders: a kill heals a hero hunting alone 4%; the same kill with an ally in the world nothing
+//   kill-heal-any     #22 Slake Waders: a kill heals its hero 4%, hunting alone or in a party (dead in a party until 2026-12-22)
 //   ice-stokes-fire   #24 Stoker's Ring (reshaped, lane/designer-sig-batch4): an Ice rune spell Stokes its caster, its next Fire rune spell casts
 //                     45% stronger and spends it; a Fire spell Stokes nothing
 //   rune-save         #25 The Cold Candle: every Ice rune spell buys no rune (gold 0, the purse unmoved, each cast names the rune saved)
@@ -219,8 +219,10 @@ const cases = {
     const BATCH_5 = ['stable_trolls_maul', 'ledgehide_breeches', 'troll_pickers_hooks'];
     /* BATCH 6 (the designer, 2026-12-15, 15 "Batch 6": one a last-pool ground, each on a piece already built) */
     const BATCH_6 = ['fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern'];
+    /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
+    const BATCH_7 = ['quarry_chain'];
     const ids = Object.keys(M.SG.SIGNATURES);
-    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 6';
+    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 7';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
     if (BATCH_4.length + 5 > 20) return 'batch 4 is ' + (BATCH_4.length + 5) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     if (BATCH_5.length + 7 > 20) return 'batch 5 is ' + (BATCH_5.length + 7) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
@@ -748,8 +750,8 @@ const cases = {
     if (w.spent) return 'Steeped was not spent on the Greater Mend';
     return null;
   },
-  'alone-kill-heal': (M) => {
-    /* #22 Slake Waders: a kill heals a hero hunting alone 4% of its max health; the same kill with an ally in the world heals nothing */
+  'kill-heal-any': (M) => {
+    /* #22 Slake Waders: a kill heals its hero 4% of its max health, with an ally in the world or without (systems audit 2026-12-22) */
     const play = (withAlly) => {
       const u = H(M, 1, 12, 3, 'melee_dps', { hp: 500, maxHp: 1000 }), m = E(M, 10, 0, 13, 3, 1, { hp: 5, maxHp: 50 });
       const inst = fight(M, withAlly ? [u, H(M, 2, 10, 6, 'healer'), m] : [u, m]);
@@ -760,7 +762,7 @@ const cases = {
     };
     const alone = play(false), party = play(true);
     if (alone !== 540) return 'a kill alone left the hero at ' + alone + ' (want 500 + 4% of 1000)';
-    if (party !== 500) return 'a kill with an ally in the world healed the hero to ' + party;
+    if (party !== 540) return 'a kill with an ally in the world left the hero at ' + party + ' (want 540: the Waders work in a party)';
     return null;
   },
   'ice-stokes-fire': (M) => {
@@ -1840,6 +1842,32 @@ const cases = {
     if (k.shield !== cap) return 'a pull of seven: a shield of ' + k.shield + ' (want the 50% cap, ' + cap + ')';
     return null;
   },
+  'chain-pack-guard': (M) => {
+    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4 s, once every 6 s. Two on it, a third on another
+       hero or fallen, another hero's own hit: nothing */
+    const k = H(M, 1, 12, 3, 'tank', { hp: 9000, maxHp: 9000 }), o = H(M, 2, 11, 3, 'healer', { hp: 9000, maxHp: 9000 });
+    const ms = [0, 1, 2, 3].map((i) => E(M, 10 + i, 0, 13, 2 + i, 1));
+    const inst = fight(M, [k, o, ...ms]);
+    wear(M, k, 'quarry_chain');
+    const sc = sc2(M, 86);
+    const hit = (t, by) => { const was = t.hp; blowAt(M, inst, sc, by || ms[0], t, 100, 'bite'); M.RX.drainReactions(inst, sc); return was - t.hp; };
+    ms[0].target = 1; ms[1].target = 1; ms[2].target = 2; ms[3].target = 1; ms[3].alive = false;
+    const plain = hit(k);
+    if (!(plain > 0)) return 'CONTROL: the blow took ' + plain;
+    if (stacksOf(k, 'guarded').length) return 'Guarded with two living monsters on it';
+    ms[2].target = 1;
+    hit(o, ms[1]);
+    if (stacksOf(k, 'guarded').length || stacksOf(o, 'guarded').length) return 'another hero\'s hit Guarded somebody';
+    hit(k);
+    const g = stacksOf(k, 'guarded');
+    if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4 s)';
+    if (stacksOf(o, 'guarded').length) return 'the whole party was Guarded';
+    const again = (ms) => { k.statuses = []; at(inst, sc, ms); hit(k); return stacksOf(k, 'guarded').length; };
+    if (again(5900)) return 'Guarded again inside 6 s';
+    if (again(6100) !== 1) return 'not Guarded again after 6 s';
+    if (M.ST.STATUSES.guarded.takenPm !== -100) return 'Guarded takes ' + M.ST.STATUSES.guarded.takenPm;
+    return null;
+  },
 };
 
 /* one declaration a line: tests/mutant-anchors.mjs resolves a file constant by its own line (four on one line read as the last, damage.js) */
@@ -1918,7 +1946,7 @@ const mutants = [
   /* (lane/designer-sig-batch5: the Chain's clock as set, a minute; at the 30 s it was it read 13.0 pace steps, over the band) */
   { name: 'the Chain at 30 s', case: 'near-fall-ready', edits: [[SG, "move: 'spring_tide', clockMs: 60000 }", "move: 'spring_tide', clockMs: 30000 }"]] },
   { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }", "do: 'boon', status: 'steeped' }"]] },
-  { name: 'alone is never read', case: 'alone-kill-heal', edits: [[RQ, '(row.alone !== true || aloneIn(inst, u))', 'true']] },
+  { name: 'the Waders heal 3%', case: 'kill-heal-any', edits: [[SG, "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }]", "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 30 }]"]] },
   { name: 'family is never read', case: 'ice-stokes-fire', edits: [[RQ, '(row.family === undefined || familyOf(ctx.ability) === row.family)', 'true']] },
   /* (lane/designer-sig-batch4) the Ring at the 60% that read 15.6 pace steps on Pyre Field, over the band (45% read 12.5) */
   { name: 'the Stoker\'s Ring at 60%', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])", "castPm: 600,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])"]] },
@@ -2053,6 +2081,12 @@ const mutants = [
   { name: 'the Idol lasts 6 s', case: 'idol-cast-embolden', edits: [[SG, "do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }", "do: 'boon', to: 'party', status: 'emboldened' }"]] },
   { name: 'the Lantern has no cap', case: 'lantern-pull-shield', edits: [[SG, "{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }", "{ on: 'pull', do: 'shield', pm: 100 }"]] },
   { name: 'the Lantern shields 5% a monster', case: 'lantern-pull-shield', edits: [[SG, "{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }", "{ on: 'pull', do: 'shield', pm: 50, capPm: 500 }"]] },
+  /* BATCH 7 (2026-12-22) */
+  { name: 'the Chain Guards at two', case: 'chain-pack-guard', edits: [[SG, "{ on: 'hit_taken', min: 3,", "{ on: 'hit_taken', min: 2,"]] },
+  { name: 'the Chain Guards the party', case: 'chain-pack-guard', edits: [[SG, "to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }", "to: 'party', status: 'guarded', ms: 4000, clockMs: 6000 }"]] },
+  { name: 'the Chain has no clock', case: 'chain-pack-guard', edits: [[SG, "ms: 4000, clockMs: 6000 }", "ms: 4000 }"]] },
+  { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isMonster(m) && m.target === t.id', 'isMonster(m) && m.target === t.id']] },
+  { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isMonster(m) && m.target === t.id ? 1', 'isMonster(m) ? 1']] },
 ];
 
 const R = makeReport('signature-rules');

@@ -13,10 +13,8 @@
 //   nextGroundFrom(hunt, advice)  the advice's ground when it is a step up from `hunt` (the summary's Next ground)
 //   packFor(bag)        what the hunt carries: the bag's own hunt supplies,
 //                        every stack, at most the server's line cap
-//   bestWords(b, hunt)  this hero's personal best on the ground (the better of the
-//                        server's two `hunt_bests` rows), from that section
-//                        (one "No best here yet" line when it has none)
-//   bestLine(b, hunt, past, est) the list line's Level XP an hour: the server's estimate at today's Level, else the best, or "No record yet", nothing on a ground the hero is past
+//   bestWords(b, hunt), bestLine(b, hunt)  this hero's best recorded hour on the ground, on its page and on its line; '' before there is one.
+//                        Never an estimate (owner 2026-12-22)
 //   fitWords(row, lv)   the list line's band against the Level, and its tone
 // Nothing here is a gate: the server checks the band, the stamina and the
 // stock when the player presses Enter, and says why it refuses.
@@ -138,13 +136,12 @@ export function aboveWords(r, level, risk) {
 }
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
     0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).
-    risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out.
-    rowsSay: the new Hunts page, whose Death Penalty rows say the death under this line (hunt-facts.js). */
-export function rangeWords(r, level, cutPermille, risk, levelXp, others, rowsSay = false) {
+    risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out. */
+export function rangeWords(r, level, cutPermille, risk, levelXp, others) {
   if (!Number.isInteger(level) || level >= r.band[0]) return null;
   const gap = r.band[0] - level;
-  const safe = safeRisk(risk) || rowsSay, die = worstDieWords(level, cutPermille, levelXp, others);
-  return [t(rowsSay ? 'hunts.below_ground' : 'hunts.range_under', { count: gap }), aboveWords(r, level, risk),
+  const safe = safeRisk(risk), die = worstDieWords(level, cutPermille, levelXp, others);
+  return [t('hunts.range_under', { count: gap }), aboveWords(r, level, risk),
     safe ? '' : die].filter(Boolean).join(LINES);
 }
 
@@ -318,11 +315,6 @@ export function adviceOf(cs, rows = huntRows()) {
   const now = at(lv.level), soon = now.said ? adviceLevel(lv, estimateOf(cs, now.row.hunt)) : lv.level;
   return firstFour(soon === lv.level ? now : at(soon), p, groundsSeenOf(cs), rows);
 }
-/** "Recommended: Wickstead · Est. 38,000 Level XP/h · 9,400 gold/h each": the advice with both its numbers (the server's, on Steady), '' where there is none to
-    say or no number to say it by. `n`: the company's heroes. Pure. */
-export function adviceWords(a, est, n) {
-  return a && a.said && est ? t('hunts.advice', { ground: a.row.name, xp: whole(est.xp), gold: whole(est.gold), each: n > 1 ? t('hunts.est_each') : '' }) : '';
-}
 /** The recommended ground's id, where there is one to say. */
 export function advisedHunt(cs) {
   const a = adviceOf(cs);
@@ -380,35 +372,16 @@ export function adviceTag(r, rec, step) {
 const bestOf = (g) => [g.solo, g.party].filter(Boolean).sort((a, b) => b.xpH - a.xpH)[0] || null;
 
 /**
- * THIS hero's personal best on a ground, in words, from the server's `hunt_bests` section (hunt-sections.js huntBestsOf), for the picked
- * ground's page: ONE line however many heroes went ("Best: 12,400 Level XP per hour · balance 3,100 gp per hour"; one kind of hunt,
- * Tyler 2026-12-12), else ONE `none` line that says so and names the server's qualifying length (designer 2026-10-22:
- * eight "No hunt of 10 min yet" lines said nothing). Null when the server sent no section.
+ * NO ESTIMATE BESIDE A HUNT (owner 2026-12-22: "It's going to be different for everyone"): the only XP an hour the window says is this hero's best
+ * recorded there, from the server's `hunt_bests` (finished hunts of 10 minutes or more, hr_hunt_best_min), and no words at all before there is one.
+ * bestWords: the ground's page, one line however many heroes went ("Best: 12,400 Level XP/h, balance 3,100 gp/h"). bestLine: the list's. '' with no record.
  */
 export function bestWords(bests, hunt) {
-  if (!bests) return null;
-  const g = bests.grounds[hunt] || {};
-  const rate = (b) => t('hunts.best_rate', { xp: whole(b.xpH), gold: gold(b.balanceH) });
-  const b = bestOf(g), best = b ? t('hunts.best', { rate: rate(b) }) : null;
-  return { best, none: best ? null : t('hunts.best_none', { min: Math.round(bests.minMs / 60000) }) };
+  const b = bests ? bestOf(bests.grounds[hunt] || {}) : null;
+  return b ? t('hunts.best', { rate: t('hunts.best_rate', { xp: whole(b.xpH), gold: gold(b.balanceH) }) }) : '';
 }
-
-/**
- * The list line's best: this hero's best Level XP an hour on the ground
- * ("Best 12,400 Level XP/h"), or "No record yet" when it has none there, short: the ground's page says the qualifying length once (never
- * "New" or "Not hunted yet": a hunt under 10 minutes sets no best, and Pellow's twice-hunted Mill Cellar read "New", core-loop play 2026-10-30).
- * `past`: the hero is past the ground (fitWords' 'below' tone, Below level or Outgrown), where no record is ever coming, so it says
- * nothing (blind newcomer audit v0.3.10: the Cellar ends itself at ~7 min and read "No record yet" after a full hunt there).
- * `est`: the server's estimate for this company NOW (estimateOf). With one, the line says that, not the record (playtest loop 2026-12-19): an hour's Level
- * XP halves from Level 8 to 9, so a record of 80,392 set at 7 stood beside "Recommended … Est. 39,000" and read as bad advice. The record keeps its line on
- * the ground's page (bestWords).
- * Null when the server sent no section.
- */
-export function bestLine(bests, hunt, past = false, est = null) {
-  if (est && est.xp > 0 && !past) return t('hunts.est_line', { xp: whole(est.xp) });
-  if (!bests) return null;
-  const g = bests.grounds[hunt] || {};
-  const b = bestOf(g);
+export function bestLine(bests, hunt) {
+  const b = bests ? bestOf(bests.grounds[hunt] || {}) : null;
   return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : '';
 }
 

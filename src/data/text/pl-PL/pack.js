@@ -54,6 +54,7 @@ import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
 import { DEPTH } from './depth.js';
 import { MARKET } from './market.js';
+import { WORLD_BOSS } from './boss.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
 import { TOWN } from './town.js';
@@ -62,8 +63,10 @@ import { SATCHEL } from './satchel.js';
 import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
+import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
 import { ESTATE } from './estate.js';
+import { BENCH } from './bench.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
 import { ROADS } from './roads.js';
@@ -156,6 +159,7 @@ const SURFACES = {
   hunting: HUNTING,
   depth: DEPTH,
   market: MARKET,
+  boss: WORLD_BOSS,
   widgets: WIDGETS,
   panes: PANES,
   town: TOWN,
@@ -164,8 +168,10 @@ const SURFACES = {
   world: WORLD,
   chronicle: CHRONICLE,
   glow: GLOW,
+  details: DETAILS,
   stall: STALL,
   estate: ESTATE,
+  bench: BENCH,
   chests: CHESTS,
   mounts: MOUNTS,
   roads: ROADS,

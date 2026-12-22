@@ -5,6 +5,30 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.37 — 2026-12-22 (Rares Mid-Hunt)
+
+**Equip Rares during a hunt.** Rares, Very Rares and Signatures go on mid-hunt by the same rules as other gear.
+
+**Reset Talents during a hunt.** Talent Reset works anywhere and is still free until Level 40.
+
+**Armor and capes give what they list.** Reinforced, Fitted, Heavy and True pieces and capes now apply their full numbers. The Character sheet shows Physical Protection and Elemental Protection.
+
+**Mana-saving talents always save mana.** Each one now takes at least 1 mana off a cast.
+
+**Talent fixes.** Bleed talents raise Bleed damage, Open Wounds and Butcher now trigger, and Pinning Frost, Single Dose and Hard Freeze gain a real benefit.
+
+**Recommended routes start with your weapon.** Sword and Dual Axe routes take their own moves before Turning Blow.
+
+**New heroes start at the Great Hearth.** A new hero arrives in town with Tamsin's first task already taken. A hero who dies comes back at the Hearth.
+
+**Clans hold 30 members.** Invite-only clans take Join Requests. If a leader stays away, an officer can claim leadership after 14 days and any member after 28.
+
+**Hearth powders renamed.** Cinnabar, Quicklime and Borax are now Emberdust, Frostsalt and Verdant Ash.
+
+**Personal bests update as the hunt ends.**
+
+**Smaller fixes.** A Wanted that fills at once says what it bought. Reloading keeps a paid cache pick. Caches can't be opened during a hunt. Bulk sells keep upgrades meant for party members.
+
 ## v0.3.36 — 2026-12-22 (Caches and Wanted)
 
 **Hunting grounds drop caches.** A sealed cache comes home with your hunt. Open it in your Inventory and take one of the finds inside. A plan can open them for you.

@@ -121,6 +121,7 @@ export async function loadKits(root, opts = {}) {
       const it = ITEMS[id];
       if (!it || it.slot !== slot || lvOf(id) > L || (exclude && exclude.includes(id))) return false;
       if (it.jewelGrade) return state === 'bis' && !!it.jewelBase && reach.has(it.jewelBase);
+      if (it.jewelPerks && state !== 'bis') return false; // the Level 15 step: a perk the player picks, not the plain piece
       return reach.has(id);
     };
     const ids = Object.keys(ITEMS).filter(ok);

@@ -19,6 +19,8 @@
 //           (continuous, never falling); one kill alone at the ground's reference step pays XP to the next Level / (its hours x
 //           refKillsHead); a step deeper pays (1 + payStepXp) more, held at PAY.gapMax; and in play every kill's xp event on the scale
 //           is that share at the kill's step over the heroes there, x PAY.partyPay for two or more (12-targets 31: over one, under two; no row XP, no class table).
+//   bosspay (systems audit item 15, Tyler 2026-12-22) A WALKING BOSS PAYS BY ITS HEALTH: on each ground with the pair a boss kill pays bossXpPm of the share and
+//           any other kill restXpPm, in the engine's own split; every ground where a boss walks among the pack has the pair; every other pays both 1.
 //   down    (wave 1) KILLED STAYS DEAD: a pack row that falls on the scale counts its pack down; a pack broken off with one down is
 //           re-pulled as it stands (never re-formed whole), a whole one is re-formed at the step's size, and a respawn stands it up whole.
 //   falls   (R2) A FALL BACK NAMES ITS CAUSE: a Bold party far too deep falls back and dies; each fall and death names the seat of the
@@ -315,6 +317,34 @@ const CASES = {
     if (swings(st.fallPm - 1) !== 0) return 'a monster swung at a party with a hero under the line';
     return null;
   },
+  /* NO DEATHS ON CAREFUL AND STEADY (owner 2026-12-22: "if a huge hit occurs they don't die and just retreat and heal up"): a blow or a tick
+     far over a hero's health leaves it at 1 HP, twice in one sub-step too, and the pull breaks off as a fall back, never a death. Bold dies,
+     and so does a hunt off the scale. */
+  nodeath(M) {
+    const { CLIMB, RISKS } = M.dangerData;
+    const run = (risk, ability) => {
+      const h = hero(M, 1, 12, 3, { hp: 30, maxHp: 30 }), m = M.hunt['world-state'].makeUnit({ id: 2, side: 'mon', kind: 'rat', pocket: 0, alive: true,
+        hp: 10, maxHp: 10, target: 1, x: 13, y: 3, fx: 13, fy: 3, home: [14, 3], speed: 2400 });
+      const w = world(M, [h, m], { leader: 1, phase: 'fight', routeIdx: 0,
+        packs: [{ aggro: true, holder: 1, alive: true }, { aggro: false, holder: null, alive: true }, { aggro: false, holder: null, alive: true }] });
+      if (risk) M.danger.openDanger(w, risk, 200);
+      const inst = instOf(M, w), sc = { ...subStep(0), rng: M.rng.createRng(7) };
+      const r = M.damage.landHit(inst, sc, m, h, 100000, null, ability, false), hp = h.hp;
+      if (risk && risk !== 'bold') { M.damage.landHit(inst, sc, m, h, 100000, null, ability, false); M.pullcycle.runPhase(inst, sc); }
+      return { r, hp, h, w, sc };
+    };
+    for (const risk of Object.keys(RISKS)) for (const ability of [null, { id: 'venom', dot: true }]) {
+      const o = run(risk, ability), kills = o.sc.events.filter((e) => e.type === 'kill').length, name = risk + (ability ? ' (a tick)' : '');
+      if (RISKS[risk].breakOff === false) { if (o.hp !== 0 || o.h.alive !== false) return name + ': a killing blow left the hero at ' + o.hp; continue; }
+      if (o.hp !== 1 || o.h.hp !== 1 || o.h.alive !== true || o.r.killed || kills) return name + ': a killing blow left the hero at ' + o.hp + ' then ' + o.h.hp + ', alive ' + o.h.alive + ', kills told ' + kills;
+      if (o.r.dmg !== 29) return name + ': the blow told ' + o.r.dmg + ' damage, not the 29 it took';
+      const told = o.sc.events.find((e) => e.type === 'danger');
+      if (o.w.phase !== 'regroup' || !told || told.why !== 'fall' || o.w.danger !== 200 - CLIMB.fallSteps) return name + ': the party did not fall back: ' + o.w.phase + ', step ' + o.w.danger + ', ' + JSON.stringify(told);
+      if (o.w.risk !== risk) return name + ': the hunt went on as ' + o.w.risk;
+    }
+    if (run(null, null).h.alive !== false) return 'off the scale a killing blow killed nobody';
+    return null;
+  },
   /* THE HOLDER'S LINE (23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while others fall back at
      25%"): the lap's holding tank reads the stance's thresholds times HOLDER.linePm, every other hero the stance's own; the margin is
      whichever hero is furthest under its own line, and a fall back names the HP that hero really reached */
@@ -543,6 +573,29 @@ const CASES = {
     }
     return null;
   },
+  /* A WALKING BOSS PAYS BY ITS HEALTH, and an hour there pays what it paid (the kill mix measured 2026-12-22: danger.js bossXpPm's note) */
+  bosspay(M) {
+    const D = M.danger, G = M.dangerData.DANGER_GROUNDS, MIX = { millrace_sewer: [8, 464], coppercap_warrens: [9, 441], charwood: [8, 472], muster_barrows: [6, 414] };
+    let paid = 0;
+    for (const id of Object.keys(M.grounds.OPEN_GROUNDS)) {
+      if (!G[id]) continue;
+      const g = M.grounds.HUNT_GROUNDS[id], kinds = [...M.grounds.monstersOn(g)], boss = kinds.find((k) => M.MONSTERS[k].boss === true), rest = kinds.find((k) => M.MONSTERS[k].boss !== true);
+      if (!!boss !== Number.isInteger(G[id].bossXpPm)) return id + (boss ? ' has ' + boss + ' walking it and pays it as any kill' : ' pays a boss and none walks it');
+      const one = (kind) => {
+        const units = [1, 2, 3, 4].map((n) => ({ id: n, side: 'hero', heroLv: G[id].refLevel, alive: true, role: 'x', x: 0, y: 0 })).concat([{ id: 99, side: 'monster', kind, alive: false, x: 0, y: 0 }]);
+        return M.xpshare.shareKillXp({ world: { units, danger: G[id].refStep, risk: 'steady', xpGroup: null }, ground: g, monsters: M.MONSTERS }, { t: 99, u: 1, xp: 10 }, { atMs: 0, emit() {} })[1];
+      };
+      const share = (D.levelShareXp(G[id].refLevel, G[id].refStep, g) * D.wholePullPay(g, G[id].refStep, 4) * D.partyPayOf(4)) / 4;
+      for (const [k, w] of [[boss, (G[id].bossXpPm || 1000) / 1000], [rest, (G[id].restXpPm || 1000) / 1000]]) {
+        if (k && Math.abs(one(k) - share * w) > 1) return id + ': ' + k + ' pays ' + one(k) + ', not x' + w + ' of ' + share.toFixed(1);
+      }
+      if (!boss) continue;
+      paid += 1;
+      const [b, n] = MIX[id] || [0, 0], hour = (b * G[id].bossXpPm + (n - b) * G[id].restXpPm) / 1000 / n;
+      if (!(Math.abs(hour - 1) <= 0.02)) return id + ': an hour pays x' + hour.toFixed(3) + ' of what every kill alike paid';
+    }
+    return paid === 4 ? null : 'CONTROL: ' + paid + ' grounds have a walking boss, not 4';
+  },
   /* (S-125, lane/small-company-pay 2026-12-18) A SMALL COMPANY NEVER OUT-EARNS THE FOUR'S HEAD FOR THE SAME FIGHT: a pull is one health budget a head cut into
      whole monsters, so at every ground, step and size the Level XP, coin and drops a head of a pull's whole health pay are at most the four's, and the four's own
      are untouched; in play a lone hero past step 198 (three monsters for two and a half) is paid a kill two thirds of its share, on both windows */
@@ -613,10 +666,11 @@ const CASES = {
       if (row.entrySteps !== undefined && !(Number.isInteger(row.entrySteps) && row.entrySteps >= PAY.levelSteps)) return id + ' adds ' + row.entrySteps + ' steps a Level under its reference, not whole steps at or over PAY.levelSteps';
       if (!(Number.isInteger(rate) && rate >= 0)) return id + ' fades ' + rate + ' a Level past its band, not whole steps';
       const fade = (L) => (L > row.topLevel ? (rate - PAY.levelSteps) * (L - row.topLevel) : 0);
-      for (const L of [1, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {
+      for (const L of [1, row.entryLevel - PAY.entryFadeLevels, row.entryLevel - PAY.entryFadeLevels + 1, row.entryLevel - 4, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {
         if (L < 1) continue;
-        const rise = L < row.refLevel && row.entrySteps !== undefined ? row.entrySteps : PAY.levelSteps;   // (the row's own steps under its reference Level: entryGap)
-        const shift = L < row.entryLevel ? 0 : rise * (row.refLevel - L) - fade(L);
+        const own = (l) => (l < row.refLevel && row.entrySteps !== undefined ? row.entrySteps : PAY.levelSteps) * (row.refLevel - l) - fade(l), under = row.entryLevel - L;
+        /* under the entry the entry's own steps fade in a line to 0 at PAY.entryFadeLevels (owner 2026-12-22) */
+        const shift = under <= 0 ? own(L) : under >= PAY.entryFadeLevels ? 0 : Math.round((own(row.entryLevel) * (PAY.entryFadeLevels - under)) / PAY.entryFadeLevels);
         for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 60]) {
           if (s < 0) continue;
           const gap = Math.min(cap, s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
@@ -625,7 +679,7 @@ const CASES = {
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
           if (Math.abs(coin / coinOf(gap) - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + coinOf(gap);
           if (Math.abs(D.coinLevelRatio(gid, s, L) - coin / plain) > 1e-12) return what + ': a hero\'s coin is x' + D.coinLevelRatio(gid, s, L) + ' of its share';
-          if (L < row.entryLevel && D.coinLevelRatio(gid, s, L) !== 1) return what + ', under the entry, moves a kill\'s coin';
+          if (L <= row.entryLevel - PAY.entryFadeLevels && D.coinLevelRatio(gid, s, L) !== 1) return what + ', far under the entry, moves a kill\'s coin';
           /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) and hr_danger_grounds.coin_pm_max */
           if (D.levelShareXp(L, s, gid) > D.levelShareXp(L, PAY.gapMax, { id: '__ceiling__' }) * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
         }
@@ -665,7 +719,7 @@ const CASES = {
     if (JSON.stringify([one.gold, one.xp]) !== JSON.stringify([cut.gold, cut.xp])) return 'the closed window paid the party of two another hour than ten-second windows';
     for (const k of ['a', 'b']) {
       const fits = (n, of) => [...one.steps].some((s) => Math.abs(of(s) - n) <= 1);
-      for (const n of one.xp[k]) if (!fits(n, (s) => Math.floor((D.levelShareXp(lv[k], s, mg) / 2) * PAY.partyPay + 1e-9))) return 'a Level ' + lv[k] + ' in a party of two was paid ' + n + ', not its own Level\'s share x PAY.partyPay at a step walked';
+      for (const n of one.xp[k]) if (!fits(n, (s) => Math.floor((D.levelShareXp(lv[k], s, mg) * D.killWeight(mg, false) / 2) * PAY.partyPay + 1e-9))) return 'a Level ' + lv[k] + ' in a party of two was paid ' + n + ', not its own Level\'s share x PAY.partyPay at a step walked';
     }
     /* at one step, the two coin shares part by exactly their Levels' ratio */
     const ratio = [...one.steps].map((s) => D.coinLevelRatio(mg, s, lv.b));
@@ -969,7 +1023,9 @@ const CASES = {
     const N = 100000, r = (s) => Math.pow(1 + DANGER.powerStep, s);
     const base = blow(instOn('steady'), heroAt(60), rat, N);
     const rows = [b(14, 'v')];
-    if (blow(instOn(''), heroAt(60, rows), rat, N) !== blow(instOn(''), heroAt(60), rat, N)) return 'the ledger stepped a blow off the scale';
+    /* off the scale too (Krell's Hall, the Burning Tower; amount.js chainSteps, 2026-12-22: they read no ledger row, so a Trait or a talent did nothing there) */
+    const offBase = blow(instOn(''), heroAt(60), rat, N), offRow = blow(instOn(''), heroAt(60, rows), rat, N);
+    if (Math.abs(offRow / offBase - r(near(off(rows, 60), 0) ? 0 : Math.round(off(rows, 60)))) > 0.001 || offRow === offBase) return 'the ledger stepped a blow off the scale by x' + offRow / offBase;
     const at60 = blow(instOn('steady'), heroAt(60, rows), rat, N) / base, at200 = blow(instOn('steady'), heroAt(200, rows), rat, N) / blow(instOn('steady'), heroAt(200), rat, N);
     if (Math.abs(at60 - r(4)) > 6e-4 || Math.abs(at200 - r(14)) > 6e-4) return 'the engine stepped a blow x' + at60 + ' at Level 60 and x' + at200 + ' at 200, not x' + r(4) + ' and x' + r(14);
     const def = [g(10, 'a', { raises: 'defense' })];
@@ -1131,7 +1187,7 @@ const MUTANTS = [
   { name: 'the skill part never reaches a blow at a monster', case: 'skill', edits: [['src/core/hunt/amount.js', 'export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm), skillLevelPm: skillPmOf(u) });', 'export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm) });']] },
   { name: 'the skill part never reaches a blow at the hero', case: 'skill', edits: [['src/core/hunt/amount.js', 'gearPm: int(ward ? u.wardPm : u.armorGearPm), skillLevelPm: skillPmOf(u) });', 'gearPm: int(ward ? u.wardPm : u.armorGearPm) });']] },
   { name: 'the snapshot reads the skill, not its Level on the line', case: 'skill', edits: [['src/core/member.js', 'const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;', 'const skillGapPm = 0;']] },
-  { name: 'the unit never carries the skill part', case: 'skill', edits: [['src/core/combat-sim.js', '  u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;\n', '']] },
+  { name: 'the unit never carries the skill part', case: 'skill', edits: [['src/core/combat-sim.js', " u.skillGapPm = pipeOf(snap, 'skillGapPm');", '']] },
   { name: 'the browser\'s peer fights on its line', case: 'skill', edits: [['src/core/member.js', '      skillGapPm: snap.skillGapPm || 0,\n', '']] },
   { name: 'loot does not follow depth', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);', 'const dropPmAt = (ground) => 1000 * rowsKeptOf(ground);']] },
   /* (lane/monster-roles-ford-wings) a ground's rows written at another kill rate are not kept in their hours, or kept upside down */
@@ -1169,6 +1225,8 @@ const MUTANTS = [
   { name: 'the regroup never waits for readiness', case: 'ready', edits: [['src/core/hunt/danger.js', 'return heroes.every((h) => !h.alive || h.hp * 1000 >= DANGER.readyPm * h.maxHp);', 'return heroes.length >= 0;']] },
   { name: 'readiness is read off the scale too', case: 'ready', edits: [['src/core/hunt/danger.js', '  if (!dangerOn(inst.world)) return true;\n  return heroes.every', '  return heroes.every']] },
   { name: 'a death leaves the stance as it was', case: 'rule', edits: [['src/core/hunt/danger.js', "  if (why === 'death' && own(RISKS, st.afterDeath)) w.risk = st.afterDeath;\n", '']] },
+  { name: 'a killing blow kills on Careful and Steady', case: 'nodeath', edits: [['src/core/hunt/damage.js', '  stanceSave(inst, target, r);\n', '']] },
+  { name: 'Bold never dies either', case: 'nodeath', edits: [['src/core/hunt/danger.js', ' || RISKS[inst.world.risk].breakOff === false) return;', ') return;']] },
   { name: 'monsters swing on after a hero is under the line', case: 'breakoff', edits: [['src/core/hunt/damage.js', '      if (breaksOff(inst)) continue;\n', '']] },
   { name: 'a pull is never broken off', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', '    } else if (breaksOff(inst)) breakOff(inst, sc);\n', '    }\n']] },
   { name: 'the broken-off pack stays on the party', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);\n  for (const h of heroes(inst)) h.target = null;\n', '  for (const h of heroes(inst)) h.target = null;\n']] },
@@ -1179,7 +1237,7 @@ const MUTANTS = [
   { name: 'the break-off waits for the climb threshold', case: 'breakoff', edits: [['src/core/hunt/danger.js', '(st.breakOff !== false ? st.fallPm :', '(st.breakOff !== false ? st.cleanPm :']] },
   { name: 'a size change puts a jump in the curve', case: 'scale', edits: [['src/core/hunt/danger.js', 'const share = n0 / pull;', 'const share = 1;']] },
   { name: 'the step raises the aim too', case: 'scale', edits: [['src/core/hunt/danger.js', 'aimPm: 1000, lvPm: 1000,', 'lvPm: 1000,']] },
-  { name: 'the scale pays the row XP again', case: 'pay', edits: [['src/core/hunt/xp-share.js', '  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world));\n', '']] },
+  { name: 'the scale pays the row XP again', case: 'pay', edits: [['src/core/hunt/xp-share.js', '  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world), boss);\n', '']] },
   { name: 'the hours are not the formula', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelHoursOf(level);', '  return levelHoursOf(level) * (level > 60 ? 1.01 : 1);']] },
   { name: 'depth pays past the gap ceiling', case: 'pay', edits: [['src/core/hunt/danger.js', '  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', '  return clampStep(step) - ref + levelGap(row, level);']] },
   /* lane/scale-early-grounds: a formula ground pays the hours table where its reference company holds, not at the monsters' anchor */
@@ -1190,25 +1248,28 @@ const MUTANTS = [
   { name: 'coin reads no Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'coinPm === null || !ctx.ground ? 1 :', 'coinPm !== null || !ctx.ground ? 1 :']] },
   { name: 'every hero is paid coin by the first one\'s Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'owned(ids[i], shares[i])', 'owned(ids[0], shares[i])']] },
   { name: 'the engine never tells the rewards its ground', case: 'level', edits: [['src/core/combat-sim.js', 'tier: scale, ground: ctx.ground, hearthfind', 'tier: scale, hearthfind']] },
-  { name: 'a Level under the entry moves the gap (12-targets 11)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level >= row.entryLevel ?', 'Number.isInteger(level) ?']] },
+  { name: 'a Level far under the entry is paid the entry\'s bonus (12-targets 11: a carried hero)', case: 'level', edits: [['src/core/hunt/danger.js', 'if (!(under > 0)) return levelGapAt(row, level);', 'return levelGapAt(row, Math.max(level, row.entryLevel));']] },
+  { name: 'the entry\'s bonus is gone one Level under it', case: 'level', edits: [['src/core/hunt/danger.js', 'return under < PAY.entryFadeLevels ?', 'return under < 0 ?']] },
   { name: 'an outgrown ground fades from inside its band (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'level > row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel) : 0', 'level >= row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel + 1) : 0']] },
   { name: 'a row\'s own fade is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(row.fadeSteps) ? row.fadeSteps : PAY.levelSteps', 'PAY.levelSteps']] },
   { name: 'the fade past the band is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'entryGap(row, level) - fadeGap(row, level)', 'entryGap(row, level)']] },
   /* S-125: a small company's whole monsters */
-  { name: 'a small company is paid every whole monster in full: Level XP (S-125)', case: 'small', edits: [['src/core/hunt/xp-share.js', 'const whole = wholePullPay(ground, step, company);', 'const whole = 1;']] },
+  { name: 'a walking boss is paid as any kill (audit item 15)', case: 'bosspay', edits: [['src/core/hunt/xp-share.js', 'isBoss(inst, dead));', 'false);']] },
+  { name: 'the rest of a boss ground keeps the full share, so its hour pays more', case: 'bosspay', edits: [['src/core/hunt/danger.js', '(boss ? row.bossXpPm : row.restXpPm) / 1000', '(boss ? row.bossXpPm : 1000) / 1000']] },
+  { name: 'a small company is paid every whole monster in full: Level XP (S-125)', case: 'small', edits: [['src/core/hunt/xp-share.js', 'const whole = wholePullPay(ground, step, company) *', 'const whole =']] },
   { name: 'a small company is paid every whole monster in full: coin (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', '  dial.coinPm *= whole;\n', '']] },
   { name: 'a small company is paid every whole monster in full: drops (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', 'dropPmAt(ground, s, nf) * wholePullPay(ground, refOf(ground), heroes);', 'dropPmAt(ground, s, nf);']] },
-  { name: 'a small company rolls every whole monster in full: Rares (S-125)', case: 'small', edits: [['src/core/hunt-rewards.js', 'm.worn, company, whole); });', 'm.worn, company); });']] },
-  { name: 'a small company rolls every whole monster in full: Signatures (S-125)', case: 'small', edits: [['src/core/hunt-rewards.js', 'rollSignatures(sig, monId, atMs, whole);', 'rollSignatures(sig, monId, atMs);']] },
+  { name: 'a small company rolls every whole monster in full: Rares (S-125)', case: 'small', edits: [['src/core/hunt-rewards.js', 'm.worn, company, whole, finds(id)); });', 'm.worn, company); });']] },
+  { name: 'a small company rolls every whole monster in full: Signatures (S-125)', case: 'small', edits: [['src/core/hunt-rewards.js', 'rollSignatures(sig, monId, atMs, whole, finds);', 'rollSignatures(sig, monId, atMs);']] },
   { name: 'the dial forgets the small company\'s share (S-125)', case: 'small', edits: [['src/core/hunt/danger.js', 'return { ...dial, whole, pull:', 'return { ...dial, pull:']] },
-  { name: 'a small company is paid by the heroes left, not the pull it fought (S-125)', case: 'small', edits: [['src/core/hunt/xp-share.js', 'ground, world.danger, heroCount(world));', 'ground, world.danger, heroes.length);']] },
+  { name: 'a small company is paid by the heroes left, not the pull it fought (S-125)', case: 'small', edits: [['src/core/hunt/xp-share.js', 'ground, world.danger, heroCount(world), boss);', 'ground, world.danger, heroes.length, boss);']] },
   { name: 'a row\'s own first Levels are never read (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', ' + entryGap(row, level) - fadeGap', ' - fadeGap']] },
   { name: 'the first Levels\' steps reach past the reference Level (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level < row.refLevel ? (row.entrySteps', 'Number.isInteger(level) ? (row.entrySteps']] },
-  { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'PAY.levelSteps * (row.refLevel - level) + entryGap', 'PAY.levelSteps * (level - row.refLevel) + entryGap']] },
+  { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'levelStepsOf(row) * (row.refLevel - level) + entryGap', 'levelStepsOf(row) * (level - row.refLevel) + entryGap']] },
   { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref) + levelGap(row, level);']] },
-  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay', 'levelSteps: 1, partyPay']] },
-  { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay: 1.15 });', 'levelSteps: 2, partyPay: 1 });']] },
-  { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
+  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay', 'levelSteps: 1, entryFadeLevels: 10, partyPay']] },
+  { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1 });']] },
+  { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: share * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
@@ -1272,7 +1333,7 @@ const MUTANTS = [
   { name: 'the weight under the base is the weight over it', case: 'power', edits: [['src/core/bands.js', 'const wG = gGap < 0 ? POWER.weightGearBelowPm : POWER.weightGearPm;', 'const wG = POWER.weightGearPm;']] },
   { name: 'the snapshot carries no gear part', case: 'power', edits: [['src/core/member.js', '    gearPm,\n', '\n']] },
   { name: 'the frozen row drops the gear part', case: 'power', edits: [['src/core/member.js', '...jewelSnap(snap), gearPm: snap.gearPm || 0,\n', '...jewelSnap(snap),\n']] },
-  { name: 'the unit never carries the gear part', case: 'power', edits: [['src/core/combat-sim.js', '  u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;\n', '']] },
+  { name: 'the unit never carries the gear part', case: 'power', edits: [['src/core/combat-sim.js', "  u.gearPm = pipeOf(snap, 'gearPm');", '']] },
   /* the designer's ruling (a), 2026-11-29: the real rows a release would move (a pack opened as `tools/pack.mjs ship` opens it: a named file).
      An open ground's gearLevel cannot be planted deeper (danger.js refuses a piece dropped at two item Levels at load), so the band reading
      past the real rows is the case's fixtures' */

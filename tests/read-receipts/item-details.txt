@@ -1,0 +1,19 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+--JgQbj9 -MJdKrTG -X2fk1W2 -ddaxkX8 -e1FP2Pm -jhfNkSh -pct4-9O -slx2CdP 0UM0evrC 0vgARq2e 1-6rxMTt 1ABBeiyB 1FTxAdS4 1Q7_s9Ag 1hJDrceV 1hkEf5gB
+1vfsZM0k 2FgkdvoM 2uqu4Dh2 2zahRgtG 33b116Gx 3CJecaP8 3jWY3Tbv 3pp4SkZQ 3sMUu9Lb 3vWSx5B8 3yc-Fj2w 43hjTmZ- 4AthdQZb 4CMjzkz4 4G8LFMPr 4eOPu-i0
+4r-IF1QI 4yK3nK2q 52UIdSnX 5arzKINN 5uITXeHt 677t5De0 6IHxaKml 6qTa0vKY 6qmMYArV 6tC_1f-m 6vj_v5GA 7Uaulfbx 88YKYji9 8B7GRdad 8Hcd-taz 8QZPb2gt
+8pL-7mQw 8qss0jaQ 8smC9Xrm 98j4D1BS 9DFkI_fp 9K9eiEs5 9Z5yNlQU 9a0sQhZD A2_H3KlE AAoAlUz4 ABsl0we1 AW9c0qqv BDfz-P_I BLtOdWCZ BMDH9mI8 C3by2pGT
+C4nZTlMc C7cyErm3 CYZ8K-LW DM-VRZs9 DNQ2wfZ5 DWAVEsVq Drq2dAFe Dyn0mPGf DzawhzYF E8YNd5UD E9eOrjhK EEWY7hW5 EHmQmAAz EVLu5zKg EVggTGsi EabXBJl5
+EcWTexQs EqGQBrQF F7qkKmt- Fem9rn3- FpCNW-4M GLgO6bGF GT_AoZ1i GzHasfUQ H62GHIzp HA14iCVU HOazYbO4 I1zSr5TU I2m4E7ZV IAaRIsjU IbRG63fH Ij38iydh
+Ipgl5qH- IvSNfisu JIX3i9w3 Jd8_endm Jl3uJlDd JqvDr8D8 JrGGp-Q9 Juhv0ENr K43Xg32V KMsOY8po KqceI_qb Ks4eJ8SQ L-dk3G5N LAA9nboC LJTTWUKk LcNHqyCe
+Lt72Z2Dl M4MgS41A MDmF1Tlk MM0QMe0r MM4cWeKx MhXOC7in MnCC9KWZ NfbQVp36 NxSiR6Xx OAkElmPl OFG2cpi4 OKGzsW0M OPWsskg7 OVw7z8mh Ov56PU75 PFibEX39
+Q36-CtzU QQcK5Ldv RNPlnMAK S-wI87S- SCPkyLg3 SKb5bzzj SQJmrRc3 SdXSKI0P Sg33MX_9 SldIn9Zm SvZdsDk- Tq5fZ8RC Trml8tGd TwPyCVX0 U7up-tJt UEaY_YOC
+UXDGaV0v UYNaVMPN UaMoOLA6 Ufv-zpKB VVzGNaIC Wi1kycwU WjaNuZTB WoGh64Qx X8EHvWc9 XMMb-b_J XWoN7oWC YKPyfSK5 YOdMQfSE YZ-Tvq60 Yl78xpq5 YsxBUAWk
+YusaxzXR Z7frhYYw ZA7-cN1f ZNq0hiif Zf_zOFoD Zw8_U_Sx _96zSMug _DD7WWPo _EehNrie _KCRWBz5 _wFhl6E6 a1MaWBds aARXF6Zp aLJ0kEal aeUwfAFn asSEDQSh
+aw5E4V4p bCq7FgoB bS2WGgjS bX_4dOxn baE1MS7r bdYPa3d1 bf650OVV d8kllmPD dJgedf4p dZk4Ck-4 daFwk-ym dzdoC2w0 e6u7qdGG ecBfMMb2 egZB7Bfy f9mPl5M0
+fPeW0SH- fb90Iaj6 fvS4KLr5 g-S5FjJG gDARHzre gDrPpbUy guwKbp0m gv3uZOlk hADlhO3V hfXQ_MgY i6jCff7Y iJND0VY8 iWDUDRpM ichQXW__ iczhX37s iePy2tTe
+ihe512Tn iiCY2PxN j17BgEK_ jEZMfxVx jGq8Xc2K jHuE0Qzb jLHyLkfT jVfziBoo jgZXlu5Z kI7O0YwX kP3CZf0Q kQaSn3K- kUtPvnay kbeckKJC ke57XMEi l-U5srJh
+l7pSr3SR ld3xUihU lgabwQ2x lkJ_9pD4 lnfMmYaD losud-Yp ly2hYvxF m1wEq3Ln m8iJ-348 maMGxnNG mfzD-VNc mhq3DKAw mkK40HsQ ml9e90mA nLXHzloV nkOOQBac
+nz9dl34i oNYXE-ZN oOETg90K o_RooodF ouSznAc0 p6o-pmJ_ pDhPQLKN pgBPDvSN q5u6RWTZ qUfSufOh qy_-JhxE qyjW0ZUg rGesht4D rPtS6rC2 rVzQGYcU rcAVCbAJ
+sIm2bHrI skJCXhrH slE1K7fL sng_qsFT t1-YL8nI t446IcME t8Q7zLdA tBgnevwB tIivwvIj tbzXkQjJ tc0eAegm uHcqwmek uKo9BY7F vEQ2xQKc vJ9DC8z9 vX2A0KAc
+vvpdySsF wGHppctc whYkuZI2 xG1yLKN6 xPGMeVpL xz00Frs6 yVWmMMtw ywCcBcwy zA_Cs9kF zZl7flsw zgomRc0W zo7cZbIT

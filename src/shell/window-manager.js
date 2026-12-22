@@ -68,7 +68,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
-import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
+import { ironWidth, ownWidth, bigWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
 import { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM, IRON_HOME_BOTTOM, boxOf, insideWorld, minBox } from './window-box.js';
 import { validateWindowRows } from './window-rows.js';
 /* the catalogue's rules live in ./window-rows.js, a window's size in ./window-box.js; their callers keep reading them here */
@@ -183,7 +183,7 @@ export function createWindowManager(o) {
   const boxed = () => iron() && !isPhone(), minOf = (id) => minBox(rows.get(id), boxed()), homeBottom = () => (iron() ? IRON_HOME_BOTTOM : HOME_BOTTOM);
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
+    if (!r.resizable) return { w: (iron() && bigWidth(r, world().width)) || (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
     return boxOf(r, sized.get(id) || sizeOf(id), world(), boxed(), homeBottom());
   }
   const width = (id) => sizeNow(id).w;

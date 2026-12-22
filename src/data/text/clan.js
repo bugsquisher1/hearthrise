@@ -100,6 +100,6 @@ export const CLAN_TEXT = Object.freeze({
   link_none: 'No link available',
   /* ── QUIET PRESENCE (MM-20), in the Friends window ── */
   quiet_label: 'Appear Offline',
-  quiet_hint: 'Hides every hero on the account from other players\' online lists.',
+  quiet_hint: 'Other players see your heroes as offline. Leaderboards still list them.',
   quiet_wait: 'Connecting…',
 });

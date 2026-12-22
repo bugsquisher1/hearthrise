@@ -409,9 +409,10 @@ async function rules(M) {
     ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Turning Blow(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
     // LOG-8 (lane/d-area-playtest): the Hunts page names a caster's area spells before the hunt, so the tier wall is seen from town.
     const { residentsOf } = await import('../src/shell/hunt-ground-facts.js');
-    const slime = residentsOf('millrace_sewer').find((m) => m.id === 'kobold_tosher');
+    /* (the ground's own rows: on the Sewer the slime winds up a Heavy Blow and the Sewer Kobold casts nothing, played 2026-12-22) */
+    const slime = residentsOf('millrace_sewer').find((m) => m.id === 'sump_slime');
     const rat = residentsOf('millrace_sewer').find((m) => m.id === 'drain_rat');
-    ok('LOG-8', slime && slime.casts.join() === 'Muck Fling' && rat && rat.casts.length === 0, 'the Sewer\'s casters read ' + JSON.stringify([slime, rat]));
+    ok('LOG-8', slime && slime.casts.join() === 'Heavy Blow' && rat && rat.casts.length === 0, 'the Sewer\'s casters read ' + JSON.stringify([slime, rat]));
     ok('LOG-7', plain &&plain.text === 'Tyler reaches Melee level 11.', 'a plain level reads ' + JSON.stringify(plain));
   }
 

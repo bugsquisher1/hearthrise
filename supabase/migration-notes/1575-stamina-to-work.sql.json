@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-dhrdg0, 2026-12-22; Security S-183): when a hunt ends because stamina or hunting hours are spent, and the hero's choice is to go back to the job, the hero's last town job starts again through hr_trade_job_start in the minute's after-hunt sweep: same recipe, at most the same sets, never more gold than that job's own fee. Splices hr_hunt_after_job, hr_hunt_resume and hr_hunt_after_start at anchors; new hr_hunt_after_trade and hr_hunt_after_trade_start (owner only) and an index on trade_jobs. After 1502-work-benches.sql. EDGE-ORDER: either (no edge change)."
+}

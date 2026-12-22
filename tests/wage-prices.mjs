@@ -36,7 +36,7 @@ import { isMain } from './_is-main.mjs';
 import { wage, wagePrice, wageListPrice, twoFigures } from '../src/data/wage.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { SHOP_OFFERS, PROPERTY_HOURS_PM } from '../src/data/shops.js';
-import { SUPPLY_SHOP_OFFERS, SHOP_SOLD_KINDS, SHOP_ARMORY } from '../src/data/supply-basics.js';
+import { SUPPLY_SHOP_OFFERS, SHOP_SOLD_KINDS, SHOP_ARMORY, armoryHoursPm } from '../src/data/supply-basics.js';
 import { storeAsk, STORE_KIT } from '../src/data/store-kit.js';
 import { SINK_RULES } from '../src/data/gold-sinks.js';
 import { BANK_LADDER, BANK_BASE_HOURS_PM, BANK_GROWTH, KEY_RING_GOLD, KEY_RING_HOURS_PM } from '../src/data/gold-ladders.js';
@@ -117,8 +117,8 @@ export function check({
       if (!sold) continue;
       /* THE ARMORY (designer 2026-12-11, lane/gold-sink): a plain iron weapon a way, priced in hours of wage at its own item Level, never typed */
       if (it && SHOP_ARMORY.items.includes(line.id)) {
-        const want = listFn(SHOP_ARMORY.hoursPm, Number(it.iL) || 1);
-        if (g !== want) f('WP-SHOP', `${o.id} costs ${g} g, its ${SHOP_ARMORY.hoursPm} milli-hours of wage at item Level ${it.iL} list at ${want}: a typed price`);
+        const want = listFn(armoryHoursPm(line.id), Number(it.iL) || 1);
+        if (g !== want) f('WP-SHOP', `${o.id} costs ${g} g, its ${armoryHoursPm(line.id)} milli-hours of wage at item Level ${it.iL} list at ${want}: a typed price`);
         continue;
       }
       if (!it || g !== storeAsk(it.v, line.amount)) f('WP-SHOP', `${o.id} costs ${g} g, the store's ask for its book is ${it ? storeAsk(it.v, line.amount) : '(no item)'}: a typed price or a second premium`);

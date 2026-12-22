@@ -253,14 +253,18 @@ export function materialsOf(hunt, equipment) { const fits = fitRows(equipment); 
  */
 export function lootOf(hunt, equipment) { return dropTally(hunt, fitRows(equipment)); }
 
-/* A ground's kill-mix drop rows that `keep` takes, past gear and Rares (their own lists), tallied per item, likeliest first. */
-function dropTally(hunt, keep) {
+/** THE GEAR A KILL HERE CAN DROP, one row an item (the new Hunts page's Equipment; scarceSetOf says the same rows a line a tier), in materialsOf's
+    shape and order: the pieces this hero's way wears. */
+export function gearOf(hunt, equipment) { return dropTally(hunt, fitRows(equipment), true); }
+
+/* A ground's kill-mix drop rows that `keep` takes, past Rares (their own list), tallied per item, likeliest first: the gear (`gear`), or all but the gear. */
+function dropTally(hunt, keep, gear = false) {
   const g = groundOf(hunt);
   if (!g) return [];
   const mix = killMixOf(g), found = new Map();
   for (const [id, share] of mix) {
     for (const d of (MONSTERS[id] || {}).drops || []) {
-      if (!d || !d.id || d.band === 'scarce' || d.lucky === true || d.salvage === true || isRare(d) || !keep(d)) continue;
+      if (!d || !d.id || (d.band === 'scarce') !== gear || d.lucky === true || d.salvage === true || isRare(d) || !keep(d)) continue;
       if (!found.has(d.id)) found.set(d.id, { id: d.id, name: nameOf(d.id), carriers: [], chance: 0 });
       const e = found.get(d.id);
       e.carriers.push(MONSTERS[id].name);

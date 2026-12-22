@@ -42,6 +42,7 @@ import { refusalWords, refusalText, playCapOf, withNote } from '../intent-words.
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { OPENS } from '../alert-goes.js';
+import { returnOf } from '../return-report.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
@@ -86,7 +87,7 @@ export function shownAlerts(ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
      WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
      moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
-  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];
+  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];
   const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
   const out = [], one = new Map();
   const parties = new Map();

@@ -158,7 +158,7 @@
 .rdw-opt-name small { display: block; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.25; }
 .rdw-opt-name small:empty, .rdw-opt-says:empty { display: none; }
 /* what an option does, in a sentence; its numbers under it */
-.rdw-opt-says { display: block; font-style: normal; font-size: var(--t-micro); color: var(--ink); line-height: 1.25; }
+.rdw-opt-says { display: block; white-space: pre-line; font-style: normal; font-size: var(--t-micro); color: var(--ink); line-height: 1.25; }
 /* a lent move's band: the Level it opens at, then its price, the value bold (card.js; the price is the choice) */
 .rdw-opt-name .rdw-opt-at[hidden] { display: none; }
 .rdw-opt-at { color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }

@@ -902,6 +902,16 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '1410-changed-trait-no-give.sql :: call :: hr_piece_seats_drop': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'The self-check updates only its own probe piece (id = v_p, inserted by the block) and the trigger it fires deletes the seats '
+       + 'of that one piece (piece_id = new.id): the probe\'s own seat row. The proof strings are the trigger\'s scope and the probe\'s.',
+    proof: [
+      'delete from public.trait_piece_seats where piece_id = new.id;',
+      "update public.trait_pieces set traits = jsonb_build_array(jsonb_build_object('id', v_t, 'rank', 3)) where id = v_p;",
+    ],
+  },
   '1025-own-heroes-apart.sql :: dml :: update player_state': {
     verdict: 'scoped-by-proof',
     sites: 1,
@@ -1081,6 +1091,16 @@ export const ACKNOWLEDGED = {
       "v := public.hr_cut_item_holders('fox_companion');",
       "or exists (select 1 from public.player_item_rules where item_id = 'fox_companion') then",
       "raise exception 'old-rewards-cut §4(d): a fox row is still held'; end if;",
+    ],
+  },
+  '1540-storage-chests-apart.sql :: dml :: update account_bank': {
+    verdict: 'staged-backfill',
+    why: 'Section 1 is the file\'s WORK, not a self-check: the one-time placing of the kinds already in Storage into the chests '
+       + 'their account built. It writes the new chest_id alone, never an item, a count or an owner, and only in the apply that adds '
+       + 'the column, so a second apply places nothing (tests/storage-chests-apart.mjs CH-1). The self-check\'s own writes name its probe account.',
+    proof: [
+      "and table_name = 'account_bank' and column_name = 'chest_id') then",
+      'alter table public.account_bank add column chest_id text;',
     ],
   },
   '2027-01-13-rune-ladder-cut.sql :: call :: hr_cut_item_holders': {

@@ -199,6 +199,12 @@ export const DECLARED_SHIFTS = Object.freeze([
     mult: Object.freeze({ levelXpPerH: 0.677 }) }),
   Object.freeze({ after: '2026-12-12', grounds: Object.freeze(['coppercap_warrens']), why: 'one kind of hunt: the class table and its solo boost retired (Tyler 2026-12-12)',
     mult: Object.freeze({ levelXpPerH: 0.87 }) }),
+  /* (11) A CAPE'S CUT IS GEAR, SIZED DOWN (Tyler 2026-12-22, the armor fix): a cape is 1% to 5% off every hit and lands whole, where its card
+     said 1.5% to 28.5% and a hunt on the scale gave 1.7%. MEASURED by calibration-shift.mjs (2 h x 2 seeds, 36c1848ea8 against the lane, sim
+     over sim): the Warrens' lone hero takes x1.048 and heals x1.095, kills and Level XP x1.000. The replay plays the rows off the scale; a live
+     hunt on the scale keeps its cape's cut or gains one (tests/hunt-core/amount.mjs cuts-and-capes). Krell's fours stay inside the dice. */
+  Object.freeze({ after: '2026-12-22', grounds: Object.freeze(['coppercap_warrens']), why: 'a cape is gear, 1% to 5% off every hit (Tyler 2026-12-22)',
+    mult: Object.freeze({ coinPerH: 0.978, dealtPerH: 1.005, takenPerH: 1.048, healedPerH: 1.095, storePerH: 1.032 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

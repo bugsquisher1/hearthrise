@@ -14,7 +14,9 @@
 //              its regen on the right
 //   stamina    the time left under the ring, with an hourglass, and the gold "+"
 //              that buys a refill (stamina-buy.js)
-//   sockets    Food (how many the bag holds, the best one's icon) and Charm
+//   sockets    Food (how many the bag holds, the best one's icon) and Charm; a hero whose weapon shoots has the Ammo socket in the
+//              Charm's place (Tyler 2026-12-20: "have an Ammo icon on the action bar"): the ammo it shoots when no condition holds,
+//              and a press opens its ammo slot in Configure action (action-bar.js), where the pick and its conditions are set
 // ONE WIDTH, WHATEVER IT SAYS (QA pass 11: "Food: 4 gp each" widened it until the bar's right frame left a 1024 screen, four-figure HP and mana
 // did at 1280): hunt.css .hb-hub gives the hub's sides 79 px each, its longest words' (tests/hud-reachable.mjs HR-14).
 // EVERY hero has mana (ruling: 100 + 10 a level for everyone): the mana arc
@@ -26,8 +28,11 @@
 import { CONSUMABLES } from '../../data/consumables.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, settingsOf } from '../../session/hunt-sections.js';
-import { bankOf } from '../../session/item-sections.js';
-import { text, attr } from '../../render/paint.js';
+import { bankOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { shootsItem } from '../../data/hunt-roles.js';
+import { shotPlan, mainShot } from '../ammo-plan.js';
+import { sheafOfStore } from '../../data/supply-basics.js';
+import { text, attr, cls } from '../../render/paint.js';
 import { whole, gold, hoursMinutes } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { itemIconHtml, itemName } from './bits.js';
@@ -62,6 +67,7 @@ export function hubHtml(glyphs) {
     + '<div class="hb-stam" title="' + t('hud.stamina') + '" data-coach-hook="stamina">' + glyphSvg(glyphs, 'uiHourglass') + '<b class="hb-stam-v"></b>' + staminaPlusHtml() + '</div>'
     + '<div class="hb-socket is-food"><span class="hb-socket-ico"></span><small class="hb-socket-k"></small></div>'
     + '<div class="hb-socket is-charm" title="' + t('hud.charm_empty') + '"><span class="hb-socket-ico">' + glyphSvg(glyphs, 'uiRing') + '</span><small class="hb-socket-k">' + t('hud.charm') + '</small></div>'
+    + '<button type="button" class="hb-socket is-ammo" data-hs-act="ammo" hidden><span class="hb-socket-ico"></span><small class="hb-socket-k"></small></button>'
     + '</div>';
 }
 
@@ -69,12 +75,12 @@ export function hubHtml(glyphs) {
    (its icon stands for them). Brannoc 10-22: the bag alone read "Food ×0" mid-hunt, Enter moves the food out of it. */
 /* ONLY WHAT THE BAR NAMES (fast-forward playtest 2026-12-06: "Food ×400" over 400 Cooked Shark no slot named while the hero ate store
    Lobster): with the server's bar read, a food no working slot names is `idle`, the largest such stack, said in the title. */
-export function foodOf(bag, set) {
+export function foodOf(bag, set, kind = 'food') {
   const named = set ? new Set(set.slots.filter((s) => !s.empty && s.enabled && s.action.type === 'consume').map((s) => s.action.id)) : null;
   let n = 0, top = null, idle = null;
   for (const l of bag || []) {
     const c = CONSUMABLES[l.id];
-    if (!c || c.source !== 'own' || c.kind !== 'food') continue;
+    if (!c || c.source !== 'own' || c.kind !== kind) continue;
     if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }
     n += l.qty;
     if (!top || l.qty > top.qty) top = l;
@@ -94,12 +100,13 @@ export function foodStockOf(bag, bank, set) {
   return [...m].map(([id, qty]) => ({ id, qty }));
 }
 
-/* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. */
-export function storeFoodOf(settings) {
+/* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. `kind` is the store
+   row's: 'heal' for food, 'mana' for drink. */
+export function storeFoodOf(settings, kind = 'heal') {
   if (!settings) return null;
   for (const s of settings.slots) {
     if (s.empty || s.enabled === false || s.action.type !== 'consume') continue;
-    const row = settings.store.find((b) => b.kind === 'heal' && b.id === (s.action.store || s.action.id));
+    const row = settings.store.find((b) => b.kind === kind && b.id === (s.action.store || s.action.id));
     if (row) return row;
   }
   return null;
@@ -156,4 +163,28 @@ export function patchHub(el, ctx) {
     : idle ? idle + (store ? ' ' + t('hud.food_buys', { item: itemName(store.id), price: gold(store.price) }) : '')
     : store ? t(huntBagOf(cs) ? 'hud.food_store_title' : 'hud.food_store_town_title', { where, item: itemName(store.id), price: gold(store.price) })
     : t('hud.food_none_title', { where }));
+  patchAmmo(el, ctx, set);
+}
+
+/* THE AMMO SOCKET (Tyler 2026-12-20): for a hero whose weapon shoots, what it shoots when no condition holds (ammo-plan.js mainShot), how many
+   it carries or what the store sells it for, and the press that opens its ammo slot. The Charm socket stands aside for it. */
+function patchAmmo(el, ctx, set) {
+  const cs = ctx.character;
+  const sock = el.querySelector('.hb-socket.is-ammo');
+  const shoots = !!set && shootsItem(set.role, { slot: 'ammo', reqSkill: 'ranged' });
+  attr(sock, 'hidden', shoots ? null : '');
+  attr(el.querySelector('.hb-socket.is-charm'), 'hidden', shoots ? '' : null);
+  if (!shoots) return;
+  const worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null;
+  const shot = mainShot(shotPlan(set, worn, carriedNow(cs), skillsOf(cs)));
+  const ico = sock.querySelector('.hb-socket-ico');
+  const icon = shot ? shot.id : 'none';
+  if (ico.getAttribute('data-for') !== icon) { ico.innerHTML = shot ? itemIconHtml(ctx.glyphs, shot.id) : glyphSvg(ctx.glyphs, 'uiChest'); attr(ico, 'data-for', icon); }
+  const n = shot ? sheafOfStore(shot.store) : 0;
+  text(sock.querySelector('.hb-socket-k'), !shot ? t('hud.ammo_none') : shot.free ? t('hud.ammo_free') : shot.n > 0 ? t('hud.ammo_n', { n: whole(shot.n) })
+    : t('hud.ammo_store', { price: gold(shot.store.price), n }));
+  cls(sock, 'is-dry', !shot);
+  const item = shot ? itemName(shot.id) : '';
+  attr(sock, 'title', (!shot ? t('hud.ammo_none_title') : shot.free ? t('hud.ammo_free_title', { item }) : shot.n > 0 ? t('hud.ammo_n_title', { item, n: whole(shot.n) })
+    : t('hud.ammo_store_title', { item: itemName(shot.store.id), price: gold(shot.store.price), n })) + ' ' + t('hud.ammo_press'));
 }

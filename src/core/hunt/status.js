@@ -254,10 +254,13 @@ export function stretchStatus(m, id, src, ms) {
 }
 
 /** TUNE THE STACKS of status `id` that unit `src` holds on `unit` (a branch's status strength, talent-rows.js moddedRow): `pw` permille of
-    what it does (status-effects.js), `wu` permille of its slow on a monster's wind-up. A field absent is left as it is. */
+    what it does (status-effects.js; a Bleed's tick, tickOne), `wu` permille of its slow on a monster's wind-up. A field absent is left as
+    it is. A ticking status keeps each stack's own strength: only the stack this cast just laid takes `pw`, so a plain Gash never weakens
+    the Bleed a stronger Rend laid. */
 export function tuneStacks(unit, id, src, pw, wu) {
   for (const st of stacksOf(unit)) {
     if (st.s !== id || st.src !== src) continue;
+    if (ticks(rowOf(st)) && (Number.isInteger(st.pw) || st.next !== rowOf(st).everyMs)) continue;
     if (Number.isInteger(pw) && pw !== 1000) st.pw = Math.max(0, pw);
     if (Number.isInteger(wu)) st.wu = Math.max(0, wu);
   }
@@ -273,7 +276,9 @@ function tickOne(inst, sc, unit, row, st, units) {
      of its source's top, goes to the pipeline, which draws its one roll; the event names what landed */
   const piped = stepsOn(inst);
   const roll = piped ? 0 : row.tick[0] === row.tick[1] ? row.tick[0] : sc.rng.int(row.tick[0], row.tick[1]);
-  const amount = piped ? ((row.tick[0] + row.tick[1]) / 2) * (st.scale / 1000) : tickAmount(roll, st.scale);
+  /* (a branch's strength, tuneStacks: "Bleed +20% damage" is a tick of 1,200 permille of its plain one) */
+  const scale = Number.isInteger(st.pw) ? (st.scale * st.pw) / 1000 : st.scale;
+  const amount = piped ? ((row.tick[0] + row.tick[1]) / 2) * (scale / 1000) : tickAmount(roll, scale);
   if (row.heals) {
     const healer = piped ? (st.src === null ? null : units.find((u) => u.id === st.src) || null) || unit : null;
     /* (`to`: the hero it heals, a worn Trait's per-target condition; the Traits that held ride its heal event, src/core/hunt/trait-rules.js) */

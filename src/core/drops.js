@@ -65,8 +65,9 @@ function wholeDropChance(row, m) {
  * into combat-log lines and toasts, the server puts them in the intent
  * envelope's `events[]` (design §2). Core never notifies anything.
  *
- * `fits` (optional; src/core/prize-fit.js lootFitOf, the roller's own way under personal loot): a row it refuses draws its die like any
- * row and lands nothing, so the stream after it never depends on what the roller wears (12-targets section 33). Absent: every row lands.
+ * `fits` (optional; src/core/prize-fit.js lootShareOf, the roller's own way under personal loot): (row) => the share of the row's chance this
+ * roller lands, 0 to 1 (or true / false). A row it refuses draws its die like any row and lands nothing, and a part share lands when the same
+ * die fell inside that part of the chance, so the stream after it never depends on what the roller wears (12-targets section 33). Absent: every row lands.
  *
  * @returns { dropped: {id:qty}, events: [{type:'drop', id, band, rare}] }
  */
@@ -80,10 +81,11 @@ export function rollDropTable(drops, mods, rng, fits) {
   for (const d of drops) {
     const p = effectiveDropChance(d, mods);
     const u = landed(p, rng);
-    if (u === null || (fit && fit(d) !== true)) continue;
+    const share = fit ? Number(fit(d)) || 0 : 1;
+    if (u === null || u >= share) continue;
     /* A PLAIN PIECE LANDS IN ITS CUT (src/data/gear-cuts.js cutOfDrop): where the die fell inside the chance picks it, so no draw is added
        and the stream after it is the same; a row no cut fits lands itself */
-    const id = cutOfDrop(d.id, u);
+    const id = cutOfDrop(d.id, u / share);
     dropped[id] = (dropped[id] || 0) + 1;
     events.push(dropEvent(id === d.id ? d : { ...d, id }));
   }

@@ -38,3 +38,5 @@ renderFarm.act = function actFarm(ctx, el, action, ev, target) {
   const host = hostOf(el);
   return door.body && host && host.hasAttribute('data-farm-built') ? door.body.renderFarm.act(ctx, el, action, ev, target) : false;
 };
+/* the pointer over a bed or a seed (./farm-iron.js, under the new interface; today's Farm answers a click and a change) */
+renderFarm.events = Object.freeze(['mouseover', 'mouseout']);

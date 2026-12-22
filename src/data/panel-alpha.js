@@ -10,3 +10,8 @@
 // writer (src/shell/panel-alpha.js).
 // ════════════════════════════════════════════════════════════════════════
 export const PANEL_ALPHA = Object.freeze({ min: 60, max: 100, step: 5, initial: 100 });
+
+/* THE NEW INTERFACE'S CHAT (?ui=iron, src/shell/windows/chat-iron.js): how dark the shade behind its words is, a whole percent, and whether
+   each line shows its time. The player's, one pick for every hero (src/session/player-switch.js). */
+export const CHAT_ALPHA = Object.freeze({ field: 'chatAlpha', min: 20, max: 95, step: 5, initial: 65 });
+export const CHAT_TIMES = Object.freeze({ field: 'chatTimes', defaultOn: true });

@@ -8,7 +8,9 @@
 //      ends above the bottom bar (hud.js dockCap, so a window that grows never moves the bar) only while that leaves
 //      it DOCK_ROOM_PX or more; on a shorter World a window whose content needs more rises over the bar, which stays
 //      where it is, under it (window-manager.js overBar). A row with `rise` (Hunt prep: its own bar sits at its foot) rises
-//      whenever its content needs more, at any height. A floating window is held wholly inside the World.
+//      whenever its content needs more, at any height; so does an L window under ?ui=iron (src/render/ui-skin.js: a map or a board),
+//      never an S or M one (play-test 2026-12-21 P1-1: the Hunt Report and the bag lay over the bar's right half). A floating
+//      window is held wholly inside the World.
 //   2. A STICKY FOOT TAKES ITS OWN ROOM. A foot that sticks to a scroll region's bottom (Enter, Save, Send) is measured
 //      out of that region's visible height, so the row it would lie on counts as cut.
 //   3. A WHOLE ROW AT THE FOOT. As it opens (never while the player has it scrolled, nor once they have pressed in it: `kept`) a
@@ -20,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
+import { underTarget } from './iron-place.js';
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -31,6 +34,9 @@ const MORE = '--hs-row-more';
    39). Back at its top it is fitted again: a pass there moves no row. */
 const held = new WeakSet(), seen = new WeakSet();
 const kept = (e) => held.has(e) || (e.scrollTop > 0 && seen.has(e));
+/* A HELD LIST AT ITS TOP TAKES ROOM THAT CAME FREE, when it is this much or more (playtest loop 11: the Farm's coach card closed on Tend's
+   press, and its plots stayed cut at the height the card had left them). At its top a taller list moves no row. */
+const FREED_PX = 48;
 const HOLD = ['pointerdown', 'keydown'];
 function watch(frame, view) {
   /* A TAB GIVES THE REGION BACK: what it holds next is another pane's, so the height the player kept for this one is measured afresh (the Work
@@ -54,6 +60,8 @@ const FLOW_OUT = /sticky|absolute|fixed/;
    rows (2026-12-18: the Shop's gear, tool and seed lists, its Rares and its stacks each went as one row, 130 px of the window and more). */
 const PART = /^(SECTION|ARTICLE|UL|OL|DL)$/;
 
+const ironRoot = (w) => w.ownerDocument.documentElement.getAttribute('data-ui') === 'iron';
+
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {
   const cap = Number(w.getAttribute('data-hs-over'));
@@ -63,43 +71,75 @@ export function dockedHeight(w) {
 /** Rule 1 for the docked windows in `layer`: each one's top and max height, from the bottom bars under it (`bars`, the shell's px).
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the
  *  bar's Setup, Target and stance; Tyler 10-25: "Not having it there is dangerous for the player"). In a hunt no window rises over
- *  the bar, and a docked window whose column crosses a top bar (`hunt.tops`, the rows marked keepClear) starts one gap below it. */
-export function fitDocked(layer, bars, gap, hunt = null) {
+ *  the bar, and a docked window whose column crosses a top bar (`hunt.tops`, the rows marked keepClear) starts one gap below it.
+ *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not; an L window covers it (iron-hud.css). */
+export function fitDocked(layer, bars, gap, hunt = null, floor = []) {
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
-    if (hunt) clearTops(w, hunt.tops, gap);
+    if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
-    const cap = bars.length ? dockCap({ left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, bars, gap) : null;
+    const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, stand = w.classList.contains('is-size-l') ? [] : floor;
+    const under = bars.concat(stand), cap = under.length ? dockCap(at, under, gap) : null;
     let over = false;
-    const rise = w.classList.contains('is-rise');
+    /* under ?ui=iron an L window (a map or a board) and the Hunt Report (size r: the owner's design, a whole stage) rise over the bar in town
+       whenever their content needs the room; an S or M window stands
+       above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
+       bag recomposes instead, inventory/iron.js); in a hunt nothing rises, as ever */
+    const rise = w.classList.contains('is-rise') || (ironRoot(w) && (w.classList.contains('is-size-l') || w.classList.contains('is-size-r')));
     if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       clearTrims(w);
       if (w.style.maxHeight) w.style.maxHeight = '';
       over = overBar(cap, w.offsetHeight, rise);
     }
-    const v = cap === null || over ? '' : cap + 'px';
+    const least = over && stand.length ? dockCap(at, stand, gap) : null;
+    const v = over ? (least === null ? '' : least + 'px') : cap === null ? '' : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
     trimEnds(w);
   }
-  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap);
+  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor);
   for (const w of layer.querySelectorAll('.hs-win.is-modal')) trimEnds(w);
 }
 
 
 /* A docked window in a hunt: its own top (its CSS), or one gap under the lowest top bar whose column it crosses. */
-function clearTops(w, tops, gap) {
+function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   if (w.style.top) w.style.top = '';
   const home = w.offsetTop, left = w.offsetLeft, right = left + w.offsetWidth;
   const under = tops.filter((q) => q.width > 0 && q.height > 0 && q.left < right + gap && left < q.left + q.width + gap && q.top + q.height + gap > home);
-  if (under.length) w.style.top = Math.round(Math.max(...under.map((q) => q.top + q.height)) + gap) + 'px';
+  let top = under.length ? Math.round(Math.max(...under.map((q) => q.top + q.height)) + gap) : home;
+  /* ...and below a part that only needs the room (the target's frame under ?ui=iron) while the window still ends above the bar */
+  const floor = Math.min(foot, ...bars.filter((q) => q.left < right && left < q.left + q.width).map((q) => q.top));
+  /* ...measured at the height its content needs, not at the cap the last pass gave it: a window first painted short (its list still loading)
+     dropped under the frame, was capped to the room left there, and then always "fit" (fin3, 20-work-hunting: Work cut at 1366) */
+  for (const q of soft || []) top = underTarget(top, left, right, needed(w), q, floor, gap);
+  if (top !== home) w.style.top = top + 'px';
 }
 
-/* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged). */
-function holdInside(w, layer, gap) {
-  const room = layer.clientHeight - gap;
+/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. */
+export function needed(w) {
+  const was = w.style.maxHeight;
+  if (!was) return w.offsetHeight;
+  w.style.maxHeight = '';
+  const h = w.offsetHeight;
+  w.style.maxHeight = was;
+  return h;
+}
+
+/* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged); under ?ui=iron its foot
+   also above the dock and the line over it where its column crosses them (`floor`), so a window dragged low on a large screen never lies
+   under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory). */
+function holdInside(w, layer, gap, floor = []) {
+  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap);
   if (w.offsetTop + w.offsetHeight > room) w.style.top = Math.max(0, room - w.offsetHeight) + 'px';
   trimEnds(w);
+}
+
+/** How far down a floating window `width` px wide at `left` may reach: the World's foot, or one gap above the highest `floor` box its column
+ *  crosses. Pure. */
+export function footRoom(left, width, worldHeight, floor, gap) {
+  const tops = floor.filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => q.top);
+  return Math.min(worldHeight, ...tops) - gap;
 }
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */
@@ -127,6 +167,11 @@ export function trimEnds(frame) {
   if (!lastPass.has(frame)) watch(frame, view);
   if (lastPass.get(frame) === passInputs(frame, view)) return;   // nothing the pass measures has moved: its trims stand, nothing is written
   let stands = false;
+  for (const e of frame.querySelectorAll('[' + TRIM + ']')) if (held.has(e) && !e.scrollTop && e.style.maxHeight) {
+    const was = e.style.maxHeight, h = e.offsetHeight;
+    e.style.maxHeight = '';
+    if (e.offsetHeight - h >= FREED_PX) held.delete(e); else e.style.maxHeight = was;
+  }
   clearTrims(frame);
   /* outer regions first (document order): a region that a nested one crosses gives the nested one the cut */
   for (const s of frame.querySelectorAll('*')) {

@@ -39,6 +39,7 @@ import { HELD_HOME_OFFERS, HELD_HOME_ROOMS, STORAGE_CHESTS } from '../data/homes
 import { START_INVENTORY, START_EQUIPMENT } from '../data/start-kit.js';
 import { TEMPER_KITS } from '../data/temper.js';
 import { imbuePartUses } from '../data/imbue-rules.js';
+import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
 import { jobRecipes } from '../core/trades.js';
@@ -47,11 +48,10 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js';
+import { t } from '../render/player-text.js'; import { ironStat } from './iron-stats.js';
 import { weightOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
-import { bandOf } from '../core/drops.js';
-import { REVEAL_BANDS } from '../data/loot-bands.js';
+import { isRareRow, isRareItem } from '../core/rare-items.js';
 import { dec, fold } from '../data/lang.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
@@ -145,14 +145,8 @@ export const carrySpends = (id) => carryParts().has(id);
 /** Does any recipe, House price, Temper rank or Carry over spend this item? From the rows, so a new recipe or rung needs no list. */
 export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);
 
-/** A Rare row: a revealed band (a Rare or Trophy row), not a server-only surprise. */
-export const isRareRow = (d) => !!d && d.lucky !== true && d.salvage !== true && d.ch < 1 && REVEAL_BANDS.includes(bandOf(d));
-let RARE_ITEMS = null;
-/** Is this item a Rare somewhere (the Hunts page's own test, and the away card's "Best find")? From the rows, built once. */
-export function isRareItem(id) {
-  if (!RARE_ITEMS) { RARE_ITEMS = new Set(); for (const m of Object.values(MONSTERS)) for (const d of (m && m.drops) || []) if (isRareRow(d)) RARE_ITEMS.add(d.id); }
-  return RARE_ITEMS.has(id);
-}
+/* Is it a Rare: src/core/rare-items.js, re-exported so every reader keeps one door. */
+export { isRareRow, isRareItem };
 let EVERYDAY = null;
 /** Is this item a Rare wherever it drops (Rook's Whistle), not a ground's everyday piece as well (the Iron Helm: Rare on the Thicket's den mother, Scarce in the Glade)? */
 export function isRareOnly(id) {
@@ -171,7 +165,7 @@ export function kindOf(id) {
   /* a named Hearth fuel is a rare reveal kept to burn (src/data/hearth.js): Rare, never bulk-sold loot */
   if (NAMED_FUELS[id]) return 'rare';
   /* a trophy is kept, never junk, however it is got (the Rat King's Crown is a boss's drop) */
-  if (it.type === 'trophy' || RARE_TAGS.has(it.tag)) return 'rare';
+  if (it.type === 'trophy' || it.type === 'cache' || RARE_TAGS.has(it.tag)) return 'rare';   // a cache (1438) is opened or sold by its own plan
   /* A KEY IS NEVER JUNK (L03: the end card sells the junk after every hunt): a drop that opens a keyed hall (`opens`, the Hall Key to Krell's
      Hold) is spent at the hall's door, not at a bench, so no bulk sale may sweep it */
   if (it.opens) return 'other';
@@ -181,7 +175,7 @@ export function kindOf(id) {
   if (madeSet().has(id)) return 'material';
   /* A RARE IS NEVER JUNK (audit 2026-11-18 A16: "Sell all junk" sold the Alpha Fang the away card had just called the Best find): a drop that is a
      Rare somewhere (isRareItem, the Best find's own test) files under Valuables, so no bulk sale sweeps it unasked */
-  if (dropSet().has(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
+  if (dropSet().has(id) || RETIRED_DROPS.includes(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
   if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';
   if (RARE_RUNGS.has(it.rarity)) return 'rare';
   return 'other';
@@ -416,8 +410,8 @@ const STATS = Object.freeze([
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
 
-/* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Dodge armor" on the plan). */
-const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
+/* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
+const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
@@ -446,7 +440,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -465,7 +459,7 @@ export function compare(id, worn, hero) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];
   for (const [k, label, kind] of STATS) {
-    /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Ward armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
+    /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
     if (k === 'defB' && a && b && statLabel(a, k, label) !== statLabel(b, k, label)) {
       const va = statValue(a, k), vb = statValue(b, k);
@@ -475,7 +469,7 @@ export function compare(id, worn, hero) {
     }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);

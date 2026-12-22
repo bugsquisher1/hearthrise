@@ -17,7 +17,7 @@
 //               Level 200 costs 7.5 hours, not the share's 62); never more than the hero holds; never less for more XP at any Level to
 //               the last step; a mode's share of 0 takes nothing. The Blessing (src/core/wage.js blessingPrice): free under its Level,
 //               then hoursPm of an hour of the wage at the Level. A reset (resetPrice): hoursPm of the wage, x growth a paid reset, null
-//               at the day's cap
+//               at the day's cap; 0 under TALENT_RESET.freeUntilLevel whatever the day's paid count, past the cap too
 //   LC-TWINS    THE SERVER IS THE JS: hr_blessing_price at every Level 1 to 400 and the last step, hr_talent_reset_price at sampled
 //               Levels for every reset of the day and the first past it, and the settle's death bound hr_death_xp_mode_max never under the
 //               engine's price and never a whole XP over it at every Level 1 to 1,000 (the hours rounded up)
@@ -34,6 +34,12 @@
 //               the switch on inside the arm's rolled-back transaction
 //               the first is free, the next is the JS price at the hero's Level, a wrong price is quote_changed, the one after costs
 //               the JS x growth, Premium's first of the day is free and not counted (the next still at one paid), a replay charges nothing
+//   LC-RESET-FREE FREE UNTIL LEVEL 40 (Tyler 2026-12-21; 1473-talent-reset-free.sql), as the signed-in client presses it: one Level under
+//               the line, the section's quote is free 'level' at 0; five resets on five keys are each free 'level', charge nothing and leave
+//               the day's paid count at 0; a press that names a price is quote_changed; a replayed key writes nothing; with Premium on, a
+//               reset there is still 'level' and Premium's free one is still there at the line. AT the line, the rule as before: the first
+//               reset ever is spent (made under the line), so the first paid one costs the JS price, then x growth; one Level back under
+//               it (a death took a Level) is free again and the paid count holds
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -182,6 +188,14 @@ const ARMS = {
     if (r0 !== Math.ceil((TALENT_RESET.hoursPm / 1000) * WG.wage(60) - 1e-9)) p.push(`the first paid reset at Level 60 costs ${r0}, not ${TALENT_RESET.hoursPm / 1000} h of the wage`);
     if (Math.abs(r1 - (r0 * TALENT_RESET.growthNum) / TALENT_RESET.growthDen) > 1) p.push(`the second paid reset costs ${r1}, not x${TALENT_RESET.growthNum / TALENT_RESET.growthDen} of ${r0}`);
     if (WG.resetPrice(60, TALENT_RESET.perDay) !== null || WG.resetPrice(60, TALENT_RESET.perDay - 1) === null) p.push('the reset\'s day cap is not where TALENT_RESET.perDay says');
+    /* FREE UNTIL LEVEL 40 (Tyler 2026-12-21): under the line every reset is 0, whatever the day's paid count, past the cap too; at it, the wage */
+    const F = TALENT_RESET.freeUntilLevel;
+    if (!(F > 1)) p.push(`CONTROL: TALENT_RESET.freeUntilLevel is ${F}: no Level under it to test`);
+    for (const L of [1, 20, F - 1]) for (const n of [0, 1, TALENT_RESET.perDay - 1, TALENT_RESET.perDay, TALENT_RESET.perDay + 5]) {
+      if (WG.resetPrice(L, n) !== 0) p.push(`a reset at Level ${L} after ${n} paid costs ${WG.resetPrice(L, n)}, not 0 under Level ${F}`); }
+    const rF = WG.resetPrice(F, 0);
+    if (!(rF > 0) || rF !== Math.ceil((TALENT_RESET.hoursPm / 1000) * WG.wage(F) - 1e-9)) p.push(`the first paid reset at Level ${F} costs ${rF}, not ${TALENT_RESET.hoursPm / 1000} h of the wage`);
+    if (WG.resetPrice(F, TALENT_RESET.perDay) !== null) p.push(`the reset's day cap does not hold at Level ${F}`);
     return p;
   },
   'LC-TWINS': async (db) => {
@@ -190,7 +204,7 @@ const ARMS = {
     let bad = 0;
     for (const r of bless) if (Number(r.v) !== WG.blessingPrice(r.l) && bad++ < 3) p.push(`the Blessing at Level ${r.l} costs ${r.v} on the server, ${WG.blessingPrice(r.l)} in src/core/wage.js`);
     if (await one(db, 'select public.hr_blessing_price(2, 60)') !== null) p.push('the server prices a second Blessing tier');
-    for (const L of [1, 30, 60, 200, 1000, DANGER.stepMax]) for (let n = 0; n <= TALENT_RESET.perDay; n++) {
+    for (const L of [1, 30, TALENT_RESET.freeUntilLevel - 1, TALENT_RESET.freeUntilLevel, 60, 200, 1000, DANGER.stepMax]) for (let n = 0; n <= TALENT_RESET.perDay; n++) {
       const s = await one(db, 'select public.hr_talent_reset_price($1, $2)::text', [L, n]);
       const js = WG.resetPrice(L, n);
       if ((s === null ? null : Number(s)) !== js && bad++ < 6) p.push(`paid reset ${n + 1} at Level ${L} costs ${s} on the server, ${js} in src/core/wage.js`);
@@ -308,6 +322,56 @@ const ARMS = {
     await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
     return p;
   },
+  'LC-RESET-FREE': async (db, M) => {
+    const p = [];
+    const F = TALENT_RESET.freeUntilLevel;
+    await H.character(db, M, UID, { level: F - 1, gold: 0, inv: {} });
+    await setLevel(db, F - 1);
+    await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+    await db.query('update public.player_state set premium_until = null where user_id = $1 and slot = 0', [UID]);
+    await db.query('update public.hr_talent_rules set live = true where id');
+    await db.query('update public.account_wallet set gold = 100 where user_id = $1', [UID]);
+    /* as the client presses it (the switch on, 1064 granted the verb to the signed-in client) */
+    const reset = async (price, key = idem()) => {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
+      return as(db, UID, 'select public.hr_talent_reset(0, $1::bigint, $2::uuid) as r', [price, key], 'authenticated');
+    };
+    const quote = async () => { const e = await one(db, 'select public.hr_state_of($1, 0)', [UID]); return e && e.talents && e.talents.reset; };
+    const rows = async (like) => Number(await one(db, "select count(*) from public.player_ledger where user_id = $1 and kind = 'shop' and intent like $2", [UID, like]));
+    const levelFree = async () => Number(await one(db, "select count(*) from public.player_ledger where user_id = $1 and intent = 'talent_reset:free' and gold = 0 and meta->>'free' = 'level'", [UID]));
+    let q = await quote();
+    if (!q || q.available !== true || q.free !== 'level' || q.price !== 0 || q.level !== F - 1) p.push(`a Level ${F - 1} hero's section quotes ${JSON.stringify(q)}, not free 'level' at 0`);
+    let r = await reset(WG.resetPrice(F, 0));
+    if (!r || r.error !== 'quote_changed' || await rows('talent\\_reset%') !== 0) p.push('a priced press under the line answered ' + JSON.stringify(r).slice(0, 200));
+    const key = idem();
+    for (let i = 1; i <= 5; i++) {
+      r = await reset(0, i === 1 ? key : idem());
+      if (!r || r.ok !== true || r.free !== 'level' || r.gold !== 0 || !r.talent_reset || r.talent_reset.paid_today !== 0 || r.talent_reset.free !== 'level') {
+        p.push(`free reset ${i} under Level ${F} answered ${JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 240)}`); break; }
+    }
+    r = await reset(0, key);
+    if (await purse(db) !== 100 || await rows('talent\\_reset:paid:%') !== 0 || await levelFree() !== 5) {
+      p.push(`five free resets and a replayed key left ${await purse(db)} gold, ${await rows('talent\\_reset:paid:%')} paid rows, ${await levelFree()} free 'level' rows (want 100, 0, 5)`); }
+    await db.query("update public.hr_flags set enabled = true where key = 'beta_premium'");
+    r = await reset(0);
+    if (!r || r.ok !== true || r.free !== 'level') p.push('with Premium on, a reset under the line answered ' + JSON.stringify(r && r.free));
+    await setLevel(db, F);
+    q = await quote();
+    if (!q || q.free !== 'premium' || q.price !== 0) p.push(`at Level ${F} with Premium, the day's free one is used up under the line: ${JSON.stringify(q)}`);
+    await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+    const r0 = WG.resetPrice(F, 0), r1 = WG.resetPrice(F, 1);
+    q = await quote();
+    if (!q || q.free !== null || q.price !== r0 || q.paid_today !== 0 || q.level !== F) p.push(`at Level ${F} (its first spent under the line) the section quotes ${JSON.stringify(q)}, the JS ${r0}`);
+    await db.query('update public.account_wallet set gold = $2 where user_id = $1', [UID, r0 + 3]);
+    r = await reset(r0);
+    if (!r || r.ok !== true || await purse(db) !== 3 || await rows('talent\\_reset:paid:' + r0) !== 1 || !r.talent_reset || r.talent_reset.price !== r1 || r.talent_reset.paid_today !== 1) {
+      p.push(`the first paid reset at Level ${F} answered ${JSON.stringify(r && r.talent_reset)} and left ${await purse(db)}`); }
+    await setLevel(db, F - 1);
+    r = await reset(0);
+    if (!r || r.ok !== true || r.free !== 'level' || !r.talent_reset || r.talent_reset.paid_today !== 1 || await purse(db) !== 3) {
+      p.push(`one Level back under the line a reset answered ${JSON.stringify(r && r.talent_reset)} and left ${await purse(db)}`); }
+    return p;
+  },
 };
 
 async function runArms(db, M, only) {
@@ -342,11 +406,21 @@ const MUTANTS = [
   { arm: 'LC-BLESS', name: 'a second Blessing on top of the first', fn: 'public.hr_blessing_buy(integer,integer,bigint,uuid)',
     find: "if exists (select 1 from public.player_blessings b where b.user_id = v_uid and b.slot = p_slot) then", repl: 'if false then' },
   { arm: 'LC-RESET', name: 'no first free reset', fn: 'public.hr_talent_reset_quote(uuid,integer)',
-    find: "v_free := case when v_ever = 0 then 'first'", repl: "v_free := case when false then 'first'" },
+    find: "when v_ever = 0 then 'first'", repl: "when false then 'first'" },
   { arm: 'LC-RESET', name: 'Premium\'s free reset every time (not once a day)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
     find: 'and not v_prem_used then', repl: 'then' },
   { arm: 'LC-RESET', name: 'a press at a stale price is charged the server\'s new one (no quote_changed)', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
     find: 'if v_price <> p_price then', repl: 'if false then' },
+  /* FREE UNTIL LEVEL 40 (1472, 1473): the twin's free line, the quote's, the line one Level off, and Premium's free one used up under it */
+  { arm: 'LC-TWINS', name: 'the twin charges under the free Level', fn: 'public.hr_talent_reset_price(integer,integer)',
+    find: 'if v_l < c.reset_free_until then return 0; end if;', repl: 'perform 1;' },
+  { arm: 'LC-RESET-FREE', name: 'no free reset under the Level (the quote)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
+    find: "when v_lv < c.reset_free_until then 'level'", repl: "when false then 'level'" },
+  { arm: 'LC-RESET-FREE', name: 'the free line one Level high (Level 40 free)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
+    find: "when v_lv < c.reset_free_until then 'level'", repl: "when v_lv <= c.reset_free_until then 'level'" },
+  { arm: 'LC-RESET-FREE', name: 'Premium\'s free one read first (used up under the Level)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
+    find: "v_free := case when v_lv < c.reset_free_until then 'level'",
+    repl: "v_free := case when public.hr_premium_active(p_user, p_slot, now()) and not v_prem_used then 'premium' when v_lv < c.reset_free_until then 'level'" },
   /* the Talents switch (1064-roads-sample.sql): a reset that ignores it is reachable by any signed-in client while the Roads are dark */
   { arm: 'LC-RESET', name: 'the reset ignores the Talents switch', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
     find: "if not coalesce((select live from public.hr_talent_rules where id), false) then", repl: 'if false then' },

@@ -107,7 +107,7 @@ async function doorArm(db, M) {
 
 /* ── CO-PROOF ─────────────────────────────────────────────────────────────── */
 /* One instance window of `swings` swings as the engine proposes it (the migration's own §4 helper): one member, no kill, no XP, ending `reason`. */
-const SETTLE_FN = `create or replace function pg_temp.co_settle(p_inst uuid, p_swings bigint, p_reason text) returns jsonb
+export const SETTLE_FN = `create or replace function pg_temp.co_settle(p_inst uuid, p_swings bigint, p_reason text) returns jsonb
   language plpgsql set search_path = public, pg_catalog as $b$
   declare v_i public.hunt_instances%rowtype; v_s public.hunt_sessions%rowtype; v_t bigint; v_to timestamptz;
           v_eat timestamptz; v_mto timestamptz; v_ver bigint; v_s0 bigint; v_e jsonb;

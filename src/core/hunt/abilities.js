@@ -242,22 +242,20 @@ function runeFor(h, row, action) {
 /**
  * THE ITEM A SHOT ABILITY LOOSES (Andy 2026-10-23: Precision Shot and Flame Volley never fired for a
  * Ranger with no ammo worn, his arrows picked on the bar). The player picks every supply on the bar
- * (Tyler 2026-10-21), so a cast looses what the hero's basic attack would: the first ATTACK slot, in
- * bar order, whose conditions pass and that has a shot of an item the worn weapon can loose (own
- * first, then the store's partner: shotLine); the lane's default (d_attack) is the loaded ammo.
- * Null = no shot. Pure, and it reports no wait (pickSlot with no lane). The swing's own order and passes
- * (conditions.js attackOrder: carried stock first, the worn ammo ahead of the bar's other ammo, the store last).
+ * (Tyler 2026-10-21), so a cast looses what the hero's basic attack would: the first ATTACK row, in
+ * the engine's order (conditions.js attackOrder: ruled slots, the bar's other ammo, then the worn ammo),
+ * whose conditions pass and that has a shot of an item the worn weapon can loose (own first, then the
+ * store's partner: shotLine). Null = no shot. Pure, and it reports no wait (pickSlot with no lane).
  */
 function castShotOf(inst, hero, h, atMs) {
   const rows = slotsFor(h, 'attack');
   const order = attackOrder(rows.length ? rows : [DEFAULT_ATTACK_ROW]);
-  const act = (own) => (slot) => {
+  const got = pickSlot(inst, hero, h, order, (slot) => {
     const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;
     if (!id || !shootsItem(hero.role, itemRow(h, id))) return null;
-    const l = own ? ownShotLine(h, id) : shotLine(h, id);
+    const l = shotLine(h, id);
     return l.id && !l.why ? { id } : null;
-  };
-  const got = pickSlot(inst, hero, h, order, act(true), null, undefined, atMs) || pickSlot(inst, hero, h, order, act(false), null, undefined, atMs);
+  }, null, undefined, atMs);
   return got ? got.pick.id : null;
 }
 
@@ -397,7 +395,7 @@ function tryCast(inst, hero, h, row, slot, cx, sc, react) {
        row's share of the caster's blow, at the rune's share (a store rune: the basic version). */
     const v = versionOf(row, s.version);
     /* (on the scale the version's mana is its share of the reference: amount.js manaOn) */
-    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana);
+    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana, v.full);
     if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };
     const pm = Math.floor((v.outPm * s.pm) / 1000);
     /* A self-shield recasts only to land MORE than its standing shell (a full shell waits; a stronger version, or a
@@ -521,9 +519,10 @@ function effect(inst, u, row, t, sc, v) {
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m) => {
+    /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, hitTag, sg);
     if (row.leechPm) leechBack(u, row, r.dmg, sc);
-    if (back) { if (r.dmg > 0) back.hits++; if (r.killed) back.kills++; }
+    if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
   };
   /* The row's status on `m` after a hit (applyStatus refuses a look-alike) and its source: the unit, its own largest blow (a
@@ -659,7 +658,7 @@ export function fire(inst, u, pick, sc) {
   const pm = Math.floor(((Number.isInteger(pick.pm) ? pick.pm : 1000) * (1000 + raise)) / 1000);
   /* THE MANA THE CAST COSTS: its version's, less a self-shield's refund of the shell it replaces (shieldRefund). The
      cast event carries the NET (Magic XP is paid on the mana spent, xp-share.js magicXpFor: a refunded point pays none). */
-  const written = Number.isInteger(pick.mana) ? pick.mana : manaOn(inst, u, row.mana);
+  const written = Number.isInteger(pick.mana) ? pick.mana : manaOn(inst, u, row.mana, row.manaFull);
   /* A CAST A WORN SIGNATURE PAYS ANOTHER WAY (signature-costs.js castCostOf, lane/signatures-batch-4: Ledger Ring, Lychgate Leggings, Pyre
      Priest's Hood): its mana, or none, or health for it, and the counts, window and clock it writes; a hero with none pays as written */
   const cost = typeof u.signature === 'string' ? castCostOf(u, row, written, sc.atMs) : null;
@@ -782,10 +781,6 @@ function regenMana(u, dtMs, atMs, inst) {
  */
 export function shotLine(h, id) {
   return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, undefined);
-}
-/** shotLine's carried half: own stock only, never the store (a shot's first pass, conditions.js attackOrder). */
-export function ownShotLine(h, id) {
-  return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, null);
 }
 /* A SHOT THE HERO CAN'T USE YET (supplies keep their skill requirement, Tyler 2026-10-24: the ammo slot's equip gate held it and a bar slot walked round it, a Ranged 42 hero
    on Mithril Arrows, Ranged 45). Neither shot nor bought, and the next row fires. The slot is kept, never refused (designer 2026-11-03): a bar set up ahead wakes at the level

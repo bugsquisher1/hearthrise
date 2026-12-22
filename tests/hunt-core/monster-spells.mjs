@@ -432,9 +432,9 @@ const cases = {
     const items = { legs: { slot: 'pants', resistPm: { physical: 30 } }, boots: { slot: 'boots', resistPm: { physical: 30 } }, belt: { slot: 'belt', resistPm: { physical: 30 } }, shield: { slot: 'shield', resistPm: { physical: 30, ember: 100 } } };
     const two = M.C.equipmentStats({ pants: 'legs', boots: 'boots' }, items), four = M.C.equipmentStats({ pants: 'legs', boots: 'boots', belt: 'belt', shield: 'shield' }, items);
     if (JSON.stringify(two.resistPm) !== '{"physical":60}' || JSON.stringify(four.resistPm) !== '{"ember":100,"physical":100}') return 'gear does not sum physical resistance to the cap: ' + JSON.stringify([two.resistPm, four.resistPm]);
-    /* KRELL'S TWO PIECES AS THEY SHIP (the Hold's pack reads the designer's rows): worn together, 10% fire and 3% physical */
+    /* KRELL'S TWO PIECES AS THEY SHIP (the Hold's pack reads the designer's rows): worn together, 6.5% fire and 3% physical */
     const worn = M.C.equipmentStats({ shield: 'krells_tollgate', pants: 'banded_legguards' }, M.ITEMS);
-    if (JSON.stringify(worn.resistPm) !== '{"ember":100,"physical":30}') return 'Krell\'s Tollgate and the Banded Legguards do not read 10% fire and 3% physical when worn: ' + JSON.stringify(worn.resistPm);
+    if (JSON.stringify(worn.resistPm) !== '{"ember":65,"physical":30}') return 'Krell\'s Tollgate and the Banded Legguards do not read 6.5% fire and 3% physical when worn: ' + JSON.stringify(worn.resistPm);
     if (worn.guardB !== M.C.equipmentStats({ shield: 'krells_tollgate' }, M.ITEMS).guardB || !(worn.guardB >= 15)) return 'the Tollgate\'s guard 15 is not read: ' + worn.guardB;
     /* THE SETTLE (browser closed): the same span on the same dice twice, hero a bare and then with physical resistance past the cap. The
        resistance draws no dice, so up to and including a's first landed swing the two spans are one fight: that blow lands 10% lighter. */

@@ -50,7 +50,7 @@ function combatOf(c) {
     role: id(c.role), weaponType: id(c.weapon_type), moveSpeed: nat(c.move_speed),
     damage: nat(d.min) !== null && nat(d.max) !== null ? { min: d.min, max: d.max } : null,
     accuracyPct: num(c.accuracy_pct), critPct: num(c.crit_pct), defence: int(c.defence), regenPct: num(c.regen_pct),
-    dodgePct: num(c.dodge_pct), absorbPct: num(c.absorb_pct), ward: nat(c.ward), steadyPct: num(c.steady_pct),
+    physicalPct: num(c.physical_pct), elementalPct: num(c.elemental_pct),
     xp: { perks: num(x.perks), buffs: num(x.buffs), combat: num(x.combat) },
   };
 }
@@ -160,6 +160,7 @@ export function outfitOf(cs) {
 const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /* An XP map { level|skill: xp }: positive whole numbers only. */
 const xpMap = (o) => {
+  /** @type {Record<string, number>} */
   const out = {};
   if (isObj(o)) for (const [k, v] of Object.entries(o)) if (/^[a-z_]{1,32}$/.test(k) && nat(v)) out[k] = v;
   return out;

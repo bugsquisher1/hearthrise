@@ -2081,14 +2081,15 @@ async function nodeRules(M) {
           { id: me + 1, side: 'hero', kind: 'mage', role: 'mage', alive: true, hp: 100, maxHp: 100, x: 6, y: 6 },
           { id: me + 2, side: 'mon', kind: 'rat', pocket: 0, alive: true, hp: 9, maxHp: 9, target: me, x: 5, y: 6 },
           { id: me + 3, side: 'mon', kind: 'rat', pocket: 0, alive: true, hp: 9, maxHp: 9, target, x: 6, y: 7 }] }))) } });
-    /* the bar on a small stub DOM: one slot (the Challenge, slot 1), every other part a stub */
+    /* the bar on a small stub DOM: one slot (the Challenge, slot 1), every other part a stub. The classic bar's: it has no .hi-bar, the
+       ?ui=iron skeleton the patch reads its skin from (action-bar.js), so the stub answers none for it */
     const stub = () => {
       const kids = new Map(), at = new Map(), cl = new Set();
       return { textContent: '', innerHTML: '', childNodes: [], firstChild: null, style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
         classList: { contains: (c) => cl.has(c), toggle(c, on) { if (on) cl.add(c); else cl.delete(c); } },
         hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, String(v)), removeAttribute: (k) => at.delete(k),
         replaceChildren(...c) { this.childNodes = c; this.firstChild = c[0] || null; },
-        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on')) return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
+        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on') || sel === '.hi-bar') return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
     };
     const slot = stub(); slot.setAttribute('data-slot', '0');
     const el = stub(); el.querySelectorAll = (sel) => (sel === '.hb-slot' ? [slot] : []);
@@ -2110,8 +2111,9 @@ async function nodeRules(M) {
     const SID = 'lv_squall_mark', SPELL = { n: 'Test Squall', shape: 'group', range: 6, windupMs: 2000, cdMs: 6000, hitPm: 300, element: 'frost' };
     const kinds = [...new Set(LM.HG.huntGroundOf('mill_cellar').ground.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((x) => x.monster || x)))]
       .filter((k) => LM.ENGINE_MONSTERS[k]);
-    const tables = [LM.ENGINE_MONSTERS, LM.MONSTERS, M.MONSTERS];
-    const keep = kinds.map((k) => tables.map((t) => [Object.prototype.hasOwnProperty.call(t[k], 'spells'), t[k].spells]));
+    /* every copy of each row once: the three tables and the engine's ground copies (hunt-live rowsOf) */
+    const rows = kinds.map((k) => LIVE_H.rowsOf(LM, k, [LM.ENGINE_MONSTERS, LM.MONSTERS, M.MONSTERS]));
+    const keep = rows.map((rs) => rs.map((r) => [Object.prototype.hasOwnProperty.call(r, 'spells'), r.spells]));
     LM.ENGINE_SPELLS[SID] = SPELL;
     /* the spells are this rule's subject: the switch on, whichever way the row ships */
     const wasLive = LM.ENGINE_SPELL_SWITCH.live;
@@ -2120,7 +2122,7 @@ async function nodeRules(M) {
        past each; the stagger's own rules are hunt-live LV-STAGGER and hunt-core monster-spells first-cast-staggered */
     const wasSpan = LM.ENGINE_SPELL_STAGGER.spanPm;
     LM.ENGINE_SPELL_STAGGER.spanPm = 0;
-    for (const k of kinds) for (const t of tables) t[k].spells = [SID];
+    for (const rs of rows) for (const r of rs) r.spells = [SID];
     try {
       /* THE WINDUPS, browser closed (the world does not depend on who watches): each cast's [spell, spell_end) */
       const srv = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)]);
@@ -2152,7 +2154,7 @@ async function nodeRules(M) {
       delete LM.ENGINE_SPELLS[SID];
       LM.ENGINE_SPELL_SWITCH.live = wasLive;
       LM.ENGINE_SPELL_STAGGER.spanPm = wasSpan;
-      kinds.forEach((k, i) => tables.forEach((t, j) => { const [had, v] = keep[i][j]; if (had) t[k].spells = v; else delete t[k].spells; }));
+      rows.forEach((rs, i) => rs.forEach((r, j) => { const [had, v] = keep[i][j]; if (had) r.spells = v; else delete r.spells; }));
     }
   }
   { // LV-37 A PEER THAT FIGHTS OTHERWISE NOW, VIEWED (tests/hunt-live.mjs LV-PULL, lane/d-flat-party-xp: a peer's Melee level gained near
@@ -2372,7 +2374,7 @@ const MUTANTS = [
   ['steps drawn at their sub-step stamp over one tile time (LV-2)', 'src/hunt-view/live-engine.js', '    timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);\n', '', /^LV-2/],
   ['the live ask gives up after two tries (LV-7)', 'src/session/live-link.js', '    return Math.min(SESSION_CONFIG.huntPollMs, Math.max(back, until));', '    return this._tries > 2 ? null : SESSION_CONFIG.liveAskMs;', /^LV-7/],
   ['a start point with a new setup is ignored when its world agrees (LV-14)', 'src/session/live-link.js', '      const same = this.engine.sameSetup(body.hunt_live);', '      const same = true;', /^LV-14/],
-  ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) this.liveLink.ask();', ' && false) this.liveLink.ask();', /^LV-14/],
+  ['a mid-hunt settings answer asks for nothing (LV-14)', 'src/session/character-session.js', ' && this._huntOpen()) {\n        this.liveLink.ask();', ' && this._huntOpen()) {\n        false;', /^LV-14/],
   ["a matching start point's seeds are dropped (LV-8)", 'src/session/live-link.js', 'const v = same ? this._judge({ world_swing: i.world_swing, world_hash: i.world_hash, seeds: body.hunt_live.seeds }) : null;', 'const v = same ? this.engine.check({ world_swing: i.world_swing, world_hash: i.world_hash }) : null;', /^LV-8/],
   ['missed swings are played at once (LV-10)', 'src/session/live-link.js', '    if (!this._catching && this.engine.behindMs(now) > this._tl.delayMs()) {', '    if (false) {', /^LV-10/],
   ['the poll waits for the ordinary poll however short the look-ahead (LV-11)', 'src/session/hunt-poll.js', ', liveLink.refillDelayMs() ?? SESSION_CONFIG.huntPollMs);', ', SESSION_CONFIG.huntPollMs);', /^LV-11/],
@@ -2391,7 +2393,7 @@ const MUTANTS = [
     'const onScreen = drawnAt !== null && tt - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
   ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '    if (had && had.key === o.key) { had.scene.show(o); return had.scene; }\n', '', /^LV-18/],
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
-  ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
+  ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene-timing.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
   ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
   ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],

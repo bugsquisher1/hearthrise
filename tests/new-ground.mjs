@@ -113,7 +113,12 @@ const coinProblems = (rows, pins, open) => Object.entries(pins).flatMap(([g, pin
   const row = rows[g], h = pin.firstHours, out = [];
   if (!row || !pin.hand || !open.has(g) || !(row.gearLevel >= 5 * GEAR_STEPS.tierSteps)) return out;
   if (!h) return ['NG-12 ' + g + ' has its coin by hand and no first hours played at it'];
-  if (h.coinPm !== row.coinPm) out.push('NG-12 ' + g + ' pays coinPm ' + row.coinPm + ', its first hours were played at ' + h.coinPm);
+  /* THE JUNK CUT'S FOLD (lane/hunt-drops-2, 2026-12-20): the Commons' sale left the drop tables and joined the kill's coin, so a coin
+     played at `from` with those drops pays `to` without them. The pin's junkCut note names both; the fold is the played coin plus at
+     most 2%, read from the note, never a free pass for any other coin. */
+  const fold = /coinPm (\d+) -> (\d+)/.exec(typeof pin.junkCut === 'string' ? pin.junkCut : '');
+  const folded = fold && +fold[1] === h.coinPm && +fold[2] === row.coinPm && row.coinPm > h.coinPm && row.coinPm <= h.coinPm * 1.02;
+  if (h.coinPm !== row.coinPm && !folded) out.push('NG-12 ' + g + ' pays coinPm ' + row.coinPm + ', its first hours were played at ' + h.coinPm);
   if (!(h.wagePm >= 950 && h.wagePm <= 1050)) out.push('NG-12 ' + g + ' paid its four ' + h.wagePm + ' permille of the wage in its first hours (want 950 to 1050)');
   return out;
 });
@@ -125,6 +130,9 @@ for (const p of coinProblems(DANGER_GROUNDS, PINS, OPEN_IDS)) ok(false, p);
   ok(coinProblems(rows(48000), PINS, OPEN_IDS).length === 1, 'NG-12 the coin ten times over passed');
   ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: bare }, OPEN_IDS).length === 1, 'NG-12 a hand coin nobody played passed');
   ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: { ...bare, firstHours: { ...firstHours, wagePm: 1480 } } }, OPEN_IDS).length === 1, 'NG-12 first hours over the wage passed');
+  ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm 4700 -> ' + DANGER_GROUNDS[T].coinPm } }, OPEN_IDS).length === 1, 'NG-12 a fold from a coin nobody played passed');
+  ok(coinProblems(rows(Math.round(firstHours.coinPm * 1.05)), { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm ' + firstHours.coinPm + ' -> ' + Math.round(firstHours.coinPm * 1.05) } }, OPEN_IDS).length === 1, 'NG-12 a fold past 2% passed');
+  ok(coinProblems(rows(firstHours.coinPm + 50), PINS, OPEN_IDS).length === 1, 'NG-12 a coin off its fold passed');
 }
 /* NG-2 */
 const r10 = (g, refCell) => cut({ ref: json(R10 + g + '-' + refCell + '.json'), top: json(R10 + g + '-top.json'), floor: json(R10 + g + '-floor.json') });

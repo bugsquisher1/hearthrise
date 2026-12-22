@@ -102,14 +102,14 @@ export function leaveOwnAct(ctx, cs, sc, repaint, action) {
 }
 
 /** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
-    intent is in flight. */
-export function patchRule(el, v, pending) {
+    intent is in flight; `says`: the new HUD's own words for it. */
+export function patchRule(el, v, pending, says = null) {
   const box = el.querySelector('.hp-rule');
   prop(box, 'hidden', !v.show);
-  const label = v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader });
+  const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));
   text(el.querySelector('.hp-rule-label'), label);
   attr(box, 'title', t('party.rule_tip'));
-  attr(el.querySelector('.hp-rule-picks'), 'aria-label', t('away.line_falls'));
+  attr(el.querySelector('.hp-rule-picks'), 'aria-label', label);
   const off = !v.show || !v.isLeader || pending;
   for (const [act, on] of [['rule-hunt-on', v.show && !v.together], ['rule-all-home', v.show && v.together]]) {
     const b = el.querySelector('[data-hs-act="' + act + '"]');

@@ -3,7 +3,7 @@ export const JEWEL = {
   requires: 'Wymaga: {skill} {need}, masz {have}',
   limit_hallmark: 'Dzisiejszy limit jest wykorzystany: {limit} [Znak|Znaki|Znaków] Mistrza. Kolejne będą o północy UTC.',
   limit_reforge: 'Dzisiejszy limit jest wykorzystany: {limit} [przekucie|przekucia|przekuć]. Kolejne będą o północy UTC.',
-  bars_short: 'Potrzeba {need} {bar} (masz {have})',
+  bars_short: '{bar}: potrzeba {need} (posiadane: {have})',
   gem_short: 'Potrzebujesz: {gem}. {where}Bywa też w Domu Wagi.',
   gold_short: 'Brakuje jeszcze {gold}',
   held: 'masz {n}',

@@ -145,22 +145,28 @@ async function checks(overrides, shots, opts = {}) {
           await page.waitForTimeout(300);
         }
       }
-      if (tag === 'desk') { // QR-ENTER
-        s.onCall = null;
-        const hunting = clone(s.env);
-        await openWin(page, 'q', 'tally');
-        await page.keyboard.press('h');
-        await waitWin(page, 'hunts', 3000);
-        await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
-        await page.waitForTimeout(400);
-        if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
-        Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'meadowbrook_thicket', session: { id: hunting.hunt.session_id, hunt: 'meadowbrook_thicket', phase: 'hunt', entered_at: s.env.now } }),
-          state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'meadowbrook_thicket' }) });
-        await tap(page, WIN('hunts') + '.hw-hunt-enter');
-        await page.waitForTimeout(400);
-        await pushEnvelope(page, s);
-        const gone = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)') && !document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 4000);
-        if (!gone) fails.push('QR-ENTER after Enter ' + JSON.stringify(await page.evaluate(() => ({ open: [...document.querySelectorAll('[data-hs-win]:not(.is-leaving)')].map((e) => e.getAttribute('data-hs-win')), msg: (document.querySelector('[data-hs-win="hunts"] .hh-intent-msg') || {}).textContent }))));
+      if (tag === 'desk') { // QR-ENTER, with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default,
+        // shuts the board when Hunts opens, so only here does Enter's own clearing keep it off the hunt (run 50818132047, after lane/one-window)
+        const { ctx, page, s, up } = await open({ viewport, mutateEnv: town, residue: { stackWindows: { on: true, at: 1 } } });
+        if (!up) fails.push('QR-ENTER CONTROL: the page did not mount with several windows open');
+        else {
+          s.onCall = null;
+          const hunting = clone(s.env);
+          await openWin(page, 'q', 'tally');
+          await page.keyboard.press('h');
+          await waitWin(page, 'hunts', 3000);
+          await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
+          await page.waitForTimeout(400);
+          if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
+          Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'meadowbrook_thicket', session: { id: hunting.hunt.session_id, hunt: 'meadowbrook_thicket', phase: 'hunt', entered_at: s.env.now } }),
+            state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'meadowbrook_thicket' }) });
+          await tap(page, WIN('hunts') + '.hw-hunt-enter');
+          await page.waitForTimeout(400);
+          await pushEnvelope(page, s);
+          const gone = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)') && !document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 4000);
+          if (!gone) fails.push('QR-ENTER after Enter ' + JSON.stringify(await page.evaluate(() => ({ open: [...document.querySelectorAll('[data-hs-win]:not(.is-leaving)')].map((e) => e.getAttribute('data-hs-win')), msg: (document.querySelector('[data-hs-win="hunts"] .hh-intent-msg') || {}).textContent }))));
+        }
+        await ctx.close();
       }
       if (errors.length) fails.push('QR [' + tag + '] console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -178,7 +184,9 @@ const MUTANTS = [
   ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
   ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', "style(quote, 'visibility', v.job ? 'hidden' : '');", "style(quote, 'visibility', '');"],
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
-  ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "v.why || v.offWhy || ''", "v.why || (job ? t('work.jobs_one') : v.offWhy) || ''"],
+  /* the hold line ("Tess can't hunt while a job runs") stands before a job and during it, out of the rows' way (the card's line on a desktop,
+     laid over the rows on a sheet: work.css); let into the flow once a job runs, it comes with the Start and goes with the Stop */
+  ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "'is-hold', !!v.hold);", "'is-hold', !!v.hold && !v.job);"],
   ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
 ];

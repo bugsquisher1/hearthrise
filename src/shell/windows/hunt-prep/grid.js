@@ -75,8 +75,9 @@ export function patchGrid(root, ctx, sc, view, off) {
   }
 }
 
-/* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Save, Empty slot, Move up and Move down write to the copy and send nothing. */
-function openOn(ctx, sc, i) {
+/* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Move up and Move down write to the copy, and its Save and Empty slot
+   write the copy and then save it (`save`, the builder's Save): one press keeps the change. */
+function openOn(ctx, sc, i, save) {
   const cs = ctx.character;
   const host = {
     bar: () => sc.draft.slots.slice(),
@@ -84,6 +85,7 @@ function openOn(ctx, sc, i) {
     write: (k, slot) => { sc.draft.slots[k] = slot; sc.sorted = false; sc.cleared = false; sc.basic = false; },
     move: (a, b) => { const s = sc.draft.slots; [s[a], s[b]] = [s[b], s[a]]; sc.sorted = false; sc.basic = false; },
     after: () => ctx.refresh('hunt-prep'),
+    save,
   };
   openSlotIn(cs, i, host);
   resetConfigureView(cs);
@@ -150,8 +152,9 @@ function startDrag(ctx, sc, repaint, ev, el) {
   sc.drag = g;
 }
 
-/** A tile's events: the press that may start a drag (pointerdown), the press (click, Enter, Space). Returns true when handled. */
-export function actGrid(ctx, body, sc, repaint, ev, el) {
+/** A tile's events: the press that may start a drag (pointerdown), the press (click, Enter, Space). Returns true when handled.
+    `save` saves the copy (the builder's Save); Configure action's Save runs it. */
+export function actGrid(ctx, body, sc, repaint, ev, el, save) {
   const i = Number(el.getAttribute('data-slot'));
   const d = sc.draft;
   switch (ev.type) {
@@ -161,11 +164,11 @@ export function actGrid(ctx, body, sc, repaint, ev, el) {
       return false;
     case 'keydown':
       if (!(ev.key === 'Enter' || ev.key === ' ')) return false;
-      if (d && !sc.pending) openOn(ctx, sc, i);
+      if (d && !sc.pending) openOn(ctx, sc, i, save);
       return true;
     case 'click':
       if (sc.swallowUntil && ctx.now() < sc.swallowUntil) { sc.swallowUntil = 0; return true; }
-      if (d && !sc.pending) openOn(ctx, sc, i);
+      if (d && !sc.pending) openOn(ctx, sc, i, save);
       return true;
     default: return false;
   }

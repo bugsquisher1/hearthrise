@@ -8,8 +8,8 @@
 // a small GoTrue shim (sign-up from the real screen, real ES256 tokens the real jwt.js verifies).
 //
 //   node tools/qa/local-world.mjs smoke [--shots DIR] [--viewport 1280x720] [--touch]
-//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party first) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
-//        skipped past the 1st -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
+//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party leads) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
+//        skipped 5 + 10 min past the 1st (it fights and earns in the skip) -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
 //        A machine's first run replays the whole chain (75 s on the dev PC 2026-11-19); after that tests/pglite-template.mjs restores the longest cached prefix, shared by every worktree, so this is a
 //        manual tool, not a CI guard. HR_LOCAL_WORLD_TRACE=1 logs every call over 500 ms. HR_CHROME picks the browser (tests/_chrome.mjs).
 //   node tools/qa/local-world.mjs serve [--port 8787] [--no-tick]    a world for any browser: http://127.0.0.1:8787/play.html
@@ -174,6 +174,12 @@ export async function moveClocks(tx, ms, how = {}) {
   }
   if ((await columnsOf(tx, 'hunt_parties', ['timestamp with time zone'])).includes('hold_seat_from')) {
     await tx.query(`update public.hunt_parties set hold_seat_from = hold_seat_from - make_interval(secs => $1::float8 / 1000) where hold_seat_from is not null`, [ms]);
+  }
+  /* A task taken DURING a hunt (1555-tally-daily-board.sql) counts from the first window starting past the take: left on the wall while the
+     hunt moved back, every kill of the skip read as made before it. Only those rows move, and only while their hunt is open. */
+  if ((await columnsOf(tx, 'hero_tally_tasks', ['uuid'])).includes('taken_in')) {
+    await tx.query(`update public.hero_tally_tasks t set taken_at = t.taken_at - make_interval(secs => $1::float8 / 1000)
+      where exists (select 1 from public.hunt_sessions s where s.id = t.taken_in and s.ended_at is null)`, [ms]);
   }
   /* History moves with the clock: an open session moved behind an ended one would read as the older (played 10-31: the
      Thicket's analyzer showed the Cellar hunt that ended before it, "Hunt ended", after a skip of 25 minutes) */
@@ -923,23 +929,23 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       return file;
     },
     /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the recruit press at Level 5, in All characters) */
-    /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js, lane/first-minute): `{ hunt: true }` plays that, the first minute as a player meets it.
-       The default keeps the hero in town for the walks that start there: the page's two first-hunt calls are answered with a refusal
-       here (the server never sees them), so the game leaves the hero in town with the coach, its own refusal path. Harness only. */
-    async createHero(name, slot = 0, set = 'club', { hunt = false } = {}) {
-      const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+    /* A NEW HERO STANDS AT THE HEARTH WITH ITS FIRST TASK TAKEN (src/app/first-entry.js): `{ task: true }` plays that, the first entry as a
+       player meets it, and `{ hunt: true }` goes on into the Mill Cellar by the presses the coach names. The default refuses the page's
+       one take (the server never sees it), for the walks that start with no task: the game's own refusal path. Harness only. */
+    async createHero(name, slot = 0, set = 'club', { hunt = false, task = hunt } = {}) {
+      const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
       const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
-      if (!hunt) await page.route(FIRST, refuse);
+      if (!task) await page.route(FIRST, refuse);
       await page.click('[data-app="create"][data-slot="' + slot + '"]');
       await page.fill('.hero-name', name);
       await page.click('.hero-way[data-hero-set="' + set + '"]');   // the pick at creation (GR-24): nothing is picked for the player
       await page.click('.hero-confirm');
       await page.waitForSelector('#panel-world[data-slot="' + slot + '"] .world-stage canvas');
       await page.waitForSelector('.hs-launchers');
-      if (!hunt) await page.unroute(FIRST, refuse);
+      if (!task) await page.unroute(FIRST, refuse);
+      if (hunt) await this.enterHunt('mill_cellar');
     },
-    /** Hunts window -> the ground -> Enter (the same two presses a player makes). A hero just made is already in the Mill Cellar
-        (src/app/first-hunt.js, lane/first-minute): entering the hunt it is in presses nothing. */
+    /** Hunts window -> the ground -> Enter (the same two presses a player makes). Entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
       const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
       const { HUNT_INDEX } = await import('../../src/data/hunts.js');
@@ -967,34 +973,21 @@ async function smoke({ shots, viewport, touch, site }) {
     const p = await world.play({ account: 'smoke', viewport, touch, shots });
     step('fresh account: created and signed in from the real screens', /Create hero/.test(await p.text()), (await p.text()).slice(0, 120));
     await p.shot('characters');
-    await p.createHero('Smokey', 0, 'club', { hunt: true });
+    await p.createHero('Smokey', 0, 'club', { task: true });
+    const card = await p.page.waitForSelector('.hs-pointer[data-tutorial="to_the_cellar"]', { timeout: 20000 }).then(() => true, () => false);
     await p.shot('town');
-    step('hero created, landed hunting in the Mill Cellar with no press (lane/first-minute)', true);
+    const first = (await world.db.query(`select b.station_id, b.stand_no, (select count(*)::int from public.hunt_sessions) hunts from public.town_bodies b`)).rows[0];
+    step('hero created, standing at the Hearth, the coach on its first hunt', card && first && first.station_id === 'hearth_square' && first.stand_no === 1 && first.hunts === 0, JSON.stringify({ card, first }));
     await p.enterHunt('mill_cellar');
     await p.shot('hunting');
     const sql = async (q) => (await world.db.query(q)).rows[0];
     const open0 = await sql(`select id, hunt_id, settled_to, ended_at from public.hunt_sessions where ended_at is null`);
     step('the server holds the Mill Cellar hunt', open0 && open0.hunt_id === 'mill_cellar', JSON.stringify(open0));
-    /* Two skips: the second starts with packs dead, and their respawn clocks live in the world JSON. A skip that left them
-       behind (the mutant this arm was proved on) keeps those packs away for the whole skip and the hero runs out of monsters. */
-    await world.skip(5);
-    const before = await sql(`select level_xp::bigint as xp from public.player_state limit 1`);
-    const skipped = await world.skip(10);
-    console.log('       ' + JSON.stringify(skipped));
-    step('skip 10 min: the real tick settled it, no backlog left', skipped.moved === 1 && skipped.lagMs < 100000, JSON.stringify(skipped));
-    const after = await sql(`select level_xp::bigint as xp from public.player_state limit 1`);
-    const kills = await sql(`select count(*)::int as rows, coalesce(sum(xp), 0)::bigint as xp, coalesce(sum(gold), 0)::bigint as gold from public.player_ledger where kind = 'combat'`);
-    /* (lane/scale-early-grounds) the Cellar is on the Danger scale: a kill pays a share of the hero's own Level by the hours a Level takes, so
-       10 minutes at Level 1 to 3 is a few hundred Level XP, not the old rows' 600; the claim is that it fought (a skip of the clocks alone
-       idles): Level XP, combat rows and their coin all moved */
-    step('the hero FOUGHT through the skip (Level XP, kills and their coin in 10 min; a skip of the clocks alone idles)',
-      Number(after.xp) > Number(before.xp) && Number(kills.rows) > 0 && Number(kills.gold) > 0, JSON.stringify({ before, after, kills }));
-    console.log('       ' + JSON.stringify({ before, after, kills, pushed: world.pushed() }));
-    await p.page.waitForFunction(() => /\d/.test(document.querySelector('[data-hs-widget="analyzer"]')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
-    await p.shot('after-skip');
     /* THE CELLAR ENDS ITS HUNT AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the
        fresh hero hunts on until it does. The end card opens by itself, says why, has no Hunt again and names the next ground, and its
        button opens that ground in Hunts, where the second hunt goes: what a new player meets now. */
+    /* (set v0.3.36) a fresh hero outgrows the Cellar in about 3 minutes (Kills 18, Level 1 -> 5), inside the first skip, so the skip that
+       proves a hunting hero fights is the second hunt's, on a ground with no Level end (below) */
     const last = `select h.end_reason, h.ended_at, public.hr_level_of(h.user_id, h.slot) as lv from public.hunt_sessions h order by h.entered_at desc limit 1`;
     let closed = await sql(last);
     for (let i = 0; i < 8 && !closed.ended_at; i++) { await world.skip(5); closed = await sql(last); }
@@ -1008,9 +1001,11 @@ async function smoke({ shots, viewport, touch, site }) {
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
     const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Hunt on at (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
-    step('the end card opens by itself: why, Recruit your party first, the next ground beside it, no Hunt again',
-      ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && !!nextId
-      && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
+    /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
+    const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
+    step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt again',
+      ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
+      && JSON.stringify(lead) === '["Recruit Party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
     /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
        holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;
@@ -1037,7 +1032,23 @@ async function smoke({ shots, viewport, touch, site }) {
     await p.page.waitForSelector('[data-hs-act="leave"]');
     const open1 = await sql(`select hunt_id from public.hunt_sessions where ended_at is null`);
     step('the second hunt is the next ground', open1 && open1.hunt_id === nextId, JSON.stringify(open1));
-    await world.skip(20);
+    /* Two skips: the second starts with packs dead, and their respawn clocks live in the world JSON. A skip that left them
+       behind (the mutant this arm was proved on) keeps those packs away for the whole skip and the hero runs out of monsters.
+       15 min in all, further than the Cellar hunt lasted. */
+    await world.skip(5);
+    const fight = `select (select level_xp::bigint from public.player_state limit 1) as xp,
+      (select count(*)::int from public.player_ledger where kind = 'combat') as rows, (select coalesce(sum(gold), 0)::bigint from public.player_ledger where kind = 'combat') as gold`;
+    const before = await sql(fight);
+    const skipped = await world.skip(10);
+    console.log('       ' + JSON.stringify(skipped));
+    step('skip 10 min: the real tick settled it, no backlog left', skipped.moved === 1 && skipped.lagMs < 100000, JSON.stringify(skipped));
+    const after = await sql(fight);
+    /* (lane/scale-early-grounds) a kill pays a share of the hero's own Level by the hours a Level takes; the claim is that it fought IN this
+       skip (a skip of the clocks alone idles): Level XP, combat rows and their coin all moved during it */
+    step('the hero FOUGHT through the skip (Level XP, kills and their coin in 10 min; a skip of the clocks alone idles)',
+      Number(after.xp) > Number(before.xp) && after.rows > before.rows && Number(after.gold) > Number(before.gold), JSON.stringify({ before, after, pushed: world.pushed() }));
+    await p.page.waitForFunction(() => /\d/.test(document.querySelector('[data-hs-widget="analyzer"]')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+    await p.shot('after-skip');
     const newest = await sql(`select (public.hr_hunt_analyzer_of(s.user_id, s.slot, null)->'session'->>'ended_at') is null as open
       from public.hunt_sessions s where s.ended_at is null`);
     step('a skip keeps history in order: the open hunt is still the newest session', newest && newest.open === true, JSON.stringify(newest));

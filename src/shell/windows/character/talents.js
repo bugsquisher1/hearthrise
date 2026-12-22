@@ -14,7 +14,7 @@
 // The full map (Vows, borrowed skills, one point at a time) is the Talents window, behind Advanced.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf, totalsOf, PLAN_KEY } from '../../../session/talent-sections.js';
-import { tipWords } from '../../talent-tips.js';
+import { effectRows, tipWords } from '../../talent-tips.js';
 import { setTalentAuto, saveBuild, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -22,6 +22,7 @@ import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
+import { TALENT_RESET } from '../../../data/talent-reset.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
 import { optionsOf, suggestedPick } from '../../../core/talents.js';
 import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
@@ -143,7 +144,7 @@ function patchSkills(root, ctx, sc, v) {
     key: (s) => s.move,
     /* its own class first: window-fit.js takes rows alike by tag and first class, and an open skill and its options are read by scrolling, never put off whole */
     build: (s) => element(ctx.doc, '<li class="is-' + s.move + ' hw-tl-skill"><button type="button" class="hw-tl-head" data-hs-act="tl-skill" data-move="' + s.move + '" aria-expanded="false">'
-      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small></span></button>'
+      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small>' + '</span></button>'
       + '<div class="hw-tl-body">' + s.choices.map((id) => '<section data-choice="' + id + '"><h4></h4><ul class="hw-ledger">'
         + optionsOf(NODE_INDEX[id]).map((o) => '<li class="is-' + o.id + ' hw-line" data-pick="' + o.id + '"><span class="hw-line-name"><b></b><small class="hw-tl-says"></small></span>'
           + '<span class="hw-tl-flag"></span><button type="button" class="hh-tool" data-hs-act="tl-pick" data-node="' + id + '" data-pick="' + o.id + '"></button></li>').join('') + '</ul></section>').join('')
@@ -166,8 +167,7 @@ function patchSkills(root, ctx, sc, v) {
           const o = pickOf(id, row.getAttribute('data-pick')), mine = got === o.id || (!got && want === o.id);
           cls(row, 'is-current', mine);
           text(row.querySelector('b'), o.id === best ? t('talents.recommended', { name: o.n }) : o.n);
-          /* what it does, in words. Its numbers grow with the Level and are the map's (Advanced): "+0.3% damage" at Level 2 told a new player nothing */
-          text(row.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level));
+          text(row.querySelector('.hw-tl-says'), effectRows(NODE_INDEX[id], o, v.tl.level) || (TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level)));
           text(row.querySelector('.hw-tl-flag'), !mine || (v.planning && !got) ? '' : got ? t('talents.owned') : t('talents.level', { level: whole(v.levels[id] || 0) }));
           const b = row.querySelector('button');
           text(b, mine ? t('talents.unpick') : t('talents.pick'));
@@ -186,9 +186,9 @@ function patchReset(root, sc, v) {
   if (!rq || sc.tlReset !== rq.price) sc.tlReset = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   prop(b, 'hidden', !(v.tl.spent > 0));
-  /* the one Talents press the server keeps for town (1366-talents-in-hunt.sql) */
-  text(b, v.hunting ? t('talents.start_over_town') : !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
-  prop(b, 'disabled', v.hunting || sc.pending || !rq);
+  /* any time, in a hunt too (1491-talent-reset-in-hunt.sql: the fight already shown keeps its build, as a spend's does) */
+  text(b, !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
+  prop(b, 'disabled', sc.pending || !rq);
 }
 
 /* THE SHORT GUIDE (talent-ask.js starts it with the first answer): one card at a time, the part it speaks of outlined */
@@ -201,7 +201,8 @@ function patchGuide(root, sc, v) {
   sc.tlCard = card;
   if (!card) return;
   text(box.querySelector('small'), t('talents.guide_n', { n: g.at + 1, of: list.length }));
-  text(box.querySelector('p'), t('talents.guide_' + card[0]));
+  /* the free reset's Level is the data row's (src/data/talent-reset.js), the same number the server's quote reads (hr_level_costs) */
+  text(box.querySelector('p'), t('talents.guide_' + card[0], { level: TALENT_RESET.freeUntilLevel }));
   text(box.querySelector('[data-hs-act="tl-guide-end"]'), t('talents.guide_skip'));
   prop(box.querySelector('[data-hs-act="tl-guide-end"]'), 'hidden', g.at === list.length - 1);
   text(box.querySelector('[data-hs-act="tl-guide-next"]'), t(g.at === list.length - 1 ? 'talents.guide_done' : 'talents.guide_next'));
@@ -314,7 +315,7 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   }
   if (action === 'tl-reset') {
     const rq = tl.spent > 0 ? tl.reset : null;
-    if (!rq || v.hunting) return true;
+    if (!rq || sc.pending) return true;
     if (sc.tlReset !== rq.price) { sc.tlReset = rq.price; return again(); }
     sc.tlReset = null;
     /* the standing rule would walk every point back at the next Level, so the reset turns it off first (a refused Off sends no reset) */

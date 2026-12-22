@@ -178,7 +178,7 @@ async function checks() {
       const { trainingRefusal } = await import('../src/shell/training-words.js');
       const want = [
         [{ verb: 'training_start', error: 'insufficient_gold', fee: 272, purse: 100 }, /^Not enough gold \(need 272, have 100\)$/],
-        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^The next unlock costs 250,000 gp and you have 5,200 gp\.$/],
+        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next Upgrade: 250,000 gp \(Gold: 5,200 gp\)$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],
         [{ verb: 'training_gear_buy', error: 'buy_limit', max: 10 }, /^Daily limit reached \(10\/10\)$/],
@@ -218,7 +218,7 @@ async function checks() {
       else {
         const fee = await q(page, '.tw-go'), xp = await q(page, '.tw-xp'), lvl = await q(page, '.tw-to-level');
         await headline(page, 'before a start', /^Pay gold to train a skill while not hunting\.$/);
-        if (fee !== 'Start training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
+        if (fee !== 'Start Training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
@@ -321,7 +321,7 @@ async function checks() {
     /* TR-3 */
     for (const [label, o, want, pick] of [
       ['hunting', { hunt: clone(BASE_ENV.hunt) }, /^Not available while hunting$/, null],
-      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^You can't train in a party\. Open Social, go to Party and press Leave party\.$/, null],
+      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^Unavailable while in a party\.$/, null],
       ['short', { gold: 100 }, /^Not enough gold \(need 272, have 100\)$/, null],
       ['busy', { training: SECTION({ dummy: DUMMY({ busy: 'Mira' }) }) }, /^Dummy in use by Mira$/, 'defense'],
     ]) {

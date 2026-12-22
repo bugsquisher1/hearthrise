@@ -9,10 +9,11 @@
 //   in a hunt     every hero keeps the look it was last drawn in, else its role's (src/hunt-view/wardrobe.js S15, asking through ready)
 //   your hero     keeps the look it was last drawn in (put on mid-session, the old look stays until the new one lands); the first
 //                 scene opens with your own look already in (world-boot.js prepareScene)
+// A MOUNT'S SET (MOUNT_SETS) comes the same way, with the first rider in view; until it lands, and if it never does, the hero walks (ride).
 // A set that fails settles as every failed set does: its sprites draw as stubs.
 // PURE of globals: the book, the sheets, the manifest loader and the wake are handed in.
 // ════════════════════════════════════════════════════════════════════════
-import { wornSetOf } from '../data/world/atlas-sets.js';
+import { wornSetOf, mountSetOf } from '../data/world/atlas-sets.js';
 import { outfitSprite } from '../data/hunt-outfits.js';
 
 /**
@@ -21,13 +22,13 @@ import { outfitSprite } from '../data/hunt-outfits.js';
  *   manifest: the set's manifest (atlas.js loadAtlasManifest); wake: draw once more now that a set landed
  */
 export function createWornSets(o) {
-  const loads = new Map(), settled = new Set();
+  const loads = new Map(), settled = new Set(), landed = new Set();
   let hero = null;
   function load(set) {
     if (!loads.has(set)) {
       const manifest = o.manifest(set).then((m) => { o.book.add(set, m); return true; },
         (e) => { console.warn('[world] atlas "' + set + '" did not load; its sprites draw as stubs', e && e.message); return false; });
-      loads.set(set, Promise.all([manifest, o.sheets.ensure([set])]).then(([a, b]) => { settled.add(set); o.wake(); return a && b; }));
+      loads.set(set, Promise.all([manifest, o.sheets.ensure([set])]).then(([a, b]) => { settled.add(set); if (a && b) landed.add(set); o.wake(); return a && b; }));
     }
     return loads.get(set);
   }
@@ -49,6 +50,12 @@ export function createWornSets(o) {
         if (ready(units[i].id)) { if (out) out.push(units[i]); } else if (!out) out = units.slice(0, i);
       }
       return out || units;
+    },
+    /** `u` as it can be drawn now: its ride kept once the mount's set has landed (asked for here), else on foot. */
+    ride(u) {
+      const set = u && u.ride ? mountSetOf(u.ride.id) : null;
+      if (u && u.ride && !landed.has(set)) { u.ride = null; if (set) load(set); }
+      return u;
     },
     /** The sprite your hero is drawn in: `id` once its set is in, else the look it was last drawn in (the tank's when it has none yet). */
     hero(id) {

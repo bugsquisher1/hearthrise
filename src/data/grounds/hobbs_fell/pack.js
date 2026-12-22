@@ -91,7 +91,7 @@ export default definePack({
       name: 'Pitch Pine', icon: '🌲', tier: 4, level: 64, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The odd staff, wand and book */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.33, ch: 0.401, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.102, band: 'uncommon' },
+      drops: [{ id: 'magic_essence', everyHours: 0.33, ch: 0.401, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.102, band: 'uncommon' },
         { id: 'maple_staff', everyHours: 21.9, ch: 0.00604, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00604, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00604, band: 'rare' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
     camp_boar: {

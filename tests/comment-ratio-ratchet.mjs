@@ -467,7 +467,8 @@ function selftest() {
 
   /* The victim is the largest PINNED file: every arm is set from its baseline row, and the largest file today may be
      one that entered the top 16 since the last --write (v0.2.64: hunt-tutorial.js), with no row to set from. */
-  const victim = (real.top.find((r) => base.files[r.file]) || {}).file;
+  /* the largest pinned file that carries prose: a pure table (a language pack's catalogue) has no ratio for an arm to grow */
+  const victim = (real.top.find((r) => base.files[r.file] && base.files[r.file].ratio >= 0.01) || {}).file;
   if (!victim) { console.error('SELFTEST HARNESS: no file of the top 16 is pinned in the baseline — run --write'); return 2; }
   /* ⚠ EVERY ARM BELOW IS EXPRESSED RELATIVE TO THE CEILING, NOT TO TODAY'S TREE.
      The first version added +1 to today's counts, which only bit while the tree

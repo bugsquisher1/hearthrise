@@ -54,7 +54,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1284-two-grounds-trait-pieces-catalogue is APPLIED history; 1300-six-grounds-trait-pieces-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 /* 1300-six-grounds-trait-pieces-catalogue is APPLIED history (v0.3.20); 1335-bellstone-trait-pieces-catalogue (lane/levels-19-31, 2026-12-17, v0.3.21): Bellstone Cut opens. */
 /* 1335-bellstone-trait-pieces-catalogue is APPLIED history (v0.3.21); 1356-quick-cellar-trait-pieces-catalogue (2026-12-19): the Mill Cellar's kill rate 250 -> 120 raises its pity step. */
-export const OUT_NAME = '1356-quick-cellar-trait-pieces-catalogue.generated.sql';
+export const OUT_NAME = '1406-hunt-drops-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

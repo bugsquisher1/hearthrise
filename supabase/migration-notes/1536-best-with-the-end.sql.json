@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-w2po5k, 2026-12-22; Security S-186): restates hr_hunt_apply_instance, md5-pinned, so a hunt's new best is folded at the commit point instead of at the transaction's end and the settle's answer carries it. Needs 1532 for the report's line. EDGE-ORDER: either (no edge change). No gold, item or XP moves."
+}

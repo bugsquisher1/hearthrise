@@ -188,7 +188,8 @@ async function solo(db, M, uid, { level = 60, gold: g = 200000, gear = GEAR, nam
 }
 /* A NORMAL GROUND (no call, no exit) for a hero of these arms' Level 20: BD-DOOR's lone hero hunts it, BD-ALONE reads it hunting elsewhere. */
 const NORMAL = 'meadowbrook_thicket';
-const bare = async (db, M, uid, g = 100000) => { await db.query('begin'); await H.character(db, M, uid, { level: 20, gold: g }); await earned(db, uid); await db.query('commit'); };
+/* the probe hero stands 4 Levels under the called King (BD-DANGER reads a room under him), whatever his row's Level (1450: 16) */
+const bare = async (db, M, uid, g = 100000) => { await db.query('begin'); await H.character(db, M, uid, { level: PM[KING.monster].level - 4, gold: g }); await earned(db, uid); await db.query('commit'); };
 
 /* ── THE VERB ─────────────────────────────────────────────────────────────── */
 async function verbArms(db, M) {

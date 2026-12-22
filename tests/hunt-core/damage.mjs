@@ -357,18 +357,18 @@ const cases = {
     const staff = one('mage', [atk('iron_arrows')], 'chalked_fire_rune', { iron_arrows: { loaded: 5 }, chalked_fire_rune: { loaded: 5 } }, { mana: 50, maxMana: 100 });
     return staff.swings === 1 && staff.left.iron_arrows === 5 && staff.left.chalked_fire_rune === 5 ? null : 'a staff with an arrow slot: ' + JSON.stringify(staff);
   },
-  /* WHICH ARROWS A BOW LOOSES (Andy #63, build 0.2.38, Fremulon: "Bronze arrow in ammo slot ... yet game is still using
-     'default' barbed arrows"; reordering his bar changed nothing). His empty Barbed slot bought a Plain Barbed Arrow every
-     shot ahead of the Bronze he wore. Carried stock first: the worn ammo, then the bar's ammo in bar order; the store
-     only once everything carried is gone, in that same order (the worn ammo's partner first). */
-  'worn-ammo-before-the-store': (M) => {
+  /* WHICH ARROWS A BOW LOOSES (Tyler 2026-12-20: "Shouldn't I just click into the ammo slot to configure what ammo I'm using and
+     when?"; it replaces Andy #63's carried-first order, under which a Steel slot behind a worn Bronze never fired). The ammo the bar
+     picks is the ammo the hero shoots: the bar's ammo in bar order, each on what the hero carries of it and then its store partner,
+     and the worn ammo only when nothing on the bar can fire (none left and the purse cannot buy it). */
+  'the-picked-ammo-fires': (M) => {
     const id = Object.keys(M.MONSTERS).find((k) => M.C.defenceReduction(M.MONSTERS[k]) === 0 && Object.values(M.MONSTERS[k].elements).every((p) => p < 0));
     const atk = (item) => ({ action: { type: 'attack_with_item', id: item }, conditions: [], join: 'and' });
     const store = (sid, partner) => ({ [sid]: { kind: 'ammo', price: 1, heals: 0, mana: 0, partner } });
     /* n swings; after each, what the bag holds and the store sold (the default swing emits no shot event: stock is the record) */
-    const play = (worn, bar, bag, n) => {
+    const play = (worn, bar, bag, n, purse = 1000) => {
       const inst = fight(M, [H(M, 1, 12, 3, 'ranger', { target: 2, maxHit: 20 }), E(M, 2, 0, 15, 3, 1, { kind: id, hp: 1e6, maxHp: 1e6 })]);
-      const hs = M.AR.newHuntSession({ id: 'dm', huntFromMs: 0, bag, purse: 1000, goldFloor: 0,
+      const hs = M.AR.newHuntSession({ id: 'dm', huntFromMs: 0, bag, purse, goldFloor: 0,
         basics: { ...store('plain_steel_arrows', 'steel_arrows'), ...store('plain_iron_arrows', 'iron_arrows') } });
       inst.heroes = { 1: { hs, slots: M.conditions.heroSlots(bar, null), actionSet: 'hunt', range: 7, ammo: worn, items: M.ITEMS } };
       const sc = sc2(M, 1);
@@ -385,15 +385,21 @@ const cases = {
       }
       return { swings, steps };
     };
-    /* his case: Bronze worn (the free rung, carried), Steel on the bar with none carried: Bronze every shot, nothing bought */
-    const andy = play('bronze_arrows', [atk('steel_arrows')], { bronze_arrows: { loaded: 5 } }, 3);
-    if (andy.swings !== 3 || andy.steps.some((x) => /bought/.test(x))) return 'Bronze worn, Steel on the bar (none carried): ' + JSON.stringify(andy);
-    /* the order: the worn Iron until it runs out, then the bar's carried Steel, then the store's Plain Iron (the worn ammo's partner) */
-    const order = play('iron_arrows', [atk('steel_arrows')], { iron_arrows: { loaded: 2 }, steel_arrows: { loaded: 1 } }, 5);
-    const want = ['iron_arrows:1,steel_arrows:1', 'iron_arrows:0,steel_arrows:1', 'iron_arrows:0,steel_arrows:0',
-      'iron_arrows:0,steel_arrows:0,plain_iron_arrows bought 1', 'iron_arrows:0,steel_arrows:0,plain_iron_arrows bought 2'];
-    return order.swings === 5 && JSON.stringify(order.steps) === JSON.stringify(want) ? null
-      : 'Iron worn (2), Steel on the bar (1), 5 swings: ' + JSON.stringify(order) + ', want ' + JSON.stringify(want);
+    /* Tyler's case: Bronze worn (the free rung, carried), Steel on the bar with none carried: the store's Steel every shot */
+    const tyler = play('bronze_arrows', [atk('steel_arrows')], { bronze_arrows: { loaded: 5 } }, 3);
+    const bought = ['bronze_arrows:5,plain_steel_arrows bought 1', 'bronze_arrows:5,plain_steel_arrows bought 2', 'bronze_arrows:5,plain_steel_arrows bought 3'];
+    if (tyler.swings !== 3 || JSON.stringify(tyler.steps) !== JSON.stringify(bought)) return 'Bronze worn, Steel on the bar (none carried): ' + JSON.stringify(tyler) + ', want ' + JSON.stringify(bought);
+    /* with no gold for the pick, the worn Bronze fires and nothing is bought (the gear ammo is the backup) */
+    const broke = play('bronze_arrows', [atk('steel_arrows')], { bronze_arrows: { loaded: 5 } }, 3, 0);
+    if (broke.swings !== 3 || broke.steps.some((x) => /bought/.test(x))) return 'Bronze worn, Steel on the bar, no gold: ' + JSON.stringify(broke);
+    /* the order: the bar's carried Steel, then its store partner, and the worn Iron is never touched while the pick can pay */
+    const order = play('iron_arrows', [atk('steel_arrows')], { iron_arrows: { loaded: 2 }, steel_arrows: { loaded: 1 } }, 3);
+    const want = ['iron_arrows:2,steel_arrows:0', 'iron_arrows:2,steel_arrows:0,plain_steel_arrows bought 1', 'iron_arrows:2,steel_arrows:0,plain_steel_arrows bought 2'];
+    if (order.swings !== 3 || JSON.stringify(order.steps) !== JSON.stringify(want)) return 'Iron worn (2), Steel on the bar (1), 3 swings: ' + JSON.stringify(order) + ', want ' + JSON.stringify(want);
+    /* no ammo on the bar: the worn Iron until it runs out, then its store partner */
+    const worn = play('iron_arrows', [], { iron_arrows: { loaded: 1 } }, 2);
+    const wornWant = ['iron_arrows:0', 'iron_arrows:0,plain_iron_arrows bought 1'];
+    return worn.swings === 2 && JSON.stringify(worn.steps) === JSON.stringify(wornWant) ? null : 'Iron worn (1), no bar ammo: ' + JSON.stringify(worn) + ', want ' + JSON.stringify(wornWant);
   },
   /* DM-13: one swing per COMBAT_BALANCE.tickMs (the one basic-attack interval), the first as soon as the target is in reach. */
   'swing-every-interval': (M) => {
@@ -483,10 +489,11 @@ const mutants = [
     edits: [[D, '    if (!shootsItem(u.role, itemRow(h, id))) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
   { name: 'a bow shoots the whetstone it wears', case: 'no-shot-the-weapon-cannot-loose',
     edits: [[D, '      const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo));', '      const fits = !!h && !!h.ammo;']] },
-  { name: 'the store sells before carried stock is gone (Andy #63)', case: 'worn-ammo-before-the-store',
-    edits: [['src/core/hunt/conditions.js', "  return pickSlot(inst, u, h, rows, act(true), null, 'attack', sc && sc.atMs) || pickSlot(inst, u, h, rows, act(false), sc, 'attack');", "  return pickSlot(inst, u, h, rows, act(false), sc, 'attack');"]] },
-  { name: 'the worn ammo waits behind the bar (Andy #63)', case: 'worn-ammo-before-the-store',
-    edits: [['src/core/hunt/conditions.js', '  return ruled.concat(worn ? [worn] : [], plain);', '  return ruled.concat(plain, worn ? [worn] : []);']] },
+  /* the old order back (Andy #63's carried-first passes, the worn ammo ahead of the bar): Tyler's Steel never fires */
+  { name: 'the carried stock of every row before any store (the old two passes)', case: 'the-picked-ammo-fires',
+    edits: [['src/core/hunt/conditions.js', "  return pickSlot(inst, u, h, rows, act, sc, 'attack');", "  return pickSlot(inst, u, h, rows, (s, cx, r) => { const own = h && h.hs && h.hs.bag && h.hs.bag[s.action.id === 'loaded' ? h.ammo : s.action.id]; return own && own.left > 0 ? act(s, cx, r) : null; }, null, 'attack', sc && sc.atMs) || pickSlot(inst, u, h, rows, act, sc, 'attack');"]] },
+  { name: 'the worn ammo ahead of the bar\'s pick', case: 'the-picked-ammo-fires',
+    edits: [['src/core/hunt/conditions.js', '  return ruled.concat(plain, worn ? [worn] : []);', '  return ruled.concat(worn ? [worn] : [], plain);']] },
   { name: 'no swing interval', case: 'swing-every-interval', edits: [[D, 'export function restart(u, inst) { u.swingLeftMs = slowed(u, COMBAT_BALANCE.tickMs, inst); }', 'export function restart(u, inst) { u.swingLeftMs = 0; }']] },
 ];
 

@@ -31,7 +31,7 @@ export { renderHeroCreate } from './hero-create.js';
 /* an account set to be deleted signs in to its way back (1322-account-privacy.sql): the screen and its one ask */
 export { renderAccountLeaving } from './account-leaving.js';
 export { keepAccount } from '../session/account-privacy.js';
-export { firstHuntWithin } from './first-hunt.js';
+export { firstTaskWithin } from './first-entry.js';
 export { finishRecruits } from './party-unit.js';
 export { askWords, fullWords } from './slot-offer.js';
 export { characterListHtml, loadingCardHtml } from './character-list.js';
@@ -49,6 +49,7 @@ export { SocialSession } from '../social/social-session.js';
 export { arriveByLink } from '../social/friend-link.js';
 export { pointerCardOf } from '../session/tutorial-sections.js';
 export { coachFactsOf } from '../shell/launcher-coach.js';
+export { loadIronHud } from '../shell/widgets/iron-door.js';
 export { HERO_READERS } from '../net/hero-readers.js';
 /* the shell's sounds: only their door ships with the game half, the watch and the player load behind it (SITE-10) */
 export { mountSoundWatch } from '../shell/sound-door.js';

@@ -16,7 +16,7 @@ Read this before reporting a feature, content batch or UI change as done. It add
 
 ### The self-review (every lane that touched a word or a window, before LANE DONE)
 The checks (`plain-words`, `read-receipts`, `window-rules`) catch what a machine can. These are the rest. Open each window you touched in the real game at 1440×900 and 844×390, look at the picture, and answer in the `LANE DONE:` commit. A "no" is fixed before handover, never noted for later.
-1. I read every new line out loud. I would say it, in those words, to a friend across a table.
+1. Every new line follows `CLAUDE.md` §11: standard MMORPG terms, label/value rows where a sentence would narrate, no pronouns in labels, personality only in names and lore. Read aloud by an experienced RPG player, it sounds like a professionally made game.
 2. A player who has never seen this window knows what it is for and what to press next within three seconds.
 3. I took one thing away, or I can say why nothing can go.
 4. Nothing here explains itself. If a control needs a sentence beside it, the control is wrong.

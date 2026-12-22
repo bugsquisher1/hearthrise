@@ -128,7 +128,7 @@ const ARMS = {
   'TF-ROWS'(X) {
     const { T, D, STORE_KIT, cat } = X;
     const out = [];
-    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade']);
+    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt']);
     for (const [id, k] of Object.entries(D.KINDS)) {
       for (const key of Object.keys(k)) if (!ALLOWED.has(key)) out.push(`${id} types its own ${key}: a kind row holds shares, rungs and names only`);
       for (const m of k.from || []) for (const key of Object.keys(m)) if (key !== 'kind' && key !== 'share') out.push(`${id}'s material ${m.kind} types its own ${key}`);
@@ -418,7 +418,7 @@ const JS_MUTANTS = [
   ['a miss still makes the good', 'TF-SETTLE', 'src/core/trades.js', "if (y < 1000 && !(rng.next() < y / 1000)) continue;", "if (y < 1000) rng.next();"],
   ['sets come back under no-fail', 'TF-SETTLE', 'src/core/trades.js', 'if (y > 1000 && rng.next() < 1 - 1000 / y) returned++;', 'if (rng.next() < 0.1) returned++;'],
   ['Fine is rolled before Master', 'TF-SETTLE', 'src/core/trades.js', 'if (pMaster > 0 && rng.next() < pMaster) made[2]++;\n    else if (rng.next() < pFine) made[1]++;', 'if (rng.next() < pFine) made[1]++;\n    else if (pMaster > 0 && rng.next() < pMaster) made[2]++;'],
-  ['the bound ignores the tool', 'TF-SETTLE', 'src/core/trades.js', 'BigInt(Math.max(1, Math.min(1000, toolPm | 0)))', '1000n'],
+  ['the bound ignores the tool', 'TF-SETTLE', 'src/core/trades.js', 'BigInt(Math.max(1, Math.min(TRADE_PM.paceMax, toolPm | 0)))', '1000n'],
   ['the dice ignore the seed', 'TF-SETTLE', 'src/core/trades.js', 'const rng = createRng(seed >>> 0);', 'const rng = createRng(1);'],
   ['the quality switch is ignored (a dark job rolls Fine and Master)', 'TF-SETTLE', 'src/core/trades.js', 'const rolls = !!kind.rolls && quality === true;', 'const rolls = !!kind.rolls;'],
 ];
@@ -434,7 +434,7 @@ const SQL_MUTANTS = [
   ['the store twin sells a draught', 'public.hr_trade_store_ask(text,integer)', "and line in ('meal', 'charge')", ''],
   ['the contest twin rounds', 'public.hr_trade_behind_pm(integer)', 'floor(1000::float8 / v_out)', 'round(1000::float8 / v_out)'],
   ['the tool-life twin ignores quality', 'public.hr_trade_tool_life_ms(integer)', 'c.tool_life_rung_pm * least(2, greatest(0, coalesce(p_q, 0)))', '0'],
-  ['the bound twin ignores the tool', 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', 'least(1000, greatest(1, coalesce(p_tool_pm, 1000)))', '1000'],
+  ['the bound twin ignores the tool', 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', 'least(1200, greatest(1, coalesce(p_tool_pm, 1000)))', '1000'],
   ['the fee twin rounds down', 'public.hr_trade_job_fee(text,integer,integer)', '* greatest(0, coalesce(p_count, 0)) + 999, 1000)', '* greatest(0, coalesce(p_count, 0)), 1000)'],
   ['the fee twin charges a part', 'public.hr_trade_job_fee(text,integer,integer)', 'if not v_final then return 0; end if;', ''],
 ];

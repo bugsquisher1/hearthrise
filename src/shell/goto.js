@@ -20,6 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { sepHtml, SEP_PART } from '../render/format.js';
+import { uiIron } from '../render/ui-skin.js';
 import { revealInWindow } from './widgets/bits.js';
 import { trimEnds } from './window-fit.js';
 
@@ -47,8 +48,11 @@ export function targetOf(place) {
   /* a weapon glow is bought on the Character window's Outfit tab (windows/character/glow.js); the Key Ring in the bag (inventory/key-ring.js) */
   if (place.kind === 'look') return { win: 'character', tab: 'outfit', find: null };
   if (place.kind === 'bag') return { win: 'inventory', tab: null, find: null };
-  /* the recruit press lives in All characters (windows/recruits-pane.js) */
-  if (place.kind === 'recruits') return { win: 'characters', tab: null, find: null };
+  /* the Book, on a section and one of its pages (windows/wiki-body.js): Carry over's "How it works" */
+  if (place.kind === 'book') return { win: 'wiki', tab: place.tab || null, find: place.find || null };
+  if (place.kind === 'tower') return { win: 'tower', tab: 'climb', find: null };
+  /* the recruit press lives in All characters (windows/recruits-pane.js); under the new interface it has its own window (windows/recruit.js) */
+  if (place.kind === 'recruits') return { win: uiIron(globalThis.document) ? 'recruit' : 'characters', tab: null, find: null };
   return null;
 }
 

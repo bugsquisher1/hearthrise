@@ -109,7 +109,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
     return [(/hs-launch-count"[^>]*>(\d+)</.exec(b) || [])[1] || null, (/aria-label="([^"]*)"/.exec(b) || [])[1]];
   };
   const on = badge({ iron_helm: 1 }), none = badge({}), out = badge({ iron_helm: 1 }, { session_id: 's', hunt_id: 'mill_cellar', ended: false });
-  check('FS-5', on[0] === '1' && /Equip 1 better piece/.test(on[1]), 'a better piece in the bag is counted and said (' + JSON.stringify(on) + ')');
+  check('FS-5', on[0] === '1' && /Equip an Upgrade/.test(on[1]), 'a better piece in the bag is counted and said (' + JSON.stringify(on) + ')');
   check('FS-5', none[0] === null && out[0] === null, 'nothing better, or a hunt on: no count (' + JSON.stringify([none, out]) + ')');
 }
 

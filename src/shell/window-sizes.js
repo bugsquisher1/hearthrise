@@ -54,12 +54,13 @@ export function gripHtml(row) {
 /**
  * A press on a grip: follow the pointer, resize live, save once on release. Returns true when it was a grip.
  * @param {PointerEvent} e
- * @param {{wm: object, store: {write(id:string, s:object):void}, host: Window}} o
+ * @param {{wm: object, store: {write(id:string, s:object):void}, host: Window, shell?: Element}} o  shell: the World's box, for an edge grip
  */
 export function pressGrip(e, o) {
   const grip = e.target && e.target.closest ? e.target.closest('[data-hs-grip]') : null;
   if (!grip || e.button !== 0) return false;
   const id = grip.getAttribute('data-hs-grip');
+  if (grip.hasAttribute('data-edge')) return pressEdge(e, o, id, grip.getAttribute('data-edge'));
   const start = o.wm.sizeOf(id);
   if (!start || !start.h) return false;
   e.preventDefault();
@@ -75,5 +76,33 @@ export function pressGrip(e, o) {
   o.host.addEventListener('pointermove', move);
   o.host.addEventListener('pointerup', up);
   o.host.addEventListener('pointercancel', up);
+  return true;
+}
+
+/** The box after `edge` ('n', 'se', ...) of box `b` {x, y, w, h} moved by dx, dy: the edges not held stay where they are, it never goes under
+    `min` {w, h} nor past the World `wd` {width, height}. Pure. */
+export function edgeBox(b, edge, dx, dy, min, wd) {
+  let l = b.x, t0 = b.y, r = b.x + b.w, d = b.y + b.h;
+  if (edge.includes('e')) r = Math.max(l + min.w, Math.min(wd.width, r + dx));
+  if (edge.includes('w')) l = Math.min(r - min.w, Math.max(0, l + dx));
+  if (edge.includes('s')) d = Math.max(t0 + min.h, Math.min(wd.height, d + dy));
+  if (edge.includes('n')) t0 = Math.min(d - min.h, Math.max(0, t0 + dy));
+  return { x: l, y: t0, w: r - l, h: d - t0 };
+}
+
+/* A press on an edge or a corner (?ui=iron: Chat): the box follows the pointer, kept once on release, as the corner grip's size is. */
+function pressEdge(e, o, id, edge) {
+  const win = e.target.closest('.hs-win'), wb = o.shell.getBoundingClientRect(), q = win.getBoundingClientRect();
+  const from = { x: q.left - wb.left, y: q.top - wb.top, w: q.width, h: q.height }, min = o.wm.minOf(id);
+  e.preventDefault();
+  let took = null;
+  win.classList.add('is-sizing');
+  const move = (m) => { took = o.wm.setBox(id, edgeBox(from, edge, m.clientX - e.clientX, m.clientY - e.clientY, min, wb)) || took; };
+  const up = () => {
+    for (const [on, fn] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) o.host.removeEventListener(on, fn);
+    win.classList.remove('is-sizing');
+    if (took) o.store.write(id, { w: took.w, h: took.h });
+  };
+  for (const [on, fn] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) o.host.addEventListener(on, fn);
   return true;
 }

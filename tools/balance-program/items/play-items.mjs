@@ -65,7 +65,7 @@ try {
   save('town-bag', await winText());
   const gear = await page.$('.hw-pocket[data-item*="bronze"], .hw-pocket[data-item]');
   if (gear) { await quiet(gear.click({ button: 'right' })); await page.waitForTimeout(800); save('town-bag-item-menu', await p.text()); await p.shot('item-menu'); await quiet(page.keyboard.press('Escape')); }
-  const disp = await page.evaluateHandle(() => Array.from(document.querySelectorAll('button')).find((b) => /Dispatch loot/.test(b.innerText)));
+  const disp = await page.evaluateHandle(() => Array.from(document.querySelectorAll('button')).find((b) => /Dispatch loot/i.test(b.innerText)));
   if (disp && disp.asElement()) { await quiet(disp.asElement().click()); await page.waitForTimeout(2500); save('town-dispatch', await p.text()); await p.shot('dispatch'); }
   await closeAll();
   await quiet(page.click('[data-hs-open="skills-trade"]'));

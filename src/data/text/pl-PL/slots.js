@@ -8,7 +8,7 @@ export const SLOTS = {
   name_hero: 'Nazwij bohatera',
   create_hero: 'Stwórz bohatera',
   loading: 'Wczytywanie bohaterów…',
-  no_answer: 'Nie udało się połączyć. Kolejna próba…',
+  no_answer: 'Nie udało się połączyć. Ponawianie…',
   still_loading: 'Wciąż łączę…',
   open_lost: 'Nie udało się połączyć. Kliknij Graj jeszcze raz.',
   play_full: 'Możesz grać naraz {count} [bohaterem|bohaterami|bohaterami]. Najpierw zamknij jednego.',

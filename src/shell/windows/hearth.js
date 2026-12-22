@@ -3,16 +3,16 @@
 //   21-flame-temper-imbue-loot.md section 1.5).
 //
 // One panel, a window on the desktop and a sheet on a phone (the shell's own frame). The account's one flame: its Level, its height
-// against the room, the Rare chance the height gives and what it burns an hour while heroes hunt; the Remains this hero's bag holds,
-// each with its Burn (ONE hr_flame_burn, src/session/flame-intents.js burnRemains: the whole stack offered, the server takes what fits
+// against the room, the Rare chance the height gives and what it burns an hour while heroes hunt; the Remains every hero's bag holds,
+// each with its Burn (one hr_flame_burn a hero, src/session/flame-intents.js burnRemainsOfAll: the whole stacks offered, the server takes what fits
 // the room); the stoke rule, Keep full / Keep 2/3 / Off and Sell the rest (ONE hr_flame_stoke_set each). Every number is the server's `flame` section
 // (../hearth-model.js), replaced by each envelope; nothing is predicted, every control is off while a press is in flight, and the answer's
 // envelope (or the server's refusal, in its own words) is what moves the panel. Shown only while the server sends the section
 // (src/data/shell-windows.js `section: 'flame'`): dark, the Hearth's stands open the bag as before.
 // ════════════════════════════════════════════════════════════════════════
 import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
-import { bagOf } from '../../session/item-sections.js';
-import { burnRemains, setStoke, setSellRest } from '../../session/flame-intents.js';
+import { bagOf, bankOf } from '../../session/item-sections.js';
+import { burnRemainsOfAll, setStoke, setSellRest } from '../../session/flame-intents.js';
 import { hearthModel } from '../hearth-model.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -35,6 +35,17 @@ const scratchOf = (cs) => {
    owns .hf-row, whose dot column squeezed a Remains' name under its Burn (lane/sig-flame visual gate) */
 const rowHtml = () => '<li class="hw-line hfl-row"><span class="hw-line-name hfl-item"></span>'
   + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn_all')) + '</button></li>';
+
+/* THE ONE FIRE TAKES EVERY HERO'S REMAINS (playtest loop 12): the account's open heroes, the one on screen first, their bags and Storage as one list */
+const heroesOf = (ctx, cs) => [cs, ...(ctx.peers ? ctx.peers() : []).filter((p) => p && p !== cs)];
+function allRemains(heroes) {
+  const sum = new Map();
+  for (const r of [...heroes.flatMap((h) => bagOf(h) || []), ...(bankOf(heroes[0]) || [])]) sum.set(r.id, (sum.get(r.id) || 0) + r.qty);
+  return [...sum].map(([id, qty]) => ({ id, qty }));
+}
+/* ...and the account's Storage, through the hero on screen, last */
+const holdersOf = (heroes, item) => [...heroes.map((h) => ({ cs: h, qty: ((bagOf(h) || []).find((r) => r.id === item) || { qty: 0 }).qty })),
+  { cs: heroes[0], qty: ((bankOf(heroes[0]) || []).find((r) => r.id === item) || { qty: 0 }).qty, stored: true }].filter((h) => h.qty > 0);
 
 /** The skeleton (built once per opening). */
 export function renderHearth() {
@@ -61,7 +72,7 @@ renderHearth.patch = function patchHearth(body, ctx) {
   const root = body.querySelector('.hw-hearth');
   if (!cs || !root) return;
   const sc = scratchOf(cs);
-  const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
+  const m = hearthModel(flameOf(cs), allRemains(heroesOf(ctx, cs)), sc.pending);
   attr(root, 'hidden', m ? null : '');
   if (!m) return;
   text(root.querySelector('.hfl-luck'), m.luck);
@@ -107,12 +118,12 @@ renderHearth.act = function actHearth(ctx, body, action, ev, el) {
   if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest')) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('hearth');
-  const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
+  const m = hearthModel(flameOf(cs), allRemains(heroesOf(ctx, cs)), sc.pending);
   if (!m) return true;
   if (action === 'flame-burn') {
     const r = m.remains.find((x) => x.id === el.getAttribute('data-item'));
     if (!r || !r.canBurn) return true;
-    runIntent(sc, repaint, () => burnRemains(ctx.account, cs, r.id, r.qty), t('hearth.burning'),
+    runIntent(sc, repaint, () => burnRemainsOfAll(ctx.account, holdersOf(heroesOf(ctx, cs), r.id), r.id), t('hearth.burning'),
       (a) => (a.kept > 0 ? t('hearth.burned_kept', { n: whole(a.burned || 0), kept: whole(a.kept) }) : t('hearth.burned', { n: whole(a.burned || 0) })), cs);
     return true;
   }

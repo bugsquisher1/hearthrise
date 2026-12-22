@@ -43,7 +43,8 @@
 //                  town and the summary stays shut (a switch remounts the shell). A summary still UP at the switch is not
 //                  closed by it (QA pass 9): on the way back the bar stands as the way back to it, and the summary does not
 //                  pop open again by itself
-//   DP-14 A SWITCH KEEPS THE WINDOWS  (2026-12-18) the windows open on one hero, and the tab each stands on, are open on the hero switched to
+//   DP-14 A SWITCH KEEPS THE WINDOWS  (2026-12-18) the windows open on one hero, and the tab each stands on, are open on the hero switched to;
+//                  the Inventory there is that hero's (its worn weapon) and stands where it stood (owner 2026-12-22)
 //                  (a phone: its one sheet); a summary already seen, left unclosed and the page loaded again since, does not open with them
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
@@ -166,7 +167,9 @@ async function pure(base) {
   const roomCs = (room, lvl) => { const rr = Object.assign({}, BARE, { hunt: room });
     return { read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? [rr] : k === 'state' ? { level_xp: charXpForLevel(lvl) } : k === 'level' ? levelBlock(charXpForLevel(lvl)) : k === 'hunt' ? { session_id: SESSION, hunt_id: room, ended: true, session: { end_reason: 'died' } } : null), record: { residue: {} } }; };
   const kingWhy = (() => { const cs = roomCs('millrace_sewer_called', 5); return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }).why; })();
-  if (kingWhy !== 'You were 20 Levels below the Rat King.') fail(fails, 'DP-0 a Level 5 hero the Rat King (Level 25) killed reads ' + JSON.stringify(kingWhy) + ', want the gap to him');
+  /* his Level is the data's (1450 called him at Level 16, Tyler 2026-12-20), so the gap reads from his row, never a frozen number */
+  const kingLvl = MONSTERS[roomOfHunt('millrace_sewer_called').monster].level;
+  if (kingWhy !== 'You were ' + (kingLvl - 5) + ' Levels below the Rat King.') fail(fails, 'DP-0 a Level 5 hero the Rat King (Level ' + kingLvl + ') killed reads ' + JSON.stringify(kingWhy) + ', want the gap to him');
   for (const room of ['krells_hold_hall', 'millrace_sewer_called']) {
     const lvl = Math.max(HUNT_INDEX[room].band[0], MONSTERS[roomOfHunt(room).monster].level);
     const cs = roomCs(room, lvl);
@@ -527,10 +530,19 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
               const on = w.querySelector('[role="tab"][aria-selected="true"]'); return w.getAttribute('data-hs-win') + ':' + (on ? on.getAttribute('data-tab') : ''); }).sort().join());
             const was = await openNow(), want = desk ? 'inventory:bag,shop:sell' : 'shop:sell';
             if (was !== want) fails.push('DP-14 [' + tag + '] CONTROL: before the switch ' + was + ' is open, want ' + want);
+            /* the Inventory open over the switch is the shown hero's, where it stood (owner 2026-12-22): its weapon socket is the fixture's own
+               for each hero (slot 1 the Druid's oak_staff, slot 0 Tyler's iron_sword), never the hero left */
+            const bag = () => k.page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'); if (!w) return null;
+              const r = w.getBoundingClientRect(), s = w.querySelector('.hw-doll .hw-slot[data-slot="weapon"]');
+              return { at: Math.round(r.x) + ',' + Math.round(r.y), weapon: s && s.getAttribute('data-item') }; });
+            const bagWas = desk ? await bag() : null;
+            if (desk && (!bagWas || bagWas.weapon !== 'oak_staff')) fails.push('DP-14 [' + tag + '] CONTROL: the Inventory on slot 1 reads ' + JSON.stringify(bagWas) + ', want the oak_staff worn');
             await showHero(k.page, 0);
             await k.page.waitForTimeout(900);
             const now = await openNow();
             if (now !== want) fails.push('DP-14 [' + tag + '] a switch from ' + was + ' stands on ' + (now || 'no window') + ', want the same windows and tabs and no summary already seen');
+            const bagNow = desk ? await bag() : null;
+            if (desk && bagWas && (!bagNow || bagNow.weapon !== 'iron_sword' || bagNow.at !== bagWas.at)) fails.push('DP-14 [' + tag + '] the Inventory open over a switch to slot 0 reads ' + JSON.stringify(bagNow) + ', want its iron_sword worn, at ' + bagWas.at + ' (the hero shown, where it stood)');
             if (shots) await k.page.screenshot({ path: join(shots, 'switch-' + tag + '.png') });
           }
           await k.ctx.close();
@@ -603,7 +615,7 @@ const MUTANTS = [
   ['a death teaches nothing: the card has no why', 'src/shell/death-popup.js', '    why: whyWords(cs, d),', "    why: '',"],  ['a death opens no popup', 'src/shell/death-popup.js', "    ctx.wm.open('death');", '    void 0;'],
   ['a Tower fall opens the popup on the last real death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row) return null;'],
   ['a row that names no session is this hunt\'s death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row || (row.session !== null && row.session !== h.sessionId)) return null;'],
-  ['the dismissal is not kept', 'src/shell/death-popup.js', '{ const s = showing; showing = null; dismissDeath(cs, s); }', '{ showing = null; }'],
+  ['the dismissal is not kept', 'src/shell/death-popup.js', '{ const s = showing; showing = null; dismissDeath(s.cs, s.session); }', '{ showing = null; }'],
   ['the cost is not the row\'s', 'src/shell/death-popup.js', "t('death.lost', { xp: xpWords(row.xpLost) })", "t('death.lost', { xp: xpWords({ level: row.xp }) })"],
   ['the press after Blessings were used up still reads "Blessings" (DP-1, audit 2026-11-18 A3)', 'src/shell/death-popup.js', "    bless: t(used ? 'death.bless_again' : 'death.bless'),", "    bless: t('death.bless'),"],
   ['the Blessing line ignores the row', 'src/shell/death-popup.js', "return Object.keys(row.saved).length ? t('death.blessing_kept'", "return false ? t('death.blessing_kept'"],
@@ -625,13 +637,17 @@ const MUTANTS = [
   /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */
   ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
   ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = [];'],
+  ['the windows open over a switch read the hero left (DP-14)', 'src/app/world-pane.js', 'shell = mountShell(stage, { character, screen:',
+    "shell = mountShell(stage, { character: (opts.standing && typeof opts.peers === 'function' && opts.peers().find((p) => p !== character)) || character, screen:"],
   ['a switch of heroes forgets the tab (DP-14)', 'src/shell/start-open.js', 'if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);', 'wm.open(w.id);'],
-  ['a switch of heroes opens a summary already seen (DP-14)', 'src/app/world-pane.js', '  if (opts.standing) passEnded(character, crewOf(typeof opts.peers === \'function\' ? opts.peers() : [], character));\n', ''],
+  /* re-pointed 2026-12-21: since the seen report stays shut on a load (attach) as well as on a switch (passEnded), one read of a card's seen mark
+     holds both, and the defect is that read lost */
+  ['a switch of heroes opens a summary already seen (DP-14)', 'src/hunt-view/summary-recorder.js', 'const seenCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.seen === true);', 'const seenCard = () => false;'],
   ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
   ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],
   ['the plate behind a window names nothing (DP-9)', 'src/styles/hunt.css', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: none; }'],
-  ['the summary opens over the popup','src/shell/shell.js', "if (cs && takeFresh(cs) && !deathPopupOf(cs) && !wm.isOpen('death'))", 'if (cs && takeFresh(cs))'],
+  ['the summary opens over the popup','src/shell/shell.js', "if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !wm.isOpen('death'))", 'if (cs && takeFresh(cs))'],
 ];
 
 async function main() {

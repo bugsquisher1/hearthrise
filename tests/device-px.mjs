@@ -251,7 +251,7 @@ async function checks(overrides, scales = SCALES, change = true) {
 /* Each plants one defect the rules above exist for and opens the page only at the scales it shows at (none: the pure DP-4).
    [name, file, from, to, scales] */
 const MUTANTS = [
-  ['boot never writes the screen\'s scale', 'src/app/boot.js', '  mountDevicePx(win);\n', '', [1.25]],
+  ['boot never writes the screen\'s scale', 'src/app/boot.js', '  mountDevicePx(win); mountUiSkin(win);', '  mountUiSkin(win);', [1.25]],
   ['a window dragged to a display of another scale is not written again', 'src/render/device-px.js', "    if (watching) watching.addEventListener('change', write);\n", '', []],
   ['a resized page (a browser zoom) is not written again', 'src/render/device-px.js', "  win.addEventListener('resize', write);\n", '', []],
   ['an art px is 2 CSS px at every scale (today\'s 7.5 device px for 3 art px at 125 %)', 'src/styles/tokens.css', '  --art-px: calc(max(1, round(down, 2 * var(--dpr))) / var(--dpr) * 1px);', '  --art-px: 2px;', [1.25]],

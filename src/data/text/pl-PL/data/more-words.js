@@ -460,7 +460,7 @@ export const MORE_WORDS = {
   'Muck Fling': 'Rzut Błotem',
   'Poacher\'s Volley': 'Salwa Kłusownika',
   'Lash Sweep': 'Zamach Biczem',
-  'Share session recordings to help fix bugs': 'Udostępniaj nagrania sesji, aby pomóc naprawiać błędy',
+  'Share Session Recordings': 'Udostępniaj nagrania sesji',
   Offensive: 'Atak',
   Balanced: 'Balans',
   Defensive: 'Obrona',

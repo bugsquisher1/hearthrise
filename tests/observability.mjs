@@ -63,12 +63,12 @@
 //   OB-15 boot_timing (lane/a-boot-lock): ONE event for a load that signed back in from a stored session, none for a
 //         sign-in, with its marks in order, what it spent on the other tabs, the tab's visibility and how it was reached;
 //         numbers and fixed words only, keyed by the account id
-//   OB-16 THE PLAYER'S SWITCH (Settings > Help > "Share session recordings to help fix bugs"; src/session/replay-pref.js): OFF records
+//   OB-16 THE PLAYER'S SWITCH (Settings > Help > "Share Session Recordings"; src/session/replay-pref.js): OFF records
 //         NOTHING. (node, the real module and real CharacterSessions) a hero whose choice is off never starts the recorder; nothing is
-//         recorded before a hero has been read (unknown is not yes), then the default (on) starts it; the real Settings row stops it at
+//         recorded before a hero has been read (unknown is not yes), then a hero whose choice is on starts it, and one with no pick never does; the real Settings row stops it at
 //         once and starts it again; a hero opened after an off cannot undo it, a late hero holding a newer off stops it; leaving the game
 //         screen or signing out stops it; boot.js reports the game screen only after the account's other heroes have been read.
-//         (browser, the real SDK and the real Settings window) with the choice off and the game screen showing, the recorder is off and no
+//         (browser, the real SDK and the real Settings window) with no pick and the game screen showing, the recorder is off and no
 //         recording is sent; ticking the switch starts it and unticking it stops it at once
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-21, step "Observability (Sentry + PostHog)"):
@@ -258,7 +258,7 @@ async function browserChecks(overrides) {
   const opened = [];
   try {
     { // OB-1 .. OB-4
-      const o = { hunt: true, left: false };
+      const o = { hunt: true, left: false, residue: { shareReplay: { on: true, at: 1 } } };   // the player turned recording on
       const { pg, seen, close } = await page(browser, 'http://127.0.0.1:' + port, o);
       opened.push(seen);
       await pg.goto('https://hearthrise.net/play.html', { waitUntil: 'load' });
@@ -482,9 +482,9 @@ async function browserChecks(overrides) {
       await close();
     }
 
-    { // OB-16: THE PLAYER'S SWITCH, with the real SDK and the real Settings window. A hero whose choice is OFF reaches the game screen and
+    { // OB-16: THE PLAYER'S SWITCH, with the real SDK and the real Settings window. A hero with NO pick (recording is opt-in) reaches the game screen and
       // nothing records; pressing the switch in Settings starts the recording and pressing it again stops it, at once.
-      const { pg, seen, close } = await page(browser, 'http://127.0.0.1:' + port, { hunt: false, residue: { shareReplay: { on: false, at: 1 } } });
+      const { pg, seen, close } = await page(browser, 'http://127.0.0.1:' + port, { hunt: false });   // no pick at all: every new player
       opened.push(seen);
       await pg.goto('https://hearthrise.net/play.html', { waitUntil: 'load' });
       if (!(await signIn(pg))) fails.push('OB-16 sign-in did not reach the characters screen');
@@ -792,17 +792,19 @@ async function replayChecks(root) {
     await r.hero(1);
     if (r.calls.includes('start')) fails.push('OB-16 the choice is OFF and the recorder was started: ' + r.calls.join()); }
 
-  /* unknown is not yes: nothing records before a hero has been read; then the default (on) starts it */
+  /* unknown is not yes: nothing records before a hero has been read; nor a hero with no pick (opt-in since 2026-12-22); a hero whose player turned it on starts it */
   { const r = await rig();
     r.obs.screen('game');
     if (r.calls.length) fails.push('OB-16 the recorder was started before any hero was read: ' + r.calls.join());
     await r.hero(0);
-    if (r.calls.join() !== 'start') fails.push('OB-16 a hero with no pick (the default is on) did not start the recording: ' + r.calls.join()); }
+    if (r.calls.length) fails.push('OB-16 a hero with no pick (the default is off) was recorded: ' + r.calls.join());
+    await r.hero(1, { shareReplay: { on: true, at: 5 } });
+    if (r.calls.join() !== 'start') fails.push('OB-16 a hero whose player turned it on did not start the recording: ' + r.calls.join()); }
 
   /* the real Settings row: off stops it at once, on starts it, a hero opened later cannot undo an off, a late hero with a newer off stops it */
   { const r = await rig();
     r.obs.screen('game');
-    const a = await r.hero(0);
+    const a = await r.hero(0, { shareReplay: { on: true, at: 1 } });
     const ctx = r.ctxOf(a);
     if (!SM.write(ctx, row, false) || r.calls.join() !== 'start,stop') fails.push('OB-16 pressing the switch off did not stop the recording at once: ' + r.calls.join());
     await r.hero(1);   // opened after: no pick of its own, so the newer off still counts

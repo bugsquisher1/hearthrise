@@ -461,7 +461,7 @@ export const MORE_WORDS = {
   'Muck Fling': 'Arremesso de Lama',
   'Poacher\'s Volley': 'Saraivada do Caçador Furtivo',
   'Lash Sweep': 'Varrida de Chicote',
-  'Share session recordings to help fix bugs': 'Compartilhar gravações da sessão para ajudar a corrigir erros',
+  'Share Session Recordings': 'Compartilhar gravações da sessão',
   'Offensive': 'Ofensiva',
   'Balanced': 'Equilibrada',
   'Defensive': 'Defensiva',

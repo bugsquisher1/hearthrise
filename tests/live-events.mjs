@@ -170,17 +170,17 @@ function leFind(M) {
   };
   const s1 = chanceBy((d) => sigHits(1, d)), s2 = chanceBy((d) => sigHits(2, d));
   if (!near(s1, 0.0125) || !near(s2, 0.01)) bad.push('a Signature at 1% hits at ' + s1 + ' for the hero with the weekend and ' + s2 + ' for the one without');
-  /* THE LONG RUN: 2,000,000 kills of one hero with its pity, on and off, from one stream each */
+  /* THE LONG RUN: 8,000,000 kills of one hero with its pity, on and off, from one stream each */
   const long = (event) => {
     const tr = swing(); tr.rolls = ['rare'];
     let x = 123456789;
     const rng = { next: () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; } };
-    for (let i = 0; i < 2000000; i++) M.TR.rollKillFor(tr, 'a', 1, 4, rng, i, 7, {}, undefined, 1, event);
+    for (let i = 0; i < 8000000; i++) M.TR.rollKillFor(tr, 'a', 1, 4, rng, i, 7, {}, undefined, 1, event);
     return tr.found.length;
   };
   const off = long(1), on = long(1.25);
-  if (!(off > 400) || !(on / off > 1.10) || !(on / off < 1.30)) bad.push('over 2,000,000 kills a hero found ' + on + ' Rares with the weekend on and ' + off + ' without');
-  console.log('  LE-FIND 2,000,000 kills of one hero on the Glade: ' + off + ' Rares, ' + on + ' with +25% on every roll (x' + (on / off).toFixed(3) + ', the pity the same)');
+  if (!(off > 1600) || !(on / off > 1.10) || !(on / off < 1.30)) bad.push('over 8,000,000 kills a hero found ' + on + ' Rares with the weekend on and ' + off + ' without');
+  console.log('  LE-FIND 8,000,000 kills of one hero on the Glade: ' + off + ' Rares, ' + on + ' with +25% on every roll (x' + (on / off).toFixed(3) + ', the pity the same)');
   return bad;
 }
 
@@ -495,14 +495,16 @@ const DB_ARMS = {
   'LE-FINDSDB': async (db, M) => {
     const bad = [];
     const glade = { level: 24, inv: { cooked_shrimp: 200 }, bag: [{ item: 'cooked_shrimp', qty: 200 }], gold: 1000000, realGround: true, hunt: 'mosslight_glade' };
-    const h = await H.hunter(db, M, { party: [0, 1, 2, 3].map((i) => (i ? { ...glade } : { ...glade, minutesAgo: 42 })) });
+    const h = await H.hunter(db, M, { realGround: true, hunt: 'mosslight_glade', party: [0, 1, 2, 3].map((i) => (i ? { ...glade } : { ...glade, minutesAgo: 42 })) });
     await db.query("update public.hr_flags set enabled = true where key = any ($1::text[])", [['trait_drops', 'trait_pieces', 'signatures', 'personal_loot']]);
-    /* A DIAL THE EYE CAN SEE: x10 for this arm alone (its transaction rolls back); the shape's own ceiling is held by 1582's self-check */
-    await db.query('alter table public.hr_live_event_types drop constraint hr_live_event_types_shape');
-    await db.query("update public.hr_live_event_types set hi = 10000 where type_id = 'ground_finds'");
+    /* A DIAL THE EYE CAN SEE: x60 for this arm alone (its transaction rolls back); the shape's own ceiling is held by 1582's self-check */
+    await db.query('alter table public.hr_live_event_types drop constraint hr_live_event_types_shape, drop constraint hr_live_event_types_check');
+    await db.query("update public.hr_live_event_types set hi = 60000 where type_id = 'ground_finds'");
     const state = async () => {
       const snaps = [];
       for (let i = 0; i < 4; i++) snaps.push(await H.snapshot(db, h.sids[i], UIDS[i]));
+      /* the tally's first kills are a set: 1532 lists them in no promised order (LE-VIEWED is red on that order on set/v0.3.37 too) */
+      for (const x of snaps) if (x.tally && Array.isArray(x.tally.first_kills)) x.tally.first_kills.sort();
       const pieces = await q(db, 'select user_id::text u, rarity, base from public.trait_pieces where user_id = any ($1::uuid[]) order by 1, 2, 3', [UIDS]);
       const pity = await q(db, 'select user_id::text u, rarity, misses::text m from public.hero_pity where user_id = any ($1::uuid[]) order by 1, 2', [UIDS]);
       return { snaps, pieces, pity };
@@ -515,7 +517,7 @@ const DB_ARMS = {
       await db.query('rollback to savepoint le_finds');
       return s;
     };
-    const row = () => event(db, 'zz_le_find', 'ground_finds', 10000, ['mosslight_glade'], h.from + 5 * MIN, 2);
+    const row = () => event(db, 'zz_le_find', 'ground_finds', 60000, ['mosslight_glade'], h.from + 5 * MIN, 2);
     const closed = [h.from + 40 * MIN];
     const none = await run(null, closed);
     const dark = await run(row, closed);
@@ -530,7 +532,7 @@ const DB_ARMS = {
     const got = (s) => s.pieces.filter((p) => p.u === UIDS[0]).length + Number((Object.entries(s.snaps[0].stats || {}).find(([k]) => /^stat:rare_drops:/.test(k)) || [0, 0])[1]);
     if (!(got(on) > got(none))) bad.push('the account with the weekend found ' + got(on) + ', ' + got(none) + ' without it');
     if (JSON.stringify(viewed) !== JSON.stringify(on)) bad.push('the hunt viewed lands another state than the browser closed: ' + firstDiff(JSON.stringify(viewed), JSON.stringify(on)));
-    console.log('  LE-FINDSDB a four on the Glade, 40 min, x10 from minute 5 for one account: it found ' + got(on) + ' (' + got(none) + ' without); pieces ' + on.pieces.length + ' and ' + none.pieces.length);
+    console.log('  LE-FINDSDB a four on the Glade, 40 min, x60 from minute 5 for one account: it found ' + got(on) + ' (' + got(none) + ' without); pieces ' + on.pieces.length + ' and ' + none.pieces.length);
     return bad;
   },
 
@@ -617,7 +619,7 @@ const JS_MUTANTS = [
   { arm: 'LE-FIND', name: 'every row of the ground comes likelier, not the Rare band alone', file: 'src/core/drops.js', from: "m.featuredMult == null || row.band !== 'rare' ? 1", to: 'm.featuredMult == null ? 1' },
   { arm: 'LE-FIND', name: 'a Signature never reads the weekend', file: 'src/core/signature-roll.js', from: 'chance = eventOf ? p * eventOf(id) : p;', to: 'chance = p;' },
   { arm: 'LE-FINDS', name: 'a kill reads the weekend with no time', file: 'src/core/hunt-rewards.js', from: 'ctx.findMultOf({ id }, atMs) : 1);', to: 'ctx.findMultOf({ id }, Infinity) : 1);' },
-  { arm: 'LE-FINDS', name: 'one hero\'s weekend is the whole party\'s', file: 'src/core/hunt-rewards.js', from: 'ctx.findMultOf({ id }, atMs) : 1);', to: 'Math.max(...ctx.heroes.map((h) => ctx.findMultOf({ id: h.unitId }, atMs))) : 1);' },
+  { arm: 'LE-FINDS', name: 'one hero\'s weekend is the whole party\'s', file: 'src/core/hunt-rewards.js', from: 'ctx.findMultOf({ id }, atMs) : 1);', to: 'Math.max(...Array.from({ length: 500 }, (_, i) => ctx.findMultOf({ id: i }, atMs))) : 1);' },
   { arm: 'LE-FINDSDB', name: 'the member input drops the weekend', file: 'supabase/functions/hr-accrue/hunt-settle.js',
     from: 'liveFinds: Array.isArray(m.live_finds) && m.live_finds.length ? m.live_finds : null,', to: 'liveFinds: null,' },
   { arm: 'LE-PMAT', name: 'a window holds its end instant', file: 'src/core/live-events.js', from: 'atMs >= from && atMs < to) return pm;', to: 'atMs >= from && atMs <= to) return pm;' },

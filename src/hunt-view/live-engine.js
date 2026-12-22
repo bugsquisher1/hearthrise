@@ -47,7 +47,7 @@ import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { holderTank, roleOf, engaged, challengeable } from '../core/hunt/targeting.js';
 import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
-import { xpMultFor } from '../core/live-events.js';
+import { xpMultFor, partyDmgFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
@@ -232,8 +232,8 @@ export function createLiveEngine(o) {
     } catch (e) { return fail('a start point this build cannot read: ' + reasonOf(e)); }
     const unknown = unknownKinds(world, monsters);
     if (unknown.length) return fail('unknown monster ' + unknown.join(', ').slice(0, 120));
-    /* A LIVE EVENT (hunt_live.instance.live_xp): each member's Level XP windows by key, the server's own, so a kill earns here what it will there */
-    const lx = live.instance.live_xp && typeof live.instance.live_xp === 'object' ? live.instance.live_xp : null;
+    /* A LIVE EVENT and A TAVERN ROUND (hunt_live.instance.live_xp, .round_bonus): each member's windows by key, the server's own */
+    const [lx, rb] = [live.instance.live_xp, live.instance.round_bonus].map((w) => (w && typeof w === 'object' ? w : null));
     const s = {
       towerFloor, sessionMode: typeof where.ground.mode === 'string' ? where.ground.mode : undefined,
       instance: String(live.instance.id),
@@ -247,8 +247,8 @@ export function createLiveEngine(o) {
       gains: [{ at: Number(live.instance.next_swing_at_ms), lx: 0, kills: {}, share: {} }],
       self: (live.members.find((m) => m.self) || {}).unitId ?? null,
       setup: setupOf(live), peers: peerKeysOf(live),
-      /** @type {((hero: { id: number }, atMs: number) => number) | null} the per-hero Level XP hook (src/core/live-events.js), null when no window */
-      xpMultOf: lx ? xpMultFor(sides, (sd) => lx[String(sd.mi.key)]) : null,
+      /* a hero's Level XP and the party's damage at an instant (src/core/live-events.js), null when no window */
+      xpMultOf: lx ? xpMultFor(sides, (sd) => lx[String(sd.mi.key)]) : null, dmgPmOf: rb ? partyDmgFor(sides, (sd) => rb[String(sd.mi.key)]) : null,
     };
     s.hashes.set(Number(live.instance.world_swing), live.instance.world_hash);
     if (text !== null) s.texts.set(Number(live.instance.world_swing), text);
@@ -277,7 +277,7 @@ export function createLiveEngine(o) {
     const sim = simulateHuntInstance({ world: s.world, nextSwingAtMs: at, members: s.sides.map((x) => x.member),
       worldSwing: s.worldSwing },
     { toMs: at + 1, tickMs: COMBAT_BALANCE.tickMs, seed, ground: s.where.ground, grid: s.where.grid, monsters, items: s.items,
-      ...(s.xpMultOf ? { xpMultOf: s.xpMultOf } : {}), ...(s.sessionMode ? { sessionMode: s.sessionMode } : {}),
+      ...(s.xpMultOf ? { xpMultOf: s.xpMultOf } : {}), ...(s.dmgPmOf ? { dmgPmOf: s.dmgPmOf } : {}), ...(s.sessionMode ? { sessionMode: s.sessionMode } : {}),
       ...(s.towerFloor !== null ? { towerFloor: s.towerFloor } : {}) });
     /* THE INSTANCE HAS ENDED (every member left: a death and the party's end with it, a leave, stamina):
        the engine runs no swing and its clock stands. A prediction that kept calling it never caught up:

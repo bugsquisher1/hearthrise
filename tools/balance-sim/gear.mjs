@@ -78,7 +78,9 @@ export async function loadGear(root) {
   const { OPEN_GROUNDS, OPEN_HALL_GROUNDS, HUNT_GROUNDS, HALL_GROUNDS } = await import(u('src/data/hunt-grounds.js') + v);
   const { GEAR_STEPS } = await import(u('src/data/danger.js') + v);
   const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
-  const reach = CC.reachableSources();
+  /* an event's reward (items.js `event`) is no kit's gear: a kit is what a player gets by hunting and buying */
+  const noEvent = (m) => new Map([...m].filter(([id]) => !(own(ITEMS, id) && ITEMS[id].event)));
+  const reach = noEvent(CC.reachableSources());
   /* the grounds a player can enter with `ids` opened: the open grounds and open halls, each opened ground, and its pack's hall */
   const groundsWith = (ids) => {
     const out = { ...OPEN_GROUNDS, ...OPEN_HALL_GROUNDS };
@@ -100,7 +102,7 @@ export async function loadGear(root) {
     const key = ids.join(',') + (trait ? '|traitCraft' : '');
     if (!reaches.has(key) && trait) {
       const grounds = groundsWith(ids), deepest = CC.deepestBandOf(grounds);
-      const m = CC.reachableSources({ grounds, traitCraft: true });
+      const m = noEvent(CC.reachableSources({ grounds, traitCraft: true }));
       for (const [id, door] of [...m]) if (door === CC.TRAIT_CRAFT_DOOR && !(Math.floor((Number(ITEMS[id] && ITEMS[id].iL) || 0) / GEAR_STEPS.tierSteps) <= deepest)) m.delete(id);
       reaches.set(key, m);
     }
@@ -109,7 +111,7 @@ export async function loadGear(root) {
       /* the open keyed halls too (reachableSources' own default: an open pack's hall pays like its ground), and each opened pack's own hall.
          Without them a staged ground was graded without Lord Krell's drops, so at Carter's Rest a Level 110 hammer wore the Ember Warhammer
          and a bow the Runewood Bow while the Mage kept its Duskwood wand (lane/d-mage-110) */
-      reaches.set(key, CC.reachableSources({ grounds: groundsWith(ids) }));
+      reaches.set(key, noEvent(CC.reachableSources({ grounds: groundsWith(ids) })));
     }
     return reaches.get(key);
   };

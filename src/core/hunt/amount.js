@@ -33,7 +33,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random, no Math.log or Math.pow: multiplications, one division and Math.round.
 // ============================================================
 
-import { DANGER, DANGER_GROUNDS, GEAR_STEPS, POWER } from '../../data/danger.js';
+import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
@@ -60,7 +60,7 @@ export const refHealth = refHealthOf;
 /** The display curve of mana at Level `level`, the same. */
 export const refMana = (level) => VITALS.manaBase + VITALS.manaPerLevel * (Math.max(1, Math.floor(Number(level) || 1)) - 1);
 
-const groundRow = (ground) => (ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null);
+const groundRow = (ground) => (ground ? scaleRowOf(ground.id) : null);
 const refLevelOf = (ground) => { const g = groundRow(ground); return g && Number.isInteger(g.refLevel) ? g.refLevel : null; };
 /** THE STEPS UNDER THE ENTRY (data/danger.js POWER.underEntrySteps): a hero's Levels under its ground's entryLevel x the lever, 0 at or over it.
     On every stance its blows, heals and shields land that many steps weaker (12-targets 11); on Bold alone the blows at it land harder
@@ -249,6 +249,8 @@ export function blowAmount(inst, c) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
+      /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
+      if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c)
         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);

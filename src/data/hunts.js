@@ -70,6 +70,7 @@ import { CATACOMB_WING_HUNTS } from './catacomb-wings.js';
 import { TRAINING_PLACES, TRAINING_SKILLS, trainingHuntId } from './training.js';
 import { SKILLS_DEF } from './skills.js';
 import { TOWER_RULES, CATACOMB_RULES, CATACOMB_WINGS } from './tower.js';
+import { WORLD_BOSS_HUNTS } from './world-boss.js';
 import { say } from './lang.js';
 
 const BASE_HUNTS = Object.freeze([
@@ -242,7 +243,7 @@ export const TOWER_HUNTS = Object.freeze([Object.freeze({
 ]);
 
 /** Null-prototype index by id: `HUNT_INDEX['constructor']` is undefined. */
-export const HUNT_INDEX = Object.freeze([...HUNTS, ...CALLED_HUNTS, ...HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS].reduce((acc, h) => { acc[h.id] = h; return acc; },
+export const HUNT_INDEX = Object.freeze([...HUNTS, ...CALLED_HUNTS, ...HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS].reduce((acc, h) => { acc[h.id] = h; return acc; },
   Object.create(null)));
 
 /* A single-monster fight's walk, by the foe's tier: 0 for every tier until the

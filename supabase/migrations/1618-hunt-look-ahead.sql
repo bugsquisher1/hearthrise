@@ -88,7 +88,8 @@ begin
     from public.hunt_instances i where i.id = p_instance);
 end $function$;
 
--- Every input the engine was given, less the clock and what a live event does past the span (its windows are read an hour ahead of now).
+-- Every input the engine was given, less the clock and what a live event or a Tavern round (1629) does past the span (their windows are read
+-- ahead of now).
 create or replace function public.hr_hunt_look_digest(p_inst jsonb, p_perks jsonb)
  returns text language plpgsql stable security definer set search_path to 'public', 'pg_catalog'
 as $function$
@@ -99,12 +100,13 @@ declare
 begin
   if exists (select 1 from jsonb_array_elements(coalesce(p_inst->'members', '[]'::jsonb)) m
               where jsonb_array_length(coalesce(nullif(m->'live_xp', 'null'::jsonb), '[]'::jsonb)) > 0
-                 or jsonb_array_length(coalesce(nullif(m->'live_finds', 'null'::jsonb), '[]'::jsonb)) > 0) then
+                 or jsonb_array_length(coalesce(nullif(m->'live_finds', 'null'::jsonb), '[]'::jsonb)) > 0
+                 or jsonb_array_length(coalesce(nullif(m->'round_bonus', 'null'::jsonb), '[]'::jsonb)) > 0) then
     v_inst := jsonb_set(v_inst, '{members}', (
       select jsonb_agg(m.v || (select jsonb_object_agg(k.k, (
                  select coalesce(jsonb_agg(jsonb_build_array(w.v->0, least((w.v->>1)::bigint, v_upto), w.v->2) order by w.n), '[]'::jsonb)
                    from jsonb_array_elements(coalesce(nullif(m.v->k.k, 'null'::jsonb), '[]'::jsonb)) with ordinality w(v, n)
-                  where (w.v->>0)::bigint < v_upto)) from unnest(array['live_xp', 'live_finds']) k(k)) order by m.n)
+                  where (w.v->>0)::bigint < v_upto)) from unnest(array['live_xp', 'live_finds', 'round_bonus']) k(k)) order by m.n)
         from jsonb_array_elements(p_inst->'members') with ordinality m(v, n)));
   end if;
   return md5(v_inst::text || coalesce(p_perks::text, ''));

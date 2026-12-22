@@ -4,7 +4,7 @@
 // (supabase/functions/hr-accrue/hunt-look.js, supabase/migrations/1618-hunt-look-ahead.sql)
 //
 //   node tests/hunt-look.mjs [--only krell]     the guard
-//   node tests/hunt-look.mjs --mutate           every planted defect must go RED
+//   node tests/hunt-look.mjs --mutate [--what round]   every planted defect must go RED
 //
 // mutant-anchors: supabase/functions/hr-accrue/hunt-look.js supabase/functions/hr-accrue/hunt-settle.js supabase/migrations/1618-hunt-look-ahead.sql
 //
@@ -285,6 +285,18 @@ async function rules(db, M, { arm, rewind, inPlace }) {
   arm('MATE', mate.true.kinds[7] !== 'check' ? 'no check was stored to begin with' : mate.true.kinds.slice(8).some((x) => x !== 'read') ? 'a poll with a Leave pending was answered from the store: ' + mate.true.kinds.join(' ')
     : firstDiff(mate.false.holdings, mate.true.holdings), mate.true.kinds.join(' '));
 
+  /* A TAVERN ROUND RUNNING (1629): its window is read an hour ahead of now, so its end moves with every ask (here by hand: this clock stands
+     still); past the stored span it changes nothing, and the stored save must still be paid */
+  const plain = await both(async () => {});
+  const round = await both(async (k, fx) => {
+    if (k === 1) {
+      await db.query(`update public.hr_feature_switches set scope = 'everyone' where switch_id = 'round_bonus'`);
+      await db.query(`insert into public.account_round_hours (user_id, from_at, until_at, pm) values ($1, now() - interval '2 hours', now() + interval '1 minute', 1050)`, [fx.heroes[0][0]]);
+    } else await db.query(`update public.account_round_hours set until_at = now() + make_interval(mins => $2) where user_id = $1`, [fx.heroes[0][0], k]);
+  });
+  arm('ROUND', !round.true.kinds.includes('paid') ? 'no stored save was paid while a round ran: ' + round.true.kinds.join(' ')
+    : !firstDiff(plain.false.holdings, round.false.holdings) ? 'the round changed nothing' : firstDiff(round.false.holdings, round.true.holdings), round.true.kinds.join(' '));
+
   const tick = await both(async (k, fx) => {
     if (k !== 9) return;
     const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
@@ -318,16 +330,18 @@ const MUTANTS = [
   ['notes', 'a Level does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || ending;'],
   ['span', 'the cut stops nothing', EDGE + 'accrue-hunt.js', '{ onSwing: () => inp.stopRun() }', '{}'],
   ['rules', 'the inputs are not proved', null, 'v_l.digest = v_dig', 'v_dig is not null'],
+  ['rules', 'a round read ahead of now moves the digest', null, ", 'round_bonus']) k(k)", ']) k(k)'],
   ['rules', 'a moved session is not seen', null, 'and l.sig = v_sig', ''],
 ];
 async function mutate() {
-  let survived = 0;
+  let survived = 0; const only = argv.includes('--what') ? argv[argv.indexOf('--what') + 1] : '';
   const { db } = await bootReplay();
   await pinDice(db);
   const file = '1618-hunt-look-ahead.sql';
   const sql = readFileSync(join(ROOT, 'supabase/migrations', file), 'utf8');
-  const fnOf = (text) => text.slice(text.indexOf('create or replace function public.hr_hunt_look('), text.indexOf('-- ── §3 THE STORE'));
+  const fnOf = (text) => text.slice(text.indexOf('create or replace function public.hr_hunt_look_digest('), text.indexOf('-- ── §3 THE STORE'));
   for (const [group, what, path, find, repl] of MUTANTS) {
+    if (!what.includes(only)) continue;
     let root = ROOT; let tmp = null;
     if (path) {
       tmp = mkdtempSync(join(tmpdir(), 'hunt-look-')); root = tmp;

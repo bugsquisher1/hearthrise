@@ -20,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { GEAR_STAT_FIELDS, GEAR_CURVES, GEAR_PROFILES, GEAR_SLOT_PM, GEAR_EVEN_SHARE_PM, GEAR_CURVE_TOP, GEAR_SCALE_STAT_PM, RARITY_PM, cutDelta } from '../data/gear-profiles.js';
-import { GEAR_STEPS, DANGER_GROUNDS, tierLevel } from '../data/danger.js';
+import { GEAR_STEPS, scaleRowOf, tierLevel } from '../data/danger.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ARMOR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);
@@ -180,7 +180,7 @@ const VIEWS = new WeakMap();
  * src/hunt-view/live-engine.js), so the three agree to the bit.
  */
 export function scaleItems(items, ground) {
-  const row = ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null;
+  const row = ground ? scaleRowOf(ground.id) : null;
   if (!items || !row || !Number.isInteger(row.gearLevel)) return items;
   let byLevel = VIEWS.get(items);
   if (!byLevel) { byLevel = new Map(); VIEWS.set(items, byLevel); }

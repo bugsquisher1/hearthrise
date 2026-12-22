@@ -148,7 +148,9 @@ export function huntLive(inst, members, user, slot) {
       settled_to_ms: Number(inst.settled_to_ms), next_swing_at_ms: Number(inst.next_swing_at_ms), world_swing: from,
       ...(tower !== null ? { tower_floor: tower } : {}),
       /* A LIVE EVENT: each member's Level XP windows by member key (src/core/live-events.js), so the browser's prediction earns what the server will */
-      ...(members.some((m) => m.liveXp) ? { live_xp: Object.fromEntries(members.filter((m) => m.liveXp).map((m) => [m.key, m.liveXp])) } : {}) },
+      ...(members.some((m) => m.liveXp) ? { live_xp: Object.fromEntries(members.filter((m) => m.liveXp).map((m) => [m.key, m.liveXp])) } : {}),
+      /* A TAVERN ROUND: each member's bought hours by member key, so the browser's blows land what the server's will */
+      ...(members.some((m) => m.roundBonus) ? { round_bonus: Object.fromEntries(members.filter((m) => m.roundBonus).map((m) => [m.key, m.roundBonus])) } : {}) },
     seeds: liveSeeds(inst, from),
     members: members.map((m) => {
       const self = String(m.user) === String(user) && Number(m.slot) === Number(slot);
@@ -1028,6 +1030,8 @@ export function memberInput(m, inst, perks) {
     /* A GROUND WEEKEND (1583-ground-weekends.sql hr_live_find_windows, `live_finds`): this member's own Rare find windows, the same shape; none,
        null. The browser is never handed them: it predicts no drop */
     liveFinds: Array.isArray(m.live_finds) && m.live_finds.length ? m.live_finds : null,
+    /* A TAVERN ROUND (1629-round-bonus.sql hr_round_windows, `round_bonus`): the party damage this member's account bought, the same shape; none, null. */
+    roundBonus: Array.isArray(m.round_bonus) && m.round_bonus.length ? m.round_bonus : null,
     /* A KEYED HALL'S DAILY PRIZE (2027-04-25-boss-daily.sql hr_boss_prize_left, through hr_hunt_instance_read `prize_left`): true when the
        server's own day table holds no row of this hero's for today on the hall's boss. A read without it (an older server, any other
        ground) is no roll: the engine never rolls a prize the database has not said is there to take. */

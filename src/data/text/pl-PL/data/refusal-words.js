@@ -398,6 +398,11 @@ export const REFUSAL_WORDS = {
   'Start Floor not reached': 'Piętro Startowe nieosiągnięte',
   'Level too low for the Tower': 'Za niski poziom na Wieżę',
   'Party member\'s Level too low for the Tower': 'Za niski poziom kogoś z drużyny na Wieżę',
+  'Enter from the World Boss panel': 'Wejdź przez panel Bossa świata',
+  'World boss not active': 'Boss świata jest nieaktywny',
+  'Level too low for the world boss': 'Za niski poziom na bossa świata',
+  'Party member\'s Level too low for the world boss': 'Członek drużyny ma za niski poziom na bossa świata',
+  'No rewards to claim': 'Brak nagród do odebrania',
   'Level too low for the Catacombs': 'Za niski poziom na Katakumby',
   'Party member\'s Level too low for the Catacombs': 'Za niski poziom kogoś z drużyny na Katakumby',
   'Unknown wing': 'Nieznane skrzydło',
@@ -568,4 +573,5 @@ export const REFUSAL_WORDS = {
   'You\'ve opened all the caches you can today.': 'Na dziś to już wszystkie skrzynki, jakie można otworzyć.',
   'Pick how to open this cache first.': 'Najpierw wybierz, jak otworzyć tę skrzynkę.',
   'Only sealed caches can be set to Open.': 'Plan „Otwórz” można ustawić tylko dla skrzynek.',
+  'Come back to town to use Storage.': 'Wróć do miasta, aby użyć Magazynu.',
 };

@@ -20,10 +20,12 @@
 //   nextBatch(queue)             what the queue sends next: { take, rest }
 //   storeAwayWords(cs)           why a move is off while the hero's session is open: the hunt's
 //                                "Storage is in town", or at the yard "Stop training to use Storage"
+//   storeOffWhy(cs)              storeAwayWords while that session is open, else ''
 // ════════════════════════════════════════════════════════════════════════
 import { BAG_CATS, BAG_SORTS, kindOf } from './bag-model.js';
 import { busyWords } from './training-words.js';
 import { t } from '../render/player-text.js';
+import { huntOf } from '../session/hunt-sections.js';
 
 /**
  * WHY STORAGE IS OFF WHILE THE HERO IS OUT, IN THE PLAYER'S TERMS (post-140 audit C7, Storage's half): the server refuses every bank move during
@@ -33,6 +35,12 @@ import { t } from '../render/player-text.js';
  */
 export function storeAwayWords(cs) {
   return busyWords(cs, t('bag.storage_away'), 'training.busy_storage');
+}
+
+/** Why nothing goes into Storage or out of it now, or '' in town: the server refuses both while the hero's session is open. */
+export function storeOffWhy(cs) {
+  const h = huntOf(cs);
+  return h && !h.ended ? storeAwayWords(cs) : '';
 }
 
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));

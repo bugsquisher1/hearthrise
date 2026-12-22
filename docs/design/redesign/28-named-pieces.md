@@ -357,3 +357,5 @@ Played by hand on the local world with a four, 2026-12-22. Wasp Sting and Farmho
 on Wickstead, for the mage and the healer; Quarry Chain was placed in the tank's bag, not hunted for. Each was equipped from the Inventory and
 seen in the combat log (Greater Mend at 77 to 81 beside 47 to 69; "Rook gains Guarded" in the Bellstone Cut pulls). Two faults came out of it
 and are fixed: Equip Upgrades never offered Wasp Sting, because +7% on a small whole-number hit rounded away, and a comparison left out a perk.
+
+Server rows (v0.3.38): the items in 1557, 1592; bounds in 1558, 1595; item Levels in 1561, 1594; Quarry Chain in 1579, 1580, 1604; the chest's weapon families in 1581.

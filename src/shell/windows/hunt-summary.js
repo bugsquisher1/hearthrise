@@ -313,7 +313,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const loot = topLoot(heroes, cur.loot);
     const finds = roomFinds(ctx, cs, cur);
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
-    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen).filter((x) => !x.p.unopened);   // an unopened one is the stage's to show (./report-stage.js): never named here
+    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);

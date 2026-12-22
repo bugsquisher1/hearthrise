@@ -170,7 +170,7 @@ function patchInk(ink, ctx, p) {
 export function patchStage(el, ctx, { cur, rares, crew }) {
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), wait = unopenedOf(cs);
   const byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p]));
-  const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].map((id) => byId.get(id)).filter((p) => p && !p.unopened).slice(0, 8);
+  const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].map((id) => byId.get(id)).filter(Boolean).slice(0, 8);
   if (takeSquareWish(ctx.account) && wait.length && st.broke === null) st.pick = SEAL;
   /* first look, or the pick is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare, else the hunt's figures */
   if (st.pending && st.pick === SEAL && st.shown) { /* the answer is on its way: the seal stands until the wax gives */ }
@@ -258,7 +258,7 @@ export function actStage(ctx, el, action, target, repaint) {
   }
   if (action === 'rare-wear') {
     const o = heroesOf(ctx).find((x) => x.slot === slot), sec = piecesOf(cs), p = sec ? sec.pieces.find((x) => x.id === st.pick) : null;
-    if (!o || !p || p.worn || p.unopened || wearWhy(o, p, slotOf(p))) return true;
+    if (!o || !p || p.worn || wearWhy(o, p, slotOf(p))) return true;
     runIntent(st, repaint, () => wearPiece(ctx.account, o, p, slotOf(p)), t('bag.equipping'), () => '', o);
     return true;
   }

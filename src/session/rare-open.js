@@ -8,11 +8,12 @@
 //   setAutoOpen(account, cs, on)      hr_piece_auto_open: the account's choice, remembered by the server; on also opens what waits
 //   chooseByHand(account, cs)         the default, written once: an account that never chose opens by hand from the first page that draws
 //                                     the seal. Until then its finds land opened, so nobody gathers Rares no screen of theirs can open
+//   openWaiting(account, cs)         a page that draws no seal (a phone, the switch off) opens what waits, so every Rare can be used there
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
-import { piecesOf } from './piece-sections.js';
+import { piecesOf, unopenedOf } from './piece-sections.js';
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const bad = () => Promise.resolve({ ok: false, error: 'bad_intent', verb: 'piece_open' });
@@ -35,6 +36,15 @@ export function openRare(account, cs, piece) {
 
 export const setAutoOpen = (account, cs, on) =>
   ask(account, cs, 'piece_auto_open', (server) => server.rpc('hr_piece_auto_open', { p_slot: cs.slot, p_on: on === true }));
+
+/* the newest unopened Rare each account was asked about: one ask a find, whatever comes of it */
+const WAITED = new WeakMap();
+export function openWaiting(account, cs) {
+  const list = account ? unopenedOf(cs) : [], newest = list.length ? list[list.length - 1].id : null;
+  if (!newest || WAITED.get(account) === newest) return null;
+  WAITED.set(account, newest);
+  return openRare(account, cs, null);
+}
 
 /* the accounts this page has asked for: one ask a page, whatever comes of it (the next load asks again) */
 const ASKED = new WeakSet();

@@ -13,7 +13,7 @@
 //   RW-3  Break Seal opens ONE, the oldest; the sheet names it and the count falls by one
 //   RW-4  Equip puts it on the hero named; the server holds it worn
 //   RW-5  Auto Open opens what waits and is the server's after a reload
-//   RW-6  with the switch off the same account sees every Rare as it always did
+//   RW-6  with the switch off the page opens what waits, so the same account sees every Rare as it always did
 //   RW-8  a Rare opens with a hunt on, and the hunt goes on
 //   RW-9  the return card shows the seal and its count, never the Rare's name, and its press opens the report on the seal
 //   RW-7  no console error, nothing left the machine
@@ -76,12 +76,14 @@ try {
   step('RW-2 one square, three waiting', (await count()) === 3, await count());
   const said = await p.page.evaluate(() => document.body.innerText);
   step('RW-2 ...and nothing on the page names one', !/Bronze Platelegs|Leather Boots|Bronze Sword/i.test((await text()) + said), said);
+  const shut = (await section()).pieces;
+  step('RW-2 ...nor does the server say what one is', shut.length === 3 && shut.every((x) => x.unopened === true && !('base' in x) && !('traits' in x) && !('sell' in x)), JSON.stringify(shut));
   await p.shot('rare-sealed');
   await press('.rr-break');
   await p.page.waitForTimeout(700); await p.shot('rare-breaking');
   await p.page.waitForTimeout(1800);
   const sec = await section();
-  step('RW-3 one press opened the oldest alone', sec.pieces.filter((x) => x.unopened).length === 2 && sec.pieces.find((x) => x.base === FINDS[0][0]).unopened !== true && (await count()) === 2, JSON.stringify(sec));
+  step('RW-3 one press opened the oldest alone', sec.pieces.filter((x) => x.unopened).length === 2 && sec.pieces.some((x) => x.base === FINDS[0][0] && x.unopened !== true) && (await count()) === 2, JSON.stringify(sec));
   await p.shot('rare-open');
   if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => ['.hs-win-body','.rr-cols','.rr','.rr-sheet','.rr-bar','.rr-heroes','.rr-ledge','.rr-facts','.hsum-foot','.hsum-actions'].map((q) => { const e = document.querySelector(w + ' ' + q); if (!e) return q + ' -'; const r = e.getBoundingClientRect(); return q + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' sh' + e.scrollHeight + ' ch' + e.clientHeight; }).join('\n'), WIN));
   await press('.rr-facts [data-hs-act="rare-wear"]:not([hidden]):not([disabled])').catch(() => {});
@@ -99,8 +101,9 @@ try {
   await p.shot('rare-none-waiting');
   await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[2][0]]);
   await enter('?ui=off');
+  await p.page.waitForTimeout(1500);
   await open();
-  step('RW-6 with the switch off the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
+  step('RW-6 with the switch off what waits is opened, and the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
   await p.shot('rare-switch-off');
   /* a hunt open, by hand again: what waits opens there as it does in town */
   await enter('?ui=iron');

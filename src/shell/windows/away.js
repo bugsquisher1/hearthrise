@@ -183,7 +183,7 @@ export function awayBlockOf(cs, a) {
   /* a job's place is the job (its row under Details names it as a hunter's names its ground; its words are the card's row) */
   return { name: f.name || '', place: a.work ? f.job || '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
     /* the Trait pieces the absence found (the server's `pieces` section: the rows of the stamp's hunt since, found by this hero) */
-    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at).filter((p) => !p.unopened) : [],   // an unopened one is the square's (away-iron.js)
+    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],   // an unopened one is the square's (away-iron.js)
     /* the Inner Flame: what this hunt burned and the Rare chance it rolled at (flameLine) */
     flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',
     built: builtLine(builtWhileAway(cs, a)),

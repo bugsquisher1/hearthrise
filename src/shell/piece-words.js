@@ -16,7 +16,6 @@
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh
-//   partsFor(l, account, cs)   a chat line's parts, its own unopened find left unnamed
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
@@ -26,7 +25,7 @@ import { itemName } from './widgets/bits.js';
 import { standingOf } from './item-standing.js';
 import { huntName } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { piecesOf, foundNowOf, mayName } from '../session/piece-sections.js';
+import { piecesOf, foundNowOf } from '../session/piece-sections.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
@@ -65,31 +64,22 @@ export function foundWords(p) {
   return [Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : '', where].filter(Boolean).join(' · ');
 }
 
-/**
- * A server notice's parts as this account may read them: its own find that waits under its seal keeps its standing ("found a Rare") and loses
- * the name and the Traits after it (1207-piece-drop-notice.sql). Every other line as it came. Pure over the sections.
- */
-export function partsFor(l, account, cs) {
-  const parts = l.parts || [], at = l.system && account && l.fromId === account.userId ? parts.findIndex((p) => p.piece) : -1;
-  if (at < 1 || mayName(cs, parts[at].piece)) return parts;
-  return parts.slice(0, at).map((p, i) => (i === at - 1 ? { text: String(p.text || '').replace(/:\s*$/, '.') } : p));
-}
-
 /** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at }]. */
 export function pieceNewsOf(cs, told, who, nowMs) {
   const sec = piecesOf(cs);
   if (!sec || !cs) return [];
   const h = huntOf(cs);
   const open = h && !h.ended ? h.sessionId : null;
-  const fresh = sec.pieces.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
+  const held = sec.pieces.concat(sec.sealed);
+  const fresh = held.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
     && Number.isFinite(nowMs) && Number.isFinite(p.atMs) && nowMs - p.atMs <= PIECE_NEWS_MS);
   const all = new Map([...foundNowOf(cs), ...fresh].map((p) => [p.id, p]));
   const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
-    id: 'piece:' + p.id, kind: 'rare', session: p.session, item: p.base, piece: p,
-    /* under its seal it is told without its name or a card to share: the player opens it to learn both (1510-rare-open.sql) */
-    ...(p.unopened ? { text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null }
-      : { text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
-    hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs }));
+    id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
+    /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
+    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null }
+      : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
+    hero: who, place: p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : '', at: p.atMs }));
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({

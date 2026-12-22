@@ -60,7 +60,7 @@ import { followDeaths, deathPopupOf } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js'; import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js'; import { chooseByHand } from '../session/rare-open.js'; import { sealRares } from '../session/piece-sections.js';
+import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js'; import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -99,7 +99,6 @@ export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
   const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
-  sealRares(uiIron(doc));   // the skin's own fact, set as the game is drawn; a skin change draws it again (src/app/boot.js)
   const motionMq = host.matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => motionMq.matches;
 
@@ -459,7 +458,7 @@ export function mountShell(root, o) {
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
     for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
     if (ctx.character) settleAwaySeat(ctx.character);
-    if (ctx.character && uiIron(doc)) chooseByHand(ctx.account, ctx.character);   // Rares open by hand until the player says otherwise, once (1510)
+    if (ctx.character) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');

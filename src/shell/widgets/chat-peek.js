@@ -12,7 +12,6 @@ import { text, rows, element, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { glyphSvg } from '../launcher.js';
 import { linkLabel } from '../../social/chat-lines.js';
-import { partsFor } from '../piece-words.js';
 
 /** How many of the newest lines the plate shows. */
 export const PEEK_LINES = 2;
@@ -21,16 +20,16 @@ export const PEEK_LINES = 2;
 const tabOf = (chat, social) => (social.chatTab && social.chatTab !== 'combat' && chat.shows(social.chatTab) ? social.chatTab : 'global');
 
 /** A line as the plate says it: { id, who, body } (a notice has no speaker; an item link reads its label, as the window's). Pure. */
-export function peekLine(l, account = null, cs = null) {
-  const body = partsFor(l, account, cs).map((p) => (p && p.item ? linkLabel(p.item) : p && typeof p.text === 'string' ? p.text : '')).join('');
+export function peekLine(l) {
+  const body = (l.parts || []).map((p) => (p && p.item ? linkLabel(p.item) : p && typeof p.text === 'string' ? p.text : '')).join('');
   return { id: l.id, who: l.system ? '' : l.name || '', body };
 }
 
 /** The plate's lines for the account's social side: the newest PEEK_LINES of the window's tab, oldest first; [] with no store. Pure. */
-export function peekLines(social, account = null, cs = null) {
+export function peekLines(social) {
   const chat = social && social.chat;
   if (!chat || typeof chat.lines !== 'function') return [];
-  return chat.lines(tabOf(chat, social)).slice(-PEEK_LINES).map((l) => peekLine(l, account, cs));
+  return chat.lines(tabOf(chat, social)).slice(-PEEK_LINES).map(peekLine);
 }
 
 /** The skeleton (built once): one press, the chat glyph and two lines, or its label while there are none. */
@@ -44,7 +43,7 @@ renderChatPeek.patch = function patchChatPeek(el, ctx) {
   const b = el.querySelector('.hs-peek');
   /* the window is the big form: while it stands open the plate is gone */
   prop(b, 'hidden', ctx.wm.isOpen('chat'));
-  const lines = peekLines(ctx.account && ctx.account.social, ctx.account, ctx.character);
+  const lines = peekLines(ctx.account && ctx.account.social);
   cls(b, 'is-empty', !lines.length);
   rows(b.querySelector('.hs-peek-lines'), lines, {
     key: (l) => String(l.id),

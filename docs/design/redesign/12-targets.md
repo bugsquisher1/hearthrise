@@ -2154,14 +2154,23 @@ No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 | Reference company's damage (`MONSTER_FORMULA.REF.dps`) | x1.24 | the reference four fights on the defaults, so monsters are sized against it. No ground's pay is cut |
 | The Sewer, the Bone Wing `hpPm` | 900 | the two that lost most on it |
 | The Cellar `hpPm` | 325 (was 400) | the first room keeps the Health it had |
-| The Charwood | `hpPm` 850, `refKillsHead` 145, `coinPm` 2000 (`1622`) | eight monsters reached the tank at once, so a four fell back even at step 0 and held 26 of the 65 its pay is set on; now 65 to 81, 310k XP an hour beside the Delvings' 315k |
+| The Charwood | `hpPm` 850, `refKillsHead` 145, `coinPm` 2000 (`1622`) | eight monsters reached the tank at once, so a four fell back even at step 0 and held 26 of the 65 its pay is set on; now about 70, 310k XP an hour beside the Delvings' 315k, its first two hours at 957 permille of the wage. Band measured again: floor 15, top 150, `refHeld` 70 |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
 
 **Measured (a Steady four at each ground's reference Level, 27 grounds, 3 seeds x 2 h, before and after):** Level XP +0.7% and gold +1.1% on average, no death. By ground XP reads -8% (the Ash Gardens) to +13% (the Charwood), gold -19% (the Pyre Field, Krell's Hold) to +25% (the Charwood, Wyvern Roost), and `econ-levers` stays green. A four kills 13% fewer monsters an hour and holds deeper.
 
 **Rares (six grounds, 5 seeds x 5 h, before and after):** Steady +1% (inside the noise, about 3%); Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
 
-**Still owed (measured last, after the lanes this ships with).** A new company's life to Level 10 reads 2.39 h against 2.18 h, one seed each, slowest at Levels 5 to 7 in the Thicket (-17% XP, single hunts); inside the band, to be put back. Then the reference damage again, ground-pay rows, Tamsin's hours, the lone tank at 16 in the Glade.
+**The final pace check (2026-12-22, on the set at b9cfa02e2e with rank bonuses, the low-Level gear rule and no death on Steady; 26 grounds, 3 seeds x 2 h, no fall).** Two fours were read, because the recruits make a four with no Mage and everything above was read on a four with one.
+
+| Four | Level XP | Net gold | Worst | Best |
+|---|---|---|---|---|
+| Tank, ranger, Mage, healer | -0.3% | -0.7% | Ox Road -7% | the Warrens +11% |
+| Melee, tank, healer, ranger | -8.4% | -5.2% | Hask's Ford -19%, the Warrens -18% | the Charwood +27% |
+
+The planned pace holds for the four the monsters are sized on, so `REF.dps` stays at x1.24 (the owner, 2026-12-22: "Change nothing yet"). The melee four's gap is the Mage's: it gains nothing from the gates and meets the same Health. Always read both.
+
+**A new company's life to Level 10** reads 2.39 h against 2.18 h, one seed each, inside the band; slowest at Levels 5 to 7 in the Thicket.
 
 **C-4, measured again (4 seeds x 10 h, four grounds):** Bold against Steady reads XP -1.6% to -6.2% and gold -4.0% to -7.5%, with 0.25 to 1.0 deaths a party-day.
 

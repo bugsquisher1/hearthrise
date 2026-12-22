@@ -92,6 +92,7 @@ import { ITEMS as data_items_ITEMS } from '../data/items.js';
 import { JEWEL_PERKS as data_jewelry_JEWEL_PERKS } from '../data/jewelry.js';
 import { IMBUE_JOBS as data_job_faces_IMBUE_JOBS } from '../data/job-faces.js';
 import { JOB_WHYS as data_job_whys_JOB_WHYS } from '../data/job-whys.js';
+import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_ITEMS as data_journeyman_pieces_JOURNEYMAN_ITEMS } from '../data/journeyman-pieces.js';
 import { LIB2_DESC as data_library2_items_LIB2_DESC, LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
 import { LIVE_EVENTS as data_live_events_LIVE_EVENTS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
@@ -251,6 +252,7 @@ export const WORD_TABLES = [
   data_jewelry_JEWEL_PERKS,
   data_job_faces_IMBUE_JOBS,
   data_job_whys_JOB_WHYS,
+  data_journeyman_pieces_JOURNEYMAN_DESC, data_journeyman_pieces_JOURNEYMAN_ITEMS,
   data_library2_items_LIB2_DESC, data_library2_items_LIB2_ITEMS,
   data_live_events_LIVE_EVENTS,
   data_loot_bands_LOOT_GROUPS,

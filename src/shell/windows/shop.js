@@ -51,7 +51,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
 import { spareOf as spareGear } from '../loot-for.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
-import { toolEffect, rareSaleWords } from '../item-lore.js';
+import { toolEffect, perkNames, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, storeWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
@@ -200,8 +200,8 @@ function patchBuy(root, st, ctx) {
         const n = st.sc.qty[o.offer] || 1;
         /* Held shut by the server (its `needs`) or short of the server's gold: Buy is off and the row says why (say-why, buyFacts). */
         const { need, short, why } = buyFacts(o, n, st.gold);
-        /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit). */
-        const does = toolEffect(o.item);
+        /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit), a ring or earrings with a perk names it. */
+        const does = toolEffect(o.item) || perkNames(o.item);
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
         /* what this hero cannot wear yet, on the row: buying it is still allowed */

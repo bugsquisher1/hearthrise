@@ -176,10 +176,10 @@ export const WORLD = [
     ev: 'MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)' }),
   L('reward.tower-first-gold', 'monster-rewards', 'content', 'The Burning Tower\'s first-climb gold', {
     at: [at('src/data/tower.js', 'export const TOWER_FIRST_GOLD')],
-    def: 'the gold a hero\'s FIRST clear of each landing 10 to 100 pays the account, once for good (the server\'s twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql): landing F pays F / 40 hours of wage(F), 236,400 gp a hero in all',
+    def: 'the gold an ACCOUNT\'s first clear of each landing 10 to 100 pays, once for good whichever hero lands (the server\'s twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql; once an account by 1591): landing F pays F / 40 hours of wage(F), 236,400 gp an account in all',
     range: 'whole gp, rising by landing (3,400 at 10 to 48,000 at 100); Floor 40 about one hour of a hero\'s wage (lane/tower-pays, 2026-12-21)',
     touches: 'a party\'s climbs from Level 10 to about 75, a step of gold at each landing', out: GOLD, f: [],
-    tests: [['tests/tower-chest.mjs', 'TCH-FIRST the server pays the data\'s gold, once a hero a landing']], testReads: ['TOWER_FIRST_GOLD'],
+    tests: [['tests/tower-chest.mjs', 'TCH-FIRST the server pays the data\'s gold, once an account a landing']], testReads: ['TOWER_FIRST_GOLD'],
     perturb: NP('not-in-runs', 'the matrix plays no climb'),
     ev: 'CONFIRMED (tests/tower-chest.mjs --arm=first on the replayed chain)' }),
   L('mon.boss-kinds', 'monster-stats', 'archetype', 'Boss kinds and the ramp', {

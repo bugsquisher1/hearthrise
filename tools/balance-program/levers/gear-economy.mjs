@@ -61,6 +61,13 @@ export const GEAR_ECONOMY = [
     touches: 'a hero from Level 20 until its first Steel drop', out: [...KILL], f: ['C-GEAR-WEAPON'],
     perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
     ev: 'CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)' }),
+  L('gear.journeyman', 'equipment', 'content', 'The Level 15 rings and earrings (the Shop\'s gold step before Level 20)', {
+    at: [at('src/data/journeyman-pieces.js', 'export const JOURNEYMAN =')],
+    def: 'three rings and two pairs of earrings, each one plain jewel perk at tier 2, worn from Level 15 at item Level 25; sold in the armory at SHOP_ARMORY hours of wage, one hour each',
+    range: 'item Level over the Level 10 jewelry\'s and under Steel\'s 40; the perk\'s tier 1 to 3',
+    touches: 'a hero from Level 15 until its Level 30 jewelry, and what gold buys from Level 11 to 19', out: [...KILL], f: ['C-JEWEL-PERKS'],
+    perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
+    ev: 'CONFIRMED (fit-bar-v0.3.36.md C3: gold bought nothing from Level 11 to 19; measured +5.1% XP an hour a head over the Level 10 jewelry, 12-targets 36)' }),
   L('gear.special-attributes', 'equipment', 'content', 'Special attributes on chest gear', {
     at: [at('src/data/special-attributes.js', 'export const SPECIAL_ATTRIBUTES'), at('src/data/special-attributes.js', 'export const SPECIAL_TIERS')],
     def: 'one attribute a piece at a size by gear tier (resistance 100 a tier capped 400; +skill 1..3 capped 6; crit 0.06..0.10 capped 0.60 ...)',

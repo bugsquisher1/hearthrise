@@ -6,7 +6,7 @@
 //   null / absent   the `burning_tower` switch is off for this account: no Tower window, the Great Hearth opens the bag, nothing to press
 //   { hunt, rules { room_size, landing_every, floor_limit_ms, landing_limit_ms, floor_top },
 //     pays { xp_pm, coin, drops, bestiary, death_loss_pm, blessings, stamina },
-//     best_floor, record, checkpoints [landing],
+//     best_floor, first_paid (the landing the account's first clears are paid to, 1591; absent before it), record, checkpoints [landing],
 //     run { session, start, top, floors, floor } | null,
 //     last { session, start, top, floors, end_reason, ended_at, keys [{ landing, key }], withheld, first_gold, best_before,
 //            board { rank | over, passed, name } | null } | null,
@@ -208,7 +208,7 @@ export function towerOf(cs) {
   if (!rules) return null;
   return Object.freeze({
     hunt: s.hunt, rules, pays: paysOf(s.pays),
-    bestFloor: nat(s.best_floor) ?? 0, record: nat(s.record),
+    bestFloor: nat(s.best_floor) ?? 0, firstPaid: nat(s.first_paid), record: nat(s.record),
     /* the landings a climb may start after (0: floor 1), the server's whole list or none */
     checkpoints: rising(s.checkpoints) || Object.freeze([]),
     run: runOf(s.run), last: lastOf(s.last), chest: chestOf(s.chest),

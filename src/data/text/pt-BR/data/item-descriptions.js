@@ -1291,4 +1291,9 @@ export const ITEM_DESCRIPTIONS = {
   'Felt slippers with a brass band around each sole. They last longer than they look': 'Sapatilhas de feltro com uma cinta de latão em volta da sola. Duram mais do que parece',
   'Thin gloves with a brass band at each wrist to keep sparks off your sleeves': 'Luvas finas com uma cinta de latão em cada pulso, para as faíscas não pegarem nas mangas',
   'A red cloth sash held shut by a broad brass band at the hip': 'Uma faixa vermelha de pano presa no quadril por uma larga cinta de latão',
+  'A steel ring with a chip of flint set in the face. Knock it on stone and it throws a spark': 'Um anel de aço com uma lasca de pederneira engastada. Bata com ele numa pedra e sai uma faísca',
+  'A ring cut from an old sickle blade. Harvesters in Havora make one when the blade wears out': 'Um anel feito da lâmina de uma foice velha. Os ceifeiros de Havora fazem um desses quando a lâmina fica gasta',
+  'A brass ring from a smith\'s bellows. It stays warm for an hour after you take it off': 'Um anel de latão que veio do fole de um ferreiro. Continua morno por uma hora depois que sai do dedo',
+  'Two iron studs shaped like anvils, given to an apprentice who can hit the same spot twice': 'Dois brincos de ferro em forma de bigorna, dados ao aprendiz que acerta duas vezes o mesmo ponto',
+  'Blue glass drops from a lantern maker\'s bench. They catch any light there is': 'Gotas de vidro azul da bancada de um fabricante de lanternas. Brilham com qualquer fiapo de luz',
 };

@@ -87,6 +87,8 @@ export const SUMMARY = {
   weight_heavy: 'ciężki',
   weight_medium: 'średni',
   weight_light: 'lekki',
+  name_perk_ring: 'Pierścień z atutem',
+  name_perk_earrings: 'Kolczyki z atutem',
   name_dummy: 'Umiejętność domowego manekina',
   buy_dummy_words: 'Trenuj w domu, bez opłaty za godzinę',
   name_room: '{room}, ulepszenie',

@@ -79,8 +79,9 @@ export const TOWER_RULES = Object.freeze({
 });
 
 /* THE FIRST CLIMBS PAY (playtest loop 3, 2026-12-20: a Level 10 party fell on floor 20 with nothing to show; the first key is Floor 40's): the gold
-   a hero's FIRST clear of a landing pays the account, once for good. The server's twin is hr_tower_first_gold (1375-tower-first-gold.sql, every
-   landing to 100 by 1452-tower-first-gold-all.sql), which pays it; tests/tower-chest.mjs TCH-FIRST holds the two equal.
+   an ACCOUNT's first clear of a landing pays, once for good, whichever hero lands (1591-tower-first-gold-account.sql, 2026-12-22; it was once a
+   hero, so a party of four was paid every row four times). The server's twin is hr_tower_first_gold (1375-tower-first-gold.sql, every
+   landing to 100 by 1452-tower-first-gold-all.sql); tests/tower-chest.mjs TCH-FIRST holds the two equal.
    EVERY LANDING TO 100 (lane/tower-pays, 2026-12-21; the middle-game plan Tyler OK'd: a Level 16 party holds about Floor 41 and was paid nothing
    from Floor 30 to the next key): landing F pays F / 40 hours of the wage at F's Level, two figures (wage.js wageListPrice(F x 25, F)), so Floor 40
    pays about one hour of a hero's wage and each landing more than the one under it. A landing that also mints a key pays both. */

@@ -196,7 +196,7 @@ export const LEVER_MOVES = Object.freeze({
   'mf.windup-scale': ['+mon.atk'],
   'mf.blow-cap': ['+mon.atk'],
   'mf.ref': [['~mon.hp', 'the measured reference scales every formula number: its damage a second scales health, its armor share the blows'], ['~mon.atk', 'the same'], ['~mon.aim', 'aim lands hit on the reference hero of refLevel'], ['~mon.evasion', 'evasion the same']],
-  'reward.tower-first-gold': [['+gold.day', 'the first clear of floors 10, 20 and 30 pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1375)']],
+  'reward.tower-first-gold': [['+gold.day', 'the first clear of each landing pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1591)']],
   'econ.start-gold': [['+gold.day', 'a new hero\'s first purse is gold in, and no formula in the register writes it']],
   'econ.tally': [['+gold.day', 'a tally\'s reward is gold in, and no formula in the register writes it']],
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],

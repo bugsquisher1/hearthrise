@@ -208,8 +208,8 @@ function patchNext(root, tw) {
   prop(box, 'hidden', !k);
   if (!k) return;
   attr(box.querySelector('.tt-key-ico'), 'src', PIXEL_DIR + k.item + '.png');
-  /* THE FIRST CLIMBS PAY (1365): the gold waiting on the way to the first key, nearer than it */
-  const first = TOWER_FIRST_GOLD.find((x) => x.landing > tw.bestFloor), pay = box.querySelector('.tt-first');
+  /* THE FIRST CLIMBS PAY: the next landing this account has not been paid for, whichever of its heroes cleared the last (1591) */
+  const first = TOWER_FIRST_GOLD.find((x) => x.landing > (tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)), pay = box.querySelector('.tt-first');
   prop(pay, 'hidden', !first);
   text(pay, first ? t('tower.first_gold', { floor: first.landing, gold: whole(first.gold) }) : '');
   text(box.querySelector('.tt-next-name'), k.name || '');

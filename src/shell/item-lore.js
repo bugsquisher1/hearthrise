@@ -212,6 +212,9 @@ export function usePlaces(id) {
   return out;
 }
 
+/** The perks a piece carries, by name ("Keen"), '' for none: the Shop's row and Next buy. */
+export const perkNames = (id) => Object.keys((ITEMS[id] || {}).jewelPerks || {}).map((k) => JEWEL_PERKS[k].name).join(', ');
+
 /** A tool's one job, in numbers from its row (the engine's own: core/tools.js): "Woodcutting 10% faster, 4% more XP, 4% extra yield". */
 export function toolEffect(id) {
   const it = ITEMS[id];

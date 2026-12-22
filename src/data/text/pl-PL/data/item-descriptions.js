@@ -1291,4 +1291,9 @@ export const ITEM_DESCRIPTIONS = {
   'Felt slippers with a brass band around each sole. They last longer than they look': 'Filcowe pantofle z mosiężną obręczą wokół podeszwy. Wytrzymują dłużej, niż się wydaje',
   'Thin gloves with a brass band at each wrist to keep sparks off your sleeves': 'Cienkie rękawiczki z mosiężną obręczą na nadgarstku, żeby iskry nie leciały na rękawy',
   'A red cloth sash held shut by a broad brass band at the hip': 'Czerwona płócienna szarfa spięta na biodrze szeroką mosiężną obręczą',
+  'A steel ring with a chip of flint set in the face. Knock it on stone and it throws a spark': 'Stalowy pierścień z odłamkiem krzemienia w oczku. Uderz nim o kamień, a skrzesze iskrę',
+  'A ring cut from an old sickle blade. Harvesters in Havora make one when the blade wears out': 'Pierścień wycięty ze starego ostrza sierpa. Żniwiarze w Havorze robią taki, gdy ostrze się zużyje',
+  'A brass ring from a smith\'s bellows. It stays warm for an hour after you take it off': 'Mosiężny pierścień z kowalskiego miecha. Po zdjęciu pozostaje ciepły jeszcze przez godzinę',
+  'Two iron studs shaped like anvils, given to an apprentice who can hit the same spot twice': 'Dwa żelazne kolczyki w kształcie kowadeł, dawane uczniowi kowala, który dwa razy trafi w to samo miejsce',
+  'Blue glass drops from a lantern maker\'s bench. They catch any light there is': 'Krople niebieskiego szkła z warsztatu wytwórcy latarni. Łapią nawet najsłabsze światło',
 };

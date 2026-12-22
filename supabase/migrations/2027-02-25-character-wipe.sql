@@ -116,6 +116,8 @@ declare
     'hr_faction_companies', 'hr_faction_company_standing', 'hr_faction_company_claims',
     /* a hero's Burning Tower best and its climbs (2027-04-24-tower-climb.sql), and its place on the mode boards (2027-04-30-tower-board.sql) */
     'tower_progress', 'tower_runs', 'hr_mode_board', 'hr_mode_board_last',
+    /* the highest Tower landing an account's first clear was paid to (1591-tower-first-gold-account.sql): a wiped account climbs again as new */
+    'hr_tower_first_paid',
     /* a hero's Hearth Chest warmth, key count and default stokes, the journal of its keys used, and its Key Ring (2027-04-27-tower-chest.sql) */
     'chest_luck', 'chest_opens', 'player_key_ring',
     /* a hero's Hearth warmth for each key family (2027-05-08-catacombs.sql) */

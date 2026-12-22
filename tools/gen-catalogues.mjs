@@ -234,7 +234,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* 1458-practice-sell-items-catalogue (lane/practice-sell-1gp, 2026-12-20; Tyler: "allow players to sell the practice items for 1 gp each"; was 1390, renumbered on lane/v0336): 1435 is staged
    before it and this forward file carries it whole. Eleven rows move, value 0 -> 1: the practice kit's nine, the Practice Wraps and the Oak
    Practice Blade. ORDER: after 1435 and 1457; before 1461 (the bids). EDGE: before the engine. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1458-practice-sell-items-catalogue.generated.sql');
+/* 1592-journeyman-items-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1458 is APPLIED history and this forward file carries it
+   whole. Five rows are added, the Level 15 rings and earrings; no row moves. ORDER: first of the four journeyman files. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1592-journeyman-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

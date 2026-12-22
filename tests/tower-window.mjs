@@ -387,6 +387,11 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const w = await climbView(page), at = (f) => (w && w.labels.find((l) => l.floor === f)) || {};
         if (!w || w.next !== 'Bronze Key | Floor 40 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || w.pips !== '0000000000' || at(40).tag !== 'Next key' || at(20).tag !== '' || at(20).words !== '20')
           fails.push('TW-2 a best of 16 under a first key at Floor 40 reads ' + JSON.stringify(w && [w.next, w.pips, at(20), at(40)]));
+        /* a landing another hero of the account cleared pays nothing here (1591): the server's `first_paid`, never this hero's best */
+        s.tower = Object.assign(section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 80 } }), { first_paid: 30 });
+        await replay(page); await openTower(page);
+        const p = await climbView(page);
+        if (!w || w.first !== 'Floor 20: 7,000 gp' || !p || p.first !== 'Floor 40: 15,000 gp') fails.push('TW-2 the first-climb gold of an account paid to Floor 30 reads ' + JSON.stringify([w && w.first, p && p.first]));
       }
       /* YOUR PARTY on the tower at the server's bests; the field (rank, rivals) only when the server sends one */
       s.tower = section({ party: [{ seat: 1, name: 'Mira', floor: 21, outfit: 'ranger' }] });
@@ -1215,6 +1220,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
   ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
+  ['TW-2 the first-climb gold is offered twice', 'src/shell/windows/tower.js', '(tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)', 'tw.bestFloor'],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
   ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
   ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],

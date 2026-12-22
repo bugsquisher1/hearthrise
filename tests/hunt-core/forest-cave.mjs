@@ -330,27 +330,34 @@ cases['shop-outfits-defense'] = async (M) => {
   }
   /* THE ARMORY (designer 2026-12-11, lane/gold-sink; supply-basics.js SHOP_ARMORY) is the one named exception: the plain iron weapon of every
      way, sold from Level 10 because most ways' first iron weapon drops at Level 16 to 29, at hours of wage (a whole hunted hour or more, never a
-     book premium), so the free drop is always the better deal once it can drop. Each must be a weapon some walked ground drops plainly (the
+     book premium), so the free drop is always the better deal once it can drop. Each must be a weapon or an off-hand (2026-12-22) some walked ground drops (the
      armory sells the twin, never a piece of its own), and every other Shop piece keeps (a). */
   const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
-  const { wage } = await imp('src/data/wage.js');
+  const { wageListPrice } = await imp('src/data/wage.js');
   const { bandedFrom } = await imp('src/data/banded-weapons.js');
   const { bandedArmorFrom } = await imp('src/data/banded-armor.js');
+  const { JOURNEYMAN_PIECES } = await imp('src/data/journeyman-pieces.js');
   const dropsPlain = new Set();
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
-    for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
+    for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && (ITEMS[d.id].slot === 'weapon' ? regular(d) : ITEMS[d.id].slot === 'shield')) dropsPlain.add(d.id);
   }
   for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
     /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no plain piece of their own. The drop still
        wins: the family's (or the weight and slot's) next plain piece a walked ground drops is the better one, by item Level */
     const iron = bandedFrom(o.item) || bandedArmorFrom(o.item);
-    if (iron) {
+    if (JOURNEYMAN_PIECES.includes(o.item)) {
+      /* THE LEVEL 15 STEP (src/data/journeyman-pieces.js, 2026-12-22): rings and earrings, the slots no monster fills, so it undercuts no drop; every
+         piece the slot has past it is the better one by item Level */
+      const it = ITEMS[o.item], beyond = Object.values(ITEMS).filter((x) => x.slot === it.slot && x.reqLv > it.reqLv && Number.isInteger(x.step));
+      if (!['ring', 'earrings'].includes(it.slot) || dropped.has(keyOf(o.item))) bad.push(o.item + ': a Level 15 piece in a slot a walked ground drops');
+      if (!beyond.length || !beyond.every((x) => x.iL > it.iL)) bad.push(o.item + ': a Level 15 piece that is not under the next one of its slot');
+    } else if (iron) {
       /* gloves and a belt are no ground's regular drop, so armor is held under the plain ladder's own next step */
       const it = ITEMS[o.item], pool = it.type === 'armor' ? Object.keys(ITEMS).filter((id) => Number.isInteger(ITEMS[id].step) && !ITEMS[id].cutOf && !ITEMS[id].statsAs) : [...dropsPlain];
       const next = pool.map((id) => ITEMS[id]).filter((x) => x.slot === it.slot && x.weaponType === it.weaponType && x.armourClass === it.armourClass && !!x.twoHanded === !!it.twoHanded && (x.iL || 0) > ITEMS[iron].iL);
       if (!next.length || !next.every((x) => x.iL > it.iL)) bad.push(o.item + ': a banded piece that is not under the next one of its kind a walked ground drops');
-    } else if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
-    if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
+    } else if (!dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon or an off-hand a walked ground drops');
+    if (o.price !== armoryPrice(o.item) || o.price < wageListPrice(1000, Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
   }
   for (const o of gear) if (!SHOP_ARMORY.items.includes(o.item) && dropped.has(keyOf(o.item))) bad.push(o.item + ': the Shop sells a tier-' + tierOf(o.item) + ' ' + ITEMS[o.item].slot + ', which ' + dropped.get(keyOf(o.item)) + ' drops');
   const armour = (o) => !!ARMOUR_WEIGHT[ITEMS[o.item].armourClass] || Number(ITEMS[o.item].defB) > 0;
@@ -599,6 +606,8 @@ const mutants = [
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */
   { name: 'the armory sells an iron weapon for a tenth of an hour of wage', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', '  hoursPm: 1500,', '  hoursPm: 100,']] },
+  { name: 'a Level 15 ring as good as the next one of its slot', case: 'shop-outfits-defense',
+    edits: [['src/data/journeyman-pieces.js', 'iL: 25,', 'iL: 40,'], ['src/data/gear-stats.generated.js', '"flint_ring": f({ iL: 25,', '"flint_ring": f({ iL: 40,']] },
   { name: 'a banded weapon as good as the Steel one a ground drops', case: 'shop-outfits-defense',
     edits: [['src/data/gear-stats.generated.js', '"banded_sword": f({ iL: 30,', '"banded_sword": f({ iL: 40,']] },
   { name: 'the Shop sells a helmet the Thicket wolves drop', case: 'shop-outfits-defense',

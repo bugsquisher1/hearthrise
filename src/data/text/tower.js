@@ -19,7 +19,7 @@ export const TOWER_TEXT = Object.freeze({
   /* a record never set (Best Floor, and the Catacombs' Deepest Room): the game's empty mark, never the word None (2026-11-18 review) */
   best_none: '—',
   next_head: 'Next Key',
-  /* the gold a hero's first clear of an early landing pays (src/data/tower.js TOWER_FIRST_GOLD), until the hero has it */
+  /* the gold an account's first clear of a landing pays (src/data/tower.js TOWER_FIRST_GOLD), until the account has it */
   first_gold: 'Floor {floor}: {gold} gp',
   climb_head: 'Climb',
   stat_xp: 'Kill XP',

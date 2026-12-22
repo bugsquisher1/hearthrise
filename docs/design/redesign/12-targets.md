@@ -2070,3 +2070,25 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 **Guards it re-aims (the designer's rulings, each proven red on the old reading).** (1) `tests/lineup-v4.mjs` V4-1: a one-style four is read against the better of the mixed four and the given four (`refOf`; the given four is the tank's mixed lineup V4-3 already counts as fronted). The deeper tops let a four of healers, which never dies and parks at the top, climb with them: it earned 1.00 to 1.02 of the one of each on five grounds (Muster, the Warrens, the Saltings, Carter's Rest, Wyvern Roost) and 0.89 to 0.996 of the given four there (Muster 289,662 against 327,007 Level XP a head an hour; Wyvern Roost 854,534 against 858,398). Two planted cases hold the new reference both ways. (2) `tests/hunt-core/first-week-bands.mjs` glade-harder, outgrown: it asked a lone mage at the Glade's top Level to reach the top in its first hour, which is the finding itself; now a mage ten Levels past the band, back at the reading's middle (105), reaches 160 and stops there (4 seeds of 4, 35 to 51 minutes). At the top Level the same mage reaches it on 3 seeds of 4; from the open step every Level from 31 to 45 stands at 135 after an hour, so the climb's speed, not the hero, is the first hour's limit. (3) `tests/new-ground.mjs` NG-3 reads the floor's margin on the mixed four's band; NG-11 asks every four-hunted pin for its `held` and `deep` cells. (4) `tests/hunt-floor-warning.mjs` G8 pinned QA's four of 15 to Wickstead; the rule it pins (the best paid) is unchanged and names the Thicket now, so the pin and its words follow.
 
 **Found, for others.** (1) The mage seat: in a four with a shield it holds 8 to 40 steps deeper than a hammer (the Ford 669 against 630, the Thicket 159 against 143, the Slake 136 against 118), so four starts in five (tank, bow, hammer, healer) read a depth or more under the middle. A roles question; no dial moves here. (2) The depth four arriving one tier back at the entry reads about Depth 7 on the Ford (634 in LOW kit at Level 40): 3.1a's Depth 4 is the mixed four's, whose floor stands as the safe first-hunt start for any four. (3) Inside a band one gear tier wide, Levels move the hold almost nothing (the Ford's depth four 668.8 at 40, 668.3 at 46): C-2's Level half on those grounds.
+
+## 36. A gold step at Level 15, and the Tower's first clears once an account (2026-12-22, designer; fit bar v0.3.36 C3)
+
+**How it plays:** at Level 10 the Shop sells the shield and the spellbook a party still lacks. From Level 15 it sells three rings and two pairs of earrings, one perk each. A hero wears two of the rings and one pair, so a party saves about three hours for twelve pieces and picks which hero and which perk come first. The Tower's first climbs pay a good part of an hour's gold, not an evening's.
+
+**Found.** Three players each said gold stopped mattering from Level 11 to 19. The Shop sold nothing worn between Level 10 and 20, and EL-STAGE missed it, because it counts any open House row as a goal and nobody has bought one since December 19. The Tower was the smaller half: 145,600 gp for a party's Floors 10 to 40, about a sixth of what a four has earned by Level 20.
+
+**Priced from the model** (`first-weeks.mjs hourOf`, the four, Steady, supplies paid; not a played run). Level 10 to 20 takes 14.8 hours.
+
+| Level 10 to 20, a party of four | Before | After |
+|---|---|---|
+| Hunting, after supplies | 683,000 | 683,000 |
+| Tower first clears, Floors 10 to 40 | 145,600 | 36,400 |
+| New gear on sale | none | 196,000 (two off-hands 28,000; two rings and one pair of earrings a hero 168,000) |
+
+**Measured** (the real rows over the Level 10 jewelry, Mosslight Glade, a Level 17 four, 3 h, 10 seeds): 58,781 to 61,754 XP an hour a head, +5.1% (each side within 600), held step 75.7 to 80.3, no death either way.
+
+**Ruled.** (1) A landing's first clear pays an account once, every landing, at the same amounts (`1591`). It is paid in the name of the hero whose record lands first, so one hero's card shows it. (2) The Ironbound Shield and Oakboard Spellbook join the armory at 14,000 gp. (3) Five Level 15 pieces at item Level 25, perk tier 2, 14,000 gp each: Flint (Keen), Sickle (Follow-through), Bellows (Surge) Rings, Anvil Studs (Steady), Lantern Drops (Focus). No cloak: the Shop sells no tier cloak, and a Level 15 one would beat the Glade's Level 22 drop. (4) Next buy names the slot and its perks, never one piece, since the pick is the player's. The one-press party outfit does not buy them for the same reason.
+
+**Known.** The plain Level 30 Seam Jasper Band costs 1,500 gp, so a perk ring is a sidegrade past Level 30, not a rung. A healer holding the Farmhouse Crook (Surge 20%) gains nothing from the Bellows Ring, because a perk counts once a hero, and takes one of the other two.
+
+**Not done.** Necklaces and a Level 20 off-hand step.

@@ -16,6 +16,7 @@ import { IMBUE_JOBS, streamFaceOf } from './job-faces.js';
 import { SHIELD_ITEMS } from './shields.js';
 import { BANDED, bandedRowsOf } from './banded-weapons.js';
 import { BANDED_PIECES, bandedArmorRowsOf } from './banded-armor.js';
+import { JOURNEYMAN, JOURNEYMAN_ITEMS, JOURNEYMAN_PIECES } from './journeyman-pieces.js';
 import { CALL_ITEMS } from './boss-calls.js';
 import { JEWELRY_ITEMS } from './jewelry.js';
 import { GROUND_PACKS } from './grounds/index.js';
@@ -722,6 +723,11 @@ for (const [id, row] of Object.entries({ ...bandedRowsOf(ITEMS), ...bandedArmorR
   if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('banded piece ' + id + ' is already an item');
   ITEMS[id] = row;
 }
+/* THE LEVEL 15 STEP (src/data/journeyman-pieces.js): the Shop's rings and earrings with a perk each. New ids only. */
+for (const [id, row] of Object.entries(JOURNEYMAN_ITEMS)) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('journeyman piece ' + id + ' is already an item');
+  ITEMS[id] = { ...row };
+}
 
 /* EVERY PIECE'S STATS ARE DERIVED (lane/gear-catalogue-steps, 2026-11-22; src/data/gear-profiles.js, src/core/gear-stats.js): the rows
    above and the ground packs' carry no base stat by hand and no offset (28-named-pieces.md); tools/gen-gear.mjs writes
@@ -770,7 +776,8 @@ for (const [id, iL] of Object.entries(SCALE_ITEM_LEVELS)) ITEMS[id] = { ...ITEMS
 const STAMPED_ELSEWHERE = new Set(Object.values(DANGER_GROUNDS).filter((g) => Number.isInteger(g.ladderTier) && MATERIAL_TIERS[g.ladderTier - 1]
   && MATERIAL_TIERS[g.ladderTier - 1].iL !== g.gearLevel).map((g) => g.ladderTier));
 export const ITEM_LEVELS = (() => {
-  const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_PIECES.map((id) => [id, BANDED.iL])) };
+  const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_PIECES.map((id) => [id, BANDED.iL])),
+    ...Object.fromEntries(JOURNEYMAN_PIECES.map((id) => [id, JOURNEYMAN.iL])) };
   for (const [id, it] of Object.entries(ITEMS)) {
     if (!it || !Number.isInteger(it.step)) continue;
     const iL = tierLevel(it.step), stamp = out[id];

@@ -87,6 +87,8 @@ export const SUMMARY = {
   weight_heavy: 'pesado',
   weight_medium: 'médio',
   weight_light: 'leve',
+  name_perk_ring: 'Anel com bônus',
+  name_perk_earrings: 'Brincos com bônus',
   name_dummy: 'habilidade do boneco da Casa',
   buy_dummy_words: 'Treine em casa, sem taxa por hora',
   name_room: 'melhoria: {room}',

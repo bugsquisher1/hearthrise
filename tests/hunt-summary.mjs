@@ -927,6 +927,34 @@ async function runTests(M) {
     }
   });
 
+  await t('T12c the Level 15 step (fit-bar v0.3.36 C3): from Level 12 Next buy names a ring to choose, then the second, then earrings, then nothing, and the server sells each', async () => {
+    const { NB } = M;
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const JP = await import(pathToFileURL(join(ROOT, 'src/data/journeyman-pieces.js')).href);
+    const IT = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS;
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const worn = { weapon: 'iron_warhammer', helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', gloves: 'iron_gauntlets', belt: 'iron_belt',
+      cape: 'traveler_cape', necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
+    const buy = (over, level = 15, purse = 60000, bag = []) => NB.nextBuy({ purse, equipment: { ...worn, ...over }, prefer: 'heavy', chosen: 'heavy', shop: { offers, bids: new Map() },
+      skills: { melee: { level: 15, xp: 0 }, defense: { level: 15, xp: 0 } }, level, bag, bank: [], dummy: null, home: null });
+    const say = (r) => r && [r.kind, r.title, r.words, r.place && r.place.item];
+    eq(say(buy({})), ['perk', 'Next buy: Ring with a perk (14,000 gp)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'two Level 10 rings on');
+    eq(say(buy({}, 12)), ['perk', 'Next buy: Ring with a perk (14,000 gp, Level 15)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'three Levels before, a goal');
+    eq(buy({}, 11), null, 'four Levels before, nothing yet');
+    eq((say(buy({}, 15, 9000)) || [])[2], 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through). Need 5,000 gp more.', 'a short purse saves for it');
+    eq((say(buy({ ring1: 'flint_ring' })) || [])[2], 'Bellows Ring (Surge) or Sickle Ring (Follow-through)', 'one worn: the same perk twice is no choice');
+    eq((say(buy({ ring1: 'flint_ring', ring2: 'bellows_ring' })) || [])[2], 'Anvil Studs (Steady) or Lantern Drops (Focus)', 'both rings on: the earrings');
+    eq(buy({ ring1: 'flint_ring', ring2: 'bellows_ring', earrings: 'lantern_drops' }), null, 'all on: nothing, no perk is traded for another');
+    eq(say(buy({}, 15, 60000, [{ id: 'sickle_ring', qty: 1 }]))[1], 'Next buy: Earrings with a perk (14,000 gp)', 'a ring in the bag is worn first, never bought twice');
+    eq(say(buy({ weapon: 'iron_sword', shield: 'bronze_rimmed_shield' }, 10))[1], 'Next buy: Ironbound Shield (14,000 gp)', 'a Level 10 tank is sold its shield');
+    for (const id of JP.JOURNEYMAN_PIECES.concat('ironbound_shield', 'oak_spellbook')) {
+      const r = SBUY.resolveOffer('supply.' + id);
+      ok(r.ok && r.offer.gold === SB.armoryPrice(id) && r.offer.gold === 14000, id + ' is sold at the armory\'s price: ' + JSON.stringify(r).slice(0, 160));
+    }
+    ok(JP.JOURNEYMAN_PIECES.every((id) => IT[id].reqLv === 15 && Object.keys(IT[id].jewelPerks).length === 1), 'each is worn from Level 15 and has one perk');
+  });
+
   await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
     const { NB } = M;
     /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
@@ -958,7 +986,7 @@ async function runTests(M) {
     ok(deed('homestead') - 21590 < 30000 / 2, 'the House is under half an hour of a four\'s pay past the weapon: ' + (deed('homestead') - 21590));
 
     /* DAY TWO: Level 15, the critic's 341,023, the House owned and the hero geared. Never small change: a dearer rung the purse covers holds the line */
-    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet', necklace: 'wolfbone_torc' };
+    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'anvil_studs', ring1: 'flint_ring', ring2: 'sickle_ring', necklace: 'wolfbone_torc' };
     const sk15 = { melee: { level: 15, xp: 0 }, defense: { level: 12, xp: 0 } };
     const glow15 = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 15) } };
     const day2 = { purse: 341023, equipment: geared, skills: sk15, level: 15, home: { tier: 1, tiers: tiers(1), rooms: [room('garden', 0, 1), room('cellar', 0, 1)] },
@@ -1192,7 +1220,7 @@ async function runTests(M) {
     const e40 = buy({ equipment: noEar, skills: sk40, level: 40, shop: shop(['fang_studs', 195]) });
     eq(e40 && [e40.kind, e40.title], ['gear', 'Next buy: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
     const f40 = buy({ equipment: noEar, skills: sk40, level: 40, purse: 150, shop: shop(['fang_studs', 195]) });
-    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Fang Studs (earrings)', { kind: 'shop', item: 'fang_studs' }], 'a bare earrings slot is read as armor is');
+    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Anvil Studs (earrings)', { kind: 'shop', item: 'anvil_studs' }], 'a bare earrings slot is read as armor is');
   });
 
   await t('T6 THE NEXT GROUND: back from a ground the Hunts list no longer recommends, the card names the step up it does, by the server\'s Levels, and Show opens it', async () => {

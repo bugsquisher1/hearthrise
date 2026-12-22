@@ -47,10 +47,13 @@ export function leftDock(edge, gap, panels, bar = null) {
   return { x: Math.round(Math.max(edge, ...right)), y: Math.round(bar && bar.height > 0 ? Math.max(edge, bar.top + bar.height + gap) : edge) };
 }
 
+/** What no window covers of the top widget `e`: under ?ui=iron the hunt's bar alone, never the target's frame hung under it, which has no press. */
+export const clearPart = (e) => e.querySelector('.ht-bar.is-iron') || e;
+
 /** The same, read off the HUD on screen. */
 export function leftDockOf(shell, hud, edge, gap) {
   const b = shell.getBoundingClientRect();
   const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left - b.left, top: r.top - b.top, width: r.width, height: r.height }; };
   const bar = hud.querySelector('[data-hs-widget="hunt-topbar"]');
-  return leftDock(edge, gap, Array.from(hud.querySelectorAll('[data-hs-widget="party"]'), box), bar && box(bar));
+  return leftDock(edge, gap, Array.from(hud.querySelectorAll('[data-hs-widget="party"]'), box), bar && box(clearPart(bar)));
 }

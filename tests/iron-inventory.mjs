@@ -67,6 +67,9 @@ export function checks(o = {}) {
   must('II-4', same(P.leftDock(12, 8, []), { x: 12, y: 12 }), 'in town the left dock is the World\'s edge');
   must('II-4', same(P.leftDock(12, 8, [card], bar), { x: 300, y: 66 }), 'in a hunt the left dock covers the party or the hunt\'s bar: ' + JSON.stringify(P.leftDock(12, 8, [card], bar)));
   must('II-4', same(P.leftDock(12, 8, [{ ...card, left: 900 }]), { x: 12, y: 12 }), 'party cards the player moved off the left must not push the dock');
+  const part = { bar: 1 }, top = (sel) => ({ querySelector: (q) => (sel && q.includes('.is-iron') ? part : null) });
+  const plain0 = top(false);
+  must('II-4', P.clearPart(top(true)) === part && P.clearPart(plain0) === plain0, 'a window stands under the target\'s frame, not the hunt\'s bar (at 1366 its foot was cut)');
   /* II-5 */
   const page = (iron) => { globalThis.document = { documentElement: { getAttribute: () => (iron ? 'iron' : null) } }; };
   const was = globalThis.document;
@@ -117,6 +120,7 @@ function selftest() {
   say(red({ snapOf: () => null }, 'II-4'), 'II-4: a window that never docks is red');
   say(red({ leftDock: (e, g, panels) => Place.leftDock(e, g, panels) }, 'II-4'), 'II-4: a left dock over Leave Hunt is red');
   say(red({ leftDock: (e, g, panels, bar) => Place.leftDock(e, g, [], bar) }, 'II-4'), 'II-4: a left dock over the party is red');
+  say(red({ clearPart: (e) => e }, 'II-4'), 'II-4: a window pushed under the target\'s frame is red');
   say(red({ tw: (k, v) => t(Words.IRON_WORDS[k] || k, v) }, 'II-5'), 'II-5: the new words with the switch off are red');
   say(red({ tw: (k, v) => t(k, v) }, 'II-5'), 'II-5: today\'s words with the switch on are red');
   say(red({ wm: (c) => createWindowManager({ ...c, world: () => ({ width: c.world().width - 100, height: 690 }) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');

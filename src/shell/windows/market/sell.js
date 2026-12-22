@@ -226,8 +226,6 @@ export function patchSell(v) {
   text(pane.querySelector('.hw-mk-kept'), !shown.length && !kept.length ? (source === 'storage' ? t('market.storage_empty') : t('market.bag_empty'))
     : keptWords(kept.map((r) => ({ name: itemName(r.id), why: (sc.known.get(r.id) || {}).why }))));
   attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length || kept.length ? keptWhy(kept.map((r) => ({ name: itemName(r.id), why: (sc.known.get(r.id) || {}).why }))) || null : null);
-  /* the new interface keeps it to one line: the whole of it is the line's hover */
-  if (uiIron(ctx.doc)) attr(pane.querySelector('.hw-mk-kept'), 'title', pane.querySelector('.hw-mk-kept').textContent || null);
   cls(pane, 'is-paged', sc.paged && !!f.pick);
   cls(pane, 'is-bare', !shown.length);
   patchSheet(pane, v, f.pick ? [...shown, ...kept].find((r) => r.id === f.pick) : null, source);

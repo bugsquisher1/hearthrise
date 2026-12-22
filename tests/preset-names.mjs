@@ -178,7 +178,7 @@ async function checks(overrides) {
     await page.waitForTimeout(600);
     const ap8 = sent(s, 'hr_hunt_preset_apply');
     if (ap8.length !== 1 || ap8[0].body.p_slot !== 0 || ap8[0].body.p_preset !== 3 || !ap8[0].body.p_idem) fails.push('PN-8 Use in a hunt sent ' + JSON.stringify(ap8.map((c) => c.body)));
-    if (await msgOf(page) !== 'I swapped your action bar. Your gear stays the same.') fails.push('PN-8 a mid-hunt Use reads "' + await msgOf(page) + '"');
+    if (await msgOf(page) !== 'Action Bar swapped. Your gear stays the same.') fails.push('PN-8 a mid-hunt Use reads "' + await msgOf(page) + '"');
     // PN-1
     await page.click(ROW(0) + ' .hs-name');
     const field = ROW(0) + ' .hs-name-edit';
@@ -245,7 +245,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     const late = await page.evaluate(() => ({ msg: document.querySelector('.hb-plaque .hh-intent-msg').textContent, name: document.querySelector('.hb-set .hs-name-t').textContent,
       off: document.querySelector('.hb-set .hs-name').disabled }));
-    if (!/^I couldn't connect\. Try again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
+    if (!/^Couldn't connect\. Try again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
       fails.push('PN-10 a rename the server never answers left ' + JSON.stringify(late) + (errors.length > thrown ? ' and threw: ' + errors[thrown] : ''));
     s.hang = false;
     // after a reload, everything reads from the server's record

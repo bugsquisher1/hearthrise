@@ -1,0 +1,173 @@
+/* Hearth kit styles. The first part is the approved Inventory's rules, unchanged. */
+
+@font-face{font-family:Cinzel;src:url(../../../../assets/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Cinzel;src:url(../../../../assets/fonts/cinzel-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Alegreya Sans';src:url(../../../../assets/fonts/alegreya-sans-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Alegreya Sans';src:url(../../../../assets/fonts/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Alegreya Sans';src:url(../../../../assets/fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Alegreya Sans SC';src:url(../../../../assets/fonts/alegreya-sans-sc-latin-700-normal.woff2) format('woff2');font-weight:700}
+:root{--rar-common:#aaa49a;--rar-uncommon:#73944c;--rar-rare:#4fa8e8;--rar-epic:#9b72d0;--rar-legendary:#f2a03a;--bronze:#b59658;--bronze-d:#8f7445;--ink:#e6dcbc;--ink-2:#aaa49a;--ink-3:#7d776c}
+*{box-sizing:border-box}
+  background:rgba(8,8,10,.86);padding:6px 8px;border-radius:6px;font:500 13px 'Alegreya Sans',sans-serif;color:#cfc8b8}
+/* ── the window ── */
+.win{position:relative;image-rendering:pixelated;color:var(--ink)}
+.win .frame{position:absolute;inset:0;pointer-events:none;border-style:solid}
+.win .ember{position:absolute;pointer-events:none;background-repeat:repeat-x;mix-blend-mode:screen;filter:brightness(1.9) saturate(1.3);opacity:0}
+.win .ember.flick{animation:flick 7s infinite steps(1)}
+@keyframes flick3{0%,100%{opacity:.93}17%{opacity:1}29%{opacity:.9}46%{opacity:.97}58%{opacity:.88}71%{opacity:1}86%{opacity:.94}}
+.win .ember.flick.steady.hot{animation:flick3 17s infinite ease-in-out}
+.win .emglow{position:absolute;height:120px;pointer-events:none;z-index:2;mix-blend-mode:screen;background:radial-gradient(ellipse 230px 84px at 0% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%),radial-gradient(ellipse 230px 84px at 100% 100%,rgba(255,138,48,.26),rgba(255,120,40,.09) 45%,transparent 72%);animation:glow3 23s infinite ease-in-out}
+@keyframes glow3{0%,100%{opacity:.9}13%{opacity:1}31%{opacity:.84}44%{opacity:.95}63%{opacity:.8}79%{opacity:.98}91%{opacity:.87}}
+@keyframes flick2{0%,100%{opacity:.55}30%{opacity:.8}33%{opacity:.6}36%{opacity:.85}60%{opacity:.5}74%{opacity:.75}}
+.win .ember.flick.steady{animation-name:flick2;filter:none;mix-blend-mode:normal}
+@keyframes flick{0%{opacity:0}38%{opacity:.5}41%{opacity:.12}44%{opacity:.55}52%{opacity:0}78%{opacity:.35}83%{opacity:0}100%{opacity:0}}
+.win .plate{position:absolute;left:50%;transform:translateX(-50%);border-style:solid;display:flex;align-items:center;justify-content:center;white-space:nowrap;z-index:3}
+.win .ctrls{position:absolute;display:flex;gap:4px;z-index:4}
+.win .ctrls span{display:block;cursor:pointer;image-rendering:pixelated;background-size:100% 100%}
+.win .ctrls span:hover{filter:brightness(1.3)}
+.win .inner{position:absolute;display:grid;z-index:2}
+.tabs{display:flex;gap:2px}
+.tab{cursor:pointer;user-select:none}
+.doll{position:relative}
+.slot{position:relative;cursor:pointer;image-rendering:pixelated}
+.slot img.icon{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;image-rendering:auto;pointer-events:none}
+.slot .q{position:absolute;right:3px;bottom:1px;font:700 12px 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:0 1px 0 #000,0 0 2px #000;pointer-events:none}
+.slot .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#5d5a55;text-transform:lowercase;pointer-events:none}
+.grid{display:grid}
+.foot{display:flex;align-items:center;gap:10px}
+.coin{display:flex;align-items:center;gap:6px}
+.coin img{width:16px;height:16px}
+.btn{cursor:pointer;user-select:none;white-space:nowrap}
+input.search{outline:none}
+.hero{position:absolute;image-rendering:pixelated;pointer-events:none}
+/* tooltip */
+#tip{position:fixed;z-index:60;pointer-events:none;display:none;min-width:220px;max-width:280px;image-rendering:pixelated}
+#tip .t-name{font-weight:700}
+#tip .row{display:flex;justify-content:space-between;gap:16px}
+#tip .neg{color:#b8776a}
+#tip .pos{color:#8fa87a}
+
+/* ════ A · CURRENT ════ */
+
+/* ════ B · RESTRAINED ════ */
+
+/* ════ C · INTERPRETATION ════ */
+.vC{font-family:'Alegreya Sans',sans-serif;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)) drop-shadow(0 0 18px rgba(0,0,0,.55))}
+.vC .plate{color:#ead9ad;font:700 15px Cinzel,serif;letter-spacing:.1em;text-shadow:0 1px 0 #000}
+.vC .tabs{gap:0;border-bottom:1px solid #2c2f35}
+.vC .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#8a857b;padding:6px 8px 7px;position:relative}
+.vC .tab:hover{color:#d8cdb0}
+.vC .tab.on{color:#f0e3c0}
+.vC .tab.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5),0 0 2px #f0a04a;animation:coal 4s ease-in-out infinite}
+@keyframes coal{0%,100%{opacity:.8}50%{opacity:1}}
+.vC .tab .n{font:500 11px 'Alegreya Sans',sans-serif;color:#6d685f;margin-left:4px}
+.vC .slot:hover{filter:brightness(1.4)}
+.vC .slot.well{background:#0e1013;box-shadow:inset 0 2px 0 rgba(0,0,0,.55),inset 0 0 0 1px #24272c}
+.vC .slot.well:hover{box-shadow:inset 0 2px 0 rgba(0,0,0,.55),inset 0 0 0 1px #8f7445;filter:none}
+.vC .slot.r-rare::before,.vC .slot.r-uncommon::before,.vC .slot.r-legendary::before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;transform:rotate(45deg);z-index:2}
+.vC .slot.r-rare::before{background:var(--rar-rare)}
+.vC .slot.r-uncommon::before{background:var(--rar-uncommon)}
+.vC .slot.r-legendary::before{background:var(--rar-legendary)}
+.vC .sec{font:700 11px 'Alegreya Sans SC',sans-serif;color:#9c8458;letter-spacing:.12em;display:flex;align-items:center;gap:8px}
+.vC .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#5e4a2c,transparent)}
+.vC .btn{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#e6dcbc;background:#1a1d21;border:1px solid #5e4a2c;border-top-color:#8f7445;padding:4px 12px}
+.vC .btn:hover{border-color:#b59658;color:#fff3d6}
+.vC input.search{font:14px 'Alegreya Sans',sans-serif;background:#0d0f12;color:#e6dcbc;border:1px solid #2c2f35;border-bottom-color:#4a3d28;padding:4px 8px;width:150px}
+.vC .foot{font:500 15px 'Alegreya Sans',sans-serif}
+.vC .stat{display:flex;justify-content:space-between;font:14px 'Alegreya Sans',sans-serif;color:#aaa49a;padding:1px 0}
+.vC .stat b{color:#e6dcbc;font-weight:500}
+#tip.tC{background:#111316;border:1px solid #4a3d28;border-top:2px solid #8f7445;box-shadow:0 8px 20px rgba(0,0,0,.6);padding:10px 12px;font:14px 'Alegreya Sans',sans-serif;color:#e6dcbc}
+#tip.tC .t-name{font:700 15px Cinzel,serif;letter-spacing:.03em}
+#tip.tC .rule{height:1px;background:#2c2f35;margin:6px 0}
+/* ════ C · REFINED: additions only, the baseline rules above still apply ════ */
+.vR .slot.sock{background-size:100% 100%;image-rendering:pixelated}
+.vR .slot.sock img.icon{inset:6px;width:32px;height:32px}
+.vR .slot.sock:not(.empty):hover{filter:none}
+.vR .slot .q{right:4px;bottom:2px;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 2px 0 #000}
+.vR .slot .lbl{color:#6f6a61;font-size:11px}
+.vR .tab{color:#b3ab9c}.vR .tab:hover{color:#e6dcbc}.vR .tab .n{color:#948d80;font-size:12px}
+.vR .sec{color:#c2a56a;font-size:12px}
+.vR .stat{color:#c4bcab}.vR .stat b{font-weight:700}.vR .stat b.neg{color:#d98a78}
+.vR .foot .cnt{color:#a39c8e;font:500 14px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums}
+.pbtn{display:inline-block;cursor:pointer;user-select:none;white-space:nowrap;image-rendering:pixelated;border:8px solid transparent;border-image:var(--b-rest) 4 fill / 8px stretch;padding:0 8px 1px;font:700 13px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#e6dcbc}
+.pbtn:hover,.pbtn.hov{border-image-source:var(--b-hover);color:#fff3d6}
+.pbtn:active,.pbtn.act{border-image-source:var(--b-down);color:#cfc4a6;padding:2px 8px 0;line-height:17px}
+.pbtn.sel{border-image-source:var(--b-sel);color:#f6e7bd}
+.pbtn.off{border-image-source:var(--b-off);color:#5d5a55;cursor:default;pointer-events:none}
+.swell{display:flex;align-items:center;gap:6px;image-rendering:pixelated;border:6px solid transparent;border-image:var(--w-rest) 3 fill / 6px stretch;padding:0 4px 0 2px;height:34px}
+.swell:focus-within{border-image-source:var(--w-focus)}
+.swell i{width:16px;height:16px;background:var(--lens) 0 0/16px 16px;image-rendering:pixelated;flex:none}
+.swell input.search{background:none!important;border:0!important;padding:0!important;width:128px!important;font:500 14px 'Alegreya Sans',sans-serif!important;color:#e6dcbc}
+.swell input.search::placeholder{color:#857f73}
+.win .ctrls.rail{gap:0}.win .ctrls.rail span+span{margin-left:-2px}.win .ctrls.rail span:hover{filter:brightness(1.35)}.win .ctrls.rail span:active{transform:translateY(2px)}
+#tip.tR{background:none;border:6px solid transparent;border-image:var(--tip) 3 fill / 6px stretch;image-rendering:pixelated;box-shadow:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));padding:0;min-width:250px}
+#tip.tR .tt-head{display:flex;gap:10px;align-items:center;padding:6px 8px 8px}
+#tip.tR .tt-ico{width:44px;height:44px;flex:none;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;position:relative}
+#tip.tR .tt-ico img{position:absolute;left:6px;top:6px;width:32px;height:32px;image-rendering:auto}
+#tip.tR .t-name{font:700 15px Cinzel,serif;letter-spacing:.03em;line-height:1.2}
+#tip.tR .tt-type{font:500 13px 'Alegreya Sans',sans-serif;color:#c4bcab;display:flex;align-items:center;gap:5px;margin-top:2px}
+#tip.tR .tt-type b{font-weight:700}
+#tip.tR .gem{width:6px;height:6px;transform:rotate(45deg);flex:none;margin:0 2px}
+#tip.tR .tt-rar{height:2px;opacity:.75;margin:0 2px}
+#tip.tR .tt-body{padding:8px 10px 8px;font:500 14px/1.45 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums}
+#tip.tR .row>span:first-child{color:#c4bcab}#tip.tR .row>span:last-child{font-weight:700}
+#tip.tR .row.sub>span:last-child{font-weight:500;color:#e6dcbc}#tip.tR .row .gold{color:#e3c77e!important}
+#tip.tR .rule{height:2px;background:#24272c;margin:6px 0}
+/* ════ REFINED 2: additions on top of C Refined ════ */
+.vP .hname{position:absolute;top:2px;text-align:center;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#e6dcbc;pointer-events:none}
+.vP .foot .vdiv{width:1px;height:16px;background:#3b3f45;box-shadow:1px 0 0 #0b0c0d;margin:0 2px}
+.vP .slot img.sil{position:absolute;left:6px;top:6px;width:32px;height:32px;image-rendering:pixelated;pointer-events:none;opacity:.9}
+.vP .tab{font-size:13px;letter-spacing:.03em;padding:6px 6px 8px;color:#bdb5a5}.vP .tab.on{color:#f4e8c8}.vP .tab .n{color:#b4ad9d;margin-left:5px}
+.vP .sec{letter-spacing:.1em;color:#c9ab6e}
+.vP .stat{font-size:14px;line-height:1.5;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}.vP .stat b{color:#efe6cf}
+.vP .foot .coin{font-variant-numeric:lining-nums tabular-nums;color:#efe6cf}.vP .foot .cnt{color:#ada697}
+body.p2 .pbtn{border-width:8px;padding:0 9px 2px;line-height:18px;color:#ece2c6;text-shadow:0 1px 0 #000}
+body.p2 .pbtn:hover,body.p2 .pbtn.hov{color:#fff6dc}
+body.p2 .pbtn:active,body.p2 .pbtn.act{padding:2px 9px 0;color:#bfb497}
+body.p2 .pbtn.sel{color:#ffe9b8}
+body.p2 .pbtn.off{color:#5f5c56;text-shadow:none}
+#tip.tP{border-width:8px;border-image:var(--tip) 4 fill / 8px stretch;min-width:264px}
+#tip.tP .tt-head{background:#15181c;margin:-2px -2px 0;padding:8px 10px 9px}
+#tip.tP .t-name{font-size:15px;letter-spacing:.04em}
+#tip.tP .tt-type{color:#cbc3b2}
+#tip.tP .tt-rar{margin:0 -2px;opacity:.85}
+#tip.tP .tt-body{padding:9px 10px 8px}
+#tip.tP .row>span:first-child{color:#cbc3b2}
+#tip.tP .cmp{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;margin-bottom:2px}
+#tip.tP .row.tag>span:first-child{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e}
+
+/* ════ KIT ADDITIONS: pieces the Inventory did not need, cut from the same material ════ */
+.hk{font-family:'Alegreya Sans',sans-serif;color:var(--ink);image-rendering:pixelated}
+.win .body{font:500 14px/1.45 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}
+.hk-bar{position:relative;height:16px;border:4px solid transparent;border-image:var(--bar) 2 fill / 4px stretch;image-rendering:pixelated}
+.hk-bar>i{position:absolute;left:0;top:0;bottom:0;transition:width .4s steps(8)}
+.hk-bar>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px/1 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000;font-variant-numeric:lining-nums tabular-nums}
+.hk-bar.hp>i{background:linear-gradient(#c0452f 0 2px,#9a2f20 2px 6px,#74211a 6px)}
+.hk-bar.mp>i{background:linear-gradient(#5b93d6 0 2px,#3a6eb0 2px 6px,#28507f 6px)}
+.hk-bar.xp>i{background:linear-gradient(#e6c986 0 2px,#b59658 2px 4px,#8f7445 4px)}
+.hk-bar.job>i{background:linear-gradient(#f0a04a 0 2px,#c8662e 2px 5px,#8a3a1a 5px)}
+.hk-bar.thin{height:10px}.hk-bar.thin>i{background-size:100% 100%}
+.hk-panel{border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated}
+.hk-panel.sel{border-image-source:var(--panel-sel)}
+.hk-chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;color:#cbc3b2}
+.hk-chk>i{width:18px;height:18px;flex:none;background:var(--chk) 0 0/18px 18px;image-rendering:pixelated}
+.hk-chk.on>i{background-image:var(--chk-on)}.hk-chk.on{color:#efe6cf}
+.hk-chk.off{opacity:.55;cursor:default}
+.hk-key{position:absolute;left:3px;top:1px;font:700 11px 'Alegreya Sans',sans-serif;color:#c9ab6e;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000;pointer-events:none}
+.warn{color:#d98a78!important}.good{color:#9cc27a!important}.gold{color:#e3c77e!important}
+.vP .stat{display:flex;justify-content:space-between;gap:14px}
+.face{image-rendering:pixelated;position:absolute;left:0;top:0;pointer-events:none}
+
+/* the same rules for pieces that stand outside a window (HUD plaques, tags) */
+.hk .slot.sock{background-size:100% 100%;image-rendering:pixelated}
+.hk .slot.sock img.icon{inset:6px;width:32px;height:32px}
+.hk .slot .q{right:4px;bottom:2px;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 2px 0 #000}
+.hk .slot.r-rare::before,.hk .slot.r-uncommon::before,.hk .slot.r-legendary::before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;transform:rotate(45deg);z-index:2}
+.hk .slot.r-rare::before{background:var(--rar-rare)}.hk .slot.r-uncommon::before{background:var(--rar-uncommon)}.hk .slot.r-legendary::before{background:var(--rar-legendary)}
+.hk .sec{font:700 12px 'Alegreya Sans SC',sans-serif;color:#c9ab6e;letter-spacing:.1em;display:flex;align-items:center;gap:8px}
+.hk .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#5e4a2c,transparent)}
+.hk .stat{display:flex;justify-content:space-between;gap:14px;font:500 14px/1.5 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.hk .stat b{color:#efe6cf;font-weight:700}
+
+/* Traits on a Rare (owner 2026-12-22: the name and what it does must read as two things): name in the rarity colour on its own line, the effect below it. A Signature has only the effect. Dark panels only; parchment untested. */
+.tt-trait{margin:9px 0 0}.tt-trait:first-child{margin-top:0}.tt-trait .tn{display:block;font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--rar-rare)}.tt-trait.epic .tn{color:var(--rar-epic)}.tt-trait .te{display:block;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin-top:1px}

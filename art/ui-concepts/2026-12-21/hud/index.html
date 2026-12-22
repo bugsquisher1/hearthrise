@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hunting HUD: sixth pass</title>
+<!--
+PROTOTYPE DATA. Everything below is simulated for the concept and must never reach production code:
+- Scenes (SC): names, Levels, depth, risk, elapsed, XP/h, XP gained, kills, gold, supply cost, bought supplies, gold reserve,
+  online count, event plate, damage-taken shares (tk) and damage types (el2) are hand-picked example numbers.
+- Heroes: HP, mana, XP, damage, stamina, next-level ETA, DPS/HPS accumulators, bars and supply counts are stand-ins.
+  Yeva (owned by "Rook") and the away Tamsin (Work in Havora) are stand-ins for other-player and away-hero cards.
+- Hero scope in the Hunt Analyzer divides party totals by four (q(), tally()). Live uses per-hero server data.
+- Supplies: priceOf() prices, the store/shop switch, cooldowns and effects are stand-ins; live reads hr_hunt_basic_supplies.
+- The fight (step/act/mobAct), damage numbers, loot drops and creature Levels are scripted; nothing talks to the server.
+- Training rows, skill Levels, boss phases and the Tally task are examples.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
+body.fix{overflow:auto}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+/* the review panel: not part of the design */
+#rev{position:absolute;top:330px;left:14px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;opacity:.92;white-space:nowrap}
+#rev b{color:#efe6cf;font-weight:700}
+#rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
+#rev button.on{background:#8f7445;color:#111;border-color:#b59658}
+#bar{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;background:rgba(8,8,10,.88);padding:6px 8px;border-radius:6px;margin-top:4px}
+#bar div{display:flex;gap:4px}
+#rev.shut #bar{display:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto;position:absolute}
+.shadow{filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(0,0,0,.5))}
+.lbl{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;white-space:nowrap}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.cell{display:block;width:22px;height:22px;background-size:100% 100%;image-rendering:pixelated;cursor:pointer}
+.cell:hover{filter:brightness(1.35)}.cell:active{transform:translateY(2px)}
+
+/* ── party: four plaques down the left edge ── */
+#party{left:14px;top:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+#party .hd{display:flex;align-items:center;gap:8px;height:20px;text-shadow:0 1px 0 #000,0 0 4px #000}
+#party .hd .lbl{font-size:12px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+.plq.x{width:316px}.nar .plq.x{width:276px}
+.plq .nm small{font:500 12px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#9fb6c9;margin-left:6px}
+.plq.oth .nm{color:#d5e3ee}
+.plq .mx{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.25fr;margin-top:4px;font:700 12px/14px 'Alegreya Sans',sans-serif;color:#efe6cf;white-space:nowrap}
+.plq .mx span{display:flex;align-items:center;gap:4px}
+.plq .mx em{font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e}
+.plq .mx i{width:14px;height:14px;background-size:100% 100%;image-rendering:pixelated;flex:none}
+.plq.away .wh{font:500 12px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap;margin-bottom:2px}
+.plq.away .wh b{color:#efe6cf}
+#party .dv{display:flex;align-items:center;gap:6px;margin:4px 0 2px;width:100%}#party .dv::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#8f7445,transparent)}#party .dv .lbl{font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#b4ad9d}
+#party .plq.rec{opacity:.9}#party .plq.rec .port{position:relative}#party .plq.rec .plus{position:absolute;inset:0;width:auto;height:auto;margin:0;background:none;text-shadow:none;display:flex;align-items:center;justify-content:center;font:700 24px Cinzel,serif;color:#8f7445}
+.plq{position:relative;width:236px;display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;cursor:pointer;padding:0 4px 0 0;filter:brightness(.9)}
+.plq.sel{filter:none}
+.plq.sel::before{content:'';position:absolute;left:-12px;top:6px;bottom:6px;width:4px;background:linear-gradient(#ffd994,#e08a3e 30%,#b24e1e 70%,#7c2c14);box-shadow:0 0 0 2px #050607,0 0 10px 2px rgba(255,138,48,.45)}
+.plq .port{position:relative;width:52px;height:52px;background-size:100% 100%;image-rendering:pixelated}
+.plq .port canvas{position:absolute;left:6px;top:6px;width:40px;height:40px;image-rendering:pixelated}
+.plq .port b{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:16px;padding:0 3px;background:#111316;box-shadow:0 0 0 2px #050607,inset 0 2px 0 #5e4a2c;font:700 12px/17px 'Alegreya Sans',sans-serif;color:#e6c986;text-align:center}
+.plq.sel .port b{box-shadow:0 0 0 2px #050607,inset 0 2px 0 #d8b46c;color:#ffe9b8}
+.plq .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;height:16px}
+.plq .nm{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.07em;color:#e6dcbc}
+.plq.sel .nm{color:#ffe9b8}
+.plq .st{display:flex;align-items:center;gap:4px;font:700 12px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+.plq .st i{width:14px;height:14px;background-size:100% 100%;image-rendering:pixelated}
+.plq .st em{font-style:normal;font-size:11px;color:#e6c986;margin-left:-2px}
+.plq .hk-bar{height:14px;margin-top:2px}.plq .hk-bar.mp{height:10px}
+.plq .hk-bar>span{font-size:10px}
+
+/* ── the ground's banner: one plate, one hung slat ── */
+#sign{left:50%;top:8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+#sign .plate{position:static;transform:none;color:#ead9ad;font:700 15px Cinzel,serif;letter-spacing:.1em;text-shadow:0 1px 0 #000;border-style:solid;display:flex;align-items:center;justify-content:center;white-space:nowrap;z-index:2}
+.slat{position:relative;margin-top:8px;display:flex;align-items:center;padding:0 2px;white-space:nowrap}
+.slat::before,.slat::after{content:'';position:absolute;top:-18px;width:10px;height:14px;background:var(--hook) 0 0/10px 14px;image-rendering:pixelated}
+.slat::before{left:18px}.slat::after{right:18px}
+.slat .c{display:flex;align-items:center;gap:7px;padding:0 10px}
+.slat .c+.c{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b}
+.slat .v{font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+
+#target{margin-top:12px;width:262px;display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;padding-right:4px;border-image-source:var(--foe)}
+#target .nm{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.07em;color:#efd9d0}
+#target .lv{font:500 12px 'Alegreya Sans',sans-serif;color:#b9ada6}
+#target .hk-bar{height:14px;position:relative}
+#target .hk-bar u{position:absolute;top:0;bottom:0;width:2px;background:#050607;box-shadow:1px 0 0 #e6c986;display:none}
+#target.boss .hk-bar u{display:block}
+#note{left:50%;top:150px;transform:translateX(-50%);display:none;background:rgba(8,8,10,.86);padding:5px 10px;border-radius:6px;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;white-space:nowrap}
+
+/* ── the action bar: supplies, five actions, medallion, five actions, supplies ── */
+#crest{left:50%;bottom:14px;transform:translateX(-50%)}
+#crest .body{display:flex;align-items:flex-end;justify-content:space-between}
+.side{display:flex;flex-direction:column;align-items:flex-end}.side.r{align-items:flex-start}
+.side .rw{gap:8px}
+.side .rw{display:flex;align-items:flex-end}
+.side .rl{height:34px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.side.r .rl{justify-content:space-between;align-self:stretch}
+.side .rl .gap{width:5px}.side .rl .grp{display:flex;gap:7px;align-items:center}
+.stp{display:flex;align-items:center;gap:4px}.stp b{min-width:14px;text-align:center;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.bay{position:relative;display:flex;gap:4px;align-self:flex-end;margin-bottom:16px;padding:6px 7px 6px;}
+.bay.v{flex-direction:column}
+.bay{background:linear-gradient(#0a0b0d,#111317 30%,#15181c);box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #2b2f35,0 1px 0 #050607}
+.bay::before,.bay::after{content:'';position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;background:#8f7445;box-shadow:0 0 0 1px #050607;display:none}
+/* Inventory window (approved Refined 2 composition, built on the kit) */
+#inv{left:50%;top:46%;transform:translate(-50%,-50%);display:none}
+.nar #inv{left:300px;top:auto;bottom:calc(var(--crestH) + 26px);transform:none}
+#inv .cols{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;row-gap:8px}
+#inv .dollwrap{display:flex;gap:14px;margin-top:10px}
+#inv .doll{position:relative}
+#inv .win{cursor:grab}
+#inv .slot,#inv .pbtn,#inv .tab{cursor:pointer}#inv input{cursor:text}
+#inv .hname{position:absolute;text-align:center;font:700 14px Cinzel,serif;letter-spacing:.06em;color:#ead9ad;text-shadow:0 1px 0 #000}
+#inv .summ{flex:1;padding-top:4px}
+#inv .slot.pick{box-shadow:0 0 0 2px #c9ab6e,0 0 8px 1px rgba(224,138,62,.45)}
+#inv .pane{position:absolute;top:0}#inv .pane .win{cursor:default}
+#inv .pane .ihead{display:flex;gap:12px;align-items:center;margin-bottom:10px}#inv .pane .ihead .nm{font-size:16px}#inv .pane .ihead .ty b{white-space:nowrap}#inv .pane .ihead .il{font:500 12px 'Alegreya Sans',sans-serif;color:#948d80;margin-top:1px}#inv .pane .ihead .nm{font:700 15px Cinzel,serif;letter-spacing:.03em;line-height:1.2}#inv .pane .ihead .ty{font:500 13px 'Alegreya Sans',sans-serif;color:#c4bcab;margin-top:2px;display:flex;align-items:center;gap:5px}#inv .pane .ihead .ty i{width:8px;height:8px;transform:rotate(45deg);display:inline-block}
+#inv .pane .fit{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin:0 0 4px}#inv .pane .fit .hn{font-weight:700;color:#e6dcbc;white-space:nowrap}#inv .pane .fit .wn{display:block;color:#a39c8e;font-size:12px;line-height:1.2}#inv .pane .fit .hn.me{color:#ead9ad}
+#inv .pane .vd{display:inline-flex;align-items:center;gap:5px;font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;padding:1px 6px;border:1px solid #2a2c30;background:#141518;white-space:nowrap}#inv .pane .vd i{width:7px;height:7px;background-size:100% 100%;image-rendering:pixelated}
+#inv .pane .vd.up{color:#8fa87a}#inv .pane .vd.best{color:#c3d4b0;border-color:#5e6e4e}#inv .pane .vd.side{color:#e6c986}#inv .pane .vd.down{color:#b8776a}#inv .pane .vd.no{color:#8f8676}
+#inv .pane .acts{display:flex;flex-direction:column;gap:5px;margin-top:4px}#inv .pane .acts .pbtn{text-align:center;margin:0}#inv .pane .acts .pbtn:first-child{margin-bottom:3px}
+#inv .pane .big{width:88px;height:88px;flex:none;display:flex;align-items:center;justify-content:center;background:#141518;border:1px solid #0b0c0d;box-shadow:inset 0 0 0 1px #2a2c30}#inv .pane .big img{width:64px;height:64px;image-rendering:pixelated}
+
+.nar #inv .pane .big{width:72px;height:72px}.nar #inv .pane .big img{width:48px;height:48px}.nar #inv .pane .fr{padding:3px 0 4px}.nar #inv .pane .fr .l2{font-size:11px}.nar #inv .pane .acts{gap:3px}.nar #inv .pane .ihead{margin-bottom:6px}.nar #inv .pane .note{margin:4px 0}
+#inv .pane .foot{position:absolute;padding-top:6px;border-top:1px solid #2a2c30;background:#17181b}#inv .pane .foot .pbtn{display:block;box-sizing:border-box;width:100%;text-align:center;margin:0}
+#inv .pane .note{font:500 12px/1.35 'Alegreya Sans',sans-serif;color:#a39c8e;margin:6px 0}
+#inv .pane .fr{padding:5px 0 6px;border-bottom:1px solid #22252a}#inv .pane .fr:last-child{border-bottom:0}#inv .pane .fr .l1{display:flex;justify-content:space-between;align-items:center}#inv .pane .fr .l2{font:500 12px/1.35 'Alegreya Sans',sans-serif;color:#a39c8e;margin-top:2px}#inv .pane .fr .l2 .pos{color:#8fa87a}#inv .pane .fr .l2 .neg{color:#b8776a}
+#inv .pane .why{font:500 12px/1.3 'Alegreya Sans',sans-serif;color:#b8776a;margin:2px 0 0}#inv .pane .plan{display:flex;gap:4px;align-items:center;margin-top:8px;font:500 13px 'Alegreya Sans',sans-serif;color:#b4ad9d}#inv .pane .plan .pbtn{margin:0;padding:1px 8px}#inv .pane .plan span:first-child{flex:1;white-space:nowrap}
+#inv .pane .seal{display:flex;gap:10px;align-items:center}#inv .pane .seal .big{width:88px;height:88px;flex:none;display:flex;align-items:center;justify-content:center;background:#141518;border:1px solid #0b0c0d;box-shadow:inset 0 0 0 1px #2a2c30}#inv .pane .seal .big img{width:72px;height:72px;image-rendering:pixelated}
+#inv .summ .stat{font-size:14px}
+#inv .tabs{display:flex;border-bottom:1px solid #3d434b}
+#inv .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:3px 9px 5px;position:relative}
+#inv .tab .n{font:500 12px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#b4ad9d;margin-left:5px}
+#inv .tab.on{color:#f4e8c8}#inv .tab.on::after{content:'';position:absolute;left:6px;right:6px;bottom:-1px;height:2px;background:#b59658}
+#inv .foot{display:flex;align-items:center;gap:10px;grid-column:1 / span 2;font:500 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+#inv .foot .coin b{color:#e3c77e;font-weight:700}
+#inv .foot .cnt{color:#b4ad9d}
+#inv .vdiv{width:1px;height:18px;background:#3d434b;display:inline-block}
+#inv .slot.eq.empty{opacity:.95}
+#inv .slot .sil{position:absolute;inset:0;margin:auto;width:32px;height:32px;image-rendering:pixelated;opacity:.75}
+/* medallion study */
+#study{position:absolute;left:0;right:0;top:0;bottom:calc(var(--crestH) + 40px);z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 30px;background:rgba(8,8,10,.86);overflow:auto}
+#study .srow{text-align:center}#study .stitle{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.12em;color:#8f8676;margin-bottom:6px}
+#study .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#study .card{cursor:pointer;text-align:center;padding:6px 6px 4px;border:2px solid transparent}
+#study .card:hover{border-color:#4a3b24}#study .card.on{border-color:#8f7445}
+#study canvas{width:200px;height:200px;image-rendering:pixelated;display:block}
+#study .cap{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e;margin-top:5px;max-width:200px}
+.nar #study canvas{width:100px;height:100px}.nar #study .cap{max-width:100px;font-size:9px}
+/* the supply bay: a recessed well in the bar. Bronze Rim adds a thin bronze lip like the medallion's trim. Sword Divider is the owner's earlier option, kept to compare */
+.nopost .side .rw{gap:12px}.nar .nopost .side .rw{gap:8px}
+.rim .bay{box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #050607,inset 0 4px 6px rgba(0,0,0,.75),inset 0 -1px 0 #2b2f35,0 0 0 1px #050607,0 0 0 2px #8f7445,0 0 0 3px #050607,0 -1px 0 2px #b59658,0 2px 0 2px #5e4a2c}
+.post.seam{width:12px;position:relative;filter:none}.post.seam::after{content:'';position:absolute;left:-14px;right:-14px;bottom:0;height:46px;background:radial-gradient(ellipse at 50% 100%,rgba(240,160,74,.32),rgba(240,160,74,0) 70%);animation:seamglow 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes seamglow{0%,100%{opacity:.7}40%{opacity:1}65%{opacity:.8}}
+.post{align-self:stretch;width:20px;background-repeat:no-repeat;background-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.sup{position:relative;width:44px;height:44px;background-size:100% 100%;image-rendering:pixelated;cursor:pointer}
+.sup img{position:absolute;left:6px;top:6px;width:32px;height:32px;pointer-events:none}
+.sup img.gl{image-rendering:pixelated}
+.sup .q{position:absolute;right:4px;bottom:3px;font:700 13px 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 2px 0 #000;pointer-events:none}
+.sup .q.inf{color:#e6c986;font-size:16px;line-height:14px}
+.sup.low .q{color:#f0a48c}
+.sup.low::after{content:'';position:absolute;left:6px;right:6px;top:4px;height:2px;background:#c8553a;animation:lowp 2.6s infinite ease-in-out}
+@keyframes lowp{0%,100%{opacity:.35}50%{opacity:1}}
+.sup:hover{filter:brightness(1.25)}
+.sup.off img{filter:grayscale(1) brightness(.6)}
+.sup .q i.coin{display:inline-block;width:12px;height:12px;background-size:100% 100%;image-rendering:pixelated;vertical-align:-1px}
+.sup.store .q{right:3px;bottom:2px}
+.wing{position:relative;margin-bottom:22px}
+.wing .tk{height:8px;display:grid;grid-template-columns:repeat(5,44px);gap:4px;margin-bottom:2px}
+.wing .tk i{justify-self:center;align-self:center;width:14px;height:4px;background:#1d2024;box-shadow:0 0 0 1px #050607}
+.wing .tk i.on{background:linear-gradient(#b59658,#6b5632)}
+.wing .tk i.cdn{background:#4a3b24}
+.wing .tk i.fire{background:#ffd994;box-shadow:0 0 0 1px #050607,0 0 6px 1px rgba(255,160,70,.8)}
+.wing .slots{display:grid;grid-template-columns:repeat(5,44px);gap:4px}
+.wing .slots+.slots{margin-top:4px}
+.cd{position:absolute;left:6px;right:6px;top:6px;background:rgba(5,6,7,.8);pointer-events:none}
+.cdn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000;pointer-events:none}
+.auto::before{content:'';position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:linear-gradient(90deg,#8a3a1a,#f0a04a 50%,#8a3a1a);z-index:1}
+.wing .slot.fire{filter:brightness(1.7)}
+#medal{position:absolute;left:50%;bottom:12px;width:200px;height:200px;margin-left:-100px;z-index:6}
+#medal canvas{position:absolute;inset:0;width:200px;height:200px;image-rendering:pixelated;cursor:default;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+#medal .glow{position:absolute;left:62px;top:62px;width:76px;height:76px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 46px 30px at 50% 100%,rgba(255,150,60,.5),rgba(255,120,40,.14) 60%,transparent 100%);animation:glow3 9s infinite ease-in-out}
+#crest .emheat{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:2;mix-blend-mode:screen;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(255,138,48,.42),rgba(255,120,40,.14) 48%,transparent 74%);animation:glow3 19s infinite ease-in-out;transition:width .6s,opacity .6s}
+#crest .emheat.wave{background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(255,196,92,.62),rgba(255,150,50,.2) 50%,transparent 76%);transition:none}
+#medal .lv{position:absolute;left:0;width:200px;top:66px;text-align:center;font:700 32px/1 Cinzel,serif;color:#ffe9b8;text-shadow:2px 0 0 #050607,-2px 0 0 #050607,0 2px 0 #050607,0 -2px 0 #050607,0 0 12px rgba(255,150,60,.5);pointer-events:none}
+#medal .lv.d3{font-size:25px;top:70px}
+#medal .xp{position:absolute;left:0;width:200px;top:-17px;text-align:center;font:700 12px 'Alegreya Sans',sans-serif;color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000;pointer-events:none}
+.popl{z-index:30;padding:2px 8px 4px;min-width:150px}
+.popl .ph{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;padding:3px 0 4px;border-bottom:1px solid #3d434b;margin-bottom:2px}
+.popl .o{height:26px;display:flex;align-items:center;gap:8px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;cursor:pointer;white-space:nowrap}
+.popl .o::before{content:'';width:6px;height:6px;transform:rotate(45deg);background:#2b3037;box-shadow:0 0 0 1px #050607}
+.popl .o.on{color:#ffe9b8;font-weight:700}.popl .o.on::before{background:#e08a3e}
+.popl .o:hover{color:#fff3d6}
+.popl .stp{padding:5px 0 3px;border-top:1px solid #3d434b;margin-top:2px;gap:7px}
+.side .stm{display:flex;align-items:center;gap:6px;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.side .stm i{width:14px;height:14px;background-size:100% 100%;image-rendering:pixelated}
+.side.r .rl{justify-content:space-between}
+#medal .keep{position:absolute;left:64px;bottom:-6px;width:72px;height:28px;background-size:100% 100%;image-rendering:pixelated;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+#medal .tog{position:absolute;left:6px;top:4px}
+#medal .tog.b{left:44px}
+#medal .vv{position:absolute;bottom:5px;display:flex;align-items:center;gap:6px;font:700 15px/18px 'Alegreya Sans',sans-serif;color:#efe6cf;white-space:nowrap;text-shadow:0 1px 0 #000;pointer-events:none}
+#medal .vv i{width:8px;height:8px;box-shadow:0 0 0 2px #050607;flex:none}
+#medal .vv.hp{right:162px}#medal .vv.hp i{background:linear-gradient(#c0452f 0 2px,#9a2f20 2px)}
+#medal .vv.mp{left:162px}#medal .vv.mp i{background:linear-gradient(#5b93d6 0 2px,#3a6eb0 2px)}
+
+/* ── hunt statistics, right: the approved window ── */
+#stats{right:14px;top:14px}
+#stats .body{display:flex;flex-direction:column}#stats .body>*{flex:none}
+.ant .fo{width:12px;height:12px;background-size:100% 100%;image-rendering:pixelated;opacity:.8;cursor:pointer;align-self:center;margin:0 4px 2px 2px}.ant .fo:hover{opacity:1}
+#tally .two{display:grid;grid-template-columns:1fr 1fr}
+#tally .two>div+div{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b;padding-left:10px}
+#tally .big{font:700 24px/1.1 'Alegreya Sans',sans-serif;color:#f4ecd6;white-space:nowrap}
+#tally .lbl{font-size:12px;letter-spacing:.06em}
+#tally .big.gold small{font:700 13px 'Alegreya Sans',sans-serif;color:#c9ab6e;margin-left:4px}
+#tally .three{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;margin-top:6px;padding-top:5px;border-top:2px solid #24272c}
+#tally .three b{display:block;font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+#stats .sec{margin:9px 0 3px}
+#stats .sh{display:flex;align-items:center;gap:8px;margin:8px 0 3px;cursor:pointer;user-select:none}
+#stats .sh .lbl{flex:1;border-bottom:1px solid #3d434b;padding-bottom:3px;display:flex;align-items:center;gap:8px}
+#stats .sh .lbl i{display:inline-block;width:12px;height:12px;background-size:100% 100%;image-rendering:pixelated;opacity:.8}
+#stats .sh .lbl small{font:500 12px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#8f8676;text-transform:none;margin-left:auto}
+#stats .sh:hover .lbl{color:#ffe2a6}
+#stats .scope{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#stats .scope .cap{font:500 12px 'Alegreya Sans',sans-serif;color:#a39b8a}#stats .scope .cap b{color:#efe6cf;font-weight:700;margin-left:5px}
+#stats .stat span{font-size:13px;font-weight:500;color:#b4ad9d}#stats .stat b{font-size:14px;color:#efe6cf}
+#stats .stat.sub span,#stats .stat.sub b{font-size:12px;font-weight:500;color:#8f8676}
+#stats.min .scope{margin-bottom:4px}#stats.min .scope .seg .pbtn{border-width:6px;padding:0 6px 1px;font-size:11px;line-height:14px}
+#resv .g{display:grid;grid-template-columns:auto 1fr auto 22px;column-gap:10px;row-gap:3px;align-items:center}
+#resv .g span{font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}#resv .g b{font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf;text-align:right;white-space:nowrap}
+#resv .g .hk-bar{height:10px}
+#stats .foot{display:flex;gap:6px;justify-content:space-between;margin-top:8px}#stats .foot .pbtn{padding:0 6px 1px;font-size:12px;letter-spacing:.04em;flex:1;text-align:center}
+#stats.min .full{display:none}
+.seg{display:flex;gap:4px}
+#stats .va{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#stats .va .nx{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2}#stats .va .nx b{color:#efe6cf;margin-left:6px}
+.ant{display:flex;border-bottom:1px solid #3d434b;margin:8px 0 5px}
+.ant span{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:3px 9px 5px;cursor:pointer;position:relative}
+.ant span.on{color:#f4e8c8}
+.ant span.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5),0 0 2px #f0a04a;}
+.anb{min-height:170px}
+.anb .tb{display:grid;row-gap:2px;column-gap:8px;font:500 13px/17px 'Alegreya Sans',sans-serif;margin-bottom:6px}
+.anb .tb span{text-align:right;font-weight:700;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anb .tb span.l{text-align:left;font-weight:500;color:#cbc3b2}
+.anb .tb .h{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e!important}
+.anb .lt{display:grid;grid-template-columns:22px 1fr 56px 84px;column-gap:8px;row-gap:1px;align-items:center;font:500 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.anb .lt img{width:20px;height:20px}.anb .lt span{text-align:right;color:#cbc3b2}.anb .lt b{text-align:right;color:#e3c77e}
+#stats .rw2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:5px;margin-top:6px;white-space:nowrap;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+#stats.min #resv .g{margin-top:7px;padding-top:6px;border-top:2px solid #24272c}#stats.min #tally .big{font-size:22px}#stats.min .scope .cap{font-size:11px}#stats .anb{margin-bottom:2px}
+
+/* ── loot, combat and chat, lower left: no frame ── */
+#feed{left:14px;bottom:14px;width:268px;font:500 14px/1.35 'Alegreya Sans',sans-serif;color:#e6dcbc}
+#feed .tabs{border-bottom:1px solid rgba(94,74,44,.8);margin-bottom:3px;display:flex;gap:0}
+#feed .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#bdb5a5;padding:4px 9px 6px;position:relative;text-shadow:0 1px 0 #000,0 0 4px #000;cursor:pointer}
+#feed .tab.on{color:#f4e8c8}
+#feed .tab.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5),0 0 2px #f0a04a;}
+#feed .tab u{text-decoration:none;display:inline-block;min-width:14px;height:14px;margin-left:5px;padding:0 3px;background:#b24e1e;box-shadow:0 0 0 1px #050607;color:#fff3d6;font:700 11px/14px 'Alegreya Sans',sans-serif;text-align:center;text-shadow:none;vertical-align:1px}
+#feed .tab kbd{font:700 11px 'Alegreya Sans',sans-serif;color:#c9ab6e;margin-left:5px}
+#feed .lines{background:linear-gradient(90deg,rgba(8,9,10,.66),rgba(8,9,10,.34) 72%,transparent);padding:3px 0}
+#feed .ln{display:grid;grid-template-columns:20px 1fr 38px 66px;column-gap:7px;align-items:center;padding:1px 6px;height:22px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 5px #000;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+#feed .ln img{width:20px;height:20px}
+#feed .ln .n{overflow:hidden;text-overflow:ellipsis}
+#feed .ln .q{color:#cbc3b2;text-align:right}#feed .ln .v{color:#e3c77e;text-align:right;font-weight:700}
+#feed .ln.rar{background:linear-gradient(90deg,rgba(79,168,232,.2),transparent 80%);box-shadow:inset 2px 0 0 var(--rar-rare)}
+#feed .ln.rar .n{color:var(--rar-rare);font-weight:700}
+#feed .ln.new{animation:in .5s steps(5)}@keyframes in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+#feed .ln.bump .q{animation:bump .5s steps(5)}@keyframes bump{from{color:#ffd994;transform:scale(1.25)}to{color:#cbc3b2;transform:none}}
+#feed .cl{grid-template-columns:62px 1fr 48px}
+#feed .cl .s{color:#cbc3b2;overflow:hidden;text-overflow:ellipsis}#feed .cl .v{color:#f1e7cc}#feed .cl.in .v{color:#e58f7c}#feed .cl.heal .v{color:#9cc27a}#feed .cl.foe .s{color:#d9a79b}
+#feed .ch{display:block;height:auto;white-space:normal;line-height:1.3;padding:2px 6px}
+#feed .ch b{font-weight:700}#feed .ch .p{color:#8fbbe6}#feed .ch .c{color:#9cc27a}#feed .ch .w{color:#c4bcab}
+#feed .gl .lbl{color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 5px #000}
+#feed .gl{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}
+#feed .swell{margin-top:4px;height:30px}#feed .swell input{width:100%!important}
+
+/* ── navigation dock, right edge ── */
+#dock{right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#dock .pres{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 5px #000;white-space:nowrap;cursor:default}
+#dock .pres .ev{color:#ffd994}#dock .pres .ev small{font:500 12px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin-left:6px}
+.nar #dock .pres{flex-direction:row;align-items:baseline;gap:12px;font-size:12px}.nar #dock .pres .ev small{font-size:11px}
+#dock .pres .on i{display:inline-block;width:6px;height:6px;background:#9cc27a;box-shadow:0 0 0 2px #050607;margin-right:7px;vertical-align:1px}
+.dkp{position:relative;display:grid;grid-template-columns:repeat(3,52px);gap:4px;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;padding:2px;image-rendering:pixelated}
+.dkp .dk{position:relative;width:52px;height:52px;background-size:100% 100%;cursor:pointer}
+.dkp .dk img{position:absolute;left:6px;top:6px;width:40px;height:40px;image-rendering:pixelated}
+.dkp .dk kbd{position:absolute;right:5px;bottom:2px;font:700 11px 'Alegreya Sans',sans-serif;color:#e6c986;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+.dkp .dk .tg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 14px);display:none;padding:0 5px;white-space:nowrap;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#efe6cf;z-index:3}
+.dkp .dk:hover .tg,.dkp .dk.hit .tg{display:block}
+.dkp .dk:active img,.dkp .dk.hit img{top:8px}
+.dkp .gb{position:relative;height:22px;background:#111316;box-shadow:inset 0 0 0 1px #050607,inset 0 2px 0 #0a0b0d,0 1px 0 #3d434b;font:700 12px/22px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e;text-align:center;cursor:pointer}
+.dkp .gb:hover,.dkp .gb.on{color:#ffe9b8;box-shadow:inset 0 0 0 1px #050607,inset 0 -2px 0 #e08a3e,0 1px 0 #3d434b}
+.dkp .gb u{position:absolute;right:-3px;top:-5px;text-decoration:none;min-width:14px;height:14px;padding:0 3px;background:#b24e1e;box-shadow:0 0 0 1px #050607;color:#fff3d6;font:700 11px/14px 'Alegreya Sans',sans-serif;letter-spacing:0}
+.fly{position:absolute;right:-8px;bottom:calc(100% + 14px);min-width:212px;padding:4px 8px;display:none;z-index:4}
+.fly.on{display:block}
+.fly div{display:grid;grid-template-columns:1fr auto auto;column-gap:10px;align-items:center;height:24px;font:500 14px 'Alegreya Sans',sans-serif;color:#efe6cf;white-space:nowrap;cursor:pointer}
+.fly div:hover{color:#ffe9b8}
+.fly div span{font:500 12px 'Alegreya Sans',sans-serif;color:#9cc27a}
+.fly div kbd{font:700 11px 'Alegreya Sans',sans-serif;color:#c9ab6e;min-width:28px;text-align:right}
+
+/* ── pieces that are true windows ── */
+#veil{inset:0;background:rgba(5,6,7,.45);display:none}
+#leave,#report{left:50%;top:46%;transform:translate(-50%,-50%);display:none}
+#leave .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#report .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+#report .sec{margin:8px 0 3px}
+#report .tb{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1.2fr;row-gap:1px;font:500 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+#report .tb span{text-align:right;font-weight:700}#report .tb span:nth-child(5n+1){text-align:left;font-weight:500;color:#cbc3b2}
+#report .tb .h{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e!important}
+#report .lt{display:grid;grid-template-columns:24px 1fr 60px 90px;column-gap:8px;align-items:center;font:500 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+#report .lt img{width:20px;height:20px}#report .lt span{text-align:right;color:#cbc3b2}#report .lt b{text-align:right;color:#e3c77e}
+#rare{left:50%;top:150px;transform:translateX(-50%);display:none;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:2px 12px 2px 2px;white-space:nowrap}
+#rare .n{font:700 15px Cinzel,serif;letter-spacing:.04em;color:var(--rar-rare)}
+#rare .s{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;display:flex;align-items:center;gap:6px}
+#rare .gem{width:6px;height:6px;transform:rotate(45deg);background:var(--rar-rare)}
+
+/* 1366 x 768: tighter spacing, the feed stands above the action bar */
+.nar #feed .ln{grid-template-columns:20px 1fr 28px 58px;column-gap:5px}
+.nar #feed{width:222px}
+.nar .plq{width:222px}
+.nar #crest{left:238px;transform:none}
+.nar .anb{min-height:130px}
+.nar .ant{margin:5px 0 4px}.nar .ant span{padding:3px 6px 4px;font-size:12px}.nar #stats .sh{margin:5px 0 2px}.nar #stats .scope{margin-bottom:5px}.nar #stats .foot{margin-top:5px;gap:4px}.nar #stats .foot .pbtn{padding:0 5px 1px;font-size:12px;letter-spacing:.03em}.nar #stats .rw2{margin-top:3px;row-gap:3px}.nar #stats .stat span{font-size:12px}.nar #stats .stat b{font-size:13px}.nar #resv .g span,.nar #resv .g b{font-size:13px}.nar .anb .stat{font-size:13px;line-height:1.4}
+.nar .bay{gap:2px;padding:5px 4px}.nar .side .rw{gap:5px}.nar .wing .slots,.nar .wing .tk{gap:2px}
+</style></head>
+<body>
+<div id="stage">
+<canvas id="world"></canvas>
+<div id="hud" class="hk">
+  <div id="party"></div>
+  <div id="sign"></div>
+  <div id="stats"></div>
+  <div id="feed"></div>
+  <div id="crest"></div>
+  <div id="dock"></div>
+  <div id="note"></div>
+  <div id="rare" class="hk-panel sel shadow"></div>
+  <div id="study"></div>
+  <div id="veil"></div>
+  <div id="inv"></div>
+  <div id="leave"></div>
+  <div id="report"></div>
+</div>
+<div id="rev"><button id="revT">Review</button><div id="bar">
+ <span>Scenario</span><div><button data-c="early">Early Game</button><button data-c="adv" class="on">Experienced</button></div>
+ <span>Party</span><div><button data-g="own" class="on">Own Four</button><button data-g="friends">With Friends</button><button data-g="new">New Account</button></div>
+ <span>State</span><div><button data-s="normal" class="on">Hunting</button><button data-s="low">Buying Drinks</button><button data-s="rare">Rare Drop</button></div>
+ <span>Party Cards</span><div><button data-p="0" class="on">Compact</button><button data-p="1">Expanded</button></div>
+ <span>Analyzer</span><div><button data-m="1" class="on">Compact</button><button data-m="0">Expanded</button></div>
+ <span>Combat Controls</span><div><button data-k="0" class="on">Hidden</button><button data-k="1">Shown</button></div>
+ <span>Action Rows</span><div><button data-r="0" class="on">One</button><button data-r="1">Two</button></div>
+ <span>Window</span><div><button data-w="0" class="on">None</button><button data-w="1">Inventory (B)</button> <b>Dock</b> <button data-dk="free" class="on">Free</button><button data-dk="left">Left</button><button data-dk="right">Right</button></div>
+ <span>Drawn Art</span><div><button data-art="m">Medallion</button><button data-art="s">Sockets</button><button data-art="c">Coals</button> <small style="color:#8f8676">off = script-drawn</small></div>
+ <span>Hearth</span><div><button data-h="grate">Grate</button><button data-h="arch">Brick Arch</button><button data-h="lintel">Stone Lintel</button><button data-h="brazier">Brazier</button><button data-h="forge">Forge Mouth</button><button data-h="e1x" class="on">E1 + Fire</button> <button id="revStudy">Study</button></div>
+ <span>Hearth Fire</span><div><button data-f="5">Coals</button><button data-f="25">Small</button><button data-f="50">Fire</button><button data-f="75">Tall</button><button data-f="95">Golden</button> <button data-f="up">Level Up</button><button data-f="grow" id="revGrow">Grow</button></div>
+ <span>Supply Bay</span><div><button data-d="none" class="on">Recessed</button><button data-d="rim">Bronze Rim</button><button data-d="seam">Ember Seam</button><button data-d="sword">Sword Divider</button></div>
+ <span>Health &amp; Mana</span><div><button data-v="0" class="on">Values</button><button data-v="1">Percent</button><button data-v="2">Both</button></div>
+ <span>Opacity</span><div><input type="range" id="revOp" min="40" max="100" step="5" value="100" style="width:120px;vertical-align:middle"> <b id="revOpV">100%</b></div>
+ <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
+</div></div>
+</div>
+<script src="../kit/hearth-kit.js"></script>
+<script>
+/* Hunting HUD, fifth pass: the live game's hunt functions placed in the fourth pass's look. Concept prototype only: a scripted fight stands in for the server so the HUD
+   can be judged while a hunt is moving. Creature Levels, late-game numbers and charm effects are examples, not game data. */
+const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png', AB=id=>IC('pixel/abilities/'+id);
+/* action rows: [icon, name, mana, cooldown s, automatic use] */
+const POOL=[
+ ['power_strike','Power Strike',12,6,1],['rend','Rend',18,10,1],['gash','Gash',9,4,1],['turning_cut','Turning Cut',22,14,0],['stagger','Stagger',15,20,1],
+ ['challenge','Challenge',10,8,1],['parry','Parry',8,5,1],['shelter','Shelter',25,30,1],['frost_slam','Frost Slam',20,12,0],
+ ['mend','Mend',14,3,1],['greater_mend','Greater Mend',32,9,1],['protective_ward','Protective Ward',28,25,1],['circle_of_renewal','Circle of Renewal',45,40,0],['spring_tide','Spring Tide',38,30,1],
+ ['precision_shot','Precision Shot',11,5,1],['raking_shot','Raking Shot',16,8,1],['hunters_mark','Hunter\u2019s Mark',20,30,1],['flame_volley','Flame Volley',30,18,0],
+ ['flame_strike','Flame Strike',24,11,1],['arcane_barrier','Arcane Barrier',26,28,1],['hoarfrost','Hoarfrost',22,16,1],['frost_lance','Frost Lance',17,7,1],['fireball','Fireball',21,9,1],['green_sickness','Green Sickness',27,22,1]];
+const PB={};POOL.forEach(a=>PB[a[0]]=a);
+const BARS={ // [early row, added by Level 64]
+ aldric:['power_strike rend gash turning_cut stagger','flame_strike parry hunters_mark frost_slam challenge raking_shot shelter arcane_barrier hoarfrost frost_lance precision_shot fireball flame_volley green_sickness mend'],
+ brannoc:['challenge parry shelter frost_slam','stagger power_strike arcane_barrier gash rend turning_cut protective_ward hoarfrost mend flame_strike hunters_mark frost_lance greater_mend raking_shot fireball precision_shot'],
+ maela:['mend greater_mend protective_ward circle_of_renewal spring_tide','green_sickness arcane_barrier hoarfrost frost_lance fireball shelter flame_strike parry stagger gash hunters_mark power_strike challenge raking_shot flame_volley'],
+ tamsin:['precision_shot raking_shot hunters_mark flame_volley','frost_lance fireball hoarfrost gash parry stagger arcane_barrier flame_strike rend shelter mend power_strike turning_cut challenge green_sickness frost_slam']};
+const HEAL1={mend:[26,34],greater_mend:[55,70]},HEALALL={circle_of_renewal:[20,26],spring_tide:[16,22]},WARD={protective_ward:25,shelter:10,arcane_barrier:8},CALL={challenge:1,parry:1,hunters_mark:1};
+const AREA={turning_cut:'#ffd994',flame_volley:'#f08a3a',flame_strike:'#f08a3a',frost_slam:'#9fd0f0',hoarfrost:'#9fd0f0',green_sickness:'#8fc46a'};
+const BOLT={fireball:'#f08a3a',frost_lance:'#9fd0f0',green_sickness:'#8fc46a',hoarfrost:'#9fd0f0'};
+const MOB={
+ rat:{n:'Thicket Rat',lv:5,hp:120,head:'pixel/heads/rat',dm:[6,11],at:'Bite'},
+ camp_boar:{n:'Camp Boar',lv:62,hp:5200,head:'pixel/heads/camp_boar',dm:[60,110],at:'Gore'},
+ ogre_bucker:{n:'Ogre Bucker',lv:64,hp:7400,head:'pixel/heads/ogre_bucker',dm:[80,130],at:'Crosscut'},
+ ogre_hurler:{n:'Ogre Hurler',lv:65,hp:6100,head:'pixel/heads/ogre_hurler',dm:[70,120],at:'Hurled Log',rng:1},
+ pitch_pine:{n:'Pitch Pine',lv:66,hp:8800,head:'pixel/heads/pitch_pine',dm:[90,140],at:'Lash'},
+ foreman_hobb:{n:'Foreman Hobb',lv:70,hp:42000,head:'pixel/heads/foreman_hobb',dm:[240,330],at:'Felling Blow',boss:1}};
+const ITEMS={tail:['hearthfire/items/rat_tail','Rat Tail',6],bones:['hearthfire/items/bones','Bones',1],fang:['hearthfire/items/small_fang','Small Fang',15],boar:['hearthfire/armour/boarhide_body','Boarhide Body',1050,'rare','Rare Leather Body'],
+ tusk:['pixel/items/camp_boar_tusk','Camp Boar Tusk',86],knot:['pixel/items/pitch_knot','Pitch Knot',54],bristle:['pixel/items/boar_bristle','Boar Bristle',38],hatchets:['pixel/items/firstfell_hatchets','Firstfell Hatchets',18500,'rare','Rare Paired Axes']};
+const SCN={
+ early:{name:'Meadowbrook Thicket',g:'early',cam:[780,530],lv:6,stance:'Steady',el:38,xph:110800,xpg:70170,slain:214,sup:172,floor:50,bag:{tail:62,bones:88,fang:52},seed:[['tail',3],['bones',2],['fang',1]],
+  drops:[['tail',.6,1,2],['bones',.5,1,1],['fang',.25,1,1]],rare:'boar',val:10,depth:3,risk:'Steady',task:null,gold:86,bought:0,online:214,tk:[['rat',100]],el2:[['Physical',100]],hk:1,xpk:.15,regen:1.1,
+  mobs:[['rat',46,-18],['rat',42,52],['rat',108,-54],['rat',126,24]],
+  stat:{aldric:[21480,0,310],brannoc:[9120,0,15260],maela:[0,14870,0],tamsin:[18340,0,120]},
+  chat:[['p','Party','Rook','One more hour, then town.'],['c','Clan','Ysolde','Selling Boarhide Body, 900 gp.'],['w','World','Hale','Buying Small Fangs, 20 gp each.']]},
+ adv:{name:'Hobb\u2019s Fell',g:'adv',cam:[900,640],lv:64,stance:'Bold',el:142,xph:2418000,xpg:5722600,slain:1386,sup:6240,floor:500,bag:{tusk:310,knot:420,bristle:505},seed:[['tusk',4],['knot',6],['bristle',9]],
+  drops:[['tusk',.5,1,2],['knot',.45,1,2],['bristle',.5,1,3]],rare:'hatchets',val:60,auto:1,depth:14,risk:'Bold',task:['Ogre Buckers',64,150],gold:12480,bought:1140,online:214,event:['+25% XP','Ends Mon 6:00 AM'],tk:[['ogre_bucker',31],['camp_boar',24],['foreman_hobb',21],['pitch_pine',14],['ogre_hurler',10]],el2:[['Physical',86],['Fire',14]],hk:19,xpk:.04,regen:13,
+  mobs:[['camp_boar',60,-30],['camp_boar',50,62],['ogre_bucker',150,-96],['ogre_bucker',165,10],['camp_boar',150,118],['ogre_hurler',262,-92],['pitch_pine',270,-34],['foreman_hobb',335,84],['ogre_hurler',405,-8],['ogre_bucker',250,165]],
+  stat:{aldric:[1482000,0,61400],brannoc:[512000,0,1174000],maela:[188000,1236000,22800],tamsin:[1391000,0,48200]},
+  chat:[['p','Party','Rook','Hobb is up again. Hold the line.'],['c','Clan','Ysolde','Buying Pitch Knots, 60 gp each.'],['w','World','Hale','Selling Firstfell Hatchets, 17,900 gp.']]}};
+const OUTFIT={aldric:{sheet:'outfit_berserker'},brannoc:{sheet:'outfit_knight'},maela:{sheet:'outfit_dawnward'},tamsin:{sheet:'outfit_sweeps_coat'},away:{sheet:'outfit_brute'}};
+let SC=SCN.adv,HEROES=[],BY={};
+const sup=(ic,n,q,eff,cd,cond,next,amt,low)=>({ic,n,q,eff,cd,cond,next,amt,low,cdl:0,on:1,store:q!=null&&q!==Infinity&&amt>0,bought:0});
+const priceOf=kind=>SC.lv>20?(kind==='food'?14:22):(kind==='food'?3:4);
+let storeSpent=0;
+function heroes(L){
+ const food=q=>L?sup('pixel/supplies/salted_shark','Salted Shark',q,'Restores 820 Health',12,'Health Below 50%','Salted Swordfish',820,20):sup('hearthfire/food/cooked_shrimp','Cooked Shrimp',q,'Restores 42 Health',8,'Health Below 50%','None',42,10);
+ const drink=q=>L?sup('pixel/items/goldenroot_tea','Goldenroot Tea',q,'Restores 900 Mana',15,'Mana Below 40%','Thin Goldenroot Tea',900,12):sup('pixel/items/turnip_juice','Turnip Juice',q,'Restores 60 Mana',10,'Mana Below 40%','None',60,5);
+ const charm=()=>sup('pixel/items/rooks_moss_charm','Rook\u2019s Moss Charm',null,'Wards the Bearer for 8 s',45,'Health Below 60%','None',0,0);
+ const H=(k,n,role,sp,e,l,s)=>{const v=L?l:e;return {k,n,role,sheet:OUTFIT[k].sheet,sp,lv:SC.lv,hp:v[0],mp:v[1],xp:v[2],dm:v[3],sup:s}};
+ const hs=[
+  H('aldric','Aldric','Melee',1.5,[[171,218],[96,150],41,[9,14]],[[4180,4620],[1180,1500],41,[300,440]],{food:food(L?212:131),drink:drink(L?64:14),ammo:null,charm:L?charm():null}),
+  H('brannoc','Brannoc','Tank',1.9,[[152,236],[120,150],22,[4,7]],[[5870,7050],[1240,1500],22,[130,190]],{food:food(L?187:118),drink:drink(L?58:12),ammo:null,charm:L?charm():null}),
+  H('maela','Maela','Healer',2.2,[[198,198],[61,162],34,[0,0]],[[3310,3310],[1520,2400],34,[140,200]],{food:food(L?96:96),drink:drink(L?148:23),ammo:null,charm:L?charm():null}),
+  H('tamsin','Tamsin','Ranger',1.7,[[190,190],[130,150],47,[8,12]],[[3480,3620],[1310,1500],47,[280,400]],{food:food(L?104:104),drink:drink(L?71:16),
+   ammo:L?sup('pixel/items/emberhead_arrows','Emberhead Arrows',1840,'Ranged Ammunition',0,'Every Shot','Mithril Arrows',0,200):sup('hearthfire/weapons/bronze_arrows','Bronze Arrows',Infinity,'Ranged Ammunition',0,'Every Shot','None',0,0),charm:L?charm():null})];
+ let aw=null;if(L)aw=H('tamsin','Tamsin','Ranger',1.7,null,[[3620,3620],[1500,1500],63,[280,400]],{food:food(88),drink:drink(40),ammo:sup('pixel/items/emberhead_arrows','Emberhead Arrows',2400,'Ranged Ammunition',0,'Every Shot','Mithril Arrows',0,200),charm:charm()});
+ const ETA={aldric:[34,192],brannoc:[51,236],maela:[42,205],tamsin:[29,171]};
+ hs.concat(aw?[aw]:[]).forEach(h=>{const ids=(BARS[h.k][0]+(L?' '+BARS[h.k][1]:'')).split(' ');h.bar=ids.map((id,i)=>{const a=PB[id].slice();if(L){a[2]*=8;a[4]=i<10||i<14?1:0}return a});
+  h.cdl=h.bar.map((a,i)=>L&&i%3===1?Math.random()*a[3]:0);h.tm=Math.random()*1.5;h.an=0;h.hurt=0;h.ward=0;h.busy=0;h.busyW='';const s=SC.stat[h.k];h.stat={dmg:s[0],heal:s[1],taken:s[2]};h.eta=ETA[h.k][L?1:0];h.stam=DAY_M-SC.el;h.dps=s[0]/(SC.el*60)*2.2;h.hps=s[1]/(SC.el*60)*2.2;h.acc={d:0,h:0}});
+ if(aw){hs[3].n='Yeva';hs[3].owner='Rook';aw.lv=61;aw.stam=600;aw.cdl=aw.cdl.map(()=>0);aw.away={where:'Havora',doing:'Work',what:'Fletching',left:100,frac:.45}}SC.awayH=aw?[aw]:[];
+ return hs}
+const POS={tamsin:[-150,-34],maela:[-130,40],brannoc:[-20,-10],aldric:[-34,44]};
+/* ── who is in the party (review row "Party"): own four / the viewed hero with friends' heroes, own heroes elsewhere / a new account's one hero before the recruits ── */
+let pmode='own';
+function applyParty(){SC.recruits=false;if(pmode==='friends'){const F=[['Hale','Wren'],['Osric','Wren'],['Yeva','Rook']];[1,2,3].forEach((i,j)=>{HEROES[i].n=F[j][0];HEROES[i].owner=F[j][1]});
+  const own=(k,n,role,away)=>({k,n,role,lv:SC.lv,away});SC.awayH=[own('brannoc','Brannoc','Tank',{where:'Havora',doing:'Work',what:'Smelting Bronze',left:130,frac:.3}),own('maela','Maela','Healer',{where:'Havora',doing:'In Town',what:'Resting',left:null}),own('tamsin','Tamsin','Ranger',{where:'The Sewer',doing:'Hunting',what:'With Rook\u2019s party',left:420,frac:.2})]}
+ if(pmode==='new'){HEROES.forEach((h,i)=>{if(i){h.hid=true;h.dm=[0,0];h.bar=[];h.cdl=[]}else{h.lv=3;h.xp=28;h.eta=22}});SC.awayH=[];SC.recruits=true;view=0;statsMin=true}}
+function setParty(g){pmode=g;document.querySelectorAll('#bar [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===g));scene(SC===SCN.adv?'adv':'early')}
+const TARGETS=['Nearest','Lowest HP','Highest HP %','Strongest','Follow the Leader'], STYLES=['Balanced','Offensive','Defensive'], PRESETS=['Preset 1','Preset 2','Boss'];
+const SKILL={Melee:['Melee','Defense'],Tank:['Defense','Melee'],Healer:['Magic','Defense'],Ranger:['Ranged','Defense']};
+let ctl=false,pexp=false,chase=true,dist=3,preset=0,anView='hero',anTab='session',together=0,away=null,POP=null,secT=0;
+const cur=()=>away||HEROES[view];
+const kf=v=>v>=10000?(v/1000).toFixed(1)+'k':fmt(Math.round(v)), sp2=m=>Math.floor(m/60)+'h '+String(Math.round(m%60)).padStart(2,'0')+'m';
+const sync=(a,v)=>document.querySelectorAll('#bar ['+a+']').forEach(b=>b.classList.toggle('on',b.getAttribute(a)===v));
+const DAY_M=600;let BAG={};
+let view=0,state='normal',tgt=0,sty=0,sheets={},rows2=false,lootTotal=0,supUsed=0,slain=0,feedTab='loot',unread=2,rareT=0;
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.round(R(a,b));
+const dur=m=>Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0')+' m',span=m=>m<60?m+' m':dur(m);
+const vit=v=>fmt(Math.round(v[0]))+' / '+fmt(v[1]);const pct=v=>Math.round(v[0]/v[1]*100)+'%';const vitTxt=v=>vitMode===1?pct(v):vitMode===2?vit(v)+' \u00b7 '+pct(v):vit(v);
+
+/* ══ script-drawn pieces for this screen. All are concept placeholders for drawn art. ══ */
+const HP={};
+function map(rows,pal){const h=rows.length,w=rows[0].length;return px(w,h,r=>rows.forEach((row,y)=>{for(let x=0;x<w;x++){const c=pal[row[x]];if(c)r(x,y,1,1,c)}}))}
+const PAL={k:'#050607',b:'#b59658',B:'#e6c986',d:'#6b5632',s:'#7d8692',S:'#b7c0cb',t:'#3d434b',r:'#9a2f20',R:'#c8553a',p:'#cdbf9a',P:'#efe6cf',q:'#8f8466',l:'#6e4a2a',L:'#9a6c3c',e:'#e08a3e',g:'#73944c',u:'#3a6eb0',U:'#7fb0e0'};
+function buildHud(){const {k,b,B,d,s,S,t,r:rd,R:Rd,p,P,q,l,L,e,g,u}=PAL;
+ HP.foe=px(14,14,r=>{r(0,0,14,14,'#050607');r(1,1,12,12,'#2a2e34');r(1,1,12,1,'#4a505a');r(1,1,1,12,'#3d434b');r(2,2,10,10,'#050607');r(3,3,8,8,'#181516');r(1,1,2,2,'#c8553a');r(11,1,2,2,'#9a2f20');r(1,11,2,2,'#74211a');r(11,11,2,2,'#55180f')});
+ const cell=gf=>px(11,11,r=>{r(0,0,11,11,'#050607');r(1,1,9,9,'#5e4a2c');r(1,1,9,1,'#8f7445');r(2,2,7,7,'#15181c');r(2,2,7,1,'#0b0c0e');gf(r,'#d8b46c')});
+ HP.up=cell((r,c)=>{r(5,3,1,1,c);r(4,4,3,1,c);r(3,5,5,1,c);r(3,7,5,1,c)});
+ HP.ctl=cell((r,c)=>{r(2,3,7,1,c);r(2,6,7,1,c);r(3,2,2,3,'#ffe2a6');r(6,5,2,3,'#ffe2a6')});
+ HP.minus=cell((r,c)=>{r(3,5,5,1,c)});HP.plus=cell((r,c)=>{r(3,5,5,1,c);r(5,3,1,5,c)});
+ HP.down=cell((r,c)=>{r(3,3,5,1,c);r(3,5,5,1,c);r(4,6,3,1,c);r(5,7,1,1,c)});
+ HP.pip={
+  threat:map(['kkkkkkk','kSSsstk','kSssstk','kSssstk','.ksstk.','..ktk..','...k...'],PAL),
+  ward:map(['...k...','..kBk..','.kBkbk.','kBk.kbk','.kbkdk.','..kdk..','...k...'],PAL),
+  mana:map(['...k...','..kuk..','..kuk..','.kUuuk.','kUuuuuk','kuuuuuk','.kkkkk.'],PAL),
+  stam:map(['kkkkkkk','kBBBBBk','.kbbbk.','..kbk..','.kb.bk.','kbbBbbk','kkkkkkk'],PAL),
+  next:map(['...k...','..kBk..','.kBBBk.','kBBBBBk','kkkBkkk','..kBk..','..kkk..'],PAL),
+  low:map(['...k...','..kRk..','.kRkRk.','.kRkRk.','kRRRRRk','kRRkRRk','kkkkkkk'],PAL)};
+ /* supply socket: a bronze-bound pouch well with clipped corners and a studded lower lip, apart from the steel action sockets */
+ const supS=(lip,lip2,stud)=>px(22,22,r=>{r(2,0,18,22,k);r(0,2,22,18,k);r(1,1,20,20,k);r(2,1,18,20,'#3a3027');r(1,2,20,18,'#3a3027');r(2,1,18,1,'#6b5632');r(1,2,1,18,'#54432a');
+  r(3,3,16,15,k);r(4,4,14,13,'#131518');r(4,4,14,2,'#0a0b0c');r(4,4,1,13,'#0d0e10');r(4,16,14,1,'#1d2024');r(3,19,16,1,lip);r(3,20,16,1,lip2);r(10,19,2,2,stud);r(4,19,1,1,stud);r(17,19,1,1,stud)});
+ HP.sup=supS('#b59658','#6b5632','#e6c986');HP.supLow=supS('#c8553a','#74211a','#f0a48c');HP.supStore=supS('#e6c986','#8f7445','#ffe9b8');
+ HP.coin=px(6,6,r=>{r(1,0,4,6,'#050607');r(0,1,6,4,'#050607');r(1,1,4,4,'#e6c986');r(2,1,2,1,'#fff3d6');r(1,2,1,2,'#fff3d6');r(2,4,2,1,'#8f7445');r(4,2,1,2,'#8f7445')});HP.supOff=supS('#5e4a2c','#3a2e1c','#8f7445');
+ const gl=f=>px(16,16,r=>f((X,Y,W,H)=>r(X,Y,W,H,'#2b3037')));
+ HP.gl={food:gl(c=>{c(4,3,6,6);c(3,4,8,4);c(9,9,2,2);c(11,11,2,2);c(12,10,1,1);c(10,12,1,1)}),
+  drink:gl(c=>{c(6,2,4,2);c(7,4,2,3);c(5,7,6,6);c(4,8,8,4)}),
+  ammo:gl(c=>{for(let i=0;i<8;i++)c(3+i,11-i,2,2);c(10,2,4,2);c(12,2,2,4);c(2,12,2,2);c(4,13,2,1);c(2,10,1,2)}),
+  charm:gl(c=>{c(7,1,2,4);c(7,5,2,8);c(5,7,6,4);c(6,6,4,6)})};
+ /* dock socket and six navigation icons, 20 art pixels each */
+ const ds=(a,b2)=>px(26,26,r=>{r(0,0,26,26,k);r(1,1,24,24,'#5e4a2c');r(1,1,24,1,a);r(1,1,1,24,b2);r(1,24,24,1,'#3a2e1c');r(24,1,1,24,'#4a3b24');r(2,2,22,22,k);r(3,3,20,20,'#14171a');r(3,3,20,2,'#0a0b0d');r(3,3,1,20,'#0d0e10');r(3,22,20,1,'#22262b')});
+ /* keeper plate: a bronze tab bolted to the medallion's lower rim that holds the two bar controls */
+ HP.keeper=px(36,14,r=>{const K='#050607';r(1,0,34,14,K);r(0,1,36,12,K);r(1,1,34,12,'#8f7445');r(2,1,32,1,'#e6c986');r(1,2,1,10,'#b59658');r(34,2,1,10,'#6b5632');r(2,12,32,1,'#4a3b24');r(2,2,32,10,'#2a2f36');r(2,2,32,1,'#3d434b');r(3,2,11,10,K);r(4,3,9,8,'#0b0d10');r(22,2,11,10,K);r(23,3,9,8,'#0b0d10');r(17,4,2,2,'#e6c986');r(17,8,2,2,'#6b5632');r(17,5,1,1,'#b59658');r(17,9,1,1,'#4a3b24')});
+ HP.ds=ds('#b59658','#8f7445');HP.dsH=ds('#ffe2a6','#e6c986');
+ /* an ember seam: a narrow crack in the forged plate, lit from the coals below */
+ HP.seam=H=>px(6,H,r=>{const K='#050607',Wl='#1d2024',Ed='#3a4048',Hi='#4b535d';let x=2;const g=['#74211a','#8a3a1a','#b24e1e','#e08a3e','#ffd994'];
+  for(let y=0;y<H;y++){if(y%7===3)x=Math.max(1,Math.min(3,x+((y*13)%3)-1));const d=H-1-y,gl=d<Math.floor(H*0.45);const col=gl?g[Math.min(4,Math.floor((1-d/(H*0.45))*5))]:K;
+   r(x,y,1,1,col);r(x+1,y,1,1,gl&&d<Math.floor(H*0.2)?g[Math.max(0,Math.floor((1-d/(H*0.45))*5)-2)]:Wl);r(x-1,y,1,1,y%5===0?Hi:Ed);if(gl&&d<Math.floor(H*0.12))r(x-1,y,1,1,'#5a3524')}});
+ HP.sword=H=>px(10,H,r=>{const K='#050607',Lt='#d7dde4',Md='#aeb7c2',Dk='#6a7380';
+  r(4,0,2,1,K);r(3,1,4,1,K);r(4,1,1,1,Lt);r(5,1,1,1,Md);r(3,2,1,H-12,K);r(6,2,1,H-12,K);r(4,2,1,H-12,Lt);r(5,2,1,H-12,Md);r(5,Math.floor(H*0.35),1,Math.floor(H*0.3),Dk);
+  r(0,H-11,1,1,K);r(9,H-11,1,1,K);r(0,H-10,1,1,'#e6c986');r(9,H-10,1,1,'#e6c986');r(1,H-10,8,1,K);r(0,H-9,10,1,'#b59658');r(1,H-9,8,1,'#e6c986');r(0,H-8,10,1,'#b59658');r(0,H-7,10,1,'#6b5632');r(0,H-6,10,1,K);
+  r(3,H-6,1,4,K);r(6,H-6,1,4,K);r(4,H-6,2,4,'#4f3520');r(4,H-5,2,1,'#7a5a33');r(4,H-3,2,1,'#7a5a33');
+  r(2,H-3,6,1,K);r(2,H-2,1,2,K);r(7,H-2,1,2,K);r(3,H-2,4,1,'#e6c986');r(3,H-1,4,1,'#8f7445')});
+ const ic=f=>px(20,20,f);
+ HP.nav={
+  inventory:ic(r=>{r(6,1,8,5,k);r(7,2,6,3,L);r(8,3,4,3,k);r(2,5,16,14,k);r(3,6,14,12,l);r(3,6,14,1,L);r(3,6,1,12,L);r(16,7,1,11,'#4f3520');r(3,17,14,1,'#4f3520');
+   r(3,9,14,4,k);r(3,10,14,2,L);r(3,10,14,1,'#b98a52');r(8,9,4,6,k);r(9,10,2,4,B);r(9,12,2,2,b);r(4,15,3,2,'#4f3520');r(13,15,3,2,'#4f3520')}),
+  character:ic(r=>{r(6,0,8,2,k);r(4,1,12,2,k);r(2,3,16,13,k);r(4,16,12,2,k);r(6,18,8,1,k);r(6,1,8,2,S);r(4,2,12,2,S);r(3,4,14,4,s);r(3,4,6,3,S);r(9,1,2,7,'#d7dde4');
+   r(3,8,14,2,b);r(3,8,14,1,B);r(3,10,14,6,s);r(13,10,4,6,t);r(5,16,10,2,t);r(5,11,10,2,k);r(9,11,2,7,k);r(4,10,1,5,S)}),
+  talents:ic(r=>{const nd=(X,Y,c1,c2)=>{r(X,Y,6,6,k);r(X+1,Y+1,4,4,c1);r(X+1,Y+1,3,1,c2);r(X+1,Y+1,1,3,c2)};
+   r(2,6,4,6,k);r(14,6,4,6,k);r(2,9,16,4,k);r(8,5,4,9,k);r(3,6,2,5,d);r(15,6,2,5,d);r(3,10,14,2,d);r(9,6,2,8,b);
+   nd(1,1,b,B);nd(13,1,s,S);nd(7,0,e,'#ffd994');r(5,12,10,8,k);r(6,13,8,6,b);r(6,13,8,1,B);r(6,13,1,6,B);r(13,14,1,5,d);r(9,15,2,2,'#ffd994');r(8,16,4,1,e)}),
+  party:ic(r=>{r(1,0,5,3,k);r(2,1,3,1,B);r(2,2,4,18,k);r(3,3,2,16,s);r(3,3,1,16,S);r(0,18,8,2,k);r(1,18,6,1,t);
+   r(6,2,13,12,k);r(6,3,12,10,Rd);r(6,3,12,1,'#e07a5c');r(6,11,12,2,rd);r(15,6,4,4,k);r(16,7,3,2,'#14171a');r(11,5,2,5,B);r(10,7,4,3,B);r(11,4,1,1,'#ffe2a6');r(11,8,2,2,e)}),
+  bestiary:ic(r=>{r(2,1,16,18,k);r(3,2,14,15,rd);r(3,2,2,15,Rd);r(5,2,12,1,Rd);r(16,3,1,14,'#74211a');r(3,16,14,2,P);r(3,17,14,1,q);r(14,2,3,2,b);r(14,14,3,2,b);
+   r(8,9,5,4,B);r(9,13,3,1,b);r(7,6,2,2,B);r(10,5,2,2,B);r(13,6,2,2,B);r(8,9,5,1,'#ffe2a6')}),
+  work:ic(r=>{for(let i=0;i<11;i++){r(4+i,15-i,3,3,k)}for(let i=0;i<11;i++){r(5+i,16-i,1,1,L);r(5+i,15-i,1,1,l)}r(6,2,11,4,k);r(4,4,4,4,k);r(13,4,4,5,k);r(7,3,9,2,S);r(5,5,3,2,s);r(14,5,2,3,s);r(7,3,9,1,'#d7dde4');r(3,7,2,2,k);r(15,8,2,2,k)}),
+  map:ic(r=>{r(1,3,18,14,k);r(2,4,16,12,p);r(2,4,16,1,P);r(7,4,1,12,q);r(13,4,1,12,q);r(2,15,16,1,q);r(3,6,2,2,u);r(4,8,2,2,u);r(3,10,2,3,u);r(4,13,2,2,u);
+   r(9,6,3,1,g);r(8,7,5,1,g);r(9,13,1,1,k);r(10,11,1,1,k);r(11,10,1,1,k);r(14,9,1,1,k);r(15,6,1,1,rd);r(17,6,1,1,rd);r(16,7,1,1,rd);r(15,8,1,1,rd);r(17,8,1,1,rd)})};
+ document.documentElement.style.setProperty('--foe',`url(${HP.foe})`)}
+
+/* the medallion, one canvas pixel per art pixel. Outside in: forged steel rim held by four aged-bronze clasps, a bronze fillet,
+   the experience channel, a steel fillet, the health (left) and mana (right) channels between bronze keystones, the bronze
+   hearth ring, and the hearth itself: brick back, firedogs, logs, coals and flame under the Level numeral. */
+const MD=100;let NOISE=null,DRAWN=false,DRAWN_S=false,DRAWN_C=false,MIMG=null;const R2={},R2LIST=[['a1','A1 Steel, Four Clasps'],['a2','A2 Steel, Leaning Fire'],['b1','B1 Eight Clasps'],['c1','C1 Heavy Bronze'],['d1','D1 Brick Arch'],['d2','D2 Keystone Arch'],['e1','E1 Big Blaze'],['e2','E2 Tall Flames']];
+let HEARTH='e1x',ERUPT=0,DEMO=false; // e1x: E1's generated ring with the script hearth and growing fire (default 2026-12-21 23:05Z, the script Grate one click away) // ERUPT: seconds left of the level-up eruption; DEMO: the review's Grow toggle, progress runs at 8%/s
+/* ── the hearth grows with the hero (owner, 2026-12-21): six stages by progress to the next Level, a brief eruption at the Level, then coals again.
+   Each stage: flame set [[cx,height,width,phase]...] (the cx 0 flame last so its red heart wins), sparks per frame, warm metal 0..2, gold palette, flicker. ── */
+const GOLD={'#d2601f':'#f6a244','#f6a244':'#ffd994','#e08a3e':'#f6b45a','#b24e1e':'#e08a3e','#74211a':'#b24e1e','#f6b45a':'#ffd994'};
+const ORANGE={'#ffe9b8':'#f6b45a','#fff3d6':'#f6b45a','#ffd994':'#f6a244'};
+const WHITE={'#d2601f':'#f6a244','#f6a244':'#ffd994','#e08a3e':'#ffe9b8','#b24e1e':'#fff3d6','#74211a':'#fff3d6','#f6b45a':'#ffe9b8','#ffe9b8':'#fff3d6'}; // white-hot heart, yellow skin, orange tips: the shape survives the burst
+const FIRE=[
+ {set:[],sparks:1,warm:0,ember:'red'},                                                              // 0-12%  smoldering red coals, a stray spark
+ {set:[[-6,3,3,1],[6,3,3,2],[0,6,4,0]],sparks:0,warm:0,flick:true,pal:ORANGE},                      // 12-37% small orange flames
+ {set:[[-7,6,4,1],[7,5,4,2],[0,10,6,0]],sparks:0,warm:1},                                           // 37-62% an established fire
+ {set:[[-8,9,5,1],[8,8,5,2],[-3,11,4,3],[3,10,4,4],[0,15,8,0]],sparks:1,warm:2},                    // 62-87% tall, vibrant flames
+ {set:[[-9,10,6,1],[9,9,6,2],[-4,13,5,3],[4,12,5,4],[0,16,9,0]],sparks:3,warm:4,pal:GOLD}];         // 87-99% roaring golden fire, sparks, the metal hot
+const BURST={set:[[-10,12,7,1],[10,11,7,2],[-5,15,6,3],[5,14,6,4],[0,18,10,0]],sparks:12,warm:4,pal:WHITE,rise:3};
+const ELEN=2.0; // the level-up: 0-0.4 s the four fasteners light in turn, 0.3-0.8 s white-hot burst held, to 1.4 s collapse, to 2.0 s the coals rekindle; the bar's wave leaves at 0.45 s and reaches the corners at 1.55 s
+function fireOf(xp,erupt){
+ if(erupt>0){const e=ELEN-erupt;
+  if(e<.3)return FIRE[4];
+  if(e<.8)return BURST;
+  if(e<1.4){const k=1-(e-.8)/.6;return {set:[[-7,Math.round(2+7*k),4,1],[7,Math.round(2+6*k),4,2],[0,Math.round(3+12*k),Math.round(3+5*k),0]],sparks:3,warm:Math.round(k*3),pal:k>.5?GOLD:null,rise:3}}
+  return FIRE[0]}
+ return FIRE[xp<.12?0:xp<.37?1:xp<.62?2:xp<.87?3:4]}
+function litClasp(erupt){if(erupt<=0)return -1;const k=Math.floor((ELEN-erupt)/.1);return k<4?[3,0,1,2][k]:-1} // clockwise from the top-left clasp
+let CURF=FIRE[3],SPK=[];
+function sparksOf(F,frame){const out=[],n=F.sparks||0,rise=F.rise||2;for(let k=0;k<n;k++){if(n<=1&&(frame+k)%3!==0)continue;const life=(frame+k*2+(k*5)%3)%6,sx=((k*37+11)%17)-8+((frame+k)%2?1:0),sy=9-((k*13)%4)-life*rise;if(sy<-17)continue;out.push([sx,sy,life<2?'#ffd994':life<4?'#f6b45a':'#d2601f'])}return out}
+function flameSet(X,dy,base,frame,F){const up=base-dy;let col=null;for(const [fx,fh,fw,ph] of F.set){if(F.flick&&(frame+ph*2)%5===0)continue;const h=fh+(((frame+ph)%3)===0?1:0),sw=((frame+ph)%4<2?1:-1)*(up>h*.55?1:0)*(fx===0?1:0)+(fx>0?-1:fx<0?1:0)*(up>h*.6?1:0);
+  if(up<0||up>h)continue;const t=up/h,half=Math.max(0,(fw/2)*Math.pow(1-t,.75)+(t>.85?0:.5)),cx=fx+sw,d=Math.abs(X-cx);if(d>half)continue;
+  if(fx===0){const q=half>0?d/half:1;col=t>.8?'#d2601f':q>.78?'#ffe9b8':q>.55?'#f6a244':q>.3?'#e08a3e':t<.6?(q<.15&&t<.4?'#74211a':'#b24e1e'):'#e08a3e';if(t<.1&&q>.4)col='#f6b45a'}
+  else{col=t>.78?'#d2601f':t>.55?'#f6a244':d<half*.45&&t<.5?'#fff3d6':d<half*.7||t<.25?'#ffe9b8':'#f6a244';if(t<.08&&d>half*.5)col='#e08a3e'}}
+ return col&&F.pal?(F.pal[col]||col):col}
+function medalDraw(cv,hp,mp,xp,frame,mode){mode=mode||HEARTH;const F=CURF=fireOf(xp,ERUPT);SPK=sparksOf(F,frame);const LITC=litClasp(ERUPT),HOT=['#ffd27a','#e0a858','#bf8544','#95622e','#5c3f22'];const x=cv.getContext('2d'),c=(MD-1)/2,PI=Math.PI,K='#050607';x.clearRect(0,0,MD,MD);
+ const hybrid=mode==='e1x',IM=hybrid?R2.e1:mode.startsWith('img:')?R2[mode.slice(4)]:(DRAWN?MIMG:null); // e1x: E1's generated ring and clasps with the script's inner ring, brick and the growing fire
+ if(IM){x.imageSmoothingEnabled=false;const big=IM.width===100;x.drawImage(IM,big?0:2,big?0:2); // a drawn medallion; arcs go into its empty channels: wide inner = health left / mana right, thin outer = experience
+  const [i0,i1,o0,o1]=big?[23.4,32.4,35.6,39.6]:[24.6,31.4,33.6,37.4];
+  for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);let col=null;
+   if(r>i0&&r<i1){const ang=Math.atan2(Math.abs(dx),dy),g=.2,left=dx<0;if(ang<g||ang>PI-g)continue;const t=(ang-g)/(PI-2*g),fr=left?hp:mp,edge=Math.abs(t-fr)*(PI-2*g)*r,q=(r-i0)/(i1-i0);
+    if(t<=fr)col=edge<1.3?(left?'#f0a48c':'#b4d2f2'):q>.85?(left?'#74211a':'#28507f'):q>.65?(left?'#9a2f20':'#3a6eb0'):q>.2?(left?'#c0452f':'#5b93d6'):(left?'#9a2f20':'#3a6eb0')}
+   else if(r>o0&&r<o1){let a=Math.atan2(dx,-dy);if(a<0)a+=PI*2;const f=a/(PI*2),tk=Math.abs(((f*10)+.5)%1-.5)/10*2*PI*r;if(tk<.6)continue;const q=(r-o0)/(o1-o0);
+    if(f<=xp)col=(xp-f)*2*PI*r<1.6?'#ffe2a6':q>.75?'#6b5632':q>.25?'#c9a55c':'#8f7445'}
+   if(col){x.fillStyle=col;x.fillRect(pX,py,1,1)}}
+  if(!hybrid)return}
+ if(!NOISE){const rn=rng(4177);NOISE=[];for(let i=0;i<MD*MD;i++)NOISE.push(rn())}
+ const ST=['#aeb7c2','#8f98a4','#6a7380','#4a515b','#2b3037','#1d2024'],BZ=['#e6c986','#b59658','#8f7445','#6b5632','#4a3b24'];
+ const bz=nd=>BZ[nd>.72?0:nd>.15?1:nd>-.35?2:nd>-.7?3:4];
+ const heap=X=>3+Math.round(2.4*Math.cos(X/18*PI/2))+((X*7+3)%3===0?1:0), lit=X=>((X*5+11)%4)!==0;
+ for(let py=0;py<MD;py++)for(let pX=0;pX<MD;pX++){const dx=pX-c,dy=py-c,r=Math.hypot(dx,dy);if(r>49.3)continue;let col;const nd=(-dx-dy)/(r*1.414+.001),nz=NOISE[py*MD+pX];
+  let a=Math.atan2(dx,-dy);if(a<0)a+=PI*2;
+  if(hybrid&&r>22.4){ // E1 keeps its own ring; only a lit fastener is painted over it during the level-up
+   if(LITC>=0&&r>43.6&&r<47.8){const qa=((a-PI/4)%(PI/2)+PI/2)%(PI/2),al=Math.min(qa,PI/2-qa)*r;if(al<3.6&&(Math.round((a-PI/4)/(PI/2))+4)%4===LITC){x.fillStyle=al<1.1&&r>45&&r<46.6?'#fff3d6':nd>-.2?'#ffe2a6':'#e6c986';x.fillRect(pX,py,1,1)}}
+   continue}
+  if(r>48.2)col=K;
+  else if(r>43){const qa=((a-PI/4)%(PI/2)+PI/2)%(PI/2),al=Math.min(qa,PI/2-qa)*r;
+   if(al<5.2){col=al>4.2?K:bz(nd);if(al<4.2&&nz<.1)col='#56705c';if(al<1.1&&r>45&&r<47)col=r>46?'#ffe2a6':'#4a3b24';if(al<4.2&&(r>47.4||r<43.8))col=nd>0?BZ[1]:BZ[4];if(LITC>=0&&al<4.2&&(Math.round((a-PI/4)/(PI/2))+4)%4===LITC)col=al<1.1&&r>45&&r<47?'#fff3d6':nd>-.2?'#ffe2a6':'#e6c986'}
+   else{col=nd>.6?ST[1]:nd>.15?ST[2]:nd>-.45?ST[3]:ST[4];if(nz<.1)col=ST[nd>.15?3:4];else if(nz>.95)col=ST[nd>.15?1:2];if(r>47.2)col=nd>.25?ST[0]:nd>-.4?ST[2]:ST[4];if(r<44)col=nd>0?ST[5]:ST[2]}}
+  else if(r>42)col=K;
+  else if(r>40.6)col=bz(nd);
+  else if(r>39.6)col=K;
+  else if(r>35.6){const f=a/(PI*2),tk=Math.abs(((f*10)+.5)%1-.5)/10*2*PI*r;
+   if(tk<.6)col=K;else if(f<=xp)col=(xp-f)*2*PI*r<1.6?'#ffe2a6':r>38.6?'#6b5632':r>36.6?'#c9a55c':'#8f7445';else col=r>38.4?'#07080a':r>36.6?'#14161a':'#1f2227'}
+  else if(r>34.6)col=K;
+  else if(r>33.4){col=nd>.3?ST[1]:nd>-.3?ST[3]:ST[4];if(F.warm>=3&&dy>12){const i=ST.indexOf(col);if(i>0)col=ST[i-1]}}
+  else if(r>32.4)col=K;
+  else if(r>23.4){const ang=Math.atan2(Math.abs(dx),dy),g=.2,left=dx<0;   // 0 at the bottom, pi at the top
+   if(ang<g||ang>PI-g){const ed=Math.min(Math.abs(ang-g),Math.abs(ang-(PI-g)))*r;col=ed<.9?K:bz(nd);if(Math.abs(dx)<1.2&&r>27&&r<29.4)col='#ffe2a6'}
+   else{const t=(ang-g)/(PI-2*g),fr=left?hp:mp,edge=Math.abs(t-fr)*(PI-2*g)*r;
+    if(t<=fr)col=edge<1.3?(left?'#f0a48c':'#b4d2f2'):r>31?(left?'#74211a':'#28507f'):r>29.2?(left?'#9a2f20':'#3a6eb0'):r>25.2?(left?'#c0452f':'#5b93d6'):(left?'#9a2f20':'#3a6eb0');
+    else col=r>31?(left?'#090607':'#06080b'):r>25.2?(left?'#1a0f0e':'#0d131b'):(left?'#281614':'#152030')}}
+  else if(r>22.4)col=K;
+  else if(r>19.4){const n=Math.abs(((a/(PI/6))+.5)%1-.5)*(PI/6)*r;col=n<.7?BZ[4]:bz(nd);if(F.warm&&n>=.7&&dy>[99,6,0,-8,-99][F.warm]){const i=BZ.indexOf(col);col=HOT[Math.max(0,i-(F.warm>=3?1:0))]}}
+  else if(r>18.4)col=K;
+  else{const X=Math.round(dx),Y=Math.round(dy);
+   if(mode!=='grate'&&!hybrid)col=hearthPx(mode,X,Y,dy,r,nd,frame);
+   else{const cr=Math.floor((Y+40)/4);
+   col=((Y+40)%4===0||(X+42+(cr%2)*3)%6===0)?'#0b0908':(Y<-4?'#17120f':F.warm&&Y>-2&&Math.abs(X)<14?(F.warm>=3?'#2e1d12':'#261a12'):'#1e1611');if(r>16.2&&nd>.15)col='#070606';
+   if((X===-12||X===12)&&Y>=4&&Y<=14)col=Y===4?'#aeb7c2':Y<7?'#6a7380':'#3a4048';if((X===-11||X===11)&&Y===5)col='#4a515b';
+   const top=14-heap(X),d=dy-top;
+   if(d>=0){const Lt=lit(X+20);col=F.ember?(d<1?(Lt?((X+frame)%3===0?'#e08a3e':'#b24e1e'):'#33231f'):d<2?(Lt?'#7c2c14':'#261816'):'#3a160c'):d<1?(Lt?((X+frame)%3===0?'#ffd994':'#f6b45a'):'#4d3a33'):d<2?(Lt?'#e08a3e':'#33231f'):d<3?(Lt?'#b24e1e':'#261816'):d<4?'#7c2c14':'#3a160c'}
+   else if(d>=-3&&Math.abs(X)<=9){const up=X<0?(-d-1+((X+9)>>3)):(-d-1+((9-X)>>3));col=up>=2?'#9a6c3c':up>=1?'#6e4a2a':'#4a3120';if(Math.abs(X)===9)col='#cdbf9a';if((X+frame)%5===0&&d>=-1)col='#e08a3e'}
+   else{const f=flameSet(X,dy,top-3,frame,F);if(f)col=f}} // the hearth fire at this stage: yellow skin, orange band, a red heart in the middle flame
+   for(const [sx,sy,sc] of SPK)if(X===sx&&Y===sy)col=sc}
+  x.fillStyle=col;x.fillRect(pX,py,1,1)}}
+
+/* ── the medallion's hearth, four constructions beside the original grate. X,Y integer art px from the disc centre, Y down; the disc is r < 18.4 ── */
+function flameAt(X,dy,base,frame,set){ // set: the construction's own full-size flames [[cx,height,width,phase]...], scaled to the current stage (CURF); null when the hearth is down to coals
+ const F=CURF,mid=F.set.find(f=>f[0]===0);if(!mid)return null;const k=mid[1]/13;
+ return flameSet(X,dy,base,frame,{set:set.map(([x,h,w,p])=>[x,Math.max(1,Math.round(h*k)),Math.max(2,Math.round(w*(.6+.4*k))),p]),pal:F.pal,flick:F.flick})}
+function lumps(X,Y,top,frame,lit){const h=Y-top;if(h<0)return null;const L=lit(X);return h<1?(L?((X+frame)%3===0?'#ffd994':'#f6b45a'):'#4d3a33'):h<2?(L?'#e08a3e':'#33231f'):h<3?(L?'#b24e1e':'#261816'):'#3a160c'}
+function hearthPx(mode,X,Y,dy,r,nd,frame){
+ const brick=(Y,X)=>{const cr=Math.floor((Y+40)/4);return ((Y+40)%4===0||(X+42+(cr%2)*3)%6===0)?'#0b0908':(Y<-4?'#17120f':'#1e1611')};
+ const shade=col=>(r>16.2&&nd>.15)?'#070606':col;
+ if(mode==='arch'){ // brick fireplace arch, fire on logs
+  const d=Math.hypot(X,Y-7);let col=brick(Y,X);
+  if(Y>=14)col=Y<16?'#3d434b':'#2a2f36';
+  else if(d<=11.5&&Y>-5){col=Y>10?'#2a120c':'#0b0908';if(Y>12&&(X+Y)%2===0)col='#3a160c'}
+  else if(d<=14.5&&Y>-8){const a=Math.atan2(X,-(Y-7)),k=Math.floor((a+Math.PI)/(Math.PI/7));col=d<12.3?'#2a2f36':(k%2?'#6a7380':'#8f98a4');if(d>13.8)col='#3d434b'}
+  if(Y>=11&&Y<=13&&Math.abs(X)<=8){col=Y===11?'#9a6c3c':Y===12?'#6e4a2a':'#4a3120';if(Math.abs(X)===8)col='#cdbf9a';if((X*3+frame)%7===0&&Y===11)col='#e08a3e'}
+  if(Y>=9&&Y<=10&&Math.abs(X)<=5){col=Y===9?'#9a6c3c':'#6e4a2a';if(Math.abs(X)===5)col='#cdbf9a'}
+  const f=Y<9&&Math.abs(X)<=10?flameAt(X,dy,8.5,frame,[[-5,6,4,1],[5,5,4,2],[0,11,7,0]]):null;return f||shade(col)}
+ if(mode==='lintel'){ // open hearth: stone lintel and jambs, deep firebox, coal bed
+  let col=brick(Y,X);
+  if(Y>=-9&&Y<=-6&&Math.abs(X)<=14)col=((X+20)%6===0)?'#3d434b':Y===-9?'#8f98a4':'#6a7380';
+  else if(Math.abs(X)>=12&&Math.abs(X)<=14&&Y>-6&&Y<14)col=(Y%5===0)?'#3d434b':'#4a515b';
+  else if(Math.abs(X)<12&&Y>-6&&Y<14){col=Y>10?'#1a0c08':'#0b0908';if(Y>11&&(X+Y)%2===0)col='#2a120c'}
+  if(Y>=14)col=Y<16?'#3d434b':'#26201c';
+  const cl=Math.abs(X)<=8&&Y<14?lumps(X,Y,11+((X*5)%3===0?0:1),frame,x=>((x*5+11)%4)!==0):null;if(cl)col=cl;
+  const f=Y<11&&Math.abs(X)<=9?flameAt(X,dy,10.5,frame,[[-4,6,3,1],[4,6,3,2],[0,10,6,0]]):null;return f||shade(col)}
+ if(mode==='brazier'){ // iron brazier bowl on three legs, no wall
+  let col=Y<-4?'#17120f':'#1b1512';if((X*7+Y*11)%13===0)col='#1e1813';
+  const inb=(X*X)/(13*13)+((Y-8)*(Y-8))/(5.5*5.5)<=1&&Y>=8;
+  if(inb){col=Y===8?'#6a7380':Y<10?'#3d434b':Y<12?'#2a2f36':'#1d2024';if(Math.abs(X)>=12&&Y<10)col='#8f98a4'}
+  if((Math.abs(X)===9&&Y>=12&&Y<=15)||(X===0&&Y>=13&&Y<=15))col=Y===15?'#1d2024':'#3d434b';
+  if(Y>=16)col='#1b1512';
+  const cl=Math.abs(X)<=10&&Y<=8?lumps(X,Y,6+((X*3)%2),frame,x=>((x*5+11)%4)!==0):null;if(cl)col=cl;
+  const f=Y<6&&Math.abs(X)<=9?flameAt(X,dy,5.5,frame,[[-5,6,4,1],[5,6,4,2],[0,10,6,0]]):null;return f||shade(col)}
+ if(mode==='forge'){ // forge mouth in coarse stone, glowing bed, one tall flame, sparks
+  const bx=Math.floor((X+24)/6),by=Math.floor((Y+24)/5);let col=((Y+24)%5===0||(X+24+(by%2)*3)%6===0)?'#1d2024':((bx+by)%3===0?'#3d434b':'#2a2f36');
+  const d=Math.hypot(X,Y-6),inm=(d<=12&&Y<=6)||(Math.abs(X)<=12&&Y>6&&Y<=13);
+  if(inm){col='#050607';if(Y>=10){const g=Y-10+((X+Y+frame)%2?0:1);col=g>=3?'#e08a3e':g===2?'#b24e1e':g===1?'#74211a':'#3a160c';if(Y===13)col='#f6b45a'}
+   if(Y<10&&((X*7+Y*3+frame*5)%23===0))col='#ffd994'}
+  else if(d<=13.5&&Y<=8)col='#4a515b';
+  if(Y>=14)col=Y<16?'#3d434b':'#26201c';
+  const f=Y<10&&Math.abs(X)<=5?flameAt(X,dy,9.5,frame,[[0,13,8,0]]):null;return f||shade(col)}
+ return brick(Y,X)}
+
+/* ── medallion study: the five hearths at 4x, click one to set it in the bar ── */
+const HEARTHS=[['grate','Grate'],['e1x','E1 + Growing Fire'],['arch','Brick Arch'],['lintel','Stone Lintel'],['brazier','Brazier'],['forge','Forge Mouth']];let STUDY=[];
+function study(on){const st=$('study');st.style.display=on?'flex':'none';STUDY=[];if(!on)return;st.innerHTML='';
+ const row=(title,list)=>{const rw=el('div','srow');rw.appendChild(el('div','stitle',title));const cards=el('div','cards');
+  for(const [k,n] of list){const card=el('div','card'+(k===HEARTH?' on':''));const cv=el('canvas');cv.width=cv.height=MD;card.append(cv,el('div','cap',n));card.onclick=()=>{HEARTH=k;live(true);st.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===card));document.querySelectorAll('#bar [data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h===k))};cards.appendChild(card);STUDY.push({cv,k})}
+  rw.appendChild(cards);st.appendChild(rw)};
+ row('Hand-drawn hearths',HEARTHS);row('Generated takes (round two, 48 generations)',R2LIST.map(([k,n])=>['img:'+k,n]))}
+/* ══ party ══ */
+const PL={};
+function status(h){const pips=[];let word='',warn=false;
+ const tn=mobs.filter(q=>q.st==='fight'&&q.tg===h.k).length;
+ if(h.k==='brannoc'||tn)pips.push(['threat',h.k==='brannoc'?'Tanking':'Targeted',tn?'\u00d7'+tn:'']);
+ if(h.ward>0)pips.push(['ward','Warded',Math.ceil(h.ward)+' s']);
+ if(state==='low'&&h.k==='maela'){word='Buying Drinks';pips.push(['low','Buying '+h.sup.drink.n+' from the shop, '+priceOf('drink')+' gp each',''])}
+ else if(h.busy>0)word=h.busyW;
+ else if(h.mp[0]/h.mp[1]<.4){word='Low Mana';warn=true;pips.push(['mana','Mana Below 40%',''])}
+ return {html:(word?`<span${warn?' class="warn"':''}>${word}</span>`:'')+pips.map(p=>`<i style="background-image:url(${HP.pip[p[0]]})" title="${p[1]}"></i>${p[2]?`<em>${p[2]}</em>`:''}`).join('')}}
+function bust(sh){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=sh.fw;const tx=t.getContext('2d');tx.drawImage(sh.img,0,r.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);const d=tx.getImageData(0,0,sh.fw,sh.fh).data;let top=0,a=sh.fw,b=0;
+ search:for(let y=0;y<sh.fh;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){top=y;break search}
+ for(let y=top;y<top+12;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){a=Math.min(a,X);b=Math.max(b,X)}
+ const c=el('canvas');c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-10,top-2,20,20,0,0,20,20);return c}
+function party(){const p=$('party');p.innerHTML='';for(const k in PL)delete PL[k];
+ const hd=el('div','hd','<span class="lbl">Party</span>');const tg=el('span','cell');tg.style.backgroundImage=`url(${pexp?HP.up:HP.down})`;tg.title=pexp?'Hide Details':'Show Details';tg.onclick=()=>setPexp(!pexp);hd.appendChild(tg);p.appendChild(hd);
+ const card=(h,i)=>{const A=h.away,on=A?away===h:(!away&&i===view);const q=el('div','plq hk-panel shadow'+(on?' sel':'')+(pexp?' x':'')+(h.owner?' oth':'')+(A?' away':''));
+  const po=el('div','port');po.style.backgroundImage=`url(${on?PX.s2Eq[0]:PX.s2[0]})`;po.append(bust(sheets[h.k]||sheets.away),el('b','num',h.lv));q.appendChild(po);
+  const r=el('div');const top=el('div','top',`<span class="nm">${h.n}${h.owner?`<small>${h.owner}</small>`:''}</span>`);const st=el('span','st');top.appendChild(st);r.appendChild(top);
+  if(A){st.textContent=A.doing;r.appendChild(el('div','wh',`<b>${A.where}</b> \u00b7 ${A.what}`));if(A.left!=null)r.appendChild(HK.bar('job',A.frac,span(A.left)+' Left'));
+   HK.hover(q,()=>HK.tipHtml({name:h.n,sub:'Level '+h.lv+' '+h.role},HK.tr('Location',A.where)+HK.tr(A.doing,A.what)+(A.left!=null?HK.tr('Time Left',span(A.left)):'')+HK.rule+HK.tr('Click','Show '+h.n,'sub')));
+   q.onclick=()=>{away=h;party();sign();crest();live(true)}}
+  else{const hb=HK.bar('hp',0,' '),mb=HK.bar('mp',0);r.append(hb,mb);const rec=PL[h.k]={st,hb,mb,last:''};
+   if(pexp){const mx=el('div','mx num',`<span title="Damage per Second"><em>DPS</em><b></b></span><span title="Healing per Second"><em>HPS</em><b></b></span><span title="Stamina"><i style="background-image:url(${HP.pip.stam})"></i><b></b></span><span title="Next Level"><i style="background-image:url(${HP.pip.next})"></i><b></b></span>`);r.appendChild(mx);rec.mx=mx.querySelectorAll('b')}
+   HK.hover(q,()=>HK.tipHtml({name:h.n,sub:'Level '+h.lv+' '+h.role+(h.owner?' \u00b7 '+h.owner:'')},HK.tr('Health',vit(h.hp))+HK.tr('Mana',vit(h.mp))+HK.tr('XP',Math.floor(h.xp)+'%')+HK.tr('Next Level',span(h.eta))+HK.rule+HK.tr('DPS',kf(h.dps))+HK.tr('HPS',h.hps>1?kf(h.hps):'\u2013')+HK.tr('Stamina',span(h.stam))+(h.ward>0?HK.rule+HK.tr('Warded',Math.ceil(h.ward)+' s','sub'):'')));
+   if(!h.owner)q.onclick=()=>{away=null;view=i;party();sign();crest();stats();if(invOpen)inv(true);live(true)};else q.style.cursor='default'}
+  q.appendChild(r);p.appendChild(q)};
+ HEROES.forEach((h,i)=>{if(!h.hid)card(h,i)});if(SC.awayH.length){const dv=el('div','dv');dv.appendChild(el('span','lbl','Your Heroes'));p.appendChild(dv);SC.awayH.forEach(card)}
+ if(SC.recruits){const q=el('div','plq hk-panel shadow rec');q.innerHTML=`<div class="port" style="background-image:url(${PX.s2[0]})"><b class="plus">+</b></div><div><div class="top"><span class="nm">Recruits</span><span class="st">Level 5</span></div><div class="wh">3 heroes join in one press at the Hearth</div></div>`;HK.hover(q,()=>HK.tipHtml({name:'Your Recruits',sub:'A party of four'},HK.tr('Join at','Level 5')+HK.tr('Arrive at','Your Level')+HK.tr('How','One press at the Hearth')+HK.rule+HK.tr('Why','The Sewer is built for a party','sub')));p.appendChild(q)}
+ $('rev').style.top=(p.offsetTop+p.offsetHeight+10)+'px'}
+function setPexp(v){pexp=v;sync('data-p',v?'1':'0');party();live(true)}
+
+/* ══ location banner and target ══ */
+let TG=null;
+function sign(){const A=HK.A,s=$('sign');s.innerHTML='';const a=away&&away.away;const pl=el('div','plate shadow');pl.textContent=a?a.where:SC.name;pl.style.height=A.ph*S+'px';pl.style.borderWidth=`0 ${A.TC*S}px`;pl.style.borderImage=`url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*S}px stretch`;pl.style.padding='0 14px';s.appendChild(pl);
+ const cells=a?[[a.doing,a.what],['Time Left',span(a.left)]]:[['Depth',SC.depth+' / 20'],['Risk',SC.risk],['Elapsed',span(SC.el)]].concat(SC.task?[['Task',SC.task[0]+' '+SC.task[1]+' / '+SC.task[2]]]:[]);
+ s.appendChild(el('div','slat hk-panel shadow',cells.map(c=>`<div class="c"><span class="lbl">${c[0]}</span><span class="v num">${c[1]}</span></div>`).join('')));
+ const nt=$('note');nt.style.display=a?'block':'none';nt.textContent=a?`Prototype note: the view would move to ${a.where} with ${away.n}.`:'';if(a){TG=null;return}
+ const t=el('div','hk-panel shadow');t.id='target';const so=HK.slot({icon:IC('pixel/heads/rat'),px:true});t.appendChild(so);const r=el('div');r.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px"><span class="nm"></span><span class="lv"></span></div>';
+ const b=HK.bar('hp',1,' ');for(const f of [50,25]){const u=el('u');u.style.left=f+'%';b.appendChild(u)}r.appendChild(b);t.appendChild(r);s.appendChild(t);TG={el:t,img:so.querySelector('img'),nm:r.querySelector('.nm'),lv:r.querySelector('.lv'),b,tx:b.querySelector('span'),fi:b.querySelector('i'),id:null}}
+function target(m){if(!TG||!m)return;const M=MOB[m.kind];if(TG.id!==m.uid){TG.id=m.uid;TG.img.src=IC(M.head);TG.nm.textContent=M.n;TG.lv.textContent=(M.boss?'Boss \u00b7 ':'')+'Level '+M.lv;TG.el.classList.toggle('boss',!!M.boss)}TG.fi.style.width=Math.max(0,m.hp/M.hp*100)+'%';TG.tx.textContent=fmt(Math.round(m.hp))+' / '+fmt(M.hp)}
+
+/* ══ the action bar ══ */
+let CR=null;const KEYS=['1','2','3','4','5','6','7','8','9','0'];
+function slotFor(h,ai){const a=h.bar[ai];let s,rec=null;
+ if(a){s=HK.slot({icon:AB(a[0]),px:true,tip:()=>HK.tipHtml({icon:AB(a[0]),px:true,name:a[1],sub:'Ability'},HK.tr('Mana Cost',fmt(a[2]))+HK.tr('Cooldown',a[3]+' s')+HK.rule+HK.tr('Auto-Use',a[4]?'On':'Off','sub'))});if(a[4])s.classList.add('auto');
+  const cd=el('div','cd'),cdn=el('div','cdn num');cd.style.display=cdn.style.display='none';s.append(cd,cdn);rec={s,cd,cdn,ai};s.onclick=()=>{a[4]=a[4]?0:1;crest();live(true)}}
+ else s=HK.slot({});
+ s.appendChild(el('span','hk-key',ai<10?KEYS[ai]:'F'+(ai-9)));return [s,rec]}
+const SUPK={food:'Food',drink:'Drink',ammo:'Ammunition',charm:'Charm'};
+function supSock(h,kind){const su=h.sup[kind],d=el('div','sup');const rec={d,su,kind};
+ if(!su){d.style.backgroundImage=`url(${HP.supOff})`;const g=el('img','gl');g.src=HP.gl[kind];g.alt='';d.appendChild(g);HK.hover(d,()=>HK.tipHtml({name:SUPK[kind],sub:'Empty'},''));return rec}
+ const im=el('img');im.src=IC(su.ic);im.alt='';d.appendChild(im);rec.q=el('span','q num');rec.cd=el('div','cd');rec.cdn=el('div','cdn num');rec.cd.style.display=rec.cdn.style.display='none';d.append(rec.q,rec.cd,rec.cdn);
+ d.onclick=()=>{su.on=su.on?0:1;crest();live(true)};
+ HK.hover(d,()=>HK.tipHtml({icon:IC(su.ic),name:su.n,sub:SUPK[kind]},HK.tr('Effect',su.eff,'sub')+HK.tr('Carried',su.q==null?'Worn':su.q===Infinity?'Unlimited':fmt(su.q))+(su.store?HK.tr('When Empty',(su.q>0?'Buy from the shop, ':'Buying from the shop, ')+priceOf(kind)+' gp each'+(su.bought?' \u00b7 '+fmt(su.bought)+' bought':''),su.q>0?'sub':''):su.q!=null&&su.q!==Infinity?HK.tr('When Empty','Stop','sub'):'')+(su.cd?HK.tr('Cooldown',su.cd+' s'):'')+HK.rule+HK.tr('Auto Use',su.on?'On':'Off','sub')+HK.tr('Use When',su.cond,'sub')+(su.next==='None'?'':HK.tr('Then',su.next,'sub'))));
+ return rec}
+function closePop(){if(POP){POP.remove();POP=null}}
+function pop(anchor,title,rows,fn,extra){closePop();const d=el('div','popl hk-panel shadow');d.appendChild(el('div','ph',title));rows.forEach((r,i)=>{const o=el('div','o'+(r.on?' on':''),r.t);o.onclick=()=>fn(i);d.appendChild(o)});if(extra)d.appendChild(extra);
+ $('hud').appendChild(d);const st=$('stage').getBoundingClientRect(),b=anchor.getBoundingClientRect();d.style.left=Math.round(b.left-st.left)+'px';d.style.bottom=Math.round(st.bottom-b.top+8)+'px';POP=d;d.from=anchor}
+function crest(){closePop();const h=cur(),host=$('crest');host.innerHTML='';CR={h,slots:[],sups:[],ticks:[]};const st=$('stage'),nar=st.classList.contains('nar'),E=18,X=nar?18:34,G=nar?2:4,W5=5*44+4*G,BAY=(rows2?44:88+G)+(nar?8:14),SW=W5+(divider==='sword'?20:divider==='seam'?12:nar?8:12)+BAY+(nar?10:16),MG=nar?200:204;
+ const H=E+(ctl?34:0)+10+(rows2?44+4:0)+44+22+E-4;st.style.setProperty('--crestH',(H+4)+'px');
+ const w=HK.window({w:X*2+SW*2+MG,h:H,controls:[],padX:X,padY:E});w.win.classList.add('shadow');{const em=w.win.querySelector('.ember'),gl=w.win.querySelector('.emglow');if(em&&!DRAWN_C)em.style.bottom='-5px';if(gl&&!DRAWN_C)gl.style.bottom=(parseFloat(gl.style.bottom)-5)+'px';if(em&&!DRAWN_C){CR.em=em;CR.len=Math.ceil((X*2+SW*2+MG-2*HK.A.FC*2)/2);CR.fkey=null;const hg=el('div','emheat');hg.style.bottom=gl?gl.style.bottom:'0';hg.style.height=gl?gl.style.height||'70px':'70px';w.win.appendChild(hg);CR.hg=hg}}
+ const sups=kinds=>{const d=el('div','bay'+(rows2?' v':''));kinds.forEach(kd=>{const r=supSock(h,kd);d.appendChild(r.d);CR.sups.push(r)});return d};
+ const pb=(label,tip,open)=>{const b=HK.btn(label,{});b.classList.add('popb');b.title=tip;b.onclick=()=>{if(POP&&POP.from===b){closePop();return}open(b)};return b};
+ const again=()=>{closePop();crest();live(true)};
+ const wing=(side,from)=>{const d=el('div','wing '+side),tk=el('div','tk');d.appendChild(tk);
+  if(rows2){const g2=el('div','slots');for(let i=0;i<5;i++){const [sl,rec]=slotFor(h,10+from+i);g2.appendChild(sl);if(rec)CR.slots.push(rec)}d.appendChild(g2)}
+  else for(let i=0;i<5;i++){const ai=10+from+i,t=el('i');if(h.bar[ai]){t.className='on';t.title=h.bar[ai][1];CR.ticks.push({t,ai})}tk.appendChild(t)}
+  const g=el('div','slots');for(let i=0;i<5;i++){const [sl,rec]=slotFor(h,from+i);g.appendChild(sl);if(rec)CR.slots.push(rec)}d.appendChild(g);return d};
+ const side=(sd,rail,row)=>{const d=el('div','side '+sd);d.style.width=SW+'px';if(ctl){const rl=el('div','rl');rl.append(...rail);d.appendChild(rl)}const rw=el('div','rw');rw.append(...row);d.appendChild(rw);return d};
+ /* combat controls, one group: target, fighting style, chase or distance. Each opens its options. */
+ const cb=pb(chase?'Chase':'Distance '+dist,'Chase or Keep Distance',b=>{const sp=el('div','stp','<span class="lbl">Distance</span>'),v=el('b','num',dist),mk=(im,dl)=>{const c=el('span','cell');c.style.backgroundImage=`url(${im})`;c.onclick=()=>{dist=Math.max(1,Math.min(8,dist+dl));chase=false;v.textContent=dist;b.textContent='Distance '+dist;POP.querySelectorAll('.o').forEach((o,i)=>o.classList.toggle('on',i===1))};return c};sp.append(mk(HP.minus,-1),v,mk(HP.plus,1));
+  pop(b,'Movement',[{t:'Chase',on:chase},{t:'Keep Distance',on:!chase}],i=>{chase=i===0;again()},sp)});
+ const railL=[pb(TARGETS[tgt],'Target',b=>pop(b,'Target',TARGETS.map((t,i)=>({t,on:i===tgt})),i=>{tgt=i;again()})),pb(STYLES[sty],'Fighting Style',b=>pop(b,'Fighting Style',STYLES.map((t,i)=>({t,on:i===sty})),i=>{sty=i;again()}))];
+ const hide=el('span','cell');hide.style.backgroundImage=`url(${HP.down})`;hide.title='Hide Combat Controls';hide.onclick=()=>setCtl(false);const grp=el('span','grp');grp.append(pb(PRESETS[preset],'Combat Preset',b=>pop(b,'Combat Preset',PRESETS.map((t,i)=>({t,on:i===preset})),i=>{preset=i;again()})),cb);const railR=[grp,hide];
+ const post=()=>{if(divider!=='sword'&&divider!=='seam')return '';const sm=divider==='seam';const d=el('div','post'+(sm?' seam':''));const Hh=(rows2?51:27)+(sm?4:0);d.style.backgroundImage=`url(${HP[divider](Hh)})`;d.style.backgroundSize=`${sm?12:20}px ${Hh*2}px`;if(sm)d.style.marginBottom='-8px';return d};
+ w.body.append(side('l',railL,[sups(['food','drink']),post(),wing('l',0)].filter(Boolean)),side('r',railR,[wing('r',5),post(),sups(['ammo','charm'])].filter(Boolean)));w.win.classList.toggle('rim',divider==='rim');w.win.classList.toggle('nopost',divider!=='sword'&&divider!=='seam');
+ const m=el('div');m.id='medal';const cv=el('canvas');cv.width=cv.height=MD;const lv=el('div','lv num'+(h.lv>99?' d3':''),h.lv);CR.lv=lv;const xp=el('div','xp num');CR.xp=xp;
+ const n2=h.bar.length>10?h.bar.length-10:0,tog=el('span','cell tog');tog.style.backgroundImage=`url(${rows2?HP.down:HP.up})`;tog.title=rows2?'Hide Second Row':'Second Row'+(n2?' \u00b7 '+n2+' Active':'');tog.onclick=()=>setRows(!rows2);
+ const tg2=el('span','cell tog b');tg2.style.backgroundImage=`url(${HP.ctl})`;tg2.title=ctl?'Hide Combat Controls':'Combat Controls';tg2.onclick=()=>setCtl(!ctl);
+ const hv=el('div','vv hp num','<span></span><i></i>'),mv=el('div','vv mp num','<i></i><span></span>');CR.hp=hv.firstChild;CR.mp=mv.lastChild;
+ const keep=el('div','keep');keep.style.backgroundImage=`url(${HP.keeper})`;keep.append(tog,tg2);m.append(cv,el('div','glow'),lv,xp,hv,mv,keep);CR.cv=cv;CR.key='';
+ HK.hover(cv,()=>HK.tipHtml({name:h.n,sub:'Level '+h.lv+' '+h.role},HK.tr('Health',vit(h.hp))+HK.tr('Mana',vit(h.mp))+HK.tr('Stamina',span(h.stam))+HK.rule+HK.tr('XP',Math.floor(h.xp)+'%')+HK.tr('Next Level',span(h.eta),'sub')));
+ w.win.appendChild(m);host.appendChild(w.win)}
+function setCtl(v){ctl=v;sync('data-k',v?'1':'0');crest();live(true)}
+function setRows(v){rows2=v;document.querySelectorAll('#bar [data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='1')===v));crest();live(true)}
+
+/* ══ hunt statistics: compact and expanded ══ */
+let statsMin=true,AN=null,vitMode=0,divider='none';const fold={session:false,supplies:false};
+function seg(opts,ci,fn){const d=el('div','seg');opts.forEach((o,i)=>d.appendChild(HK.btn(o,{sel:i===ci,on:()=>fn(i)})));return d}
+function lootHtml(){return Object.keys(BAG).sort((x,y)=>BAG[y]*ITEMS[y][2]-BAG[x]*ITEMS[x][2]).map(k=>`<img src="${IC(ITEMS[k][0])}" alt=""><div${ITEMS[k][3]?' style="color:var(--rar-rare);font-weight:700"':''}>${ITEMS[k][1]}</div><span>\u00d7${fmt(BAG[k])}</span><b>${fmt(BAG[k]*ITEMS[k][2])} gp</b>`).join('')}
+function anBody(){const h=HEROES[view],P=anView==='party',hs=P?HEROES:[h],sum=k=>hs.reduce((a,x)=>a+x.stat[k],0),d=el('div','anb num');
+ const tbl=(cols,heads,rows)=>{const t=el('div','tb');t.style.gridTemplateColumns=cols;t.innerHTML=heads.map((x,i)=>`<span class="h${i?'':' l'}">${x}</span>`).join('')+rows.map(r=>r.map((c,i)=>`<span${i?'':' class="l"'}>${c}</span>`).join('')).join('');return t};
+ const sh=(list,total)=>{const W=list.reduce((a,x)=>a+x[1],0);return list.map(([n,w])=>[n,total?fmt(Math.round(total*w/W)):'\u2013',total?Math.round(w/W*100)+'%':'\u2013'])};
+ const notAtk=a=>HEAL1[a[0]]||HEALALL[a[0]]||WARD[a[0]]||CALL[a[0]],WT=[26,20,15,12,9,6];
+ if(anTab==='session'){
+  if(P)d.appendChild(tbl('1.1fr .7fr .7fr 1.2fr 1fr',['Hero','DPS','HPS','Damage Taken','Next Level'],HEROES.map(x=>[x.n,kf(x.dps),x.hps>1?kf(x.hps):'\u2013',fmt(Math.round(x.stat.taken)),sp2(x.eta)])));
+  else d.append(HK.row('XP Gained',fmt(Math.round(SC.xpg/4))),HK.row('Base XP/h',fmt(Math.round(SC.xph/4/1.2))));
+  const q=v=>P?v:Math.round(v/4);d.append(HK.row('Kills',fmt(q(slain))));if(!P)d.append(HK.row('Gold',fmt(q(SC.gold))+' gp'));
+  d.append(HK.row('Loot Value','<span class="gold">'+fmt(q(lootTotal))+' gp</span>'),HK.row('Supply Cost',fmt(q(supUsed))+' gp'));
+  d.append(HK.row('Profit','<span class="gold">'+fmt(q(lootTotal+SC.gold-supUsed))+' gp</span>'))}
+ else if(anTab==='training'){const rows=[];hs.forEach(x=>SKILL[x.role].forEach((sk,j)=>rows.push([(P?x.n+', ':'')+sk,x.lv+(j?-2:4),fmt(Math.round(SC.xph*(j?.006:.017))),sp2(95+j*210+x.eta%60)])));d.appendChild(tbl('1.5fr .6fr 1fr 1fr',['Skill','Level','XP/h','Next Level'],rows))}
+ else if(anTab==='taken'){const T=sum('taken');d.appendChild(tbl('1.5fr 1fr .6fr',['Creature','Damage','Share'],sh(SC.tk.map(([k,w])=>[MOB[k].n,w]),T)));d.appendChild(tbl('1.5fr 1fr .6fr',['Damage Type','Damage','Share'],sh(SC.el2,T)))}
+ else if(anTab==='dealt'){const T=sum('dmg');
+  if(P)d.appendChild(tbl('1.3fr 1fr .6fr .7fr',['Hero','Damage','Share','DPS'],HEROES.map(x=>[x.n,x.stat.dmg?fmt(Math.round(x.stat.dmg)):'\u2013',T?Math.round(x.stat.dmg/T*100)+'%':'\u2013',kf(x.dps)])));
+  else{if(h.stat.dmg)d.appendChild(tbl('1.5fr 1fr .6fr',['Action','Damage','Share'],sh(h.bar.filter(a=>!notAtk(a)).slice(0,5).map((a,i)=>[a[1],WT[i]]).concat(h.role==='Healer'?[]:[['Attack',14]]),T)));
+   if(h.stat.heal)d.appendChild(tbl('1.5fr 1fr .6fr',['Action','Healing','Share'],sh(h.bar.filter(a=>HEAL1[a[0]]||HEALALL[a[0]]).slice(0,4).map((a,i)=>[a[1],[52,31,11,6][i]]),h.stat.heal)))}}
+ else d.appendChild(el('div','lt',lootHtml()));
+ return d}
+function stats(){const host=$('stats');host.innerHTML='';host.className=statsMin?'min':'';const low=state==='low',pad=HK.A.FC*S+6,h=HEROES[view],P=anView==='party';
+ const nar=$('stage').classList.contains('nar');const w=HK.window({title:'Hunt Analyzer',w:nar?364:372,h:400,controls:['minimize']});w.win.classList.add('shadow');w.ctl.minimize.title=statsMin?'Expand':'Compact';w.ctl.minimize.onclick=()=>setMin(!statsMin);const b=w.body;
+ /* scope first: every number below is this hero's or the whole party's */
+ const sc=el('div','scope');sc.appendChild(seg([h.n,'Party'],P?1:0,i=>{anView=i?'party':'hero';stats()}));sc.appendChild(el('span','cap num',`Next Level<b>${span(P?Math.min(...HEROES.map(x=>x.eta)):h.eta)}</b>`));b.appendChild(sc);
+ const t=el('div');t.id='tally';t.innerHTML=`<div class="two"><div><div class="lbl">${P?'Party ':''}XP/h</div><div class="big num">${fmt(P?SC.xph:Math.round(SC.xph/4))}</div></div><div><div class="lbl">${P?'Party ':''}Profit/h</div><div class="big gold num"><span id="s-pr"></span><small>gp</small></div></div></div>`;b.appendChild(t);
+ const head=(key,title,note)=>{const d=el('div','sh');d.innerHTML=`<span class="lbl"><i style="background-image:url(${fold[key]?HP.down:HP.up})"></i>${title}${note?`<small>${note}</small>`:''}</span>`;d.onclick=()=>{fold[key]=!fold[key];stats()};return d};
+ if(!statsMin){
+  const tabs=el('div','ant');const fo=el('i','fo');fo.style.backgroundImage=`url(${fold.session?HP.down:HP.up})`;fo.title=fold.session?'Show':'Hide';fo.onclick=()=>{fold.session=!fold.session;stats()};tabs.appendChild(fo);
+  [['session','Session'],['training','Training'],['taken','Taken'],['dealt','Dealt'],['loot','Loot']].forEach(([k,n])=>{const sp=el('span',anTab===k?'on':null,n);sp.onclick=()=>{anTab=k;fold.session=false;stats()};tabs.appendChild(sp)});b.appendChild(tabs);
+  if(!fold.session){AN=anBody();b.appendChild(AN)}else AN=null}else AN=null;
+ const r=el('div');r.id='resv';
+ const ht=P?Math.min(...HEROES.map(x=>x.stam)):h.stam,firstH=HEROES.reduce((a,x)=>x.stam<a.stam?x:a,HEROES[0]);
+ if(!statsMin)r.appendChild(head('supplies','Stamina & Supplies',fold.supplies?dur(ht):null));
+ if(statsMin||!fold.supplies){const g=el('div','g');const b1=HK.bar('xp',ht/DAY_M);const buy=el('span','cell');buy.style.backgroundImage=`url(${HP.plus})`;buy.title='Buy Stamina';
+  g.append(el('span',null,'Stamina'),b1,el('b','num',dur(ht)),buy);r.appendChild(g);
+  if(firstH!==h||P){const fo=HK.row('Runs Out First',`<span class="num">${firstH.n}, ${span(firstH.stam)}</span>`,'sub');fo.classList.add('full');r.appendChild(fo)}
+  if(!statsMin){const rate=Math.round(supUsed/(SC.el/60));r.append(HK.row('Supply Cost/h',`<span class="num">${fmt(P?rate:Math.round(rate/4))} gp</span>`),HK.row('Supplies Purchased',`<span class="num">${fmt(P?SC.bought+storeSpent:Math.round((SC.bought+storeSpent)/4))} gp</span>`),HK.row('Gold Reserve',`<span class="num">${fmt(SC.floor)} gp</span>`));r.lastChild.title='Gold the hunt never spends on supplies. Loot sells first to cover purchases.';
+   const r2=el('div','rw2 full','<span>When a Hero Runs Out of Stamina</span>');r2.title='Set by the party leader.';const sg=seg(['Continue Hunting','Return Together'],together,i=>{together=i;stats()});sg.style.marginLeft='auto';r2.appendChild(sg);r.appendChild(r2)}}
+ if(!statsMin){const f=el('div','foot');const rp=HK.btn('Hunt Report',{on:()=>report(true)});rp.title='Hunt Report (L)';f.append(rp,HK.btn('Hunt Prep'),HK.btn('Leave Hunt',{on:()=>leave(true)}));r.appendChild(f)}b.appendChild(r);host.appendChild(w.win);
+ STW={win:w.win,body:b,pad};sizeStats();tally()}
+let STW=null;function sizeStats(){if(!STW)return;STW.win.style.height='0px';STW.win.style.height=(STW.body.scrollHeight+STW.pad*2)+'px'}
+function setMin(v){statsMin=v;document.querySelectorAll('#bar [data-m]').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===v));stats()}
+function tally(){let pr=Math.round((lootTotal+SC.gold-supUsed)/(SC.el/60));if(anView!=='party')pr=Math.round(pr/4);const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('s-pr',fmt(pr))}
+
+/* ══ loot, combat, chat ══ */
+let loot=[],clog=[],chat=[],popMode=0;const POPM=['All','Valuables','Rare Only','Hidden'];
+/* which drops are shown falling from a creature. The loot list always records everything. */
+const popShown=k=>popMode===0||(popMode===1&&(ITEMS[k][3]||ITEMS[k][2]>=SC.val))||(popMode===2&&!!ITEMS[k][3]);
+function feed(){const f=$('feed');f.innerHTML='';const tabs=el('div','tabs'),N=$('stage').classList.contains('short')?5:6;
+ [['loot','Loot'],['combat','Combat'],['chat','Chat']].forEach(([k,n])=>{const t=el('span','tab'+(feedTab===k?' on':''),n+(k==='chat'?(unread&&feedTab!=='chat'?`<u>${unread}</u>`:'')+'<kbd>Enter</kbd>':''));t.onclick=()=>{feedTab=k;if(k==='chat')unread=0;feed()};tabs.appendChild(t)});f.appendChild(tabs);
+ const L=el('div','lines');
+ if(feedTab==='loot')loot.slice(-N).forEach(l=>{const it=ITEMS[l.k];const d=el('div','ln'+(it[3]?' rar':'')+(l.fresh===2?' new':l.fresh===1?' bump':''));l.fresh=0;
+   d.innerHTML=`<img src="${IC(it[0])}" alt=""><span class="n">${it[1]}</span><span class="q">${l.q>1?'\u00d7'+l.q:''}</span><span class="v">${fmt(it[2]*l.q)} gp</span>`;L.appendChild(d)});
+ else if(feedTab==='combat')clog.slice(-N).forEach(c=>L.appendChild(el('div','ln cl '+c[0],`<span class="s">${c[1]}</span><span class="n">${c[2]}</span><span class="v">${c[3]}</span>`)));
+ else chat.slice(-4).forEach(c=>L.appendChild(el('div','ln ch',`<b class="${c[0]}">${c[1]}</b> <b>${c[2]}</b> ${c[3]}`)));
+ f.appendChild(L);
+ if(feedTab==='loot'){const g=el('div','gl','<span class="lbl">Ground Loot</span>');const b=HK.btn(POPM[popMode],{on:()=>{popMode=(popMode+1)%4;feed()}});b.title='Loot Shown on the Ground';g.appendChild(b);f.appendChild(g)}
+ if(feedTab==='chat'){const w=el('label','swell');w.innerHTML='<input class="search" id="say" placeholder="Message Party" spellcheck="false">';f.appendChild(w)}}
+function drop(k,q){const it=ITEMS[k];lootTotal+=it[2]*q;BAG[k]=(BAG[k]||0)+q;const have=loot.find(l=>l.k===k);
+ if(have){have.q+=q;have.fresh=1}else{loot.push({k,q,fresh:2});if(loot.length>6){const i=loot.findIndex(l=>!ITEMS[l.k][3]);loot.splice(i<0?0:i,1)}}
+ if(feedTab==='loot')feed();tally()}
+function logc(cls,s,n,v){clog.push([cls,s,n,v]);if(clog.length>30)clog.shift();if(feedTab==='combat')feed()}
+
+/* ══ navigation dock ══ */
+const NAV=[['inventory','Inventory','B'],['character','Character','C'],['talents','Talents',''],['map','Hunts','H'],['bestiary','Book','/'],['work','Work','G']];
+const GROUPS={Town:[['Shop','V'],['The Weighhouse','M'],['Storage','T'],['Tally','Q'],['Havora','X'],['The Great Hearth',''],['Farm','J'],['House','E'],['Training Yard',''],['The Burning Tower','']],
+ Social:[['Party','Y','4 / 4'],['Chat','Enter',''],['Friends','N','3 Online'],['Clan','','12 Online'],['Leaderboards','Z','']],
+ Menu:[['Heroes','O'],['Hunt Prep','P'],['Hunt Report','L'],['Leave Hunt','Backspace'],['HUD Layout','U'],['Settings','Esc'],['Report a Problem','F'],['Share Plan','']]};
+function dock(){const d=$('dock');d.innerHTML='';const pr=el('div','pres');if(SC.event)pr.appendChild(el('span','ev',`${SC.event[0]}<small>${SC.event[1]}</small>`));
+ const on=el('span','on',`<i></i>${fmt(SC.online)} Online`);HK.hover(on,()=>HK.tipHtml({name:'Players Online',sub:fmt(SC.online)+' Heroes Active'},HK.tr('Hunting',96)+HK.tr('In Town',71)+HK.tr('Working',47)));pr.appendChild(on);d.appendChild(pr);
+ const pn=el('div','dkp shadow');NAV.forEach(([k,n,key])=>{const s=el('div','dk');if(key)s.id='dk-'+key;if(key==='B')s.onclick=()=>inv(!invOpen);s.style.backgroundImage=`url(${HP.ds})`;s.innerHTML=`<img src="${HP.nav[k]}" alt="${n}">${key?`<kbd>${key}</kbd>`:''}<span class="tg hk-panel">${n}</span>`;
+  s.onmouseenter=()=>s.style.backgroundImage=`url(${HP.dsH})`;s.onmouseleave=()=>s.style.backgroundImage=`url(${HP.ds})`;pn.appendChild(s)});
+ const fl=el('div','fly hk-panel shadow');
+ Object.keys(GROUPS).forEach(g=>{const b=el('div','gb popb',g+(g==='Social'&&unread?`<u>${unread}</u>`:''));b.onclick=()=>{const was=fl.dataset.g===g&&fl.classList.contains('on');fl.classList.toggle('on',!was);fl.dataset.g=g;pn.querySelectorAll('.gb').forEach(x=>x.classList.toggle('on',x===b&&!was));
+   fl.innerHTML=GROUPS[g].map(r=>`<div>${r[0]}<span>${r[0]==='Chat'&&unread?unread+' Unread':(r[2]||'')}</span><kbd>${r[1]}</kbd></div>`).join('')};pn.appendChild(b)});
+ pn.appendChild(fl);d.appendChild(pn)}
+
+/* ══ true windows: leave, report; the rare notice ══ */
+
+/* ── Inventory (approved Refined 2 composition on the kit; data is the approved prototype's example set, not live) ── */
+const INV={"equipped":{"helmet":{"id":"steel_helm","n":"Steel Helm","v":600,"type":"armor","slot":"helmet","rarity":"rare","traits":[["Full Wick","+6% spell damage above 80% mana"]],"tier":3,"reqLv":30,"iL":40,"defB":14,"rangeAtkB":-4,"magicAtkB":-7,"armourClass":"plate","icon":"hearthfire/armour/steel_helm","kind":"gear"},"necklace":{"id":"spidersilk_choker","n":"Spidersilk Choker","v":1000,"type":"jewelry","slot":"necklace","rarity":"rare","traits":[["Lime Pit","+6% damage vs poisoned targets"]],"tier":3,"reqLv":34,"iL":40,"atkB":5,"strB":5,"rangeAtkB":5,"magicAtkB":5,"icon":"hearthfire/items/spidersilk_choker","kind":"gear"},"earrings":{"id":"spidereye_studs","n":"Spider-Eye Studs","v":500,"type":"jewelry","slot":"earrings","rarity":"rare","tier":3,"reqLv":34,"iL":40,"atkB":3,"strB":3,"rangeAtkB":3,"magicAtkB":3,"icon":"hearthfire/items/spidereye_studs","kind":"gear"},"cape":{"id":"houndskin_cloak","n":"Houndskin Cloak","v":310,"type":"armor","slot":"cape","rarity":"uncommon","tier":2,"reqLv":22,"iL":20,"armourClass":"cape","icon":"hearthfire/items/houndskin_cloak","kind":"gear"},"weapon":{"id":"steel_sword","n":"Steel Sword","v":800,"type":"weapon","slot":"weapon","rarity":"rare","tier":3,"reqLv":30,"iL":40,"atkB":18,"strB":15,"weaponType":"sword","icon":"hearthfire/weapons/steel_sword","kind":"gear"},"shield":null,"ammo":{"id":"iron_whetstone","n":"Iron Whetstone","v":3,"type":"ammo","slot":"ammo","rarity":"uncommon","tier":2,"reqLv":9,"strB":3,"icon":"hearthfire/items/iron_whetstone","kind":"ammo"},"ring1":{"id":"banded_signet","n":"Banded Signet","v":260,"type":"jewelry","slot":"ring","rarity":"uncommon","tier":2,"reqLv":10,"iL":20,"atkB":2,"strB":2,"rangeAtkB":2,"magicAtkB":2,"icon":"hearthfire/items/banded_signet","kind":"gear"},"body":{"id":"steel_platebody","n":"Steel Platebody","v":1500,"type":"armor","slot":"body","rarity":"rare","tier":3,"reqLv":30,"iL":40,"defB":30,"rangeAtkB":-7,"magicAtkB":-15,"armourClass":"plate","icon":"hearthfire/armour/steel_platebody","kind":"gear"},"ring2":null,"gloves":{"id":"steel_gauntlets","n":"Steel Gauntlets","v":350,"type":"armor","slot":"gloves","rarity":"rare","tier":3,"reqLv":30,"iL":40,"defB":8,"rangeAtkB":-2,"magicAtkB":-4,"armourClass":"plate","icon":"hearthfire/armour/steel_gauntlets","kind":"gear"},"belt":{"id":"steel_belt","n":"Steel Belt","v":400,"type":"armor","slot":"belt","rarity":"rare","tier":3,"reqLv":30,"iL":40,"defB":10,"rangeAtkB":-2,"magicAtkB":-5,"armourClass":"plate","icon":"hearthfire/armour/steel_belt","kind":"gear"},"pants":{"id":"steel_platelegs","n":"Steel Platelegs","v":1100,"type":"armor","slot":"pants","rarity":"rare","tier":3,"reqLv":30,"iL":40,"defB":21,"rangeAtkB":-5,"magicAtkB":-10,"armourClass":"plate","icon":"hearthfire/armour/steel_platelegs","kind":"gear"},"boots":{"id":"steel_boots","n":"Steel Boots","v":400,"type":"armor","slot":"boots","rarity":"rare","tier":3,"reqLv":30,"iL":40,"defB":10,"rangeAtkB":-2,"magicAtkB":-5,"armourClass":"plate","icon":"hearthfire/armour/steel_boots","kind":"gear"}},"bag":[{"id":"cooked_lobster","n":"Cooked Lobster","v":10,"icon":"hearthfire/food/cooked_lobster","q":24,"kind":"food","heals":300},{"id":"cooked_shrimp","n":"Cooked Shrimp","v":2,"icon":"hearthfire/food/cooked_shrimp","q":40,"kind":"food","heals":96},{"id":"iron_sword","n":"Iron Sword","v":200,"type":"weapon","slot":"weapon","rarity":"uncommon","tier":2,"reqLv":10,"iL":20,"atkB":10,"strB":8,"weaponType":"sword","icon":"hearthfire/weapons/iron_sword","q":1,"kind":"gear"},{"id":"boarhide_body","n":"Boarhide Body","v":1050,"type":"armor","slot":"body","rarity":"rare","tier":3,"reqLv":30,"iL":40,"defB":16,"rangeAtkB":15,"magicAtkB":-4,"armourClass":"leather","icon":"hearthfire/armour/boarhide_body","q":1,"kind":"gear"},{"id":"coal","n":"Coal","v":10,"icon":"hearthfire/items/coal","q":63,"kind":"material"},{"id":"bronze_bar","n":"Bronze Bar","v":25,"icon":"hearthfire/items/bronze_bar","q":12,"kind":"material"},{"id":"wolf_pelt","n":"Wolf Pelt","v":35,"icon":"hearthfire/items/wolf_pelt","q":9,"kind":"material"},{"id":"silk_thread","n":"Silk Thread","v":55,"icon":"hearthfire/items/silk_thread","q":14,"kind":"material"},{"id":"spider_eye","n":"Spider Eye","v":220,"icon":"hearthfire/items/spider_eye","q":5,"kind":"rare"},{"id":"bones","n":"Bones","v":1,"icon":"hearthfire/items/bones","q":18,"kind":"material"},{"id":"big_bones","n":"Big Bones","v":3,"icon":"hearthfire/items/big_bones","q":6,"kind":"material"},{"id":"ruby","n":"Ruby","v":400,"icon":"hearthfire/items/ruby","q":1,"kind":"rare"}],"bagSize":48,"gold":18420};const INV_ICONS=['hearthfire/armour/boarhide_body','hearthfire/armour/steel_belt','hearthfire/armour/steel_boots','hearthfire/armour/steel_gauntlets','hearthfire/armour/steel_helm','hearthfire/armour/steel_platebody','hearthfire/armour/steel_platelegs','hearthfire/food/cooked_lobster','hearthfire/food/cooked_shrimp','hearthfire/items/banded_signet','hearthfire/items/bat_wing','hearthfire/items/big_bones','hearthfire/items/bones','hearthfire/items/bronze_bar','hearthfire/items/coal','hearthfire/items/dire_fang','hearthfire/items/goblin_ear','hearthfire/items/houndskin_cloak','hearthfire/items/iron_whetstone','hearthfire/items/rat_tail','hearthfire/items/ruby','hearthfire/items/silk_thread','hearthfire/items/small_fang','hearthfire/items/spider_eye','hearthfire/items/spidereye_studs','hearthfire/items/spidersilk_choker','hearthfire/items/venom_sac','hearthfire/items/wolf_pelt','hearthfire/weapons/iron_sword','hearthfire/weapons/steel_sword'];
+/* PROTOTYPE DATA. Each hero's worn piece per slot, for the Fits rows. The viewed hero wears INV.equipped; the other three are stand-ins. */
+const WORN={aldric:null,brannoc:{weapon:{n:'Steel Mace',atkB:12,strB:14,iL:40},body:{n:'Steel Platebody',defB:22,iL:40},helmet:{n:'Iron Great Helm',defB:11,rangeAtkB:-3,magicAtkB:-6,iL:30},necklace:{n:'Banded Collar',defB:3,iL:30},ring:{n:'Iron Band',strB:2,iL:20}},
+ maela:{weapon:{n:'Yew Staff',magicAtkB:16,iL:40},body:{n:'Dawnward Robe',defB:6,magicAtkB:12,iL:40},helmet:{n:'Linen Hood',defB:3,magicAtkB:4,iL:30},necklace:{n:'Prayer Beads',magicAtkB:4,iL:30},ring:null},
+ tamsin:{weapon:{n:'Yew Bow',rangeAtkB:14,iL:40},body:{n:'Hunter\u2019s Jerkin',defB:11,rangeAtkB:9,iL:30},helmet:{n:'Sweeps Hood',defB:5,rangeAtkB:5,iL:30},necklace:null,ring:{n:'Copper Ring',rangeAtkB:2,iL:20}}};
+const WEARS={plate:['aldric','brannoc'],leather:['aldric','brannoc','tamsin'],cloth:['maela']},WEAPON={sword:['aldric','brannoc'],mace:['aldric','brannoc'],bow:['tamsin'],staff:['maela'],book:['maela']};
+const REQ={aldric:{Defense:64,Attack:66,Archery:12,Magic:8},brannoc:{Defense:70,Attack:60,Archery:10,Magic:6},maela:{Defense:40,Attack:10,Archery:8,Magic:68},tamsin:{Defense:46,Attack:14,Archery:70,Magic:12}};
+const FITKEYS={Melee:['atkB','strB','defB'],Tank:['defB','strB','atkB'],Healer:['magicAtkB','defB'],Ranger:['rangeAtkB','defB']};
+/* unopened Rare drops share one square and open by hand (the Rare opening rule); Auto Open is a setting */
+let UNOPENED=[],autoOpen=false,picked=null;const PANE_W=372;
+const WAX=['#101c34','#1c3157','#2d4f86','#4a73b4','#101c34'];
+function wax(r,cx,cy,R){for(let y=-R-1;y<=R+1;y++)for(let x=-R-1;x<=R+1;x++){const a=Math.atan2(y,x),d=Math.hypot(x,y),edge=R+Math.sin(a*5+1)*.8;if(d>edge)continue;let c=WAX[2];if(d>edge-1)c=WAX[0];else if(d>R*.72)c=(x+y<-2)?WAX[3]:(x+y>R*.7?WAX[1]:WAX[2]);else{c=WAX[2];
+   const ar=Math.hypot(x,y+R*.05);if(R>6){if((y<=R*.1&&ar>R*.42&&ar<R*.6)||(y>R*.1&&y<R*.5&&Math.abs(x)>=R*.42&&Math.abs(x)<R*.6))c=WAX[1];if(y===Math.round(R*.5)&&Math.abs(x)<R*.62)c=WAX[1];if(Math.abs(x)<=(y>1?2:y>-1?1:0)&&y>=-3&&y<R*.42)c=WAX[4]}else if(Math.abs(x)<=(y>0?1:0)&&y>=-2&&y<=2)c=WAX[4]}
+  if(d<R*.72&&d>R*.72-1&&x+y<0)c=WAX[0];r(cx+x,cy+y,1,1,c)}}
+const SEAL=px(24,24,r=>wax(r,12,12,10));
+const SEAL_OLD=px(20,20,r=>{const D=[6,10,12,14,16,16,16,16,16,16,16,14,12,10,6];D.forEach((w,i)=>{const X=Math.round(10-w/2);r(X,i+2,w,1,'#1c3157');r(X+1,i+2,Math.max(1,w-2),1,'#2d4f86')});r(7,4,6,1,'#4a73b4');r(5,6,1,4,'#4a73b4');r(7,7,6,1,'#1c3157');r(6,8,1,6,'#1c3157');r(13,8,1,6,'#1c3157');r(6,14,8,1,'#1c3157');r(7,8,6,6,'#26447a');r(9,9,2,2,'#101c34');r(8,11,4,3,'#101c34')});
+const DOLL={helmet:[0,0],cape:[0,1],body:[0,2],belt:[0,3],pants:[0,4],boots:[0,5],necklace:[4,0],earrings:[4,1],gloves:[4,2],ring1:[4,3],ring2:[4,4],ammo:[4,5],weapon:[1.5,5],shield:[2.5,5]};
+const SLOTNAME={helmet:'Helmet',cape:'Cape',body:'Body',belt:'Belt',pants:'Legs',boots:'Boots',necklace:'Necklace',earrings:'Earrings',gloves:'Gloves',ring1:'Ring',ring2:'Ring',ammo:'Ammo',weapon:'Main Hand',shield:'Off Hand'};
+const KINDS=[['all','All'],['gear','Gear'],['food','Food'],['material','Materials'],['rare','Valuables']];
+const ISTATS=[['Defense','defB'],['Attack','atkB'],['Strength','strB'],['Ranged Attack','rangeAtkB'],['Magic Attack','magicAtkB']];
+let invKind='all',invQ='',invSort=false,invOpen=false;
+function seedUnopened(){if(UNOPENED.length||!INV.bag.find(b=>b.id==='boarhide_body'))return;const bb=INV.bag.find(b=>b.id==='boarhide_body');INV.bag=INV.bag.filter(b=>b!==bb);bb.traits=[['Keeper\u2019s Carry','+6% healing on targets below 50% health']];
+ UNOPENED=[bb,{id:'banded_signet',n:'Oathbound Signet',v:900,type:'jewelry',slot:'ring1',rarity:'rare',tier:3,reqLv:32,iL:40,atkB:4,strB:6,icon:'hearthfire/items/banded_signet',kind:'gear',traits:[['Pauper\u2019s Share','+6% damage taken is shared with the party']]}]}
+const ITYPE=it=>it.slot?({weapon:(it.weaponType?it.weaponType[0].toUpperCase()+it.weaponType.slice(1):'Weapon'),ammo:'Ammo',ring:'Ring',necklace:'Necklace',earrings:'Earrings',cape:'Cape'}[it.slot]||(it.armourClass?it.armourClass[0].toUpperCase()+it.armourClass.slice(1)+' ':'')+({helmet:'Helmet',body:'Body',pants:'Legs',boots:'Boots',gloves:'Gloves',belt:'Belt'}[it.slot]||'')):({food:'Food',material:'Material',rare:'Valuable'}[it.kind]||'');
+/* the live rule (src/shell/item-lore.js needOf): a piece asks for one skill at a level, or a Level; no armor is locked to a role */
+function reqOf(it){if(!it.reqLv||it.reqLv<=1)return null;const sk=it.reqSkill||(it.armourClass?'Defense':it.weaponType==='bow'?'Archery':it.weaponType==='staff'||it.weaponType==='book'?'Magic':it.weaponType?'Attack':'Level');return [sk,it.reqLv]}
+function have(h,sk){if(sk==='Level')return h.lv;const r=REQ[h.k];return r?r[sk]:h.lv}
+function canWear(it,h){const q=reqOf(it);return !q||have(h,q[0])>=q[1]}
+function wornOf(it,h){const slot=it.slot==='ring1'||it.slot==='ring2'?'ring':it.slot;if(h.k===HEROES[view].k){const keys={ring:['ring1','ring2']}[slot]||[slot];return keys.map(k=>INV.equipped[k]).filter(Boolean)[0]||null}const w=WORN[h.k];return w?w[slot]||null:null}
+function score(it,h){return (FITKEYS[h.role]||FITKEYS.Melee).reduce((a,f)=>a+(it&&it[f]||0),0)}
+function fits(it){const hs=HEROES.filter(h=>!h.owner&&!h.hid).concat((SC.awayH||[]).map(a=>Object.assign({},a,{k:a.k})));const seen=new Set();const rows=[];for(const h of hs){if(seen.has(h.k))continue;seen.add(h.k);
+ if(!canWear(it,h)){rows.push({h,worn:null,v:'no',d:0,need:reqOf(it)});continue}const w=wornOf(it,h),d=score(it,h)-score(w,h);rows.push({h,worn:w,v:w===it?'worn':d>2?'up':d<-2?'down':'side',d,dl:deltas(it,w,h)})}
+ let best=null;for(const r of rows)if(r.v==='up'&&(!best||r.d>best.d))best=r;if(best)best.v='best';return rows}
+const LAB={atkB:'Attack',strB:'Strength',rangeAtkB:'Ranged Attack',magicAtkB:'Magic Attack',defB:'Defense'};const sgn=v=>(v>0?'+':'\u2212')+Math.abs(v);
+function deltas(it,w,h){return ['defB','atkB','strB','rangeAtkB','magicAtkB'].map(k=>[LAB[k],(it[k]||0)-(w&&w[k]||0),(FITKEYS[h.role]||FITKEYS.Melee).includes(k)]).filter(a=>a[1])}
+const VD={best:['Best Upgrade','up'],up:['Upgrade','up'],side:['Sidegrade','side'],down:['Downgrade','down'],no:['Not Equippable','no'],worn:['Equipped','side']};
+const VPX={up:px(7,7,r=>{r(3,0,1,1,'#c3d4b0');r(2,1,3,1,'#8fa87a');r(1,2,5,1,'#8fa87a');r(0,3,7,1,'#8fa87a');r(2,4,3,1,'#8fa87a');r(2,5,3,1,'#8fa87a')}),down:px(7,7,r=>{r(3,6,1,1,'#d9a79b');r(2,5,3,1,'#b8776a');r(1,4,5,1,'#b8776a');r(0,3,7,1,'#b8776a');r(2,2,3,1,'#b8776a');r(2,1,3,1,'#b8776a')}),side:px(7,7,r=>{r(1,0,1,5,'#e6c986');r(0,1,3,1,'#e6c986');r(5,2,1,5,'#b59658');r(4,5,3,1,'#b59658')}),no:px(7,7,r=>r(1,3,5,1,'#8f8676'))};
+function chip(v){const [w,c]=VD[v];return `<span class="vd ${c}${v==='best'?' best':''}"><i style="background-image:url(${VPX[c]})"></i>${w}</span>`}
+function invCmp(it){if(!it.slot)return '';const keys={ring:['ring1','ring2']}[it.slot]||[it.slot];const eqd=keys.map(k=>INV.equipped[k]).filter(Boolean);if(eqd.includes(it))return `<div class="row sub tag"><span>Equipped</span><span></span></div>${HK.rule}`;const eq=eqd[0];if(!eq)return '';
+ const d=ISTATS.map(([n,f])=>[n,(it[f]||0)-(eq[f]||0)]).filter(x=>x[1]);return `<div class="cmp">Compared to ${eq.n}</div>`+(d.length?d.map(([n,x])=>HK.tr(n,(x>0?'+':'\u2212')+Math.abs(x),x<0?'neg':'pos')).join(''):HK.tr('No Difference','','sub'))+HK.rule}
+function invTip(it){const col=it.rarity?`var(--rar-${it.rarity})`:'var(--ink)',rar=it.rarity?it.rarity[0].toUpperCase()+it.rarity.slice(1):'Common';
+ const rows=[['Defense',it.defB],['Attack',it.atkB],['Strength',it.strB],['Ranged Attack',it.rangeAtkB],['Magic Attack',it.magicAtkB],['Restores Health',it.heals]].filter(r=>r[1]);
+ return HK.tipHtml({icon:IC(it.icon),name:it.n,color:col,gem:it.rarity?col:'#7d776c',sub:`<b style="color:${it.rarity?col:'#c4bcab'}">${rar}</b>&nbsp;${ITYPE(it)}${it.iL?` \u00b7 Item Level ${it.iL}`:''}`},
+  (rows.length?rows.map(([a,b])=>HK.tr(a,a==='Restores Health'?b:(b>0?'+':'')+b)).join('')+HK.rule:'')+(it.traits?it.traits.map(t=>HK.trait(t[0],t[1],it.rarity)).join('')+HK.rule:'')+invCmp(it)+(it.reqLv?HK.tr('Required Level',it.reqLv,'sub'):'')+(it.q>1?HK.tr('Quantity',fmt(it.q),'sub'):'')+HK.tr('Value',`<span class="gold">${fmt(it.v*(it.q||1))} gp</span>`+(it.q>1?` <span style="color:var(--ink-3)">${fmt(it.v)} each</span>`:''),'sub'))}
+function fillBag(){if(INV.bag.length>=INV.bagSize-1)return;const src=INV.bag.filter(b=>b.kind==='material'||b.kind==='food'||b.kind==='rare');let i=0;while(INV.bag.length<INV.bagSize-(UNOPENED.length?1:0)){const o=src[i++%src.length];INV.bag.push(Object.assign({},o,{q:o.q?Math.max(1,Math.round(o.q*(0.3+((i*7)%10)/10))):o.q}))}}
+function inv(on){invOpen=on;{const tp=document.getElementById('tip');if(tp)tp.style.display='none'}if(on&&SC.lv>20)seedUnopened();if(on&&/full=1/.test(location.hash))fillBag();$('inv').style.display=on?'block':'none';document.querySelectorAll('#bar [data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w===(on?'1':'0')));if(!on)return;const host=$('inv');host.innerHTML='';
+ const nar=$('stage').classList.contains('nar'),pad=HK.A.FC*S+6,slot=nar?40:44,gap=4,cols=8,DR=6,rows=Math.ceil(INV.bagSize/cols);
+ const dollW=5*slot+4*gap+150,bagW=cols*slot+(cols-1)*gap,colGap=20,W=pad*2+dollW+colGap+bagW,H=pad*2+30+8+rows*slot+(rows-1)*gap+16+44;
+ const w=HK.window({title:'Inventory',w:W,h:H});w.win.classList.add('shadow');w.ctl.close.onclick=()=>inv(false);w.ctl.minimize.title='Minimize';w.ctl.pin.title='Pin';
+ const g=el('div','cols');g.style.gridTemplateColumns=`${dollW}px ${bagW}px`;g.style.columnGap=colGap+'px';
+ const left=el('div');left.style.gridRow='1 / span 2';left.appendChild(HK.sec('Equipment'));
+ const dw=el('div','dollwrap'),doll=el('div','doll');doll.style.width=(5*slot+4*gap)+'px';doll.style.height=(DR*slot+(DR-1)*gap)+'px';
+ const h=HEROES[view],sh=sheets[h.k],hs=4;const hc=el('canvas','hero');hc.width=sh.fw;hc.height=sh.fh;const hx=hc.getContext('2d');hx.imageSmoothingEnabled=false;const R=sh.rows['idle:s'];hx.drawImage(sh.img,0,R.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);
+ hc.style.width=(sh.fw*hs)+'px';hc.style.height=(sh.fh*hs)+'px';const cx=(5*slot+4*gap)/2;hc.style.left=(cx-sh.fw*hs/2)+'px';hc.style.top=(cx-sh.fh*hs/2-6)+'px';
+ const pd=el('img','hero');pd.src=PX.ped2;pd.style.width=(44*hs)+'px';pd.style.height=(15*hs)+'px';pd.style.left=(cx-22*hs)+'px';pd.style.top=(parseFloat(hc.style.top)+Math.round(sh.fh*hs*0.8))+'px';doll.append(pd,hc);
+ const nm=el('div','hname',h.n);nm.style.left=(cx-90)+'px';nm.style.width='180px';nm.style.top=(parseFloat(hc.style.top)+52)+'px';doll.appendChild(nm);
+ for(const k in DOLL){const [x,y]=DOLL[k],it=INV.equipped[k];const s=HK.slot({icon:it?IC(it.icon):null,q:it&&it.q>1?it.q:null,rarity:it&&it.rarity,eq:true,sil:it?null:PX.sil[k],size:slot,tip:it&&!picked?()=>invTip(it):null});if(!it)s.title=SLOTNAME[k]+' \u00b7 Empty';else{s.classList.toggle('pick',picked===it);s.onclick=e=>{e.stopPropagation();invPick(it)}}s.style.position='absolute';s.style.left=x*(slot+gap)+'px';s.style.top=y*(slot+gap)+'px';doll.appendChild(s)}
+ dw.appendChild(doll);const sm=el('div','summ');const eq=Object.values(INV.equipped).filter(Boolean),sum=f=>eq.reduce((a,b)=>a+(b[f]||0),0);
+ sm.appendChild(HK.sec('Combat'));for(const [n,f] of ISTATS){const v=sum(f);sm.appendChild(HK.row(n,(v>0?'+':'')+v))}
+ const hs2=HK.sec('Hero');hs2.style.margin='12px 0 4px';sm.append(hs2,HK.row('Level',h.lv),HK.row('Item Level',Math.round(eq.reduce((a,b)=>a+(b.iL||0),0)/Math.max(1,eq.length))));dw.appendChild(sm);left.appendChild(dw);
+ const right=el('div');const tabs=el('div','tabs');for(const [k,l] of KINDS){const n=k==='all'?INV.bag.length:INV.bag.filter(b=>b.kind===k).length;const t=el('div','tab'+(k===invKind?' on':''),l+`<span class="n">${n}</span>`);t.onclick=()=>{invKind=k;inv(true)};tabs.appendChild(t)}right.appendChild(tabs);
+ const grid=el('div','grid');grid.style.gridTemplateColumns=`repeat(${cols},${slot}px)`;grid.style.gap=gap+'px';grid.style.marginTop='8px';
+ let shown=INV.bag.filter(b=>(invKind==='all'||b.kind===invKind)&&(!invQ||b.n.toLowerCase().includes(invQ)));if(invSort)shown=shown.slice().sort((a,b)=>b.v*(b.q||1)-a.v*(a.q||1));
+ const stackOn=UNOPENED.length&&(invKind==='all'||invKind==='rare')&&!invQ;if(stackOn){const st=HK.slot({icon:SEAL,px:true,q:UNOPENED.length,rarity:'rare',size:slot,tip:picked?null:()=>HK.tipHtml({icon:SEAL,px:true,name:'Rare Seal \u00d7'+UNOPENED.length,color:'var(--rar-rare)',gem:'var(--rar-rare)',sub:'Sealed Rare drops from this hunt'},HK.tr('Click','Break a seal','sub'))});st.classList.toggle('pick',picked==='seal');st.onclick=e=>{e.stopPropagation();invPick('seal')};grid.appendChild(st)}
+ for(let i=0;i<INV.bagSize-(stackOn?1:0);i++){const it=shown[i];const sq=HK.slot({icon:it?IC(it.icon):null,q:it&&it.q>1?it.q:null,rarity:it&&it.rarity,size:slot,tip:it&&!picked?()=>invTip(it):null});if(it){sq.classList.toggle('pick',picked===it);sq.onclick=e=>{e.stopPropagation();invPick(it)}}grid.appendChild(sq)}right.appendChild(grid);
+ const foot=el('div','foot');foot.innerHTML=`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""><b>${fmt(INV.gold)}</b></span><i class="vdiv"></i><span class="cnt"${INV.bag.length+(UNOPENED.length?1:0)>=INV.bagSize?' style="color:#d9a066"':''}>Slots ${INV.bag.length+(UNOPENED.length?1:0)} / ${INV.bagSize}${INV.bag.length+(UNOPENED.length?1:0)>=INV.bagSize?' \u00b7 Full':''}</span><span style="flex:1"></span><label class="swell"><i></i><input class="search" placeholder="Search"></label>`;
+ const inp=foot.querySelector('input');inp.value=invQ;inp.oninput=()=>{invQ=inp.value.toLowerCase();inv(true);const n=$('inv').querySelector('.swell input');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+ foot.append(HK.btn('Sort by Value',{sel:invSort,on:()=>{invSort=!invSort;inv(true)}}));
+ g.append(left,right,foot);w.body.appendChild(g);host.appendChild(w.win);w.win.addEventListener('click',e=>{if(!e.target.closest('.slot,.pbtn,.tab,input,.ctrls,label,.pane')&&picked){picked=null;inv(true)}});if(picked)host.appendChild(itemPane(W,H));invPlace(W,H);invDrag(w.win,W,H)}
+function invPick(it){picked=picked===it?null:it;inv(true)}
+/* THE CLICK (owner 2026-12-22: "i care what that UI looks like"): one press answers what the item is, which hero it suits best against what they wear, and what can be done with it. The actions are the live game's own (inventory/menu.js, piece-acts.js). */
+function itemPane(W,H){const pad=HK.A.FC*S+6,PW=PANE_W,it=picked,seal=it==='seal';const gearRows=!seal&&it.slot?fits(it):[];
+ const w=HK.window({title:seal?'Rare Seal':'Item Details',w:PW,h:400,controls:['close']});w.win.classList.add('shadow');w.ctl.close.onclick=()=>{picked=null;inv(true)};const b=w.body;
+ const big=(src)=>{const d=el('div','big');const im=el('img');im.src=src;d.appendChild(im);return d};
+ if(seal){const hd=el('div','ihead');hd.append(big(SEAL),el('div',null,`<div class="nm" style="color:var(--rar-rare)">Rare Seal \u00d7${UNOPENED.length}</div><div class="ty"><i style="background:var(--rar-rare)"></i><b style="color:var(--rar-rare)">Rare</b>&nbsp;Sealed drops</div><div class="il">Found at ${SC.name} this hunt</div>`));b.appendChild(hd);
+  b.appendChild(el('div','note','Each seal hides one Rare piece. Break it to see what dropped and who it fits.'));
+  const acts=el('div','acts');acts.append(HK.btn('Break Seal',{sel:true,on:()=>{const r=UNOPENED.shift();INV.bag.unshift(r);picked=r;inv(true)}}),HK.btn('Break All \u00b7 '+UNOPENED.length,{on:()=>{while(UNOPENED.length)INV.bag.unshift(UNOPENED.shift());picked=null;inv(true)}}),HK.btn('Auto Open \u00b7 '+(autoOpen?'On':'Off'),{sel:autoOpen,on:()=>{autoOpen=!autoOpen;inv(true)}}));b.appendChild(acts);
+  b.appendChild(el('div','note','Auto Open breaks every seal as it drops.'))}
+ else{const col=it.rarity?`var(--rar-${it.rarity})`:'var(--ink)',rar=it.rarity?it.rarity[0].toUpperCase()+it.rarity.slice(1):'Common',q=reqOf(it);
+  const hd=el('div','ihead');hd.append(big(IC(it.icon)),el('div',null,`<div class="nm" style="color:${col}">${it.n}</div><div class="ty"><i style="background:${it.rarity?col:'#7d776c'}"></i><b style="color:${it.rarity?col:'#c4bcab'}">${rar}</b>&nbsp;${ITYPE(it)}${it.q>1?` \u00d7${fmt(it.q)}`:''}</div>${it.iL||q?`<div class="il">${it.iL?'Item Level '+it.iL:''}${it.iL&&q?' \u00b7 ':''}${q?'Requires '+q[0]+' '+q[1]:''}</div>`:''}`));b.appendChild(hd);
+  const rows=[['Defense',it.defB],['Attack',it.atkB],['Strength',it.strB],['Ranged Attack',it.rangeAtkB],['Magic Attack',it.magicAtkB],['Restores Health',it.heals]].filter(r=>r[1]);
+  if(rows.length){b.appendChild(HK.sec(it.slot?'Attributes':'Effect'));rows.forEach(([a,v])=>b.appendChild(HK.row(a,a==='Restores Health'?v:(v>0?'+':'')+v)))}
+  if(it.traits){b.appendChild(HK.sec(it.traits.length>1?'Traits':'Trait'));const tw=el('div');tw.innerHTML=it.traits.map(t=>HK.trait(t[0],t[1],it.rarity)).join('');b.appendChild(tw)}
+  const me=HEROES[view];let best=null;const mine=gearRows.find(r=>r.h.k===me.k);
+  if(it.slot){b.appendChild(HK.sec('Fits Your Heroes'));const f=el('div','fit');gearRows.forEach(r=>{if(r.v==='best')best=r;const row=el('div','fr');
+    let why='';if(r.v==='no')why=`Requires ${r.need[0]} ${r.need[1]} \u00b7 has ${have(r.h,r.need[0])}`;else if(r.v==='worn')why='Wearing it now';else{const parts=r.dl.slice().sort((x,y)=>(y[2]-x[2])||Math.abs(y[1])-Math.abs(x[1])).slice(0,3).map(a=>`<span class="${a[1]>0?'pos':'neg'}">${a[0]} ${sgn(a[1])}</span>`);
+     const tg=(it.traits||[]).map(t=>t[0]),tl=(r.worn&&r.worn.traits||[]).map(t=>t[0]);tg.filter(x=>!tl.includes(x)).forEach(x=>parts.push(`<span class="pos">New: ${x}</span>`));tl.filter(x=>!tg.includes(x)).forEach(x=>parts.push(`<span class="neg">Lost: ${x}</span>`));why=(r.worn?'Wears '+r.worn.n:'Nothing worn')+(parts.length?' \u00b7 '+parts.join(' \u00b7 '):'')}
+    row.innerHTML=`<div class="l1"><span class="hn${r.h.k===me.k?' me':''}">${r.h.n}</span>${chip(r.v)}</div><div class="l2">${why}</div>`;f.appendChild(row)});b.appendChild(f)}
+  /* actions: the recommended one first and lit, every live action under it, none shortened */
+  b.appendChild(HK.sec('Actions'));const acts=el('div','acts');const inBag=INV.bag.includes(it);
+  const wearOn=(r)=>{const slot=it.slot==='ring1'||it.slot==='ring2'?'ring':it.slot;if(r.h.k===me.k){const keys={ring:['ring1','ring2']}[slot]||[slot];const k=keys.find(x=>!INV.equipped[x])||keys[0];const old=INV.equipped[k];INV.equipped[k]=it;INV.bag=INV.bag.filter(x=>x!==it);if(old)INV.bag.unshift(old);picked=it}else{INV.bag=INV.bag.filter(x=>x!==it);WORN[r.h.k][slot]=it;picked=null}inv(true)};
+  const sell=()=>{INV.gold+=it.v*(it.q||1);INV.bag=INV.bag.filter(x=>x!==it);picked=null;inv(true)};
+  if(it.slot){const worn=mine&&mine.v==='worn';const canMe=mine&&mine.v!=='no'&&!worn;
+   if(best)acts.appendChild(HK.btn('Equip on '+best.h.n+' \u00b7 Best Upgrade',{sel:true,on:()=>wearOn(best)}));
+   if(canMe&&(!best||best.h.k!==me.k))acts.appendChild(HK.btn('Equip on '+me.n+(mine.v==='down'?' \u00b7 Downgrade':mine.v==='side'?' \u00b7 Sidegrade':''),{on:()=>wearOn(mine)}));
+   if(worn)acts.appendChild(HK.btn('Equipped on '+me.n,{off:true}));
+   if(mine&&mine.v==='no'&&!best)b.appendChild(el('div','why',`${me.n} needs ${mine.need[0]} ${mine.need[1]} to wear it (has ${have(me,mine.need[0])}).`))}
+  if(it.kind==='food'){acts.appendChild(HK.btn('Eat',{sel:true,on:()=>{it.q--;if(it.q<=0){INV.bag=INV.bag.filter(x=>x!==it);picked=null}inv(true)}}));acts.appendChild(HK.btn('Put on Action Bar',{}))}
+  const sb=HK.btn('Sell to the Shop \u00b7 '+fmt(it.v*(it.q||1))+' gp',{sel:inBag&&!it.locked&&(it.slot?!best&&!(mine&&mine.v==='worn'):it.kind!=='food'),off:!inBag||it.locked,on:inBag&&!it.locked?sell:null});acts.appendChild(sb);
+  acts.append(HK.btn('List on the Market',{off:!inBag||it.locked}),HK.btn('Put in Storage',{off:!inBag,on:inBag?()=>{INV.bag=INV.bag.filter(x=>x!==it);picked=null;inv(true)}:null}));
+  if(it.kind==='material'||it.kind==='rare')acts.appendChild(HK.btn('Give to a Hero',{}));
+  acts.appendChild(HK.btn(it.locked?'Unlock':'Lock',{sel:!!it.locked,on:()=>{it.locked=!it.locked;inv(true)}}));b.appendChild(acts);
+  if(it.locked)b.appendChild(el('div','why','Locked: selling and listing are off until you unlock it.'));
+  const plan=el('div','plan');plan.appendChild(el('span',null,'Loot Plan'));for(const [k,wd] of [['keep','Keep'],['sell','Sell'],['ignore','Ignore']])plan.appendChild(HK.btn(wd,{sel:(it.plan||'keep')===k,on:()=>{it.plan=k;inv(true)}}));b.appendChild(plan)}
+ const pane=el('div','pane');pane.appendChild(w.win);const host=$('inv'),x=host.offsetLeft;
+ const rightFits=x+W+8+PW<=innerWidth-4;pane.style.left=(rightFits?W+8:Math.max(4-x,-(PW+8)))+'px';
+ requestAnimationFrame(()=>{const st=$('stage'),crest=parseFloat(getComputedStyle(st).getPropertyValue('--crestH'))||150,bottom=innerHeight-crest-14-56,top=host.offsetTop,room=bottom-30;let need=b.scrollHeight+pad*2+4;if(need>room){need=room;const prim=b.querySelector('.acts .pbtn.sel');let fh=0;if(prim){const ft=el('div','foot');ft.appendChild(prim);ft.style.left=ft.style.right=pad+'px';ft.style.bottom=(pad-2)+'px';w.win.appendChild(ft);fh=44}b.style.overflowY='auto';b.style.maxHeight=(room-pad*2-4-fh)+'px'}w.win.style.height=need+'px';pane.style.top=Math.max(30-top,Math.min(0,bottom-top-need))+'px'});return pane}
+/* Window placement: dragged freely, snaps to a side dock near the screen edge, remembered per browser (the live client would keep it in the residue allowlist) */
+const INVKEY='hr-proto-inv-pos';
+function invPlace(W,H){const host=$('inv'),nar=$('stage').classList.contains('nar'),st=$('stage');let p=null;try{p=JSON.parse(localStorage.getItem(INVKEY))}catch(e){}
+ const crest=parseFloat(getComputedStyle(st).getPropertyValue('--crestH'))||150,maxY=innerHeight-crest-14-56-H,left=nar?300:(($('party').getBoundingClientRect().right|0)+12),rightEdge=nar?innerWidth-196:(($('stats').getBoundingClientRect().left|0)-12);
+ const narX=picked?Math.min(rightEdge-W,PANE_W+16):300;const docks={left:{x:nar?narX:left,y:Math.min(maxY,Math.max(10,nar?maxY:120))},right:{x:nar?narX:rightEdge-W,y:Math.min(maxY,Math.max(10,nar?maxY:120))},center:{x:nar?narX:(innerWidth-W-(picked?PANE_W+8:0))/2,y:nar?maxY:(innerHeight*0.46-H/2)}};
+ let x,y;if(p&&p.dock&&docks[p.dock]){x=docks[p.dock].x;y=docks[p.dock].y}else if(p&&p.x!=null){x=p.x;y=p.y}else{x=docks.center.x;y=docks.center.y}
+ x=Math.max(0,Math.min(innerWidth-W,x));y=Math.max(0,Math.min(innerHeight-H,y));host.style.left=x+'px';host.style.top=y+'px';host.style.bottom='auto';host.style.transform='none';document.querySelectorAll('#bar [data-dk]').forEach(b=>b.classList.toggle('on',b.dataset.dk===((p&&p.dock)||'free')))}
+function invDock(which){localStorage.setItem(INVKEY,JSON.stringify(which==='free'?{}:{dock:which}));if(invOpen)inv(true)}
+function invDrag(win,W,H){const host=$('inv');win.addEventListener('mousedown',e=>{if(e.target.closest('.slot,.pbtn,.tab,input,.ctrls,label'))return;e.preventDefault();const sx=e.clientX-host.offsetLeft,sy=e.clientY-host.offsetTop;win.style.cursor='grabbing';
+  const mv=ev=>{host.style.left=Math.max(-W/2,Math.min(innerWidth-W/2,ev.clientX-sx))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-sy))+'px'};
+  const up=ev=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);win.style.cursor='';const x=host.offsetLeft;let dock=null;if(x<70)dock='left';else if(x+W>innerWidth-70)dock='right';
+   localStorage.setItem(INVKEY,JSON.stringify(dock?{dock}:{x,y:host.offsetTop}));invPlace(W,H)};addEventListener('mousemove',mv);addEventListener('mouseup',up)})}
+
+function leave(on){$('veil').style.display=$('leave').style.display=on?'block':'none';if(!on)return;const host=$('leave');host.innerHTML='';const pad=HK.A.FC*S+6;
+ const w=HK.window({title:'Leave Hunt',w:380,h:pad*2+172,controls:['close']});w.win.classList.add('shadow');w.ctl.close.onclick=()=>leave(false);const b=w.body;
+ b.appendChild(HK.row('Destination','Havora'));b.appendChild(HK.row('Heroes Leaving',HEROES.filter(h=>!h.owner).length+' of '+HEROES.length));b.appendChild(HK.row('Loot Kept','<span class="good">\u2713</span> '+fmt(lootTotal)+' gp'));b.appendChild(HK.row('Stamina Left',dur(DAY_M-SC.el)));
+ const f=el('div','foot');f.append(HK.btn('Cancel',{on:()=>leave(false)}),HK.btn('Leave Hunt',{sel:true,on:()=>leave(false)}));b.appendChild(f);host.appendChild(w.win)}
+function report(on){$('veil').style.display=$('report').style.display=on?'block':'none';if(!on)return;const host=$('report');host.innerHTML='';const pad=HK.A.FC*S+6;const keys=Object.keys(BAG).sort((x,y)=>BAG[y]*ITEMS[y][2]-BAG[x]*ITEMS[x][2]);
+ const w=HK.window({title:'Hunt Report',w:660,h:pad*2+302+keys.length*22,controls:['close']});w.win.classList.add('shadow');w.ctl.close.onclick=()=>report(false);const b=w.body;const net=lootTotal+SC.gold-supUsed,hrs=SC.el/60;
+ const cols=el('div','cols');const a=el('div'),c=el('div');
+ a.append(HK.sec('Session'),HK.row('Elapsed',span(SC.el)),HK.row('Kills',fmt(slain)),HK.row('XP Gained',fmt(SC.xpg)),HK.row('XP/h',fmt(SC.xph)),HK.row('Gold',fmt(SC.gold)+' gp'));
+ c.append(HK.sec('Economy'),HK.row('Loot Value','<span class="gold">'+fmt(lootTotal)+' gp</span>'),HK.row('Supply Cost',fmt(supUsed)+' gp'),HK.row('Profit','<span class="gold">'+fmt(net)+' gp</span>'),HK.row('Profit/h','<span class="gold">'+fmt(Math.round(net/hrs))+' gp</span>'));
+ cols.append(a,c);b.appendChild(cols);b.appendChild(HK.sec('Heroes'));const dash=v=>v?fmt(Math.round(v)):'\u2013';
+ const tb=el('div','tb num','<span class="h">Hero</span><span class="h">Damage</span><span class="h">Healing</span><span class="h">Damage Taken</span><span class="h">XP/h</span>'+HEROES.map(h=>`<span>${h.n}</span><span>${dash(h.stat.dmg)}</span><span>${dash(h.stat.heal)}</span><span>${dash(h.stat.taken)}</span><span>${fmt(SC.xph)}</span>`).join(''));b.appendChild(tb);
+ b.appendChild(HK.sec('Loot'));const lt=el('div','lt num',keys.map(k=>`<img src="${IC(ITEMS[k][0])}" alt=""><div${ITEMS[k][3]?' style="color:var(--rar-rare);font-weight:700"':''}>${ITEMS[k][1]}</div><span>\u00d7${fmt(BAG[k])}</span><b>${fmt(BAG[k]*ITEMS[k][2])} gp</b>`).join(''));b.appendChild(lt);
+ host.appendChild(w.win)}
+function rare(on){const host=$('rare');host.style.display=on?'grid':'none';if(!on)return;const it=ITEMS[SC.rare];host.innerHTML='';host.appendChild(HK.slot({icon:IC(it[0]),rarity:'rare',eq:true}));
+ host.appendChild(el('div',null,`<div class="lbl">Rare Drop</div><div class="n">${it[1]}</div><div class="s"><i class="gem"></i>${it[4]}</div>`))}
+function rareNow(){const m=mobs.find(q=>q.st==='fight')||mobs[0];if(!loot.find(l=>l.k===SC.rare)){drop(SC.rare,1);if(popShown(SC.rare))pops.push({x:m.x,y:m.y,k:SC.rare,t:0,done:true})}rare(true)}
+function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));const d=BY.maela.sup.drink;d.q=s==='low'?0:Math.max(d.q,SC.lv>20?148:23);if(s==='low'){view=HEROES.indexOf(BY.maela);party();crest()}stats();rare(false);if(s==='rare')rareNow();live(true)}
+
+/* ══ live values: bars, medallion, cooldowns, supplies ══ */
+let flame=0;
+function live(force){sizeStats();if(AN&&anView==='party'&&(anTab==='session'||anTab==='dealt')&&!AN.matches(':hover')&&(flame%3===0)){const nb=anBody();AN.replaceWith(nb);AN=nb}
+ for(const h of HEROES){const p=PL[h.k];if(!p)continue;p.hb.set(h.hp[0]/h.hp[1],vit(h.hp));p.mb.set(h.mp[0]/h.mp[1]);if(p.mx){p.mx[0].textContent=kf(h.dps);p.mx[1].textContent=h.hps>1?kf(h.hps):'\u2013';p.mx[2].textContent=sp2(h.stam);p.mx[3].textContent=sp2(h.eta)}const s=status(h).html;if(s!==p.last){p.st.innerHTML=s;p.last=s}}
+ if(!CR)return;const h=CR.h,key=[Math.round(h.hp[0]),Math.round(h.mp[0]),Math.floor(h.xp),flame,Math.round(ERUPT*20)].join();barFire();
+ if(force||key!==CR.key){CR.key=key;medalDraw(CR.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame);for(const c of STUDY)medalDraw(c.cv,h.hp[0]/h.hp[1],h.mp[0]/h.mp[1],h.xp/100,flame,c.k);CR.hp.textContent=vitTxt(h.hp);CR.mp.textContent=vitTxt(h.mp);CR.xp.textContent=Math.floor(h.xp)+'%';}
+ for(const r of CR.slots){const left=h.cdl[r.ai],a=h.bar[r.ai];if(left>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*left/a[3])+'px';r.cdn.textContent=Math.ceil(left)}else r.cd.style.display=r.cdn.style.display='none'}
+ for(const r of CR.ticks)r.t.classList.toggle('cdn',h.cdl[r.ai]>0);
+ for(const r of CR.sups){const su=r.su;if(!su)continue;const store=su.store&&su.q<=0,low=!store&&su.q!=null&&su.q!==Infinity&&su.q<=su.low;r.d.className='sup'+(low?' low':'')+(store?' store':'')+(su.on?' auto':' off');r.d.style.backgroundImage=`url(${low?HP.supLow:store?HP.supStore:HP.sup})`;
+  if(store)r.q.innerHTML=`<i class="coin" style="background-image:url(${HP.coin})"></i>`;else r.q.textContent=su.q==null?'':su.q===Infinity?'\u221e':fmt(su.q);r.q.classList.toggle('inf',su.q===Infinity);
+  if(su.cdl>0){r.cd.style.display=r.cdn.style.display='';r.cd.style.height=Math.round(32*su.cdl/su.cd)+'px';r.cdn.textContent=Math.ceil(su.cdl)}else r.cd.style.display=r.cdn.style.display='none'}}
+/* the bar's coals answer the hearth: a trail of coals under the bar lights from the medallion outward as the Level nears; the level-up sends one wave of golden fire to both ends */
+function barFire(){if(!CR||!CR.em)return;const h=CR.h,heat=Math.min(1,Math.round(h.xp/100*25)/25);let wave=null;if(ERUPT>0){const w=(ELEN-ERUPT-.45)/1.1;if(w>=0&&w<=1.08)wave=Math.round(w*30)/30}
+ {const er=CR.em.getBoundingClientRect();CR.clear=[CR.hp,CR.mp].map(n=>{const rs=[n.parentNode,...n.parentNode.children].map(x=>x.getBoundingClientRect());const l=Math.min(...rs.map(r=>r.left)),rt=Math.max(...rs.map(r=>r.right));return [Math.floor((l-er.left)/2)-4,Math.ceil((rt-er.left)/2)+4]}).filter(([a,b])=>b>a&&b>0)}
+ const key=heat+'|'+(wave==null?'':wave);if(key===CR.fkey)return;CR.fkey=key;CR.em.style.backgroundImage=`url(${HK.settle(HK.A.fr,HK.A.FC,CR.len,heat,wave,CR.clear)})`;
+ if(CR.hg){const W=CR.len*2;CR.hg.style.width=Math.round(Math.max(60,heat*W*.92))+'px';CR.hg.style.opacity=wave!=null?'1':String(.35+.65*heat);CR.hg.classList.toggle('wave',wave!=null)}}
+function gainXp(x,n){x.xp+=n;if(x.xp>=100){x.xp-=100;x.lv++;levelUp(x)}}
+function levelUp(x){if(CR&&CR.h===x){ERUPT=ELEN;CR.lv.textContent=x.lv;CR.lv.classList.toggle('d3',x.lv>99);live(true)}const [px,py]=at(x);num('lv'+x.k,px,py-70,'Level '+x.lv,'name',x===cur())}
+function flashSlot(h,ai){if(!CR||CR.h!==h)return;const r=CR.slots.find(s=>s.ai===ai);if(r){r.s.classList.add('fire');setTimeout(()=>r.s.classList.remove('fire'),260)}
+ const t=CR.ticks.find(s=>s.ai===ai);if(t){t.t.classList.add('fire');setTimeout(()=>t.t.classList.remove('fire'),320)}}
+
+/* ══ the scripted fight ══ */
+let mobs=[],nums=[],fx=[],pops=[],later=[],foc=0,uid=0,clock=0;const lanes={};
+const mk=(i,first)=>{const s=SC.mobs[i],M=MOB[s[0]];return {i,uid:++uid,kind:s[0],x:s[1]+(first?0:R(380,480)),y:s[2],hp:first?Math.round(M.hp*R(.45,.98)):M.hp,st:first?'fight':'walk',t:0,at:R(.3,2.2),an:0,hit:0}};
+const after=(t,fn)=>later.push({t,fn});
+const at=h=>h.px!=null?[h.px,h.py]:POS[h.k];
+/* combat text. kind: hit, crit, in, heal, mana, miss, name. own: the viewed hero dealt or received it. Damage dealt rises above
+   the creature, damage taken leaves to the hero's left, restoration to the hero's right, so the three never share a column. */
+const NK={hit:[14,18,'#f4ecd6'],crit:[16,23,'#ffd994'],in:[14,18,'#e58f7c'],heal:[14,18,'#9cc27a'],mana:[13,16,'#8fbbe6'],miss:[12,13,'#b7c0cb'],name:[12,13,'#e6c986']};
+function num(key,x,y,txt,kind,own){const k=key+kind,l=lanes[k]||(lanes[k]={t:-9,n:0});l.n=clock-l.t<.35?l.n+1:0;l.t=clock;
+ const side=kind==='in'?-1:kind==='heal'||kind==='mana'?1:0;nums.push({x:x+side*26+(side?0:((l.n%3)-1)*20),y:y-(side?l.n*14:Math.floor(l.n/3)*14),txt:typeof txt==='number'?fmt(txt):txt,kind,own,side,t:0})}
+function focus(){const f=mobs.filter(m=>m.st==='fight');if(!f.length)return null;if(mobs[foc]&&mobs[foc].st==='fight')return mobs[foc];let b=f[0];for(const m of f)if(m.hp/MOB[m.kind].hp<b.hp/MOB[b.kind].hp)b=m;foc=b.i;return b}
+function use(h,ai){const a=h.bar[ai];h.cdl[ai]=a[3];h.mp[0]=Math.max(0,h.mp[0]-a[2]);flashSlot(h,ai);if(h===HEROES[view]){const p=at(h);num('n'+h.k,p[0],p[1]-108,a[1],'name',true)}return a}
+function hurtMob(m,amt,h,name,big){if(m.st!=='fight')return;const M=MOB[m.kind];m.hp-=amt;m.hit=.25;h.stat.dmg+=amt;h.acc.d+=amt;num('m'+m.uid,m.x,m.y-(M.boss?92:60),amt,big?'crit':'hit',h===HEROES[view]);logc('',h.n,name,fmt(amt));
+ if(m.hp<=0){m.hp=0;m.st='dead';m.t=0;slain++;for(const x of HEROES)gainXp(x,SC.xpk*(M.boss?6:1));const d=[];for(const [k,ch,a,b] of SC.drops)if(Math.random()<ch)d.push([k,RI(a,b)]);
+  let j=0;for(const x of d){if(popShown(x[0]))pops.push({x:m.x+(j++)*14-8,y:m.y,k:x[0],q:x[1],t:-j*.15});else drop(x[0],x[1])}tally()}}
+function heal(h,to,amt,name){const v=Math.min(amt,to.hp[1]-to.hp[0]);to.hp[0]+=v;h.stat.heal+=v;h.acc.h+=v;const p=at(to);num('h'+to.k,p[0],p[1]-58,'+'+fmt(amt),'heal',to===HEROES[view]||h===HEROES[view]);fx.push({k:'heal',x:p[0],y:p[1],t:0});logc('heal',h.n,name,'+'+fmt(amt))}
+function take(h,kind){const su=h.sup[kind],p=at(h);if(su.q>0)su.q--;else{su.bought++;storeSpent+=priceOf(kind)}su.cdl=su.cd;supUsed+=priceOf(kind);h.busy=kind==='food'?1.8:2.2;h.busyW=kind==='food'?'Eating':'Drinking';const v=kind==='food'?h.hp:h.mp;v[0]=Math.min(v[1],v[0]+su.amt);
+ num('h'+h.k,p[0],p[1]-58,'+'+fmt(su.amt),kind==='food'?'heal':'mana',h===HEROES[view]);tally()}
+function act(h){const p=at(h),S_=h.sup,hf=h.hp[0]/h.hp[1],mf=h.mp[0]/h.mp[1],me=h===HEROES[view];
+ if(S_.food&&S_.food.on&&(S_.food.q>0||S_.food.store)&&S_.food.cdl<=0&&hf<.5){take(h,'food');return}
+ if(S_.drink&&S_.drink.on&&(S_.drink.q>0||S_.drink.store)&&S_.drink.cdl<=0&&mf<.4){take(h,'drink');return}
+ if(S_.charm&&S_.charm.on&&S_.charm.cdl<=0&&hf<.6){S_.charm.cdl=S_.charm.cd;h.ward=Math.max(h.ward,8);fx.push({k:'heal',x:p[0],y:p[1],t:0,c:'#8fc46a'});if(me)num('n'+h.k,p[0],p[1]-108,S_.charm.n,'name',true);return}
+ const ok=h.bar.map((a,i)=>a[4]&&h.cdl[i]<=0&&h.mp[0]>=a[2]?i:-1).filter(i=>i>=0),id=i=>h.bar[i][0],find=T=>ok.find(i=>T[id(i)]);
+ if(h.role==='Healer'){let lo=HEROES[0];for(const x of HEROES)if(x.hp[0]/x.hp[1]<lo.hp[0]/lo.hp[1])lo=x;const f=lo.hp[0]/lo.hp[1],hurt=HEROES.filter(x=>x.hp[0]/x.hp[1]<.8).length;let i;
+  if(hurt>=2&&(i=find(HEALALL))!=null){const a=use(h,i),rg=HEALALL[a[0]];h.an=.6;fx.push({k:'ring',x:-84,y:10,t:0,c:'#9cc27a',R:120});after(.35,()=>HEROES.forEach(x=>heal(h,x,RI(rg[0],rg[1])*SC.hk,a[1])));return}
+  if(f<.62&&(i=ok.find(q=>id(q)==='greater_mend'))!=null){use(h,i);h.an=.6;after(.35,()=>heal(h,lo,RI(55,70)*SC.hk,'Greater Mend'));return}
+  if(f<.9&&(i=ok.find(q=>id(q)==='mend'))!=null){use(h,i);h.an=.6;after(.35,()=>heal(h,lo,RI(26,34)*SC.hk,'Mend'));return}
+  if(BY.brannoc.ward<=0&&(i=ok.find(q=>id(q)==='protective_ward'))!=null){use(h,i);h.an=.6;BY.brannoc.ward=25;const b=at(BY.brannoc);fx.push({k:'heal',x:b[0],y:b[1],t:0,c:'#e6c986'});logc('heal',h.n,'Protective Ward','25 s');return}
+  if(h.dm[1]<=0)return}
+ else{let i;if(h.ward<=0&&hf<.7&&(i=find(WARD))!=null){const a=use(h,i);h.ward=WARD[a[0]];fx.push({k:'heal',x:p[0],y:p[1],t:0,c:'#e6c986'});logc('heal',h.n,a[1],WARD[a[0]]+' s');return}
+  if(Math.random()<.25&&(i=find(CALL))!=null){const a=use(h,i);h.an=.6;logc('',h.n,a[1],'\u2013');return}}
+ const m=focus();if(!m)return;h.an=.6;let name='Attack',mult=1,big=false,aid=null;
+ const atk=ok.filter(i=>!HEAL1[id(i)]&&!HEALALL[id(i)]&&!WARD[id(i)]&&!CALL[id(i)]);
+ if(atk.length&&(h.role==='Healer'||Math.random()<.7)){const a=use(h,atk[0]);name=a[1];aid=a[0];mult=2.1;big=true}else if(h.role==='Healer')return;
+ const amt=Math.round(R(h.dm[0],h.dm[1])*mult*(sty===1?1.15:sty===2?.85:1)),M=MOB[m.kind],my=m.y-(M.boss?40:26);
+ const land=()=>{hurtMob(m,amt,h,name,big);if(aid&&AREA[aid]){fx.push({k:'ring',x:m.x,y:m.y,t:0,c:AREA[aid],R:104});for(const o of mobs)if(o!==m&&o.st==='fight'&&Math.hypot(o.x-m.x,o.y-m.y)<110)hurtMob(o,Math.round(amt*.55),h,name,false)}};
+ if(h.k==='tamsin'){if(S_.ammo&&S_.ammo.q!==Infinity&&S_.ammo.q>0)S_.ammo.q--;fx.push({k:'arrow',x:p[0]+20,y:p[1]-34,tx:m.x-10,ty:my,t:0,c:aid&&AREA[aid]});after(.2,land)}
+ else if(aid&&BOLT[aid]||h.role==='Healer'){fx.push({k:'bolt',x:p[0]+16,y:p[1]-40,tx:m.x-6,ty:my,t:0,c:BOLT[aid]||'#e6c986'});after(.26,land)}
+ else after(.32,()=>{fx.push({k:'slash',x:m.x-6,y:my-2,t:0,c:big?'#ffd994':'#f4ecd6'});land()})}
+function mobAct(m){const M=MOB[m.kind];m.an=.6;const r=Math.random(),to=M.rng?(r<.4?BY.tamsin:r<.7?BY.maela:BY.brannoc):(r<.78?BY.brannoc:BY.aldric);m.tg=to.k;
+ if(M.rng){const p=at(to);fx.push({k:'rock',x:m.x-16,y:m.y-44,tx:p[0],ty:p[1]-30,t:0})}
+ after(M.rng?.42:.32,()=>{if(m.st!=='fight')return;const p=at(to),me=to===HEROES[view],guard=to.hp[0]/to.hp[1]<.42;if(guard||Math.random()<.2){const w=to.k==='brannoc'?'Blocked':'Dodged';num('h'+to.k,p[0],p[1]-58,w,'miss',me);logc('in foe',M.n,w,'\u2013');return}
+  let a=RI(M.dm[0],M.dm[1]);if(to.ward>0)a=Math.ceil(a*.6);to.hp[0]=Math.max(1,to.hp[0]-a);to.hurt=.25;to.stat.taken+=a;num('h'+to.k,p[0],p[1]-58,a,'in',me);logc('in foe',M.n,M.at,fmt(a))})}
+function step(dt){clock+=dt;secT+=dt;ERUPT=Math.max(0,ERUPT-dt);if(DEMO&&CR)gainXp(CR.h,dt*8);if(secT>=1){for(const h of HEROES){h.dps=h.dps*.8+h.acc.d/secT*.2;h.hps=h.hps*.8+h.acc.h/secT*.2;h.acc.d=h.acc.h=0}secT=0}
+ for(const h of HEROES){h.tm-=dt;h.an=Math.max(0,h.an-dt);h.hurt=Math.max(0,h.hurt-dt);h.ward=Math.max(0,h.ward-dt);h.busy=Math.max(0,h.busy-dt);h.mp[0]=Math.min(h.mp[1],h.mp[0]+(h.k==='maela'?1.45:1)*SC.regen*dt);for(let i=0;i<h.cdl.length;i++)h.cdl[i]=Math.max(0,h.cdl[i]-dt);
+  for(const k in h.sup)if(h.sup[k])h.sup[k].cdl=Math.max(0,h.sup[k].cdl-dt);if(h.tm<=0){act(h);h.tm=h.sp*R(.9,1.12)}}
+ const a=BY.aldric,m=focus(),tx=m?m.x-54:POS.aldric[0],ty=m?m.y+30:POS.aldric[1];if(a.px==null){a.px=POS.aldric[0];a.py=POS.aldric[1]}const ddx=tx-a.px,ddy=ty-a.py,dd=Math.hypot(ddx,ddy);a.walk=dd>3;if(a.walk){const v=Math.min(dd,90*dt);a.px+=ddx/dd*v;a.py+=ddy/dd*v;a.face=ddx<-2?'w':'e'}else a.face='e';
+ for(const q of mobs){q.an=Math.max(0,q.an-dt);q.hit=Math.max(0,q.hit-dt);const s=SC.mobs[q.i];
+  if(q.st==='walk'){q.x-=64*dt;if(q.x<=s[1]){q.x=s[1];q.st='fight'}}
+  else if(q.st==='fight'){q.at-=dt;if(q.at<=0){mobAct(q);q.at=MOB[q.kind].boss?R(2.4,3):R(1.9,3.1)}}
+  else{q.t+=dt;if(q.t>(MOB[q.kind].boss?9:3.4))mobs[q.i]=mk(q.i)}}
+ for(const l of later)l.t-=dt;const due=later.filter(l=>l.t<=0);later=later.filter(l=>l.t>0);due.forEach(l=>l.fn());
+ for(const n of nums)n.t+=dt;nums=nums.filter(n=>n.t<1);for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<(f.k==='heal'?.7:f.k==='ring'?.5:f.k==='rock'?.42:f.k==='bolt'?.26:.22));
+ for(const p of pops){p.t+=dt;if(p.t>1.5&&!p.done){p.done=true;drop(p.k,p.q)}}pops=pops.filter(p=>p.t<1.9);
+ if(rareT>0){rareT-=dt;if(rareT<=0&&state==='normal'){rareNow();after(6,()=>{if(state==='normal')rare(false)})}}}
+
+/* ══ scenes ══ */
+function scene(k){SC=SCN[k];document.querySelectorAll('#bar [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
+ HEROES=heroes(k==='adv');applyParty();BY={};HEROES.forEach(h=>BY[h.k]=h);if(pmode==='new'){BY.brannoc=BY.maela=BY.tamsin=BY.aldric}BY.brannoc.ward=18;BAG=Object.assign({},SC.bag);lootTotal=Object.keys(BAG).reduce((s,i)=>s+BAG[i]*ITEMS[i][2],0);supUsed=SC.sup;storeSpent=0;slain=SC.slain;
+ const pro=k==='adv';statsMin=!pro;pexp=pro;ctl=pro;rows2=pro;away=null;anView='hero';anTab='session';sync('data-p',pexp?'1':'0');sync('data-k',ctl?'1':'0');sync('data-r',rows2?'1':'0');sync('data-m',statsMin?'1':'0');
+ loot=SC.seed.map(([i,q])=>({k:i,q}));clog=[];chat=SC.chat.slice();mobs=SC.mobs.map((s,i)=>mk(i,true));nums=[];fx=[];pops=[];later=[];foc=0;rareT=SC.auto?18:0;state='normal';
+ document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==='normal'));rare(false);dock();party();sign();crest();stats();feed();live(true)}
+function size(z){const st=$('stage');document.querySelectorAll('#bar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+ if(z==='fit'){st.style.width='100vw';st.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');st.style.width=w+'px';st.style.height=h+'px';document.body.classList.add('fix')}fit()}
+function fit(){const st=$('stage'),n=st.clientWidth<=1500,s=st.clientHeight<=820,ch=n!==st.classList.contains('nar')||s!==st.classList.contains('short');st.classList.toggle('nar',n);st.classList.toggle('short',s);if(ch&&HEROES.length){crest();feed();party();live(true)}}
+
+const G={},SH={};
+async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
+ G.early=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png');G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');
+ SH.rat=await sheet('art/world/hunt/rat');SH.camp_boar=await sheet('art/world/fellfolk/camp_boar');SH.ogre_bucker=await sheet('art/world/fellfolk/ogre_bucker');SH.ogre_hurler=await sheet('art/world/fellfolk/ogre_hurler');SH.pitch_pine=await sheet('art/world/fellfolk/pitch_pine');SH.foreman_hobb=await sheet('art/world/fellfolk/foreman_hobb');
+ const icons={};for(const k in ITEMS)icons[k]=await load(IC(ITEMS[k][0]));const t0=performance.now();let last=t0;
+ let X0=0,Y0=0;const B=(X,Y,W,H,c)=>{x.fillStyle=c;x.fillRect(Math.round(X0+X),Math.round(Y0+Y),W,H)};
+ const blit=(sh,key,idx,dx,dy,alpha,Z,loop)=>{Z=Z||2;const rw=sh.rows[key]||sh.rows['idle:s'];const f=loop?((idx%rw.n)+rw.n)%rw.n:Math.max(0,Math.min(rw.n-1,idx));if(alpha!=null)x.globalAlpha=alpha;x.drawImage(sh.img,f*sh.fw,rw.row*sh.fh,sh.fw,sh.fh,Math.round(X0+dx-sh.fw*Z/2),Math.round(Y0+dy-sh.fh*Z+6*Z),sh.fw*Z,sh.fh*Z);x.globalAlpha=1};
+ const ring=(cx,cy,rx,c,n,sz)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2;B(cx+Math.cos(a)*rx-sz/2,cy+Math.sin(a)*rx*.4-sz/2,sz,sz,i%2?c:'#050607')}};
+ function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;step(dt);const W=st.clientWidth,H=st.clientHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}x.imageSmoothingEnabled=false;const Z=2,g=G[SC.g];
+  const camX=SC.cam[0]-W/Z/2+Math.sin(t*0.04)*30,camY=SC.cam[1]-H/Z/2+Math.cos(t*0.03)*20;x.drawImage(g,camX,camY,W/Z,H/Z,0,0,W,H);
+  X0=Math.round(W/2)-(SC.auto?(W<=1500?150:70):0);Y0=Math.round(H*0.5);
+  // ground marks: the viewed hero's ring and the target's brackets
+  const vh=HEROES[view],vp=at(vh);if(!away)for(let i=0;i<28;i++){const a=i/28*Math.PI*2;B(vp[0]+Math.cos(a)*22-1,vp[1]+8+Math.sin(a)*8-1,2,2,i%2?'#e6c986':'#8f7445')}
+  const fm=focus();if(fm){const c='#e58f7c',k='#050607',bs=MOB[fm.kind].boss,w=bs?46:30,h2=bs?16:12,cx=fm.x,cy=fm.y+8;for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const px0=cx+sx*w,py0=cy+sy*h2;B(px0-(sx>0?8:0)-1,py0-1,10,4,k);B(px0-1-(sx>0?2:0),py0-(sy>0?8:0)-1,4,10,k);B(px0-(sx>0?8:0),py0,8,2,c);B(px0-(sx>0?1:0),py0-(sy>0?6:0),2,8,c)}}
+  for(const f of fx)if(f.k==='ring'){const u=f.t/.5;x.globalAlpha=1-u*u;ring(f.x,f.y+6,f.R*(.25+.75*u),f.c,40,4);ring(f.x,f.y+6,f.R*(.25+.75*u)*.72,f.c,26,2);x.globalAlpha=1}
+  const list=[];for(const h of HEROES){const p=at(h);list.push({y:p[1],h,p})}for(const m of mobs)list.push({y:m.y,m});list.sort((a,b)=>a.y-b.y);
+  for(const d of list){if(d.h){const h=d.h,sh=sheets[h.k],dir=h.face||'e';if(h.hid)continue;if(h.walk)blit(sh,'walk:'+dir,Math.floor(t*8),d.p[0],d.p[1],null,2,true);else if(h.an>0)blit(sh,'attack:e',Math.floor((.6-h.an)*10),d.p[0],d.p[1]);else if(h.hurt>0)blit(sh,'hit:e',Math.floor((.25-h.hurt)*12),d.p[0],d.p[1]);else blit(sh,'idle:e',Math.floor((t+d.p[1])*5),d.p[0],d.p[1],null,2,true);
+    if(h.ward>0){for(let i=0;i<10;i++){const a=i/10*Math.PI*2+t*.8;B(d.p[0]+Math.cos(a)*20,d.p[1]-30+Math.sin(a)*34,2,2,i%2?'#e6c986':'#b59658')}}}
+   else{const m=d.m,sh=SH[m.kind],z=MOB[m.kind].boss?3:2;if(m.st==='dead'){if(m.t<.7)blit(sh,'death:w',Math.floor(m.t*10),m.x,m.y,null,z);else blit(sh,'corpse:w',0,m.x,m.y,m.t>2.4?Math.max(0,1-(m.t-2.4)):1,z)}
+    else if(m.st==='walk')blit(sh,'walk:w',Math.floor(t*10+m.i*2),m.x,m.y,null,z,true);else if(m.hit>0)blit(sh,'hit:w',Math.floor((.25-m.hit)*12),m.x,m.y,null,z);else if(m.an>0)blit(sh,'attack:w',Math.floor((.6-m.an)*10),m.x,m.y,null,z);else blit(sh,'idle:w',Math.floor(t*5+m.i),m.x,m.y,null,z,true)}}
+  for(const f of fx){if(f.k==='slash'){const n=Math.floor(f.t/.055);for(let i=0;i<9;i++){const u=i-4+n*3;B(f.x+u*3,f.y-u*3,4,4,i>1&&i<7?f.c:'#c8b68a')}}
+   else if(f.k==='arrow'){const u=Math.min(1,f.t/.2),ax=f.x+(f.tx-f.x)*u,ay=f.y+(f.ty-f.y)*u;B(ax-12,ay,14,2,'#cdbf9a');B(ax+2,ay-1,4,4,f.c||'#d7dde4');B(ax-14,ay-1,2,4,'#9a2f20')}
+   else if(f.k==='bolt'){const u=Math.min(1,f.t/.26),ax=f.x+(f.tx-f.x)*u,ay=f.y+(f.ty-f.y)*u;B(ax-4,ay-4,8,8,'#050607');B(ax-3,ay-3,6,6,f.c);B(ax-1,ay-1,2,2,'#fff3d6');B(ax-10,ay-1,4,2,f.c);B(ax-16,ay,4,2,f.c)}
+   else if(f.k==='rock'){const u=Math.min(1,f.t/.42),ax=f.x+(f.tx-f.x)*u,ay=f.y+(f.ty-f.y)*u-Math.sin(u*Math.PI)*46;B(ax-5,ay-3,10,6,'#050607');B(ax-4,ay-2,8,4,'#6e4a2a');B(ax-4,ay-2,8,1,'#9a6c3c')}
+   else if(f.k==='heal'){const c=f.c||'#9cc27a';for(let i=0;i<5;i++){const ox=[-14,8,-4,14,-10][i],oy=-20-i*9-f.t*46;B(f.x+ox-1,f.y+oy-3,2,8,c);B(f.x+ox-4,f.y+oy,8,2,c)}}}
+  for(const p of pops){if(p.t<0)continue;const u=Math.min(1,p.t/.55),hop=Math.sin(u*Math.PI)*34;x.globalAlpha=p.t>1.5?Math.max(0,1-(p.t-1.5)/.4):1;const rise=p.t>1.5?(p.t-1.5)*60:0;
+   B(p.x-9,p.y+6,18,4,'rgba(5,6,7,.5)');x.drawImage(icons[p.k],Math.round(X0+p.x-16),Math.round(Y0+p.y-22-hop-rise),32,32);
+   if(ITEMS[p.k][3]){for(let i=0;i<6;i++){const a=i/6*Math.PI*2+t*2;B(p.x+Math.cos(a)*20-1,p.y-8-hop+Math.sin(a)*20-1,3,3,'#4fa8e8')}}x.globalAlpha=1}
+  x.lineJoin='round';x.textAlign='center';x.font="700 12px 'Alegreya Sans', sans-serif";
+  for(const h of HEROES){const p=at(h),me=h===vh&&!away,X=Math.round(X0+p[0]),Y=Math.round(Y0+p[1]-90);x.lineWidth=3;x.strokeStyle='#050607';x.strokeText(h.n,X,Y);x.fillStyle=h.owner?'#cfe0ee':me?'#ffe9b8':'#e6dcbc';x.fillText(h.n,X,Y);B(p[0]-17,p[1]-87,34,5,'#050607');B(p[0]-16,p[1]-86,Math.round(32*h.hp[0]/h.hp[1]),3,'#c0452f')}
+  for(const m of mobs)if(m.st==='fight'||m.st==='walk'){const M=MOB[m.kind],w=M.boss?64:30,yy=m.y-(M.boss?150:(m.kind==='rat'?58:92));B(m.x-w/2-1,yy-1,w+2,5,'#050607');B(m.x-w/2,yy,Math.round(w*m.hp/M.hp),3,'#9a2f20');
+   if(M.boss){const X=Math.round(X0+m.x),Y=Math.round(Y0+yy-6);x.lineWidth=3;x.strokeStyle='#050607';x.strokeText(M.n,X,Y);x.fillStyle='#f0c9bd';x.fillText(M.n,X,Y)}}
+  for(const own of [false,true])for(const n of nums){if(!!n.own!==own)continue;const K=NK[n.kind],u=n.t,a=u>.7?1-(u-.7)/.3:1,e=1-Math.pow(1-u,2);x.globalAlpha=a*(own?1:.78);x.font=`700 ${K[own?1:0]}px 'Alegreya Sans', sans-serif`;x.textAlign=n.side<0?'right':n.side>0?'left':'center';
+   const X=Math.round(X0+n.x+n.side*e*14),Y=Math.round(Y0+n.y-e*(own?34:26));x.lineWidth=own?4:3;x.strokeStyle='#050607';x.strokeText(n.txt,X,Y);x.fillStyle=K[2];x.fillText(n.txt,X,Y)}x.globalAlpha=1;
+  target(focus()||mobs[foc]);requestAnimationFrame(draw)}
+ requestAnimationFrame(draw)}
+
+(async()=>{await HK.boot({art:'../'});buildHud();const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));const artQ=(Q.art||'');DRAWN=artQ.includes('m');DRAWN_S=artQ.includes('s');DRAWN_C=artQ.includes('c');document.querySelectorAll('#bar [data-art]').forEach(b=>{b.classList.toggle('on',artQ.includes(b.dataset.art));b.onclick=()=>{const q=new URLSearchParams(location.hash.slice(1));const k=b.dataset.art;q.set('art',artQ.includes(k)?artQ.replace(k,''):artQ+k);location.hash=q.toString();location.reload()}});
+ if(DRAWN||DRAWN_S||DRAWN_C){const G=f=>load(ART+'gen-hud/picks/'+f+'.png');const [mi,sr,sl,co,cl,cm,cr]=await Promise.all(['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-48x24','coal-mid-32x24','coal-right-48x24'].map(G));
+  if(DRAWN)MIMG=mi;if(DRAWN_S){HP.sup=sr.src;HP.supLow=sl.src;HP.supStore=sr.src;HP.coin=co.src}if(DRAWN_C)HK.coals={l:cl,m:cm,r:cr}}
+ for(const h of heroes(false))sheets[h.k]=await sheet('art/world/heroes/'+h.sheet);sheets.away=await sheet('art/world/heroes/'+OUTFIT.away.sheet);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ if(Q.size)size(Q.size);fit();
+ if(Q.group&&['own','friends','new'].includes(Q.group)){pmode=Q.group;document.querySelectorAll('#bar [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===pmode))}document.querySelectorAll('#bar [data-g]').forEach(b=>b.onclick=()=>setParty(b.dataset.g));scene(Q.scene==='early'?'early':'adv');if(Q.stats)setMin(Q.stats!=='full');if(Q.rows)setRows(Q.rows==='2');if(Q.party)setPexp(Q.party==='1');if(Q.ctl)setCtl(Q.ctl==='1');if(Q.view){anView='party';stats()}if(Q.tab){anTab=Q.tab;stats()}if(Q.pop){popMode=+Q.pop;feed()}if(Q.state)setState(Q.state);if(Q.vit){vitMode=+Q.vit;live(true)}if(Q.div){divider=Q.div;crest();live(true)}if(Q.inv==='1')inv(true);await Promise.all(R2LIST.map(([k])=>load(ART+'gen-hud/medallion-r2/'+k+'.png').then(im=>R2[k]=im)));if(Q.hearth){HEARTH=Q.hearth}if(Q.xp&&CR){CR.h.xp=Math.min(99.9,+Q.xp);live(true)}if(Q.grow==='1'){DEMO=true;$('revGrow').classList.add('on')}document.querySelectorAll('#bar [data-f]').forEach(b=>{b.onclick=()=>{const v=b.dataset.f;if(!CR)return;if(v==='up')gainXp(CR.h,100-CR.h.xp);else if(v==='grow'){DEMO=!DEMO;b.classList.toggle('on',DEMO)}else{CR.h.xp=+v;live(true)}}});document.querySelectorAll('#bar [data-h]').forEach(b=>{b.classList.toggle('on',b.dataset.h===HEARTH);b.onclick=()=>{HEARTH=b.dataset.h;document.querySelectorAll('#bar [data-h]').forEach(x=>x.classList.toggle('on',x===b));live(true);if(STUDY.length)study(true)}});$('revStudy').onclick=()=>{const on=$('study').style.display!=='flex';study(on);$('revStudy').classList.toggle('on',on)};if(Q.study==='1'){study(true);$('revStudy').classList.add('on')}document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>inv(b.dataset.w==='1'));document.querySelectorAll('#bar [data-dk]').forEach(b=>b.onclick=()=>invDock(b.dataset.dk));if(Q.dock)invDock(Q.dock);document.querySelectorAll('#bar [data-d]').forEach(b=>b.onclick=()=>{divider=b.dataset.d;document.querySelectorAll('#bar [data-d]').forEach(x=>x.classList.toggle('on',x===b));crest();live(true)});document.querySelectorAll('#bar [data-v]').forEach(b=>b.onclick=()=>{vitMode=+b.dataset.v;document.querySelectorAll('#bar [data-v]').forEach(x=>x.classList.toggle('on',x===b));live(true)});const op=$('revOp');op.oninput=()=>{$('revOpV').textContent=op.value+'%';['party','sign','stats','crest','dock','feed'].forEach(id=>{const e=$(id);if(e)e.style.opacity=op.value/100})};if($('stage').classList.contains('short')||Q.rev==='0')$('rev').classList.add('shut');await world();
+ $('revT').onclick=()=>$('rev').classList.toggle('shut');
+ const on=(a,fn)=>document.querySelectorAll('#bar ['+a+']').forEach(b=>b.onclick=()=>fn(b));
+ on('data-c',b=>scene(b.dataset.c));on('data-s',b=>setState(b.dataset.s));on('data-m',b=>setMin(b.dataset.m==='1'));on('data-p',b=>setPexp(b.dataset.p==='1'));on('data-k',b=>setCtl(b.dataset.k==='1'));
+ addEventListener('click',e=>{if(POP&&!POP.contains(e.target)&&!e.target.closest('.popb'))closePop();if(!e.target.closest('.popb')&&!e.target.closest('.fly'))document.querySelectorAll('.fly.on,.gb.on').forEach(n=>n.classList.remove('on'))});on('data-r',b=>setRows(b.dataset.r==='1'));on('data-z',b=>size(b.dataset.z));
+ addEventListener('resize',fit);$('veil').onclick=()=>{leave(false);report(false)};
+ setInterval(()=>live(false),120);setInterval(()=>{flame=(flame+1)%6},420);
+ const more=[['p','Party','Rook','Bags are half full.'],['c','Clan','Ysolde','Sold. Thank you.'],['w','World','Hale','Selling Rat Tails, 5 gp each.']];let ci=0;
+ setInterval(()=>{chat.push(more[ci++%more.length]);if(chat.length>12)chat.shift();if(feedTab==='chat')feed();else{unread++;feed()}},21000);
+ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();if(e.key==='Enter'&&e.target.value.trim()){chat.push(['p','Party',HEROES[view].n,e.target.value.trim().replace(/</g,'&lt;')]);feed();$('say').focus()}return}if(e.key==='Escape'&&picked&&invOpen){picked=null;inv(true);return}
+  const k=e.key.toUpperCase();const d=$('dk-'+k);if(d){d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),600)}
+  if(k==='L')report($('report').style.display!=='block');if(k==='B')inv(!invOpen);if(e.key==='Escape'){leave(false);report(false);inv(false)}
+  if(e.key==='Enter'){feedTab='chat';unread=0;feed();const s=$('say');if(s)s.focus();e.preventDefault()}})})();
+</script>
+</body></html>

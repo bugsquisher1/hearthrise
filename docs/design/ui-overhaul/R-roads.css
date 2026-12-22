@@ -1,0 +1,189 @@
+/* R-roads: the Roads talent map (refinement pass, Dec 20). Built on materials.css: steel frame, charcoal, iron mat, parchment.
+   Every size of chrome is N art px (--ap). Every colour is a hr-world-56-v2 value. The map's art: img/r-roads-*.png
+   (tools/ui-proto/roads_art.py), the pages: tools/ui-proto/roads_page.py. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:var(--bone0);font:500 var(--t-row)/1.35 var(--sans);-webkit-font-smoothing:antialiased}
+img{image-rendering:pixelated;display:block}
+.world{position:absolute;inset:0;background:center/cover no-repeat;image-rendering:pixelated}
+.dim{position:absolute;inset:0;background:rgba(11,10,12,.66)}
+:root{--ink:#2a1c14;--ink2:#553a26;--ink3:#6e4c30;--paper:#c9bfa0;--leaf2:#2c4a2c;--steel-ink:#3a4652;--cloth0:#3e1216;--cloth1:#5e1a1f;--br-ink:#4a2e18;--mi2:#86b4b4}
+
+/* ---------------------------------------------------------------- the HUD strip (context only: the place and the menu) */
+/* the top menu, place banner, purse and party rail are shell.js (shell pass, Dec 21) */
+.win{position:absolute;left:var(--sh-left);right:var(--sh-right);top:var(--sh-top);bottom:var(--sh-bottom);display:flex;flex-direction:column;padding:calc(4*var(--ap)) calc(8*var(--ap)) calc(7*var(--ap))}
+.whd{display:flex;align-items:center;gap:calc(12*var(--ap));min-height:calc(26*var(--ap))}
+.whd h1{white-space:nowrap}
+.heroes{display:flex;gap:calc(3*var(--ap));align-items:stretch}
+.hero{display:grid;grid-template-columns:calc(20*var(--ap)) auto;grid-template-rows:auto auto;column-gap:calc(4*var(--ap));align-items:center;padding:calc(1*var(--ap)) calc(6*var(--ap)) calc(2*var(--ap)) calc(2*var(--ap));position:relative}
+.hero img{grid-row:1/3;width:calc(20*var(--ap));height:calc(20*var(--ap))}
+.hero b{font:700 var(--t-row)/1.1 var(--sans);color:var(--stone4)}
+.hero span{font:500 var(--t-meta)/1.1 var(--sans);color:var(--stone3);white-space:nowrap}
+.hero.on b{color:var(--bone1)} .hero.on span{color:var(--stone4)}
+.hero.on{box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.hero span.pts{position:absolute;left:calc(14*var(--ap));top:calc(-1*var(--ap));min-width:calc(9*var(--ap));height:calc(9*var(--ap));display:grid;place-items:center;
+  font:700 var(--t-label)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--void);background:var(--br3);box-shadow:0 0 0 var(--ap) var(--void);padding:0 calc(1*var(--ap))}
+.whd .r-chips{margin-left:auto;display:flex;gap:calc(3*var(--ap));align-items:center}
+.wl{display:flex;align-items:center;gap:calc(10*var(--ap));padding:calc(5*var(--ap)) 0 calc(5*var(--ap))}
+.wl p{flex:1}
+.wb{flex:1;min-height:0;display:grid;grid-template-columns:1fr calc(232*var(--ap));gap:calc(9*var(--ap))}
+
+/* ---------------------------------------------------------------- the map: parchment set in an iron mat */
+.mapcol{display:flex;flex-direction:column;gap:calc(4*var(--ap));min-height:0;min-width:0}
+.mat{flex:1;min-height:0;display:flex}
+.pane{flex:1;min-width:0;position:relative;overflow:hidden}
+.sheet{position:absolute}
+.sheet>img.ink{position:absolute;left:0;top:0;width:100%;height:100%}
+.lb{position:absolute;white-space:nowrap;line-height:1.1;color:var(--ink);pointer-events:none}
+.lb.l{transform:translate(0,-50%)} .lb.r{transform:translate(-100%,-50%)} .lb.c{transform:translate(-50%,-50%)} .lb.cb{transform:translate(-50%,-100%)} .lb.ct{transform:translate(-50%,0)}
+.lb.mv{font:700 var(--t-row)/1 var(--sc);letter-spacing:.05em}
+.lb.pk{font:700 var(--t-meta)/1.1 var(--sans)}
+.lb.ws{font:600 var(--t-label)/1.1 var(--sans);color:var(--ink2)}
+.lb.vw{font:700 var(--t-label)/1.1 var(--lab);letter-spacing:.01em;color:var(--ink2)}
+.lb.pl{font:700 var(--t-section)/1.1 var(--head);letter-spacing:.06em;color:var(--ink)}
+.lb.ghost{color:var(--ink3)}
+.lb small{display:block;font:500 var(--t-label)/1.15 var(--sans);color:var(--ink2);letter-spacing:0;margin-top:2px}
+.ctry{position:absolute;display:flex;align-items:center;gap:calc(4*var(--ap));transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.ctry img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.ctry b{display:block;font:700 var(--t-title)/1 var(--head);letter-spacing:.22em;text-transform:uppercase}
+.ctry span{display:block;font:600 var(--t-label)/1.2 var(--sans);color:var(--ink2);letter-spacing:.02em;margin-top:3px}
+.wm{position:absolute;width:calc(12*var(--ap));height:calc(12*var(--ap));transform:translate(-50%,-100%)}
+.wm img{position:absolute;inset:0;width:100%;height:100%}
+.wm b{position:absolute;left:0;right:0;top:calc(1.5*var(--ap));text-align:center;font:700 var(--t-label)/calc(8*var(--ap)) var(--sans);font-variant-numeric:lining-nums;color:var(--void)}
+.focus{position:absolute;width:calc(26*var(--ap));height:calc(26*var(--ap));transform:translate(-50%,-50%)}
+.focus img{width:100%;height:100%}
+
+/* the key: a cartouche drawn on the chart, a double ink rule */
+.key{position:absolute;left:calc(6*var(--ap));top:calc(6*var(--ap));padding:calc(4*var(--ap)) calc(6*var(--ap));background:var(--paper);
+  box-shadow:inset 0 0 0 var(--ap) var(--ink2),inset 0 0 0 calc(2*var(--ap)) var(--paper),inset 0 0 0 calc(3*var(--ap)) var(--ink2);display:grid;gap:calc(2*var(--ap)) calc(8*var(--ap))}
+.key h5{grid-column:1/-1;font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--br1)}
+.key p{display:flex;align-items:center;gap:calc(3*var(--ap));font:500 var(--t-meta)/1.2 var(--sans);color:var(--ink)}
+.key p .sp{width:calc(14*var(--ap));display:flex;justify-content:center;flex:none}
+.key p .ln{width:calc(14*var(--ap));height:calc(2*var(--ap));flex:none}
+.keybtn{position:absolute;left:calc(6*var(--ap));bottom:calc(6*var(--ap))}
+/* the locator: the whole map in the corner, with the part in view boxed */
+.loc{position:absolute;right:calc(6*var(--ap));top:calc(6*var(--ap));padding:calc(3*var(--ap));background:var(--paper);
+  box-shadow:inset 0 0 0 var(--ap) var(--ink2),inset 0 0 0 calc(2*var(--ap)) var(--paper),inset 0 0 0 calc(3*var(--ap)) var(--ink2)}
+.loc.l{right:auto;left:calc(6*var(--ap))}
+.loc .lm{position:relative;width:calc(72*var(--ap));height:calc(60*var(--ap))}
+.loc .lm img{width:100%;height:100%}
+.loc .vp{position:absolute;box-shadow:inset 0 0 0 var(--ap) var(--ink)}
+.loc p{font:700 var(--t-label)/1.2 var(--lab);letter-spacing:.01em;color:var(--ink2);text-align:center;margin-top:calc(1*var(--ap))}
+/* the controls under the chart, in iron */
+.ctl{display:flex;align-items:center;gap:calc(6*var(--ap))}
+.ctl .t-label{margin-right:calc(1*var(--ap))}
+.ctl .find{margin-left:auto;width:calc(120*var(--ap))}
+
+/* ---------------------------------------------------------------- the card beside a stone: a sentence first, the exact numbers under it */
+.tip{position:absolute;width:calc(200*var(--ap));z-index:5;padding:calc(5*var(--ap)) calc(7*var(--ap)) calc(6*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.tip .tk{display:flex;justify-content:space-between;align-items:baseline}
+.tip h4{font:700 var(--t-headline)/1.15 var(--head);color:var(--bone1);letter-spacing:.03em}
+.tip .say{font:500 var(--t-body)/1.4 var(--sans);color:var(--bone0)}
+.tip .op{padding:calc(4*var(--ap)) 0 calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--raised)}
+.tip .op .nm{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.tip .op .nm b{font:700 var(--t-row)/1.2 var(--sans);color:var(--bone1)}
+.tip .op .nm i{font:700 var(--t-label)/1 var(--lab);font-style:normal;letter-spacing:.01em;color:var(--stone4)}
+.tip .op .nm i.pl{color:var(--br3)}
+.tip .op.on{box-shadow:inset 0 var(--ap) 0 var(--raised),inset calc(2*var(--ap)) 0 0 var(--br2);padding-left:calc(5*var(--ap))}
+.tip .op p{font:500 var(--t-row)/1.35 var(--sans);color:var(--bone0);margin-top:2px}
+.tip .nums{display:grid;grid-template-columns:auto 1fr;gap:0 calc(5*var(--ap));margin-top:calc(1*var(--ap));align-items:baseline}
+.tip .nums span{font:700 var(--t-label)/1.3 var(--lab);letter-spacing:.01em;color:var(--stone3)}
+.tip .nums em{font:600 var(--t-meta)/1.3 var(--sans);font-style:normal;font-variant-numeric:lining-nums tabular-nums;color:var(--stone4)}
+.tip .nums em.now{color:var(--bone1);font-weight:700}
+.tip .rt{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px calc(6*var(--ap));padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--raised)}
+.tip .rt span{font:500 var(--t-meta)/1.45 var(--sans);color:var(--stone4)}
+.tip .rt b{font:700 var(--t-meta)/1.45 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--bone1)}
+.tip .act{display:flex;align-items:center;gap:calc(5*var(--ap));margin-top:calc(1*var(--ap))}
+.tip .act .t-meta{flex:1}
+.tail{position:absolute;width:calc(6*var(--ap));height:calc(10*var(--ap));z-index:6}
+
+/* ---------------------------------------------------------------- the side: charcoal, no paper (live numbers) */
+.side{display:flex;flex-direction:column;gap:calc(3*var(--ap));min-height:0;overflow:hidden}
+.band{display:grid;grid-template-columns:auto auto 1fr;gap:0 calc(10*var(--ap));align-items:end;padding-bottom:calc(4*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.band .st{display:flex;flex-direction:column;gap:2px}
+.band .st b{font:700 var(--t-num-big)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--bone1)}
+.band .st b small{font:500 var(--t-meta)/1 var(--sans);color:var(--stone4)}
+.band .sw{justify-self:end;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.sec{display:flex;align-items:center;gap:calc(4*var(--ap))}
+.sec::after{content:"";flex:1;height:calc(2*var(--ap));background:url(img/m-rule.png) 0 0/calc(4*var(--ap)) calc(2*var(--ap)) repeat-x}
+.note{font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.note b{color:var(--bone1)}
+.pr{display:grid;grid-template-columns:calc(12*var(--ap)) calc(20*var(--ap)) 1fr auto;gap:0 calc(4*var(--ap));align-items:center;padding:calc(2*var(--ap)) 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.pr .wm{position:relative;transform:none}
+.pr .sp{display:flex;justify-content:center}
+.pr b{font:700 var(--t-row)/1.25 var(--sans);color:var(--bone1);display:block}
+.pr span{font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);display:block}
+.pr .c{font:600 var(--t-meta)/1 var(--sans);color:var(--stone4);white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4)}
+.tot b{color:var(--bone1);font-variant-numeric:lining-nums tabular-nums}
+.tot .links{display:flex;gap:calc(6*var(--ap))}
+.rr{display:grid;grid-template-columns:calc(16*var(--ap)) 1fr auto;gap:0 calc(5*var(--ap));align-items:start;padding:calc(1*var(--ap)) 0 calc(2*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.rr>img{width:calc(16*var(--ap));height:calc(16*var(--ap));margin-top:calc(1*var(--ap))}
+.rr b{font:700 var(--t-row)/1.25 var(--sans);color:var(--bone1)}
+.rr .k{font:600 var(--t-meta)/1.25 var(--sans);color:var(--stone4);white-space:nowrap;text-align:right;margin-top:calc(1*var(--ap))}
+.rr p{font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.rr p em{font-style:normal;font-weight:700;color:var(--bone0);font-variant-numeric:lining-nums tabular-nums}
+.rr.fresh{box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised),inset calc(2*var(--ap)) 0 0 var(--leaf5);padding-left:calc(4*var(--ap));margin-left:calc(-4*var(--ap))}
+.rr .ch{color:var(--leaf5);font-weight:700}
+.str{display:grid;grid-template-columns:1fr auto;gap:calc(2*var(--ap)) calc(6*var(--ap));align-items:center}
+.str .m-bar{grid-column:1/-1}
+.gates{display:grid;grid-template-columns:1fr auto;gap:0 calc(6*var(--ap))}
+.gates span{font:500 var(--t-meta)/1.75 var(--sans);color:var(--stone4)}
+.gates b{font:700 var(--t-meta)/1.75 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--bone1);text-align:right}
+.foot{margin-top:auto;display:flex;gap:calc(8*var(--ap));align-items:center;padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--raised)}
+.foot .m-link{font-size:var(--t-meta)}
+/* the moment a stone is taken: the stamp beside it */
+.taken{position:absolute;width:calc(196*var(--ap));z-index:5;padding:calc(5*var(--ap)) calc(7*var(--ap)) calc(6*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.taken .ba{display:grid;grid-template-columns:1fr auto auto auto;gap:calc(1*var(--ap)) calc(4*var(--ap));align-items:baseline}
+.taken .ba span{font:500 var(--t-row)/1.45 var(--sans);color:var(--bone0)}
+.taken .ba s{font:600 var(--t-row)/1.45 var(--sans);text-decoration:none;color:var(--stone3);font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.taken .ba i{font-style:normal;color:var(--stone3)}
+.taken .ba b{font:700 var(--t-num-big)/1.2 var(--sans);color:var(--leaf5);font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.taken .new{font:500 var(--t-meta)/1.4 var(--sans);color:var(--stone4);padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--raised)}
+.taken .new b{color:var(--bone1)}
+.tip .m-link,.taken .m-link{color:var(--bone1);text-decoration-color:var(--br2)}
+/* a chart-maker paints the ground out behind a name, so it never sits on a road or a stone */
+.lb.mv,.lb.pk,.lb.ws,.lb.vw{text-shadow:var(--ap) 0 0 var(--bone0),calc(-1*var(--ap)) 0 0 var(--bone0),0 var(--ap) 0 var(--bone0),0 calc(-1*var(--ap)) 0 var(--bone0),var(--ap) var(--ap) 0 var(--bone0),calc(-1*var(--ap)) calc(-1*var(--ap)) 0 var(--bone0),var(--ap) calc(-1*var(--ap)) 0 var(--bone0),calc(-1*var(--ap)) var(--ap) 0 var(--bone0)}
+.taken .tk{display:flex;justify-content:space-between;align-items:baseline}
+.taken .tk .t-label:first-child{color:var(--leaf5)}
+.taken h4{font:700 var(--t-headline)/1.15 var(--head);color:var(--bone1);letter-spacing:.03em}
+.taken .say{font:500 var(--t-body)/1.4 var(--sans);color:var(--bone0)}
+.taken .ba b.lo{color:var(--blood1)} .taken .ba b.eq{color:var(--bone1)}
+.taken .act{display:flex;align-items:center}
+/* the road so far can be longer than the panel: it scrolls, and the strength gauge, gates and reset stay put */
+.rl{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(3*var(--ap));scrollbar-width:thin;scrollbar-color:var(--iron1) transparent}
+.rl.more{-webkit-mask-image:linear-gradient(to bottom,black calc(100% - 18*var(--ap)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - 18*var(--ap)),transparent)}
+.foot{margin-top:0}
+
+.key{grid-template-columns:repeat(2,auto)}
+.tip .act .t-meta{color:var(--stone4)}
+.lb.pl{text-shadow:var(--ap) 0 0 var(--bone0),calc(-1*var(--ap)) 0 0 var(--bone0),0 var(--ap) 0 var(--bone0),0 calc(-1*var(--ap)) 0 var(--bone0)}
+.taken .tk .t-label:last-child{color:var(--stone4)}
+
+/* ---------------------------------------------------------------- fix round 2 (Dec 21): milestones, the docked panel, the leader */
+.wb{grid-template-columns:1fr calc(250*var(--ap));position:relative}
+.lead{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}
+/* labels: a name on the chart is a row size, owned names in their country's ink */
+.lb.pk{font:600 var(--t-row)/1.1 var(--sans)}
+.lb.vw{font:700 var(--t-row)/1.1 var(--lab)}
+.lb.own{font-weight:700}
+.lb.ghost{color:var(--ink3);font-weight:500}
+.focus.big{width:calc(40*var(--ap));height:calc(40*var(--ap))}
+/* the docked panel: the chosen stone's card, at the top of the side, never on the chart */
+.side{gap:calc(4*var(--ap))}
+.side .dock{position:relative;left:auto;top:auto;width:auto;flex:none;z-index:auto}
+.side .dock .say{font-size:var(--t-row)}
+.side .dock .op{padding:calc(3*var(--ap)) 0 calc(2*var(--ap))}
+.side .dock .op.on{padding-left:calc(5*var(--ap))}
+.stabs{margin-left:0;gap:calc(10*var(--ap));box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised);padding-top:calc(2*var(--ap))}
+.tb{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:calc(3*var(--ap));overflow:hidden}
+.nx{display:flex;justify-content:space-between;align-items:baseline;font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4)}
+.nx b{font-weight:700;color:var(--bone1);font-variant-numeric:lining-nums tabular-nums}
+.key p .sp{width:calc(34*var(--ap))}
+.rr>img{width:calc(16*var(--ap));height:calc(16*var(--ap))}
+.pr{padding:calc(1*var(--ap)) 0}
+.tip .op p b.in{display:inline;font-weight:700;color:var(--bone1)}
+.tb{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--iron1) transparent}
+.tb.more{-webkit-mask-image:linear-gradient(to bottom,black calc(100% - 14*var(--ap)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - 14*var(--ap)),transparent)}
+.pr span:empty{display:none}
+.lb{z-index:5}
+.focus.fresh img{visibility:hidden}

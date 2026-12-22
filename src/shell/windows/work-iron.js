@@ -31,7 +31,7 @@ export function orderHtml(doc) {
     + '<dl class="hw-order-terms">' + term('fee', 'work.ot_fee', 'work.ot_fee_v') + term('stop', 'work.ot_stop', 'work.ot_stop_v') + term('hunt', 'work.ot_hunt', 'work.ot_hunt_v') + '</dl>'
     + '<div class="hw-order-run" hidden><dl class="hw-order-facts">' + fact('left', 'work.ir_left') + fact('made', 'work.ir_stored') + '</dl>'
     + '<span class="m-bar hw-order-bar" role="meter" aria-label="' + esc(t('work.ir_left')) + '" aria-valuemin="0" aria-valuemax="100"><i class="xp"></i></span>'
-    + '<button type="button" class="hh-tool hw-order-end" data-hs-act="tjob-stop">' + esc(t('work.job_stop')) + '</button></div>'
+    + '<button type="button" class="hh-tool hw-order-end" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '</div>';
 }
 
@@ -104,5 +104,6 @@ export function patchRun(cs, li, job, pending) {
   const end = run.querySelector('.hw-order-end');
   attr(end, 'data-hs-act', job.due ? 'tjob-collect' : 'tjob-stop');
   text(end, t(job.due ? 'work.job_collect' : 'work.job_stop'));
+  attr(end, 'title', job.due ? null : t('work.job_stop_tip'));
   prop(end, 'disabled', pending);
 }

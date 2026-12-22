@@ -23,7 +23,7 @@ export const REPORT = {
   ran_runes_out: 'A caçada terminou quando as runas acabaram',
   death: 'Custo da morte: {xp}',
   death_hours: 'Custo da morte: {xp} (cerca de {time} de caça)',
-  death_saved: 'As Bênçãos salvaram {xp}',
+  death_saved: 'Preservado pelas Bênçãos: {xp}',
   death_unblessed: 'Nenhuma Bênção estava ativa.',
   stance_after: '{stance} após uma morte',
   depth_held: 'Manteve a Profundidade {depth} de {of} em {stance}',

@@ -59,7 +59,7 @@ export const FARM = {
   why_no_seeds: 'Sem sementes',
   why_no_seeds_head: 'Sem sementes',
   shop_sells_seeds: 'Loja: {price}',
-  seed_line: 'Cresce em {hours} h. {status}',
+  seed_line: 'Cresce em {hours}h. {status}',
   seeds_in_bag: { one: '{held} semente na bolsa', other: '{held} sementes na bolsa' },
   seeds_in_bag_storage: { one: '{held} semente na bolsa e no Depósito', other: '{held} sementes na bolsa e no Depósito' },
   sow_all: 'Plantar {n} canteiros vazios',

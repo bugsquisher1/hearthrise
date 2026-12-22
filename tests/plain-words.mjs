@@ -84,7 +84,7 @@ export const RULES = [
     bad: [['en', 'Open her Road'], ['en', 'What she wears'], ['en', 'Her board'], ['en', 'Call him out once']],
     good: [['en', 'View Talents'], ['en', 'Heals allies near the tank.']] },
   { id: 'your-heading', why: 'A heading never addresses the player ("Your route", "Your party"). CLAUDE.md §11, HEARTHRISE-LANGUAGE-GUIDE.md §2.', instead: 'Route, Party, Skills',
-    hit: { en: (s) => isLabel(s) && /^your\s+\S+(?:\s+\S+)?$/i.test(s.trim()) },
+    hit: { en: (s, card, id) => !isClause(id, s) && isLabel(s) && /^your\s+\S+(?:\s+\S+)?$/i.test(s.trim()) },
     bad: [['en', 'Your route'], ['en', 'Your friend link'], ['en', 'Your heroes']],
     good: [['en', 'Route'], ['en', 'Your party is at {ground}']] },
   { id: 'we-voice', why: 'The game never speaks as "we" (Tyler 2026-12-21). A character in the world may.', instead: 'Under maintenance. Back at {time}.',
@@ -97,17 +97,21 @@ export const RULES = [
      in it is named in ALLOW, with why. */
   { id: 'second-person', why: 'A guide or coach card, a tooltip or a label never narrates at the player ("your", "you\'re", "you\'ll"). CLAUDE.md §11: onboarding is terse and professional.',
     instead: 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.',
-    hit: { en: (s, card) => (card || isLabel(s)) && YOU.en.test(s), 'pt-BR': (s, card) => card && YOU['pt-BR'].test(s), 'pl-PL': (s, card) => card && YOU['pl-PL'].test(s) },
+    hit: { en: (s, card, id) => !isClause(id, s) && (card || isLabel(s)) && YOU.en.test(s), 'pt-BR': (s, card) => card && YOU['pt-BR'].test(s), 'pl-PL': (s, card) => card && YOU['pl-PL'].test(s) },
     bad: [['en', 'These are your weapon\'s skills. The recommended picks are already chosen, and each one says the Level you get it.', 'talents.guide_auto_1'],
       ['en', 'Press Save route when you\'re happy with it.', 'talents.guide_route_3'], ['en', 'Brew your own drinks to save gold.', 'hunt-tutorial.js HUNT_TUTORIAL.33.text'],
       ['en', 'Hunt here until Level {level}, then recruit your party.', 'coach.brook'], ['en', 'Your hero fights by itself.', 'the-path.js THE_PATH.1.line'],
-      ['en', 'You\'ll get 1 point each Level.', 'glossary.tip_roads'], ['en', 'Open your inventory'], ['en', 'Needs you'],
+      ['en', 'You\'ll get 1 point each Level.', 'glossary.tip_roads'], ['en', 'your target', 'condition-metrics.js METRICS.15.tip'], ['en', 'your target', 'bar.target'], ['en', 'your gear', 'a word table (loc)'], ['en', 'Open your inventory'], ['en', 'Needs you'],
       ['pt-BR', 'Estas são as habilidades da sua arma.', 'talents.guide_auto_1'], ['pl-PL', 'To umiejętności twojej broni.', 'talents.guide_auto_1']],
-    good: [['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
+    good: [['en', 'your target is Marked', 'condition-metrics.js METRICS.15.say'], ['en', 'yourself', 'a word table (loc)'], ['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
       ['en', 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.']] },
 ];
 /* a named character's own line, by its key */
 const SPOKEN = /\.sa(?:y|id)_/;
+/* a piece of the Action Bar's one sentence, never drawn alone: "When your target is Marked, cast it on yourself." The tooltip of the same test (.tip) stands
+   alone and is judged. The two bare words are the Ally picker's own, which the code joins into that sentence. */
+const CLAUSE = /^(?:condition-metrics\.js METRICS\.\d+\.(?:say|subject\.)|bar\.cond_who_)/;
+function isClause(id, s) { return CLAUSE.test(id) || (id === 'a word table (loc)' && /^(?:you|yourself)$/.test(s)); }
 /* second person, in each language's own words */
 const YOU = Object.freeze({ en: any(['you', 'your', 'yours', 'yourself', "you're", 'you’re', "you'll", 'you’ll', "you've", 'you’ve', "you'd"]),
   'pt-BR': any(['você', 'vocês', 'seu', 'sua', 'seus', 'suas', 'contigo']), 'pl-PL': any(['ty', 'twój', 'twoja', 'twoje', 'twoi', 'twojego', 'twojej', 'twoim', 'twoją', 'twoich', 'cię', 'ciebie', 'tobie', 'tobą']) });

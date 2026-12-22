@@ -2375,7 +2375,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 const MUTANTS = [
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
-  ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'm.hs.levelNow = lowest;', 'm.hs.levelNow = endsAt === null ? null : charLevelFromXp(m.state.levelXp);', /^LV-OUTGROWN-TWO: browser closed/],
+  ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
   /* LV-HUD (lane/c-settle-flush): the HUD's ledger, each half planted away */
   ['the HUD ledger never counts the viewer\'s Level XP (LV-HUD)', 'src/hunt-view/hud-ledger.js', "lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx", 'lx: last.lx', /^LV-HUD: the prediction between saves/],

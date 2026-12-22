@@ -244,16 +244,12 @@ function cascadeFrom(m, why, members, own, at, room) {
   }
 }
 
-/* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, beside the ground's `endsAt`: a party hunts on until its last hero
-   reaches the exit, then all end at one boundary (2026-12-22: the first to Level 5 sent two friends home after 80 s). A browser's peer carries
-   no Level XP (member.js frozenSide), so a viewed party hunts on until the server's settle says it ended, as for any mate's end. */
+/* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, so a party goes home when its last hero reaches the ground's `endsAt`
+   (2026-12-22). A browser's peer carries no Level XP (member.js frozenSide): a viewed party hunts on until the server's settle ends it. */
 function readLevels(members, endsAt) {
   const here = endsAt === null ? [] : members.filter((m) => !m.left);
   const lowest = here.length ? Math.min(...here.map((m) => charLevelFromXp(m.state.levelXp))) : null;
-  for (const m of members) {
-    m.hs.endsAtLevel = endsAt;
-    m.hs.levelNow = lowest;
-  }
+  for (const m of members) Object.assign(m.hs, { endsAtLevel: endsAt, levelNow: lowest });
 }
 
 function endMember(m, why, atMs, world, out) {

@@ -42,6 +42,7 @@ export const HOUSE = {
   deed_yours_home: 'Masz, obecny dom',
   deed_opens: 'Otwiera: {rooms}',
   deed_opens_room: '{room}',
+  deed_block_off: 'Cena bloków polowania: −{pct}%',
   deed_next_home: 'Następny rozmiar',
   deed_after: 'Wymaga: {tier}',
   upgrade_room: 'Ulepsz izbę',

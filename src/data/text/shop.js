@@ -135,6 +135,7 @@ export const SHOP_TEXT = Object.freeze({
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
   block_quote: 'Available Today: {left}',
   block_quote_short: 'Need {short} more',
+  block_house: 'House Discount: {pct}%',
   block_full: 'Stamina Full',
   block_used: 'Daily Limit Reached ({max}), Resets 00:00 UTC',
   /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block
@@ -166,11 +167,11 @@ export const SHOP_TEXT = Object.freeze({
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',
-  temper_note: 'Each rank adds 1 Item Level to a gear slot permanently, even after the gear in it is swapped.',
+  temper_note: 'Each rank permanently adds 2 item Levels to a gear slot. The bonus stays when the item is replaced.',
   temper_none: 'No gear equipped',
   temper_opens: 'Requires Level {level}',
   temper_status: '{slot}: Temper {rank} of {max}, Item Level {level}',
-  temper_status_plus: '{slot}: Temper {rank} of {max}, Item Level {level} (+{rank})',
+  temper_status_plus: '{slot}: Temper {rank} of {max}, Item Level {level} (+{plus})',
   temper_status_unseated: '{slot}: Temper {rank} of {max} (needs a re-seat)',
   temper_needs: 'Cost: {kits} {kit} (Owned: {held})',
   temper_next_at: 'Next rank at Level {level}',

@@ -230,7 +230,10 @@ export function recordTrail(inst) {
  * own, waits where it is until the leader is farther from it than that tile: it
  * never walks back down the trail to line up and then forward again (QA
  * 2026-12-06 #5: a Melee DPS that fought ahead of the tank walked three tiles
- * back to its slot after every kill, then turned and followed him on).
+ * back to its slot after every kill, then turned and followed him on). It waits
+ * only inside the regroup's reach: standing past it, the pull cycle waited for the
+ * follower and the follower for the leader, until the hunt ended (2026-12-22, a
+ * healer eight tiles out on the Slake, its slot nine tiles off round a corner).
  */
 export function followTrail(inst) {
   const k = leaderOf(inst);
@@ -245,7 +248,7 @@ export function followTrail(inst) {
     if (idx < 0) continue;
     const [tx, ty] = t[idx];
     if (u.x === tx && u.y === ty) continue;
-    if (dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y)) { if (u.path.length) clearGoal(u); continue; }
+    if (cheb(u, k) <= HUNT_TUNING.regroupRadius && dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y)) { if (u.path.length) clearGoal(u); continue; }
     if (u.repathMs > 0 && u.path.length) continue;
     setGoal(inst, u, tx, ty);
     u.repathMs = HUNT_TUNING.followRepathMs;

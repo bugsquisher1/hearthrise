@@ -151,7 +151,7 @@ export const MUTANTS = {
     db: ['public.hr_tally_task_terms()', "if tg_op = 'INSERT' or (old.done_at is not null and new.done_at is null) or new.task_id is distinct from old.task_id then",
       "if tg_op = 'INSERT' then"] },
   terms_rewritable: { arm: 'TT-14', why: 'E-3: a held task\'s gold may be rewritten after its take',
-    db: ['public.hr_tally_task_terms()', '  elsif new.gold is distinct from old.gold or new.reward_item is distinct from old.reward_item or new.reward_qty is distinct from old.reward_qty then',
+    db: ['public.hr_tally_task_terms()', '  elsif new.gold is distinct from old.gold or new.reward_item is distinct from old.reward_item or new.reward_qty is distinct from old.reward_qty\n        or new.cache_item is distinct from old.cache_item then',
       '  elsif false then'] },
   board_shows_catalogue: { arm: 'TT-14', why: 'E-3: her board line shows the catalogue\'s gold for a held task, so it says one price and she pays another',
     db: ['public.hr_tally_view(integer)', "'gold', coalesce((select x.gold from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id), t.gold)", "'gold', t.gold"] },

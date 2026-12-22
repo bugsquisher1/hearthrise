@@ -232,7 +232,10 @@ const ARMS = {
     /* her own quote, less the pool AT ITS INSTANT (`at`, `ms`): the section leaves that reading to `stamina` (1184-frame-slim.sql), so it
        does not move at every save */
     const own = await one(db, "select public.hr_time_quote($1::uuid, 2, 'hunt') - 'at' - 'ms'", [A]);
-    if (JSON.stringify(tess) !== JSON.stringify(own)) p.push('Tess alone reads ' + JSON.stringify(tess) + ', not her own quote ' + JSON.stringify(own));
+    /* and what the standing rule keeps in the purse after a block (1577-block-reserve-shown.sql), by the rule's own hours at her level's wage */
+    own.reserve = Number(await one(db, 'select ceil(s.reserve_hours_pm::numeric * public.hr_wage($1::int) / 1000)::bigint from public.hr_time_standing s where s.id', [own.level]));
+    const flat = (o) => JSON.stringify(Object.entries(o || {}).sort(([a], [b]) => (a < b ? -1 : 1)));
+    if (flat(tess) !== flat(own)) p.push('Tess alone reads ' + JSON.stringify(tess) + ', not her own quote ' + JSON.stringify(own));
     for (const s of [0, 1]) {
       const sec = await one(db, "select public.hr_state_of($1::uuid, $2)->'time_blocks'->'hunt'", [A, s]);
       const hs = (sec && sec.heroes || []).map((h) => [h.slot, h.name, h.price, h.n]);

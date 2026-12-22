@@ -1252,6 +1252,12 @@ jobs:
         run: |
           node tests/hunt-engine-fault.mjs
           node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
+      # tests/hunt-look.mjs
+      - name: Hunt look-ahead - a watched hunt simulated once between saves plays, checks and pays exactly the same hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-look.mjs
+          node tools/mutant-gate.mjs node tests/hunt-look.mjs --mutate
       # tests/keep-going.mjs
       - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
         if: ${{ !cancelled() }}
@@ -1277,6 +1283,12 @@ jobs:
         run: |
           node tests/market-wanted-db.mjs
           node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
+      # tests/stamina-to-work.mjs
+      - name: Stamina to work - a hero out of stamina goes back to its last town job, once, for no more gold
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/stamina-to-work.mjs
+          node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-42 ── client boot --mutate, shard 2 of 3 (see in-page-41): 21.2 + 2.2 + 0.9 = 24.3; x2 = 49, 51 like its siblings.
@@ -2264,7 +2276,7 @@ jobs:
           node tests/fx-pixel-clean.mjs
           node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
       # tests/gold-estimate.mjs
-      - name: Gold an hour - the Hunts window shows the server's estimate, the report and the return card what the hunt earned
+      - name: Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-gold-estimate.mjs --check
@@ -2343,6 +2355,12 @@ jobs:
         run: |
           node tests/iron-inventory.mjs
           node tools/mutant-gate.mjs node tests/iron-inventory.mjs --selftest
+      # tests/item-details.mjs
+      - name: Item Details - its verdicts, its place and its words
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/item-details.mjs
+          node tools/mutant-gate.mjs node tests/item-details.mjs --selftest
       # tests/item-standing.mjs
       - name: Presentation floor - the Rare and Signature frame
         if: ${{ !cancelled() }}
@@ -2774,12 +2792,6 @@ jobs:
         run: |
           node tests/hud-reachable.mjs
           node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2
-      # tests/phone-first-day.mjs
-      - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/phone-first-day.mjs
-          node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 47: the full sweep measured 23.5 min, x2.
@@ -3730,6 +3742,12 @@ jobs:
         run: |
           node tests/lone-ranged.mjs --keep-world
           node tools/mutant-gate.mjs node tests/lone-ranged.mjs --mutate --reuse-world
+      # tests/named-finds.mjs
+      - name: Named finds before Level 35 (Wasp Sting, Farmhouse Crook, Quarry Chain, hunted, landed on the right hero, worn, both paths)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/named-finds.mjs
+          node tools/mutant-gate.mjs node tests/named-finds.mjs --mutate
       # tests/personal-loot-play.mjs
       - name: Personal loot in the engine (who took part, each roller's own roll at ch / n, both paths)
         if: ${{ !cancelled() }}
@@ -4628,7 +4646,7 @@ jobs:
           node tests/party-storage-draw.mjs
           node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
       # tests/signature-drop.mjs
-      - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+      - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-signature-drops.mjs --check
@@ -4847,6 +4865,12 @@ jobs:
         run: |
           node tests/boot-path-merge.mjs
           node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest
+      # tests/item-truth.mjs
+      - name: Item truth - cards and pages against played hunts
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/item-truth.mjs
+          node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-13: the last steps of db-replay-5, from "World tick — each channel arms alone" on, split out 2026-11-18 (lane/ci-speed). db-replay-5 took up to 35.9 min
@@ -5194,6 +5218,12 @@ jobs:
         run: |
           node tests/level-curve.mjs --shard=3/3 --keep-world
           node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=3/3 --reuse-world
+      # tests/world-boss-db.mjs
+      - name: The world boss - one pool two accounts empty, marks paid once, one door, off means nothing
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/world-boss-db.mjs
+          node tools/mutant-gate.mjs node tests/world-boss-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-39 ── THE FACTION AND TOWER WINDOWS, SPLIT OUT OF in-page-25 2026-11-17 (lane/fix135-ci-budget).
@@ -6044,6 +6074,12 @@ jobs:
         run: |
           node tests/carry-on.mjs
           node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
+      # tests/keep-30-days.mjs
+      - name: Keep 30 days - old ledger detail rolls up and old hunt tallies go; an open hunt, a last hunt and every total stay
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/keep-30-days.mjs
+          node tools/mutant-gate.mjs node tests/keep-30-days.mjs --mutate
       # tests/leave-then.mjs
       - name: Leave then Join or Invite - one intent, the server finishes it, both paths
         if: ${{ !cancelled() }}
@@ -6540,6 +6576,12 @@ jobs:
         run: |
           node tests/heroes-iron.mjs
           node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
+      # tests/hunts-iron.mjs
+      - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunts-iron.mjs
+          node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
       # tests/iron-languages.mjs
       - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
         if: ${{ !cancelled() }}
@@ -6582,6 +6624,12 @@ jobs:
         run: |
           node tests/town-iron.mjs
           node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
+      # tests/work-iron.mjs
+      - name: Work under the new interface - the rack, one order by amount a press, benches ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/work-iron.mjs
+          node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-61: the Tower window's rules and its mutants shard 1 of 2, out of in-page-39 (lane/inpage-timeouts4, 2026-12-04; see there). On
@@ -7647,6 +7695,12 @@ jobs:
         run: |
           node tests/fight-explains.mjs
           node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
+      # tests/phone-first-day.mjs
+      - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/phone-first-day.mjs
+          node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
       # tests/return-load.mjs
       - name: Return load mutants (sw.js, play.html)
         if: ${{ !cancelled() }}
@@ -7827,6 +7881,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/carry-on-race.mjs
+      - name: Carry on with a friend races - two players' presses meet on one hero (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/carry-on-race.mjs
+          node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate
       # tests/hunt-equip-race.mjs
       - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
         if: ${{ !cancelled() }}

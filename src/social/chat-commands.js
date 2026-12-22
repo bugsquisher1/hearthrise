@@ -8,7 +8,22 @@
 // PURE: the caller sends (WhisperStore.send).
 // ════════════════════════════════════════════════════════════════════════
 
-const WHISPER_CMD = /^\/(?:w|whisper|msg|tell)(?:\s+(\S+))?(?:\s+([\s\S]*))?$/i;
+const WHISPER_CMD = /^\/(?:w|whisper|msg|tell)(?:\s+([\s\S]*))?$/i;
+
+/* A name and the rest of the line. A HERO'S NAME MAY BE TWO WORDS (systems audit item 21: "/w Bren Ashby hi" went to "Bren", who may be somebody
+   else): a name in quotes is that name whole; else the longest known name the line starts with; else its first word. */
+function nameAndBody(rest, known) {
+  const quoted = /^["“”„]([^"“”„]+)["“”„]\s*([\s\S]*)$/.exec(rest);
+  if (quoted) return { name: quoted[1].trim(), body: quoted[2].trim() };
+  const low = rest.toLowerCase();
+  let best = null;
+  for (const p of known) {
+    if (!p || typeof p.name !== 'string' || !p.name) continue;
+    if (low.startsWith(p.name.toLowerCase()) && /^(\s|$)/.test(rest.slice(p.name.length)) && (!best || p.name.length > best.name.length)) best = p;
+  }
+  const n = best ? best.name.length : (/^\S*/.exec(rest) || [''])[0].length;
+  return { name: rest.slice(0, n), body: rest.slice(n).trim() };
+}
 
 /**
  * The chat field's text read as a command.
@@ -22,10 +37,10 @@ export function chatCommand(text, known) {
   if (!s.startsWith('/')) return null;
   const m = WHISPER_CMD.exec(s);
   if (!m) return { kind: 'refuse', error: 'chat_unknown_command' };
-  const name = m[1] || '';
-  const body = (m[2] || '').trim();
+  const people = Array.isArray(known) ? known : [];
+  const { name, body } = nameAndBody((m[1] || '').trim(), people);
   if (!name || !body) return { kind: 'refuse', error: 'whisper_usage' };
   const want = name.toLowerCase();
-  const who = (Array.isArray(known) ? known : []).find((p) => p && typeof p.name === 'string' && p.name.toLowerCase() === want);
+  const who = people.find((p) => p && typeof p.name === 'string' && p.name.toLowerCase() === want);
   return who ? { kind: 'whisper', id: who.id, name: who.name, body } : { kind: 'whisper', id: null, name, body };
 }

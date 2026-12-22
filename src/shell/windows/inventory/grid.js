@@ -222,12 +222,12 @@ export function patchBagCells(root, st, ctx, list, o) {
   patchElsewhere(pane, ctx, st.sc.query);
 }
 
-/** The picked stack's line, the bulk tools and the confirmation (under both columns). */
-export function patchTools(root, st, ctx) {
-  const { sc, prefs } = st;
-  const onBag = sc.tab === 'bag';
-  const cur = onBag && sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
-  const pick = root.querySelector('.hw-pick');
+/* ?ui=iron: an answer meant for the Item Details window, once what it was about has left the bag and the window is shut */
+const lost = (pick, sc) => pick.classList.contains('iv-item') && !pick.classList.contains('is-on') && (sc.msgAt === 'item' || String(sc.msgAt).startsWith('pick:'));
+
+/* The picked stack's line: what it is, its one press, and why that is off. */
+function patchPick(root, pick, st, ctx, cur) {
+  const { sc } = st;
   cls(pick, 'is-on', !!cur);
   if (pick.getAttribute('data-item') !== (cur || '')) {
     attr(pick, 'data-item', cur || '');
@@ -259,6 +259,16 @@ export function patchTools(root, st, ctx) {
   whyLine(root.querySelector('.hw-pick-why'), !cur ? '' : (pickSaid ? sc.msg : wearWhy || buryWhy || eatWhy), pickSaid);
   /* THE ITEM'S WAYS (Tyler 2026-11-08): what spends it and where to get more, each place a link to its window (src/shell/goto.js) */
   patchParts(root.querySelector('.hw-pick-ways'), cur ? usePlaces(cur).concat(wherePlaces(cur)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])) : []);
+  prop(pick.querySelector('.hw-more'), 'disabled', sc.pending || !cur);
+}
+
+/** The picked stack's line, the bulk tools and the confirmation (under both columns). */
+export function patchTools(root, st, ctx) {
+  const { sc, prefs } = st;
+  const onBag = sc.tab === 'bag';
+  const cur = onBag && sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
+  const pick = root.querySelector('.hw-pick');
+  if (!pick.classList.contains('iv-item')) patchPick(root, pick, st, ctx, cur);   // ?ui=iron: iron-item.js fills it
   patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
   const line = buryLine(st.cs);
   const bl = root.querySelector('.hw-burying');
@@ -270,7 +280,6 @@ export function patchTools(root, st, ctx) {
   attr(stop, 'data-hs-goto', gotoKey(jobLink));
   text(stop, jobLink ? t('work.job_show') : t('controls.stop'));
   prop(stop, 'disabled', sc.pending);
-  prop(pick.querySelector('.hw-more'), 'disabled', sc.pending || !cur);
 
   /* The selection: the server's rows it still names, counted and valued at the shop's bids (selection.js). */
   const selIds = selectedIds(sc, st.items);
@@ -331,7 +340,7 @@ export function patchTools(root, st, ctx) {
     prop(yes, 'disabled', sc.pending || sc.confirm.empty);
   }
   /* The window's own line: what was not pressed on a line of its own (a sale, a lock, a bury). */
-  text(root.querySelector('.hh-intent-msg'), sc.msgAt ? '' : sc.msg);
+  text(root.querySelector('.hh-intent-msg'), sc.msgAt && !lost(pick, sc) ? '' : sc.msg);
 }
 
 function patchHuntPane(root, st, ctx) {

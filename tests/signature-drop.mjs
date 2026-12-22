@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/signature-drop.mjs — THE SIGNATURE DROP: THE 23, WHERE EACH ROLLS, AT WHAT RATE, AS WHAT PIECE, BOTH DOORS
+// tests/signature-drop.mjs — THE SIGNATURE DROP: THE 29, WHERE EACH ROLLS, AT WHAT RATE, AS WHAT PIECE, BOTH DOORS
 // (lane/cloud-signatures-drop, systems, 2026-12-05; 20-v030-the-roads.md 1.3 and 1.3a the designer's rules, src/core/signature-roll.js the roll,
 // src/data/signatures.js SIGNATURE_DROPS; CLAUDE.md §4 both paths).
 //
 //   node tests/signature-drop.mjs               the guard, then its planted mutants
 //   node tests/signature-drop.mjs --no-mutants  the guard alone
 //
-//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) by number, each on the home 20 1.3 names (its ground, its monster, Captain
-//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 28 drop: 25 through the settle
+//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) and Bellstone Cut's one (v0.3.37) by number, each on the home 20 1.3 names (its ground, its monster, Captain
+//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 29 drop: 26 through the settle
 //         (homesOn) and the Chest's three on their locks (src/core/chest-signatures.js chestHomes, the server's hr_chest_open), none
 //         both; #30, #39, #40 and every row homed on a staged ground have no drop row and roll nowhere (homesOn of every staged ground and
 //         every other open ground is empty, no lock prices them); every monster home is killed on its ground (a share of its kills) or
@@ -37,7 +37,7 @@
 //         stack inside a sure thing; the Platinum and Silver locks price none
 //
 // mutant-anchors: src/core/signature-roll.js src/core/hunt-rewards.js src/core/combat-sim.js src/data/signatures.js supabase/functions/hr-accrue/hunt-settle.js src/core/action-rules.js src/core/chest-signatures.js
-// ci-step: in-page-9 | Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+// ci-step: in-page-9 | Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
 // ci-run: node tools/gen-signature-drops.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
 // ci-run: node tests/signature-drop.mjs
@@ -78,6 +78,8 @@ const THE_DROPS = Object.freeze({
   krells_hold: [3, 35, 44], krells_hold_hall: [13], 'chest:bronze': [16], 'chest:gold': [19, 37],
   /* the last-pool grounds (v0.3.18, 2026-12-17), one each */
   the_tanyards: [49], lime_kilns: [50], sallow_moss: [51], cobalt_delvings: [52], gallowgate: [53],
+  /* the first one under Level 40 (2026-12-22) */
+  bellstone_cut: [54],
 });
 const ALL_N = Object.values(THE_DROPS).flat().length, SETTLE_N = Object.entries(THE_DROPS).filter(([h]) => !h.startsWith('chest:')).flatMap(([, ns]) => ns).length;
 const OUT = Object.freeze([30, 39, 40]);
@@ -123,7 +125,7 @@ const cases = {
     const SD = M.SG.SIGNATURE_DROPS;
     const want = Object.values(THE_DROPS).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);
-    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five';
+    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five and Bellstone Cut\'s one';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && own(SD, s.id)) return '#' + n + ' ' + s.id + ' has a drop row (out of v0.3.0)'; }
     for (const [home, ns] of Object.entries(THE_DROPS)) {
       for (const n of ns) {
@@ -377,6 +379,7 @@ const cases = {
 
 /* one declaration a line (tests/mutant-anchors.mjs resolves a file constant by its own line) */
 const RL = 'src/core/signature-roll.js';
+const RC = 'src/core/signature-chance.js';
 const HR = 'src/core/hunt-rewards.js';
 const CS = 'src/core/combat-sim.js';
 const SGF = 'src/data/signatures.js';
@@ -384,8 +387,8 @@ const CSF = 'src/core/chest-signatures.js';
 const HSF = 'supabase/functions/hr-accrue/hunt-settle.js';
 const mutants = [
   { name: 'Signatures switched back off', case: 'SD-1', edits: [[SGF, '  live: true,', '  live: false,']] },
-  { name: 'a staged ground rolls its homes', case: 'SD-1', edits: [[RL, '  if (!own(OPEN_GROUNDS, groundId) && !own(OPEN_HALL_GROUNDS, groundId)) return {};\n', '']] },
-  { name: 'a home rolls on every ground', case: 'SD-1', edits: [[RL, "    if (!d || d.ground !== groundId || !s ||", '    if (!d || !s ||']] },
+  { name: 'a staged ground rolls its homes', case: 'SD-1', edits: [[RC, '  if (!own(OPEN_GROUNDS, groundId) && !own(OPEN_HALL_GROUNDS, groundId)) return {};\n', '']] },
+  { name: 'a home rolls on every ground', case: 'SD-1', edits: [[RC, "    if (!d || d.ground !== groundId || !s ||", '    if (!d || !s ||']] },
   { name: 'the Hearth Mason\'s Cloak drops', case: 'SD-1', edits: [[SGF, "  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */", "  hearth_masons_cloak: drop('muster_barrows', 'warband_bulwark'),\n  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */"]] },
   { name: 'the Hearth Mason\'s Cloak on the Platinum lock', case: 'SD-1', edits: [[SGF, "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),", "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),\n  hearth_masons_cloak: Object.freeze({ chest: 'platinum', base: 'dawnlit_mantle' }),"]] },
   { name: 'a Chest row loses its base', case: 'SD-1', edits: [[SGF, "  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),", "  lamplighters_robe: Object.freeze({ chest: 'bronze' }),"]] },
@@ -396,15 +399,15 @@ const mutants = [
   { name: 'the Blade homed on a knight no ground spawns', case: 'SD-1', edits: [[SGF, "home: { kind: 'monster', id: 'muster_knight' }", "home: { kind: 'monster', id: 'barrow_knight' }"]] },
   { name: 'a base of the wrong armor class', case: 'SD-2', edits: [[SGF, "  cairn_belt: drop('muster_barrows', 'mithril_belt'),", "  cairn_belt: drop('muster_barrows', 'snakeskin_belt'),"]] },
   { name: 'a made slot a tier low', case: 'SD-2', edits: [[SGF, "  stokers_ring: drop('pyre_field', 'ruby_signet'),", "  stokers_ring: drop('pyre_field', 'seam_jasper_band'),"]] },
-  { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RL, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },
+  { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RC, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },
   { name: 'the roll is not split over the heroes', case: 'SD-3', edits: [[RL, 'const p = (sg.chance[kind] / seats.n) * ', 'const p = sg.chance[kind] * ']] },
   { name: 'the hall rolls at the Signature\'s hours alone', case: 'SD-3', edits: [[RL, '? Math.min(1, k / hours) : null;', '? Math.min(1, 1 / hours) : null;']] },
-  { name: 'the roll draws on the kill\'s r stream', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  if (sig) { sig.sg.rngOf = () => ctx.rng; rollSignatures(sig, monId, atMs, whole); }']] },
+  { name: 'the roll draws on the kill\'s r stream', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole, finds);', '  if (sig) { sig.sg.rngOf = () => ctx.rng; rollSignatures(sig, monId, atMs, whole, finds); }']] },
   { name: 'each hero rolls on one shared stream', case: 'SD-4', edits: [[CS, "(u) => createRng(seedOf(ctx, 'n:' + u, sw))", "(u) => createRng(seedOf(ctx, 'n:0', sw))"]] },
   { name: 'the piece forgets its depth', case: 'SD-4', edits: [[RL, 'return { hall, homes, chance, depth: hall ? 1 : depthOf(ground.id, step) };', 'return { hall, homes, chance, depth: 1 };']] },
-  { name: 'the piece forgets its kill', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  if (sig) rollSignatures(sig, undefined, atMs, whole);']] },
+  { name: 'the piece forgets its kill', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole, finds);', '  if (sig) rollSignatures(sig, undefined, atMs, whole, finds);']] },
   { name: 'the hall rolls for every hero there', case: 'SD-5', edits: [[RL, 'const by = ids.filter((id, i) => present[i].prizeLeft === true);', 'const by = ids;']] },
-  { name: 'the seats are read after the prize is taken', case: 'SD-5', edits: [[HR, '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n', ''], [HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n  if (sig) rollSignatures(sig, monId, atMs, whole);']] },
+  { name: 'the seats are read after the prize is taken', case: 'SD-5', edits: [[HR, '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n', ''], [HR, '  if (sig) rollSignatures(sig, monId, atMs, whole, finds);', '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n  if (sig) rollSignatures(sig, monId, atMs, whole, finds);']] },
   { name: 'the hall split over the heroes there', case: 'SD-5', edits: [[RL, 'return by.length ? { sg, kind, by, n: 1, present, ids, finds, mark } : null;', 'return by.length ? { sg, kind, by, n: ids.length, present, ids, finds, mark } : null;']] },
   { name: 'the edge hands a roll on a truthy switch', case: 'SD-6', also: ['supabase/functions/hr-accrue'], edits: [[HSF, '  if (!inst || inst.signature_drops !== true) return null;', '  if (!inst || !inst.signature_drops) return null;']] },
   { name: 'the edge drops the Signatures it found', case: 'SD-6', also: ['supabase/functions/hr-accrue'], edits: [[HSF, '  const named = sigs ? sigs.found', '  const named = false ? sigs.found']] },

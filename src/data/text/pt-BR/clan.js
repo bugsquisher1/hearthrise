@@ -95,6 +95,6 @@ export const CLAN = {
   strip_party: '{name}, grupo de {size}',
   strip_tag: '[{tag}] {name}, grupo de {size}',
   quiet_label: 'Aparecer offline',
-  quiet_hint: 'Os heróis da conta não aparecem nas listas de outros jogadores.',
+  quiet_hint: 'Outros jogadores veem seus heróis como offline. Eles continuam nos rankings.',
   found_go: 'Fundar por {gold} gp',
 };

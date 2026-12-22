@@ -202,19 +202,11 @@ export function goerOf(account, slot, hunt, joins) {
     bag: cs ? bagRoomOf(cs) : null };
 }
 
-/** ANOTHER PLAYER'S SEATS A CARRY ON WOULD LEAVE IN TOWN (blind playthrough 2026-12-13: the leader's Carry on sent him out alone and his friend stood
-    in town, unasked): the press sends this account's heroes only, so a seat of a going hero's party that no hero of this account sits in and
-    that is not out hunting stays behind. Names in seat order, once each. Pure over the sections. */
-export function friendsLeftOf(account, plan) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  const names = [];
-  for (const h of (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((x) => x.state === 'go' && x.hunt)) {
-    const p = partyMembershipOf(all.find((o) => o && o.slot === h.slot));
-    if (!p) continue;
-    const own = new Set(all.map((o) => partyMembershipOf(o)).filter((q) => q && q.id === p.id).map((q) => q.me));
-    for (const s of p.seats) if (!own.has(s.seat) && !s.hunting && s.name && !names.includes(s.name)) names.push(s.name);
-  }
-  return names;
+/** THE FRIENDS A CARRY ON ASKS ABOUT (blind playthrough 2026-12-13: a friend stood in town, unasked): the press takes a friend's seat that is ready
+    (1588-carry-on-with-friends.sql, the server's plan `friends`), so the only one asked about is here and cannot go yet (no stamina, a full bag): wait, or go.
+    A friend who is away is never asked about: the card's line says it, and it joins later with its own Carry on. Names in seat order, once each. Pure. */
+export function friendsLeftOf(plan) {
+  return [...new Set((plan && Array.isArray(plan.friends) ? plan.friends : []).filter((f) => !f.go && f.why !== 'away').map((f) => f.name))];
 }
 
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground, and the friends it would leave in town
@@ -222,7 +214,7 @@ export function friendsLeftOf(account, plan) {
 export function carryAskOf(account, plan) {
   const ask = groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
     .map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {})));
-  const left = friendsLeftOf(account, plan);
+  const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });
   return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: sentence(stay) + ' ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };

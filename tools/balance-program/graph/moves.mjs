@@ -219,6 +219,7 @@ export const LEVER_MOVES = Object.freeze({
   /* THE POWER LEDGER (src/data/power-ledger.js, src/core/power-ledger.js, lane/ledger-l1-l3) */
   'gear.cuts': [['+gear.armor', 'a Reinforced cut moves pm permille of a plain armor piece\'s aim into its defence (gear-profiles.js GEAR_CUTS, gear-cuts.js cutRowsOf)'], ['+gear.weapon', 'a True or Heavy cut moves pm permille between a weapon\'s aim and its damage, so the hero it suits hits harder for the same tier']],
   'loot.first-rare': [['+gear.special', 'a new hero starts owing owedPm of a Rare (first-rare.js freshPity), so its first Trait piece lands sooner; the long-run rate is unchanged']],
+  'loot.ground-weekend': [['+gear.special', 'a featured weekend raises the featured ground\'s Rare and named finds by up to its percent while it runs (live events, hr_live_find_windows); off, nothing moves']],
   'gear.trait-rank-gate': [['+gear.special', 'a later entry Level opens a higher Trait rank on the ground (gear-steps.js maxRankAt), so more steps a found Trait can carry']],
   'ledger.aura': [['+gear.special', 'an aura is a party ledger row on every ally in reach (src/core/hunt/auras.js auraRowsOn), counted by clampLedger as the slices are']],
   'ledger.ramp-slices': [['+gear.special', 'a higher slice cap or an earlier ramp lets more conditional steps count on a hero at once (power-ledger.js clampLedger)']],

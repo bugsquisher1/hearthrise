@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "8c43f443cd64def9",
+ "authored": "bc55578159d40c0c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 259,
+  "levers": 260,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -80,7 +80,7 @@
    "monster-rewards": 25,
    "spawn": 10,
    "rare-drops": 9,
-   "equipment": 27,
+   "equipment": 28,
    "imbuements": 2,
    "economy": 56,
    "consumables": 10,
@@ -90,7 +90,7 @@
    "global": 146,
    "archetype": 30,
    "content": 57,
-   "exception-intentional": 17,
+   "exception-intentional": 18,
    "exception-accidental": 9
   },
   "byPerturb": {
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 42,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 58,
+   "not-playable:not-in-runs": 59,
    "variant": 5,
    "not-playable:not-built": 27,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 152,
+   "asserted": 153,
    "mentioned only": 87,
    "none": 20
   },
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 899,
-  "typed": 36850,
+  "typed": 36864,
   "files": 364,
   "lever": 331,
   "notLever": 568,
@@ -2123,13 +2123,13 @@
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 94,
+     "line": 119,
      "text": "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire', scope: 'world',",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 44,
+     "line": 45,
      "text": "range: Object.freeze([1100, 1250]),  // the Hearthrise's floor (+10%, CE-8) to the ruled ceiling (+25%, 27-5)",
      "binding": "LIVE_EVENT_TYPES"
     },
@@ -6336,7 +6336,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 126,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6722,7 +6722,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7130,7 +7130,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 66,
+    "mentionCount": 67,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7218,7 +7218,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 67,
+    "mentionCount": 68,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10675,7 +10675,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10745,7 +10745,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10781,7 +10781,7 @@
    "sites": [
     {
      "file": "src/core/drops.js",
-     "line": 59,
+     "line": 61,
      "text": "return Math.min(0.95, row.ch * dropMult * (1 + dropBuff) * featured * depth);",
      "binding": "wholeDropChance"
     }
@@ -10859,7 +10859,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10978,7 +10978,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13698,6 +13698,74 @@
    },
    "flags": [],
    "evidence": "STATED (21 section 1.2; fuelRef ASSUMED until F1)"
+  },
+  {
+   "id": "loot.ground-weekend",
+   "category": "equipment",
+   "name": "A ground weekend: Rares come likelier on one ground",
+   "sites": [
+    {
+     "file": "src/data/live-events.js",
+     "line": 123,
+     "text": "glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['mosslight_glade']),",
+     "binding": "LIVE_EVENTS"
+    },
+    {
+     "file": "src/data/live-events.js",
+     "line": 125,
+     "text": "bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['bellstone_cut']),",
+     "binding": "LIVE_EVENTS"
+    },
+    {
+     "file": "src/data/live-events.js",
+     "line": 127,
+     "text": "warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['coppercap_warrens']),",
+     "binding": "LIVE_EVENTS"
+    },
+    {
+     "file": "src/data/live-events.js",
+     "line": 64,
+     "text": "range: Object.freeze([1100, 1250]),  // the Hearthrise's own floor and the ruled ceiling (+25%, 27-5)",
+     "binding": "LIVE_EVENT_TYPES"
+    }
+   ],
+   "definition": "for 72 hours in every 28 days one ground's Rare, Very Rare, Signature and Rare band rolls x pm / 1000, read by each kill's own time (src/core/hunt-rewards.js findsOf); three grounds take turns, each back after 84 days. Pity is not sped up, so over long play a Rare comes about 14 to 15% likelier",
+   "range": "permille 1100..1250 (LIVE_EVENT_TYPES.ground_finds.range), never stacked, one ground at a time",
+   "touches": "how often a four on that ground finds a Rare; no coin, no XP, no other drop",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "exception-intentional",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/live-events.mjs",
+      "what": "LE-FIND, LE-FINDS, LE-FINDSDB: the size, a four in play, the server settle",
+      "reads": [
+       "ground_finds",
+       "liveFinds"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/arm-switches.mjs",
+     "tests/balance-guard.mjs"
+    ],
+    "mentionCount": 2,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "no run schedules an event; the switch event_ground_finds is off",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tests/live-events.mjs LE-FIND: x1.14 over 8M kills with pity)"
   },
   {
    "id": "temper.steps",
@@ -20504,9 +20572,10 @@
    "keys": [
     "everyDays",
     "hours",
-    "offsetDays"
+    "offsetDays",
+    "pm"
    ],
-   "typed": 5,
+   "typed": 17,
    "bindings": 1
   },
   "src/data/live-events.js#LIVE_EVENT_TYPES": {
@@ -20514,7 +20583,7 @@
    "keys": [
     "range"
    ],
-   "typed": 2,
+   "typed": 4,
    "bindings": 1
   },
   "src/data/hearthrise.js#HEARTHRISE_FIRE": {

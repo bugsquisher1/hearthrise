@@ -11,7 +11,7 @@ const HOMES=[['Cottage',2],['House',4],['Farmstead',6],['Manor',8],['Keep',10],[
 const cropIc=c=>c==='carrot'?hf+'food/carrot':pi+c;
 const seedOf=c=>SEED.find(s=>s.id===c+'_seed');
 const cropLeft=p=>{const r=CROP[p.crop][1]-p.g;return r<=0?0:2*p.w>=r?r/2:r-p.w};
-const hm=h=>{const m=Math.max(1,Math.round(h*60));return m<60?m+' m':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' m'};
+const hm=h=>{const m=Math.max(1,Math.round(h*60));return m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')};
 const stageOf=p=>{const f=p.g/CROP[p.crop][1];return f>=1?3:f>.62?2:f>.3?1:0};
 const range=(c,k)=>{const [a,b]=CROP[c][2];return fmt(a*CROP[c][k])+'\u2013'+fmt(b*CROP[c][k])};
 const FARM=WINDOWS.farm={pick:null,seed:null,all:false,said:'',tendWith:null,

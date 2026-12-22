@@ -62,7 +62,7 @@ const G=Object.fromEntries(GEAR.map(g=>[g.id,g]));
 const STATS=[['Defense',D],['Attack',A],['Strength',T],['Ranged Attack',R],['Magic Attack',M]];
 const SLOTN={helmet:'Helmet',cape:'Cape',body:'Body',belt:'Belt',pants:'Legs',boots:'Boots',necklace:'Necklace',earrings:'Earrings',gloves:'Gloves',ring:'Ring',weapon:'Main Hand',shield:'Off Hand'};
 const CLSN={plate:'Plate',leather:'Leather',cloth:'Cloth',sword:'Sword',hammer:'Two-Handed Hammer',axe:'Two-Handed Axes',bow:'Bow',crossbow:'Crossbow',staff:'Staff',wand:'Wand',shield:'Shield'};
-const typeOf=g=>g.slot==='weapon'?CLSN[g.cls]:g.slot==='shield'?'Shield':(g.cls?CLSN[g.cls]+' ':'')+SLOTN[g.slot];
+const typeOf=g=>g.slot==='weapon'?CLSN[g.cls]:g.slot==='shield'?'Shield':(g.cls?CLSN[g.cls]+' ':'')+(g.slot==='body'?'Body Armor':SLOTN[g.slot]);
 /* The live wear rule (src/shell/item-lore.js needOf, src/data/gear-tiers.js LEVEL_REQ, read at v0.3.35): every piece here asks for the
    hero's Level and nothing else. No armor or weapon is locked to a role. A weapon decides the role (src/data/hunt-roles.js), and a shield
    can't go on beside a two-handed weapon. */
@@ -89,7 +89,7 @@ WORN.late={aldric:S_,brannoc:{...S_,shield:worn('coppercap','Coppercap Shield','
  maela:{...setOf('scholar',[['helmet','Scholar Hat',{[D]:4,[M]:9}],['body','Scholar Robe Top',{[D]:9,[M]:18}],['pants','Scholar Robe Bottom',{[D]:6,[M]:13}],['boots','Scholar Slippers',{[D]:3,[M]:6}],['gloves','Scholar Gloves',{[D]:2,[M]:5}],['belt','Scholar Sash',{[D]:3,[M]:6}],['weapon','Willow Staff',{[M]:15},hf+'weapons/willow_staff']]),...JEW},
  tamsin:{...setOf('boarhide',[['helmet','Boarhide Hood',{[D]:8,[R]:7}],['body','Boarhide Body',{[D]:16,[R]:15}],['pants','Boarhide Chaps',{[D]:11,[R]:10}],['boots','Boarhide Boots',{[D]:5,[R]:5}],['gloves','Boarhide Bracers',{[D]:4,[R]:4}],['belt','Boarhide Belt',{[D]:5,[R]:5}],['weapon','Willow Longbow',{[R]:19},hf+'weapons/willow_longbow']]),...JEW}};
 /* bag and storage goods: id: [name, value, kind, icon, {rarity, heals, gear id}] */
-const GOODS={cooked_shrimp:['Cooked Shrimp',2,'supply',hf+'food/cooked_shrimp',{heals:96}],shrimp:['Raw Shrimp',5,'material',pi+'shrimp'],turnip_seed:['Turnip Seed',5,'seed',pi+'turnip_seed'],carrot_seed:['Carrot Seed',10,'seed',pi+'carrot_seed'],wheat_seed:['Wheat Seed',15,'seed',pi+'wheat_seed'],
+const GOODS={willow_log:['Willow Log',14,'material',hf+'items/willow_log'],cooked_shrimp:['Cooked Shrimp',2,'supply',hf+'food/cooked_shrimp',{heals:96}],shrimp:['Raw Shrimp',5,'material',pi+'shrimp'],turnip_seed:['Turnip Seed',5,'seed',pi+'turnip_seed'],carrot_seed:['Carrot Seed',10,'seed',pi+'carrot_seed'],wheat_seed:['Wheat Seed',15,'seed',pi+'wheat_seed'],
  bronze_arrows:['Bronze Arrows',0,'supply',hf+'weapons/bronze_arrows'],coarse_whetstone:['Coarse Whetstone',0,'supply',pi+'coarse_whetstone'],iron_whetstone:['Iron Whetstone',3,'supply',hf+'items/iron_whetstone'],turnip:['Turnip',20,'material',pi+'turnip',{heals:24}],carrot:['Carrot',35,'material',pi+'carrot',{heals:36}],wheat:['Wheat',50,'material',pi+'wheat'],
  normal_log:['Normal Log',8,'material',pi+'normal_log'],oak_log:['Oak Log',10,'material',pi+'oak_log'],normal_plank:['Normal Plank',18,'material',pi+'normal_plank'],oak_plank:['Oak Plank',30,'material',pi+'oak_plank'],copper_ore:['Copper Ore',5,'material',pi+'copper_ore'],iron_ore:['Iron Ore',10,'material',pi+'iron_ore'],coal:['Coal',10,'material',hf+'items/coal'],bronze_bar:['Bronze Bar',25,'material',hf+'items/bronze_bar'],iron_bar:['Iron Bar',30,'material',pi+'iron_bar'],steel_bar:['Steel Bar',125,'material',pi+'steel_bar'],
  wolf_pelt:['Wolf Pelt',35,'material',hf+'items/wolf_pelt'],silk_thread:['Silk Thread',55,'material',hf+'items/silk_thread'],bones:['Bones',1,'material',hf+'items/bones'],big_bones:['Big Bones',3,'material',hf+'items/big_bones'],spider_eye:['Spider Eye',220,'rare',hf+'items/spider_eye'],ruby:['Ruby',400,'rare',hf+'items/ruby'],cooked_lobster:['Cooked Lobster',10,'supply',hf+'food/cooked_lobster',{heals:300}],cooked_trout:['Cooked Trout',5,'supply',pi+'cooked_trout',{heals:168}],temper_salts:['Tempering Salts',35,'material',pi+'temper_salts'],fine_temper_salts:['Fine Tempering Salts',75,'material',pi+'fine_temper_salts'],
@@ -97,8 +97,8 @@ const GOODS={cooked_shrimp:['Cooked Shrimp',2,'supply',hf+'food/cooked_shrimp',{
 const good=(id,q,x)=>{const g=GOODS[id];return Object.assign({id,n:g[0],v:g[1],kind:g[2],icon:g[3],q},g[4]||{},x||{})};
 const piece=(id,x)=>Object.assign({},G[id],{q:1,kind:'gear'},x||{});
 const rare=(id,n,v,slot,lv,iL,st,cls,icon,traits)=>({id,n,v,slot,lv,iL,st,cls,icon,traits,q:1,kind:'gear',rarity:'rare'});
-const R1=()=>rare('r_boar','Boarhide Body',1050,'body',30,40,{[D]:16,[R]:15,[M]:-4},'leather',hf+'armour/boarhide_body',[['Keeper\u2019s Carry','+6% healing on targets below 50% health']]);
-const R2=()=>rare('r_signet','Oathbound Signet',900,'ring',32,40,{[A]:4,[T]:6},null,hf+'items/banded_signet',[['Pauper\u2019s Share','6% of damage taken is shared with the party']]);
+const R1=()=>rare('r_boar','Boarhide Body',1050,'body',30,40,{[D]:16,[R]:15,[M]:-4},'leather',hf+'armour/boarhide_body',[['Keeper\u2019s Carry','Heals targets below 50% health for 6% more.']]);
+const R2=()=>rare('r_signet','Oathbound Signet',900,'ring',32,40,{[A]:4,[T]:6},null,hf+'items/banded_signet',[['Pauper\u2019s Share','Shares 6% of damage taken with the party.']]);
 const SEED=[['turnip','Turnip Seed',8,1,4],['carrot','Carrot Seed',15,11,6],['wheat','Wheat Seed',23,11,8],['potato','Potato Seed',30,11,10],['tomato','Tomato Seed',45,21,8],['pumpkin','Pumpkin Seed',75,31,14],['goldenroot','Goldenroot Seed',135,41,16],['emberfruit','Emberfruit Seed',240,51,18],['moonbloom','Moonbloom Seed',420,61,22]].map(s=>({id:s[0]+'_seed',n:s[1],price:s[2],farm:s[3],grow:s[4],seed:true,icon:pi+s[0]+'_seed'}));
 /* prices that follow Level: Blessing (1 hour of pay, free below 30), stamina (first and second 2 hours), all from the live formula */
 const SCEN={
@@ -111,7 +111,7 @@ const SCEN={
  late:{label:'Level 64',lv:[64,65,63,64],gold:412300,farm:61,bless:16629,stam:[66516,99774],hours:[1.5,1.5,1.5,1.5],bagCap:180,storeCap:200,grow:[20,9100],chests:3,home:3,garden:3,cellar:2,works:4,dummy:['Melee','Defense'],soil:5,blessed:[1,0,0,1],temper:{weapon:1,body:1,helmet:'u',shield:0},salts:9,rareLeft:4,goodsLeft:18500,
   bag:()=>[R1(),R2(),piece('seam_jasper_band'),good('cooked_lobster',214),good('iron_whetstone',620),good('coal',163),good('steel_bar',42),good('silk_thread',84),good('spider_eye',15),good('ruby',6),good('big_bones',60),good('fine_temper_salts',9),good('oak_plank',75),good('wheat',38)],store:null}};
 SCEN.mid.store=()=>[good('normal_log',420),good('oak_log',260),good('normal_plank',96),good('oak_plank',38),good('copper_ore',310),good('iron_ore',188),good('coal',240),good('bronze_bar',55),good('iron_bar',47),good('wolf_pelt',62),good('silk_thread',30),good('bones',510),good('turnip',120),good('carrot',64),good('wheat',22),good('shrimp',480),good('cooked_shrimp',300),good('cooked_trout',90),good('turnip_juice',140),good('wheat_seed',18),good('turnip_seed',40),good('temper_salts',3),R2(),piece('oak_staff'),piece('oak_crossbow'),piece('fang_studs'),piece('banded_signet'),piece('iron_warhammer')];
-SCEN.late.store=()=>SCEN.mid.store().concat([good('steel_bar',210),good('ruby',11),good('big_bones',300),good('cooked_lobster',640),piece('banded_sword'),piece('banded_helm'),piece('banded_leather_body'),piece('banded_robe_body')]);
+SCEN.late.store=()=>SCEN.mid.store().concat([good('steel_bar',210),good('willow_log',64),good('ruby',11),good('big_bones',300),good('cooked_lobster',640),piece('banded_sword'),piece('banded_helm'),piece('banded_leather_body'),piece('banded_robe_body')]);
 let scen='early',win='shop',ST={};
 const SC=()=>SCEN[scen],heroes=()=>HEROES.map((h,i)=>Object.assign({},h,{lv:SC().lv[i],i}));
 /* live copies per scenario, so buying, selling and moving change something */
@@ -132,20 +132,20 @@ function score(g,h){return Object.entries(KEYW[h.role]).reduce((a,[f,w])=>a+w*((
 /* the role a hero would play with this piece on, or null when it stays */
 function roleWith(g,h){if(g.slot==='weapon'){let r=ROLEOF[wcls(g)];if(r==='Melee'&&ST.worn[h.k].shield&&g.cls==='sword')r='Tank';if(h.role==='Tank'&&g.cls==='sword')r='Tank';return r===h.role?null:r}
  if(g.slot==='shield')return h.role==='Melee'&&wcls(ST.worn[h.k].weapon)==='sword'?'Tank':null;return null}
-function fits(g){const rows=heroes().map(h=>{const w=ST.worn[h.k][g.slot]||null,mh=ST.worn[h.k].weapon;if(!canWear(g,h))return {h,w,v:'no',why:`Requires Level ${g.lv} \u00b7 has ${h.lv}`};
+function fits(g){const rows=heroes().map(h=>{const w=ST.worn[h.k][g.slot]||null,mh=ST.worn[h.k].weapon;if(!canWear(g,h))return {h,w,v:'no',why:`Requires Level ${g.lv}`};
   if(w&&w.id===g.id)return {h,w,v:'worn',why:'Wearing it now'};
-  if(g.slot==='shield'&&TWOH.includes(wcls(mh)))return {h,w,v:'no',why:mh.n+' takes both hands'};
+  if(g.slot==='shield'&&TWOH.includes(wcls(mh)))return {h,w,v:'no',why:mh.n+' uses both hands'};
   const r=roleWith(g,h);if(r)return {h,w,v:'role',why:`${h.role} becomes ${r}`};
   const d=score(g,h)-score(w,h)+((g.traits||[]).length-(w&&w.traits||[]).length)*.5;return {h,w,d,v:d>0?'up':d<0?'down':'side'}});
  let best=null;for(const r of rows)if(r.v==='up'&&(!best||r.d>best.d))best=r;if(best)best.v='best';return rows}
-const VPX={},VW={best:['Best Upgrade','up'],up:['Upgrade','up'],side:['Sidegrade','side'],worn:['Equipped','side'],down:['Downgrade','down'],role:['New Role','side'],no:['Not Equippable','no']};
+const VPX={},VW={best:['Recommended','up'],up:['Upgrade','up'],side:['Trade-off','side'],worn:['Equipped','side'],down:['Downgrade','down'],role:['Different Build','side'],no:['Cannot Equip','no']};
 const chip=v=>`<span class="vd ${VW[v][1]}${v==='best'?' best':''}"><i style="background-image:url(${VPX[VW[v][1]]})"></i>${VW[v][0]}</span>`;
 const wants=g=>g.slot&&fits(g).some(r=>r.v==='up'||r.v==='best');
 const statRows=g=>g.st?STATS.filter(s=>g.st[s[1]]).map(([n,f])=>[n,(g.st[f]>0?'+':'\u2212')+Math.abs(g.st[f])]):[];
 /* what changes on that hero: the numbers their role uses first, three at most, then Traits lost (the piece's own Traits stand above the list) */
 function diff(g,r){const k=KEYW[r.h.role],p=STATS.map(([n,f])=>[n,((g.st||{})[f]||0)-((r.w&&r.w.st||{})[f]||0),k[f]||0]).filter(a=>a[1]).sort((a,b)=>b[2]-a[2]||Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([n,v])=>`<span class="${v>0?'pos':'neg'}">${n} ${v>0?'+':'\u2212'}${Math.abs(v)}</span>`);
  const a=(g.traits||[]).map(t=>t[0]),b=(r.w&&r.w.traits||[]).map(t=>t[0]);b.filter(x=>!a.includes(x)).forEach(x=>p.push(`<span class="neg">Lost: ${x}</span>`));return p}
-function fitBlock(g){const f=el('div','fit');for(const r of fits(g)){const d=r.why?[]:diff(g,r);f.innerHTML+=`<div class="fr"><span class="hn">${r.h.n}</span><span class="wn">${r.why||(r.w?'Wears '+r.w.n:'Nothing worn')}</span>${chip(r.v)}${r.why?'':`<span class="df">${d.join('')||'No difference'}</span>`}</div>`}return f}
+function fitBlock(g){const f=el('div','fit');for(const r of fits(g)){const d=r.why?[]:diff(g,r);f.innerHTML+=`<div class="fr"><span class="hn">${r.h.n}</span><span class="wn">${r.why||(r.w?r.w.n:'Empty Slot')}</span>${chip(r.v)}${r.why?'':`<span class="df">${d.join('')||'No difference'}</span>`}</div>`}return f}
 /* an item's numbers, two to a row */
 function statGrid(rows){const g=el('div','sg');rows.forEach(r=>g.appendChild(HK.row(r[0],r[1])));return g}
 const RARC=g=>g.rarity?`var(--rar-${g.rarity})`:'var(--ink)';
@@ -191,7 +191,7 @@ function world(){const c=$('world'),s=$('stage');c.width=s.clientWidth;c.height=
  put(IMG.store,-300,h*.5-430);put(IMG.depot,w-420,h*.5-430);put(IMG.stall,40,h-150);put(IMG.crates,w-160,h-130);
  x.fillStyle='rgba(6,5,7,.6)';x.fillRect(0,0,w,h)}
 /* a small question over a window: rows, then two buttons */
-function ask(host,title,rows,yes,on){const pad=HK.A.FC*2+6;const v=el('div','ask');const w=HK.window({title,w:380,h:pad*2+rows.length*21+52,controls:['close']});w.ctl.close.onclick=()=>v.remove();rows.forEach(r=>w.body.appendChild(HK.row(r[0],r[1])));const a=el('div','acts');a.append(HK.btn('Cancel',{on:()=>v.remove()}),HK.btn(yes,{sel:true,on:()=>{v.remove();on()}}));w.body.appendChild(a);v.appendChild(w.win);v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40';host.querySelectorAll('.ask').forEach(x=>x.remove());host.appendChild(v)}
+function ask(host,title,rows,yes,on){const pad=HK.A.FC*2+6;const v=el('div','ask');const w=HK.window({title,w:380,h:pad*2+rows.reduce((n,r)=>n+(Array.isArray(r)?21:r.length>44?48:28),0)+52,controls:['close']});w.ctl.close.onclick=()=>v.remove();rows.forEach(r=>w.body.appendChild(Array.isArray(r)?HK.row(r[0],r[1]):el('div','askq',r)));const a=el('div','acts');a.append(HK.btn('Cancel',{on:()=>v.remove()}),HK.btn(yes,{sel:true,on:()=>{v.remove();on()}}));w.body.appendChild(a);v.appendChild(w.win);v.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40';host.querySelectorAll('.ask').forEach(x=>x.remove());host.appendChild(v)}
 const WINDOWS={};
 function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hud.innerHTML='';WINDOWS[win].build(hud);sync()}
 function sync(){document.querySelectorAll('#bar button').forEach(b=>{const [k,v]=b.dataset.s.split(':');b.classList.toggle('on',(k==='win'?win:k==='scen'?scen:k==='size'?size:k==='tab'?(WINDOWS[win].tab||''):WINDOWS[win][k]+'')===v)});document.querySelectorAll('#bar [data-for]').forEach(n=>n.style.display=n.dataset.for===win?'':'none')}

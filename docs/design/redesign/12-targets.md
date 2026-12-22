@@ -2073,7 +2073,7 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 
 ## 36. A gold step at Level 15, and the Tower's first clears once an account (2026-12-22, designer; fit bar v0.3.36 C3)
 
-**How it plays:** at Level 10 the Shop sells the shield and the spellbook a party still lacks. From Level 15 it sells three rings and two pairs of earrings, one perk each. A hero wears two of the rings and one pair, so a party saves about three hours for twelve pieces and picks which hero and which perk come first. The Tower's first climbs pay a good part of an hour's gold, not an evening's.
+**How it plays:** from Level 15 the Shop sells three rings and two pairs of earrings, one perk each. A hero wears two of the rings and one pair, so a party saves about three hours for twelve pieces and picks which hero and which perk come first. The Tower's first climbs pay a good part of an hour's gold, not an evening's.
 
 **Found.** Three players each said gold stopped mattering from Level 11 to 19. The Shop sold nothing worn between Level 10 and 20, and EL-STAGE missed it, because it counts any open House row as a goal and nobody has bought one since December 19. The Tower was the smaller half: 145,600 gp for a party's Floors 10 to 40, about a sixth of what a four has earned by Level 20.
 
@@ -2083,15 +2083,15 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 |---|---|---|
 | Hunting, after supplies | 683,000 | 683,000 |
 | Tower first clears, Floors 10 to 40 | 145,600 | 36,400 |
-| New gear on sale | none | 196,000 (two off-hands 28,000; two rings and one pair of earrings a hero 168,000) |
+| New gear on sale | none | 168,000 (two rings and one pair of earrings a hero) |
 
 **Measured** (the real rows over the Level 10 jewelry, Mosslight Glade, a Level 17 four, 3 h, 10 seeds): 58,781 to 61,754 XP an hour a head, +5.1% (each side within 600), held step 75.7 to 80.3, no death either way.
 
-**Ruled.** (1) A landing's first clear pays an account once, every landing, at the same amounts (`1591`). It is paid in the name of the hero whose record lands first, so one hero's card shows it. (2) The Ironbound Shield and Oakboard Spellbook join the armory at 14,000 gp. (3) Five Level 15 pieces at item Level 25, perk tier 2, 14,000 gp each: Flint (Keen), Sickle (Follow-through), Bellows (Surge) Rings, Anvil Studs (Steady), Lantern Drops (Focus). No cloak: the Shop sells no tier cloak, and a Level 15 one would beat the Glade's Level 22 drop. (4) Next buy names the slot and its perks, never one piece, since the pick is the player's. The one-press party outfit does not buy them for the same reason.
+**Ruled.** (1) A landing's first clear pays an account once, every landing, at the same amounts (`1591`). It is paid in the name of the hero whose record lands first, so one hero's card shows it. (2) Five Level 15 pieces at item Level 25, perk tier 2, 14,000 gp each: Flint (Keen), Sickle (Follow-through), Bellows (Surge) Rings, Anvil Studs (Steady), Lantern Drops (Focus). No cloak: the Shop sells no tier cloak, and a Level 15 one would beat the Glade's Level 22 drop. (3) Next buy names the slot and its perks, never one piece, since the pick is the player's. The one-press party outfit does not buy them for the same reason.
 
 **Known.** The plain Level 30 Seam Jasper Band costs 1,500 gp, so a perk ring is a sidegrade past Level 30, not a rung. A healer holding the Farmhouse Crook (Surge 20%) gains nothing from the Bellows Ring, because a perk counts once a hero, and takes one of the other two.
 
-**Not done.** Necklaces and a Level 20 off-hand step.
+**Not done.** Necklaces and a Level 20 off-hand step. The Ironbound Shield and Oakboard Spellbook stay out of the Shop: both are Rare reveals at the Glade (about 31 hours each), and the Shop never sells what a Rare reveals (`drop-tables` loot-structure). So a tank keeps its Bronze-Rimmed Shield until one drops or Level 20's shelf. Moving both rows to `scarce`, then one id each in SHOP_ARMORY, opens it.
 
 ## 37. A larger house makes hunting blocks cheaper (2026-12-22, designer; systems audit item 11)
 

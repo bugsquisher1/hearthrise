@@ -947,8 +947,7 @@ async function runTests(M) {
     eq((say(buy({ ring1: 'flint_ring', ring2: 'bellows_ring' })) || [])[2], 'Anvil Studs (Steady) or Lantern Drops (Focus)', 'both rings on: the earrings');
     eq(buy({ ring1: 'flint_ring', ring2: 'bellows_ring', earrings: 'lantern_drops' }), null, 'all on: nothing, no perk is traded for another');
     eq(say(buy({}, 15, 60000, [{ id: 'sickle_ring', qty: 1 }]))[1], 'Next buy: Earrings with a perk (14,000 gp)', 'a ring in the bag is worn first, never bought twice');
-    eq(say(buy({ weapon: 'iron_sword', shield: 'bronze_rimmed_shield' }, 10))[1], 'Next buy: Ironbound Shield (14,000 gp)', 'a Level 10 tank is sold its shield');
-    for (const id of JP.JOURNEYMAN_PIECES.concat('ironbound_shield', 'oak_spellbook')) {
+    for (const id of JP.JOURNEYMAN_PIECES) {
       const r = SBUY.resolveOffer('supply.' + id);
       ok(r.ok && r.offer.gold === SB.armoryPrice(id) && r.offer.gold === 14000, id + ' is sold at the armory\'s price: ' + JSON.stringify(r).slice(0, 160));
     }

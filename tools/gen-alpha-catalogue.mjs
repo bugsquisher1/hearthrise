@@ -84,7 +84,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1394-banded-armor-alpha-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1371 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
 /* 1593-journeyman-alpha-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1394 is APPLIED history and this forward file carries it
-   whole. The armory also sells the Ironbound Shield, the Oakboard Spellbook and the five Level 15 rings and earrings; no other row moves. */
+   whole. The armory also sells the five Level 15 rings and earrings; no other row moves. */
 export const OUT_NAME = '1593-journeyman-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

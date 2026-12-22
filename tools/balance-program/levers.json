@@ -14458,7 +14458,7 @@
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 284,
+     "line": 283,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }

@@ -2130,3 +2130,5 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 
 **Carried heroes** (one low hero with three Level 41s, Warrens, Steady, 2 hours, one seed): a carried Level 12 reads 44.7k XP an hour (44.2k before), a Level 20 59.1k (55.3k), a Level 5 119k both ways. The rule gives a carried hero at most 7% more here. That a Level 5 earns more than a Level 12 is older than this change and is not touched by it.
+
+**Player text.** The ground page's "How Depth works" said a kill above your Level gives the same XP. That was already untrue at the entry and is corrected in all three languages; DC-17 now reads the depth ratio at Levels under every entry.

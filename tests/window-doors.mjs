@@ -729,7 +729,7 @@ const MUTANTS = [
   ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],
   ['WD-OUTFIT a lost tab is never asked for again', 'src/shell/window-door.js', '      if (!door.body) { text(waits, door.words()); door.load(again); return null; }', '      if (!door.body) { text(waits, door.words()); return null; }'],
   ['WD-OUTFIT a loaded tab keeps its loading line', 'src/shell/window-door.js', '      if (waits) place.innerHTML = draw(door.body);', '      void waits;'],
-  ['WD-OUTFIT a press on the loaded tab is not heard', 'src/shell/windows/character/index.js', "if (sc.tab === 'outfit' && outfit && outfit.actOutfit(", "if (sc.tab === 'outfit' && false && outfit.actOutfit("],
+  ['WD-OUTFIT a press on the loaded tab is not heard', 'src/shell/windows/character/index.js', "if (sc.tab === 'outfit' && outfit && (outfit.actMount(", "if (sc.tab === 'outfit' && false && (outfit.actMount("],
   ['WD-FACTION its door fetches a file that is not there', 'src/shell/windows/character/index.js', "new URL('./faction.js'", "new URL('./factions.js'"],
   ['WD-CRIER its door fetches a file that is not there', 'src/shell/windows/chat-crier-door.js', "new URL('./chat-crier.js'", "new URL('./crier.js'"],
   ['WD-CRIER its button never shuts the bar', 'src/shell/windows/chat-crier-door.js', '  if (OPEN.has(body)) OPEN.delete(body); else OPEN.add(body);', '  OPEN.add(body);'],

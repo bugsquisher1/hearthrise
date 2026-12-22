@@ -48,6 +48,7 @@ import { LINK } from './link.js';
 import { SOCIAL } from './social.js';
 import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
+import { DEPTH } from './depth.js';
 import { MARKET } from './market.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
@@ -142,6 +143,7 @@ const SURFACES = {
   social: SOCIAL,
   shell: SHELL,
   hunting: HUNTING,
+  depth: DEPTH,
   market: MARKET,
   widgets: WIDGETS,
   panes: PANES,

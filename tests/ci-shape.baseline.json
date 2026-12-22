@@ -337,6 +337,8 @@
     "node tests/coach-needs.mjs": "client-guards",
     "node tests/credits.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/credits.mjs --selftest": "client-guards",
+    "node tests/depth-guide.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/depth-guide.mjs --mutate": "client-guards",
     "node tests/door-aware-waits.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest": "client-guards",
     "node tests/fallen-hero.mjs": "client-guards",

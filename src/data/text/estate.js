@@ -95,7 +95,6 @@ export const ESTATE_TEXT = Object.freeze({
   choose_seed: 'Choose a Seed',
   all_empty: 'All {n} Empty Plots',
   seed_vine: 'Grows in {hours}h, yields {range}, {n} harvests',
-  seeds_none: 'Seeds Owned: 0',
   seeds_have: 'Seeds Owned: {n}',
 
   /* THE HOUSE: its rooms, and what each is for */

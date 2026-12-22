@@ -145,7 +145,9 @@ export function patchCell(li, ctx, v) {
 /* ── the tooltip ── */
 
 /** The Status row's words. */
-export const statusWords = (st) => t(st.conflict ? 'ironhud.st_never' : 'ironhud.st_' + st.k);
+const STATUS = Object.freeze({ lock: 'ironhud.st_lock', off: 'ironhud.st_off', cast: 'ironhud.st_cast', cool: 'ironhud.st_cool', miss: 'ironhud.st_miss',
+  mana: 'ironhud.st_mana', wait: 'ironhud.st_wait', ready: 'ironhud.st_ready' });
+export const statusWords = (st) => t(st.conflict ? 'ironhud.st_never' : STATUS[st.k]);
 const TONE = Object.freeze({ ready: 'gain', cast: 'gold', cool: 'gold', wait: 'wait', off: 'off', miss: 'loss', mana: 'mana', lock: 'loss' });
 
 const spanWords = ([lo, hi]) => (lo === hi ? whole(lo) : whole(lo) + '–' + whole(hi));

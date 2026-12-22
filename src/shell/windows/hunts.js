@@ -100,10 +100,8 @@ export function pickHunt(cs, hunt) {
   if (sc && huntRows().some((r) => r.hunt === hunt)) { sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.door = true; }
 }
 
-/* The character's Level XP as the server states it, or null (the death line's XP). */
+/* The character's Level XP as the server states it, or null (the death line's XP), and its Level (the envelope's `level` block), or null. */
 function levelXpOf(cs) { const lv = levelRowOf(cs); return lv && Number.isInteger(lv.xp) ? lv.xp : null; }
-
-/* The character's Level as the server states it (the envelope's `level` block), or null. */
 function levelOf(cs) { const lv = levelRowOf(cs); return lv ? lv.level : null; }
 
 /**

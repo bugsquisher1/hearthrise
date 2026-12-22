@@ -13,7 +13,7 @@ import { BEDS } from './estate-grounds.js';
 import { workArt } from './work-art.js';
 import { chestFront } from './chest-front.js';
 import { beast, cottagePic } from './beasts.js';
-import { strip, actor } from './strip.js';
+import { strip, actor, pxCss } from './strip.js';
 
 /* the ten works in the order they are built (src/data/hall-works.js), three rows across the yard */
 const WORKS = Object.freeze(['lamp', 'pile', 'well', 'coop', 'pole', 'board', 'scare', 'butt', 'brazier', 'oven']);
@@ -96,7 +96,7 @@ function life(host, g, o) {
   if (g.chim) { const s = add(strip(IMG.smoke, 34, 16, g.chim[0] - 10, g.chim[1] - 46, 8, { at: 5 })); if (s) s.classList.add('is-smoke'); }
   const glow = el('div');
   glow.className = 'ti-live ti-glow';
-  glow.style.cssText = 'left:' + (HX - 14) * 2 + 'px;top:' + (GY - 60) * 2 + 'px';
+  glow.style.cssText = pxCss({ left: (HX - 14) * 2, top: (GY - 60) * 2 });
   add(glow);
   const coop = o.works > 3 && !o.preview, herd = t < 4 ? [['henw', 15, YX + 12, GY + 12, 1]] : [];
   if (coop || t === 2) herd.push(['henb', 15, w - 46, GY + 28, 0]);

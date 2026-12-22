@@ -26,7 +26,10 @@ export function beat(node, ms, step) {
   }, ms);
 }
 
-const place = (c, X, Y, w, h) => { c.className = 'ti-live'; c.style.cssText = 'left:' + ((X * 2) | 0) + 'px;top:' + ((Y * 2) | 0) + 'px;width:' + w * 2 + 'px;height:' + h * 2 + 'px'; };
+/** A box's inline CSS from its sides in screen pixels: { left: 4, top: 8 } -> "left:4px;top:8px". */
+export const pxCss = (o) => Object.entries(o).map(([k, v]) => k + ':' + v + 'px').join(';');
+
+const place = (c, X, Y, w, h) => { c.className = 'ti-live'; c.style.cssText = pxCss({ left: (X * 2) | 0, top: (Y * 2) | 0, width: w * 2, height: h * 2 }); };
 
 /** `im`'s `n` frames of `fw` px played at `fps` with its top left at X, Y; o.at the first frame, o.once: played through, then gone. Null with no picture. */
 export function strip(im, fw, n, X, Y, fps, o = /** @type {{at?: number, once?: boolean, done?: () => void}} */ ({})) {

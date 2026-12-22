@@ -83,7 +83,6 @@ export const ESTATE = {
   choose_seed: 'Wybierz Nasiono',
   all_empty: 'Wszystkie Puste Grządki ({n})',
   seed_vine: 'Rośnie {hours} h, plon {range}, zbiory: {n}',
-  seeds_none: 'Nasiona: 0',
   seeds_have: 'Nasiona: {n}',
   room_deed: 'Posiadłość',
   room_store: 'Magazyn',

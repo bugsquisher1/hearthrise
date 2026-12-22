@@ -83,7 +83,6 @@ export const ESTATE = {
   choose_seed: 'Escolha uma Semente',
   all_empty: 'Todos os {n} Canteiros Vazios',
   seed_vine: 'Cresce em {hours} h, rende {range}, {n} colheitas',
-  seeds_none: 'Sementes: 0',
   seeds_have: 'Sementes: {n}',
   room_deed: 'Propriedade',
   room_store: 'Depósito',

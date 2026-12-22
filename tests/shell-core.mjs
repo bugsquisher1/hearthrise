@@ -2487,9 +2487,9 @@ const MUTANTS = [
   { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > 0 && standout(l.item))', to: 'rows' },
   { test: 'R3', file: 'src/session/residue.js', from: 'return isObj(v.b) && b.length <= AWAY_FINDS ?', to: 'return isObj(v.b) ?' },
   { test: 'R3', file: 'src/session/residue.js', from: 'b: Object.fromEntries(b.sort())', to: 'b: Object.fromEntries(b)' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
+  { test: 'R3', file: 'src/shell/return-report.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
+  { test: 'R3', file: 'src/shell/return-report.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
   /* R3r (fit bar C2): the away card stays until it is closed or a new hunt takes it; a reload tells the same card */

@@ -12,6 +12,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { t } from '../../../render/player-text.js';
 import { loadArt } from './brush.js';
+import '../../../data/text/late/estate.js';
 
 /** The skeleton, once a root; `again` is called whenever the window's room changes. */
 export function buildFrame(root, again) {

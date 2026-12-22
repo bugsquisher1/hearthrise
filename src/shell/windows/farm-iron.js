@@ -28,6 +28,7 @@ import { targetOf } from '../goto.js';
 import { billOf, cropMakes, emptyRows } from './farm-tend.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { BED, fieldPlan, fieldCanvas, bedCanvas } from './town-iron/field.js';
+import { pxCss } from './town-iron/strip.js';
 
 const viewOf = (sc) => sc.view || (sc.view = { all: false, ask: null });
 const cropName = (id) => (CROPS[id] && CROPS[id].name) || itemName(id);
@@ -64,7 +65,7 @@ function laterLots(cs) {
 }
 
 function fieldHtml(st, plan, beds, lots, pick) {
-  const at = (n) => { const [X, Y] = plan.at(n); return ' style="left:' + (X * 2 - 4) + 'px;top:' + (Y * 2 - 4) + 'px;width:' + (BED.w * 2 + 8) + 'px;height:' + ((BED.h + BED.board) * 2 + 12) + 'px"'; };
+  const at = (n) => { const [X, Y] = plan.at(n); return ' style="' + pxCss({ left: X * 2 - 4, top: Y * 2 - 4, width: BED.w * 2 + 8, height: (BED.h + BED.board) * 2 + 12 }) + '"'; };
   return beds.map(({ i, p }, n) => {
     const says = !p ? t('estate.board_plant') : p.ready ? t('farm.plot_ready') : time(readyInMs(st.land, p, st.now)), name = p ? cropName(p.crop) : t('farm.plot_empty');
     return '<button type="button" class="ti-bed' + (p && p.ready ? ' is-ready' : '') + '" data-hs-act="plot" data-plot="' + i + '" aria-pressed="' + (pick === i) + '" aria-label="' + esc(t('estate.bed_aria', { n: i + 1, crop: name, state: says })) + '"' + at(n) + '>'
@@ -81,7 +82,7 @@ function patchField(host, ctx, st, sc) {
   const beds = bedsOf(st), later = laterLots(st.cs), plan = fieldPlan(w, h, beds.length, later.length), lots = later.slice(0, plan.lots);
   const drawn = beds.map(({ p }) => (p ? { crop: p.crop, stage: stageOf(st, p), wet: !p.ready && !p.waterable, ready: p.ready } : null)), near = lots.map((k) => k === lots[0]);
   const field = host.querySelector('.ti-field');
-  attr(field, 'style', 'width:' + plan.w * 2 + 'px;height:' + plan.h * 2 + 'px');
+  attr(field, 'style', pxCss({ width: plan.w * 2, height: plan.h * 2 }));
   markup(host.querySelector('.ti-beds'), fieldHtml(st, plan, beds, lots, sc.pick));
   paintScene(ctx.doc, host.querySelector('.ti-canvas'), 'farm', JSON.stringify([w, h, drawn, near]), (box) => box.replaceChildren(fieldCanvas(plan, drawn, near)));
 }

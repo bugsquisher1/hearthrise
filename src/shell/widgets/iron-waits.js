@@ -48,10 +48,13 @@ export function unmetOf(sl, read) {
   return sl.conditions.map((c, i) => ({ c, now: read[i].now, held: read[i].held })).filter((x) => !x.held);
 }
 
+/* a share's comparison, by the condition's `op` */
+const OP_WORDS = Object.freeze({ lt: 'ironhud.w_lt', lte: 'ironhud.w_lte', gt: 'ironhud.w_gt', gte: 'ironhud.w_gte' });
+
 /* One unmet condition: what it waits for, and what that reads now. */
 function waitRow({ c, now }) {
   const p = pctOf(c), row = (label, v) => (v === null || v === undefined ? '' : IK.row(label, v)), says = (what) => line(t('ironhud.wait_for', { what }), 'wait');
-  if (p) return says(t('ironhud.w_' + c.op, { what: t('ironhud.what_' + p[0]), n: c.value })) + row(t(p[1]), now === null ? null : now + '%');
+  if (p) return says(t(OP_WORDS[c.op], { what: t('ironhud.what_' + p[0]), n: c.value })) + row(t(p[1]), now === null ? null : now + '%');
   const n = c.op === 'gt' ? c.value + 1 : c.value, least = c.op === 'gte' || c.op === 'gt';
   if (c.metric === 'enemies_in_aoe' && least) return says(t('ironhud.w_targets', { n, count: n })) + row(t('ironhud.targets'), now);
   if (c.metric === 'allies_below' && least) return says(t('ironhud.w_heroes', { n, count: n, pct: under(c) })) + row(t('ironhud.heroes_low', { pct: under(c) }), now);

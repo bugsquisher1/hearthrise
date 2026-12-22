@@ -32,6 +32,7 @@ import { dummyScratch, unlockBlock } from './house-dummy.js';
 import { worksScratch, worksView, actWorks } from './house-works-body.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { roomBoxes, drawHome, roomPicture, cottageCanvas } from './town-iron/house-scene.js';
+import { pxCss } from './town-iron/strip.js';
 
 const ROOMS = Object.freeze(['deed', 'store', 'dummy', 'cellar', 'garden', 'works']);
 /* the property each room opens with; the Garden's and the Cellar's are the server's own (`opens`) */
@@ -75,8 +76,8 @@ const plateValue = (st, k) => (k === 'deed' ? t('estate.property_n', { n: st.hom
 function platesHtml(st, view, boxes) {
   return Object.entries(boxes).map(([k, [X, Y, W, H]]) => {
     const name = k === 'deed' ? tierName(st.home.tier) : roomName(k), says = shut(st, k) ? t('estate.lot', { home: tierName(st.need[k]) }) : plateValue(st, k);
-    return '<button type="button" class="ti-room' + (shut(st, k) ? ' is-shut' : '') + '" data-hs-act="room" data-id="' + k + '" aria-pressed="' + (view.room === k && k !== 'deed') + '" aria-label="' + esc(name + ', ' + says) + '" style="left:' + X * 2 + 'px;top:' + Y * 2 + 'px;width:'
-      + W * 2 + 'px;height:' + H * 2 + 'px"><span class="ti-board"><b>' + esc(name) + '</b><em>' + esc(says) + '</em></span></button>';
+    return '<button type="button" class="ti-room' + (shut(st, k) ? ' is-shut' : '') + '" data-hs-act="room" data-id="' + k + '" aria-pressed="' + (view.room === k && k !== 'deed') + '" aria-label="' + esc(name + ', ' + says) + '" style="' + pxCss({ left: X * 2, top: Y * 2, width: W * 2, height: H * 2 })
+      + '"><span class="ti-board"><b>' + esc(name) + '</b><em>' + esc(says) + '</em></span></button>';
   }).join('');
 }
 

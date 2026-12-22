@@ -277,3 +277,4 @@ canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
 .plq.brass{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:22px}.plq.brass .rest{grid-column:1/3;grid-row:6}
 .flag:last-child b{font-size:14.5px;letter-spacing:0}
 .short .pow .ptag{display:none}.short .plq.brass{padding:6px 12px}.short .plq.brass div{line-height:18px}.short .plq.brass .rest{margin-top:2px;padding-top:2px}
+.pvsign.lft{left:12px;right:auto;text-align:left}

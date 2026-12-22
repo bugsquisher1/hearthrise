@@ -185,7 +185,7 @@ async function checks(overrides, shots, opts) {
       await done('HU-5', it);
     }));
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
-      const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { carrion_crow: 6420, walking_vine: 1 }, found: { mill_cellar: ['bones'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
+      const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
       const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
       if (!it.ok) { fails.push('HU-10 CONTROL: the window did not open'); await it.ctx.close(); return; }
       await pick(page, 'mosslight_glade');
@@ -195,7 +195,7 @@ async function checks(overrides, shots, opts) {
       await tab('loot');
       const tabs = await words('.hl-tab:not([data-tab="seals"]) i');
       if (said) {
-        if (!kills.includes('6,420 Kills') || !kills.includes('1 Kill') || !kills.includes('Undiscovered') || !/^2\/\d+ Discovered$/i.test(met[0] || '')) fails.push('HU-10 the kills read ' + JSON.stringify([kills, met]));
+        if (!kills.includes('6,420 Kills') || !kills.includes('1 Kill') || !kills.includes('0 Kills') || !kills.includes('Undiscovered') || !/^3\/\d+ Discovered$/i.test(met[0] || '')) fails.push('HU-10 the kills read ' + JSON.stringify([kills, met]));
         await page.click(W + '.hl-tab[data-tab="materials"]');
         await page.waitForTimeout(200);
         const had = await page.evaluate((w) => [...document.querySelectorAll(w + '.hl-item.is-had')].map((e) => e.dataset.item), W);
@@ -243,7 +243,8 @@ const MUTANTS = [
   ['pure: HU-6 a party that can use nothing of a drop still has its chance', 'src/shell/loot-odds.js', '{ depthPm: 1000 * scale }) * share;', '{ depthPm: 1000 * scale });'],
   ['pure: HU-7 a hero at the ground\'s Level is warned', 'src/shell/ground-danger.js', '  if (gap <= 0) return null;', '  if (gap < 0) return null;'],
   ['pure: HU-7 the warning reads the highest hero', 'src/shell/ground-danger.js', 'r.band[0] - Math.min(', 'r.band[0] - Math.max('],
-  ['HU-10 a creature nobody has killed reads as killed', 'src/shell/windows/hunt-iron-page.js', '(log && log.kills[m.id]) || 0', '(log && log.kills[m.id]) || 1'],
+  ['HU-10 a creature nobody has killed reads as killed', 'src/shell/windows/hunt-iron-page.js', 'some((k) => k[m.id] > 0)', 'some((k) => k)'],
+  ['HU-10 a kill the party shared counts once a hero', 'src/shell/windows/hunt-iron-page.js', '((log && log.kills[cs.slot]) || {})[m.id] || 0', 'Object.values((log && log.kills) || {}).reduce((n, k) => n + (k[m.id] || 0), 0)'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],
   ['HU-8 the new window is drawn for everyone', 'src/shell/windows/hunts.js', "  if (ctx && uiIron(ctx.doc)) return '<div class=\"hw-hunts is-iron\"></div>';", "  if (ctx) return '<div class=\"hw-hunts is-iron\"></div>';"],

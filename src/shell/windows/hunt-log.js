@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/hunt-log.js — THE ACCOUNT'S KILLS AND ITEMS OBTAINED, FOR THE NEW HUNTS WINDOW (?ui=iron; hr_hunt_log, migration 1647).
+// src/shell/windows/hunt-log.js — THE HEROES' KILLS AND THE ACCOUNT'S ITEMS OBTAINED, FOR THE NEW HUNTS WINDOW (?ui=iron; hr_hunt_log, migration 1647).
 //
 // Asked as the window opens on a ground, again when a hunt starts or ends, and at most every five minutes while the window is open.
 // No answer (a server without 1647, a refusal, no network) leaves both tabs without these words: nothing is guessed.
@@ -10,7 +10,7 @@ import { huntOf } from '../../session/hunt-sections.js';
 const STALE_MS = 5 * 60000;
 const LOGS = new WeakMap();   // the account -> { key, at, log }
 
-/** { kills: { monster: n }, items: Set of item ids }, or null until the server has said. `repaint` runs once a new answer is in. */
+/** { kills: { slot: { monster: n } }, items: Set of item ids }, or null until the server has said. `repaint` runs once a new answer is in. */
 export function huntLog(ctx, repaint) {
   const account = ctx.account;
   if (!account) return null;

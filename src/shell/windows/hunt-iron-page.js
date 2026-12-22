@@ -138,8 +138,8 @@ export function patchIronGround(det, ctx, r, o) {
   wantArt(ctx.doc, residents.map((m) => m.id), o.repaint);
   const seats = stripSeats(cs, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((x) => x.name), f = depthFacts(cs, r.hunt, { level: o.level, party: partyMembershipOf(cs), bests: o.bests });
   patchSpawns(det.querySelector('.hi-trio'), r, seats.length, f ? readingAt(f, 0).own : 1);
-  const log = huntLog(ctx, o.repaint), killed = (m) => (log && log.kills[m.id]) || 0;
-  text(det.querySelector('.hi-met'), log ? t('depth.discovered', { n: residents.filter(killed).length, of: residents.length }) : '');
+  const log = huntLog(ctx, o.repaint), killed = (m) => ((log && log.kills[cs.slot]) || {})[m.id] || 0, met = (m) => !!log && Object.values(log.kills).some((k) => k[m.id] > 0);
+  text(det.querySelector('.hi-met'), log ? t('depth.discovered', { n: residents.filter(met).length, of: residents.length }) : '');
   rows(det.querySelector('.hi-mons'), residents, {
     key: (m) => r.hunt + ':' + m.id,
     build: (m) => element(ctx.doc, monHtml(m, r.hunt)),
@@ -147,8 +147,8 @@ export function patchIronGround(det, ctx, r, o) {
       text(li.querySelector('.hi-mon-name'), m.name);
       const sub = saidOf(m, rares.filter((x) => x.carrier.id === m.id));
       text(li.querySelector('.hi-mon-sub'), sub);
-      text(li.querySelector('.hi-mon-kills'), !log ? '' : killed(m) ? t('depth.kills', { count: killed(m), n: whole(killed(m)) }) : t('depth.undiscovered'));
-      cls(li, 'is-unmet', !!log && !killed(m));
+      text(li.querySelector('.hi-mon-kills'), !log ? '' : met(m) ? t('depth.kills', { count: killed(m), n: whole(killed(m)) }) : t('depth.undiscovered'));
+      cls(li, 'is-unmet', !!log && !met(m));
       text(li.querySelector('.hi-mon-lv'), Number.isInteger(m.level) ? t('hunting.level', { level: m.level }) : '');
       text(li.querySelector('.hi-mon-how'), t('hunts.how_' + (m.boss ? 'boss' : m.band)));
       attr(li, 'data-band', m.boss ? 'boss' : m.band);

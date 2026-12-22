@@ -5,7 +5,8 @@
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-213.
 -- ORDER: after 2026-11-17-hunt-density-home.sql (the row it writes) and 1643-hunt-depth-records.sql (its neighbour in the window).
 --
--- KILLS need no new write: every settle already counts player_progress `ev:kill_monster:<monster>`, for good. The read adds up the account's heroes.
+-- KILLS need no new write: every settle already counts player_progress `ev:kill_monster:<monster>`, for good. The read says
+--   each hero's own: a kill counts for every hero of the party that made it, so a sum over the account would count one monster four times.
 -- ITEMS had no lasting record. The settle's own counter (`ev:loot:`) is switched off for its cost (2027-03-30-dead-writes.sql) and a hunt's tally goes with
 --   the hunt, the newest 20 a hero. hunt_density.found: the items this hero has obtained on this ground, each id once, in the row the server already keeps
 --   a hero and a ground. Ids alone, no counts: the window says obtained or not.
@@ -53,10 +54,10 @@ begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   return jsonb_build_object('ok', true,
-    'kills', coalesce((select jsonb_object_agg(k.id, k.n)
-                         from (select substring(pp.key from 17) as id, sum(pp.value) as n from public.player_progress pp
+    'kills', coalesce((select jsonb_object_agg(k.slot::text, k.n)
+                         from (select pp.slot, jsonb_object_agg(substring(pp.key from 17), pp.value) as n from public.player_progress pp
                                 where pp.user_id = v_uid and pp.kind = 'stat' and pp.period_key = '' and pp.value > 0 and pp.key like 'ev:kill\_monster:%'
-                                group by 1) k), '{}'::jsonb),
+                                group by pp.slot) k), '{}'::jsonb),
     'found', coalesce((select jsonb_object_agg(g.hunt_id, g.items)
                          from (select x.hunt_id, jsonb_agg(distinct x.item order by x.item) as items
                                  from (select d.hunt_id, f.item from public.hunt_density d cross join lateral unnest(d.found) f(item) where d.user_id = v_uid
@@ -80,7 +81,7 @@ begin
 end $grants$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_hunt_log';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_hunt_log', '', 'authenticated', 'added 1647-hunt-log: the caller''s own kills a monster and items obtained a ground; a read, on the hunt gate');
+  ('hr_hunt_log', '', 'authenticated', 'added 1647-hunt-log: the caller''s own heroes'' kills a monster and items obtained a ground; a read, on the hunt gate');
 
 -- ── §4 WHAT IS LEFT OF THE PAST: the tallies still kept, once (a second apply finds nothing new) ──
 with had as (
@@ -97,7 +98,7 @@ on conflict (user_id, slot, hunt_id) do update set found = (d.found || array(sel
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
 -- (a) a hunt's end keeps its items once, and a second hunt adds only what is new; a zero, an unknown id and a running hunt write nothing; (b) the items outlive the
--- hunt's row; (c) the read adds up the account's heroes, counts a running hunt's loot, and says nothing of another account's; (d) who may run what.
+-- hunt's row; (c) the read says each hero's own kills, counts a running hunt's loot, and says nothing of another account's; (d) who may run what.
 do $chk$
 declare
   v_u constant uuid := '000000c0-0000-4000-a000-000000016471'; v_o constant uuid := '000000c0-0000-4000-a000-000000016472';
@@ -135,14 +136,14 @@ begin
       values (v_u, 0, 'stat', 'ev:kill_monster:probe_rat', '', 7, 'active', now()), (v_o, 0, 'stat', 'ev:kill_monster:probe_rat', '', 100, 'active', now())
       on conflict (user_id, slot, kind, key, period_key) do update set value = excluded.value;
     v := public.hr_hunt_log();
-    if coalesce(v->>'ok', '') <> 'true' or (v->'kills'->>'probe_rat')::bigint is distinct from 7 or v->'found' is distinct from jsonb_build_object(v_g, jsonb_build_array(v_a, v_b, v_c)) then
+    if coalesce(v->>'ok', '') <> 'true' or v->'kills' is distinct from '{"0": {"probe_rat": 7}}'::jsonb or v->'found' is distinct from jsonb_build_object(v_g, jsonb_build_array(v_a, v_b, v_c)) then
       raise exception 'hunt-log §5(c): the read says %', v; end if;
     delete from public.hunt_sessions where user_id = v_u;
     if public.hr_hunt_log()->'found' is distinct from jsonb_build_object(v_g, jsonb_build_array(v_a, v_b)) then
       raise exception 'hunt-log §5(b): with its hunts gone the read says %', public.hr_hunt_log()->'found'; end if;
     perform set_config('request.jwt.claim.sub', v_o::text, true);
     v := public.hr_hunt_log();
-    if v->'found' is distinct from '{}'::jsonb or (v->'kills'->>'probe_rat')::bigint is distinct from 100 then raise exception 'hunt-log §5(c): another player reads %', v; end if;
+    if v->'found' is distinct from '{}'::jsonb or v->'kills' is distinct from '{"0": {"probe_rat": 100}}'::jsonb then raise exception 'hunt-log §5(c): another player reads %', v; end if;
     perform set_config('request.jwt.claim.sub', '', true);
     if public.hr_hunt_log()->>'error' is distinct from 'not_signed_in' then raise exception 'hunt-log §5(d): a signed-out caller was answered'; end if;
     raise exception using errcode = 'HR647', message = 'hunt-log self-check complete - rolling back';

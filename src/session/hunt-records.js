@@ -26,11 +26,11 @@ export async function readRecords(account, cs, hunt) {
   return ans && ans.ok ? recordsOf(ans.body) : null;
 }
 
-/** The account's log, bounded: { kills: { monster: n }, items: Set } (an item obtained on any ground), or null. Pure. */
+/** The account's log, bounded: { kills: { slot: { monster: n } } (each hero's own), items: Set (obtained on any ground) }, or null. Pure. */
 export function logOf(body) {
   const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   if (!body || body.ok !== true || !obj(body.kills) || !obj(body.found)) return null;
-  return { kills: Object.fromEntries(Object.entries(body.kills).filter(([, n]) => nat(n) !== null)),
+  return { kills: Object.fromEntries(Object.entries(body.kills).filter(([, k]) => obj(k)).map(([slot, k]) => [slot, Object.fromEntries(Object.entries(k).filter(([, n]) => nat(n) !== null))])),
     items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string')) };
 }
 

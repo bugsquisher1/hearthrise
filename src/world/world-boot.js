@@ -37,6 +37,7 @@ import { createBook } from './core/book.js';
 import { fpsFor } from './core/camera.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
+import { createSeeThrough } from './core/see-through.js';
 import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from './store.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
@@ -259,6 +260,7 @@ export async function bootWorld(panel, opts) {
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
+  const seeThrough = createSeeThrough();
   const follow = createPartyFollow();
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
@@ -477,6 +479,7 @@ export async function bootWorld(panel, opts) {
     if (qaAt) cast = Object.assign({}, cast, { camera: qaAt, qaFrame: true });   // the QA camera (local world only)
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];
+    if (sc.kind !== 'hunt') cast.seeThrough = seeThrough.step(map, cast.hero, dt);
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen
     /* a new map's (or zoom's) first view bakes its ground a slice a frame first: the last frame stays meanwhile */
     if (!backend.ready(cast)) return;

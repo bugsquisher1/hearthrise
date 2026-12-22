@@ -37,6 +37,11 @@ import { OUTFITS } from '../data/hunt-outfits.js';
    in view while it idles at the edge. */
 const CAMERA_LEAN = 0.5;
 
+/* THE ARRIVAL (camera.js frameView `arrival`; owner 2026-12-22, "hard to walk south, camera angle sucks": the camera stayed on the Great
+   Hearth's chimney while the hero walked away from it, at the World's foot). A hero set down near a showpiece sees it framed until its first
+   step; over this long the camera is then handed to the hero, for good. */
+const ARRIVAL_LEAVE_MS = 900;
+
 /** A tile coordinate on the whole art pixel of a `T` px grid (the map's: map-compile.js map.T). */
 const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 
@@ -53,6 +58,8 @@ export function createWalkScene(map, o) {
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
   const steer = createSteer(map, o.at || map.start);
   let propsKey = null, props = [];
+  const arrived = steer.cell();
+  let leftAt = null;   // when the hero took its first step here
   const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites }) : null;
 
   function furnishing(env) {
@@ -77,6 +84,8 @@ export function createWalkScene(map, o) {
       const units = cast ? cast.frame(env.walkers, now) : [];
       if (o.units) units.push(...o.units(now));
       const at = steer.step(now);
+      if (leftAt === null && (at.moving || at.walked > 0)) leftAt = now;
+      const gone = leftAt === null ? 0 : Math.min(1, Math.max(0, (now - leftAt) / ARRIVAL_LEAVE_MS));
       const goal = steer.goal();
       const here = steer.cell();
       const f = map.focus;
@@ -93,6 +102,7 @@ export function createWalkScene(map, o) {
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
+        arrival: gone < 1 ? { x: arrived[0], y: arrived[1], w: 1 - gone * gone * (3 - 2 * gone) } : null,
         units, bubbles: [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */

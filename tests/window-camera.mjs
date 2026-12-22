@@ -527,7 +527,8 @@ async function fightInView(browser, base) {
    shows or the hero stands one tile over the action bar (the art, 390 px, is taller than the World over the bar, 325:
    the hero cannot stay in view with the cupola too); at 1920x1080 it shows from the banner's rod down (58 art px under the
    chimney's cap: the owner 2026-12-22 put the stand before the fire, stations.js HEARTH_FRONT). Either way the hero stands a
-   tile clear of the bar. */
+   tile clear of the bar. Under ?ui=iron the medallion rises out of the bar's middle, right where a new hero is drawn (owner 2026-12-22: the hero
+   was under it): the hero stands clear of it and of the name over it. */
 async function hearthFrame(browser, base) {
   const fails = [], ROD_PX = 58;
   const [hx, hy] = HEARTH_STAND;
@@ -548,6 +549,17 @@ async function hearthFrame(browser, base) {
       if (errors.length) fails.push('WC-12 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
+  }
+  for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+    const tag = 'iron ' + w + 'x' + h;
+    const { ctx, page, up } = await playOne(browser, base, { width: w, height: h }, townEnvFor(0), Object.assign({}, STAND, { station: 'hearth_square', x: hx, y: hy, gx: hx, gy: hy, at: [hx, hy] }), true);
+    try {
+      if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && document.querySelector('.hi-medal > .hi-name')))) { fails.push('WC-12 [' + tag + '] the town did not mount with the medallion'); continue; }
+      await page.waitForTimeout(450);
+      const v = await page.evaluate(() => ({ y: window.__world.heroAt().y, tile: 32 * window.__world.stats().z / window.__world.stats().dpr,
+        top: Math.min(...['.hi-medal', '.hi-medal > .hi-name'].map((q) => document.querySelector(q).getBoundingClientRect().top)) }));
+      if (v.y + v.tile / 2 > v.top + 1) fails.push('WC-12 [' + tag + '] the hero\'s feet are ' + Math.round(v.y + v.tile / 2 - v.top) + ' px under the medallion\'s name');
+    } finally { await ctx.close(); }
   }
   return fails;
 }
@@ -1027,7 +1039,8 @@ const MUTANTS = [
   ['the hunt camera unbounded again: the hero centred, half the screen past the map (WC-11, 2026-12-09)', 'src/world/core/camera.js', '    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;'],
   ['past the map is flat void again: the black band (WC-11, N10)', 'src/world/render/canvas-backend.js', '    edgeFill(g, view);\n', ''],
   ['past the map darkens to solid void a tile out: the black band (WC-11)', 'src/data/world/hunt-light.js', 'export const EDGE_VEIL = row({ tiles: 2, rag: 10, run: 4, cap: 16 });', 'export const EDGE_VEIL = row({ tiles: 0.25, rag: 10, run: 4, cap: 16 });'],
-  ['the town frames no showpiece: a new hero never sees the Hearth\'s top (WC-12)', 'src/world/core/camera.js', '{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }'],
+  ['a new hero stands under the medallion (WC-12, ?ui=iron)', 'src/shell/hud-room.js', "{ left: Math.round(left), right: 0, top: 0, bottom } })", "{ left: Math.round(left), right: 0, top: 0, bottom: 0 } })"],
+  ['the town frames no showpiece: a new hero never sees the Hearth\'s top (WC-12)', 'src/world/core/camera.js', 'show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;', 'show = null;'],
   ['a pane mounted mid-hunt never hears the HUD inset (WC-7)', 'src/shell/shell.js', 'insetListeners.add(fn); fn(insetNow());', 'insetListeners.add(fn);'],
   ['the town never takes the viewer\'s zoom (WC-8)', 'src/world/world-boot.js', '    backend.setZoom(zoom.zoomOf(sc.kind));\n    zoom.show(sc.kind);', '    backend.setZoom(null);\n    zoom.show(sc.kind);'],
   ['the town zoom is never put into the residue (WC-8)', 'src/world/town-zoom.js', "for (const cs of all) if (typeof cs.setResidue === 'function') cs.setResidue('townZoom', pick);", ''],

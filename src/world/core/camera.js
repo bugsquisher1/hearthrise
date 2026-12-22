@@ -35,8 +35,9 @@
 // a moment is in neither, so it never moves the World (Tyler 10-19).
 //
 // A SHOWPIECE. A walked map may name a landmark the camera frames when the hero
-// stands near it (map row `shows`, map-compile.js): it looks up to the
-// landmark's top and across its width as far as the hero allows (showAt).
+// ARRIVES near it (map row `shows`, map-compile.js): it looks up to the landmark's
+// top and across its width as far as the hero allows (showAt). From the hero's
+// first step the camera is the hero's own, so the way ahead is always in view.
 //
 // THE BLIT. A frame is composed at art resolution on an offscreen canvas whose
 // origin is a whole art pixel, with one tile of overscan on every side, then
@@ -114,12 +115,13 @@ export function easedCam(from, to, ms) {
  * A SHOWPIECE ON ONE AXIS (follow's `o.show`): where the uncovered part would start to show the span
  * [s.lo, s.hi] whole with the least move from `c` (a span longer than the part: its middle), never
  * moving the hero `k` more than s.reach x u off the part's middle nor past `hold`; then s.w of the way
- * there. The weight scales the move the hero allows, not the wish, so easing off never outruns the walk.
+ * there. `s.cuts`: the starts that cut the art cleanly, best first; the first the hero allows is taken.
  */
 function shown(c, u, k, s, hold) {
   if (!s || !(s.w > 0)) return c;
-  let aim = s.hi - s.lo <= u ? Math.min(s.lo, Math.max(s.hi - u, c)) : (s.lo + s.hi - u) / 2;
-  if (k != null) aim = hold(Math.min(k - u / 2 + s.reach * u, Math.max(k - u / 2 - s.reach * u, aim)));
+  const allow = (a) => (k == null ? a : hold(Math.min(k - u / 2 + s.reach * u, Math.max(k - u / 2 - s.reach * u, a))));
+  const aim = s.cuts ? s.cuts.map(allow).find((a, i) => a === s.cuts[i]) ?? allow(s.cuts[0])
+    : allow(s.hi - s.lo <= u ? Math.min(s.lo, Math.max(s.hi - u, c)) : (s.lo + s.hi - u) / 2);
   return c + s.w * (aim - c);
 }
 
@@ -309,15 +311,15 @@ const smooth = (q) => q * q * (3 - 2 * q);
  */
 export function showAt(map, at, uh) {
   if (!at || !map.shows || !map.shows.length) return null;
-  let best = null, bw = 0;
+  let best = null, bw = 0, cuts = [];
   for (const s of map.shows) {
     const n = s.near, d = Math.max(n.x - at.x, at.x - (n.x + n.w - 1), n.y - at.y, at.y - (n.y + n.h - 1), 0);
     const w = d <= 0 ? 1 : d < s.fade ? 1 - smooth(d / s.fade) : 0;
-    if (w > bw) { best = s.box; bw = w; }
+    if (w > bw) { best = s.box; bw = w; cuts = s.cuts || []; }
   }
   if (!best || !(uh >= SHOW_MIN_SHARE * best.h)) return null;
   const top = best.y - SHOW_AIR;
-  return { x: { lo: best.x, hi: best.x + best.w, w: bw, reach: SHOW_REACH_X }, y: { lo: top, hi: top, w: bw, reach: 0.5 } };
+  return { x: { lo: best.x, hi: best.x + best.w, w: bw, reach: SHOW_REACH_X }, y: { lo: top, hi: top, w: bw, reach: 0.5, cuts: [top].concat(cuts.map((c) => best.y + c)) } };
 }
 
 /**
@@ -349,8 +351,9 @@ export function alignOf(z) {
  * walk scene leans it toward; the room's middle when null) inside the part the
  * docked HUD leaves uncovered (`o.inset`, art px), keeps `o.keep` (the hero,
  * tiles) a tile inside that part, and is bounded by the map's room `frame` when
- * it has one, else by the whole map. On a walked map a showpiece the hero stands
- * near leans it (showAt). `open` is the uncovered part in world art px.
+ * it has one, else by the whole map. On a walked map a hero just arrived (`o.arrival`,
+ * walk-scene.js: { x, y } the tile it arrived on, `w` 1 until its first step, then
+ * easing to 0) near a showpiece sees it framed (showAt). `open` is the uncovered part in world art px.
  *
  * A HUNT ROOM (map kind 'hunt') IS FRAMED ON THE VIEWED HERO (Tyler 2026-10-22,
  * "this is ridiculous": the hero stood at the analyzer's edge with most of the
@@ -359,7 +362,7 @@ export function alignOf(z) {
  * analyzer). There is still no black band (the UI audit's N10): past the map the
  * backend draws the ground's own edge, darkened by distance (canvas-backend.js
  * edgeFill). Its fight's monsters (`o.foes`, [{x, y}] tiles) stay in view (fightFit).
- * @param {{inset?: any, keep?: any, foes?: any, from?: any, sinceMs?: number}} [o]
+ * @param {{inset?: any, keep?: any, foes?: any, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -368,10 +371,18 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   const target = mid(look) || { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 };
   const inset = cleanInset(o.inset);
   const hunt = map.kind === 'hunt';
-  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T, o.keep) } : { show: showAt(map, o.keep, vh - inset.top - inset.bottom) };
+  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T, o.keep) } : {};
   const margin = hunt ? HUNT_KEEP_TILES * T : T;
   /* o.from / o.sinceMs: where the camera stood when the inset last changed, and how long ago (easedCam). */
-  const cam = easedCam(o.from, follow(target, { w: vw, h: vh }, bounds, inset, mid(o.keep), margin, rule), o.sinceMs);
+  const size = { w: vw, h: vh };
+  let own = follow(target, size, bounds, inset, mid(o.keep), margin, rule);
+  /* the arrival's frame stands still where the hero arrived, and hands over to the hero's own as it walks off */
+  const a = hunt ? null : o.arrival, show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;
+  if (show) {
+    const p = follow(mid(a), size, bounds, inset, mid(a), margin, { show });
+    own = { x: own.x + (p.x - own.x) * a.w, y: own.y + (p.y - own.y) * a.w };
+  }
+  const cam = easedCam(o.from, own, o.sinceMs);
   return viewAt(cam, vw, vh, z, T, inset);
 }
 

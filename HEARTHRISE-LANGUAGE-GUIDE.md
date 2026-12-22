@@ -180,7 +180,7 @@ Seals are named for their rarity: Rare Seal, Very Rare Seal, Signature Seal. The
 | Sell for 200 gp | Sell to the Shop · 200 gp | |
 | List on Market | List on the Market, Post | |
 | Upgrade Bag (+20 Slots) | Expand Storage | gold buys bag slots, see 14.8 |
-| Remaining Gold | Gold After, Gold Left, Left After | |
+| Gold After Purchase, Gold After Donation | Remaining Gold, Gold After, Gold Left, Left After | Available Gold is what the player has now |
 
 **Verdicts,** the same words in every comparison:
 
@@ -506,7 +506,7 @@ Trait, Signature and talent lines are not affected.
 - **Hunt Analyzer tabs** stay Taken and Dealt, with Damage Taken and Damage Dealt in the tooltip and heading.
 - **Sign-in** has no Remember Me and no player count for now.
 
-### Farm, House and Havora (owner's review, 04:55 UTC)
+### Farm, House and Havora (owner's reviews, 04:55 and 13:21 UTC)
 
 These win over any older word in this guide.
 
@@ -515,7 +515,17 @@ These win over any older word in this guide.
 | Gold Needed (every screen) | Missing Gold |
 | Tavern; button Buy a Round | Round, Tavern Round |
 | Town Projects | Works |
-| Contributors, Total Raised, Daily Donation Remaining, Next Milestone | Plaque, Donated, Remaining Today, Next Stage |
+| Contributors, Other Contributors, Total Raised | Plaque, All Other Contributors, Donated |
+| Remaining Daily Limit | Daily Donation Remaining, Remaining Today |
+| 60,000 gp to Completion | Next Milestone: Complete, 60,000 gp |
+| Next Milestone (before the last one) | Next Stage |
+| Available Gold | Gold, as a label in a window that spends it |
+| Gold After Purchase, Gold After Donation | Remaining Gold |
+| Expected Harvest, Seeds & Water, Plots to Water | Harvest, Seeds and Water, Plots Watered |
+| From Storage; No Seed Needed for a vine with harvests left | Owned |
+| Next Available Flame before buying, Your Flame Begins after | Your Flame Starts |
+| Fuel Required for +22% XP | Fuel to +22% |
+| Recent Rounds | Last Round |
 | Complete, Walls Raised | Finished, Walled |
 | Next Property, Upgrade to [Property Name], View House | Next Home, Upgrade House, Open House |
 | Replant, Previous Crop, Plots Left Empty, Crops Unlocked | Replant With, Same Crop, Left Empty, Unlocked |
@@ -525,6 +535,9 @@ These win over any older word in this guide.
 - Great Hearth: "Change the color of the Great Hearth for 30 seconds. Everyone in Havora will see who kindled the flame."
 - Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks."
 - Town project: "Help the people of Havora build a new stone hall on the east bank."
+- Hearthrise rows: Current XP Bonus, Next XP Bonus, Fuel Required, Next Hearthrise. **Current XP Bonus is what the next Hearthrise will give. It is not active yet**, so a line beside it says so. Below: "Flame powders change the fire's appearance only."
+- The tavern's name is **The Copper Tankard** in the prototype; its tab stays Tavern. "Buying a round is a town celebration and grants no bonuses."
+- Finished town project: "Once completed, the Weighhouse Hall will stand on Havora's east bank as a gathering place for merchants and travelers." Below: "This project changes the town's appearance and grants no gameplay bonuses."
 - Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
 - Powders: **Emberdust** (red), **Frostsalt** (white) and **Verdant Ash** (green), not Cinnabar, Quicklime and Borax (owner, 05:54 UTC). Built for v0.3.37. Portuguese: Pó de Brasa, Sal Gélido, Cinza Verdejante. Polish: Pył Żaru, Mroźna Sól, Zielony Popiół. The ids in code stay `cinnabar`, `quicklime` and `borax`. The Quicklime Wight and the Lime Kilns keep their names: there, quicklime is the real thing.
 

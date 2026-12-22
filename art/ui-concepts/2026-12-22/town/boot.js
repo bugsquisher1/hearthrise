@@ -9,7 +9,7 @@
  await Promise.all(Object.entries(W).map(async([k,p])=>{IMG[k]=await tryL(p)}));
  for(const n of [1,2,3])try{IMG['keep'+n]=await load('gen-keeper/takes/keeper-0'+n+'.png')}catch(e){}
  try{IMG.tiers=await load(ROOT+'assets/ui/house-tiers.png')}catch(e){}
- const want=HEROES.map(h=>h.sheet);['carter','dock_porter','fishmonger','market_woman','sweeper','water_carrier'].forEach(k=>want.push('townsfolk/folk_'+k));want.push('heroes/outfit_brute');LOOKS.forEach(l=>{want.push(l.sheet);if(l.wp==='Every')want.push(l.sheet+'_staff',l.sheet+'_bow')});
+ const want=HEROES.map(h=>h.sheet);['carter','dock_porter','fishmonger','market_woman','sweeper','water_carrier'].forEach(k=>want.push('townsfolk/folk_'+k));want.push('heroes/outfit_brute','wardrobe/outfit_harvest_reeve');want.push('heroes/outfit_brute');LOOKS.forEach(l=>{want.push(l.sheet);if(l.wp==='Every')want.push(l.sheet+'_staff',l.sheet+'_bow')});
  await Promise.all(want.map(async s=>{try{SHEETS[s]=await sheet('art/world/'+s)}catch(e){console.warn('sheet',s,e)}}));
  for(const p of new Set(GEAR.concat(SEED).map(g=>g.icon).concat(Object.values(GOODS).map(g=>g[3]),Object.keys(MAT).map(k=>({icon:(MAT[k][2]||hf+'items/')+k})).map(g=>g.icon),Object.keys(CROP).map(cropIc),Object.values(S_).map(g=>g.icon),Object.values(W1).map(g=>g.icon),Object.values(WORN).flatMap(s=>Object.values(s)).flatMap(w=>Object.values(w)).map(g=>g.icon),[R1().icon,R2().icon])))new Image().src=IC(p);
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;

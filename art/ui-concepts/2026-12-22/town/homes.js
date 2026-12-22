@@ -25,8 +25,8 @@ const HPAL=[
  {wall:'#6f5538',lo:'#564027',hi:'#87694a',beam:['#4a3220','#7a5633','#150d07'],floor:['#664526','#8d6439','#2d1c0d']},
  {wall:'#5a4433',lo:'#443225',hi:'#735741',beam:['#3f2a1b','#6c4a2e','#120b06'],floor:['#5a3420','#87512f','#25130a']},
  {wall:'#565a60',lo:'#44474d',hi:'#6b7077',beam:['#5c6066','#828790','#121315'],floor:['#4a4d52','#70757c','#1d1f22']},
- {wall:'#696459',lo:'#545046',hi:'#837d6f',beam:['#7a746a','#a59d8d','#171512'],floor:['#5c574d','#8a8272','#211f1b']}];
-function homeGeo(t,w,h,cel){const g=HGEO[t],GY=Math.round(h*.63),G=66,U=62;return {t,w,h,HX:g.X,HW:g.w,split:g.X+g.s,GY,G,U,gt:GY-G,ut:GY-G-U,two:!!g.two,top:g.two?GY-G-U:GY-G,CY:GY+12,CH:h-GY-24,YX:(t>=4?g.X+g.w+22:g.X+g.w+12),cel}}
+ {wall:'#8b8069',lo:'#7a705b',hi:'#a79b7f',beam:['#7a746a','#a59d8d','#171512'],floor:['#5c574d','#8a8272','#211f1b']}];
+function homeGeo(t,w,h,cel){const ex=t===5?Math.max(0,Math.min(26,w-346)):0,g=ex?{...HGEO[t],w:HGEO[t].w+ex,s:HGEO[t].s+ex}:HGEO[t],GY=Math.round(h*.63),G=66,U=62;return {t,w,h,HX:g.X,HW:g.w,split:g.X+g.s,GY,G,U,gt:GY-G,ut:GY-G-U,sw:[0,24,24,28,30,42][t],two:!!g.two,top:g.two?GY-G-U:GY-G,CY:GY+12,CH:h-GY-24,YX:(t>=4?g.X+g.w+22:g.X+g.w+12),cel}}
 /* ── the sky and the land, which change with the property ── */
 function homeSky(r,x,g){const n=rn(41+g.t),{w,GY,t}=g,sk=x.createLinearGradient(0,0,0,GY);sk.addColorStop(0,'#0f1722');sk.addColorStop(.55,'#24323f');sk.addColorStop(.85,'#4a4745');sk.addColorStop(1,'#6b5443');x.fillStyle=sk;x.fillRect(0,0,w,GY);
  for(let i=0;i<34;i++)r(n()*w|0,n()*GY*.5|0,1,1,n()<.3?'#cfd6d2':'#6d7c86');
@@ -95,6 +95,7 @@ function homeHouse(r,x,g,o){const n=rn(97),{t,HX,HW,split,GY,gt,ut,top,two,CY,CH
    if(k){for(let y=0;y<30;y++){const q=(y+1)/30*(W/2+5);r(X+W/2-q-1,Y-30+y,2*q+2,1,'#0c0d0f');r(X+W/2-q,Y-30+y,2*q,1,y%6===5?'#3f1512':'#74281f');r(X+W/2-q,Y-30+y,q*.6,1,y%6===5?'#5a1e18':'#94392b')}r(X+W/2-1,Y-38,2,9,'#c9a65c');r(X+W/2-2,Y-34,4,2,'#e6c986');r(X-5,Y,W+10,3,'#0c0d0f');r(X-4,Y,W+8,2,'#a59d8d')}
    else{r(X-3,Y+2,W+6,5,'#0c0d0f');r(X-2,Y+2,W+4,4,'#6a6e75');crenel(X-2,Y-4,W+4,['#5c6066','#828790']);}
    r(X-2,GY-8,W+4,8,'#0c0d0f');r(X-1,GY-7,W+2,7,k?'#7d766a':'#676b72');r(X-1,GY-7,W+2,1,k?'#a59d8d':'#8a8f97')};
+ if(t>=3)return estate(r,x,g,o,{beam,planks,ashlar,win,cap,crenel,room,stairs,ladder});
  /* ── what stands above the rooms ── */
  if(t===0){gable(top,g.gt>90?58:50,10,['#a5823f','#7d612c','#c9a65c','#8d6c34'],'thatch',cx=>{const y=top-1;/* a straw loft: a pallet, hung herbs, a small round light */r(cx-2,top-34,5,1,'#1a2735');std(x,'hay',cx-36,y);r(cx-34,y-8,40,8,'#0c0806');r(cx-33,y-7,38,7,'#b0935a');r(cx-33,y-7,38,1,'#d6bb7c');r(cx-32,y-10,11,5,'#cbbf9d');r(cx-20,y-8,24,4,'#6b2a22');std(x,'herbs',cx+22,top-6);std(x,'basket',cx+34,y);lit(x,cx+14,y-14,26,.24);r(cx+13,y-7,4,7,'#e8dfc6');r(cx+14,y-10,2,3,'#ffd27a')})}
  else if(t===1){gable(top,g.ut>70?48:40,10,['#74502f','#513520','#9a6c43','#61422a'],'shingle',cx=>{const y=top-1;std(x,'chest',cx-48,y);std(x,'sackpile',cx+20,y);std(x,'herbs',cx+4,top-12);std(x,'herbs',cx-14,top-12);r(cx-26,y-8,12,8,'#0c0806');r(cx-25,y-7,10,6,'#74502f');r(cx-25,y-7,10,1,'#a8784a')});cap(HX+26,top-52,30,0)}
@@ -141,8 +142,8 @@ function homeHouse(r,x,g,o){const n=rn(97),{t,HX,HW,split,GY,gt,ut,top,two,CY,CH
   if(o.dummy)std(x,'dummy',HX+16,uf);else{/* bare boards and a chest until a skill is unlocked */std(x,'dummy',HX+16,uf)}
   if(t===1)std(x,'rack',HX+46,uf);else if(t===2){std(x,'rack',HX+46,uf)}else if(t===3){painting(HX+3,ut+12,13,16,0);std(x,'rack',HX+48,uf)}else{std(x,t===5?'armst':'astand',HX+61,uf)}
   if(t>=3)rug(HX+6,uf+1,50,t===5?'#2f4556':'#3f4a3a',t===5?'#4a687e':'#5c6b50','#c9a65c');lamp(HX+(t>=3?42:44),ut+8);
-  const bx=split+8;if(t>=3){/* a canopied bed */const c=t===5?['#5a1814','#8a2a1e','#e6c986']:['#2f4a3c','#456653','#c9a65c'];r(bx-2,ut+8,32,6,'#0c0806');r(bx-1,ut+9,30,4,c[1]);r(bx-1,ut+12,30,1,c[2]);std(x,'bed',bx+1,uf);for(const X of [bx-1,bx+25]){r(X,ut+13,4,uf-ut-13,c[0]);r(X,ut+13,1,uf-ut-13,c[1])}}else std(x,'bed',bx,uf);
-  std(x,'wardrobe',R-(t===1?31:33),uf);
+  const bx=split+8;if(t>=3){/* a canopied bed */const c=t===5?['#5a1814','#8a2a1e','#e6c986']:['#2f4a3c','#456653','#c9a65c'];r(bx-2,ut+8,32,6,'#0c0806');r(bx-1,ut+9,30,4,c[1]);r(bx-1,ut+12,30,1,c[2]);std(x,'bed',bx+1,uf);for(const X of [bx-1,bx+25]){r(X,ut+13,4,uf-ut-13,c[0]);r(X,ut+13,1,uf-ut-13,c[1])}}else if(t===2)farmBed(r,bx,uf);else std(x,'bed',bx,uf);
+  if(t===2){std(x,'kitc',R-27,uf);std(x,'candle',R-24,uf-30)}else std(x,'wardrobe',R-31,uf);
   beam(split,ut+4,5,g.U-4)}
  /* ── posts, floors, footings ── */
  const T0=two?ut:gt;if(!stone&&t!==5){for(const X of [HX-5,R-1])beam(X,T0,6,GY-T0);beam(HX-5,T0-2,HW+10,5);}
@@ -155,7 +156,7 @@ function homeHouse(r,x,g,o){const n=rn(97),{t,HX,HW,split,GY,gt,ut,top,two,CY,CH
  if(t===1)std(x,'flowerb',0,GY+1,{});
  if(t===3){for(let y=GY-4;y>ut+8;y-=4){const q=3+Math.sin(y*.3)*2|0;r(HX-7-(q>>1),y,q+3,3,'#3d5a34');r(HX-6-(q>>1),y,2,1,'#5d7f49')}}}
 /* the Cellar, richer with every upgrade. lv 0 is the bare dug room that comes with the Farmstead */
-function homeCellar(r,x,g,lv){const n=rn(311),{HX,HW,CY,CH,GY,split}=g,R=HX+HW,b=CY+CH-4,st=lv>=2,mid=CY+Math.round(CH*.46);
+function homeCellar(r,x,g,lv){if(g.t>=3)return estateCellar(r,x,g,lv);const n=rn(311),{HX,HW,CY,CH,GY,split}=g,R=HX+HW,b=CY+CH-4,st=lv>=2,mid=CY+Math.round(CH*.46);
  r(HX,CY,HW,CH,st?'#4b4640':'#3f3024');if(st)for(let yy=0;yy<CH;yy+=8){for(let xx=-((yy/8)%2)*7;xx<HW;xx+=14){if(xx>=0)r(HX+xx,CY+yy,1,Math.min(8,CH-yy),'#34302b');if(n()<.4&&xx>=0&&xx<HW-9)r(HX+xx+2,CY+yy+1,6,1,'#5d574f')}r(HX,CY+yy,HW,1,'#34302b')}
  else{for(let i=0;i<HW*CH/26;i++)r(HX+(n()*(HW-3)|0),CY+(n()*CH|0),3,1,n()<.5?'#4d3b2c':'#33261b');for(let i=0;i<12;i++){const X=HX+4+n()*(HW-14)|0,Y=CY+8+n()*(CH-20)|0;r(X,Y,7,4,'#57504a');r(X,Y,7,1,'#6e665c')}}
  const s=x.createLinearGradient(0,CY,0,CY+CH);s.addColorStop(0,'rgba(8,6,4,.6)');s.addColorStop(.5,'rgba(8,6,4,.26)');s.addColorStop(1,'rgba(8,6,4,.4)');x.fillStyle=s;x.fillRect(HX,CY,HW,CH);
@@ -176,7 +177,7 @@ function homeCellar(r,x,g,lv){const n=rn(311),{HX,HW,CY,CH,GY,split}=g,R=HX+HW,b
  for(const X of lv>=2?[lx+56,rx+32]:[sx-14]){r(X,CY+5,1,6,'#5a616b');r(X-3,CY+11,7,8,'#0c0806');r(X-2,CY+12,5,6,'#f0b45a');r(X-1,CY+13,3,3,'#ffe6a6');lit(x,X,CY+15,46,.42)}
  r(HX-1,CY-1,HW+2,1,'#120c07');r(HX-1,CY,1,CH,'#120c07');r(R,CY,1,CH,'#120c07');r(HX-1,CY+CH,HW+2,1,'#120c07')}
 /* ── what stands around the property ── */
-function homeGrounds(r,x,g){const {t,w,h,GY,YX}=g,YW=w-YX,back=GY-36;
+function homeGrounds(r,x,g){const {t,w,h,GY,YX}=g,YW=w-YX,back=GY-36;if(t>=3){estateLand(r,x,g);return estateGrounds(r,x,g)}
  if(t===0){std(x,'alder',w-58,back+6);std(x,'bushA',YX+24,back);std(x,'bushA',w-88,back+4)}
  if(t===1){std(x,'oak',w-62,back+4);std(x,'hedge',YX+6,back);std(x,'hedge',YX+42,back);std(x,'bushA',w-90,back+4)}
  if(t===2){const im=trim('barn');if(im){x.save();x.beginPath();x.rect(YX-8,0,w,back+4);x.clip();std(x,'barn',w-im.width-2,back+2);x.fillStyle='rgba(14,18,26,.34)';x.globalCompositeOperation='source-atop';x.fillRect(w-im.width-2,0,im.width,0);x.restore()}std(x,'hayrick',YX+2,back+5)}
@@ -187,7 +188,7 @@ function homeGrounds(r,x,g){const {t,w,h,GY,YX}=g,YW=w-YX,back=GY-36;
   
   const v=x.createLinearGradient(0,y-8,0,back+6);v.addColorStop(0,'rgba(10,14,22,.5)');v.addColorStop(1,'rgba(10,14,22,.16)');x.fillStyle=v;x.fillRect(YX-2,y-8,w,H+14)}}
 /* the front of the yard, past the Garden */
-function homeFront(r,x,g){const {t,w,h,YX}=g;if(t===0){for(let X=YX+2;X<w;X+=30)std(x,'fencew',X,h-1)}else if(t===1){for(let X=YX+1;X<w;X+=37)std(x,'fence2',X,h-1)}else if(t===2){for(let X=YX+1;X<w;X+=30)std(x,'fencew',X,h-1)}else if(t===3){for(let X=YX+2;X<w;X+=38)std(x,'hedge',X,h-1)}else{r(YX,h-10,w,10,'#0c0d0f');for(let X=YX;X<w;X+=15){r(X,h-9,14,9,t===5?'#746d60':'#565a60');r(X,h-9,14,1,t===5?'#a59d8d':'#828790')}}}
+function homeFront(r,x,g){const {t,w,h,YX}=g;if(t>=3)return estateFront(r,x,g);if(t===0){for(let X=YX+2;X<w;X+=30)std(x,'fencew',X,h-1)}else if(t===1){for(let X=YX+1;X<w;X+=37)std(x,'fence2',X,h-1)}else if(t===2){for(let X=YX+1;X<w;X+=30)std(x,'fencew',X,h-1)}else if(t===3){for(let X=YX+2;X<w;X+=38)std(x,'hedge',X,h-1)}else{r(YX,h-10,w,10,'#0c0d0f');for(let X=YX;X<w;X+=15){r(X,h-9,14,9,t===5?'#746d60':'#565a60');r(X,h-9,14,1,t===5?'#a59d8d':'#828790')}}}
 /* the shape of the next property against the sky, no more than a darker patch of night with moonlight on its edge */
 const HSIL={};function homeShade(t,w,h){const k=t+'x'+w+'x'+h;if(HSIL[k])return HSIL[k];const g=homeGeo(t,w,h),c=el('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;const r=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};homeHouse(r,x,g,{chests:0,dummy:0});
  const d=x.getImageData(0,0,w,h),a=d.data,o=new Uint8ClampedArray(a.length);const on=(X,Y)=>X>=0&&Y>=0&&X<w&&Y<h&&a[(Y*w+X)*4+3]>235;for(let Y=0;Y<g.GY;Y++)for(let X=0;X<w;X++){if(!on(X,Y))continue;const e=!on(X,Y-1)||!on(X-1,Y)||!on(X+1,Y),i=(Y*w+X)*4;o[i]=e?150:104;o[i+1]=e?172:128;o[i+2]=e?188:148;o[i+3]=e?96:30}d.data.set(o);x.putImageData(d,0,0);return HSIL[k]=c}

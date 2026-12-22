@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 13243,
+  "replay_ms": 30837,
   "counts": {
     "tracked_names": 1472,
     "entries": 1269
@@ -23325,6 +23325,7 @@
       "sig": "hr_social_quiet(p_user uuid)",
       "name": "hr_social_quiet",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -27585,6 +27586,7 @@
       ],
       "touched_by": [
         "1535-hearth-offerings.sql",
+        "1626-havora-remembers.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27594,12 +27596,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8c878e376544359f575e3fe82b9efc22",
-        "norm_len": 4224,
+        "md5": "5adc504b040de53b1ca76b4f9a292397",
+        "norm_len": 5041,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1535-hearth-offerings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1535-hearth-offerings.sql."
+      "why": "STAGED for the v0.3.38 release by 1535-hearth-offerings.sql, 1626-havora-remembers.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1626-havora-remembers.sql."
     },
     {
       "sig": "hr_town_station_for(p_map text, p_kind text, p_id text)",
@@ -27995,6 +27997,7 @@
       ],
       "touched_by": [
         "1014-works-goal-sized.sql",
+        "1626-havora-remembers.sql",
         "2027-03-04-town-works.sql"
       ],
       "live": {
@@ -28004,11 +28007,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "37f7106d86287f8f8c8a1777d967b0b3",
-        "norm_len": 3519,
+        "md5": "07b27ad3a5e4ac00c949138aec707b1d",
+        "norm_len": 3691,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1014-works-goal-sized.sql, 1626-havora-remembers.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1626-havora-remembers.sql."
     },
     {
       "sig": "hr_town_zone()",

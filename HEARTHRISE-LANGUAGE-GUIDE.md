@@ -503,6 +503,8 @@ Trait, Signature and talent lines are not affected.
 - **Bess Tolliver** is the shopkeeper.
 - **Chests:** each Storage chest holds its own items and the player can rename it. Prototype only so far; the live game has one shared Storage.
 - The older writing rules and word tests follow this guide (section 17).
+- **Hunt Analyzer tabs** stay Taken and Dealt, with Damage Taken and Damage Dealt in the tooltip and heading.
+- **Sign-in** has no Remember Me and no player count for now.
 
 ### Farm, House and Havora (owner's review, 04:55 UTC)
 
@@ -524,7 +526,7 @@ These win over any older word in this guide.
 - Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks."
 - Town project: "Help the people of Havora build a new stone hall on the east bank."
 - Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
-- Not decided: whether Cinnabar, Quicklime and Borax become Emberdust, Frostsalt and Verdant Ash. Keep the live names until the owner says yes.
+- Powders: **Emberdust** (red), **Frostsalt** (white) and **Verdant Ash** (green), not Cinnabar, Quicklime and Borax (owner, 05:54 UTC). Built for v0.3.37. Portuguese: Pó de Brasa, Sal Gélido, Cinza Verdejante. Polish: Pył Żaru, Mroźna Sól, Zielony Popiół. The ids in code stay `cinnabar`, `quicklime` and `borax`. The Quicklime Wight and the Lime Kilns keep their names: there, quicklime is the real thing.
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 

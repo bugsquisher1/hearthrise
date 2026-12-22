@@ -2,15 +2,12 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (3)
+## Requires my decision (0)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
-| Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
-| Prototype | Sign-in and Heroes | (missing) | 1,284 Players Online (hidden) | The live count is only given to signed-in players, so this needs a server change. The number is made up |
 
-## Requires mechanical verification (13)
+## Requires mechanical verification (12)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -20,7 +17,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Character and Traits | Reinforced, Fitted, Heavy and True descriptions | Hold until the rule is fixed | Measured: Reinforced and Heavy only lose accuracy. Fitted and True only gain it. The promised trade does not happen. |
 | Prototype | Shop, Storage and Services | (none) | Deposit Matching Items | New button the owner asked for. The game has no such action yet |
 | Prototype | Sign-in and Heroes | Letters, numbers, spaces, hyphens and apostrophes only. | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | Full rule. The live game words this rule two ways, see Doubts |
-| Prototype | Work | Stop keeps what is made. | Stop Job. The hover text says what is kept. | What a stopped job keeps has to match the game’s own rule before the line is written. |
 | Live game | Hero Creation | Letters, digits and spaces only | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | The game states this rule two different ways. Check which one the server accepts, then use one line. (refusal-words.js, heroes.js) |
 | Live game | Hunt Report | Blessings saved {xp} | XP Protected by Blessings {xp} | Check that the figure is XP only, since a Blessing also halves skill loss. (report.js:40) |
 | Live game | Inventory and Storage | Rares: {count} | Rare Seals: {count} | Check the rule for this case in the game before changing the line. (bag.js:65) |
@@ -28,12 +24,11 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (335)
+## Requires correction (334)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
-| Prototype | Work | Pick a job (empty work order) | Choose a Recipe | Matches “Locked Recipes” on the same screen. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |
@@ -368,7 +363,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (589)
+## Already corrected (597)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -506,6 +501,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Heroes · Roster | Show | View Hero | Names what the click does. Its tooltip adds “Other heroes keep hunting and working.” |
 | Prototype | Heroes · Tabs | Alerts · 1 | Alerts (1) | Standard counter. |
 | Prototype | Hunt Analyzer | When a Hero Runs Out of Stamina | When Stamina Runs Out | Section 2 |
+| Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | Owner, 2026-12-22. Short tabs, full words in the tooltip and heading. |
 | Prototype | Hunt Report | 7 h 40 m | 7h 40m | The guide’s term. |
 | Prototype | Hunt Report | Profit | Net Profit | The guide’s term. |
 | Prototype | Hunt Report | Gold Looted | Gold Collected | The guide’s term. |
@@ -755,8 +751,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | (missing) | Idle MMORPG / Play Solo or with Friends | Keeps the genre clear beside a tagline that does not name it |
 | Prototype | Sign-in and Heroes | Sign In (window title) | Welcome Back | Your suggestion. |
 | Prototype | Sign-in and Heroes | (missing) | New to Hearthrise? / Create Account | Create Account is easier to find |
+| Prototype | Sign-in and Heroes | (missing) | Left out | Owner, 2026-12-22. Players always stay signed in. |
 | Prototype | Sign-in and Heroes | (missing) | Forgot Password? | Owner's wording |
 | Prototype | Sign-in and Heroes | (missing) | Servers Online / Maintenance at 9:00 PM | Status can come from the live status file and a server time check. The time is a stand-in |
+| Prototype | Sign-in and Heroes | (missing) | Left out | Owner, 2026-12-22. Until the server can give a real number before sign-in. |
 | Prototype | Sign-in and Heroes | Email or password incorrect. | Incorrect email or password. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | This email is not confirmed yet. | Email not confirmed. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Hearthrise can’t be reached. Check the internet connection. | Unable to connect. Check your internet connection. | Direct, standard wording |
@@ -949,6 +947,8 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Training | Purse | Gold | Familiar label |
 | Prototype | Training | (missing) | The hour already paid for is not refunded. / Start Training (… gp/h) | Missing before |
 | Prototype | Training | Turnip Juice, 14 left | Turnip Juice ×14 | Familiar label |
+| Prototype | Work | Pick a job (empty work order) | Choose a Job (gathering), Choose a Recipe (the rest) | Matches “Locked Recipes” on the same screen. |
+| Prototype | Work | Stop keeps what is made. | Ends the job. Finished items are kept. Unused ingredients are returned. | Checked in the server. Adds unused fees where a job has a fee. |
 | Prototype | Work footer | Work Hours Today 7h 40m left · New day at 6:00 PM | Work Time Remaining 7h 40m · Resets at 6:00 PM | Section 10 (replaces my 01:05Z "New day at") |
 | Prototype | Work order | Takes 2 h 10 m · done 4:15 PM | Duration 2h 10m / Completion Time 4:15 PM | Section 10 |
 | Prototype | Work order | Earns 5,400 Cooking XP | XP Earned 5,400 Cooking | Section 10 |
@@ -961,3 +961,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Sturdy · Artisan · Masterwork · Hearthforged | You chose these on 2026-12-22. “Reinforced” and “Fitted” are gear cuts, so neither names a tier. The Work prototype shows them. |
 | Prototype | Work, finished job | Experience 5,400 Cooking | XP Earned 5,400 Cooking | Section 10 |
 | Prototype | Workbenches | Brick oven, iron door, short chimney (picture captions); "255 generations" | Level 21–40 · 5% faster; count removed | Players never see art notes |
+| Live game | Havora | Cinnabar | Emberdust | Hearth powder, burns red. Owner, 2026-12-22. Built for v0.3.37, not live yet. The item id does not change. |
+| Live game | Havora | Quicklime | Frostsalt | Hearth powder, burns white. Owner, 2026-12-22. Built for v0.3.37, not live yet. The item id does not change. |
+| Live game | Havora | Borax | Verdant Ash | Hearth powder, burns green. Owner, 2026-12-22. Built for v0.3.37, not live yet. The item id does not change. |

@@ -86,7 +86,7 @@ export const bonusOf = (list, kind) => (list || []).filter((b) => b.kind === kin
 export function milestones(cs) {
   const lv = levelOf(cs);
   if (!lv) return null;
-  const at = lv.level, eq = equipmentOf(cs) || {}, tl = talentsOf(cs, eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null, 'party'), list = [];
+  const at = lv.level, eq = /** @type {{ weapon?: string }} */ (equipmentOf(cs) || {}), tl = talentsOf(cs, eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null, 'party'), list = [];
   for (const m of MATERIAL_TIERS) if (m.level > at) list.push({ name: t('character.mile_gear', { tier: m.name }), level: m.level });
   for (const h of huntRows()) if (h.band && h.band[0] > at) list.push({ name: h.name, level: h.band[0] });
   if (tl) ['character.mile_vow_1', 'character.mile_vow_2', 'character.mile_vow_3'].forEach((k, i) => { const l = TALENT_RULES.vowSlots[i]; if (l > at && l <= 100) list.push({ name: t(k), level: l }); });

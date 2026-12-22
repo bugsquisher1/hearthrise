@@ -5,6 +5,8 @@
 // The rules and the intents are the Outfit tab's own (outfit.js: draftOf, askPrice, actOutfit; outfit-looks.js for what is listed and why a
 // look is off); this file only lays them out. A dye picks its region with the swatch, so every region's row shows at once. The Dye Cost is
 // the server's quote, read once an opening; both presses wait for the server's answer.
+// THE MOUNTS the account owns stand under the niche: a press on one equips it on this hero, Unequip takes it off (mount.js actMount). None of it
+// is drawn while the account owns none, or while the server sends no `mounts` section (the `mounts` switch).
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../../render/iron-kit.js';
 import { OUTFIT_ROWS, DYE_COUNT, dyeKeyOf, lookColors, outfitOfLook } from '../../../data/outfits.js';
@@ -18,9 +20,13 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { fold } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
 import { sideName } from '../../faction-words.js';
+import { hideTip } from '../item-tip.js';
 import { draftOf, wornLook, colorsShown, facingOf, askPrice, actOutfit } from './outfit.js';
 import { addonChoices, versionWhy, wardrobeIds } from './outfit-looks.js';
 import { GLOW_HTML, patchGlow } from './glow.js';
+import { actMount, mountLines } from './mount.js';
+import { mountsOf } from '../../../session/mount-sections.js';
+import { mountPicture, paintMounts } from '../../mount-picture.js';
 import { draw, nicheHtml, span } from './iron-parts.js';
 
 /* the facings a turn walks (outfit.js TURN): one back is all but one forward */
@@ -29,7 +35,8 @@ const FACINGS = 8;
 export function outfitTabHtml() {
   const turn = (way, sign, label) => '<button type="button" class="hh-tool" data-hs-act="ic-turn" data-way="' + way + '" aria-label="' + esc(label) + '">' + sign + '</button>';
   return '<div class="ic-outfit"><div class="ic-a"><div class="ic-doll">' + nicheHtml('ic-preview') + '</div><div class="ic-turn">' + turn(-1, '‹', t('character.rotate_left')) + '<span class="ic-mut">' + esc(t('character.rotate'))
-    + '</span>' + turn(1, '›', t('character.rotate_right')) + '</div></div>'
+    + '</span>' + turn(1, '›', t('character.rotate_right')) + '</div>'
+    + '<section class="ic-mounts" hidden>' + IK.sec(t('mounts.head')) + '<ul class="ic-stalls" aria-label="' + esc(t('mounts.head')) + '"></ul><div class="ic-ridden"></div></section></div>'
     + '<div class="ic-b"><div class="ic-find">' + IK.search({ placeholder: t('character.search'), label: t('sheet.search_outfits'), attrs: { 'data-hs-act': 'of-search' } })
     + '<label class="ic-check"><input type="checkbox" data-hs-act="of-owned"> ' + esc(t('character.owned_only')) + '</label></div><ul class="ic-looks"></ul><p class="ic-mut ic-none" hidden>' + esc(t('character.none_found')) + '</p></div>'
     + '<div class="ic-c"><div class="ic-look"></div><div class="ic-dyes"></div>' + GLOW_HTML + '<div class="ic-acts"></div></div></div>';
@@ -65,6 +72,25 @@ function dyesHtml(d, shown, masks) {
       + '" aria-label="' + esc(t('character.dye_n', { part: row.parts[g], n: String(i + 1) })) + '"></button>').join('') + '</div>').join('');
 }
 
+function patchMounts(root, ctx, sc, book) {
+  const box = root.querySelector('.ic-mounts'), lines = mountLines(mountsOf(ctx.character)), on = lines.find((l) => l.on);
+  prop(box, 'hidden', !lines.length);
+  if (!lines.length) return;
+  rows(box.querySelector('.ic-stalls'), lines.filter((l) => l.id), {
+    key: (l) => l.id,
+    build: (l) => element(ctx.doc, '<li><button type="button" class="ik-panel ic-card ic-stall" data-hs-act="mount-do" data-mount="' + esc(l.id) + '" aria-label="' + esc(l.name) + '">' + mountPicture(l.id, 1, 'bust') + '</button></li>'),
+    patch: (li, l) => {
+      const b = li.firstChild;
+      cls(b, 'is-sel', l.on);
+      attr(b, 'aria-pressed', String(l.on));
+      prop(b, 'disabled', sc.pending);
+      attr(b, 'data-ic-tip', book.add('mount:' + l.id, { name: l.name, sub: t(l.on ? 'sheet.equipped' : 'sheet.owned'), lines: [t('mounts.lead')] })['data-ic-tip']);
+    },
+  });
+  paintMounts(box, ctx.doc);
+  draw(box.querySelector('.ic-ridden'), '<b>' + esc(on.name) + '</b>' + (on.id ? IK.btn(t('controls.unequip'), { act: 'mount-do', off: sc.pending }) : ''));
+}
+
 /** Paint the tab. `art`: { masks, tile(canvas, look id), preview(canvas, look id, facing) }, the window's own painter (index.js). */
 export function patchOutfitTab(root, ctx, sc, book, art, again) {
   const cs = ctx.character, o = outfitOf(cs), f = factionOf(cs), d = draftOf(cs, sc), role = roleOf(cs), noVersion = versionWhy(d.outfit, role);
@@ -93,6 +119,7 @@ export function patchOutfitTab(root, ctx, sc, book, art, again) {
   draw(root.querySelector('.ic-look'), lookHtml(cs, d, o, f, noVersion));
   draw(root.querySelector('.ic-dyes'), dyesHtml(d, colorsShown(cs, d), art.masks));
   patchGlow(root, ctx, again);
+  patchMounts(root, ctx, sc, book);
   /* the look's own press while another is tried on, the dyes' two once a swatch moved */
   const fresh = !!o && wornLook(cs) !== d.outfit;
   draw(root.querySelector('.ic-acts'), (changed ? IK.row(t('character.dye_cost'), sc.price === null ? t('sheet.asking_the_price') : gold(sc.price), { tone: short ? 'loss' : 'gold' }) : '') + '<div class="ic-press">'
@@ -104,5 +131,7 @@ export function patchOutfitTab(root, ctx, sc, book, art, again) {
 export function actOutfitTab(ctx, sc, action, ev, el, repaint) {
   if (ev.type === 'click' && action === 'ic-turn') { sc.dir = (sc.dir + (el.getAttribute('data-way') === '-1' ? FACINGS - 1 : 1)) % FACINGS; repaint(); return true; }
   if (ev.type === 'click' && action === 'ic-dye') { sc.region = el.getAttribute('data-region'); return actOutfit(ctx, sc, 'of-dye', ev, el, repaint); }
+  if (ev.type === 'click' && action === 'mount-do') hideTip(ctx.doc);   // the open card says what stood before the press
+  if (ev.type === 'click' && actMount(ctx, action, el, repaint, sc)) return true;
   return actOutfit(ctx, sc, action, ev, el, repaint);
 }

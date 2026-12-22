@@ -20,7 +20,8 @@ import { rowNeed } from '../../gear-gate.js';
 import { t } from '../../../render/player-text.js';
 import { heroesOf } from './parts.js';
 import { wantsIt } from './compare.js';
-import { mountWares, mountWareHtml, paintMounts } from './mounts.js';
+import { mountWares, mountWareHtml } from './mounts.js';
+import { paintMounts } from '../../mount-picture.js';
 
 /* the narrowest a ware stands, css px: how many go on a shelf */
 const WARE_W = 138;

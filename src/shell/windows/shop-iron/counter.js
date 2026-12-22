@@ -27,7 +27,8 @@ import { heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.j
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
 import { typeWords, levelOfItem } from './kinds.js';
 import { ownedOf } from './shelves.js';
-import { mountPicked, mountPickedHtml, paintMounts } from './mounts.js';
+import { mountPicked, mountPickedHtml } from './mounts.js';
+import { paintMounts } from '../../mount-picture.js';
 
 const QTYS = Object.freeze({ gear: [1, 2], tool: [1, 5, 10, 25], seed: [1, 5, 10, 25, 50, 100] });
 /** The counts a ware is sold in at the counter. Pure. */

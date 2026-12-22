@@ -31,7 +31,7 @@ export function patchDeathsTab(root, ctx, sc) {
   draw(root.querySelector('.ic-deaths'), !log ? '' : !log.length ? '<p class="ic-mut">' + esc(t('character.no_deaths')) + '</p>'
     : '<div class="ic-death-head"><small>' + esc(t('character.killed_by')) + '</small><small>' + esc(t('character.location')) + '</small><small>' + esc(t('character.date')) + '</small><small>' + esc(t('character.xp_lost')) + '</small><i></i></div>'
       + log.map((r) => {
-        const open = sc.openDeath === r.id, lost = r.xpLost.level || 0;
+        const open = sc.openDeath === r.id, lost = /** @type {{ level?: number }} */ (r.xpLost).level || 0;
         return IK.panel('<button type="button" class="ic-death" data-hs-act="dl-open" data-event="' + r.id + '" aria-expanded="' + open + '"><b>' + esc(r.monster ? monsterName(r.monster) : t('character.unknown')) + '</b><span>' + esc(r.hunt ? huntName(r.hunt) : '') + '</span><span>'
           + esc(localWhen(r.atMs, now)) + '</span><b>' + whole(lost) + '</b><i aria-hidden="true">' + (open ? '−' : '+') + '</i></button>' + (open ? openHtml(r) : ''), { sel: open });
       }).join(''));

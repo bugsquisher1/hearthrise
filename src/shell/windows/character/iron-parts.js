@@ -41,7 +41,11 @@ export function bookOf(root) {
   };
 }
 
-/** A fact with its card: IK.row, `tip` { book, key, card }. */
+/**
+ * A fact with its card: IK.row, and the card `book` keeps under `o.key` (its label when it has none).
+ * @param {any} label @param {any} value @param {any} card @param {any} book
+ * @param {{ mark?: any, key?: string, html?: any, [k: string]: any }} o
+ */
 export const fact = (label, value, card, book, o = {}) => IK.row(o.mark ? label + '*' : label, value, {
   ...o, attrs: card ? book.add(o.key || label, { name: label, sub: o.html ? '' : String(value), ...card }) : null });
 

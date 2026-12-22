@@ -373,6 +373,14 @@ const ARMS = {
     if (leftRoom(321, 321, 725, 188) !== 509) out.push('at 1366 the report\'s column stays ' + leftRoom(321, 321, 725, 188) + ' px tall with 188 px of World under the window, not 509');
     if (leftRoom(321, 321, 400, 188) !== 400 || leftRoom(509, 509, 400, 0) !== 400) out.push('the column grows past what it holds, or never gives it back: ' + [leftRoom(321, 321, 400, 188), leftRoom(509, 509, 400, 0)]);
     if (leftRoom(321, 321, 725, -20) !== 321) out.push('a window already at the World\'s edge grows ' + leftRoom(321, 321, 725, -20));
+    /* ...and gives the room back as drawn (final walkthrough 2026-12-22 #9): a column grown once reads scrollHeight as full, so it is its rows' height that
+       shrinks it; the report then scrolled with its header cut and an empty band under the foot */
+    const { growLeft } = await import(pathToFileURL(join(X.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
+    const left = { clientHeight: 509, scrollHeight: 509, children: [{ offsetTop: 0, offsetHeight: 300 }, { offsetTop: 300, offsetHeight: 100 }] };
+    const world = { clientHeight: 700 }, win = { offsetHeight: 600, parentElement: world }, body = { scrollHeight: 600, clientHeight: 560 };
+    const cols = { clientHeight: 509, style: { minHeight: '509px' }, classList: { contains: () => true }, querySelector: () => left, closest: (q) => (q === '.hs-win' ? win : body) };
+    growLeft(cols);
+    if (cols.style.minHeight !== '400px') out.push('a column grown once keeps ' + cols.style.minHeight + ' for 400 px of rows');
     return out;
   },
   'HR-RESIDUE': async (X) => {

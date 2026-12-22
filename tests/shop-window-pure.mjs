@@ -216,6 +216,8 @@ async function pure(base) {
   const good = await press(null), cut = await press('gear.iron_sword');
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
+  /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
+  if (!/ · Bought 2 of 5$/.test(cut.msg) || / of /.test(good.msg)) fails.push('SH-8 a stopped batch does not say what was bought: ' + JSON.stringify([cut.msg, good.msg]));
 
   /* SH-9 the new interface's shelves group the gear by what it is; a Rare's line says no "Item Level 0"; a Rare's Sell asks before it sells */
   const { catOf, shelvesOf } = await imp('src/shell/windows/shop-iron/shelves.js');

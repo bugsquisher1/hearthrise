@@ -46,7 +46,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
-import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
+import { armAsk, armTold, askStands, dropAsk } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf, stakesOf } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
@@ -79,28 +79,14 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD } from './hunt-fold.js';
+import { scratchOf, leadCtx, coachedTab } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
 const IRON = bodyLoader(new URL('./hunts-iron.js', import.meta.url).href + stamp, 'controls.loading',
   lazySheet(new URL('../../styles/hunts-iron.css', import.meta.url).href + stamp, 'hunts-iron'));
 
-const SCRATCH = new WeakMap();
-/* `paged`: on a phone, the picked ground's page is open in place of the list. */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { pick: null, auto: false, pending: false, msg: '', paged: false }); SCRATCH.set(cs, s); } return s; };
-
-/** Pick a hunt in this character's Hunts window (the World's door does, before it opens the window). */
-export function pickHunt(cs, hunt) {
-  if (!cs) return;
-  const sc = scratchOf(cs);
-  if (huntRows().some((r) => r.hunt === hunt)) { sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.door = true; }
-}
-
-/** The ground this character's Hunts window has picked, or null before the window has picked one (the bar's First target in town). */
-export function pickedHuntOf(cs) {
-  const sc = cs ? SCRATCH.get(cs) : null;
-  return sc && sc.pick ? sc.pick : null;
-}
+export { pickHunt, pickedHuntOf, huntHeroOf } from './hunt-scratch.js';
 
 /* The character's Level XP as the server states it, or null (the death line's XP). */
 function levelXpOf(cs) { const lv = levelRowOf(cs); return lv && Number.isInteger(lv.xp) ? lv.xp : null; }
@@ -220,7 +206,8 @@ const footHtml = (stance) => '<div class="hw-hd-foot">' + stance + '<p class="hh
 
 /** The skeleton (built once per opening): the notes, then the list beside the picked ground's page. A fresh opening
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
-export function renderHunts(ctx) {
+export function renderHunts(shown) {
+  const ctx = leadCtx(shown);
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.pastOpen = false; sc.linked = sc.pick; dropAsk(sc); }
   /* the new interface builds its own window into this shell (hunts-iron.js), or says it is on its way */
   if (ctx && uiIron(ctx.doc)) return '<div class="hw-hunts is-iron"></div>';
@@ -256,8 +243,8 @@ export function traitsWords(hunt) {
 
 export { FOLD_OVER_LEVELS, foldRows, foldWords } from './hunt-fold.js';
 
-renderHunts.patch = function patchHunts(body, ctx) {
-  const cs = ctx.character;
+renderHunts.patch = function patchHunts(body, shown) {
+  const ctx = leadCtx(shown), cs = ctx.character;
   const sc = scratchOf(cs);
   const root = body.querySelector('.hw-hunts'), iron = uiIron(ctx.doc);
   if (iron && !root.querySelector('.hw-hunts-cols')) {
@@ -295,8 +282,10 @@ renderHunts.patch = function patchHunts(body, ctx) {
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
      as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
   if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
+  const coached = coachGround(heldCard(shown));
+  coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coachGround(heldCard(ctx)), level).hunt; sc.auto = true; }
+  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -362,7 +351,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
   cls(root, 'is-paged', sc.paged && !!r);
   const det = root.querySelector('.hw-hunt-detail');
   prop(det, 'hidden', !r);
-  if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests, rejoin });
+  if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests, rejoin, shown });
   cls(root, 'is-pending', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
@@ -407,7 +396,7 @@ function patchPage(det, ctx, sc, v) {
   });
   if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, other: other ? other.name : null, pending: sc.pending }));
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
-  patchAfter(det, ctx, { off: sc.pending, now: !!now, road: true });
+  patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move;
   const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
@@ -448,19 +437,20 @@ function patchPage(det, ctx, sc, v) {
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
 export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? said + ' ' + why + '.' : said; };
 
-renderHunts.act = function actHunts(ctx, body, action, ev, el) {
+renderHunts.act = function actHunts(shown, body, action, ev, el) {
+  const ctx = leadCtx(shown);
   /* THE LIST BY KEY (keys-2): Up and Down, Home and End pick a ground as a press does; Enter on the line presses the page's Enter.
      Every other key is the control's own or the shell's. */
   if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
   /* When the hunt ends: the one select on the page (its change, not a click). */
   if (action === 'after' || action === 'after-wear' || action === 'after-keep') {
-    const sc0 = scratchOf(ctx.character);
-    const again = () => renderHunts.patch(body, ctx);
-    return actAfter(ctx, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', ctx.character));
+    const sc0 = scratchOf(shown.character);
+    const again = () => renderHunts.patch(body, shown);
+    return actAfter(shown, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', shown.character));
   }
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  const repaint = () => renderHunts.patch(body, ctx);
+  const repaint = () => renderHunts.patch(body, shown);
   /* Presses; and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
   if (ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
   const hunt = el.getAttribute('data-hunt');
@@ -490,6 +480,8 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   if (PLAN_ACTS.includes(action)) return actPlan(ctx, sc, repaint, action, el);
   /* Invite a player: the Party window, whose name box sends the invite (there is no party finder: GR-69, FB-12). */
   if (action === 'party-invite') { ctx.show('hunt-party'); return true; }
+  /* Bless beside the Death Penalty's Blessings (hunt-facts.js): the Shop's Blessings, every hero's */
+  if (action === 'hunt-bless') { ctx.wm.openTab('shop', 'services'); return true; }
   /* Hunt prep (the door under Go as), opened from here so its Back comes back to this ground (window-manager.js from) */
   if (action === 'go-prep') { ctx.wm.open('hunt-prep'); return true; }
   /* WITHDRAW (QA pass 7): a food or drink the bar names that only the account's Storage holds, into this hero's bag, by the Storage

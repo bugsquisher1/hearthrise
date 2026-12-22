@@ -57,7 +57,7 @@ import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
 import { menuHtml, giveTargets } from './menu.js';
-import { bagShows, junkIds } from './iron-kinds.js';
+import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
@@ -514,7 +514,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
-    case 'tab': sc.tab = st.group && sc.tab === el.getAttribute('data-tab') ? 'bag' : el.getAttribute('data-tab'); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
+    case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
     case 'rare-square': pressRareSquare(ctx); return true;

@@ -718,6 +718,14 @@ async function runTests(M) {
   const plan = UP.upgradePlan({ equipment: { weapon: 'bronze_sword' }, bag, skills: { defense: { level: 1 }, melee: { level: 1 } }, level: 5 });
   const steps = (over) => TN.townSteps(Object.assign({ plan, bag, rules, bids, blessings, purse: 100, did: new Map() }, over || {}));
 
+  /* T-FIN3 (final walkthrough 2026-12-22): Sell Spare Gear asks first and its question names the pieces; a paid Blessing asks by its price; a free one never */
+  await t('T-FIN3 Sell Spare Gear asks with its list first', () => {
+    const spare = TN.townAsk({ id: 'spare', count: 3, gold: 120, title: 'Sell 3 spare pieces for 120 gp', words: 'Outgrown: Bronze Helm, Iron Boots and Leather Body' });
+    eq(spare, { key: 'spare:3:120', words: 'Sell 3 spare pieces for 120 gp?\nOutgrown: Bronze Helm, Iron Boots and Leather Body' }, 'the spare sale\'s question');
+    eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
+    eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
+  });
+
   await t('T1 the steps come from the server\'s sections, in order, each with its real count and value', () => {
     const r = steps();
     eq(r.steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'the four steps, in the order a player does them');

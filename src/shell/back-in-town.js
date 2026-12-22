@@ -339,3 +339,12 @@ export async function depositPlanned(account, cs, lines) {
   const r = await moveStorageMany(account, cs, lines.map((l) => l.item), 'deposit');
   return Object.assign({ moved: r && r.ok ? r.count : 0 }, r || { ok: false, error: 'network' });
 }
+
+/** A TOWN TASK THAT ASKS FIRST, { key, words }, or null: a paid Blessing by its price (QA pass 11 F4: 14,635 gp on one press, while Services asks),
+    and Sell Spare Gear with the pieces it sells (final walkthrough 2026-12-22: it sold with no list to review). The key is the question's while it
+    stands; the press after the question goes. Pure. */
+export function townAsk(s) {
+  if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
+  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.words ? '\n' + s.words : '') };
+  return null;
+}

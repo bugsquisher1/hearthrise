@@ -296,6 +296,21 @@ async function huntsPure(imp) {
   /* QA pass 2: a hero hunting (the server's open `hunt` section) is not "Staying in town"; one whose hunt ended is. */
   const hunter = (ended) => ({ slot: 2, status: 'ready', read: (k) => (k === 'name' ? 'Brannoc' : k === 'hunt' ? { session_id: 's1', hunt_id: 'mill_cellar', ended } : null) });
   if (freeHeroes(me, [me, hunter(false)]).length || freeHeroes(me, [me, hunter(true)]).length !== 1) fails.push('AW-28b Bring your heroes names a hero that is hunting');
+  /* AW-FIN3 (final walkthrough 2026-12-22) THE WINDOW SPEAKS FOR THE PLAYER'S OWN LEADER, AND A PARTY'S HEROES SHARE ITS PICK: #1 Una on screen (her
+     own leader Bran) read "Bran leads the party" with Risk and Enter off; #2 a switch to another hero of the party lost the picked ground; #7 the coach's
+     "Choose a Risk" opened on the last tab, not the Overview the Risk stands on */
+  {
+    const HS = await imp('src/shell/windows/hunt-scratch.js'), PID = '0a47c0de-0000-4000-a000-00000000f1a3';
+    const own = (slot, lead, id = PID) => ({ slot, status: 'ready', read: (k) => (k === 'party' ? { id, members: [{ seat: 0, name: 'Bran' }, { seat: 1, name: 'Una' }], self_seat: slot, leader_seat: lead } : null) });
+    const bran = own(0, 0), una = own(1, 0), other = own(1, 0, '0a47c0de-0000-4000-a000-00000000f1a4'), alone = { slot: 2, status: 'ready', read: () => null };
+    const who = [HS.huntHeroOf(una, [bran, una]), HS.huntHeroOf(bran, [bran, una]), HS.huntHeroOf(other, [bran, other]), HS.huntHeroOf(una, [una]), HS.huntHeroOf(alone, [bran, alone])];
+    if (who.join() !== [bran, bran, other, una, alone].join() || who[0] !== bran || who[2] !== other || who[3] !== una) fails.push('AW-FIN3-1 the window speaks for ' + JSON.stringify(who.map((o) => o.slot)) + ', want the own leader, else the hero on screen');
+    HS.pickHunt(bran, 'wickstead');
+    if (HS.scratchOf(una) !== HS.scratchOf(bran) || HS.pickedHuntOf(una) !== 'wickstead' || HS.scratchOf(alone) === HS.scratchOf(bran)) fails.push('AW-FIN3-2 a party\'s heroes keep their own picks: ' + JSON.stringify([HS.pickedHuntOf(una), HS.pickedHuntOf(bran)]));
+    const sc = { opened: true, tab: 'loot' }, later = { opened: false, tab: 'loot' }, free = { opened: true, tab: 'loot' };
+    HS.coachedTab(sc, 'wickstead'); HS.coachedTab(later, 'wickstead'); HS.coachedTab(free, null);
+    if (sc.tab !== 'overview' || later.tab !== 'loot' || free.tab !== 'loot') fails.push('AW-FIN3-7 a coached opening stands on ' + [sc.tab, later.tab, free.tab].join());
+  }
   return fails;
 }
 

@@ -1184,7 +1184,7 @@
    "hr_market_piece_listing_immutable()",
    "hr_market_piece_meets(p_crit jsonb, p_slot text, p_rarity text, p_traits jsonb)",
    "hr_market_piece_wants(p_user uuid, p_slot integer, p_pieces uuid[])",
-   "hr_market_pieces(p_user uuid, p_slot integer, p_piece_slot text, p_rarity text, p_after text, p_limit integer)",
+   "hr_market_pieces(p_user uuid, p_slot integer, p_piece_slot text, p_rarity text, p_after text, p_limit integer, p_trait text, p_min_rank integer)",
    "hr_market_place(p_uid uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_source text, p_item_id text, p_qty bigint, p_ask_each bigint, p_for uuid)",
    "hr_market_read_gate(p_user uuid, p_slot integer, p_verb text)",
    "hr_market_rules()",

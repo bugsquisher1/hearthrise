@@ -84,7 +84,7 @@ export const SATCHEL_TEXT = Object.freeze({
   dispatch_loot_stores_and_sells_by_plan: 'In town, Dispatch Loot stores and sells each item by its loot plan',
   loading_loot_plans: 'Loading loot plans…',
   inventory: 'Inventory',
-  advanced_view: 'Advanced view',
+  advanced_view: 'Advanced View',
   bag_spaces_used: 'Bag spaces used',
   bag_full_sell_or_deposit_to_make_room: 'Bag full: sell or deposit to make room',
   of_spaces: '{used} / {cap} Slots',

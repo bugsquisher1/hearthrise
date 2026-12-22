@@ -123,7 +123,7 @@ export const WORK_TEXT = Object.freeze({
   job_fee: 'Costs {fee}',
   job_fee_short: 'Costs {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'Stop the running job first',
+  jobs_one: 'Stop the current job first.',
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
@@ -199,8 +199,8 @@ export const WORK_TEXT = Object.freeze({
   /* the running job, picked (work-iron.js patchRun): its time left and what it already put in Storage */
   ir_left: 'Time Left',
   ir_stored: 'In Storage',
-  of_supply_real: 'Party Use (7 Days): {n} {item} per Hunting Hour',
-  of_supply_est: 'Estimated Use (1 Hero): {n} {item} per Hunting Hour',
+  of_supply_real: 'Party Use (7 Days): {n} {item} per Hour of Hunting',
+  of_supply_est: 'Estimated Use (1 Hero): {n} {item} per Hour of Hunting',
   ot_fee: 'Fee',
   ot_fee_v: 'Charged at Start',
   ot_stop: 'Stop Early',

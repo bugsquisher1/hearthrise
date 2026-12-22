@@ -130,7 +130,7 @@ export const WORK = {
   why_feeds: 'Usado em',
   why_hunt: 'Duração em Caçada (100 un.)',
   job_now: '{name}: faltam {left}',
-  jobs_one: 'Pare primeiro o serviço em andamento',
+  jobs_one: 'Pare primeiro o serviço atual.',
   day_left: 'Tempo de trabalho restante: {left}',
   day_done: 'Sem mais tempo de serviço hoje',
   job_day_used: 'Sem mais tempo de serviço hoje',

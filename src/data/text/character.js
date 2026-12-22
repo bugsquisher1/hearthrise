@@ -10,7 +10,7 @@ export const CHARACTER_TEXT = Object.freeze({
   level_xp_bonus: 'Level XP Bonus',
   skill_xp_bonus: 'Skill XP Bonus',
   milestone: 'Next Milestone',
-  milestones: 'Upcoming Milestones',
+  milestones: 'Next Milestones',
   at_level: 'Level {level}',
   now: 'Available',
   mile_gear: '{tier} Gear',

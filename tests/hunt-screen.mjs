@@ -930,7 +930,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         if (free.basic.some((x) => !x) || !free.supplies) fails.push('HS-4 a free character does not see the basic analyzer rows: ' + JSON.stringify(free));
         if (free.premium.some((x) => x)) fails.push('HS-4 a free character sees a premium analyzer row: ' + JSON.stringify(free.premium));
-        if (free.more !== 'More detail: premium') fails.push('HS-4 a free character has no quiet premium line: ' + JSON.stringify(free.more));
+        if (free.more !== 'More Detail with Premium') fails.push('HS-4 a free character has no quiet premium line: ' + JSON.stringify(free.more));
         s.env.premium = { active: true, premium_until: '2099-01-01T00:00:00Z' };
         await pushEnvelope(page, s);
         const paid = await page.evaluate(() => {
@@ -1551,7 +1551,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await drag(0, 2);
         const menu = await page.evaluate(() => ({ on: document.querySelector('.hb-drop').classList.contains('is-on'), title: document.querySelector('.hb-drop-t').textContent,
           swap: document.querySelector('.hb-drop [data-x="swap"]').textContent, insert: document.querySelector('.hb-drop [data-x="insert"]').textContent }));
-        if (!menu.on || menu.title !== 'Power Strike' || menu.swap !== 'Swap with Cooked Trout' || menu.insert !== 'Insert here') fails.push('HS-19 the drop menu reads ' + JSON.stringify(menu));
+        if (!menu.on || menu.title !== 'Power Strike' || menu.swap !== 'Swap with Cooked Trout' || menu.insert !== 'Insert Here') fails.push('HS-19 the drop menu reads ' + JSON.stringify(menu));
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
         if (await menuOn() || sent().length !== 1) fails.push('HS-19 Escape did not cancel the drop (menu or an intent left)');

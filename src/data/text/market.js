@@ -5,7 +5,7 @@
 export const MARKET_TEXT = Object.freeze({
   gold: '{n} gp',
   browse: 'Browse',
-  my_listings: 'My Listings',
+  my_listings: 'Your Listings',
   history: 'History',
   lowest_price: 'Lowest price',
   most_for_sale: 'Most for sale',
@@ -300,7 +300,7 @@ export const MARKET_TEXT = Object.freeze({
   mi_send_offer: 'Send Offer',
   mi_offer_note: '* No refund, even if declined.',
   mi_goods: 'Goods',
-  mi_left: 'Qty Left',
+  mi_left: 'Quantity Left',
   mi_listed_by: 'Listed by {name}',
   mi_bought_of: 'Bought {n} / {max}',
   mi_active: 'Active Listings',

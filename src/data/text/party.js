@@ -16,7 +16,7 @@ export const PARTY_TEXT = Object.freeze({
   depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
-  leader_mark: 'Party leader',
+  leader_mark: 'Party Leader',
   details: 'Party Details',
   show_hero: 'Show {name}',
   /* a lone first hero's seats to come (party-panel.js recruitRows): dim until the server's Level, then lit */

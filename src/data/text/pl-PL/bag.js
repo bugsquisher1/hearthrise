@@ -69,7 +69,7 @@ export const BAG = {
   store_no_match: 'Brak wyników',
   store_empty: 'Magazyn jest pusty',
   store_bag_empty: 'Torba jest pusta',
-  store_reading: 'Wczytywanie magazynu…',
+  store_reading: 'Otwieranie magazynu…',
   store_help_touch: 'Dotknij stosu, aby przenieść jedną sztukę. Przytrzymaj, aby wybrać ile.',
   store_help_mouse: 'Kliknij stos, aby przenieść jedną sztukę, lub Shift+klik, aby przenieść całość. Prawy przycisk wybiera ile.',
   store_more_room: 'Zbuduj w Domu: {name}. Da to {n} [stos|stosy|stosów] więcej.',

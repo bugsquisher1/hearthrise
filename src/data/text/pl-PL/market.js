@@ -24,7 +24,7 @@ export const MARKET = {
   the: '{name}',
   gold: '{n} gp',
   browse: 'Przeglądaj',
-  my_listings: 'Moje oferty',
+  my_listings: 'Twoje oferty',
   history: 'Historia',
   lowest_price: 'Najniższa cena',
   most_for_sale: 'Najwięcej na sprzedaż',

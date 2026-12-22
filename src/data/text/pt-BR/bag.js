@@ -69,7 +69,7 @@ export const BAG = {
   store_no_match: 'Nada encontrado',
   store_empty: 'Depósito vazio',
   store_bag_empty: 'Bolsa vazia',
-  store_reading: 'Carregando o Depósito…',
+  store_reading: 'Abrindo o Depósito…',
   store_help_touch: 'Toque em uma pilha para mover um. Segure para escolher quantos.',
   store_help_mouse: 'Clique em uma pilha para mover um, ou Shift+clique para mover tudo. Botão direito escolhe quantos.',
   store_more_room: 'Construa {name} na sua Casa para ter mais {n} pilhas.',

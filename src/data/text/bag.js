@@ -85,14 +85,14 @@ export const BAG_TEXT = Object.freeze({
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */
   store_search: 'Search items',
-  store_in_storage: 'In storage',
+  store_in_storage: 'In Storage',
   store_in_bag: 'In bag',
   /* the bag's count beside its head, worded as the storage's beside it ('3 of 100 stacks'): side by side, 'In bag Bag 23 / 100' said Bag twice */
   store_bag_of: '{n} of {cap} stacks',
   store_no_match: 'No matches',
   store_empty: 'Storage empty',
   store_bag_empty: 'Bag empty',
-  store_reading: 'Loading storage…',
+  store_reading: 'Opening Storage…',
   /* a worn slot with a trade-off Equip upgrades leaves to the player (the doll's mark) */
   slot_choice: 'Gear choice waiting',
   /* what a plain press moves, remembered (storePrefsOf `press`) */

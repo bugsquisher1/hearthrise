@@ -420,7 +420,7 @@ body.fix{overflow:auto}
 .supA .st button{width:22px;height:22px;padding:0;font:800 15px/20px 'Alegreya Sans',sans-serif;background:#1b1e22;color:#e6c986;border:0;box-shadow:0 0 0 1px #050607,inset 0 0 0 1px #6b5632;cursor:pointer}.supA .st button:hover{background:#383027}
 .supA .rm{font:800 20px/20px 'Alegreya Sans',sans-serif;color:#a08f72;cursor:pointer;text-align:center}.supA .rm:hover{color:#ff9a84}.supA .ft{display:flex;justify-content:flex-end;margin-top:8px}
 .popl{z-index:70!important}
-/* ══ early progression: empty, open and locked, the named controls, the XP bar ══ */
+/* ══ early progression: empty, open and locked, the named controls ══ */
 .ab.spare{cursor:default}.ab.spare>.fr{opacity:.38}.ab.spare:hover{filter:none}
 .ab.open .pl{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);background:linear-gradient(#ffd98a,#d99a3a) 50%/4px 16px no-repeat,linear-gradient(#f0b856,#f0b856) 50%/16px 4px no-repeat;filter:drop-shadow(0 0 0 #050607) drop-shadow(0 0 4px rgba(255,184,70,.55))}
 .ab:has(.lk) .art{filter:grayscale(1) brightness(.5)!important}
@@ -433,11 +433,6 @@ body.fix{overflow:auto}
 .rf .kb img{height:18px}.rf .kb img.ar{height:10px;margin-left:1px}.rf .kb.on{color:#ffd98a}
 .rf .kb u{right:auto;left:-6px}
 .rf #medal .vn{margin:0 15px}
-.rf #medal .xp{display:none}
-#medal .xpb{position:absolute;left:50%;transform:translateX(-50%);top:-20px;display:flex;align-items:center;gap:6px;font:800 14px/16px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#f0d596;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000}
-#medal .xpb i{width:84px;height:8px;background:#0b0c0e;box-shadow:0 0 0 1px #050607,0 0 0 2px #8f7445,0 0 0 3px #050607;overflow:hidden}
-#medal .xpb i b{display:block;height:100%;background:linear-gradient(#ffe9a8 0 2px,#e0a13c 2px 6px,#a8691e 6px)}
-#medal .xpb .p{min-width:28px}
 </style></head>
 <body>
 <div id="stage">
@@ -1493,9 +1488,9 @@ const crestR=crest;crest=function(){relock(cur());crestR();const host=$('crest')
   if(rows.length>1)[...rows[0].children].forEach(c=>{if(c.classList.contains('empty'))c.classList.add('spare')})});
  /* the two controls: a picture, a name and an arrow for what opens */
  const kp=host.querySelector('.kp');if(kp){const [a,b]=kp.children,n=a.querySelector('u'),lab=(e,img,t,on)=>{e.innerHTML=`<img src="${img}" alt="">${t}<img class="ar" src="${on?AP.dn:AP.up}" alt="">`;if(n&&e===a)e.appendChild(n)};lab(a,AP.slotsI,'Slots',rows2);lab(b,AP.style,'Combat',ctl)}
- /* experience: a named bar with its percentage */
- const xb=el('div','xpb','<span>XP</span><i><b></b></i><span class="p"></span>');$('medal').appendChild(xb);CR.xb=xb;HK.hover(xb,()=>HK.tipHtml({name:'Experience',sub:'Level '+h.lv},HK.tr('Level Progress',Math.floor(h.xp)+'%')+HK.tr('Next Level',span(h.eta),'sub')))};
-const liveR=live;live=function(f){liveR(f);if(CR&&CR.xb){const v=Math.floor(CR.h.xp);if(CR.xb._v!==v){CR.xb._v=v;CR.xb.querySelector('b').style.width=v+'%';CR.xb.lastChild.textContent=v+'%'}}};
+ /* the percentage says what it counts; the gold ring around the hearth is the only XP bar (owner 16:03Z: no second one) */
+};
+const liveR=live;live=function(f){liveR(f);if(rf()&&CR&&CR.xp){const w=Math.floor(CR.h.xp)+'% XP to Level '+(CR.h.lv+1);if(CR.xp.textContent!==w)CR.xp.textContent=w}};
 /* the state key follows */
 const keyR=stateKey;stateKey=function(on){keyR(on);const g=$('skey').querySelector('.g');if(!on||!g||!RF)return;const z=SZ;SZ=52;[...g.children].forEach(d=>{const t=d.lastChild.firstChild.textContent;if(t==='Locked'){const s=el('div','ab lock');s.style.width=s.style.height='52px';s.append(el('img','fr'),slotArt('parry'));lockDraw(s,{x:{lock:'Melee 10'}});d.firstChild.replaceWith(s);d.lastChild.querySelector('small').textContent='Padlock, skill and level'}
   if(t==='Empty'){const s=el('div','ab open');s.style.width=s.style.height='52px';const f=el('img','fr');f.src=AP.fr[52].open;s.append(f,el('i','pl'));const o=el('div');o.append(s,el('div',null,'Open<small>An ability is ready to add</small>'));g.insertBefore(o,d);d.firstChild.classList.add('spare');d.querySelector('small').textContent='Nothing to add yet'}});SZ=z};

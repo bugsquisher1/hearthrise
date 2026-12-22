@@ -39,9 +39,9 @@ const crestR=crest;crest=function(){relock(cur());crestR();const host=$('crest')
   if(rows.length>1)[...rows[0].children].forEach(c=>{if(c.classList.contains('empty'))c.classList.add('spare')})});
  /* the two controls: a picture, a name and an arrow for what opens */
  const kp=host.querySelector('.kp');if(kp){const [a,b]=kp.children,n=a.querySelector('u'),lab=(e,img,t,on)=>{e.innerHTML=`<img src="${img}" alt="">${t}<img class="ar" src="${on?AP.dn:AP.up}" alt="">`;if(n&&e===a)e.appendChild(n)};lab(a,AP.slotsI,'Slots',rows2);lab(b,AP.style,'Combat',ctl)}
- /* experience: a named bar with its percentage */
- const xb=el('div','xpb','<span>XP</span><i><b></b></i><span class="p"></span>');$('medal').appendChild(xb);CR.xb=xb;HK.hover(xb,()=>HK.tipHtml({name:'Experience',sub:'Level '+h.lv},HK.tr('Level Progress',Math.floor(h.xp)+'%')+HK.tr('Next Level',span(h.eta),'sub')))};
-const liveR=live;live=function(f){liveR(f);if(CR&&CR.xb){const v=Math.floor(CR.h.xp);if(CR.xb._v!==v){CR.xb._v=v;CR.xb.querySelector('b').style.width=v+'%';CR.xb.lastChild.textContent=v+'%'}}};
+ /* the percentage says what it counts; the gold ring around the hearth is the only XP bar (owner 16:03Z: no second one) */
+};
+const liveR=live;live=function(f){liveR(f);if(rf()&&CR&&CR.xp){const w=Math.floor(CR.h.xp)+'% XP to Level '+(CR.h.lv+1);if(CR.xp.textContent!==w)CR.xp.textContent=w}};
 /* the state key follows */
 const keyR=stateKey;stateKey=function(on){keyR(on);const g=$('skey').querySelector('.g');if(!on||!g||!RF)return;const z=SZ;SZ=52;[...g.children].forEach(d=>{const t=d.lastChild.firstChild.textContent;if(t==='Locked'){const s=el('div','ab lock');s.style.width=s.style.height='52px';s.append(el('img','fr'),slotArt('parry'));lockDraw(s,{x:{lock:'Melee 10'}});d.firstChild.replaceWith(s);d.lastChild.querySelector('small').textContent='Padlock, skill and level'}
   if(t==='Empty'){const s=el('div','ab open');s.style.width=s.style.height='52px';const f=el('img','fr');f.src=AP.fr[52].open;s.append(f,el('i','pl'));const o=el('div');o.append(s,el('div',null,'Open<small>An ability is ready to add</small>'));g.insertBefore(o,d);d.firstChild.classList.add('spare');d.querySelector('small').textContent='Nothing to add yet'}});SZ=z};

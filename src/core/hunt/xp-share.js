@@ -12,6 +12,8 @@
 // THE PARTY FACTOR is the Danger scale's party pay on every path (danger.js partyPayOf: PAY.partyPay when two or more stand), read from the
 // living heroes at each kill, never latched: a death or a leave changes the next kill. ONE KIND OF HUNT (Tyler 2026-12-12): the class table
 // (party-class-xp.js, its solo boost and its party-vs-alone lines) is retired; a ground off the scale pays the plain share, a party its party pay.
+// THE CO-OP BONUS (PAY.friendPay, owner 2026-12-22) is part of that factor: it stands while the living heroes at the kill belong to two or more
+// accounts, read from their member keys (accountHook), so it is never an event's part (`ev`) and a personal best keeps it as it keeps the party pay.
 // THE LEVEL SHARE (hunt-grounds.js underFloorSharePm) is read the same way: a seat
 // far under both the ground's floor and its party's top Level keeps less of its
 // share, and the rest is nobody's (nothing is passed to the others).
@@ -54,6 +56,20 @@ function multOf(sc, hero) {
   return m;
 }
 
+/** THE ACCOUNT HOOK (`sc.accountOf(unitId)`) over a swing's members ({ key } by unit id): the account in the server's member key, `user:slot`
+    (hunt-settle.js memberInput), the same key the browser's start point carries, so both paths count the same accounts. A key of any other
+    shape (a bench's lone hero) names none. */
+export const accountHook = (byUnit) => (id) => {
+  const m = byUnit.get(id), key = m ? /^(.+):\d+$/.exec(String(m.key)) : null;
+  return key ? key[1] : null;
+};
+
+/* How many accounts `heroes` belong to: each named one once, no name no account. */
+function accountsOf(sc, heroes) {
+  if (!sc || typeof sc.accountOf !== 'function') return 0;
+  return new Set(heroes.map((h) => sc.accountOf(h.id)).filter((a) => a !== null)).size;
+}
+
 const xpOf = (kill) => {
   const xp = kill && kill.xp !== undefined ? kill.xp : 0;
   if (!Number.isSafeInteger(xp) || xp < 0) throw new Error('xp-share: kill xp must be an integer >= 0, got ' + xp);
@@ -75,7 +91,7 @@ function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null) {
   if (run && world && Number.isInteger(world.towerFloor)) return towerSplit(heroes, sc, run, world.towerFloor);
   /* THE MODE'S SHARE of the kill, first (never multiplied at 1000: a hunt's split is the same arithmetic it always was) */
   const raw = (xpPm === 1000 ? xp : (xp * xpPm) / 1000) / heroes.length;
-  const party = Math.round(1000 * partyPayOf(heroes.length));
+  const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));
   const top = heroes.reduce((m, h) => (Number.isInteger(h.heroLv) && h.heroLv > m ? h.heroLv : m), 0);
   for (const h of heroes) {
     const paid = (raw * party * multOf(sc, h)) / 1000;
@@ -92,7 +108,7 @@ function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null) {
    pull (danger.js wholePullPay, by the heroes its pull was sized to, `company`: the fallen too). */
 function depthSplit(heroes, sc, ground, step, company) {
   const whole = wholePullPay(ground, step, company);
-  return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length));
+  return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));
 }
 /* THE TOWER'S SPLIT: the same, at the floor the kill fell on (tower.js towerShareXp), with no party pay (its edge is the floors it reaches). */
 function towerSplit(heroes, sc, run, floor) {

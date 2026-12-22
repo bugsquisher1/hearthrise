@@ -2097,6 +2097,33 @@ function rules(M) {
       const most = evs.reduce((s, e) => s + Math.floor(((e.raw + (roles.length - 1) / roles.length) * cell) / 1000 + 1e-9), 0);
       ok('LV-CLASS', paid >= want && paid <= most && paid > raw, name + ': ' + paid + ' Level XP on ' + raw + ' even shares (the cell ' + cell + ', ' + want + '-' + most + ' on the whole shares)');
     }
+    /* LV-COOP THE CO-OP BONUS, both paths (owner 2026-12-22; PAY.friendPay): the same pair on the Danger scale, of two accounts and of one.
+       Viewed and with the browser closed each pays the same, every commit matches, and two accounts earn what the bonus says over one. */
+    const duo = (one) => ['tank', 'ranger'].map((r, i) => {
+      const mi = memberOf(M, one ? 'a' : 'ab'[i], i, r, 4);
+      if (one) Object.assign(mi, { key: 'a:' + i, slot: i, sessionId: 's-a' + i });
+      mi.hero = Object.assign({}, mi.hero, { lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 0 } : {}) });
+      return mi;
+    });
+    const coop = {};
+    for (const one of [false, true]) {
+      const who = one ? 'one account' : 'two accounts';
+      const cm = duo(one), c0 = cm.map((m) => m.levelXp), cs = server(M, cm), out = cs.commit(T0 + 60000);
+      const seen = [], vm = duo(one), v0 = vm.map((m) => m.levelXp), r = run(M, vm, 60000, { feed: (b) => seen.push(...b.events.filter((e) => e.type === 'xp')) });
+      const evs = out.tl.hunt_events.filter((e) => e.type === 'xp');
+      const till = r.srv.inst.settled_to_ms;
+      const closedXp = cm.map((m, i) => m.levelXp - c0[i]), viewedXp = vm.map((m, i) => m.levelXp - v0[i]);
+      const off = r.verdicts.filter((x) => x.v !== 'match').length;
+      coop[who] = evs.length ? evs[0].amount / evs[0].raw : 0;
+      console.log('  LV-COOP ' + who + ': closed ' + closedXp + ', viewed ' + viewedXp + ' to ' + (till - T0) + ' ms, first share x' + coop[who].toFixed(3) + ', ' + off + ' commits off');
+      ok('LV-COOP', seen.length > 0 && seen[0].amount === evs[0].amount, who + ': the browser showed a first share of ' + (seen[0] || {}).amount + ', the server paid ' + evs[0].amount);
+      ok('LV-COOP', evs.length > 0 && closedXp.every((x) => x > 0), who + ': the fixture earned ' + closedXp);
+      ok('LV-COOP', r.verdicts.length > 0 && off === 0, who + ': ' + off + ' of ' + r.verdicts.length + ' commits did not match the prediction');
+      ok('LV-COOP', till !== cs.inst.settled_to_ms || closedXp.join() === viewedXp.join(), who + ': viewed the server paid ' + viewedXp + ', with the browser closed ' + closedXp);
+    }
+    const near = (x, y) => Math.abs(x - y) < 0.02;
+    ok('LV-COOP', near(coop['two accounts'], M.DZ.partyPayOf(2, 2)) && near(coop['one account'], M.DZ.partyPayOf(2)),
+      'a share pays ' + JSON.stringify(coop) + ', want ' + M.DZ.partyPayOf(2, 2) + ' and ' + M.DZ.partyPayOf(2));
     /* A PARTY'S DEFAULT PULL (designer 2026-11-01), both paths: a Thicket pair with no pick stands at 3 each in the server's world
        and in the browser's, every commit matching; the same XP viewed and with the browser closed. */
     const pair = () => ['tank', 'ranger'].map((r, i) => memberOf(M, 'ab'[i], i, r, 6));
@@ -2394,6 +2421,8 @@ const MUTANTS = [
   ['asking why a slot waits moves the prediction (LV-WAITS)', 'src/hunt-view/live-engine.js', '    const t = testSlot(inst, u, h, slot, atMs);\n', '    const t = testSlot(inst, u, h, slot, atMs);\n    u.mana -= 1;\n', /^LV-WAITS: \d+ commit/],
   ['the engine shoots ammo under its skill (LV-SHOT-SKILL)', 'src/core/hunt/abilities.js', "function shotLocked(h, id) {\n", "function shotLocked(h, id) {\n  if (h) return false;\n", /^LV-SHOT-SKILL: browser closed/],
   ["the peer's Level stays out of its frozen row, so the browser predicts the low seat a full share (LV-U)", 'src/core/member.js', 'armour: snap.armour || null, level: snap.level }', 'armour: snap.armour || null }', /^LV-U: the prediction/],
+  ['the browser reads one account for every hero, so its prediction pays no co-op bonus (LV-COOP)', 'src/hunt-view/live-engine.js', 'members: s.sides.map((x) => x.member),', "members: s.sides.map((x, i) => Object.assign(x.member, { key: 'a:' + i })),", /^LV-COOP: two accounts/],
+  ['the co-op bonus is never paid (LV-COOP)', 'src/core/combat-sim.js', ' accountOf: accountHook(byUnit),', '', /^LV-COOP: a share/],
   ['the party factor is not paid (LV-CLASS)', 'src/core/hunt/xp-share.js', '(raw * party * multOf(sc, h))', '(raw * 1000 * multOf(sc, h))', /^LV-CLASS: mixed/],
   ["the browser's prediction fights on a ground it cannot name (LV-CLASS, viewed)", 'src/hunt-view/live-engine.js',
     '    const where = huntGroundOf(String(live.instance.hunt));\n',

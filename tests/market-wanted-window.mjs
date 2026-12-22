@@ -32,12 +32,14 @@
 //   MW-SELL    Sell on a stack with bids leads "A player wants this for 90 each. The shop pays 7.", its price starts at the bid, and a list
 //              answered with sold_now says "Sold 3 to players for 270."
 //   MW-TAGS    the bag's and Storage's tips say "A player wants this for 90. The shop pays 7."; ONE market_wants an opening, none on a repaint
+//   MW-SHUT    a market the server said is closed (market_mine's rules, enabled false) is never asked what players want: the bag opens
+//              with no market_wants (local-world smoke, set v0.3.36: every bag opening on a closed market was a 409 in the console)
 //              and none on a reopening inside the minute
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { pageRun, plain, mutate, shardPlan, wait, openWin, sent, clone } from './_alpha-windows.mjs';
+import { pageRun, plain, mutate, shardPlan, wait, openWin, sent, clone, reloadAndPlay } from './_alpha-windows.mjs';
 import { ROOT } from './_client-harness.mjs';
 import { planted } from './_pure-guard.mjs';
 
@@ -54,7 +56,7 @@ const inTown = (e) => {
 };
 
 /** ONE STUB BOOK, answered as the contract says hr-accrue answers market release 1. */
-function marketStub(book, s) {
+function marketStub(book, s, rules = RULES) {
   const later = () => new Date(Date.now() + 168 * 3600000 - 60000).toISOString();
   const write = (verb, extra) => Object.assign({ ok: true, accrued: true, verb }, s.next(), extra);
   return (body) => {
@@ -68,7 +70,8 @@ function marketStub(book, s) {
         asks: pelt ? [{ each: 50, qty: 2, listings: [{ id: OTHER, qty: 2, mine: false }] }] : [],
         bids: pelt ? { orders: 2, qty: 5, best_each: 90 } : { orders: 0, qty: 0, best_each: null } };
     }
-    if (body.verb === 'market_mine') return { ok: true, rules: RULES, locked: false, listings: [], pieces: [], history: [], today: {}, wanted: book.wanted.slice(), max_wanted: 20 };
+    if (body.verb === 'market_mine') return { ok: true, rules, locked: false, listings: [], pieces: [], history: [], today: {}, wanted: book.wanted.slice(), max_wanted: 20 };
+    if (!rules.enabled && /^market_(piece_)?wants$/.test(body.verb)) return { ok: false, verb: body.verb, error: 'market_closed' };
     if (body.verb === 'market_wants') return { ok: true, wants: Object.fromEntries((m.items || []).filter((id) => id === 'wolf_pelt' || id === 'slime_gel').map((id) => [id, { best_each: 90, qty: 5, orders: 2 }])) };
     if (body.verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (body.verb === 'market_want_place') {
@@ -259,6 +262,26 @@ async function checks(overrides, shots, opts) {
     const bad = A.errors.filter((x) => !/status of 409/.test(x));
     if (bad.length) fails.push('MW-TAGS the console: ' + bad.slice(0, 3).join(' | '));
     await A.ctx.close();
+    /* ── MW-SHUT ── the page's market watch read the rules (market_mine, enabled false) before the bag opened */
+    if (runs('MW-SHUT')) {
+      const C = await open({ mutateEnv: inTown });
+      C.s.answer = { 'hr-accrue': marketStub({ wanted: [], verbs: [] }, C.s, Object.assign({}, RULES, { enabled: false })) };
+      if (!C.up) fails.push('MW-SHUT the town did not mount');
+      else {
+        /* the stub answers closed from here on: a reload signs in again, and the page's market watch reads market_mine at sign-in */
+        const m0 = bodies(C.s, 'market_mine').length, w0 = bodies(C.s, 'market_wants').length + bodies(C.s, 'market_piece_wants').length;
+        await reloadAndPlay(C.page);
+        for (let i = 0; i < 60 && bodies(C.s, 'market_mine').length === m0; i++) await C.page.waitForTimeout(100);
+        const told = bodies(C.s, 'market_mine').length > m0;
+        await C.page.waitForTimeout(300);
+        await openWin(C.page, 'b', 'inventory');
+        const read = await wait(C.page, () => !!document.querySelector('.hw-pocket[data-item="wolf_pelt"]'), null, 6000);
+        await C.page.waitForTimeout(600);
+        const asked = bodies(C.s, 'market_wants').length + bodies(C.s, 'market_piece_wants').length - w0;
+        if (!told || !read || asked !== 0) fails.push('MW-SHUT a closed market was asked what players want on the bag\'s opening: ' + JSON.stringify({ told, read, asked }));
+      }
+      await C.ctx.close();
+    }
     /* THE PHONE (922x423): the nobody page and its form, read whole on the sheet */
     if (shots && !opts) {
       const P = await open({ mutateEnv: inTown, viewport: { width: 922, height: 423 } });
@@ -289,6 +312,7 @@ const MUTANTS = [
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
+  ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],
   ['MW-TAGS the tip never says the Wanted', 'src/shell/windows/item-tip.js', 'const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;', 'const want = null;'],
   ['MW-PURE Dispatch guesses the shop', 'src/shell/market-demand.js', "if (Number.isSafeInteger(bid) && bid >= 0) out.push(", "out.push("],
 ];

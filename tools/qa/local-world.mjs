@@ -8,8 +8,8 @@
 // a small GoTrue shim (sign-up from the real screen, real ES256 tokens the real jwt.js verifies).
 //
 //   node tools/qa/local-world.mjs smoke [--shots DIR] [--viewport 1280x720] [--touch]
-//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party first) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
-//        skipped past the 1st -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
+//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party leads) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
+//        skipped 5 + 10 min past the 1st (it fights and earns in the skip) -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
 //        A machine's first run replays the whole chain (75 s on the dev PC 2026-11-19); after that tests/pglite-template.mjs restores the longest cached prefix, shared by every worktree, so this is a
 //        manual tool, not a CI guard. HR_LOCAL_WORLD_TRACE=1 logs every call over 500 ms. HR_CHROME picks the browser (tests/_chrome.mjs).
 //   node tools/qa/local-world.mjs serve [--port 8787] [--no-tick]    a world for any browser: http://127.0.0.1:8787/play.html
@@ -975,26 +975,11 @@ async function smoke({ shots, viewport, touch, site }) {
     const sql = async (q) => (await world.db.query(q)).rows[0];
     const open0 = await sql(`select id, hunt_id, settled_to, ended_at from public.hunt_sessions where ended_at is null`);
     step('the server holds the Mill Cellar hunt', open0 && open0.hunt_id === 'mill_cellar', JSON.stringify(open0));
-    /* Two skips: the second starts with packs dead, and their respawn clocks live in the world JSON. A skip that left them
-       behind (the mutant this arm was proved on) keeps those packs away for the whole skip and the hero runs out of monsters. */
-    await world.skip(5);
-    const before = await sql(`select level_xp::bigint as xp from public.player_state limit 1`);
-    const skipped = await world.skip(10);
-    console.log('       ' + JSON.stringify(skipped));
-    step('skip 10 min: the real tick settled it, no backlog left', skipped.moved === 1 && skipped.lagMs < 100000, JSON.stringify(skipped));
-    const after = await sql(`select level_xp::bigint as xp from public.player_state limit 1`);
-    const kills = await sql(`select count(*)::int as rows, coalesce(sum(xp), 0)::bigint as xp, coalesce(sum(gold), 0)::bigint as gold from public.player_ledger where kind = 'combat'`);
-    /* (lane/scale-early-grounds) the Cellar is on the Danger scale: a kill pays a share of the hero's own Level by the hours a Level takes, so
-       10 minutes at Level 1 to 3 is a few hundred Level XP, not the old rows' 600; the claim is that it fought (a skip of the clocks alone
-       idles): Level XP, combat rows and their coin all moved */
-    step('the hero FOUGHT through the skip (Level XP, kills and their coin in 10 min; a skip of the clocks alone idles)',
-      Number(after.xp) > Number(before.xp) && Number(kills.rows) > 0 && Number(kills.gold) > 0, JSON.stringify({ before, after, kills }));
-    console.log('       ' + JSON.stringify({ before, after, kills, pushed: world.pushed() }));
-    await p.page.waitForFunction(() => /\d/.test(document.querySelector('[data-hs-widget="analyzer"]')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
-    await p.shot('after-skip');
     /* THE CELLAR ENDS ITS HUNT AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the
        fresh hero hunts on until it does. The end card opens by itself, says why, has no Hunt again and names the next ground, and its
        button opens that ground in Hunts, where the second hunt goes: what a new player meets now. */
+    /* (set v0.3.36) a fresh hero outgrows the Cellar in about 3 minutes (Kills 18, Level 1 -> 5), inside the first skip, so the skip that
+       proves a hunting hero fights is the second hunt's, on a ground with no Level end (below) */
     const last = `select h.end_reason, h.ended_at, public.hr_level_of(h.user_id, h.slot) as lv from public.hunt_sessions h order by h.entered_at desc limit 1`;
     let closed = await sql(last);
     for (let i = 0; i < 8 && !closed.ended_at; i++) { await world.skip(5); closed = await sql(last); }
@@ -1008,8 +993,10 @@ async function smoke({ shots, viewport, touch, site }) {
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
     const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Hunt on at (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
-    step('the end card opens by itself: why, Recruit your party first, the next ground beside it, no Hunt again',
-      ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && !!nextId
+    /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
+    const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
+    step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt again',
+      ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
       && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
     /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
@@ -1037,7 +1024,23 @@ async function smoke({ shots, viewport, touch, site }) {
     await p.page.waitForSelector('[data-hs-act="leave"]');
     const open1 = await sql(`select hunt_id from public.hunt_sessions where ended_at is null`);
     step('the second hunt is the next ground', open1 && open1.hunt_id === nextId, JSON.stringify(open1));
-    await world.skip(20);
+    /* Two skips: the second starts with packs dead, and their respawn clocks live in the world JSON. A skip that left them
+       behind (the mutant this arm was proved on) keeps those packs away for the whole skip and the hero runs out of monsters.
+       15 min in all, further than the Cellar hunt lasted. */
+    await world.skip(5);
+    const fight = `select (select level_xp::bigint from public.player_state limit 1) as xp,
+      (select count(*)::int from public.player_ledger where kind = 'combat') as rows, (select coalesce(sum(gold), 0)::bigint from public.player_ledger where kind = 'combat') as gold`;
+    const before = await sql(fight);
+    const skipped = await world.skip(10);
+    console.log('       ' + JSON.stringify(skipped));
+    step('skip 10 min: the real tick settled it, no backlog left', skipped.moved === 1 && skipped.lagMs < 100000, JSON.stringify(skipped));
+    const after = await sql(fight);
+    /* (lane/scale-early-grounds) a kill pays a share of the hero's own Level by the hours a Level takes; the claim is that it fought IN this
+       skip (a skip of the clocks alone idles): Level XP, combat rows and their coin all moved during it */
+    step('the hero FOUGHT through the skip (Level XP, kills and their coin in 10 min; a skip of the clocks alone idles)',
+      Number(after.xp) > Number(before.xp) && after.rows > before.rows && Number(after.gold) > Number(before.gold), JSON.stringify({ before, after, pushed: world.pushed() }));
+    await p.page.waitForFunction(() => /\d/.test(document.querySelector('[data-hs-widget="analyzer"]')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+    await p.shot('after-skip');
     const newest = await sql(`select (public.hr_hunt_analyzer_of(s.user_id, s.slot, null)->'session'->>'ended_at') is null as open
       from public.hunt_sessions s where s.ended_at is null`);
     step('a skip keeps history in order: the open hunt is still the newest session', newest && newest.open === true, JSON.stringify(newest));

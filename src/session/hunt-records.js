@@ -1,0 +1,26 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/session/hunt-records.js — A HERO'S RECENT HUNTS ON ONE GROUND (hr_hunt_records, supabase/migrations/1643-hunt-depth-records.sql).
+//
+// A read, not an intent: the Depth Guide's Strategy & Records page asks once as it opens on a ground. The server keeps a hero's newest hunts
+// only, and answers up to five a kind (with a party, alone), newest first: each hunt's Risk, length, final and deepest Danger step, and its
+// Level XP and profit an hour (null for a hunt too short to count). Nothing here computes a figure; a server that won't say answers null.
+// ════════════════════════════════════════════════════════════════════════
+import { STANCE_IDS, onScale } from './danger-sections.js';
+
+const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
+const int = (v) => (Number.isSafeInteger(v) ? v : null);
+
+/** The answer's rows, bounded: [{ at, mode, risk, ms, end, deep, xpH, profitH }], a row that isn't one dropped. Pure. */
+export function recordsOf(body) {
+  if (!body || body.ok !== true || !Array.isArray(body.hunts)) return null;
+  return body.hunts.slice(0, 20).filter((h) => h && typeof h === 'object' && (h.mode === 'solo' || h.mode === 'party') && nat(h.ms) !== null)
+    .map((h) => ({ at: typeof h.at === 'string' ? h.at : null, mode: h.mode, risk: STANCE_IDS.includes(h.risk) ? h.risk : null, ms: h.ms,
+      end: nat(h.end), deep: nat(h.deep), xpH: nat(h.xp_h), profitH: int(h.profit_h) }));
+}
+
+/** The server's list for `hunt`, or null with no answer. */
+export async function readRecords(account, cs, hunt) {
+  if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !onScale(hunt)) return null;
+  const ans = await account.server.rpc('hr_hunt_records', { p_slot: cs.slot, p_hunt: hunt });
+  return ans && ans.ok ? recordsOf(ans.body) : null;
+}

@@ -31,9 +31,10 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { huntGains } from '../hud-predict.js';
-import { ownPartyOut, leaveOwnParty } from '../../session/party-home.js';
+import { ownPartyOut } from '../../session/party-home.js';
+import { leaveNow } from '../return-report.js';
 import { leaveOwnWord } from './party-leave.js';
-import { ironHud } from './iron-door.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { huntReportOf } from '../../session/report-sections.js';
 import { depthFacts } from '../../hunt-view/hunt-report.js';
 import { causeLine } from '../hunt-report.js';
@@ -76,7 +77,7 @@ function ironTopbar(hud) {
     + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b><div class="hi-slat ik-panel">'
     + '<div class="ht-facts">'
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
-    + fact('is-depth', 'hud.depth', '<b class="ht-depth"></b>')
+    + hud.depthHtml()
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
@@ -99,7 +100,7 @@ function ironTopbar(hud) {
 export function ironMarks(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = p ? depthOf(hunt, p.step) : null;
-  return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }) } : { risk: '', after: false, depth: '' };
+  return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
 }
 /** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
     the server's report counts them (1057-danger-falls.sql; the report keeps the last HUNT_REPORT.fallsMax, so that many reads "12+") and the
@@ -121,6 +122,7 @@ function patchIron(el, cs, h, train) {
   attr(mark, 'title', m.after ? t('hud.risk_after') : tipOf('depth'));
   cls(mark, 'is-after', m.after);
   text(depth, m.depth);
+  drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
   const s = !train && h && !h.ended ? groundSteps(cs, h.huntId) : null;
   cls(el.querySelector('.ht-steps'), 'is-depth', !!s && !(HUNT_GROUNDS[h.huntId] && Number.isInteger(HUNT_GROUNDS[h.huntId].endsAtLevel)));
@@ -312,6 +314,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (actCoach(ctx, el, action, ev)) return;
   if (ev.type !== 'click') return;
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
+  if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */
   if (action === 'details') {
@@ -336,7 +339,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   track('leave_hunt_clicked');
   attr(btn, 'data-pending', true);
   renderHuntTopbar.patch(el, ctx);
-  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ? await leaveOwnParty(ctx.account, ctx.character) : await ctx.character.leaveHunt();
+  const r = await leaveNow(ctx);
   attr(btn, 'data-pending', null);
   attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
   text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));

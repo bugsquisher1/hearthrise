@@ -82,6 +82,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/shop-iron/parts.js': 'src/shell/windows/shop.js', 'src/shell/windows/shop-iron/sell.js': 'src/shell/windows/shop.js',
   /* the new interface's Storage: Expand Storage asks on Storage's own scratch, Upgrade Bag beside it on the Inventory's */
   'src/shell/windows/storage-iron/over.js': 'src/shell/windows/storage.js', 'src/shell/windows/inventory/store-row.js': 'src/shell/windows/inventory/state.js',
+  /* the new interface's Farm, House and Havora: one drawing of the question, held on each window's own scratch */
+  'src/shell/windows/town-iron/frame.js': ['src/shell/windows/farm-body.js', 'src/shell/windows/house.js', 'src/shell/windows/havora/index.js', 'src/shell/windows/havora/works.js'],
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
   'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',
@@ -107,8 +109,7 @@ export function sweep(read, files) {
   for (const f of files) {
     if (!ASKS.test(read(f).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))) continue;
     asking++;
-    const by = HELD_BY[f] || f;
-    if (!/holdAsks\(/.test(read(by).replace(/import [^\n]*\n/g, ''))) out.push('CP-SWEEP ' + f + ' asks and ' + (by === f ? 'holds its ask under no window' : by + ' holds it under no window') + ' (armed-ask.js holdAsks): it outlives a close');
+    for (const by of [HELD_BY[f] || f].flat()) if (!/holdAsks\(/.test(read(by).replace(/import [^\n]*\n/g, ''))) out.push('CP-SWEEP ' + f + ' asks and ' + (by === f ? 'holds its ask under no window' : by + ' holds it under no window') + ' (armed-ask.js holdAsks): it outlives a close');
   }
   if (asking < 24) out.push('CP-SWEEP CONTROL: only ' + asking + ' modules ask');
   return out;
@@ -892,7 +893,7 @@ const MUTANTS = [
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],
-  ['CP-AWAY the lines stand beside the away card', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];\n", ''],
+  ['CP-AWAY the lines stand beside the away card', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n", ''],
   ['CP-AWAY the away line is a line in the alerts too', 'src/shell/widgets/alerts.js', ".filter((a) => a.kind !== 'away')", ''],
   ['CP-AWAY the return card\'s Hunt again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
   ['CP-AWAY Carry on goes unasked', 'src/shell/carry-on.js', '  if (ask && !askStands(s, ask.key)) {', '  if (false) {'],

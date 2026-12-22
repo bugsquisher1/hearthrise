@@ -51,6 +51,8 @@ const HOME = 'src/styles/shell.css';
 export const CONTROLS = Object.freeze({
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
+  // the new Chat (chat-iron.js, iron-chat.css): the bare marks in its head; the room its field speaks to is the picked choice, a setting a row with its switch
+  'hk-x': 'head', 'hk-room': 'choice', 'hk-times': 'row',
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',
   // tabs: underlined words under the band
@@ -59,6 +61,8 @@ export const CONTROLS = Object.freeze({
   'sp-ware': 'row', 'sp-fit': 'row', 'sp-goal': 'row', 'sp-niche': 'choice',
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
   'stg-chest': 'choice', 'stg-quill': 'head',
+  // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
+  'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',
@@ -69,8 +73,12 @@ export const CONTROLS = Object.freeze({
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
-  'ik-sock': 'row', 'rr-auto': 'choice',
+  'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
+  /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
+  'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
+  /* the Talents window of the new interface: a rank on the stone, a talent's option, its rows, and the two worded switches */
+  'it-stop': 'choice', 'it-option': 'choice', 'it-auto': 'choice', 'it-level': 'choice', 'it-way': 'row', 'it-back': 'row', 'it-more': 'choice',
   'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked

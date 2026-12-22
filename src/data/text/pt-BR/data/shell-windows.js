@@ -33,5 +33,6 @@ export const SHELL_WINDOWS = {
   'Bestiary': 'Bestiário',
   'Share Plan': 'Compartilhar plano',
   'Report Player': 'Denunciar jogador',
+  'Cache': 'Baú',
   'Account': 'Conta',
 };

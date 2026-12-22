@@ -800,6 +800,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* It opens the centered popup (src/shell/windows/play-cap.js), never a window's foot line. */
   too_many_playing: 'Four heroes are already playing on this account. Stop one first.',
   unknown_hunt: 'Unknown hunt',
+  hunt_unknown: 'Unknown hunt',   // hr_hunt_records (1643)
   unknown_preset: 'That setup is gone. Pick another.',
   /* hr_hunt_preset_apply: a piece the setup wears is no longer in the bag (Go as on the Hunts window stops there). */
   missing_item: 'Some of this setup\'s gear is missing, so nothing was equipped.',

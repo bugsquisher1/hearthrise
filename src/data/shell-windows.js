@@ -28,6 +28,7 @@
 //   typing   true: a window opened to type in (Chat). An open by a press hands its field the caret (takeCaret); its key
 //            while it is open hands the caret back instead of closing it; the open at start leaves the caret alone
 //   resizable true: a grip resizes it, the size kept per character (src/shell/window-sizes.js)
+//   ironBox  under ?ui=iron, a resizable row's starting and smallest size: [w, h, min w, min h] (Chat: windows/chat-iron.js)
 //   height   the starting height of a home or resizable row, CSS px
 //   share    the most of the World's width a home row takes until the player sizes it (QA pass 13: at 1280x720 Chat stood on half the hero)
 //   tabKeys  { letter: tab }: more shortcuts, each opening this window on that tab (window-manager.js openTab)
@@ -97,9 +98,9 @@ export const SHELL_WINDOWS = Object.freeze([
   /* THE ROADS (lane/r-ui-roads, 18-roads-review-ux.md): the Talents map, a window wider than the dock (it lies over it, as Hunts does);
      offered only while the server sends the `talents` section (the Roads switch). Every letter is a window's or WASD's and the top bar
      holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own.
-     Under ?ui=iron its Build tab is a list and two choice columns, so M; its map (The Roads) is L (owner 2026-12-21: only a map or a board is L;
-     play-test 2026-12-21 P1-1). The door says the tab it shows (windows/talents.js, window-manager.js showsTab). */
-  Object.freeze({ id: 'talents', size: 'm', tabSize: Object.freeze({ roads: 'l' }), label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
+     Under ?ui=iron it is the approved map with the picked talent beside it (2026-12-22), one face: a map, so L (it rises over the bar in town),
+     at its own width. */
+  Object.freeze({ id: 'talents', size: 'l', ironWidth: 1104, label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
     object: 'plain', over: true, help: 'windows.help_talents' }),
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
@@ -120,17 +121,17 @@ export const SHELL_WINDOWS = Object.freeze([
   /* What gold buys in town (Tyler 2026-11-04; the designer's gold sinks section): Hearth powders, a round at the Tavern, later the Town Works. X is its shortcut (every
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */
-  Object.freeze({ id: 'havora', size: 's', place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  Object.freeze({ id: 'havora', size: 'm', ironWidth: 1240, place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
   /* THE HEARTH PANEL, the company's Inner Flame (21-flame-temper-imbue-loot.md section 1.5; lane/cloud-company-flame): its Level, height, Rare
      chance, Burn and the stoke rule. Shown only while the server sends the `flame` section (the inner_flame switch); the Hearth's stands
      open it (src/data/world/stations.js), and while it is dark they open the bag, as before. No key: every letter is taken. */
   Object.freeze({ id: 'hearth', place: 'town', label: 'Hearth', title: 'The Great Hearth', key: null, noShortcut: true, group: 'town', section: 'flame', orElse: 'inventory',
     glyph: 'uiFlame', width: 400, object: 'ledger' }),
   /* The farm plots (P1 2026-10-22: no client door to farming). Per hero: each hero has its own plots on the server. */
-  Object.freeze({ id: 'farm', size: 's', label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
+  Object.freeze({ id: 'farm', size: 'm', ironWidth: 1240, label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
   /* Lane S2: stamina refills, blessings and the character's name, each priced by the server. */
   /* The account's one house (Tyler 2026-10-15): the property, its rooms and the storage chests, bought from any character. */
-  Object.freeze({ id: 'house', size: 's', label: 'House', key: 'e', group: 'town', glyph: 'navHouse', width: 480, object: 'deed' }),
+  Object.freeze({ id: 'house', size: 'm', ironWidth: 1240, label: 'House', key: 'e', group: 'town', glyph: 'navHouse', width: 480, object: 'deed' }),
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
@@ -155,6 +156,12 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */
   Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
+  /* RECRUIT HEROES (?ui=iron; owner-approved prototype 2026-12-22): the recruit press with each hero's weapon and name (src/shell/windows/recruit.js). Every
+     recruit door opens it under the new interface (src/shell/goto.js `recruits`); today's stands in All characters. */
+  Object.freeze({ id: 'recruit', label: 'Recruit Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 960, object: 'ledger', launcher: false, modal: true }),
+  /* THE CACHE (?ui=iron; owner-approved prototype 2026-12-22; 1438-ground-caches.sql): a ground's sealed cache, its price and its three rewards
+     (src/shell/windows/cache.js). The bag's Open leads here under the new interface; today's panel stands under the picked line. */
+  Object.freeze({ id: 'cache', label: 'Cache', key: null, noShortcut: true, glyph: 'uiChest', width: 760, object: 'ledger', launcher: false, modal: true }),
   Object.freeze({ id: 'characters', size: 'w', label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
   /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
   Object.freeze({ id: 'away', size: 'm', label: 'Offline Progress', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
@@ -185,7 +192,7 @@ export const SHELL_WINDOWS = Object.freeze([
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
   Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
-    startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281 }),
+    startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281, ironBox: Object.freeze([380, 196, 320, 130]) }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
   Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),

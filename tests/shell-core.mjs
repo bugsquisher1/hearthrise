@@ -472,18 +472,13 @@ async function runTests(mods) {
       if (nb.size === 'l') { ok(wm.isOpen(a), width + ': the L ' + b + ' closed ' + a + ' under it'); continue; }
       for (const p of L) if (p.id !== b) ok(!crosses(box(nb, width), box(p, width)), width + ': ' + b + ' opened on top of ' + p.id);
     }
-    /* Talents: its Build tab is M and stands beside or replaces Character; its map is L, and a window opened over the map closes it */
+    /* Talents is the L map (owner 2026-12-22): it lies over the dock and closes nothing, and a window opened over the map closes it */
     const tl = harness(WM, { windows: SW, width: 1920, iron: true });
     tl.wm.open('character');
-    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
+    tl.wm.from('character', () => tl.wm.open('talents'));
     const t1 = tl.wm.layout().find((p) => p.id === 'talents');
-    eq([t1.size, t1.width], ['m', 880], 'the Build tab draws at M');
-    eq(tl.wm.openIds(), ['talents'], 'Talents beside Character crosses the dock: it takes Character\'s place');
-    ok(tl.wm.back('talents') && tl.wm.isOpen('character') && !tl.wm.isOpen('talents'), 'Back from Talents returns to Character');
-    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
-    tl.wm.showsTab('talents', 'roads');
-    const t2 = tl.wm.layout().find((p) => p.id === 'talents');
-    ok(t2.size === 'l' && t2.width > 880 && t2.width <= 1920 - 2 * WM.DOCK_EDGE, 'The Roads draws at L: ' + JSON.stringify([t2.size, t2.width]));
+    eq([t1.size, t1.width], ['l', 1104], 'Talents draws at L, at its own width');
+    ok(tl.wm.isOpen('character') && t1.top, 'Talents (L) closed Character under it: ' + tl.wm.openIds());
     tl.wm.open('inventory');
     ok(!tl.wm.isOpen('talents') && tl.wm.isOpen('inventory'), 'a window opened over the map lay on it: ' + tl.wm.openIds());
     const hu = harness(WM, { windows: SW, width: 1920, iron: true });
@@ -2329,8 +2324,8 @@ const MUTANTS = [
   { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
   { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
   { test: 'R6', file: 'src/session/residue.js', from: "  scene: sanitizeScene,", to: '' },
-  { test: 'W15c', file: WM_FILE, from: 'Math.min(r.width, wd.width * (r.share || 1))', to: 'r.width' },
-  { test: 'W15c', file: WM_FILE, from: 'Number.isFinite(s.w) ? s.w : Math.min(', to: 'Math.min(' },
+  { test: 'W15c', file: 'src/shell/window-box.js', from: 'Math.min(row.width, wd.width * (row.share || 1))', to: 'row.width' },
+  { test: 'W15c', file: 'src/shell/window-box.js', from: 'Number.isFinite(s.w) ? s.w : box ? box[0] : Math.min(', to: 'box ? box[0] : Math.min(' },
   { test: 'W15c', file: WM_FILE, from: ' && !leaving.has(x));', to: ');' },
   /* W15b: a window open from the start (lane/a-chat-opens) */
   { test: 'W15b', file: WM_FILE, from: '    if (isPhone()) return [];\n', to: '' },
@@ -2379,8 +2374,7 @@ const MUTANTS = [
   /* W45: one rule for a second window under the switch (play-test 2026-12-21 P1-1) */
   { test: 'W45', file: WM_FILE, from: '    for (const x of live()) if (x !== id && isOver(x)) close(x);\n', to: '' },
   { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
-  { test: 'W45', file: WM_FILE, from: '(r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null', to: 'r.size || null' },
-  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'm',", to: "id: 'talents', size: 'l'," },
+  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
   { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },
@@ -2415,7 +2409,7 @@ const MUTANTS = [
   { test: 'W16', file: WM_FILE, from: '    if (find) findWanted.set(id, find); else findWanted.delete(id);', to: '' },
   { test: 'W16', file: WM_FILE, from: '    findWanted.delete(id);\n', to: '' },
   { test: 'W16', file: WM_FILE, from: '    const done = tab ? openTab(id, tab) : openWindow(id);', to: '    const done = openWindow(id);' },
-  { test: 'W15', file: WM_FILE, from: "      w: Math.round(Math.max(RESIZE_MIN.w, Math.min(Math.max(RESIZE_MIN.w, wd.width - 2 * DOCK_EDGE), w))),", to: '      w: Math.round(w),' },
+  { test: 'W15', file: 'src/shell/window-box.js', from: '    w: Math.round(Math.max(min.w, Math.min(Math.max(min.w, wd.width - 2 * DOCK_EDGE), w))),', to: '    w: Math.round(w),' },
   { test: 'H12', file: HUD_FILE, from: '  return cap >= DOCK_CAP_MIN_PX ? cap : null;', to: '  return null;' },
   { test: 'H12', file: HUD_FILE, from: "  return { bottom: Math.max(bottom, Math.round(boxHeight - top + gap)), max: Math.max(0, Math.round(top - 2 * gap)) };", to: '  return { bottom, max: null };' },
   { test: 'H12', file: HUD_FILE, from: '    if (left + pane.width > box.width - gap) break;\n    at = fit(left);', to: '    break;' },
@@ -2493,9 +2487,9 @@ const MUTANTS = [
   { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > 0 && standout(l.item))', to: 'rows' },
   { test: 'R3', file: 'src/session/residue.js', from: 'return isObj(v.b) && b.length <= AWAY_FINDS ?', to: 'return isObj(v.b) ?' },
   { test: 'R3', file: 'src/session/residue.js', from: 'b: Object.fromEntries(b.sort())', to: 'b: Object.fromEntries(b)' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
+  { test: 'R3', file: 'src/shell/return-report.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
+  { test: 'R3', file: 'src/shell/return-report.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
   /* R3r (fit bar C2): the away card stays until it is closed or a new hunt takes it; a reload tells the same card */

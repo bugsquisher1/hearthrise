@@ -613,7 +613,9 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Open Inventory, go to This hunt and set one item to Sell.',
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow: 'Press This hunt, then set one item to Sell.',
-      hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
+      /* ?ui=iron: More, then Loot Rules (its words: launcher-coach.js); today's window has neither, and its tab is the other's in a hunt alone */
+      hooks: ['[data-hs-win="inventory"] .iv-more > summary', '[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] .iv-more[open] .iv-rules',
+        '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
   /* THE KIT'S SHRIMP ARE A JOB (09-crafting 4.17): its 146 are the one try this card asks for (lane/job-input-ratio). Only once the day's stamina
      is low (playtest loop 7: with 10 h left, the job kept the whole party in town 8 minutes) */
   step('cook_catch', 'Cook the Catch',
@@ -1153,6 +1155,8 @@ export function slotWords(ix) {
   if (n.length > 2 && n.every((v, k) => k === 0 || v === n[k - 1] + 1)) return say('slots {from} to {to}', { from: n[0], to: n[n.length - 1] });
   return say('slots {list}', { list: listed(n.map(String)) });
 }
+/* A slot as the bar on screen names it: today's by its number, the new one's (?ui=iron) by its own words (src/shell/widgets/iron-coach.js). */
+const spot = (f, i) => (f.grouped ? f.grouped.spot(f.slots[i]) : slotWords([i]));
 const priceOf = (f, id) => { const r = Array.isArray(f.store) ? f.store.find((x) => x && x.id === id) : null; return r && Number.isInteger(r.price) ? r.price : null; };
 const slotOf = (f, test) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => on(s) && test(s)) : -1);
 /* What a heal at `pct` wastes on a pool of `max`: the Configure action's own sum (src/shell/action-table.js wasteLine). */
@@ -1185,7 +1189,7 @@ const SAY = Object.freeze({
     const i = foodSlot(f);
     if (i < 0) return { text: t('coach.cellar_hp_any') };
     const s = f.slots[i];
-    return { text: t('coach.cellar_hp', { slot: slotWords([i]), item: name(s.id), pct: hpBelow(s) }), barSlot: i };
+    return { text: t('coach.cellar_hp', { slot: spot(f, i), item: name(s.id), pct: hpBelow(s) }), barSlot: i };
   },
   cellar_mana: (f) => {
     const spends = (a) => !!a && a.mana > 0 && (!f.discipline || a.disciplines.includes(f.discipline)) && underUnlock(f, a) === false;
@@ -1194,14 +1198,14 @@ const SAY = Object.freeze({
     const skill = k >= 0 ? t('coach.cellar_mana_skill', { skill: ABILITIES[f.slots[k].id].n, mana: ABILITIES[f.slots[k].id].mana }) : t('coach.cellar_mana_skills');
     if (j < 0) return { text: skill + ' ' + t('coach.cellar_mana_none'), ...(k >= 0 ? { barSlot: k } : {}) };
     const d = f.slots[j];
-    return { text: skill + ' ' + t('coach.cellar_mana_drink', { slot: slotWords([j]), item: name(d.id), pct: below(d, 'self_mana_pct') }), barSlot: j };
+    return { text: skill + ' ' + t('coach.cellar_mana_drink', { slot: spot(f, j), item: name(d.id), pct: below(d, 'self_mana_pct') }), barSlot: j };
   },
   cellar_bar: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_bar'), barSlot: f.slots.findIndex(on) } : null),
   cellar_rule: (f) => {
     const i = foodSlot(f);
     if (i < 0) return Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_rule_any'), textIn: t('coach.cellar_rule_in_any'), barSlot: f.slots.findIndex(on) } : null;
     const pct = hpBelow(f.slots[i]);
-    return { text: t('coach.cellar_rule', { slot: slotWords([i]), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
+    return { text: f.grouped ? f.grouped.rule(pct) : t('coach.cellar_rule', { slot: spot(f, i), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {
@@ -1209,14 +1213,14 @@ const SAY = Object.freeze({
     const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && ABILITIES[s.id].lane === 'heal', m = ABILITIES.mend;
     if (!Array.isArray(f.slots) || f.slots.some(heals)) return null;
     const gap = f.slots.findIndex((x) => !x), free = gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
-    return free < 0 ? null : { text: t('coach.add_skill', { slot: slotWords([free]), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct: m.whenBelowPct }), barSlot: free };
+    return free < 0 ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct: m.whenBelowPct }), barSlot: free };
   },
   recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
   cellar_end: () => (Number.isInteger(CELLAR_END) ? { text: t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }) } : null),
   bar_intro: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.bar_intro'), barSlot: 0 } : null),
   why_it_waits: (f) => {
     const i = waitingSlot(f);
-    return i < 0 ? null : { text: t('coach.why_waits', { slot: slotWords([i]) }), barSlot: i };
+    return i < 0 ? null : { text: t('coach.why_waits', { slot: spot(f, i) }), barSlot: i };
   },
   spell_runes: (f) => {
     const i = struckSpell(f);
@@ -1224,7 +1228,7 @@ const SAY = Object.freeze({
     const fam = a && ITEMS[a.rune] ? ITEMS[a.rune].family : null;
     const st = fam && Array.isArray(f.store) ? f.store.find((r) => r && r.partner === a.rune) : null;
     if (!fam || !RUNE_FAMILIES[fam] || !st || !name(st.id)) return null;
-    return { text: t('coach.spell_runes', { slot: slotWords([i]), rune: name(st.id) }), barSlot: i, store: st.id };
+    return { text: t('coach.spell_runes', { slot: spot(f, i), rune: name(st.id) }), barSlot: i, store: st.id };
   },
   /* QA pass 15: "Press slot 3" while slot 3 read Out of Cooked Shrimp. A slot the SERVER struck (hr_hunt_settings_view `usable`, the bar's
      own "Out of" line) is no press: the card names one that can fire, or passes by (the hunt's low-food card and the alert say the fix). */
@@ -1240,9 +1244,10 @@ const SAY = Object.freeze({
     /* ONE VISIT SETS BOTH (the audit's F4): lowering the own slot alone leaves the store food eating first between the two lines, and that was a
        second card and a second window ('Food Priority') made by this one's advice. */
     const j = to < pct ? slotOf(f, (x) => isFood(x) && isStore(x) && hpBelow(x) !== null && hpBelow(x) > to) : -1;
-    if (j >= 0) return { text: t('coach.food_when_both', { slot: slotWords([i]), other: slotWords([j]), pct: to }), barSlot: i, goal: to };
-    return to < pct ? { text: t('coach.food_when_to', { slot: slotWords([i]), pct: to }), barSlot: i, goal: to }
-      : { text: t('coach.food_when', { slot: slotWords([i]) }), barSlot: i };
+    if (f.grouped && to < pct) return { text: f.grouped.foodWhen({ item: name(s.id), other: j >= 0 ? name(f.slots[j].id) : '', pct: to }), barSlot: i, goal: to };
+    if (j >= 0) return { text: t('coach.food_when_both', { slot: spot(f, i), other: spot(f, j), pct: to }), barSlot: i, goal: to };
+    return to < pct ? { text: t('coach.food_when_to', { slot: spot(f, i), pct: to }), barSlot: i, goal: to }
+      : { text: t('coach.food_when', { slot: spot(f, i) }), barSlot: i };
   },
   food_order: (f) => {
     const p = storeFirst(f);
@@ -1252,9 +1257,9 @@ const SAY = Object.freeze({
     /* a later slot at a higher HP: lower it to the own slot's; an EARLIER slot: it must also move after the own slot
        (at the same HP the first slot whose conditions pass fires) */
     const higher = hpBelow(S) > hpBelow(O), first = p.store < p.own;
-    const vars = { slot: slotWords([p.store]), pct: hpBelow(O), own: slotWords([p.own]) };
+    const vars = { slot: spot(f, p.store), pct: hpBelow(O), own: spot(f, p.own) };
     const key = higher && first ? 'coach.food_order_both' : higher ? 'coach.food_order_lower' : 'coach.food_order_later';
-    return { text: t(key, vars), barSlot: p.store, goal: higher ? hpBelow(O) : null };
+    return { text: f.grouped ? f.grouped.foodOrder({ item: name(S.id), pct: hpBelow(O), own: name(O.id) }, higher, first) : t(key, vars), barSlot: p.store, goal: higher ? hpBelow(O) : null };
   },
   first_spell: (f) => {
     /* the first rune spell the worn weapon casts that THIS hero can cast now, whose family the store sells, and an empty slot to put it in.
@@ -1270,7 +1275,7 @@ const SAY = Object.freeze({
     const fam = a && ITEMS[a.rune] ? RUNE_FAMILIES[ITEMS[a.rune].family] : null;
     if (!a || !st || !name(st.id) || !fam || free < 0 || !Number.isInteger(st.price)) return null;
     /* the tab's own name (Configure action's Spells tab: a rune spell is a spell), never a tab that isn't there (designer re-read 2026-11-11) */
-    return { text: t('coach.first_spell', { slot: slotWords([free]), tab: BAR_TEXT.tab_spells, spell: a.n, rune: name(st.id) }), barSlot: free, store: st.id, spell: a.id };
+    return { text: t('coach.first_spell', { slot: spot(f, free), tab: BAR_TEXT.tab_spells, spell: a.n, rune: name(st.id) }), barSlot: free, store: st.id, spell: a.id };
   },
   /* In a party a leaver takes the others home (Tyler 10-22: every ticked box, on by default): the card says so before the press (party panel 11-03). */
   leave_cellar: (f) => ({ text: f.inParty === true ? t('coach.leave_party') : t('coach.leave_cellar') }),
@@ -1369,7 +1374,8 @@ const SAY = Object.freeze({
   juice_slot: (f) => {
     if (!(f.carried && f.carried.turnip_juice > 0) && !(f.bank && f.bank.turnip_juice > 0)) return null;
     const st = slotOf(f, (s) => isStore(s) && BASIC_INDEX[s.id].kind === 'mana' && below(s, 'self_mana_pct') !== null);
-    return st < 0 ? { text: t('coach.juice_slot', { item: name('turnip_juice') }) } : { text: t('coach.juice_slot_before', { item: name('turnip_juice'), slot: slotWords([st]) }), barSlot: st };
+    if (f.grouped) return { text: f.grouped.juice(name('turnip_juice')), ...(st < 0 ? {} : { barSlot: st }) };
+    return st < 0 ? { text: t('coach.juice_slot', { item: name('turnip_juice') }) } : { text: t('coach.juice_slot_before', { item: name('turnip_juice'), slot: spot(f, st) }), barSlot: st };
   },
   /* the hero and the House; unstated with no offer */
   purse_goal: (f) => {
@@ -1420,7 +1426,7 @@ export function cardFor(card, facts) {
   if (!said) return null;
   const at = (id) => (Array.isArray(f.slots) ? f.slots.findIndex((a) => !!a && a.type === 'consume' && a.id === id) : -1);
   /* {slot:<item>} becomes the server's slot, in the card's words and its words inside the window alike */
-  const slotted = (w) => w.replace(SLOT_TOKEN, (m, id) => (at(id) >= 0 ? slotWords([at(id)]) : say('the {item} slot', { item: name(id) || id })));
+  const slotted = (w) => w.replace(SLOT_TOKEN, (m, id) => (at(id) >= 0 ? spot(f, at(id)) : say('the {item} slot', { item: name(id) || id })));
   const text = said.text;
   const item = card.ring && card.ring.item;
   const barSlot = Number.isInteger(said.barSlot) ? said.barSlot : item && at(item) >= 0 ? at(item) : null;

@@ -78,6 +78,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
   hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
+  hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
   hr_put_client_states: 'the allowlisted display residue of every open hero of the account, one put a burst (src/session/residue-put.js; CharacterSession.flushResidue)',
   hr_frame_rebase: 'the next pushed frame to one of the caller\'s own heroes is whole: a join, or a delta with no copy to build on; one slot, deletes only its own push memo, no value (CharacterSession._rebase; 1076-frame-delta.sql)',

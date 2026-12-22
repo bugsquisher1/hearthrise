@@ -20,12 +20,16 @@
 //   II-8  the notice an Equip leaves when the role changes is one plain sentence (play-through 2026-12-22: "Style: a Ranger, bar updated")
 //   II-9  a Rare deposited while the new Storage stands open on a chest goes into that chest: ONE hr_storage_chest_put naming the chest and the
 //         piece, through the chest verbs piece-acts.js imports on need (off the town's load, tools/build-site.mjs SITE-10); none open, ONE hr_piece_store
+//   II-10 an empty equipment slot shows what goes there: every slot has its own drawn silhouette (the two rings share one), on the icons' 32 px grid
+//         and light enough to read in its socket; a ring has a hole. A hover on one shows the slot's name, on the new screen only
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
 // ci-run: node tests/iron-inventory.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-inventory.mjs --selftest
 // mutant-anchors: none — every mutant is planted in memory
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { ITEMS } from '../src/data/items.js';
 import { BAG_TEXT } from '../src/data/text/bag.js';
 import { kindOf } from '../src/shell/bag-model.js';
@@ -45,6 +49,53 @@ import * as OpenChest from '../src/shell/open-chest.js';
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
 const V = { hero: 'Ada', from: 'Ada', gold: '5 gp' };   // every blank these lines hold
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* a kit PNG (8-bit RGBA, no interlace) as { w, h, px } */
+function png(buf) {
+  const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20), idat = [], line = w * 4;
+  if (buf[24] !== 8 || buf[25] !== 6 || buf[28] !== 0) throw new Error('not an 8-bit RGBA png');
+  for (let i = 8; i < buf.length;) { const n = buf.readUInt32BE(i); if (buf.toString('latin1', i + 4, i + 8) === 'IDAT') idat.push(buf.subarray(i + 8, i + 8 + n)); i += n + 12; }
+  const raw = inflateSync(Buffer.concat(idat)), px = Buffer.alloc(line * h);
+  for (let y = 0, r = 0; y < h; y++) {
+    const f = raw[r++];
+    for (let x = 0; x < line; x++) {
+      const at = y * line + x, a = x < 4 ? 0 : px[at - 4], b = y ? px[at - line] : 0, c = x < 4 || !y ? 0 : px[at - line - 4], p = a + b - c;
+      const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      px[at] = raw[r++] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f];
+    }
+  }
+  return { w, h, px };
+}
+const KIT = new URL('../assets/ui/iron/kit/', import.meta.url), CSS = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');
+const silOf = (slot) => { const m = CSS.match(new RegExp('\\[data-sil="' + slot + '"\\][^{]*\\{[^}]*/(sil-[a-z]+\\.png)')); return m && m[1]; };
+const lum = (r, g, b) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** II-10's findings; `o.file(name)` answers a silhouette's bytes, `o.dim` darkens them, `o.dollTip` is the hover. */
+export function slotChecks(o = {}) {
+  const file = o.file || ((name) => readFileSync(new URL(name, KIT))), bad = [], seen = new Map(), must = (ok, say) => { if (!ok) bad.push('II-10 ' + say); };
+  for (const [slot] of Doll.DOLL) {
+    const name = silOf(slot);
+    if (!name) { must(false, slot + ' has no silhouette'); continue; }
+    const buf = file(name), im = png(buf), key = buf.toString('base64'), kind = slot.replace(/\d$/, '');
+    must(im.w === 32 && im.h === 32, name + ' is ' + im.w + ' px, not on the icons\' 32 px grid');
+    must(!seen.has(key) || seen.get(key) === kind, slot + ' and ' + seen.get(key) + ' look the same');
+    seen.set(key, kind);
+    let lit = 0, all = 0;   // 2.2:1 on the socket's floor (#13171d), for the part of the shape inside its dark outline
+    for (let i = 0; i < im.px.length; i += 4) { if (im.px[i + 3] < 128) continue; const l = lum(im.px[i], im.px[i + 1], im.px[i + 2]) * (o.dim || 1); if (l < 0.02) continue; all++; if ((l + 0.05) / (lum(19, 23, 29) + 0.05) >= 2.2) lit++; }
+    must(all > 0 && lit / all > 0.5, name + ' is too dark to read in its socket');
+    if (kind === 'ring') must(im.px[(20 * 32 + 16) * 4 + 3] === 0, 'the ring has no hole');
+  }
+  const was = globalThis.document, hover = (skin) => {
+    const tip = { innerHTML: '', at: {}, style: {}, offsetWidth: 90, offsetHeight: 30, classList: { add() {}, remove() {}, toggle() {} }, getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
+    const doc = { documentElement: { dataset: skin ? { ui: 'iron' } : {}, getAttribute: (k) => (k === 'data-ui' && skin ? 'iron' : null), classList: { contains: () => false } }, querySelector: () => tip, defaultView: { innerWidth: 1366, innerHeight: 768 } };
+    const el = { getAttribute: (k) => (k === 'data-slot' ? 'earrings' : null), getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), closest: () => null };
+    globalThis.document = doc;
+    try { (o.dollTip || Doll.dollTip)({ doc }, { eq: {}, sc: {} }, el, 'slot'); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
+    return tip.innerHTML;
+  };
+  must(hover(true).includes('Earrings'), 'a hover on the empty Earrings slot says ' + JSON.stringify(hover(true)));
+  must(hover(false) === '', 'the hover card shows with the switch off');
+  return bad;
+}
 
 /** Every finding as "RULE words"; `o` swaps in a planted defect. */
 export function checks(o = {}) {
@@ -191,6 +242,11 @@ async function selftest() {
   say(red({ styleWords: () => 'Style: a Ranger, bar updated' }, 'II-8'), 'II-8: the old Equip notice is red');
   say((await chestChecks({ noteOpenChest: () => {} })).length > 0, 'II-9: a Deposit that forgets the open chest is red');
   say((await chestChecks({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece(st, a, el, r, (run, ...w) => send(async () => ({ ok: true }), ...w), tell) })).length > 0, 'II-9: a Deposit that never reaches the chest verbs is red');
+  const kit = (name) => readFileSync(new URL(name, KIT));
+  say(slotChecks({ file: (n2) => kit(n2 === 'sil-belt.png' ? 'sil-gloves.png' : n2) }).some((b) => b.includes('look the same')), 'II-10: two slots with one picture are red');
+  say(slotChecks({ dim: 0.35 }).some((b) => b.includes('too dark')), 'II-10: a silhouette as dark as its socket is red');
+  say(slotChecks({ file: (n2) => kit(n2 === 'sil-ring.png' ? 'sil-shield.png' : n2) }).some((b) => b.includes('no hole')), 'II-10: a ring with no hole is red');
+  say(slotChecks({ dollTip: () => {} }).length > 0, 'II-10: an empty slot that names nothing is red');
   console.log(n ? `iron-inventory selftest: ${n} FAILED` : 'iron-inventory selftest: ok');
   return n ? 1 : 0;
 }
@@ -198,7 +254,7 @@ async function selftest() {
 try {
   if (process.argv.includes('--selftest')) process.exitCode = await selftest();
   else {
-    const bad = checks().concat(await chestChecks());
+    const bad = checks().concat(slotChecks(), await chestChecks());
     for (const b of bad) console.log('  ✗ ' + b);
     console.log(bad.length ? `iron-inventory: ${bad.length} problem(s)` : '✓ iron-inventory: every item has one tab, the junk sale spares locks and gear, the worn set adds up, the docks clear the HUD, and Storage keeps its bag');
     process.exitCode = bad.length ? 1 : 0;

@@ -9,7 +9,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text } from '../../render/paint.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and every page would fetch the
    map. At this module's own stamp (the site build writes one on every import), so the body's imports are the page's own instances. */
@@ -37,7 +39,11 @@ function sheet() {
   });
 }
 
-const door = bodyLoader(new URL('./talents/index.js', import.meta.url).href + new URL(import.meta.url).search, 'talents.loading', sheet);
+const mapDoor = bodyLoader(new URL('./talents/index.js', import.meta.url).href + new URL(import.meta.url).search, 'talents.loading', sheet);
+/* the new interface's window (?ui=iron): its own body with its own sheet, fetched only under the switch */
+const ironDoor = bodyLoader(new URL('./talents/iron.js', import.meta.url).href + new URL(import.meta.url).search, 'talents.loading',
+  lazySheet(new URL('../../styles/iron-talents.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-talents'));
+const doorOf = (doc) => (uiIron(doc) ? ironDoor : mapDoor);
 
 const hostOf = (el) => el.querySelector('[data-rd-door]');
 /* the server's section: the door opens on it only (its row is offered only while the server sends it) */
@@ -45,11 +51,11 @@ const sectionOf = (cs) => { const v = cs && typeof cs.read === 'function' ? cs.r
 
 /** The door: one host the map is built into once it has loaded, saying so until then. */
 export function renderTalents() {
-  return '<div class="rdw-door" data-rd-door><p class="hh-empty is-on">' + esc(door.words()) + '</p></div>';
+  return '<div class="rdw-door" data-rd-door><p class="hh-empty is-on">' + esc(mapDoor.words()) + '</p></div>';
 }
 
 renderTalents.patch = function patchTalents(el, ctx) {
-  const host = hostOf(el);
+  const host = hostOf(el), door = doorOf(ctx.doc);
   if (!host || !sectionOf(ctx.character)) return;
   if (!door.body) {
     text(host.querySelector('p'), door.words());
@@ -59,22 +65,12 @@ renderTalents.patch = function patchTalents(el, ctx) {
   /* built once per opening: the skeleton chooses where the map opens */
   if (!host.hasAttribute('data-rd-built')) { host.innerHTML = door.body.renderBody(ctx); host.setAttribute('data-rd-built', ''); }
   door.body.patchBody(host, ctx);
-  tabSays(host, ctx);
 };
 
-/* THE TAB SETS THE SIZE (?ui=iron: the Build tab is M, The Roads map L; src/data/shell-windows.js `tabSize`): the body marks the tab it shows
-   (data-tab, iron only), and the window manager is told after each patch and each press. Display only. */
-function tabSays(host, ctx) {
-  const shown = host.querySelector('.rdw[data-tab]');
-  if (shown && ctx.wm && typeof ctx.wm.showsTab === 'function') ctx.wm.showsTab('talents', shown.getAttribute('data-tab'));
-}
-
-/* the map's keys and Find talent's typing (talents/find.js) */
-renderTalents.events = Object.freeze(['keydown', 'input']);
+/* the map's keys and Find talent's typing (talents/find.js), and the new interface's cards over a row (the map answers a pointer itself) */
+renderTalents.events = Object.freeze(['keydown', 'input', 'mouseover', 'mouseout']);
 
 renderTalents.act = function actTalents(ctx, el, action, ev, target) {
-  const host = hostOf(el);
-  const did = door.body && host && host.hasAttribute('data-rd-built') ? door.body.actBody(ctx, host, action, ev, target) : false;
-  if (did) tabSays(host, ctx);
-  return did;
+  const host = hostOf(el), door = doorOf(ctx.doc);
+  return door.body && host && host.hasAttribute('data-rd-built') ? door.body.actBody(ctx, host, action, ev, target) : false;
 };

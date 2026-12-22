@@ -40,18 +40,15 @@ export function peekLines(social, n = PEEK_LINES) {
 /** The skeleton (built once): one press, the chat glyph and two lines, or its label while there are none. */
 export function renderChatPeek(ctx) {
   const hud = ironHud(ctx.doc);
-  if (hud) return hud.ironFeedHtml(ctx);   // ?ui=iron: the loot, combat and chat feed in its place
+  if (hud) return hud.ironFeedHtml(ctx);   // ?ui=iron: the loot and combat feed, and Chat's press, in its place
   return '<button type="button" class="hs-peek" data-hs-act="peek-open" aria-label="' + t('windows.chat_peek_open') + '">'
     + '<span class="hs-peek-ico" aria-hidden="true">' + glyphSvg(ctx.glyphs, 'uiChat') + '</span>'
     + '<ol class="hs-peek-lines"></ol><span class="hs-peek-none">' + t('windows.chat_peek_none') + '</span></button>';
 }
 
 renderChatPeek.patch = function patchChatPeek(el, ctx) {
-  if (el.querySelector('.hi-feed')) {
-    const social = ctx.account && ctx.account.social;
-    drawnHud().patchIronFeed(el, ctx, (n) => ({ tab: social && social.chat ? tabOf(social.chat, social) : 'global', lines: peekLines(social, n) }), GROUND);
-    return;
-  }
+  const hud = drawnHud();
+  if (hud && el.querySelector('.hi-feed')) { hud.patchIronFeed(el, ctx, GROUND); return; }
   const b = el.querySelector('.hs-peek');
   /* the window is the big form: while it stands open the plate is gone */
   prop(b, 'hidden', ctx.wm.isOpen('chat'));

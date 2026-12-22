@@ -3304,7 +3304,7 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
   /* iron play-test P2-17: the board never prints the hunt bar's Leave Hunt (All 4) a second time */
   ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own', 'own'],
-  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', '  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ?', '  const r = false ?'],
+  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length)', 'leaveOwnWord(1)'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);\n', ''],

@@ -4,12 +4,16 @@
 // scoped to the switch like iron.css's, so it stays in the page harmlessly when a phone's width turns the skin off. iron.css keeps the
 // pieces hidden until it is read (.hi-bar and its kin), so no unstyled HUD is ever seen.
 // ════════════════════════════════════════════════════════════════════════
-const HUD_SHEET = new URL('../../styles/iron-hud.css', import.meta.url).href + new URL(import.meta.url).search;
+const STAMP = new URL(import.meta.url).search;
+/* the HUD's rules, then the see-through Chat's and the Tasks list's */
+const SHEETS = [['iron-hud', new URL('../../styles/iron-hud.css', import.meta.url).href + STAMP], ['iron-chat', new URL('../../styles/iron-chat.css', import.meta.url).href + STAMP]];
 
-/** Ask `doc` for the HUD's stylesheet, once. */
+/** Ask `doc` for the HUD's stylesheets, once. */
 export function hudSheet(doc) {
   if (!doc || !doc.head || doc.querySelector('link[data-ui-sheet="iron-hud"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet'; link.href = HUD_SHEET; link.setAttribute('data-ui-sheet', 'iron-hud');
-  doc.head.appendChild(link);
+  for (const [name, href] of SHEETS) {
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet'; link.href = href; link.setAttribute('data-ui-sheet', name);
+    doc.head.appendChild(link);
+  }
 }

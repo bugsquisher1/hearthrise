@@ -203,6 +203,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
+  'src/shell/windows/report-cache.js': [
+    { cond: 'live ||', words: "if (item && live) return refusalWords('hunt_open', 'cache_open')", where: 'Open on a cache during a hunt: the small line under its name says caches open after the hunt' },
+  ],
   'src/shell/windows/training.js': [
     /* live audit 2026-12-07: Buy off on a purse short of it; the row's price line says "need N more" */
     { cond: '!!why', words: "text(row.querySelector('.tw-gear-fig'), gearPriceWords(o.price, purse))", where: 'Training Buy: the row\'s price line says how much more gold it needs, and data-off-why and the title say it on a press' },
@@ -264,6 +267,10 @@ export const REASONS = Object.freeze({
   'src/shell/windows/talents/road-plan.js': [
     { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed moves full, No free vow slot) in the server words' },
     { cond: '!!off || pending', words: "text(box.querySelector('.rdw-plan-why'), has ? off : '')", where: 'Spend on plan (the card with nothing picked): the line beside it says No points, or Waiting for a Level while the plan\'s next stone waits on a vow slot' },
+  ],
+  /* the new interface's Talents (?ui=iron): a choice already made */
+  'src/shell/windows/talents/iron-side.js': [
+    { cond: 'held', words: "t('roads.learned')", where: 'an option of a learned talent: the head beside it reads Learned, and Reset Talents stands in the foot' },
   ],
   'src/shell/windows/talents/card.js': [
     { cond: '!can || pending', words: "plain ? (can ? '' : why(problem))", where: 'Take (the node card): shown for the stone the next point could buy, its line says why it is off in the server words (No points, Requires the node before it, No free vow slot)' },
@@ -333,6 +340,18 @@ export const REASONS = Object.freeze({
     { cond: 'v.off || w.off', words: 'text(buy, w.label);', where: 'a Rare\'s Buy: the press itself reads what the purse is short of ("Need 24,800 gold more", buyWords), and data-off-why says it on a press' },
   ],
   /* The Weighhouse under ?ui=iron: the reason stands as a row over the total, and data-off-why says it on a press */
+  /* the early game's windows under ?ui=iron */
+  'src/shell/windows/recruit.js': [
+    { cond: 'sc.pending || !o.ready', words: "'early.rc_wait', { count", where: 'a hero\'s weapons and name: the line above the heroes says at which Level they can be recruited (Recruiting… on the press while one is out)' },
+    { cond: 'sc.pending || !o || !o.ready', words: "'early.rc_wait', { count", where: 'Recruit: the same line; hidden with no offer' },
+  ],
+  'src/shell/windows/cache.js': [
+    { cond: 'sc.pending || !!kept', words: "'early.cb_got', { thing", where: 'the three rewards once one is taken: the line at the foot says which one was added' },
+    { cond: 'sc.pending || !!dead', words: "attr(b, 'data-off-why', dead || null)", where: 'Open and Keep: the foot says why (Need 140 More gp, Choose a Reward), and data-off-why says it on the press' },
+  ],
+  'src/shell/windows/death-iron.js': [
+    { cond: 'sc.pending || missing === false || !!short', words: "text(q('.dc-say'), sc.msg || (missing && why ? why : ''))", where: 'Bless: reads Blessed once the hero is, and the line under it says the gold missing' },
+  ],
   'src/shell/windows/market/iron-parts.js': [
     { cond: '!!o.off', words: "attr(b, 'data-off-why', (o.off && o.why) || null);", where: 'the sheet\'s presses: the terms over them hold the reason as a row (Untradeable, Minimum Price, Gold After), and data-off-why says it on a press' },
     { cond: '!!off', words: "t('market.no_sellers_2')", where: 'How Many and Send To: off with nobody selling, which the open listings say, or while a lost answer is out, which the terms say' },
@@ -508,6 +527,11 @@ export const REASONS = Object.freeze({
     { cond: '!can', words: "t('heroes.rename_short', { gold: gold(purse) })", where: 'the rename quote: price, why not available, or the gold you have' },
     { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
   ],
+  'src/shell/windows/havora-iron.js': [
+    { cond: 'shut', words: "fact('status', t('estate.limit_reached'))", where: 'Donate\'s field and Max: the row over them reads Daily Limit Reached, or Available Gold shows a purse under the least gift' },
+    { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
+    { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
+  ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
     { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },
@@ -612,6 +636,15 @@ export const REASONS = Object.freeze({
   /* (alerts.js has no row: a line's press is off only while it is out; a restart with no session opens its hunt's summary, qa-mid-1211 c) */
   'src/shell/widgets/action-bar.js': [
     { cond: '!s', words: '!s', where: 'the rename box before the settings load' },
+  ],
+  /* the action bar of ?ui=iron: the same three controls as Configure Action's (a step, a move) and the bar's own wait for the settings */
+  'src/shell/widgets/iron-bar.js': [
+    { cond: '!set', words: "prop(p, 'hidden', !set)", where: 'a food, drink or ammunition slot before the settings load: the slot is empty and every settings control beside it is hidden' },
+  ],
+  'src/shell/widgets/iron-supplies.js': [
+    { cond: 'now <= LEAST', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
+    { cond: 'now >= MOST', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
+    { cond: "press('up', r.slot, t('ironhud.earlier')", words: "'<li class=\"hi-rule'", where: 'Earlier on the first row and Later on the last: the list\'s own order' },
   ],
   'src/shell/widgets/first-target.js': [
     { cond: 'v === null', words: "t('bar.first_target_unknown')", where: 'the First target before the server sends the hunt_target_kind section: the line under the select reads "Waiting for server"' },

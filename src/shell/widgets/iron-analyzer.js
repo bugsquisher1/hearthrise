@@ -9,6 +9,7 @@
 //
 // Its rail cell makes it small: scope, headline and Stamina stay (the HUD layout's own fold, ../widget-move.js, kept per character).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
@@ -24,10 +25,9 @@ const FOLDS = Object.freeze(['an.page', 'an.stock']);
 /* The Loot list has a tab of its own here; the supplies stand with Stamina under the page. */
 const TAB_OF = Object.freeze({ loot: 'loot', supplies: 'stock' });
 /* This HUD's own words over analyzer.js's rows and heads (owner's language brief 2026-12-22): section.stat, or the section's id. */
-const w = (k) => t('hud.ir_' + k);
-const WORDS = Object.freeze({ 'totals.levelXp': w('xp'), 'totals.gold': w('gold'), 'totals.lootValue': w('loot'), 'totals.waste': w('cost'), 'totals.balance': w('profit'), 'rates.rawLevelXp': w('base'),
-  'rates.goldAndLoot': w('income'), 'rates.waste': w('cost_h'), bySkill: w('by_skill'), byMonster: w('taken_by'), takenEl: w('taken_type'), byAbility: w('dealt_by'), dealtEl: w('dealt_type') });
-const TAB_TIP = Object.freeze({ taken: w('taken'), dealt: w('dealt') });
+const WORDS = Object.freeze({ 'totals.levelXp': t('ironhud.xp'), 'totals.gold': t('ironhud.gold'), 'totals.lootValue': t('ironhud.loot'), 'totals.waste': t('ironhud.cost'), 'totals.balance': t('ironhud.profit'), 'rates.rawLevelXp': t('ironhud.base'),
+  'rates.goldAndLoot': t('ironhud.income'), 'rates.waste': t('ironhud.cost_h'), bySkill: t('ironhud.by_skill'), byMonster: t('ironhud.taken_by'), takenEl: t('ironhud.taken_type'), byAbility: t('ironhud.dealt_by'), dealtEl: t('ironhud.dealt_type') });
+const TAB_TIP = Object.freeze({ taken: t('ironhud.taken'), dealt: t('ironhud.dealt') });
 const foldHtml = (key, label, cls2) => '<button type="button" class="hi-an-fold ' + cls2 + '" data-hs-act="an-fold" data-x="' + key + '" aria-expanded="true"' + (label ? '' : ' aria-label="' + t('hud.an_page') + '" title="' + t('hud.an_page') + '"') + '><i aria-hidden="true"></i>' + esc(label) + '</button>';
 
 /** The panel's skeleton from analyzer.js's own parts: { sections, sectionHtml(s, tab), hero, train, tabs }. */
@@ -39,7 +39,7 @@ export function ironAnalyzerHtml(ctx, p) {
   return '<section class="hh-panel ha-analyzer hi-analyzer hi-piece ik-win ik" aria-label="' + t('hud.an_title') + '">' + IK.fire()
     + '<header class="hh-panel-head ik-plate" data-hs-wdrag title="' + t('widgets.drag_to_move') + '"><h2 class="hh-panel-title">' + t('hud.an_title') + '</h2></header>'
     + foldButtonHtml(t('hud.an_title'))
-    + '<div class="hh-panel-body"><p class="ha-wait">' + w('wait') + '</p><div class="ha-main"><p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
+    + '<div class="hh-panel-body"><p class="ha-wait">' + t('ironhud.wait') + '</p><div class="ha-main"><p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
     + '<div class="hi-an-top"><span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">' + scope('hero', '') + scope('party', t('hud.an_party')) + '</span>'
     + '<span class="ha-clocks"><span class="hi-an-session"><small>' + t('hud.an_session') + '</small><b data-clock="session"></b></span><span data-premium><small>' + t('hud.an_next_level') + '</small><b data-clock="next"></b></span></span></div>'
     + p.hero
@@ -56,7 +56,7 @@ export function patchIronAnalyzer(el, ctx) {
   text(panel.querySelector('[data-scope="hero"][data-hs-act]'), huntOf(cs)?.hero?.name || t('hud.an_hero'));
   /* whose rates these are, said on the figures themselves */
   const party = panel.getAttribute('data-scope') === 'party' && panel.classList.contains('has-party');
-  if (party) { text(panel.querySelector('[data-hero="xp"] + small'), w('party_xp')); text(panel.querySelector('[data-hero-label]'), w('party_profit')); } else text(panel.querySelector('[data-hero="xp"] + small'), t('hud.an_hero_xp'));
+  if (party) { text(panel.querySelector('[data-hero="xp"] + small'), t('ironhud.party_xp')); text(panel.querySelector('[data-hero-label]'), t('ironhud.party_profit')); } else text(panel.querySelector('[data-hero="xp"] + small'), t('hud.an_hero_xp'));
   const a = analyzerOf(cs), next = panel.querySelector('[data-clock="next"]');
   if (next.textContent && a && a.nextLevelMs !== null) text(next, shortTime(Math.max(0, a.nextLevelMs - (a.ended ? 0 : Math.max(0, ctx.now() - cs.receivedAt)))));
   for (const key of FOLDS) {

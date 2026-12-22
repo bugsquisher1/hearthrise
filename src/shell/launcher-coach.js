@@ -8,6 +8,7 @@
 // a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { drawnHud } from './widgets/iron-door.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
@@ -18,6 +19,7 @@ import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
 import { TIPS } from '../data/tips.js';
 import { switchOn, setSwitch } from '../session/player-switch.js';
+import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
 import { keepLastWords } from '../render/format.js';
 import { lootSale, upgradeNeeds } from './bag-model.js';
@@ -32,7 +34,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
-import { keylessOn, withoutKeys } from './key-words.js';
+import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { restsNow, readMs, firstHourOf } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
@@ -145,8 +147,8 @@ export function coachFactsOf(cs, account) {
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
-    /* the ground the Hunts window recommends this hero or its party, or null */
-    advised: advisedHunt(cs),
+    advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
+    grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
     shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
@@ -288,9 +290,7 @@ const ALSO_OPEN = new WeakMap();
  *  drawn inside the window the card points into, where it says its words for there (card.textIn: "Press Enter",
  *  never "Open Hunts" over the open Hunts, board 2026-10-25 #20). */
 export function coachHtml(cs, card, inWin, rest, keyless) {
-  if (inWin && card.textIn) card = Object.assign({}, card, { text: card.textIn });
-  /* a screen with no keys is told no key (key-words.js; QA pass 9 F8) */
-  if (keyless) card = Object.assign({}, card, { text: withoutKeys(card.text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also });
+  card = coachWords(card, inWin, keyless, typeof document !== 'undefined' && uiIron(document));
   const folded = coachFoldOf(cs, card);
   const fresh = folded.fresh, min = folded.min || !!rest;
   /* Close (x): only where a read finishes the card and this client can record it; it records the read. */
@@ -468,7 +468,6 @@ export function rowRing(ctx, open) {
   const card = heldCard(ctx);
   return card && !card.spent ? coachIcon(card, (id) => open.has(id)) : null;
 }
-
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
 
@@ -519,7 +518,7 @@ export function ringPlan(card, at) {
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
       if (!Number.isInteger(card.barSlot)) return [];
-      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'];
+      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'].concat(drawnHud()?.barSays.ring(card) || []);
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */

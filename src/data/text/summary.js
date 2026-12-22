@@ -291,6 +291,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_all: 'Open All ({count})',
   rp_tab_res: 'Hunt Results',
   rp_in_town: 'Deposit in Town',
+  rp_cache: 'Choose 1 of {count} Rewards',
   rp_effect: 'Signature Effect',
   rp_more: '{count} More',
   rp_to_next: '{pct}% to Level {level}',

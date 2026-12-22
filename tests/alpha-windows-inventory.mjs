@@ -323,6 +323,7 @@ async function checks(overrides, shots, opts) {
         const { ctx, page, errors, up } = await open({ viewport, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')),
           mutateEnv: (e) => { e.state = Object.assign({}, e.state, { bank_cap: 100 }); e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 }; } });
         if (!up || !(await openWin(page, 'b', 'inventory'))) { fails.push('AW-141 the hunt\'s Inventory did not open' + at); await ctx.close(); continue; }
+        await wait(page, () => { const w = document.querySelector('[data-hs-win="inventory"] .iv-well'); return !!w && w.getBoundingClientRect().height > 0; });   // its new face loads with its first opening
         await page.waitForTimeout(600);
         const read = () => page.evaluate(() => {
           const win = document.querySelector('[data-hs-win="inventory"]');

@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-steady.mjs — NOTHING MOVES UNDER THE HAND AND NOTHING COVERS THE BAG (?ui=iron; the owner's play notes of 2026-12-22).
+//
+//   node tests/iron-steady.mjs                 every rule: the pure words, then the real page on a stub server
+//   node tests/iron-steady.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                            each state at 1366x768
+//
+//   IY-0  (pure) the loot-rules tip names More and Loot Rules under the new UI and today's words without it; a screen with no keys is told none
+//   IY-1  Configure Action keeps one size and one place whatever ability, food or ammunition the pointer is on, on every tab (it grew from 607 to
+//         680 px and jumped 37), the live UI's too
+//   IY-2  a cache under the Hunt Report's Loot Kept has Open beside Deposit: it opens the Cache window over the report, asks before it spends, sends ONE
+//         hr_cache_open at the quoted fee, and is off while the hunt is live
+//   IY-3  Hunt Loot stands in the Inventory only during a hunt, pressed while it is the page; in town the same rows are Loot Rules behind More;
+//         both say which page they are, Back to Inventory leads back, and the page is left when its hunt ends
+//   IY-4  with a job at work no notice lies on the bag: an answer, a selection and a sale's question take their room from the grid, and the window
+//         keeps its size
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+// ci-run: node tests/iron-steady.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
+// mutant-anchors: src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { tradeJobsFixture } from './_client-harness.mjs';
+import { coachWords } from '../src/shell/key-words.js';
+
+const VIEW = { width: 1366, height: 768 }, B = '[data-hs-win="inventory"] ', R = '[data-hs-win="hunt-summary"] ', C = 'cache_mosslight_glade';
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const skin = (v) => (pg) => pg.addInitScript((s) => localStorage.setItem('hr-ui-skin', s), v);
+const iron = skin('iron');
+/* in town, at work: the job whose notice stood over the bag */
+const town = (e) => {
+  for (const k of HUNT) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 100 });
+  e.trade_jobs = tradeJobsFixture(e.now);
+  e.trade_jobs.job = { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
+};
+const QUOTE = { ok: true, caches: { [C]: { fee: 2060, coin: 6864 } }, offer: null, day: { done: 0, max: 60 }, press: 15 };
+const CARD = { id: '11111111-0000-4000-8000-000000000001', hunt: 'mosslight_glade', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 3600000, kills: 240, xp: 5200, gold: 3100, lootValue: 900, balance: 2800,
+  loot: [[C, 1], ['rat_tail', 4]], supplies: [], bag: [], deaths: [], seen: true };
+/* the bag open and drawn: its new face loads with its first opening */
+const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item]'); }, B);
+const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
+
+function pure() {
+  const bad = [], card = { id: 'loot_rules', text: 'today', textIn: 'today in' }, say = (c, ...a) => coachWords(c, ...a).text;
+  if (say(card, false, false, false) !== 'today' || say(card, true, false, false) !== 'today in') bad.push('IY-0 today\'s tip changed its words');
+  if (!/More.*Loot Rules/.test(say(card, false, false, true)) || !/More.*Loot Rules/.test(say(card, true, false, true))) bad.push('IY-0 the new UI\'s tip reads ' + JSON.stringify(say(card, true, false, true)));
+  if (say({ id: 'x', text: 'a' }, true, false, true) !== 'a') bad.push('IY-0 another tip changed its words');
+  return bad;
+}
+
+/* The bag as drawn: the frame, the grid's box, every notice on screen, and what lies over the grid that the grid does not hold. */
+const LOOK = (b) => {
+  const win = document.querySelector(b.trim()), r = win.getBoundingClientRect(), g = win.querySelector('.iv-well').getBoundingClientRect();
+  const says = [...win.querySelectorAll('.iv-says > *')].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => ({ c: e.className, q: e.getBoundingClientRect() }));
+  const over = [];
+  for (let x = g.left + 8; x < g.right - 8; x += 20) for (let y = g.top + 8; y < g.bottom - 4; y += 12) { const at = document.elementFromPoint(x, y); if (at && !win.querySelector('.iv-well').contains(at) && !at.contains(win.querySelector('.iv-well'))) over.push(String(at.className).slice(0, 40)); }
+  const shown = (q) => { const e = win.querySelector(q); return !!e && e.getClientRects().length > 0; };
+  const hunt = win.querySelector('.iv-foot > .hw-tab[data-tab="hunt"]');
+  return { box: [r.top, r.height].map(Math.round).join(), grid: Math.round(g.height), says: says.map((x) => x.c), lap: says.filter((x) => x.q.top < g.bottom - .5).length, over: [...new Set(over)], job: shown('.hw-burying'),
+    hunt: shown('.iv-foot > .hw-tab[data-tab="hunt"]'), pressed: hunt.getAttribute('aria-pressed') === 'true', head: shown('.iv-page') ? win.querySelector('.iv-page .ik-sec').textContent : '', back: shown('.iv-page [data-tab="bag"]'), bag: shown('[data-pane="bag"]') };
+};
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, async () => pure(), async ({ fails, open, shot, runs }) => {
+    if (runs('IY-1')) for (const ui of ['iron', 'off']) {
+      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: skin(ui) }), at = ' (' + (ui === 'iron' ? 'new' : 'live') + ' UI)', W = '[data-hs-win="configure-action"] ';
+      if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-1 CONTROL: Configure Action did not open' + at);
+      else {
+        await page.waitForTimeout(500);
+        const box = () => page.evaluate((w) => { const r = document.querySelector(w.trim()).getBoundingClientRect(); return [r.top, r.height].map(Math.round).join(); }, W);
+        const first = await box(), moved = [];
+        let n = 0;
+        for (const tab of await page.$$eval(W + '.ca-tab', (t) => t.map((x) => x.dataset.tab))) {
+          await go(page, W + '.ca-tab[data-tab="' + tab + '"]');
+          const all = await page.$(W + '.ca-all:not([hidden])');
+          if (all) { await all.click(); await page.waitForTimeout(150); }
+          const rows = await page.$$(W + '.ca-runs .ca-row');
+          for (const row of rows) {
+            await row.hover({ force: true });
+            await page.waitForTimeout(60);
+            n++;
+            const b = await box();
+            if (b !== first) moved.push(tab + ' ' + b);
+          }
+        }
+        if (shots) await shot(page, 'steady-configure-' + ui);
+        if (n < 8) fails.push('IY-1 CONTROL: only ' + n + ' rows to point at' + at);
+        if (moved.length) fails.push('IY-1 the window moves under the pointer' + at + ': ' + first + ' then ' + moved.slice(0, 3).join(' | '));
+      }
+      if (errors.length) fails.push('IY-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('IY-2')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron, residue: { huntSummaries: [CARD] },
+        mutateEnv: (e) => { town(e); e.gold = 90000; e.gold_v = 1; e.inventory = Object.assign({}, e.inventory, { [C]: 1 }); } });
+      s.answer = { hr_cache_quote: () => QUOTE };
+      if (up) await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'hunt-summary'); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); });
+      const drawn = up && await wait(page, (w) => { const e = document.querySelector(w + '.rp-loot [data-it]'); return !!e && e.getClientRects().length > 0; }, R, 6000);
+      if (!drawn) fails.push('IY-2 CONTROL: the Hunt Report shows no Loot Kept');
+      else {
+        await go(page, R + '.rp-loot [data-it="' + C + '"]');
+        const read = () => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), on = (e) => !!e && e.getClientRects().length > 0; const nm = q('.rp-act b'); return { cut: nm.scrollWidth > nm.clientWidth + 1, open: on(q('.rp-open')) && !q('.rp-open').disabled, stow: on(q('[data-hs-act="rare-stow"]')), box: on(q('.rp-cache')) ? q('.rp-cache').textContent : '' }; }, R);
+        const a = await read();
+        if (a.cut) fails.push('IY-2 the cache\'s name is cut short beside its presses');
+        if (!a.open || !a.stow) fails.push('IY-2 a cache in the report offers ' + JSON.stringify(a) + ', want Open and Deposit');
+        else {
+          await go(page, R + '.rp-open');
+          const W = '[data-hs-win="cache"] ', pay = W + '[data-hs-act="cb-open"]', pays = () => sent(s, 'hr_cache_open').map((c) => c.body);
+          await wait(page, (w) => { const e = document.querySelector(w); return !!e && !e.disabled && /2,060/.test(e.textContent); }, pay, 6000);
+          const b = { box: await page.evaluate((w) => { const e = document.querySelector(w); return e ? e.textContent : ''; }, pay) };
+          if (shots) await shot(page, 'steady-report-cache');
+          if (!/2,060/.test(b.box)) fails.push('IY-2 Open shows ' + JSON.stringify(b.box) + ', not the server\'s fee');
+          if (await page.$(pay)) {
+            await go(page, pay);
+            if (pays().length) fails.push('IY-2 the first press spent the fee without asking');
+            await go(page, pay);
+            const p = pays();
+            if (p.length !== 1 || p[0].p_fee !== 2060 || p[0].p_item !== C) fails.push('IY-2 the yes sent ' + JSON.stringify(p));
+          } else fails.push('IY-2 the window has no press that opens the cache: ' + JSON.stringify(b.box));
+        }
+        await page.keyboard.press('Escape');
+        if (!(await wait(page, (w) => !document.querySelector('[data-hs-win="cache"]') && !!document.querySelector(w + '.rp-loot'), R, 3000))) fails.push('IY-2 closing the Cache does not lead back to the report');
+        else await go(page, R + '.rp-loot [data-it="rat_tail"]');
+        if ((await read()).open) fails.push('IY-2 a rat tail offers Open');
+      }
+      if (errors.length) fails.push('IY-2 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('IY-3')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron });
+      if (!up || !(await openBag(page))) fails.push('IY-3 CONTROL: the hunt\'s Inventory did not open');
+      else {
+        await page.waitForTimeout(600);
+        const a = await page.evaluate(LOOK, B);
+        if (!a.hunt || a.pressed) fails.push('IY-3 in a hunt the bag reads ' + JSON.stringify(a) + ', want Hunt Loot, not pressed');
+        else {
+          await go(page, B + '.iv-foot > .hw-tab[data-tab="hunt"]');
+          const b = await page.evaluate(LOOK, B);
+          if (shots) await shot(page, 'steady-hunt-loot');
+          if (!b.pressed || b.head !== 'Hunt Loot' || !b.back || b.bag || b.box !== a.box) fails.push('IY-3 Hunt Loot reads ' + JSON.stringify(b));
+          if (b.back) { await go(page, B + '.iv-page [data-tab="bag"]'); const c = await page.evaluate(LOOK, B); if (!c.bag || c.head || c.pressed) fails.push('IY-3 Back to Inventory leads to ' + JSON.stringify(c)); }
+          if (!b.pressed) await openBag(page);
+          await go(page, B + '.iv-foot > .hw-tab[data-tab="hunt"]');
+          town(s.env);
+          await pushEnvelope(page, s);
+          await page.waitForTimeout(700);
+          const e = await page.evaluate(LOOK, B);
+          if (e.hunt || !e.bag || e.head) fails.push('IY-3 the hunt over, its page still stands: ' + JSON.stringify(e));
+        }
+      }
+      if (errors.length) fails.push('IY-3 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('IY-3', 'IY-4')) {
+      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, mutateEnv: town });
+      if (!up || !(await openBag(page))) fails.push('IY-4 CONTROL: the town\'s Inventory did not open');
+      else {
+        await page.waitForTimeout(700);
+        const a = await page.evaluate(LOOK, B), clear = (d, what) => { if (d.lap || d.over.length || d.job || d.box !== a.box) fails.push('IY-4 ' + what + ' covers the bag or moves the window: ' + JSON.stringify(d) + ' (was ' + a.box + ')'); };
+        if (runs('IY-4')) {
+          if (!/Working/.test(await page.evaluate(() => document.body.textContent))) fails.push('IY-4 CONTROL: no job is at work on screen');
+          clear(a, 'the job at work');
+          await go(page, B + '.hw-pocket[data-item="bones"]', { modifiers: ['Control'] });
+          await go(page, B + '.hw-pocket[data-item="rat_tail"]', { modifiers: ['Control'] });
+          const two = await page.evaluate(LOOK, B);
+          if (!two.says.some((c) => /hw-bulk/.test(c))) fails.push('IY-4 CONTROL: no selection strip with two stacks picked: ' + JSON.stringify(two.says));
+          clear(two, 'the selection');
+          await page.evaluate((b) => { document.querySelector(b + '.hh-intent-msg').textContent = 'Equipped 2 pieces.'; }, B);
+          const said = await page.evaluate(LOOK, B);
+          if (!said.says.some((c) => /intent-msg/.test(c)) || said.grid >= a.grid) fails.push('IY-4 CONTROL: the answer takes no room: ' + JSON.stringify(said));
+          clear(said, 'an answer');
+          if (shots) await shot(page, 'steady-town-bag');
+        }
+        if (runs('IY-3')) {
+          if (a.hunt) fails.push('IY-3 Hunt Loot is offered in town');
+          await go(page, B + '.iv-more > summary');
+          await go(page, B + '.iv-rules');
+          const r = await page.evaluate(LOOK, B);
+          if (shots) await shot(page, 'steady-loot-rules');
+          if (r.head !== 'Loot Rules' || !r.back || r.bag || r.box !== a.box) fails.push('IY-3 Loot Rules reads ' + JSON.stringify(r));
+          if (!(await page.$(B + '[data-pane="hunt"].is-on [data-rule-item]'))) fails.push('IY-3 no loot rule can be set in town');
+        }
+      }
+      if (errors.length) fails.push('IY-4 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+  });
+}
+
+const IRON = 'src/shell/windows/inventory/iron.js', SHEET = 'src/styles/iron-inventory.css';
+/* hunt.css's block for the window's one size, whole: with only its height gone the detail still scrolls, and nothing moves */
+const FIXED = `.hs-win[data-hs-win="configure-action"] { height: 680px; }
+.hs-win[data-hs-win="configure-action"] .hs-win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hs-win[data-hs-win="configure-action"] .ca { flex: 1 0 auto; display: flex; flex-direction: column; }
+.hs-win[data-hs-win="configure-action"] .ca-form { flex: 1 0 auto; }
+.hs-win[data-hs-win="configure-action"] .ca-pick { flex: 1 0 200px; grid-template-rows: minmax(0, 1fr); }
+.hs-win[data-hs-win="configure-action"] .ca-well { max-height: none; }
+.hs-win[data-hs-win="configure-action"] .ca-detail { overflow-y: auto; overscroll-behavior: contain; }
+`;
+const MUTANTS = [
+  ['IY-1 the window is as tall as what it says', 'src/styles/hunt.css', FIXED, ''],
+  ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', true);"],
+  ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', false);"],
+  ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto;'],
+  ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
+  ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
+  ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
+  ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
+];
+
+const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, and no notice covers it', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

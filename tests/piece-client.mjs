@@ -242,7 +242,7 @@ async function pure(base) {
   const shopCs = csOf({ pieces: { pieces: SECTION.pieces.concat([row(F, { sell: null })]), sell_left: 19 }, equipment: { body: 'steel_platebody' },
     shop: { offers: [], bids: { steel_platebody: 27 } } });
   const tipOf = (attrs, action) => {
-    const tip = { innerHTML: '', at: {}, className: '', style: {}, offsetWidth: 200, offsetHeight: 100, classList: { add() {}, remove() {}, contains: () => false },
+    const tip = { innerHTML: '', at: {}, className: '', style: {}, offsetWidth: 200, offsetHeight: 100, classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
       getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
     const doc = { documentElement: { classList: { contains: () => false } }, querySelector: (s) => (s === '.hw-tip' ? tip : null), createElement: () => tip,
       body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };

@@ -118,7 +118,7 @@ export function renderLaunchers(ctx) {
   const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 
@@ -128,6 +128,7 @@ renderLaunchers.events = Object.freeze(['keydown']);
 renderLaunchers.act = function actLaunchers(ctx, el, action, ev, hit) {
   const menu = actMenu(ctx, el, action, ev, hit, renderLaunchers);
   if (menu !== undefined) return menu;
+  if (action === 'tasks' && ev.type === 'click' && ironHud(ctx.doc)) { ironHud(ctx.doc).toggleTasks(ctx); return true; }   // ?ui=iron: the Tasks list (widgets/iron-tasks.js)
   if (ev.type === 'click') actCoach(ctx, el, action, ev);
   return false;
 };

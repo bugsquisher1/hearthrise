@@ -3,6 +3,7 @@
 // more (stamina-buy.js, its one dialog). It stands in the Hunt Analyzer while the hero hunts and over the action bar in town, so a hero's
 // Stamina is on one piece of the HUD at a time (owner 2026-12-21). Every value is the server's `stamina` section, drawn, never kept.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { text, attr, style } from '../../render/paint.js';
 import { shortTime } from '../../render/format.js';
@@ -23,6 +24,6 @@ export function patchStaminaRow(el, ctx) {
   const row = el.querySelector('.hi-stam'), st = staminaOf(ctx.character);
   text(row.querySelector('b'), st ? shortTime(st.shownMs) : '–');
   style(row.querySelector('.ik-bar > i'), 'width', (staminaShare(st) * 100).toFixed(1) + '%');
-  attr(row.querySelector('.ik-bar'), 'title', st && st.capMs ? t('hud.ir_stamina_left') + ': ' + shortTime(st.shownMs) + ' / ' + shortTime(st.capMs) : null);
+  attr(row.querySelector('.ik-bar'), 'title', st && st.capMs ? t('ironhud.stamina_left') + ': ' + shortTime(st.shownMs) + ' / ' + shortTime(st.capMs) : null);
   patchStaminaBuy(el, ctx);
 }

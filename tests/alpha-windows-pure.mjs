@@ -562,23 +562,17 @@ async function planRules(base) {
     const steady = HF.groundFacts({ ...base27, risk: 'steady' }), bold = HF.groundFacts({ ...base27, risk: 'bold' }), even = HF.groundFacts({ ...base27, risk: 'bold', cut: 500 });
     if (!/f_party_eligibility=! 1\/2/.test(read(steady.entry))) bad('a seat under the ground still counts in range', read(steady.entry));
     if (!/f_death=None/.test(read(steady.death)) || /f_xp_loss|f_skill_loss/.test(read(steady.death))) bad('Steady threatens a death', read(steady.death));
-    if (!/f_death=Yes \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
+    if (!/f_death=Possible \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
     if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
-    /* NO ESTIMATE BESIDE A GROUND (owner 2026-12-22: "It's going to be different for everyone"): the Hunting block holds this hero's best recorded hour
-       and nothing else, whatever estimate the server sent; with no record it holds nothing at all (no "no record" line) */
-    if (steady.hunting.length) bad('a ground with no record shows a Hunting row', steady.hunting);
-    const pays = { open: 1, xp: 900, gold: 500, cost: 120 };
-    const told = (o) => read(HF.groundFacts({ ...base27, risk: 'steady', ...o }).hunting);
-    if (told({ est: pays }) !== '') bad('an estimate stands beside the ground', told({ est: pays }));
-    if (told({ est: pays, best: 4321 }) !== 'f_best=4,321 XP/h') bad('the best recorded hour reads', told({ est: pays, best: 4321 }));
-    if (told({ best: 0 }) !== '' || told({ best: null }) !== '') bad('a missing record says something', [told({ best: 0 }), told({ best: null })]);
-    /* ...and each ground's plaque says the hero's best recorded hour (hunt-list.js bestLine over the server's hunt_bests), never the server's estimate */
+    /* NO ESTIMATE BESIDE A GROUND (owner 2026-12-22: "It's going to be different for everyone"): a ground's facts carry no estimate block at all */
+    if (Object.keys(steady).some((k) => /hunting|est|net/.test(k))) bad('a ground\'s facts carry an estimate', Object.keys(steady));
+    /* ...and each ground's plaque says the hero's best recorded hour (bestLine over the server's hunt_bests), never the server's estimate (depth-bits.js modeBest, of the kind the party hunts) */
     { const src = readFileSync(join(base, 'src/shell/windows/hunts-iron.js'), 'utf8');
-      if (/estimateOf/.test(src) || !src.includes("text(li.querySelector('.hw-hunt-pay'), bestLine(bests, r.hunt) || '')")) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
+      if (/estimateOf/.test(src) || !src.includes("text(li.querySelector('.hw-hunt-pay'), bestLine(r.hunt))") || !/b && b\.xpH > 0 \? t\('depth\.best_line'/.test(src)) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
     /* AW-FIN3-8 (final walkthrough 2026-12-22): a hero who can die goes unblessed, and the Death Penalty offers Bless; never on Steady or all blessed */
     if ([bold.bless, steady.bless, even.bless].join() !== 'true,false,false') bad('AW-FIN3-8 the Blessings row offers Bless', [bold.bless, steady.bless, even.bless]);
     /* AW-FIN3-11 a card whose row was redrawn under the pointer goes once the pointer is over anything else (no mouseout ever came) */
-    { const TIP = await imp('src/shell/windows/item-tip.js'), cl = new Set(), el = { classList: { add: (c) => cl.add(c), remove: (c) => cl.delete(c) }, setAttribute() {}, getAttribute: () => null, style: {}, offsetWidth: 100, offsetHeight: 50, innerHTML: '' };
+    { const TIP = await imp('src/shell/windows/item-tip.js'), cl = new Set(), el = { classList: { add: (c) => cl.add(c), remove: (c) => cl.delete(c), toggle: (c, on) => (on ? cl.add(c) : cl.delete(c)) }, setAttribute() {}, getAttribute: () => null, style: {}, offsetWidth: 100, offsetHeight: 50, innerHTML: '' };
       const doc = { documentElement: { classList: { contains: () => false } }, querySelector: () => el, defaultView: { innerWidth: 1366, innerHeight: 768 } };
       const row = { isConnected: true, contains: (n) => n === row, closest: () => null, getBoundingClientRect: () => ({ left: 400, right: 500, top: 100 }) };
       TIP.showHtml(doc, row, 'k', () => 'x'); TIP.tipLeft(doc, row); const kept = cl.has('is-on');
@@ -595,9 +589,12 @@ async function planRules(base) {
         const ask = enterAskOf({ r: moss, party: duo, level: 25, risk: 'steady', free: [], full: [] });
         if (!ask || !/Party notified\.$/.test(ask.words) || /again/i.test(ask.words)) bad('the party\'s warning under the switch reads', ask && ask.words);
       } finally { globalThis.document = was; } }
-    const line = (id) => String((RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10);
-    for (const id of ['careful', 'steady', 'bold']) if (!HF.riskWords(id).includes(' ' + line(id) + '%')) bad(id + ' does not name the engine\'s line', HF.riskWords(id));
-    if (!HF.riskWords('steady').includes(String(RISKS.steady.fallPm * HOLDER.linePm / 10000) + '%') || !/can die/.test(HF.riskWords('bold')) || HF.riskWords(null) !== '') bad('the Risk lines read', HF.riskWords('steady'));
+    const { linesOf } = await imp('src/shell/depth-math.js');
+    for (const id of ['careful', 'steady', 'bold']) {
+      const at = linesOf(id), own = (RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10;
+      if (at.retreat !== own) bad(id + ' does not name the engine\'s line', [at, own]);
+    }
+    if (linesOf('steady').tankRetreat !== RISKS.steady.fallPm * HOLDER.linePm / 10000) bad('the tank\'s line reads', linesOf('steady'));
     const odds = [0.42, 0.014, 0.01, 0.0015, 0].map(PG.oddsWords).join(' '), time = [43200000, 9300000, 2700000].map(HI.staminaWords).join(' ');
     if (odds !== '42% 1.4% 1% 1 in 667 0%') bad('the odds read', odds);
     if (time !== '12h 2h 35m 45m') bad('Stamina reads', time);
@@ -1966,8 +1963,8 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
-  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "bestLine(bests, r.hunt) || ''", "(estimateOf(cs, r.hunt) || {}).xp || ''"],
-  ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  const hunting = Number.isInteger(v.best) && v.best > 0 ?", "  const hunting = v.est ? [['hunts.f_best', String(v.est.xp), '']] : Number.isInteger(v.best) && v.best > 0 ?"],
+  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "text(li.querySelector('.hw-hunt-pay'), bestLine(r.hunt));", "text(li.querySelector('.hw-hunt-pay'), String(v.est || ''));"],
+  ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  return { entry, death, foot, bless: can && blessed < all };", "  return { entry, death, foot, bless: can && blessed < all, hunting: v.est ? [['hunts.f_xp_h', String(v.est.xp), '']] : [] };"],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],

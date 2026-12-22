@@ -615,7 +615,7 @@ const MUTANTS = [
   ['a death teaches nothing: the card has no why', 'src/shell/death-popup.js', '    why: whyWords(cs, d),', "    why: '',"],  ['a death opens no popup', 'src/shell/death-popup.js', "    ctx.wm.open('death');", '    void 0;'],
   ['a Tower fall opens the popup on the last real death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row) return null;'],
   ['a row that names no session is this hunt\'s death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row || (row.session !== null && row.session !== h.sessionId)) return null;'],
-  ['the dismissal is not kept', 'src/shell/death-popup.js', '{ const s = showing; showing = null; dismissDeath(cs, s); }', '{ showing = null; }'],
+  ['the dismissal is not kept', 'src/shell/death-popup.js', '{ const s = showing; showing = null; dismissDeath(s.cs, s.session); }', '{ showing = null; }'],
   ['the cost is not the row\'s', 'src/shell/death-popup.js', "t('death.lost', { xp: xpWords(row.xpLost) })", "t('death.lost', { xp: xpWords({ level: row.xp }) })"],
   ['the press after Blessings were used up still reads "Blessings" (DP-1, audit 2026-11-18 A3)', 'src/shell/death-popup.js', "    bless: t(used ? 'death.bless_again' : 'death.bless'),", "    bless: t('death.bless'),"],
   ['the Blessing line ignores the row', 'src/shell/death-popup.js', "return Object.keys(row.saved).length ? t('death.blessing_kept'", "return false ? t('death.blessing_kept'"],

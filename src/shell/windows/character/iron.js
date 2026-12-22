@@ -147,7 +147,7 @@ function fitIron(root, key) {
 /* the worn piece's own card, as the bag's doll shows it, or the empty slot's name */
 function slotCard(ctx, b) {
   const cs = ctx.character, slot = b.getAttribute('data-slot'), id = b.getAttribute('data-item'), lv = levelOf(cs);
-  if (!id) return showHtml(ctx.doc, b, 'ic|' + slot, () => cardHtml({ name: (DOLL.find(([k]) => k === slot) || [])[1] || '', sub: t('character.slot_empty') }));
+  if (!id) return showHtml(ctx.doc, b, 'ic|' + slot, () => cardHtml({ name: (DOLL.find(([k]) => k === slot) || [])[1] || '' }), true);
   return showTip(ctx.doc, b, id, { worn: id, skills: skillLevelsOf(cs), level: lv ? lv.level : null, equipment: equipmentOf(cs), piece: wornPieceOf(cs, slot), temper: (temperStepsOf(cs) || {})[slot] || null, imbue: (imbuesOf(cs) || {})[slot] || null });
 }
 

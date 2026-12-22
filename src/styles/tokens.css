@@ -756,11 +756,23 @@ body[data-ui="iron"] {
   --k-paper: #cdb88d; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
   --k-map-ink: #3a2a1c; --k-map-bone: #d9c69e; --k-map-slip: #f3e9d2; --k-map-wax: #8a2a1e; --k-map-mark: #5a4330; --k-map-water: #2e4a6a;
   --k-fit-above: #b08a5a; --k-warn: #d9a66a;
+  /* THE ACTION BAR'S INSIDE (iron-hud.css; owner-approved "Refined", 2026-12-22): the cooldown's shade and hand, the use lines on the rings, a slot's
+     light, and a supply that runs low */
+  --k-bar-shade: rgba(6, 8, 14, .62); --k-bar-edge: rgba(255, 214, 130, .9);
+  --k-lamp-1: #ffc64e; --k-lamp-2: #c98434; --k-low: #e4503a;
+  /* THE SEE-THROUGH PANELS (src/styles/iron-chat.css; the approved early game prototype, 2026-12-22): Chat's rooms, each its own ink, the hairline
+     inside a panel, the count's red-brown and a finished task's green */
+  --k-say-global: #e0c58a; --k-say-trade: #e0a77c; --k-say-party: #8fbbe6; --k-say-clan: #a5cb83; --k-say-system: #ecd27a; --k-say-whisper: #d6a8dc;
+  --k-hair: #6e685c; --k-count-bg: #b24e1e; --k-count-ink: #fff3d6; --k-done: #8fa87a; --k-new: #ffd994;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · hunts-party — lane 2: Hunts map, Hunt Prep, Party. Only this lane writes between this line and the next IRON mark. ══ */
+:root[data-ui="iron"], body[data-ui="iron"] {
+  /* HUNTING DEPTH (src/shell/windows/depth-scene.js): the light far down (slime, ice), its moss, the day at the way in, and a gain in the guide's ink */
+  --k-dp-slime: #9cc04a; --k-dp-ice: #8fc0d8; --k-dp-ice-lo: #5a7688; --k-dp-moss: #33472a; --k-dp-day: #b9c2c4; --k-dp-good: #2f4f1d;
+}
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 :root[data-ui="iron"] {
@@ -773,6 +785,10 @@ body[data-ui="iron"] {
 /* ══ IRON · inventory — lane 4: Inventory, Storage, item tooltips. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
+/* THE TALENTS WINDOW (src/styles/iron-talents.css): the states a talent wears on the stone, and the words cut over it (2026-12-22). */
+:root[data-ui="iron"], body[data-ui="iron"] {
+  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
+}
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
 /* THE WEIGHHOUSE (src/shell/windows/market/iron*.js): its ledger, its counter and its scales are drawn from these, as the approved picture is (2026-12-22). */

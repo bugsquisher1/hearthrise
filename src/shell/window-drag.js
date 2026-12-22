@@ -19,7 +19,7 @@ export function pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }) {
   if (e.target.closest('[data-hs-close],[data-hs-back],[data-hs-help]')) return;
   const id = win.getAttribute('data-hs-win');
   wm.focus(id);
-  if (!phoneMq.matches && pressGrip(e, { wm, store: { write(i, s) { sizes.write(i, s); keepPlace(i); } }, host })) return;
+  if (!phoneMq.matches && pressGrip(e, { wm, store: { write(i, s) { sizes.write(i, s); keepPlace(i); } }, host, shell })) return;
   /* ?ui=iron: a window that keeps its place is dragged by its body too, and docks where it is let go near an edge (iron-place.js) */
   const kept = wm.keepsPlace(id), head = e.target.closest('[data-hs-drag]') || (kept && grabs(e));
   if (!head || e.button !== 0 || phoneMq.matches) return;

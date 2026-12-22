@@ -865,9 +865,10 @@
   color: var(--k-btn); border-image-source: url('../../assets/ui/iron/kit/btn.png'); }
 :root[data-ui="iron"] :where(.hs-win, .ik) .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; text-shadow: none; }
 
-/* the Hunting HUD's location slat: its presses are words on the steel (iron-hud.css) */
+/* the Hunting HUD's location slat: its presses are words on the steel (iron-hud.css); Chat's Town Crier is one too (iron-chat.css) */
 :root[data-ui="iron"] .ht-tools > .hh-tool.is-link { min-height: 24px; margin: 0; border: 0; border-image: none; background: none; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-btn); }
-:root[data-ui="iron"] .ht-tools > .hh-tool.is-link:hover:not(:disabled) { color: var(--k-btn-sel); background: none; }
+:root[data-ui="iron"] .hk-chat .hc-crier-open { border: 0; border-image: none; background: none; box-shadow: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head); }
+:root[data-ui="iron"] :is(.ht-tools > .hh-tool.is-link, .hk-chat .hc-crier-open):hover:not(:disabled) { color: var(--k-btn-sel); background: none; }
 :root[data-ui="iron"] .ht-tools > .hh-tool.is-link:disabled { color: var(--k-btn-off); }
 
 /* presses a lane drew for its own window (Work on parchment, the Book, Heroes): kept here, the one file that paints a press */

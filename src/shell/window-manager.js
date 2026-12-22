@@ -69,19 +69,16 @@
 
 import { keyBelongsToField } from '../utils/dom.js';
 import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
+import { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM, IRON_HOME_BOTTOM, boxOf, insideWorld, minBox } from './window-box.js';
 import { validateWindowRows } from './window-rows.js';
-/* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
+/* the catalogue's rules live in ./window-rows.js, a window's size in ./window-box.js; their callers keep reading them here */
+export { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM } from './window-box.js';
 export { validateWindowRows, leavingFor } from './window-rows.js';
 
 export const MAX_OPEN = 3;
 export const DOCK_MAX = 0.6;
 export const DOCK_GAP = 8;
-export const DOCK_EDGE = 12;
 export const MOTION_MS = 120;
-/* The smallest a resizable window gets (Chat: its tabs, three lines and its field). */
-export const RESIZE_MIN = Object.freeze({ w: 280, h: 240 });   // Chat's head, tabs and input take 165: three lines of messages above them (2026-12-18)
-/* A home-bl window's bottom edge above the World's: clear of the bottom-left widgets (Players online). */
-export const HOME_BOTTOM = 44;
 /* A docked window ends above the bottom bar while that leaves it this tall; on a shorter World (1280x720, 1014x652) a window whose
    content needs more rises over the bar to the World's height (Tyler 2026-11-11: "when I open a menu, part of it shouldn't
    automatically be cut off"; the Hunts window had 338 px of a 652 px screen). src/shell/window-fit.js applies it.
@@ -162,7 +159,6 @@ export function createWindowManager(o) {
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
-  const tabShown = new Map();    // id -> the tab its renderer last said it shows (showsTab): a row's `tabSize` reads it
   const byHand = o.byHand || (() => false);
   const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
@@ -174,8 +170,8 @@ export function createWindowManager(o) {
   let returning = false;         // back() is reopening a window: its own way back is kept
 
   const isModal = (id) => rows.get(id).modal === true || (iron() && !isPhone() && sizeClass(id) === 'r');   /* the iron Hunt Report stands centred */
-  /* THE SIZE CLASS a window draws at under the switch: its tab's (`tabSize`, the Talents map is L), else its row's; null with the switch off */
-  const sizeClass = (id) => { const r = rows.get(id); return iron() ? (r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null : null; };
+  /* THE SIZE CLASS a window draws at under the switch: its row's; null with the switch off */
+  const sizeClass = (id) => { const r = rows.get(id); return iron() ? r.size || null : null; };
   /* Over the dock: with the switch off, a row marked `over` (wider than the dock); on, an L only (a map or a board: every S and M docks) */
   const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);
   /* Do two rows share the dock (either names the other in `beside`)? */
@@ -183,17 +179,12 @@ export function createWindowManager(o) {
   const hostOf = (id) => { for (const [h, p] of pages) if (p === id) return h; return null; };
   const docked = () => open.filter((id) => !floating.has(id) && !isModal(id));
   const isHome = (id) => rows.get(id).home === 'bl';
-  /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
+  /* A resizable window's size: the live one, else the saved one, else the row's (window-box.js), `boxed` its own under the switch. */
+  const boxed = () => iron() && !isPhone(), minOf = (id) => minBox(rows.get(id), boxed()), homeBottom = () => (iron() ? IRON_HOME_BOTTOM : HOME_BOTTOM);
   function sizeNow(id) {
     const r = rows.get(id);
     if (!r.resizable) return { w: (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
-    const s = sized.get(id) || sizeOf(id) || {};
-    const wd = world();
-    const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
-    return {
-      w: Math.round(Math.max(RESIZE_MIN.w, Math.min(Math.max(RESIZE_MIN.w, wd.width - 2 * DOCK_EDGE), w))),
-      h: Math.round(Math.max(RESIZE_MIN.h, Math.min(Math.max(RESIZE_MIN.h, wd.height - HOME_BOTTOM - DOCK_EDGE), h))),
-    };
+    return boxOf(r, sized.get(id) || sizeOf(id), world(), boxed(), homeBottom());
   }
   const width = (id) => sizeNow(id).w;
   /* The dock's reach for `id`: DOCK_MAX of the World, or the whole World when every window docked beside it is its partner. */
@@ -246,7 +237,7 @@ export function createWindowManager(o) {
     floating.delete(id);
     slot.delete(id);
     sized.delete(id);   // a reopen reads the saved size (the grip saved it on release)
-    if (!opening) { tabWanted.delete(id); tabShown.delete(id); }   // a window whose code was still loading never took it (window-door.js)
+    if (!opening) tabWanted.delete(id);   // a window whose code was still loading never took it (window-door.js)
     findWanted.delete(id);
     caretWanted.delete(id);
     leaving.delete(id);
@@ -347,19 +338,6 @@ export function createWindowManager(o) {
     for (const x of live()) if (x !== id && isOver(x)) close(x);
   }
 
-  /** A renderer says which of its tabs it shows (`tab`), so a row's `tabSize` sets its size class: the Talents map is L, its Build M.
-      A change re-places the window (an L lies over the dock; an S or M takes a slot beside the others, or the oldest closes) and repaints
-      once, on the next turn (it is said from inside a patch). */
-  function showsTab(id, tab, paint = true) {
-    if (!rows.has(id) || typeof tab !== 'string' || tabShown.get(id) === tab) return false;
-    const was = sizeClass(id);
-    tabShown.set(id, tab);
-    if (sizeClass(id) === was || !open.includes(id) || leaving.has(id)) return false;
-    if (!isPhone() && !isModal(id) && !floating.has(id)) { slot.delete(id); giveWay(id); place(id, null); }
-    if (paint) schedule(emit, 0);
-    return true;
-  }
-
   /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
      would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
   function dismiss(id) {
@@ -393,7 +371,6 @@ export function createWindowManager(o) {
   function openTab(id, tab) {
     if (!rows.has(id) || typeof tab !== 'string') return false;
     tabWanted.set(id, tab);
-    showsTab(id, tab, false);   // it opens at that tab's size class (its renderer confirms the tab it shows on its next patch)
     pages.delete(id);   // a host asked for one of its own tabs shows itself, not its page
     if (open.includes(id) && !leaving.has(id)) { focus(id); emit(); return true; }
     return openWindow(id);
@@ -512,14 +489,21 @@ export function createWindowManager(o) {
     return now;
   }
 
+  /** A window dragged by ANY edge or corner (?ui=iron: Chat): its whole box at once; it stands where it was put. Returns the box it took, or null. */
+  function setBox(id, box) {
+    const now = setSize(id, box), at = now && insideWorld(box, now, world());
+    if (at) { floating.set(id, at); emit(); }
+    return at && Object.assign({}, at, now);
+  }
+
   /** Where the player put home window `id` (or one that keepsPlace), or null while it stands at its home, or in the dock. */
   function placedAt(id) { const f = isHome(id) || keepsPlace(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
   /** THE WAY INTO A HUNT, CLEARED (playtest loops 3 and 4: Talents, Character and Heroes left open lay over the new fight): every open window closes but
       the home ones (Chat) and any the player dragged to its own place. */
   function clearWay() { clearedAt = Date.now(); for (const id of live()) if (!isHome(id) && !floating.has(id)) close(id); }
-  /** Every home window back to its home, open or not; a kept one back to the dock. */
-  function goHome() {
-    for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); } else if (keepsPlace(id)) { lastAt.delete(id); if (floating.delete(id)) place(id, null); }
+  /** Every home window (or only `only`) back to its home, open or not; a kept one back to the dock. */
+  function goHome(only) {
+    for (const id of rows.keys()) if (only && id !== only) continue; else if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); } else if (keepsPlace(id)) { lastAt.delete(id); if (floating.delete(id)) place(id, null); }
     emit();
   }
 
@@ -550,7 +534,7 @@ export function createWindowManager(o) {
       const e = /** @type {Record<string, any>} */ ({ id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: sizeClass(id) });
       if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
-      else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: HOME_BOTTOM, width: width(id), height: r.resizable ? sizeNow(id).h : null });
+      else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: homeBottom(), width: width(id), height: r.resizable ? sizeNow(id).h : null });
       else if (floating.has(id)) Object.assign(e, floatAt(id), { docked: false, width: width(id), height: r.resizable ? sizeNow(id).h : null });
       /* never wider than the World less its edges (live audit 2026-12-07: at 897 px Hunts' 960 ran off the left, "NTS", "ill Cellar") */
       else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE, width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE)), height: r.resizable ? sizeNow(id).h : null });
@@ -574,7 +558,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
+    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, setBox, minOf, homeBottom, handleKey, layout, subscribe, openTab, goTo, openAtStart,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

@@ -38,6 +38,8 @@ const SKELETON = '<h3 class="hs-sub">' + esc(t('house.works_head')) + ' <small c
   + '<p class="hh-intent-msg hk-msg" role="status" aria-live="polite"></p>';
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null }); SCRATCH.set(cs, s); } return s; };
+/** The question that stands and the last answer, for the new interface's drawing (./house-iron.js). */
+export const worksScratch = scratchOf;
 
 /**
  * What the section shows, from the server's section `w` (hallWorksOf), the works' names, the purse (null unknown) and whether a press

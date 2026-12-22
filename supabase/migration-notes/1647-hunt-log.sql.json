@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-6wav6s, 2026-12-22; Security S-213): for the final Hunts window. Adds hunt_density.found (the items a hero has obtained on a ground, written by a deferred trigger at a hunt's end and only when something is new), the read hr_hunt_log() (the account's kills a monster, from the counters every settle keeps already, and its items a ground), and a one-time read of the tallies still kept. ORDER: after 1643. EDGE: none. Display only: no gold, item or XP moves."
+}

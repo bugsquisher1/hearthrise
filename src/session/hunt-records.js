@@ -1,5 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/hunt-records.js — A HERO'S RECENT HUNTS ON ONE GROUND (hr_hunt_records, supabase/migrations/1643-hunt-depth-records.sql).
+// src/session/hunt-records.js — A HERO'S RECENT HUNTS ON ONE GROUND (hr_hunt_records, supabase/migrations/1643-hunt-depth-records.sql), and the
+// account's kills and items obtained (hr_hunt_log, 1647-hunt-log.sql).
 //
 // A read, not an intent: the Depth Guide's Strategy & Records page asks once as it opens on a ground. The server keeps a hero's newest hunts
 // only, and answers up to five a kind (with a party, alone), newest first: each hunt's Risk, length, final and deepest Danger step, and its
@@ -23,4 +24,19 @@ export async function readRecords(account, cs, hunt) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !onScale(hunt)) return null;
   const ans = await account.server.rpc('hr_hunt_records', { p_slot: cs.slot, p_hunt: hunt });
   return ans && ans.ok ? recordsOf(ans.body) : null;
+}
+
+/** The account's log, bounded: { kills: { monster: n }, items: Set } (an item obtained on any ground), or null. Pure. */
+export function logOf(body) {
+  const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (!body || body.ok !== true || !obj(body.kills) || !obj(body.found)) return null;
+  return { kills: Object.fromEntries(Object.entries(body.kills).filter(([, n]) => nat(n) !== null)),
+    items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string')) };
+}
+
+/** The server's log of this account, or null with no answer. */
+export async function readHuntLog(account) {
+  if (!account || !account.server) return null;
+  const ans = await account.server.rpc('hr_hunt_log', {});
+  return ans && ans.ok ? logOf(ans.body) : null;
 }

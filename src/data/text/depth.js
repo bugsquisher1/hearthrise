@@ -125,6 +125,15 @@ export const DEPTH_TEXT = Object.freeze({
   keep_hunt: 'Keep Current Hunt',
 
   /* THE LOOT TAB */
+  kills: { one: '{n} Kill', other: '{n} Kills' },
+  undiscovered: 'Undiscovered',
+  discovered: '{n}/{of} Discovered',
+  obtained: 'Obtained',
+  yes: 'Yes',
+  not_yet: 'Not Yet',
+  supply_cost: 'Supply Cost',
+  gp_hour: '{n} gp/h',
+  supply_cost_why: 'Taken from the best XP hunt each hero has recorded here.',
   loot_seals: 'Seals',
   loot_at: 'Drop Chances at',
   loot_tip: 'Chance per kill',

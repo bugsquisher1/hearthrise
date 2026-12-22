@@ -25,6 +25,7 @@ import { readingAt } from '../depth-math.js';
 import { dropScale, oddsAt, partyShare, sealOf, signaturesOn } from '../loot-odds.js';
 import { barHtml, mountBar, hover, tipCard, tipLine, tipRow, ofDepths } from './depth-bits.js';
 import { stripSeats } from './hunt-strip.js';
+import { huntLog } from './hunt-log.js';
 
 /* the tabs, in the order of what a player comes for: [id, its words] */
 const TABS = Object.freeze([['seals', 'depth.loot_seals'], ['rares', 'hunts.head_rares'], ['gear', 'hunts.head_gear'], ['materials', 'hunts.head_materials']]);
@@ -60,7 +61,7 @@ const signatureHtml = (ctx, list) => (list.length ? head(t('depth.signature_seal
   + '</span><span><b>' + esc(x.name) + '</b><small>' + esc(slotWord(x.slot) + ' · ' + x.monster) + '</small></span><span class="hl-sign-odds"><b>' + esc(oddsWords(x.chance)) + '</b><small>' + esc(t('depth.a_kill')) + '</small></span></li>').join('') + '</ul>' : '');
 
 /* an item's cell: the socket, its name, its chance at the Depth read ('–' for one no hero here can land) */
-const cellHtml = (ctx, x, v, rare) => { const share = v.share(x.id); return '<li class="hl-item' + (share ? '' : ' is-off') + (rare ? ' is-rare' : '') + '" data-item="' + esc(x.id) + '" data-by="' + esc(x.carrier ? x.carrier.id : '') + '" tabindex="0"><span class="ik-sock">' + itemIconHtml(ctx.glyphs, x.id)
+const cellHtml = (ctx, x, v, rare) => { const share = v.share(x.id); return '<li class="hl-item' + (share ? '' : ' is-off') + (rare ? ' is-rare' : '') + (v.log && v.log.items.has(x.id) ? ' is-had' : '') + '" data-item="' + esc(x.id) + '" data-by="' + esc(x.carrier ? x.carrier.id : '') + '" tabindex="0"><span class="ik-sock">' + itemIconHtml(ctx.glyphs, x.id)
   + '</span><span><b>' + esc(x.name) + '</b><small>' + esc(share ? oddsWords(oddsAt(x.chance, v.scale(v.depth), share)) : '–') + '</small></span></li>'; };
 const gridHtml = (ctx, list, v, rare) => '<ul class="hl-grid">' + list.map((x) => cellHtml(ctx, x, v, rare)).join('') + '</ul>';
 
@@ -78,7 +79,7 @@ function raresHtml(ctx, list, v) {
 function itemTip(cs, v, x) {
   const share = v.share(x.id), at = (d) => oddsWords(oddsAt(x.chance, v.scale(d), share)), from = x.carrier ? x.carrier.name : listWords(x.carriers), need = withNeed(cs, x.id);
   return tipCard(x.name, x.carrier && x.trophy ? from + ' · ' + t('depth.trophy') : from, (share ? [v.depth, 1, DEPTHS].filter((d, i, l) => l.indexOf(d) === i).map((d) => tipRow(t('depth.chance_at', { n: d }), at(d))).join('') : tipLine(t('depth.no_style')))
-    + (share > 0 && share < 1 ? tipLine(t('depth.some_style')) : '') + (need ? tipLine(need) : ''));
+    + (share > 0 && share < 1 ? tipLine(t('depth.some_style')) : '') + (v.log ? tipRow(t('depth.obtained'), t(v.log.items.has(x.id) ? 'depth.yes' : 'depth.not_yet')) : '') + (need ? tipLine(need) : ''));
 }
 
 /** The heroes going, as the odds read them: { n, kits }. */
@@ -90,7 +91,7 @@ export function patchLoot(root, ctx, sc, hunt, f, repaint) {
   if (wide < 80) return;   // another tab stands: the bar needs a width
   const { n, kits } = partyKits(ctx), at = f ? readingAt(f, sc.seen ? sc.seen.depth : 0) : { own: 1, read: 1 };
   const lists = { rares: raresOf(hunt), gear: gearOf(hunt), materials: materialsOf(hunt) }, signs = signaturesOn(hunt);
-  const v = { ctx, hunt, share: partyShare(kits), scale: (d) => dropScale(hunt, d, n), seal: sealOf(hunt, n), depth: at.read, lists, signs };
+  const v = { ctx, hunt, share: partyShare(kits), scale: (d) => dropScale(hunt, d, n), seal: sealOf(hunt, n), depth: at.read, lists, signs, log: huntLog(ctx, repaint) };
   READ.set(pane, v);
   /* a tab with nothing in it is not offered */
   const has = { seals: v.seal || signs.length ? 1 : 0, rares: lists.rares.length, gear: lists.gear.length, materials: lists.materials.length };
@@ -99,7 +100,7 @@ export function patchLoot(root, ctx, sc, hunt, f, repaint) {
     const k = b.getAttribute('data-tab');
     prop(b, 'hidden', !has[k]);
     attr(b, 'aria-selected', String(k === tab));
-    text(b.lastElementChild, k === 'seals' ? '' : String(has[k]));
+    text(b.lastElementChild, k === 'seals' ? '' : v.log ? t('depth.of', { n: lists[k].filter((x) => v.log.items.has(x.id)).length, of: has[k] }) : String(has[k]));
   }
   prop(pane.querySelector('.hl-at'), 'hidden', !f);
   const bar = pane.querySelector('.dp-bar'), say = (d) => { const l = pane.querySelector('.hl-at'); text(l.children[1], t('depth.at_of', { n: d || at.read, of: DEPTHS })); text(l.children[2], t((d || at.read) !== at.own ? 'depth.preview' : f.live ? 'depth.now' : 'depth.start')); };

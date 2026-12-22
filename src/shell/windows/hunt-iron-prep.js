@@ -18,14 +18,14 @@ import { dec } from '../../data/lang.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf, blessingsOf } from '../../session/item-sections.js';
-import { settingsOf, staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
+import { settingsOf, staminaOf, goldFloorOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { beforeLines, storeBuysOf, supplyCells } from '../hunt-go.js';
 import { patchDo } from './hunt-detail.js';
 import { patchRows } from './hunt-facts.js';
 import { staminaWords } from './hunt-strip.js';
 import { faceHtml, patchFace } from './hunt-iron-face.js';
-import { hover, tipCard, tipLine, tipRow } from './depth-bits.js';
+import { hover, modeBest, tipCard, tipLine, tipRow } from './depth-bits.js';
 
 const h4 = (k) => IK.sec(t(k), { attrs: { role: 'heading', 'aria-level': 4 } });
 /* the table's columns after the hero: [its class, its heading] */
@@ -34,6 +34,7 @@ const BUYS = ['food', 'drink', 'rune', 'ammo'];
 const LOW_MS = 2 * 3600000;   // Stamina under this is said in the warning color, as hunt-go.js's own line is
 
 export const prepHtml = () => '<p class="hi-note hw-hunt-pack"></p><div class="hp-stamina ik-row" tabindex="0"><span>' + esc(t('depth.low_stamina')) + '</span><b></b></div>'
+  + '<div class="hp-cost ik-row" tabindex="0"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></div>'
   + '<section class="hp-needs">' + h4('depth.needs') + '<ul class="hi-lines"></ul></section>'
   + '<section class="hp-supplies">' + '<div class="hp-heads">' + h4('depth.supplies') + COLS.map(([, k]) => '<span>' + esc(t(k)) + '</span>').join('') + '</div><div class="hp-table"></div></section>'
   + '<section class="hi-store">' + h4('depth.auto_buys') + '<dl class="hf-rows"></dl></section>';
@@ -115,6 +116,13 @@ export function patchHeroes(det, ctx, v) {
     if (!TIPS.has(low)) hover(low, () => TIPS.get(low));
     TIPS.set(low, tipCard(t('hunts.strip_stamina'), t('depth.stamina_left'), st.map((x) => tipRow(x.name, staminaWords(x.s.shownMs))).join('')));
   }
+  /* what the heroes' supplies cost an hour, as recorded: each hero's best XP hunt here (hunt_bests); a hero with none leaves no total */
+  const cost = det.querySelector('.hp-cost'), spent = heroes.map((h) => { const b = huntBestsOf(h), best = modeBest(b && b.grounds[v.r.hunt], heroes.length > 1).best; return { name: nameOf(h) || t('away.your_hero'), n: best ? best.supplyH : null }; });
+  const known = spent.length > 0 && spent.every((x) => x.n !== null), rate = (n) => (n === null ? t('depth.no_record') : t('depth.gp_hour', { n: whole(n) }));
+  text(cost.lastElementChild, rate(known ? spent.reduce((n, x) => n + x.n, 0) : null));
+  attr(cost.lastElementChild, 'data-tone', known ? null : 'none');
+  if (!TIPS.has(cost)) hover(cost, () => TIPS.get(cost));
+  TIPS.set(cost, tipCard(t('depth.supply_cost'), t('depth.best_record'), spent.map((x) => tipRow(x.name, rate(x.n))).join('') + tipLine(t('depth.supply_cost_why'))));
   /* Storage and the bar are a town's: during a hunt its lines wait for the next one */
   const needs = v.now ? [] : needsOf(cs, heroes, v.r.hunt, v.other), box = det.querySelector('.hp-needs');
   prop(box, 'hidden', !needs.length);

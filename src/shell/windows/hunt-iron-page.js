@@ -21,7 +21,7 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { residentsOf, raresOf, bigPullParts } from '../hunt-ground-facts.js';
-import { listWords } from '../../render/format.js';
+import { listWords, whole } from '../../render/format.js';
 import { gotoKey, patchParts } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { t } from '../../render/player-text.js';
@@ -39,6 +39,7 @@ import { stripSeats } from './hunt-strip.js';
 import { prepHtml } from './hunt-iron-prep.js';
 import { packsOf, readingAt } from '../depth-math.js';
 import { lootHtml } from './hunt-loot.js';
+import { huntLog } from './hunt-log.js';
 import { lastDepthReached } from './hunt-chart.js';
 
 /* the three facts of a ground's packs, each a key of data/text/depth.js */
@@ -58,7 +59,7 @@ export function ironPageHtml(v) {
     + pane('overview', nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map((k) => '<div data-k="' + k + '"><b></b><span>' + esc(t('depth.' + k)) + '</span></div>').join('') + '</div>'
-      + h4('hunts.tab_creatures') + '<ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
+      + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml()
       + '<section class="hi-loadout">' + h4('hunts.head_go_as') + '<div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
@@ -94,7 +95,7 @@ const saidOf = (m, rares) => (m.casts && m.casts.length ? t('hunts.cr_casts', { 
   : rares.length ? t('hunts.cr_rare', { items: listWords(rares.map((x) => x.name)) }) : '');
 
 const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '"><span class="hi-well"><canvas aria-hidden="true"></canvas></span>'
-  + '<span class="hi-mon-main"><b class="hi-mon-name"></b><span class="hi-mon-side"><span class="hi-mon-lv"></span> · <span class="hi-mon-how"></span></span><small class="hi-mon-sub"></small></span>'
+  + '<span class="hi-mon-main"><b class="hi-mon-name"></b><span class="hi-mon-side"><span class="hi-mon-lv"></span> · <span class="hi-mon-how"></span></span><small class="hi-mon-sub"></small><small class="hi-mon-kills"></small></span>'
   + IK.btn(t('depth.bestiary'), { cls: 'hi-mon-go', attrs: { 'data-hs-goto': gotoKey(factsTarget(m.id, hunt)), 'aria-label': t('depth.bestiary_of', { name: m.name }) } }) + '</li>';
 
 /* THE PACKS AS THE ENGINE SPAWNS THEM for the heroes going, at the Depth the party stands at or starts from; off the Depth scale, the ground's own row */
@@ -137,6 +138,8 @@ export function patchIronGround(det, ctx, r, o) {
   wantArt(ctx.doc, residents.map((m) => m.id), o.repaint);
   const seats = stripSeats(cs, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((x) => x.name), f = depthFacts(cs, r.hunt, { level: o.level, party: partyMembershipOf(cs), bests: o.bests });
   patchSpawns(det.querySelector('.hi-trio'), r, seats.length, f ? readingAt(f, 0).own : 1);
+  const log = huntLog(ctx, o.repaint), killed = (m) => (log && log.kills[m.id]) || 0;
+  text(det.querySelector('.hi-met'), log ? t('depth.discovered', { n: residents.filter(killed).length, of: residents.length }) : '');
   rows(det.querySelector('.hi-mons'), residents, {
     key: (m) => r.hunt + ':' + m.id,
     build: (m) => element(ctx.doc, monHtml(m, r.hunt)),
@@ -144,6 +147,8 @@ export function patchIronGround(det, ctx, r, o) {
       text(li.querySelector('.hi-mon-name'), m.name);
       const sub = saidOf(m, rares.filter((x) => x.carrier.id === m.id));
       text(li.querySelector('.hi-mon-sub'), sub);
+      text(li.querySelector('.hi-mon-kills'), !log ? '' : killed(m) ? t('depth.kills', { count: killed(m), n: whole(killed(m)) }) : t('depth.undiscovered'));
+      cls(li, 'is-unmet', !!log && !killed(m));
       text(li.querySelector('.hi-mon-lv'), Number.isInteger(m.level) ? t('hunting.level', { level: m.level }) : '');
       text(li.querySelector('.hi-mon-how'), t('hunts.how_' + (m.boss ? 'boss' : m.band)));
       attr(li, 'data-band', m.boss ? 'boss' : m.band);

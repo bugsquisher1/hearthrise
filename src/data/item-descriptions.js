@@ -69,7 +69,7 @@ export const ITEM_DESC = {
   ...STEP_DESC,       // lane/gear-phase-b: the step tiers' pieces, a line a word (STEP_LORE above)
   /* Mage = wand + spellbook; Healer = staff (Tyler 2026-10-19). */
   'apprentice_wand': 'A short beech wand, light enough to leave a hand free for a spellbook',
-  'wasp_sting': 'The long sting of a Barn Wasp, fixed to a bronze handle. Vermin die faster to it than to any plain wand',
+  'wasp_sting': 'The long sting of a Barn Wasp, set in a bronze handle. Vermin fall to it faster than to any plain wand',
   'farmhouse_crook': 'A shepherd\'s crook from the burned farmhouse at Wickstead. A Turncoat had been leaning on it',
   'oak_wand': 'An oak wand with a brass tip, sturdier than the beech wand you started with',
   'willow_wand': 'A whippy willow wand that snaps a spell out quickly',

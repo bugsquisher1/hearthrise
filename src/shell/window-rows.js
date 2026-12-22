@@ -1,11 +1,20 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/window-rows.js — THE WINDOW CATALOGUE'S RULES: what a row of src/data/shell-windows.js may say, checked once as the
-// window manager is made (window-manager.js createWindowManager), so a bad row throws at boot and in node, never mid-game.
-// PURE: no DOM. tests/shell-core.mjs plants each bad row.
+// src/shell/window-rows.js — WHAT A WINDOW ROW MAY SAY, AND WHICH WINDOWS A MOVE LEAVES BEHIND.
+//
+// PURE: no DOM. The catalogue (src/data/shell-windows.js) is checked here as the window manager is made, so a bad row throws at boot and in
+// node, never mid-game (src/shell/window-manager.js re-exports both, so its callers read them there; tests/shell-core.mjs plants each bad row):
+//   validateWindowRows(rows)        throws on a row the manager cannot honour; the rows by id
+//   leavingFor(rows, openIds, scene) the open windows a move to 'town' or 'home' leaves behind
 // ════════════════════════════════════════════════════════════════════════
 
 /* The slash opens the Wiki: every letter is a window's or WASD's. */
 const KEY_RE = /^([a-z]|\/|enter|escape)$/;
+
+/** The open windows a move to `scene` ('town' | 'home') leaves behind: a place's window belongs to its place. Pure. */
+export function leavingFor(rows, openIds, scene) {
+  const at = new Map(rows.map((r) => [r.id, r.place]));
+  return openIds.filter((id) => at.get(id) && at.get(id) !== scene);
+}
 
 /** Throws on a catalogue the manager cannot honour; returns the rows by id. */
 export function validateWindowRows(rows) {

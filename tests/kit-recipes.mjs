@@ -109,7 +109,8 @@ const ARMS = {
     for (const p of KR.validate()) out.push('KR-ROWS trades: ' + p);
     const all = KR.KIT_RECIPES;
     const runes = Object.keys(KR.KINDS).filter((k) => KR.KINDS[k].family);
-    /* BAND 0 WHOLE (09 4.11 row 1b, 4.13): exactly the first day's kinds, one row each: the sample's five, then the gather rows (logs,
+    /* (the two roasts stand beside the meals of bands 0 and 1, the only bands whose open grounds drop a meat: lane/hunt-drops-2)
+       BAND 0 WHOLE (09 4.11 row 1b, 4.13): exactly the first day's kinds, one row each: the sample's five, then the gather rows (logs,
        shrimp, rune essence, the crop), the refine rows (bars, planks, blank runes), the honing stone, the drink and every rune family.
        BAND 1, IRON (09 4.13): the same kinds at iron and oak, the first bolt and the Temper kit, and no stone of its own (the rune's stone
        has no metal). BANDS 2 TO 4, STEEL, MITHRIL AND RUNE (09 4.14, 4.15): band 1's kinds but the bolt (past iron a crossbow shoots its
@@ -123,8 +124,8 @@ const ARMS = {
     const metal = ['ore', 'bar', 'temper_kit', 'fish', 'meal'];
     const want = {
       /* no arrowhead or arrow at band 0: its arrow is the free Bronze rung (12-targets 23.6), held below */
-      0: ['ore', 'meal', 'log', 'fish', 'rune_stone', 'grain', 'bar', 'shaft', 'cut_stone', 'honing_stone', 'drink', ...runes],
-      1: ['ore', 'arrowhead', 'arrow', 'bolt', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit', ...runes],
+      0: ['ore', 'meal', 'roast', 'log', 'fish', 'rune_stone', 'grain', 'bar', 'shaft', 'cut_stone', 'honing_stone', 'drink', ...runes],
+      1: ['ore', 'arrowhead', 'arrow', 'bolt', 'meal', 'roast', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit', ...runes],
       2: later3,
       3: later3,
       4: later3,
@@ -280,7 +281,8 @@ const ARMS = {
     const ts = T.TRADE_PM.tierSteps;
     for (const r of KR.KIT_RECIPES) {
       const k = cat.kinds[r.kind];
-      if (!k || (k.line !== 'meal' && k.line !== 'charge')) continue;
+      /* a roast is never sold at the store: its raw good is hunted */
+      if (!k || (k.line !== 'meal' && k.line !== 'charge') || KR.KINDS[r.kind].alt) continue;
       for (let b = 0; b <= 8; b++) {
         for (const s of [b * ts, b * ts + ts - 1]) {
           const ask = T.storeAsk(k, s), storeStep = T.storeStep(s);
@@ -410,7 +412,7 @@ const MUTANTS = [
   ['a band ignores the kind\'s own rung', 'KR-RUNG', 'src/core/trades.js', 'Math.max(kind.opens, Math.min(', 'Math.max(1, Math.min('],
   ['a band past the ladder opens past the last rung', 'KR-RUNG', 'src/core/trades.js', 'Math.min(TRADE_PM.rungCount, Math.max(0,', 'Math.min(99, Math.max(0,'],
   ['an input face with no door', 'KR-SOURCE', 'src/data/trades.js', "shaft: Object.freeze(['normal_plank', 'oak_plank',", "shaft: Object.freeze(['normal_shaft', 'oak_plank',"],
-  ['a hunted input face with no door', 'KR-SOURCE', 'src/data/job-faces.js', "remains: Object.freeze(['bones', 'bones'", "remains: Object.freeze(['cellar_dust', 'bones'"],
+  ['a hunted input face with no door', 'KR-SOURCE', 'src/data/job-faces.js', "remains: Object.freeze(['bones', 'bones'", "remains: Object.freeze(['small_fang', 'bones'"],
   ['the store sells at the hero\'s own band', 'KR-STORE', 'src/core/trades.js', 'bandStep(bandOf(heroStep)) - TRADE_PM.storeLag', 'bandStep(bandOf(heroStep))'],
   ['the store sells at the crafted price', 'KR-STORE', 'src/core/trades.js',
     'BigInt(TRADE_PM.storeCeiling) * big(kind.workUh) * BigInt(TRADE_PM.townWageShare) * BigInt(wage(storeStep(heroStep))) * 1000n',

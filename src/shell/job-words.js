@@ -28,6 +28,8 @@ import { whole, gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
+/* an imbuement's job says what it will do (work-jobs.js reads a job's words here) */
+export { imbueJobLine } from './imbue-words.js';
 import { dropHuntsOf } from './hunt-ground-facts.js';
 import { busyWords } from './training-words.js';
 

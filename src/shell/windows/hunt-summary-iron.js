@@ -49,8 +49,9 @@ export function ironResultOf(r, cur) {
 export function bestFindOf(rares, loot) {
   if (rares && rares.length) return { item: rares[0].p, name: pieceName(rares[0].p), kick: standingWord(rares[0].p), who: rares[0].by || '',
     what: traitRules(rares[0].p).map((x) => x.text).filter(Boolean)[0] || '' };
-  const use = (loot || []).find((x) => x.use);
-  return use ? { item: use.it, name: itemName(use.it), kick: '', who: '', what: use.use } : null;
+  /* a party's rows carry their finder apart (loot-for.js topLoot `by`, `what`): the finder goes on the labelled row, never in the use */
+  const use = (loot || []).find((x) => (x.by ? x.what : x.use));
+  return use ? { item: use.it, name: itemName(use.it), kick: '', who: use.by || '', what: use.by ? use.what : use.use } : null;
 }
 
 /** Each hero whose Level rose this hunt, from the party rows or the card itself (pure). */

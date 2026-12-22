@@ -36,7 +36,7 @@
 //
 // PURE ESM, dual-runtime. No clock, no Math.random: the dice are src/core/rng.js from the job's seed.
 // ════════════════════════════════════════════════════════════════════════
-import { TRADE_LEVERS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, streamFaceOf } from '../data/trades.js';
+import { TRADE_LEVERS, WORK_BENCHES, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, streamFaceOf } from '../data/trades.js';
 import { IMBUE } from '../data/imbue-rules.js';
 import { STORE_KIT } from '../data/store-kit.js';
 import { CONSUMABLES } from '../data/consumables.js';
@@ -61,6 +61,8 @@ export const TRADE_PM = Object.freeze({
   storeLag: TRADE_LEVERS.store.lagSteps, floorShare: pm(TRADE_LEVERS.store.floorShare), storeBudget: pm(TRADE_LEVERS.store.budgetHours),
   toolMs: Math.round(TRADE_LEVERS.tool.hours * HOUR_MS), toolLifeRung: pm(TRADE_LEVERS.tool.lifeRung),
   tierSteps: GEAR_STEPS.tierSteps,
+  /* the fastest pace a job may work at: the top bench tier with a tool at its band */
+  paceMax: 1000 + pm(WORK_BENCHES.speedStep) * (WORK_BENCHES.hours.length - 1),
 });
 
 /** The trade Level rung `rung` (1-based) opens at. */
@@ -117,7 +119,9 @@ export function tradeCatalogue(kinds = KINDS, levers = TRADE_LEVERS, lines = LIN
       return { kind: m.kind, n, uh: n * unit, raw: !refined, share: m.share };
     });
     const rawShare = mats.filter((m) => m.raw).reduce((a, m) => a + m.share, 0);
-    const ownUh = Math.round(from.length ? R * (S.make + S.refine * rawShare) : R);
+    /* a roast's raw good is hunted (the meat stream): the hunt did the gathering, so the cook's own share is all its work */
+    const roast = !from.length && (k.hunted || []).some((h) => h.stream === 'meat');
+    const ownUh = Math.round(from.length ? R * (S.make + S.refine * rawShare) : roast ? R * (S.make + S.refine) : R);
     const kitHours = k.line ? effectHours(k) : 0;
     const hunted = (k.hunted || []).map((h) => Object.freeze({ stream: h.stream, pm: Math.round(levers.cover[h.stream] * h.share * kitHours * 1000) }));
     const workUh = parts.reduce((a, p) => a + p.workUh, 0) + mats.reduce((a, m) => a + m.uh, 0) + ownUh;
@@ -213,7 +217,8 @@ export function jobRecipes(cat = null) {
     let ok = true;
     for (const i of n.inputs) { if (!i.face) ok = false; else { town[i.face] = (town[i.face] || 0) + i.n; kindOf.set(i.face, i.kind); } }
     for (const h of n.hunted) {
-      const u = huntedUnits(h.stream, h.pm, c);
+      /* one cut of meat makes one meal, as one fish does (TRADE_LEVERS.perInput.meal) */
+      const u = h.stream === 'meat' ? setGoods(n.kind, n.face) : huntedUnits(h.stream, h.pm, c);
       if (!h.face || !u) ok = false; else hunted[h.face] = (hunted[h.face] || 0) + u;
     }
     if (ok) row(n.id, n.kind, n.band, n.name, n.rung, n.face, town, hunted, null);
@@ -406,18 +411,24 @@ export function toolRentPerHour(tool, heroStep) {
   return Number((num + den - 1n) / den);
 }
 
+/* ── THE WORKBENCHES (09 4.19) ────────────────────────────────────────── */
+
+/** The bench tier a recipe opening at trade Level R needs, and a tier's work pace in permille (tier 1 is 1000). */
+export const benchTierOf = (R) => 1 + Math.floor((Math.max(1, R) - 1) / WORK_BENCHES.levelSpan);
+export const benchPacePm = (tier) => 1000 + pm(WORK_BENCHES.speedStep) * (Math.min(WORK_BENCHES.hours.length, Math.max(1, Math.floor(tier) || 1)) - 1);
+
 /* ── THE JOB (09 4.4, 6) ──────────────────────────────────────────────── */
 
 /**
  * WHAT THE SERVER MAY ADMIT for a job: the attempts its time allows, the time they take, the most units it can make and the XP it pays.
- * `kind` a resolved kind, `rung`, `level` the company's trade Level, `toolPm` the tool's speed (toolSpeedPm), `count` the attempts asked,
+ * `kind` a resolved kind, `rung`, `level` the company's trade Level, `toolPm` the work's pace: the tool's speed (toolSpeedPm) and the bench's (benchPacePm), `count` the attempts asked,
  * `elapsedMs` the job's time on the server's clock. Null: the rung is not open to the kind or to the Level.
  */
 export function jobBound(kind, rung, level, { mastery = false, benchPm = 0, toolPm = 1000, count, elapsedMs }) {
   const R = rungLevel(rung);
   if (rung < kind.opens || rung > TRADE_PM.rungCount || lv(level) < R) return null;
   const y = yieldPm(level, R, mastery, benchPm);
-  const per = BigInt(speedPm(level)) * BigInt(Math.max(1, Math.min(1000, toolPm | 0)));
+  const per = BigInt(speedPm(level)) * BigInt(Math.max(1, Math.min(TRADE_PM.paceMax, toolPm | 0)));
   const unit = big(kind.ownUh) * BigInt(HOUR_MS);
   const byTime = Number((big(Math.max(0, elapsedMs)) * per) / unit);
   const attempts = Math.max(0, Math.min(byTime, Math.floor(count) || 0));

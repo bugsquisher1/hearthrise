@@ -832,12 +832,12 @@ async function barFits(page, tag, fails) {
 /* ── PH-8 ── THE PHONE'S BAR NEVER COSTS THE DESKTOP (Tyler 10-25: "I don't want to sacrifice shit on desktop for mobile
    ever"). At 1280x800 (a Steam Deck), 1440x900 and 1920x1080 the bar is on screen, every filled slot's icon is 64 px (its
    32 art px at x2, the bigger icons he asked for), the setup, its buttons, target, stance, chase, distance and the
-   stamina "+" are in view and pressable without opening anything (the Gold reserve and Stamina to keep live in More settings), the ring's words sit inside its disc and no pixel
+   stamina "+" are in view and pressable without opening anything (the Gold reserve lives in More settings), the ring's words sit inside its disc and no pixel
    medallion (its clock ticks and stepped bezel) is left. */
 const DESK_BAR = `(() => {
   const bar = document.querySelector('.hb-bar').getBoundingClientRect();
   const icons = Array.from(document.querySelectorAll('.hb-slot[data-item] .hh-icon')).map((i) => Math.round(i.getBoundingClientRect().width) + 'x' + Math.round(i.getBoundingClientRect().height));
-  const ctl = Array.from(document.querySelectorAll('.hb-plaque [data-opt]:not([data-opt="gold_floor"], [data-opt="stamina_keep"]), .hb-plaque .hb-more, .hb-plaque .hb-prep, .hb-set .hs-name, .hb-stam-buy'));
+  const ctl = Array.from(document.querySelectorAll('.hb-plaque [data-opt]:not([data-opt="gold_floor"]), .hb-plaque .hb-more, .hb-plaque .hb-prep, .hb-set .hs-name, .hb-stam-buy'));
   return { inside: bar.left >= 0 && bar.right <= innerWidth && bar.bottom <= innerHeight, icons, n: ctl.length,
     hidden: ctl.filter((c) => !(window.__onScreen(window.__r(c)) && window.__hits(c))).map((c) => c.getAttribute('data-opt') || c.className) };
 })()`;

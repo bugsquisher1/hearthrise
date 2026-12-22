@@ -12,6 +12,8 @@
 //   IH-4  the dock: its windows in the drawn order, a window with no drawn icon last and never dropped, the groups kept
 //   IH-5  a length of time is written as the language brief writes it (2h 35m), in every language's shape
 //   IH-6  the sheet: every rule is scoped to the switch, and every picture it draws is in the repository and in the publish set
+//   IH-8  switch off, the Hunt Analyzer is today's: each section under its own tab (2026-12-22: the shared builder took the list's index as the
+//         tab, so every section was hidden for players)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -29,6 +31,7 @@ import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
 import { lootOrder } from '../src/shell/widgets/iron-feed.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
+import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
 import { shortTime } from '../src/shell/widgets/iron-stamina.js';
 import { HUD_TEXT as en } from '../src/data/text/hud.js';
 import { HUD as pt } from '../src/data/text/pt-BR/hud.js';
@@ -47,7 +50,7 @@ export function unscoped(css) {
 }
 const tokens = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
 
-const REAL = { hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, words: { en, pt, pl } };
+const REAL = { hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -94,6 +97,9 @@ export function check(M) {
   const have = new Set(readdirSync(join(ROOT, ART)));
   for (const f of new Set(drawn)) ok('IH-6', have.has(f), f + ' is drawn and not in ' + ART);
   ok('IH-6', M.publish.includes(ART + '*.png'), ART + '*.png is not published');
+  /* IH-8 */
+  const tabs = [...M.analyzer().matchAll(/class="ha-sec" data-sec="(\w+)" data-tab="(\w*)"/g)].map((m) => m[1] + ':' + m[2]);
+  ok('IH-8', tabs.join() === 'totals:session,rates:session,supplies:session,loot:session,training:training,bySkill:training,byMonster:taken,takenEl:taken,byAbility:dealt,dealtEl:dealt', 'the switch-off Hunt Analyzer\'s sections stand ' + tabs);
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
   ok('IH-7', own.length > 20, 'only ' + own.length + ' of the HUD\'s own words');
@@ -115,6 +121,7 @@ const MUTANTS = [
   ['IH-6', 'a rule outside the switch', { sheet: SHEET + '\n.hs-widget { opacity: 0; }' }],
   ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],
   ['IH-6', 'the art is not published', { publish: PUBLISH.filter((p) => !p.startsWith(ART)) }],
+  ['IH-8', 'a section\'s tab is its place in the list', { analyzer: () => { let i = 0; return renderAnalyzer({ doc: null }).replace(/(class="ha-sec" data-sec="\w+" data-tab=")\w+/g, (_, a) => a + i++); } }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -131,5 +138,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-7 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-8 hold');
 process.exit(reds.length ? 1 : 0);

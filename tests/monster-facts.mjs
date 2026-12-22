@@ -259,6 +259,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (!use || /\.$|\. /.test(use)) fails.push('MF-4 the Wolf Pelt does not say what it is for, or says it with a full stop that wraps alone: ' + JSON.stringify(use));
         for (const [item, name, win] of [['bones', 'Bones', 'skills-trade'], ['wolf_pelt', 'Wolf Pelt', 'house']]) {
           const link = W + ' .mf-drop[data-item="' + item + '"] .hs-goto';
+          /* one window at a time (window-manager.js): the link's window took Hunts' place, and Esc brings Hunts back on its list, so each
+             use is pressed from the page opened again (run 50818132047: the Wolf Pelt was judged on a page no longer there) */
+          if (!(await page.evaluate((q) => !!document.querySelector(q), W + ' .mf-drop')) && !(await openFacts(page, 'meadowbrook_thicket', 'briarcoat_wolf'))) { fails.push('MF-4 CONTROL: the Briarcoat Wolf\'s page did not open again'); break; }
           if (!(await page.evaluate((q) => !!document.querySelector(q), link))) { fails.push('MF-4 the ' + name + '\'s use is not a link'); continue; }
           await page.click(link);
           if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]'), win, 8000))) fails.push('MF-4 the ' + name + '\'s use link did not open the ' + win + ' window');

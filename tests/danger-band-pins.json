@@ -101,7 +101,7 @@
    "floorStep": 75,
    "topStep": 170,
    "refKillsHead": 120,
-   "coinPm": 120000,
+   "coinPm": 121220,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "hand": "lane/cellar-pace 2026-12-19: Tyler ruled the first hunt 3 to 5 minutes; refKillsHead 250 -> 120 ends the Cellar in 2.9 to 5.0 min over the six start sets (local world). The band steps stand as measured",
    "print": "fc1c09eab1dc8185",
@@ -116,7 +116,8 @@
     "tools/balance-program/redesign/grounds/mill_cellar-ref.json",
     "tools/balance-program/redesign/grounds/mill_cellar-top.json",
     "tools/balance-program/redesign/grounds/mill_cellar-floor.json"
-   ]
+   ],
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 120000 -> 121220, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "meadowbrook_thicket": {
    "refStep": 110,
@@ -148,7 +149,7 @@
    "topStep": 160,
    "refKillsHead": 140,
    "refHeld": 105,
-   "coinPm": 9300,
+   "coinPm": 9310,
    "print": "65d34538fc59981b",
    "verdict": "OPEN",
    "levels": {
@@ -164,14 +165,15 @@
     "tools/balance-program/redesign/grounds/mosslight_glade-held.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-deep.json"
    ],
-   "hand": "the designer 2026-12-17 (lane/levels-19-31, audit finding 2): coinPm 9300, not the measured 7900. The four back at its hold made 521 permille net at 19 where Wickstead's band top made 640 (ground-pay.mjs, given bar, mid kit), so moving on cut its gold by a fifth. Band steps as measured."
+   "hand": "the designer 2026-12-17 (lane/levels-19-31, audit finding 2): coinPm 9300, not the measured 7900. The four back at its hold made 521 permille net at 19 where Wickstead's band top made 640 (ground-pay.mjs, given bar, mid kit), so moving on cut its gold by a fifth. Band steps as measured.",
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 9300 -> 9310, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "coppercap_warrens": {
    "refStep": 80,
    "floorStep": 25,
    "topStep": 190,
    "refHeld": 140,
-   "coinPm": 4100,
+   "coinPm": 4150,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "f1f434304c6ceaf6",
    "verdict": "OPEN",
@@ -187,7 +189,8 @@
     "tools/balance-program/redesign/grounds/coppercap_warrens-floor.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-held.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-deep.json"
-   ]
+   ],
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 4100 -> 4150, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "the_slake": {
    "refStep": 100,
@@ -267,7 +270,7 @@
    "topStep": 190,
    "refKillsHead": 140,
    "refHeld": 125,
-   "coinPm": 15700,
+   "coinPm": 15850,
    "print": "4adf71de4218811d",
    "verdict": "OPEN",
    "levels": {
@@ -282,7 +285,8 @@
     "tools/balance-program/redesign/grounds/wickstead-floor.json",
     "tools/balance-program/redesign/grounds/wickstead-held.json",
     "tools/balance-program/redesign/grounds/wickstead-deep.json"
-   ]
+   ],
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 15700 -> 15850, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "carters_rest": {
    "refStep": 160,
@@ -335,7 +339,7 @@
    "floorStep": 0,
    "topStep": 135,
    "refHeld": 55,
-   "coinPm": 7500,
+   "coinPm": 7540,
    "print": "5456b1bb0b07d69e",
    "verdict": "OPEN",
    "levels": {
@@ -351,7 +355,8 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-held.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
-   "hand": "lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55; the floor keeps its margin on the mixed four's band, so no opening step moves); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand"
+   "hand": "lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55; the floor keeps its margin on the mixed four's band, so no opening step moves); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand",
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "wyvern_roost": {
    "refStep": 110,
@@ -453,7 +458,7 @@
    "topStep": 220,
    "refKillsHead": 125,
    "refHeld": 160,
-   "coinPm": 4800,
+   "coinPm": 4830,
    "print": "12a33a5388c78d92",
    "verdict": "OPEN",
    "levels": {
@@ -476,7 +481,8 @@
     "seeds": 3,
     "coinPm": 4800,
     "wagePm": 1038
-   }
+   },
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 4800 -> 4830, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "lime_kilns": {
    "refStep": 130,
@@ -545,7 +551,7 @@
    "topStep": 240,
    "refKillsHead": 125,
    "refHeld": 170,
-   "coinPm": 3250,
+   "coinPm": 3260,
    "print": "6ef194d7b9170cf5",
    "verdict": "OPEN",
    "levels": {
@@ -568,7 +574,8 @@
     "seeds": 3,
     "coinPm": 3250,
     "wagePm": 997
-   }
+   },
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 3250 -> 3260, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "gallowgate": {
    "refStep": 90,
@@ -576,7 +583,7 @@
    "topStep": 160,
    "refKillsHead": 135,
    "refHeld": 105,
-   "coinPm": 2850,
+   "coinPm": 2870,
    "print": "0b190d10bcfde1c0",
    "verdict": "OPEN",
    "levels": {
@@ -599,7 +606,8 @@
     "seeds": 3,
     "coinPm": 2850,
     "wagePm": 1012
-   }
+   },
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 2850 -> 2870, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "charwood": {
    "refStep": 50,
@@ -661,7 +669,7 @@
    "topStep": 135,
    "refKillsHead": 140,
    "refHeld": 105,
-   "coinPm": 3300,
+   "coinPm": 3310,
    "print": "0e4fc7a5c5e82af0",
    "verdict": "OPEN",
    "levels": {
@@ -676,7 +684,8 @@
     "tools/balance-program/redesign/grounds/ash_gardens-floor.json",
     "tools/balance-program/redesign/grounds/ash_gardens-held.json",
     "tools/balance-program/redesign/grounds/ash_gardens-deep.json"
-   ]
+   ],
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 3300 -> 3310, the sale of the Commons that left its drop tables; the band steps stand as measured"
   }
  }
 }

@@ -47,7 +47,7 @@ export function ironFeedHtml(ctx) {
   return '<section class="hi-feed hi-piece" data-tab="loot"><div class="ik-tabs" role="tablist">'
     + TABS.map(([id, label]) => '<button type="button" role="tab" class="ik-tab" data-hs-act="feed-tab" data-x="' + id + '">' + label + '</button>').join('') + '</div>'
     + '<ol class="hi-feed-l is-loot"></ol><ol class="hi-feed-l is-combat"></ol>'
-    + '<button type="button" class="hi-feed-chat" data-hs-act="peek-open" aria-label="' + t('windows.chat_peek_open') + '"><ol class="hi-feed-l is-chat"></ol><span>' + t('windows.chat_peek_open') + '</span> <kbd>Enter</kbd></button>'
+    + '<button type="button" class="hi-feed-chat" data-hs-act="peek-open" aria-label="' + t('windows.chat_peek_open') + '"><ol class="hi-feed-l is-chat"></ol><span>' + t('windows.chat_peek_open') + '</span> <kbd>' + t('controls.enter') + '</kbd></button>'
     + '<p class="hi-feed-none">' + t('hud.feed_none') + '</p>'
     + '<p class="hi-feed-ground ik"><span>' + t('hud.ground_loot') + '</span><button type="button" class="hh-tool" data-hs-act="feed-ground" title="' + t('hud.ground_tip') + '"></button></p></section>';
 }

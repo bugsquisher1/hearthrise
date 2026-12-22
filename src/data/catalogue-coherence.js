@@ -30,6 +30,7 @@
 // ============================================================
 
 import { CUT_OF, landsAs } from './gear-cuts.js';
+import { RETIRED_DROPS } from './retired-drops.js';
 import { ITEMS } from './items.js';
 import { CROPS } from './gathering.js';
 import { SKILLS_DEF } from './skills.js';
@@ -40,7 +41,8 @@ import { PREMIUM_LOGIN_REWARD } from './premium.js';
 import { HEARTHFIND_ITEMS, HEARTHFIND_TABLE } from './hearthfind.js';
 import { EFFECT_KINDS } from './item-effects.js';
 import { MONSTERS } from './monsters.js';
-import { NAMED_FUELS, FAMILY_FUELS } from './hearth.js';
+import { CACHE_DROPS } from './ground-caches.js';
+import { NAMED_FUELS } from './hearth.js';
 import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
@@ -84,6 +86,9 @@ export const CODED_SOURCES = Object.freeze({
 /* ── USES AN ENGINE HARD-CODES ──────────────────────────────────────────────
    Same contract as CODED_SOURCES. */
 export const CODED_USES = Object.freeze({
+  /* a ground's sealed cache is opened in town, one of its three finds kept (1438-ground-caches.sql), or sold sealed on the Weighhouse */
+  ...Object.fromEntries(Object.values(CACHE_DROPS).flat().map((d) => [d.id, Object.freeze({ label: 'opened in town (hr_cache_open)',
+    file: 'supabase/migrations/1438-ground-caches.sql', needle: 'create or replace function public.hr_cache_open(' })])),
 });
 
 /* ── JUNK: the one use that is selling (the designer's rule, 09-crafting.md 4.18 call 1) ──
@@ -96,39 +101,34 @@ export const CODED_USES = Object.freeze({
      4. some ground drops it. A thing on no ground has no use to rule: it leaves ITEMS (the old roster's 17 rows under UNREACHABLE.cut
         are the cut list that waits on Tyler, and none may join them).
    An explicit, named list, so a NEW dead end fails the guard instead of quietly joining it. */
-export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_totem', 'burnt_food',
+export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   /* DEMOLITION (2026-10-14): crafted gear, its recipes and the dungeon chests
      were deleted, and these lost every consumer they had. They still drop,
      so until the new roster gives them a job they are sold, nothing more.
-     rat_tail is also the coach's sell-loot step (coach.js COACH_LOOT).
      Shrink this list as the roster lands. */
-  'bat_wing', 'rune_frag', 'ruby', 'rat_tail', 'night_fang', 'dark_sigil',
-  'venom_sac', 'spider_eye', 'brute_plate', 'dire_fang', 'alpha_fang', 'plague_ichor',
+  'rune_frag', 'ruby', 'night_fang', 'dark_sigil',
+  'spider_eye', 'brute_plate', 'dire_fang', 'alpha_fang', 'plague_ichor',
   'swarm_heart', 'warlord_badge', 'hell_ember', 'shadow_thread', 'captain_medal',
-  'shadow_pelt', 'death_steel', 'hollow_sigil', 'abyssal_pearl', 'gold_bar',
+  'shadow_pelt', 'death_steel', 'hollow_sigil', 'abyssal_pearl',
   /* CORE REBUILD (2026-10-19): the Rat King's Crown Shard lost its old altar offering (Tyler's
      deletion list); "a trader pays well for it" is its whole job until the roster gives it one. */
   'crown_shard',
   /* THE IMBUEMENT SLOT (lane c-loot-loop, designer 2026-10-21; src/data/imbuements.js). One item per Thicket and
      Sewer monster, the imbuer's input once L4 builds imbuing. Until then the vendor is their only use: SHRINK these
      when the imbuement recipes land. */
-  'whelp_milk_tooth', 'gray_dewclaw', 'briar_burr', 'dire_hackle', 'grayjaw_whisker', 'rat_incisor', 'sump_membrane',
-  'kobold_scale', 'culvert_bat_fang', 'cistern_venom_gland', 'knotted_tails',
+  'whelp_milk_tooth', 'gray_dewclaw', 'dire_hackle', 'grayjaw_whisker', 'rat_incisor', 'sump_membrane',
+  'cistern_venom_gland', 'knotted_tails',
   /* Mosslight Glade's five (lane c-ground-16-31), the same promise; and Rook's Whistle, the glade's rare, a
      collector's piece like the Alpha Fang and the Crown Shard until the roster gives the rares a job. */
-  'crow_quill', 'snare_wire', 'mosslight_tendril', 'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
+  'crow_quill', 'snare_wire', 'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
   'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'dented_copper_pot', 'foremans_lash', 'coppercaps_tallow',
   'rat_kings_crown', 'coppercaps_cauldron',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
-  'granary_whisker', 'barn_wasp_sting', 'loft_web', 'torn_company_badge',
-  /* THE FAMILY REMAINS (src/data/hearth.js FAMILY_FUELS): a boneless creature's bones row. They fed the Hearth's fuel runs, which
-     retired with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05). No scale ground drops one, so none is the
-     company flame's Remains: sold until a ground or a job reads them. */
-  ...FAMILY_FUELS,
-  /* the boar and the bear (lane b-unsourced-items): their imbuement items, and the boar's bristles */
-  'orchard_boar_tusk', 'brook_bear_tooth', 'boar_bristle',
+  'granary_whisker', 'loft_web', 'torn_company_badge',
+  /* the boar and the bear (lane b-unsourced-items): their imbuement items */
+  'orchard_boar_tusk', 'brook_bear_tooth',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
   'green_rivet', 'barge_nail', 'mudlark_hook', 'color_cord', 'pike_band', 'ford_weed', 'ledger_leaf', 'toll_token',
   /* the Muster Barrows' four (lane/b-muster-barrows), the Pyre Field's five (lane/b-pyre-field) and Krell's Hold's five (lane/b-krells-hold-pack), the same promise */
@@ -143,7 +143,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
   /* the five grounds for the last art pool (the designer, 2026-12-15): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and
      Gallowgate, five each, and the Tanyards' Oak Bark, the same promise */
-  'flesher_blade', 'pit_rat_tail', 'lime_ball', 'nose_ring', 'brannocks_tallow', 'oak_bark',
+  'flesher_blade', 'pit_rat_tail', 'lime_ball', 'nose_ring', 'brannocks_tallow',
   'burners_rake_tine', 'slag_core', 'lime_shroud', 'chalk_heart', 'kiln_door_hinge',
   'peat_brick', 'soldiers_badge', 'wisp_glass', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton',
   'candle_cap', 'beetle_shell', 'spore_sac', 'lamp_oil_flask', 'prop_root', 'nibbs_ore',
@@ -164,8 +164,10 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
      meats are the camp pot's (09 3.2), and leave this list the day it ships (after v0.3.0). The three Rares took jobs instead (a Road
      Carnelian seals the Manor's deed, a Seam Jasper the Keep's, a Bear Claw hangs over its gate), and the four nobody could get (Raw Panther
      Meat, the Ancient Fragment, the Cracked Spellstone, the Void Core) left ITEMS. */
-  'slime_gel', 'small_fang', 'gold_ore', 'raw_wolf_meat', 'raw_bear_meat',
 ]);
+
+/* RETIRED DROPS: no body drops them, a bag may still hold them (src/data/retired-drops.js) */
+export { RETIRED_DROPS };
 
 /* ── AWAITING THE ROSTER — catalogued, kept, and deliberately unobtainable ───
    DEMOLITION (2026-10-14). Crafted gear, the dungeons and their chests were

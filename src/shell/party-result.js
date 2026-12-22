@@ -10,6 +10,7 @@
 // alone shows nothing. Display only.
 //
 //   partyResultRows(cs, cur, peers, summariesOf)  the rows (pure)
+//   mateCardsOf(cs, cur, peers, summariesOf)  the other own heroes' cards of the same hunt, for Top loot (pure)
 //   partySpotHead(hunt)  the run column's head ('' off a run)
 //   partyResultHtml()  /  patchPartyResult(el, doc, rows, head)
 // ════════════════════════════════════════════════════════════════════════
@@ -80,6 +81,23 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
       spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });
   }
   return out.length > 1 ? out : [];
+}
+
+/**
+ * THE PARTY'S OWN FINDS (playtest 2026-12-20: Top loot told only the hero on screen): each OTHER own hero's card of this same party hunt (the
+ * rows above read the same cards), with its finder. Another player's hero is not this account's to read. [{ hero, name, loot }], [] off a party.
+ * Pure over the sections and `cardsOf`.
+ */
+export function mateCardsOf(cs, cur, peers, cardsOf) {
+  const p = cs ? partyMembershipOf(cs) : null;
+  if (!p || !cur || cur.train || p.seats.length < 2) return [];
+  const people = partyPeopleOf(cs), me = people.get(p.me);
+  return p.seats.flatMap((s) => {
+    const who = people.get(s.seat);
+    const o = s.seat !== p.me && me && who && who.id === me.id ? (peers || []).find((x) => x && x.slot === who.slot) : null;
+    const card = o ? sanitizeSummaries(cardsOf(o)).find((c) => sameHunt(c, cur)) : null;
+    return card ? [{ hero: o, name: nameOf(o) || s.name, loot: card.loot }] : [];
+  });
 }
 
 /** The run column's head for `hunt`: Floor on the Tower, Room in the Catacombs, '' off a run ground. Pure. */

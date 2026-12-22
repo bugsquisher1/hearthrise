@@ -29,7 +29,8 @@ import { partyMembershipOf, huntName, bringable } from '../session/party-section
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
-import { attackOrder, DEFAULT_ATTACK_ROW, runeSupplyOf } from '../core/hunt/conditions.js';
+import { runeSupplyOf } from '../core/hunt/conditions.js';
+import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { ABILITIES } from '../data/abilities.js';
@@ -42,7 +43,7 @@ import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
-import { storeUsePrice, CHARGE_SHEAF } from '../data/supply-basics.js';
+import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
@@ -217,42 +218,6 @@ function runeLine(parts, carried) {
   return liveRunes(live) + (dead.length ? '. ' + bareWords('rune', dead, carried) : '');
 }
 
-/* WHAT A SHOOTER WILL SPEND, IN THE ENGINE'S ORDER (conditions.js attackOrder, damage.js pickShot; Andy #63, #74): the bar's
-   ammo slots with conditions, then the worn ammo, then the bar's other ammo, each on what the hero carries; only then, in the
-   same order, the store. A free stack with no condition never runs out, so nothing behind it ever flies, the store included.
-   A slot's ammo the hero's skill can't use yet is passed over (abilities.js shotLine) and listed in `locked` with its words.
-   { order: [ids], own: [{ id, n, free }], store: [storeOf rows], locked: [{ id, text }] }. */
-function shotPlan(s, worn, carried, skills) {
-  const rows = s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'attack_with_item').map((sl) => ({ rule: sl.id, slot: sl }));
-  const order = [], locked = [];
-  for (const r of attackOrder(rows.concat([DEFAULT_ATTACK_ROW]))) {
-    const id = r.slot.action.id === 'loaded' ? worn : r.slot.action.id;
-    if (!id || !shootsItem(s.role, ITEMS[id])) continue;
-    const short = shortOf(id, skills, null);
-    if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }
-    const ruled = r.slot.conditions.length > 0, seen = order.find((o) => o.id === id);
-    if (seen) seen.ruled = seen.ruled && ruled;
-    else order.push({ id, ruled });
-  }
-  const own = [], store = [];
-  let endless = false;
-  for (const o of order) {
-    const n = (carried.find((r) => r.id === o.id) || {}).qty || 0;
-    if (n <= 0) continue;
-    const free = ammoPerShot(ITEMS[o.id]) === 0;
-    own.push({ id: o.id, n, free });
-    if (free && !o.ruled) { endless = true; break; }
-  }
-  if (!endless && (s.supplySource === 'store' || s.onEmpty === 'switch')) {
-    for (const o of order) {
-      const st = storeOf({ type: 'attack_with_item', id: o.id }, s.store);
-      if (st) store.push(st);
-      if (st && !o.ruled) break;
-    }
-  }
-  return { order: order.map((o) => o.id), own, store, locked };
-}
-
 /* THE AMMO LINE: { id, text, short, pays }, or null for a hero whose weapon shoots nothing. `short` when nothing can be shot:
    the bar names no shot for a bow that shoots what is worn, so this line is the only warning of a hero that will not attack at
    all (first-hour play 2026-10-31). The free rung shows no count: "49 of yours" read as 49 shots left (designer 2026-10-31). A
@@ -263,20 +228,23 @@ function shotLine(s, cs, carried) {
   const worn = (equipmentOf(cs) || {}).ammo || null;
   const skills = skillsOf(cs);
   const plan = shotPlan(s, worn, carried, skills);
+  const own = plan.steps.filter((x) => x.n > 0), store = plan.steps.filter((x) => x.store).map((x) => x.store);
   const waiting = plan.locked.map((l) => ', ' + itemName(l.id) + ': ' + l.text).join('');
-  const dry = !!worn && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
-  if (!plan.own.length && !plan.store.length) {
+  /* the worn ammo run dry is said only when the line reaches it: a pick on the bar that fires stands in front of it */
+  const main = mainShot(plan);
+  const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
+  if (!plan.steps.length) {
     const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && !shortOf(r.id, skills, null));
     return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false };
   }
   const parts = (dry ? [dry] : [])
-    .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
-    .concat(plan.store.map((st) => t('hunting.gp_4', { name: st.name, x: useAt({ price: st.price, to: dearest(s, st.id) }), x2: t('prep.per_shots', { n: CHARGE_SHEAF }) })));
-  const idle = plan.own.length && !plan.own[0].free ? []
-    : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
+    .concat(own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
+    .concat(store.map((st) => t('hunting.gp_4', { name: st.name, x: useAt({ price: st.price, to: dearest(s, st.id) }), x2: t('prep.per_shots', { n: sheafOfStore(st) }) })));
+  const idle = own.length && !own[0].free ? []
+    : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
-  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (plan.own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
-    + (spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: plan.store.length > 0 };
+  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
+    + (spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0 };
 }
 
 /** The hunt screen's warning: a hero hunting with a weapon that can shoot nothing won't attack at all (the panel 2026-11-01

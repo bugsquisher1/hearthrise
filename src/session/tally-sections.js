@@ -15,6 +15,7 @@
 import { tallyTask } from '../data/tally-tasks.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
+import { namedMany } from '../data/plurals.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -91,7 +92,7 @@ export function countsWords(task, where) {
 export function pickWords(pick, nameOf) {
   if (!pick || !pick.item) return '';
   const n = nameOf(pick.item);
-  if (pick.kind === 'piece' || pick.pick === 'piece') return /s$/i.test(n) ? n : t(/^[aeiou]/i.test(n) ? 'link.an_item' : 'link.a_item', { item: n });
+  if (pick.kind === 'piece' || pick.pick === 'piece') return namedMany(n) ? n : t(/^[aeiou]/i.test(n) ? 'link.an_item' : 'link.a_item', { item: n });
   return pick.qty + ' ' + nameOf(pick.item, pick.qty);
 }
 

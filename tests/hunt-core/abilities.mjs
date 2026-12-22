@@ -369,7 +369,7 @@ const cases = {
     const f = M.shell.facts.factsOf(slot.action, ctx);
     if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect[1] !== want[2] || f.cooldown !== want[3]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
-    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (you have ' + (cast.mana - 1) + ')' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
   },
   /* NEVER AUTO-PICKED: a freshly picked rune spell starts on Plain, the choices run cheapest tier first, and a default bar names Plain or nothing. */
   'a-deeper-rune-is-opt-in': (M) => {
@@ -1027,11 +1027,11 @@ const cases = {
     const { factsOf, aloneReason, aloneNote } = M.shell.facts;
     const slam = factsOf({ type: 'ability', id: 'frost_slam' }), shell = factsOf({ type: 'ability', id: 'shelter' });
     const say = (f) => [f.type, f.alone, ...f.effect, f.unlock].join(' | ');
-    if (say(slam) !== 'Chills monsters next to you | Party only | Causes chill for 4 s, 30% slower attacks and casts | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
+    if (say(slam) !== 'Chills monsters next to you | Party only | Causes chill for 4 s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
     /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read, never under its beginner's floor) */
     if (say(shell) !== 'Shields every hero near you | Party only | Blocks damage up to 289% of Max Hit | Never less than 30 | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
     const deep = factsOf({ type: 'ability', id: 'frost_slam', store: 'plain_graven_ice_rune' }, { bag: [], skills: { melee: { level: M.runes.versionLevel(5, 'melee') } }, store: M.SB.BASIC_SUPPLIES.filter((b) => b.id === 'plain_graven_ice_rune') });
-    if (!deep.effect.includes('Causes chill for 4 s, 50% slower attacks and casts')) return 'a Graven slam reads ' + JSON.stringify(deep.effect);
+    if (!deep.effect.includes('Causes chill for 4 s: enemy deals 7% less damage')) return 'a Graven slam reads ' + JSON.stringify(deep.effect);
     const sl = { action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' };
     const greyed = aloneReason(sl, true);
     if (!greyed || greyed.code !== 'party_only' || greyed.text !== 'Party only' || !greyed.strike) return 'a party spell alone reads ' + JSON.stringify(greyed);
@@ -1095,13 +1095,15 @@ const cases = {
       ['raking_shot', 'Hits every monster on a 4-tile line', ['On the line: 40% to 80% of Max Hit'], 'Unlocks at Ranged 5'],
       ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster reached: 30% to 60% of Max Hit'], 'Unlocks at Melee 5'],
       /* THE SPELL RULE: a share of the hero's blow, in % of Max Hit, and the row's beginner's floor (abilities.js base) */
-      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 27% to 53% of Max Hit as frost', 'Never less than 5–9 a hit', 'Causes chill for 4 s, 30% slower attacks and casts'], 'Unlocks at Magic 8'],
+      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 27% to 53% of Max Hit as frost', 'Never less than 5–9 a hit', 'Causes chill for 4 s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
       ['spring_tide', 'Hero and nearby allies', ['Heals 951% of Max Hit', 'Never less than 150'], 'Unlocks at Magic 20'],
     ];
     for (const [id, type, effect, unlock] of rows) if (!has(f(id), type, effect, unlock)) return id + ' reads ' + JSON.stringify(f(id));
     if (f('power_strike').unlock !== null) return 'a row with no unlock reads one: ' + f('power_strike').unlock;
     /* a status with no slow and no mark still says how long it lasts, and Sickness what it does */
-    if (!f('rend').effect.includes('Causes bleed for 6 s') || !f('green_sickness').effect.includes('Causes sickness for 6 s, 10% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
+    if (!f('rend').effect.includes('Causes bleed for 6 s') || !f('green_sickness').effect.includes('Causes sickness for 6 s, 7% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
+    /* a Mark says what the hunt lands (amount.js heldMorePct: its 200 permille held to one tier), never its row's 20% */
+    if (!f('hunters_mark').effect.includes('Target takes 7% more damage for 8 s')) return 'Hunter\'s Mark reads ' + JSON.stringify(f('hunters_mark').effect);
     /* a shot spell's cost line says what each cast shoots (Raking Shot looses two of the bar's ammo), a plain one only mana */
     const src = ['raking_shot', 'power_strike'].map((id) => f(id).cost);
     if (src.join('|') !== 'Cost: 10 mana, 2 ammo|Cost: 6 mana') return 'the cost lines read ' + JSON.stringify(src);
@@ -1485,8 +1487,10 @@ const mutants = [
     edits: [['src/shell/action-facts.js', "    if (have !== null && have < r.unlock) return { code: 'unlock',", "    if (false) return { code: 'unlock',"]] },
   { name: '[area-client] a shot spell reads mana only', case: 'configure-words', also: ['src'],
     edits: [['src/shell/cast-facts.js', "k.row.ammo ? [t('bar.cost_ammo', { ammo: k.row.ammo })] : []", '[]']] },
+  { name: '[area-client] a Mark says its row, not what lands', case: 'configure-words', also: ['src'],
+    edits: [['src/shell/action-facts.js', 'pct: heldMorePct(r.bonusPct * 10)', 'pct: r.bonusPct']] },
   { name: '[area-client] Chill says nothing of what it does', case: 'configure-words', also: ['src'],
-    edits: [['src/shell/action-facts.js', "const does = st.slowPm ? ['_slow', slowAt(st, slowScaleAt(st, tier))]", "const does = false ? ['_slow', slowAt(st, slowScaleAt(st, tier))]"]] },
+    edits: [['src/shell/action-facts.js', "const does = st.slowPm ? ['_slow',", "const does = false ? ['_slow',"]] },
   { name: '[area-client] a new pick keeps the last pick’s rule', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  return !conds || !conds.length || untouched ? startConditions(next) : conds;", '  return !conds || !conds.length ? startConditions(next) : conds;']] },
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
@@ -1536,8 +1540,9 @@ const mutants = [
     edits: [['src/shell/action-facts.js', "  return r && partyOnly(r, role) && alone === true ?", "  return false ?"]] },
   { name: '[tank runes] the card forgets Party only', case: 'tank-rune-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "alone: partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };", "alone: null };"]] },
-  { name: '[tank runes] the chill line reads version I whatever the rune', case: 'tank-rune-words', also: ['src'],
-    edits: [['src/shell/action-facts.js', "[statusLine(STATUSES[r.status], k.version)]", "[statusLine(STATUSES[r.status], 1)]"]] },
+  /* (every rune's Chill lands the same held tier, so the line can no longer tell version I from V; what it can get wrong is the row's own slow) */
+  { name: '[tank runes] the chill line reads the row, not what lands', case: 'tank-rune-words', also: ['src'],
+    edits: [['src/shell/action-facts.js', 'heldLessPct(slowAt(st, slowScaleAt(st, tier)))', 'slowAt(st, slowScaleAt(st, tier)) / 10']] },
   { name: '[tank runes] a party shield reads as a party heal', case: 'tank-rune-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "  if (r.target === 'party' && shells(r)) return t('bar.target_party_shield');\n", '']] },
   { name: 'the lanes are not persisted', case: 'clocks-survive-a-cut',

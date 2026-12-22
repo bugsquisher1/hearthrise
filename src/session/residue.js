@@ -349,6 +349,7 @@ const SANITIZERS = Object.freeze({
   language: sanitizeLanguage,       // display preference: the language the screen is read in, one for every hero (src/session/language-pick.js); gates and spends nothing
   idleMotion: sanitizeSwitch,       // display preference: whether standing units breathe, one for every hero (src/world/idle-motion.js); gates and spends nothing
   monsterNames: sanitizeSwitch,     // display preference: whether every living monster in a hunt shows its name, one for every hero (src/data/world/monster-names.js); gates and spends nothing
+  stackWindows: sanitizeSwitch,     // display preference: windows stay open side by side instead of one at a time, one for every hero (src/data/the-path.js STACK_WINDOWS); gates and spends nothing
   showEveryWindow: sanitizeSwitch,  // display preference: the top bar lists every window and the Path hides none, one for every hero (src/data/the-path.js); gates and spends nothing
   fxSelf: valuePick(FX_ALPHA_ROW.self),       // display preference: how strong the viewed hero's effects look, one for every hero (src/hunt-view/fx-prefs.js); gates and spends nothing
   fxPeer: valuePick(FX_ALPHA_ROW.peer),       // display preference: the same for every other hero in the hunt; gates and spends nothing

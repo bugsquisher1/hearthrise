@@ -236,7 +236,7 @@ async function pure(base) {
 const MUTANTS = [
   /* SH-9 */
   ['the gear stands on one shelf', 'src/shell/windows/shop.js', "(ITEMS[o.item] || {}).type === 'jewelry' ? 'jewelry' :", ''],
-  ['a Rare reads Item Level 0', 'src/shell/windows/shop.js', "p.il > 0 ? t('item.piece_item_level'", "Number.isInteger(p.il) ? t('item.piece_item_level'"],
+  ['a Rare reads Item Level 0', 'src/shell/windows/shop.js', "[traitWords(p), levelWords(p)].filter(Boolean)", "[traitWords(p), Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : ''].filter(Boolean)"],
   ['a Rare sells on one press', 'src/shell/windows/shop.js', "sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;", "sc.confirm = null; if (s && !s.why) sellPiece(ctx.account, cs, s.piece);"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],

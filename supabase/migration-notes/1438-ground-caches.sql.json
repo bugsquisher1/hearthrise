@@ -1,0 +1,3 @@
+{
+ "note": "STAGED, NOT APPLIED (lane/hunt-drops-3, 2026-12-20): MONEY: opening a ground's cache (hr_cache_quote, hr_cache_open, hr_cache_pick, hr_cache_open_many) and the open loot plans. LIVE AT APPLY (switch ground_caches true). S-140. After 1437. EDGE-ORDER: either (no engine reads it)."
+}

@@ -53,7 +53,9 @@ import { goldOf } from './_gold.mjs';
 const MUTATE = process.argv.includes('--mutate');
 const FILE = '2027-01-23-loot-dispatch.sql';
 const COPY_FILE = '2027-04-24-loot-plan-copy.sql';
-const STORE_FILE = '1288-store-day-budget.sql';   // restates hr_loot_dispatch last (N-17): its mutants are planted there
+const STORE_FILE = '1288-store-day-budget.sql';   // restated hr_loot_dispatch (N-17), the image 1457 (renumbered from 1390) was written against
+const CACHE_FILE = '1438-ground-caches.sql';      // restated hr_loot_rule_set (the caches' open plans) after 1130
+const DISPATCH_FILE = '1457-market-wanted.sql';    // restates hr_loot_dispatch last (Wanted orders: the players first): its mutants are planted there
 const MIG = join(ROOT, 'supabase', 'migrations', FILE);
 const idem = () => crypto.randomUUID();
 
@@ -382,6 +384,12 @@ const ARMS = {
       /* 1288-store-day-budget.sql restated hr_loot_dispatch (the store's day for town goods, N-17): this file laid again puts the older Dispatch
          back, so 1288 is laid after it. */
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', STORE_FILE), 'utf8').replace(/\r\n/g, '\n'));
+      /* 1438-ground-caches.sql restated hr_loot_rule_set (the open plans) and hr_loot_plan_refusal after 1130: laying 1130 again puts 1130's
+         setter back, so 1438 is laid after it (its §0 takes 1130's image as its pre), as a retry of the staged tail does. */
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', CACHE_FILE), 'utf8').replace(/\r\n/g, '\n'));
+      /* 1457-market-wanted.sql restated hr_loot_dispatch after 1288 (Sell meets the Wanted orders first): laying 1288 again puts 1288's Dispatch
+         back, so 1457 is laid after it, as a retry of the staged tail does. */
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', DISPATCH_FILE), 'utf8').replace(/\r\n/g, '\n'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     return before === after ? [] : ['a second apply moved the schema, a body or a baseline row'];
@@ -398,24 +406,25 @@ const MUTANTS = [
     find: '  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  if not public.hr_rpc_gate', repl: '  if not public.hr_rpc_gate' },
   { arm: 'LD-COPY', file: COPY_FILE, why: 'the copy writes nothing',
     find: '    perform public.hr_item_rule_put(v_uid, p_slot, v_row.item_id, v_row.locked, v_row.want, v_row.restock);\n', repl: '' },
-  { arm: 'LD-FULL', file: STORE_FILE, why: 'a deposit ignores the Storage room',
+  { arm: 'LD-FULL', file: DISPATCH_FILE, why: 'a deposit ignores the Storage room',
     find: '      if not public.hr_storage_room_fits(v_uid, v_row.item_id) then', repl: '      if false and not public.hr_storage_room_fits(v_uid, v_row.item_id) then' },
-  { arm: 'LD-PLAY', file: STORE_FILE, why: 'the sale pays twice the catalogue bid',
+  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'the sale pays twice the catalogue bid',
     find: '      v_gold   := v_gold + v_q * v_row.unit;', repl: '      v_gold   := v_gold + 2 * v_q * v_row.unit;' },
-  { arm: 'LD-PLAY', file: STORE_FILE, why: 'a hunting hero is dispatched',
+  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a hunting hero is dispatched',
     find: '  if v_s.id is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'',
     repl: '  if false then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'' },
-  { arm: 'LD-PLAY', file: STORE_FILE, why: 'a locked stack is dispatched',
+  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a locked stack is dispatched',
     find: '    if v_row.locked then v_locked := v_locked + 1; continue; end if;', repl: '    if false then v_locked := v_locked + 1; continue; end if;' },
   { arm: 'LD-PLAY', why: 'a sell plan sells at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   /* Both key checks out (one backend cannot race two presses, so either check alone still answers the replay here). */
-  { arm: 'LD-REPLAY', file: STORE_FILE, why: 'a decided key runs again',
+  { arm: 'LD-REPLAY', file: DISPATCH_FILE, why: 'a decided key runs again',
     pairs: [['  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  -- SETTLE', '  v_r := null;\n  -- SETTLE'],
       ['  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  -- A hero', '  v_r := null;\n  -- A hero']] },
-  { arm: 'LD-SETTER', why: 'the setter takes a start-kit sell plan',
+  /* hr_loot_plan_refusal's last author is 1438-ground-caches.sql (the open plans), so its two mutants are planted there */
+  { arm: 'LD-SETTER', file: CACHE_FILE, why: 'the setter takes a start-kit sell plan',
     find: "    when p_plan = 'sell' and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)", repl: "    when false and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)" },
-  { arm: 'LD-KIT', why: 'a start-kit deposit is refused again',
+  { arm: 'LD-KIT', file: CACHE_FILE, why: 'a start-kit deposit is refused again',
     find: "    when p_plan = 'sell' and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)", repl: "    when p_plan in ('sell', 'deposit') and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)" },
 ];
 

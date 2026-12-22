@@ -1253,6 +1253,26 @@
         "bytes": 4082875,
         "on": "2026-12-20",
         "why": "v0.3.35: Fine pieces, eighteen Traits and the banded armor in the item and drop tables the engine reads, and the kept stamina"
+      },
+      {
+        "bytes": 4109827,
+        "on": "2026-12-21",
+        "why": "v0.3.36 server set on lane/v0336: the junk cut's meats and early imbuements in the item, trade and imbue tables (+4.2 KB), the ground caches in the item and drop tables (+10.3 KB), the Tower's first-gold rows and chest odds (+1.0 KB), Temper's first_at (+0.4 KB), and Wanted orders' five market verbs in market.js, request.js, intents.js and index.ts (+11.0 KB), measured per merge"
+      },
+      {
+        "bytes": 4110030,
+        "on": "2026-12-21",
+        "why": "practice-sell-1gp on lane/v0336: the practice kit, Practice Wraps and Oak Practice Blade at value 1 in items.js and fists.js, which the edge's vendorPriceOf reads (+203 B)"
+      },
+      {
+        "bytes": 4110439,
+        "on": "2026-12-21",
+        "why": "ammo-clear on lane/v0336: supply-basics.js AMMO_SHEAF/sheafOf (iron ammo gives more shots a buy) and the one-pass picked-ammo order in conditions.js, Tyler 2026-12-20 (+409 B)"
+      },
+      {
+        "bytes": 4111966,
+        "on": "2026-12-22",
+        "why": "talent fixes 30a10d583: Bleed strength read on scaled grounds, crit reacts (Open Wounds, Butcher) in core/hunt amount/damage/status + truer talent tips in data/talents.js (owner approved 2026-12-22)"
       }
     ]
   }

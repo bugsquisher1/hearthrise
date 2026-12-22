@@ -6,6 +6,8 @@
 //   targeting           Deep Shelter's two lowest, Twin Ward's second ally, Tank Ward's most held, Pinning Frost's one monster, Long
 //                       Reach's tile, Split Mending's second ally, Wide Sickness's wider square
 //   per-target-output   Second Wind near fall-back and not, Stone Wall on self and others, Front Circle by row, Tank's Ward on a tank
+//   bleed-strength      Deep Wounds, Bleed Out, Quick Rend: each Bleed stack ticks at its own strength
+//   crit-moments        Open Wounds on the Danger scale: the crit chance adds up to a moment, counted on the cooldowns
 //   status-strength     Pinning Frost +50% Chill, Slowing Frost's wind-up share, Weakening Sickness's Sapped, Cold Ground's patch
 //   reactions           Cold Iron chills a melee attacker 2 s; Taunting Guard and Shield Priest on a taunt; Guarding Challenge casts out
 //                       of turn on a back-row hit; Echoing Challenge's reset on a taunt lost; Lifeline's free heal and its clock;
@@ -39,6 +41,7 @@ async function load(root) {
   M.SE = await imp('src/core/hunt/status-effects.js');
   M.MS = await imp('src/core/hunt/monster-roles.js');
   M.AD = await imp('src/data/abilities.js');
+  M.AM = await imp('src/core/hunt/amount.js');
   M.ST = await imp('src/data/statuses.js');
   M.DG = await imp('src/data/danger.js');
   M.CD = await imp('src/data/consumables.js');
@@ -72,6 +75,12 @@ const sum = (l) => l.reduce((a, e) => a + e.amount, 0);
 const tick = (M, inst, sc, n) => { for (let i = 0; i < n; i++) { sc.atMs += 100; inst.atMs = sc.atMs; M.status.tickStatuses(inst, sc); } };
 /* the highest HP at which hero `u` is near fall-back in `inst` (talent-rows.js nearFall: its stance's line, the holder's lower) */
 const nearHp = (M, inst, u) => { let hp = u.maxHp; while (hp > 0 && !M.TR.nearFall(inst, u, hp)) hp--; return hp; };
+/* `inst` moved onto a ground of the Danger scale, where blows are power steps (src/core/hunt/amount.js stepsOn) */
+const onScale = (M, inst) => {
+  inst.ground = { ...inst.ground, id: 'muster_barrows', entryLevel: undefined };
+  if (!M.AM.stepsOn(inst)) throw new Error('set-up: the hunt is off the Danger scale');
+  return inst;
+};
 const healer = (M, id, x, y, o) => H(M, id, x, y, 'healer', Object.assign({ mana: 2000, maxMana: 2000, maxHit: 40 }, o || {}));
 
 const cases = {
@@ -240,6 +249,55 @@ const cases = {
       ...road('green_sickness', 'lingering_sickness', 'weakening_sickness') }, 'restoration');
     M.abilities.castAbilities(i2, sc2(M, 10));
     if (M.SE.effectPm(mm, 'dealtPm') !== M.ST.STATUSES.sapped.dealtPm) return 'Weakening Sickness: ' + JSON.stringify(mm.statuses);
+    return null;
+  },
+  /* A BLEED'S STRENGTH (statusPm on Rend and Gash): each stack ticks at its own, on and off the Danger scale, and a plain landing never
+     changes a stronger stack already there */
+  'bleed-strength': (M) => {
+    for (const scale of [false, true]) {
+      const bled = (pw, then) => {
+        const u = H(M, 1, 12, 3, 'melee_dps', { maxHit: 4000 }), m = E(M, 10, 0, 13, 3, 1, { hp: 1e9, maxHp: 1e9 });
+        u.blowBp = 5000000;
+        const inst = fight(M, [u, m]);
+        if (scale) onScale(M, inst);
+        const sc = sc2(M, 31);
+        const lay = () => M.status.applyStatus(inst, m, M.ST.STATUSES.bleed, { u: 1, maxHit: 1000, runeTier: 1 }, sc);
+        sc.rng = { int: (a, b) => (a + b) / 2, chance: () => false };
+        lay();
+        if (pw) M.status.tuneStacks(m, 'bleed', 1, pw);
+        if (then) { tick(M, inst, sc, 5); lay(); M.status.tuneStacks(m, 'bleed', 1, then); }
+        const hp = m.hp;
+        tick(M, inst, sc, 60);
+        return { lost: hp - m.hp, pws: (m.statuses || []).map((s) => s.pw) };
+      };
+      const plain = bled().lost, near = (a, b) => Math.abs(a - b) <= b * 0.02 + 6;
+      if (!(plain > 0)) return 'set-up: a plain Bleed did nothing';
+      for (const pw of [1200, 1400, 800]) if (!near(bled(pw).lost, (plain * pw) / 1000)) return 'Bleed at ' + pw + ' on scale ' + scale + ': ' + bled(pw).lost + ' vs plain ' + plain;
+      /* a Rend at 1,400 with a second landing at 800 on it: the two stacks keep their own */
+      if (!near(bled(1400, 800).lost, plain * 2.2)) return 'two Bleeds of 1400 and 800: ' + bled(1400, 800).lost + ' vs plain ' + plain;
+    }
+    return null;
+  },
+  /* A CRIT'S MOMENT ON THE DANGER SCALE (damage.js critDue): the chance adds up, so 25% is one moment every four landed blows, and the
+     count rides the cooldowns; a hero with no row that reads a crit counts nothing */
+  'crit-moments': (M) => {
+    const u = H(M, 1, 12, 3, 'melee_dps'), m = E(M, 10, 0, 13, 3, 1, { hp: 1e9, maxHp: 1e9 });
+    u.critPm = 250;
+    const inst = onScale(M, fight(M, [u, m])), sc = sc2(M, 32);
+    const blows = (n) => { for (let i = 0; i < n; i++) { M.damage.landHit(inst, sc, u, m, 100, null, null, false); M.RX.drainReactions(inst, sc); } };
+    const stacks = () => (m.statuses || []).filter((s) => s.s === 'bleed').length;
+    grant(M, u, road('rend', 'deep_cuts', 'bloodletting'), 'dual_axe', 60);
+    blows(8);
+    if (stacks() || (u.cds && u.cds['~n:crit'] !== undefined)) return 'a hero without Open Wounds counted crits: ' + JSON.stringify(u.cds);
+    grant(M, u, { ...road('rend', 'deep_cuts'), 'vow.open_wounds': true }, 'dual_axe', 60);
+    delete inst.reactors;
+    blows(3);
+    if (stacks()) return 'Open Wounds fired within three blows at 25%';
+    if ((u.cds || {})['~n:crit'] !== 750) return 'the count is not on the cooldowns: ' + JSON.stringify(u.cds);
+    blows(1);
+    if (stacks() !== 2) return 'Open Wounds laid ' + stacks() + ' stacks on the fourth blow (want 2)';
+    blows(3);
+    if (stacks() !== 2) return 'Open Wounds fired early the second time';
     return null;
   },
   'reactions': (M) => {
@@ -464,6 +522,16 @@ const cases = {
     if (sig(closed) !== sig(viewed)) return 'the same builds settled in 10-minute and 100-second windows played two hunts';
     if (!seen.some((e) => e.type === 'status_on' && e.status === 'mending')) return 'no heal was laid over time in the real settle';
     if (!seen.some((e) => e.type === 'heal' && e.ability === 'challenge_self_heal')) return 'Shield Priest never healed in the real settle';
+    /* the axes' Open Wounds and stronger Bleeds, the same way: a crit count cut by a window is the count it was */
+    const axes = { ...road('rend', 'deep_cuts', 'deep_wounds'), 'vow.open_wounds': true, 'vow.bleed_out': true };
+    const leather = Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((k) => [k, 'snakeskin_' + k]));
+    const cut = (windowMs, laid) => P.run('muster_barrows', 60, ['tank', 'melee_dps', 'ranger', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 570 }), roads: (r, i) => (i === 1 ? axes : null),
+      equipment: (r, i, L) => (i === 1 ? { weapon: 'mithril_hatchets', ...leather } : P.kitFor(L, r, true)),
+      onWindow: laid ? (out) => { for (const e of out.events || []) if (e && e.type === 'status_on' && e.status === 'bleed') laid.push(e); } : undefined });
+    const laid = [];
+    if (sig(cut(600000, laid)) !== sig(cut(100000))) return 'Open Wounds in 10-minute and 100-second windows played two hunts';
+    if (!laid.length) return 'Open Wounds laid no Bleed in the real settle (no Rend on this bar)';
     return null;
   },
 };
@@ -490,6 +558,10 @@ const mutants = [
   { name: 'no second ally', case: 'targeting', edits: [[HR, '  if (fx.alsoPm > 0) {', '  if (false) {']] },
   { name: 'per-target output is never read', case: 'per-target-output', edits: [[TR, '  for (const k of Object.keys(ON_TARGET)) if (Number.isInteger(fx[k]) && ON_TARGET[k](inst, u, t)) pm += fx[k];', '']] },
   { name: 'a branch\'s status strength is lost', case: 'status-strength', edits: [[SE, '  return v && POWERED.has(field) && Number.isInteger(st.pw) ? Math.trunc((v * st.pw) / 1000) : v;', '  return v;']] },
+  { name: 'a Bleed ticks at its plain strength', case: 'bleed-strength', edits: [[STS, '  const scale = Number.isInteger(st.pw) ? (st.scale * st.pw) / 1000 : st.scale;', '  const scale = st.scale;']] },
+  { name: 'a later landing retunes every Bleed', case: 'bleed-strength', edits: [[STS, '    if (ticks(rowOf(st)) && (Number.isInteger(st.pw) || st.next !== rowOf(st).everyMs)) continue;\n', '']] },
+  { name: 'no blow on the scale is ever a crit', case: 'crit-moments', edits: [[DM, 'r.dmg > 0 && (crit || critDue(inst, source))', 'r.dmg > 0 && crit']] },
+  { name: 'every hero counts crits', case: 'crit-moments', edits: [[DM, " || !reactsOn(u, 'crit')) return false;", ') return false;']] },
   { name: 'a patch lays nothing', case: 'status-strength', edits: [[STS, '    for (const m of units) if (inPatch(unit, m, st, row.ground.r)) applyStatus(inst, m, laid, { u: unit.id, maxHit: 1, runeTier: 1 }, sc);', '']] },
   { name: 'no second status', case: 'status-strength', edits: [[CT, '  if (!fx.also || m.alive !== true) return;', '  return;']] },
   { name: 'the first moment shuts the queue', case: 'reactions', edits: [['src/core/hunt/react-queue.js', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;\n  inst.reacting = true;']] },

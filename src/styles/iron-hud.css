@@ -369,7 +369,8 @@
   :root[data-ui="iron"] .hi-feed-l.is-loot > li { gap: 5px; height: auto; min-height: 22px; padding-inline: 2px 4px; white-space: normal; line-height: 1.1; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { white-space: nowrap; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { height: 22px; }
-  :root[data-ui="iron"] .hi-feed-l.is-loot { max-height: 146px; overflow-y: auto; scrollbar-width: none; }
+  /* five lines, so a long name has room for its second row and the newest is never cut */
+  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-last-child(n+6) { display: none; }
   :root[data-ui="iron"] .hi-feed .ik-tab { padding-inline: 8px; }
   :root[data-ui="iron"] .hb-bar.hi-bar { --hi-gap: 2px; padding-inline: 4px; }
   :root[data-ui="iron"] .hi-row { gap: 6px; }

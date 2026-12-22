@@ -7,6 +7,7 @@
 //   Imbue      asked for the first time a line opens on a slot an imbuement sits on while the server sends `imbues`
 //   Carry over asked for the first time a line shows a free Trait piece (its Carry over press), drawn once a press opens it
 //   Reroll     (./reroll.js, 1368-trait-reroll.sql) asked for once a Rare's Reroll is pressed, which opens its panel in the line
+//   Cache      (./cache.js, 1438-ground-caches.sql) asked for once a cache's Open is pressed, which opens its panel under the picked line
 //   Give       (./piece-give.js, 1267-piece-give.sql) asked for the first time a line shows a free piece the server says may be given
 //              (its `give`); its presses are drawn once it has come, so none can be pressed before
 // Until a panel has come its place says so (../../body-loader.js, asked again after a lost fetch). Every number, gate and press is the
@@ -25,6 +26,7 @@ const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new 
 const carry = bodyLoader(new URL('./carry.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
   lazySheet(new URL('../../../styles/carry.css', import.meta.url).href + new URL(import.meta.url).search, 'carry'));
 const reroll = bodyLoader(new URL('./reroll.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const cache = bodyLoader(new URL('./cache.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const give = bodyLoader(new URL('./piece-give.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 
 /* A panel's place in the line, hidden while it shows nothing. */
@@ -132,5 +134,33 @@ export function patchGive(li, p, st, ctx, left) {
 /** A Give press (piece-give.js actGive); a press exists only once the module has come and drawn it. */
 export function actGive(st, el, repaint, send) {
   if (give.body) return give.body.actGive(st, el, repaint, send);
+  return true;
+}
+
+/** The cache panel's place, under the picked line (grid.js toolsHtml). */
+export const cacheLineHtml = () => place('hw-cache-host');
+
+/** The cache panel (cache.js patchCache) while a press holds it open; the cache gone from the bag with no offer standing, it closes. */
+export function patchCacheLine(root, st, ctx) {
+  const sc = st.sc;
+  /* AN OFFER THE SERVER HOLDS STANDS IN VIEW, a reload or a closed panel after (blind player 2026-12-20: a paid barrel's pick was lost when its
+     line left the bag): the panel's module comes with the bag, and reads the quote once a character session (cache.js standingOffer) */
+  if (!cache.body) cache.load(repaintOf(ctx));
+  const standing = cache.body ? cache.body.standingOffer(st, ctx) : null;
+  if (!sc.cache && standing) sc.cache = { id: standing };
+  if (sc.cache && !st.qty.has(sc.cache.id) && !standing) sc.cache = null;
+  const on = !!sc.cache;
+  const el = drawn(root, ctx, 'hw-cache-host', on, on, cache, 'cacheLineHtml');
+  if (el) cache.body.patchCache(el.firstElementChild, st, ctx);
+}
+
+/** A cache's Open (the picked line's press, the menu's) opens or closes its panel; the panel's own presses are cache.js actCache's. */
+export function actCacheDoor(st, action, el, repaint, send, id) {
+  const sc = st.sc;
+  if (action !== 'cache-open') return cache.body ? cache.body.actCache(st, action, el, repaint, send) : true;
+  if (sc.pending || !id) return true;
+  const was = sc.cache && sc.cache.id === id;
+  Object.assign(sc, { cache: was ? null : { id }, menu: null, msg: '', msgAt: null });
+  repaint();
   return true;
 }

@@ -118,6 +118,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* Tyler RD-Q6 a (1053-recruits.sql): a GRANT once an account. The Level, XP, jobs, slots, kit and colors are the server's. */
   hr_recruit_company: 'the recruit press, once an account: a name the player typed (or none: the server names that recruit) and a practice set id (or none: the offered job; 1214-recruit-way-pick.sql) for each recruit and a key; no Level, XP, slot or count (recruit-intents.js recruitCompany)',
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
+  hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',
   /* Tyler 2026-11-02 "Yes, add a press" (2027-02-21-hunt-carry-in.sql): an item id and a count; catalogue, stock and the open hunt are the server’s. */
   hr_hunt_restock: 'carry a hunt supply from this hero\'s bag into its running hunt, value-neutral, one key moves once (carry-intents.js carryIntoHunt)',
   hr_hunt_equip: 'a hunting hero puts on pieces from its own bag (slot -> item id), armor freely and the weapon only for one of its type; value-neutral, goes on at the seed horizon, one key moves once (hunt-equip.js huntEquip; 1175-hunt-equip.sql)',
@@ -193,6 +194,11 @@ export const CLIENT_RPCS = Object.freeze({
   hr_reroll_quote: 'read-only: what rerolling one of the account\'s Rares costs now, and the Traits its last reroll drew (trait-reroll.js askReroll)',
   hr_trait_reroll: 'gold for new Traits to pick from at the fee the read showed; the server re-prices under the lock, refuses quote_changed, draws (trait-reroll.js rerollTrait)',
   hr_reroll_pick: 'one Trait of the server\'s own open offer onto the piece, or none to keep it; refuses not_offered (trait-reroll.js pickTrait)',
+  /* A GROUND'S CACHE (1438-ground-caches.sql; src/session/ground-caches.js): the read names the slot, each press an item or the server's own offer and the fee the read showed */
+  hr_cache_quote: 'read-only: the caches this hero holds, each one\'s fee, the offer the server holds open and the day\'s count (ground-caches.js askCaches)',
+  hr_cache_open: 'one cache opened in town at the fee the read showed; the server re-prices, takes the cache and the fee, draws the offer; refuses quote_changed, offer_open, cache_day_cap (ground-caches.js openCache)',
+  hr_cache_pick: 'one thing of the server\'s own open offer kept, by its place in the offer; refuses no_offer, not_offered (ground-caches.js pickOffer)',
+  hr_cache_open_many: 'a stack under an open plan opened, as many as the purse, the day and one press allow, each pick the plan\'s; refuses no_plan, quote_changed (ground-caches.js openPlanned)',
   hr_guide_quote: 'read-only: the party\'s guide, its shares and the next share\'s price (party-guide.js askGuide)',
   hr_guide_hire: 'gold for one share of the party\'s guide at the fee the read showed; the server re-prices under the party lock, refuses quote_changed (party-guide.js hireGuide)',
   /* lane/temper-pane: the Temper section under the Shop's Services (21 section 2.6), each at the price the temper_steps section quoted */
@@ -343,6 +349,13 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   market_piece_list: ['market'],
   market_piece_buy: ['market'],
   market_pieces: ['market'],
+  /* Wanted, the buy orders (market release 1; hr-accrue market.js): a Wanted for a stack or a piece, its cancel, and the two demand reads,
+     the market window's Wanted forms and the bag and Storage tips (market-intents.js) */
+  market_want_place: ['market'],
+  market_want_piece_place: ['market'],
+  market_want_cancel: ['market'],
+  market_wants: ['market'],
+  market_piece_wants: ['market'],
   /* the Game Master's stop (hr-accrue gm-stop.js): refused to everyone without the server-written row */
   gm_stop: ['gm'],
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out by slot; the server picks every piece. */
@@ -359,12 +372,18 @@ export const CLIENT_MARKET_FIELDS = Object.freeze({
   market_piece_list: ['piece', 'ask'],
   market_piece_buy: ['listing', 'max'],
   market_pieces: ['slot', 'rarity', 'after', 'limit'],
+  market_want_place: ['item', 'qty', 'max_each'],
+  market_want_piece_place: ['slot', 'traits', 'min_rank', 'rarity', 'max'],
+  market_want_cancel: ['wanted'],
+  market_wants: ['items'],
+  market_piece_wants: ['pieces'],
 });
 /* THE ONE PRICE A CLIENT MAY SEND: the seller's own ask for their own goods. hr_market_list bounds it between
    the shop's bid and the ceiling; the buyer is charged the server’s listing row, and market_buy carries no
    ask (its max_each can only refuse). Any other value-named subfield is IS-5 red. A single piece's list
    (1271-market-pieces.sql) is the same price for one piece, bounded by the piece's band; its buy's `max` only refuses. */
-export const CLIENT_PRICE_DECLARATIONS = Object.freeze({ market_list: ['ask_each'], market_piece_list: ['ask'] });
+/* A Wanted is the buyer's own price for what they want, the seller's ask mirrored: the server holds it and bounds it by its band. */
+export const CLIENT_PRICE_DECLARATIONS = Object.freeze({ market_list: ['ask_each'], market_piece_list: ['ask'], market_want_place: ['max_each'], market_want_piece_place: ['max'] });
 const EDGE = 'src/session/edge-intents.js';
 const VALUE_FIELD = /price|gold|cost|total|amount|ask/i;
 

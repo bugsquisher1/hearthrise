@@ -79,10 +79,6 @@ export const PREP_TEXT = Object.freeze({
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
   gold_max: 'The most you can keep is {gold}.',
   gold_line_max: 'When you\'re down to this much gold, you stop buying supplies. The hunt ends when they run out. You can keep up to {gold}.',
-  /* THE STAMINA A HUNT LEAVES OVER (src/data/hunt-sessions.js STAMINA_KEEP): the bar's More settings, under the gold */
-  stamina: 'Stamina to keep',
-  stamina_none: 'None',
-  stamina_hours: '{count} h',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action Bar',

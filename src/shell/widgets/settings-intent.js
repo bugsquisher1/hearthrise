@@ -16,8 +16,8 @@
 // Controls are marked `data-opt="<key>"`; buttons carry `data-val`.
 // ════════════════════════════════════════════════════════════════════════
 import { TARGET_MODES, HUNT_STANCES, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
-import { GOLD_FLOOR, STAMINA_KEEP } from '../../data/hunt-sessions.js';
-import { settingsOf, partyOf, goldFloorOf, staminaKeepOf } from '../../session/hunt-sections.js';
+import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
+import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, attr, prop, cls } from '../../render/paint.js';
@@ -65,15 +65,8 @@ function goldFloorHtml() {
 
 /** The bar's Gold reserve row: the label, the field and its unit. What it does is the bar's tooltip (fight-tips.js 'gold'), never a standing
     paragraph under it (iron play-test P1-4, CLAUDE.md §11). */
-export function goldReserveHtml(label = t('prep.gold')) {
-  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + label + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
-}
-
-/** The bar's Stamina to keep row: whole hours from none to the catalogue's top (STAMINA_KEEP); what it does is the tooltip (fight-tips.js). */
-export function staminaKeepHtml(label = t('prep.stamina')) {
-  const hours = Array.from({ length: (STAMINA_KEEP.max - STAMINA_KEEP.min) / STAMINA_KEEP.step + 1 }, (_, i) => STAMINA_KEEP.min + i * STAMINA_KEEP.step);
-  return '<label class="hb-pl-row is-stamina" data-hs-act="tip" data-tip-for="stamina"><span class="hb-label">' + label + '</span><select class="hh-select" data-opt="stamina_keep" data-hs-act="opt" aria-label="' + label + '">'
-    + hours.map((m) => '<option value="' + m + '">' + (m ? t('prep.stamina_hours', { count: m / 60 }) : t('prep.stamina_none')) + '</option>').join('') + '</select></label>';
+export function goldReserveHtml(words = null) {
+  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + (words || t('prep.gold')) + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
 }
 
 /** Patch every [data-opt] control under `root` to the server's settings; off while pending or unknown. */
@@ -149,7 +142,6 @@ export function soloOf(cs, party) {
    the re-read envelope projects it. A value the server does not send is unknown: its control is off. */
 function valueOf(s, key, cs) {
   if (key === 'gold_floor') return goldFloorOf(cs);
-  if (key === 'stamina_keep') return staminaKeepOf(cs);
   const map = { target_mode: s.targetMode, stance: s.stance, distance: s.distance, chase: s.chase };
   const v = map[key];
   return v === undefined || v === null ? null : v;
@@ -172,10 +164,6 @@ function optionFor(el, cs) {
     const n = Number(el.value);
     /* Only a whole number in the server's range is sent; anything else snaps back to the server's value. */
     return now === null || !Number.isSafeInteger(n) || n < GOLD_FLOOR.min || n > GOLD_FLOOR.max || n === now ? null : { gold_floor: n };
-  }
-  if (key === 'stamina_keep') {
-    const now = staminaKeepOf(cs), n = Number(el.value);
-    return now === null || !Number.isSafeInteger(n) || n < STAMINA_KEEP.min || n > STAMINA_KEEP.max || n === now ? null : { stamina_keep: n };
   }
   if (key === 'target_mode') {
     const id = el.tagName === 'SELECT' ? el.value : el.getAttribute('data-val');

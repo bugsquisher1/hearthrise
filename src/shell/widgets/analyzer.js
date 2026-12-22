@@ -170,7 +170,7 @@ export function renderAnalyzer(ctx) {
     + scope
     + '<p class="ha-then" hidden><small>' + t('hud.an_after') + '</small><b></b></p>'
     + '<div class="ha-tabs" role="tablist">' + TABS.map(([id, label], i) => '<button type="button" role="tab" class="ha-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (premiumTab(id) ? ' data-premium' : '') + '>' + label + '</button>').join('') + '</div>'
-    + '<div class="ha-scroll">' + TRAIN_HTML + SECTIONS.map(sectionHtml).join('') + '</div>'
+    + '<div class="ha-scroll">' + TRAIN_HTML + SECTIONS.map((s) => sectionHtml(s)).join('') + '</div>'
     + '<p class="hs-note ha-more" hidden>' + t('hud.an_more') + '</p></div>';
   return panelHtml('ha-analyzer', t('hud.an_title'), tools, body, true);
 }

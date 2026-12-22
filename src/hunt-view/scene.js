@@ -74,18 +74,9 @@ import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
+import { SCENE_TIMING } from './scene-timing.js';
+export { SCENE_TIMING };   // the scene's clocks, on its public surface as before
 
-export const SCENE_TIMING = Object.freeze({
-  deathFadeMs: 400,     // VW-05: colour to a grey corpse
-  corpseMs: 3000,       // how long a monster's corpse lies (ART_DIRECTION §11; 10 s beside its living twins read as a duplicate, owner 2026-12-18)
-  corpseFadeMs: 400,    // it fades out over its last moment
-  corpseDim: 0.45,      // a fallen monster is dimmed by this much: dead at a glance, its blood and bones still seen
-  heroCorpseMs: 10000,  // a fallen hero lies longer, at full colour
-  riseMs: 400,          // a unit a reconcile finds alive after its drawn death fades back in, never pops up
-  staleMs: 1000,        // a scene not drawn for this long (another character viewed, a hidden tab) shows no one fall on its return
-  floatMs: 1000,        // a floating number's life
-  levelMs: 3000,        // "Level 6" over the hero when the server's Level rises (the earned moment)
-});
 const MAX_FX = 96, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: a target's numbers cycle through four offsets so a burst never stacks into one;
    an ability's name sits above them (FX-03) and the big numbers higher still (FX-02). */
@@ -475,14 +466,18 @@ export function createHuntScene(o) {
   /* THE LEVEL-UP MOMENT (designer 2026-10-22: Levels 2 to 5 changed one number in the medallion and
      nothing else). When the SERVER's Level for the viewed hero rises, "Level N" rises over the hero, in
      the Level XP gold, bigger and slower than a "+XP". The first Level seen is the baseline, so a mount,
-     a reload or a switch of character never plays one; it is the server's number, never predicted. */
+     a reload or a switch of character never plays one; it is the server's number, never predicted.
+     The same rise rings the level-up chime (Tyler 2026-12-20: "no level up ding?"). The engine sends no
+     `level` event, so the cue is raised here, from the server's Level, whatever the float toggle says. */
   let lastLevel = null;
   function levelMoment(now) {
     const lv = read.level;
     if (!Number.isInteger(lv)) return;
     const up = lastLevel !== null && lv > lastLevel;
     lastLevel = lv;
-    if (!up || read.viewed === null || !read.shown('level', false)) return;
+    if (!up || read.viewed === null) return;
+    huntCue({ type: 'level', u: read.viewed, skill: 'level', level: lv }, { start: now, now, drawnAt, read, isHero, isBoss, kindOf });
+    if (!read.shown('level', false)) return;
     const p = tl.positionAt(read.viewed, now);
     if (p) floats.push({ text: t('battle.level_3', { lv }), kind: 'xp', unit: read.viewed, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
   }

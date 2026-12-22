@@ -48,7 +48,6 @@ export function fightTip(id, val, s) {
   /* the fold-out's settings: what each does, here and never as a standing paragraph under it (iron play-test P1-4) */
   if (id === 'first') return { name: t('bar.first_target'), line: t('bar.tip_first_line') };
   if (id === 'gold') return { name: t('prep.gold'), line: t('bar.tip_gold_line', { gold: whole(GOLD_FLOOR.max) }) };
-  if (id === 'stamina') return { name: t('prep.stamina'), line: t('bar.tip_stamina_line') };
   /* CHASE (roles.js): on, melee walks to its target and a ranged hero to its Distance; off, at Distance 1 nobody steps, above it the hero backs off */
   if (id === 'chase') {
     const on = !s || s.chase !== false;

@@ -46,6 +46,17 @@ export const HUD_TEXT = Object.freeze({
   supply_carried: '{item} ×{n}',
   supply_store: 'Buying {item}: {price} each',
   charm_empty: 'Charm socket: empty',
+  /* THE AMMO SOCKET (src/shell/widgets/vitals-hub.js patchAmmo): what a hero that shoots shoots when no condition holds. Short, so it fits
+     beside the ring; the tooltip says it whole. {price} is the server's, {n} the shots one buy gives. */
+  ammo_free: 'Ammo: free',
+  ammo_n: 'Ammo ×{n}',
+  ammo_store: '{n} for {price}',
+  ammo_none: 'No ammo',
+  ammo_free_title: 'Ammo: {item}, free and unlimited.',
+  ammo_n_title: 'Ammo: {item}, {n} carried. The store sells more when it runs out.',
+  ammo_store_title: 'Ammo: {item} from the store, {n} shots for {price}.',
+  ammo_none_title: 'No ammo. The hero cannot attack.',
+  ammo_press: 'Press to choose the ammo and when to switch.',
   /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
      ring (QA pass 11), under the store food's own face, and the socket's tooltip says which food. "each" says what the price is (critic 2026-12-21
      P2-14: "Food: 3 gp" read as a cost of nothing in particular). One shape in town too: its price is the hero's Level's and a hunt charges its
@@ -163,10 +174,7 @@ export const HUD_TEXT = Object.freeze({
   risk_after: 'Risk changed after a death.',
   depth: 'Depth',
   depth_value: '{depth} / {of}',
-  session: 'Session',
-  hunting_time: 'Stamina',
   /* this hunt's fall backs on the Danger scale, a count (hunt-topbar.js fellOf); the report keeps the last 12, so 12 reads {n}+ */
-  fell_back: 'Fell Back',
   fell_back_more: '{n}+',
   purse: 'Gold',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
@@ -261,12 +269,13 @@ export const HUD_TEXT = Object.freeze({
   ir_runs_out_by: 'When Stamina or Supplies Run Out (Set by {name})',
   ir_remove_ask: 'Remove?',
   ir_disband: 'Disband Party',
-  ir_disband_ask: 'Disband the party?',
+  ir_disband_ask: 'Disband Party?',
   ir_leave_party: 'Leave Party',
-  ir_leave_party_ask: 'Leave the party?',
+  ir_leave_party_ask: 'Leave Party?',
   ir_remove_tip: 'Remove {name} from the party',
   ir_gold_reserve: 'Gold Reserve',
-  ir_stamina_reserve: 'Stamina Reserve',
+  ir_ammo_store: 'Buying {item}: {n} shots for {price}',
+  ir_unlimited: '{item}: Unlimited',
   ground_loot: 'Show Loot',
   ground_all: 'All',
   ground_value: 'Valuables',

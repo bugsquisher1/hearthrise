@@ -138,7 +138,7 @@ export function aboveWords(r, level, risk) {
 }
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
     0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).
-    risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out.*/
+    risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out. */
 export function rangeWords(r, level, cutPermille, risk, levelXp, others) {
   if (!Number.isInteger(level) || level >= r.band[0]) return null;
   const gap = r.band[0] - level;

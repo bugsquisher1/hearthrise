@@ -6522,6 +6522,12 @@ jobs:
         run: |
           node tests/heroes-iron.mjs
           node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
+      # tests/hunts-iron.mjs
+      - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunts-iron.mjs
+          node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
       # tests/iron-languages.mjs
       - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
         if: ${{ !cancelled() }}

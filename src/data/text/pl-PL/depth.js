@@ -100,7 +100,7 @@ export const DEPTH = Object.freeze({
   all_move: 'Bohaterowie idą razem: {n}',
   loot_supplies: 'Łupy i zapasy',
   kept: 'Zachowane',
-  stamina_goes_on: 'Pozostaje {time}',
+  stamina_goes_on: 'Pozostało {time}',
   record_row: 'Rekordy',
   counts: 'To polowanie się liczy',
   too_short: 'Za krótkie, potrzeba {count} [minuty|minut|minut]',

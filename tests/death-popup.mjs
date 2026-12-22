@@ -43,7 +43,8 @@
 //                  town and the summary stays shut (a switch remounts the shell). A summary still UP at the switch is not
 //                  closed by it (QA pass 9): on the way back the bar stands as the way back to it, and the summary does not
 //                  pop open again by itself
-//   DP-14 A SWITCH KEEPS THE WINDOWS  (2026-12-18) the windows open on one hero, and the tab each stands on, are open on the hero switched to
+//   DP-14 A SWITCH KEEPS THE WINDOWS  (2026-12-18) the windows open on one hero, and the tab each stands on, are open on the hero switched to;
+//                  the Inventory there is that hero's (its worn weapon) and stands where it stood (owner 2026-12-22)
 //                  (a phone: its one sheet); a summary already seen, left unclosed and the page loaded again since, does not open with them
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
@@ -529,10 +530,19 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
               const on = w.querySelector('[role="tab"][aria-selected="true"]'); return w.getAttribute('data-hs-win') + ':' + (on ? on.getAttribute('data-tab') : ''); }).sort().join());
             const was = await openNow(), want = desk ? 'inventory:bag,shop:sell' : 'shop:sell';
             if (was !== want) fails.push('DP-14 [' + tag + '] CONTROL: before the switch ' + was + ' is open, want ' + want);
+            /* the Inventory open over the switch is the shown hero's, where it stood (owner 2026-12-22): its weapon socket is the fixture's own
+               for each hero (slot 1 the Druid's oak_staff, slot 0 Tyler's iron_sword), never the hero left */
+            const bag = () => k.page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'); if (!w) return null;
+              const r = w.getBoundingClientRect(), s = w.querySelector('.hw-doll .hw-slot[data-slot="weapon"]');
+              return { at: Math.round(r.x) + ',' + Math.round(r.y), weapon: s && s.getAttribute('data-item') }; });
+            const bagWas = desk ? await bag() : null;
+            if (desk && (!bagWas || bagWas.weapon !== 'oak_staff')) fails.push('DP-14 [' + tag + '] CONTROL: the Inventory on slot 1 reads ' + JSON.stringify(bagWas) + ', want the oak_staff worn');
             await showHero(k.page, 0);
             await k.page.waitForTimeout(900);
             const now = await openNow();
             if (now !== want) fails.push('DP-14 [' + tag + '] a switch from ' + was + ' stands on ' + (now || 'no window') + ', want the same windows and tabs and no summary already seen');
+            const bagNow = desk ? await bag() : null;
+            if (desk && bagWas && (!bagNow || bagNow.weapon !== 'iron_sword' || bagNow.at !== bagWas.at)) fails.push('DP-14 [' + tag + '] the Inventory open over a switch to slot 0 reads ' + JSON.stringify(bagNow) + ', want its iron_sword worn, at ' + bagWas.at + ' (the hero shown, where it stood)');
             if (shots) await k.page.screenshot({ path: join(shots, 'switch-' + tag + '.png') });
           }
           await k.ctx.close();
@@ -627,6 +637,8 @@ const MUTANTS = [
   /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */
   ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
   ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = [];'],
+  ['the windows open over a switch read the hero left (DP-14)', 'src/app/world-pane.js', 'shell = mountShell(stage, { character, screen:',
+    "shell = mountShell(stage, { character: (opts.standing && typeof opts.peers === 'function' && opts.peers().find((p) => p !== character)) || character, screen:"],
   ['a switch of heroes forgets the tab (DP-14)', 'src/shell/start-open.js', 'if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);', 'wm.open(w.id);'],
   /* re-pointed 2026-12-21: since the seen report stays shut on a load (attach) as well as on a switch (passEnded), one read of a card's seen mark
      holds both, and the defect is that read lost */

@@ -1572,7 +1572,7 @@ async function runTests(mods) {
     const WORK = { kind: 'trade_job', id: 'ore_b0', left: 3 };
     const w = HA.afterChoices(hero({ choice: 'job', skill: null, job: WORK }));
     eq(JSON.stringify(w.options.slice(0, 2)) + ' · ' + w.picked, '[{"value":"job","label":"Repeat last job: Mine Copper Ore"},{"value":"wait","label":"Wait in town"}] · job', 'the last town job, offered and picked');
-    eq(w.note, 'Starts when stamina runs out. After any other ending, your hero waits in town.', 'the last town job: when it starts');
+    eq(w.note, 'Starts when stamina runs out. If the hunt ends any other way, your hero waits in town.', 'the last town job: when it starts');
     eq(JSON.stringify(HA.afterChoices(hero({ choice: 'job', skill: null, job: { ...WORK, id: 'no_such_job' } })).options.map((o) => o.value)),
       '["wait","train:melee","train:ranged"]', 'a job that left the game is not offered');
     const did = (done) => HA.afterDoneWords(hero({ choice: 'job', skill: null, job: WORK, last: { session: 's-1', choice: 'job', skill: null, done: { kind: 'trade_job', id: 'ore_b0', ...done } } }), 's-1', 'Wrenna');

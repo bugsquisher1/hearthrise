@@ -43,7 +43,7 @@ export const MONSTER = {
   gold_value: '{lo} a {hi} gp',
   gold_one: '{lo} gp',
   per_kill: 'Chance por abate',
-  per_kill_hero: 'Chance por abate, cada herói',
+  per_kill_hero: 'Chance de cada herói por abate',
   per_kill_party: 'Chance do grupo por abate',
   no_drops: 'Nenhum item',
   band_common: 'Comum',

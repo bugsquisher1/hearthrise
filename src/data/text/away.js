@@ -192,7 +192,7 @@ export const AWAY_TEXT = Object.freeze({
   note_job: 'Works until you stop the job.',
   /* {n} what the bench still had to make, the server's count. */
   note_job_left: 'Makes the last {n}',
-  note_work: 'Starts when stamina runs out. After any other ending, your hero waits in town.',
+  note_work: 'Starts when stamina runs out. If the hunt ends any other way, your hero waits in town.',
   note_no_job: 'There\'s no job to go back to, so your hero waits in town.',
   /* {fee} the yard's fee for an hour at this hero's skill, {hours} its longest stay; both the server's. Each hour is billed whole at its
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */

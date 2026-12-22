@@ -137,7 +137,7 @@ export const AWAY = {
   note_wait: 'Czeka w mieście',
   note_job: 'Pracuje, dopóki nie przerwiesz.',
   note_job_left: 'Zrobi ostatnie {n}',
-  note_work: 'Zaczyna się, gdy skończy się wigor. Po każdym innym zakończeniu bohater czeka w mieście.',
+  note_work: 'Zaczyna się, gdy skończy się wigor. Jeśli polowanie zakończy się inaczej, bohater czeka w mieście.',
   note_no_job: 'Nie ma pracy do wznowienia, więc bohater czeka w mieście.',
   train_cost: 'Kosztuje {fee} gp za godzinę, najwyżej {hours} h. Gdy skończy się złoto, bohater czeka w mieście.',
   train_level: 'Plac otwiera się na Poziomie {level}.',

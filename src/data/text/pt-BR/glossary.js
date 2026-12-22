@@ -9,7 +9,7 @@ export const GLOSSARY = {
   word_risk: 'Risco',
   tip_risk: 'Até onde seu grupo insiste antes de recuar uma Profundidade. Começa em Firme, e só no Ousado você pode morrer.',
   word_stamina: 'Vigor',
-  tip_stamina: 'Seu tempo de caça de hoje, {free} horas ou {premium} com Premium. Quando acaba, seus heróis voltam ao último serviço na cidade.',
+  tip_stamina: 'Seu tempo de caça de hoje, {free} horas ou {premium} com Premium. Quando acaba, seus heróis podem voltar ao último serviço na cidade.',
   word_hunting_block: 'Bloco de caça',
   tip_hunting_block: 'Mais {hours} horas de Vigor, compradas com ouro. Cada bloco custa mais que o anterior, até {perDay} por dia.',
   tip_target: 'Qual monstro seu herói ataca primeiro. Defina a ordem em Preparação.',

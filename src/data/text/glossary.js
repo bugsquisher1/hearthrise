@@ -14,7 +14,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_risk: 'Risk',
   tip_risk: 'How hard your party pushes before it backs off a Depth. It starts on Steady, and Bold is the only one where you can die.',
   word_stamina: 'Stamina',
-  tip_stamina: 'Your hunting time today, {free} hours or {premium} with Premium. When it runs out, your heroes go back to their last job in town.',
+  tip_stamina: 'Your hunting time today, {free} hours or {premium} with Premium. When it runs out, your heroes can go back to their last job in town.',
   word_hunting_block: 'Hunting block',
   tip_hunting_block: '{hours} more hours of stamina, bought with gold. Each one costs more than the last, up to {perDay} a day.',
   word_target: 'Target',

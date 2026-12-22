@@ -155,7 +155,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'hunt-prep', size: 'm', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, object: 'plain', over: true, rise: true, help: 'windows.help_prep' }),
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */
-  Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
+  Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, ironWidth: 868, object: 'plain' }),
   /* RECRUIT HEROES (?ui=iron; owner-approved prototype 2026-12-22): the recruit press with each hero's weapon and name (src/shell/windows/recruit.js). Every
      recruit door opens it under the new interface (src/shell/goto.js `recruits`); today's stands in All characters. */
   Object.freeze({ id: 'recruit', label: 'Recruit Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 960, object: 'ledger', launcher: false, modal: true }),
@@ -195,14 +195,14 @@ export const SHELL_WINDOWS = Object.freeze([
     startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281, ironBox: Object.freeze([380, 196, 320, 130]) }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
-  Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),
+  Object.freeze({ id: 'friends', size: 'm', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, ironWidth: 848, object: 'ledger' }),
   /* THE CLAN (lane/c-social, FB-12; 25-3, 25-6, 25-7): find one, found one, or see yours (src/shell/windows/clan.js). Every letter is taken. */
-  Object.freeze({ id: 'clan', label: 'Clan', key: null, noShortcut: true, group: 'social', glyph: 'uiBanner', width: 420, object: 'ledger' }),
+  Object.freeze({ id: 'clan', size: 'm', label: 'Clan', key: null, noShortcut: true, group: 'social', glyph: 'uiBanner', width: 420, ironWidth: 828, object: 'ledger' }),
   /* Leaderboards (lane/b-leaderboards, 2026-10-31; named by Tyler 2026-11-01): Havora's heroes in order, one board at a
      time, every place and number the server's (src/data/honor-roll.js names the boards). */
-  Object.freeze({ id: 'honor', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, object: 'book' }),
+  Object.freeze({ id: 'honor', size: 'm', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, ironWidth: 848, object: 'book' }),
   /* beside Character: another hero's gear read against your own (one window at a time, Tyler 2026-12-20) */
-  Object.freeze({ id: 'inspect', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, object: 'doll', launcher: false, beside: Object.freeze(['character']) }),
+  Object.freeze({ id: 'inspect', size: 'm', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, ironWidth: 668, object: 'doll', launcher: false, beside: Object.freeze(['character']) }),
   /* REPORT A PLAYER (1326-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */
   Object.freeze({ id: 'report-player', label: 'Report Player', key: null, noShortcut: true, launcher: false, glyph: 'uiWarn', width: 360, object: 'plain' }),
   /* THE BOOK (the wiki, work ledger item 9, Tyler: public formulas; and the Chronicle, Tyler 2026-11-16 "Yeah build the chronicle"): the story

@@ -46,6 +46,7 @@ import { TOWN_NAME } from '../data/world/town/plan.js';
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT = /^[a-z0-9_]{1,64}$/;
+const OUTFIT = /^[a-z0-9_]{1,32}$/;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
 const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : t('link.adventurer'));
@@ -140,6 +141,9 @@ export function partyPeopleOf(cs) {
     out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });
     /* glow: the weapon glow tier the hero shows (1104-weapon-glow-seen.sql hr_social_party_view), or null */
     out.get(p.seat).glow = glowKeyOf(p.glow);
+    /* player: the name that player is known by, outfit: the look the hero wears (1650-social-screens.sql), or null: the new interface's Party draws both */
+    out.get(p.seat).player = typeof p.player === 'string' && p.player.trim() ? p.player.trim().slice(0, 24) : null;
+    out.get(p.seat).outfit = typeof p.outfit === 'string' && OUTFIT.test(p.outfit) ? p.outfit : null;
   }
   return out;
 }
@@ -151,7 +155,9 @@ export function invitesOf(cs) {
   const out = [];
   for (const i of v.slice(0, 16)) {
     if (!isObj(i) || typeof i.id !== 'string' || !UUID.test(i.id)) continue;
-    out.push({ id: i.id, hunt: typeof i.hunt === 'string' && HUNT.test(i.hunt) ? i.hunt : null, from: name(i.from) });
+    out.push({ id: i.id, hunt: typeof i.hunt === 'string' && HUNT.test(i.hunt) ? i.hunt : null, from: name(i.from),
+      /* joins: the slots of this account's heroes a Join would seat, in the order it seats them (1650-social-screens.sql), or null */
+      joins: Array.isArray(i.joins) ? i.joins.slice(0, 4).filter((s) => Number.isInteger(s) && s >= 0 && s <= 5) : null });
   }
   return out;
 }

@@ -10,6 +10,7 @@
 // Every number is the server's (the envelope's level, blessings, danger, gold_estimate and hunt_bests sections, read by the callers
 // in hunts.js) or the shared rule's own constant (src/data/hunt-sessions.js): nothing here computes a reward or gates a press.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { rows, text, attr, element, prop } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold } from '../../render/format.js';
@@ -83,7 +84,7 @@ export function groundFacts(v) {
     /* the supplies an hour, where the server is sure of them, and what the gold above leaves after them */
     if (Number.isInteger(v.est.cost)) {
       const left = v.est.gold - v.est.cost;
-      hunting.push(['hud.ir_cost_h', gold(v.est.cost), '']);
+      hunting.push(['ironhud.cost_h', gold(v.est.cost), '']);
       hunting.push(['hud.an_hero_profit', (left < 0 ? '−' : '') + gold(Math.abs(left)), left < 0 ? 'warn' : 'gold']);
     }
   }

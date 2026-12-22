@@ -4,6 +4,7 @@
 // HPS and stamina and the party's own controls under the cards. party-panel.js still reads the roster and owns every press; this file is
 // only the seat's markup, its face and the press that shows another of the player's own heroes.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { attr, cls, text, prop } from '../../render/paint.js';
 import { short, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -27,7 +28,7 @@ export function ironMemberHtml(glyphs) {
     + '<span class="hp-role"></span><span class="hp-state"></span></div>'
     + gaugeHtml('hp', t('widgets.health')) + gaugeHtml('mana', t('widgets.mana'))
     + '<p class="hp-turn"></p>'
-    + '<div class="hp-stats"><span>DPS <b class="hp-dps"></b></span><span>HPS <b class="hp-hps"></b></span><span class="hp-stam" title="' + t('hud.ir_stamina_left') + '"><i aria-hidden="true"></i><b></b></span>'
+    + '<div class="hp-stats"><span>DPS <b class="hp-dps"></b></span><span>HPS <b class="hp-hps"></b></span><span class="hp-stam" title="' + t('ironhud.stamina_left') + '"><i aria-hidden="true"></i><b></b></span>'
     + '<button type="button" class="hh-tool is-link hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div></div></li>';
 }
 
@@ -72,9 +73,9 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   /* a friend's stamina is the hunt's own word for the seat, when it sends one */
   const stam = own && own.cs ? staminaOf(own.cs) : null, left = stam ? stam.shownMs : m.staminaMs;
   text(el.querySelector('.hp-stam > b'), Number.isFinite(left) ? shortTime(left) : '–');
-  attr(el.querySelector('.hp-kick'), 'title', t('hud.ir_remove_tip', { name: m.name }));
-  attr(el.querySelector('.hp-dps').parentNode, 'title', t('hud.ir_dealt') + ': ' + short(m.dealt));
-  attr(el.querySelector('.hp-hps').parentNode, 'title', t('hud.ir_healed') + ': ' + short(m.healed));
+  attr(el.querySelector('.hp-kick'), 'title', t('ironhud.remove_tip', { name: m.name }));
+  attr(el.querySelector('.hp-dps').parentNode, 'title', t('ironhud.dealt') + ': ' + short(m.dealt));
+  attr(el.querySelector('.hp-hps').parentNode, 'title', t('ironhud.healed') + ': ' + short(m.healed));
 }
 
 /** A press on a card: another of the player's own heroes is shown, an open Inventory going with the player to it. True when it was a card's. */

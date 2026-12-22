@@ -10,6 +10,7 @@
 //
 //   dressReport(root, ctx) · cardsOf(ctx, cur, mates) · patchSide(root, ctx, v) · deathsOf(cs, card) · lootKept(cards, order)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { whole, gold, shortTime } from '../../render/format.js';
@@ -56,7 +57,7 @@ export function dressReport(root, ctx) {
   high.append(make('<div class="rp-rows"></div>'));
   left.append(seals, deaths, loot, net, high);
   const actions = root.querySelector('.hsum-actions');
-  actions.prepend(make('<p class="rp-purse"><span class="rp-coin"><i aria-hidden="true"></i><b></b></span><span class="rp-stam">' + t('hud.ir_stamina_left') + ' <b></b></span></p>'));
+  actions.prepend(make('<p class="rp-purse"><span class="rp-coin"><i aria-hidden="true"></i><b></b></span><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span></p>'));
   const again = actions.querySelector('[data-hs-act="again"]');
   again.before(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
@@ -210,7 +211,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
   prop(net, 'hidden', !sums || sums.coins === null);
   text(net.querySelector('.rp-tot'), sums && sums.net !== null ? gold(sums.net) : '');
-  factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('hud.ir_gold'), signed(sums.coins)], fin(sums.loot) ? [t('hud.ir_loot'), signed(sums.loot)] : null, [t('hud.ir_cost'), '−' + gold(sums.spent)]] : []);
+  factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), '−' + gold(sums.spent)]] : []);
   const lines = highlightsOf(cur, cards, heroes);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);

@@ -8,6 +8,7 @@
 // a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { drawnHud } from './widgets/iron-door.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
@@ -145,8 +146,8 @@ export function coachFactsOf(cs, account) {
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
-    /* the ground the Hunts window recommends this hero or its party, or null */
-    advised: advisedHunt(cs),
+    advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
+    grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
     shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
@@ -468,7 +469,6 @@ export function rowRing(ctx, open) {
   const card = heldCard(ctx);
   return card && !card.spent ? coachIcon(card, (id) => open.has(id)) : null;
 }
-
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
 
@@ -519,7 +519,7 @@ export function ringPlan(card, at) {
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
       if (!Number.isInteger(card.barSlot)) return [];
-      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'];
+      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'].concat(drawnHud()?.barSays.ring(card) || []);
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */

@@ -80,7 +80,7 @@ import { PROPERTY_TIERS as data_homestead_tiers_PROPERTY_TIERS, ROOM_RUNGS as da
 import { HONOR_BOARDS as data_honor_roll_HONOR_BOARDS } from '../data/honor-roll.js';
 import { HELP_NOTES as data_how_to_play_HELP_NOTES, HOW_YOU_FIGHT as data_how_to_play_HOW_YOU_FIGHT, STARTER_PICKS as data_how_to_play_STARTER_PICKS } from '../data/how-to-play.js';
 import { HUD_WIDGETS as data_hud_widgets_HUD_WIDGETS } from '../data/hud-widgets.js';
-import { HOTKEYS as data_hunt_hud_HOTKEYS, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
+import { HOTKEYS as data_hunt_hud_HOTKEYS, USE_LINES as data_hunt_hud_USE_LINES, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
 import { HUNT_ROLES as data_hunt_roles_HUNT_ROLES } from '../data/hunt-roles.js';
 import { END_CARD_COPY as data_hunt_sessions_END_CARD_COPY, END_REASON_COPY as data_hunt_sessions_END_REASON_COPY, EVENT_COPY as data_hunt_sessions_EVENT_COPY, TIMELINE_COPY as data_hunt_sessions_TIMELINE_COPY } from '../data/hunt-sessions.js';
 import { HUNT_TUTORIAL as data_hunt_tutorial_HUNT_TUTORIAL, ROLE_WORDS as data_hunt_tutorial_ROLE_WORDS } from '../data/hunt-tutorial.js';
@@ -240,7 +240,7 @@ export const WORD_TABLES = [
   data_honor_roll_HONOR_BOARDS,
   data_how_to_play_HELP_NOTES, data_how_to_play_HOW_YOU_FIGHT, data_how_to_play_STARTER_PICKS,
   data_hud_widgets_HUD_WIDGETS,
-  data_hunt_hud_HOTKEYS, data_hunt_hud_WEAPON_WORDS,
+  data_hunt_hud_HOTKEYS, data_hunt_hud_USE_LINES, data_hunt_hud_WEAPON_WORDS,
   data_hunt_roles_HUNT_ROLES,
   data_hunt_sessions_END_CARD_COPY, data_hunt_sessions_END_REASON_COPY, data_hunt_sessions_EVENT_COPY, data_hunt_sessions_TIMELINE_COPY,
   data_hunt_tutorial_HUNT_TUTORIAL, data_hunt_tutorial_ROLE_WORDS,

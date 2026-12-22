@@ -41,7 +41,7 @@
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { HUD_WIDGETS } from './hud-widgets.js';
 import { SHELL_WINDOWS } from './shell-windows.js';
-import { HOTKEYS } from './hunt-hud.js';
+import { HOTKEYS, USE_LINES } from './hunt-hud.js';
 import { SOCIAL_SETTINGS } from './social-settings.js';
 import { HELP_NOTES } from './how-to-play.js';
 import { PANEL_ALPHA } from './panel-alpha.js';
@@ -159,6 +159,16 @@ const LOOK_ROWS = [row({
   bind: Object.freeze({ store: 'switch', field: STACK_WINDOWS.field, sw: STACK_WINDOWS }),
   /* a phone shows one sheet at a time whatever the switch says, so it is not offered there (critic audit 2026-12-21) */
   visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),
+}), row({
+  /* USE LINES (owner 2026-12-22, src/data/hunt-hud.js): the marks on the new action bar's rings; offered only where that bar is drawn (?ui=iron) */
+  id: 'ui.useLines',
+  category: 'interface',
+  label: USE_LINES.label,
+  help: 'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party falls back.',
+  type: 'toggle',
+  default: USE_LINES.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: USE_LINES.field, sw: USE_LINES }),
+  visibleWhen: (ctx) => !!ctx?.iron && ctx.iron(),
 })];
 
 /* ── Effects (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"; src/data/fx-alpha.js): one slider per

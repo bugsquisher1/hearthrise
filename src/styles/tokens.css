@@ -756,6 +756,10 @@ body[data-ui="iron"] {
   --k-paper: #cdb88d; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
   --k-map-ink: #3a2a1c; --k-map-bone: #d9c69e; --k-map-slip: #f3e9d2; --k-map-wax: #8a2a1e; --k-map-mark: #5a4330; --k-map-water: #2e4a6a;
   --k-fit-above: #b08a5a; --k-warn: #d9a66a;
+  /* THE ACTION BAR'S INSIDE (iron-hud.css; owner-approved "Refined", 2026-12-22): the cooldown's shade and hand, the use lines on the rings, a slot's
+     light, and a supply that runs low */
+  --k-bar-shade: rgba(6, 8, 14, .62); --k-bar-edge: rgba(255, 214, 130, .9);
+  --k-lamp-1: #ffc64e; --k-low: #e4503a;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */

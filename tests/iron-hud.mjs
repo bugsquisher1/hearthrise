@@ -21,6 +21,12 @@
 //         (play-through 2026-12-22 P2: the Analyzer under the Inventory or the Hunt Report still drew, half its title over their edge)
 //   IH-12 the hunt's coach card keeps its column beside a bar that clips it, narrowed (final play-through 2026-12-22 s14: at 1366 the controls
 //         sent it across the field)
+//   IH-13 the bar's groups (owner 2026-12-22, version A): an ability by its lane, food, drink and ammunition never in an ability slot, every
+//         one of the twenty slots shown once, a drop only inside its own group
+//   IH-14 a slot's state: a lock beats a cooldown, a cooldown beats a wait, a switched-off slot says so, a lock names the skill it needs
+//   IH-15 a supply shows the rule the engine uses next, and is low at ten or fewer: amber with a backup, red without
+//   IH-16 the use lines stand where the food, the drink and the fall back really happen, on the channel they belong to
+//   IH-17 a percent's press goes to the next five, never past 5 or 95
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -40,13 +46,25 @@ import { lootOrder } from '../src/shell/widgets/iron-feed.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
 import { shortTime } from '../src/render/format.js';
-import { HUD_TEXT as en } from '../src/data/text/hud.js';
-import { HUD as pt } from '../src/data/text/pt-BR/hud.js';
-import { HUD as pl } from '../src/data/text/pl-PL/hud.js';
+import { HUD_TEXT as enHud } from '../src/data/text/hud.js';
+import { IRONHUD_TEXT as enIron } from '../src/data/text/ironhud.js';
+import { HUD as ptHud } from '../src/data/text/pt-BR/hud.js';
+import { IRONHUD as ptIron } from '../src/data/text/pt-BR/ironhud.js';
+import { HUD as plHud } from '../src/data/text/pl-PL/hud.js';
+import { IRONHUD as plIron } from '../src/data/text/pl-PL/ironhud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { coachBeside } from '../src/shell/hud-room.js';
+import { barGroups, groupCells, mayMove } from '../src/shell/bar-groups.js';
+import { slotState } from '../src/shell/widgets/iron-slots.js';
+import { supplyPlan, stepPct } from '../src/shell/widgets/iron-supplies.js';
+import { useLines } from '../src/shell/widgets/iron-bar.js';
+import { linePixels } from '../src/shell/widgets/iron-medal.js';
+
+/* the HUD's words: its rows of the shared table (ir_, ground_) and its own late table */
+const words = (hud, iron) => ({ ...hud, ...Object.fromEntries(Object.entries(iron).map(([k, v]) => ['ir_' + k, v])) });
+const en = words(enHud, enIron), pt = words(ptHud, ptIron), pl = words(plHud, plIron);
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const SHEET = readFileSync(join(ROOT, 'src', 'styles', 'iron-hud.css'), 'utf8');
@@ -86,7 +104,13 @@ export function waitingPiece(css) {
   return v ? v[1] : '';
 }
 
-const REAL = { coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+/* a bar as the server sends it: two of its own abilities each side of its supplies, and free slots */
+const use = (id, below, more = {}) => ({ action: { type: 'consume', id }, conditions: [{ metric: id.includes('juice') ? 'self_mana_pct' : 'self_hp_pct', op: 'lt', value: below }], join: 'and', ...more });
+const cast = (id) => ({ action: { type: 'ability', id }, conditions: [], join: 'and' });
+const BAR = [cast('challenge'), use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), use('turnip_juice', 30), { empty: true }, { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }, { empty: true }];
+const SET = { slots: BAR, store: [{ id: 'salted_shrimp', price: 3 }], supplySource: 'store', onEmpty: 'switch', role: 'melee' };
+
+const REAL = { barGroups, groupCells, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -154,9 +178,51 @@ export function check(M) {
   ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
   ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
   ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
+  /* IH-13 */
+  const g = M.barGroups(BAR, 'melee'), hg = M.barGroups([cast('green_sickness'), cast('greater_mend')], 'healer');
+  ok('IH-13', g.groups[0].at.join() === '2' && g.groups[1].at.join() === '0', 'Power Strike and Challenge stand in ' + JSON.stringify(g.groups.map((x) => x.at)));
+  ok('IH-13', g.supplies.food.join() === '1,3' && g.supplies.drink.join() === '4' && g.supplies.ammo.join() === '6', 'the supplies are ' + JSON.stringify(g.supplies));
+  ok('IH-13', [...g.groups.flatMap((x) => x.at), ...Object.values(g.supplies).flat(), ...g.free].sort((a, b) => a - b).join() === BAR.map((_, i) => i).join(), 'a slot is lost or shown twice');
+  ok('IH-13', g.rank.get(0) === 1 && g.rank.get(2) === 2, 'priority is not the abilities\' own order: ' + JSON.stringify([...g.rank]));
+  ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
+  const cells = M.groupCells([2], g.free, false), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true);
+  ok('IH-13', cells.length === 5 && cells.filter((c) => c.plus).length === 1 && cells[1].plus && cells[1].slot === 5, 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', full.length === 10 && !full.some((c) => c.plus), 'with every slot in use the bar still offers one');
+  ok('IH-13', M.mayMove(g, 0, 2, 5) && !M.mayMove(g, 1, 2, 5) && !M.mayMove(g, 1, 2, 0), 'a drop crosses the groups, or its own free slot refuses it');
+  /* IH-14 */
+  const cool = { since: 2000, cdMs: 6000 }, s = (sl, why, c, conflict) => M.slotState(sl, why, c, conflict);
+  const lock = s({}, { code: 'unlock', cap: { skill: 'Ranged', level: 5 } }, cool, null);
+  ok('IH-14', lock.k === 'lock' && lock.req === 5 && lock.skill === 'Ranged', 'a locked ability reads ' + JSON.stringify(lock));
+  ok('IH-14', s({ enabled: false }, null, cool, null).k === 'off', 'a switched-off slot reads ' + s({ enabled: false }, null, cool, null).k);
+  ok('IH-14', s({}, null, { since: 100, cdMs: 6000 }, null).k === 'cast' && s({}, null, { since: 6000, cdMs: 6000 }, null).k === 'ready', 'a cast does not light its slot, or a finished cooldown stays');
+  const c2 = s({}, { code: 'mana' }, cool, null);
+  ok('IH-14', c2.k === 'cool' && c2.left === 4000 && Math.abs(c2.share - 2 / 3) < 1e-9, 'a slot on cooldown reads ' + JSON.stringify(c2));
+  ok('IH-14', s({}, { code: 'mana' }, null, null).k === 'mana' && s({}, { code: 'runes_out' }, null, null).k === 'miss' && s({}, { code: 'wait_until' }, null, null).k === 'wait', 'no mana, no runes and a condition are not told apart');
+  /* IH-15 */
+  const food = (n, set = SET) => M.supplyPlan('food', [1, 3], set, { count: () => n }), stop = { ...SET, supplySource: 'bag', onEmpty: 'stop' };
+  ok('IH-15', food(40).next.id === 'cooked_shrimp' && !food(40).low, 'with 40 carried the food is ' + food(40).next.id + (food(40).low ? ', low' : ''));
+  ok('IH-15', food(10).low && food(10).backed, 'ten left with shop food behind it is not low with a backup');
+  ok('IH-15', food(10, stop).low && !food(10, stop).backed, 'ten left with nothing behind it reads as backed');
+  ok('IH-15', (food(0).next || {}).id === 'salted_shrimp' && food(0).next.price === 3 && !food(0).low, 'an empty bag does not turn to the shop\'s food');
+  ok('IH-15', food(0, stop).next === null, 'with nothing left and no shop the food is still ' + JSON.stringify(food(0, stop).next));
+  const offSet = { ...SET, slots: BAR.map((x, i) => (i === 1 ? { ...x, enabled: false } : x)) };
+  ok('IH-15', (food(40, offSet).next || {}).id === 'salted_shrimp', 'a rule switched off is still the one in use');
+  /* IH-16 */
+  const sup = (set, n) => ({ food: M.supplyPlan('food', [1, 3], set, { count: () => n }), drink: M.supplyPlan('drink', [4], set, { count: () => n }) });
+  const steady = M.useLines(sup(SET, 40), 'steady', 'melee');
+  ok('IH-16', steady.food === 60 && steady.drink === 30 && steady.fall === 25, 'on Steady the lines stand at ' + JSON.stringify(steady));
+  ok('IH-16', M.useLines(sup(SET, 0), 'careful', 'melee').food === 45 && M.useLines(sup(SET, 40), 'careful', 'melee').fall === 45, 'food gone from the bag still draws its line, or Careful is not at 45');
+  ok('IH-16', M.useLines(sup(SET, 40), null, 'melee').fall === null && M.useLines(sup(SET, 40), 'steady', 'tank').fall < 25, 'a fall back line in town, or a tank\'s at everyone\'s');
+  for (const [isLeft, ch] of [[true, 'hp'], [false, 'mana']]) for (const at of [0.25, 0.6]) {
+    const px = M.linePixels(at, isLeft, false).map((q) => channelAt(q.x, q.y)).filter((q) => q && q.ch !== 'xp');
+    ok('IH-16', px.length > 4 && px.every((q) => q.ch === ch && Math.abs(q.at - at) < 0.05), 'the line at ' + at + ' of ' + ch + ' lies at ' + JSON.stringify(px.slice(0, 3)));
+  }
+  /* IH-17 */
+  ok('IH-17', M.stepPct(60, 1) === 65 && M.stepPct(60, -1) === 55 && M.stepPct(62, 1) === 65 && M.stepPct(62, -1) === 60, '62% goes to ' + M.stepPct(62, -1) + ' and ' + M.stepPct(62, 1));
+  ok('IH-17', M.stepPct(95, 1) === 95 && M.stepPct(5, -1) === 5, 'the percent leaves 5 to 95');
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
-  ok('IH-7', own.length > 20, 'only ' + own.length + ' of the HUD\'s own words');
+  ok('IH-7', own.length > 100, 'only ' + own.length + ' of the HUD\'s own words');
   for (const [lang, table] of Object.entries(M.words)) for (const k of own) ok('IH-7', !!table[k] && tokens(table[k]) === tokens(M.words.en[k]), lang + ' ' + k + ' is ' + JSON.stringify(table[k]));
   return reds;
 }
@@ -183,6 +249,21 @@ const MUTANTS = [
   ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
   ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
   ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
+  ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
+  ['IH-13', 'a Healer reads Attack first', { barGroups: (b) => barGroups(b, 'melee') }],
+  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open) => groupCells(at, free.length ? free : [9], open) }],
+  ['IH-13', 'a drop crosses the groups', { mayMove: (p, _k, from, to) => mayMove(p, 0, from, to) || mayMove(p, 1, from, to) }],
+  ['IH-14', 'a lock says no skill', { slotState: (...a) => ({ ...slotState(...a), skill: undefined }) }],
+  ['IH-14', 'a cooldown hides behind the mana', { slotState: (sl, why, c, x) => slotState(sl, why, why && why.code === 'mana' ? null : c, x) }],
+  ['IH-14', 'a switched-off slot reads ready', { slotState: (sl, ...a) => slotState({ ...sl, enabled: true }, ...a) }],
+  ['IH-15', 'low is never backed', { supplyPlan: (...a) => ({ ...supplyPlan(...a), backed: false }) }],
+  ['IH-15', 'a switched-off rule is used', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, slots: set.slots.map((x) => ({ ...x, enabled: true })) }, o) }],
+  ['IH-15', 'the shop is not counted', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, store: [] }, o) }],
+  ['IH-16', 'a tank falls back where everyone does', { useLines: (x, r) => useLines(x, r, 'melee') }],
+  ['IH-16', 'the food line is the lowest rule', { useLines: (x, r, w) => ({ ...useLines(x, r, w), food: 45 }) }],
+  ['IH-16', 'the line lies on the other ring', { linePixels: (at, l, p) => linePixels(at, !l, p) }],
+  ['IH-16', 'the line is measured from the top', { linePixels: (at, l, p) => linePixels(1 - at, l, p) }],
+  ['IH-17', 'the percent runs past its ends', { stepPct: (v, by) => v + by * 5 }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -199,5 +280,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-12 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-17 hold');
 process.exit(reds.length ? 1 : 0);

@@ -105,6 +105,13 @@ export function ratioOf(steps) {
   }
   return r;
 }
+/** The same between two whole steps: a straight line from ratioOf(n) to ratioOf(n + 1), read to a thousandth of a step (plain arithmetic, so the
+    browser and the edge agree to the last bit). WHAT A BLOW READS. It was rounded to whole steps until 2026-12-22, and one Temper rank on a
+    whole kit is under half a step, so the first rank a player paid for did nothing (systems audit item 16). */
+export function ratioAt(steps) {
+  const m = Math.round(steps * 1000), n = Math.floor(m / 1000), f = m - n * 1000;
+  return f ? ratioOf(n) * (1 + (f / 1000) * (S - 1)) : ratioOf(n);
+}
 const STEPS = new Map();
 /** THE WHOLE STEPS NEAREST A MULTIPLIER `mult` (> 0): the n whose ratioOf(n) is closest to it, by bisection on the exact ratios (no
     logarithm, so the browser and the edge agree). 0 for 1 or for anything that is not a positive number. */
@@ -138,7 +145,7 @@ export function protectionPct(snap, ward) {
   const u = { ...snap, heroLv: snap.level };
   const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000;
   const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
-  return Math.max(0, (1 - 1 / ratioOf(steps)) * 100);
+  return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
 /** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
     hit. Null for any other buff, which pays its own number. */
@@ -208,7 +215,7 @@ const strikeSteps = (u, c) => held(stepsOf(1 + (int(u.critPm) / 1000) * (c.critM
 /**
  * THE OLD CHAIN'S CONDITIONAL STEPS (damage.js hurt, abilities.js and status.js off the scale: Krell's Hall, the Catacombs, the Burning Tower).
  * That chain reads its own food, crit, weakness, bane, ammo and steady cut; the worn Traits, the imbuements, the talents' and auras' rows and
- * Temper have no other door there and did nothing until 2026-12-22. Whole steps for hero `u` in `channel`; `c` as blowAmount's (or { to } of
+ * Temper have no other door there and did nothing until 2026-12-22. Steps for hero `u` in `channel`; `c` as blowAmount's (or { to } of
  * a heal), `other` the monster on the blow's other side. 0 for a hero with none of them, so its fight is unchanged.
  */
 export function chainSteps(inst, u, channel, c, other) {
@@ -217,12 +224,12 @@ export function chainSteps(inst, u, channel, c, other) {
   const temper = !t ? 0 : channel !== 'defense' ? t.offense : c.ward ? t.ward : t.armor;
   /* never the unspent talent points' cost (`idle`): the scale's Rating counts a hero whole, this chain never did */
   const own = { heroLv: u.heroLv, ledger: (u.ledger || []).filter((r) => r.key !== 'idle') };
-  return Math.round(ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000);
+  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000;
 }
 /** `n` moved by those steps (a heal or a shell off the scale), a whole number of at least 1; `n` itself at 0 steps. */
 export function chainHeal(inst, u, n, c) {
   const steps = n > 0 && isHero(u) ? chainSteps(inst, u, 'heal', c, null) : 0;
-  return steps ? Math.max(1, Math.round(n * ratioOf(steps))) : n;
+  return steps ? Math.max(1, Math.round(n * ratioAt(steps))) : n;
 }
 
 /**
@@ -267,11 +274,11 @@ export function blowAmount(inst, c) {
   if (c.markPm) cond += held(stepsOf(Math.max(1, 1000 + c.markPm) / 1000));
   if (c.dealerPm) cond += held(stepsOf(Math.max(1, 1000 + c.dealerPm) / 1000));
   if (c.slowPm > 0) cond -= held(stepsOf(1 + c.slowPm / 1000));
-  const steps = Math.round(gap + cond);
+  const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   const roll = c.rng.int(1000 - sp, 1000 + sp);
-  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioOf(steps)));
-  if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioOf(steps), roll, n });
+  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps)));
+  if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioAt(steps), roll, n });
   return n;
 }
 
@@ -285,11 +292,11 @@ export function healAmount(inst, u, mean, c) {
   const base = c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L);
   const gap = (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c));
-  const steps = Math.round(gap + cond);
+  const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   /* (no stream: the mean, for an estimate that draws nothing, abilities.js landsShield) */
   const roll = c.rng ? c.rng.int(1000 - sp, 1000 + sp) : 1000;
-  const n = Math.max(1, Math.round(base * (roll / 1000) * ratioOf(steps)));
+  const n = Math.max(1, Math.round(base * (roll / 1000) * ratioAt(steps)));
   if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, gap, cond, steps, roll, n });
   return n;
 }

@@ -169,7 +169,8 @@ const BASE_KINDS = {
      JUDGMENT, out of v0.3.0 (20 section 2) */
   camp_pot: freeze({ trade: 'cooking', stage: 'make', line: 'draught', split: 1, effect: 4, opens: 5, from: [share('grain', 1)], hunted: [hunted('common_part', 1)], rolls: 'step', ships: 'later' }),
   /* DURABLE WORK (21 2.2: half a Temper rank is kits at the piece's band; v0.3.0 has no salvage, so no scrap here yet) */
-  temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 3, from: [share('bar', 1)], ships: 'v030' }),
+  /* rung 2, Smithing 11: Temper's first rank opens at hero Level 15 (temper.js firstAt), and rung 3 asked Smithing 21 of its salts */
+  temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 2, from: [share('bar', 1)], ships: 'v030' }),
   /* TOOLS (09 3.7): a smithed head on a haft from Woodcrafting, "the arrow turned around". Out of v0.3.0 (20 1.4: they ship with the Crown
      tools); the rows are here so they land with no new code */
   haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'later' }),

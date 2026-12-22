@@ -52,7 +52,7 @@ import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff } from './danger.js';
-import { stepsOn, blowAmount, manaOn, chainSteps, ratioOf, ammoStepsOf } from './amount.js';
+import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
@@ -175,7 +175,7 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   const by = isHero(source) && isMonster(target) ? chainSteps(inst, source, 'offense', cc, target) : isHero(target) ? -chainSteps(inst, target, 'defense', cc, isMonster(source) ? source : null) : 0;
   /* (a fraction of a point lands that often: on a blow of 40 two steps are a quarter of a point, and any rounding makes it nothing. Only a
      hero with steps draws, so every other fight draws what it drew) */
-  if (by) { const at = n * ratioOf(by); n = Math.floor(at) + (rng && rng.chance(at - Math.floor(at)) ? 1 : 0); }
+  if (by) { const at = n * ratioAt(by); n = Math.floor(at) + (rng && rng.chance(at - Math.floor(at)) ? 1 : 0); }
   /* THE HERO'S ARMOUR, in the fixed order (dodge was rolled by landHit): absorb, resistances,
      ward, never past the total cap (src/core/mitigation.js), then the shield below and HP.
      Every landed blow deals at least 1. */

@@ -58,14 +58,14 @@ async function pure(base) {
     { eq, equipment: KIT, items: ITEMS, bonus: () => 0, setBonus, profile, temperSteps });
   const bare = snap(null).gearPm;
   if (snap({}).gearPm !== bare) out.push('TS-4 empty ranks moved the gear part');
-  if (snap({ weapon: 2, body: 1 }).gearPm !== bare + 2 * W.weapon + W.body) out.push('TS-4 seated ranks add ' + (snap({ weapon: 2, body: 1 }).gearPm - bare) + ', want ' + (2 * W.weapon + W.body));
+  if (snap({ weapon: 2, body: 1 }).gearPm !== bare + 2 * (2 * W.weapon + W.body)) out.push('TS-4 seated ranks add ' + (snap({ weapon: 2, body: 1 }).gearPm - bare) + ', want ' + 2 * (2 * W.weapon + W.body));
   if (snap({ boots: 5 }).gearPm !== bare) out.push('TS-4 a rank on an empty slot added to the gear part');
-  if (snap({ weapon: 9 }).gearPm !== bare + 5 * W.weapon) out.push('TS-4 a rank past 5 counted');
+  if (snap({ weapon: 9 }).gearPm !== bare + 10 * W.weapon) out.push('TS-4 a rank past 5 counted');
   const kit = Object.fromEntries(Object.keys(W).map((s) => [s, 'iron_helm']));
   const all5 = Object.fromEntries(Object.keys(W).map((s) => [s, 5]));
-  if (danger.gearPartPm(kit, ITEMS, all5) - danger.gearPartPm(kit, ITEMS) !== 5000) out.push('TS-4 a whole kit at 5 is not +5,000 (5 steps)');
+  if (danger.gearPartPm(kit, ITEMS, all5) - danger.gearPartPm(kit, ITEMS) !== 10000) out.push('TS-4 a whole kit at 5 is not +10,000 (10 steps)');
   const two = Object.keys(ITEMS).find((id) => ITEMS[id].twoHanded === true && ITEMS[id].slot === 'weapon' && ITEMS[id].reqLv > 1);
-  if (two && danger.gearPartPm({ weapon: two }, ITEMS, { weapon: 1 }) - danger.gearPartPm({ weapon: two }, ITEMS) !== W.weapon + W.shield) out.push('TS-4 a two-handed weapon does not carry its rank on both weights');
+  if (two && danger.gearPartPm({ weapon: two }, ITEMS, { weapon: 1 }) - danger.gearPartPm({ weapon: two }, ITEMS) !== 2 * (W.weapon + W.shield)) out.push('TS-4 a two-handed weapon does not carry its rank on both weights');
   /* TS-5 */
   const ids = Object.keys(traits.TRAITS);
   const a = ids[0], b = ids.find((id) => traits.TRAITS[id].slot === traits.TRAITS[a].slot && traits.TRAITS[id].key !== traits.TRAITS[a].key) || ids[1];
@@ -99,15 +99,28 @@ async function pure(base) {
   if (!Number.isInteger(q.kits) || q.kits < 1) out.push('TS-6 a rank quotes ' + q.kits + ' kits');
   /* TS-7 */
   const nine = Object.fromEntries(Object.keys(W).map((s) => [s, 9]));
-  if (danger.gearPartPm(kit, ITEMS, nine) - danger.gearPartPm(kit, ITEMS) !== 5000) out.push('TS-7 a forged rank 9 on every slot is past 5 steps');
+  if (danger.gearPartPm(kit, ITEMS, nine) - danger.gearPartPm(kit, ITEMS) !== 10000) out.push('TS-7 a forged rank 9 on every slot is past 10 steps');
   const d0 = AM.defenseGearPm(kit, ITEMS), d5 = AM.defenseGearPm(kit, ITEMS, all5), d9 = AM.defenseGearPm(kit, ITEMS, nine);
-  if (d5.armorPm - d0.armorPm !== 5000 || d5.wardPm - d0.wardPm !== 5000 || d9.armorPm !== d5.armorPm) out.push('TS-7 Temper 5 moves armor ' + (d5.armorPm - d0.armorPm) + ' and ward ' + (d5.wardPm - d0.wardPm) + ', want 5000 each, never more');
+  if (d5.armorPm - d0.armorPm !== 10000 || d5.wardPm - d0.wardPm !== 10000 || d9.armorPm !== d5.armorPm) out.push('TS-7 Temper 5 moves armor ' + (d5.armorPm - d0.armorPm) + ' and ward ' + (d5.wardPm - d0.wardPm) + ', want 10000 each, never more');
+  /* TS-8: THE FIRST RANK REACHES THE BLOW (systems audit item 16: whole-step rounding hid it, so 20,000 gold bought nothing), on any one slot
+     too, and a Level firstAt party's salts are not ten Smithing Levels past it */
+  if (!(AM.ratioAt(0.1) > AM.ratioAt(0)) || AM.ratioAt(3) !== AM.ratioOf(3) || !(AM.ratioAt(-0.5) < 1 && AM.ratioAt(-0.5) > AM.ratioOf(-1))) out.push('TS-8 a part of a step moves nothing');
+  const blowAt = (temper) => {
+    const inst = { ground: { id: 'warrens' }, world: { risk: 'steady' } }, u = { heroLv: 40, gearPm: danger.gearPartPm(kit, ITEMS, temper) }, trace = {};
+    AM.blowAmount(inst, { source: { ...u, side: 'hero', kind: 'hero' }, target: { side: 'mon', kind: 'monster' }, mean: 1000, el: 1000, critMult: 1, rng: { int: () => 1000 }, trace });
+    return trace.ratio;
+  };
+  const rung1 = Object.fromEntries(Object.keys(W).map((s) => [s, 1]));
+  if (!(blowAt(rung1) > blowAt(null)) || !(blowAt({ boots: 1 }) > blowAt(null))) out.push('TS-8 a first rank never reaches the blow: ' + [blowAt(null), blowAt({ boots: 1 }), blowAt(rung1)]);
+  if (TRD.recipeLevel('temper_kit', 1) > TD.TEMPER_STEPS.firstAt) out.push('TS-8 the first salts open at Smithing ' + TRD.recipeLevel('temper_kit', 1) + ', past Level ' + TD.TEMPER_STEPS.firstAt);
   const left = Object.keys(TD).filter((k) => !['TEMPER_STEPS', 'TEMPER_KITS', 'TEMPER_KIT_NEW'].includes(k));
   if (left.length) out.push('TS-7 src/data/temper.js still exports the old rungs: ' + left.join(', '));
   return out;
 }
 
 const MUTANTS = [
+  ['a blow reads whole steps again', 'src/core/hunt/amount.js', '  return f ? ratioOf(n) * (1 + (f / 1000) * (S - 1)) : ratioOf(n);', '  return ratioOf(steps);'],
+  ['the first salts open at Smithing 21', 'src/data/trades.js', "budget: 'temperKit', opens: 2,", "budget: 'temperKit', opens: 3,"],
   ['ranks open every 20 Levels', 'src/core/temper-steps.js', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / T.rankEvery)));', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / 20)));'],
   ['the fee is the whole price', 'src/core/temper-steps.js', 'fee: Math.ceil((mh * (1000 - T.kitSharePm) * w) / 1000000),', 'fee: Math.ceil((mh * 1000 * w) / 1000000),'],
   ['slot weights ignored in the price', 'src/core/temper-steps.js', 'return Math.ceil((T.hoursPm * SLOTS.length * GEAR_STEPS.slotPm[slot] * r) / (1000 * RANK_SUM));', 'return Math.ceil((T.hoursPm * r) / RANK_SUM);'],

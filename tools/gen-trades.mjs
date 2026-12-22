@@ -52,7 +52,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    the fast start (src/data/trades.js table.early 6), every Level's XP at or under 1299's. */
 /* 1389 ships with v0.3.34; 1433-junk-cut-trade-formulas-catalogue (lane/hunt-drops-2): the roasts and the five early imbuements. */
 /* 1433 ships with v0.3.36; 1500-work-pace-trade-formulas-catalogue (09 4.19): a job's pace may pass 1000 by its workbench's speed (hr_trade_job_bound). */
-export const OUT_NAME = '1500-work-pace-trade-formulas-catalogue.generated.sql';
+/* 1606-early-salts-trade-formulas-catalogue (systems audit item 16, 2026-12-22): Tempering Salts from Smithing 11; ships after 1500. */
+export const OUT_NAME = '1606-early-salts-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

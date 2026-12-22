@@ -39,7 +39,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1432-junk-cut-flame-temper-catalogue (lane/hunt-drops-2, 2026-12-20): the five early imbuements (made from band 15) and the items' lists. */
 /* 1454-temper-early-flame-temper-catalogue (lane/temper-early, 2026-12-21): 1432 is staged before it and this forward file carries it whole (and 1402).
    hr_temper_rules.first_at 15 (a new column) and hr_temper_rank_cap read it: Temper rank 1 opens at Level 15, ranks 2-5 at 80/120/160/200 as before. */
-export const OUT_NAME = '1454-temper-early-flame-temper-catalogue.generated.sql';
+/* 1578-temper-two-levels-flame-temper-catalogue (systems audit item 16, 2026-12-22): a rank is two item Levels; 1454 is live. */
+export const OUT_NAME = '1578-temper-two-levels-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -94,7 +95,7 @@ export function rowsOf(d) {
   for (const k of ['ranks', 'ilPerRank', 'rankEvery', 'firstAt', 'hoursPm', 'kitSharePm', 'carryPm', 'kitHoursPm']) if (!(whole(T[k]) && T[k] > 0)) problems.push('TEMPER_STEPS.' + k + ' is not a whole number above 0');
   if (T.kitSharePm >= 1000) problems.push('TEMPER_STEPS.kitSharePm must leave a fee (under 1000)');
   if (T.carryPm >= 1000) problems.push('TEMPER_STEPS.carryPm must be under 1000: a re-seat costs less than the ranks');
-  if (T.ranks * T.ilPerRank !== d.ledger.POWER_LEDGER.temperStepsMax) problems.push('TEMPER_STEPS: ranks x ilPerRank must be the ledger\'s Temper slice (' + d.ledger.POWER_LEDGER.temperStepsMax + ')');
+  if (T.ranks * T.ilPerRank !== d.ledger.POWER_LEDGER.temperGearStepsMax) problems.push('TEMPER_STEPS: ranks x ilPerRank must be the ledger\'s Temper slice (' + d.ledger.POWER_LEDGER.temperGearStepsMax + ')');
   /* the Temper kits (lane/tp-im-steps): a rank on the first Level a rank opens wears a band that has its kit, so rank 1 is never kits_owed by data */
   if (T.firstAt > T.rankEvery) problems.push('TEMPER_STEPS.firstAt must be at or under rankEvery: rank 1 never opens later than rank 2 would allow');
   /* the piece a hero of firstAt wears can be up to wearAhead item Levels over it (the Iron weapons, item Level 20, worn from Level 10) */

@@ -76,7 +76,7 @@ export function temperPaneOf(cs) {
         : hunting ? REFUSAL_VERB_WORDS[verb].hunt_open
           : kind === 'rank' && held < q.kits ? t('shop.temper_kits_short', { more: whole(q.kits - held), kit: itemName(kit) }) : '';
     out.push({ slot, item, rank: r.rank, kind, fee, kits: kind === 'rank' || kind === 'owed' ? q.kits : null, kit, held,
-      level: r.itemLevel + (r.seated ? r.rank : 0), base: r.itemLevel, nextAt: r.nextAt, why });
+      level: r.itemLevel + (r.seated ? r.rank * TEMPER_STEPS.ilPerRank : 0), base: r.itemLevel, nextAt: r.nextAt, why });
   }
   return { rows: out, opensAt: null };
 }
@@ -104,7 +104,7 @@ export function temperPaneHtml() {
 function linesOf(r) {
   const slot = slotWord(r.slot), max = TEMPER_STEPS.ranks;
   const status = r.kind === 'seat' ? t('shop.temper_status_unseated', { slot, rank: r.rank, max })
-    : r.level > r.base ? t('shop.temper_status_plus', { slot, rank: r.rank, max, level: r.level }) : t('shop.temper_status', { slot, rank: r.rank, max, level: r.level });
+    : r.level > r.base ? t('shop.temper_status_plus', { slot, rank: r.rank, max, level: r.level, plus: r.level - r.base }) : t('shop.temper_status', { slot, rank: r.rank, max, level: r.level });
   if (r.kind === 'seat') return [status, t('shop.temper_seat_next', { rank: r.rank }), ''];
   if (r.kind === 'full') return [status, t('shop.temper_full'), ''];
   if (r.kind === 'locked') return [status, r.nextAt ? t('shop.temper_next_at', { level: r.nextAt }) : '', ''];

@@ -22,7 +22,7 @@ import { monsterMaxHit, weaknessInfo } from '../core/combat.js';
 import { atTier } from '../core/hunt/dial.js';
 import { huntPlayOf, swingRows } from '../core/hunt/play-rows.js';
 import { dangerDial, levelShareXp, partyPayOf, coinLevelRatio, wholePullPay, REF_HEROES } from '../core/hunt/danger.js';
-import { refHealth, refRatingPm, defensePm, defenseGearPm, ratioOf } from '../core/hunt/amount.js';
+import { refHealth, refRatingPm, defensePm, defenseGearPm, ratioAt } from '../core/hunt/amount.js';
 import { homesOn, killChance } from '../core/signature-roll.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
@@ -71,8 +71,8 @@ function topHit(g, row, a) {
   const L0 = scaleRow(g).refLevel, role = row.role && MONSTER_ROLES[row.role], most = monsterMaxHit(row);
   const hit = role && Number.isInteger(role.maxHitPm) ? Math.max(1, Math.floor((most * role.maxHitPm) / 1000)) : most;
   const worn = a.equipment ? { heroLv: a.level, armorGearPm: defenseGearPm(a.equipment, ITEMS).armorPm } : null;
-  const gap = worn ? Math.round((refRatingPm(g) - defensePm(worn, false)) / 1000) : 0;
-  return Math.max(1, Math.round(((hit + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(a.level) / refHealth(L0)) * ratioOf(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000)));
+  const gap = worn ? (refRatingPm(g) - defensePm(worn, false)) / 1000 : 0;
+  return Math.max(1, Math.round(((hit + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(a.level) / refHealth(L0)) * ratioAt(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000)));
 }
 
 /** Monster `id` as a hunt on ground `g` meets it: { hp, maxHit, xp (each hero's, a kill), gold: [lo, hi] (the party's, a kill) }. */

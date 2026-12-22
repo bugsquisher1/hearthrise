@@ -570,8 +570,8 @@ const mutants = [
     before: () => { globalThis.__parityRolls = 0; } },
   /* the amount pipeline (lane/stage3-pipeline): one blow on the scale one point higher moves muster-steps-4's pin */
   { name: 'one pipeline blow on the scale is one point higher', only: ['muster-steps-4'],
-    edits: [['src/core/hunt/amount.js', '  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioOf(steps)));\n',
-      "  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioOf(steps))) + (++globalThis.__pipeBlows === 40 ? 1 : 0);\n"]],
+    edits: [['src/core/hunt/amount.js', '  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps)));\n',
+      "  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps))) + (++globalThis.__pipeBlows === 40 ? 1 : 0);\n"]],
     before: () => { globalThis.__pipeBlows = 0; } },
   /* the optimizations, each broken (lane/r-engine-profile): every one must move the pin, or the pin does not hold it */
   { name: 'a ranged hero\'s spot search forgets the monsters beside a tile (roles.js besideNear)', only: ['glade-4'],

@@ -59,7 +59,7 @@ const stateR=stateOf;stateOf=function(h,ai){const a=h.bar[ai],b=a.x;if(a.noBuy&&
 /* which place a cell of a group is: filled, open for an ability the hero can add now, a locked ability to come, or spare */
 const inGroup=(h,k)=>{const L=k.x?LANE(k.x.lane):'';return h.role==='Healer'?(L==='heal'?0:1):(L==='attack'?0:1)};
 const lvOf=a=>+(a.x.lock||'0').replace(/\D/g,'');
-function lockDraw(d,a){d.querySelector('.fr').src=AP.fr[sz()].locked;const ar=d.querySelector('.art');if(ar)ar.remove();d.appendChild(el('div','lk',`<img src="${AP.lock2}" alt=""><span>${a.x.weapon||'Lv '+a.x.need[1]}</span>`))}
+function lockDraw(d,a){d.querySelector('.fr').src=AP.fr[sz()].locked;const ar=d.querySelector('.art');if(ar)ar.remove();d.appendChild(el('div','lk',a.x.weapon?`<img src="${AP.lock2}" alt=""><span>${a.x.weapon}</span>`:`<span>${a.x.need[0]}</span><b><img src="${AP.lock2}" alt="">${a.x.need[1]}</b>`))}
 function comingSlot(h,a){const s=sz(),d=el('div','ab lock');d.style.width=d.style.height=s+'px';d.append(el('img','fr'));lockDraw(d,a);live2(d,()=>tipOf(h,a,null));return d}
 function openSlot(h,free){const s=sz(),d=el('div','ab open');d.style.width=d.style.height=s+'px';const f=el('img','fr');f.src=AP.fr[s].open;d.append(f,el('i','pl'));const add=b=>pop(b,'Add Ability',free.map(a=>({t:a[1]})),i=>{const a=free[i];h.gone.splice(h.gone.indexOf(a),1);h.bar.push(a);h.cdl.push(0);again()});
  d.onclick=e=>{e.stopPropagation();add(d)};HK.hover(d,()=>HK.tipHtml({name:'Available Slot',sub:'Action Slot'},free.map((a,i)=>HK.tr(i?'':'Abilities to Add',a[1],'gold')).join('')+HK.rule+HK.tr('Click','Add Ability')));return d}

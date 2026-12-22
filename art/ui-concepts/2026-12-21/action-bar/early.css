@@ -3,6 +3,8 @@
 .ab.open .pl{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);background:linear-gradient(#ffd98a,#d99a3a) 50%/4px 16px no-repeat,linear-gradient(#f0b856,#f0b856) 50%/16px 4px no-repeat}
 .ab:has(.lk) .lamp,.ab:has(.lk) .mk,.ab:has(.lk) .req,.ab:has(.lk) .sw,.ab:has(.lk) .qty{display:none!important}
 .ab .lk{position:absolute;inset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#14171b;box-shadow:inset 0 3px 5px rgba(0,0,0,.7);pointer-events:none;font:700 13px/14px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#cfd6de;text-align:center}
+/* a skill's name over its padlock and Level, so it reads Melee 10 */
+.ab .lk b{display:flex;align-items:center;gap:3px;font-size:15px}
 .ab .lk img{width:22px;height:24px;image-rendering:pixelated}
 /* one place for each number: seconds in the center, quantity bottom right, priority top left, what is missing top right */
 .rf .ab .sec2,.rf .ab.sup .sec2,#skey .ab .sec2{inset:0;bottom:0;font-size:23px;color:#fff;text-shadow:2px 0 0 #050607,-2px 0 0 #050607,0 2px 0 #050607,0 -2px 0 #050607,1px 1px 0 #050607,-1px 1px 0 #050607,1px -1px 0 #050607,-1px -1px 0 #050607,0 0 5px #000}

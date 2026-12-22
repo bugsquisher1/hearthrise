@@ -92,6 +92,7 @@ import { ITEMS as data_items_ITEMS } from '../data/items.js';
 import { JEWEL_PERKS as data_jewelry_JEWEL_PERKS } from '../data/jewelry.js';
 import { IMBUE_JOBS as data_job_faces_IMBUE_JOBS } from '../data/job-faces.js';
 import { JOB_WHYS as data_job_whys_JOB_WHYS } from '../data/job-whys.js';
+import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_ITEMS as data_journeyman_pieces_JOURNEYMAN_ITEMS } from '../data/journeyman-pieces.js';
 import { LIB2_DESC as data_library2_items_LIB2_DESC, LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
 import { LIVE_EVENTS as data_live_events_LIVE_EVENTS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
@@ -139,6 +140,7 @@ import { TRAINING_GEAR as data_training_TRAINING_GEAR, TRAINING_GEAR_DESC as dat
 import { TRAITS as data_traits_TRAITS } from '../data/traits.js';
 import { WAVE3_DESC as data_wave3_uniques_WAVE3_DESC, WAVE3_ITEMS as data_wave3_uniques_WAVE3_ITEMS } from '../data/wave3-uniques.js';
 import { WORK_CATEGORIES as data_work_categories_WORK_CATEGORIES } from '../data/work-categories.js';
+import { WORLD_BOSS_CLOAK_CUTS as data_world_boss_WORLD_BOSS_CLOAK_CUTS, WORLD_BOSS_HUNTS as data_world_boss_WORLD_BOSS_HUNTS, WORLD_BOSS_MONSTERS as data_world_boss_WORLD_BOSS_MONSTERS, WORLD_BOSS_SPELLS as data_world_boss_WORLD_BOSS_SPELLS, WORLD_BOSS_TROPHY as data_world_boss_WORLD_BOSS_TROPHY } from '../data/world-boss.js';
 import { CHEST_FLAMES as data_world_hearth_moods_CHEST_FLAMES } from '../data/world/hearth-moods.js';
 import { default as data_world_maps_burning_tower_default } from '../data/world/maps/burning_tower.js';
 import { default as data_world_maps_coppercap_warrens_default } from '../data/world/maps/coppercap_warrens.js';
@@ -252,6 +254,7 @@ export const WORD_TABLES = [
   data_jewelry_JEWEL_PERKS,
   data_job_faces_IMBUE_JOBS,
   data_job_whys_JOB_WHYS,
+  data_journeyman_pieces_JOURNEYMAN_DESC, data_journeyman_pieces_JOURNEYMAN_ITEMS,
   data_library2_items_LIB2_DESC, data_library2_items_LIB2_ITEMS,
   data_live_events_LIVE_EVENTS,
   data_loot_bands_LOOT_GROUPS,
@@ -299,6 +302,7 @@ export const WORD_TABLES = [
   data_traits_TRAITS,
   data_wave3_uniques_WAVE3_DESC, data_wave3_uniques_WAVE3_ITEMS,
   data_work_categories_WORK_CATEGORIES,
+  data_world_boss_WORLD_BOSS_CLOAK_CUTS, data_world_boss_WORLD_BOSS_HUNTS, data_world_boss_WORLD_BOSS_MONSTERS, data_world_boss_WORLD_BOSS_SPELLS, data_world_boss_WORLD_BOSS_TROPHY,
   data_world_hearth_moods_CHEST_FLAMES,
   data_world_maps_burning_tower_default,
   data_world_maps_coppercap_warrens_default,

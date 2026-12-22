@@ -18,7 +18,8 @@ declare v_md5 text;
 begin
   v_md5 := (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'));
   if v_md5 is null then raise exception 'PIN: hr_hunt_apply_instance is missing'; end if;
-  if v_md5 not in ('9e5e781b0b90532f5f77570080a64dfe', 'acacf0d40d3a2f325eae738de683d6b2') then
+  -- a retry after 1562-world-boss.sql finds that file's image over this one; it puts its line back
+  if v_md5 not in ('9e5e781b0b90532f5f77570080a64dfe', 'acacf0d40d3a2f325eae738de683d6b2', '5ffb8c80fd7aaa079eea16941f5b0cc9') then
     raise exception 'PIN: hr_hunt_apply_instance is neither the image this file was written over nor its own: md5 % - another file moved it; re-derive', v_md5; end if;
 end $mig$;
 

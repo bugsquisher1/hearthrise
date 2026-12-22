@@ -347,7 +347,7 @@ async function checks(overrides, shots, opts) {
             slotsSeen: !!cap && cap.getClientRects().length > 0 && shown(cap) && !meet(cap.getBoundingClientRect(), doll), dollH: Math.round(doll.height),
             bagH: box.clientHeight, winH: win.offsetHeight, form: win.querySelector('.iv').getAttribute('data-form'),
             overBar: !!bar && meet(win.getBoundingClientRect(), bar.getBoundingClientRect()), dispatch: [...win.querySelectorAll('[data-hs-act="dispatch"]')].some((d) => d.getClientRects().length > 0),
-rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!win.querySelector('.iv-item.is-on') && shown(win.querySelector('.iv-item [data-hs-act="primary"]')),
+rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...win.querySelectorAll('.iv-item.is-on [data-hs-act="primary"]')].some(shown),
             list: !!win.querySelector('.iv-slot') && getComputedStyle(win.querySelector('.iv-slot')).display !== 'none' && shown(win.querySelector('.iv-slot')) };
         });
         const rest = await read();
@@ -367,6 +367,22 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!wi
           await page.click('[data-hs-win="inventory"] .iv-more > summary');
           await page.waitForTimeout(300);
         }
+        /* a filled slot opens Item Details on what it holds, beside the Inventory (approved 2026-12-22); an empty one opens its list */
+        if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
+          const d = await read(), over = await page.evaluate(() => { const i = document.querySelector('.iv-item.is-on'), w = document.querySelector('[data-hs-win="inventory"]'); if (!i) return 'shut'; const a = i.getBoundingClientRect(), b = w.getBoundingClientRect(); return a.right > b.left && a.left < b.right ? 'over it' : ''; });
+          if (over) fails.push('AW-141 a worn piece pressed: Item Details is ' + over + at);
+          still(d, 'a worn piece');
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(300);
+          if (!(await page.$('[data-hs-win="inventory"]')) || await page.$('.iv-item.is-on')) fails.push('AW-141 Escape does not close Item Details alone' + at);
+        }
+        /* the press with the keys goes with what it shut (a Reroll taken closed the whole Inventory on Escape, 2026-12-22): the next Escape is still Item Details' */
+        if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]') && await press('.iv-item.is-on [data-hs-act="it-slot"]') && await press('[data-hs-win="inventory"] .iv-slot > .is-close')) {
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(300);
+          if (!(await page.$('[data-hs-win="inventory"]'))) { fails.push('AW-141 Escape after a slot\'s list was shut closes the Inventory' + at); await ctx.close(); continue; }
+          if (await page.$('.iv-item.is-on')) fails.push('AW-141 Escape after a slot\'s list was shut leaves Item Details open' + at);
+        }
         if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="helmet"]')) {
           const d = await read();
           if (!d.list) fails.push('AW-141 a slot\'s list does not stand over the bag' + at + ': ' + JSON.stringify(d));
@@ -382,6 +398,17 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!wi
           const k = await read();
           if (!k.picked) fails.push('AW-141 a picked stack does not show its press' + at + ': ' + JSON.stringify(k));
           still(k, 'a pick');
+        }
+        /* with no room beside it Item Details covers the Inventory: the list it opens must still take a press (a Reroll opened under it, 2026-12-22) */
+        if (viewport.width === 1366) {
+          await page.keyboard.press('Escape');
+          await page.setViewportSize({ width: 1024, height: 768 });
+          await page.waitForTimeout(500);
+          if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
+            if (!(await page.$('.iv-item.is-on.is-over'))) fails.push('AW-141 CONTROL: Item Details does not cover the Inventory at 1024x768, so this proves nothing');
+            if (await press('.iv-item.is-on [data-hs-act="it-slot"]')) await press('[data-hs-win="inventory"] .iv-slot > .is-close');
+          }
+          await page.setViewportSize(viewport);
         }
         if (shots) await shot(page, 'iron-hunt-inventory-' + viewport.width + 'x' + viewport.height);
         if (errors.length) fails.push('AW-141 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -501,7 +528,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!wi
           Object.assign(s.env.inventory, { kingstooth: 1, cauldron_lid: 1 });
           await pushEnvelope(page, s);
           await page.mouse.move(2, 2);
-          for (const [id, stat, delta, name] of [['kingstooth', 'Damage to Vermin monsters+10%', '+10% Damage to Vermin monsters', 'compare-kingstooth'],
+          for (const [id, stat, delta, name] of [['kingstooth', 'Damage to Vermin monsters+7%', '+7% Damage to Vermin monsters', 'compare-kingstooth'],
             ['cauldron_lid', 'Fire damage taken−6.5%', '−6.5% Fire damage taken', 'compare-cauldron-lid']]) {
             const read = await page.evaluate((x) => {
               const p = document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item="' + x + '"]');
@@ -1012,11 +1039,12 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: !!wi
       if (up) {
         await openWin(page, 'b', 'inventory');
         const row = async (slot, id) => { await page.click('[data-hs-win="inventory"] .hw-doll .hw-slot[data-slot="' + slot + '"]'); await page.waitForTimeout(200);
-          return page.evaluate((x) => { const li = document.querySelector('.hw-piece-fits [data-piece="' + x + '"]'); return li ? { off: li.querySelector('[data-hs-act="wear-piece"]').disabled, why: li.querySelector('.hw-fit-need').textContent } : null; }, id); };
+          return page.evaluate((x) => { const li = document.querySelector('.hw-piece-fits [data-piece="' + x + '"]'); return li ? { off: li.querySelector('[data-hs-act="wear-piece"]').disabled, why: li.querySelector('.hw-fit-need').textContent, store: li.querySelector('[data-hs-act="store-piece"]').getAttribute('data-off-why') } : null; }, id); };
         const bow = await row('weapon', P2), helm = await row('helmet', P1);
         await shot(page, 'inventory-hunt-rare');
         if (!bow || !bow.off || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
         if (!helm || helm.off || helm.why) fails.push('AW-21 mid-hunt a Rare helm reads ' + JSON.stringify(helm));
+        if (!helm || helm.store !== 'Come back to town to use Storage.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
         await page.click('.hw-piece-fits [data-hs-act="wear-piece"][data-piece="' + P1 + '"]');
         await page.waitForTimeout(600);
         const asks = sent(s, 'hr_hunt_equip');
@@ -1168,6 +1196,9 @@ const MUTANTS = [
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';", "  const want = 'full';"],
   ['AW-141 a slot\'s list sizes the window (P1-3)', 'src/styles/iron-inventory.css', 'box-sizing: border-box; height: 0;', 'box-sizing: border-box;'],
   ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/iron.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
+  ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
+  ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],
+  ['AW-141 a covering Item Details hides the list it opened', 'src/styles/iron-inventory.css', '.iv-item.is-under { visibility: hidden; }', '.iv-item.is-under { visibility: visible; }'],
   ['AW-141 Apply Loot Rules is offered in a hunt (P2-15)', 'src/shell/windows/inventory/grid.js', 'gone = iron ? !!(h && !h.ended) : unplanned;', 'gone = unplanned;'],
   ['AW-32b the item menu says Sell twice', 'src/shell/windows/inventory/menu.js', "h += item('m-sell', tw('controls.sell_now'),", "h += item('m-sell', t('controls.sell'),"],
   /* UI audit 2026-11-18 #4: Storage's two containers side by side */

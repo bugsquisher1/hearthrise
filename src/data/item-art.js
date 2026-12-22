@@ -381,4 +381,6 @@ export const ITEM_ART_AHEAD = Object.freeze([
   'lychgate_leggings', 'hearth_masons_cloak', 'brood_bracers', 'pyre_priests_hood', 'convoy_bell', 'lead_rein', 'stable_trolls_maul',
   'ledgehide_breeches', 'troll_pickers_hooks',
   /* batch 6, the last-pool grounds' five (re-dyed placeholders: tools/world-art/last-pool-part-icons.mjs) */
-  'fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern']);
+  'fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern',
+  /* batch 7, Bellstone Cut's */
+  'quarry_chain']);

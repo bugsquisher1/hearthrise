@@ -23,7 +23,7 @@ export const SATCHEL = {
   min: '{m} min',
   character: 'Bohater {slot}',
   melee_accuracy: 'Celność wręcz',
-  melee_damage: 'Obrażenia wręcz',
+  melee_damage: 'Obrażenia wręcz (Sale, Wieża, Katakumby)',
   stacks: '{n} [stos|stosy|stosów]',
   dispatching_loot: 'Rozdzielanie łupów…',
   confirm_the_sale: 'Potwierdź sprzedaż',

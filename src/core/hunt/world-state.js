@@ -122,6 +122,19 @@ export function encode(world) {
   return { v: WORLD_VERSION, s: SHAPE, w: row('world', world), u: world.units.map((u) => row('unit', u)), p: world.packs.map((p) => row('pack', p)) };
 }
 
+/* THE TEXT WITHOUT THE COPY: a row read for a string is never written to, so nothing in it is copied (encode's copies cost more than the
+   string: 1.4 ms a swing of a deadly four, measured 2026-12-22). */
+const seen = (part, obj) => FIELDS[part].map(([name]) => obj[name]);
+const textOf = (world, w) => JSON.stringify({ v: WORLD_VERSION, s: SHAPE, w, u: world.units.map((u) => seen('unit', u)), p: world.packs.map((p) => seen('pack', p)) });
+/** JSON.stringify(encode(world)), to the byte. */
+export const encodeText = (world) => textOf(world, seen('world', world));
+/** reconcileText(encodeText(world)), to the byte: what hunt-track.js worldKey hashes. */
+export function reconcileTextOf(world) {
+  const w = seen('world', world);
+  for (const [i, kind] of SERVER_ONLY_AT) w[i] = KINDS[kind].blank();
+  return textOf(world, w);
+}
+
 /** A world from its persisted form; throws on another version, shape or a short row. */
 export function decode(enc) {
   if (!enc || enc.v !== WORLD_VERSION || enc.s !== SHAPE) throw new Error('world-state: not a v' + WORLD_VERSION + ' world of this shape');

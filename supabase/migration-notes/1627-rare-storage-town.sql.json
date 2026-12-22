@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Rares in Storage are town only, claude/project-thread-j3lz0a, 2026-12-22; owner: \"do we want things stored during a hunt? maybe not huh\"; Security S-208): splices hr_piece_store (1512) and hr_storage_chest_put (1540), md5-pinned: both refuse a Rare hunt_open while the pressing hero is in a hunt, as a stack is refused. Equipping a stored Rare during a hunt and listing it are unchanged. After 1540. EDGE-ORDER: either (no edge change). CLIENT: apply before the client that shows Deposit on a Rare."
+}

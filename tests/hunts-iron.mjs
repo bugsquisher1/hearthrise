@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/hunts-iron.mjs — THE HUNTS WINDOW UNDER THE NEW INTERFACE (?ui=iron; the owner's final Hunts prototype, 2026-12-22):
+// src/shell/windows/hunts-iron.js and the files it draws with, its sheet src/styles/hunts-iron.css.
+//
+//   node tests/hunts-iron.mjs                 every rule, the page ones in the real page on a stub server
+//   node tests/hunts-iron.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                           the window at each size, for the visual gate
+//
+//   HU-1  at 1366x768, 1920x1080 and 2560x1440 the list, the map and the ground stand side by side, and the Hunting Risk and the hunt's own
+//         press are whole in view with nothing to scroll; from 1920 up the action bar stays uncovered, and the 2560 window is the wide one
+//   HU-2  the map: no two names lie over each other in any region, and a press on a name picks that ground
+//   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
+//   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
+//   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
+//         view at every size; Keep Current Hunt closes it and sends nothing
+//   HU-6  the Loot tab's chances: Depth 20 pays more a kill than Depth 1 on every ground (between them a bigger pack may pay less a kill), a Rare
+//         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
+//   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
+//   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer
+//   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
+//   HU-8  the switch off: the live window, and the new stylesheet never asked for
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
+// ci-run: node tests/hunts-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
+// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js
+// ════════════════════════════════════════════════════════════════════════
+import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { DANGER_GROUNDS, DEPTHS } from '../src/data/danger.js';
+import { HUNT_CHART } from '../src/data/hunt-chart.js';
+import { depthAt } from '../src/core/bands.js';
+import { charXpForLevel } from '../src/core/xp.js';
+
+const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const W = '[data-hs-win="hunts"] ', TABS = ['overview', 'creatures', 'loot', 'prepare'];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }];
+const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
+
+/* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
+const account = ({ risk = 'steady', now = null } = {}) => (e) => {
+  if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
+  const kit = [['Aldric', 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
+  e.level = 28; e.gold = 48200; e.skills.level = charXpForLevel(28);
+  e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(28), gold: 48200 }, now ? {} : { active_kind: 'idle', active_id: null });
+  e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
+  e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
+    members: kit.map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level: 28, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
+  const at = stepOf('mosslight_glade', 14);
+  e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
+  e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
+  if (now) e.hunt.hunt_id = now;
+};
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const pick = async (page, hunt) => {
+  await page.evaluate(([w, h]) => document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]').click(), [W, hunt]);
+  return wait(page, ([w, h]) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]'); return !!li && li.getAttribute('aria-selected') === 'true'; }, [W, hunt], 4000);
+};
+const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 6000);
+const seen = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0), W + sel);
+/* what the page asked the server to do, the reads left out */
+const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));
+
+const LOOK = (w) => {
+  const root = document.querySelector(w + '.hw-hunts'), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
+  const box = (s) => { const e = root.querySelector(s), b = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return b && { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom) }; };
+  return { win: { w: Math.round(win.width), t: Math.round(win.top), b: Math.round(win.bottom), r: Math.round(win.right) }, bar: Math.round(bar.top), list: box('.hw-hunt'), map: box('.hmap-sheet'), risk: box('.hf-risks'), go: box('.hw-hunt-enter') };
+};
+const NAMES = (w) => {
+  const names = [...document.querySelectorAll(w + '.hmap-pin')].filter((p) => p.getClientRects().length).map((p) => ({ n: p.textContent.trim(), b: p.querySelector('.hmap-name').getBoundingClientRect() })), hits = [];
+  names.forEach((a, i) => names.slice(i + 1).forEach((c) => { if (Math.min(a.b.right, c.b.right) - Math.max(a.b.left, c.b.left) > 2 && Math.min(a.b.bottom, c.b.bottom) - Math.max(a.b.top, c.b.top) > 2) hits.push(a.n + ' / ' + c.n); }));
+  return { names: names.length, hits };
+};
+
+/* the rules no page is needed for, over the src at `base` */
+async function pure(base = ROOT) {
+  const imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const { dropScale, oddsAt, sealOf } = await imp('src/shell/loot-odds.js'), { lossPct, threatOf } = await imp('src/shell/ground-danger.js');
+  const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
+  for (const hunt of Object.keys(DANGER_GROUNDS)) for (const n of [1, 4]) {
+    const by = Array.from({ length: DEPTHS }, (_, i) => dropScale(hunt, i + 1, n)), seal = sealOf(hunt, n);
+    if (by.some((x) => !(x > 0)) || !(by[DEPTHS - 1] > by[0])) bad('HU-6', hunt + ' for ' + n + ' does not pay more at the last Depth', by);
+    if (!seal) continue;
+    const odds = Array.from({ length: DEPTHS }, (_, i) => seal.chance(i + 1));
+    if (!(odds[0] > 0) || !(odds[DEPTHS - 1] > odds[0])) bad('HU-6', hunt + ' for ' + n + ' finds no more Rare Seals at the last Depth', [odds[0], odds[DEPTHS - 1]]);
+    for (const d of [1, 8, DEPTHS]) if (seal.ranks(d).reduce((sum, r) => sum + r.pct, 0) !== 100) bad('HU-6', hunt + ' rank odds at Depth ' + d, seal.ranks(d));
+  }
+  if (oddsAt(0.02, 1) !== 0.02 || oddsAt(0.02, 1.5, 0) !== 0 || oddsAt(0.9, 5) > 1) bad('HU-6', 'a chance at a Depth', [oddsAt(0.02, 1), oddsAt(0.02, 1.5, 0), oddsAt(0.9, 5)]);
+  const hunt = 'muster_barrows', entry = DANGER_GROUNDS[hunt].entryLevel, weak = { gearPm: 0, skillPm: 0 }, row = { hunt, band: [entry, entry + 10] };
+  const loss = [0, 5, 10, 20].map((n) => lossPct(hunt, { level: entry - n, kit: weak }));
+  if (loss[0] !== 0 || loss.some((x, i) => i && x <= loss[i - 1])) bad('HU-7', 'the loss by Levels short', loss);
+  if (threatOf(row, [{ name: 'a', level: entry, kit: weak }]) !== null) bad('HU-7', 'a party at the ground\'s Level is warned', entry);
+  const far = threatOf(row, [{ name: 'a', level: entry, kit: weak }, { name: 'b', level: entry - 20, kit: weak }]);
+  if (!far || far.gap !== 20 || far.worst !== loss[3]) bad('HU-7', 'the warning reads the lowest hero', far);
+  return fails;
+}
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
+    const show = async (viewport, o) => {
+      const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: account(o) });
+      if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
+      const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
+      return Object.assign(at, { ok });
+    };
+    const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
+    if (runs('HU-1', 'HU-2', 'HU-3')) await Promise.all(SIZES.map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { risk: 'bold' }), { page } = it;
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-1 the window did not open' + size); await it.ctx.close(); return; }
+      await page.waitForTimeout(600);
+      const short = viewport.height < 900;   // a short screen's window stands over the action bar (iron-sizes.js), by the owner's layout
+      for (const tab of TABS) {
+        await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + tab + '"]');
+        await page.waitForTimeout(200);
+        const r = await page.evaluate(LOOK, W), whole = (b) => !!b && b.t >= r.win.t && b.b <= (short ? r.win.b : Math.min(r.win.b, r.bar)) && b.r <= r.win.r;
+        await shot(page, 'hunts-iron-' + viewport.width + '-' + tab);
+        if (!whole(r.risk) || !whole(r.go)) fails.push('HU-1 the Hunting Risk or the hunt\'s press is not whole in view on ' + tab + size + ' ' + JSON.stringify(r));
+        if (!short && r.win.b > r.bar + 1) fails.push('HU-1 the window lies over the action bar on ' + tab + size);
+        if (!r.list || !r.map || !(r.list.r <= r.map.l && r.map.r <= r.risk.l)) fails.push('HU-1 the list, the map and the ground do not stand side by side' + size + ' ' + JSON.stringify(r));
+        if (viewport.width === 2560 && r.win.w < 2000) fails.push('HU-1 the window is ' + r.win.w + ' px wide' + size);
+        if (!(await seen(page, '.hf-pen'))) fails.push('HU-3 what a death takes is not under Bold on ' + tab + size);
+      }
+      for (const { region } of HUNT_CHART) {
+        await page.click(W + '.hmap-tab[data-region="' + region + '"]');
+        await page.waitForTimeout(500);
+        const n = await page.evaluate(NAMES, W);
+        if (n.names < 2 || n.hits.length) fails.push('HU-2 the names of ' + region + size + ' ' + JSON.stringify(n));
+      }
+      const first = await page.evaluate((w) => { const b = document.querySelector(w + '.hmap-pin'); b.click(); return b.getAttribute('data-hunt'); }, W);
+      if (!(await wait(page, ([w, h]) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]'); return !!li && li.getAttribute('aria-selected') === 'true'; }, [W, first], 3000))) fails.push('HU-2 a press on the map did not pick ' + first + size);
+      await done('HU-1', it);
+    }));
+    if (runs('HU-3', 'HU-4', 'HU-9')) {
+      const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-4 CONTROL: the window did not open');
+      else {
+        await page.waitForTimeout(400);
+        if (await seen(page, '.hf-pen')) fails.push('HU-3 Steady shows what a death takes');
+        const own = await perf(), tip = async (sel) => {
+          await page.hover(W + sel);
+          await page.waitForTimeout(150);
+          return page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.trim() : ''; });
+        };
+        if (runs('HU-9')) {
+          const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')];
+          await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+          tips.push(await tip('.hp-cell'));
+          await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
+          if (tips.some((x) => !x) || new Set(tips).size < 3) fails.push('HU-9 the tooltips read ' + JSON.stringify(tips));
+        }
+        await pick(page, 'bellstone_cut');
+        await page.waitForTimeout(400);
+        const none = await perf();
+        if (!/71,200/.test(own) || !/9,100/.test(own) || /No Record/i.test(own)) fails.push('HU-4 the party\'s own record reads ' + own);
+        if (!/No Record Yet/i.test(none) || /\d,\d{3}/.test(none)) fails.push('HU-4 a ground with no record reads ' + none);
+      }
+      await done('HU-4', it);
+    }
+    if (runs('HU-5')) await Promise.all(SIZES.map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { now: 'mosslight_glade' }), { page, s } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-5 CONTROL: the window did not open' + size);
+      else {
+        await page.waitForTimeout(400);
+        const from = s.calls.length, foot = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hd-foot > button')].filter((b) => b.getClientRects().length && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent), W);
+        if (foot.length) fails.push('HU-5 a press on the foot is cut short' + size + ' ' + JSON.stringify(foot));
+        await page.click(W + '.hw-hunt-enter');
+        const up = await wait(page, (w) => { const e = document.querySelector(w + '.hc'); return !!e && e.getClientRects().length > 0; }, W, 3000);
+        await page.waitForTimeout(200);
+        await shot(page, 'hunts-iron-' + viewport.width + '-compare');
+        if (!up) fails.push('HU-5 the press opened no comparison' + size);
+        else {
+          const out = await page.evaluate((w) => { const box = document.querySelector(w + '.hc').getBoundingClientRect(); return [...document.querySelectorAll(w + '.hc-do button')].filter((b) => { const r = b.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom; }).map((b) => b.textContent); }, W);
+          if (out.length) fails.push('HU-5 the comparison\'s presses need a scroll' + size + ' ' + JSON.stringify(out));
+          await page.click(W + '.hc [data-hs-act="depth-stay"]');
+          await page.waitForTimeout(300);
+          if (await seen(page, '.hc')) fails.push('HU-5 Keep Current Hunt left the comparison open' + size);
+        }
+        const did = acts(s, from);
+        if (did.length) fails.push('HU-5 looking at the comparison asked the server' + size + ' ' + JSON.stringify(did));
+      }
+      await done('HU-5', it);
+    }));
+    if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
+      const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
+      const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
+      if (!it.ok) { fails.push('HU-10 CONTROL: the window did not open'); await it.ctx.close(); return; }
+      await pick(page, 'mosslight_glade');
+      await tab('creatures');
+      const kills = await words('.hi-mon-kills'), met = await words('.hi-met');
+      await shot(page, 'hunts-iron-kills-' + said);
+      await tab('loot');
+      const tabs = await words('.hl-tab:not([data-tab="seals"]) i');
+      if (said) {
+        if (!kills.includes('6,420 Kills') || !kills.includes('1 Kill') || !kills.includes('0 Kills') || !kills.includes('Undiscovered') || !/^3\/\d+ Discovered$/i.test(met[0] || '')) fails.push('HU-10 the kills read ' + JSON.stringify([kills, met]));
+        await page.click(W + '.hl-tab[data-tab="materials"]');
+        await page.waitForTimeout(200);
+        const had = await page.evaluate((w) => [...document.querySelectorAll(w + '.hl-item.is-had')].map((e) => e.dataset.item), W);
+        await shot(page, 'hunts-iron-obtained');
+        /* a cut (a Fine or Fitted piece) is its base obtained, once */
+        await page.click(W + '.hl-tab[data-tab="gear"]');
+        await page.waitForTimeout(200);
+        const worn = await page.evaluate((w) => [...document.querySelectorAll(w + '.hl-item.is-had')].map((e) => e.dataset.item), W);
+        if (worn.join() !== 'iron_helm') fails.push('HU-10 a Fine Iron Helm obtained reads ' + JSON.stringify(worn));
+        if (had.join() !== 'bones' || !tabs.some((x) => /^1\/\d+$/.test(x))) fails.push('HU-10 the items obtained read ' + JSON.stringify([had, tabs]));
+      } else if (kills.length || met.length || tabs.some((x) => x.includes('/'))) fails.push('HU-10 with no answer the tabs say ' + JSON.stringify([kills, met, tabs]));
+      await tab('prepare');
+      const cost = await words('.hp-cost');
+      if (!/1,240 gp\/h$/.test(cost[0] || '')) fails.push('HU-10 the supply cost reads ' + JSON.stringify(cost));
+      await done('HU-10', it);
+    }));
+    if (runs('HU-8')) {
+      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account() });
+      if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('HU-8 the live window did not open');
+      else {
+        const r = await page.evaluate((w) => ({ rows: document.querySelectorAll(w + '.hw-hunt').length, iron: document.querySelectorAll('.hw-hunts.is-iron, .hmap, .hd-depth').length, sheet: !!document.querySelector('link[href*="hunts-iron.css"]') }), W);
+        if (!r.rows || r.iron || r.sheet) fails.push('HU-8 with the switch off the window is not the live one: ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
+  });
+}
+
+/* a planted src judged by the pure rules alone: its own copy, for a module once read is never read again */
+async function planted(over) {
+  const tmp = mkdtempSync(join(tmpdir(), 'hr-hunts-iron-'));
+  try {
+    cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true, filter: (p) => !/[\\/]vendor([\\/]|$)/.test(p.slice(ROOT.length)) });
+    for (const [f, text] of Object.entries(over)) writeFileSync(join(tmp, f), text);
+    return await pure(tmp);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+
+const MUTANTS = [
+  ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
+  ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
+  ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = false;'],
+  ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = true;'],
+  ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
+  ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
+  ['HU-5 the comparison\'s presses scroll away', 'src/styles/hunts-iron.css', '.hc-do { position: sticky;', '.hc-do { position: static;'],
+  ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
+  ['pure: HU-6 a Seal is as likely at every Depth', 'src/shell/loot-odds.js', 'depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n))', '1'],
+  ['pure: HU-6 the top rank is drawn on top of the others', 'src/shell/loot-odds.js', 'pct: 100 - topPct }', 'pct: 100 }'],
+  ['pure: HU-6 a party that can use nothing of a drop still has its chance', 'src/shell/loot-odds.js', '{ depthPm: 1000 * scale }) * share;', '{ depthPm: 1000 * scale });'],
+  ['pure: HU-7 a hero at the ground\'s Level is warned', 'src/shell/ground-danger.js', '  if (gap <= 0) return null;', '  if (gap < 0) return null;'],
+  ['pure: HU-7 the warning reads the highest hero', 'src/shell/ground-danger.js', 'r.band[0] - Math.min(', 'r.band[0] - Math.max('],
+  ['HU-10 a creature nobody has killed reads as killed', 'src/shell/windows/hunt-iron-page.js', 'some((k) => k[m.id] > 0)', 'some((k) => k)'],
+  ['HU-10 a kill the party shared counts once a hero', 'src/shell/windows/hunt-iron-page.js', '((log && log.kills[cs.slot]) || {})[m.id] || 0', 'Object.values((log && log.kills) || {}).reduce((n, k) => n + (k[m.id] || 0), 0)'],
+  ['HU-10 a Fine piece is not its base obtained', 'src/session/hunt-records.js', '.map(baseOfCut)', ''],
+  ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
+  ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],
+  ['HU-8 the new window is drawn for everyone', 'src/shell/windows/hunts.js', "  if (ctx && uiIron(ctx.doc)) return '<div class=\"hw-hunts is-iron\"></div>';", "  if (ctx) return '<div class=\"hw-hunts is-iron\"></div>';"],
+];
+
+async function main() {
+  const g = { guard: 'tests/hunts-iron.mjs', green: 'the window fits at three sizes with its Risk and press in view; the map\'s names stand apart; Bold\'s costs on every tab; records, never estimates; a comparison before a hunt ends; the live window untouched',
+    pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted } };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

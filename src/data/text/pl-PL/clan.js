@@ -96,5 +96,5 @@ export const CLAN = {
   strip_party: '{name}, drużyna: {size}',
   strip_tag: '[{tag}] {name}, drużyna: {size}',
   quiet_label: 'Pokazuj jako offline',
-  quiet_hint: 'Bohaterowie są ukryci na listach, które widzą inni gracze.',
+  quiet_hint: 'Inni gracze widzą twoich bohaterów jako offline. Nadal są w rankingach.',
 };

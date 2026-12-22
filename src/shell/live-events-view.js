@@ -5,8 +5,8 @@
 // PURE. One reader for every surface, so the plate, a Hunts line, a ground's page, the Character sheet and the Great Hearth say the same:
 //   plateLines(cs)            the plate over the World (widgets/event-plate.js): an event on now, or starting within a day; on a quiet
 //                             weekend ONE quiet line naming what comes next and in how many days (D-7: the banner always says what is next)
-//   rowLines(cs, hunt)        a Hunts line: an XP event only where it names the ground
-//   groundLines(cs, hunt)     the ground's page: every XP event on now that reaches this ground
+//   rowLines(cs, hunt)        a Hunts line: an XP event or a ground weekend only where it names the ground
+//   groundLines(cs, hunt)     the ground's page: every XP event and ground weekend on now that reaches this ground
 //   sheetXpLine(cs)           the Character sheet's experience bonus line: every XP event on now, its name and what it adds
 //   fireLines(cs)             the Great Hearth's fire (D-7 section 1.5): its marks, when it lights and at what size, the fuel to the next mark
 //
@@ -33,12 +33,18 @@ const ON = new Set(['on', 'ending']);
 const pctOf = (pm) => (pm - 1000) / 10;
 const minsLeft = (e, now) => String(Math.max(1, Math.ceil((e.endsMs - now) / MIN_MS)));
 
-/* An event's words filled: {pct} the server's dial, {start} and {end} its window in the player's clock (long form, the day named against
+/* The dials a hero gains by: Level XP a kill, or a Rare's chance on one ground (a ground weekend, MM-42). */
+const GAIN = new Set(['xpPm', 'findPm']);
+const gains = (e) => GAIN.has(e.dial);
+/* A ground weekend's ground by name, from the server's scope; '' for every other event. */
+const placeOf = (e) => (e.dial === 'findPm' && HUNT_INDEX[e.scope[0]] ? HUNT_INDEX[e.scope[0]].name : '');
+
+/* An event's words filled: {ground} a ground weekend's ground, {pct} the server's dial, {start} and {end} its window in the player's clock (long form, the day named against
    `ref`), {mins} the minutes left on the server's clock. */
 function fill(line, x) {
   const vars = { pct: dec(pctOf(x.e.pm)), start: localWhen(x.e.startsMs, x.ref, true), end: localWhen(x.e.endsMs, x.ref, true),
-    mins: x.now === null ? '' : minsLeft(x.e, x.now) };
-  return String(line || '').replace(/\{(pct|start|end|mins)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
+    mins: x.now === null ? '' : minsLeft(x.e, x.now), ground: placeOf(x.e) };
+  return String(line || '').replace(/\{(pct|start|end|mins|ground)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 }
 
 /* soon | on | ending | later | null (over), on the SERVER's clock; with no clock yet, the server's own `live` at its read. */
@@ -64,7 +70,7 @@ function eventsNow(cs) {
   const out = [];
   for (const e of list) {
     const row = Object.hasOwn(LIVE_EVENTS, e.id) ? LIVE_EVENTS[e.id] : null;
-    if (!row || row.type !== e.type) continue;
+    if (!row || row.type !== e.type || (e.dial === 'findPm' && !placeOf(e))) continue;
     const state = stateOf(e, now);
     if (state) out.push({ e, w: row.words, state, now, ref });
   }
@@ -73,15 +79,17 @@ function eventsNow(cs) {
 
 const reaches = (e, id) => e.scope.includes('world') || e.scope.includes(id);
 const ending = (x) => x.state === 'ending' && x.now !== null;
-/* The ground a press on the plate opens Hunts on: the first an XP event names, or null (the window as it was). */
-const groundOf = (e) => (e.dial === 'xpPm' ? e.scope.find((s) => s !== 'world') || null : null);
+/* The ground a press on the plate opens Hunts on: the first an XP event or a ground weekend names, or null (the window as it was). */
+const groundOf = (e) => (gains(e) ? e.scope.find((s) => s !== 'world') || null : null);
 
 /* What an event still days off will give, from its type's own range (the fire sets the size as it is lit) and its own window: "+10–25% Level
-   XP for 3 days". '' for one that moves no number (a world boss: its name is what it is). */
+   XP for 3 days"; a ground weekend's size is its row's: "+25% Rare Drop Chance for 3 days". '' for one that moves no number (a world boss: its name is what it is). */
 function givesWords(e) {
   const type = LIVE_EVENT_TYPES[e.type];
-  if (!type || type.dial !== 'xpPm' || !type.range) return '';
-  return t('events.next_gives', { low: String(pctOf(type.range[0])), high: String(pctOf(type.range[1])), count: Math.max(1, Math.round((e.endsMs - e.startsMs) / DAY_MS)) });
+  if (!type || !gains(e) || !type.range) return '';
+  const count = Math.max(1, Math.round((e.endsMs - e.startsMs) / DAY_MS));
+  if (e.dial === 'findPm') return t('events.next_finds', { pct: dec(pctOf(e.pm)), count });
+  return t('events.next_gives', { low: String(pctOf(type.range[0])), high: String(pctOf(type.range[1])), count });
 }
 
 /**
@@ -99,8 +107,8 @@ export function plateLines(cs) {
     const soon = x.state === 'soon';
     const when = soon ? t('events.plate_starts', { at: localWhen(e.startsMs, x.ref) })
       : ending(x) ? t('events.plate_ends_in', { mins: minsLeft(e, x.now) }) : t('events.plate_ends', { at: localWhen(e.endsMs, x.ref) });
-    out.push({ id: e.id, head: soon ? w.name : fill(w.chip, x), when, title: fill(soon ? w.soon : w.on, x),
-      soon, gain: e.dial === 'xpPm', ending: ending(x), hunt: groundOf(e) });
+    out.push({ id: e.id, head: fill(soon ? w.name : w.chip, x), when, title: fill(soon ? w.soon : w.on, x),
+      soon, gain: gains(e), ending: ending(x), hunt: groundOf(e) });
   }
   if (out.length) return out;
   const next = all.filter((x) => x.state === 'later').sort((a, b) => a.e.startsMs - b.e.startsMs)[0];
@@ -108,24 +116,24 @@ export function plateLines(cs) {
   const days = Math.max(1, Math.ceil((next.e.startsMs - next.ref) / DAY_MS));
   const lv = levelOf(cs);
   if (days > LIVE_EVENT_SHOWN.nextDays || !lv || !(lv.level >= LIVE_EVENT_SHOWN.nextLevel)) return out;
-  return [{ id: next.e.id, head: t('events.next_in', { event: next.w.name, count: days }), when: givesWords(next.e), title: fill(next.w.soon, next),
-    soon: true, gain: false, ending: false, hunt: null }];
+  return [{ id: next.e.id, head: t('events.next_in', { event: fill(next.w.name, next), count: days }), when: givesWords(next.e), title: fill(next.w.soon, next),
+    soon: true, gain: false, ending: false, hunt: next.e.dial === 'findPm' ? groundOf(next.e) : null }];
 }
 
-/** A Hunts line's event words: [{ id, words }]. An XP event only on a ground it names. */
+/** A Hunts line's event words: [{ id, words }]. An XP event or a ground weekend, only on a ground it names. */
 export function rowLines(cs, hunt) {
   const out = [];
   for (const x of eventsNow(cs)) {
-    if (ON.has(x.state) && x.e.dial === 'xpPm' && x.e.scope.includes(hunt)) out.push({ id: x.e.id, words: fill(x.w.hunts, x) });
+    if (ON.has(x.state) && gains(x.e) && x.e.scope.includes(hunt)) out.push({ id: x.e.id, words: fill(x.w.hunts, x) });
   }
   return out;
 }
 
-/** The ground's page: [{ id, head, tail, plain }] for each XP event on now that reaches it: its percent and when it ends. */
+/** The ground's page: [{ id, head, tail, plain }] for each XP event or ground weekend on now that reaches it: its percent and when it ends. */
 export function groundLines(cs, hunt) {
   const out = [];
   for (const x of eventsNow(cs)) {
-    if (!ON.has(x.state) || x.e.dial !== 'xpPm' || !reaches(x.e, hunt)) continue;
+    if (!ON.has(x.state) || !gains(x.e) || !reaches(x.e, hunt)) continue;
     out.push({ id: x.e.id, head: fill(x.w.page, x), plain: false,
       tail: ending(x) ? t('events.ends_in', { mins: minsLeft(x.e, x.now) }) : t('events.ends_at', { at: localWhen(x.e.endsMs, x.ref, true) }) });
   }

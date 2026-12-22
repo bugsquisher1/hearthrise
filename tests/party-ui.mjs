@@ -915,6 +915,10 @@ async function pureRules(M, base) {
     if (said() !== 'Away, spot held 2 min') return 'a minute on, the keep still reads ' + said() + ' (frozen)';
     clock = at + 10 * 60000;
     if (said() !== 'Away, spot held 1 min' || M.PS.partyMembershipOf(cs).seats[1].seatMs !== 0) return 'past its keep the seat reads ' + said() + ', ' + M.PS.partyMembershipOf(cs).seats[1].seatMs;
+    /* A FRIEND'S SPOT IS HELD TWO DAYS (1587-friends-stay-grouped.sql): over an hour it says so with no count */
+    clock = at; sec = party(true); sec.members[1].seat_ms = 47.5 * 3600000;
+    if (said() !== 'Away, spot held') return 'a friend\'s spot, 47 h 30 min of it left, reads ' + said();
+    clock = at + 10 * 60000; sec = party(true);
     /* no server clock yet: the answer's own figure, never a guess */
     const bare = Object.assign({}, cs, { serverNow: () => null });
     if (M.PS.partyMembershipOf(bare).seats[1].seatMs !== 150000) return 'with no server clock the keep reads ' + M.PS.partyMembershipOf(bare).seats[1].seatMs;
@@ -2230,6 +2234,19 @@ async function pureRules(M, base) {
     return (fresh && /^Higher Depth in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
   });
 
+  /* PR-COOP (owner 2026-12-22, "a small incentive for different accounts playing with each other"): the Your party tab's bonus row, on when the
+     seats belong to two or more accounts, else what it needs; no row for a lone seat or with no players named. The number is the pay's own. */
+  await t('PR-COOP', async () => {
+    const { PAY } = await import('../src/data/danger.js');
+    const A = '11111111-0000-4000-8000-0000000000c1', B = '11111111-0000-4000-8000-0000000000c2';
+    const row = (users) => M.PRO.coopRowOf(new Map(users.map((id, seat) => [seat, { id }])), users.map((_, seat) => ({ seat })));
+    const say = (r) => (r ? (r.on ? 'on ' : 'off ') + r.words : 'none');
+    const got = [row([A, A, B, B]), row([A, B]), row([A, A, A, A]), row([A])].map(say);
+    got.push(say(M.PRO.coopRowOf(new Map(), [{ seat: 0 }, { seat: 1 }])));
+    const on = 'on +' + Math.round(PAY.friendPay * 100) + '% Level XP', want = [on, on, 'off Requires another player', 'none', 'none'];
+    return JSON.stringify(got) === JSON.stringify(want) || 'the co-op row reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
   /* PR-TRUTH (blind panel 2026-11-01): what the server knows, said. A swapped weapon changes the role, the class line and the panel; a friend's
      end names its cause on the alert and the summary; a notice and a low-stamina seat each raise one line, once, on the server's ids. */
   await t('PR-TRUTH', async () => {
@@ -2546,6 +2563,7 @@ async function stub(page, s) {
     if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(s.residue[slot], p); return json({ ok: true }); }
     if (PARTY_RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, s.delayMs));
+      if (name === 'hr_hunt_party_invite_own' && s.seatOwn) s.env[body.p_slot].party = s.seatOwn;   // UI-BRING: the seat the server gave, read after it
       return json(name === 'hr_hunt_party_start' && s.startReplies.length ? s.startReplies.shift() : name === 'hr_hunt_party_warn' && s.warnReplies.length ? s.warnReplies.shift()
         : name === 'hr_hunt_party_invite' && s.inviteReplies.length ? s.inviteReplies.shift() : { ok: true });
     }
@@ -3018,6 +3036,41 @@ async function pageRules(overrides, shots) {
         if (told !== 'Your party is heading to The Sewer. Mira stayed in town and kept a spot in the party.') fails.push('UI-AWAY [' + tag + '] the answer reads ' + JSON.stringify(told));
         Object.assign(away, { away: false, seat_ms: null });
         await pushEnvelope(page, s, 0);
+        /* UI-BRING (2026-12-22, a real player: the four split while they were away, Enter twice sent one hero, who came home after 38 s, and the player
+           never came back). THE HUNT VIEWED, a hero in no party beside one of the account's own: the first press sends nothing and names it, the lit press
+           brings it and starts the PARTY's hunt, and only Enter alone goes alone. */
+        const partied = s.env[0].party, own = s.env[1].hunt;
+        s.env[0].party = null;
+        s.env[1].hunt = null;
+        await pushEnvelope(page, s, 0);
+        await pushEnvelope(page, s, 1);
+        const ALONE = W + '[data-hs-act="enter-alone"]';
+        const pageB = () => page.evaluate(([q, a]) => { const e = document.querySelector(a); return [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent, e && e.getClientRects().length ? e.textContent : '-'].join('|'); }, [W, ALONE]);
+        const counts = () => ['hr_hunt_party_invite_own', 'hr_hunt_party_start', 'hr_hunt_enter'].map((n) => sent(s, n).length);
+        const from = counts(), since = () => counts().map((n, i) => n - from[i]).join();
+        await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name');
+        await page.waitForTimeout(650);
+        if ((await pageB()) !== 'Enter||-') fails.push('UI-BRING [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await pageB()));
+        await page.click(go);
+        await page.waitForTimeout(650);
+        if ((await pageB()) !== 'Bring Druid and enter|Not in your party: Druid.|Enter alone' || since() !== '0,0,0') fails.push('UI-BRING [' + tag + '] the first press reads ' + JSON.stringify(await pageB()) + ' and sent (bring, party start, lone enter) ' + since());
+        await page.click(ALONE).catch(() => fails.push('UI-BRING [' + tag + '] Enter alone is not on screen'));
+        await page.waitForTimeout(900);
+        if (since() !== '0,0,1') fails.push('UI-BRING [' + tag + '] Enter alone sent (bring, party start, lone enter) ' + since());
+        if (!(await wait(page, (q) => document.querySelector(q), W, 500))) await openWin(page, 'h', 'hunts');
+        await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name');
+        await page.waitForTimeout(650);
+        s.seatOwn = partied;
+        await page.click(go);
+        await page.waitForTimeout(650);
+        await page.click(go);
+        await page.waitForTimeout(2200);
+        if (since() !== '1,1,1') fails.push('UI-BRING [' + tag + '] the lit press sent (bring, party start, lone enter) ' + since() + ', want one bring and one party start more; the page reads ' + JSON.stringify(await pageB().catch(() => null)));
+        s.seatOwn = null;
+        s.env[0].party = partied;
+        s.env[1].hunt = own;
+        await pushEnvelope(page, s, 0);
+        await pushEnvelope(page, s, 1);
       }
       /* UI-4: the command centre lists both characters. */
       if (!(await openWin(page, 'o', 'characters'))) fails.push('UI-4 [' + tag + '] O did not open the command centre');
@@ -3081,6 +3134,8 @@ async function pageRules(overrides, shots) {
            opens on Your party: both seats by name with the leader's crown, the member's next step, and a Leave party
            that is ONE hr_hunt_party_leave for this slot, off from the press. */
         s.env[1].party.members.forEach((m) => { m.hunting = false; });
+        /* two players' heroes, so the co-op row stands lit (PR-COOP) */
+        s.env[1].party_people = s.env[1].party.members.map((m, i) => ({ seat: m.seat, user: '11111111-0000-4000-8000-0000000000d' + i, slot: 0, name: m.name }));
         await pushEnvelope(page, s, 1);
         if (await openWin(page, 'y', 'hunt-party')) {
           const P = '[data-hs-win="hunt-party"] ';
@@ -3094,6 +3149,7 @@ async function pageRules(overrides, shots) {
             const klass = document.querySelector(q + '.hw-party-class');
             return { tab: sel && sel.getAttribute('data-tab'), seats, next: document.querySelector(q + '.hw-party-next').textContent,
               classLine: klass && !klass.hidden && klass.getBoundingClientRect().height > 0 ? klass.textContent : null,
+              coop: ((d) => (d && !d.hidden && d.getBoundingClientRect().height > 0 ? d.textContent : null))(document.querySelector(q + '.hw-party-coop')),
               memberPicks: !!pick && pick.getBoundingClientRect().width > 0,
               leave: !!leave && !leave.hidden && !leave.disabled && lr.width > 0 && leave.textContent === 'Leave party' };
           }, P);
@@ -3105,7 +3161,14 @@ async function pageRules(overrides, shots) {
             const said = 'Party BonusHigher Depth in The Sewer';
             if (v.classLine !== said) fails.push('UI-9 [' + tag + '] the class line reads ' + JSON.stringify(v.classLine) + ', the measured line is ' + JSON.stringify(said));
           }
+          { /* PR-COOP on the page: the row reads what the server's party_people make of it */
+            const users = new Set((s.env[1].party_people || []).map((x) => x.user));
+            const said = users.size > 1 ? 'Co-op Bonus+5% Level XP' : users.size ? 'Co-op BonusRequires another player' : null;
+            if (v.coop !== said) fails.push('UI-9 [' + tag + '] the co-op row reads ' + JSON.stringify(v.coop) + ', want ' + JSON.stringify(said));
+          }
           await shot('party-town');
+          delete s.env[1].party_people;   // the presses below are one account's
+          await pushEnvelope(page, s, 1);
           const lv = sent(s, 'hr_hunt_party_leave').length;
           /* it asks first (UI-LEAVE-ASK): the first press reads Sure? and sends nothing */
           const asked = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.textContent; }, P);
@@ -3138,6 +3201,7 @@ const PURE_MUTANTS = [
   ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
+  ['a friend\'s two days read in minutes (PR-AWAY)', 'src/shell/widgets/party-panel.js', 'm.seatMs > 3600000 ?', 'false ?'],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
@@ -3227,6 +3291,7 @@ const PURE_MUTANTS = [
   ['Hunt prep offers a lone hero or the leader Follow the leader (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "  patchFollow(select, follow, d ? d.targetMode : null);\n", ''],
   ['Hunt prep reads the stored follow of a hero that follows nobody (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "prop(select, 'value', follow.shown(d.targetMode));", "prop(select, 'value', d.targetMode);"],
   ['the one in front is the party leader at home (FOLLOW)', 'src/shell/widgets/settings-intent.js', '(party.leader !== null && party.members.find((m) => m.unit === party.leader)) || ', ''],
+  ['the co-op row is on for one account\'s four (PR-COOP)', 'src/shell/windows/party-roster.js', '.map((x) => x.id)).size > 1;', '.map((x) => x.id)).size > 0;'],
   ['a scale ground reads no party line (PR-CLASS, the audit R-05)', 'src/shell/windows/party-roster.js', "t('party.depth_pay', { place: huntName(hunt) }) : ''", "'' : ''"],
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
   ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = (p.hunt && !partyOutgrew(p.hunt, r.members) ? p.hunt : null) || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level)).row || {}).hunt;', 'const hunt = p.hunt;'],
@@ -3278,7 +3343,7 @@ const PURE_MUTANTS = [
   /* UI-SEAT (audit 2026-11-29 P-10): the bug itself, then the panel's old name-only target */
   ['the Party window\'s seats name nobody (UI-SEAT, P-10)', 'src/shell/windows/party-roster.js', '      markPlayer(li, seatPlayer(people, m, r.selfSeat));\n', ''],
   ['a seat names its player by name only (UI-SEAT)', 'src/shell/widgets/party-panel.js', '  return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };', '  return { name: m.name };'],
-  ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? t('widgets.away') : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });\n", ''],
+  ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? t('widgets.away')", "  if (false) return m.seatMs === null ? t('widgets.away')"],
   ['the party panel names no holder (bug #59)', 'src/shell/widgets/party-panel.js', '  const all = turnsOf(cs);', '  const all = null;'],
   ['the holder ignores the laps run (bug #59)', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: lap, hold: world.holdNext }'],
   ['a tank too weak to hold reads as waiting its turn (bug #59)', 'src/shell/widgets/party-hold.js', "  if (turn === 'weak') return t('widgets.too_weak_to_hold');\n", ''],
@@ -3405,6 +3470,9 @@ const PAGE_MUTANTS = [
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
   ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? t('hunts.party_left'", "false ? t('hunts.party_left'"],
+  ['the second press still sends one hero alone (UI-BRING)', 'src/shell/windows/hunts.js', 'if (ask && ask.bring && !alone) {', 'if (false) {'],
+  ['Enter alone is never offered (UI-BRING)', 'src/shell/windows/hunts.js', "'hidden', !(armed && ask.bring));", "'hidden', true);"],
+  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);", 'false) return;'],
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],

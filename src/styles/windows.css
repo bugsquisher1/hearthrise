@@ -510,6 +510,26 @@
 .hs-win[data-hs-win="hunts"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .hw-hunts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .hw-hunts-now { margin: 0 2px 4px; }
+/* The world boss over the list (world-boss-pane.js), there only while his event is open to the account. */
+.hw-boss { margin: 0 2px 8px; padding: 6px 0 8px; border-bottom: 2px solid var(--steel-sep); }
+.hw-boss-head { display: flex; align-items: baseline; gap: 8px; }
+.hw-boss-name { margin: 0; color: var(--ink); font-size: var(--t-body); }
+.hw-boss-kind { color: var(--ink-2); font-size: var(--t-micro); }
+.hw-boss-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px 20px; margin: 4px 0; }
+.hw-boss-rows > div { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-small); }
+.hw-boss-rows dt { color: var(--ink-2); }
+.hw-boss-rows dd { margin: 0; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.hw-boss-bar.hw-skill-bar { height: 8px; margin: 2px 0 6px; }
+.hw-boss-bar[hidden] { display: none; }
+.hw-boss-marks { margin: 0; padding: 0; list-style: none; font-size: var(--t-small); }
+.hw-boss-marks li { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 2px 0; color: var(--ink-2); }
+.hw-boss-marks b { min-width: 96px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
+.hw-boss-marks span { flex: 1; }
+.hw-boss-marks small { font-size: var(--t-micro); }
+.hw-boss-marks .is-ready, .hw-boss-marks .is-ready b { color: var(--ink); }
+.hw-boss-do { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.hw-boss-do:not(:has(button:not([hidden]))) { display: none; }
+.hw-boss-why { color: var(--ink-2); font-size: var(--t-micro); }
 .hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 298px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 10px; }
 /* The list: a steel panel of lines, one a ground; the picked one is lifted, outlined in gold, a gold bar at its left. */
 .hw-hunt-list { min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--fill-1); border: 2px solid var(--steel-edge); }
@@ -622,7 +642,7 @@
 .hw-stance[hidden] { display: none; }
 .hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance-note, .hw-stance-depth { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
 /* each Risk says what it does under its name, the picked one bright (company-pane.js) */
 /* ...with room to read (Tyler 2026-12-19: "three cramped stacked cells"): a line's air between the name and its two facts, and a wider press */
@@ -635,8 +655,10 @@
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
-.hw-hd-foot .hw-stance-gold { display: none; }
-.hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
+/* Enter alone (hunts.js), beside a press that brings the party: it takes the next hunt's place while that question stands, so Enter doesn't move */
+.hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
+.hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
+.hw-stance-note:empty, .hw-stance-depth:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
 /* Go as: the setups as lines, chosen the way a ground is (lifted, outlined in gold, the gold bar): the weapon's own
@@ -1056,7 +1078,7 @@
   .hw-hunt-name, .hw-hunt-tally, .hw-hunt-traits, .hw-hunt-events { flex: 1 0 100%; }
   .hw-hunt-detail { display: none; }
   /* A ground's page has the sheet to itself: the list's notes wait on the list. */
-  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now { display: none; }
+  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }
   .hw-hunts.is-paged .hw-hunt-detail:not([hidden]) { display: flex; flex: 1 1 auto; }
   .hw-hd-page { padding: 8px 12px 10px; }
   /* THE PAGE GETS THE SHEET (phone panel v0.2.83: 104 px of a 1501 px page, about 14 swipes to the drops): no second frame
@@ -1150,6 +1172,8 @@
 .hw-party-class b { color: var(--ink); }
 /* the hero on screen, marked by its name's ink, never "(you)" (iron play-test P1-4) */
 .hw-seat.is-self .hw-seat-name { color: var(--gold-2); }
+.hw-party-class { margin: 4px 0 0; }
+.hw-party-coop[hidden] { display: none; }
 .hw-party-acts .hw-primary { margin-right: auto; }
 .hw-party-acts [hidden] { display: none; }
 /* Who to invite, under the Party window's tabs (party.js), on every tab. */

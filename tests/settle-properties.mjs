@@ -743,7 +743,7 @@ const ENGINE_MUTANTS = [
   /* KNOWN-F1 planted back: a survivor's unset settings read the party the read handed in (an ended partner counts until the
      next settle drops it), not the party standing in the world at the boundary */
   { name: 'KNOWN-F1: the party defaults read every member the read handed in, not the party standing', file: 'src/core/combat-sim.js',
-    from: '    const roles = rolesOf(inWorld(members));', to: '    const roles = rolesOf(members);' },
+    from: '    const roles = rolesOf(inWorld(members)), round = roundPmAt(ctx, members, atMs);', to: '    const roles = rolesOf(members), round = roundPmAt(ctx, members, atMs);' },
   /* lane/settle-window-parity's engine bug planted back (found by engine-parity's window-cut arm, 2026-12-04): the hero stays at the Level
      its window's read built it at, so a Level gained mid-window keeps the old Level's store food until the next settle and a long window
      (the page closed) plays another hunt than short ones. Caught here by the climb and the cadence (heroArb `climb`, scenarioArb `every`) */

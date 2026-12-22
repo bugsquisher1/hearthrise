@@ -12,7 +12,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* the Tally widget's folded title when every held task is done (src/shell/widgets/tally-hud.js) */
   tally_done: 'Done',
   /* Who lives here: one note under the line names each area caster's spells (src/shell/windows/hunt-detail.js), so no card grows a line. */
-  casts: '{name} casts {spells}.',
+  casts: 'Abilities: {list}',
+  cast_by: '{spell} ({names})',
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Party: {roles}',
   hall_recommended: 'Recommended: {who}',
@@ -45,7 +46,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* Three lines (Tyler 2026-11-14): "{n} Levels under" / "Higher risk, better loot" / "Death: −6% Level XP" */
   above_level: 'Higher risk, better loot',
   far_above_level: 'Much higher risk, better loot',
-  /* on Careful and Steady nobody dies; under the entry a hero's blows and heals land weaker (src/core/hunt/amount.js underEntrySteps) */
+  /* on Careful and Steady nobody dies; under the entry a hero whose gear and skill are far behind lands weaker blows and heals (src/core/hunt/amount.js underEntrySteps) */
   above_level_safe: 'Fewer kills, better loot',
   far_above_safe: 'Few kills, little XP or gold',
   /* further under, where the store bill passes the pay (hunt-list.js LOSES_GOLD_UNDER, measured) */
@@ -84,17 +85,15 @@ export const HUNTS_TEXT = Object.freeze({
   /* This hero's bests. */
   best_rate: '{xp} Level XP/h, balance {gold}/h',
   best: 'Best: {rate}',
-  best_none: 'No record yet. Hunt {min} minutes to set one.',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
-  est_line: 'Est. {xp} XP/h',
 
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
   far_hide: { one: 'Hide {count} ground from Level {level}', other: 'Hide {count} grounds from Level {level}' },
   /* ...and the outgrown, behind their own line (?ui=iron, hunt-fold.js pastWords) */
-  past_more: { one: '{count} Outgrown Ground', other: '{count} Outgrown Grounds' },
-  past_hide: { one: 'Hide {count} Outgrown Ground', other: 'Hide {count} Outgrown Grounds' },
+  past_more: 'Show Outgrown Grounds ({count})',
+  past_hide: 'Hide Outgrown Grounds',
 
   /* Where the hero stands, and who may come. */
   /* the three the map's legend says too (hunt-list.js fitWords): far above keeps its own tone, and every ground under the hero is Outgrown, a
@@ -139,7 +138,7 @@ export const HUNTS_TEXT = Object.freeze({
   head_party: 'Party',
   rares_per: 'chance per kill of its creature',
   per_kill_alone: 'chance per kill, solo',
-  per_kill_party: 'chance per kill in a party of {n} (each drop goes to one hero)',
+  per_kill_party: 'chance per kill for each hero, party of {n}',
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
@@ -155,7 +154,10 @@ export const HUNTS_TEXT = Object.freeze({
   rejoin: 'Rejoin',
   join: 'Join',
   /* R-12: own heroes in no party that Enter alone would leave behind */
-  alone_left: '{names} will stay in town. Bring them to hunt together.',
+  alone_left: 'Not in your party: {names}.',
+  bring_enter: 'Bring all and enter',
+  bring_enter_one: 'Bring {name} and enter',
+  enter_alone: 'Enter alone',
   /* Bold at the ground's floor Level: a death takes a Level, under the floor */
   bold_floor: 'Bold: a death drops {who} under Level {level}',
   bold_floor_you: 'Bold: a death drops the hero below Level {level}',
@@ -230,13 +232,9 @@ export const HUNTS_TEXT = Object.freeze({
   depth_how: 'Depth Rules',
   depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
-  depth_how_low: 'You get the same XP for a kill on a ground above your Level. You earn less there because you kill slower and stay shallower.',
+  depth_how_low: 'Heroes near a hunting ground\'s lowest Level earn extra XP there. The bonus shrinks with each Level a hero is under it, and is gone at 10 Levels under. Heroes whose gear and skills are far too weak for the ground also deal less damage and heal less.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
-  est_hour: 'About {xp} Level XP and {gold} gp an hour{each}, before supplies.',
-  est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
-  est_each: ' per hero',
   /* the recommendation with both its numbers, over the list */
-  advice: 'Recommended: {ground} (Est. {xp} XP/h, {gold} gp/h{each})',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
@@ -260,7 +258,7 @@ export const HUNTS_TEXT = Object.freeze({
   seat_away: '{names} is away.',
   seats_away: '{names} are away.',
   go_without: 'Go without {names}',
-  /* a Carry on sends this account's heroes only: the friend in the party it would leave in town (go-ask.js friendsLeftOf) */
+  /* a friend in the party who is here and cannot go yet (go-ask.js friendsLeftOf); also a friend's seat another write held this instant */
   stay_town: '{names} stays in town',
   stay_town_many: '{names} stay in town',
   wait: 'Wait',
@@ -272,7 +270,7 @@ export const HUNTS_TEXT = Object.freeze({
   map_label: 'Hunting Grounds Map',
   region_greenhaven: 'Greenhaven',
   region_barrow_march: 'The Barrow March',
-  /* the chart's own names (src/data/hunt-chart.js marks): places of the world, so title case like the grounds */
+  /* the map's own names (src/data/hunt-chart.js names): places of the world, so title case like the grounds */
   map_bellstone_ridge: 'Bellstone Ridge',
   map_copper_hill: 'Copper Hill',
   map_meadowbrook: 'The Meadowbrook',
@@ -281,11 +279,14 @@ export const HUNTS_TEXT = Object.freeze({
   map_hasks_river: 'Hask\'s River',
   map_from_havora: 'From Havora',
   map_pine_slope: 'The Pine Slope',
-  f_head_entry: 'Party',
-  f_head_death: 'Death Penalty',
-  f_level_range: 'Recommended Level',
-  f_hero_level: 'Hero Level',
-  f_party_eligibility: 'Heroes in Range',
+  map_havora: 'Havora',
+  map_to_morrow: 'To Morrow',
+  map_from_krells_hold: 'From Krell\'s Hold',
+  map_zoom_in: 'Zoom In',
+  map_zoom_out: 'Zoom Out',
+  key_hunted: 'Hunted',
+  key_not_hunted: 'Not Yet Hunted',
+  key_last_depth: 'Depth {n}',
   f_death: 'Death Risk',
   f_death_possible: 'Possible',
   f_death_none: 'None',
@@ -300,26 +301,18 @@ export const HUNTS_TEXT = Object.freeze({
   f_best: 'Personal Best',
   f_per_h: '{n} {unit}/h',
   f_of: '{n}/{of}',
-  level_range: '{lo}–{hi}',
   /* THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js, hunt-iron-page.js; the owner-approved prototype, 2026-12-22) */
-  where: '{region} · Level {lo}–{hi}',
   band_short: 'Level {lo}–{hi}',
-  head_grounds: 'Hunting Grounds',
   next_mark: 'Next Hunt',
   region_morrow_hills: 'The Morrow Hills',
-  map_uncharted: 'Uncharted',
   strip_stamina: 'Stamina',
   strip_open: 'Open Spot',
-  head_runs_out: 'When Supplies Run Out',
-  loot_foot: 'Chance per kill. Each drop goes to one hero.',
   cr_casts: 'Casts {spells}',
   cr_rare: 'Drops {items}',
   how_common: 'Common',
   how_uncommon: 'Uncommon',
   how_rare: 'Rare',
   how_boss: 'Boss',
-  f_party: 'Party Size',
-  f_party_of: '{n} Heroes',
   /* a hero far under the party's highest Level keeps less Level XP (hunt-facts.js): the row's label, its tooltip */
   f_share: 'Level XP Share',
   f_share_seat: 'Level XP Share · {name}',
@@ -327,15 +320,10 @@ export const HUNTS_TEXT = Object.freeze({
   f_skill_loss: 'Skill Progress Lost on Death',
   f_skill_loss_of: '{pct}% of skill level progress',
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
-  f_death_foot: '* {pct}% of total XP, at most {hours}h of hunting XP. Can cost a Level. Blessings reduce the loss.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */
   enter_party: 'Start Hunt',
-  below_ground: { one: '{count} Level below this hunting ground', other: '{count} Levels below this hunting ground' },
-  pack_size: '{min}–{max}',
-  pack_line: { one: '{count} pack of {size}. Respawns in {secs}s.', other: '{count} packs of {size}. Respawn in {secs}s.' },
-  pack_line_boss: { one: '{count} pack of {size} and a boss. Respawn in {secs}s.', other: '{count} packs of {size} and a boss. Respawn in {secs}s.' },
   not_slotted: 'Not on the action bar: {item} ×{qty}',
   add_to_bar: 'Add to Action Bar',
   odds_in: '1 in {n}',

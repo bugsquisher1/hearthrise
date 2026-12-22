@@ -351,7 +351,7 @@ async function run(base) {
   ok('W2', !!asks({}) && asks({}).tell === false && asks({ level: 16 }) === null, 'a hero alone under the floor is asked ' + JSON.stringify(asks({})) + ', at it ' + JSON.stringify(asks({ level: 16 })));
   ok('W2', !!asks({ party: lead([]) }) && asks({ party: lead([]) }).tell === false, 'a leader alone under the floor walks in unasked: ' + JSON.stringify(asks({ party: lead([]) })));
   const two1 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) }), two2 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }, { seat: 2, name: 'Oren', level: 6 }]) });
-  ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\)\. Your party was warned\./.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
+  ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\)\. Party notified\./.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
      card's Hunt again (goAskOf) reads the server's the same way */
   {

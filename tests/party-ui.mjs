@@ -2923,7 +2923,7 @@ async function pageRules(overrides, shots) {
         const w1 = sent(s, 'hr_hunt_party_warn').slice(warned0);
         if (w1.length !== 1 || w1[0].body.p_hunt !== 'millrace_sewer' || sent(s, 'hr_hunt_party_start').length !== started0) fails.push('UI-TRUTH [' + tag + '] the first press sent warn ' + JSON.stringify(w1.map((c) => c.body)) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0));
         const warnSaid = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-warn').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-        if (!/^Under Level \d+ \(death risk\): Mira \(3\)\. Your party was warned\. Press again to go\.$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
+        if (!/^Under Level \d+ \(death risk\): Mira \(3\)\. Party notified\. Press again to enter\.$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
         /* Someone sits down under the floor after that warning: this press tells them too, and still starts nothing. */
         const late = Object.assign(clone(mira), { seat: 2, unit: null, name: 'Oren', level: 3 });
         s.env[0].party.members.push(late);
@@ -2940,7 +2940,7 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(500);
         const toldAgain = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
         if (unasked !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
-          || !/\(death risk\): Mira \(3\), Oren \(3\)\. Your party was warned\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
+          || !/\(death risk\): Mira \(3\), Oren \(3\)\. Party notified\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
           + ', warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0) + ', then ' + JSON.stringify(toldAgain));
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
         await page.click(go);

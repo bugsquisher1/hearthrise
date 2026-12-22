@@ -187,7 +187,8 @@ export function check(o) {
   const chips = () => {
     const el = (cat) => { const a = new Map(); return { cat, hidden: false, getAttribute: (k) => (k === 'data-cat' ? cat : a.has(k) ? a.get(k) : null), hasAttribute: (k) => a.has(k),
       setAttribute: (k, v) => a.set(k, String(v)), removeAttribute: (k) => a.delete(k) }; };
-    const bs = BAG_CATS.map(([id]) => el(id)), opts = BAG_CATS.map(([id]) => ({ value: id, hidden: false, disabled: false })), pick = { value: '' };
+    const bs = BAG_CATS.map(([id]) => el(id)), opts = BAG_CATS.map(([id]) => ({ value: id, hidden: false, disabled: false, remove() { opts.splice(opts.indexOf(this), 1); } }));
+    const pick = { value: '', options: opts, insertBefore: (o, ref) => opts.splice(ref ? opts.indexOf(ref) : opts.length, 0, o) };
     return { bs, opts, pick, root: { querySelectorAll: (q) => (q === '.hw-cat' ? bs : q === '.hw-catpick option' ? opts : []), querySelector: (q) => (q === '.hw-catpick' ? pick : null) } };
   };
   const bare = [{ id: 'iron_sword', qty: 1 }], old = bare.concat([{ id: 'rat_tail', qty: 4 }]);
@@ -195,7 +196,12 @@ export function check(o) {
   o.kinds(none.root, o.shown('junk', bare), o.held(bare));
   o.kinds(some.root, o.shown('junk', old), o.held(old));
   const hid = (c) => c.bs.filter((b) => b.hidden).map((b) => b.cat).concat(c.opts.filter((x) => x.hidden).map((x) => 'pick:' + x.value)).join();
-  if (hid(none) !== 'junk,pick:junk' || none.pick.value !== 'all') out.push('GC-6 a bag with no junk offers ' + JSON.stringify([hid(none), none.pick.value]) + ', want Junk hidden and the pick on All');
+  const list = (c) => c.opts.map((x) => x.value).join();
+  if (hid(none) !== 'junk' || none.pick.value !== 'all') out.push('GC-6 a bag with no junk offers ' + JSON.stringify([hid(none), none.pick.value]) + ', want Junk hidden and the pick on All');
+  /* the select's list holds no Junk at all (play-through 2026-12-22: a hidden option still read "Junk"), and gets it back in its place once some is held */
+  if (list(none).split(',').includes('junk')) out.push('GC-6 the kind select with no junk still lists ' + list(none));
+  o.kinds(none.root, o.shown('junk', old), o.held(old));
+  if (list(none) !== BAG_CATS.map(([id]) => id).join()) out.push('GC-6 junk held again, the select lists ' + list(none));
   if (hid(some) !== '' || some.pick.value !== 'junk') out.push('GC-6 (CONTROL) a bag with an old junk stack reads ' + JSON.stringify([hid(some), some.pick.value]) + ', want Junk offered and picked');
   return out;
 }
@@ -230,6 +236,8 @@ const MUTANTS = [
   ['GC-6', 'Top loot keeps the card\'s order, Junk at its head', (o) => { o.top = (h, loot) => loot.map(([it, n]) => ({ it, n, use: '' })); }],
   ['GC-6', 'a mate\'s use read as if the holder could put it on', (o) => { o.top = (h, loot) => topLoot(h, loot).map((x) => ({ ...x, use: x.use.replace(/, held by .*$/, '') })); }],
   ['GC-6', 'the Junk chip offered with no junk', (o) => { o.held = () => new Set(['junk']); }],
+  ['GC-6', 'the select keeps a hidden Junk option', (o) => { o.kinds = (root, cat, held) => patchKinds({ ...root, querySelector: (q) => (q === '.hw-catpick' ? { set value(v) { root.querySelector(q).value = v; }, options: [] } : null) }, cat, held); }],
+  ['GC-6', 'a Junk option once taken out never comes back', (o) => { const out = new WeakSet(); o.kinds = (root, cat, held) => { if (out.has(root)) held = new Set(); out.add(root); return patchKinds(root, cat, held); }; }],
   ['GC-6', 'a remembered Junk pick shows an empty bag', (o) => { o.shown = (cat) => cat; }],
   ['GC-6', 'the bag\'s Rare chip holds sell-only drops', (o) => { o.cats = BAG_CATS.map(([id, l]) => [id, id === 'rare' ? 'Rare' : l]); }],
 ];

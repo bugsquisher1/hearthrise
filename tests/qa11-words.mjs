@@ -189,7 +189,7 @@ async function pure(base) {
     const clubWhy = (await imp('src/shell/windows/character/outfit-looks.js')).versionWhy('grave_warden', { id: 'melee_dps', weapon: 'hammer' });
     if (clubWhy !== "No Club version") fails.push('QW-UNIT a Club hero reads ' + JSON.stringify(clubWhy));
     const ON = await imp('src/social/players-online.js');
-    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
+    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== 'Players online: —') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
     const SO = await imp('src/app/slot-offer.js');
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });

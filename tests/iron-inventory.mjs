@@ -15,6 +15,7 @@
 //         window takes its short form to clear the action bar, and lies over it only where even that cannot
 //   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
 //         press sends one intent for that piece alone, a stored one too
+//   II-8  the notice an Equip leaves when the role changes is one plain sentence (play-through 2026-12-22: "Style: a Ranger, bar updated")
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
 // ci-run: node tests/iron-inventory.mjs
@@ -34,6 +35,7 @@ import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import * as Doll from '../src/shell/windows/inventory/doll.js';
 import * as Acts from '../src/shell/windows/inventory/piece-acts.js';
 import { t } from '../src/render/player-text.js';
+import { styleWords } from '../src/shell/bag-model.js';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
 const V = { hero: 'Ada', from: 'Ada', gold: '5 gp' };   // every blank these lines hold
@@ -102,6 +104,9 @@ export function checks(o = {}) {
     must('II-6', wm.openIds().includes(a) && wm.openIds().includes(b) && at.length === 2, say);
     if (at.length === 2) must('II-6', at[1].r + at[1].w <= w && at[0].r + at[0].w - at[1].r <= IRON_LAP, say);
   }
+  /* II-8 */
+  const sw = o.styleWords || styleWords, bow = sw({ weapon: 'practice_club' }, { weapon: 'practice_bow' }), same0 = sw({ weapon: 'practice_bow' }, { weapon: 'shortbow' });
+  must('II-8', bow === 'Action Bar set for Ranger.' && same0 === null, 'a club swapped for a bow reads ' + JSON.stringify(bow) + ' and a bow for a bow ' + JSON.stringify(same0));
   must('II-6', P.roomOver(134, 583, 378) === 449 && P.roomOver(300, 583, 378) === Infinity, 'a placed window over the action bar: ' + P.roomOver(134, 583, 378) + ', ' + P.roomOver(300, 583, 378));
   return bad;
 }
@@ -128,6 +133,7 @@ function selftest() {
   say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, { ...p, stored: false }) }, 'II-7'), 'II-7: a stored Rare offered for sale is red');
   say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, p).replace('store-piece', 'x') }, 'II-7'), 'II-7: no Deposit is red');
   say(red({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece({ ...st, sc: { ...st.sc, pending: true } }, a, el, r, send, tell) }, 'II-7'), 'II-7: a press that sends nothing is red');
+  say(red({ styleWords: () => 'Style: a Ranger, bar updated' }, 'II-8'), 'II-8: the old Equip notice is red');
   console.log(n ? `iron-inventory selftest: ${n} FAILED` : 'iron-inventory selftest: ok');
   return n ? 1 : 0;
 }

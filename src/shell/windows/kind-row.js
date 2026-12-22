@@ -32,5 +32,22 @@ export function patchKinds(root, cat, held) {
   const off = (id) => HELD_ONLY_CATS.includes(id) && !(held && held.has(id));
   for (const b of root.querySelectorAll('.hw-cat')) { prop(b, 'hidden', off(b.getAttribute('data-cat'))); attr(b, 'aria-pressed', String(b.getAttribute('data-cat') === cat)); }
   for (const o of root.querySelectorAll('.hw-catpick option')) { prop(o, 'hidden', off(o.value)); prop(o, 'disabled', off(o.value)); }
+  holdOptions(root.querySelector('.hw-catpick'), off);
   prop(root.querySelector('.hw-catpick'), 'value', cat || BAG_CATS[0][0]);
+}
+
+/* A HELD-ONLY KIND LEAVES THE SELECT (play-through 2026-12-22 P2: Storage's list still read "Junk"; a hidden option stays in the select's text and
+   in a native menu that ignores `hidden`): its option is taken out while none is held and put back in its place when some is. */
+const KEPT = new WeakMap();
+function holdOptions(pick, off) {
+  if (!pick) return;
+  const kept = KEPT.get(pick) || new Map(), ids = BAG_CATS.map(([id]) => id);
+  KEPT.set(pick, kept);
+  for (const id of HELD_ONLY_CATS) {
+    const list = Array.from(pick.options), o = list.find((x) => x.value === id) || kept.get(id);
+    if (!o) continue;
+    kept.set(id, o);
+    if (off(id) && list.includes(o)) o.remove();
+    else if (!off(id) && !list.includes(o)) pick.insertBefore(o, list.find((x) => ids.indexOf(x.value) > ids.indexOf(id)) || null);
+  }
 }

@@ -2457,6 +2457,9 @@ const cases = {
       if (open ? !h.includes('data-hs-act="coach-got"') || h.includes('data-hs-act="coach-close"') : !h.includes('data-hs-act="coach-close"'))
         return (open ? 'open ' + c.id + ' has no Got it, or a second close' : 'folded ' + c.id + ' has no close');
     }
+    /* the OPEN card keeps its cross with the switch off (play-through 2026-12-22: iron's one-close rule had dropped it from the markup; iron.css hides it) */
+    const openCard = L.coachHtml(hero(town(), { read: [] }), fs);
+    if (/is-min/.test(openCard) || !/has-close/.test(openCard) || !openCard.includes('data-hs-act="coach-close"')) return 'the open ' + fs.id + ' card has no cross: ' + openCard.slice(0, 200);
     /* the close press on the card the coach holds records its read; folded stays folded */
     const fx = { character: hero(g.record.data, { read: KNOWN.filter((x) => x !== 'styles'), min: true }), account: null, wm: { openIds: () => [], isOpen: () => false } };
     const held = L.heldCard(fx);

@@ -41,6 +41,7 @@ import { isElement } from './elements.js';
 import { SHAPE_KINDS, shapeProblem } from './shape-kinds.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
+import { WORLD_BOSS_SPELLS } from './world-boss.js';
 
 /* The shapes a monster may cast (a 'square' is an aimed footprint, a hero's); every one but 'group' and 'mend' is MARKED. A 'mend'
    is no shapes.js shape: it lands on one packmate, never on ground. */
@@ -144,6 +145,8 @@ export const MONSTER_SPELLS = {
 /* GROUND PACKS (lane/b-pack-fields): a pack's own spell rows (its `spells`) join this table, a copy each, as its monsters join
    MONSTERS. An id already taken is refused: a pack adds. Still the one table every reader and validate see. */
 Object.assign(MONSTER_SPELLS, foldRows('spell', MONSTER_SPELLS, GROUND_PACKS, (p) => Object.fromEntries(Object.entries(p.spells || {}).map(([k, v]) => [k, { ...v }]))));
+/* THE WORLD BOSS'S (src/data/world-boss.js), the same. */
+for (const [k, v] of Object.entries(WORLD_BOSS_SPELLS)) MONSTER_SPELLS[k] = { ...v };
 
 const own = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(MONSTER_SPELLS, id);
 /** The spell row of id `id`, or null. */

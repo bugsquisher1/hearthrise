@@ -33,7 +33,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random, no Math.log or Math.pow: multiplications, one division and Math.round.
 // ============================================================
 
-import { DANGER, DANGER_GROUNDS, GEAR_STEPS, POWER } from '../../data/danger.js';
+import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
@@ -60,7 +60,7 @@ export const refHealth = refHealthOf;
 /** The display curve of mana at Level `level`, the same. */
 export const refMana = (level) => VITALS.manaBase + VITALS.manaPerLevel * (Math.max(1, Math.floor(Number(level) || 1)) - 1);
 
-const groundRow = (ground) => (ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null);
+const groundRow = (ground) => (ground ? scaleRowOf(ground.id) : null);
 const refLevelOf = (ground) => { const g = groundRow(ground); return g && Number.isInteger(g.refLevel) ? g.refLevel : null; };
 /** THE STEPS UNDER THE ENTRY (data/danger.js POWER.underEntrySteps): a hero's Levels under its ground's entryLevel x the lever, 0 at or over it.
     On every stance its blows, heals and shields land that many steps weaker (12-targets 11); on Bold alone the blows at it land harder

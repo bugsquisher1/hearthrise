@@ -134,7 +134,7 @@ export const TALENTS = {
   guide: 'Każdy Poziom daje 1 punkt. Wydaj go na dowolny kształt z białą krawędzią.',
   next_point: 'Następny punkt',
   choice_name: '{move}: wybór {n}',
-  open_tip: 'Gdy wybierzesz ostatni talent tej umiejętności, możesz tu wydać tyle punktów, ile chcesz. Każdy z pierwszych {full} punktów daje: {bonus}. Każdy kolejny daje cztery razy mniej.',
+  open_tip: 'Gdy wybierzesz ostatni talent tej umiejętności, możesz tu wydać tyle punktów, ile chcesz. Co {per} punktów: {bonus}.',
   choice_tip: 'Wybierz 1 z 3 sposobów na zmianę tej umiejętności: {move}.',
   vow_tip: 'Przysięga daje coś mocnego, ale trochę też zabiera.',
   borrow_tip: 'Wybierz 1 umiejętność innej broni, by używać jej ze swoją.',

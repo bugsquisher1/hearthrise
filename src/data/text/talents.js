@@ -201,7 +201,7 @@ export const TALENTS_TEXT = Object.freeze({
   guide: 'You get 1 point each Level. Spend it on any shape with a white edge.',
   next_point: 'Next point',
   choice_name: '{move} choice {n}',
-  open_tip: 'After your last choice, you can put as many points here as you like. Each of the first {full} gives {bonus}. Every point after that gives a quarter as much.',
+  open_tip: 'Once you\'ve picked this ability\'s last talent, you can put as many points here as you like. Every {per} points give {bonus}.',
   choice_tip: 'Choose 1 of 3 ways to change {move}.',
   vow_tip: 'A Vow gives you something strong and takes a little away.',
   borrow_tip: 'Pick 1 skill from another weapon to use with yours.',

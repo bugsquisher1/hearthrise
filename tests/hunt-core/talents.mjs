@@ -274,7 +274,7 @@ const cases = {
     }
     const base = outOf(T.grantsOf(road('power_strike', 'sword', 0), 'sword', 200), 'power_strike');
     const more = (n) => outOf(T.grantsOf(road('power_strike', 'sword', n), 'sword', 200), 'power_strike') - base;
-    if (more(15) !== 150 || more(19) !== 160) return 'spare points in Power Strike past rank 20: ' + more(15) + ', ' + more(19);
+    if (more(20) !== 10 || more(100) !== 50) return 'spare points in Power Strike past its five rank stones: ' + more(20) + ', ' + more(100);
     if (T.grantsOf(ranks('greater_mend', 3), 'sword', 60).mods.greater_mend) return 'ranks strengthened a move a sword never casts';
     /* the moves that land no number, each by its own row, as the hero casts it */
     const cast = (m, d) => M.TR.moddedRow(A[m], T.grantsOf(upTo(m, d), d, 60).mods[m]);
@@ -732,10 +732,10 @@ const mutants = [
   { name: 'a hero whose build went keeps its rows', case: 'no-build-no-change', edits: [[TR, "    for (const k of TALENT_KEYS) if (k !== 'moveMods' && u[k] !== undefined) delete u[k];\n", '']] },
   /* owner 2026-12-22: each rank strengthens its own move */
   { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[n.move] = (ranks[n.move] || 0) + by;', 'ranks[n.move] = 0;']] },
-  { name: 'every rank past 20 gives the whole', case: 'rank-bonus', edits: [['src/data/talents.js', 'full: 20, pastPm: 250,', 'full: 20, pastPm: 999,']] },
+  { name: 'every rank past the stones gives the whole', case: 'rank-bonus', edits: [['src/data/talents.js', 'full: 5, pastPm: 50,', 'full: 5, pastPm: 999,']] },
   { name: 'a rank bonus ramps', case: 'rank-bonus', edits: [[T, 'o[f] = (o[f] || 0) + own1[f];', 'o[f] = (o[f] || 0) + Math.round(own1[f] * k);']] },
   { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'if (moves.has(n.move)) ranks[n.move]', 'if (true) ranks[n.move]']] },
-  { name: 'the Challenge\'s ranks count nothing', case: 'rank-bonus', edits: [['src/data/power-ledger.js', 'rankStepsMax: 16,', 'rankStepsMax: 0,']] },
+  { name: 'the Challenge\'s ranks count nothing', case: 'rank-bonus', edits: [['src/data/power-ledger.js', 'rankStepsMax: 4,', 'rankStepsMax: 0,']] },
   /* lane/e5-borrowing: each of a borrowed move's rules, both paths that hand one, and the member carrying a handed price */
   { name: 'a borrowed heal keeps its own clock', case: 'borrow-rules', edits: [[TR, '  if (heals(row) && row.id !== LENT_CLOCK && !Array.isArray(row.replaces)) o.replaces = Object.freeze([LENT_CLOCK]);\n', '']] },
   { name: 'a borrowed spell pays its native Magic rate', case: 'borrow-rules', edits: [[TR, '  if (row.magicXpMult > 0) o.magicXpMult = LENT_RATE;\n', '']] },

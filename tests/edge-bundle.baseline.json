@@ -1343,6 +1343,11 @@
         "bytes": 4170702,
         "on": "2026-12-22",
         "why": "talents.js rankGives carries its return type, so the type check reads its fields"
+      },
+      {
+        "bytes": 4171151,
+        "on": "2026-12-22",
+        "why": "the rank bonus curve names its reason and refuses a full that is not a road's rank stones"
       }
     ]
   }

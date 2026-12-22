@@ -81,10 +81,11 @@ export const TALENT_RULES = Object.freeze({
 
 /* WHAT A RANK GIVES ITS OWN MOVE (owner 2026-12-22: "Yes, strengthen the ability"), whole at every Level, never x ramp(L). A rank is a rank stone or
    a point in the open road of a move the hero casts: outPm more of what the move lands (a hit, a heal, a shield), or the move's own row of
-   `byMove` where it lands no number. Past `full` ranks each gives `pastPm` permille of that, and no rank is the last. steps: power steps of
+   `byMove` where it lands no number. Past `full` ranks (a move's rank stones) each gives `pastPm` permille of that, and no rank is the last:
+   at 20 and 250 a stacked move took a four to Danger it could not hold, +56% XP at Level 142 (19 row 2). steps: power steps of
    defense while the hero holds a taunt (the ledger's ranks slice) */
 export const RANK_BONUS = Object.freeze({
-  outPm: 10, full: 20, pastPm: 250,
+  outPm: 10, full: 5, pastPm: 50,
   byMove: Object.freeze({
     parry: Object.freeze({ cdMs: -100 }),
     hunters_mark: Object.freeze({ cdMs: -100 }),
@@ -834,7 +835,8 @@ export function reactProblems(e, moves = null) {
 /** Every problem with a RANK_BONUS table: whole amounts, one number a move, a known move. */
 export function rankBonusProblems(b) {
   const out = [], whole = (v) => Number.isInteger(v) && v > 0;
-  if (!whole(b.outPm) || !whole(b.full) || !(whole(b.pastPm) && b.pastPm < 1000)) out.push('RANK_BONUS: outPm, full and pastPm (under 1000) are whole numbers over 0');
+  if (!whole(b.outPm) || !whole(b.full) || !(whole(b.pastPm) && b.pastPm < 1000 && 1000 % b.pastPm === 0)) out.push('RANK_BONUS: outPm, full and pastPm are whole numbers over 0, pastPm a whole share of 1000');
+  if (TALENT_NODES.some((n) => n.kind === 'rank' && n.id === n.move + '.r' + (b.full + 1)) || !TALENT_NODES.some((n) => n.kind === 'rank' && n.id === n.move + '.r' + b.full)) out.push('RANK_BONUS: full is not the number of rank stones a road has (the open stone\'s tip says so)');
   for (const [m, r] of Object.entries(b.byMove)) {
     const [f, ...more] = Object.keys(r);
     if (!TALENT_NODES.some((n) => n.kind === 'rank' && n.move === m)) out.push('RANK_BONUS: ' + m + ' is not a move');

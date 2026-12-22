@@ -112,7 +112,7 @@ export function rankCounts(nodes, move, discipline, level) {
 }
 
 /** What one rank gives `move` (core/talents.js rankGives, the engine's own rule), for the rank tips' {bonus}, and how many points of its open
-    road give that much ({full}; the rest a quarter). A move not on the bar's catalogue: nothing. */
+    road give that much again ({per}). A move not on the bar's catalogue: nothing. */
 export function rankWords(move) {
   const a = ABILITIES[move];
   if (!a) return {};
@@ -120,6 +120,6 @@ export function rankWords(move) {
   const bonus = row.cdMs ? t('talents.rank_cd', { value: of(whole.cdMs / 1000) }) : row.statusMs ? t('talents.rank_status', { value: of(whole.statusMs / 1000) })
     : row.steps ? t('talents.rank_taunt', { value: dec(tenth(row.steps * DANGER.powerStep * 100)) })
       : t(heals(a) ? 'talents.rank_heal' : shells(a) ? 'talents.rank_shield' : 'talents.rank_damage', { value: of(whole.outPm / 10) });
-  /* (an open road's points start after its move's rank stones) */
-  return { bonus, full: RANK_BONUS.full - TALENT_NODES.filter((n) => n.kind === 'rank' && n.move === move).length };
+  /* (an open road's points start after its move's rank stones, which are the `full` ranks: data/talents.js rankBonusProblems) */
+  return { bonus, per: 1000 / RANK_BONUS.pastPm };
 }

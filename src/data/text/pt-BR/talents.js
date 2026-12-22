@@ -134,7 +134,7 @@ export const TALENTS = {
   guide: 'Você ganha 1 ponto por Nível. Gaste em qualquer forma com borda branca.',
   next_point: 'Próximo ponto',
   choice_name: '{move}: escolha {n}',
-  open_tip: 'Depois da última escolha, você pode colocar aqui quantos pontos quiser. Cada um dos primeiros {full} dá {bonus}, e os seguintes dão um quarto disso.',
+  open_tip: 'Depois de escolher o último talento desta habilidade, você pode colocar quantos pontos quiser aqui. A cada {per} pontos, você ganha {bonus}.',
   choice_tip: 'Escolha 1 de 3 jeitos de mudar esta habilidade: {move}.',
   vow_tip: 'Um Juramento dá algo forte a você e tira um pouco em troca.',
   borrow_tip: 'Escolha 1 habilidade de outra arma para usar com a sua.',

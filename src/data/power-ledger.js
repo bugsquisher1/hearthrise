@@ -29,7 +29,7 @@
 //   consumableStepsMax 6   19 section 1 row 10: imbuement 2 each, draught 3, camp pot 2, held to 6
 //   temperStepsMax 5       the slice's cap, which a steady meal's cut reads (src/core/hunt/amount.js heroRows)
 //   temperGearStepsMax 10  19 section 1 row 4: ranks 1 to 5 on a whole kit, two gear steps a rank (one until 2026-12-22, systems audit item 16)
-//   rankStepsMax 16        the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
+//   rankStepsMax 4         the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
 //   clanStepsMax 4         20-v030-the-roads.md: everything at once 55 + 4 = 59, under three tiers (60)
 //
 // PURE ESM. Data only. Imports nothing (src/data/gear-steps.js reads rampLevel here for maxRankAt).
@@ -41,7 +41,7 @@ export const POWER_LEDGER = Object.freeze({
   consumableStepsMax: 6,
   temperStepsMax: 5,
   temperGearStepsMax: 10,
-  rankStepsMax: 16,
+  rankStepsMax: 4,
   clanStepsMax: 4,
 });
 

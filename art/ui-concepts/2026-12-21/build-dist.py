@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Flatten one concept page (hud, work, hunts or depth) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts|depth <out dir> [--pack]
+"""Flatten one concept page (hud, work, hunts, depth or hunts-refined) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts|depth|hunts-refined <out dir> [--pack]
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
@@ -30,6 +30,15 @@ if page in ('hunts', 'depth'):
     for f in re.findall(r"'((?:items|armour|weapons|food|supplies)/\w+)'", html):
         for base in ('hearthfire/', 'pixel/'):
             if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + f + '.png')): put('assets/icons-bundle/' + base + f + '.png')
+if page == 'hunts-refined':  # its data names every creature and icon, so each quoted name that is a picture in the repo comes along
+    js = ''.join(open(os.path.join(here, f)).read() for f in ('hunts-refined/app.js', 'hunts-refined/shared.js', 'hunts-refined/hunts-data.js', 'depth/depth.js', 'depth/guide.js', 'depth/depth-data.js'))
+    for s in sorted(set(re.findall(r'''["']([\w/.-]+)["']''', js))):
+        for pre in ('art/world/heroes/', ''):
+            if '/' in s + pre and os.path.exists(os.path.join(repo, pre + s + '.json')) and os.path.exists(os.path.join(repo, pre + s + '.png')):
+                put(pre + s + '.png'); meta[pre + s] = json.load(open(os.path.join(repo, pre + s + '.json')))
+        for pre in ('assets/icons-bundle/', 'assets/icons-bundle/pixel/items/', 'assets/icons-bundle/pixel/supplies/'):
+            if os.path.exists(os.path.join(repo, pre + s + '.png')): put(pre + s + '.png')
+        if s.endswith('.png') and '/' in s and os.path.exists(os.path.join(repo, s)): put(s)
 maps = 'hunts' if page == 'depth' else page  # the depth page draws the hunts maps
 if os.path.isdir(os.path.join(here, maps, 'map')):
     for f in os.listdir(os.path.join(here, maps, 'map')): put(maps + '/map/' + f, here, 'a/')
@@ -44,6 +53,22 @@ open(out + '/index.html', 'w').write(html)
 open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
 open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
 for f in re.findall(r'<script src="([\w-]+\.js)"></script>', html): shutil.copy(os.path.join(here, page, f), out)  # a page's own script
+if page == 'hunts-refined':  # it also uses the depth page's scripts and the map thread's map
+    for f in ('depth-data.js', 'depth.js', 'guide.js'): shutil.copy(os.path.join(here, 'depth', f), out)
+    shutil.copytree(os.path.join(here, '../2026-12-22/map/art'), out + '/map/art')
+    for f in ('world-map.js', 'world-map.css'): shutil.copy(os.path.join(here, '../2026-12-22/map', f), out + '/map/')
+    open(out + '/index.html', 'w').write(html.replace('../depth/', '').replace('../../2026-12-22/map/', 'map/'))
+if page == 'hunts-refined':  # its boot line is in app.js
+    from PIL import Image  # it only shows creatures standing still, so the other rows of each sheet are emptied
+    for s, m in meta.items():
+        f = os.path.join(out, 'r', s + '.png'); im = Image.open(f).convert('RGBA'); h = m['anchor_px'][0] * 2; r = 0; keep = Image.new('RGBA', im.size)
+        for a in m['anims']:
+            for d in ('s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'):
+                if a['dirs'].get(d) is None: continue
+                if a['name'] == 'idle' and d in 'se': box = (0, r * h, im.width, r * h + h); keep.paste(im.crop(box), box)
+                r += 1
+        keep.save(f)
+    p = out + '/app.js'; s = open(p).read(); assert "HK.boot({art:'../'})" in s; open(p, 'w').write(s.replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})"))
 n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')
 if '--pack' in sys.argv:  # every picture goes into one script, so an upload is a handful of files
     import base64
@@ -56,7 +81,7 @@ if '--pack' in sys.argv:  # every picture goes into one script, so an upload is 
     open(out + '/pack.js', 'w').write('window.HK_PACK=' + json.dumps(packed, separators=(',', ':')) + ';')
     k = open(out + '/kit/hearth-kit.js').read(); assert 'i.src=src}' in k
     open(out + '/kit/hearth-kit.js', 'w').write(k.replace('i.src=src}', 'i.src=(window.HK_PACK&&HK_PACK[src])||src}', 1))
-    h = open(out + '/index.html').read(); ic = "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png';"; assert ic in h
+    h = open(out + '/index.html').read(); ic = "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png';"; assert ic in h or page == 'hunts-refined'  # that page asks HK_PACK itself
     h = h.replace(ic, "const IC=p=>HK_PACK[ROOT+'assets/icons-bundle/'+p+'.png']||'';").replace('<script>window.HK_META=', '<script src="pack.js"></script>\n<script>window.HK_META=', 1)
     open(out + '/index.html', 'w').write(h)
     print(sum(len(f) for _, _, f in os.walk(out)), 'files after packing')

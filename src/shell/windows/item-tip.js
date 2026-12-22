@@ -33,7 +33,8 @@ const GAP = 10;
  * The tooltip's HTML for one item.
  * @param {string} id
  * @param {{qty?:number, bid?:number|null, worn?:string|null, free?:boolean, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:object|null, equipment?:object|null,
- *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null, want?:{each:number}|null}} o
+ *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null, want?:{each:number}|null, rows?:[string, string][]}} o
+ *   rows: the window's own facts, label and value (the Storage chest it is in)
  *   want: another player's best Wanted for it ({ each }: src/shell/market-demand.js), said with the shop's price in the value line
  *   ground: the hunt id of the hero's ground (widgets/first-target.js heroGroundOf), for the line on what the piece does there
  *   piece: the bag's piece row when it holds one (src/shell/item-standing.js), for its step: a Rare or Signature names it. Its value
@@ -123,6 +124,7 @@ export function tipHtml(id, o) {
   }
   /* where it can be sold, under the Market's name (with no bid, "Shop Price" over "Sells to the Shop only" named the wrong fact) */
   if (sale) h += '<p class="hw-tip-line"><small>' + t('panes.market') + '</small>' + esc(sale) + '</p>';
+  for (const [k, v] of opt.rows || []) h += '<p class="hw-tip-line is-row"><small>' + esc(k) + '</small>' + esc(v) + '</p>';
   if (opt.locked) h += '<p class="hw-tip-line is-row"><small>' + t('panes.locked') + '</small>' + t('panes.bulk_sales_never_take_it') + '</p>';
   if (opt.rule) h += '<p class="hw-tip-line is-row"><small>' + (opt.rule === 'ignore' ? t('panes.on_pickup') : t('panes.loot_plan')) + '</small>' + esc(planWords(opt.rule)) + '</p>';
   return h;

@@ -152,3 +152,30 @@
   background: url('../../assets/ui/iron/kit/sock-eq-0.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .iv .rr-square:hover { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
 :root[data-ui="iron"] .iv .rr-square > .n { right: calc(2 * var(--m-ap)); bottom: var(--m-ap); }
+
+/* ── BESIDE STORAGE (store-row.js), and FOLDED TO THE BAG there on a small World: the Equipment waits until Storage closes; a picked stack's panel
+   lies over the sockets, and the foot takes a line for the search ── */
+:root[data-ui="iron"] .iv-store { display: flex; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-store[hidden] { display: none; }
+:root[data-ui="iron"] .iv-store > button { flex: 0 1 auto; margin: 0; padding-inline: calc(5 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .iv-store > .hw-confirm { flex: 1; margin: 0; padding: 0; border: 0; background: none; font: 500 var(--t-body)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .iv-store .hw-confirm-do { display: flex; justify-content: flex-end; gap: calc(3 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .iv-store .hw-confirm-do > button { margin: 0; }
+:root[data-ui="iron"] .iv.is-folded { gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .iv.is-folded .iv-body { position: relative; grid-template-columns: 100%; }
+:root[data-ui="iron"] .iv.is-folded .iv-left { display: none; }
+:root[data-ui="iron"] .iv.is-folded .iv-left:has(.iv-item.is-on) { display: block; position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; max-height: 100%; box-sizing: border-box; padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .iv.is-folded .iv-left > .ik-sec, :root[data-ui="iron"] .iv.is-folded .hw-doll { display: none; }
+:root[data-ui="iron"] .iv.is-folded .iv-set { margin: 0; }
+:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; height: auto; }
+:root[data-ui="iron"] [data-hs-win="inventory"] .iv.is-folded .iv-item.is-on { flex-flow: row wrap; align-items: center; height: auto; }
+:root[data-ui="iron"] .iv.is-folded .iv-item > .hw-pick-name { flex: 1 0 calc(100% - 40 * var(--m-ap)); }
+:root[data-ui="iron"] .iv.is-folded .iv-item > :is(.hh-tool, .hw-primary) { flex: 1 1 0; width: auto; }
+:root[data-ui="iron"] .iv.is-folded .iv-item > :is(.hw-why, .hw-pick-ways) { flex: 1 0 100%; }
+:root[data-ui="iron"] .iv.is-folded .iv-item > :is(.hw-why, .hw-pick-ways):empty { display: none; }
+:root[data-ui="iron"] .iv.is-folded .iv-foot { flex-wrap: wrap; row-gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .iv.is-folded .iv-foot > .iv-more { margin-left: auto; }
+:root[data-ui="iron"] .iv.is-folded .iv-foot > .ik-search { flex: 1 1 calc(100 * var(--m-ap)); margin-left: 0; }
+:root[data-ui="iron"] .iv.is-folded .iv-store { flex-wrap: wrap; }
+:root[data-ui="iron"] .iv.is-folded .iv-store > button { flex: 1 1 auto; padding-inline: calc(3 * var(--m-ap)); }
+@media (max-height: 899px) { :root[data-ui="iron"] .iv.is-folded { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); } }

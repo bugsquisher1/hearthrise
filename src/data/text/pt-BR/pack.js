@@ -57,6 +57,7 @@ import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
 import { STALL } from './stall.js';
+import { CHESTS } from './chests.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
@@ -148,6 +149,7 @@ const SURFACES = {
   chronicle: CHRONICLE,
   glow: GLOW,
   stall: STALL,
+  chests: CHESTS,
   house: HOUSE,
   jewel: JEWEL,
 };

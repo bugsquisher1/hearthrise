@@ -14,7 +14,7 @@
 //            null: a modal only the game opens (the play cap's popup)
 //   glyph    a window.HR_GLYPHS key (src/data/glyphs.js)
 //   width    docked width on desktop, CSS px (the phone uses one sheet width)
-//   size     's' | 'm' | 'r' | 'w' | 'l': the width under the new interface's switch (?ui=iron; src/shell/window-manager.js IRON_SIZES)
+//   size     's' | 'c' | 'm' | 'r' | 'w' | 'l': the width under the new interface's switch (?ui=iron; src/shell/window-manager.js IRON_SIZES)
 //   ironWidth   its own width there, where the class's compact one cannot hold it (the Inventory: the worn set beside eight sockets)
 //   keepsPlace  true: there the player drags it by its body, docks it left or right, and finds it where it was left (src/shell/iron-place.js)
 //   object   the frame's object variant (ART_DIRECTION §6): plain | satchel | doll | ledger | deed | book
@@ -89,7 +89,7 @@ export const LAUNCHER_GROUPS = Object.freeze([
 
 export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'hunts', size: 'l', label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts' }),
-  Object.freeze({ id: 'inventory', size: 'm', ironWidth: 880, keepsPlace: true, label: 'Inventory', named: true, key: 'b', glyph: 'navInventory', width: 560, object: 'satchel', help: 'windows.help_inventory',
+  Object.freeze({ id: 'inventory', size: 'm', ironWidth: 880, besideWidth: Object.freeze({ id: 'storage', w: 472 }), keepsPlace: true, label: 'Inventory', named: true, key: 'b', glyph: 'navInventory', width: 560, object: 'satchel', help: 'windows.help_inventory',
     helpKeys: Object.freeze(['bag.key_search', 'bag.key_move', 'bag.key_use', 'bag.key_select', 'bag.key_range', 'bag.key_all', 'bag.key_clear',
       'bag.key_sell', 'bag.key_lock']),
     beside: Object.freeze(['storage', 'shop', 'character']) }),
@@ -113,7 +113,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
   Object.freeze({ id: 'market', size: 'm', place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */
-  Object.freeze({ id: 'storage', size: 's', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
+  Object.freeze({ id: 'storage', size: 'c', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
   /* Tamsin's tally (2026-12-23-tally-tasks.sql): kill tasks counted by the server, paid in town. Her board on the
      Common opens it too (src/data/world/stations.js TAP_OPENS), and so does the HUD's tally. */
   Object.freeze({ id: 'tally', place: 'town', label: 'Tamsin\'s Tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),

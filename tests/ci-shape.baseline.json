@@ -1111,6 +1111,8 @@
     "node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate": "in-page-22",
     "node tests/shop-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate": "in-page-22",
+    "node tests/storage-iron.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate": "in-page-22",
     "node tests/tower-window.mjs": "in-page-61",
     "node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2": "in-page-61",
     "node tools/mutant-gate.mjs node tests/hunt-live.mjs --mutate --shard=2/4": "artisan-selftest-2",

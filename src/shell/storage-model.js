@@ -15,6 +15,7 @@
 //                                nothing changed (no write)
 //   materialsToStore(bag, bank, depot, locked)  what "Deposit all materials"
 //                                names: { ids, left } (audit 2026-11-18 A8)
+//   matchingIds(bag, bank, locked)              what Deposit Matching Items names (?ui=iron)
 //   queuePress(queue, press)     a press made while another is out joins the
 //                                queue, merged with one on the same stack
 //   nextBatch(queue)             what the queue sends next: { take, rest }
@@ -22,6 +23,7 @@
 //                                "Storage is in town", or at the yard "Stop training to use Storage"
 // ════════════════════════════════════════════════════════════════════════
 import { BAG_CATS, BAG_SORTS, kindOf } from './bag-model.js';
+import { ITEMS } from '../data/items.js';
 import { busyWords } from './training-words.js';
 import { t } from '../render/player-text.js';
 
@@ -90,6 +92,14 @@ export function materialsToStore(bag, bank, depot, locked) {
     else if (room > 0) { ids.push(r.id); room--; } else left++;
   }
   return { ids, left };
+}
+
+/* a thing worn, ammunition aside: a second Iron Sword in the bag is as often the next hero's as a spare */
+const isWorn = (id) => !!(ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot !== 'ammo');
+/** DEPOSIT MATCHING ITEMS: the Inventory's stacks of what Storage already holds, never gear and never a locked one: each joins its stack, so none needs room. */
+export function matchingIds(bag, bank, locked) {
+  const held = new Set(bank.map((r) => r.id));
+  return bag.filter((r) => held.has(r.id) && !isWorn(r.id) && !(locked && locked.has(r.id))).map((r) => r.id);
 }
 
 /**

@@ -105,7 +105,7 @@ export const MORE_WORDS = {
   System: 'System',
   'Game notices, alerts and drops': 'Komunikaty gry, powiadomienia i łupy',
   'Combat log': 'Dziennik walki',
-  'Whisper: /w Name message, or /w "Two Words" message': 'Prywatna wiadomość: /w Imię treść albo /w "Dwa Słowa" treść',
+  'Whisper: /w Name message. Use quotes for a name with a space: /w "First Last" message': 'Prywatna wiadomość: /w Imię treść. Imię ze spacją podaj w cudzysłowie: /w "Imię Nazwisko" treść',
   'Player not found · Right-click a name, then Message': 'Nie znaleziono gracza · Kliknij imię prawym przyciskiem, potem Wiadomość',
   'Unknown command · Whisper: /w Name message': 'Nieznane polecenie · Prywatna wiadomość: /w Imię treść',
   'Town Crier': 'Herold Miejski',

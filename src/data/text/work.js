@@ -42,7 +42,7 @@ export const WORK_TEXT = Object.freeze({
   rule_off: 'Off',
   rule_bought: 'Bought today: {n}',
   /* {need} the block's price and the reserve, {reserve} the gold the rule always leaves in the purse; both the server's */
-  rule_needs: 'Buys only with {need} or more in the purse, so {reserve} is always left',
+  rule_needs: 'Buys only when the purse holds {need} or more, keeping {reserve} in reserve',
   rule_short: 'Not enough gold to buy. Needs {need} in the purse, so {reserve} is always left',
   rule_setting: 'Saving…',
   rule_on: 'Buys up to {n} a day',

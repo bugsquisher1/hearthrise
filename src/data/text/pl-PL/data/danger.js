@@ -46,6 +46,7 @@ export const DANGER = {
   '+{pct}% damage while an enemy is casting': '+{pct}% obrażeń, gdy wróg rzuca czar',
   'Behind the Bar': 'Za Szynkwasem',
   '+{pct}% healing while you\'re below #% health': '+{pct}% leczenia, gdy masz poniżej #% zdrowia',
+  '+{pct}% damage while you\'re below #% health': '+{pct}% obrażeń, gdy masz poniżej #% zdrowia',
   'Banked Coals': 'Przysypany Żar',
   '+{pct}% spell damage below #% mana': '+{pct}% obrażeń zaklęć poniżej #% many',
   Numbed: 'Zdrętwienie',

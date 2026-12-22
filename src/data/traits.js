@@ -222,7 +222,7 @@ export const TRAITS = Object.freeze({
   hangmans_knot: T({ n: 53, name: 'Hangman\'s Knot', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'gallowgate', seat: 'tank',
     when: W('allies_below', 'gte', 1, 'under_60'), tip: '−{pct}% damage taken while any party member is below 60% health' }),
   short_drop: T({ n: 54, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
-    when: W('self_hp_pct', 'lt', 75), tip: '+{pct}% damage below 75% health' }),
+    when: W('self_hp_pct', 'lt', 75), tip: '+{pct}% damage while you\'re below 75% health' }),
   /* THE THREE GROUNDS AFTER (the designer, 2026-12-15, next-grounds-2026-12-15.md: six new Traits, two a ground, on slots each ground
      drops, no moves). THE CHARWOOD's two. The first weapon Trait that raises healing: Smolder's Poker carries it fixed (a healer's
      staff, review row 11), and a healer's plain staff rolls it there. Collier's Hood, the second chase, carries the Mill Cellar's

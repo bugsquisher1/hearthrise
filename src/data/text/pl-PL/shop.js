@@ -118,7 +118,7 @@ export const SHOP = {
   outfit_words: '{who}. Zostanie {left}',
   outfit_busy: 'Kupowanie {n} z {count}',
   outfit_done: 'Kupiono i założono {count} szt. za {total}',
-  temper_note: 'Każda ranga dodaje 2 Poziomy Przedmiotu do miejsca na sprzęt na stałe, nawet gdy zmienisz w nim przedmiot.',
+  temper_note: 'Każda ranga na stałe dodaje 2 Poziomy Przedmiotu do miejsca na sprzęt. Premia zostaje po zmianie przedmiotu.',
   temper_none: 'Załóż sprzęt, aby go hartować',
   temper_opens: 'Otwiera się na Poziomie {level}.',
   temper_status: '{slot}: Hart {rank} z {max}, Poziom Przedmiotu {level}',

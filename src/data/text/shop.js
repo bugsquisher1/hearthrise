@@ -163,7 +163,7 @@ export const SHOP_TEXT = Object.freeze({
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',
-  temper_note: 'Each rank adds 2 item Levels to a gear slot for good, even when you swap what is in it.',
+  temper_note: 'Each rank permanently adds 2 item Levels to a gear slot. The bonus stays when the item is replaced.',
   temper_none: 'Wear gear to temper it',
   temper_opens: 'Opens at Level {level}.',
   temper_status: '{slot}: Temper {rank} of {max}, Item Level {level}',

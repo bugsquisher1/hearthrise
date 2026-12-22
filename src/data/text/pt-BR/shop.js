@@ -120,7 +120,7 @@ export const SHOP = {
   outfit_words: '{who}. Sobram {left}',
   outfit_busy: 'Comprando {n} de {count}',
   outfit_done: 'Peças compradas e já equipadas: {count}, por {total}',
-  temper_note: 'Cada grau soma 2 Níveis de Item a um espaço de equipamento para sempre, mesmo quando você troca a peça.',
+  temper_note: 'Cada grau adiciona permanentemente 2 Níveis de Item a um espaço de equipamento. O bônus continua quando você troca a peça.',
   temper_none: 'Vista equipamento para dar têmpera',
   temper_opens: 'Abre no Nível {level}.',
   temper_status: '{slot}: Têmpera {rank} de {max}, Nível de Item {level}',

@@ -59,7 +59,7 @@ export const WORK = {
   job_none: 'Żadna praca nie trwa',
   job_collect: 'Odbierz',
   job_collect_tip: 'Gotowe, gdy praca się skończy',
-  job_stop_tip: 'Kończy pracę. Gotowe przedmioty zostają. Niewykorzystane składniki i opłaty są zwracane.',
+  job_stop_tip: 'Gotowe przedmioty zostają, a niewykorzystane składniki i opłaty wracają.',
   job_amount: 'Ilość',
   job_amount_batches: 'Liczba partii',
   job_unit_batches: 'Partie',

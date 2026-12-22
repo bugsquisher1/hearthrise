@@ -37,7 +37,7 @@ export const REPORT_TEXT = Object.freeze({
   ran_runes_out: 'The hunt ended when you ran out of runes',
   death: 'Death cost {xp}',
   death_hours: 'Death cost {xp} (about {time} of hunting)',
-  death_saved: 'Protected by Blessings: {xp}',
+  death_saved: 'Saved by Blessings: {xp}',
   death_unblessed: 'No Blessing was active.',
   /* THE CAUSE LINE on the Danger scale (src/shell/hunt-report.js causeLine, lane R5): depth on the ground's band, never a step.
      {stance} Careful, Steady or Bold, {name} the hero, {pct} its health when the party fell back, {monster} what struck. */

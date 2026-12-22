@@ -29,7 +29,7 @@ export const CONDITION_METRICS = {
   'monster casting at': 'monstro conjurando contra',
   'monsters casting at': 'monstros conjurando contra',
   'the fight is on': 'a luta está em andamento',
-  'your target is weak to it': 'seu alvo é fraco a isto',
+  'your target is weak to it': 'seu alvo é fraco contra isto',
   'your target is resistant to it': 'seu alvo é resistente a isto',
   'your target is a boss': 'seu alvo é um chefe',
   'you have': 'você tem',

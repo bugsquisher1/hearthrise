@@ -56,7 +56,7 @@ export const WORK = {
   job_none: 'Nenhum serviço em andamento',
   job_collect: 'Receber',
   job_collect_tip: 'Liberado quando o serviço termina',
-  job_stop_tip: 'Encerra o serviço. Os itens prontos ficam com você. Ingredientes e taxas não usados são devolvidos.',
+  job_stop_tip: 'Mantém os itens prontos e devolve ingredientes e taxas não usados.',
   job_amount: 'Quantidade',
   job_amount_batches: 'Quantidade em lotes',
   job_unit_batches: 'Lotes',

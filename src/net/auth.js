@@ -99,7 +99,7 @@ export const AUTH_COPY = Object.freeze({
   signUpsClosed: say('New accounts can\'t be made right now. Sign-ups are closed.'),
   signUpFailed: say('Your account couldn\'t be created. Try again.'),
   resetSent: say('If that email has an account, a link to reset your password is on its way. It can land in spam.'),
-  linkExpired: say('This link has expired or was already used. Sign in to request another link if needed. To reset your password, select “Forgot password?”.'),
+  linkExpired: say('This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.'),
   linkSent: say('A new link is on its way. It can land in spam.'),
   passwordSet: say('Your new password is saved. You\'re signed in.'),
   passwordFailed: say('That reset link has expired. Ask for a new one from the sign-in screen.'),

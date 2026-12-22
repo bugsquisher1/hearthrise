@@ -230,7 +230,7 @@ export const TALENTS = {
   way_party_on: 'Escolha automática: ligada',
   way_route: 'Planejar rota',
   way_route_says: 'Gasta os pontos nas escolhas feitas, em ordem.',
-  choose_way: 'Escolha Planejar rota ou Escolha automática.',
+  choose_way: 'Selecione “Planejar rota” ou “Escolha automática”.',
   no_weapon: 'Nenhuma arma equipada',
   in_hunt: 'Durante uma caçada, as alterações salvas entram em vigor em cerca de 30 s.',
   pick_first: 'Nenhum talento planejado',

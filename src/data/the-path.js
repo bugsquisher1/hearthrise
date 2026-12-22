@@ -69,7 +69,7 @@ export const THE_PATH = Object.freeze([
   row('rest_plan', event('party_hunt_10min', 6), ['skills-trade', 'rest_plan', 'farm', 'house'], FB6_REST, 'account',
     'When Stamina runs out, heroes switch to town work.'),
   row('safe_to_close', event('party_hunt_15min', 6), ['safe_to_close'], null, 'account',
-    'Offline hunting continues for about {hours} more hours, then town work. Check back in about {back} hours.'),
+    'Offline hunting continues for about {hours}h more, followed by town work. All work ends in about {back}h.'),
   row('wickstead', level(HUNTS('wickstead')), ['hunts'], null, 'hero', 'Level 8: Wickstead unlocks.'),
   /* gear drops since the bench cut (09-crafting 4.13): the Graypelt Cloak is a Gray Wolf's Rare row, the Houndskin Cloak a drop too */
   row('graypelt_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'graypelt_cloak', ['reqLv'])), ['hunts'], null, 'hero',

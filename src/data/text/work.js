@@ -70,7 +70,7 @@ export const WORK_TEXT = Object.freeze({
   job_stop: 'Stop',
   /* the two presses' tooltips: Collect waits for the end, Stop is the early exit */
   job_collect_tip: 'Ready when the job ends',
-  job_stop_tip: 'Ends the job. Finished items are kept. Unused ingredients and unused fees are returned.',
+  job_stop_tip: 'Keeps finished items and returns unused ingredients and fees.',
   /* over the Jobs list while this hero could start one (src/shell/job-words.js jobHoldWords) */
   job_holds: '{name} can\'t hunt while this job runs.',
   job_holds_party: 'Your party can\'t hunt while {name} works.',

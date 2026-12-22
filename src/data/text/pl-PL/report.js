@@ -23,7 +23,7 @@ export const REPORT = {
   ran_runes_out: 'Polowanie skończyło się, gdy zabrakło run',
   death: 'Koszt śmierci: {xp}',
   death_hours: 'Koszt śmierci: {xp} (około {time} polowania)',
-  death_saved: 'Ochronione przez Błogosławieństwa: {xp}',
+  death_saved: 'Ocalone dzięki Błogosławieństwom: {xp}',
   death_unblessed: 'Bez aktywnego Błogosławieństwa.',
   stance_after: '{stance} po śmierci',
   depth_held: 'Utrzymana Głębia {depth} z {of} ({stance})',

@@ -88,7 +88,7 @@ export const HEROES = {
   create_region_part: '{region}: {part}',
   name_short: 'Imię musi mieć od 3 do 20 znaków.',
   name_long: 'Imię musi mieć od 3 do 20 znaków.',
-  name_charset: 'Użyj tylko liter A–Z bez polskich znaków, cyfr, spacji i - \' . _. Zacznij i zakończ literą lub cyfrą.',
+  name_charset: 'Dozwolone: litery A–Z (bez polskich znaków), cyfry, spacje i - \' . _. Pierwszy i ostatni znak to litera lub cyfra.',
   name_reserved: 'To imię jest zastrzeżone. Spróbuj innego.',
   name_blocked: 'To imię jest niedozwolone. Spróbuj innego.',
   create_failed: 'Bohater nie został stworzony. Spróbuj ponownie.',

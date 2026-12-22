@@ -186,7 +186,7 @@ export const REFUSAL_WORDS = {
   'Clan name taken': 'Nazwa klanu zajęta',
   'Tag taken': 'Skrót zajęty',
   'Name must be # to # letters or digits': 'Nazwa musi mieć od # do # liter lub cyfr',
-  'Use letters A–Z, numbers, spaces and - \' . _ only. Start and end with a letter or number.': 'Użyj tylko liter A–Z bez polskich znaków, cyfr, spacji i - \' . _. Zacznij i zakończ literą lub cyfrą.',
+  'Use letters A–Z, numbers, spaces and - \' . _ only. Start and end with a letter or number.': 'Dozwolone: litery A–Z (bez polskich znaków), cyfry, spacje i - \' . _. Pierwszy i ostatni znak to litera lub cyfra.',
   'Pick another name': 'Wybierz inną nazwę',
   'Tag must be # to # letters or digits': 'Skrót musi mieć od # do # liter lub cyfr',
   'Pick another tag': 'Wybierz inny skrót',

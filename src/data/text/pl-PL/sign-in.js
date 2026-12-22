@@ -55,7 +55,7 @@ export const SIGN_IN = { src: {
   'New accounts can\'t be made right now. Sign-ups are closed.': 'Teraz nie można zakładać nowych kont. Zapisy są zamknięte.',
   'Your account couldn\'t be created. Try again.': 'Nie udało się założyć konta. Spróbuj ponownie.',
   'If that email has an account, a link to reset your password is on its way. It can land in spam.': 'Jeśli ten e-mail ma konto, link do resetu hasła jest już w drodze. Może trafić do spamu.',
-  'This link has expired or was already used. Sign in to request another link if needed. To reset your password, select “Forgot password?”.': 'Ten link wygasł albo został już użyty. Zaloguj się, aby w razie potrzeby poprosić o nowy. Aby zresetować hasło, wybierz „Nie pamiętasz hasła?”.',
+  'This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.': 'Ten link wygasł albo został już użyty. Zaloguj się, aby poprosić o nowy link, lub wybierz „Nie pamiętasz hasła?”, aby zresetować hasło.',
   'A new link is on its way. It can land in spam.': 'Nowy link jest w drodze. Może trafić do spamu.',
   'Your new password is saved. You\'re signed in.': 'Nowe hasło zapisane. Logowanie gotowe.',
   'That reset link has expired. Ask for a new one from the sign-in screen.': 'Ten link do resetu wygasł. Poproś o nowy na ekranie logowania.',

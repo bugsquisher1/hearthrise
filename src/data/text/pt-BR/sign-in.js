@@ -93,7 +93,7 @@ export const SIGN_IN = { src: {
   'Confirm your email using the link in your inbox, then sign in.': 'Confirme seu e-mail pelo link na sua caixa de entrada e depois entre.',
   'Too many email requests right now. Try again in an hour.': 'Há pedidos de e-mail demais agora. Tente de novo em uma hora.',
   'It\'s too soon to send another email. Try again in {wait}.': 'Ainda é cedo para enviar outro e-mail. Tente de novo em {wait}.',
-  'This link has expired or was already used. Sign in to request another link if needed. To reset your password, select “Forgot password?”.': 'Este link expirou ou já foi usado. Entre para pedir outro link, se precisar. Para redefinir a senha, selecione “Esqueceu a senha?”.',
+  'This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.': 'Este link expirou ou já foi usado. Entre para pedir um novo link ou selecione “Esqueceu a senha?” para redefinir a senha.',
   '{n} second': '{n} segundo',
   '{n} seconds': '{n} segundos',
   'Hearthrise is temporarily unavailable. Please try again later.': 'Hearthrise está temporariamente fora do ar. Tente de novo mais tarde.',

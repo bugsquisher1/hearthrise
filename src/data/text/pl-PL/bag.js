@@ -117,7 +117,7 @@ export const BAG = {
   hunt_goes_on: 'Bohater założy to w ciągu minuty.',
   hunt_going_on: 'Zakładanie: {item}',
   hunt_weapon_only: 'Podczas polowania tylko inny przedmiot tego rodzaju: {type}',
-  hunt_weapon_town: 'Bohater bez broni może ją założyć tylko w mieście.',
+  hunt_weapon_town: 'Nieuzbrojony bohater może założyć broń tylko w mieście.',
   hunt_type_axe: 'para toporków',
   hunt_type_hammer: 'maczuga lub młot',
   hunt_role: 'To zmieniłoby twoją rolę. Załóż to w mieście.',

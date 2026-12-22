@@ -591,4 +591,5 @@ export const REFUSAL_WORDS = {
   'This workstation is at its top tier': 'Esta bancada já está no nível máximo',
   'Workstation tiers are bought in order': 'Os níveis de bancada são comprados em ordem',
   'Trade Level too low for this tier': 'Nível de ofício baixo demais para este nível de bancada',
+  'Order a whole number of lots': 'Peça um número inteiro de lotes',
 };

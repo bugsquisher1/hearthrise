@@ -591,4 +591,5 @@ export const REFUSAL_WORDS = {
   'This workstation is at its top tier': 'Ten warsztat jest już na najwyższym stopniu',
   'Workstation tiers are bought in order': 'Stopnie warsztatu kupuje się po kolei',
   'Trade Level too low for this tier': 'Poziom rzemiosła za niski na ten stopień',
+  'Order a whole number of lots': 'Zamów pełne partie',
 };

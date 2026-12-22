@@ -41,12 +41,12 @@ export function factsOf(cs, r) {
   if (o.whole) {
     const ord = o.order, w = ord && ord.work;
     return { ok: !!ord, lot: o.whole.lot, max: o.whole.max, amount: o.amount, made: ord ? ord.made : o.amount, about: !!ord && ord.made !== ord.amount,
-      lenMs: ord ? ord.lenMs : null, gold: w ? w.gold : 0, tools: w ? w.tools : 0, toolGold: w ? w.toolGold : 0, asking: o.asking, why: o.why, order: ord, quote: null };
+      lenMs: ord ? ord.lenMs : null, gold: w ? w.gold : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, asking: o.asking, why: o.why, order: ord, quote: null };
   }
   const q = rowQuoteOf(cs, r), per = perTryOf(r.id), qu = q.quote, w = qu && qu.ok ? qu.work : null;
   const amount = (q.count ?? 0) * per, made = qu && qu.ok ? (qu.made ?? amount) : amount;
   return { ok: !!(qu && qu.ok), lot: per, max: (q.whole ?? 0) * per, amount, made, about: !!(qu && qu.ok) && (made !== amount || per > 1),
-    lenMs: qu && qu.ok ? qu.lenMs : null, gold: w ? w.gold : qu && qu.ok ? qu.fee : 0, tools: w ? w.tools : 0, toolGold: w ? w.toolGold : 0,
+    lenMs: qu && qu.ok ? qu.lenMs : null, gold: w ? w.gold : qu && qu.ok ? qu.fee : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0,
     asking: q.asking, why: q.why, order: null, quote: qu && qu.ok ? qu : null };
 }
 
@@ -133,11 +133,19 @@ function supplyOf(st, r, made) {
 }
 
 /* the tool the start replaces (1502, lit), else how much work the company's tool has left; '' while the benches are dark */
+/* THE TOOL ROW: what the start does to the trade's tool. Tools it takes: from Storage first (`made`, a crafted tool the company holds), the rest
+   bought at the Shop's price; none: the tool in hand and the work left in it, from ITS life (a crafted tool lasts longer than the Shop's:
+   work.trades[trade].life_ms, the Shop tool's life only when the server sends none). */
 function toolWords(st, r, f) {
   const item = TOOL_ITEMS[TRADES[r.trade] ? TRADES[r.trade].tool : ''], w = st.list.work;
   if (!item || !w) return '';
-  if (f.tools > 0) return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
-  const tr = w.trades && w.trades[r.trade], life = w.tool ? w.tool.lifeMs : null;
+  if (f.tools > 0) {
+    const stored = Math.min(f.tools, f.toolMade || 0), bought = f.tools - stored;
+    if (!bought) return t(stored > 1 ? 'bench.tool_stored_n' : 'bench.tool_stored', { n: whole(stored), name: itemNameFor(item, stored) });
+    if (stored) return t('bench.tool_mixed', { stored: whole(stored), bought: whole(bought), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
+    return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
+  }
+  const tr = w.trades && w.trades[r.trade], life = tr && tr.lifeMs ? tr.lifeMs : w.tool ? w.tool.lifeMs : null;
   return tr && life ? t('bench.tool_left', { name: itemName(item), time: hoursWords(Math.max(0, life - tr.wornMs)) }) : '';
 }
 

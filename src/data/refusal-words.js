@@ -245,6 +245,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   talent_reset: Object.freeze({ quote_changed: 'The price changed. Check it again.', reset_limit: 'No more resets today', insufficient_gold: 'Not enough gold' }),
   /* A kit-trade job (1073-k1-job-slice.sql hr_trade_job_start / hr_trade_job_end): the server's own reasons, in its order. */
   trade_job: Object.freeze({
+    /* 1645-work-amounts.sql hr_trade_order_start: an amount that is not whole lots of the good (the screen rounds to lots, so rarely seen) */
+    bad_amount: 'Order a whole number of lots',
     not_open: 'Jobs are not open yet',
     bad_recipe: 'Not a job you can run',
     bad_count: 'Pick how many first',

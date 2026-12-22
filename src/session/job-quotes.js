@@ -67,7 +67,8 @@ function quoteOf(q, at) {
    `gold` all the start takes. Null while dark. */
 function workOf(w) {
   if (!isObj(w)) return null;
-  return { tools: count(w.tools) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0 };
+  /* `made`: how many of the `tools` the start takes from Storage (a crafted tool); the rest are bought, for tool_gold */
+  return { tools: count(w.tools) ?? 0, made: count(w.made) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0 };
 }
 
 /* AN ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the owner: "600 turnip juice instead of 2 hours of turnip juice"): a row's `order`, the
@@ -109,7 +110,7 @@ function lastOf(l, rows) {
 }
 
 /* THE COMPANY'S REAL USE (1458-kit-real-hours.sql, the answer's `use`): goods an hour of the party's hunting, by item; {} before it. */
-/* THE COMPANY'S REAL USE AN HOUR (1645-work-amounts.sql hr_trade_hour_use, the answer's `use.per_hour`): only goods named well, each a positive finite rate */
+/* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql hr_trade_hour_use, the answer's `use.per_hour`): only goods named well, each a positive finite rate */
 function useOf(o) {
   const out = {};
   const per = isObj(o) && isObj(o.per_hour) ? o.per_hour : null;
@@ -124,7 +125,7 @@ function benchesOf(w) {
   const tool = isObj(w.tool) ? { lifeMs: count(w.tool.life_ms), price: count(w.tool.price) } : null;
   /* each trade's own: its bench tier and pace, the work worn into its tool since the last one, the tools the next start replaces and their gold */
   const trades = {};
-  if (isObj(w.trades)) for (const [k, v] of Object.entries(w.trades)) if (id(k) && isObj(v)) trades[k] = { tier: count(v.tier), pacePm: count(v.pace) ?? 1000, wornMs: count(v.worn_ms) ?? 0, tools: count(v.tools) ?? 0, toolGold: count(v.tool_gold) ?? 0 };
+  if (isObj(w.trades)) for (const [k, v] of Object.entries(w.trades)) if (id(k) && isObj(v)) trades[k] = { tier: count(v.tier), pacePm: count(v.pace) ?? 1000, wornMs: count(v.worn_ms) ?? 0, lifeMs: count(v.life_ms), tools: count(v.tools) ?? 0, made: count(v.made) ?? 0, toolGold: count(v.tool_gold) ?? 0, stock: count(v.stock) ?? 0 };
   const benches = [];
   for (const b of Array.isArray(w.benches) ? w.benches : []) {
     if (!isObj(b) || !id(b.trade)) continue;

@@ -16,7 +16,7 @@ export const BENCH_TEXT = Object.freeze({
   next_unlock: 'Next Unlock',
   next_at: '{name} at Level {level}',
   next_none: 'Every job open',
-  then: 'Then',
+  then: 'Level After',
   then_same: 'Level {level}',
   then_rise: 'Level {from} to {to}',
   jobs: 'Jobs',
@@ -31,7 +31,7 @@ export const BENCH_TEXT = Object.freeze({
   makes: 'Makes',
   yield: 'Expected Yield',
   yield_about: 'about {n}',
-  takes: 'Takes',
+  takes: 'Duration',
   skill_xp: 'Skill XP',
   xp_about: 'about {n}',
   /* a kit's goods over an hour of the party's hunting (the jobs read's `use`: the company's rate over its hunts of the last 7 days; the owner's
@@ -40,12 +40,15 @@ export const BENCH_TEXT = Object.freeze({
   supply_real: 'Enough for {hours} of party hunting, based on recent hunts.',
   supply_est: 'Enough for about {hours} of party hunting.',
   supply_real_tip: 'Your party used {n} {item} an hour over its hunts of the last 7 days.',
-  supply_est_tip: 'No recent hunt used {item}. The estimate is one hero\'s hour.',
+  supply_est_tip: 'No recent hunt used {item}. The estimate assumes what one hero usually uses in an hour.',
   /* the company's one tool a trade (1502-work-benches.sql): replaced at the start that wears it out, at the server's price */
   tool: 'Tool',
   tool_left: '{name}, {time} of work left',
   tool_replaced: '{name} replaced at start for {gold}',
   tool_replaced_n: '{n} {name} replaced at start for {gold}',
+  tool_stored: '{name} taken from Storage at start',
+  tool_stored_n: '{n} {name} taken from Storage at start',
+  tool_mixed: '{stored} from Storage, {bought} {name} bought at start for {gold}',
   cost: 'Cost',
   cost_none: 'None',
   /* what a short order lacks: the rows under the ingredient, and the press to the job that makes it */
@@ -88,5 +91,5 @@ export const BENCH_TEXT = Object.freeze({
   tier_bought: '{tier} {bench} bought',
   tiers_close: 'Back to Jobs',
   /* the station's line while the trade has no workstation */
-  place: 'Place',
+  place: 'Location',
 });

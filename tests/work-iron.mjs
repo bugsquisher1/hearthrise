@@ -40,7 +40,7 @@ function order(amount, made, lot, max, needs, at, secsEach, gold = 0) {
 }
 /* Cooking sits 1,000 XP under Level 13, so the 438-shrimp job's ~13,140 XP must raise it: the board's Then row says to which Level */
 const COOK_XP = tradeXpTable()[12] - 1000, THEN = 'Level 12 to ' + tradeLevel(COOK_XP + 13140);
-const WORK = { tool: { life_ms: 12 * HOUR, price: 4850 }, trades: { cooking: { tier: 1, pace: 1000, worn_ms: 3 * HOUR, tools: 0, tool_gold: 0 }, smithing: { tier: 1, pace: 1000, worn_ms: 0, tools: 0, tool_gold: 0 } },
+const WORK = { tool: { life_ms: 12 * HOUR, price: 4850 }, trades: { cooking: { tier: 1, pace: 1000, worn_ms: 3 * HOUR, tools: 0, tool_gold: 0 }, smithing: { tier: 1, pace: 1000, worn_ms: 13 * HOUR, life_ms: 15 * HOUR, tools: 0, tool_gold: 0 }, fishing: { tier: 1, pace: 1000, worn_ms: 15 * HOUR, life_ms: 15 * HOUR, tools: 1, made: 1, tool_gold: 0, stock: 1 } },
   benches: [{ trade: 'cooking', tier: 1, top: 5, pace_pm: 1000, level: 12, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: false } },
     { trade: 'smithing', tier: 1, top: 5, pace_pm: 1000, level: 24, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: true } },
     { trade: 'woodcrafting', tier: 1, top: 4, pace_pm: 1000, level: 1, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: false } },
@@ -67,7 +67,7 @@ function account(e, { orders = true, lit = true } = {}) {
     { id: 'ore_b0', name: 'Mine Copper Ore', trade: 'mining', kind: 'ore', band: 0, face: 'copper_ore', r_level: 1, inputs: {},
       quote: { ok: true, count: 96, fee: 0, ends_at: new Date(Date.parse(at) + 8 * HOUR).toISOString() }, order: order(96, 96, 1, 96, {}, at, 300) },
     { id: 'fish_b0', name: 'Catch Shrimp', trade: 'fishing', kind: 'raw', band: 0, face: 'shrimp', r_level: 1, inputs: {},
-      quote: { ok: true, count: 96, fee: 0, ends_at: new Date(Date.parse(at) + 8 * HOUR).toISOString() }, order: order(96, 96, 1, 96, {}, at, 300) },
+      quote: { ok: true, count: 96, fee: 0, ends_at: new Date(Date.parse(at) + 8 * HOUR).toISOString() }, order: Object.assign(order(96, 96, 1, 96, {}, at, 300), { work: { tools: 1, made: 1, tool_gold: 0, gold: 0 } }) },
   ];
   if (!orders) for (const r of tj.recipes) delete r.order;
   tj.use = { per_hour: { cooked_shrimp: 106 } };
@@ -141,6 +141,9 @@ async function checks(overrides, shots, opts) {
         await page.fill(W + '.wk-num', '7');
         await page.waitForTimeout(200);
         await click(page, '[data-hs-act="wjob"][data-id="bar_b0"]', 300);
+        /* the crafted hammer: 15 h of life, 13 worn, so 2 h left (the Shop tool's 12 h would read it as spent; economy thread's review) */
+        const hammer = await page.$eval(W + '.wk-board [data-f="tool"] > b', (b) => b.textContent);
+        if (hammer !== 'Smithing Hammer, 2 h of work left') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
         /* Bronze Bars: 7 is all the ore allows; the board says so with no short block; Turnip Juice lacks every turnip */
         await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
         await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);
@@ -158,6 +161,9 @@ async function checks(overrides, shots, opts) {
         if (go) { await go.click(); await page.waitForTimeout(300); }
         const went = await page.$eval(W + '.wk', (e) => e.getAttribute('data-trade') + '/' + e.querySelector('.wk-board').getAttribute('data-id'));
         if (!go || went !== 'fishing/fish_b0') fails.push('WK-3 Go Fishing' + at + ': ' + (go ? 'went to ' + went : 'no press'));
+        /* the rod the start takes comes from Storage (work.made 1 of tools 1), so no gold is named */
+        const rod = await page.$eval(W + '.wk-board [data-f="tool"] > b', (b) => b.textContent);
+        if (rod !== 'Fishing Rod taken from Storage at start') fails.push('WK-3 the stored tool' + at + ' reads ' + JSON.stringify(rod));
       }
       await ctx.close();
     }

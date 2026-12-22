@@ -1649,7 +1649,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 9,
+   "replay": 10,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",

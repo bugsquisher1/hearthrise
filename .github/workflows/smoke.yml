@@ -7364,6 +7364,11 @@ jobs:
         run: |
           node tests/storage-chests-apart.mjs
           node tools/mutant-gate.mjs node tests/storage-chests-apart.mjs --mutate
+      # tests/talent-test.mjs
+      - name: Testing a talent build - the same draft gives the same answer, as a hunt would, and nothing moves (1565)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/talent-test.mjs
       # tests/time-offer-card.mjs
       - name: Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
         if: ${{ !cancelled() }}

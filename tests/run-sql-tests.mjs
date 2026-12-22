@@ -723,6 +723,8 @@ const ALSO_LINTED = [
   /* WANTED ORDERS (lane/market-wanted-server, 2026-12-20; Market release 1): link 29 of HR_GRANT_HYGIENE_CHAIN, the order table and its
      ten functions (five engine doors, four owner-only fill helpers, the trigger function) and the restated bodies: their revokes. */
   '1457-market-wanted.sql',
+  /* TESTING A TALENT BUILD (claude/project-thread-8uknw7, 2026-12-22): link 30 of HR_GRANT_HYGIENE_CHAIN and the engine's one read: its revokes. */
+  '1565-talent-test.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1133,8 +1135,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET.
   '1275-hunt-engine-fault.sql',
   // link 29 (lane/market-wanted-server, Market release 1) — Wanted orders: five engine entries (three writes, two reads) INSERTED at the
-  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 28's TARGET. It is the new last toucher.
+  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 28's TARGET. 
   '1457-market-wanted.sql',
+  // link 30 (claude/project-thread-8uknw7) — testing a talent build: one engine read INSERTED at the head of c_engine_allow, so its
+  // declared-removals list stays EMPTY. Its base is link 29's TARGET. It is the new last toucher.
+  '1565-talent-test.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

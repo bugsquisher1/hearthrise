@@ -449,6 +449,11 @@ export function huntSessionFromRead(h, instanceId) {
 
 const refusal = (status, error, extra) => ({ status, body: { ok: false, error, ...(extra || {}) } });
 
+/** The hero a member input plays as (hunt-spawn.js heroSetup), the settle's and the talent build test's (./talent-test.js): null with no role. */
+export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether,
+  wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
+  talents: m._talents, talentAuto: m._talentAuto, talentWalk: m._talentWalk, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
+
 /**
  * ONE SETTLE OF THE INSTANCE THE CALLER'S OPEN SESSION HUNTS IN.
  *
@@ -810,9 +815,7 @@ export async function readHuntSettle(o, mode) {
   /* EACH HERO AS ITS OWN CHARACTER READS (heroSetup): never the party this read saw. A setting the player left unset is the
      role's default for the party standing in the world at each boundary, the engine's to read (KNOWN-F1, 2026-11-18). */
   for (const m of members) {
-    m.hero = heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether,
-      wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
-      talents: m._talents, talentAuto: m._talentAuto, talentWalk: m._talentWalk, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
+    m.hero = heroOf(m);
     if (!m.hero) return { answer: { outcome: 'refused', reason: 'no_role', ...refusal(409, 'no_role') } };
   }
   /* Below the floor a player door that asked for the live view gets the instance's start point
@@ -892,7 +895,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
 const talentsOf = (env) => (env && env.talents && typeof env.talents === 'object' && env.talents.live === true ? env.talents : null);
 /* ONE MEMBER'S ENGINE INPUT, from the instance read. Field by field: the
    envelope spread is ./envelope.js's ONE field list. */
-function memberInput(m, inst, perks) {
+export function memberInput(m, inst, perks) {
   const env = m.state || {};
   const nowMs = Math.floor(Number(m.session.settled_to_ms) || 0);
   const e = engineInputsFromEnvelope(env, nowMs);

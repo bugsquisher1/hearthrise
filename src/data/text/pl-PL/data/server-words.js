@@ -90,6 +90,8 @@ export const SERVER_WORDS = {
   'Havora Mossback went back up the brook. Next: {when}': 'Havora Mossback wraca w górę potoku. Następnym razem: {when}',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': 'Havora Weekend: {ground}. +{pct}% szansy na Rzadkie przedmioty. Koniec: {when}',
   'Havora {ground} Weekend over': 'Havora Koniec weekendu: {ground}',
+  '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} przejmuje przywództwo klanu. Gracza {old} nie było przez {days} dni.',
+  '{name} claimed leadership of the clan.': '{name} przejmuje przywództwo klanu.',
   '{day} at {time} UTC': '{day}, godz. {time} UTC',
   '{day} {n} {month} at {time} UTC': '{day}, {n} {month}, godz. {time} UTC',
   'Preset #': 'Zestaw #',

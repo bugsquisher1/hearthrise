@@ -266,7 +266,7 @@ export const COMBAT = [
     flags: [flag('contradictory', 'The Catacombs\' mode row is a copy of the Tower\'s, marked ASSUMED', '44 P-X15, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
   L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire', {
-    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250])'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
+    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
     names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES', 'HEARTHRISE_FIRE'],
     def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',

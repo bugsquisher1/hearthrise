@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-pu04um, 2026-12-22; Security S-181). The clan basics: every clan holds 30 members (hr_clan_cap); requests to join an invite-only clan (table clan_requests, hr_clan_request, hr_clan_request_withdraw, hr_clan_request_answer, the trigger that clears a joiner's other requests); and claiming the place of an absent leader (hr_clan_claim: an officer after 14 days, a member of 14 days or more after 28, journalled in clan_ledger). Re-derives hr_clan_browser, hr_clan_roster and hr_clan_card, md5-pinned. No gold, item, XP or ranking moves. Apply after 1571. EDGE: none. CLIENT: either order."
+}

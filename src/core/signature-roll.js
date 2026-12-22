@@ -13,30 +13,21 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { SIGNATURE_DROPS } from '../data/signatures.js';
 import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { OPEN_GROUNDS, OPEN_HALL_GROUNDS, monstersOn } from '../data/hunt-grounds.js';
 import { BOSS_HALLS, hallBossOf } from '../data/boss-halls.js';
 import { MONSTERS } from '../data/monsters.js';
 import { ITEMS } from '../data/items.js';
-import { killsHeadHour, killShares, depthOf } from './drop-rate.js';
+import { depthOf } from './drop-rate.js';
+import { homesOn, killChance } from './signature-chance.js';
 import { rollersOf } from './hunt/took-part.js';
 
-const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+/* the homes and the chance a kill, the reading half (signature-chance.js: a page may import it, never the roller) */
+export { homesOn, killChance };
 
-/** A ground's Signature HOMES, { monster: [{ id, slot, base, iL }] } sorted by id: the drop rows whose ground it is, on an open ground or
-    an open hall, each homed on a monster (a chest's row rolls nowhere here). {} for any other ground. */
-export function homesOn(groundId, drops = SIGNATURE_DROPS, sigs = SIGNATURES) {
-  if (!own(OPEN_GROUNDS, groundId) && !own(OPEN_HALL_GROUNDS, groundId)) return {};
-  const out = {};
-  for (const id of Object.keys(drops).sort()) {
-    const d = drops[id], s = sigs[id];
-    if (!d || d.ground !== groundId || !s || !s.home || s.home.kind !== 'monster' || !own(ITEMS, d.base)) continue;
-    (out[s.home.id] || (out[s.home.id] = [])).push(Object.freeze({ id, slot: s.slot, base: d.base, iL: ITEMS[d.base].iL }));
-  }
-  return out;
-}
+const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 /** A KEYED HALL'S KEY HOURS: the hunted hours on the hall's own ground that one key costs a hero (the rows that drop its key there, summed
     as rates: 1 / sum(1 / everyHours)), or null with no such row. */
@@ -53,13 +44,6 @@ export function keyHoursOf(hallGroundId) {
 export function hallChance(hallGroundId, hours = DROP_HOURS.rarity.signature.everyHours) {
   const k = keyHoursOf(hallGroundId);
   return k && hours > 0 ? Math.min(1, k / hours) : null;
-}
-
-/** THE CHANCE A KILL OF `monster` ROLLS ONE GIVEN SIGNATURE on scale ground `ground`, for one hero alone (the caller divides by the heroes
-    at the kill): chanceOf(hours, reference kills a head an hour x the monster's share). Null off the scale or with no share. */
-export function killChance(ground, monster, hours = DROP_HOURS.rarity.signature.everyHours) {
-  const k = killsHeadHour(ground), share = (killShares(ground) || {})[monster];
-  return k > 0 && share > 0 ? chanceOf(hours, k * share) : null;
 }
 
 /* the swing's read-only tables, or null where nothing can roll: no home, a scale ground off the scale, a hall with no key */

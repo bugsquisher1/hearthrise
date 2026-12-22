@@ -10,7 +10,7 @@
 --   hr_trade_levers   1 row: the levers as whole numbers.
 --   hr_trade_kinds    38 kinds (25 ship in v0.3.0, 13 later), upserted: work in micro-hours (V's) and an attempt's own
 --                     work, inputs { kind: n } and hunted inputs { stream: permille of an hour-unit }. A RECIPE is (kind, rung): rung r opens
---                     at trade Level 1 + (r - 1) x 10 (360 recipes); its band is the job's.
+--                     at trade Level 1 + (r - 1) x 10 (361 recipes); its band is the job's.
 --   hr_trade_xp       99 rows: XP (seconds of work) to reach each trade Level; 918 hours to 99.
 --   twins (internal)  the curve (yield, Fine, Master, speed, XP factor), the Level from XP, V and the job fee, the store's step, ask and bid,
 --                     the contest curve behind a band, a tool's speed, life and rent, and the job's bound; each pinned to the JS (§4).
@@ -158,7 +158,7 @@ insert into public.hr_trade_kinds (kind, trade, stage, line, opens, ships, rolls
   ('imbuement', 'artificing', 'make', 'imbuement', 1, 'v030', 'life', 250, true, 533333, 533333, '{}'::jsonb, '{"rare_part":6667,"remains":1000}'::jsonb),
   ('draught', 'alchemy', 'make', 'draught', 1, 'later', 'step', 0, true, 150000, 80000, '{"herb":1}'::jsonb, '{"common_part":1250}'::jsonb),
   ('camp_pot', 'cooking', 'make', 'draught', 5, 'later', 'step', 0, true, 670000, 320000, '{"grain":5}'::jsonb, '{"common_part":5000}'::jsonb),
-  ('temper_kit', 'smithing', 'make', null, 3, 'v030', null, 0, true, 414000, 120000, '{"bar":3}'::jsonb, '{}'::jsonb),
+  ('temper_kit', 'smithing', 'make', null, 2, 'v030', null, 0, true, 414000, 120000, '{"bar":3}'::jsonb, '{}'::jsonb),
   ('haft', 'woodcrafting', 'make', null, 2, 'tools', null, 0, false, 542000, 150000, '{"shaft":4}'::jsonb, '{}'::jsonb),
   ('rune_earth', 'runecutting', 'make', 'charge', 1, 'v030', 'step', 0, true, 280000, 84000, '{"cut_stone":2}'::jsonb, '{"remains":150}'::jsonb),
   ('rune_water', 'runecutting', 'make', 'charge', 1, 'v030', 'step', 0, true, 280000, 84000, '{"cut_stone":2}'::jsonb, '{"remains":150}'::jsonb),
@@ -193,7 +193,7 @@ insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, f
   ('cut_stone_b0', 'cut_stone', 'runecutting', 0, 1, 1, 'rune_blank', 'Cut Blank Runes', '{"rune_essence":50}'::jsonb, null, 50),
   ('honing_stone_b0', 'honing_stone', 'smithing', 0, 1, 1, 'coarse_whetstone', 'Grind Coarse Whetstones', '{"bronze_bar":2}'::jsonb, null, 30),
   ('drink_b0', 'drink', 'cooking', 0, 1, 1, 'turnip_juice', 'Press Turnip Juice', '{"turnip":146}'::jsonb, null, 146),
-  ('temper_kit_b1', 'temper_kit', 'smithing', 1, 3, 21, 'temper_salts', 'Mix Tempering Salts', '{"iron_bar":3}'::jsonb, null, 1),
+  ('temper_kit_b1', 'temper_kit', 'smithing', 1, 2, 11, 'temper_salts', 'Mix Tempering Salts', '{"iron_bar":3}'::jsonb, null, 1),
   ('temper_kit_b2', 'temper_kit', 'smithing', 2, 3, 21, 'fine_temper_salts', 'Mix Fine Tempering Salts', '{"steel_bar":3}'::jsonb, null, 1),
   ('temper_kit_b3', 'temper_kit', 'smithing', 3, 4, 31, 'mithril_temper_salts', 'Mix Mithril Tempering Salts', '{"mithril_bar":3}'::jsonb, null, 1),
   ('temper_kit_b4', 'temper_kit', 'smithing', 4, 5, 41, 'rune_temper_salts', 'Mix Rune Tempering Salts', '{"rune_bar":3}'::jsonb, null, 1),
@@ -1810,7 +1810,7 @@ begin
     ('cut_stone_b0', 'cut_stone', 'runecutting', 0, 1, 1, 'rune_blank', '{"rune_essence":50}'::jsonb, 50),
     ('honing_stone_b0', 'honing_stone', 'smithing', 0, 1, 1, 'coarse_whetstone', '{"bronze_bar":2}'::jsonb, 30),
     ('drink_b0', 'drink', 'cooking', 0, 1, 1, 'turnip_juice', '{"turnip":146}'::jsonb, 146),
-    ('temper_kit_b1', 'temper_kit', 'smithing', 1, 3, 21, 'temper_salts', '{"iron_bar":3}'::jsonb, 1),
+    ('temper_kit_b1', 'temper_kit', 'smithing', 1, 2, 11, 'temper_salts', '{"iron_bar":3}'::jsonb, 1),
     ('temper_kit_b2', 'temper_kit', 'smithing', 2, 3, 21, 'fine_temper_salts', '{"steel_bar":3}'::jsonb, 1),
     ('temper_kit_b3', 'temper_kit', 'smithing', 3, 4, 31, 'mithril_temper_salts', '{"mithril_bar":3}'::jsonb, 1),
     ('temper_kit_b4', 'temper_kit', 'smithing', 4, 5, 41, 'rune_temper_salts', '{"rune_bar":3}'::jsonb, 1),
@@ -2139,8 +2139,8 @@ begin
     ('camp_pot', 10, 10),
     ('camp_pot', 12, 10),
     ('camp_pot', 400, 10),
-    ('temper_kit', 0, 3),
-    ('temper_kit', 1, 3),
+    ('temper_kit', 0, 2),
+    ('temper_kit', 1, 2),
     ('temper_kit', 2, 3),
     ('temper_kit', 5, 6),
     ('temper_kit', 9, 10),
@@ -2366,10 +2366,10 @@ begin
     ('drink', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('drink', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('drink', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('temper_kit', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 70::bigint, 51::bigint, 0::bigint, 0::bigint, 0::bigint, 28717::bigint, 28717949::bigint),
-    ('temper_kit', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 70::bigint, 50::bigint, 0::bigint, 0::bigint, 0::bigint, 28717::bigint, 28717949::bigint),
-    ('temper_kit', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 72::bigint, 72::bigint, 0::bigint, 0::bigint, 0::bigint, 28535::bigint, 28535780::bigint),
-    ('temper_kit', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 72::bigint, 72::bigint, 0::bigint, 0::bigint, 0::bigint, 28535::bigint, 28535780::bigint),
+    ('temper_kit', 2, 11, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 68::bigint, 50::bigint, 0::bigint, 0::bigint, 0::bigint, 28603::bigint, 28603701::bigint),
+    ('temper_kit', 2, 11, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 68::bigint, 48::bigint, 0::bigint, 0::bigint, 0::bigint, 28603::bigint, 28603701::bigint),
+    ('temper_kit', 2, 26, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 71::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28800::bigint, 28800000::bigint),
+    ('temper_kit', 2, 26, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 71::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28800::bigint, 28800000::bigint),
     ('temper_kit', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 70::bigint, 51::bigint, 0::bigint, 0::bigint, 0::bigint, 28717::bigint, 28717949::bigint),
     ('temper_kit', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 70::bigint, 50::bigint, 0::bigint, 0::bigint, 0::bigint, 28717::bigint, 28717949::bigint),
     ('temper_kit', 3, 36, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 72::bigint, 72::bigint, 0::bigint, 0::bigint, 0::bigint, 28535::bigint, 28535780::bigint),

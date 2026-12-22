@@ -20,7 +20,8 @@
 //                   the kinds and the spells on that ground, or null when it does nothing special there (a bane's own number is on the
 //                   card's stat lines: bag-model.js statLines)
 // ════════════════════════════════════════════════════════════════════════
-import { reqHave } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf } from '../core/upgrade-pick.js';
+import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
 import { toolSpeed, toolXpB, toolDouble } from '../core/tools.js';
@@ -85,7 +86,7 @@ function index() {
     lowest(r, j.trade, j.R, j.id);
     for (const id of Object.keys(j.inputs)) at(id).inputOf.push([j.trade, j.face, null, j.id, j.R]);
   }
-  for (const c of Object.values(CROPS)) if (c && c.prod) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
+  for (const c of Object.values(CROPS)) if (c && c.prod && !('retired' in c)) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
   /* Only a row a Shop tab lists is "sold at the shop": the rest are the vendor's price list (lane/b-orphan-sources). */
   for (const o of SHOP_OFFERS) if (SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g.kind === 'item') at(g.id).shop = true;
   return INDEX;
@@ -258,7 +259,7 @@ export function groundEdgeWords(id, hunt, items = ITEMS) {
   /* the bane: one line per strength (a row may name two kinds), the monsters it bites */
   const ix = baneIndex({ piece: id }, items), byMult = new Map();
   for (const m of ms) { const k = baneMultFor(classOfMonster(MONSTERS[m]), ix); if (k > 1) byMult.set(k, [...(byMult.get(k) || []), m]); }
-  for (const [k, hit] of byMult) lines.push(t('item.ground_bane', { names: monsterNames(hit, ms), pct: Math.round((k - 1) * 100) }));
+  for (const [k, hit] of byMult) lines.push(t('item.ground_bane', { names: monsterNames(hit, ms), pct: onScale(g.hunt) ? banePctOf(k) : Math.round((k - 1) * 100) }));
   /* the resistance: each element it takes off, against the monsters whose spells land with it */
   for (const [e, pm] of Object.entries(resistProfile(it.resistPm) || {})) {
     const hit = ms.filter((m) => castsOf(MONSTERS[m]).some((s) => { const r = spellRow(s); return !!r && !mends(r) && r.element === e; }));

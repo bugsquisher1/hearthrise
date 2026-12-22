@@ -55,6 +55,7 @@ import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
+import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
@@ -150,8 +151,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    (roles.js / damage.js read them there): the hero's options, its role and its
    gear, skills and Level as they stand NOW, and the bar and borrows that Level places (hunt-spawn.js heroAtLevel), so a level gained mid-window counts
    from the next swing however the window was cut. Max HP and max mana are
-   raise-only inside a hunt (a Level is never lost in one: a death ends it).
-   `roles`: the party standing in the world at this instant (inWorld), whose
+   raise-only inside a hunt (a Level is never lost in one: a death ends it). `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
 function syncUnit(u, m, roles, atMs) {
@@ -161,12 +161,12 @@ function syncUnit(u, m, roles, atMs) {
   u.heroLv = snap.level;
   /* THE ARMOUR (ruling K7, mitigation.js): the member's gear values at every boundary, never persisted, so a decoded world gets them back here before any blow; each blow prices them against its attacker. */
   u.armour = snap.armour || null;
-  /* THE GEAR PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
-  u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;
-  /* THE SKILL PART (the same power step, lane/foundations-block), the same: never persisted. */
-  u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;
+  /* THE GEAR PART and THE SKILL PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
+  u.gearPm = pipeOf(snap, 'gearPm'); u.skillGapPm = pipeOf(snap, 'skillGapPm');
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
   u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
+  if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) delete u.ammoSt;
+  if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) delete u.temperPm;   // (the ammo's steps and Temper's part, off the scale)
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) delete u.wornCutPm;
@@ -506,7 +506,7 @@ export function simulateHuntInstance(inst, ctx) {
       /* the floor standing's table on the Tower (read before the swing: a room cleared in it stands again only after the stair) */
       if (tw) play.monsters = towerMonsters(world.towerFloor, tw);
       const r = stepSwing(world, { atMs, swingMs: tick, rng: createRng(seedOf(ctx, 's', sw)),
-        ground, grid: ctx.grid, heroes, tier: scale, ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
+        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
         ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }), ...(roomFall ? { room: roomFall } : {}) });
       if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;
       seen(r.events); for (const t of r.track) track.push(t);

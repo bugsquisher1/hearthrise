@@ -78,7 +78,7 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
-  '1359-trade-boards.sql', '1535-hearth-offerings.sql'];
+  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -129,6 +129,9 @@ export const MUTANTS = {
   offerings_forget_powders: { arm: 'TS-NAMED', why: 'the waiting powders are left out of the queue',
     db: [SINKS, "s.sink_id = 'powder' and s.ends_at > now() and s.starts_at > now()", 'false'] },
   offerings_name_quiet: { arm: 'TS-QUIET', why: 'the offerings name a hero that hides', db: [SINKS, "'by', case when coalesce(ps.presence_quiet, false) then null else", "'by', case when false then null else"] },
+  rounds_forget: { arm: 'TS-QUIET', why: 'the rounds list leaves the last round out', db: [SINKS, "t.sink_id = 'round' and t.starts_at <= now()", 'false'] },
+  rounds_name_quiet: { arm: 'TS-QUIET', why: 'the rounds list names a hero that hides', db: [SINKS, 'when coalesce(ps.presence_quiet, false) or public.hr_social_quiet(s.user_id) then null', 'when false then null'] },
+  rounds_name_quiet_account: { arm: 'TS-QUIET', why: 'the rounds list names an account that hides behind another hero', db: [SINKS, ' or public.hr_social_quiet(s.user_id)', ''] },
   view_drops_shows: { arm: 'TS-TOWN', why: 'the town read never carries the shows', db: [VIEW, "    'shows', public.hr_town_shows_of(p_map),\n", "    'shows', null,\n"] },
   stub_overwrites: { arm: 'TS-AGAIN', why: 'a second apply puts the stub back over a later lane\'s body',
     sql: [SEAMS, "  if to_regprocedure('public.hr_title_of(uuid,integer)') is null then\n    create function public.hr_title_of(p_user uuid, p_slot int)",
@@ -753,6 +756,19 @@ const ARMS = {
     if (!flame || flame.flame !== 'cinnabar' || flame.by !== null) out.push('the square names a quiet hero: ' + JSON.stringify(flame));
     const off = (await as(db, A, 'select public.hr_town_sinks_view(0)')).offerings;
     if (off.recent.length !== 1 || off.recent[0].by !== null) out.push('the offerings name a quiet hero: ' + JSON.stringify(off));
+    /* 1626-havora-remembers.sql: the Tavern's last rounds. A hero that hides is nobody; so is a shown hero whose account hides (its main hero does); then the name is the square's own */
+    const rounds = async () => (await as(db, A, 'select public.hr_town_sinks_view(0)')).rounds;
+    const hid = await rounds();
+    if (hid.length !== 1 || hid[0].by !== null || !(hid[0].until_ms > hid[0].from_ms)) out.push('the rounds name a quiet hero: ' + JSON.stringify(hid));
+    await hero(db, A, 1, 'Osk');
+    await db.query("update public.town_shows set slot = 1 where user_id = $1 and sink_id = 'round'", [A]);
+    await db.query('update public.player_state set presence_quiet = (slot = 0) where user_id = $1', [A]);
+    if ((await one(db, 'select public.hr_social_quiet($1) and not (select presence_quiet from public.player_state where user_id = $1 and slot = 1)', [A])) !== true) out.push('harness: the account does not hide behind its main hero');
+    if ((await rounds())[0].by !== null) out.push('the rounds name a hero of an account that hides');
+    await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
+    if ((await rounds())[0].by !== 'Osk') out.push('the rounds do not name who bought: ' + JSON.stringify(await rounds()));
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1', [A]);
+    await db.query("update public.town_shows set slot = 0 where user_id = $1 and sink_id = 'round'", [A]);
     const shows = await one(db, 'select public.hr_town_shows_of($1)', [THE_MAP]);
     if (!shows || !shows.round || shows.round.by !== null) out.push('the round names a quiet hero: ' + JSON.stringify(shows));
     return out;

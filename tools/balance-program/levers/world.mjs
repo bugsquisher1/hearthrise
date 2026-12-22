@@ -535,6 +535,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'level: the fade past the band, never inside it, topLevel the band\'s top, PAY.levelSteps where unset'], ['tests/ground-advice.mjs', 'GA-STEP: the next ground pays 1.10 of an outgrown one at the same Level']], testReads: ['DANGER_GROUNDS'],
     perturb: NP('not-in-runs', 'no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels'),
     ev: 'MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)' }),
+  L('danger.boss-pay', 'monster-rewards', 'content', 'A walking boss pays by its Health', {
+    rows: rows('the grounds where a boss walks among the pack: what its kill and every other kill pay of the Level share (bossXpPm, restXpPm, permille, both or neither; systems audit item 15)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
+    def: 'a boss kill on the ground pays bossXpPm of the Level share, its Health over the ground\'s average Health a kill, and every other kill restXpPm (src/core/hunt/danger.js killWeight, read by xp-share.js); every other ground pays every kill the same',
+    range: 'bossXpPm over 1000 to 10000, restXpPm 1 to 1000 (tools/gen-danger.mjs), set so an hour pays within 2% of what every kill alike paid: the Sewer 7100 / 890, the Warrens 8400 / 850, Charwood 7400 / 890, the Muster 7600 / 900',
+    touches: 'which kill pays the Level XP, never the hour\'s; the server\'s ceiling a kill on those grounds (hr_danger_bound, 1612); no fight, no coin, no drop', out: [...PACE], f: ['P01', 'P02', 'P21'],
+    tests: [['tests/hunt-core/danger.mjs', 'bosspay: the pair paid by the engine\'s split, an hour the same, every ground with a walking boss has it']], testReads: ['DANGER_GROUNDS'],
+    perturb: NP('not-in-runs', 'no fight reads it: the kill mix re-paid'),
+    ev: 'MEASURED (systems audit 2026-12-22, Steady fours, 2 seeds x 90 min at entry, reference and top Level on the four grounds: an hour pays 0.98 to 1.01 of what it paid)' }),
   L('danger.entry-steps', 'monster-rewards', 'content', 'A ground pays its first Levels at its own rate', {
     rows: rows('a ground\'s first Levels (entrySteps, whole steps a Level under refLevel; PAY.levelSteps where unset; lane/small-company-pay)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'from a ground\'s entryLevel up, each Level of a hero under the row\'s refLevel adds the row\'s entrySteps (PAY.levelSteps where unset) own steps to the gap its Level XP and its coin are paid by (src/core/hunt/danger.js entryGap, inside levelGap and gapOf\'s ceilings); at and over refLevel nothing moves; drops read no Level',
@@ -551,6 +559,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'pay and level: a party of two paid its share x partyPay, in play on both paths']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: a party cell\'s Level XP times it'),
     ev: 'MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.24 of a hero alone a head before, 1.03 to 1.43 after; the starter four 1.09 to 1.44 before, 1.26 to 1.66 after; tests/party-pay.mjs PP-2 0.41 to 0.75)' }),
+  L('danger.friend-pay', 'monster-rewards', 'global', 'Heroes of two or more accounts at a kill earn a little more Level XP', {
+    at: [at(DZ, 'openGap: 120, friendPay: 0.05,')],
+    def: 'added to partyPay on a kill where living heroes of two or more accounts stand (src/core/hunt/danger.js, the server\'s own member keys; owner 2026-12-22 "a small incentive for different accounts playing with each other"); own fours never read it. Level XP only, no coin, no drop',
+    range: '0 to under 2 - partyPay (tools/gen-danger.mjs refuses partyPay + friendPay at 2 or more: the server\'s ceiling a kill is a hero alone\'s). STATED 0.05 (owner: small)',
+    touches: 'Level XP an hour of mixed-account parties only; own fours unchanged (engine-parity, level-curve unpinned)', out: PACE, f: ['P01', 'P22', 'P21'],
+    tests: [['tests/hunt-core/xp-share.mjs', 'friendPay: two accounts at the kill pay partyPay + friendPay, one account partyPay alone']], testReads: ['PAY'],
+    perturb: NP('not-in-runs', 'the balance runs play own fours, which never read it'),
+    ev: 'STATED (owner 2026-12-22, claude/project-thread-lpwjry 44fd920c8e; own fours measured unchanged)' }),
   L('danger.open-gap', 'monster-rewards', 'global', 'A start ground pays from its opening step', {
     at: [at(DZ, 'coinPm: 6100, openGap: 120,')],
     def: 'a ground that names openStep (the start ground) pays XP, coin and loot by the gap from openStep + openGap (src/data/danger.js payRefOf: the engine\'s gapOf and reference pull, the store\'s depth src/core/wage.js depthStep, the server\'s ref_step by tools/gen-danger.mjs), never from its band\'s refStep, so a band re-cut (tools/new-ground.mjs --write) cannot move the first hour; every other ground pays from its refStep',

@@ -62,15 +62,15 @@
 //                                         Mend) under 45% -> Blunted (the next blow at half) on every monster next to the wearer
 // NOT BUILT in batch 2: #19 and #20 (their mana rules CUT, 15 "Batch 2's design calls": drinks are always sold, so mana is a coin cost and
 // never binds a hunt; batch 3 wrote each a new rule), #8 (Stagger's).
-// BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility and alone rows,
+// BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility rows,
 // #19 and #20's new rules, the Challenge's; the readings are 15 "Batch 3, measured"). Every rule a reaction row on the pieces above or a new
-// general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss` `alone`, `every` moments, the doers'
+// general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss`, `every` moments, the doers'
 // `to`), except two that are no reaction and read `signature` where they act: `saves` (abilities.js fire) and `stackPlus` (status.js):
 //   #1  Bannerman's Pavise      tank      taunt -> Armor Break on each monster the Challenge took (#1's Blunted read 0: a new rule, its home kept)
 //   #19 Lock-Keeper's Chain     healer    near_fall (a hero crossing its near-fall line) -> Spring Tide ready, once a 30 s clock (the name new:
 //                                         the Tower's Gold lock already holds the Passing-Bell Hammer)
 //   #20 Greened Bracers         healer    cast (of Green Sickness) -> Steeped on the wearer: its next Greater Mend +30%
-//   #22 Slake Waders            any       kill, alone (no other hero of its side in the world) -> heal 4% of its max health
+//   #22 Slake Waders            any       kill -> heal 4% of its max health ("while you hunt alone" until 2026-12-22: every account hunts as a four)
 //   #24 Stoker's Ring           mage      hit (a Fire rune spell, on a chilled monster) -> echo 20% of the hit a sub-step later
 //   #25 The Cold Candle         mage      saves: every third Ice rune spell buys or spends no rune (a coin piece: the market's, 13-security-list N-14)
 //   #26 Thrower's Ring          healer    shield_break (a shell the wearer cast) -> that shell's hero heals 6% of its max health
@@ -251,8 +251,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
   slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
-    tip: 'While you hunt alone: each kill heals you for 4% of max health',
-    reacts: [{ on: 'kill', alone: true, do: 'heal', to: 'self', pm: 40 }] }),
+    tip: 'Each kill heals you for 4% of max health',
+    reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }] }),
   stokers_ring: sig({ id: 'stokers_ring', n: 24, name: 'Stoker\'s Ring', slot: 'ring', family: 'fire',
     home: { kind: 'monster', id: 'stoker' }, best: { seat: 'mage', ground: 'muster_barrows' },
     tip: 'Ice rune spells: your next Fire rune spell deals 45% more damage',

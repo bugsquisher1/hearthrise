@@ -641,7 +641,7 @@
 .hw-stance[hidden] { display: none; }
 .hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance-note, .hw-stance-depth { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
 /* each Risk says what it does under its name, the picked one bright (company-pane.js) */
 /* ...with room to read (Tyler 2026-12-19: "three cramped stacked cells"): a line's air between the name and its two facts, and a wider press */
@@ -654,8 +654,10 @@
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
-.hw-hd-foot .hw-stance-gold { display: none; }
-.hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
+/* Enter alone (hunts.js), beside a press that brings the party: it takes the next hunt's place while that question stands, so Enter doesn't move */
+.hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
+.hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
+.hw-stance-note:empty, .hw-stance-depth:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
 /* Go as: the setups as lines, chosen the way a ground is (lifted, outlined in gold, the gold bar): the weapon's own
@@ -1165,6 +1167,7 @@
 .hw-party-acts { flex-wrap: wrap; }
 .hw-party-next { margin: 8px 0 0; }
 .hw-party-class { margin: 4px 0 0; }
+.hw-party-coop[hidden] { display: none; }
 .hw-party-acts .hw-primary { margin-right: auto; }
 .hw-party-acts [hidden] { display: none; }
 /* Who to invite, under the Party window's tabs (party.js), on every tab. */

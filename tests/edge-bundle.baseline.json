@@ -1325,9 +1325,19 @@
         "why": "the Level 15 rings and earrings (journeyman-pieces.js, their gear stats), which the settle reads off a worn hero, and the house's block discount in homestead-tiers.js"
       },
       {
-        "bytes": 4168672,
+        "bytes": 4155398,
         "on": "2026-12-22",
-        "why": "merge: Mossback world-boss engine reads (hunt-rewards worldBoss) with gold rings perks, friend play and Wickstead"
+        "why": "the co-op bonus (owner 2026-12-22): PAY.friendPay and the engine counting the accounts of the living heroes at a kill (xp-share.js accountsOf, accountHook)"
+      },
+      {
+        "bytes": 4167465,
+        "on": "2026-12-22",
+        "why": "the systems audit fixes merged onto set/v0.3.38 (49eb2b2d31): ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
+      },
+      {
+        "bytes": 4182538,
+        "on": "2026-12-22",
+        "why": "merge: Mossback's room, points and damage mark (world-boss.js, EVENT_GROUNDS, perks.js worldBossBuff) on top of the systems audit fixes"
       }
     ]
   }

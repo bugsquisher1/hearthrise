@@ -447,16 +447,14 @@
 /* THE CREATION STEP (src/app/hero-create.js), in the account card: the hero in a sunk mirror on the left (drawn at
    x4, standing on the pixel ground shadow at the same x4), its name and four colour strips beside it, then How you
    fight; the foot holds the way back and Enter town. */
-.auth-card.is-create { width: min(60rem, 100%); }
+.auth-card.is-create { width: min(68rem, 100%); }
 /* The step fits the screen it opens on: the crest is on the screens before it (newcomer panel 2026-11-01: Enter town at y=985 at 1366x768). */
 .auth:has(.auth-card.is-create) .auth-brand { display: none; }
 .hero-body { display: flex; gap: 18px; align-items: flex-start; }
-/* The real hero in the colors being picked: the outfit it starts in, large, and three more on the same ground, so every pick shows on something. */
+/* The real hero in the colors being picked: the outfit it starts in, large; each way's card (.hero-way-look) wears them too. */
 .hero-look { flex: none; width: 192px; display: flex; flex-direction: column; gap: 4px; }
 .hero-preview { display: block; width: 192px; height: 192px; image-rendering: pixelated;
   background: url('../../assets/ui/ground-shadow.png') 50% calc(100% - 8px) / calc(48 * var(--art-px)) calc(10 * var(--art-px)) no-repeat, var(--bg-2); box-shadow: var(--steel-well); }
-.hero-others { display: flex; justify-content: space-between; }
-.hero-other { display: block; width: 64px; height: 64px; image-rendering: pixelated; background: var(--bg-2); box-shadow: var(--steel-well); }
 .hero-note, .hero-purse, .hero-no-colors { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hero-colors { display: flex; flex-direction: column; gap: 8px; }
 .hero-pick { display: none; }
@@ -479,8 +477,12 @@
    pressed tool is; the mark, the honest tag and the cost line are each their own line in their own ink. */
 /* two columns on a desktop, so the six ways and Enter town fit a laptop's 1366x768 with no scroll (client-boot B-9); one on a phone (below) */
 .hero-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.hero-way { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; text-align: left; background: var(--bg-1);
+.hero-way { display: flex; align-items: flex-start; gap: 8px; padding: 5px 8px 5px 5px; text-align: left; background: var(--bg-1);
   border: 0; box-shadow: var(--steel-well); color: var(--ink-2); font: inherit; font-size: var(--t-micro); line-height: 1.35; cursor: pointer; }
+/* the hero this way makes, at the World's own size: the figure stands in the middle 48 of the sprite's 64 */
+.hero-way-look { flex: none; width: 48px; height: 58px; overflow: hidden; background: var(--bg-2); }
+.hero-way-look canvas { display: block; width: 64px; height: 64px; margin: -4px 0 0 -8px; image-rendering: pixelated; }
+.hero-way-words { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
 .hero-way b { color: var(--ink); }
 .hero-way:hover { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--gold-2); }
 .hero-way[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold-2); background: var(--bg-2); color: var(--ink); }
@@ -514,6 +516,8 @@
   .hero-form .hero-name { flex: 1; min-width: 0; }
   .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px; margin: 0; line-height: 1.3; }
   .hero-ways { display: flex; flex-direction: column; gap: 3px; }
+  .hero-way-look { height: 42px; }
+  .hero-way-look canvas { margin-top: -20px; }
   .hero-how-lead, .hero-way { font-size-adjust: var(--f-ui-aspect); }
   .hero-how-more:not([hidden]) { display: block; position: sticky; bottom: 0; margin: 2px 0 0; background: var(--bg-1); font-size: var(--t-micro); font-weight: 700; color: var(--gold-2); text-align: right; }
   /* Beside this card the crest leaves a 667 px phone 455 px: Enter town and How you fight ran off the right edge (played
@@ -526,7 +530,7 @@
   .auth-card.is-picking .hero-how { display: none; }
   .auth-card.is-picking .hero-look { display: flex; width: 128px; }
   .auth-card.is-picking .hero-preview { width: 128px; height: 128px; }
-  .auth-card.is-picking .hero-others, .auth-card.is-picking .hero-note, .auth-card.is-picking .hero-purse { display: none; }
+  .auth-card.is-picking .hero-note, .auth-card.is-picking .hero-purse { display: none; }
   .auth-card.is-picking .hero-form { flex: 1; width: auto; }
   .auth-card.is-picking .hero-colors { display: flex; gap: 2px; }
 }

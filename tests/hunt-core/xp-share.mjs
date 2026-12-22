@@ -327,6 +327,37 @@ const cases = {
     const f = M.xpshare.magicXpFor;
     return f(10) === 15 && f(10, 2) === 30 && f(0) === 0 && f(3) === 4 ? null : 'magic XP ' + [f(10), f(10, 2), f(0), f(3)];
   },
+  /* THE CO-OP BONUS (PAY.friendPay, owner 2026-12-22): on the scale and off it, two or more ACCOUNTS alive at the kill add it to the party pay,
+     once, whatever their number; one account's party, a friend who has fallen, a lone hero and heroes no key names (a bench's) get none. It is
+     never an event's part. Typed here on purpose, as PARTY_PAY is. */
+  'coop-bonus-by-accounts-alive': async (M) => {
+    const { PAY } = await import(new URL('src/data/danger.js', rootUrl(M)).href + M.V);
+    const { HUNT_GROUNDS } = await import(new URL('src/data/hunt-grounds.js', rootUrl(M)).href + M.V);
+    if (PAY.friendPay !== 0.05) return 'the co-op bonus reads ' + PAY.friendPay + ', the pin 0.05';
+    const hook = (keys) => M.xpshare.accountHook(new Map(keys.map((key, i) => [i + 1, { key }])));
+    const pay = (keys, { dead = [], scale = false, bare = false } = {}) => {
+      const w = worldOf(M, [...keys.map((_, i) => unit(M, i + 1, 'hero', { heroLv: 50, ...(dead.includes(i) ? { alive: false } : {}) })), unit(M, 99, 'mon')]);
+      if (scale) Object.assign(w, { risk: 'steady', danger: 200 });
+      const sc = ctx35(M, 5, bare ? {} : { accountOf: hook(keys) });
+      const paid = M.xpshare.shareKillXp({ world: w, ground: scale ? HUNT_GROUNDS.the_icehouse : { id: 'mosslight_glade' }, grid: null, occ: null }, { t: 99, u: 1, xp: BIG }, sc);
+      return { x: paid[1], ev: ofType(sc, 'xp').some((e) => e.ev !== undefined) };
+    };
+    const four = ['a:0', 'a:1', 'b:0', 'b:1'];
+    for (const scale of [false, true]) {
+      const on = scale ? 'on the scale: ' : 'off the scale: ', own = pay(['a:0', 'a:1', 'a:2', 'a:3'], { scale }).x;
+      const with2 = pay(four, { scale }), near = (x, y) => Math.abs(x - y) <= 1;
+      if (!(own > 100)) return on + 'CONTROL: an own four was paid ' + own + ', too little to read 5% in';
+      if (!near(with2.x, own * 1.2 / 1.15) || with2.ev) return on + 'two accounts were paid ' + JSON.stringify(with2) + ' against ' + own + ' for one';
+      /* FLAT (owner 2026-12-22: "I dont want that 5% to stack per account"): three and four accounts are paid exactly as two */
+      for (const keys of [['a:0', 'a:1', 'b:0', 'c:0'], ['a:0', 'b:0', 'c:0', 'd:0']]) {
+        if (pay(keys, { scale }).x !== with2.x) return on + new Set(keys.map((k) => k[0])).size + ' accounts are not paid as two';
+      }
+      if (pay(four, { scale, bare: true }).x !== own || pay(['00:tank', '01:healer', '02:mage', '03:ranger'], { scale }).x !== own) return on + 'heroes no key names were paid the bonus';
+      if (pay(four, { scale, dead: [2, 3] }).x !== pay(['a:0', 'a:1', 'a:2', 'a:3'], { scale, dead: [2, 3] }).x) return on + 'a friend who has fallen still pays it';
+      if (pay(['a:0', 'b:0'], { scale, dead: [1] }).x !== pay(['a:0', 'a:1'], { scale, dead: [1] }).x) return on + 'a hero left alone is paid it';
+    }
+    return null;
+  },
   /* ATTENDED: the 2 s cadence's kill XP is the one rule's (the multiplier reaches it, solo = a party of one, paid the whole kill: at x2 a kill
      pays twice its XP, at x1 its XP, so the rise is exactly the kills' worth). */
   'attended-kill-xp-through-the-rule': (M) => {
@@ -345,6 +376,12 @@ const cases = {
 };
 
 const mutants = [
+  { name: 'the co-op bonus counts heroes, not accounts', case: 'coop-bonus-by-accounts-alive',
+    edits: [['src/core/hunt/xp-share.js', '.filter((a) => a !== null)).size;', '.filter((a) => a !== null)).size && heroes.length;']] },
+  { name: 'the scale pays no co-op bonus', case: 'coop-bonus-by-accounts-alive',
+    edits: [['src/core/hunt/xp-share.js', 'ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'ground) * whole, partyPayOf(heroes.length));']] },
+  { name: 'each account past the first adds the co-op bonus again', case: 'coop-bonus-by-accounts-alive',
+    edits: [['src/core/hunt/danger.js', '(accounts > 1 ? PAY.friendPay : 0)', 'Math.max(0, accounts - 1) * PAY.friendPay']] },
   { name: 'the dead share the kill\'s gold and loot', case: 'kill-pays-the-living',
     edits: [['src/core/hunt-rewards.js', "isHero(u) && members.has(u.id) && (u.alive === true || fell.get(u.id) > i)", "isHero(u) && members.has(u.id)"]] },
   /* ANDY'S TOWER WIPE (2026-11-19): the kill is counted at the swing's end, so a party that falls after its last kill journals none of it */
@@ -360,21 +397,21 @@ const mutants = [
   { name: 'the party pay is not paid', case: 'party-pay-every-size',
     edits: [['src/core/hunt/xp-share.js', '(raw * party * multOf(sc, h))', '(raw * 1000 * multOf(sc, h))']] },
   { name: 'the pay is read once, at the first kill, and latched', case: 'party-pay-death-changes-next-kill',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = (globalThis.__partyLatch = globalThis.__partyLatch || Math.round(1000 * partyPayOf(heroes.length)));']] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'const party = (globalThis.__partyLatch = globalThis.__partyLatch || Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes))));']] },
   { name: 'one ground pays its own cut (the Glade x0.55)', case: 'party-pay-every-size',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', "const party = Math.round(1000 * partyPayOf(heroes.length) * (ground && ground.id === 'mosslight_glade' ? 0.55 : 1));"]] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', "const party = Math.round(1000 * partyPayOf(heroes.length) * (ground && ground.id === 'mosslight_glade' ? 0.55 : 1));"]] },
   { name: 'a mix of classes moves the pay again', case: 'party-pay-every-size',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = Math.round(1000 * partyPayOf(heroes.length)) + 10 * new Set(heroes.map((h) => h.role)).size;']] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes))) + 10 * new Set(heroes.map((h) => h.role)).size;']] },
   { name: 'the party pay drifts in the data', case: 'party-pay-every-size',
     edits: [['src/data/danger.js', 'levelSteps: 2, partyPay: 1.15 });', 'levelSteps: 2, partyPay: 1.2 });']] },
   { name: 'a ground the data never named pays the even share', case: 'party-pay-every-size',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', "const party = ground && ground.id === 'a_ground_with_no_row' ? 1000 : Math.round(1000 * partyPayOf(heroes.length));"]] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', "const party = ground && ground.id === 'a_ground_with_no_row' ? 1000 : Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));"]] },
   { name: 'the last hero standing keeps the party pay', case: 'party-pay-death-changes-next-kill',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = Math.round(1000 * partyPayOf(Math.max(2, heroes.length)));']] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'const party = Math.round(1000 * partyPayOf(Math.max(2, heroes.length), accountsOf(sc, heroes)));']] },
   { name: 'a hero alone is paid a solo boost with the browser closed', case: 'away-kill-xp-through-the-rule',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = heroes.length === 1 ? 1150 : Math.round(1000 * partyPayOf(heroes.length));']] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'const party = heroes.length === 1 ? 1150 : Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));']] },
   { name: 'a hero alone is paid a solo boost while viewed', case: 'attended-kill-xp-through-the-rule',
-    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = heroes.length === 1 ? 1150 : Math.round(1000 * partyPayOf(heroes.length));']] },
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'const party = heroes.length === 1 ? 1150 : Math.round(1000 * partyPayOf(heroes.length, accountsOf(sc, heroes)));']] },
   { name: 'raw XP carries the party pay', case: 'party-pay-raw-is-the-even-share',
     edits: [['src/core/hunt/xp-share.js', 'raw: Math.floor(raw + 1e-9)', 'raw: Math.floor((raw * party) / 1000 + 1e-9)']] },
   { name: 'skill XP follows the party factor', case: 'party-class-level-xp-only',

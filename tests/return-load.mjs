@@ -40,6 +40,7 @@
 //   RL-10 the loading shell's Reload press, with a worker in the way, starts clean
 //   RL-11 old bytes under a new version (a CDN answering late around a deploy) are not kept, and are once the right ones answer
 //   RL-12 a worker whose page does not name its version does not take over; the next load's registration does
+//   RL-14 a tab the browser drew again from its STORED page (a phone that dropped it, or the Back button) ends on the new release by itself
 //   RL-13 the notice page is not the worker's: not controlled, and visiting it leaves the worker alone
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
@@ -344,6 +345,27 @@ const RULES = {
     if (files.length) return 'the return after the flip asked for ' + files.length + ' files: ' + names(files);
     return !errors.length || 'console errors around the flip: ' + errors[0];
   },
+  /* 2026-12-22: a phone player came back twice to a build three days old. A restored tab's HTML is drawn without asking the site however old it is
+     (navigation type back_forward), it names the old files, and the old worker still holds every one of them. Back draws the same stored page. */
+  async 'RL-14'(open) {
+    const { page, s, errors } = await open();
+    await s.visit(page);
+    if (!(await workerAt(page, REAL))) return 'no worker before the release';
+    await page.goto('about:blank');
+    s.version = NEXT;
+    s.deploy = DEPLOY_2;
+    await expiry();
+    const docs = () => s.log.filter((r) => r.path === '/play.html' && r.dest === 'document').length;
+    const was = docs();
+    await page.goBack({ waitUntil: 'commit' });
+    const at = await until(page, (v) => { const t = document.querySelector('script[src*="?v="], link[href*="?v="]'); return t && (t.src || t.href).endsWith('?v=' + v) && document.querySelector('form[data-auth="sign-in"]') ? performance.getEntriesByType('navigation')[0].type : null; }, NEXT, 20000);
+    if (!at) return 'the stored page stayed on ' + REAL + ' (asked the site for the page ' + (docs() - was) + ' times)';
+    if (at !== 'reload' || docs() - was !== 1) return 'this rule measures nothing: the page came back by ' + at + ', asked for ' + (docs() - was) + ' times, not from the browser\'s store';
+    if (!(await workerAt(page, NEXT))) return 'the new worker did not take over';
+    await sleep(1500);
+    if (docs() - was !== 1) return 'the page went on reloading: ' + (docs() - was);
+    return !errors.length || 'console errors on the way: ' + errors[0];
+  },
   async 'RL-6'(open) {
     const { page, s, ctx } = await open();
     await s.visit(page);
@@ -588,6 +610,7 @@ const MUTANTS = [
   ['the old cache stays (RL-5)', WORKER_FILE, "if (name !== CACHE && /^(hearthrise|hearthbound)-/.test(name)) await caches.delete(name);", ''],
   ['the new worker waits for every old tab (RL-5)', WORKER_FILE, '    await self.skipWaiting();\n', ''],
   ['every release goes through the brake (RL-5)', KILL_FILE, '!(allowed && OUR_CACHE.test(k))', 'k !== \'hearthrise-\' + BUILD'],
+  ['nothing asks for the version at page start (RL-14)', 'src/app/new-version.js', "  if (o.timers !== false) api.check();\n", ''],
   ['the reset no longer wipes (RL-6)', KILL_FILE, "if (manual && !purged) { nuke('manual ?reset-sw=1'); return; }", ''],
   ['the wiped tab registers again (RL-6)', KILL_FILE, 'if (purged) { if (watching) watching.disconnect(); wipe().catch(function () {}); return; }', ''],
   ['a stranger\'s worker survives (RL-7)', KILL_FILE, 'return allowed && !!w && OUR_WORKER.test(w.scriptURL);', 'return true;'],

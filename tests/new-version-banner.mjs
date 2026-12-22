@@ -17,13 +17,17 @@
 //   NV-2  the same version, a failed fetch, an error status or a file stating no version: no banner
 //   NV-3  Later hides it; the next check that finds the new build shows it again
 //   NV-4  Reload deletes every cache and unregisters every service worker, THEN reloads
-//   NV-5  focus and a tab becoming visible check; the interval is the stated cadence
+//   NV-5  the page start, focus and a tab becoming visible check; the interval is the stated cadence
 //   NV-6  a stale client's answer (PGRST202, unknown_verb, version_conflict, *_mismatch) tells
 //         the server link's `stale`; a yes, a plain refusal, the closed game or a network
 //         failure does not
 //   NV-7  forced checks (a burst of stale answers) ask at most once per forcedGapMs
 //   NV-8  the real src/build-info.js states BUILD.version (bump-version.sh keeps it the release)
 //   NV-9  boot mounts the watch on every screen and hands its check to the server link
+//   NV-10 a page nobody touched reloads itself, once a version a tab; a press, a key or a word typed first, a link's hash
+//         or a tab store that keeps nothing: the banner. (A phone player came back twice to a build three days old, 2026-12-22.)
+//   NV-11 back after awayMs the page may reload itself again, unless words are half written, a hero is being made or a window is open
+//   NV-12 the running version is the PAGE's own `?v=`: new bytes handed to an old page do not hide it
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -40,7 +44,8 @@ let seq = 0;
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href + '?t=' + (++seq);
   return { N: await import(u('src/app/new-version.js')), S: await import(u('src/session/server.js')),
-    B: await import(u('src/build-info.js')), boot: readFileSync(join(base, 'src/app/boot.js'), 'utf8') };
+    B: await import(u('src/build-info.js')), boot: readFileSync(join(base, 'src/app/boot.js'), 'utf8'),
+    newVersionUrl: pathToFileURL(join(base, 'src/app/new-version.js')).href };
 }
 
 /* ── A fake page: just the DOM the banner uses. ── */
@@ -84,8 +89,12 @@ function fakeWin(o) {
     addEventListener: (ev, fn) => { (winL[ev] = winL[ev] || []).push(fn); }, removeEventListener: () => {},
     caches: { keys: async () => { order.push('keys'); return ['hearthrise-0.2.27', 'other']; }, delete: async (k) => { order.push('delete:' + k); return true; } },
     navigator: { serviceWorker: { getRegistrations: async () => [{ unregister: async () => { order.push('unregister'); return true; } }] } },
-    location: { reload: () => order.push('reload') },
+    location: { reload: () => order.push('reload'), hash: '' },
   };
+  if (o.store) {
+    const kept = o.kept || {};
+    win.HearthriseStorage = { session: { get: (k) => (k in kept ? kept[k] : null), set: (k, v) => { if (o.store === 'refuses') return false; kept[k] = v; return true; } } };
+  }
   return { win, doc, body, calls, order, intervals, classes, winL, docL, serve: (v) => { served = v; } };
 }
 const banner = (p) => p.body.children.find((c) => c.className === 'new-version') || null;
@@ -141,13 +150,15 @@ async function rules(m) {
   await t('NV-5', async () => {
     const p = fakeWin({ served: '0.2.29' });
     N.mountNewVersion(p.win, { running: '0.2.28', url: 'https://x/b.js', now: () => 1, fetch: p.win.fetch });
+    await tick(); await tick();
+    if (p.calls.length !== 1) return 'the page start asked ' + p.calls.length + ' times';
     if (p.intervals.join() !== String(N.NEW_VERSION_TIMING.checkEveryMs) || N.NEW_VERSION_TIMING.checkEveryMs > 5 * 60 * 1000) return 'the interval is ' + p.intervals.join();
     for (const fn of p.winL.focus || []) fn();
     await tick(); await tick();
     const afterFocus = p.calls.length;
     for (const fn of p.docL.visibilitychange || []) fn();
     await tick(); await tick();
-    if (afterFocus !== 1 || p.calls.length !== 2) return 'focus/visible asked ' + afterFocus + ' then ' + p.calls.length;
+    if (afterFocus !== 2 || p.calls.length !== 3) return 'focus/visible asked ' + afterFocus + ' then ' + p.calls.length;
     return !!banner(p) || 'a wake check showed nothing';
   });
   await t('NV-6', async () => {
@@ -189,6 +200,58 @@ async function rules(m) {
     if (!/const fresh = mountNewVersion\(win\);/.test(s)) return 'boot does not mount the watch for every screen';
     return /createServerLink\(\{[^)]*stale: \(\) => fresh\.check\(true\)/.test(s) || 'the server link is not told to check on a stale answer';
   });
+  const settle = async () => { for (let i = 0; i < 12; i++) await tick(); };
+  const start = (p, clock) => N.mountNewVersion(p.win, { running: '0.2.28', url: 'https://x/b.js', now: clock || (() => 1), fetch: p.win.fetch });
+  const fire = (list) => { for (const fn of list || []) fn({}); };
+  const did = (p) => (p.order.includes('reload') ? 'reload' : banner(p) ? 'banner' : 'nothing');
+  await t('NV-10', async () => {
+    const kept = {};
+    const p = fakeWin({ served: '0.2.29', store: 'keeps', kept });
+    start(p); await settle();
+    if (p.order.join(',') !== 'keys,delete:hearthrise-0.2.27,delete:other,unregister,reload' || banner(p)) return 'an untouched old page did ' + p.order.join(',') + (banner(p) ? ' and a banner' : '');
+    const again = fakeWin({ served: '0.2.29', store: 'keeps', kept });
+    start(again); await settle();
+    if (did(again) !== 'banner') return 'the same tab, still handed the old page, did ' + did(again) + ' (a loop)';
+    const later = fakeWin({ served: '0.2.30', store: 'keeps', kept });
+    start(later); await settle();
+    if (did(later) !== 'reload') return 'the next release did ' + did(later);
+    for (const ev of ['pointerdown', 'keydown', 'input']) {
+      const q = fakeWin({ served: '0.2.29', store: 'keeps' });
+      start(q); fire(q.winL[ev]); await settle();
+      if (did(q) !== 'banner') return 'after a ' + ev + ' the page did ' + did(q);
+    }
+    const link = fakeWin({ served: '0.2.29', store: 'keeps' });
+    link.win.location.hash = '#access_token=x&type=recovery';
+    start(link); await settle();
+    if (did(link) !== 'banner') return "a mailed link's page did " + did(link);
+    const blocked = fakeWin({ served: '0.2.29', store: 'refuses' });
+    start(blocked); await settle();
+    return did(blocked) === 'banner' || 'with no tab store the page did ' + did(blocked);
+  });
+  await t('NV-11', async () => {
+    const back = async (ms, page) => {
+      let clock = 0;
+      const p = fakeWin({ served: '0.2.28', store: 'keeps' });
+      p.doc.querySelector = () => (page.open ? {} : null);
+      p.doc.querySelectorAll = () => [{ value: page.words || '', defaultValue: '' }];
+      start(p, () => clock); await settle();
+      fire(p.winL.pointerdown);
+      p.doc.visibilityState = 'hidden'; fire(p.docL.visibilitychange);
+      p.serve('0.2.29'); clock = ms;
+      p.doc.visibilityState = 'visible'; fire(p.docL.visibilitychange); await settle();
+      return did(p);
+    };
+    const long = N.NEW_VERSION_TIMING.awayMs;
+    const got = [await back(long, {}), await back(long - 1, {}), await back(long, { words: 'selling 40 iron' }), await back(long, { open: true })].join();
+    return got === 'reload,banner,banner,banner' || 'a long return, a short one, half-written words, an open window did ' + got;
+  });
+  await t('NV-12', async () => {
+    const old = await import(m.newVersionUrl + '?v=0.0.1&t=' + (++seq));
+    const p = fakeWin({ served: B.BUILD.version });
+    old.mountNewVersion(p.win, { timers: false, now: () => 1, fetch: p.win.fetch, url: 'https://x/b.js' }).check();
+    await settle();
+    return did(p) === 'banner' || 'a page at 0.0.1 with the new bytes did ' + did(p);
+  });
   return fails;
 }
 
@@ -202,6 +265,15 @@ const MUTANTS = [
   ['a burst of stale answers asks every time', 'src/app/new-version.js', 'if (now() - lastForced < NEW_VERSION_TIMING.forcedGapMs)', 'if (false)'],
   ['a stale answer tells nobody', 'src/session/server.js', 'return STALE_CODES.has(code) || /_mismatch$/.test(code);', 'return false;'],
   ['every refusal is a stale client', 'src/session/server.js', 'return STALE_CODES.has(code) || /_mismatch$/.test(code);', 'return true;'],
+  ['nothing asks at page start', 'src/app/new-version.js', "  if (o.timers !== false) api.check();\n", ''],
+  ['an untouched old page only gets the banner', 'src/app/new-version.js', 'if (mayReload(served)) await api.reload();\n    else show();', 'show();'],
+  ['a page handed back old reloads for ever', 'src/app/new-version.js', 'tab.get(RELOADED_FOR) !== served && ', ''],
+  ['a page in use reloads itself', 'src/app/new-version.js', 'function onTouch() { touched = true; }', 'function onTouch() {}'],
+  ["a mailed link's page reloads itself", 'src/app/new-version.js', 'if (touched || win.location.hash) return false;', 'if (touched) return false;'],
+  ['a long return never updates itself', 'src/app/new-version.js', '&& !busy(doc)) touched = false;', '&& false) touched = false;'],
+  ['a long return loses what was half done', 'src/app/new-version.js', '&& !busy(doc)) touched = false;', ') touched = false;'],
+  ['a glance away counts as a return', 'src/app/new-version.js', 'now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && ', ''],
+  ['new bytes hide an old page', 'src/app/new-version.js', "new URL(import.meta.url).searchParams.get('v') || ", ''],
   ['boot never hands the check to the link', 'src/app/boot.js', 'stale: () => fresh.check(true) });', '});'],
 ];
 
@@ -210,7 +282,7 @@ async function main() {
   if (!mutate) {
     const clean = await rules(await load(ROOT));
     for (const f of clean) console.log('  ✗ ' + f);
-    console.log(clean.length ? 'new-version-banner: ' + clean.length + ' rule(s) RED' : 'new-version-banner: every rule holds (9 rules)');
+    console.log(clean.length ? 'new-version-banner: ' + clean.length + ' rule(s) RED' : 'new-version-banner: every rule holds (12 rules)');
     process.exit(clean.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

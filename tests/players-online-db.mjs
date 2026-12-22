@@ -115,7 +115,7 @@ const ARMS = {
     if (!((await scans()) > s1)) p.push('CONTROL: the scan counters do not move');
     await db.query("update public.hr_players_online_cache set at = now() - interval '61 seconds' where id");
     b = await poll();
-    if (b.ok !== true || b.online !== null || b.online_players !== null || b.online_by !== null || read(b) !== '— online / ') p.push('a stale row answers ' + JSON.stringify([b.online, b.online_players, b.online_by]) + ', read ' + read(b));
+    if (b.ok !== true || b.online !== null || b.online_players !== null || b.online_by !== null || read(b) !== 'Counting players… / ') p.push('a stale row answers ' + JSON.stringify([b.online, b.online_players, b.online_by]) + ', read ' + read(b));
     return p;
   },
   'PO-GRANT': async (db) => {

@@ -122,6 +122,9 @@
 :root[data-ui="iron"] .hi-rail.is-r .hi-pop-list { left: auto; right: 0; }
 :root[data-ui="iron"] .hi-pop-list.is-wide { width: 330px; }
 :root[data-ui="iron"] .hi-pop.is-open > .hi-pop-list { display: grid; gap: 2px; }
+/* an open pop-up stands over the panels beside the bar (play-through 2026-12-22 P1: at 1366x768 Advanced Combat Settings opened under the Hunt
+   Analyzer, its Gold Reserve and ground hidden): the widgets stack in page order, so the bar's widget rises while one is open */
+:root[data-ui="iron"] .hs-widget:has(.hi-pop.is-open) { z-index: 5; }
 :root[data-ui="iron"] .hi-pop-h { padding: 3px 0 4px; border-bottom: 1px solid var(--k-groove); margin-bottom: 2px; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-head); }
 :root[data-ui="iron"] .hi-pop-list > .hh-seg { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; text-align: left; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .hi-pop-list > .hh-seg[hidden] { display: none; }

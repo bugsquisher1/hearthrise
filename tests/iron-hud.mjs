@@ -16,6 +16,9 @@
 //         tab, so every section was hidden for players)
 //   IH-9  the talent card rings the Talents socket in a dock that has one, and Character's icon only in a row without it (play-through
 //         2026-12-22 P1: the shell's ring sat on Character while the row ringed Talents)
+//   IH-10 an open pop-up of the bar stands over the panels beside it (play-through 2026-12-22 P1: Advanced Combat Settings under the Analyzer)
+//   IH-11 a panel whose head a window lies on waits hidden; one the window only grazes, or lies below, stays (play-through 2026-12-22 P2: the
+//         Inventory over the Analyzer left half its title plate standing)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -40,6 +43,7 @@ import { HUD as pt } from '../src/data/text/pt-BR/hud.js';
 import { HUD as pl } from '../src/data/text/pl-PL/hud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
+import { headUnder } from '../src/shell/hud-room.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -64,7 +68,15 @@ export function rungIn(plan, ids) {
 }
 const TALENT_CARD = HUNT_TUTORIAL.find((c) => c.anchor === 'talents');
 
-const REAL = { ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+/** The z-index the sheet gives the bar's widget while a pop-up is open (0 when none). Pure. */
+export function popLift(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const m = [...body.matchAll(/([^{};]+)\{([^{}]*)\}/g)].find((r) => /\.hs-widget:has\(\.hi-pop\.is-open\)\s*$/.test(r[1].trim()));
+  const z = m && /z-index:\s*(\d+)/.exec(m[2]);
+  return z ? Number(z[1]) : 0;
+}
+
+const REAL = { ringPlan, headUnder, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -123,6 +135,15 @@ export function check(M) {
     ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, shut), off) === 'character', 'switch off, the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), off));
     ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron) === null, 'with Talents open the iron dock still rings ' + rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron));
   }
+  /* IH-10 */
+  ok('IH-10', popLift(M.sheet) > 0, 'the bar\'s widget does not rise while a pop-up is open');
+  /* IH-11: the boxes measured at 1366x768 (the Hunt Analyzer, the Inventory over it), and two that must not hide it */
+  const az = { left: 965, top: 150, width: 380, height: 390 }, band = 40;
+  ok('IH-11', M.headUnder(az, [{ left: 465, top: 150, width: 880, height: 378 }], band), 'the Inventory over the Analyzer leaves it standing');
+  ok('IH-11', M.headUnder(az, [{ left: 153, top: 71, width: 1060, height: 680 }], band), 'the Hunt Report over the Analyzer leaves it standing');
+  ok('IH-11', !M.headUnder(az, [{ left: 465, top: 150, width: 600, height: 378 }], band), 'a window over a quarter of the Analyzer hides it');
+  ok('IH-11', !M.headUnder(az, [{ left: 465, top: 300, width: 880, height: 200 }], band), 'a window below the Analyzer\'s head hides it');
+  ok('IH-11', !M.headUnder(az, [{ left: 465, top: 20, width: 880, height: 100 }], band), 'a window ending above the Analyzer hides it');
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
   ok('IH-7', own.length > 20, 'only ' + own.length + ' of the HUD\'s own words');
@@ -147,6 +168,9 @@ const MUTANTS = [
   ['IH-8', 'a section\'s tab is its place in the list', { analyzer: () => { let i = 0; return renderAnalyzer({ doc: null }).replace(/(class="ha-sec" data-sec="\w+" data-tab=")\w+/g, (_, a) => a + i++); } }],
   ['IH-9', 'the talent card rings Character (the coach\'s old way)', { ringPlan: (c, at) => ringPlan(c, at).filter((q) => !q.endsWith('"talents"]')).map((q) => q.replace(/:not\(:has\([^)]*\)\)/, '')) }],
   ['IH-9', 'the Talents socket rings while its window is open', { ringPlan: (c, at) => ['.hs-launchers [data-hs-open="talents"]'].concat(ringPlan(c, at)) }],
+  ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
+  ['IH-11', 'no panel ever waits', { headUnder: () => false }],
+  ['IH-11', 'any window touching a panel hides it', { headUnder: (q, w) => w.some((r) => r.left < q.left + q.width && q.left < r.left + r.width && r.top < q.top + q.height && q.top < r.top + r.height) }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -163,5 +187,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-9 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-11 hold');
 process.exit(reds.length ? 1 : 0);

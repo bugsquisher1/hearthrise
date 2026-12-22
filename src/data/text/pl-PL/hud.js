@@ -93,7 +93,7 @@ export const HUD = {
   stam_skip_full: '{name} (pełny wigor)',
   stam_cost: 'To zarobek z około {hours} polowania {ground:w}.',
   online_n: '{n} [gracz|gracze|graczy] online',
-  online_none: '— online',
+  online_none: 'Liczenie graczy…',
   online_heroes: 'Bohaterowie: {n}',
   online_hunting: 'Polują: {n}',
   online_tower: 'W Wieży: {n}',

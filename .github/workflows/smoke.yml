@@ -2355,6 +2355,13 @@ jobs:
         run: |
           node tests/market-read-wait.mjs
           node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
+      # tests/mounts-draw.mjs
+      - name: Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/mounts-draw.mjs
+          node tools/mutant-gate.mjs node tests/mounts-draw.mjs --mutate
+          node tools/world-art/import-mounts-2026-12-22.mjs --check
       # tests/mutant-anchors.mjs
       - name: Mutant anchors - every mutant anchor matches its file exactly once
         if: ${{ !cancelled() }}
@@ -2395,6 +2402,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/path-reveal.mjs
+      # tests/phone-first-day.mjs
+      - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/phone-first-day.mjs
+          node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}
@@ -3166,6 +3179,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/hall-works-window.mjs
+      # tests/mounts-buy.mjs
+      - name: Town mounts - sold by the server only, once an account, dark while the switch is off (1568-1570)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-mounts.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-mounts.mjs --selftest
+          node tests/mounts-buy.mjs
+          node tools/mutant-gate.mjs node tests/mounts-buy.mjs --mutate
+      # tests/mounts-window.mjs
+      - name: Town mounts - bought and picked at the server's word, seen in town (1569, 1570)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/mounts-window.mjs
       # tests/outfit-versions-db.mjs
       - name: Outfit versions - a look is worn only by a hero whose server role it has a version for (1264, 1265)
         if: ${{ !cancelled() }}
@@ -3186,7 +3212,7 @@ jobs:
         run: |
           node tests/weapon-glow-window.mjs
       # tests/work-benches.mjs
-      - name: Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done (1501, 1502)
+      - name: Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done, a made one is used first (1501, 1502, 1523)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-work-benches.mjs --check

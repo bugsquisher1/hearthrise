@@ -62,6 +62,7 @@ function offWhy(cs, b) {
 
 export function patchWorldBoss(host, ctx, v) {
   const cs = ctx.character, b = worldBossOf(cs);
+  prop(host, 'hidden', !b);
   if (!b) return;
   const box = host.querySelector('.hw-boss');
   text(box.querySelector('.hw-boss-name'), monsterName(WORLD_BOSS.monster));

@@ -70,7 +70,7 @@ declare
        the coach taught it (1039-account-coach.sql), so it walks the first hour again */
     'account_kits', 'account_coach',
     'active_bounty', 'character_names', 'character_presence', 'chat_messages', 'chat_whispers',
-    'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_stores', 'clan_tavern',
+    'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_requests', 'clan_stores', 'clan_tavern',
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
     'display_names', 'game_events', 'game_saves', 'hearth_flames', 'hearthfind_log', 'hearthfind_ordinal', 'hero_play_net',
     'hero_tally', 'hero_tally_claims', 'hero_tally_given', 'hero_tally_tasks',
@@ -180,6 +180,8 @@ declare
     /* each hero's weapon glows and the one it shows (1101-weapon-glow.sql): paid with gold the wipe also clears; both key on player_state,
        so they go in the same TRUNCATE */
     'hero_weapon_glows', 'hero_weapon_glow_pick',
+    /* the town mounts an account bought and the one each hero rides (1569-mounts.sql): paid with gold the wipe also clears */
+    'account_mounts', 'hero_mount_pick',
     'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds'];
   -- hr_account_deletions is lane/c-account-delete's, if it lands first: a waiting deletion belongs to the account, which stays.
   c_keep constant text[] := array[
@@ -210,7 +212,7 @@ declare
     'hr_castle_buildings', 'hr_castle_items', 'hr_castle_tiers', 'hr_catalogue_meta', 'hr_character_sheet_engine', 'hr_chat_config',
     'hr_client_rpc_baseline', 'hr_client_write_baseline', 'hr_companion_grants', 'hr_crop_plot_tier', 'hr_crops', 'hr_danger_grounds', 'hr_danger_rules', 'hr_danger_stances', 'hr_db_samples', 'hr_depot_config',
     'hr_dungeon_loot', 'hr_dungeons', 'hr_equip_slots', 'hr_farm_yield_perk', 'hr_feast_foods', 'hr_flags', 'hr_gem_unlocks', 'hr_gm_wall_allow',
-    'hr_ground_session_modes', 'hr_ground_tiers', 'hr_time_blocks', 'hr_time_standing', 'hr_level_costs', 'hr_hall_works', 'hr_bench_tiers', 'hr_work_tool', 'hr_weapon_glows', 'hr_crown_store_items', 'hr_crown_store_rule','hr_talent_rules', 'hr_talent_nodes', 'hr_talent_options', 'hr_talent_suggest', 'hr_talent_open', 'hr_talent_disciplines', 'hr_work_day', 'hr_store_terms', 'hr_store_grounds', 'hr_trade_kinds', 'hr_trade_levers', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands','hr_hearth_named', 'hr_hearth_rule', 'hr_hearthfind_items', 'hr_hearthfind_meta', 'hr_hearthfind_sources', 'hr_hero_rename_rule', 'hr_hero_slots',
+    'hr_ground_session_modes', 'hr_ground_tiers', 'hr_time_blocks', 'hr_time_standing', 'hr_level_costs', 'hr_hall_works', 'hr_bench_tiers', 'hr_work_tool', 'hr_trade_tools', 'hr_weapon_glows', 'hr_mounts', 'hr_crown_store_items', 'hr_crown_store_rule','hr_talent_rules', 'hr_talent_nodes', 'hr_talent_options', 'hr_talent_suggest', 'hr_talent_open', 'hr_talent_disciplines', 'hr_work_day', 'hr_store_terms', 'hr_store_grounds', 'hr_trade_kinds', 'hr_trade_levers', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands','hr_hearth_named', 'hr_hearth_rule', 'hr_hearthfind_items', 'hr_hearthfind_meta', 'hr_hearthfind_sources', 'hr_hero_rename_rule', 'hr_hero_slots',
     'hr_hunt_abilities', 'hr_hunt_action_ids', 'hr_hunt_basic_supplies', 'hr_hunt_condition_limits', 'hr_hunt_condition_metrics', 'hr_hunt_config',
     'hr_hunt_cover_items', 'hr_hunt_end_reasons', 'hr_hunt_ground_spawns', 'hr_hunt_grounds', 'hr_hunt_kill_bounds', 'hr_hunt_lanes', 'hr_hunt_limits',
     'hr_hunt_resumable_kinds', 'hr_hunt_role_rules', 'hr_hunt_roles', 'hr_hunt_roster', 'hr_hunt_set_options', 'hr_hunt_shields', 'hr_hunt_spawns',

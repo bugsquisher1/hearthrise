@@ -47,7 +47,7 @@ import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
-import { jobFaces, IMBUE_JOBS } from './trades.js';
+import { jobFaces, IMBUE_JOBS, TRADES, toolItemOf } from './trades.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { BOSS_CALLS } from './boss-calls.js';
@@ -226,6 +226,7 @@ export const UNREACHABLE_FATES = Object.freeze({
   premium:    Object.freeze({ bucket: 'a', door: 'premium sells and the daily login claim pays', open: Object.freeze({ premium: true }) }),
   traitBase:  Object.freeze({ bucket: 'a', door: "Artificing's Trait craft ships (after v0.3.0) and sets a Trait on the base (09-crafting.md 4.13)", open: Object.freeze({ traitCraft: true }) }),
   jobFind:    Object.freeze({ bucket: 'a', door: "a gathering job's set rolls it (the Hearthfind's job roll, after v0.3.0; hidden whole until then, 09-crafting.md 4.18 call 2)", open: Object.freeze({ jobFind: true }) }),
+  workTools:  Object.freeze({ bucket: 'a', door: "the server's switch work_benches opens the tools' jobs (09-crafting.md 4.19, 1522-work-tools.sql)", open: Object.freeze({ workTools: true }) }),
   greenhaven: Object.freeze({ bucket: 'a', door: 'a Greenhaven ground not yet built puts it on one of its creatures' }),
   later:      Object.freeze({ bucket: 'c', door: 'none in Early Access, kept for a later region or cut (Tyler)' }),
   cut:        Object.freeze({ bucket: 'c', door: 'none: dead weight, listed for a cut (Tyler approves)' }),
@@ -288,6 +289,8 @@ export const UNREACHABLE = Object.freeze({
   traitBase: Object.freeze(Object.keys(TRAIT_BASE_HOLDS)),
   /* THE GATHERING TROPHIES (the bench cut: their node rows left with the nodes; src/data/hearthfind.js). TYPED, inside the ceiling */
   jobFind: Object.freeze(['worldroot_seed', 'deepvein_lodestar', 'tidecallers_pearl']),
+  /* THE TOOLS AND THEIR HAFT (09 4.19). TYPED: held until work_benches is lit, then this row goes */
+  workTools: Object.freeze(['tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver']),
   premium: Object.freeze(['oak_practice_blade']),
   /* Tier 1-3 gear and Greenhaven-fit materials (roads, greenwood, farm edge, ruins) for the region's next
      grounds. Gloves, belts and the caster's cloth line have NO reachable piece today. */
@@ -349,8 +352,8 @@ export function deepestBandOf(grounds) {
 
 /**
  * id -> the first reachable door (a label). `opts` opens planned doors for C11's proof:
- * { grounds: every ground including staged ones, premium: true, traitCraft: true, jobFind: true }. The Shop is its LISTED rows (SHOP_LISTED_OFFER_IDS).
- * @param {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean }} [opts]
+ * { grounds: every ground including staged ones, premium: true, traitCraft: true, jobFind: true, workTools: true }. The Shop is its LISTED rows (SHOP_LISTED_OFFER_IDS).
+ * @param {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean, workTools?: boolean }} [opts]
  */
 export function reachableSources(opts = {}) {
   /* (an open pack's keyed hall pays like its ground: boss-halls.js) */
@@ -396,7 +399,7 @@ export function reachableSources(opts = {}) {
     for (const k of Object.keys(CROPS)) if (m.has(CROPS[k].seed)) grew = put(CROPS[k].prod, 'harvested') || grew;
     /* a job recipe (src/data/trades.js jobFaces; hr_trade_job_start): its face is made by its trade once every input and its band's ground are. The
        hearth's fuel runs (recipes.js, the one artisan row left) make no item */
-    for (const j of jobFaces()) {
+    for (const j of jobFaces({ tools: !!opts.workTools })) {
       if (j.output && j.band <= deepest && !m.has(j.output) && j.inputs.every((id) => id && m.has(id))) grew = put(j.output, 'made by ' + j.trade) || grew;
     }
   }
@@ -405,7 +408,7 @@ export function reachableSources(opts = {}) {
 
 /** The door options with every planned fate's door open, optionally all but one. @param {string} [except] */
 export function plannedDoors(except) {
-  /** @type {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean }} */
+  /** @type {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean, workTools?: boolean }} */
   const out = {};
   for (const [fate, f] of /** @type {[string, any][]} */ (Object.entries(UNREACHABLE_FATES))) {
     if (!f.open || fate === except) continue;
@@ -413,6 +416,7 @@ export function plannedDoors(except) {
     if (f.open.premium) out.premium = true;
     if (f.open.traitCraft) out.traitCraft = true;
     if (f.open.jobFind) out.jobFind = true;
+    if (f.open.workTools) out.workTools = true;
   }
   return out;
 }
@@ -447,7 +451,7 @@ export function itemSources() {
   /* the HELD Trait bases (slot-ladders.js TRAIT_BASE_HOLDS): a door on paper until Artificing's Trait craft ships (UNREACHABLE.traitBase) */
   addSet(m, Object.keys(TRAIT_BASE_HOLDS), TRAIT_CRAFT_DOOR);
   /* a job recipe's face (src/data/trades.js jobFaces): made by its trade (hr_trade_job_start, the job slice) */
-  for (const j of jobFaces()) push(m, j.output, 'made by ' + j.trade);
+  for (const j of jobFaces({ tools: true })) push(m, j.output, 'made by ' + j.trade);   // a tool's too: a door on paper while UNREACHABLE.workTools holds it
   /* ONLY A LISTED SHOP ROW IS A SOURCE (lane/b-orphan-sources, 2026-10-22). shop_buy sells only the ids a Shop tab
      lists (catalogue.js offerRefusal: `not_listed`); the other SHOP_OFFERS rows are the vendor's price list, a door
      nobody can open. Counting them hid eleven items no player could ever obtain (the farming seeds, the apprentice
@@ -491,7 +495,9 @@ export function itemUses() {
   /* an imbuement's part (src/data/imbue-rules.js): Artificing makes the imbuement from it (21 section 3.2) */
   for (const [id, made] of imbuePartUses()) push(m, id, 'makes ' + made.join(', ') + ' at the Artificing bench');
   /* a job recipe's inputs (src/data/trades.js jobFaces): spent by its trade's job; a made imbuement goes onto a worn piece (hr_imbue_apply) */
-  for (const j of jobFaces()) for (const id of j.inputs) push(m, id, j.trade + ' job input');
+  for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
+  /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
+  for (const t of Object.keys(TRADES)) push(m, toolItemOf(t), 'worn out by ' + t);
   for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');
   addSet(m, seedIds(), 'planted');
   addSet(m, HEARTHFIND_ITEMS, 'a Hearthfind set piece');

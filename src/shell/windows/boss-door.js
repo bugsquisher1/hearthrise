@@ -8,7 +8,6 @@ import { prop, text } from '../../render/paint.js';
 import { bodyLoader } from '../body-loader.js';
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
-import { worldBossOf } from '../../session/world-boss.js';
 
 const call = bodyLoader(new URL('./boss-call-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const hall = bodyLoader(new URL('./boss-hall-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
@@ -44,9 +43,9 @@ export function patchHall(det, ctx, v) {
   if (el) hall.body.patchHall(el, ctx, v);
 }
 
-/** The world boss over the list, there only while the server sends one. */
+/** The world boss over the list, there only while the server sends one (its panel reads the section, session/world-boss.js, which comes with it). */
 export function patchWorldBoss(root, ctx, v) {
-  const el = drawn(root, ctx, 'hw-boss-host', !!worldBossOf(ctx.character), event, 'worldBossHtml');
+  const el = drawn(root, ctx, 'hw-boss-host', !!ctx.character.read('world_boss'), event, 'worldBossHtml');
   if (el) event.body.patchWorldBoss(el, ctx, v);
 }
 

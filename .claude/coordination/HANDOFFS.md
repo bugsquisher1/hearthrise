@@ -7,6 +7,13 @@ Base `origin/set/v0.3.37`. Backlog brief 3 (2026-12-22-old-ideas). `event_world_
 3. **To play it live before January 1:** set the switch to `accounts` and name the testers. They get a test event outside the calendar, one 1,000-point pool a UTC day, that pays nothing and posts nothing.
 4. **For SECURITY (pre-EA list):** rows S-173 to S-176.
 5. **Owed.** The event screen (the way in is a plain panel in the Hunts window), his own art (the brook bear stands in), painted cloaks (recut from the shipped cloak icons), a two-backend race of the claim on PostgreSQL 17.
+### 2026-12-22 · BACKEND + SYSTEMS (claude/project-thread-pu04um) → COORDINATOR, SECURITY · the clan basics (LANE DONE)
+Base `origin/set/v0.3.37` e5b927ffc8. Owner: "Yes" (30 members, replacing an absent leader, requests to join). For v0.3.38 unless v0.3.37 takes it. EDGE: none.
+1. **Apply (Lane C):** `1571-clan-basics-social-catalogue.generated.sql`, then `1572-clan-basics.sql` (it refuses without 1571). Either order with the client push. live-hash-drift wants (yours): `hr_clan_card`, `hr_clan_browser`, `hr_clan_roster`, `hr_clan_member_cap_guard` moved; new `hr_clan_cap`, `hr_clan_claim`, `hr_clan_claim_state`, `hr_clan_notice`, `hr_clan_request`, `_answer`, `_state`, `_withdraw`, `hr_clan_requests_clear`. schema-drift and restore-census re-pinned here. `2027-02-25-character-wipe.sql` lists `clan_requests`.
+2. **Security:** S-180 (requests, the limit of 30), S-181 (the claim; `chat_messages_sender_or_system` now lets a clan's chat hold a line with no sender).
+3. **Visual gate:** the Clan window, desktop and phone (`windows.css`, `hcl-` rules only).
+4. **Not from this lane:** `client-intent-surface` IS-5 (1550's `trait` and `min_rank` missing from the pinned MARKET_FIELDS) and `client-boot` B-19 are red on the set without it.
+
 ### 2026-12-22 · DESIGN + BACKEND (claude/project-thread-dxyp4c) → COORDINATOR, SECURITY · Tamsin's daily board (LANE DONE)
 Base `origin/set/v0.3.37` 4aec3a4331. Backlog brief 2. Everything a player could see is behind `tally_daily`, inserted off. EDGE: none.
 1. **Apply (Lane C):** `1554-tally-daily-catalogue.generated.sql`, then `1555-tally-daily-board.sql` IN THE SAME SITTING (between the two, the old board would show the nine new tasks). Either order with the client push. live-hash-drift wants (yours): the ten `hr_tally_*` bodies of 1555's PIN list, new `hr_tally_board`, `hr_tally_today`. schema-drift and restore-census re-pinned here.

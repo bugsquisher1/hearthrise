@@ -465,7 +465,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1481-stamina-keep-out-hunt-sessions-catalogue (lane/stamina-keep-out, 2026-12-21; Tyler: "remove it"): 1462 is staged before it and this forward file
    carries it whole (1459 to 1462's bounds, sheaf and bids). stamina_kept leaves the end reasons and hunt_sessions.end_reason's CHECK, stamina_keep_min and _max the limits, stamina_keep the
    set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
-/* 1558-world-boss-hunt-sessions-catalogue (Mossback, the first world boss, 2026-12-22; src/data/world-boss.js): 1481 is staged before it and this forward file
+/* 1524-work-tools-hunt-sessions-catalogue (09-crafting 4.19, 2026-12-22): 1481 is APPLIED history and this forward file carries it whole. Only the
+   vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
+/* 1558-world-boss-hunt-sessions-catalogue (Mossback, the first world boss, 2026-12-22; src/data/world-boss.js): 1524 is staged before it and this forward file
    carries it whole. The Mill Pond joins hr_hunt_grounds, hr_hunt_ground_spawns and hr_hunt_travel, served to one verb (hr_world_boss_enter, 1562) and left off
    hr_hunts and the roster like a Tower floor; Mossback and his poachers get kill bounds with no coin and no drop, and the reward pieces join the shop's bids.
    No limit, end reason or world shape moves. ORDER: after 1557, whose items it names. */

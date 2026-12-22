@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 8428,
+  "replay_ms": 25310,
   "counts": {
-    "tracked_names": 1444,
-    "entries": 1241
+    "tracked_names": 1456,
+    "entries": 1253
   },
   "functions": [
     {
@@ -5162,11 +5162,13 @@
       "sig": "hr_clan_browser(p_query text, p_limit integer)",
       "name": "hr_clan_browser",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1041-social-clans.sql",
+        "1572-clan-basics.sql",
         "2026-08-14-leaderboard-view-lockdown.sql",
         "2026-10-22-closed-mode-ungated-rpcs.sql"
       ],
@@ -5177,11 +5179,31 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7b4c664032211be7cf6798a43091be1a",
-        "norm_len": 1828,
+        "md5": "5b8a5f51f56d0096b47c57554399c03e",
+        "norm_len": 1984,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1041-social-clans.sql, 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_cap()",
+      "name": "hr_clan_cap",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "f81119ce4b37f7129a8083103f815d40",
+        "norm_len": 250,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
     },
     {
       "sig": "hr_clan_card(p_clan uuid)",
@@ -5191,7 +5213,8 @@
         "restate"
       ],
       "touched_by": [
-        "1041-social-clans.sql"
+        "1041-social-clans.sql",
+        "1572-clan-basics.sql"
       ],
       "live": {
         "md5": "d4a595b25208815e32eb0d35c5f13802",
@@ -5200,11 +5223,50 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d4a595b25208815e32eb0d35c5f13802",
-        "norm_len": 798,
+        "md5": "d217ed120d2cd6ff5b0a793f1079b52f",
+        "norm_len": 705,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1041-social-clans.sql, 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_claim()",
+      "name": "hr_clan_claim",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "dc900104c573657c0e5df9064ffb2434",
+        "norm_len": 2547,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_claim_state(p_user uuid)",
+      "name": "hr_clan_claim_state",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "bb96b8760d4b7a689cc7da3ac9170cc5",
+        "norm_len": 1096,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
     },
     {
       "sig": "hr_clan_decay_cp(p_clan_id uuid, p_user_id uuid)",
@@ -5304,6 +5366,7 @@
       "sig": "hr_clan_may_admit(p_clan_id uuid, p_user uuid)",
       "name": "hr_clan_may_admit",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -5348,9 +5411,11 @@
       "sig": "hr_clan_member_cap_guard()",
       "name": "hr_clan_member_cap_guard",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1572-clan-basics.sql",
         "2026-08-11-clan-member-cap.sql"
       ],
       "live": {
@@ -5360,12 +5425,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d3e1128ae63e805412d4a2a57bca4fc1",
-        "norm_len": 1232,
+        "md5": "3f2c251bccf5cae0b56a2fc367e0bb6b",
+        "norm_len": 799,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "2026-10-24 (lane b-ci-speed, --codediff): CODE-IDENTICAL — the whole 341-char delta is comments/whitespace."
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1572-clan-basics.sql."
     },
     {
       "sig": "hr_clan_name_check(p_name text, p_tag text)",
@@ -5414,9 +5479,29 @@
       "agree": true
     },
     {
+      "sig": "hr_clan_notice(p_clan uuid, p_from text, p_body text)",
+      "name": "hr_clan_notice",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4602ba4c5c511f075ace967be91a77be",
+        "norm_len": 727,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
       "sig": "hr_clan_nudge(p_user uuid, p_other uuid, p_payload jsonb)",
       "name": "hr_clan_nudge",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -5504,6 +5589,101 @@
       "agree": true
     },
     {
+      "sig": "hr_clan_request(p_clan uuid)",
+      "name": "hr_clan_request",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "c56a407eb06a89ed2ed7fcab5e8fa487",
+        "norm_len": 3590,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_request_answer(p_user uuid, p_accept boolean)",
+      "name": "hr_clan_request_answer",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "08cb0a3178d29dc5c1c452993ea9b20b",
+        "norm_len": 2923,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_request_state(p_clan uuid, p_user uuid)",
+      "name": "hr_clan_request_state",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d06a0439561225a7441235bdb0b9292c",
+        "norm_len": 523,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_request_withdraw(p_clan uuid)",
+      "name": "hr_clan_request_withdraw",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "670f14fd495f2704278498ff5ecf74cb",
+        "norm_len": 891,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
+      "sig": "hr_clan_requests_clear()",
+      "name": "hr_clan_requests_clear",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1572-clan-basics.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2a85234a4a42ffe7926260c02a98d6fc",
+        "norm_len": 322,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1572-clan-basics.sql."
+    },
+    {
       "sig": "hr_clan_roster()",
       "name": "hr_clan_roster",
       "tracked_by": [
@@ -5511,7 +5691,8 @@
         "restate"
       ],
       "touched_by": [
-        "1041-social-clans.sql"
+        "1041-social-clans.sql",
+        "1572-clan-basics.sql"
       ],
       "live": {
         "md5": "e862fb017a08b5acc6965f503787a9f9",
@@ -5520,11 +5701,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e862fb017a08b5acc6965f503787a9f9",
-        "norm_len": 2813,
+        "md5": "e7bb03b462b30c6eda171a4d816a28bb",
+        "norm_len": 4484,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1041-social-clans.sql, 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1572-clan-basics.sql."
     },
     {
       "sig": "hr_clan_vote_settle(p_clan_id uuid)",
@@ -7731,8 +7913,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "45432e0680152b0e0bde90f112bed768",
-        "norm_len": 635,
+        "md5": "c820667df7c3f47e0d7914e213536069",
+        "norm_len": 787,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -17936,6 +18118,60 @@
       "agree": true
     },
     {
+      "sig": "hr_mount_buy(p_slot integer, p_mount text, p_price bigint, p_idem uuid)",
+      "name": "hr_mount_buy",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1569-mounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "ae510d0b48cd891ea933538057945bdd",
+        "norm_len": 5594,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1569-mounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1569-mounts.sql."
+    },
+    {
+      "sig": "hr_mount_pick(p_slot integer, p_mount text)",
+      "name": "hr_mount_pick",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1569-mounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "fda51705c846b320c3cf0694a4b74308",
+        "norm_len": 2306,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1569-mounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1569-mounts.sql."
+    },
+    {
+      "sig": "hr_mounts_view(p_user uuid, p_slot integer)",
+      "name": "hr_mounts_view",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1569-mounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "634fa31e21482b6778aca4b3649c4e6d",
+        "norm_len": 903,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1569-mounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1569-mounts.sql."
+    },
+    {
       "sig": "hr_name_blocked(p_text text)",
       "name": "hr_name_blocked",
       "tracked_by": [
@@ -26512,6 +26748,7 @@
       ],
       "touched_by": [
         "1104-weapon-glow-seen.sql",
+        "1570-mounts-seen.sql",
         "2027-01-28-town-stands.sql",
         "2027-02-27-gold-sinks-seams.sql"
       ],
@@ -26522,11 +26759,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ce100740da291236b939d65a133511a6",
-        "norm_len": 1353,
+        "md5": "02f9e1ecba67e4c9fcfeb608fe54569d",
+        "norm_len": 1635,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1570-mounts-seen.sql."
     },
     {
       "sig": "hr_town_look_touch(p_user uuid, p_slot integer)",

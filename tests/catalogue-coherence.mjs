@@ -57,6 +57,7 @@
 //       C11c the fate tells the truth: a planned door's items are reached with every planned
 //           door open and not without their own; a no-door fate's items are never reached;
 //       C11d the rows outside `staged` stay under UNREACHABLE_CEILING, which only falls.
+//       C11e the tools (`workTools`, outside the ceiling too) are exactly the faces hr_flags work_benches opens.
 //   C12 a house price a player can pay (Andy's report, 2026-10-31: the Keep asked for Bear Pelts for months, and C1 and
 //       C7 counted the pelt as a source because monsters no ground spawns dropped it; only C11's door counts):
 //       C12a every unlock-granting shop row and storage chest not held costs only items reachableSources() reaches;
@@ -586,7 +587,13 @@ export function reachFails({ src = itemSources(), awaiting = new Set(AWAITING_RO
   }
   /* Only `staged` sits outside the ceiling. The bench cut's traitBase and jobFind did too, under lists that filled themselves (every
      sourceless step ring, every unpaid trophy): both are typed now, and C11a owns a new one. */
-  const held = [...fateOf.values()].filter((f) => f !== 'staged').length;
+  /* THE TOOLS (09-crafting 4.19) sit outside it as a staged ground does: built, and waiting on one switch. C11e keeps that from being a
+     way round the ceiling: the row is exactly what the switch opens, no item more. */
+  const held = [...fateOf.values()].filter((f) => f !== 'staged' && f !== 'workTools').length;
+  const dark = new Set(jobFaces().map((j) => j.output));
+  const opens = [...new Set(jobFaces({ tools: true }).map((j) => j.output))].filter((id) => !dark.has(id)).sort();
+  const filed = [...fateOf].filter(([, f]) => f === 'workTools').map(([id]) => id).sort();
+  if (opens.join() !== filed.join()) out.push(`C11e UNREACHABLE.workTools is ${filed.join(', ')}, not the faces the switch opens (${opens.join(', ')}): it sits outside the ceiling only for those`);
   if (held > UNREACHABLE_CEILING) out.push(`C11d ${held} out-of-reach rows outside \`staged\`, over the ceiling ${UNREACHABLE_CEILING}: the list only shrinks — source the item instead`);
   if (held < UNREACHABLE_CEILING) out.push(`C11d ${held} out-of-reach rows outside \`staged\`, under the ceiling ${UNREACHABLE_CEILING}: lower UNREACHABLE_CEILING to ${held}`);
   return { fails: out, counts: { outOfReach: fateOf.size, reachable: reach.size } };
@@ -941,6 +948,8 @@ async function mutate() {
     const restore = farFind('__mut_far2');
     return { unreachable: { ...UNREACHABLE, cut: [...UNREACHABLE.cut, '__mut_far2'] }, restore };
   });
+  run('an out-of-reach item filed with the tools, outside the ceiling', 'C11e', () => ({ unreachable: retag('dragon_gem', 'later', 'workTools') }));
+  run('a tool filed as a cut', 'C11e', () => ({ unreachable: retag('graver', 'workTools', 'cut') }));
   /* the bench cut's two held lists (traitBase, jobFind) are typed, inside the ceiling, and hold only what their own door opens */
   run('a row moved under the Trait craft\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'traitBase') }));
   run('a row moved under the job find\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'jobFind') }));

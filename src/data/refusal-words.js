@@ -69,9 +69,14 @@ const REROLL_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
+  bad_value: 'Auto Open Did Not Change', bad_intent: 'The Rare Did Not Open' });
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
+  /* opening a Rare, and Auto Open (1510-rare-open.sql; src/session/rare-open.js) */
+  piece_open: RARE_OPEN_WORDS,
+  piece_auto_open: RARE_OPEN_WORDS,
   market_list: MARKET_WORDS,
   market_cancel: MARKET_WORDS,
   market_buy: MARKET_WORDS,

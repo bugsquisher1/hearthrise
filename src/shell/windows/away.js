@@ -57,7 +57,7 @@ import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
-import { targetOf } from '../goto.js'; import { patchIronAway, ironAwayTitle } from './away-iron.js';
+import { targetOf } from '../goto.js'; import { patchIronAway, ironAwayTitle } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
    job takes (../cook-next.js), as { slot, job, raw, n, store }; null for none */
@@ -66,7 +66,6 @@ function cookLineOf(ctx, list) {
   for (const cs of heroes) { const c = cookNextOf(cs); if (c) return Object.assign({ slot: cs.slot, name: nameOf(cs) || t('away.your_hero') }, c); }
   return null;
 }
-
 /* The facts of one line, each a sentence (Tyler 2026-12-19: no facts strung on dots). */
 const sentences = (parts) => parts.filter(Boolean).map((x) => (/[.!?…]$/.test(x) ? x : x + '.')).join(' ');
 
@@ -184,7 +183,7 @@ export function awayBlockOf(cs, a) {
   /* a job's place is the job (its row under Details names it as a hunter's names its ground; its words are the card's row) */
   return { name: f.name || '', place: a.work ? f.job || '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
     /* the Trait pieces the absence found (the server's `pieces` section: the rows of the stamp's hunt since, found by this hero) */
-    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],
+    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at).filter((p) => !p.unopened) : [],   // an unopened one is the square's (away-iron.js)
     /* the Inner Flame: what this hunt burned and the Rare chance it rolled at (flameLine) */
     flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',
     built: builtLine(builtWhileAway(cs, a)),
@@ -502,6 +501,7 @@ function dismissAll(ctx) {
 renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (body) PRESSED.set(body, el);
+  if (action === 'rare-square') { pressRareSquare(ctx); return true; }   // the square of unopened Rares (away-iron.js)
   if (action === 'away-ok') { ctx.wm.close('away'); return true; }
   /* Carry on: the account's one press; each hero that went has its away line read, and the card goes once none is left */
   if (action === 'away-carry') {

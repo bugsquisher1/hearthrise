@@ -36,7 +36,7 @@ import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat
 import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
 import { showTip, hideTip } from './item-tip.js';
 import { standingOf } from '../item-standing.js';
-import { pieceName } from '../piece-words.js';
+import { pieceName, partsFor } from '../piece-words.js';
 import { glyphSvg } from '../launcher.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
@@ -110,7 +110,7 @@ const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fr
 
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {
-  if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
+  if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(partsFor(l, ctx.account, ctx.character)) + '</span></li>');
   /* a townsperson (a town crier, src/shell/town-criers.js): named, no level, no player menu */
   if (l.npc) return element(ctx.doc, '<li class="hc-line is-npc"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-npc">' + esc(l.name) + '</span>: <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
   const role = l.role && HUNT_ROLES[l.role] ? l.role : null;

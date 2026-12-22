@@ -65,10 +65,9 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { ironOn, ironResultOf, patchIronReport, ironReportTitle } from './hunt-summary-iron.js';
+import { ironOn, ironResultOf, patchIronReport, actIronReport, ironReportTitle } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
-
 /* THE BLESS STEP ASKS BEFORE GOLD (QA pass 11 F4: 14,635 gp on one press, while Services asks): its question by its price, '' for a free one. */
 const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.cost : '');
 const blessAsked = (sc) => !!sc.asked && sc.asked.key.startsWith('bless:');
@@ -248,8 +247,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const open = endedSessionOf(cs);
   const huntOpen = !!open && !open.ended;
   let againWhy = '';
-  cls(root, 'is-empty', !cur);
-  if (!cur) patchIronReport(root, ctx, { cur: null });
+  const bare = !cur && !!patchIronReport(root, ctx, { cur: null });   // no hunt to tell, and still a Rare to open
+  cls(root, 'is-bare', bare);
 
   const live = huntOpen ? liveDeaths(a).deaths.slice(-2) : [];
   const liveHost = root.querySelector('.hsum-live');
@@ -257,7 +256,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   lines(root.querySelector('.hsum-live-falls'), ctx.doc, live.flatMap((f) => f.lines));
 
   const card = root.querySelector('.hsum-card');
-  cls(card, 'is-on', !!cur);
+  cls(card, 'is-on', !!cur || bare);
+  cls(root, 'is-empty', !cur && !bare);
   if (cur) {
     text(root.querySelector('.hsum-title'), groundTitle(cur));
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? t('summary.live_when', { time: dayTime(cur.since) }) : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
@@ -313,12 +313,12 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const loot = topLoot(heroes, cur.loot);
     const finds = roomFinds(ctx, cs, cur);
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
-    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
+    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen).filter((x) => !x.p.unopened);   // an unopened one is the stage's to show (./report-stage.js): never named here
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
-    /* the new interface's moment: the best find and the Levels gained, drawn over the card's top (./hunt-summary-iron.js); hidden with the switch off */
-    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', crew, rares, loot });
+    /* the new interface's stage: the sealed Rares and the heroes (./hunt-summary-iron.js); nothing with the switch off */
+    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', crew, rares });
     lines(root.querySelector('.hsum-mates'), ctx.doc, finds);
     const sup = cur.supplies.map(([it, src, n]) => ({ it, n, from: src === 'store' ? 'store' : 'bag' }));
     cls(root.querySelector('.hsum-h-sup'), 'is-on', sup.length > 0);
@@ -503,6 +503,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
+  if (actIronReport(ctx, body, action, el, repaint)) return true;
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));

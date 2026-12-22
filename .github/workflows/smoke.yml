@@ -2449,6 +2449,12 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/rare-open-client.mjs
+      - name: unopened Rares in the browser - sealed only under the new interface, never named or offered until opened, one ask a press
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/rare-open-client.mjs
+          node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
       # tests/read-receipts.mjs
       - name: Read receipts - a fresh reader passed every player line
         if: ${{ !cancelled() }}

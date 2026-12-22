@@ -24,6 +24,10 @@ import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
+import { returnOf, othersOf, leaveNow } from '../return-report.js';
+import { asksFirst, askStands, dropAsk } from '../armed-ask.js';
+import { runIntent } from '../intent-words.js';
+import '../../data/text/late/early.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
 /* two heroes' hunts of one party begin within this of each other (../party-result.js) */
@@ -47,19 +51,22 @@ export function dressReport(root, ctx) {
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
   seals.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-rows"></div>'));
   const deaths = sec('rp-deaths', t('sheet.deaths'));
-  deaths.append(make('<ul class="rp-falls"></ul>'));
+  deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
   loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></div>'));
   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
   net.append(make('<div class="rp-rows"></div>'));
   const high = sec('rp-high', t('summary.rp_highlights'));
   high.append(make('<div class="rp-rows"></div>'));
-  left.append(seals, deaths, loot, net, high);
+  const others = sec('rp-others', t('early.wb_others'));
+  others.append(make('<ul class="rp-rest"></ul>'), make('<button type="button" class="hh-tool is-link" data-hs-act="rare-away">' + t('early.wb_details') + '</button>'));
+  left.append(seals, deaths, loot, net, high, others);
   const actions = root.querySelector('.hsum-actions');
   actions.prepend(make('<p class="rp-purse"><span class="rp-coin"><i aria-hidden="true"></i><b></b></span><span class="rp-stam">' + t('hud.ir_stamina_left') + ' <b></b></span></p>'));
   const again = actions.querySelector('[data-hs-act="again"]');
   again.before(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
+  again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
 }
 
 /** Each own hero's card of this hunt, by slot: the card shown, and its party's others (`mates`, ../party-result.js; a hunt still on reads each
@@ -119,14 +126,14 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
   patch: (el, f) => { text(el.firstElementChild, f.label); const b = el.lastElementChild; text(b, f.value); cls(b, 'is-loss', f.tone === 'loss'); cls(b, 'is-gold', f.tone === 'gold'); attr(el, 'title', f.title || null); } });
 
 /* the four figures: [key, label, value, line under it, hover] */
-function figures(cards, cur, list) {
+function figures(cards, cur, list, lost) {
   const sum = (read) => sumOf(list, read), many = list.length > 1, rated = list.every((c) => fin(c.xpH) && c.xpH > 0);
   const ups = sum((c) => (Number.isInteger(c.lvFrom) && Number.isInteger(c.lvTo) ? c.lvTo - c.lvFrom : null));
   const xp = sum((c) => c.xp), xpH = rated ? sum((c) => c.xpH) : null, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     fin(cur.ms) && cur.ms > 0 ? ['ms', t('panes.for_how_long'), shortTime(cur.ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
-    xp !== null ? ['xp', t('summary.ir_fig_xp'), whole(xp), xpH ? t('summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
+    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t('summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
     /* a party's kills are every hero's: the one on screen's own count, never the sum */
     cur.kills > 0 ? ['kills', t('summary.fig_kills'), whole(cur.kills), rated && cur.ms > 0 ? t('summary.rp_kills_h', { amount: whole(Math.round(cur.kills * 3600000 / cur.ms)) }) : ''] : null,
@@ -142,13 +149,16 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
   const party = cur ? partyMembershipOf(cs) : null, seats = party && (cards.size > 1 || cur.live) ? party.seats.length : 1;
-  const list = cur ? (cards.size >= seats ? [...cards.values()] : [cur]) : [], sums = cur ? figures(cards, cur, list) : null;
+  const list = cur ? (cards.size >= seats ? [...cards.values()] : [cur]) : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(cards, cur, list, lost) : null;
+  /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
+  const ret = newest ? returnOf(ctx) : null;
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), cur ? t(cur.live ? 'summary.live_row' : 'summary.rp_done') : '');
-  cls(q('.rp-kick'), 'is-live', !!cur && !!cur.live);
+  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? 'summary.live_row' : 'summary.rp_done'));
+  cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const d = cur && cur.report && cur.report.depth, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0;
-  text(q('.rp-depth-words'), [deep ? t('summary.rp_depth', { depth: deep }) : '', cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : ''].filter(Boolean).join('  ·  '));
+  const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
+  text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t('early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
   rows(q('.rp-figs'), sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   cls(root, 'is-told', !!cur);
@@ -183,6 +193,12 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
       factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('away.ir_none')]]);
     } });
+  const plays = cur && cur.live && falls.length && d && d.from && d.risk && d.from !== d.risk ? d : null;
+  factRow(deaths.querySelector('.rp-after'), doc, plays ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
+  /* ── the heroes this hunt does not name, and the full card ── */
+  const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()]) : [];
+  prop(others, 'hidden', !ret); prop(others.querySelector('h4'), 'hidden', !rest.length);
+  rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
   /* ── Loot Kept ── */
   const kept = cur ? lootKept(cards, loot) : [], sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
   const holds = (r) => r.slots.map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
@@ -221,6 +237,19 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const spare = town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, sell = q('.rp-spare');
   prop(sell, 'hidden', !spare); text(sell, spare ? t('summary.rp_spare') : ''); attr(sell, 'title', spare ? spare.title + '\n' + spare.words : null);
   prop(q('.rp-on'), 'hidden', !cur || !cur.live);
+  const leave = q('.rp-leave'), home = q('.rp-home'), again = q('[data-hs-act="again"]');
+  prop(leave, 'hidden', !ret || !cur || !cur.live); prop(leave, 'disabled', st.pending); text(leave, t(askStands(st, 'leave') ? 'controls.sure' : 'early.wb_leave'));
+  prop(home, 'hidden', !ret || !cur || !!cur.live); cls(home, 'is-primary', again.hidden || again.disabled);
+}
+
+/** The return's own presses: Leave Hunt (asked first), Return to Town, Away Details. True when it was one of them. */
+export function actSide(ctx, st, action, repaint) {
+  if (action === 'rare-home') { ctx.wm.close('hunt-summary'); return true; }
+  if (action === 'rare-away') { dropAsk(st); ctx.wm.open('away'); return true; }
+  if (action !== 'rare-leave') return false;
+  if (st.pending || asksFirst(st, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
+  runIntent(st, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
+  return true;
 }
 
 /** A stack's name: "Rare Seal", "Very Rare Seal ×2". */

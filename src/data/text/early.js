@@ -119,4 +119,17 @@ export const EARLY_TEXT = Object.freeze({
   dc_rec: 'Recommended Level',
   dc_boss: 'Boss Level',
   dc_bar: 'Level {level}: {pct}%',
+
+  /* WELCOME BACK, told by the Hunt Report of the hunt the player comes back to */
+  wb_kick: 'Welcome Back · Away {time}',
+  wb_plain: 'Welcome Back',
+  wb_still: 'Still Hunting',
+  wb_net_xp: 'Net XP Gained',
+  wb_others: 'Other Heroes',
+  wb_slain: 'Slain by {monster}.',
+  wb_details: 'Away Details',
+  wb_leave: 'Leave Hunt',
+  wb_leave_ask: 'Leave the hunt and return to town?',
+  wb_leaving: 'Leaving the hunt…',
+  wb_town: 'Return to Town',
 });

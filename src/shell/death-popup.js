@@ -33,6 +33,7 @@ import { deathXp, anySkill } from '../hunt-view/death-explain.js';
 import { diedWords, nowWords, fallenOf } from './fallen.js';
 import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
+import { returnOf } from './return-report.js';
 import { fallHoldLeft } from '../session/fall-hold.js';
 import { joinWords } from '../data/lang.js';
 
@@ -226,7 +227,7 @@ export function deathWords(cs, d) {
 export function followDeaths(ctx) {
   const cs = ctx.character;
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
-  let showing = null, timer = 0;   // { cs, session }: the hero and the hunt the card this follower opened tells of
+  let showing = null, timer = 0, held = false;   // { cs, session }: the hero and the hunt the card this follower opened tells of
   const check = () => {
     /* AN END CARD NEVER COVERS A NEWER FIGHT (QA pass 15 B: an undismissed Defeated card from a Coppercap death came back on every reload and sat
        over the next boss fight): once the server's hunt section names a newer, running session, the card this follower opened yields (and is
@@ -237,6 +238,8 @@ export function followDeaths(ctx) {
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
     const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === d.cs.slot && !!a.facts && a.facts.deathSession === d.session);
     if (!d || told || ctx.wm.isOpen('death')) return;
+    /* a return told by the hunt's report (./return-report.js) is read first; the card follows once it is closed */
+    if (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)) { held = true; return; }
     /* THE FALL IS SEEN FIRST (session/fall-hold.js): on a hunt the screen was showing, the card waits for the hero's fall */
     const wait = fallHoldLeft(d.cs, d.session, Date.now());
     if (wait > 0) { if (!timer) timer = setTimeout(() => { timer = 0; check(); }, wait); return; }
@@ -245,6 +248,7 @@ export function followDeaths(ctx) {
   };
   const offWm = ctx.wm.subscribe(() => {
     if (showing !== null && !ctx.wm.isOpen('death')) { const s = showing; showing = null; dismissDeath(s.cs, s.session); }
+    if (held && !ctx.wm.isOpen('hunt-summary')) { held = false; queueMicrotask(check); }
   });
   const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
   check();

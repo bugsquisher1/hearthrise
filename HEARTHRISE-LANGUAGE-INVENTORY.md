@@ -24,11 +24,24 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (355)
+## Requires correction (368)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Blessing tooltip | XP Lost at Death 50% Less | XP Loss on Death −50%, Skill Progress Loss −50% | It halves both. 2026-12-22. |
+| Prototype | Cache counts | Strongboxes Left, Next Strongbox, 1 in 15 Strongboxes | Caches Left, Next Cache, 1 in 15 Caches | Same. 2026-12-22. |
+| Prototype | Cache window title | Strongbox | Cache, with the item's own name below | Only the Sewer drops a Strongbox. The other grounds drop a jar, a trunk, a crate and so on. 2026-12-22. |
+| Prototype | Cache, choosing | All 3 are kept until one is chosen. | Choose 1 of 3 rewards. The other 2 are lost. | The old line hides the cost of the choice. 2026-12-22. |
+| Prototype | Cache, gold chosen | Reward added to the Inventory. | 1,971 gp received. | Gold does not go to the Inventory. 2026-12-22. |
+| Prototype | Cache, possible rewards | Imbuements or Bone Chips everywhere | the ground's own rows | Remains differ by ground, and grounds from Level 40 also give Temper Kits. 2026-12-22. |
+| Prototype | Death card button | Receive a Blessing | Bless Brannoc — Free, or the price from Level 30 | Receive a Blessing is the Task only. 2026-12-22. |
+| Prototype | Death card, after | Blessing Received | Blessed | The status word. 2026-12-22. |
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
+| Prototype | Recruit, count | always 3 | Recruit 1 Hero, Recruit 2 Heroes, Recruit 3 Heroes | A party of two or three recruits fewer. 2026-12-22. |
+| Prototype | Recruit, name error | Letters and Numbers Only | Use A–Z, 0–9, spaces and - ' . _ | The rule allows spaces and four marks. 2026-12-22. |
+| Prototype | Recruit, name error | (the same error) | Start and end with a letter or number | A separate rule needs its own words. 2026-12-22. |
+| Prototype | Recruit, role lines | Health, Mana | health, mana | Lowercase inside a sentence (section 3). 2026-12-22. |
+| Prototype | Report, weapon that changes the role | Berserker becomes Ranger | Role Changes to Ranger | There are no classes. The weapon sets the role. 2026-12-22. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |

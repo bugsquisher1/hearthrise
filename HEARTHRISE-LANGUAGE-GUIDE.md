@@ -574,6 +574,29 @@ Not the owner's own words, but in the design they approved: the task groups are 
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
+### Recruit Heroes, ground caches, Welcome Back and the death card (approved for building, 17:38 UTC)
+
+The owner approved the screens. The corrections below come from checking their lines against the game.
+
+| Where | Write | Instead of | Why |
+|---|---|---|---|
+| Recruit, name error | Use A–Z, 0–9, spaces and - ' . _ | Letters and Numbers Only | The rule allows spaces and four marks |
+| Recruit, name error | Start and end with a letter or number | (the same error) | A separate rule needs its own words |
+| Recruit, count | Recruit 1 Hero, Recruit 2 Heroes, Recruit 3 Heroes | always 3 | A party of two or three recruits fewer |
+| Recruit, role lines | health, mana | Health, Mana | Lowercase inside a sentence (section 3) |
+| Cache window title | Cache, with the item's own name below | Strongbox | Only the Sewer drops a Strongbox. The other grounds drop a jar, a trunk, a crate and so on |
+| Cache counts | Caches Left, Next Cache, 1 in 15 Caches | Strongboxes Left, Next Strongbox, 1 in 15 Strongboxes | Same |
+| Cache, choosing | Choose 1 of 3 rewards. The other 2 are lost. | All 3 are kept until one is chosen. | The old line hides the cost of the choice |
+| Cache, gold chosen | 1,971 gp received. | Reward added to the Inventory. | Gold does not go to the Inventory |
+| Cache, possible rewards | the ground's own rows | Imbuements or Bone Chips everywhere | Remains differ by ground, and grounds from Level 40 also give Temper Kits |
+| Death card button | Bless Brannoc — Free, or the price from Level 30 | Receive a Blessing | Receive a Blessing is the Task only |
+| Death card, after | Blessed | Blessing Received | The status word |
+| Blessing tooltip | XP Loss on Death −50%, Skill Progress Loss −50% | XP Lost at Death 50% Less | It halves both |
+| Report, weapon that changes the role | Role Changes to Ranger | Berserker becomes Ranger | There are no classes. The weapon sets the role |
+
+- A cache opens only in town, and an opened one keeps its three rewards until one is chosen, even if the window is closed.
+- The death card shows the Risk and Depth the server returns. "On Steady, the party retreats before a hero dies." is true only once the Steady guarantee ships. Until then: "A death lowers Risk for the rest of the hunt."
+
 ## 16. Check before you hand over a screen
 
 1. Would an experienced MMORPG player know every term? Would a first-timer follow it?

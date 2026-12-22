@@ -106,7 +106,7 @@ button.pbtn.wide{width:100%;text-align:center;font-size:15px;padding-top:3px;pad
 .fld .eye::before{content:'';position:absolute;left:4px;top:6px;width:22px;height:14px;image-rendering:pixelated;background:var(--eye-off) 0 0/22px 14px no-repeat;opacity:.8}
 .fld .eye.on::before{background-image:var(--eye-on)}
 .fld .eye:hover::before,.fld .eye:focus-visible::before{opacity:1;filter:brightness(1.35)}
-.keep{margin:-3px 0 12px}.keep .hk-chk{background:none;border:0;padding:2px 0;font:500 14px/20px 'Alegreya Sans',sans-serif;cursor:pointer;color:#cbc3b2}.keep .hk-chk:focus-visible{outline:1px solid #b59658;outline-offset:2px}.keep .link{font-size:14px}
+.forgot{margin:-3px 0 12px;text-align:right}.forgot .link{font-size:14px}
 .vP form .pbtn.main,form .pbtn.main{font-size:17px;padding:5px 0 8px;color:#fff1cc}
 .or{display:flex;align-items:center;gap:12px;margin:14px 0 8px;font:500 15px 'Alegreya Sans',sans-serif;color:#cbc3b2}.or::before,.or::after{content:'';flex:1;height:1px;background:#3a3024}
 .agree{margin:10px 0 0;text-align:center;font-size:13px;line-height:1.4}.agree .link{font-size:13px;display:inline}

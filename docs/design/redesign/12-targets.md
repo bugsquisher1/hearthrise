@@ -2085,9 +2085,14 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 | Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
 | Reference company's damage (`MONSTER_FORMULA.REF.dps`) | x1.24 | the reference four fights on the defaults, so monsters are sized against it. No ground's pay is cut |
 | The Sewer, the Bone Wing `hpPm` | 900 | the two that lost most on it |
+| The Cellar `hpPm` | 325 (was 400) | the first room keeps the Health it had |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
 
-**Measured (a Steady four at each ground's reference Level, 27 grounds, 3 seeds x 2 h, before and after):** Level XP +0.7% and gold +1.1% on average, no death. By ground XP reads -8% (the Ash Gardens) to +13% (the Charwood), gold -19% (the Pyre Field, Krell's Hold) to +25% (the Charwood, Wyvern Roost), and `econ-levers` stays green. A four kills 13% fewer monsters an hour and holds deeper; Rares on Steady read -1.5% (six grounds).
+**Measured (a Steady four at each ground's reference Level, 27 grounds, 3 seeds x 2 h, before and after):** Level XP +0.7% and gold +1.1% on average, no death. By ground XP reads -8% (the Ash Gardens) to +13% (the Charwood), gold -19% (the Pyre Field, Krell's Hold) to +25% (the Charwood, Wyvern Roost), and `econ-levers` stays green. A four kills 13% fewer monsters an hour and holds deeper.
+
+**Rares (six grounds, 5 seeds x 5 h, before and after):** Steady +1% (inside the noise, about 3%); Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
+
+**Still owed (measured last, after the lanes this ships with).** A new company's life to Level 10 reads 2.39 h against 2.18 h, one seed each, slowest at Levels 5 to 7 in the Thicket (-17% XP, single hunts); inside the band, to be put back. Then the reference damage again, ground-pay rows, Tamsin's hours, the lone tank at 16 in the Glade.
 
 **C-4, measured again (4 seeds x 10 h, four grounds):** Bold against Steady reads XP -1.6% to -6.2% and gold -4.0% to -7.5%, with 0.25 to 1.0 deaths a party-day.
 

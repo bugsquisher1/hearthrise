@@ -16,9 +16,9 @@ export const SLOTS_TEXT = Object.freeze({
   create_hero: 'Create hero',
   loading: 'Loading heroes…',
   /* a read the server did not answer, or not yet */
-  no_answer: 'I couldn\'t connect. I\'m trying again…',
+  no_answer: 'Couldn\'t connect. Retrying…',
   still_loading: 'Still connecting…',
-  open_lost: 'I couldn\'t connect. Press Play again.',
+  open_lost: 'Couldn\'t connect. Press Play again.',
   /* a hero opened past the play limit (src/app/boot.js); {count} how many may play at once */
   play_full: { one: 'You can play 1 hero at a time. Close it first.', other: 'You can play {count} heroes at a time. Close one first.' },
   /* one hero: the rest come in one press (RECRUITS.atLevel), in the game's All characters */

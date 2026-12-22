@@ -83,7 +83,8 @@
 //         stands in the strip). In a hunt (844x390, 922x423: no place in the strip, so the words would have its room) none of them stands there
 //         either. At 1440x900 the strip keeps its three words, the chips stay, none of the phone's routes show
 //   PH-12 INVITE WITHOUT A LONG PRESS (the same sizes): with two heroes the other's row has a visible Invite, ONE
-//         hr_hunt_party_invite_own for its slot, the answer in words; the sheet tells a phone no "right-click" or key
+//         hr_hunt_party_invite_own for its slot, the answer in words; the sheet tells a phone no "right-click" or key, in its line or its
+//         tooltip, and its line says how a phone invites
 //   PH-13 NOTHING LOST OFF THE EDGE (667x375; the chat at 922x423 too): a gold press beside the slots brings 10 and 20 on
 //         screen and back; the chat's box and Send on the sheet, 40 px tall, no tooltip left on the sheet's title
 //   PH-14 MEANING WITHOUT HOVER (touch, 667x375 and 922x423): a held icon names itself and opens nothing, a tap opens; no
@@ -114,7 +115,8 @@
 //   PH-25 A GROUND'S PAGE GETS THE SHEET: with its card up, at least 190 px to read (it was 104), the sheet's head in reach in
 //         town, the card beside the sheet, Enter and the way back on screen at the page's end; mid-hunt the way back still works
 //   PH-26 HUNT DETAILS: all four tabs whole and clear of the fold and the close, no sideways pan; alone, no hero / party switch and
-//         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays
+//         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays, and
+//         in Portuguese and Polish words it still leaves the tabs, the fold and the close whole
 //   PH-27 EVERY CARD'S WORDS FIT: each tutorial card's words (three times over since the one-line cards) whole without a scroll, in the town's card, beside a sheet and under the
 //         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words); a longer
 //         card's corner shows the gold tip until its words end; at 1440x900 no title of three words or more ends on one word
@@ -210,6 +212,10 @@ import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows, rowIcon } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { TALLY_TEXT } from '../src/data/text/tally.js';
+import { HEROES_TEXT } from '../src/data/text/heroes.js';
+import { HUD_TEXT } from '../src/data/text/hud.js';
+import { HUD as HUD_PT } from '../src/data/text/pt-BR/hud.js';
+import { HUD as HUD_PL } from '../src/data/text/pl-PL/hud.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -1149,6 +1155,8 @@ const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
 const DETAILS_SHORT_FLOOR = 34;
 /* PH-49: open Details shows at least this many whole rows of numbers at every phone size (critic audit 2026-12-11: one, at 750x342 and 844x390) */
 const DETAILS_ROWS = 5;
+/* PH-26: the This hero / Party switch in each shipped language's words, in its buttons' order (hero, party) */
+const SCOPE_WORDS = Object.freeze([['pt-BR', HUD_PT], ['pl-PL', HUD_PL]].map(([lang, T]) => [lang, [T.an_hero || HUD_TEXT.an_hero, T.an_party || HUD_TEXT.an_party]]));
 /* The analyzer's Session sections opened, as a player reading them has (residue hudFolds, src/shell/hud-folds.js): they start folded under
    the hero line, and PH-26 measures the room the numbers get when they show. */
 const foldsOpen = (env) => { env.client_state = Object.assign({}, env.client_state, { hudFolds: { 'an.totals': true, 'an.rates': true, 'an.supplies': true, 'an.loot': true } }); };
@@ -1329,6 +1337,15 @@ async function detailsTabs(page, tag, fails, floor, alone) {
   if (alone && f.scope) fails.push('PH-26 [' + tag + '] a hero alone keeps the This hero / Party switch');
   if (!alone && !f.scope) fails.push('PH-26 [' + tag + '] a party lost the This hero / Party switch');
   if (f.list < floor) fails.push('PH-26 [' + tag + '] the numbers have ' + f.list + ' px, under ' + floor);
+  /* ...and with the switch in a longer language's words: the 12-21 voice cut "This hero" to "Hero", so the English switch fits the fold's and the
+     close's columns and a span over them alone no longer shows; Portuguese and Polish words still widen both. The words go back after. */
+  if (!alone) for (const [lang, words] of SCOPE_WORDS) {
+    const was = await page.evaluate((words) => Array.from(document.querySelectorAll('.ha-analyzer .ha-scope [data-scope]'), (b, i) => { const o = b.textContent; b.textContent = words[i]; return o; }), words);
+    const g = await page.evaluate(TABS_NOW);
+    await page.evaluate((was) => document.querySelectorAll('.ha-analyzer .ha-scope [data-scope]').forEach((b, i) => { b.textContent = was[i]; }), was);
+    if (was.length !== 2) fails.push('PH-26 [' + tag + ' ' + lang + '] CONTROL: the switch has ' + was.length + ' buttons');
+    if (g.bad.length || g.pan > 0 || !g.close || !g.fold) fails.push('PH-26 [' + tag + '] the switch in ' + lang + ' words cuts the tabs or widens the fold and the close: ' + JSON.stringify({ bad: g.bad, pan: g.pan, close: g.close, fold: g.fold }));
+  }
   if (f.rows < DETAILS_ROWS) fails.push('PH-49 [' + tag + '] Details shows ' + f.rows + ' whole rows of numbers, under ' + DETAILS_ROWS);
   /* ...beside the action bar, never under it: the bar steps left of the column with its slots alone, and its fight panel is back as Details closes */
   const bar = await page.evaluate(() => ({ an: window.__r('.hs-widget.is-analyzer'), bar: window.__r('.hb-bar'), plaque: !!window.__r('.hb-plaque') }));
@@ -1696,6 +1713,9 @@ async function inviteByPress(o, tag, fails) {
   await page.waitForTimeout(250);
   const line = await page.evaluate(() => document.querySelector('.hw-parties-line').textContent);
   if (/right-click|\(Y\)/i.test(line)) fails.push('PH-12 [' + tag + '] the sheet tells a phone: ' + line);
+  /* a phone has no pointer for the desktop's tooltip (characters.js partiesTip): its own line says how to invite, and no tooltip says right-click */
+  const tip = await page.evaluate(() => document.querySelector('.hw-parties-line').getAttribute('title') || '');
+  if (!line.includes(HEROES_TEXT.parties_how_phone) || /right-click/i.test(tip)) fails.push('PH-12 [' + tag + '] the sheet tells a phone no way to invite, or a tooltip it cannot hover: ' + JSON.stringify({ line, tip }));
   const inv = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.hw-char-invite')).filter((e) => e.getClientRects().length); if (b.length !== 1) return 'shown on ' + b.length + ' rows'; b[0].scrollIntoView({ block: 'nearest' }); const r = window.__r(b[0]); return window.__onScreen(r) && window.__hits(b[0]) && r.height >= 40 ? 'ok' : JSON.stringify(r); });
   if (inv !== 'ok') { fails.push('PH-12 [' + tag + '] no Invite a thumb can press on the other hero: ' + inv); return; }
   await page.click('.hw-char-invite:not([hidden])', { timeout: 2500 }).catch(() => null);
@@ -3387,6 +3407,7 @@ const MUTANTS = [
   ['PH-11 the phone\'s routes show on a desktop', 'src/styles/windows.css', '.hw-phone-only, .hw-char-invite { display: none; }', '.hw-phone-only { display: block; } .hw-char-invite { display: none; }'],
   ['PH-12 no Invite on the other hero', 'src/shell/windows/characters.js', "prop(inv, 'hidden', !can);", "prop(inv, 'hidden', true);"],
   ['PH-12 the sheet still says right-click', 'src/shell/windows/characters.js', 'partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone()),', 'partiesLine(inParty, peers.length, false,'],
+  ['PH-12 a phone gets the desktop\'s right-click tooltip', 'src/shell/windows/characters.js', "'title', partiesTip(!!(ctx.isPhone && ctx.isPhone()),", "'title', partiesTip(false,"],
   ['PH-13 no page press', 'src/shell/widgets/action-bar.js', "    prop(press, 'hidden', !over);\n", ''],
   ['PH-13 the page press goes nowhere', 'src/shell/widgets/action-bar.js', "  grid.scrollLeft = atEnd(grid) ? 0 : grid.scrollWidth;\n", ''],
   ['PH-13 the chat\'s box starts below the screen', 'src/styles/hunt.css', '  .hs-win[data-hs-win="chat"] .hc-chat { flex: 1; min-height: 0; }\n', '  .hs-win[data-hs-win="chat"] .hc-chat { min-height: 520px; }\n'],

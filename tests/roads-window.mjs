@@ -62,7 +62,7 @@
 //         Spent (nothing picked) names the server's roads; while the hero hunts all answer as in town, a changed plan says when it counts, and only Reset waits for town (1366)
 //   RW-33 THE FIRST POINT ASKS (Tyler 2026-12-19: "Give an option on the first level up"): while the server says `asks` and a point is
 //         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good.
-//         Under ?ui=iron no window asks (play-test 2026-12-21 P1-1): the point is the count on Character's icon
+//         Under ?ui=iron no window asks (play-test 2026-12-21 P1-1): the point is the count on the dock's Talents socket, and none on Character's
 //   RW-34 PLAN A ROUTE: it sends nothing until Save route; each skill offers two choices of three in words; a pick says its Level; Save is ONE
 //         hr_talent_build_save under 'hero', then ONE hr_talent_auto_set 'route'. In a hunt the first answer counts
 //   RW-35 THE WALKTHROUGH: either answer opens the tab with its three cards, the part each speaks of outlined; Got it ends it. The
@@ -794,13 +794,13 @@ async function checks(overrides, opts = {}) {
       await ctx.close();
     }
     /* RW-33 under ?ui=iron (play-test 2026-12-21 P1-1: the popup came up mid-hunt and Summary opened over it): no window asks; the point
-       is the count on Character's icon */
+       is the count on the dock's Talents socket (the HUD pass gave Talents its own socket, launcher.js pointsFor), never on Character's too */
     {
       const { ctx, page } = await open(SECTION({}, 2, 1, { asks: true }), undefined, false, {}, true);
       await page.waitForTimeout(900);
-      const r = await page.evaluate(() => ({ iron: document.documentElement.getAttribute('data-ui') === 'iron', pop: !!document.querySelector('[data-hs-win="talent-ask"]'),
-        mark: (document.querySelector('[data-hs-open="character"] .hs-launch-count') || {}).textContent || '' }));
-      if (!r.iron || r.pop || r.mark !== '1') fails.push('RW-33 under ?ui=iron the first point opens a window, or marks no count on Character: ' + JSON.stringify(r));
+      const r = await page.evaluate(() => { const n = (id) => (document.querySelector('[data-hs-open="' + id + '"] .hs-launch-count') || {}).textContent || '';
+        return { iron: document.documentElement.getAttribute('data-ui') === 'iron', pop: !!document.querySelector('[data-hs-win="talent-ask"]'), mark: n('talents'), character: n('character') }; });
+      if (!r.iron || r.pop || r.mark !== '1' || r.character !== '') fails.push('RW-33 under ?ui=iron the first point opens a window, or marks no count on Talents, or a second on Character: ' + JSON.stringify(r));
       await ctx.close();
     }
     const asked = (page) => wait(page, () => document.querySelector('[data-hs-win="talent-ask"] [data-hs-act="ta-route"] b')?.textContent, null, 5000);

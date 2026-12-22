@@ -61,7 +61,7 @@ export const CONTROLS_TEXT = Object.freeze({
   back: 'Back',
   retry: 'Retry',
   /* a window's code did not come (src/shell/body-loader.js): asked again every few seconds */
-  load_failed: 'I couldn\'t load this. I\'m trying again…',
+  load_failed: 'Couldn\'t load this. Retrying…',
   loading: 'Loading…',
   take: 'Take',
   take_anyway: 'Take anyway',

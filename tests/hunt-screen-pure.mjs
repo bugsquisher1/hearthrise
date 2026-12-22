@@ -37,7 +37,7 @@
 //   HS-4  THE ANALYZER IS THE SERVER'S: its totals, the Level's next-level eta (a maxed skill's 0 says nothing), the premium
 //         Training rows; no section shows no numbers; under 10 minutes no rate; premium is the server's flag, failing safe
 //   HS-5  BADGE DEFAULTS: the bleed count is off over regular monsters and on over bosses; every other float type on for both
-//   HS-7  the slot's hover says the server's setup in plain words ("When my HP is at most 50%."); the tabs are Spells | Food &
+//   HS-7  the slot's hover says the server's setup in plain words ("When your HP is at most 50%."); the tabs are Spells | Food &
 //         drink | Ammo; Save sends ONE intent with the whole bar, the controls off until it answers; a refusal names its
 //         condition and keeps the draft
 //   HS-19 DROPS: a move, a swap and an insert (never past the first empty slot) are ONE intent each and move nothing before the
@@ -222,7 +222,7 @@ async function pure(base) {
 
   { // HS-7 CONFIGURE ACTION: the hover in plain words; the three tabs; ONE whole-bar intent, off until it answers; a refusal inline
     const tip = hoverOf(M, characterOf(FIXTURE), 2).map((l) => l.text).join(' ');
-    if (!/When my HP is at most 50%/.test(tip)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tip);
+    if (!/When your HP is at most 50%/.test(tip)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tip);
     const tabs = M.AF.TABS.map(([, label]) => label).join('|');
     if (tabs !== 'Spells|Food & drink|Ammo') fails.push('HS-7 the tabs read ' + M.AF.TABS.map(([, l]) => l).join(' | '));
     const cs0 = characterOf(FIXTURE), s0 = M.HS.settingsOf(cs0);
@@ -297,7 +297,7 @@ async function pure(base) {
       await settle();
       clock.runFor(M.BAR_MS + 500);
       await settle();
-      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^I couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
+      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^Couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
       srv.set(async () => ({ ok: true }));
       await M.BD.sendPlan(srv.cs, (b) => M.BD.swapPlan(b, 0, 2), () => {}).then(() => {}, () => {});
       await settle();

@@ -165,6 +165,10 @@
   box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-torch-0); color: var(--m-bone-0); font: 500 var(--t-small)/1.35 var(--f-ui); }
 :root[data-ui="iron"] .hs-pointer > b { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-text { color: var(--m-bone-0); }
+/* one way to close an open card (play-test P2-7): Got It, and the dash folds it; the cross is the folded tab's alone (the switch off keeps it open too) */
+:root[data-ui="iron"] .hs-pointer.has-close:not(.is-min) { padding-right: 34px; }
+:root[data-ui="iron"] .hs-pointer.has-close:not(.is-min) > .hs-coach-min { right: 2px; }
+:root[data-ui="iron"] .hs-pointer:not(.is-min) > .hs-coach-close { display: none; }
 :root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border-radius: 0;
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; box-shadow: 0 var(--m-ap) 0 var(--m-void); }

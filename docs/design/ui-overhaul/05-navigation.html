@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Navigation and world map</title>
+<link rel="stylesheet" href="ds.css">
+<script src="../../../src/data/glyphs.js"></script>
+<style>
+.world { background-image: url('img/bg-gate.png'); }
+.win.map { left: 50%; transform: translateX(-50%); top: 72px; width: 1160px; height: 740px; }
+.body { display: grid; grid-template-columns: 1fr 360px; height: 664px; }
+.atlas { position: relative; background: #0d0c0d; overflow: hidden; border-right: 1px solid var(--line-soft); }
+.atlas svg { position: absolute; inset: 0; }
+.atlas .tag { position: absolute; transform: translate(-50%, 0); text-align: center; white-space: nowrap; pointer-events: none; }
+.atlas .tag b { display: block; font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: .06em; color: var(--ink); text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+.atlas .tag span { font-size: 13.5px; color: var(--ink-3); text-shadow: 0 1px 0 #000; }
+.atlas .tag.rec b { color: var(--gold-2); }
+.atlas .tag.lock b { color: var(--ink-4); } .atlas .tag.lock span { color: var(--ink-4); }
+.atlas .tag.here b { color: var(--ink); }
+.atlas .legend { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 16px; font-size: var(--t-micro); color: var(--ink-3); align-items: center; }
+.atlas .legend i { display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); margin-right: 6px; vertical-align: 0; }
+.atlas .filters { position: absolute; left: 14px; top: 12px; display: flex; gap: 6px; }
+.atlas .region { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: .3em; color: rgba(236,230,218,.10); text-transform: uppercase; }
+.side { padding: 18px 20px; position: relative; }
+.side h3 { font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .05em; }
+.side .band { display: flex; gap: 8px; margin-top: 6px; }
+.side .fit { margin-top: 14px; padding: 10px 12px; background: rgba(143,194,90,.08); box-shadow: inset 0 0 0 1px rgba(143,194,90,.35); font-size: var(--t-small); }
+.side .fit b { color: var(--gain); }
+.side .lore { margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); font-style: italic; line-height: 1.45; }
+.heads { display: flex; gap: 8px; flex-wrap: wrap; }
+.head { width: 56px; text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.15; }
+.head .slot.sm { margin: 0 auto 4px; }
+.drops { display: flex; gap: 6px; }
+.go { position: absolute; left: 20px; right: 20px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.go .btn.gold { width: 100%; }
+.go .row .btn { flex: 1; }
+.menu { position: absolute; right: 14px; top: 10px; display: flex; gap: 2px; padding: 4px 6px; align-items: center; }
+.purse { display: flex; gap: 6px; align-items: center; padding: 0 12px 0 6px; margin-right: 4px; border-right: 1px solid var(--line-soft); height: 30px; }
+.purse .num { font-size: var(--t-lead); }
+.mi { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-2); }
+.mi i[data-g] { width: 24px; height: 24px; }
+.mi.on { color: var(--gold-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.mi .pip { position: absolute; right: -2px; top: -4px; }
+.place { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); text-align: center; }
+.place .t-place { font-size: 22px; }
+.place .meta { font-size: var(--t-micro); color: var(--ink-3); margin-top: 2px; }
+.mem { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; row-gap: 2px; padding: 6px 0; align-items: center; }
+</style></head>
+<body>
+<div class="world"></div><div class="scrim"></div>
+<div class="place"><div class="t-place">Havora</div><div class="meta">The East Gate</div></div>
+<div class="plate menu">
+  <div class="purse"><span class="coin"></span><span class="num">5,200</span></div>
+  <div class="mi on"><i data-g="uiMap"></i></div><div class="mi"><i data-g="navInventory"></i></div>
+  <div class="mi"><i data-g="navCharacter"></i><span class="pip">3</span></div>
+  <div class="mi"><i data-g="uiAnvil"></i></div><div class="mi"><i data-g="uiCastle"></i></div><div class="mi"><i data-g="uiPeople"></i></div><div class="mi"><i data-g="uiBook"></i></div><div class="mi"><i data-g="uiSettings"></i></div>
+</div>
+
+<div class="win map">
+  <div class="win-head"><i data-g="uiMap" style="color:var(--gold);width:22px;height:22px"></i><h2>Hunting grounds</h2><span class="sub">Where Maela's party can hunt</span><span class="sp"></span><span class="key">M</span><span class="icon-btn">✕</span></div>
+  <div class="body">
+    <div class="atlas">
+      <span class="region" style="left:40px;top:70px;font-size:30px">Greenhaven</span>
+      <span class="region" style="left:470px;top:520px;font-size:26px">The Barrow March</span>
+      <svg viewBox="0 0 780 664" width="780" height="664">
+        <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 L8 0" stroke="#171516" stroke-width="2"/></pattern></defs>
+        <rect width="780" height="664" fill="url(#hatch)"/>
+        <path d="M0 470 C140 430 230 520 380 480 S600 400 780 430 V664 H0Z" fill="#121011"/>
+        <path d="M560 0 C540 120 640 160 620 260 S700 360 780 340 V0Z" fill="#111314"/>
+        <path d="M600 0 C590 90 680 140 660 250" stroke="#22303a" stroke-width="10" fill="none"/>
+        <g stroke="#3a3430" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="square">
+          <path d="M300 300 L170 210"/><path d="M300 300 L210 390"/><path d="M300 300 L430 220"/><path d="M430 220 L560 150"/><path d="M300 300 L470 360"/><path d="M470 360 L600 430"/><path d="M600 430 L690 520"/><path d="M430 220 L470 110"/>
+        </g>
+        <path d="M300 300 L430 220" stroke="#c9a24a" stroke-width="3" fill="none"/>
+        <!-- Havora -->
+        <g transform="translate(300 300)"><rect x="-14" y="-14" width="28" height="28" fill="#231f1d" stroke="#e3c77e" stroke-width="3" transform="rotate(45)"/><circle r="5" fill="#f2a03a"/></g>
+        <!-- grounds -->
+        <g fill="#0b090a" stroke-width="3">
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(170 210) rotate(45)" stroke="#857c70"/>
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(210 390) rotate(45)" stroke="#857c70"/>
+          <rect x="-12" y="-12" width="24" height="24" transform="translate(430 220) rotate(45)" stroke="#e3c77e" fill="#3a2e18"/>
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(470 360) rotate(45)" stroke="#c9a24a"/>
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(470 110) rotate(45)" stroke="#857c70"/>
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(560 150) rotate(45)" stroke="#3a3430"/>
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(600 430) rotate(45)" stroke="#3a3430"/>
+          <rect x="-9" y="-9" width="18" height="18" transform="translate(690 520) rotate(45)" stroke="#3a3430"/>
+        </g>
+        <circle cx="430" cy="220" r="26" fill="none" stroke="#c9a24a" stroke-width="2" stroke-dasharray="4 4"/>
+      </svg>
+      <div class="tag here" style="left:300px;top:326px"><b>Havora</b><span>your party is here</span></div>
+      <div class="tag" style="left:170px;top:226px"><b>Mill Cellar</b><span>Levels 1 to 8</span></div>
+      <div class="tag" style="left:210px;top:406px"><b>Bramble Edge</b><span>Levels 1 to 15</span></div>
+      <div class="tag rec" style="left:430px;top:252px"><b>The Sewer</b><span style="color:var(--gold)">Levels 5 to 19</span></div>
+      <div class="tag rec" style="left:470px;top:376px"><b>Meadowbrook Thicket</b><span>Levels 5 to 15</span></div>
+      <div class="tag" style="left:470px;top:126px"><b>Goblin Warren</b><span>Levels 1 to 15</span></div>
+      <div class="tag lock" style="left:560px;top:166px"><b>Wickstead</b><span>Level 10</span></div>
+      <div class="tag lock" style="left:600px;top:446px"><b>Ridge Camp</b><span>Level 15</span></div>
+      <div class="tag lock" style="left:690px;top:536px"><b>Mosslight Glade</b><span>Level 16</span></div>
+      <div class="filters"><span class="chip" style="color:var(--gold-2);box-shadow:inset 0 0 0 1px var(--gold-3)">For this party</span><span class="chip">All grounds</span><span class="chip">Bosses</span></div>
+      <div class="legend"><span><i style="background:#3a2e18;box-shadow:0 0 0 2px #e3c77e"></i>Picked</span><span><i style="box-shadow:0 0 0 2px #c9a24a"></i>Good for your Level</span><span><i style="box-shadow:0 0 0 2px #857c70"></i>Open</span><span><i style="box-shadow:0 0 0 2px #3a3430"></i>Not yet</span></div>
+    </div>
+    <div class="side">
+      <h3>The Sewer</h3>
+      <div class="band"><span class="chip">Levels 5 to 19</span><span class="chip">20 depths</span><span class="chip">Vermin</span></div>
+      <div class="fit">Good for Maela's party. <b>Level 7 to 9</b> fits the top of this ground's first depths.</div>
+      <p class="lore">The mill race runs under town, and its rats follow the Rat King.</p>
+      <div class="sect"><span>what lives here</span></div>
+      <div class="heads">
+        <div class="head"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/heads/drain_rat.png"></div>Drain Rat</div>
+        <div class="head"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/heads/culvert_bat.png"></div>Culvert Bat</div>
+        <div class="head"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/heads/sump_slime.png"></div>Sump Slime</div>
+        <div class="head"><div class="slot sm"><img src="../../../assets/icons-bundle/pixel/heads/kobold_tosher.png"></div>Kobold Tosher</div>
+        <div class="head"><div class="slot sm rare"><img src="../../../assets/icons-bundle/pixel/heads/rat_king.png"></div>Rat King</div>
+      </div>
+      <div class="sect"><span>worth bringing home</span></div>
+      <div class="drops">
+        <div class="slot sm rare"><img src="../../../assets/icons-bundle/pixel/items/banded_sword.png"></div>
+        <div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/giant_rat_hide.png"></div>
+        <div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/slime_gel.png"></div>
+        <div class="slot sm"><img src="../../../assets/icons-bundle/pixel/items/copper_ore.png"></div>
+      </div>
+      <div class="go">
+        <div class="row" style="font-size:var(--t-small);color:var(--ink-2)"><i data-g="uiPeople" style="width:18px;height:18px;color:var(--ink-3)"></i>Maela, Mira and Osric go together</div>
+        <span class="btn gold lg">Hunt here</span>
+        <div class="row"><span class="btn">Check supplies</span><span class="btn">Party setup</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="proto.js"></script>
+</body></html>

@@ -40,7 +40,7 @@ export const CLAN = {
   only_you: 'Nenhum outro membro.',
   make_officer: 'Promover a oficial',
   make_member: 'Rebaixar a membro',
-  hand_over: 'Passar a liderança',
+  hand_over: 'Transferir Liderança',
   hand_ask: 'Transferir a liderança para {name}? O líder atual se torna oficial.',
   hand_done: 'Liderança transferida para {name}.',
   remove: 'Remover',

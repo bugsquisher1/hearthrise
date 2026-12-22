@@ -16,7 +16,7 @@ export const TALENTS_TEXT = Object.freeze({
   way_party_on: 'Auto-Assign: On',
   way_route: 'Plan Route',
   way_route_says: 'Spends points on the planned talents, in order.',
-  choose_way: 'No Assignment Mode Selected',
+  choose_way: 'Choose Plan Route or Auto-Assign.',
   no_weapon: 'No Weapon Equipped',
   in_hunt: 'During a hunt, saved changes take effect after about 30 seconds.',
   pick_first: 'No Talents Planned',

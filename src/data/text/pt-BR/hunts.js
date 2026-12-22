@@ -135,7 +135,7 @@ export const HUNTS = {
   bringing: 'Levando {name}…',
   joined: '{name} entrou no grupo',
   telling: 'Avisando o grupo…',
-  party_warned: 'Seu grupo foi avisado. Pressione de novo para ir.',
+  party_warned: 'Grupo notificado. Pressione de novo para entrar.',
   party_not_warned: 'Grupo não avisado. {why}',
   enter_anyway_hint: 'Pressione de novo para ir.',
   bag_near: 'A bolsa de {name} está em {used} de {cap}.',

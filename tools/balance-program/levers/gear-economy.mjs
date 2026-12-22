@@ -847,7 +847,7 @@ export const GEAR_ECONOMY = [
   L('econ.clans', 'economy', 'global', 'Founding a clan', {
     at: [at('src/data/clans.js', 'foundGold: 100000,')],
     names: ['CLAN_RULES'],
-    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days',
+    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, 30 members, invites last 7 days, requests to join 14 (3 open at most); an absent leader can be replaced after 14 days by an officer, 28 by a member',
     range: 'whole',
     touches: 'a one-off gold sink', out: [], f: [],
     perturb: NP('outside-hunt'),

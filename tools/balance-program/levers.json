@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
- "authored": "56a91875eb8282d7",
+ "authored": "a30d221ab122f4ca",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,14 +117,19 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36738,
-  "files": 361,
+  "bindings": 888,
+  "typed": 36760,
+  "files": 362,
   "lever": 331,
   "notLever": 556,
-  "unclaimed": 0
+  "unclaimed": 1
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/data/mounts.js#MOUNTS:10 holds 4 typed number(s) [4000 6000 8000 10000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -8148,7 +8153,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8384,7 +8389,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8477,7 +8482,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11949,7 +11954,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12047,7 +12052,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12827,7 +12832,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12902,7 +12907,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12984,7 +12989,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14125,9 +14130,10 @@
      "tests/ground-caches-db.mjs",
      "tests/pglite-template.mjs",
      "tests/return-load.mjs",
+     "tests/tally-daily.mjs",
      "tests/town-presence.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14810,7 +14816,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17336,7 +17342,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17883,14 +17889,14 @@
     "mentions": [
      "tests/catalogue-coherence.mjs",
      "tests/qa11-words.mjs",
+     "tests/tally-daily.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-hours.mjs",
      "tests/tally-ladder.mjs",
      "tests/tally-tasks.mjs",
-     "tests/tally-window-pure.mjs",
-     "tests/wage-prices.mjs"
+     "tests/tally-window-pure.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -18032,12 +18038,12 @@
    "sites": [
     {
      "file": "src/data/clans.js",
-     "line": 22,
+     "line": 27,
      "text": "foundGold: 100000,",
      "binding": "CLAN_RULES"
     }
    ],
-   "definition": "a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days",
+   "definition": "a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, 30 members, invites last 7 days, requests to join 14 (3 open at most); an absent leader can be replaced after 14 days by an officer, 28 by a member",
    "range": "whole",
    "touches": "a one-off gold sink",
    "outcomes": [],
@@ -18617,7 +18623,7 @@
   },
   {
    "at": "src/data/clans.js#*",
-   "why": "clan names, tags and invite days (the founding gold is econ.clans)"
+   "why": "clan names, tags, the member limit, and the days an invite, a request and an absent leader wait: who is in a clan and who leads it, never gold, items or XP (the founding gold is econ.clans)"
   },
   {
    "at": "src/data/danger.js#DEPTHS",
@@ -22338,13 +22344,18 @@
    "pin": "count",
    "keys": [
     "browserMax",
+    "claimMemberDays",
+    "claimOfficerDays",
     "foundGold",
     "inviteDays",
+    "memberCap",
     "nameMax",
     "nameMin",
+    "requestDays",
+    "requestMax",
     "tagMax"
    ],
-   "typed": 6,
+   "typed": 11,
    "bindings": 1
   }
  }

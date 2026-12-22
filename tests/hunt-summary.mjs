@@ -1212,7 +1212,7 @@ async function runTests(M) {
     eq(at100(), null, 'Level 100, earrings bare: never the Fang Studs, nor the Seam Jasper Band over a worn Banded Signet, and no starter piece named as a find');
     const noGl = { ...rune }; delete noGl.gloves;
     const g100 = at100({ equipment: noGl, shop: shop(['leather_gloves', 160], ['fang_studs', 195]) });
-    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Rune Gauntlets (heavy gloves)', 'rune_gauntlets', { kind: 'hunt', hunt: 'pyre_field' }],
+    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Emberforged Gauntlets (heavy gloves)', 'ember_gauntlets', { kind: 'hunt', hunt: 'the_tanyards' }],
       'Level 100, gloves bare: the gloves its Level wears and the ground that drops them, not the Shop\'s Leather Gloves');
     const noEar = { ...tank }; delete noEar.earrings;
     const sk40 = { defense: { level: 40, xp: 0 }, melee: { level: 40, xp: 0 } };
@@ -1820,7 +1820,7 @@ const MUTANTS = [
   /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
   { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
-  { test: 'T12', file: NEXT, from: "level: level + WEAPON_AHEAD,", to: 'level,' },
+  { test: 'T12', file: NEXT, from: 'level: level + WEAPON_AHEAD,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find', to: 'level,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find' },
   { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;", to: '' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },

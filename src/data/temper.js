@@ -3,9 +3,9 @@
 // retired and the kit named by the game designer, lane/tp-im-steps, 2026-11-26; docs/design/redesign/21-flame-temper-imbue-loot.md section 2,
 // 19-power-ledger.md L11, 20-v030-the-roads.md lane TP).
 //
-// THE RULE. The smith tempers a hero's GEAR SLOT, never a piece: five ranks a slot, each +1 item Level (ilPerRank) on whatever the slot
+// THE RULE. The smith tempers a hero's GEAR SLOT, never a piece: five ranks a slot, each +2 item Levels (ilPerRank) on whatever the slot
 // wears, slot-weighted inside the gear part (src/core/hunt/danger.js gearPartPm, src/core/hunt/amount.js defenseGearPm; GEAR_STEPS.slotPm),
-// so a whole kit at rank 5 is +5 steps and never more (src/data/power-ledger.js temperStepsMax: a rank past 5 counts 5,
+// so a whole kit at rank 5 is +10 steps and never more (src/data/power-ledger.js temperGearStepsMax: a rank past 5 counts 5,
 // src/core/temper-steps.js temperLevelsOn). Rank r opens at hero Level rankEvery x r (40, 80, 120, 160, 200: 21 D-2), never x ramp. It
 // never counts for the wear check. A rank never leaves the hero: not on a death, a sale, a swap or a listing.
 // SEATED ON A TIER. A slot's ranks sit on the tier they were bought or re-seated on. A piece of a HIGHER tier in that slot leaves them
@@ -40,7 +40,9 @@ export const TEMPER_KIT_NEW = Object.freeze({ dawn_temper_salts: 'Dawnsteel Temp
 
 export const TEMPER_STEPS = Object.freeze({
   ranks: 5,
-  ilPerRank: 1,
+  /* 2 since 2026-12-22 (systems audit item 16; it was 1): a first rank on a whole kit is worth about half a percent dealt and taken for hours
+     of pay, where 1 was a quarter of a percent and the whole-step rounding hid even that */
+  ilPerRank: 2,
   rankEvery: 40,
   /* RANK 1 FROM LEVEL 15 (lane/temper-early, 2026-12-21; the middle-game plan Tyler OK'd: the Shop sells nothing between Iron at 10 and Banded at
      20, and playtests banked 100k-400k gold there): rank 1 opens at firstAt, rank r >= 2 at rankEvery x r as before (80, 120, 160, 200) */

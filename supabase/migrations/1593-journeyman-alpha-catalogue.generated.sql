@@ -42,7 +42,7 @@ end $pre$;
 create table if not exists public.hr_shop_supply_offers (
   offer_id text primary key check (offer_id ~ '^supply\.[a-z0-9_]{1,64}$'),
   item_id  text not null unique check (item_id ~ '^[a-z0-9_]{1,64}$'),
-  kind     text not null check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed')),
+  kind     text not null check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed', 'retired')),
   price    bigint not null check (price between 1 and 1000000000),
   constraint hr_shop_supply_offers_id_ck check (offer_id = 'supply.' || item_id)
 );
@@ -59,7 +59,7 @@ create table if not exists public.hr_stamina_refill_rule (
 -- with the four kinds before them.
 alter table public.hr_shop_supply_offers drop constraint if exists hr_shop_supply_offers_kind_check;
 alter table public.hr_shop_supply_offers add constraint hr_shop_supply_offers_kind_check
-  check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed'));
+  check (kind in ('food', 'drink', 'ammo', 'tool', 'gear', 'seed', 'retired'));
 alter table public.hr_shop_supply_offers enable row level security;
 alter table public.hr_stamina_refill_rule enable row level security;
 revoke all on public.hr_shop_supply_offers, public.hr_stamina_refill_rule

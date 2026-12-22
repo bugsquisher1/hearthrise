@@ -157,6 +157,7 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */
   /* the amount pipeline (lane/stage3-pipeline, src/core/hunt/amount.js): on the scale a monster's blow lands its row's x pressurePm, and armor and ward are steps on the hero's two defense ratings */
+  'amount.ammo-steps': [['-tier.hp', 'the ammo a hero carries adds its steps to every blow at a monster (amount.js ammoSteps): the same as less health to take']],
   'amount.pressure': [['+tier.dmg', 'on the scale every monster blow is its row blow x pressurePm / 1000 before the step contest (amount.js blowAmount)']],
   'amount.defense-split': [['-tier.dmg', 'a heavy piece adds armorSteps to the armor rating: a smaller blow at its wearer from a plain blow (amount.js defenseGearPm)']],
   'amount.cut-steps': [['-tier.dmg', 'a Reinforced piece adds its steps to both defense ratings: a smaller blow at its wearer (amount.js defenseGearPm)'],
@@ -172,6 +173,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.pay-floor': [['+kill.xp', 'under the reference a kill pays at least PAY.floor of the table (danger.js depthRatio, read by levelShareXp)'],
     ['+kill.coin', 'the same floor on the coin depth ratio (dangerDial coinPm)']],
   /* (lane/f1-pay-gap) both ways by the hero's Level against the ground's refLevel: over it a kill pays less, under it more */
+  'danger.boss-pay': [['~kill.xp', 'where a boss walks among the pack its kill pays bossXpPm of the share and every other kill restXpPm (danger.js killWeight, read by xp-share.js)']],
   'danger.pay-level': [['~kill.xp', 'from the entryLevel of a ground up each Level of a hero over refLevel takes levelSteps own steps off the gap its XP is paid by, each under adds them (danger.js levelGap)'],
     ['~kill.coin', 'the same on its share of the coin (dangerDial coinPm)']],
   /* (lane/ladder-10-30) past a ground's band top, the row's fadeSteps replace levelSteps: raised, an outgrown ground pays less, inside the band nothing moves */

@@ -156,8 +156,8 @@ function ruleHtml(ctx, p, r, i) {
 }
 
 /** Patch the open window from the three plans. `msg`: the bar's own answer line. */
-export function patchSupplies(win, ctx, plans, msg) {
-  const body = win.querySelector('.hi-rules');
+export function patchSupplies(pane, ctx, plans, msg) {
+  const body = pane.querySelector('.hi-rules');
   const html = BAR_SUPPLIES.filter((k) => k !== 'ammo' || plans.ammo.rules.length || plans.ammo.next).map((k) => {
     const p = plans[k];
     return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i)).join('') + '</ol>' : '<p class="hi-rule-none">' + (p.next && p.next.id ? esc(itemName(p.next.id)) + ', ' + t('ironhud.every_shot') : t('ironhud.none')) + '</p>');
@@ -170,7 +170,7 @@ export function patchSupplies(win, ctx, plans, msg) {
     const back = was ? body.querySelector('[data-x="' + x + '"][data-n="' + n + '"]') : null;
     if (back) back.focus({ preventScroll: true });
   }
-  text(win.querySelector('.hi-sup-msg'), msg || '');
+  text(pane.querySelector('.hi-sup-msg'), msg || '');
 }
 
 /* What Add Supply offers: everything carried or sold that fits this hero and has no rule yet, carried first. */
@@ -183,9 +183,9 @@ function offers(cs, bag) {
 }
 
 /** Fill the Add Supply list. */
-export function fillOffers(win, ctx, bag) {
+export function fillOffers(pane, ctx, bag) {
   const list = offers(ctx.character, bag);
-  win.querySelector('.hi-pop.is-add > .hi-pop-list').innerHTML = '<b class="hi-pop-h">' + t('ironhud.add_supply') + '</b><div class="hi-offers">'
+  pane.querySelector('.hi-pop.is-add > .hi-pop-list').innerHTML = '<b class="hi-pop-h">' + t('ironhud.add_supply') + '</b><div class="hi-offers">'
     + (list.length ? list.map((r) => '<button type="button" class="hh-seg" data-hs-act="hi-rule" data-x="pick" data-id="' + esc(r.id) + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span><b>' + esc(r.name) + '</b><small>' + (r.n > 0 ? whole(r.n) : gold(r.price)) + '</small></button>').join('')
       : '<p class="hi-rule-none">' + t('ironhud.no_other') + '</p>') + '</div>';
 }

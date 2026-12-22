@@ -119,8 +119,8 @@ export function patchIronChat(body, ctx, social, st) {
   hudSheet(ctx.doc);
   const box = body.querySelector('.hk-chat'), heroes = peersOf(ctx), size = ctx.wm.sizeOf('chat'), large = isLarge(size);
   cls(box, 'is-wide', !!size && size.w >= WIDE);
-  const alpha = switchValue(heroes, CHAT_ALPHA), times = switchOn(heroes, CHAT_TIMES), win = box.closest('.hs-win');
-  if (win && win.style.getPropertyValue('--chat-shade') !== alpha + '%') win.style.setProperty('--chat-shade', alpha + '%');
+  const alpha = switchValue(heroes, CHAT_ALPHA), times = switchOn(heroes, CHAT_TIMES), frame = box.closest('.hs-win');
+  if (frame && frame.style.getPropertyValue('--chat-shade') !== alpha + '%') frame.style.setProperty('--chat-shade', alpha + '%');
   cls(box, 'is-untimed', !times);
   const room = box.querySelector('.hk-room');
   text(room, roomName(social, st.say));

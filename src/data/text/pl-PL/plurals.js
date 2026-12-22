@@ -13,7 +13,7 @@ const NOUNS = Object.fromEntries(`
 Amulet Amulety Amuletów;Baryłka Baryłki Baryłek;Beczka Beczki Beczek;Bełty Bełty Bełtów;Bicz Bicze Biczów;Błona Błony Błon;Bożek Bożki Bożków;Butla Butle Butli;Buty Buty Butów;Całun Całuny Całunów
 Cegła Cegły Cegieł;Chityna Chityny Chityny;Chochla Chochle Chochli;Cydr Cydry Cydrów;Czapka Czapki Czapek;Demonozew Demonozewy Demonozewów;Deska Deski Desek
 Dół Doły Dołów;Drąg Drągi Drągów;Drewno Drewna Drewna;Drut Druty Drutów;Drzazga Drzazgi Drzazg;Drzwi Drzwi Drzwi;Dusza Dusze Dusz;Dynia Dynie Dyń
-Dziennik Dzienniki Dzienników;Dzwon Dzwony Dzwonów;Elementarz Elementarze Elementarzy;Esencja Esencje Esencji;Fartuch Fartuchy Fartuchów;Filet Filety Filetów
+Dłuto Dłuta Dłut;Dziennik Dzienniki Dzienników;Dzwon Dzwony Dzwonów;Elementarz Elementarze Elementarzy;Esencja Esencje Esencji;Fartuch Fartuchy Fartuchów;Filet Filety Filetów
 Fragment Fragmenty Fragmentów;Galareta Galarety Galaret;Garnek Garnki Garnków;Gasidło Gasidła Gasideł;Głowica Głowice Głowic;Grabie Grabie Grabi;Groty Groty Grotów
 Gruczoł Gruczoły Gruczołów;Gwizdek Gwizdki Gwizdków;Gwóźdź Gwoździe Gwoździ;Hak Haki Haków;Haki Haki Haków;Hełm Hełmy Hełmów;Herbata Herbaty Herbat;Homar Homary Homarów
 Jaja Jaja Jaj;Jaspis Jaspisy Jaspisów;Jedzenie Jedzenie Jedzenia;Kadzielnica Kadzielnice Kadzielnic;Kaftan Kaftany Kaftanów;Kamień Kamienie Kamieni
@@ -24,7 +24,7 @@ Kolia Kolie Kolii;Kołnierz Kołnierze Kołnierzy;Kora Kory Kor;Kordiał Kordia�
 Kości Kości Kości;Kość Kości Kości;Kozik Koziki Kozików;Kosz Kosze Koszy;Kółko Kółka Kółek;Krata Kraty Krat;Krewetka Krewetki Krewetek;Księga Księgi Ksiąg;Kufer Kufry Kufrów;Kula Kule Kul;Kusza Kusze Kusz
 Kwiat Kwiaty Kwiatów;Latarnia Latarnie Latarni;Lejce Lejce Lejców;List Listy Listów;Lotka Lotki Lotek;Lotki Lotki Lotek;Łańcuch Łańcuchy Łańcuchów;Łój Łój Łoju;Łuk Łuki Łuków
 Łupek Łupki Łupków;Łupina Łupiny Łupin;Łuska Łuski Łusek;Łyżka Łyżki Łyżek;Maczuga Maczugi Maczug;Magnetyt Magnetyty Magnetytów;Marchew Marchwie Marchwi;Medal Medale Medali
-Miecz Miecze Mieczy;Miecznik Mieczniki Mieczników;Mięso Mięsa Mięs;Mitenki Mitenki Mitenek;Młot Młoty Młotów;Moneta Monety Monet;Mroźnopłetw Mroźnopłetwy Mroźnopłetwów
+Motyka Motyki Motyk;Miecz Miecze Mieczy;Miecznik Mieczniki Mieczników;Mięso Mięsa Mięs;Mitenki Mitenki Mitenek;Młot Młoty Młotów;Moneta Monety Monet;Mroźnopłetw Mroźnopłetwy Mroźnopłetwów
 Muł Muły Mułów;Nagolenice Nagolenice Nagolenic;Napierśnik Napierśniki Napierśników;Nasiono Nasiona Nasion;Naszyjnik Naszyjniki Naszyjników;Nić Nici Nici;Nit Nity Nitów
 Nogawice Nogawice Nogawic;Nóż Noże Noży;Obręcz Obręcze Obręczy;Obroża Obroże Obroży;Ochrona Ochrony Ochron;Odłamek Odłamki Odłamków;Odznaka Odznaki Odznak;Ogon Ogony Ogonów
 Ogony Ogony Ogonów;Pieczeń Pieczenie Pieczeni;Oko Oczy Oczu;Okruch Okruchy Okruchów;Okruchy Okruchy Okruchów;Okucie Okucia Okuć;Opończa Opończe Opończy;Osad Osady Osadów;Osełka Osełki Osełek;Ostroga Ostrogi Ostróg
@@ -33,11 +33,11 @@ Pawęż Pawęże Pawęży;Pazur Pazury Pazurów;Peleryna Peleryny Peleryn;Perła
 Wysysanie Wysysania Wysysań;Pijawka Pijawki Pijawek;Piła Piły Pił;Pióro Pióra Piór;Placek Placki Placków;Plaster Plastry Plastrów;Płaszcz Płaszcze Płaszczy;Płyta Płyty Płyt;Pobijak Pobijaki Pobijaków
 Podkowa Podkowy Podków;Pogrzebacz Pogrzebacze Pogrzebaczy;Pokrywa Pokrywy Pokryw;Pomidor Pomidory Pomidorów;Posoka Posoki Posok;Pstrąg Pstrągi Pstrągów;Pszenica Pszenice Pszenic
 Puklerz Puklerze Puklerzy;Puszka Puszki Puszek;Pył Pyły Pyłów;Rdzeń Rdzenie Rdzeni;Rekin Rekiny Rekinów;Relikt Relikty Reliktów;Rękawice Rękawice Rękawic;Rękawiczki Rękawiczki Rękawiczek
-Rogatka Rogatki Rogatek;Różdżka Różdżki Różdżek;Rubin Rubiny Rubinów;Ruda Rudy Rud;Runa Runy Run;Runo Runa Run;Ryba Ryby Ryb;Rzep Rzepy Rzepów;Rzepa Rzepy Rzep;Sadzonka Sadzonki Sadzonek
-Sandacz Sandacze Sandaczy;Serce Serca Serc;Sęk Sęki Sęków;Siekacz Siekacze Siekaczy;Sierść Sierści Sierści;Skarby Skarby Skarbów;Skorupa Skorupy Skorup;Skorupka Skorupki Skorupek
+Rogatka Rogatki Rogatek;Rylec Rylce Rylców;Różdżka Różdżki Różdżek;Rubin Rubiny Rubinów;Ruda Rudy Rud;Runa Runy Run;Runo Runa Run;Ryba Ryby Ryb;Rzep Rzepy Rzepów;Rzepa Rzepy Rzep;Sadzonka Sadzonki Sadzonek
+Sandacz Sandacze Sandaczy;Siekiera Siekiery Siekier;Serce Serca Serc;Sęk Sęki Sęków;Siekacz Siekacze Siekaczy;Sierść Sierści Sierści;Skarby Skarby Skarbów;Skorupa Skorupy Skorup;Skorupka Skorupki Skorupek
 Skóra Skóry Skór;Skrzynia Skrzynie Skrzyń;Skrzydło Skrzydła Skrzydeł;Słój Słoje Słojów;Sok Soki Soków;Sole Sole Soli;Sól Sole Soli;Spis Spisy Spisów;Spodnie Spodnie Spodni;Stal Stale Stali;Stek Steki Steków
 Strzały Strzały Strzał;Strzała Strzały Strzał;Bełt Bełty Bełtów;Sygnet Sygnety Sygnetów;Szabla Szable Szabel;Szal Szale Szali;Szarfa Szarfy Szarf;Szata Szaty Szat;Szczecina Szczeciny Szczecin
-Szczęka Szczęki Szczęk;Szczypce Szczypce Szczypiec;Szkło Szkła Szkieł;Sznur Sznury Sznurów;Szpila Szpile Szpil;Sztabka Sztabki Sztabek;Sztandar Sztandary Sztandarów
+Szczęka Szczęki Szczęk;Szczypce Szczypce Szczypiec;Szkło Szkła Szkieł;Sznur Sznury Sznurów;Szpila Szpile Szpil;Sztabka Sztabki Sztabek;Trzonek Trzonki Trzonków;Wędka Wędki Wędek;Sztandar Sztandary Sztandarów
 Świeca Świece Świec;Tabard Tabardy Tabardów;Talizman Talizmany Talizmanów;Tarcza Tarcze Tarcz;Tasaki Tasaki Tasaków;Toporki Toporki Toporków;Totem Totemy Totemów;Trumna Trumny Trumien;Ucho Uszy Uszu;Urna Urny Urn
 Wąs Wąsy Wąsów;Welon Welony Welonów;Wełnianka Wełnianki Wełnianek;Wędzidło Wędzidła Wędzideł;Węgiel Węgle Węgli;Węgle Węgle Węgli;Węzeł Węzły Węzłów;Wiązka Wiązki Wiązek
 Wieniec Wieńce Wieńców;Wodery Wodery Woderów;Worek Worki Worków;Zapadnia Zapadnie Zapadni;Zaprawa Zaprawy Zapraw;Zatyczka Zatyczki Zatyczek;Zawias Zawiasy Zawiasów;Ząb Zęby Zębów

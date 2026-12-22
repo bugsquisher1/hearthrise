@@ -35,6 +35,12 @@ export const TOWN_LINES = Object.freeze({
   'Havora Mossback went back up the brook. Next: {when}': 'Havora Mossback went back up the brook. Next: {when}',
 });
 
+/** The server's line in a clan's chat (hr_clan_claim), the new leader's name in it. */
+export const CLAN_LINES = Object.freeze({
+  '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} claimed leadership of the clan. {old} was away for {days} days.',
+  '{name} claimed leadership of the clan.': '{name} claimed leadership of the clan.',
+});
+
 /** The server's names inside a line, and its days and months ("Sunday at 22:00 UTC", "Sunday 3 January at 22:00 UTC"). */
 export const NOTICE_NAMES = Object.freeze({
   'the Rat King': 'the Rat King', 'Chief Coppercap': 'Chief Coppercap', 'a boss': 'a boss', Rare: 'Rare', 'Very Rare': 'Very Rare', Signature: 'Signature',

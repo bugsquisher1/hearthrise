@@ -92,7 +92,7 @@ const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeo
 
 /* The three sections, as hr_character_sheet_view / hr_outfit_view / hr_death_log_view answer them. */
 const COMBAT = { role: 'melee_dps', weapon_type: 'sword', max_mana: 60, move_speed: 3200, damage: { min: 1, max: 17 },
-  accuracy_pct: 74.5, crit_pct: 4.5, defence: 23, dodge_pct: 12.5, absorb_pct: 31, ward: 4, regen_pct: 101.9, set: null, xp: { perks: 0.02, buffs: 0, combat: 0 } };
+  accuracy_pct: 74.5, crit_pct: 4.5, defence: 23, dodge_pct: 12.5, absorb_pct: 31, ward: 4, physical_pct: 9.4, elemental_pct: 4.9, regen_pct: 101.9, set: null, xp: { perks: 0.02, buffs: 0, combat: 0 } };
 function withSections(env, o = {}) {
   /* The Level is read off state.level_xp on the shared curve (Level 21's total, CORE_MODEL.md §2). */
   env.state = Object.assign({}, env.state, { level_xp: charXpForLevel(21) });
@@ -252,14 +252,15 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Hit chance': '74.5%', 'Critical chance': '4.5%', Defense: '23', Dodge: '12.5%', Absorb: '31%', Ward: '4', 'Max mana': '60', 'Max health': '220',
+        const want = { Damage: '1–17', 'Hit chance': '74.5%', 'Critical chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max mana': '60', 'Max health': '220',
           Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
+        for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
         if ('Prayer ward' in L || 'Gear' in L || 'Food and drink' in L) fails.push('CW-3 a zero line is drawn: ' + JSON.stringify(L));
         const level = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-lv').textContent);
         if (level !== 'Level 21') fails.push('CW-2 the level reads ' + JSON.stringify(level));
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="character"]').textContent);
-        for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
+        for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.replace(/(?:Physical|Elemental) Protection/g, '').includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
         if (!/7 of 119 creatures slain/.test(words)) fails.push('CW-2 the bestiary line is missing');
         const combatSkills = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill-name')).map((b) => b.textContent));
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
@@ -410,7 +411,7 @@ async function checks(overrides, shots) {
         await push(page, s);
         await page.waitForTimeout(1000);
         const L = await lines(page);
-        for (const k of ['Damage', 'Hit chance', 'Critical chance', 'Defense', 'Dodge', 'Absorb', 'Ward', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
+        for (const k of ['Damage', 'Hit chance', 'Critical chance', 'Defense', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
         if (L['Max health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
         /* Max mana is a vital like max health (Tyler 10-19): the server's hunt vitals carry it when the sheet is stale. */
         if (L['Max mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));
@@ -831,7 +832,7 @@ const MUTANTS = [
   ['Equip names the outfit, not the picked add-on (CW-11)', 'src/shell/windows/character/outfit.js', '    sc.draft = { outfit: id, colors: draftOf(cs, sc).colors };', '    sc.draft = { outfit: outfitOfLook(id), colors: draftOf(cs, sc).colors };'],
   ['the vitals no longer wrap under the identity', 'src/styles/character.css', '.hw-cs-vitals { flex: 1 1 190px; min-width: 0;', '.hw-cs-vitals { flex: none; grid-template-columns: repeat(3, 200px) !important;'],
   ['the damage is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.damage ? c.damage.min + '–' + c.damage.max : null", "c && c.damage ? '1–' + (Math.floor(c.defence * 0.35) + 2) : null"],
-  ['the absorb is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.absorbPct !== null ? dec(c.absorbPct) + '%' : null", "c && c.absorbPct !== null ? Math.round(c.defence * 1.5) + '%' : null"],
+  ['the protection is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.physicalPct !== null ? dec(c.physicalPct) + '%' : null", "c && c.physicalPct !== null ? Math.round(c.defence * 1.5) + '%' : null"],
   ['a stale sheet keeps the last numbers', 'src/session/character-sections.js', '    combat: s.fresh === true ? combatOf(s.combat) : null,', '    combat: (globalThis.__lc = s.fresh === true ? combatOf(s.combat) : (globalThis.__lc || null)),'],
   ['an absent stat draws a zero', 'src/shell/windows/character/sheet.js', "line(root, '[data-vital=\"mana\"]', hv.manaMax !== null ? whole(hv.manaMax) : null);", "line(root, '[data-vital=\"mana\"]', whole(hv.manaMax || 0));"],
   ['a wand reads (staff) again', 'src/data/item-uses.js', "  if (it.type === 'weapon') return WEAPON_WORD[roleWeaponOf(it)] || say('weapon');", "  if (it.type === 'weapon') return ({ magic: 'staff' })[it.weaponType] || WEAPON_WORD[it.weaponType] || say('weapon');"],
@@ -865,7 +866,7 @@ const MUTANTS = [
   ['the portrait shows at 1.5 px an art px (CW-10)', 'src/styles/character.css', '.hw-cs-portrait { flex: none; width: calc(42 * var(--art-px));', '.hw-cs-portrait { flex: none; width: 60px;'],
   ['the sheet bar shares its row with the name again (CW-10)', 'src/styles/character.css', 'grid-template-areas: "glyph name xp lv" ". bar bar bar" ". next next next"; row-gap: 2px;', 'grid-template-areas: "glyph name bar lv" ". xp xp xp" ". next next next"; row-gap: 2px;'],
   ['every unlock is on the line again (CW-10)', 'src/shell/windows/skills.js', "text(nx.querySelector('.hw-skill-one'), u.one);", "text(nx.querySelector('.hw-skill-one'), u.all);"],
-  ['a value says what it is measured against again (CW-10)', 'src/shell/windows/character/sheet.js', "c && c.dodgePct !== null ? dec(c.dodgePct) + '%' : null", "c && c.dodgePct !== null ? dec(c.dodgePct) + '% of blows vs a monster of the same Level' : null"],
+  ['a value says what it is measured against again (CW-10)', 'src/shell/windows/character/sheet.js', "c && c.elementalPct !== null ? dec(c.elementalPct) + '%' : null", "c && c.elementalPct !== null ? dec(c.elementalPct) + '% of blows vs a monster of the same Level' : null"],
   ['the wardrobe shows the whole frame again (CW-10)', 'src/shell/windows/character/index.js', "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE)", "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), null)"],
   ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);", "export const FIGURE_WIDE = Object.freeze(['outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);"],
   ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);", "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand', 'outfit_hold_captain']);"],

@@ -20,7 +20,7 @@
 //   marketWantCancel(account, cs, wanted, key)                          the held gold that is left comes back
 //   marketWants(cs, items)                                              a read: other accounts' Wanted for these items (<= 50)
 //   marketPieceWants(cs, pieces)                                        a read: other accounts' Wanted each of these pieces would fill
-// The answers ride on the write's result: `wanted`, `canceled`, and a listing's `soldNow` (edge-intents.js marketSaid).
+// The answers ride on the write's result: `wanted`, `boughtNow`, `canceled`, and a listing's `soldNow` (edge-intents.js marketSaid).
 // The server prices, caps, escrows and journals everything (hr-accrue market.js
 // -> 2027-01-12-market-account.sql); `askEach` is the seller's own price for their
 // own goods and `maxEach` the most the buyer agreed to pay (it can only refuse).

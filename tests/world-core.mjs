@@ -1213,9 +1213,9 @@ async function check(M) {
       'the worn sets ' + JSON.stringify(M.atlasSets.WORN_SETS) + ' are not hero sets whose outfits the book draws from them');
     /* ...and no client module reads every set: the World's first open, the Hunts window's creatures and the rest read FIRST_OPEN_SETS */
     ok('A3', !M.atlasReaders.length, 'src/' + M.atlasReaders.join(', src/') + ' reads ATLAS_SETS, the worn sets included: every player would fetch the faction looks\' manifest (read FIRST_OPEN_SETS)');
-    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s))
-      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length,
-      'FIRST_OPEN_SETS is not every set but the worn and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
+    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s) || Object.hasOwn(M.atlasSets.MOUNT_SETS, s))
+      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length - Object.keys(M.atlasSets.MOUNT_SETS).length,
+      'FIRST_OPEN_SETS is not every set but the worn, the mount and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
     /* A4  THE TOWN'S SETS ARE ENOUGH FOR THE TOWN (lane/town-perf-1217): with their manifests alone in the book (and a bigger home's entry sets, entrySetsOf), the town and every home compile
        to the same map and load the same sheets, in the same order, as with all of them, and none of the twelve is there for nothing. The
        World reads these before its first frame and the hunting grounds' after it (src/world/hunt-door.js): a sprite of any other set would

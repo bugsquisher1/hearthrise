@@ -23,6 +23,8 @@
 //                ember blow and not a plain one, each at its fire size (21 D-17), and a damage meal on top of three adds nothing (their room
 //                fills the slice, 21 D-11); Fire Edge's conversion +2 on an Undead, a whole cost on a target that resists Fire (21 D-18),
 //                and on a Fire blow it converts nothing and still takes its room (21 D-22)
+//   cuts-and-capes  a Reinforced or Fitted piece moves both defense ratings, a Heavy or True weapon the offense rating, each by AMOUNT.cutSteps x its
+//                slot; every cape takes off what its card says and a meal stacks on it at its own cap
 //   leech        (lane/imbue-engine, 21 D-18) a worn Leech through damage.js landHit: a 30 HP swing at 19 permille (a band 50 Leech at Level 60
 //                on the curve, D-21) pays 0, 1, 0, 1, 0 with the carry kept on
 //                the unit, a status tick nothing, a Mana Leech's mana on the dmg event's `back`, nothing with nothing worn
@@ -43,6 +45,7 @@ async function load(root) {
   M.amount = await imp('src/core/hunt/amount.js');
   M.amountData = (await imp('src/data/amount.js')).AMOUNT;
   M.dangerData = await imp('src/data/danger.js');
+  M.gearPart = (await imp('src/core/hunt/danger.js')).gearPartPm;
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.refCo = await imp('src/core/reference-company.js');
   M.mformula = await imp('src/core/hunt/monster-formula.js');
@@ -260,6 +263,45 @@ const cases = {
   },
 };
 
+/* THE CUTS AND THE CAPES ON THE SCALE (owner 2026-12-22): Reinforced and Heavy cost accuracy and gave nothing back, Fitted and True the reverse,
+   and every cape took off the same 1.7%. Each cut now moves its own rating, and a cape takes off what its card says. */
+cases['cuts-and-capes'] = (M) => {
+  const A = M.amount, C = M.amountData.cutSteps, W = M.dangerData.GEAR_STEPS.slotPm, I = M.ITEMS;
+  const both = (kit) => A.defenseGearPm(kit, I), part = (kit) => M.gearPart(kit, I);
+  for (const [base, w] of [['steel_platebody', 'heavy'], ['boarhide_body', 'medium'], ['scholar_body', 'light']]) {
+    const b = both({ body: base }), n = W.body * C.armor[w];
+    if (!(n > 0)) return 'CONTROL: no step for ' + w;
+    for (const [cut, sign] of [['reinforced', 1], ['fitted', -1]]) {
+      const c = both({ body: base + '_' + cut });
+      if (c.armorPm - b.armorPm !== sign * n || c.wardPm - b.wardPm !== sign * n) return base + '_' + cut + ' moves armor ' + (c.armorPm - b.armorPm) + ' and ward ' + (c.wardPm - b.wardPm) + ', want ' + sign * n;
+      if (part({ body: base + '_' + cut }) !== part({ body: base })) return base + '_' + cut + ' moved the offense part';
+    }
+  }
+  for (const [base, w] of [['steel_sword', W.weapon], ['steel_warhammer', W.weapon + (I.steel_warhammer.twoHanded ? W.shield : 0)]]) {
+    for (const [cut, sign] of [['heavy', 1], ['true', -1]]) {
+      if (part({ weapon: base + '_' + cut }) - part({ weapon: base }) !== sign * w * C.weapon) return base + '_' + cut + ' moves the offense part by ' + (part({ weapon: base + '_' + cut }) - part({ weapon: base }));
+      if (JSON.stringify(both({ weapon: base + '_' + cut })) !== JSON.stringify(both({ weapon: base }))) return base + '_' + cut + ' moved a defense rating';
+    }
+  }
+  /* each cape, as a hero wears it: within half a power step of its own card, and never less than a cape of a lower tier */
+  const inst = instOn('steady', M), L0 = refL(M), R = 1000 * gearL(M);
+  const steps = (o) => { const trace = {}; A.blowAmount(inst, { source: rat, target: heroAt(L0, R, o), mean: 1000, el: 1000, rng: LOW, trace }); return trace.steps; };
+  const bare = steps({}), capes = Object.values(I).filter((it) => it.slot === 'cape');
+  const best = {};
+  for (const it of capes) {
+    const { eq, setBonus, profile } = M.member.loadoutOf({ cape: Object.keys(I).find((k) => I[k] === it) }, I);
+    const snap = M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: {}, items: I, bonus: () => 0, setBonus, profile });
+    if (snap.wornCutPm !== it.steadyPm) return it.n + ' carries a worn cut of ' + snap.wornCutPm + ', its card ' + it.steadyPm;
+    const got = (1 - A.ratioOf(steps({ armorPm: snap.armorPm, wornCutPm: snap.wornCutPm }) - bare)) * 1000;
+    if (Math.abs(got - it.steadyPm) > 2.5) return it.n + ' takes off ' + got.toFixed(1) + ' permille, its card says ' + it.steadyPm;
+    if (it.tier) best[it.tier] = Math.max(best[it.tier] || 0, it.steadyPm);
+  }
+  /* a meal's cut stacks on the cape's, at its own cap */
+  const fed = steps({ armorPm: 80, wornCutPm: 30 }), caped = steps({ armorPm: 30, wornCutPm: 30 });
+  if (caped - fed !== 5) return 'a 5% meal over a cape is ' + (caped - fed) + ' steps, want its cap of 5';
+  return null;
+};
+
 const A = 'src/core/hunt/amount.js';
 cases.refco = (M) => {
   const A = M.amount, D = M.amountData, R = M.refCo.refCompany;
@@ -425,9 +467,12 @@ const mutants = [
   { name: 'the pipeline reference grows like the table', case: 'refco', edits: [['src/core/reference-company.js', '    const dpsHead = share * refHealth(L);', '    const dpsHead = tableDps(L);']] },
   { name: 'the pipeline reference takes the armor chain\'s share', case: 'refco', edits: [['src/core/reference-company.js', '      takePm: AMOUNT.pressurePm,', '      takePm: R.takePm + 1,']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = Math.round(gap + cond);\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = Math.round(cond);\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
+  { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
+  { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },
+  { name: 'every cape back under the meal cap', case: 'cuts-and-capes', edits: [[A, '    cond -= cutStepsOf(int(target.wornCutPm));', ''], [A, "add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm))", "add('temper', cutStepsOf(int(u.armorPm))"]] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
   { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 })', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0 })']] },
-  { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? split.armorSteps : 0));', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
+  { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },
   { name: 'pressure never read', case: 'reference', edits: [[A, 'base = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = c.mean *']] },
   { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(L) / refHealth(L0));', ';']] },

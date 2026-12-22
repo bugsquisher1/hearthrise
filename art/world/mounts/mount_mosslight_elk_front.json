@@ -1,0 +1,33 @@
+{
+  "id": "mount_mosslight_elk_front",
+  "class": "mount_front",
+  "style": "s1",
+  "material": "native",
+  "source": "mount_mosslight_elk_front.png",
+  "anchor_px": [
+    36,
+    68
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": true,
+      "dirs": {
+        "s": 8,
+        "se": 8,
+        "sw": 8
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "9a5bcc6e-655a-4b03-91cf-8d5ccb42eb07",
+    "n_directions": 8,
+    "note": "lane/art-gen-2026-12-14 mounts2; laid by tools/world-art/import-mounts-2026-12-22.mjs"
+  }
+}

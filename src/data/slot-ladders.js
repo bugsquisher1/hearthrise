@@ -55,13 +55,11 @@ const STEP_JEWELS = Object.freeze([
   Object.freeze({ key: 'necklace', label: 'Necklace', line: 'metal', slot: 'necklace', type: 'jewelry', icon: '📿', vmul: 200 }),
   Object.freeze({ key: 'cloak', label: 'Cloak', line: 'cloth', slot: 'cape', type: 'armor', icon: '🦸', vmul: 240 }),
 ]);
-/* A step cloak's Steady armor (an attribute the cloak line carries, not a base stat: gear-profiles.js) steps as armor steps (balance ruling
-   section 9: each tier's best cape lets through 95 to 97% of what the tier below does; tests/hunt-core/temper.mjs a-cape-steps-like-armor):
-   from the shipped top's (the Dawnlit Mantle, tier 7, 255) each rung keeps STEP_CAPE_KEEP_PM of the damage, so tier 8 is 285 (the Wyrmgilt
-   Mantle's own), 9 313, 10 341, 11 367. STARTING VALUE: the band's middle. */
-const STEP_CAPE_TOP = Object.freeze({ tier: 7, steadyPm: 255 });
-const STEP_CAPE_KEEP_PM = 960;
-const stepCapeSteadyPm = (tier) => 1000 - Math.round((1000 - STEP_CAPE_TOP.steadyPm) * (STEP_CAPE_KEEP_PM / 1000) ** (tier - STEP_CAPE_TOP.tier));
+/* A cloak's own attribute, damage taken off every hit (`steadyPm`), is gear and lands WHOLE on every ground (owner 2026-12-22; until then the
+   scale held every cape from 3% to 31% to the same 1.7%). So the number on the card is what the hero gets: 1.5% at tier 1 and half a point a
+   tier (tier 8 the Wyrmgilt Mantle's 5%), each cape better than the last, a cape's tier worth about two steps beside its item Level. */
+const STEP_CAPE = Object.freeze({ firstPm: 15, tierPm: 5 });
+const stepCapeSteadyPm = (tier) => STEP_CAPE.firstPm + STEP_CAPE.tierPm * (tier - 1);
 
 /* Book values follow the audit's §5.4 recommendation: `v` derives from the
    material tier's own economic curve rather than a hand-guessed number.
@@ -145,17 +143,17 @@ export const SLOT_ITEMS = withGearStats({
      tier-1 armor, and What next read "Level 12: Grayjaw's Ruff", a 15 h Rare. One cape every way to fight wears
      (no style's accuracy or damage pays for it). A Scarce drop of the Thicket's Gray Wolves since the bench cut (09-crafting 4.13:
      gear drops). Between the Shop's Traveler Cape (Level 1, defense 1) and Grayjaw's Ruff (Level 12, defense 3 and crit). */
-  graypelt_cloak:  { n: 'Graypelt Cloak',  icon: '🦸', v: 150, type: 'armor', slot: 'cape', armourClass: 'cape', tier: 1, rarity: 'common', reqSkill: 'level', reqLv: 8, steadyPm: 30 },
-  woolen_cloak:    { n: 'Woollen Cloak',   icon: '🦸', v: priced(240, 1), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 1, rarity: 'common',    reqSkill: 'level', reqLv: 12, steadyPm: 30 },
-  houndskin_cloak: { n: 'Houndskin Cloak', icon: '🦸', v: priced(240, 2), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 2, rarity: 'uncommon',  reqSkill: 'level', reqLv: 22, steadyPm: 70 },
+  graypelt_cloak:  { n: 'Graypelt Cloak',  icon: '🦸', v: 150, type: 'armor', slot: 'cape', armourClass: 'cape', tier: 1, rarity: 'common', reqSkill: 'level', reqLv: 8, steadyPm: 15 },
+  woolen_cloak:    { n: 'Woollen Cloak',   icon: '🦸', v: priced(240, 1), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 1, rarity: 'common',    reqSkill: 'level', reqLv: 12, steadyPm: 15 },
+  houndskin_cloak: { n: 'Houndskin Cloak', icon: '🦸', v: priced(240, 2), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 2, rarity: 'uncommon',  reqSkill: 'level', reqLv: 22, steadyPm: 20 },
   /* THE TIER 3 CLOAK (itemization plan §4 phase 2, lane/d-jewelry-sample 2026-11-18): a Scarce drop of Hask's Ford's Banded Pikemen since
      the bench cut (09-crafting 4.13). Was a wave-3 unique with no source; re-cut to the cape ladder (worn from tier 3's Level
      30, book priced like its rungs, armourClass cape so it never counts toward a plate set) and its plain stats help every way to fight (the
      plan's rule): the ladder's cut between the Houndskin's 70 and the Trollhide's 150, and a point of damage for each style. Ships plain until
      the cloak's perks (Slip, Stride) are hooked. */
-  warband_bulwark: { n: 'Warband Bulwark', icon: '🦸', v: priced(240, 3), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 3, rarity: 'rare',      reqSkill: 'level', ...onTier(3), steadyPm: 110 },
-  shadowsilk_cape: { n: 'Spidersilk Cape', icon: '🦸', v: priced(240, 5), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 5, rarity: 'legendary', reqSkill: 'level', reqLv: 63, steadyPm: 185 },
-  dawnlit_mantle:  { n: 'Dawnlit Mantle',  icon: '🦸', v: priced(240, 7), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 7, rarity: 'mythic',    reqSkill: 'level', ...onTier(7), steadyPm: 255 },
+  warband_bulwark: { n: 'Warband Bulwark', icon: '🦸', v: priced(240, 3), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 3, rarity: 'rare',      reqSkill: 'level', ...onTier(3), steadyPm: 25 },
+  shadowsilk_cape: { n: 'Spidersilk Cape', icon: '🦸', v: priced(240, 5), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 5, rarity: 'legendary', reqSkill: 'level', reqLv: 63, steadyPm: 35 },
+  dawnlit_mantle:  { n: 'Dawnlit Mantle',  icon: '🦸', v: priced(240, 7), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 7, rarity: 'mythic',    reqSkill: 'level', ...onTier(7), steadyPm: 45 },
 
   /* ══ NECKLACE — accuracy low, damage high ═══════════════════════════════ */
   /* CRAFTED NOW (Tyler 2026-11-18: the two dropped Wickstead jewels become crafted; src/data/jewelry.js): Smithing 15. Its plain stats help every way to

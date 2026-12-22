@@ -44,6 +44,11 @@
 //                  at item Level 60 and 75 at 300, and the scale test failed on it (MEASURED, stage3 scale cells). 15 is the share's size at
 //                  the reference (1.25 x 60). A blow with an element (a spell, a necrotic or storm swing) reads ward; a plain blow reads
 //                  armor. A piece with no weight (a weapon, jewelry, a shield, a cape) counts its item Level on both
+//   cutSteps       THE GEAR CUTS ON THE SCALE (owner 2026-12-22: Reinforced and Heavy cost accuracy and gave nothing back here, Fitted and
+//                  True the reverse): item Levels a cut adds to its piece's part of ONE rating, as defenseSplit does. Reinforced and Fitted
+//                  move both defense ratings (src/core/hunt/amount.js defenseGearPm), Heavy and True the offense rating (danger.js gearPartPm).
+//                  15, a weight's own split and under a tier (20). Cloth 5: its accuracy cut moves a hit chance by about a point, a third of
+//                  what plate's moves (MEASURED at the reference monsters), so its protection moves a third as far
 //   (crit)         D-8: a critical blow is no longer a second roll. A hero's crit chance c (gear, sets, Keen) is worth its mean,
 //                  1 + c x (critMult - 1), as conditional steps in the gear slice (src/core/power-ledger.js, under conditionalStepsMax)
 // Every other D-8 multiplier (the weapon weakness, bane, an element's bonus, a mark, a slow, the hero's resistances, Tempering) is turned
@@ -62,5 +67,9 @@ export const AMOUNT = Object.freeze({
     heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 }),
     medium: Object.freeze({ armorSteps: 0, wardSteps: 0 }),
     light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),
+  }),
+  cutSteps: Object.freeze({
+    armor: Object.freeze({ heavy: 15, medium: 15, light: 5 }),
+    weapon: 15,
   }),
 });

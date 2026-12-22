@@ -124,6 +124,8 @@ export function heroSnapshot(state, c) {
   /* THE STEADY CUT (src/core/mitigation.js steadyPmOf: a cape's steadyPm and a steady meal), only on a hero that carries one. Temper is the
      gear part's (src/core/temper-steps.js: seated ranks are item Levels below), never a number on the unit. */
   const armorPm = steadyPmOf(c.eq, c.bonus);
+  /* the gear's own part of it (a cape, boots), which the scale counts whole beside a meal's (src/core/hunt/amount.js) */
+  const wornCutPm = steadyPmOf(c.eq, null);
   /* CRAFTED JEWELRY (src/data/jewelry.js), the same way: Follow-through, Surge and Focus ride the unit as numbers, only on a hero that wears
      them (Keen and Steady are already in the rolls' crit chance and accuracy). */
   const jewel = (c.eq && c.eq.jewel) || null;
@@ -156,7 +158,7 @@ export function heroSnapshot(state, c) {
     gearPm,
     skillGapPm,
     armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, critPm, buffDmgPm,
-    ...(armorPm ? { armorPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
+    ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}) };
 }
 
@@ -578,7 +580,7 @@ export function frozenOf(side, kinds, atMs, monsters) {
   const session = {};
   for (const k of FROZEN_SESSION_KEYS) if (hs[k] !== undefined) session[k] = hs[k];
   return { hp: m.state.playerHp, maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm,
-    snap: { ...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ...jewelSnap(snap), gearPm: snap.gearPm || 0,
+    snap: { ...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ...(snap.wornCutPm ? { wornCutPm: snap.wornCutPm } : {}), ...jewelSnap(snap), gearPm: snap.gearPm || 0,
       skillGapPm: snap.skillGapPm || 0,
       armorGearPm: snap.armorGearPm || 0, wardPm: snap.wardPm || 0, blowBp: snap.blowBp || 0, critPm: snap.critPm || 0,
       buffDmgPm: snap.buffDmgPm || 0,

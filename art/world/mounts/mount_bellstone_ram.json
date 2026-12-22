@@ -1,0 +1,38 @@
+{
+  "id": "mount_bellstone_ram",
+  "class": "mount",
+  "style": "s1",
+  "material": "native",
+  "source": "mount_bellstone_ram.png",
+  "anchor_px": [
+    36,
+    68
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": true,
+      "dirs": {
+        "s": 8,
+        "e": 8,
+        "n": 8,
+        "w": 8,
+        "se": 8,
+        "sw": 8,
+        "ne": 8,
+        "nw": 8
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "1dda5ae2-7068-43e0-ba67-faed0088c101",
+    "n_directions": 8,
+    "note": "lane/art-gen-2026-12-14 mounts2; laid by tools/world-art/import-mounts-2026-12-22.mjs"
+  }
+}

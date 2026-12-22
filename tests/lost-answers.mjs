@@ -66,6 +66,7 @@ const KEYLESS = Object.freeze({
      is the caller's push memo set to the copy it read (a second ask reads again and, at a version already handed, leaves the memo) */
   hr_boot: 'the start read: the roster, the open heroes and the social reads; nothing charged, the same again reads again',
   hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',
+  hr_mount_pick: 'sets an owned mount or none: the same again is the same',
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',

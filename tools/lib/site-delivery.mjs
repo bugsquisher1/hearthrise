@@ -90,6 +90,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/chat-crier.js': 'src/shell/windows/chat-crier-door.js imports the Crier\'s bar by URL on its button\'s first press (lane/boot-doors2)',
   'src/hunt-view/live-engine.js': 'src/session/live-link.js imports the hunt prediction\'s engine by URL when a viewed hero\'s hunt first opens',
   'src/shell/windows/house-works-body.js': 'src/shell/windows/house-works.js imports the hall works section by URL once the hall is whole or a return card names a work (lane/sw3-works-client)',
+  'src/shell/windows/character/mount-body.js': 'src/shell/windows/character/mount.js imports the Mount row by URL once the account owns a town mount (1569-mounts.sql, dark until `mounts`)',
   'src/shell/windows/character/glow-body.js': 'src/shell/windows/character/glow.js imports the Weapon Glow row by URL once the server sends a hero its weapon_glow section (lane/gl3-glow-client)',
   'src/shell/share-card.js': 'src/shell/widgets/alerts.js imports the rare find\'s card by URL when its Share is first pressed (lane/v0324-fix-flow)',
   'src/session/clan-intents.js': 'src/shell/widgets/alerts.js imports the clan\'s intents by URL when a clan invite\'s Accept is pressed; the Clan window shares them (lane/signin-weight)',

@@ -47,6 +47,7 @@ import { IMPACT_CHIPS, AIM_MARK } from '../../data/hunt-vfx.js';
 import { toneAt, varietyIndex } from './ground-variety.js';
 import { roughEdgeSteps } from './ground-rough.js';
 import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
+import { seatOf, RIDER_CUT } from './riding.js';
 
 /** Wall height: rock tops and capstones are raised by it. */
 export const WALL_FACE_PX = 48;
@@ -559,14 +560,27 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a
      walk chosen by distance), alpha, grey (0..1 toward its corpse tone), recoil ([dx, dy] art px), under (drawn
-     beneath the standing: a corpse), plate:{text,title?,kind,alpha?,yields? (gives way in a crowd: core/plates.js)}, bar, barKind, mana, badge, target, dye, pour, glow (a weapon glow tier) }.
+     beneath the standing: a corpse), plate:{text,title?,kind,alpha?,yields? (gives way in a crowd: core/plates.js)}, bar, barKind, mana, badge, target, dye, pour, glow (a weapon glow tier), ride (riding.js rideOf: a mount under it, drawn on a town map only) }.
      dir is the cardinal; diag the diagonal of a diagonal step, drawn when the clip has it (core/facing.js). */
   function unit(u, isHero) {
     if (!u.under && Number.isFinite(u.x) && Number.isFinite(u.y)) { const s = besideProp(u.x, u.y); if (s) u = Object.assign({}, u, { x: u.x + s }); }
-    const anim = u.anim || 'idle';
+    /* ON A MOUNT (riding.js): the animal, the hero seated in its standing frame, then the animal's neck and head. A town's only: a hunt's
+       and a home's units are drawn on foot whatever their list says, and so is a rider whose mount's art is not in. */
+    const ride = map.kind === 'town' && u.ride && !u.under && book.has(u.ride.id) ? u.ride : null;
+    const anim = ride ? 'idle' : u.anim || 'idle';
     const dir = book.facing(u.id, anim, u.dir || 's', u.diag);
-    const i = Number.isInteger(u.frame) ? u.frame : clipFrame(book, u.id, anim, dir, u.age == null ? state.t || 0 : u.age);
-    const d = place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under ? -UNDER : 0, shadow: u.under ? false : undefined });
+    const i = ride ? 0 : Number.isInteger(u.frame) ? u.frame : clipFrame(book, u.id, anim, dir, u.age == null ? state.t || 0 : u.age);
+    const on = ride ? { anim: 'walk', dir: book.facing(ride.id, 'walk', u.dir || 's', u.diag), kind: 'unit', alpha: u.alpha, ref: u.ref } : null;
+    const seat = ride ? seatOf(ride, on.dir, book.frames(ride.id, 'walk', on.dir)) : null;
+    if (ride) place(ride.id, u.x, u.y, Object.assign({ i: seat.i }, on));
+    const d = place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under ? -UNDER : 0, shadow: u.under || ride ? false : undefined,
+      dx: seat ? seat.x : 0, lift: seat ? -seat.y : 0 });
+    if (ride) {
+      const feet = book.sprite(u.id).anchor[1];
+      d.cut = [feet - RIDER_CUT.up, RIDER_CUT.rows];
+      const over = ride.id + '_front', art = book.has(over) && book.sprite(over).anims.walk.dirs[on.dir];
+      if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
+    }
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
        A faction look at the creation defaults draws as drawn, in its side's colors (data/outfits.js lookDyeKey). */

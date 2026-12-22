@@ -167,6 +167,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hall_work_buy: 'MONEY: the next of the hall\'s works at the server\'s quote, once the hall holds every deed and rung; the price the player saw is compared, never charged (hall-works-intents.js buyHallWork; 1099-hall-work-buy.sql, its purchase 1102-hall-works-plan.sql)',
   hr_weapon_glow_buy: "MONEY: a hero's next gold glow tier at the server's quote (that hero's Level); the price the player saw is compared, never charged (weapon-glow-intents.js; 1101-weapon-glow.sql)",
   hr_weapon_glow_pick: 'a SETTING: which owned glow a hero shows, or none; moves no gold (weapon-glow-intents.js; 1101-weapon-glow.sql)',
+  hr_mount_buy: 'MONEY: a town mount for the account at the server\'s catalogue price; the price the player saw is compared, never charged (mount-intents.js buyMount; 1569-mounts.sql, dark until `mounts`)',
+  hr_mount_pick: 'a SETTING: which owned mount a hero rides in town, or none; moves no gold (mount-intents.js pickMount; 1569-mounts.sql)',
   /* THE KIT TRADES' JOBS (1073-k1-job-slice.sql; src/session/trade-intents.js), dark until `trade_jobs`: the recipe and count the server quoted, its fee echoed */
   hr_trade_job_quotes: 'the Work window\'s quotes for this hero: the slot and nothing else; a read, the server\'s numbers, never a price (job-quotes.js askJobQuotes; 1073-k1-job-slice.sql)',
   hr_trade_job_count_quote: 'a job row\'s Amount: the slot, the recipe and a count; a read, the server clamps the count to the list\'s own and answers its own quote, never a price (job-quotes.js pickCount; 1128-job-amount.sql)',

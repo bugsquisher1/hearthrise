@@ -6,7 +6,7 @@
 //   node tests/mounts-draw.mjs            the guard
 //   node tests/mounts-draw.mjs --mutate   the proof: each defect planted in a copy of the tree's modules must turn its own rule red
 //
-// ci-step: pure-world | Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
+// ci-step: client-guards | Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
 // ci-run: node tests/mounts-draw.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/mounts-draw.mjs --mutate
 // ci-run: node tools/world-art/import-mounts-2026-12-22.mjs --check

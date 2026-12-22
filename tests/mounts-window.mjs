@@ -50,6 +50,7 @@ async function session(db, open) {
   await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'mounts-window test') on conflict (user_id) do nothing", [UID]);
   const v = await as(db, 'select public.hr_create_character(0)', []);
   if (!v || v.ok !== true) throw new Error('hr_create_character answered ' + JSON.stringify(v).slice(0, 200));
+  await db.query("insert into public.character_names (user_id, slot, name, canonical) values ($1, 0, 'Ridermere', public.hr_canon_display_name('Ridermere'))", [UID]);
   await db.query('update public.account_wallet set gold = $2 where user_id = $1', [UID, GOLD]);
   if (open) await db.query("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'mounts'");
   const rpcs = [];
@@ -66,6 +67,7 @@ async function session(db, open) {
     return body && body.thrown ? { ok: false, error: 'http', status: 400 } : { ok: true, body };
   } } };
   await cs.load();
+  if (!cs.env || cs.env.ok !== true) throw new Error('hr_load answered ' + JSON.stringify(cs.env).slice(0, 200));
   return { cs, account, rpcs };
 }
 const purse = async (db) => Number(await one(db, 'select gold::text from public.account_wallet where user_id = $1', [UID]));
@@ -109,7 +111,7 @@ const ARMS = {
   },
   async 'MW-SEEN'(db, ok) {
     const { cs, account } = await session(db, true);
-    const seen = async () => ({ id: 'x', slot: 0, name: 'Peer', x: 5, y: 5, ...await one(db, 'select public.hr_town_look($1, 0)', [UID]) });
+    const seen = async () => ({ id: '000000c0-0000-4000-a000-00000000a2f2', slot: 0, name: 'Peer', x: 5, y: 5, gx: 5, gy: 5, dir: 's', ...await one(db, 'select public.hr_town_look($1, 0)', [UID]) });
     ok(walkerOf(await seen()).mount === null, 'a hero with none is seen riding');
     await buyMount(account, cs, B.id, B.price);
     ok(walkerOf(await seen()).mount === B.id, 'the walker rides ' + walkerOf(await seen()).mount);

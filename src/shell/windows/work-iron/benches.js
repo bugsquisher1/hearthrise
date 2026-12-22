@@ -5,6 +5,7 @@
 // Level that opens them. A Buy asks first; the yes sends ONE hr_bench_buy of that tier at the shown price (trade-intents.js buyBench).
 // While the benches are dark (the jobs read carries no `work`) every bench stands at its first tier with no price and no Buy.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/bench.js';
 import { text, cls, attr, prop, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';

@@ -42,7 +42,7 @@ export async function session({ port = 8801, account, profile, viewport = { widt
       await page.click('.auth-submit');
       const r = await Promise.race([
         page.waitForSelector('.char-row, .hs-launchers, [data-app="create"]').then(() => 'in'),
-        page.waitForFunction(() => /invalid|not found|wrong|do not match/i.test(document.querySelector('.auth-message')?.textContent || '')).then(() => 'new'),
+        page.waitForFunction(() => /invalid|not found|wrong|(do not|don.t) match/i.test(document.querySelector('.auth-message')?.textContent || '')).then(() => 'new'),
       ]);
       if (r === 'in') return 'signed-in';
       await page.click('[data-auth-go="create"]');

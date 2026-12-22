@@ -51,7 +51,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1299-six-grounds-trade-formulas-catalogue is APPLIED history; 1389-trade-fast-start-trade-formulas-catalogue (lane/trade-early-curve, Tyler 2026-12-20): hr_trade_xp on
    the fast start (src/data/trades.js table.early 6), every Level's XP at or under 1299's. */
 /* 1389 ships with v0.3.34; 1433-junk-cut-trade-formulas-catalogue (lane/hunt-drops-2): the roasts and the five early imbuements. */
-export const OUT_NAME = '1433-junk-cut-trade-formulas-catalogue.generated.sql';
+/* 1433 ships with v0.3.36; 1500-work-pace-trade-formulas-catalogue (09 4.19): a job's pace may pass 1000 by its workbench's speed (hr_trade_job_bound). */
+export const OUT_NAME = '1500-work-pace-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed
@@ -90,6 +91,9 @@ const SAMPLES = Object.freeze([
   { kind: 'imbuement', rung: 1, level: 30, count: 10, elapsedMs: 4 * 3600000, seed: 20 },
   { kind: 'temper_kit', rung: 3, level: 21, count: 6, elapsedMs: 2 * 3600000, seed: 21 },
   { kind: 'tool_pick', rung: 2, level: 40, count: 3, elapsedMs: 3600000, seed: 22 },
+  /* a bench at its top tier, and a pace past it that is held there (09 4.19) */
+  { kind: 'meal', rung: 9, level: 90, toolPm: 1200, count: 400, elapsedMs: 8 * 3600000, seed: 24 },
+  { kind: 'bar', rung: 5, level: 60, toolPm: 5000, count: 100000, elapsedMs: 8 * 3600000, seed: 25 },
   { kind: 'draught', rung: 1, level: 12, count: 50, elapsedMs: 3 * 3600000, seed: 23 },
 ]);
 
@@ -193,7 +197,7 @@ export function rowsOf({ data, core, rng, powerStep, stepMax, grounds, tierSteps
   });
   if (!litRolls.some((j) => j.s.fine > 0) || !litRolls.some((j) => j.s.master > 0)) throw new Error('gen-trades: the lit pins walk no Fine or no Master branch');
   if (!P.qualityLive && rolls.some((j) => j.s.fine || j.s.master)) throw new Error('gen-trades: quality is dark and a pinned roll is not Plain');
-  return { cat, kinds, lever, powerStep, xp, curve, bench, speed, levelPins, values, fees, asks, behind, toolSpeed, toolLife, rents, jobs, refused,
+  return { cat, kinds, lever, powerStep, paceMax: P.paceMax, xp, curve, bench, speed, levelPins, values, fees, asks, behind, toolSpeed, toolLife, rents, jobs, refused,
     recipes, groundBands, bandRungs, draws, rolls, litRolls };
 }
 
@@ -533,7 +537,7 @@ begin
   v_r := 1 + (p_rung - 1) * c.rung_span;
   if p_rung < k.opens or p_rung > c.rung_count or least(c.max_level, greatest(1, coalesce(p_level, 1))) < v_r then return null; end if;
   v_y := public.hr_trade_yield_pm(p_level, v_r, p_mastery, p_bench_pm);
-  v_per := public.hr_trade_speed_pm(p_level)::numeric * least(1000, greatest(1, coalesce(p_tool_pm, 1000)));
+  v_per := public.hr_trade_speed_pm(p_level)::numeric * least(${r.paceMax}, greatest(1, coalesce(p_tool_pm, 1000)));
   v_unit := k.own_uh::numeric * 3600000;
   v_att := greatest(0, least(div(greatest(0, coalesce(p_elapsed_ms, 0)) * v_per, v_unit), greatest(0, coalesce(p_count, 0))))::bigint;
   v_spent := div(v_att * v_unit + v_per - 1, v_per)::bigint;

@@ -170,7 +170,6 @@ export const BAG_TEXT = Object.freeze({
   hunt_take_off: 'Take gear off in town',
   hunt_ammo: 'Ammo stays as it is while hunting',
   hunt_pending: 'Already going on',
-  hunt_rares_town: 'Rares go on in town',
   selling: 'Selling…',
   /* a Trait piece (inventory/doll.js): the strip, its Sell, the rules that hold Sell off */
   piece_strip: 'Rares',

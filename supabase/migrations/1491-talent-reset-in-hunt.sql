@@ -48,7 +48,7 @@
 -- ROWS: no new clamp needed. A reset in a hunt writes what a reset in town writes (one ledger row, one hero_talent_log row, one intent row)
 --   plus one hunt_setup_holds row, pruned by the next hold; all gated by hr_rpc_gate('hunt') as every Talents press is.
 -- No client value reaches a number: the price is only compared (quote_changed), the Level is the server's (hr_level_of).
--- ON THE PRE-EA SECURITY LIST (docs/design/redesign/13-security-list.md S-143).
+-- ON THE PRE-EA SECURITY LIST (docs/design/redesign/13-security-list.md S-145).
 --
 -- ── COST (rows and bytes at 100x players) ────────────────────────────────────
 -- In town: one indexed read of the hero's open session (hr_hunt_talents_hold), as 1130's refusal read it: no change. In a hunt: plus one

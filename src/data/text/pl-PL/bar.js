@@ -59,7 +59,7 @@ export const BAR = {
   effect_floor: 'Nigdy mniej niż {points}',
   effect_status: 'Nakłada: {status}',
   effect_status_for: 'Nakłada: {status} na {secs} s',
-  effect_status_for_slow: 'Nakłada: {status} na {secs} s, ataki i czary wolniejsze o {pct}%',
+  effect_status_for_slow: '{status} na {secs} s: wróg zadaje o {pct}% mniej obrażeń',
   effect_status_for_taken: 'Nakłada: {status} na {secs} s, o {pct}% więcej otrzymywanych obrażeń',
   effect_status_for_parry: 'Nie otrzymujesz obrażeń od jego następnego ataku w ciągu {secs} s',
   effect_interrupt: 'Przerywa szykowany cios',

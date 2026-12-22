@@ -59,7 +59,7 @@ function lastAsk(sc, id) {
 /** What the Rares source leaves out, as labels: "Worn: 2 · Listed: 1" ('' for nothing). Pure over the section. */
 export function keptPieces(sec) {
   if (!sec) return '';
-  const worn = sec.pieces.filter((p) => p.worn).length, listed = sec.pieces.filter((p) => !p.worn && p.escrow).length;
+  const worn = sec.pieces.filter((p) => p.worn).length, listed = sec.pieces.filter((p) => !p.worn && p.escrow === 'market').length;
   return [worn ? t('shop.piece_kept_worn', { count: whole(worn) }) : '', listed ? t('shop.piece_kept_listed', { count: whole(listed) }) : ''].filter(Boolean).join(' · ');
 }
 

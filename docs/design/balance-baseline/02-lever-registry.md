@@ -39,15 +39,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 53 | 40 | 2 | 11 | 0 | 0 | 47 | 40 |
-| **All** | **255** | 143 | 30 | 56 | 26 | 25 | 144 | 148 |
+| Economy sources and sinks | 55 | 42 | 2 | 11 | 0 | 0 | 49 | 42 |
+| **All** | **257** | 145 | 30 | 56 | 26 | 25 | 146 | 150 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 885 (in 361 files, 36705 typed numbers) |
-| Claimed by a lever | 330 |
+| Top-level bindings in the rule code that hold a typed number | 887 (in 361 files, 36713 typed numbers) |
+| Claimed by a lever | 332 |
 | Claimed by a not-a-lever reason | 555 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
@@ -346,9 +346,11 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.wage-base` The wage at step 0 | Economy sources and sinks | a price, never read by a cell. Tools/balance-program/redesign/w/fit.mjs reads it against the measured pay |
 | outside-hunt | `econ.wage-step` The wage's growth a step | Economy sources and sinks | a price, never read by a cell. Fit.mjs fits it |
 | outside-hunt | `econ.weapon-glow` Gold weapon glow prices | Economy sources and sinks | a purchase in town, never read by a cell |
+| outside-hunt | `econ.work-benches` The four workbenches: tier prices and speed (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `econ.work-block` Bought town-work block price | Economy sources and sinks | a block is bought in town, never by a cell |
 | outside-hunt | `econ.work-day` A hero's daily town work | Economy sources and sinks | town work is not a hunt cell. 09 section 5.8 names the labor model the Lab must add |
 | outside-hunt | `econ.work-premium` Premium's extra town work | Economy sources and sinks | town work is not a hunt cell |
+| outside-hunt | `econ.work-tool` The company tool's life and price (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `rare.chest-keys` Chest keys and opens | Rare-drop probabilities | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `rare.chest-luck` Chest weapon chance: warmth and stokes | Rare-drop probabilities | chests are opened in town |
 | outside-hunt | `skill.gathering-table` Capped skill XP table (Levels 1 to 99) | Skill scaling | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

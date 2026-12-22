@@ -1255,6 +1255,63 @@ No step needs a depth record, a bench or a good only the store makes. The walk f
 
 ---
 
+### 4.19 Work with no job fee: workbenches and tools (2026-12-22, game designer; Tyler: "scrap the gold sink entirely for it, and charge an arm and a leg for workbench upgrades")
+
+**How it plays.** A job costs its materials and its time, never gold. Every company owns the first tier of the Kitchen, the Forge, the Workshop and the Library. At trade Level 21, 41, 61 and 81 a trade's next recipes need its bench's next tier, bought once for the whole company at a steep price. Each trade has one tool that wears out after 12 hours of work and is replaced by itself. This replaces the job fee and refund of 4.3 and 4.11 row 5, and the tool bands, qualities, stock rule and rent of 3.7.
+
+**What the fee takes.** MEASURED on live, 19 to 21 December, ten accounts: 63,402 gold of fees less 19,436 refunded, 43,966 net of 10.35M gold gained, 0.4%. 96 of 116 jobs were gathering or refining, which never paid a fee, and 55 jobs were stopped by hand. On the gold ledger, a company of four making its own kit pays 2.3 to 2.8% of what it mints.
+
+**The rule.**
+
+| Tier | Opens recipes of trade Level | Price, hours of wage | Gold | Speed of that trade's batches | Sold for |
+|---|---|---|---|---|---|
+| 1 | 1 to 20 | free | 0 | base | all four |
+| 2 | 21 to 40 | 10 | 150,000 | +5% | all four |
+| 3 | 41 to 60 | 30 | 530,000 | +10% | all four |
+| 4 | 61 to 80 | 75 | 1,600,000 | +15% | Kitchen, Forge, Workshop |
+| 5 | 81 to 99 | 150 | 3,700,000 | +20% | Kitchen, Forge |
+
+- **Four benches, and only the tiers that open a recipe.** Kitchen (Cooking), Forge (Smithing), Workshop (Woodcrafting), Library (Runecutting). Read off the job recipes: Runecutting's last recipe opens at Level 41 and Woodcrafting's at 61. Every Artificing recipe opens at Level 1, so a bench there would open nothing: it gets one when it has a ladder. The four are the four rooms held off sale since the bench cut (`HELD_HOME_ROOMS`), so their drawings exist, and these tiers replace those rooms' rungs.
+- **No bench for the gathering trades.** Gathering has no fee, so a bench there would be a new wall in front of the jobs new players start with.
+- **A bench asks gold and a trade Level.** No materials and no House deed. All four to the top cost 14,920,000. Gold is the hours at the first band the tier opens (`wageListPrice`).
+- **Speed, never yield.** A yield over 1.00 returns inputs, so it makes goods from nothing. Speed does not. Trade XP counts worked time, so a faster batch trains no faster.
+- **One tool a trade, for the whole company.** No tiers, no quality, no stock rule. Gathering trades wear one too, so gathering pays this small cost where it paid nothing. It holds half a work-hour of goods (`tool.work` 1.0 to 0.5) and lasts 12 work-hours. When it wears out the server takes one from Storage, or else buys one at the Shop for 0.1875 hours of the top hero's wage (2,400 gold at Level 1, 2,800 at 40, 4,400 at 150). The first tool of each trade is free. A job in progress never stops for a tool. Only a start asks for one, when Storage is empty and the purse cannot pay.
+
+**Two lines of the first proposal the numbers moved.** (1) A tool a company makes itself burns no gold, so tools cannot replace the fee. With tools alone the reference company burns 83.6% (all made) or 83.9% (all bought), under its 85% floor. The benches carry the gold, and the tools are there to give Smithing and Woodcrafting a buyer. (2) A tool at a full work-hour of goods, all bought, would take 8% of what a company hunting 2 hours a day mints, over three times the fee it pays today. At half that it is 4%, and 2% if it makes half of them.
+
+**Measured** (`tools/balance-program/redesign/sinks/town-benches.mjs`, companies of four, sinks over minted; day 180 is the mean of days 151 to 180 but for the reference; when a trade levels rests on an ASSUMED split of the work):
+
+| | Reference, day 180 | Full day with hall | 6 h a hero | 2 h a hero | Lowest at day 60 |
+|---|---|---|---|---|---|
+| Wanted | 85 to 90% | 85 to 98% | 85 to 98% | 85 to 98% | 80% |
+| Job fee | 85.4 | 97.8 | 93.3 | 94.2 | 90.0 |
+| No fee, nothing instead | **82.3** | 97.4 | 92.2 | 93.4 | 87.5 |
+| **This rule** (tools made to bought) | 87.2 to 87.3 | **98.2 to 98.3** | 96.5 to 96.9 | 93.6 to 94.2 | 89.6 to 93.7 |
+
+The full day with its hall sits 0.3 of a point over its range: it has something to buy with every coin, and every bench price tried left it at 98.0 or over. Moving the works' price does not move it. The build lane re-reads that range's top and writes the reason. It is a range, not a guard to skip.
+
+**When a company buys them** (model days; full day, 6 h, 2 h a hero): tier 2 by day 2 to 14, tier 3 by day 8 to 57, tier 4 from day 22, 39 and 84, tier 5 from day 57 and 99, and not by day 180 at 2 h.
+
+**Exploits read.** With no fee, 28 of 78 finished recipes sell to the shop for more than their materials (4 with it). The best makes 0.123 hours of wage an hour of work, no more than smelting (0.125) or fishing (0.118) makes today with no fee, and the work day caps it. So a job never pays near a hunted hour, and no new ceiling opens. `vendor-shop-arbitrage` stays green at fee 0. MEASURED at trade Level 99.
+
+**The gate order.** The fee cannot go first and the benches later: at fee 0 alone `econ-levers` EL-SINK is red (0.823 under 0.85). They ship in one release.
+
+**What stays open.** The benches are finite, as every bench is: at day 360 they are 2% of what the reference has minted. The 6 h company runs out of things to buy after about day 180 with the fee or without it (purse 138 days of income at day 360 with the fee, about 125 with this rule). That is the next long goal's job, not this rule's.
+
+**Built, dark (2026-12-22).** The server half of lanes 1 and 2 is staged: `1500` (the bound admits a bench's pace), `1501` (the tiers and the tool, generated from `src/data/trades.js` `WORK_BENCHES` and `WORK_TOOL`) and `1502` (the switch `work_benches`, the bench verb, the gate, the pace, the wear and the fee at 0). The switch is off, and off no job changes. `tests/work-benches.mjs` proves both states. Four things settled in the build: (1) a tool is replaced at the next start, in that start's one charge, so a settle never takes gold; two worn out since then cost two; (2) `hr_trade_job_start`'s price is all the gold the start takes, fee and tools, so the client sends the quote's `work.gold`; (3) `jobFee` stays 0.25 in the data until the switch is lit, because today's jobs still charge it; (4) `tool.work` stays 1.0 until tools are recipes, so for now every replacement is bought at the Shop and none comes from Storage. Left: the crafted tools, the client, the balance lane, the Security read.
+
+**Build plan, for the release after v0.3.36. One release, nothing lit until all of it is in.**
+
+| # | Lane | What | Done when |
+|---|---|---|---|
+| 1 | Server, benches | `TRADE_LEVERS.jobFee` 0 and the catalogue regenerated. A bench tier table (account, trade, tier), a generated price catalogue, `hr_bench_buy(trade, seen price, key)`: the server's price and Level, one tier at a time, journalled, answers with the envelope. The jobs gate refuses `bench_locked`. Batch speed read by the bound, the roll and their JS twin, so the edge deploys with it. A job open at the apply keeps its stored fee and refund | Happy path, a wrong price, a replayed key, a skipped tier, a stop, and the job finished with the browser closed |
+| 2 | Server, tools | Worked time a trade an account, added at each job's end or stop. At 12 h: Storage first, then the Shop's price from the purse, one ledger row. `tool.work` 0.5, the tool's band, quality and rent rows cut, nine tools and the Haft as recipes (a sample of five first) | Two heroes on one trade at once, stop and start spam, an empty purse, no resale of a Shop tool (it is never an item) |
+| 3 | Client | The Work screen as the owner approves it: no Fee and no Refund, a bench row with its price, one tool row. The House drops the four rooms' old rungs. Words in three languages, then a fresh reader | A fresh account's first job, a bench bought, a tool replaced, all read back after a reload |
+| 4 | Balance | The ledger charges benches and tools as its own rule, EL-SINK re-read with a mutant that sells no bench, then the first-week and stage arms, which do not know the benches yet | `econ-levers` green, each new arm red once |
+| 5 | Security | S-row: the bench buy and the tool charge are new gold debits, fee 0 changes a price, and a price is never the client's. Read inside the one pre-EA review (CLAUDE.md section 2) | GO with its changes landed |
+
+A company past a gate at the apply buys the tier before it works those recipes again. MEASURED on 21 December: no live company has a making trade at Level 21 (the highest is Cooking, just under it), so nobody loses a recipe today. The release note says it plainly. The Crowns tool of 3.7 waits for the Crowns store.
+
 ## 5. The supply and demand lifecycle
 
 **What this model is.** Arithmetic on stated inputs. Nothing in this section was run on the engine. The inputs that only the engine or live play can give are named in section 5.8.

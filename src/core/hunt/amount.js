@@ -121,6 +121,10 @@ export function stepsOf(mult) {
 }
 /* a gain held to the conditional ceiling; a cost whole */
 const held = (n) => (n > CAP ? CAP : n);
+/** WHAT A MARK, A SICKNESS AND A CHILL REALLY DO in a hunt, for the words beside them (src/shell/action-facts.js): the whole percent a blow
+    moves once the row's permille is held steps, as blowAmount applies it. A Mark of 200 and a Sickness of 100 both answer 7. */
+export const heldMorePct = (pm) => Math.round((ratioOf(held(stepsOf(1 + pm / 1000))) - 1) * 100);
+export const heldLessPct = (slowPm) => Math.round((1 - 1 / ratioOf(held(stepsOf(1 + slowPm / 1000)))) * 100);
 
 /** THE GEAR PART BY ARMOR WEIGHT (data/amount.js defenseSplit): { armorPm, wardPm }, each piece's item Level plus its weight's split in
     steps (heavy more armor and less ward, light the reverse, medium and a piece with no weight neither), x its slot's weight, thousandths.

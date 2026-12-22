@@ -20,6 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
 import { ABILITIES, ABILITY_RULES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
 import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
@@ -218,12 +219,12 @@ function blowShareLine(r, pm) {
 }
 
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
-    slowAt): "Causes chill for 4 s, 30% slower attacks and casts". */
+    slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */
 function statusLine(st, tier) {
   const status = st.name.toLowerCase();
   if (!st.durationMs) return t('bar.effect_status', { status });
-  const does = st.slowPm ? ['_slow', slowAt(st, slowScaleAt(st, tier))] : st.takenPm ? ['_taken', st.takenPm] : st.parry ? ['_parry', 0] : null;
-  return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] / 10 } : null));
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : null;
+  return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
 /** "Unlocks at Ranged 10." for a row that waits for a level in its own skill (`unlock`), else null. */
@@ -247,7 +248,7 @@ export function factsOf(a, ctx) {
     if (!k) return none;
     const r = k.row;
     const numbers = [];
-    if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: r.bonusPct, secs: secs(r.durMs) }));
+    if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) }));
     if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));
     if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: sharePct(r.healPm, k.pm) }));
     if (Number.isInteger(r.healHpPm)) numbers.push(t('bar.effect_heal_hp', { pct: sharePct(r.healHpPm, k.pm) }));

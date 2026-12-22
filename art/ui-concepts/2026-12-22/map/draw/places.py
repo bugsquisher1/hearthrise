@@ -9,7 +9,7 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PICKS = json.load(open(os.path.join(HERE, 'gen', 'picks.json'))) if os.path.exists(os.path.join(HERE, 'gen', 'picks.json')) else {}
 KEYS = list(C); PAL = np.array([C[k] for k in KEYS], float)
 TINTED = [i for i, k in enumerate(KEYS) if k[:3] in ('lea', 'pin', 'wat', 'ice', 'red', 'fir', 'cop')]
-PEN = np.array([C[k] for k in ('ink2', 'ink3', 'ink5', 'pap2', 'pap4', 'pap5')], np.uint8); STEP = (62, 88, 118, 146, 184)
+PEN = np.array([C[k] for k in ('ink1', 'ink3', 'ink5', 'pap3', 'pap5', 'bone')], np.uint8); STEP = (62, 88, 118, 146, 184)
 
 
 def near(rgb):

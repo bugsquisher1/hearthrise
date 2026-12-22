@@ -4,8 +4,7 @@ import math, random
 import numpy as np
 from PIL import Image
 
-PAD = 24                       # paper round the 520 x 430 chart (hunts-iron.css --hmap-pad)
-W, H = 520 + 2 * PAD, 430 + 2 * PAD
+PAD, W, H = 24, 568, 478       # the sheet being drawn, and where its chart begins: regions.py sets them for each size
 hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 # ink and bone are the game's own ramps (art/world/palette.json earth, bone); the washes are those ramps let down on parchment
 C = {k: hx(v) for k, v in dict(
@@ -22,9 +21,9 @@ C = {k: hx(v) for k, v in dict(
 
 class Sheet:
     """An RGBA drawing. px() is the only way ink reaches it."""
-    def __init__(s, w=W, h=H, off=PAD):
-        s.w, s.h, s.off = w, h, off
-        s.a = np.zeros((h, w, 4), np.uint8)
+    def __init__(s):
+        s.w, s.h, s.off = W, H, PAD
+        s.a = np.zeros((H, W, 4), np.uint8)
 
     def px(s, x, y, c, over=True):
         x, y = int(math.floor(x)) + s.off, int(math.floor(y)) + s.off
@@ -352,40 +351,10 @@ def smoke(s, x, y, h, seed, c=('pap0', 'ash2')):
 
 
 # ---------------------------------------------------------------- the paper
-def parchment(seed):
-    """The skin the chart is drawn on: slow stains, a grain, two old folds, darker worn edges, a ruled border with degree marks."""
-    n = noise(W, H, 90, seed) * .55 + noise(W, H, 34, seed + 1) * .3 + noise(W, H, 11, seed + 2) * .15
-    yy, xx = np.mgrid[0:H, 0:W]; e = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)).astype(float)
-    v = 1.35 + (n - .5) * 3.6 + 1.25 - np.clip(1 - e / 46, 0, 1) ** 2 * 2.3
-    for at, ax in ((W // 3, xx), (2 * W // 3, xx), (H // 2, yy)): v -= (np.abs(ax - at) < 1) * .55; v += (ax - at == 1) * .5
-    v = np.floor(v + BAYER[yy % 4, xx % 4] * .9).astype(int).clip(0, 4)
-    ramp = np.array([C[k] for k in ('pap0', 'pap1', 'pap2', 'pap3', 'pap4')], np.uint8); s = Sheet(); s.a[..., :3] = ramp[v]; s.a[..., 3] = 255
-    r = random.Random(seed)
-    for _ in range(520): s.px(r.randint(-PAD, W), r.randint(-PAD, H), r.choice(('pap1', 'pap0', 'pap4')))
-    edge = noise(W, H, 6, seed + 5) * 3.2
-    for lim, c in ((3.6, 'ink5'), (2.4, 'ink4'), (1.1, 'ink3')): put(s, e < lim * .55 + edge * .5 - .4, c)
-    return s
-
-
-def finish(s, paper, inset=14):
-    """The chart laid on its paper: nothing is drawn past the ruled frame."""
-    s.a[:inset, :, 3] = s.a[-inset:, :, 3] = 0; s.a[:, :inset, 3] = s.a[:, -inset:, 3] = 0
-    on = s.a[..., 3] > 0; paper.a[on] = s.a[on]; return paper
-
-
-def border(s, inset=9):
-    """The ruled frame: a thin line, a band of alternating degree marks, a thin line. Breaks in it are the pen running dry."""
-    x0, y0, x1, y1 = inset - PAD, inset - PAD, W - inset - 1 - PAD, H - inset - 1 - PAD; r = random.Random(5)
-    for k, c in ((0, 'ink3'), (4, 'ink4')):
-        for x in range(x0 + k, x1 - k + 1):
-            for y in (y0 + k, y1 - k):
-                if r.random() > .03: s.px(x, y, c)
-        for y in range(y0 + k, y1 - k + 1):
-            for x in (x0 + k, x1 - k):
-                if r.random() > .03: s.px(x, y, c)
-    for i, x in enumerate(range(x0 + 5, x1 - 5)):
-        if (i // 20) % 2 == 0:
-            for y in (y0 + 2, y1 - 2): s.px(x, y, 'ink4')
-    for i, y in enumerate(range(y0 + 5, y1 - 5)):
-        if (i // 20) % 2 == 0:
-            for x in (x0 + 2, x1 - 2): s.px(x, y, 'ink4')
+def parchment(seed, w, h):
+    """The skin the chart is drawn on: slow stains, a grain, old folds. The map cuts it to the window and wears its edges (world-map.js)."""
+    n = noise(w, h, 90, seed) * .55 + noise(w, h, 34, seed + 1) * .3 + noise(w, h, 11, seed + 2) * .15; yy, xx = np.mgrid[0:h, 0:w]; v = 2.6 + (n - .5) * 3.6
+    for at, ax in ((w // 3, xx), (2 * w // 3, xx), (h // 2, yy)): v -= (np.abs(ax - at) < 1) * .55; v += (ax - at == 1) * .5
+    v = np.floor(v + BAYER[yy % 4, xx % 4] * .9).astype(int).clip(0, 4); ramp = np.array([C[k] for k in ('pap0', 'pap1', 'pap2', 'pap3', 'pap4')], np.uint8); a = ramp[v]; r = random.Random(seed)
+    for _ in range(w * h // 520): a[r.randrange(h), r.randrange(w)] = C[r.choice(('pap1', 'pap0', 'pap4'))]
+    return Image.fromarray(a, 'RGB')

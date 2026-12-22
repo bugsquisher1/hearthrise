@@ -934,11 +934,12 @@ async function checks(overrides, shots, opts) {
       if (up) {
         await openWin(page, 'b', 'inventory');
         const row = async (slot, id) => { await page.click('[data-hs-win="inventory"] .hw-doll .hw-slot[data-slot="' + slot + '"]'); await page.waitForTimeout(200);
-          return page.evaluate((x) => { const li = document.querySelector('.hw-piece-fits [data-piece="' + x + '"]'); return li ? { off: li.querySelector('[data-hs-act="wear-piece"]').disabled, why: li.querySelector('.hw-fit-need').textContent } : null; }, id); };
+          return page.evaluate((x) => { const li = document.querySelector('.hw-piece-fits [data-piece="' + x + '"]'); return li ? { off: li.querySelector('[data-hs-act="wear-piece"]').disabled, why: li.querySelector('.hw-fit-need').textContent, store: li.querySelector('[data-hs-act="store-piece"]').getAttribute('data-off-why') } : null; }, id); };
         const bow = await row('weapon', P2), helm = await row('helmet', P1);
         await shot(page, 'inventory-hunt-rare');
         if (!bow || !bow.off || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
         if (!helm || helm.off || helm.why) fails.push('AW-21 mid-hunt a Rare helm reads ' + JSON.stringify(helm));
+        if (!helm || helm.store !== 'Come back to town to use Storage.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
         await page.click('.hw-piece-fits [data-hs-act="wear-piece"][data-piece="' + P1 + '"]');
         await page.waitForTimeout(600);
         const asks = sent(s, 'hr_hunt_equip');

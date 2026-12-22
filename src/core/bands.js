@@ -98,6 +98,17 @@ export function insideOneTier(groundId) {
   return companyKits(g, top).own;
 }
 
+const READY_PM = new Map();
+/** WHAT A COMPANY STARTING ON `groundId` BRINGS, in thousandths of a Level: the middle of its fresh kit's item Level (companyKits) and the skill
+    Level of its entry. A hero under the entry is measured against it (src/core/hunt/amount.js underEntrySteps). Null off the scale. */
+export function entryReadyPm(groundId) {
+  if (READY_PM.has(groundId)) return READY_PM.get(groundId);
+  const g = rowOf(groundId);
+  const r = g && Number.isInteger(g.entryLevel) && Number.isInteger(g.gearLevel) ? 500 * (companyKits(g, topLevelOf(groundId)).fresh + g.entryLevel) : null;
+  READY_PM.set(groundId, r);
+  return r;
+}
+
 /** The band's three companies as absolute steps (thousandths): { floorPm, refPm, topPm }, each at its kit (companyKits). Null off the scale
     or with no Level band. */
 export function bandAbs(groundId) {

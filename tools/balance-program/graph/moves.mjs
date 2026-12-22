@@ -166,7 +166,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.power-skill': [['-tier.dmg', 'on the scale a skill over its career line divides a blow at the hero by (1 + powerStep)^steps of the skill part (danger.js skillSteps)'],
     ['-tier.hp', 'and multiplies the hero\'s blow at a monster by the same ratio, the same as less health to take']],
   /* (lane/far-above-danger, lane/qa9-far) one-sided: 0 for a hero at or over its ground's entryLevel, so only the under-entry hero moves */
-  'danger.under-entry': [['+tier.dmg', 'on Bold each Level a hero stands under its ground\'s entryLevel adds underEntrySteps steps to a blow at it (amount.js underEntryTaken, blowAmount)'],
+  'danger.under-entry': [['+tier.dmg', 'on Bold each Level a hero under its ground\'s entryLevel falls short in gear and skill, past underKitFree, adds underKitSteps steps to a blow at it (amount.js underEntryTaken, blowAmount)'],
     ['+tier.hp', 'and on every stance takes as many steps off the hero\'s own blow at a monster (the same as more health to take), its heals and its shields']],
   'sustain.mana-seconds': [['-hero.manaCost', 'a longer pool in seconds is the same pool at a smaller cost a cast once a move\'s mana is a share of it (stage 3); today a definition the heal row is checked against']],
   /* THE ECONOMY LEVERS (lane/econ-levers): the pay floor, the scale's coin level and the store's basics, set together with the wage */
@@ -188,6 +188,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.friend-pay': [['+kill.xp', 'a kill with living heroes of two or more accounts adds friendPay to partyPay (danger.js partyPayOf); own fours never read it']],
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
   'danger.rows-kept': [['+kill.coin', 'a scale kill\'s coin x rowsKillsHead / the ground\'s reference kills (danger.js rowsKeptOf, on dangerDial coinPm)'], ['+drop.chance', 'and its drop table the same ratio (dropPmAt); the tier path keeps the rows as written']],
+  'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],
   'econ.ammo-floor': [['+shop.price', 'a store shot or cast costs at least this x its crafted partner\'s book (store-kit.js storePrice\'s charge floor)']],
@@ -223,6 +224,8 @@ export const LEVER_MOVES = Object.freeze({
   /* THE POWER LEDGER (src/data/power-ledger.js, src/core/power-ledger.js, lane/ledger-l1-l3) */
   'gear.cuts': [['+gear.armor', 'a Reinforced cut moves pm permille of a plain armor piece\'s aim into its defence (gear-profiles.js GEAR_CUTS, gear-cuts.js cutRowsOf)'], ['+gear.weapon', 'a True or Heavy cut moves pm permille between a weapon\'s aim and its damage, so the hero it suits hits harder for the same tier']],
   'loot.first-rare': [['+gear.special', 'a new hero starts owing owedPm of a Rare (first-rare.js freshPity), so its first Trait piece lands sooner; the long-run rate is unchanged']],
+  'event.world-boss-marks': [['+perk.permanent', 'Mark 1\'s buff adds damagePm to the damage perks of the account\'s heroes while it runs (perks.js permanentBonus, hr_perks_of worldBossBuff); off, nothing moves'],
+    ['+gear.special', 'the Mossback Cloak is its plain twin plus one attribute (src/data/world-boss.js WORLD_BOSS_CLOAK_CUTS)']],
   'loot.ground-weekend': [['+gear.special', 'a featured weekend raises the featured ground\'s Rare and named finds by up to its percent while it runs (live events, hr_live_find_windows); off, nothing moves']],
   'gear.trait-rank-gate': [['+gear.special', 'a later entry Level opens a higher Trait rank on the ground (gear-steps.js maxRankAt), so more steps a found Trait can carry']],
   'ledger.aura': [['+gear.special', 'an aura is a party ledger row on every ally in reach (src/core/hunt/auras.js auraRowsOn), counted by clampLedger as the slices are']],

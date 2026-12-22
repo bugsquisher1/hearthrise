@@ -83,6 +83,8 @@ const KEYLESS = Object.freeze({
   hr_trade_job_count_quote: READ,
   /* 1438-ground-caches.sql: the caches' quote writes only its cache_quote rate counter (hr_cache_quote_of is `stable`); open and pick are keyed */
   hr_cache_quote: 'a cache quote: no write but its rate counter, the press prices again',
+  /* 1512-rare-storage.sql: the named free pieces set stored or not (`stored is distinct from p_stored`), all or none; nothing is charged */
+  hr_piece_store: 'sets the named pieces in or out of Storage: the same again moves nothing',
 });
 
 /** A server that journals keys as the chain does, and loses a reply AFTER it acted. `plan` is what happens to each send's reply, in order. */

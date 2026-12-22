@@ -24,6 +24,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/sounds.js#ASK_LATE_MS', why: 'how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number' },
   { at: 'src/data/sounds.js#SOUNDS', why: 'each sound\'s repeat spacing in ms and gain: audio mix only, display, never a gameplay number' },
   { at: 'src/data/loot-bands.js#BAND_TARGETS', why: 'drop band TARGETS (hours a piece); the rows\' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)' },
+  { at: 'src/core/bands.js#entryReadyPm', why: 'the middle of two Levels in thousandths (1000 / 2); the levers are POWER.underKitSteps and underKitFree' },
   { at: 'src/data/loot-bands.js#hours', why: 'the band target table\'s row builder (oddsMax 0.05)' },
   { at: 'src/data/ground-pay.js#GROUND_PAY', why: 'the MEASURED hour each ground pays a company on the given bar (12-targets 22.5; tools/balance-program/redesign/ground-pay.mjs writes it, tests/ground-advice.mjs plays it again); no fight, purse or gate reads it' },
   { at: 'src/data/ground-pay.js#GROUND_PAY_OWN', why: 'the MEASURED difference a recorded player\'s bar makes to it; display, as GROUND_PAY' },

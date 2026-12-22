@@ -85,7 +85,7 @@ function rowLi(ctx, id) {
 
 /* The rows the list shows: the search's, or what is for sale now, in one category and one sort. */
 function listOf(sc, view) {
-  const ids = sc.query ? searchIds(sc.query, SEARCH_MAX) : sc.forSale || [];
+  const ids = sc.query ? searchIds(sc.query, SEARCH_MAX, sc.events) : sc.forSale || [];
   const known = ids.map((id) => sc.known.get(id)).filter(Boolean);
   return browseRows(known, { cat: sc.query ? 'all' : view.cat, sort: view.sort });
 }
@@ -362,7 +362,8 @@ export function actBrowse(o, action, ev, el) {
   }
   if (action === 'mk-search' && ev.type === 'input') {
     sc.query = el.value.slice(0, 40);
-    searchSoon(ctx, cs, sc, searchIds(sc.query, SEARCH_MAX));
+    sc.events = !!cs.read('world_boss');
+    searchSoon(ctx, cs, sc, searchIds(sc.query, SEARCH_MAX, sc.events));
     repaint();
     return false;
   }

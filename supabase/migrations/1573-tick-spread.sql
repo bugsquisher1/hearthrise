@@ -208,10 +208,11 @@ begin
 
     update public.hr_hunt_config set enabled = true where id;
     update public.hr_tick_config set flush_seconds = 90, fold_windows = 1 where id;
-    -- no other open session may be due during the check (a live database has hunters); rolled back
+    -- no other open session may be due during the check (a live database has hunters); rolled back. The lease's clock is cleared
+    -- too: a lease whose hunt has moved past it is SPENT (2027-02-04-tick-span.sql), so its hunt was due again and rode the bodies below.
     insert into public.hunt_tick_lease (session_id, holder, lease_until)
     select h.id, 'selfcheck:other', now() + interval '1 hour' from public.hunt_sessions h where h.ended_at is null
-    on conflict (session_id) do update set holder = excluded.holder, lease_until = excluded.lease_until;
+    on conflict (session_id) do update set holder = excluded.holder, lease_until = excluded.lease_until, settled_to = null;
     select g.hunt_id into v_hunt from public.hr_hunt_grounds g order by g.hunt_id limit 1;
     if v_hunt is null then raise exception 'k-fixture: no hunting ground on this chain'; end if;
     for i in 1 .. 6 loop

@@ -417,6 +417,8 @@ export function auditRoster(MONSTERS) {
     if (!TIER_BANDS[m.tier]) { problems.push(id + ': tier ' + m.tier + ' has no band'); return; }
     /* A called boss (boss-calls.js) stands outside the tier's curve on purpose, and pays nothing: tests/boss-call.mjs holds his row. */
     if (m.called === true) return;
+    /* The world boss and his poachers (src/data/world-boss.js) too: his room's row is their fence (danger.js EVENT_GROUNDS), and a kill pays no coin. */
+    if (m.worldBoss === true) return;
     /* A FORMULA ROW (`formula: true`, written by tools/gen-ground-stats.mjs from src/data/balance-sheet.js, lane/b-ground-formula
        2026-11-07): its numbers are the formula's, so the formula is its fence (tests/balance-sheet.mjs holds every such row equal to
        it), not these hand bands, which measured the August roster. Its gp still has to be a [lo, hi] pair. */

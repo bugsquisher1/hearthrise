@@ -210,9 +210,9 @@ export const GEAR_ECONOMY = [
   /* THE ROADS SAMPLE (lane/roads-sample, 17-talent-tree.md v3, 19 L8): every number on a node is a lever of the build slice; the rules,
      the borrow bands and near fall-back are its dials. All dark behind TALENT_RULES.live */
   L('roads.rules', 'equipment', 'global', 'The Roads: a point a Level, vow slots, borrowed moves, the idle point\'s cost', {
-    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,')],
-    def: 'one point a Level from pointFrom; vows at vowSlots Levels; at most maxBorrowed borrowed moves; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice)',
-    range: 'pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); 2 borrows (17 section 3); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
+    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,'), at('src/data/talents.js', 'outPm: 10, full: 5, pastPm: 50,')],
+    def: 'one point a Level from pointFrom; vows at vowSlots Levels; at most maxBorrowed borrowed moves; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice); a rank on a move the hero casts gives that move RANK_BONUS (rankGives): outPm permille of its hit, heal or shield, or its byMove row, and past full ranks pastPm permille of it, never ramped',
+    range: 'RANK_BONUS outPm 10, full 5, pastPm 50 (owner 2026-12-22, gentler past the rank stones after two-hour hunts: 19 row 2); pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); 2 borrows (17 section 3); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
     touches: 'how much a hero loses by not spending, how many vows a build holds and when', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/talents.mjs', 'path-rules, idle-points, walk-through']], testReads: ['TALENT_RULES'],
     perturb: NP('not-built', 'dark behind TALENT_RULES.live; the Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs'),
@@ -270,6 +270,16 @@ export const GEAR_ECONOMY = [
     tests: [['tests/live-events.mjs', 'LE-FIND, LE-FINDS, LE-FINDSDB: the size, a four in play, the server settle']], testReads: ['ground_finds', 'liveFinds'],
     perturb: NP('not-in-runs', 'no run schedules an event; the switch event_ground_finds is off'),
     ev: 'MEASURED (tests/live-events.mjs LE-FIND: x1.14 over 8M kills with pity)' }),
+  L('event.world-boss-marks', 'equipment', 'exception-intentional', 'The world boss: his pool, his marks and what they pay', {
+    at: [at('src/data/world-boss.js', '  pointsPartyHour: 1000,'), at('src/data/world-boss.js', '  fallPoints: 27,'), at('src/data/world-boss.js', '  poolFloorHours: 12, poolHoursEach: 3,'),
+      at('src/data/world-boss.js', 'export const WORLD_BOSS_BUFF = freeze({ damagePm: 50 });')],
+    rows: rows('the three marks (party hours, buff days, the cloak) and the four cuts of the Mossback Cloak', [home('src/data/world-boss.js#WORLD_BOSS_MARKS', 'count'), home('src/data/world-boss.js#WORLD_BOSS_CLOAK_CUTS', 'keys')]),
+    def: 'a party hour on Steady is worth pointsPartyHour; the pool is the larger of poolFloorHours and poolHoursEach an account active that week, the second part moved by at most resizeMaxPm a window. An account\'s own points pay 2, 6 and 12 party hours once each: damagePm more damage for its heroes for 7 days, a cloak, 7 more days',
+    range: 'damagePm 20 to 50; marks inside a 72 h window\'s hunting days; a cloak is its plain twin plus one attribute, never a higher tier (tests/world-boss-db.mjs WB-DATA)',
+    touches: 'kill speed on every ground for up to 14 days of every 28, for an account that hunts him 12 hours', out: KILL, f: ['P31'],
+    tests: [['tests/world-boss-db.mjs', 'WB-DATA, WB-PAID, WB-BUFF: the data in SQL, each mark once, the buff\'s size on the account\'s heroes alone']], testReads: ['WORLD_BOSS', 'WORLD_BOSS_MARKS', 'WORLD_BOSS_BUFF', 'WORLD_BOSS_CLOAK_CUTS'],
+    perturb: NP('not-in-runs', 'no run schedules an event; the switch event_world_boss is off'),
+    ev: 'STATED (docs/design/overhaul/review/06-designer-rulings-w1.md section 2; fallPoints MEASURED, tools/balance-program/world-boss.mjs)' }),
   L('temper.steps', 'equipment', 'global', 'Temper on steps: ranks by Level, price in hours of wage, the re-seat', {
     at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
     def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',
@@ -756,7 +766,7 @@ export const GEAR_ECONOMY = [
   L('econ.town-sinks', 'economy', 'content', 'Town sinks (powder, rounds, criers, setup slots, colors, the House dummy)', {
     at: [at('src/data/gold-sinks.js', 'export const SINK_RULES')],
     rows: rows('the rename price', [home('src/data/hero-rename.js#HERO_RENAME', 'count')]),
-    def: 'price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 2k..10k, rounds 5k..20k, criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)',
+    def: 'price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 5k..25k, rounds 20k..60k with bonusHours 4, 12, 20 of bonusPm 1050 party damage (behind the switch round_bonus; pricesBefore 2k..10k and 5k..20k until then), criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)',
     range: 'whole; per-day caps. S-3 a: setup slots priced as ruled 11-05',
     touches: 'gold out', out: [], f: ['E36'],
     tests: [['tests/setup-slots.mjs', 'the slot ladder']], testReads: ['SINK_RULES'],

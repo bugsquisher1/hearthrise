@@ -19,7 +19,7 @@ import { ITEMS } from '../../../data/items.js';
 import { towerOf } from '../../../session/tower-sections.js';
 import { towerDoorHtml } from '../../tower-words.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
-import { whole, gold } from '../../../render/format.js';
+import { whole, gold, hoursMinutes } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
@@ -66,6 +66,16 @@ export function roundWords(price) {
   return t('town.stand_a_round', { gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
 }
 
+/** A round's party damage, as the server's read says it: [label, value] rows, none while it sends no bonus. Pure. */
+export function bonusRows(s) {
+  const b = s && s.bonus;
+  if (!b) return [];
+  const adds = s.round.price === null ? null : b.hours[s.round.n];
+  return [[t('town.party_damage'), '+' + whole(Math.round((b.pm - 1000) / 10)) + '%'],
+    [t('town.bonus_time_left'), b.leftMs > 0 ? hoursMinutes(b.leftMs) : t('town.bonus_not_active')]]
+    .concat(adds ? [[t('town.next_round_adds'), t('town.bonus_hours', { n: whole(adds) })]] : []);
+}
+
 const countLine = (q, noun) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), noun }));
 
 /* "Queued after: Rat King's Knot" while a named flame holds the fire; what's booked otherwise. */
@@ -98,6 +108,7 @@ export function renderHavora(ctx) {
     + '</section>'
     + '<section class="hw-pane hv-pane" data-pane="round">'
     + '<p class="hv-lead">' + t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }) + '</p>'
+    + '<dl class="hcl-facts hv-bonus" title="' + esc(t('town.bonus_tip', { pct: whole((SINK_RULES.round.bonusPm - 1000) / 10) })) + '" hidden>' + '<dt></dt><dd></dd>'.repeat(3) + '</dl>'
     + '<p class="hw-why hv-why" data-of="round"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="round"></button>'
     + '</section>'
@@ -127,6 +138,10 @@ renderHavora.patch = function patchHavora(body, ctx) {
   const pPrice = s ? s.powder.price : null, rPrice = s ? s.round.price : null;
   text(buyPowder, s && pPrice === null ? t('town.no_more_powders_today') : payWord(sc, 'powder', pPrice, throwWords(picked, pPrice)));
   text(buyRound, s && rPrice === null ? t('town.no_more_rounds_today') : payWord(sc, 'round', rPrice, roundWords(rPrice)));
+  const rows = bonusRows(s);
+  prop(root.querySelector('.hv-bonus'), 'hidden', !rows.length);
+  root.querySelectorAll('.hv-bonus dt').forEach((d, i) => { prop(d, 'hidden', !rows[i]); text(d, rows[i] ? rows[i][0] : ''); });
+  root.querySelectorAll('.hv-bonus dd').forEach((d, i) => { prop(d, 'hidden', !rows[i]); text(d, rows[i] ? rows[i][1] : ''); });
   const pWhy = showBlock(cs, 'town_powder', pPrice), rWhy = showBlock(cs, 'town_round', rPrice);
   prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);
   prop(buyRound, 'disabled', sc.pending || rPrice === null || !!rWhy);

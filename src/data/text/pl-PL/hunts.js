@@ -140,7 +140,7 @@ export const HUNTS = {
   depth_how: 'Jak działa Głębia',
   depth_how_moves: 'Każde łowisko ma {of} Głębi. Drużyna sama schodzi głębiej, dopóki walki idą dobrze, i cofa się, gdy któraś robi się zbyt groźna.',
   depth_how_pays: 'Każda Głębia ma silniejsze potwory, które dają więcej XP, złota i łupów. Zabójstwo na Głębi {of} daje około dwa do czterech razy więcej XP niż na Głębi 1.',
-  depth_how_low: 'Na łowisku powyżej twojego Poziomu zabójstwo daje tyle samo XP. Zarabiasz tam mniej, bo zabijasz wolniej i polujesz płycej.',
+  depth_how_low: 'Bohaterowie w pobliżu najniższego Poziomu łowiska dostają na nim dodatkowe XP. Premia maleje z każdym brakującym Poziomem, a przy 10 brakujących znika całkiem. Bohaterowie, którzy mają o wiele za słaby ekwipunek i umiejętności na dane łowisko, zadają też mniej obrażeń i słabiej leczą.',
   bringing: 'Sprowadzanie: {name}…',
   joined: '{name} dołącza do drużyny',
   telling: 'Powiadamianie drużyny…',

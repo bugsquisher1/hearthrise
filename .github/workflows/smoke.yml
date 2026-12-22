@@ -2230,7 +2230,7 @@ jobs:
           node tests/fallen-hero.mjs
           node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
       # tests/first-minute.mjs
-      - name: First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
+      - name: First minute - a new hero stands at the Hearth with its task taken, its task and steps in the hunt bar
         if: ${{ !cancelled() }}
         run: |
           node tests/first-minute.mjs

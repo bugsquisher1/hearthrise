@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const GAME_MODULES = Object.freeze([
-  'src/app/account-leaving.js', 'src/app/character-list.js', 'src/app/character-strip.js', 'src/app/first-hunt.js',
+  'src/app/account-leaving.js', 'src/app/character-list.js', 'src/app/character-strip.js', 'src/app/first-entry.js',
   'src/app/game-half.js', 'src/app/hero-create.js', 'src/app/party-move.js', 'src/app/party-unit.js',
   'src/app/roster-faces.js', 'src/app/slot-offer.js', 'src/app/whats-new.js', 'src/app/world-pane.js',
   'src/app/world-view.js', 'src/core/action-rules.js', 'src/core/ammo.js', 'src/core/away.js', 'src/core/bands.js',

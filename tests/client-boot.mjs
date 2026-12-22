@@ -210,22 +210,24 @@ async function townStands() {
     return comp.composeFrame(map, book, { hero: { x, y } }, view, tables, T).shadows.some((sh) => sh.type === 'cast' && sh.sprite.set === 'havora' && !meets(castBox(sh.sprite, sh.m)));
   };
   const stand = (s, i) => ({ station: s.id, no: i + 1, x: s.stands[i][0], y: s.stands[i][1] });
-  /* THE QUIET STAND: the stand a new hero takes in a quiet town (the first idle station's first, hearth_square #1 by the Hearth's west
-     end: stations.js THE FIRST FRAME). Its view must leave the Havora sheet out, so that sheet can be held behind it, and meet the v0.2.97
-     case. v0.2.138's ragged Hearth laid Havora scree in that view (sites.js (111, 45)) and B-21 moved to Tamsin's tally; hearth-wings-139
-     took the scree out, so B-21 is back on the first stand. When the map puts Havora in that view again, B-21 says so (a new player's
-     first phone view then waits for that sheet) and names the first stand that would still serve the harness. */
+  /* THE QUIET STAND: the first stand of the new hero's own station whose view leaves the Havora sheet out, so that sheet can be held behind it,
+     and meets the v0.2.97 case. The stand a new hero takes (hearth_square #1) must leave the sheet out too (`first`): a new player's first phone
+     view would wait for it. v0.2.138's ragged Hearth laid Havora scree in that view (sites.js (111, 45)); hearth-wings-139 took it out. Until
+     2026-12-22 one stand was both; the front row before the fire (stations.js HEARTH_FRONT) has no Havora shadow just off its view, so the
+     shadow is judged on the west flank, the new hero's stand until then. */
   const idle = STATIONS.filter((s) => s.kind === 'idle');
   const fits = (s, i) => { const [x, y] = s.stands[i], d = drawn(x, y, 440, 210); return !d.includes('havora') && shadowOff(x, y) ? Object.assign(stand(s, i), { drawn: d }) : null; };
-  let quiet = fits(idle[0], 0);
+  const first = Object.assign(stand(idle[0], 0), { drawn: drawn(idle[0].stands[0][0], idle[0].stands[0][1], 440, 210) });
+  let quiet = null;
+  for (let i = 0; i < idle[0].stands.length && !quiet; i++) quiet = fits(idle[0], i);
   if (!quiet) {
     let other = null;
-    for (const s of idle.concat(STATIONS.filter((s) => s.kind !== 'idle'))) { for (let i = 0; i < (s.stands || []).length && !other; i++) other = fits(s, i); if (other) break; }
-    quiet = Object.assign(stand(idle[0], 0), { drawn: drawn(idle[0].stands[0][0], idle[0].stands[0][1], 440, 210), off: true, other });
+    for (const s of STATIONS) { for (let i = 0; i < (s.stands || []).length && !other; i++) other = fits(s, i); if (other) break; }
+    quiet = Object.assign({}, first, { off: true, other });
   }
   let onHavora = null;
   for (const s of STATIONS) { for (let i = 0; i < (s.stands || []).length && !onHavora; i++) if (drawn(s.stands[i][0], s.stands[i][1], 120, 80).includes('havora')) onHavora = stand(s, i); if (onHavora) break; }
-  return { quiet, onHavora };
+  return { first, quiet, onHavora };
 }
 const TOWN_VIEWS = await townStands();
 /* a set name may carry a hyphen (havora-floor: the first such set the town draws) */
@@ -1210,10 +1212,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const res = await r.fetch(), body = await res.text();
         return r.fulfill({ response: res, body: body.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') });
       });
+      if (TOWN_VIEWS.first.drawn.includes('havora')) fails.push('B-21 a new player\'s first phone view (' + TOWN_VIEWS.first.station + ' #1) draws the Havora sheet, so it waits for it: take it out of the view');
       if (TOWN_VIEWS.quiet.off || !late.includes('havora')) {
         const q = TOWN_VIEWS.quiet, o = q.other;
-        fails.push('B-21 harness: the stand a new hero takes (' + q.station + ' #1) no longer leaves the Havora sheet out of its phone view with a Havora shadow just off it (it draws '
-          + q.drawn.join() + '), so a new player\'s first view waits for that sheet: take it out of the view' + (o ? ', or judge B-21 on ' + o.station + ' #' + o.no : ', or hold another sheet'));
+        fails.push('B-21 harness: no stand of ' + q.station + ' leaves the Havora sheet out of its phone view with a Havora shadow just off it (#1 draws '
+          + q.drawn.join() + ')' + (o ? ': judge B-21 on ' + o.station + ' #' + o.no : ': hold another sheet'));
       }
 
       { // the first view opens with its other sheets held, asks for none of them on the town's start while the server has yet to name its stand, and asks for them all as it opens

@@ -92,7 +92,9 @@ import { pressBar, barWindows } from './_bar.mjs';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
-const HEARTH = STATION_BY_ID.hearth_square.stands[0];
+/* HR-19's stand: the Hearth's west flank, where the camera leans hardest and draws the hero nearest to Chat (a new hero's own stand, in front of the
+   fire since 2026-12-22, is drawn mid-screen, clear of it) */
+const HEARTH = STATION_BY_ID.hearth_square.stands.find((p) => p[1] < STATION_BY_ID.hearth_square.stands[0][1]);
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const LOAD_MS = 20000;
@@ -139,7 +141,7 @@ async function stub(page, s) {
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next()));
     /* The server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
-    /* HR-19: the server stands the hero where a new one first stands, on the Great Hearth's square */
+    /* HR-19: the server stands the hero on the Great Hearth's square, on its west flank */
     const atHearthStand = { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 };
     /* hr_town_here: the account's one keepalive names its stands by slot (1183-presence-batch.sql) */
     if (s.env.atHearth && name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, atHearthStand])), refused: {} });

@@ -79,16 +79,21 @@ export function patchRareList(v) {
 /* ── A PIECE'S TWO COLUMNS: what it is, and the caller's facts about it ── */
 const traitHtml = (head, body) => '<div class="mk-trait">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span>' + esc(body) + '</span></div>';
 export function pieceLeftHtml(p) {
-  const stats = statLines(p.base).map((s) => [s.label, s.text]), il = pieceLevel(p), need = needLevel(p), sig = p.signature ? signatureRuleOf(p.base, p) : '', traits = traitRules(p);
-  return IK.sec(t('market.mi_statistics')) + rowsHtml(stats.concat([il ? [t('market.mi_item_level'), whole(il)] : null, need ? [t('market.mi_req_level'), whole(need)] : null].filter(Boolean)))
-    + (sig ? IK.sec(t('market.mi_signature')) + traitHtml('', sig) : '') + (traits.length ? IK.sec(t('market.mi_traits')) + traits.map((x) => traitHtml(x.head, x.text)).join('') : '');
+  const stats = statLines(p.base).map((s) => [s.label, s.text]), il = pieceLevel(p), need = needLevel(p);
+  return IK.sec(t('market.mi_statistics')) + rowsHtml(stats.concat([il ? [t('market.mi_item_level'), whole(il)] : null, need ? [t('market.mi_req_level'), whole(need)] : null].filter(Boolean)));
+}
+/* what the piece does: beside the facts, so a Trait is never under the fold of a long statistics list */
+function pieceDoesHtml(p) {
+  const sig = p.signature ? signatureRuleOf(p.base, p) : '', traits = traitRules(p);
+  return (sig ? IK.sec(t('market.mi_signature')) + traitHtml('', sig) : '') + (traits.length ? IK.sec(t('market.mi_traits')) + traits.map((x) => traitHtml(x.head, x.text)).join('') : '');
 }
 export const pieceColsHtml = () => '<div class="mk-cols mk-piece"><div class="mk-scr" data-p="l"></div><div class="mk-scr" data-p="r"></div></div>';
 export function patchPieceCols(sheet, p, secs) {
   const l = sheet.querySelector('[data-p="l"]'), r = sheet.querySelector('[data-p="r"]');
-  attr(l, 'data-rarity', p.rarity);
+  attr(r, 'data-rarity', p.rarity);
   markup(l, pieceLeftHtml(p));
-  markup(r, secs.filter((s) => s && s[1].some(Boolean)).map(([h, list]) => IK.sec(h) + rowsHtml(list)).join(''));
+  const facts = secs.filter((s) => s && s[1].some(Boolean)).map(([h, list]) => IK.sec(h) + rowsHtml(list));
+  markup(r, pieceDoesHtml(p) + facts.join(''));
 }
 export const originSec = (p) => [t('market.mi_origin'), [whereWords(p) ? [t('market.mi_found'), whereWords(p)] : null]];
 export function partySec(v, p) { const suit = pieceSuits(heroesOf(v.ctx, v.cs), p, v.cs); return suit ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), suit.name]]] : null; }
@@ -115,14 +120,21 @@ export function patchRareSheet(v) {
 
 /* ── THE RARE WANTED: a slot, a rarity, up to three Traits (any of them) at a lowest rank, and a price ── */
 export const pieceWantHtml = () => '<div class="mk-hd"><h3 class="mk-t">' + esc(t('market.mi_rare_wanted')) + '</h3></div>'
-  + '<div class="mk-form"><div class="mk-scr">' + field(t('market.want_slot'), slotPicks().filter(([id]) => id).map(([id, l]) => press(l, 'mi-wslot', { 'data-v': id })).join(''), { cls: 'is-wrap' })
+  + '<div class="mk-form"><div class="mk-scr">' + field(t('market.want_slot'), '<button type="button" class="hh-tool mk-drop" data-hs-act="mi-drop" data-drop="wslot" aria-haspopup="listbox"></button>')
   + field(t('market.want_rarity'), WANT_RARITIES.map((r) => press(t('item.rarity_' + r), 'mi-wrarity', { 'data-v': r })).join(''))
   + field(t('market.mi_traits'), '<span class="mk-traits" role="group" aria-label="' + esc(t('market.mi_traits')) + '"></span>', { cls: 'is-wrap', f: 'traits' })
   + field(t('market.mi_min_rank'), RANKS.map((n) => press(ROMAN[n], 'mw-prank', { 'data-rank': n })).join('')) + '</div></div>' + dealHtml(field(t('market.want_price'), well('mw-pmax', { label: t('market.want_price') })));
 
+/** The Rare Wanted's Slot list: a list here as over the ledger, twelve presses are three rows of the sheet. */
+export function wantSlotDrop(sc) {
+  const p = sc.wform.piece, opts = slotPicks().filter(([id]) => id), on = p ? p.slot : '';
+  return { id: 'wslot', label: (opts.find(([id]) => id === on) || [0, t('market.mi_pick_slot')])[1], opts, on };
+}
 export function patchPieceWant(v) {
   const { cs, sc, ctx, sheet } = v, p = sc.wform.piece, g = sc.gesture && sc.gesture.kind === 'pwant' ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
-  patchChoice(sheet, 'mi-wslot', 'data-v', p.slot, off); patchChoice(sheet, 'mi-wrarity', 'data-v', p.rarity, off); patchChoice(sheet, 'mw-prank', 'data-rank', p.rank, off);
+  const slot = wantSlotDrop(sc), b = sheet.querySelector('[data-drop="wslot"]');
+  text(b, slot.label); attr(b, 'aria-expanded', String(sc.iron.drop === 'wslot')); prop(b, 'disabled', off);
+  patchChoice(sheet, 'mi-wrarity', 'data-v', p.rarity, off); patchChoice(sheet, 'mw-prank', 'data-rank', p.rank, off);
   prop(sheet.querySelector('[data-f="traits"]'), 'hidden', !p.slot);
   rows(sheet.querySelector('.mk-traits'), [''].concat(p.slot ? slotTraits(p.slot) : []), {
     key: (id) => id || '*',

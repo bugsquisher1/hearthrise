@@ -75,7 +75,7 @@ const KIND = Object.freeze({ sold: 'market.mi_sold', bought: 'market.mi_bought',
 const again = (h, free) => { const back = h.what === 'returned' || h.what === 'cancelled' || h.what === 'declined';
   return h.isWanted ? null : h.piece ? (back && h.piece.id && free.has(h.piece.id) ? 'mk-list-again' : null) : h.what === 'bought' ? 'mk-buy-again' : back ? 'mk-list-again' : null; };
 export function patchHistory(v) {
-  const { cs, sc, root, ctx } = v, mine = sc.mine, now = Date.now(), all = mine ? mine.history : [], free = new Set(freePiecesOf(cs).map((p) => p.id));
+  const { cs, sc, root, ctx } = v, mine = sc.mine, now = Date.now(), all = mine ? mine.history.filter((h) => h.gold || (h.what !== 'listed' && h.what !== 'wanted')) : [], free = new Set(freePiecesOf(cs).map((p) => p.id));
   const part = { got: all.filter((h) => h.what === 'sold'), spent: all.filter((h) => h.gold < 0), back: [] };
   part.back = all.filter((h) => !part.got.includes(h) && !part.spent.includes(h));
   for (const k of ['spent', 'got', 'back']) {

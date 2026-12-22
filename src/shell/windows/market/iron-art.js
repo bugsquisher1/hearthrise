@@ -135,13 +135,14 @@ export function chartDayAt(cv, x) {
  */
 export function drawChart(cv, days, typical, words, hot) {
   const D = days.filter(Boolean), w = Math.floor(cv.parentNode.clientWidth / 2), h = Math.floor(cv.parentNode.clientHeight / 2);
-  if (w < 60 || h < 36 || !D.length) return;
+  if (w < 60 || h < 28 || !D.length) return;
+  const low = h < 40;   // a short window: the price line alone
   const doc = cv.ownerDocument, p = inks(doc), g = cv.getContext('2d'), css = doc.defaultView.getComputedStyle(cv);
   if (cv.width !== w * 2) cv.width = w * 2;
   if (cv.height !== h * 2) cv.height = h * 2;
   g.imageSmoothingEnabled = false;
   const hi = Math.max(...D.map((d) => d.hi), typical || 0), lo = Math.min(...D.map((d) => d.lo), typical || Infinity), most = Math.max(1, ...D.map((d) => d.qty));
-  const x0 = LEFT, x1 = w - RIGHT, yB = h - 13, vH = Math.max(8, Math.round(h * 0.14)), pT = 8, pB = yB - vH - 4;
+  const x0 = LEFT, x1 = w - RIGHT, yB = h - 13, vH = low ? 0 : Math.max(8, Math.round(h * 0.14)), pT = low ? 6 : 8, pB = yB - vH - 4;
   const Y = (v) => Math.round(pT + (hi - v) / Math.max(1, hi - lo) * (pB - pT)), X = (i) => Math.round(x0 + i * (x1 - x0) / 30);
   const r = (a, b, c, d, k) => { g.fillStyle = k; g.fillRect(a * 2, b * 2, c * 2, d * 2); };
   g.drawImage(paper(doc, w, h), 0, 0, w * 2, h * 2);
@@ -152,6 +153,7 @@ export function drawChart(cv, days, typical, words, hot) {
     if (!d) return;
     const a = X(i), W = X(i + 1) - a;
     for (let y = Y(d.hi); y <= Y(d.lo); y++) for (let k = 0; k < W; k++) r(a + k, y, 1, 1, (a + k + y) % 2 ? p['paper-e1'] : p['paper-e2']);
+    if (low) return;
     const q = Math.max(1, Math.round(d.qty / most * vH));
     r(a, yB - q, Math.max(1, W - 1), q, i === 29 ? p['map-wax'] : p['paper-4']);
   });
@@ -170,7 +172,7 @@ export function drawChart(cv, days, typical, words, hot) {
   if (yy - pT * 2 > 14 || !typical) say(whole(hi), R, pT * 2 + 1, p['ink-gold'], 'right', 'middle', 700);
   if (pB * 2 - yy > 14 || !typical) say(whole(lo), R, pB * 2 + 1, p['ink-gold'], 'right', 'middle', 700);
   if (typical) say(whole(typical), R, yy, p['map-wax'], 'right', 'middle', 700);
-  say(words.sold, R, yB * 2, p['map-mark'], 'right', 'alphabetic', 500);
+  if (!low) say(words.sold, R, yB * 2, p['map-mark'], 'right', 'alphabetic', 500);
   say(words.past, x0 * 2, h * 2 - 9, p['map-mark'], 'left', 'alphabetic', 500);
   say(words.today, x1 * 2 + 2, h * 2 - 9, p['map-mark'], 'right', 'alphabetic', 500);
 }

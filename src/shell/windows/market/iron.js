@@ -30,7 +30,7 @@ import { drawBook, drawClosed } from './iron-art.js';
 import { makeScales } from './iron-scales.js';
 import { gp, weigh } from './iron-parts.js';
 import { browseIndex, goodsLeaf, sortDrop, patchGoods, buyHtml, wantHtml, goodsMode, patchGoodsSheet } from './iron-browse.js';
-import { raresLeaf, raresDrops, patchRareList, rareHtml, rareMode, patchRareSheet, pieceWantHtml, patchPieceWant } from './iron-rares.js';
+import { raresLeaf, raresDrops, patchRareList, rareHtml, rareMode, patchRareSheet, pieceWantHtml, patchPieceWant, wantSlotDrop } from './iron-rares.js';
 import { sellSource, sellIndex, stacksLeaf, ownRaresLeaf, patchStacks, patchOwnRares, sellNote, sellHtml, sellMode, patchSellSheet, sellRareHtml, patchSellRare } from './iron-sell.js';
 import { offersLeaf, offersMode, patchOffersList, offerHtml, patchOfferSheet, newOfferHtml, patchNewOffer } from './iron-offers.js';
 import { mineHtml, patchMine, historyHtml, patchHistory } from './iron-books.js';
@@ -101,14 +101,15 @@ function patchTools(v, leaf, view) {
   if (nw) attr(nw, 'aria-pressed', String(sc.iron.offer === 'new'));
   if (pw) { attr(pw, 'aria-pressed', String(!!sc.wform.piece)); prop(pw, 'disabled', v.off); }
   if (re) prop(re, 'disabled', sc.pending);
-  patchPop(v, drops, at);
 }
-function patchPop(v, drops, at) {
-  const { root, sc } = v, pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
+function patchPop(v, leaf) {
+  const { root, cs, sc } = v, drops = leaf === 'goods' ? [sortDrop(cs)] : leaf === 'rares' ? raresDrops(sc).concat(sc.wform.piece ? wantSlotDrop(sc) : []) : [], pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
   prop(pop, 'hidden', !d);
   if (!d) return;
   markup(pop, d.opts.map(([id, l]) => '<button type="button" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '">' + esc(l) + '</button>').join(''));
-  const b = at.querySelector('[data-drop="' + d.id + '"]').getBoundingClientRect(), box = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : b;
+  const at = root.querySelector('[aria-haspopup][data-drop="' + d.id + '"]');
+  if (!at) return;
+  const b = at.getBoundingClientRect(), box = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : b;
   style(pop, 'left', Math.round(b.left - box.left) + 'px'); style(pop, 'top', Math.round(b.bottom - box.top + 4) + 'px');
 }
 
@@ -136,9 +137,11 @@ export function patchIron(v0) {
   if (!wide) {
     v.scales.lay(root.clientHeight < 760);
     const mode = leaf === 'goods' ? goodsMode(v) : leaf === 'rares' ? rareMode(sc) : leaf === 'stacks' || leaf === 'own' ? sellMode(v) : leaf === 'offers' ? offersMode(v) : '';
-    if (view.sheet !== mode) { view.sheet = mode; v.sheet.innerHTML = mode ? SHEETS[mode][0]() : ''; }
-    if (mode) SHEETS[mode][1](v); else weigh(v, null);
+    if (view.sheet !== mode) { view.sheet = mode; if (mode) v.sheet.innerHTML = SHEETS[mode][0](); }
+    attr(v.sheet, 'data-mode', mode || null);
+    if (mode) SHEETS[mode][1](v); else { weigh(v, null); markup(v.sheet, leaf === 'stacks' && root.querySelector('[data-l="stacks"]').childElementCount ? '<p class="mk-idle">' + esc(t('market.mi_no_goods_pick')) + '</p>' : ''); }
   }
+  patchPop(v, leaf);
   text(root.querySelector('.mk-purse > b'), purse === null ? '–' : gp(purse));
   text(root.querySelector('.mk-count > b'), sc.rules ? t('market.mi_of', { n: whole(up), max: whole(sc.rules.maxListings) }) : '–');
   const msg = root.querySelector('.mk-msg'), said = sc.msg || sc.readMsg;
@@ -154,6 +157,7 @@ function pickFrom(o, drop, val) {
   const { ctx, cs, sc, repaint } = o, f = sc.rares;
   sc.iron.drop = null;
   if (drop === 'sort') { setView(cs, 'sort', val); repaint(); return; }
+  if (drop === 'wslot') { if (sc.wform.piece) { sc.wform.piece.slot = val; sc.wform.piece.traits = []; } repaint(); return; }
   if (!Object.hasOwn(FILTER, drop)) return;
   f[drop] = drop === 'rank' ? Number(val) || 1 : val;
   if (drop === 'slot' && f.trait && val && !slotTraits(val).includes(f.trait)) { f.trait = ''; f.rank = 1; }
@@ -185,7 +189,6 @@ export function actIron(o, action, ev, el) {
     sc.iron.rare = el.getAttribute('data-listing'); sc.wform.piece = null; sc.msg = ''; repaint(); return true;
   }
   if (action === 'mi-rback') { sc.rareAsk = null; const held = sc.gesture && sc.gesture.kind === 'pbuy'; if (held) dropGesture(sc); sc.msg = ''; repaint(); if (held) rereadAll(ctx, cs, sc); return true; }
-  if (action === 'mi-wslot' && sc.wform.piece) { sc.wform.piece.slot = el.getAttribute('data-v'); sc.wform.piece.traits = []; repaint(); return true; }
   if (action === 'mi-wrarity' && sc.wform.piece) { const r = el.getAttribute('data-v'); if (WANT_RARITIES.includes(r)) sc.wform.piece.rarity = r; repaint(); return true; }
   if (action === 'mi-new') { sc.iron.offer = 'new'; sc.msg = ''; repaint(); return true; }
   if (action === 'mi-offer') { sc.iron.offer = el.getAttribute('data-listing'); sc.msg = ''; repaint(); return true; }

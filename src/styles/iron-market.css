@@ -5,7 +5,7 @@
    (iron-art.js, iron-scales.js); this sheet places them and sets the type. Every rule is under :root[data-ui="iron"]; the kit's presses stay
    in shell.css. One unit: 1 art px = var(--m-ap).
    ════════════════════════════════════════════════════════════════════════ */
-:root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+:root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
 :root[data-ui="iron"] .hw-mk.is-iron { --mk-lw: 700px; --mk-rh: 42px; --mk-ah: 26px; position: relative; flex: 1 1 780px; min-height: 0; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .mk-in { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--mk-lw) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) calc(18 * var(--m-ap)); column-gap: calc(12 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron.is-wide .mk-in { grid-template-columns: minmax(0, 1fr); }
@@ -36,11 +36,12 @@
 :root[data-ui="iron"] .mk-leaf { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] :is(.mk-lh, .mk-lr) { display: grid; align-items: center; }
 :root[data-ui="iron"] :is(.mk-lh, .mk-lr) > * { min-width: 0; padding: 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .mk-g-sell > .r { padding-inline: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.mk-lh, .mk-lr) > .r { text-align: right; }
 :root[data-ui="iron"] .mk-lh { flex: none; padding-bottom: calc(1.5 * var(--m-ap)); border-bottom: var(--m-ap) solid var(--k-map-wax); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-map-wax); white-space: nowrap; }
 :root[data-ui="iron"] .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 88px 92px 114px; }
 :root[data-ui="iron"] .mk-g-rares { grid-template-columns: 44px minmax(0, 1fr) 68px 76px 118px; }
-:root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 90px 102px 118px; }
+:root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 108px; }
 :root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 80px 118px; }
 :root[data-ui="iron"] .mk-g-offers { grid-template-columns: 44px minmax(0, 1fr) 86px 102px 76px 118px; }
 :root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 92px 74px 92px 104px; }
@@ -134,6 +135,11 @@
 :root[data-ui="iron"] .mk-t[data-rarity]:is([data-rarity="rare"], [data-rarity="very_rare"]) { color: var(--rar-rare); }
 :root[data-ui="iron"] .mk-t[data-rarity="signature"] { color: var(--rar-unique); }
 
+:root[data-ui="iron"] .mk-idle { margin: calc(20 * var(--m-ap)) auto 0; font: 700 var(--t-lead)/1.3 var(--f-display); color: var(--k-count); }
+/* a new offer: the open listings alone, the full width */
+:root[data-ui="iron"] .mk-sheet[data-mode="offnew"] > .mk-cols { grid-template-columns: minmax(0, 1fr); }
+:root[data-ui="iron"] .mk-sheet[data-mode="offnew"] .mk-hist { display: none; }
+
 /* small faces: Buy or Wanted, Price History or Recent Sales */
 :root[data-ui="iron"] .mk-st { flex: none; display: flex; gap: calc(7 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-st > button { padding: 0 0 1px; border: 0; border-bottom: var(--m-ap) solid transparent; background: none; cursor: pointer; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-count); }
@@ -182,10 +188,10 @@
 :root[data-ui="iron"] .mk-deal { flex: none; margin: calc(4 * var(--m-ap)) calc(-2 * var(--m-ap)) 0; padding: var(--m-ap) calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-ctl { margin-bottom: calc(3 * var(--m-ap)); padding-bottom: calc(2 * var(--m-ap)); border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .mk-fr { display: flex; align-items: center; gap: calc(2 * var(--m-ap)); min-height: calc(18 * var(--m-ap)); }
-:root[data-ui="iron"] .mk-fr.is-wrap { flex-wrap: wrap; padding: var(--m-ap) 0; }
+:root[data-ui="iron"] .mk-fr.is-wrap { align-items: flex-start; padding: var(--m-ap) 0; }
 :root[data-ui="iron"] .mk-fl { flex: none; width: calc(44 * var(--m-ap)); color: var(--k-label); }
 :root[data-ui="iron"] .mk-fl.is-end { width: auto; margin-left: auto; }
-:root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool:not(.is-link) { min-width: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .hw-mk.is-iron :is(.mk-fr, .mk-traits) > .hh-tool:not(.is-link) { min-width: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool[data-want]:not(.is-link) { min-width: calc(20 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-well { width: calc(54 * var(--m-ap)); flex: none; }
 :root[data-ui="iron"] .mk-well.is-end { margin-left: auto; }
@@ -197,6 +203,7 @@
 :root[data-ui="iron"] .mk-terms { min-height: calc(43 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-terms > .ik-row { line-height: 1.32; }
 :root[data-ui="iron"] .mk-terms > .ik-row > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .mk-terms > .ik-row > b:only-child { font-weight: 500; }
 :root[data-ui="iron"] .mk-terms > .is-warn > * { color: var(--k-loss); }
 :root[data-ui="iron"] .mk-note:is(p) { margin: 0; padding: var(--m-ap) 0 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .mk-pay { display: flex; flex-direction: column; justify-content: space-between; gap: calc(3 * var(--m-ap)); }
@@ -212,6 +219,7 @@
 :root[data-ui="iron"] .mk-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .mk-traits { flex: 1; display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-traits > .hh-tool { min-width: 0; }
+:root[data-ui="iron"] .is-wrap > .mk-fl { line-height: calc(16 * var(--m-ap)); }
 
 @media (max-height: 899px) {
   :root[data-ui="iron"] .hw-mk.is-iron { --mk-lw: 652px; --mk-rh: 40px; --mk-ah: 23px; }

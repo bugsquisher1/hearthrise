@@ -21,7 +21,9 @@ import { chartDays, drawChart, chartDayAt } from './iron-art.js';
 export { gp };
 export const whole0 = (raw) => { const n = Math.floor(Number(raw)); return Number.isSafeInteger(n) && n > 0 ? n : 0; };
 export const heroesOf = (ctx, cs) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]);
-export const shopBid = (cs, id) => { const s = shopOf(cs); return s && s.bids.has(id) ? s.bids.get(id) : null; };
+/** What the Shop pays for one, or null. The hero's shop section names only what its bag holds; for the rest, the Market's own answer about the
+    item (`s`) carries the same number as its lowest price (hr_market_items reads hr_hunt_vendor_value for both). */
+export const shopBid = (cs, id, s) => { const shop = shopOf(cs); return shop && shop.bids.has(id) ? shop.bids.get(id) : s && s.floor !== null ? s.floor : null; };
 
 /* ── SHORT TIMES: a column's, "3h ago", "6d" ── */
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -169,9 +171,9 @@ function watchChart(cv) {
 
 /** Paint it for the item page `page` of `id`. `plan` the Buy plan (its lines are marked in the book), or null where nothing is bought here. */
 export function patchMarket(root, v, id, page, plan) {
-  const { sc, ctx, cs } = v, s = page ? page.item : sc.known.get(id) || null, now = Date.now(), none = t('market.never_yet'), bid = shopBid(cs, id);
+  const { sc, ctx, cs } = v, s = page ? page.item : sc.known.get(id) || null, now = Date.now(), none = t('market.never_yet'), bid = shopBid(cs, id, s);
   const facts = [[t('market.mi_typical'), !s ? '…' : s.typical === null ? none : gp(s.typical), s && s.typical !== null], [t('market.last_sold'), !s ? '…' : s.lastEach === null ? none : gp(s.lastEach), s && s.lastEach !== null],
-    [t('market.mi_week'), page ? whole(priceSample(page).sales7d) : '…', false], [t('market.mi_shop_pays'), bid === null ? none : gp(bid), bid !== null]];
+    [t('market.mi_week'), page ? whole(priceSample(page).sales7d) : '…', false], [t('market.mi_shop_pays'), bid !== null ? gp(bid) : s ? none : '…', bid !== null]];
   markup(root.querySelector('.mk-glance'), facts.map(([l, w, g]) => '<div><span>' + esc(l) + '</span><b' + (g ? ' class="ik-gold"' : '') + '>' + esc(w) + '</b></div>').join(''));
   text(root.querySelector('[data-h="own"]'), plan ? t('market.mi_selected') : '');
   const bids = page ? page.bids : null, asks = page ? page.asks : [];

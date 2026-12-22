@@ -48,7 +48,7 @@ export function patchStacks(v) {
     key: (r) => r.id + (kept.includes(r) ? ':kept' : ''),
     build: (r) => { const no = kept.includes(r); return rowEl(ctx, 'sell', r.id, no ? { title: notListableWords((sc.known.get(r.id) || {}).why) } : { 'data-hs-act': 'ms-pick', 'data-item': r.id }, [['n', 'r'], ['shop', 'r g is-acct'], ['low', 'r g is-sub']], { plain: no }); },
     patch: (li, r) => {
-      const s = sc.known.get(r.id) || null, bid = shopBid(cs, r.id), no = !!s && !s.listable;
+      const s = sc.known.get(r.id) || null, bid = shopBid(cs, r.id, s), no = !!s && !s.listable;
       setRow(li, itemName(r.id), '', no ? undefined : f.pick === r.id, no);
       text(cell(li, 'n'), whole(r.qty)); text(cell(li, 'shop'), bid === null ? '–' : gp(bid));
       text(cell(li, 'low'), no ? t('market.mi_untradeable') : s && s.forSale && s.lowest !== null ? gp(s.lowest) : '–');
@@ -89,7 +89,7 @@ const patchChip = (sheet, chip, label, off) => { const b = sheet.querySelector('
 
 export function patchSellSheet(v) {
   const { cs, sc, ctx, sheet } = v, f = sc.sell, id = f.pick, have = ((f.source === 'storage' ? bankOf(cs) : bagOf(cs)) || []).find((r) => r.id === id) || { id, qty: 0 };
-  const page = sc.page && sc.page.id === id ? sc.page : null, s = page ? page.item : sc.known.get(id) || null, bid = shopBid(cs, id), r = sc.rules, purse = goldOf(cs);
+  const page = sc.page && sc.page.id === id ? sc.page : null, s = page ? page.item : sc.known.get(id) || null, bid = shopBid(cs, id, s), r = sc.rules, purse = goldOf(cs);
   patchHead(sheet, nameWithTraits(id), kindWords(id));
   patchMarket(sheet, v, id, page, null);
   const bidEach = fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);

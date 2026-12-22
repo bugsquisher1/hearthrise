@@ -1,0 +1,28 @@
+// A population of real hunts on the replayed chain, as a PostgreSQL 17 database other runs clone: pop.mjs <db> <fours> [backdateMinutes]
+import { bootPg, attachPg } from '../../pg-replay.mjs';
+import postgres from 'postgres'; import { readFileSync, appendFileSync } from 'node:fs';
+const [name, n, back = '60'] = process.argv.slice(2); const N = +n;
+const PPC = await import('../../../tests/per-player-cost.mjs');
+const H = (await import('../../../tests/hunt-sessions-settle.mjs')).HARNESS; const M = await H.loadEdge(H.ROOT);
+const S = await import('../../../tests/world-tick-token-shims.mjs');
+const { db, name: made } = await bootPg({ log: console.log });
+await db.exec(S.SHIM_CRYPTO + S.SHIM_VAULT + S.SHIM_NET);
+await db.exec(`create schema if not exists realtime; create table if not exists realtime.bench_frames (n bigserial primary key, topic text, event text, bytes int);
+ create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as $f$ insert into realtime.bench_frames (topic,event,bytes) values (topic,event,octet_length(payload::text)) $f$;`);
+await db.query('update public.hr_hunt_config set enabled = true where id');
+await db.query('update public.hr_tick_config set enabled = true where id');
+await db.query('update public.hr_hero_slots set starter = true');
+const T = PPC.HEAVY_FOUR, O = PPC.OWN_FOUR; const kinds = [[T, 'krells_hold'], [O, 'hasks_ford'], [T, 'muster_barrows'], [T, 'pyre_field'], [O, 'coppercap_warrens'], [T, 'the_burning_tower']];
+const bad = {}; let k = 0, made_ = 0; const conns = await Promise.all([1, 2, 3, 4].map(() => attachPg(made)));
+await Promise.all(conns.map(async (c) => { const as = (u) => c.query(`select set_config('request.jwt.claim.sub',$1,false)`, [u]);
+  for (let i = k++; i < N; i = k++) { const [sh, hunt] = kinds[i % kinds.length]; const uid = '00000000-0000-4000-8000-' + (0xbe7a0000 + i).toString(16).padStart(12, '0');
+    try { await PPC.buildFour(c, M, uid, { ...sh, hunt, ...(hunt === 'the_burning_tower' ? { tower: { landing: 0 } } : {}) }, { as }); made_++; } catch (e) { const m = hunt + ': ' + String(e.message).slice(0, 140); bad[m] = (bad[m] || 0) + 1; } } }));
+for (const c of conns) await c.close();
+const t = `date_trunc('minute', now()) - interval '${+back} minutes'`;
+await db.query(`update public.hunt_instances set settled_to=${t}, next_swing_at=${t}`);
+await db.query(`update public.hunt_sessions set entered_at=${t} - interval '1 minute', hunt_from=${t}, settled_to=${t}, next_swing_at=${t} where ended_at is null`);
+await db.exec('analyze'); await db.query('select 1');
+const a = postgres({ host: '127.0.0.1', port: 55417, user: 'postgres', database: 'postgres', onnotice() {} });
+await new Promise((r) => setTimeout(r, 300)); await db.exec('select 1');
+await a.unsafe(`select pg_terminate_backend(pid) from pg_stat_activity where datname='${made}'`); await a.unsafe(`drop database if exists ${name}`); await a.unsafe(`alter database ${made} rename to ${name}`);
+console.log(JSON.stringify({ db: name, built: made_, bad })); process.exit(0);

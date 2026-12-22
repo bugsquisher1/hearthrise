@@ -33,7 +33,7 @@ export function heldBack(sc, el, hunt, risk) {
 }
 
 const side = (k) => '<div class="hc-side"><span>' + esc(t(k)) + '</span><span class="hi-well"><canvas aria-hidden="true"></canvas></span><b></b><small></small></div>';
-const html = () => '<section class="hc ik-panel" role="group" aria-label="' + esc(t('depth.compare')) + '"><div class="hc-top">' + side('hunts.current') + '<i class="hc-arrow" aria-hidden="true"></i>' + side('depth.new_hunt') + '</div>'
+const html = () => '<section class="hc ik-panel" role="group" aria-label="' + esc(t('depth.compare_hunts')) + '"><div class="hc-top">' + side('hunts.current') + '<i class="hc-arrow" aria-hidden="true"></i>' + side('depth.new_hunt') + '</div>'
   + '<div class="hc-table" role="table"></div>' + IK.sec(t('depth.what_happens'), { attrs: { role: 'heading', 'aria-level': 4 } }) + '<dl class="hc-facts"></dl>'
   + '<div class="hc-do">' + IK.btn('', { act: 'enter', cls: 'hc-go' }) + IK.btn(t('depth.keep_hunt'), { act: 'depth-stay' }) + '</div></section>';
 

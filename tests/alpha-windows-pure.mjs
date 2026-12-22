@@ -559,6 +559,11 @@ async function planRules(base) {
     if (!/f_death=Yes \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
     if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
     if (steady.hunting.length || steady.est) bad('a ground the server has not measured shows an estimate', steady.hunting);
+    const paid = (est) => read(HF.groundFacts({ ...base27, risk: 'steady', est }).hunting), pays = { open: 1, xp: 900, gold: 500 };
+    if (!/ir_cost_h=120 gp \| an_hero_profit=380 gp$/.test(paid({ ...pays, cost: 120 })) || !/an_hero_profit=−100 gp$/.test(paid({ ...pays, cost: 600 }))) bad('the supply cost and profit read', [paid({ ...pays, cost: 120 }), paid({ ...pays, cost: 600 })]);
+    const nets = [120, undefined].map((cost) => HF.groundFacts({ ...base27, risk: 'steady', est: { ...pays, cost } }).net);
+    if (nets.join() !== 'true,false') bad('the footnote says the costs are left out beside a profit', nets);
+    if (/ir_cost_h|an_hero_profit/.test(paid(pays))) bad('a cost the server is not sure of is shown', paid(pays));
     const line = (id) => String((RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10);
     for (const id of ['careful', 'steady', 'bold']) if (!HF.riskWords(id).includes(' ' + line(id) + '%')) bad(id + ' does not name the engine\'s line', HF.riskWords(id));
     if (!HF.riskWords('steady').includes(String(RISKS.steady.fallPm * HOLDER.linePm / 10000) + '%') || !/can die/.test(HF.riskWords('bold')) || HF.riskWords(null) !== '') bad('the Risk lines read', HF.riskWords('steady'));
@@ -1919,6 +1924,7 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
+  ['plans: AW-27H Profit/h leaves the supplies in', 'src/shell/windows/hunt-facts.js', 'const left = v.est.gold - v.est.cost;', 'const left = v.est.gold;'],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],

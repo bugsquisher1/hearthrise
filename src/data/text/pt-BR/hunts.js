@@ -238,6 +238,7 @@ export const HUNTS = {
   f_skill_loss_to: 'Até {pct}% do progresso de habilidade',
   f_death_foot: '* {pct}% do XP total, no máximo {hours}h de XP de caça. Pode custar um nível. Bênçãos reduzem a perda.',
   f_est_foot: 'Medido com o risco Firme, antes do custo de suprimentos.',
+  f_est_foot_net: 'Medido com o risco Firme.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Reserva de Ouro',
   enter_party: 'Entrar com o Grupo',

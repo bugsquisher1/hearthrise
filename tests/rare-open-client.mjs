@@ -25,6 +25,8 @@
 //   RC-5 IN STORAGE (1512-rare-storage.sql): a stored Rare is out of the free ones, so nothing sells, gives or breaks it, and still the hero's to
 //        put on; one press sends that one piece and its direction, during a hunt too; the kind and the search narrow both sides; a refusal in game words
 //   RC-6 THE REPORT'S LEFT SIDE (report-side.js): Loot Kept adds the party's cards up an item; a mate counts only with a card; a death is the report's
+//   RC-7 THE REPORT'S NUMBERS (1532-hunt-report-numbers.sql): the tally's damage, healing and first kills reach the kept card and a forged one does not;
+//        the role picks what leads; a Personal Best is told only by the hunt that set it, and a creature once a party
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -110,6 +112,26 @@ async function pure(base) {
   is('RC-6 Loot Kept is the party\'s', D.lootKept(new Map([[0, { loot: [['bones', 3]] }], [1, { loot: [['bones', 2], ['tooth', 1]] }]]), [bone]).map((r) => [r.it, r.n, r.slots]), [['bones', 5, [0, 1]], ['tooth', 1, [1]]]);
   is('RC-6 a mate\'s card joins', [...D.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
   is('RC-6 no death is told without the report\'s', [D.deathsOf(cs, { id: SID }), D.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
+  /* RC-7: the report's own numbers, from the hunt's tally through the kept card to the hero's column */
+  const { sanitizeSummary: keep } = await load('src/session/hunt-summaries.js'), { buildSummary } = await load('src/hunt-view/summary-model.js');
+  const tally = { dealt: 72000, healed: 9000, taken: 3600, first_kills: ['rat', 'Bad Id'] };
+  const mine = keep(buildSummary({ id: SID, hunt: 'mill_cellar', ended: true, since: NOW - 3600000, until: NOW, tally }, null, [], null));
+  is('RC-7 the card keeps them', [mine.dealt, mine.healed, mine.taken, mine.first], [72000, 9000, 3600, ['rat']]);
+  is('RC-7 a forged one is dropped', Object.keys(keep({ id: SID, dealt: '9', healed: -1, taken: 1.5, first: 'rat' })).filter((k) => ['dealt', 'healed', 'taken', 'first'].includes(k)), []);
+  const as = (id) => hero({}, { role: { id } }), full = { ...mine, ms: 3600000, ups: [['sword', 4, 5]] }, facts = (id, c = full) => G.huntFacts(as(id), c).map((f) => f.label + ' ' + f.value);
+  is('RC-7 the role leads', ['tank', 'healer', 'damage'].map((id) => G.leadOf(as(id), full)), ['taken', 'healed', 'dealt']);
+  is('RC-7 a card from before them leads with its XP', G.leadOf(as('tank'), { id: SID }), null);
+  is('RC-7 damage or healing a second', ['tank', 'healer', 'damage'].map((id) => facts(id).slice(1)), [['DPS 20', 'Damage Dealt 72,000'], ['HPS 3', 'Damage Dealt 72,000'], ['DPS 20', 'Damage Taken 3,600']]);
+  const best = (session) => hero({}, { name: 'Oren', hunt_bests: { min_ms: 1, grounds: {}, latest: { session, hunt: 'mill_cellar', mode: 'solo', xp_h: 2418000, prev: 9 } } });
+  const high = (o, cards, cur = {}) => D.highlightsOf(cur, new Map(cards), [o]).map((r) => r[0] + ' ' + r[1]);
+  is('RC-7 the best and the first kill', high(best(SID), [[0, mine]]), ['Personal Best 2,418,000 XP/h', 'First Kill Giant Rat']);
+  is('RC-7 another hunt\'s best is not this one\'s', high(best('other'), [[0, mine]]), ['First Kill Giant Rat']);
+  is('RC-7 one creature is one line', high(best('other'), [[0, mine], [1, mine]]), ['First Kill Giant Rat']);
+  const pair = (a, b) => D.highlightsOf({}, new Map([[0, { id: SID }], [1, { id: 'm' }]]), [a, b].map(([xp, id], slot) => Object.assign(hero({}, { name: ['Oren', 'Maela'][slot], hunt_bests: { min_ms: 1, grounds: {},
+    latest: { session: id, hunt: 'mill_cellar', mode: 'party', xp_h: xp, prev: 9 } } }), { slot }))).map((r) => r[0] + ' ' + r[1]);
+  is('RC-7 one best for the party, else a name each', [pair([500, SID], [500, 'm']), pair([500, SID], [400, 'm']), pair([500, SID], [500, 'old'])],
+    [['Personal Best 500 XP/h'], ['Personal Best (Oren) 500 XP/h', 'Personal Best (Maela) 400 XP/h'], ['Personal Best (Oren) 500 XP/h']]);
+  is('RC-7 nothing to tell', high(best('other'), [[0, { id: SID }]]), []);
   sent.length = 0;
   is('RC-5 one twice sends nothing', [(await P.storePieces(a, cs, [{ id: ID(1) }, { id: ID(1) }], true)).ok, sent.splice(0)], [false, []]);
   return out;
@@ -133,6 +155,11 @@ const MUTANTS = [
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
+  ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],
+  ['RC-7 a Tank leads with its damage dealt', RS, "r === 'tank' ? 'taken'", "r === 'tank' ? 'dealt'"],
+  ['RC-7 an older hunt\'s best is told', RD, 'l && c && l.session === c.id', 'l && c'],
+  ['RC-7 one hero\'s best is the party\'s', RD, 'set.length === cards.size && ', ''],
+  ['RC-7 a first kill is told a hero at a time', RD, "[...new Set([...cards.values()].flatMap((c) => c.first || []))]", '[...cards.values()].flatMap((c) => c.first || [])'],
   ['RC-5 a stored Rare can be sold', PS, '!p.escrow && !p.stored', '!p.escrow'],
   ['RC-5 Withdraw deposits', PI, 'p_stored: stored === true', 'p_stored: true'],
   ['RC-5 a press takes from the wrong side', SR, "side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs)", 'storedPiecesOf(cs).concat(freePiecesOf(cs))'],

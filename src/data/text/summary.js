@@ -281,6 +281,11 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_loot: 'Loot Kept',
   rp_gone: 'No longer in the inventory',
   rp_highlights: 'Hunt Highlights',
+  /* Hunt Highlights: a creature this hero had never killed before, and the hunt that beat the hero's best (the hero named where the party has several) */
+  rp_first: 'First Kill',
+  rp_best_by: 'Personal Best ({name})',
+  /* one hero's part of the party's damage, healing or damage taken */
+  rp_share: '{pct}% of Party',
   rp_standing: '{side} Standing',
   rp_spare: 'Sell Spare Gear',
   rp_next: 'Next Seal',

@@ -43,7 +43,8 @@ body.fix{overflow:auto}
 #camp{position:relative;width:800px;height:214px;margin-top:8px;flex:none;box-shadow:0 0 0 2px #050607,inset 0 0 0 1px #3d434b;overflow:hidden}
 #camp>canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
 #camp .hot{position:absolute;top:0;bottom:0;width:200px;cursor:pointer;z-index:4}
-#camp .hero{z-index:3}#camp .ghot{position:absolute;left:146px;top:52px;width:76px;height:128px;z-index:5}
+#camp .hero{z-index:3}#camp .gfig{filter:brightness(.8)}#camp .ghot{position:absolute;left:144px;top:52px;width:80px;height:136px;z-index:5}
+#camp .ghot span{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);padding:0 7px;background:#121110;box-shadow:0 0 0 1px #050607,0 0 0 2px #5a4526;font:700 12px/16px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#d8c08a;white-space:nowrap}
 #camp .hero.dim{filter:brightness(.42) saturate(.5)}
 #camp .hero.ghost{filter:brightness(0);opacity:.55}
 #camp .hot.on::after,#camp .hot:hover::after{content:'';position:absolute;left:50%;bottom:6px;width:12px;height:6px;margin-left:-6px;background:#e08a3e;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -428,11 +429,11 @@ function party(){const nar=1,W=HK.window({title:'Party',w:904,h:664}),k=el('div'
 const PARTY_XP=15; // PAY.partyPay 1.15, src/data/danger.js: two or more living heroes at the kill. Level XP only; gold has no such factor
 /* the crown sewn on the leading player's cloth: gold thread, stitched in diagonals */
 const crownStitch=()=>px(13,9,r=>['o.....o.....o','oo...ooo...oo','ooo.ooooo.ooo','ooooooooooooo','ooooooooooooo','.ooooooooooo.','.............','.ooooooooooo.','.ooooooooooo.'].forEach((q,y)=>[...q].forEach((c,x)=>{if(c==='o')r(x,y,1,1,y===4&&x%4===2?'#c23a2a':(x+y)%3===0?'#8f6a2c':(x+y)%3===1?'#e6c986':'#c79f52')})));
-/* a hired guide at the camp, a step behind the heroes */
+/* a hired guide at the camp: back by the wall, smaller than the heroes and named, so nobody counts five heroes */
 function guideFig(id){const c=el('canvas','hero gfig'),x=c.getContext('2d');c.style.zIndex=1;const L={};let go;
  if(id==='tracker'){const sh=sheets.tracker,R=sh.rows['idle:s'];c.width=c.height=64;go=f=>{f%=R.n;if(!L[f]){const t=el('canvas');t.width=t.height=64;const y=t.getContext('2d');y.drawImage(sh.img,f*64,R.row*sh.fh,64,64,0,0,64,64);const D=y.getImageData(0,0,64,64),d=D.data;for(let i=0;i<d.length;i+=4)if(d[i+3]>40&&d[i+1]>=d[i]*.96&&d[i+1]>d[i+2]*1.12){const v=d[i+1];d[i]=v*1.04;d[i+1]=v*.46;d[i+2]=v*.3}y.putImageData(D,0,0);L[f]=firelit(t,1,.6)}x.clearRect(0,0,64,64);x.drawImage(L[f],0,0)}}
  else{c.width=c.height=48;go=f=>{f%=DRILL.length;if(!L[f]){const t=el('canvas');t.width=t.height=48;t.getContext('2d').drawImage(DRILL[f],0,0);L[f]=firelit(t,1,.7)}x.clearRect(0,0,48,48);x.drawImage(L[f],0,0)}}
- go(0);TICK.push(t=>{if(t%3===0)go(t/3)});const w=c.width,foot=id==='tracker'?58:44;c.style.width=c.style.height=w*4+'px';c.style.left=184-w*2+'px';c.style.top=188-foot*4+'px';return c}
+ go(0);TICK.push(t=>{if(t%3===0)go(t/3)});const w=c.width,foot=id==='tracker'?58:44;c.style.width=c.style.height=w*3+'px';c.style.left=184-w*1.5+'px';c.style.top=162-foot*3+'px';return c}
 let DRILL=[];
 let SEATC={};
 function roster(k){const c=el('div');c.id='camp';c.appendChild(hall());
@@ -441,7 +442,7 @@ function roster(k){const c=el('div');c.id='camp';c.appendChild(hall());
  for(const b of by){if(!(b.u in cl))cl[b.u]=b.u==='me'?'me':q++;const w=b.n*200-16,d=el('div','ban');d.style.left=b.i*200+8+'px';d.style.width=w+'px';for(let s=b.i;s<b.i+b.n;s++)SEATC[s]=CLOTH[cl[b.u]][2];const li=PT.seats.indexOf(PT.lead),lead=li>=b.i&&li<b.i+b.n&&PT.seats.length>1;d.append(banner(w,CLOTH[cl[b.u]]),el('span',null,(lead?`<img src="${ART2.stitch}" alt="">`:'')+(b.u==='me'?'You':b.u)));
   tip(d,b.u==='me'?'You':b.u,lead?'Player, Party Leader':'Player',HK.tr('Heroes in Party',PT.seats.filter(n=>ownerOf(n)===b.u).join(', '))+(b.u!=='me'&&accOf(b.u)&&accOf(b.u).clan?HK.tr('Clan',CLANOF[accOf(b.u).clan],'sub'):''));if(b.u!=='me')d.oncontextmenu=e=>menu(e,b.u);c.appendChild(d)}
  // the hired guide
- if(PT.guide.id&&!PT.fresh){{const s=el('canvas'),x=s.getContext('2d');s.width=30;s.height=7;for(let y=-3;y<=3;y++){const w=Math.round(12*Math.sqrt(1-y*y/12));x.fillStyle='rgba(0,0,0,.5)';x.fillRect(15-w,3+y,w*2,1)}s.style.cssText='left:112px;top:174px;width:120px;height:28px;z-index:1';c.append(s,guideFig(PT.guide.id))}const gh=el('div','ghot');tip(gh,G[PT.guide.id][0],'Hired Guide',guideTip(PT.guide.id));c.appendChild(gh)}
+ if(PT.guide.id&&!PT.fresh){{const s=el('canvas'),x=s.getContext('2d');s.width=30;s.height=7;for(let y=-3;y<=3;y++){const w=Math.round(12*Math.sqrt(1-y*y/12));x.fillStyle='rgba(0,0,0,.5)';x.fillRect(15-w,3+y,w*2,1)}s.style.cssText='left:139px;top:151px;width:90px;height:21px;z-index:1';c.append(s,guideFig(PT.guide.id))}const gh=el('div','ghot',`<span>${G[PT.guide.id][0]}</span>`);tip(gh,G[PT.guide.id][0],'Hired Guide',guideTip(PT.guide.id));c.appendChild(gh)}
  // the fire
  const gl=campLight(),fl=el('canvas'),fx=fl.getContext('2d');fl.width=40;fl.height=44;fl.id='fire';fl.style.cssText='left:320px;top:34px;width:160px;height:176px;z-index:2';campPaint(fx,0);TICK.push(t=>{campPaint(fx,t);gl.style.opacity=[1,.94,.88,.97,.9,1,.85,.93][(t>>1)%8]});c.append(gl,fl);
  for(let i=0;i<4;i++){const n=PT.seats[i],x=i*200+100+[-14,-22,22,14][i],dir=i<2?'se':'sw',g=n||(PT.fresh?OWN[i]:null);

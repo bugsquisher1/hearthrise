@@ -94,7 +94,7 @@ function onlyHidden(row, base, colors) {
 
 /* The tab's one read: what a save costs. Once per opening of the tab and after each answer that moved it; a read that failed is tried again on a later patch, never in a loop. */
 const PRICE_RETRY_MS = 5000;
-function askPrice(ctx, sc, repaint) {
+export function askPrice(ctx, sc, repaint) {
   const now = Date.now();
   if (sc.price !== null || sc.priceAsking || now - sc.priceAskedAt < PRICE_RETRY_MS) return;
   sc.priceAsking = true;

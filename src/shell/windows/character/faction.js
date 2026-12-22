@@ -29,7 +29,7 @@ import { people, sideName, sideMotto, faceOf, said, pieceName, spanWords, waitWo
 /* THE PIECES WITH ART: every piece a listed look with a sheet needs. A piece outside it dresses only staged looks. */
 const DRAWN_PIECES = new Set(Object.entries(OUTFIT_ROWS).filter(([id, r]) => r.pieces && OUTFITS[id]).flatMap(([, r]) => r.pieces));
 /* Is this piece offered on the tab: held, or dressing a look that has its art? */
-const pieceOffered = (p) => !!p && (p.held || DRAWN_PIECES.has(p.id));
+export const pieceOffered = (p) => !!p && (p.held || DRAWN_PIECES.has(p.id));
 
 /** The Faction tab's skeleton. */
 export function factionHtml() {

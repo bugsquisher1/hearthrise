@@ -93,7 +93,7 @@ export const SHELL_WINDOWS = Object.freeze([
     helpKeys: Object.freeze(['bag.key_search', 'bag.key_move', 'bag.key_use', 'bag.key_select', 'bag.key_range', 'bag.key_all', 'bag.key_clear',
       'bag.key_sell', 'bag.key_lock']),
     beside: Object.freeze(['storage', 'shop', 'character']) }),
-  Object.freeze({ id: 'character', size: 'm', label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
+  Object.freeze({ id: 'character', size: 'm', ironWidth: 940, label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
   /* THE ROADS (lane/r-ui-roads, 18-roads-review-ux.md): the Talents map, a window wider than the dock (it lies over it, as Hunts does);
      offered only while the server sends the `talents` section (the Roads switch). Every letter is a window's or WASD's and the top bar
      holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own.

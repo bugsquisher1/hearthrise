@@ -1,0 +1,123 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/character/iron-facts.js — THE NEW CHARACTER SCREEN'S READINGS (?ui=iron): what a hero's numbers are, before any markup.
+//
+// Every figure is a server section's or a catalogue row's (src/data). One the server did not send is null, and its row is not drawn.
+//   combatFacts   the engine's sheet (character_sheet, only while fresh)      xpBonuses     what raises XP, and until when
+//   milestones    what the next Levels open                                   wornTraits    the worn Rares' Traits and Signature
+//   records       this hero's best hunts by ground (hunt_bests)               skillFacts    the four combat skills
+// WHICH XP A BONUS RAISES (src/core: grantXp takes the perks and the food, addLevelXp takes the event alone): the House, Renown and food raise
+// SKILL XP; an event raises Level XP. They are never added into one total.
+// NOT DRAWN YET: Absorb, Dodge, Ward and Damage Reduction, whose effect is being corrected (guide §14 "On hold"); each is one row here when
+// it lands. A hero's lifetime Kills have no section the client reads.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
+import { ITEMS } from '../../../data/items.js';
+import { wornRoleKey } from '../../../data/hunt-roles.js';
+import { SKILLS_DEF } from '../../../data/skills.js';
+import { MATERIAL_TIERS } from '../../../data/gear-tiers.js';
+import { TALENT_RULES } from '../../../data/talents.js';
+import { LIVE_EVENTS } from '../../../data/live-events.js';
+import { signatureRuleOf } from '../../item-lore.js';
+import { huntRows } from '../../hunt-list.js';
+import { talentsOf } from '../../../session/talent-sections.js';
+import { characterSheetOf, levelOf } from '../../../session/character-sections.js';
+import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-sections.js';
+import { wornPiecesOf } from '../../../session/piece-sections.js';
+import { huntBestsOf } from '../../../session/hunt-sections.js';
+import { huntName } from '../../../session/party-sections.js';
+import { liveEventsOf } from '../../../session/live-event-sections.js';
+import { serverNowOf } from '../../faction-words.js';
+import { itemTraits, nameOf } from '../../../render/source-names.js';
+import { traitSentence } from '../../../render/trait-lines.js';
+import { pieceName } from '../../piece-words.js';
+import { itemName } from '../../widgets/bits.js';
+import { t } from '../../../render/player-text.js';
+import { EQUIP_SLOTS } from '../../../data/gathering.js';
+
+/** The engine's combat numbers, or null until its sheet is fresh. */
+export const combatFacts = (cs) => { const s = characterSheetOf(cs); return s ? s.combat : null; };
+
+/** The four combat skills in the sheet's order: [{ id, name, level, frac, left }]; `left` null once mastered. */
+export function skillFacts(cs) {
+  const lv = skillLevelsOf(cs) || {};
+  return ['melee', 'ranged', 'magic', 'defense'].filter((id) => lv[id]).map((id) => {
+    const s = lv[id];
+    return { id, name: SKILLS_DEF[id].name, level: s.level, frac: s.need > 0 ? s.into / s.need : 1, left: s.need > 0 ? s.need - s.into : null };
+  });
+}
+
+/* the soonest a food of this kind runs out, in ms, or null */
+const foodLeft = (cs, type) => { const b = (buffsOf(cs) || []).filter((x) => x.type === type).map((x) => x.msLeft); return b.length ? Math.min(...b) : null; };
+
+/**
+ * What raises this hero's XP now: [{ id, kind: 'skill' | 'combat' | 'level', name, f, tip, lasts: 'always' | 'left' | 'ends' | '', ms }], or
+ * null until the engine's sheet is fresh. A bonus of nothing is left out.
+ */
+export function xpBonuses(cs) {
+  const c = combatFacts(cs);
+  if (!c) return null;
+  const out = [], x = c.xp, food = foodLeft(cs, 'all_xp'), fight = foodLeft(cs, 'combat_xp'), now = serverNowOf(cs);
+  if (x.perks) out.push({ id: 'house', kind: 'skill', name: t('character.house_renown'), f: x.perks, tip: t('character.tip_house'), lasts: 'always', ms: null });
+  if (x.buffs) out.push({ id: 'food', kind: 'skill', name: t('sheet.food_and_drink'), f: x.buffs, tip: t('character.tip_food'), lasts: food === null ? '' : 'left', ms: food });
+  if (x.combat) out.push({ id: 'combat', kind: 'combat', name: t('character.combat_skills'), f: x.combat, tip: t('character.tip_combat'), lasts: fight === null ? '' : 'left', ms: fight });
+  for (const e of liveEventsOf(cs) || []) {
+    if (e.dial !== 'xpPm' || !(e.pm > 1000) || !(e.startsMs <= now && now < e.endsMs) || !e.scope.includes('world')) continue;
+    const row = Object.hasOwn(LIVE_EVENTS, e.id) ? LIVE_EVENTS[e.id] : null;
+    if (row) out.push({ id: 'event:' + e.id, kind: 'level', name: row.words.name, f: (e.pm - 1000) / 1000, tip: t('character.tip_event'), lasts: 'ends', ms: e.endsMs - now });
+  }
+  return out;
+}
+/** The sum of one kind's bonuses, as a fraction. */
+export const bonusOf = (list, kind) => (list || []).filter((b) => b.kind === kind).reduce((a, b) => a + b.f, 0);
+
+/**
+ * WHAT THE NEXT LEVELS OPEN: { talent: { name, level, now } | null, list: [{ name, level }] }, the list lowest first: gear tiers
+ * (gear-tiers.js), hunting grounds (hunt-list.js, a ground's lowest recommended Level) and Vow Slots (talents.js). The talent is the
+ * road's next choice with its suggested pick; `now` when a point is free for it.
+ */
+export function milestones(cs) {
+  const lv = levelOf(cs);
+  if (!lv) return null;
+  const at = lv.level, eq = equipmentOf(cs) || {}, tl = talentsOf(cs, eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null, 'party'), list = [];
+  for (const m of MATERIAL_TIERS) if (m.level > at) list.push({ name: t('character.mile_gear', { tier: m.name }), level: m.level });
+  for (const h of huntRows()) if (h.band && h.band[0] > at) list.push({ name: h.name, level: h.band[0] });
+  if (tl) ['character.mile_vow_1', 'character.mile_vow_2', 'character.mile_vow_3'].forEach((k, i) => { const l = TALENT_RULES.vowSlots[i]; if (l > at && l <= 100) list.push({ name: t(k), level: l }); });
+  list.sort((a, b) => a.level - b.level);
+  const f = tl && tl.fork, pick = f && (f.options.find((o) => o.suggested) || f.options[0]);
+  const talent = pick ? { name: pick.n, now: tl.left >= f.cost, level: Math.max(at, at - tl.left + f.cost) } : null;
+  return { talent, list };
+}
+
+/** The worn Traits in slot order: [{ slot, item, piece, id, name, text, tone, from }]. A Signature is its one rule and has no Trait name. */
+export function wornTraits(cs) {
+  const eq = equipmentOf(cs) || {}, pieces = wornPiecesOf(cs), out = [];
+  for (const slot of EQUIP_SLOTS.filter((s) => eq[s])) {
+    const piece = pieces[slot] || null, item = eq[slot], from = piece ? pieceName(piece) : itemName(item);
+    const rule = signatureRuleOf(piece ? '' : item, piece);
+    if (rule) out.push({ slot, item, piece, id: 'signature', name: '', text: rule, tone: 'signature', from });
+    for (const tr of piece ? piece.traits || [] : itemTraits(item) || []) {
+      const text = traitSentence(tr.id, tr.rank);
+      if (text) out.push({ slot, item, piece, id: tr.id, name: nameOf(tr.id) || '', text, tone: piece && piece.rarity === 'very_rare' ? 'very_rare' : 'rare', from });
+    }
+  }
+  return out;
+}
+
+/**
+ * This hero's whole life, as the server counts it: { hunts, huntMs, rares, deaths }. The first three are rows of its `progress` list
+ * (1533-lifetime-hunting.sql) and are all null until one of them has come: a row not written yet reads the same as a server without them.
+ */
+export function lifetime(cs) {
+  const list = cs.read('progress'), st = cs.read('state') || {}, rows = (Array.isArray(list) ? list : []).filter((r) => r && r.kind === 'stat' && !r.period && String(r.key).startsWith('life:') && Number.isSafeInteger(r.value) && r.value >= 0);
+  const of = (key) => { const r = rows.find((x) => x.key === 'life:' + key); return r ? r.value : rows.length ? 0 : null; };
+  return { hunts: of('hunts'), huntMs: of('hunt_ms'), rares: of('rares'), deaths: Number.isSafeInteger(st.deaths_lifetime) && st.deaths_lifetime >= 0 ? st.deaths_lifetime : null };
+}
+
+/** This hero's best hunts by ground, best XP first: [{ hunt, name, xpH, balanceH }]; each figure its own best, alone or in a party. */
+export function records(cs) {
+  const b = huntBestsOf(cs);
+  if (!b) return [];
+  const best = (m, k) => Math.max(...[m.solo, m.party].filter(Boolean).map((x) => x[k]));
+  return Object.entries(b.grounds).filter(([, m]) => m.solo || m.party).map(([hunt, m]) => ({ hunt, name: huntName(hunt), xpH: best(m, 'xpH'), balanceH: best(m, 'balanceH') }))
+    .sort((a, z) => z.xpH - a.xpH);
+}

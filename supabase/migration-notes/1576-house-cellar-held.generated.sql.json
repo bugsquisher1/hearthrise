@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-dhrdg0, 2026-12-22; Security S-184): the House's Cellar room is held whole, like the Kitchen and the Trophy Room. Its five rungs (117,944 gold and goods) make food and drink effects last longer, and no hunt reads such an effect. Regenerated from src/data/homestead-tiers.js: 15 sellable offers become 10; rungs already bought stay and show as held. ORDER: any time after the last unlock-offers catalogue; EDGE-ORDER: with the edge deploy that carries the same homestead-tiers.js (the edge refuses a held room by the same list)."
+}

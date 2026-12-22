@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-dhrdg0, 2026-12-22; Security S-182): burned Remains count toward the Great Hearth's fire, by hand and in a hunt, one fuel each. Restates hr_hearth_fire_fold (md5-pinned over 1129's image), adds hr_hearth_fire_remains and a BRIN index on player_ledger (at), and once, on the first apply only, counts what was burned since the last lighting from the journal, under the same day cap. Apply before January 15 (the next lighting). EDGE-ORDER: either (no edge change). No player row moves."
+}

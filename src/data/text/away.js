@@ -186,10 +186,13 @@ export const AWAY_TEXT = Object.freeze({
   opt_wait: 'Wait in town',
   opt_job: 'Go back to {doing}',
   opt_train: 'Train {skill} at the yard',
+  /* {job} the hero's last town job by its name ("Mine Copper Ore"); it starts again only when stamina ends the hunt (1575-stamina-to-work.sql) */
+  opt_work: 'Repeat last job: {job}',
   note_wait: 'Waits in town',
   note_job: 'Works until you stop the job.',
   /* {n} what the bench still had to make, the server's count. */
   note_job_left: 'Makes the last {n}',
+  note_work: 'Starts when stamina runs out. After any other ending, your hero waits in town.',
   note_no_job: 'There\'s no job to go back to, so your hero waits in town.',
   /* {fee} the yard's fee for an hour at this hero's skill, {hours} its longest stay; both the server's. Each hour is billed whole at its
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
@@ -202,6 +205,7 @@ export const AWAY_TEXT = Object.freeze({
   then_wait: 'After this, your hero waits in town.',
   then_job: 'After this, your hero goes back to {doing}.',
   then_job_left: 'After this, your hero goes back to {doing} ({n} left).',
+  then_work: 'When stamina runs out, your hero repeats the last job: {job}.',
   then_train: 'After this, your hero trains {skill} at the yard.',
   /* ...and once it happened: the hero is back at that job (src/shell/after-hunt.js), on the summary and the away card */
   went_job: 'Back to {doing}',
@@ -213,6 +217,12 @@ export const AWAY_TEXT = Object.freeze({
   done_level: '{name} waited in town. The yard requires Level {level}.',
   done_party: '{name} waited in town. Leave the party to train.',
   done_no_train: '{name} waited in town. You can\'t train {skill} at the yard.',
+  done_work_pending: '{name} is going back to work. Job: {job}.',
+  done_work_started: '{name} went back to work. Job: {job}.',
+  done_work_goods: '{name} waited in town. There weren\'t enough materials for the last job: {job}.',
+  done_work_gold: '{name} waited in town. There wasn\'t enough gold for the last job: {job}.',
+  done_work_dearer: '{name} waited in town. The last job costs more gold now: {job}.',
+  done_work_no: '{name} waited in town. The last job couldn\'t start: {job}.',
   /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
   done_keep: '{name} is heading back out.',
   done_kept: '{name} kept hunting {ground}.',

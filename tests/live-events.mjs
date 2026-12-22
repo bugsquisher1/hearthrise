@@ -30,6 +30,9 @@
 //              part with no event live, or more than the dial could add, is refused (bad_xp_event)
 //   LE-FIRE    THE HEARTHRISE ON A CLOSED HUNT BY THE SERVER CLOCK (D-7, 1043-hearthrise.sql): a fire-sized row lit at +25% pays the hunt
 //              exactly what a typed +25% row pays (Level XP and the event's part to the unit); unlit, it pays exactly the floor (+10%)
+//   LE-FOLD    THE REMAINS PLAYERS BURN FEED THE FIRE (1574-hearth-fire-remains.sql, systems audit item 3): Remains burned by hand through
+//              hr_flame_burn and Remains a hunt burned as they dropped each add one fuel an item, once, up to the account's day cap; loot
+//              a hunt kept or sold adds nothing
 //   LE-FEE     A FEE DIAL WAIVES GOLD ONLY (2027-04-24-boss-call-series.sql: a series of fights, each costing stamina and a fee; Open Halls,
 //              its only row, is retired by D-7, so the arm plants its own fee type): the
 //              quote is 0 gold for the account the switch holds while the window holds now; its call seats the party, moves none of
@@ -59,7 +62,7 @@ const MUTATE = process.argv.includes('--mutate');
 const V = sourceQuery(ROOT);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const MIN = 60000;
-const ARMS = ['LE-PMAT', 'LE-KILL', 'LE-CAT', 'LE-CLOSED', 'LE-FIRE', 'LE-VIEWED', 'LE-SWITCH', 'LE-PARTY', 'LE-BOUND', 'LE-FEE', 'LE-SECTION', 'LE-ANNOUNCE'];
+const ARMS = ['LE-PMAT', 'LE-KILL', 'LE-CAT', 'LE-CLOSED', 'LE-FIRE', 'LE-FOLD', 'LE-VIEWED', 'LE-SWITCH', 'LE-PARTY', 'LE-BOUND', 'LE-FEE', 'LE-SECTION', 'LE-ANNOUNCE'];
 
 // ═══════════════════════════════════════════════════════════════════════
 // ENGINE ARMS
@@ -226,6 +229,36 @@ const DB_ARMS = {
     if (lx(u10) !== lx(t10) || xpEventOf(u10) !== xpEventOf(t10) || !(xpEventOf(u10) > 0) || !(xpEventOf(u10) < xpEventOf(f25))) bad.push('the fire unlit paid ' + lx(u10) + ' (' + xpEventOf(u10) + '), the floor typed ' + lx(t10) + ' (' + xpEventOf(t10) + ')');
     if (others(f25) !== others(t25)) bad.push('the fire\'s row moved something besides Level XP: ' + firstDiff(others(f25), others(t25)));
     console.log('  LE-FIRE closed hunt, 8 min, the window from minute 2: lit +25% ' + xpEventOf(f25) + ' (typed ' + xpEventOf(t25) + '), unlit ' + xpEventOf(u10) + ' (the floor typed ' + xpEventOf(t10) + ')');
+    return bad;
+  },
+
+  'LE-FOLD': async (db, M) => {
+    const bad = [];
+    await H.character(db, M, UID, { level: HERO.level || 20, inv: { bones: 50 } });
+    const cap = Number(await one(db, 'select (day_cap_shares::bigint * per_active_day)::text from public.hr_hearth_fire_rule where id'));
+    const fold = async () => {
+      await db.query("update public.hr_hearth_fire set folded_to = now() - interval '1 hour', fuel = 0 where id");
+      await db.query('delete from public.hr_hearth_fire_day');
+      const added = Number(await one(db, 'select public.hr_hearth_fire_fold(now())::text'));
+      return { added, fuel: Number(await one(db, 'select fuel::text from public.hr_hearth_fire where id')), again: Number(await one(db, 'select public.hr_hearth_fire_fold(now())::text')) };
+    };
+    const row = (kind, intent, meta) => db.query('insert into public.player_ledger (user_id, slot, kind, intent, meta, at) values ($1, 0, $2, $3, $4::jsonb, now())', [UID, kind, intent, JSON.stringify(meta)]);
+    /* by hand, through the real verb, for an idle hero with bones in the bag */
+    await db.query('savepoint le_fold');
+    await db.query("select set_config('request.jwt.claim.sub', $1, true)", [UID]);
+    const hand = await one(db, "select public.hr_flame_burn('bones', 30, 0, gen_random_uuid())");
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    if (!hand || hand.ok !== true) throw new Error('HARNESS: the burn refused: ' + JSON.stringify(hand).slice(0, 200));
+    const h = await fold();
+    if (h.added !== 30 || h.fuel !== 30 || h.again !== 0) bad.push('30 bones burned by hand fed the fire ' + JSON.stringify(h));
+    await db.query('rollback to savepoint le_fold');
+    /* in a hunt: the settle's row, its burned Remains counted, what it kept and sold not */
+    await row('combat', 'accrue', { flame: { burned: { bones: 12, big_bones: 5 }, sold: { bones: 99 } }, items: { bones: 40 } });
+    const w = await fold();
+    if (w.added !== 17 || w.fuel !== 17) bad.push('17 Remains burned in a hunt fed the fire ' + JSON.stringify(w));
+    await row('combat', 'accrue', { flame: { burned: { bones: 1000000 } } });
+    const c = await fold();
+    if (c.added !== cap || c.fuel !== cap) bad.push('a day past the cap of ' + cap + ' fed the fire ' + JSON.stringify(c));
     return bad;
   },
 
@@ -464,6 +497,9 @@ const DB_MUTANTS = [
     find: "case when ev.sized_by = 'fire' then public.hr_hearthrise_pm(ev.event_id, x.starts) else ev.pm end", replace: 'ev.pm' },
   { arm: 'LE-FIRE', name: 'an unlit window pays the ceiling', fn: 'public.hr_hearthrise_pm(text,timestamp with time zone)',
     find: '(select r.floor_pm from public.hr_hearth_fire_rule r where r.id)', replace: '1250' },
+  { arm: 'LE-FOLD', name: 'the fold passes over a burn by hand', fn: 'public.hr_hearth_fire_fold(timestamp with time zone)', find: "or (l.kind = 'shop' and l.intent like 'flame\\_burn:%')", replace: '' },
+  { arm: 'LE-FOLD', name: 'the fold passes over what a hunt burned', fn: 'public.hr_hearth_fire_remains(text,text,jsonb)', find: "when p_kind = 'combat' and", replace: 'when false and' },
+  { arm: 'LE-FOLD', name: 'the fire day cap is gone', fn: 'public.hr_hearth_fire_fold(timestamp with time zone)', find: 'v_new := least(v_cap, v_old + b.fuel);', replace: 'v_new := v_old + b.fuel;' },
   { arm: 'LE-ANNOUNCE', name: 'a testers\' event is announced to everyone', fn: SIG.announce, find: "and f.scope = 'everyone');", replace: "and f.scope <> 'off');" },
   { arm: 'LE-ANNOUNCE', name: 'an edge is announced at every run', fn: SIG.announce, find: 'continue when v_ins = 0 or not v_on;', replace: 'continue when not v_on;' },
 ];

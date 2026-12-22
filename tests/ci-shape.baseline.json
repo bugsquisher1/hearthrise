@@ -140,6 +140,8 @@
     "node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate": "db-replay-14",
     "node tests/market-wanted-db.mjs": "db-replay-14",
     "node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate": "db-replay-14",
+    "node tests/stamina-to-work.mjs": "db-replay-14",
+    "node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate": "db-replay-14",
     "node tools/mutant-gate.mjs node tests/client-boot.mjs --mutate --shard=2/3": "in-page-42",
     "node tests/chat-social.mjs": "in-page-45",
     "node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate": "in-page-45",

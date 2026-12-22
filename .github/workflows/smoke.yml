@@ -1277,6 +1277,12 @@ jobs:
         run: |
           node tests/market-wanted-db.mjs
           node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
+      # tests/stamina-to-work.mjs
+      - name: Stamina to work - a hero out of stamina goes back to its last town job, once, for no more gold
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/stamina-to-work.mjs
+          node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-42 ── client boot --mutate, shard 2 of 3 (see in-page-41): 21.2 + 2.2 + 0.9 = 24.3; x2 = 49, 51 like its siblings.

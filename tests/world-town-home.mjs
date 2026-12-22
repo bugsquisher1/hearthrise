@@ -232,9 +232,9 @@ function check(M) {
     const r3 = M.home.furnish('home_cottage', { kitchen: 3 }, null);
     const r0 = M.home.furnish('home_cottage', {}, null);
     ok('F', got(r2) === want(2) && got(r3) === want(3), 'Kitchen 2 then 3 must show exactly those rungs\' pieces');
-    const cellar = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.cellar.rungs;
-    ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'cellar' && p.x === cellar[0][0].x && p.y === cellar[0][0].y),
-      'an empty home shows no kitchen piece, and an unbuilt Cellar its signpost on the first piece\'s tile');
+    const garden = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.garden.rungs;
+    ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'garden' && p.x === garden[0][0].x && p.y === garden[0][0].y),
+      'an empty home shows no kitchen piece, and an unbuilt Garden its signpost on the first piece\'s tile');
     /* QA pass 11: the deed's sign stood on the lamp's head. Its picture shares no pixel with any other the home can draw (the map's own objects, every
        rung of every room, the chests and the dummy) */
     const frameOf = (o) => { const s = M.book.sprites[o.id], f = s && s.frame, a = s && s.anchor; return f ? [o.x * T + T / 2 - a[0], (o.y + 1) * T - 1 - a[1], f[0], f[1]] : null; };
@@ -276,14 +276,14 @@ function check(M) {
     // HearthriseRooms global and showed no rooms whatever was bought). A stub hr_home_view answer,
     // read the way world-boot reads it (homeOf → homeEnv), furnishes exactly its rungs.
     const room = (id, name, level) => ({ room: id, name, level, rungs: 5, opens: 0, rung_name: null, next: null });
-    const section = { tier: 1, tiers: [], rooms: [room('kitchen', 'Kitchen', 2), room('library', 'Library', 1), room('trophy', 'Trophy Room', 1), room('cellar', 'Cellar', 0)] };
+    const section = { tier: 1, tiers: [], rooms: [room('kitchen', 'Kitchen', 2), room('library', 'Library', 1), room('trophy', 'Trophy Room', 1), room('garden', 'Back Garden', 0)] };
     const env = M.home.homeEnv(M.homeSec.homeOf({ read: (k) => (k === 'home' ? section : undefined) }));
     const lib = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.library.rungs[0][0];
     const fromServer = M.home.furnish('home_cottage', env.rooms, null, env.roomName);
     ok('F', env.tier === 1 && got(fromServer) === want(2) && fromServer.some((p) => p.ref && p.ref.room === 'library' && p.id === lib.id && p.x === lib.x && p.y === lib.y),
       'the server\'s home section (Kitchen 2, Library 1) must furnish those rungs: ' + JSON.stringify(env.rooms));
-    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'cellar' && p.plate && p.plate.text === 'Cellar'), 'an unbuilt room\'s signpost carries the server\'s room name');
-    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Garden'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
+    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Back Garden'), 'an unbuilt room\'s signpost carries the server\'s room name');
+    ok('F', M.home.furnish('home_cottage', {}, null, M.home.homeEnv({ ...section, rooms: [] }).roomName).some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Garden'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
     const none = M.home.homeEnv(M.homeSec.homeOf({ read: () => undefined }));
     ok('F', none.tier === null && Object.keys(none.rooms).length === 0, 'no home section is no rooms and an unknown property rung');
     /* HW-DRAWN: a work is sold only once it is drawn */

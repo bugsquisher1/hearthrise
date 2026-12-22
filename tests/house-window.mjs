@@ -171,7 +171,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const upBtn = await txt(page, '.hw-deed [data-hs-act="house-ask"]');
         const roomBtns = await page.evaluate((q) => [...document.querySelectorAll(q)].map((b) => b.textContent), W + '.hw-rooms [data-hs-act="house-ask"].is-on');
         if (deed.length !== 1 || upBtn !== 'Upgrade House' || roomBtns.some((b) => /House/.test(b)) || !roomBtns.includes('Upgrade Room')
-          || !/Farmstead/.test(deed[0].t) || !/It adds 2 farm beds for all your heroes\. It opens the Cellar\./.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
+          || !/Farmstead/.test(deed[0].t) || !/It adds 2 farm beds for all your heroes\./.test(deed[0].t) || /It opens/.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
           || deed[0].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[0].t)) {
           fails.push('HW-2 the deed reads ' + JSON.stringify(deed));
         }
@@ -181,7 +181,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const rooms = await lines(page, '.hw-rooms');
         const by = (n) => rooms.find((r) => r.t.startsWith(n)) || { t: '', btn: '?' };
         if (!/Hearthstone, 1 of 5\. Nothing to build yet\./.test(by('Kitchen').t) || /cooking|Iron Stove|gp/.test(by('Kitchen').t) || by('Kitchen').btn !== 'none') fails.push('HW-3 the held Kitchen reads ' + JSON.stringify(by('Kitchen')));
-        if (!/Opens with the Farmstead\. Once built: food and drink effects last 20% longer\./.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
+        /* the Cellar is held (systems audit item 9: no hunt reads a longer food effect), so it says no perk and names no price */
+        if (!/^CellarNothing to build yet/.test(by('Cellar').t) || /longer|gp/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
         // The Garden has a purpose (game-designer ruling 2026-10-22): its rung is offered and says what it builds,
         // on the ONE field the account's heroes share (Tyler 2026-10-23, 2026-12-14-shared-farm.sql).
         if (!/Kitchen Garden, 1 of 5: 1 more shared farm bed\. Next is Herb Rows: 2 more shared farm beds\./.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
@@ -243,8 +244,22 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const deed = await lines(page, '.hw-deed');
         const held = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Trophy Room')) || { t: '', btn: '?' };
-        if (!deed[0] || !/It opens the Cellar/.test(deed[0].t) || /Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
+        if (!deed[0] || /It opens|Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
         if (!/^Trophy RoomNothing to build yet/.test(held.t) || held.btn !== 'none') fails.push('HW-9 the unopened held Trophy Room reads ' + JSON.stringify(held));
+      }
+      await ctx.close();
+    }
+    { // HW-3, an account with no house yet: the first size opens the Garden, which says what it will do and sells nothing before then
+      const camp = clone(SECTIONS);
+      camp.home.tier = 0; camp.home.tiers[0].owned = false;
+      Object.assign(camp.home.rooms.find((r) => r.room === 'garden'), { level: 0, rung_name: null, next: { offer: 'room.garden.1', name: 'Kitchen Garden', rung: 1, gold: 100, items: { normal_log: 10 }, need: 1, item: null } });
+      const { ctx, page, opened } = await open(camp);
+      if (!opened) fails.push('HW-3 the window did not open with no house');
+      else {
+        const deed = await lines(page, '.hw-deed');
+        const garden = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Garden')) || { t: '', btn: '?' };
+        if (!deed[0] || !/It opens the Garden\./.test(deed[0].t)) fails.push('HW-3 the first deed reads ' + JSON.stringify(deed[0] && deed[0].t));
+        if (!/Opens with the House\. Once built: 1 more shared farm bed\./.test(garden.t) || garden.btn !== 'none') fails.push('HW-3 the unopened Garden reads ' + JSON.stringify(garden));
       }
       await ctx.close();
     }

@@ -227,7 +227,8 @@ export function serverItemFails({ bodies = BODIES_PLANT || reached(), debt = DEB
    pays ROOM_PERKS[room][rung - 1]. A speed key is live while a live skill acts at it (SKILLS_DEF through speedKeyFor); any other key
    is live by its reader's own test below. A key with no row here is red: a new perk names its reader before a rung may sell it. */
 export const PERK_READERS = Object.freeze({
-  buffDuration: { reader: 'hr_apply lengthens a food buff (the Cellar)', live: () => Object.values(ITEMS).some((i) => i && i.buff) },
+  /* hr_apply lengthens the buff, and nothing in a hunt reads one (systems audit item 9, 2026-12-22): turn this on with the hunt's reader */
+  buffDuration: { reader: 'a food buff, which no hunt reads (the Cellar)', live: () => false },
   farmPlots: { reader: 'hr_farm_plot_cap adds farm beds (the Garden)', live: () => Object.keys(CROPS).length > 0 },
   trophyMounts: { reader: 'the home wall, which hangs nothing (world-boot.js trophies: null)', live: () => false },
   noBurn: { reader: 'the cooking burn', live: (skills) => !!skills.cooking },
@@ -1089,8 +1090,12 @@ async function mutate() {
     ROOMS_HELD_PLANT = HELD_HOME_ROOMS.filter((r) => r !== 'kitchen');
     return { restore: () => { ROOMS_HELD_PLANT = null; } };
   });
-  run('a sold Cellar rung pays a bench speed', 'C20', () => {
-    PERKS_PLANT = { ...ROOM_PERKS, cellar: ROOM_PERKS.cellar.map((r, i) => (i ? r : { ...r, smithSpeed: 0.02 })) };
+  run('the Cellar sells its rungs again (no hunt reads a food buff)', 'C20', () => {
+    ROOMS_HELD_PLANT = HELD_HOME_ROOMS.filter((r) => r !== 'cellar');
+    return { restore: () => { ROOMS_HELD_PLANT = null; } };
+  });
+  run('a sold Garden rung pays a bench speed', 'C20', () => {
+    PERKS_PLANT = { ...ROOM_PERKS, garden: ROOM_PERKS.garden.map((r, i) => (i ? r : { ...r, smithSpeed: 0.02 })) };
     return { restore: () => { PERKS_PLANT = null; } };
   });
   run('a sold Garden rung pays a key no reader is named for', 'C20', () => {

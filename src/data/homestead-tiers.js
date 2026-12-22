@@ -59,8 +59,10 @@ export const HELD_HOME_OFFERS = Object.freeze([]);
     THE BENCH CUT (09-crafting.md 4.17; the review of lane/bench-cut-assembled, 2026-11-28): the Kitchen, Forge, Library and Workshop
     speed a bench that is gone (cookSpeed, noBurn, smithSpeed, runeSpeed, craftSpeed, craftSave: nothing reads them once Cooking,
     Smithing, Runecrafting and Crafting left), so none of their rungs sells. tests/catalogue-coherence.mjs C20 holds that every key
-    a sold rung pays has a live reader. */
-export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop']);
+    a sold rung pays has a live reader.
+    THE CELLAR (systems audit item 9, 2026-12-22): its rungs make food and drink effects last longer, and no hunt reads such an effect, so all
+    five rungs (117,944 gold and goods) bought nothing. Held until the Cellar helps in a hunt. */
+export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop', 'cellar']);
 
 /** PROPERTY_TIERS[i] is property tier i. `rooms` are the rooms tier i first opens. */
 export const PROPERTY_TIERS = Object.freeze([

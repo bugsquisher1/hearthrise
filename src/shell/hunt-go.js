@@ -340,7 +340,9 @@ export function storeBuysOf(cs, hunt) {
   const add = (kind, label, st, each) => { if (st && !said.has(st.name)) { said.add(st.name); out.push({ kind, label, name: st.name, price: st.to > st.price ? whole(st.price) + '–' + whole(st.to) : whole(st.price), each }); } };
   for (const sl of s.slots) { const p = slotSupply(sl, s, carried); if (p && p.store) add(p.kind, KIND_WORDS[p.kind], p.store, p.kind === 'rune' ? A_CAST : ''); }
   if (s.role && shootsItem(s.role, { slot: 'ammo', reqSkill: 'ranged' })) {
-    for (const { store: st } of shotPlan(s, (equipmentOf(cs) || {}).ammo || null, carried, skillsOf(cs)).steps) if (st) add('ammo', t('hunting.ammo'), { ...st, to: dearest(s, st.id) }, t('prep.per_shots', { n: sheafOfStore(st) }));
+    /** @type {any} */
+    const worn = equipmentOf(cs);
+    for (const { store: st } of shotPlan(s, worn && worn.ammo || null, carried, skillsOf(cs)).steps) if (st) add('ammo', t('hunting.ammo'), { ...st, to: dearest(s, st.id) }, t('prep.per_shots', { n: sheafOfStore(st) }));
   }
   return out;
 }

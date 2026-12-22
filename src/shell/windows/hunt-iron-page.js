@@ -34,7 +34,7 @@ import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { depthHtml, wantArt, paintSprite, patchDo } from './hunt-detail.js';
 import { beforeLines, storeBuysOf } from '../hunt-go.js';
 import { factsHtml, patchRows } from './hunt-facts.js';
-import { faceHtml, patchFace } from './hunt-iron-face.js';
+import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
 import { regionOf } from './hunt-chart.js';
 
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
@@ -200,7 +200,7 @@ export function patchHeroes(det, ctx, v) {
       text(box.querySelector('.hi-hero-head > b'), h.name);
       text(box.querySelector('.hi-hero-lv'), Number.isInteger(h.level) ? t('hunting.level', { level: h.level }) : '');
       const fit = box.querySelector('.hi-fit');
-      text(fit, h.fit ? h.fit.words : '');
+      text(fit, fitSay(h.fit));
       attr(fit, 'data-tone', h.fit ? h.fit.tone : null);
       const bless = h.blessed === null ? [] : [{ id: 'blessing', row: { label: t('hunts.f_blessing'), value: t(h.blessed ? 'hunts.f_blessing_on' : 'hunts.f_none') } }];
       rows(box.querySelector('.hi-lines'), [...h.lines.map((l) => ({ ...l, row: beforeRow(l) })), ...bless], {

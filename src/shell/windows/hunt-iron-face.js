@@ -8,6 +8,10 @@ import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../re
 import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { lookColors } from '../../data/outfits.js';
+import { t } from '../../render/player-text.js';
+
+/** The fit in this window's word: a hero below the ground's Levels is Underleveled, near or far (the tone tells them apart). `fit`: fitWords' answer. */
+export const fitSay = (fit) => !fit ? '' : fit.tone === 'above' || fit.tone === 'far' ? t('hunts.fit_under') : fit.words;
 
 const SIDE = 20;
 export const faceHtml = () => '<span class="hi-face" aria-hidden="true"><canvas width="' + SIDE + '" height="' + SIDE + '"></canvas></span>';

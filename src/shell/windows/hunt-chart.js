@@ -28,7 +28,7 @@ export function chartHtml() {
     + '<div class="hmap-frame ik-panel"><div class="hmap-sheet"><div class="hmap-chart"><img class="hmap-art" alt="" draggable="false">'
     + '<div class="hmap-marks" aria-hidden="true"></div><div class="hmap-pins"></div></div></div>'
     + '<i class="hmap-tack"></i><i class="hmap-tack"></i><i class="hmap-tack"></i><i class="hmap-tack"></i></div>'
-    + '<p class="hmap-legend"><span class="hmap-key is-in">' + esc(t('hunts.fit_in')) + '</span><span class="hmap-key is-above">' + esc(t('hunts.fit_above'))
+    + '<p class="hmap-legend"><span class="hmap-key is-in">' + esc(t('hunts.fit_in')) + '</span><span class="hmap-key is-above">' + esc(t('hunts.fit_under'))
     + '</span><span class="hmap-key is-out">' + esc(t('hunts.fit_outgrown')) + '</span><span class="hmap-key is-next">' + esc(t('hunts.next_mark')) + '</span></p></section>';
 }
 
@@ -79,8 +79,10 @@ export function patchChart(root, sc, list, level, next = null) {
   const pins = chart.pins.filter((p) => byHunt.has(p.hunt));
   /* the chart's own names (hunt-chart data `marks`), redrawn with the region */
   const marks = box.querySelector('.hmap-marks');
+  /** @type {readonly any[]} each { key, x, y, anchor?, ink? } */
+  const names = chart.marks || [];
   if (marks.getAttribute('data-region') !== region) {
-    markup(marks, (chart.marks || []).map((m) => '<span class="hmap-mark" data-anchor="' + (m.anchor || 'middle') + '"' + (m.ink ? ' data-ink="' + m.ink + '"' : '')
+    markup(marks, names.map((m) => '<span class="hmap-mark" data-anchor="' + (m.anchor || 'middle') + '"' + (m.ink ? ' data-ink="' + m.ink + '"' : '')
       + ` style="--pin-x:${m.x};--pin-y:${m.y}">` + esc(t('hunts.map_' + m.key)) + '</span>').join(''));
     attr(marks, 'data-region', region);
   }

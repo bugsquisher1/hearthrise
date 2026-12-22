@@ -23,7 +23,7 @@ import { PARTY } from '../../data/party.js';
 import { foldRows, pastWords, lowRows, PAST } from './hunt-fold.js';
 import { chartHtml, patchChart, chartRegionOf, regionOf } from './hunt-chart.js';
 import { ironPageHtml } from './hunt-iron-page.js';
-import { faceHtml, patchFace } from './hunt-iron-face.js';
+import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
 
 export { patchIronGround, patchHeroes, patchTabs, packLine } from './hunt-iron-page.js';
 export { ironFacts } from './hunt-facts.js';
@@ -92,7 +92,7 @@ export function patchGrounds(root, ctx, sc, v) {
       /* the list is ONE Tab stop, the picked line, and H puts the focus there (window-focus.js data-hs-first) */
       attr(li, 'tabindex', on ? '0' : '-1');
       attr(li, 'data-hs-first', on);
-      text(word, tag || (fit ? fit.words : ''));
+      text(word, tag || fitSay(fit));
       attr(word, 'data-tone', tag ? 'rec' : fit ? fit.tone : null);
       text(li.querySelector('.hw-hunt-pay'), pay && pay.xp > 0 ? t('hunts.f_per_h', { n: whole(pay.xp), unit: 'XP' }) : '');
       prop(li.querySelector('.hi-next'), 'hidden', next !== r.hunt);
@@ -143,7 +143,7 @@ function patchParty(ul, ctx, r) {
       patchFace(li.querySelector('.hi-face'), ctx, s.cs, s.look);
       text(li.querySelector('.hi-seat-name'), s.name);
       const fit = r ? fitWords(r, s.level) : null, word = li.querySelector('.hi-fit');
-      text(word, fit ? fit.words : '');
+      text(word, fitSay(fit));
       attr(word, 'data-tone', fit ? fit.tone : null);
       text(li.querySelector('.hi-seat-lv'), Number.isInteger(s.level) ? t('hunting.level', { level: s.level }) : '');
       text(li.querySelector('.hi-seat-st'), Number.isFinite(s.staminaMs) ? staminaWords(s.staminaMs) : '');

@@ -427,7 +427,7 @@ function patchPage(det, ctx, sc, v) {
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = !!ask && askStands(sc, ask.key);
-  text(enter, armed ? askedPressWords(ask) : move ? move.words : back ? t(rejoinWord(party)) : party && !follower ? t(page ? 'hunts.enter_party' : 'controls.enter_with_party') : t('controls.enter'));
+  text(enter, armed ? askedPressWords(ask) : move ? (page && !move.same ? t('hunts.move_party') : move.words) : back ? t(rejoinWord(party)) : party && !follower ? t(page ? 'hunts.enter_party' : 'controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
   /* the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */

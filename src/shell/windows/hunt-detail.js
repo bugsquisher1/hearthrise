@@ -204,7 +204,8 @@ function patchHow(how, m) {
 /* The area casters, one note under the line (lane/d-area-playtest): the page warns before the hunt does, and no card grows (AW-25c, AW-93). */
 const castsWords = (residents) => residents.filter((m) => m.casts && m.casts.length).map((m) => t('hunts.casts', { name: m.name, spells: listWords(m.casts) })).join(' ');
 
-/** One creature's picture (`how`: its scale and facing), drawn once per creature (a canvas keeps it); nothing until its art has loaded. */
+/** One creature's picture (`how`: its scale and facing), drawn once per creature (a canvas keeps it); nothing until its art has loaded.
+    @param {{scale: number, dir: string}} [how] */
 export function paintSprite(li, id, how = LINEUP_SPRITE) {
   const c = li.querySelector('canvas');
   if (!ART || !ART.has(id) || c.getAttribute('data-drawn') === id) return;

@@ -29,7 +29,6 @@ import { paintFace } from '../../face-socket.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { hideTip, showHtml, showTip } from '../item-tip.js';
 import { DOLL } from '../inventory/doll.js';
-import { scratchOf } from './state.js';
 import { retrySheet } from './sheet-ask.js';
 import { actGlow } from './glow.js';
 import { actTitles } from './titles.js';
@@ -173,7 +172,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint) {
     if (action === 'ic-hero') {
       const slot = Number(el.getAttribute('data-slot')), to = (ctx.peers ? ctx.peers() : []).find((c) => c.slot === slot);
       if (!to || slot === ctx.character.slot || !ctx.goTo) return true;
-      scratchOf(to).tab = sc.tab;
+      /* the tab that stands goes with the window (../../start-open.js) */
       hideTip(ctx.doc);
       leaveAsks('character');
       ctx.goTo(slot, 'character');

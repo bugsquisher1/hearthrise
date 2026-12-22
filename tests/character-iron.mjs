@@ -92,7 +92,7 @@ const LOOK = (w) => {
   const f = win.getBoundingClientRect(), pane = [...root.querySelectorAll('.ic-pane')].filter((p) => p.getClientRects().length), p = pane[0];
   const inside = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right; };
   return { panes: pane.map((x) => x.dataset.pane).join(), says: p.innerText, form: root.dataset.form, tall: p.clientHeight, scrolls: p.scrollHeight - p.clientHeight, wide: Math.max(p.scrollWidth - p.clientWidth, root.scrollWidth - root.clientWidth),
-    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
+    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
     cut: [...p.querySelectorAll('.ik-row > *, .ic-name')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
 };
 /* the fact rows of the tab that shows: { label: value } */
@@ -104,7 +104,8 @@ async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs: due }) => {
     const only = (process.env.CI_RULES || '').split(',').filter(Boolean), runs = (id) => due(id) && (!only.length || only.includes(id));
     const start = (o) => open(Object.assign({ viewport: { width: 1366, height: 768 }, before: iron, residue: COACH }, o));
-    if (runs('CI-1')) await Promise.all(SCREENS.map(async ([at, width, height, town]) => {
+    /* two pages at a time: four starve a four-core runner, and a starved press reads as a broken one */
+    if (runs('CI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
       const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town), shippedFonts: true });
       s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
       if (!up || !(await opened(page))) fails.push('CI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
@@ -117,9 +118,10 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'character-iron-' + at + '-' + id);
         if (!r) { fails.push('CI-1 the window or its stylesheet is missing: ' + where); continue; }
         if (r.panes !== id || !own.test(r.says)) fails.push('CI-1 the tab shows ' + r.panes + ' without its own content: ' + where);
-        if (!r.kept || r.tall < 150) fails.push('CI-1 the tabs or the foot are cut, or the tab has no room (' + r.tall + ' px): ' + where);
+        if (!r.kept || r.over || r.tall < 150) fails.push('CI-1 the tabs or the foot are cut, or the tab has no room (' + r.tall + ' px): ' + where);
         if (r.overBar) fails.push('CI-1 the window lies over the action bar: ' + where);
         if (r.wide > 1 || r.cut.length) fails.push('CI-1 runs off sideways by ' + r.wide + ' px, cut ' + JSON.stringify(r.cut) + ': ' + where);
+        if (width === 1366 && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form: ' + where);
         if (width === 1920 && (r.scrolls > 1 || r.form !== 'full')) fails.push('CI-1 a whole screen and the tab still scrolls ' + r.scrolls + ' px (' + r.form + '): ' + where);
       }
       if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -167,7 +169,11 @@ async function checks(overrides, shots, opts) {
         }
         await tab(page, 'titles');
         await page.click(W + '.ic-face[data-slot="2"]');
-        const ok = await wait(page, () => { const b = document.querySelector('.char-tab.is-shown'), t = [...document.querySelectorAll('[data-hs-win="character"] .ic-pane')].filter((p) => p.getClientRects().length); return !!b && b.dataset.slot === '2' && t.length === 1 && t[0].dataset.pane === 'titles'; }, null, 6000);
+        /* read twice: the window that leaves still shows the old tab for a moment */
+        const there = () => { const b = document.querySelector('.char-tab.is-shown'), t = [...document.querySelectorAll('[data-hs-win="character"] .ic-pane')].filter((p) => p.getClientRects().length); return !!b && b.dataset.slot === '2' && !!document.querySelector('[data-hs-win="character"] .ic-face.is-me[data-slot="2"]') && t.length === 1 && t[0].dataset.pane === 'titles'; };
+        let ok = await wait(page, there, null, 6000);
+        await page.waitForTimeout(700);
+        ok = ok && await page.evaluate(there);
         if (!ok) fails.push('CI-3 a face does not show that hero on the tab that stood');
       }
       if (errors.length) fails.push('CI-3 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -202,10 +208,10 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         if (!s.calls.slice(asks).some((c) => JSON.stringify(c.body).includes('ranger'))) fails.push('CI-4 Equip Outfit asked nothing for the look tried on');
         await tab(page, 'faction');
-        await page.click(W + '[data-hs-act="fx-swap"]');
+        await page.click(W + ':is([data-hs-act="fx-swap"], [data-hs-act="fx-confirm"])');
         await page.waitForTimeout(250);
         if (sent(s, 'hr_faction_swap_start').length) fails.push('CI-4 Change Faction starts before the question is answered');
-        await page.click(W + '[data-hs-act="fx-confirm"]');
+        await page.click(W + ':is([data-hs-act="fx-confirm"], [data-hs-act="fx-swap"])');
         await page.waitForTimeout(400);
         const swap = sent(s, 'hr_faction_swap_start').map((c) => c.body);
         if (swap.length !== 1 || swap[0].p_faction !== 'last_ember') fails.push('CI-4 the faction change asked ' + JSON.stringify(swap));
@@ -256,7 +262,7 @@ const MUTANTS = [
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
-  ['CI-3 a face forgets the tab', DIR + 'iron.js', '      scratchOf(to).tab = sc.tab;\n', ''],
+  ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
   ['CI-4 Change Faction sends at once', DIR + 'iron-faction.js', "act: 'fx-swap', off", "act: 'fx-confirm', off"],
   ['CI-4 the Dye Cost is made up here', DIR + 'iron-outfit.js', "t('sheet.asking_the_price') : gold(sc.price)", "t('sheet.asking_the_price') : gold(100)"],
   ['CI-4 the root swallows View Talents', DIR + 'iron.js', "if (opens) {", 'if (false) {'],

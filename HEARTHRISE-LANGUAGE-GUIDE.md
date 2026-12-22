@@ -471,7 +471,14 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 12. **The day** resets at midnight UTC. Show the player's own clock time.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
 
-- **Absorb, Dodge and Ward descriptions are on hold.** On hunting grounds that use the newer damage scale, the code that lands a hit skips the dodge roll (`src/core/hunt/damage.js` landHit). Do not describe what these three do until that is checked in full.
+### On hold: armor numbers that are not true on hunting grounds
+Measured 2026-12-22 by the Character and Talents thread (`/mnt/project-files/talents/armor-check.md`). On every open hunting ground these numbers don't do what they say. They work in the boss halls and the Burning Tower. Until the owner picks a fix, don't write or repeat a line about what they do:
+- **Absorb, Dodge, Ward:** no effect.
+- **Damage reduction on capes, boots and food:** 1.7% for all of them, whatever number is shown.
+- **Elemental and physical resistance above 6.7%:** stops at 6.7%.
+- **Gear cuts:** Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
+
+Trait, Signature and talent lines are not affected.
 
 ## 15. Waiting for the owner
 

@@ -16,11 +16,15 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Storage | (new) named chests as tabs | (your choice) | Storage is one shared space in the game and a chest only adds slots. Separate chests need a server change. |
 | Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Reinforced · Artisan · Masterwork · Hearthforged | Your suggestions. “Reinforced” and “Fitted” are already names of gear cuts in the game, so a tier with either name would clash. |
 
-## Requires mechanical verification (10)
+## Requires mechanical verification (14)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Character and Traits | Absorb, Dodge and Ward descriptions | Hold until checked | On grounds that use the newer damage scale, the code that lands a hit skips the dodge roll (damage.js landHit, amount.js stepsOn), so these three may do nothing there. |
+| Prototype | Character and Traits | Absorb, Dodge and Ward descriptions | Hold until the rule is fixed | Measured: no effect on any open hunting ground. They work only in the boss halls and the Burning Tower (talents/armor-check.md). |
+| Prototype | Character and Traits | Less damage taken on capes, boots and food | Hold until the rule is fixed | Measured: 1.7% for every one of them on hunting grounds, whatever number is shown. |
+| Prototype | Character and Traits | Elemental and physical resistance above 6.7% | Hold until the rule is fixed | Measured: it stops at 6.7% on hunting grounds. |
+| Prototype | Character and Traits | Reinforced, Fitted, Heavy and True descriptions | Hold until the rule is fixed | Measured: Reinforced and Heavy only lose accuracy. Fitted and True only gain it. The promised trade does not happen. |
+| Prototype | Settings · Help, Armor and Defense | Defense rises only while armor is worn, from the blows taken. Weights can be mixed freely. Monsters drop helmets, bodies, legs and boots. The Shop sells gloves and belts. Heavy: Max HP up to +28%, absorbs part of each blow. Medium: More blows miss. Light: Max mana up to +35%, takes a set amount off each blow. | Defense increases when a hero takes hits while wearing armor. Armor types can be mixed. Monsters drop helmets, body armor, legs and boots. The Shop sells gloves and belts. Heavy: Up to +28% max HP. Absorbs part of each hit.. Medium: Monsters miss more often.. Light: Up to +35% max MP. Reduces each hit by a fixed amount.. | The line promises Absorb, Dodge and Ward effects that do nothing on hunting grounds. Hold until the rule is fixed. |
 | Prototype | Shop, Storage and Services | (none) | Deposit Matching Items | New button the owner asked for. The game has no such action yet |
 | Prototype | Sign-in and Heroes | Letters, numbers, spaces, hyphens and apostrophes only. | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | Full rule. The live game words this rule two ways, see Doubts |
 | Prototype | Work | Stop keeps what is made. | Stop Job. The hover text says what is kept. | What a stopped job keeps has to match the game’s own rule before the line is written. |
@@ -371,7 +375,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (583)
+## Already corrected (582)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -712,7 +716,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings | Inspect (key I) | View Profile | Language review |
 | Prototype | Settings | Delete in 7 Days (one button) | Delete this account? Type DELETE and the password, then Delete Account | The live steps and the full consequence were missing |
 | Prototype | Settings · Help, Action Bar | Each slot holds one spell, food or drink, with up to 3 conditions. The first slot that can be used is used, so the most important one goes first. | Each slot holds one ability, food or drink, with up to 3 conditions. The first available slot is used, so place the highest priority first. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Armor and Defense | Defense rises only while armor is worn, from the blows taken. Weights can be mixed freely. Monsters drop helmets, bodies, legs and boots. The Shop sells gloves and belts. Heavy: Max HP up to +28%, absorbs part of each blow. Medium: More blows miss. Light: Max mana up to +35%, takes a set amount off each blow. | Defense increases when a hero takes hits while wearing armor. Armor types can be mixed. Monsters drop helmets, body armor, legs and boots. The Shop sells gloves and belts. Heavy: Up to +28% max HP. Absorbs part of each hit.. Medium: Monsters miss more often.. Light: Up to +35% max MP. Reduces each hit by a fixed amount.. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Auto-Fight | Heroes walk, fight and loot on their own once a hunt starts. The action bar decides what each hero uses, and when. | Heroes move, fight and loot automatically during a hunt. The Action Bar sets which abilities and supplies each hero uses, and when. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Death | Only Bold can kill. On Careful and Steady the party falls back first. A death ends the hunt and brings the hero back to town. It can cost a Level. Level XP Lost: 6%, at most 7.5 h of progress. Blessing: Cuts the loss. Below Level 30: Blessings are free. | Heroes can only die on Bold. On Careful and Steady, the party retreats before a death. Death ends the hunt and returns the hero to town. A hero can lose a Level. XP Loss on Death: 6%, up to 7.5h of progress. Blessing: Reduces XP and skill loss by 50%. Below Level 30: Blessings are free. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Depth and Risk | Every hunting ground has 20 Depths. The party goes deeper by itself while fights go well, and backs off when one gets too close. Deeper monsters are tougher and give more XP, gold and loot. Careful: Stays shallow, nobody dies. Steady: The usual Risk, nobody dies. Bold: Deepest and richest, heroes can die. | Each hunting ground has 20 Depths. The party advances while fights go well and retreats when they become too dangerous. Deeper monsters are stronger and give more XP, gold and loot. Careful: Lowest risk. Heroes cannot die.. Steady: Default risk. Heroes cannot die.. Bold: Hunts at the greatest Depth. Heroes can die.. | Rewritten in standard terms. |

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 10211,
+  "replay_ms": 13243,
   "counts": {
     "tracked_names": 1472,
     "entries": 1269
@@ -3609,7 +3609,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2693995423aa38d9e643a58f1a749306",
@@ -8094,7 +8095,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -8129,7 +8131,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -8164,7 +8167,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -8200,7 +8204,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -8259,7 +8264,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -8296,7 +8302,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -8356,7 +8363,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -8440,7 +8448,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -8548,7 +8557,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -8608,7 +8618,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -8643,7 +8654,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -10887,7 +10899,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -15229,7 +15242,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fdf85dbc5c0b58c68362aaf05fff8b3a",
@@ -15264,7 +15278,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e6acd5778db434dd749867060c274660",
@@ -15298,7 +15313,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -20174,7 +20190,8 @@
         "1300-six-grounds-trait-pieces-catalogue.generated.sql",
         "1335-bellstone-trait-pieces-catalogue.generated.sql",
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
-        "1406-hunt-drops-trait-pieces-catalogue.generated.sql"
+        "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
+        "1604-wickstead-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "190a5747e27555b824f4516d8332b03f",
@@ -20183,11 +20200,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "190a5747e27555b824f4516d8332b03f",
-        "norm_len": 494,
+        "md5": "acb46c74f8b84b04fdf88067ebb2e43a",
+        "norm_len": 493,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1604-wickstead-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -20408,7 +20426,8 @@
         "1300-six-grounds-trait-pieces-catalogue.generated.sql",
         "1335-bellstone-trait-pieces-catalogue.generated.sql",
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
-        "1406-hunt-drops-trait-pieces-catalogue.generated.sql"
+        "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
+        "1604-wickstead-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e193cb3bf565c705a31c3ba273e8bd84",
@@ -20417,11 +20436,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e193cb3bf565c705a31c3ba273e8bd84",
-        "norm_len": 690,
+        "md5": "3d37b6e4a31d8c04752dd3cc97d2bd1a",
+        "norm_len": 689,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1604-wickstead-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",
@@ -20503,7 +20523,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -20538,7 +20559,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -25117,7 +25139,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -25178,7 +25201,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -25213,7 +25237,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -25248,7 +25273,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -25307,7 +25333,8 @@
         "1395-banded-armor-flame-temper-catalogue.generated.sql",
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
-        "1454-temper-early-flame-temper-catalogue.generated.sql"
+        "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -26272,7 +26299,8 @@
       ],
       "touched_by": [
         "1058-hunting-blocks.sql",
-        "1071-work-blocks.sql"
+        "1071-work-blocks.sql",
+        "1596-house-hunting-blocks.sql"
       ],
       "live": {
         "md5": "909891039882b961019a1f346027c5cb",
@@ -26281,11 +26309,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "909891039882b961019a1f346027c5cb",
-        "norm_len": 2732,
+        "md5": "2053067f2f4546a65445ff2fc4d49ed4",
+        "norm_len": 3231,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1058-hunting-blocks.sql, 1071-work-blocks.sql, 1596-house-hunting-blocks.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1596-house-hunting-blocks.sql."
     },
     {
       "sig": "hr_time_rule_write(p_user uuid, p_slot integer, p_kind text, p_up_to integer, p_max_price bigint, p_why text)",
@@ -26548,10 +26577,12 @@
       "sig": "hr_tower_first_pay()",
       "name": "hr_tower_first_pay",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1375-tower-first-gold.sql"
+        "1375-tower-first-gold.sql",
+        "1591-tower-first-gold-account.sql"
       ],
       "live": {
         "md5": "a4d8b44786a2d690941519ee80a6f600",
@@ -26560,11 +26591,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a4d8b44786a2d690941519ee80a6f600",
-        "norm_len": 1427,
+        "md5": "0bb0d2637ba6c56983691f32caa44843",
+        "norm_len": 1996,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1375-tower-first-gold.sql, 1591-tower-first-gold-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1591-tower-first-gold-account.sql."
     },
     {
       "sig": "hr_tower_floor_of(p_instance uuid)",
@@ -26670,6 +26702,7 @@
       ],
       "touched_by": [
         "1375-tower-first-gold.sql",
+        "1591-tower-first-gold-account.sql",
         "2027-04-28-tower-section.sql",
         "2027-04-30-tower-board.sql",
         "2027-05-08-catacombs.sql",
@@ -26682,11 +26715,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3bc9f5522e62bebd5ede49e461083d02",
-        "norm_len": 6338,
+        "md5": "01bd5b099eded51797b96fbc127182e5",
+        "norm_len": 6562,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1375-tower-first-gold.sql, 1591-tower-first-gold-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1591-tower-first-gold-account.sql."
     },
     {
       "sig": "hr_tower_start(p_slot integer, p_landing integer, p_idem uuid)",

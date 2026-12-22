@@ -744,6 +744,7 @@
   "hr_kill_credit_log",
   "hr_name_holds",
   "hr_return_anchor",
+  "hr_tower_first_paid",
   "hunt_bag",
   "hunt_bag_pending",
   "hunt_bests",
@@ -1310,7 +1311,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 309,
+   "replay": 310,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2019,7 +2020,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1388,
+   "replay": 1393,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2069,17 +2070,17 @@
   },
   "hr_item_levels": {
    "class": "seeded",
-   "replay": 1071,
+   "replay": 1076,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/items.js): each gear row's item Level (a scale drop's iL, else its Level requirement), which prices Temper and imbuement fees and seats Temper. Empty, every piece reads as no piece (no_piece); rebuilt from repo, never restored."
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 1127,
+   "replay": 1135,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1462,
+   "replay": 1467,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2280,6 +2281,11 @@
    "replay": 1,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): the premium daily login reward (src/data/premium.js); null item until the designer adds one. Rebuilt from repo, never restored; nothing player-owned."
   },
+  "hr_property_perks": {
+   "class": "seeded",
+   "replay": 6,
+   "note": "1596-house-hunting-blocks.sql: what each house size takes off a bought hunting block, in permille; the twin of src/data/homestead-tiers.js blockOffPm (tests/hunting-blocks.mjs HB-HOUSE). Empty, a house takes nothing off and no error says so. Rebuilt from repo, never restored."
+  },
   "hr_rate_counters": {
    "class": "operational",
    "note": "Unlogged rate-limit counters. 1,012 in production, 9 in a rebuild (the migrations' own self-checks spend budget). Losing them resets every rate window to empty — the correct failure direction, and self-healing within a minute. UNLOGGED means they do not survive a crash by design, so nothing may depend on them."
@@ -2364,7 +2370,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 97,
+   "replay": 102,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2631,6 +2637,11 @@
    "class": "seeded",
    "replay": 10,
    "note": "1375-tower-first-gold.sql: the gold a hero's first clear of Burning Tower landing 10, 20 and 30 pays, once for good; the twin of src/data/tower.js TOWER_FIRST_GOLD (tests/tower-chest.mjs TCH-FIRST). Empty, a first climb pays nothing and no error says so. Rebuilt from repo, never restored."
+  },
+  "hr_tower_first_paid": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER PROGRESS (1591-tower-first-gold-account.sql) - the highest Burning Tower landing an account was paid its first-clear gold for (raise-only). Losing a row pays the account every landing again; written only by the hr_tower_first_pay trigger under the purse lock; RLS on, no policy, no client write."
   },
   "hr_tower_floors": {
    "class": "seeded",

@@ -1320,14 +1320,14 @@
         "why": "merge: weekends + friend play + mounts with new-player part 2 (Wickstead danger.js) and v0.3.37 reds fixes (talent-test rewardSwing move)"
       },
       {
-        "bytes": 4160400,
+        "bytes": 4153654,
         "on": "2026-12-22",
-        "why": "the systems audit fixes merged onto set/v0.3.38: ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
+        "why": "the Level 15 rings and earrings (journeyman-pieces.js, their gear stats), which the settle reads off a worn hero, and the house's block discount in homestead-tiers.js"
       },
       {
-        "bytes": 4160558,
+        "bytes": 4165666,
         "on": "2026-12-22",
-        "why": "five grounds' refKillsHead pin (Bellstone gains the key and a one-line why)"
+        "why": "the systems audit fixes merged onto set/v0.3.38 (217d2b425c): ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
       }
     ]
   }

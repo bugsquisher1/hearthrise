@@ -94,6 +94,9 @@ export const SUMMARY_TEXT = Object.freeze({
   weight_heavy: 'heavy',
   weight_medium: 'medium',
   weight_light: 'light',
+  /* the Shop's rings and earrings with a perk (next-buy.js perkRows); the words list each with its perk */
+  name_perk_ring: 'Ring with a perk',
+  name_perk_earrings: 'Earrings with a perk',
   name_dummy: 'House dummy skill',
   buy_dummy_words: 'Train at home, no hourly fee',
   name_room: '{room} upgrade',

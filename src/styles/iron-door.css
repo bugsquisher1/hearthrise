@@ -76,10 +76,10 @@
 :root[data-ui="iron"] .id-foot { margin-top: calc(7 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .id-foot > p:not([hidden]) { display: flex; justify-content: space-between; align-items: baseline; gap: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); color: var(--k-tab-n); }
 :root[data-ui="iron"] .id-body .id-legal { flex-wrap: wrap; }
-:root[data-ui="iron"] .id-foot > .id-servers { --lamp: var(--k-done); justify-content: flex-start; align-items: center; gap: calc(3.5 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .id-foot > .id-servers:not([hidden]) { --lamp: var(--k-done); justify-content: flex-start; align-items: center; gap: calc(3.5 * var(--m-ap)); color: var(--k-label); }
 :root[data-ui="iron"] .id-servers > i, :root[data-ui="iron"] .id-doing > i { flex: none; width: 8px; height: 8px; background: var(--lamp); box-shadow: inset -2px -2px 0 color-mix(in srgb, var(--k-void) 40%, transparent), 0 0 0 1px var(--k-void); }
-:root[data-ui="iron"] .id-foot > .id-servers.is-soon { --lamp: var(--k-ember-3); color: var(--k-warn); }
-:root[data-ui="iron"] .id-foot > .id-servers.is-off { --lamp: var(--k-low); color: var(--k-loss); }
+:root[data-ui="iron"] .id-foot > .id-servers:not([hidden]).is-soon { --lamp: var(--k-ember-3); color: var(--k-warn); }
+:root[data-ui="iron"] .id-foot > .id-servers:not([hidden]).is-off { --lamp: var(--k-low); color: var(--k-loss); }
 :root[data-ui="iron"] .id-langs { display: grid; grid-template-columns: 1fr 1.55fr 1fr; margin: calc(4 * var(--m-ap)) 0; height: calc(16 * var(--m-ap)); border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; box-sizing: border-box; }
 :root[data-ui="iron"] .id-langs > button { padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-tab); outline: none; }
 :root[data-ui="iron"] .id-langs > button:is(:hover, :focus-visible) { color: var(--k-btn-hover); }

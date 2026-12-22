@@ -119,7 +119,7 @@ export function createScene(win, version) {
     };
     if (state.lit) put('hearth_fire', Math.floor(now / 125), FIRE[0], FIRE[1]);
     else put('hearth_flare', Math.floor(now / 130) % 6, FIRE[0] + 4, FIRE[1] + 13);
-    if (burst) { const n = Math.floor((now - burst) / 83); if (n < 8) put('hearth_burn_sparks', n, FIRE[0] - 6, FIRE[1] - 4); else burst = 0; }
+    if (burst) { const n = Math.max(0, Math.floor((now - burst) / 83)); if (n < 8) put('hearth_burn_sparks', n, FIRE[0] - 6, FIRE[1] - 4); else burst = 0; }
   }
   function drawEmbers(g) {
     if (sparks.length < (state.lit ? 16 : 5) && Math.random() < (state.lit ? 0.14 : 0.03)) {
@@ -135,7 +135,7 @@ export function createScene(win, version) {
   }
   function clipOf(f, now) {
     if (f.act) {
-      const n = Math.floor((now - f.act) / 100);
+      const n = Math.max(0, Math.floor((now - f.act) / 100));
       if (n < 6) return ['attack', 's', n];
       f.act = 0;
     }

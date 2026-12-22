@@ -16,6 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { CLAN_RANKS, CLAN_POLICIES, CLAN_RULES } from '../data/clans.js';
+import { t } from '../data/player-text.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -96,6 +97,18 @@ export async function readRoster(account) {
 function leadershipOf(v) {
   const o = obj(v);
   return o ? { awayDays: int(o.away_days), canClaim: o.can_claim === true, wait: str(o.wait), officerDays: int(o.officer_days), memberDays: int(o.member_days) } : null;
+}
+
+/** What waits in a clan for this account, as alerts said once a page (src/shell/social-watch.js): [{ id, text }]. An id holds until something newer
+    waits, so a line closed stays closed. Pure. */
+export function clanWaits(r) {
+  const out = [];
+  if (!r || !r.ok || !r.clan) return out;
+  const name = (r.clan.tag ? '[' + r.clan.tag + '] ' : '') + r.clan.name, n = r.requests.length, l = r.leadership;
+  if (n) out.push({ id: 'clanasks:' + r.clan.id + ':' + Math.max(...r.requests.map((q) => q.askedMs || 0)),
+    text: n === 1 ? t('clan.request_alert', { by: r.requests[0].name, name }) : t('clan.requests_alert', { count: n, name }) });
+  if (l && l.canClaim) out.push({ id: 'clanlead:' + r.clan.id + ':' + Math.floor(Date.now() / 86400000 - (l.awayDays || 0)), text: t('clan.claim_alert', { name }) });
+  return out;
 }
 
 /** Clans by name or tag (empty query: every clan, members first): { ok, clans: [card], mine } or a refusal. */

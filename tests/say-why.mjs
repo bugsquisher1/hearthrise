@@ -81,6 +81,7 @@ const QUIET = Object.freeze({
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
   'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
   'm.readRoster(account)': 'the clan invites\' background read (social-watch.js, once a page while the Clan door is shut); a refusal leaves the door as it is',
+  'm.clanWaits(r)': 'no ask: the roster that read brought, turned into alerts (clan-intents.js clanWaits, pure); a refused read makes none',
   /* THE FIRST MINUTE (src/app/first-entry.js): sent once for a hero just made, not for a press of these verbs */
   'const r = await takeTask(account, cs, FIRST_TASK': 'the first minute\'s courtesy take of Tamsin\'s rat task: the game opens without it, and her card in town offers the task again with its own Take, which speaks',
   /* Wanted demand (market-demand.js, lane/market-wanted-client): the bag's and Storage's one read per opening, never a press */
@@ -529,7 +530,7 @@ export const REASONS = Object.freeze({
     { cond: 'st.pending || !p', words: "t('clan.quiet_wait')", where: 'Quiet presence: until the server\'s presence section has come, the line under the switch reads "Waiting for the server."' },
   ],
   'src/shell/windows/clan.js': [
-    { cond: 'st.pending || full', words: "text(b, full ? t('clan.full')", where: 'Join on a full clan: the press reads "Clan full", beside its row\'s "12 of 12 members"' },
+    { cond: 'st.pending || full || (asks && !!c.request)', words: ": full ? t('clan.full')", where: 'Join on a full clan: the press reads "Clan full", beside its row\'s "30 of 30 members"; Request to Join reads "Requested" or "Request Declined"' },
     { cond: '!quoted', words: "t('clan.found_wait')", where: 'Found a clan before the server quotes the price: the press reads "Getting the price…"' },
     { cond: 'purseShort(ctx.character, r.price)', words: "t('clan.found_go', { gold: whole(r.price) }), ctx.character)", where: 'Found a clan with a purse the server says is short: the press itself reads "Need 100,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],

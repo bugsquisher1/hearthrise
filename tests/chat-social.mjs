@@ -2155,7 +2155,7 @@ const PURE_MUTANTS = [
   ['an invite pushed opens no Clan door (CN-4)', 'src/social/social-session.js', "    if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);\n", ''],
   ['an invite from before the load opens no Clan door (CN-4)', 'src/shell/social-watch.js', '    askClans();\n', ''],
   ['the icon row drops the Clan door (CN-4)', 'src/session/path-sections.js', "(id === 'clan' && !!account?.social?.clanDoor) || ", ''],
-  ['a request waiting is said by nobody (CN-5)', 'src/shell/social-watch.js', 'if (r.ok && r.clan) clanWaits(r);', ''],
+  ['a request waiting is said by nobody (CN-5)', 'src/shell/social-watch.js', 'if (cs) for (const w of m.clanWaits(r))', 'if (false) for (const w of m.clanWaits(r))'],
   ['an accepted account gets no Clan tab (CN-5)', 'src/social/social-session.js', " || w.kind === 'accepted'", ''],
   ['a clan line with any sender reads as the server\'s (CN-5)', 'src/social/chat-lines.js', "if (!whisper && !fromId && typeof row.channel", 'if (!whisper && typeof row.channel'],
   ['a clan word is counted by nobody (CN-3)', 'src/social/social-session.js', '    this.clanWords += 1;\n', ''],

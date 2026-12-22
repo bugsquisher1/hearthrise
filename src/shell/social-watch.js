@@ -40,17 +40,10 @@ export function mountSocialWatch(account, alerts) {
   function askClans() {
     if (clansAsked || !social.chat || social.chat.loading || (!social.chat.clan && pathShows(account.characters(), account)('clan'))) return;
     clansAsked = true;
-    lateImport(CLAN_INTENTS).then((m) => m.readRoster(account)).then((r) => { if (r.ok && r.clan) clanWaits(r); }).catch(() => {});
-  }
-  /* what waits in the clan: its id holds until something newer waits, so a line closed stays closed */
-  function clanWaits(r) {
-    const cs = viewed();
-    if (!cs) return;
-    const name = (r.clan.tag ? '[' + r.clan.tag + '] ' : '') + r.clan.name, n = r.requests.length;
-    if (n) alerts.say(cs, { id: 'clanasks:' + r.clan.id + ':' + Math.max(...r.requests.map((q) => q.askedMs || 0)), kind: 'clan', session: null,
-      text: n === 1 ? t('clan.request_alert', { by: r.requests[0].name, name }) : t('clan.requests_alert', { count: n, name }) });
-    const l = r.leadership;
-    if (l && l.canClaim) alerts.say(cs, { id: 'clanlead:' + r.clan.id + ':' + Math.floor(Date.now() / 86400000 - (l.awayDays || 0)), kind: 'clan', session: null, text: t('clan.claim_alert', { name }) });
+    lateImport(CLAN_INTENTS).then((m) => m.readRoster(account).then((r) => {
+      const cs = viewed();
+      if (cs) for (const w of m.clanWaits(r)) alerts.say(cs, { ...w, kind: 'clan', session: null });
+    })).catch(() => {});
   }
 
   function check() {

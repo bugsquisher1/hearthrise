@@ -75,6 +75,9 @@ const KEYLESS = Object.freeze({
   hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',
   /* 1129-clan-review-d.sql (Security part D): the founding's check before the price, and an invite's no */
   hr_clan_name_check: READ, hr_clan_invite_decline: 'revokes one invite: the same no again declines nothing',
+  /* 1572-clan-basics.sql: none moves gold or an item, and each again answers as it stands */
+  hr_clan_request: 'one request a clan: asked again while it waits it moves nothing', hr_clan_request_withdraw: 'takes back one request: again it withdraws nothing',
+  hr_clan_request_answer: 'answers the one request standing: again there is none', hr_clan_claim: 'sets who leads: again it answers already_leader',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
   hr_trade_job_count_quote: READ,
   /* 1438-ground-caches.sql: the caches' quote writes only its cache_quote rate counter (hr_cache_quote_of is `stable`); open and pick are keyed */

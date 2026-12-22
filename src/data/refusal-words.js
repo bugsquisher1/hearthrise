@@ -868,6 +868,12 @@ export const REFUSAL_WORDS = Object.freeze({
   /* 1129-clan-review-d.sql: an invite the clan's leader must lift the ban for, or one the player already declined */
   target_banned: 'Only the leader can lift that ban',
   declined: 'They declined your invite. Try again later.',
+  /* 1572-clan-basics.sql: a request to join, asked and answered, wherever it is read without its verb */
+  banned: 'You were removed from this clan. Try again later.',
+  target_in_clan: 'Already in another clan',
+  clan_open: 'This clan is open. Search again and press Join.',
+  has_invite: 'This clan already invited you',
+  request_declined: 'This clan declined your request. Try again later.',
   cannot_invite_self: 'That is you',
   cannot_rank_self: 'That is you',
   clan_full: 'Clan full',

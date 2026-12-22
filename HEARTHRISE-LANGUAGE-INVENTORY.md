@@ -24,7 +24,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (368)
+## Requires correction (372)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -42,6 +42,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Recruit, name error | (the same error) | Start and end with a letter or number | A separate rule needs its own words. 2026-12-22. |
 | Prototype | Recruit, role lines | Health, Mana | health, mana | Lowercase inside a sentence (section 3). 2026-12-22. |
 | Prototype | Report, weapon that changes the role | Berserker becomes Ranger | Role Changes to Ranger | There are no classes. The weapon sets the role. 2026-12-22. |
+| Prototype | Training | Session (No Time Limit) | Training Session (No Time Limit) | Session is never alone. 2026-12-22. |
+| Prototype | Training | Gold Lasts | Gold Runs Out In | One label before and during training. 2026-12-22. |
+| Prototype | Work footer | Work Hours Today 7h 40m left · New day at 6:00 PM | Work Time Remaining 7h 40m · Resets in 4h 12m | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
+| Prototype | Work order | Takes 2 h 10 m · done 4:15 PM | Duration 2h 10m, then Time Remaining 2h 10m once started | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |
@@ -397,7 +401,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (597)
+## Already corrected (595)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -787,7 +791,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | (missing) | New to Hearthrise? / Create Account | Create Account is easier to find |
 | Prototype | Sign-in and Heroes | (missing) | Left out | Owner, 2026-12-22. Players always stay signed in. |
 | Prototype | Sign-in and Heroes | (missing) | Forgot Password? | Owner's wording |
-| Prototype | Sign-in and Heroes | (missing) | Servers Online / Maintenance at 9:00 PM | Status can come from the live status file and a server time check. The time is a stand-in |
+| Prototype | Sign-in and Heroes | (missing) | Servers Online / Maintenance in 2h 15m | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Prototype | Sign-in and Heroes | (missing) | Left out | Owner, 2026-12-22. Until the server can give a real number before sign-in. |
 | Prototype | Sign-in and Heroes | Email or password incorrect. | Incorrect email or password. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | This email is not confirmed yet. | Email not confirmed. | Direct, standard wording |
@@ -811,7 +815,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | Copied. | Account ID copied. | Familiar label |
 | Prototype | Sign-in and Heroes | Not on the invite list yet. | This account is not on the invite list yet. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Hearthrise Opens | Servers Open | Familiar label |
-| Prototype | Sign-in and Heroes | Saturday 12:00 PM | Saturday, 12:00 PM | Familiar label |
+| Prototype | Sign-in and Heroes | Saturday 12:00 PM | Servers Open In: 1d 14h | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Prototype | Sign-in and Heroes | Not open yet. | Servers are not open yet. | Familiar label |
 | Prototype | Sign-in and Heroes | This account was banned by the Game Master. Appeals are heard on Discord. | This account was banned by a Game Master. Appeals are handled on Discord. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Hearthrise Discord | Join Discord | Familiar label |
@@ -975,7 +979,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Training | Open | Use | Familiar label |
 | Prototype | Training | Pay … gp | Buy | The button repeats the action |
 | Prototype | Training | Buy | Buy for … gp | Familiar label |
-| Prototype | Training | 10 bought today. New day at 12:00 AM. | Daily limit reached. Resets at 6:00 PM. | Daily limits reset at midnight UTC, shown in the player’s own time. 6:00 PM is a stand-in |
+| Prototype | Training | 10 bought today. New day at 12:00 AM. | Daily limit reached. Resets in 4h 12m. | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Prototype | Training | … gp short. | Missing Gold: … gp | Familiar label |
 | Prototype | Training | Training goes on with the game closed. | Training continues offline. | Direct, standard wording |
 | Prototype | Training | Purse | Gold | Familiar label |
@@ -983,8 +987,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Training | Turnip Juice, 14 left | Turnip Juice ×14 | Familiar label |
 | Prototype | Work | Pick a job (empty work order) | Choose a Job (gathering), Choose a Recipe (the rest) | Matches “Locked Recipes” on the same screen. |
 | Prototype | Work | Stop keeps what is made. | Ends the job. Finished items are kept. Unused ingredients are returned. | Checked in the server. Adds unused fees where a job has a fee. |
-| Prototype | Work footer | Work Hours Today 7h 40m left · New day at 6:00 PM | Work Time Remaining 7h 40m · Resets at 6:00 PM | Section 10 (replaces my 01:05Z "New day at") |
-| Prototype | Work order | Takes 2 h 10 m · done 4:15 PM | Duration 2h 10m / Completion Time 4:15 PM | Section 10 |
 | Prototype | Work order | Earns 5,400 Cooking XP | XP Earned 5,400 Cooking | Section 10 |
 | Prototype | Work order | Worth 1,512 gp at the Shop | Shop Value 1,512 gp | Section 10 |
 | Prototype | Work order | Held 2,190 · Short 40 | Owned 2,190 · Missing 40 | Section 10 (colon dropped: label-value row) |

@@ -226,9 +226,9 @@ Name a branch for what its choices share instead of repeating "Choose 1 of 3". K
 | Duration | Takes, Trains For | |
 | XP Earned | Earnings | |
 | Crafting Cost, Shop Value, Gold Saved | Worth, Saves, Profit | avoided cost is never "profit" |
-| Completion Time | Ready At | clock time |
+| Duration before a job starts, Time Remaining once it runs | Completion Time 4:15 PM, Ready At | a length, never a clock time (owner, 2026-12-22 19:36 UTC) |
 | Work Time Remaining | Work Day | |
-| Resets at 6:00 PM | New Day at 6:00 PM | the player's own clock |
+| Resets in 4h 12m | Resets at 6:00 PM, New Day at 6:00 PM | a length, never a clock time |
 | 10h Supply, 12h Supply | Hunting Day | |
 | Start Cooking, Start Smithing, Start Fishing, Press Juice | Start Job | the trade's own verb |
 | Available in Town | Leave the Hunt First | |
@@ -443,7 +443,7 @@ A sentence, present tense, starting with what it does. State whose health, whose
 |---|---|
 | In Progress, Processing, Running | what is happening: Hunting, Cooking, Selling… |
 | Complete, Success | Finished, or the outcome |
-| Configure, Enable, Disable | Set, On, Off |
+| Configure, Enable, Disable | Set, On, Off. The window's name, Configure Action, stays |
 | Valid, Invalid, Error, Failed | the real reason |
 | Default, Preset, Mode, Destination, Batch, Instance, Session (alone), Server | the thing itself |
 | Sync, Load, Fetch | the outcome |
@@ -468,7 +468,7 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 9. **Party guides.** Tracker: +6% Rare drop chance per share. Drillmaster: +4% **Level XP** per share, not skill XP. Up to 4 shares, added together. Each further share costs 1.5 times the last. Any party member can pay, every hero in the party benefits, and it lasts for the party's next hunt. No refund if the party breaks up. `group-sinks.js`
 10. **Party bonus.** +15% Level XP while two or more heroes are alive at a kill. It does not apply in the Burning Tower or the Catacombs, does not raise skill XP, and there is no gold bonus. `danger.js` PAY.partyPay
 11. **Talent resets** are free below Level 40. `TALENT_RESET`
-12. **The day** resets at midnight UTC. Show the player's own clock time.
+12. **The day** resets at midnight UTC. Show the time left: Resets in 4h 12m. Anything still to come is a length: a job, a reset, maintenance, an opening. A time in the past, such as a chat line's, stays a clock time in the player's own zone.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
 
 14. **Names.** A hero (3 to 20 characters) and a clan (3 to 24) may use A to Z without accents, numbers, spaces and `- ' . _`, and must start and end with a letter or number. The server refuses anything else, so an error says all of it.
@@ -478,14 +478,16 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 18. **"Rare Drops" and "Rare Seals" are different counts.** The first is plain items that only drop as Rares, in the sell confirmation. The second is unopened Rares.
 19. **A yes/no test on the Action Bar** needs its own "is" (Polish "jest", Portuguese "é" or "está"), in the sentence and in the tooltip. The game turns "is" into "is not"; without it, the test and its opposite read the same. `tests/lang-pack.mjs` LP-14 checks it.
 
-### On hold: armor numbers that are not true on hunting grounds
-Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/language/combat-reproduction.md`). These are faults in the game or its displayed numbers, not in the words. The owner approved fixing them. **Never reword a line to match the fault.** Until the fix ships, write nothing new about them:
+### Armor numbers before v0.3.37 (history)
+Fixed: v0.3.37 went live 2026-12-22, so the words under "Since v0.3.37" below are the ones to use.
+
+Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/language/combat-reproduction.md`). These are faults in the game or its displayed numbers, not in the words. The owner approved the fix. **Never reword a line to match a fault.** What was wrong:
 - **Absorb, Dodge, Ward:** no effect on open hunting grounds. They work in the boss halls, the Burning Tower and the Unmarked Catacombs.
 - **Damage reduction on capes, boots and food:** stops at about 1.7% on hunting grounds. Capes shown at 2.4% or more overstate it.
 - **Elemental and physical resistance:** true up to 6.7%, then stops there on hunting grounds.
 - **Gear cuts:** on hunting grounds Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
 
-**After the fix (built for v0.3.37, not live at 2026-12-22).** Once it ships, these are the words and the facts:
+**Since v0.3.37 (live 2026-12-22).** These are the words and the facts:
 - **Physical Protection** and **Elemental Protection** replace Absorb, Dodge, Ward and Damage Reduction on the hero sheet. Each is how much less damage a hit does on hunting grounds than with no gear. Boss halls, the Burning Tower and the Unmarked Catacombs keep the older rules, so the tooltip names hunting grounds.
 - Heavy armor protects most from physical hits, Light from elemental hits, Medium evenly. A piece's line reads "+9 Heavy armor".
 - Reinforced: more protection, less accuracy. Fitted: the reverse. Heavy (weapon): more damage, less accuracy. True: the reverse.
@@ -596,6 +598,14 @@ The owner approved the screens. The corrections below come from checking their l
 
 - A cache opens only in town, and an opened one keeps its three rewards until one is chosen, even if the window is closed.
 - The death card shows the Risk and Depth the server returns. "On Steady, the party retreats before a hero dies." is true only once the Steady guarantee ships. Until then: "A death lowers Risk for the rest of the hunt."
+
+### Training (prototype, 19:48 UTC)
+
+| Write | Instead of | Note |
+|---|---|---|
+| Training Session (No Time Limit) | Session (Max 12h), Session (No Time Limit) | Session is never alone. Until the no-limit change ships, the live game stops at 12 hours |
+| Gold Runs Out In 6d 11h | Gold Lasts, Gold Covers 5h of 12h | The same label before and during training |
+| Ends: When Stopped | Session Length: 12h | The Home Dummy, which has no fee |
 
 ## 16. Check before you hand over a screen
 

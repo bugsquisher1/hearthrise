@@ -14,6 +14,13 @@
 //   marketPieceBuy(account, cs, { listing, max, key })                 one piece listing; `max` the ask shown (it can only refuse)
 //   marketPieces(cs, { slot, rarity, after, limit })                   a read: the open piece listings, cheapest first, a page
 // (a piece listing is taken back by marketCancel; marketMine answers it in `pieces`)
+// WANTED, the buy orders (market release 1): the buyer names a price and the server holds that gold until sellers fill it, even away:
+//   marketWantPlace(account, cs, { item, qty, maxEach, key })           a Wanted for a stack; it may fill at once against cheaper listings
+//   marketWantPiecePlace(account, cs, { slot, traits, minRank, rarity, max, key })   a Wanted for one piece: any of up to 3 Traits
+//   marketWantCancel(account, cs, wanted, key)                          the held gold that is left comes back
+//   marketWants(cs, items)                                              a read: other accounts' Wanted for these items (<= 50)
+//   marketPieceWants(cs, pieces)                                        a read: other accounts' Wanted each of these pieces would fill
+// The answers ride on the write's result: `wanted`, `canceled`, and a listing's `soldNow` (edge-intents.js marketSaid).
 // The server prices, caps, escrows and journals everything (hr-accrue market.js
 // -> 2027-01-12-market-account.sql); `askEach` is the seller's own price for their
 // own goods and `maxEach` the most the buyer agreed to pay (it can only refuse).
@@ -120,4 +127,38 @@ export function marketPieces(cs, o) {
   const m = {};
   for (const k of ['slot', 'rarity', 'after', 'limit']) if (o && o[k] !== undefined && o[k] !== null) m[k] = o[k];
   return cs.edgeIntent('market_pieces', { market: m }, true);
+}
+
+/** Post a Wanted for `qty` of `item` at up to `maxEach` gold each: the server holds the gold and fills it from listings at or under that price. */
+export function marketWantPlace(account, cs, o) {
+  if (!usable(cs) || !o) return refuse();
+  const key = o.key || marketKey();
+  return written(account, cs, () => cs.edgeIntent('market_want_place', { market: { item: o.item, qty: o.qty, max_each: o.maxEach } }, false, key));
+}
+
+/** Post a Wanted for one piece: its slot, any of up to three Traits at `minRank` or better, its rarity, and the most it pays. */
+export function marketWantPiecePlace(account, cs, o) {
+  if (!usable(cs) || !o) return refuse();
+  const key = o.key || marketKey();
+  const m = { slot: o.slot, traits: Array.isArray(o.traits) ? o.traits.slice() : [], min_rank: o.minRank, rarity: o.rarity, max: o.max };
+  return written(account, cs, () => cs.edgeIntent('market_want_piece_place', { market: m }, false, key));
+}
+
+/** Take a Wanted of this account down: the gold it still holds comes back to the purse. */
+export function marketWantCancel(account, cs, wanted, key) {
+  if (!usable(cs)) return refuse();
+  const k = key || marketKey();
+  return written(account, cs, () => cs.edgeIntent('market_want_cancel', { market: { wanted } }, false, k));
+}
+
+/** Other accounts' Wanted for the named items (at most 50): { wants: { item: { best_each, qty, orders } } }. */
+export function marketWants(cs, items) {
+  if (!usable(cs) || !Array.isArray(items) || !items.length) return refuse();
+  return cs.edgeIntent('market_wants', { market: { items: items.slice(0, 50) } }, true);
+}
+
+/** Other accounts' Wanted each named piece (at most 50) would fill: { wants: { piece: { best, orders } } }. */
+export function marketPieceWants(cs, pieces) {
+  if (!usable(cs) || !Array.isArray(pieces) || !pieces.length) return refuse();
+  return cs.edgeIntent('market_piece_wants', { market: { pieces: pieces.slice(0, 50) } }, true);
 }

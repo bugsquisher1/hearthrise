@@ -30,7 +30,7 @@ import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
 import { huntOf } from '../../../session/hunt-sections.js';
-import { carryHtml } from './slot-doors.js';
+import { carryHtml, patchCacheLine } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, pickHtml, bagToolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { fitIron } from './fit-iron.js';
@@ -40,12 +40,15 @@ import { t } from '../../../render/player-text.js';
 import { moreHtml } from '../../more.js';
 import { uiIron } from '../../../render/ui-skin.js';
 import { standHtml, patchStand } from './stand.js';
+import { demandOpened, askDemand } from '../../market-demand.js';
+import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 
 /** The skeleton (built once per opening). */
 export function renderInventory(ctx) {
   const g = ctx.glyphs;
   if (ctx.character) commitSeen(ctx.character);
   const iron = uiIron(ctx.doc);   // the new interface (?ui=iron): the hero stands between the sockets, the picked stack can be stored alone
+  demandOpened(ctx.character, 'bag');
   return '<div class="hw-inv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '">'
     + toolbarHtml(g)
     + '<div class="hw-inv-cols">' + dollHtml(g, iron ? standHtml() : '')
@@ -200,6 +203,8 @@ renderInventory.patch = function patchInventory(body, ctx) {
   const st = stateOf(ctx), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('inventory') : null;
   if (want === 'bag' || want === 'hunt') st.sc.tab = want;   // the tab the last hero's bag stood on (../../start-open.js)
   if (st.unmarked && st.loaded && st.items.length) commitSeen(st.cs, st.items.map((r) => r.id));
+  /* what other players want of the bag and the free Rares: one read an opening (market-demand.js) */
+  if (st.loaded) askDemand(st.cs, 'bag', st.items.map((r) => r.id), piecesOf(st.cs) ? freePiecesOf(st.cs).map((p) => p.id) : []);
   const root = body.querySelector('.hw-inv');
   patchToolbar(root, st, ctx);
   patchDoll(root, st, ctx);
@@ -209,6 +214,7 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchSlotLine(root, st, ctx);
   patchPieceStrip(root, st, ctx);
   patchTools(root, st, ctx);
+  patchCacheLine(root, st, ctx);
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
   if (root.querySelector('.hw-stand')) patchIron(root, st, ctx);

@@ -6,6 +6,10 @@
 //            floated window (dragged by its head) leaves the dock. The dock never
 //            covers more than DOCK_MAX of the World: opening one that would cross
 //            it closes the oldest docked window. At most MAX_OPEN open in all.
+//   one      ONE WINDOW AT A TIME (Tyler 2026-12-20): opening a window closes the others but its newest `beside` partner;
+//            Chat (startsOpen) and the modals are never closed by it. The way back (back) returns to the window it replaced,
+//            and the player's shut (dismiss: Esc, the X, the key again) brings back the windows it took the place of.
+//            The player's switch (o.stack, Settings Keep several windows open) turns it off: the dock rules below then hold.
 //   slots    a docked window keeps its SLOT (its offset from the right edge) for
 //            as long as it is open: focusing, opening or closing another window
 //            never moves or resizes it (Tyler 10-18: an X press that re-sorted the
@@ -66,6 +70,8 @@
 import { keyBelongsToField } from '../utils/dom.js';
 import { ironWidth, IRON_DOCK_MAX } from './iron-sizes.js';
 import { validateWindowRows } from './window-rows.js';
+/* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
+export { validateWindowRows, leavingFor } from './window-rows.js';
 
 export const MAX_OPEN = 3;
 export const DOCK_MAX = 0.6;
@@ -88,14 +94,6 @@ export function overBar(cap, need, rise = false) { return Number.isFinite(cap) &
 
 /* how long after a hunt's start closes the windows an Escape still means them */
 const CLEARED_MS = 3000;
-
-/** The open windows a move to `scene` ('town' | 'home') leaves behind: a place's window belongs to its place. Pure. */
-export function leavingFor(rows, openIds, scene) {
-  const at = new Map(rows.map((r) => [r.id, r.place]));
-  return openIds.filter((id) => at.get(id) && at.get(id) !== scene);
-}
-
-export { validateWindowRows };
 
 /** True when a key event must not reach the shell: typing (the one key rule), IME, or a modifier chord.
  *  `byHand(el)`: a pointer left the focus on el (window-focus.js handHeld), so Enter is the shell's.
@@ -137,6 +135,7 @@ function pressesControl(ev) {
  * @param {(el:Element) => boolean} [o.byHand]  did a pointer press, not a key, leave the focus on this control?
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
+ * @param {() => boolean} [o.stack]  true: windows stay open side by side (MAX_OPEN, the dock); false (default): one at a time, a `beside` pair at most
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
  */
 export function createWindowManager(o) {
@@ -160,9 +159,11 @@ export function createWindowManager(o) {
   const findWanted = new Map();  // id -> the row a link asked it to bring into view (goTo), until the shell finds it
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
+  const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const tabShown = new Map();    // id -> the tab its renderer last said it shows (showsTab): a row's `tabSize` reads it
   const byHand = o.byHand || (() => false);
+  const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
   const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
@@ -286,6 +287,18 @@ export function createWindowManager(o) {
     if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);
     drop(id, true);
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
+    /* ONE WINDOW AT A TIME (Tyler 2026-12-20: "opening windows is cluttering, allow only certain windows open at once (ones you may need
+       to look at both at the same time)"): a window opened by the player takes the place of what is open, keeping only its newest
+       partner from the coexistence table (`beside`: the bag and Storage, the Shop or Character). Chat (startsOpen, part of the
+       screen) and the modals stay; a window opened from inside another keeps its way back (back), so nothing is lost. */
+    if (!returning) tookPlace.delete(id);   // a window brought back keeps what it had replaced, so Esc walks the whole way back
+    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {
+      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);
+      const partner = others.filter((x) => besides(id, x)).pop();
+      const gone = others.filter((x) => x !== partner);
+      for (const x of gone) close(x);
+      if (gone.length && !returning) tookPlace.set(id, gone);
+    }
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
     /* ...nor one sliding out (QA pass 13: B, Escape, C, Escape, H in a breath closed Chat, the oldest) */
@@ -346,6 +359,18 @@ export function createWindowManager(o) {
     return true;
   }
 
+  /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
+     would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
+  function dismiss(id) {
+    const host = hostOf(id) || id, was = live().includes(host) ? tookPlace.get(host) : null;
+    if (!close(id)) return false;
+    if (was && host === id) {
+      tookPlace.delete(id);
+      try { returning = true; for (const x of was) if (rows.has(x)) openWindow(x); } finally { returning = false; }
+    }
+    return true;
+  }
+
   function focus(id) {
     if (hostOf(id)) return focus(hostOf(id));
     if (!open.includes(id) || leaving.has(id)) return false;
@@ -360,7 +385,7 @@ export function createWindowManager(o) {
     if (!isOpen(id)) return openWindow(id);
     const seen = !covered(hostOf(id) || id);
     if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
-    return seen ? close(id) : focus(id);
+    return seen ? dismiss(id) : focus(id);
   }
 
   /** Open (or raise) `id` on `tab`: its renderer takes the wish on its next patch (takeTab). */
@@ -432,7 +457,7 @@ export function createWindowManager(o) {
   let clearedAt = -Infinity;
   function onEscape() {
     const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));
-    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);
+    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);
     /* the window this press was for closed itself a moment ago (clearWay): it opens no menu over the new fight (playtest loop 11, three times) */
     if (Date.now() - clearedAt < CLEARED_MS) return true;
     for (const r of rows.values()) if (r.escape) return openWindow(r.id);
@@ -547,7 +572,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
+    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

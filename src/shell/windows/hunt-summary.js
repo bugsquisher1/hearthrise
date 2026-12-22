@@ -36,7 +36,7 @@ import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
-import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead } from '../party-result.js';
+import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, mateCardsOf } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
@@ -159,11 +159,11 @@ export function climbResult(r, crew) {
 /**
  * A BOSS DOWN: WHO GOT WHAT (QA pass 13: a winner's card with no loot while the Rat Tail went to a mate's bag). Under this hero's own finds, what each
  * other hero of the account took from the same fight (its own card: the same room, ended at the same moment), and that this one took none. Lines; []
- * for a fight not won and any hunt but a boss room's.
+ * for a fight not won and any hunt but a boss room's. `told`: the heroes whose finds Top loot already lists (the party's, mateCardsOf).
  */
-export function roomFinds(ctx, cs, cur) {
+export function roomFinds(ctx, cs, cur, told = []) {
   if (cur.reason !== 'boss_felled' || !roomOfHunt(cur.hunt)) return [];
-  const mates = ctx.peers().filter((p) => p !== cs).flatMap((p) => {
+  const mates = ctx.peers().filter((p) => p !== cs && !told.includes(p)).flatMap((p) => {
     const won = sanitizeSummaries(summariesOf(p)).find((s) => s.hunt === cur.hunt && s.reason === cur.reason && Math.abs(s.at - cur.at) < 60000);
     return won && won.loot.length ? [t('summary.mate_loot', { name: nameOf(p), items: listWords(won.loot.map(([it, n]) => t('item.qty_item', { qty: whole(n), item: itemNameFor(it, n) })), Infinity) })] : [];
   });
@@ -310,8 +310,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    const loot = topLoot(heroes, cur.loot);
-    const finds = roomFinds(ctx, cs, cur);
+    /* ...and in a party every own hero's finds, each saying whose (playtest 2026-12-20: the card told the viewed hero's alone) */
+    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);
+    const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '');
+    const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
     const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);

@@ -50,4 +50,5 @@ export const MONSTER = {
   ix_band: 'Poziom {lo}–{hi}',
   ix_level: 'Poz. {level}',
   ix_boss: 'Poz. {level} Boss',
+  band_cache: 'Skrzynka',
 };

@@ -6,7 +6,8 @@
 //   wornPieceOf(cs, k)        the piece this hero wears in equip slot k (its base is the item the slot holds), or null
 //   wornPiecesOf(cs)          every piece this hero wears, { equip slot: piece } (Equip upgrades weighs them: src/core/upgrade-pick.js)
 // The list is the ACCOUNT's newest any open hero was told (item-sections.js accountSection), so one hero's wear or sale shows on the others.
-//   freePiecesOf(cs)          the account's pieces no hero wears and no market holds, newest first
+//   freePiecesOf(cs)          the account's pieces no hero wears and nothing holds (the market, or a hunting hero's slot it is going on), newest first
+//   pieceById(cs, id)         the account's piece `id`, or null
 //   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
@@ -77,7 +78,13 @@ export function wornPiecesOf(cs) {
   return out;
 }
 
-/** The account's pieces no hero wears and no market holds, newest first (the server's order). */
+/** The account's piece `id` as the section holds it, or null. */
+export function pieceById(cs, id) {
+  const sec = id ? piecesOf(cs) : null;
+  return (sec && sec.pieces.find((p) => p.id === id)) || null;
+}
+
+/** The account's pieces no hero wears and nothing holds, newest first (the server's order). */
 export function freePiecesOf(cs) {
   const sec = piecesOf(cs);
   return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow) : [];

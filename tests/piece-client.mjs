@@ -409,7 +409,7 @@ async function pure(base) {
      never offered by Equip better pieces, and sat under seven Practice weapons): Ram's Head is sized on the melee seat, so a melee hero in a
      plain Steel Sword is offered the account's free Rare Steel Sword, its Trait the gain, put on by its own hr_piece_wear and never in the
      `equip` delta; it beats its plain twin in the bag; a tank is offered nothing (CONTROL); a plain sword of more steps still wins (CONTROL);
-     in a hunt it waits for town; the press sends the delta, then the wear; the slot line lists the Rares over the bag's stacks */
+     in a hunt it is an op of the one hr_hunt_equip by the hunt's rules (Tyler 2026-12-21); in town the press sends the delta, then the wear; the slot line lists the Rares over the bag's stacks */
   {
     const RH = [{ id: 'rams_head', rank: 1 }];
     const freeEnv = (role, bag) => Object.assign(heroEnv(bag, []), { role: { id: role, weapon: 'sword' },
@@ -427,7 +427,15 @@ async function pure(base) {
     if (more.ops.weapon !== 'rune_sword' || (more.wear || []).length) out.push('PC-13 (CONTROL) a plain sword of more steps reads ' + JSON.stringify({ ops: more.ops, wear: more.wear }));
     const GG = await u('src/shell/gear-gate.js');
     const inHunt = GG.huntPlan(Object.assign(csOf(Object.assign(freeEnv('melee_dps', {}), { hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' } })), { slot: 0 }), fits);
-    if ((inHunt.wear || []).length || inHunt.picks.some((k) => k.piece)) out.push('PC-13 a hunt\'s plan puts the Rare on: ' + JSON.stringify(inHunt.wear));
+    if ((inHunt.wear || []).length || JSON.stringify(inHunt.ops) !== JSON.stringify({ weapon: { piece: F, base: 'steel_sword' } }) || !inHunt.picks.some((k) => k.piece === F)) {
+      out.push('PC-13 a hunt\'s plan leaves the Rare for town: ' + JSON.stringify({ ops: inHunt.ops, wear: inHunt.wear })); }
+    const sent = [], HE = await u('src/session/hunt-equip-intents.js');
+    const hr = await HE.huntEquip({ server: { rpc: async (n, a) => { sent.push(n + ':' + JSON.stringify(a.p_ops)); return { ok: true, body: { ok: true } }; } } }, { slot: 0, status: 'ready', load: async () => true, resync: async () => true }, inHunt.ops);
+    if (!hr.ok || sent.join() !== 'hr_hunt_equip:' + JSON.stringify({ weapon: { piece: F } })) out.push('PC-13 a hunt\'s press sent ' + JSON.stringify([hr, sent]));
+    /* the hunt's rules read the Rare's base: over its own plain base it is a change, another weapon type and a slot on its way are refused */
+    const at = (base, slot, id, pend) => (GG.huntSwapRefusal(base, GG.huntOps(slot, id, base, F), pend || []) || { error: null }).error;
+    const rules = [at({ weapon: 'steel_sword' }, 'weapon', 'steel_sword'), at({ weapon: 'steel_sword' }, 'weapon', 'shortbow'), at({}, 'helmet', 'iron_helm', ['helmet']), at({ body: 'steel_platebody' }, 'body', 'adept_body')];
+    if (JSON.stringify(rules) !== JSON.stringify([null, 'hunt_weapon_type', 'equip_pending', 'hunt_vitals'])) out.push('PC-13 the hunt\'s rules read a Rare as ' + JSON.stringify(rules));
     const calls = [];
     const pcs = { slot: 0, status: 'ready', edgeIntent: async (v, body) => { calls.push(v + ':' + JSON.stringify(body)); return { ok: true }; }, load: async () => true, resync: async () => true };
     const pr = typeof UL.wearPlan !== 'function' ? { ok: false } : await UL.wearPlan({ server: { rpc: async (n, a) => { calls.push(n + ':' + a.p_piece + ':' + a.p_equip_slot); return { ok: true, body: { ok: true } }; } } }, pcs, { helmet: 'rune_helm' }, fits.wear);
@@ -508,14 +516,15 @@ const MUTANTS = [
   ['the reveal never rises a Signature', 'src/shell/windows/tower-chest.js', '  const up = bundle || (sig && sig.base) ||', '  const up = bundle ||'],
   ['a found Tower weapon hides its Trait', 'src/shell/windows/tower-chest.js', '        traitWords(o.weapon)].filter(Boolean)', '        \'\'].filter(Boolean)'],
   ['an armor key names a weapon Trait', 'src/shell/windows/tower-chest.js', "  const row = k && k.gear !== 'armor' && typeof family === 'string' ?", "  const row = k && typeof family === 'string' ?"],
-  ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "const where = !p.ground ? ''"],
+  ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "return !p || !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "return !p || !p.ground ? ''"],
   /* (lane/tower-trait-reads) a worn Tower weapon's slot says no step */
   ['a worn named piece\'s slot says no step', 'src/shell/windows/inventory/doll.js', "const step = piece ? standingWord(piece) : id ? standingWord(id) : '';", "const step = piece ? standingWord(piece) : '';"],
   /* (lane/nc-loot, blind playthrough 2026-12-13) a free Rare its seat suits (PC-13), a fit row's change (PC-14) */
   ['a free Rare is never weighed', 'src/core/upgrade-pick.js', 'free: freeInput(o && o.free), used: new Set(),', 'free: [], used: new Set(),'],
   ['a free Rare rides the equip delta', 'src/core/upgrade-pick.js', 'ctx.pieces[slot] = b.piece; continue; }', 'ctx.pieces[slot] = b.piece; }'],
   ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat))', 'freePiecesOf(cs)'],
-  ['a hunt\'s plan keeps the Rare', 'src/shell/gear-gate.js', 'ops[p.slot] === p.id), wear: [] });', 'ops[p.slot] === p.id) });'],
+  ['a hunt\'s plan leaves the Rare for town', 'src/shell/gear-gate.js', 'Object.entries(plan.ops || {}).concat(rares)', 'Object.entries(plan.ops || {})'],
+  ['a Rare over its own plain base is no change', 'src/shell/gear-gate.js', 'b[k] !== id || id !== o[k]', 'b[k] !== id'],
   ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
   ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
   ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],

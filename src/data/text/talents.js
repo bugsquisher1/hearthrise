@@ -53,7 +53,7 @@ export const TALENTS_TEXT = Object.freeze({
   guide_route_1: 'Weapon Skills. Each skill has 2 choices. Open a skill to view them.',
   guide_route_2: 'Each choice offers 3 options.',
   guide_route_3: 'Save Route keeps the plan. Each Level grants 1 point, spent on the next pick, including while offline.',
-  guide_auto_1: 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.',
+  guide_auto_1: 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level. Resets are free in town until Level {level}.',
   guide_auto_2: 'Each Level grants 1 point, spent automatically, including while offline.',
   guide_auto_3: 'Plan Route sets picks manually, at any time, including during a hunt.',
   /* the busy and done lines of a press */

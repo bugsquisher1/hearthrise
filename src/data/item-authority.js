@@ -54,6 +54,7 @@ import { jobFaces } from './trades.js';
 const ARTISAN_RECIPES = Object.freeze({});
 import { MONSTERS } from './monsters.js';
 import { BASE_DROP_IDS } from './base-drops.js';
+import { CACHE_DROPS } from './ground-caches.js';
 import { ITEMS } from './items.js';
 /* THE GRANT UNIVERSE, WIDENED (security C3). `unclassifiedGrantIds()` used to
    walk only the four ENGINE grant sources, so an id a shop is the ONLY source of
@@ -309,6 +310,8 @@ export function combatDropIds() {
   }
   /* a step tier's base, a home ground's own rows (src/data/base-drops.js): the settle credits them on a kill there like any monster row */
   for (const id of BASE_DROP_IDS) s.add(id);
+  /* each open ground's sealed cache (src/data/ground-caches.js CACHE_DROPS): hunt-grounds.js joins it to the ground's own drops, the settle credits it */
+  for (const rows of Object.values(CACHE_DROPS)) for (const d of rows) s.add(d.id);
   return s;
 }
 

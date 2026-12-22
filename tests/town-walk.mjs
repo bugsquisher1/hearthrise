@@ -1255,7 +1255,7 @@ const PURE_MUTANTS = [
   ['boot opens only the viewed character', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));\n', '    void want;\n'],
   ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
   ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')),", "busy: () => !!cs.read('hunt'),"],
-  ['an ended hunt section is an open hunt', 'src/session/account-session.js', " && h.ended !== true;\n}", ';\n}'],
+  ['an ended hunt section is an open hunt', 'src/session/roster-read.js', " && h.ended !== true;\n}", ';\n}'],
   ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/1104-weapon-glow-seen.sql',
     "'role', public.hr_role_view(p_user, p_slot)->>'id',", "'role', public.hr_chat_role_pick(p_user, p_slot),"],
   ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],

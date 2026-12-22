@@ -992,6 +992,28 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    { // AW-21 A RARE MID-HUNT (Tyler 2026-12-21, 1490-hunt-equip-pieces.sql): the slot line's Equip is on for a free Rare and sends ONE hr_hunt_equip naming the
+      // piece (never the town's hr_piece_wear); one of another weapon type is off and says the rule
+      const P1 = '11111111-1111-4111-8111-111111111111', P2 = '22222222-2222-4222-8222-222222222222';
+      const rare = (id, base, slot) => ({ id, base, slot, rarity: 'rare', traits: [{ id: 'rams_head', rank: 1 }], signature: null, il: 20, ground: 'mill_cellar', depth: 1, found_by: 0, session: null, at_ms: 1, worn: null, escrow: null, sell: 100 });
+      const { ctx, page, errors, s, up } = await open({ mutateEnv: (e) => { e.state = Object.assign({}, e.state, { level_xp: LEVEL_30_XP }); e.pieces = { pieces: [rare(P1, 'iron_helm', 'helmet'), rare(P2, 'shortbow', 'weapon')], sell_left: 9 }; } });
+      if (up) {
+        await openWin(page, 'b', 'inventory');
+        const row = async (slot, id) => { await page.click('[data-hs-win="inventory"] .hw-doll .hw-slot[data-slot="' + slot + '"]'); await page.waitForTimeout(200);
+          return page.evaluate((x) => { const li = document.querySelector('.hw-piece-fits [data-piece="' + x + '"]'); return li ? { off: li.querySelector('[data-hs-act="wear-piece"]').disabled, why: li.querySelector('.hw-fit-need').textContent } : null; }, id); };
+        const bow = await row('weapon', P2), helm = await row('helmet', P1);
+        await shot(page, 'inventory-hunt-rare');
+        if (!bow || !bow.off || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
+        if (!helm || helm.off || helm.why) fails.push('AW-21 mid-hunt a Rare helm reads ' + JSON.stringify(helm));
+        await page.click('.hw-piece-fits [data-hs-act="wear-piece"][data-piece="' + P1 + '"]');
+        await page.waitForTimeout(600);
+        const asks = sent(s, 'hr_hunt_equip');
+        if (asks.length !== 1 || JSON.stringify(asks[0].body.p_ops) !== JSON.stringify({ helmet: { piece: P1 } }) || sent(s, 'hr_piece_wear').length) fails.push('AW-21 mid-hunt the Rare sent ' + JSON.stringify(asks.map((a) => a.body)));
+      } else fails.push('AW-21 the hunting character (a Rare) did not mount');
+      if (errors.length) fails.push('AW-21 mid-hunt Rare console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+
     { // AW-21 ON ITS WAY (Tyler 2026-12-19: boots put on in a hunt left the bag and the slot stood empty for 46 s): the server's `hunt_equip` piece shows in its
       // slot from the first envelope that lists it, marked as on its way, and the open slot says so; the worn set stays the server's
       const going = (e) => { e.equipment = Object.assign({}, e.equipment); delete e.equipment.boots; e.hunt_equip = { pending: [{ equip_slot: 'boots', item: 'bronze_boots', lands_at_ms: Date.now() + 32000 }] }; };
@@ -1183,7 +1205,7 @@ const MUTANTS = [
   ['AW-34 an item tooltip outlives its window', 'src/shell/shell.js', '    hideTipIfGone(doc);\n', ''],
   ['AW-21 a doll slot draws its pieces into the first list of its line', 'src/shell/windows/inventory/doll.js', "line.querySelector('.hw-bag-fits')", "line.querySelector('.hw-fits')"],
   ['plan copy: a hero with no loot plan is offered', 'src/shell/windows/inventory/plan-copy.js', '\n    .filter((s) => s.plans !== 0)', ''],
-  ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]) };\n', ''],
+  ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]).filter((v) => typeof v === \'string\') };\n', ''],
   /* AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunt locks every piece again; the bag offers a weapon of another type */
   ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', '  return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);', '  return false;'],
   ['AW-21 the bag offers a bow for the worn sword in a hunt', 'src/shell/gear-gate.js', "  if (wk1 !== wk0) return { error: 'hunt_weapon_type'", "  if (false) return { error: 'hunt_weapon_type'"],

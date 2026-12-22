@@ -267,7 +267,7 @@ export const TALENTS = {
   guide_route_1: 'Umiejętności broni. Każda umiejętność ma 2 wybory. Otwórz umiejętność, aby je zobaczyć.',
   guide_route_2: 'Każdy wybór ma 3 opcje, każda z Poziomem odblokowania.',
   guide_route_3: 'Przycisk „Zapisz trasę” zachowuje plan. Każdy Poziom daje 1 punkt, wydawany na następny wybór, także offline.',
-  guide_auto_1: 'Umiejętności broni. Polecane wybory są zaznaczone z góry. Przy każdym widać Poziom odblokowania.',
+  guide_auto_1: 'Umiejętności broni. Polecane wybory są zaznaczone z góry. Przy każdym widać Poziom odblokowania. Reset w mieście jest darmowy do Poziomu {level}.',
   guide_auto_2: 'Każdy Poziom daje 1 punkt, wydawany automatycznie, także offline.',
   guide_auto_3: 'Przycisk „Zaplanuj trasę” pozwala wybierać ręcznie, w dowolnej chwili, także na polowaniu.',
   plan_own: 'Obecna trasa',

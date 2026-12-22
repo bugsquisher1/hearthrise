@@ -972,11 +972,16 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
-    { // TW-16b ENTER FROM HER LINK CLEARS THE WAY IN (QA audit 2026-11-18 N12: her window stayed over the hunt): once the server says the hero is hunting,
-      // the Hunts window her ground link opened closes, and so does hers
+    // TW-16b ENTER FROM HER LINK CLEARS THE WAY IN (QA audit 2026-11-18 N12: her window stayed over the hunt): once the server says the hero is hunting,
+    // the Hunts window her ground link opened closes, and so does hers. Played twice: one window at a time (the default, where opening Hunts
+    // already took her window's place) and with Keep several windows open (src/data/the-path.js STACK_WINDOWS), where only the Enter's own
+    // clearing shuts her window: without that run the mutant below read caught by nothing (run 50818132047, after lane/one-window)
+    for (const several of [false, true]) {
+      const mode = several ? ' (several windows open)' : '';
       const free = Object.assign(clone(BOARD), { tally: null, board: BOARD.board.map((r) => Object.assign({}, r, { held: false })) });
-      const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { party: null, tally: Object.assign(clone(TALLY), { held: [] }) }), null, free);
-      if (!(up && await show(page))) fails.push('TW-16b her window did not open');
+      const SEVERAL = several ? { client_state: { stackWindows: { on: true, at: 1 } } } : {};
+      const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { party: null, tally: Object.assign(clone(TALLY), { held: [] }) }, SEVERAL), null, free);
+      if (!(up && await show(page))) fails.push('TW-16b her window did not open' + mode);
       else {
         /* the Thicket's row: the fixture hero is Level 7 and the Cellar's hunt ends at 5, so its Enter is off (hunt-floor-warning.mjs G9) */
         await wait(page, () => document.querySelector('[data-hs-win="tally"] .ht-row[data-task="thicket_gray_wolves"] .ht-row-go .hs-goto'), null, 4000);
@@ -986,7 +991,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         s.env = Object.assign(clone(BASE_ENV), { party: null, tally: s.env.tally, client_state: s.env.client_state });
         await press(page, '[data-hs-win="hunts"] .hw-hunt-detail .hw-hunt-enter', 'TW-16b');
         const gone = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)') && !document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 5000);
-        if (!gone) fails.push('TW-16b after Enter from her link: ' + JSON.stringify(await page.evaluate(() => ({ hunts: !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'),
+        if (!gone) fails.push('TW-16b after Enter from her link' + mode + ': ' + JSON.stringify(await page.evaluate(() => ({ hunts: !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'),
           tally: !!document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), msg: document.querySelector('[data-hs-win="hunts"] .hh-intent-msg')?.textContent || null }))));
       }
       await ctx.close();

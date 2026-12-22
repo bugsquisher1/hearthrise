@@ -12,6 +12,7 @@
 // as numbers with their sales count, and the player types the price, until the server's read
 // carries the sample rules. A listing's price then only ever comes from this player's eyes.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
@@ -29,6 +30,7 @@ import { notListableWords, keptWords, keptWhy } from '../../market-words.js';
 import { viewOf, setView, readItem, readNamed, rereadAll, holdGesture, dropGesture } from './state.js';
 import { sellPiecesHtml, patchSellPieces, actSellPieces } from './sell-pieces.js';
 import { piecesOf } from '../../../session/piece-sections.js';
+import { sellBidWords, soldNowWords } from '../../market-wanted.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { uiIron } from '../../../render/ui-skin.js';
@@ -45,7 +47,7 @@ export function sellHtml() {
     + '<section class="hw-mk-page" aria-label="' + t('market.the_picked_stack') + '"><div class="hw-hd-page">'
     + '<p class="hh-empty hw-mk-pickone">' + t('market.pick_a_stack_to_see_what_it_would') + '</p>'
     + '<div class="hw-mk-sheet"><div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3><p class="hw-hd-band hw-mk-kind"></p></div></div>'
-    + '<dl class="hw-mk-facts"><dt>' + t('market.the_shop_pays_2') + '</dt><dd data-f="shop"></dd><dt>' + t('market.lowest_now') + '</dt><dd data-f="low"></dd><dt>' + t('market.last_sold') + '</dt><dd data-f="last"></dd></dl>'
+    + '<p class="hw-mk-lead-h hw-mk-sbid"></p><dl class="hw-mk-facts"><dt>' + t('market.the_shop_pays_2') + '</dt><dd data-f="shop"></dd><dt>' + t('market.lowest_now') + '</dt><dd data-f="low"></dd><dt>' + t('market.last_sold') + '</dt><dd data-f="last"></dd></dl>'
     + '<div class="hw-mk-field"><label for="hw-mk-qty">' + t('market.how_many') + '</label><span class="hw-mk-chips"><input id="hw-mk-qty" type="number" min="1" step="1" class="hh-num" data-hs-act="ms-qty">'
     + '<button type="button" class="hh-seg" data-hs-act="ms-share" data-share="all">' + t('market.all') + '</button><button type="button" class="hh-seg" data-hs-act="ms-share" data-share="half">' + t('market.half') + '</button></span></div>'
     + '<div class="hw-mk-field"><label for="hw-mk-ask">' + t('market.price_each') + '</label><span class="hw-mk-chips"><input id="hw-mk-ask" type="number" min="1" step="1" class="hh-num" data-hs-act="ms-ask">'
@@ -128,6 +130,12 @@ function patchSheet(pane, v, have, source) {
   text(sheet.querySelector('[data-f="last"]'), !s ? '…' : s.lastEach === null ? t('market.never_yet') : t('market.each_2', { lastEach: whole(s.lastEach), lastAt: ageWords(s.lastAt, Date.now()), line: sample ? '. ' + sample.line : '' }));
   const sug = suggested(id, s);
   const mine = lastAsk(sc, id);
+  /* A PLAYER WANTS IT (market release 1): the sheet leads with the best Wanted beside the shop, and the price starts at it, so List sells
+     at once. Only a bid above the shop's: a Wanted is another account's number, and the sheet never starts a seller under the shop. */
+  const bids = page ? page.bids : null;
+  const bidEach = bids && (bid === null || bids.bestEach > bid) ? bids.bestEach : null;
+  text(sheet.querySelector('.hw-mk-sbid'), bidEach !== null ? sellBidWords(bids, bid) : '');
+  if (bidEach !== null && f.bidFor !== id && f.typed !== id) { f.ask = String(bidEach); f.filled = id; f.bidFor = id; }
   /* The first price on the sheet is the catalogue's, once the server has said what it may be. */
   if (f.filled !== id && sug !== null) { f.ask = String(sug); f.filled = id; }
   const g = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === id ? sc.gesture : null;
@@ -243,7 +251,8 @@ async function runList(o) {
   dropGesture(sc);
   if (r.ok) {
     const fee = r.receipt && Number.isSafeInteger(r.receipt.fee) ? t('market.fee', { fee: goldWords(r.receipt.fee) }) : '';
-    sc.msg = t('market.listed_for_each', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), ask: whole(g.ask), fee });
+    /* a listing that met Wanted orders sold to them at once, at their price; the rest stands listed */
+    sc.msg = soldNowWords(r.soldNow, g.qty, g.ask) || t('market.listed_for_each', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), ask: whole(g.ask), fee });
     f.pick = null; f.qty = ''; f.ask = ''; f.filled = null;
     sc.paged = false;
   } else sc.msg = said;
@@ -270,7 +279,7 @@ export function actSell(o, action, ev, el) {
     return true;
   }
   if (action === 'ms-qty' && ev.type === 'input') { f.qty = el.value.slice(0, 12); repaint(); return false; }
-  if (action === 'ms-ask' && ev.type === 'input') { f.ask = el.value.slice(0, 12); f.filled = f.pick; repaint(); return false; }
+  if (action === 'ms-ask' && ev.type === 'input') { f.ask = el.value.slice(0, 12); f.filled = f.pick; f.typed = f.pick; repaint(); return false; }
   if (ev.type !== 'click') return false;
   if (action === 'ms-from') {
     const s = el.getAttribute('data-from');
@@ -289,7 +298,7 @@ export function actSell(o, action, ev, el) {
   if (action === 'ms-chip') {
     const s = sc.known.get(f.pick) || null;
     const n = el.getAttribute('data-chip') === 'last' ? lastAsk(sc, f.pick) : suggested(f.pick, s);
-    if (n !== null) { f.ask = String(n); f.filled = f.pick; repaint(); }
+    if (n !== null) { f.ask = String(n); f.filled = f.pick; f.typed = f.pick; repaint(); }
     return true;
   }
   if (action === 'ms-forget') { dropGesture(sc); sc.msg = ''; repaint(); rereadAll(ctx, cs, sc); return true; }

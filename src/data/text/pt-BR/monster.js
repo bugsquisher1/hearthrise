@@ -50,4 +50,5 @@ export const MONSTER = {
   ix_band: 'Nível {lo}–{hi}',
   ix_level: 'Nv {level}',
   ix_boss: 'Chefe Nv. {level}',
+  band_cache: 'Baú',
 };

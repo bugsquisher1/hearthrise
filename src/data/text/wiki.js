@@ -96,4 +96,7 @@ export const WIKI_TEXT = Object.freeze({
   trait_later: { one: '1 Trait doesn\'t drop yet', other: '{count} Traits don\'t drop yet' },
   trait_later_note: 'They\'re here so you know what\'s coming.',
   trait_no_drop: 'Doesn\'t drop yet',
+  party_xp_name: 'Level XP in a party',
+  party_xp_words: 'Every kill pays each hero a share of the XP for that hero\'s next Level.\nThe share is sized so the Level takes its set number of hours at {kills} kills an hour.\nHunting deeper pays {step}% more XP per depth step. A hero below the ground\'s ideal Level counts a few steps deeper, and a hero above its Level range a few steps shallower.\nIn a party, the share is split among the heroes alive at the kill, then multiplied by {party} for hunting together.\nEvery hero is paid for every kill, whoever lands the blow.\nA lower hero gets less XP per kill but needs less for each Level, so every hero levels at about the same pace.',
+  party_xp_example: 'On {ground} at its usual depth, in a party of {heroes}: a Level {lo} hero needs {lo_need} XP, meant to take {lo_hours}, and gets {result} XP a kill. A Level {hi} hero needs {hi_need} XP, meant to take {hi_hours}, and gets {other}.',
 });

@@ -54,14 +54,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
 .lvl b{color:#efe6cf;font-weight:700}.lvl .n{font-size:20px;line-height:20px;margin-left:6px}
 .skill{display:grid;grid-template-columns:32px 54px 22px 1fr;align-items:center;gap:8px;height:32px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}
 .skill b{color:#efe6cf;text-align:right}
-.trait{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;padding:2px 0}
-.trait .tn{font:700 14px/1.2 'Alegreya Sans',sans-serif;color:#e6dcbc}
-.trait .tc{font:500 13px/1.2 'Alegreya Sans',sans-serif;color:#b9b2a3;font-variant-numeric:lining-nums}.trait .tc b{color:#efe6cf}
+.trait{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}.trait+.trait{margin-top:9px}
+.tn{font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--tc,var(--rar-rare))}
+.tc{margin-top:1px;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums}.trait .tc b{color:#efe6cf}
 .trait{position:relative}.trait .tn,.trait .tc b,.trait .slot>img:not(.emb){transition:color .5s,filter .5s}.trait .now{display:none}
 .emb{position:absolute!important;inset:auto!important;right:-5px!important;bottom:-6px!important;width:18px!important;height:18px!important;image-rendering:pixelated;opacity:0;transform:translateY(3px);transition:opacity .45s,transform .45s;pointer-events:none;z-index:2}
 .sg-ember .slot.lit .emb{opacity:1;transform:none;animation:emb 1.9s steps(3) infinite}@keyframes emb{50%{filter:brightness(1.18)}}
 .emg{display:none}.sg-ember .emg{display:block;position:absolute;inset:4px!important;background:linear-gradient(0deg,rgba(255,122,40,.5),rgba(255,110,40,.12) 32%,transparent 52%);opacity:0;transition:opacity .5s;pointer-events:none;z-index:1}.sg-ember .slot.lit .emg{opacity:1}
-.trait.lit .tn{color:#ffd27e}.trait.lit .tc b{color:#ffe2a8}
+.trait.lit .tc b{color:#ffc76a}
 .sg-edge .trait::before{content:'';position:absolute;left:-10px;top:5px;bottom:5px;width:2px;background:linear-gradient(0deg,#e8722a,#ffc76a 45%,#e8722a);box-shadow:0 0 5px rgba(255,122,40,.55);opacity:0;transition:opacity .5s}.sg-edge .trait.lit::before{opacity:1}
 .sg-label .trait.lit .now{display:block;position:absolute;right:2px;top:3px;font:700 13px/1.2 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#e6b45e}
 @media (prefers-reduced-motion:reduce){.emb,.trait *{animation:none!important;transition:none!important}}
@@ -220,7 +220,7 @@ const sg=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v);
 const num=s=>s.replace(/\b\d[\d.]*(?:\u00d7\d)?(?:%| seconds?\b)?/g,'<b>$&</b>');
 function gearTip(it){const col=it.rarity?`var(--rar-${it.rarity})`:'var(--ink)',rar=it.rarity?it.rarity[0].toUpperCase()+it.rarity.slice(1):'Common',T=it.trait&&TRAITS[it.trait];
  return HK.tipHtml({icon:IC(it.icon),name:it.n,color:col,gem:it.rarity?col:'#7d776c',sub:`<b style="color:${it.rarity?col:'#c4bcab'}">${rar}</b>&nbsp;${it.type}`},
-  ISTATS.filter(([,f])=>it.s[f]).map(([n,f])=>HK.tr(n,sg(it.s[f]))).join('')+(T?HK.rule+`<div class="cmp">Trait: ${T[0]}</div><div style="max-width:250px;white-space:normal">${num(T[1])}</div>`+HK.tr('Status',active(it.trait)?'Active':'Inactive',active(it.trait)?'gold':'sub'):'')+HK.rule+(it.iL?HK.tr('Item Level',it.iL,'sub'):'')+HK.tr('Required Level',it.req,'sub'))}
+  ISTATS.filter(([,f])=>it.s[f]).map(([n,f])=>HK.tr(n,sg(it.s[f]))).join('')+(T?HK.rule+`<div class="tn" style="--tc:${col}">${T[0]}</div><div class="tc" style="max-width:250px;white-space:normal;margin-bottom:4px">${num(T[1])}</div>`+HK.tr('Status',active(it.trait)?'Active':'Inactive',active(it.trait)?'gold':'sub'):'')+HK.rule+(it.iL?HK.tr('Item Level',it.iL,'sub'):'')+HK.tr('Required Level',it.req,'sub'))}
 let nicheOn=true;
 /* Traits that hold right now. A stand-in fight steps through six moments; in the game the server's own condition is read */
 let sig='ember',hunting=true,beat=0;const BEATS=[{hp:97,foe:94,party:93},{hp:97,foe:78,cast:1,party:93},{hp:84,foe:52,party:74,low:1},{hp:66,foe:33,party:48,low:2,hurt:1,mp:12},{hp:66,foe:14,cast:1,party:48,low:2,hurt:2,mp:12},{hp:92,foe:88,party:91}];
@@ -261,8 +261,8 @@ function overview(h){const c=calc(h),g=el('div','ch'),a=el('div'),b=el('div'),d=
  put(b,HK.sec('Combat Skills'),skills(c));
  d.appendChild(HK.sec('Trait Effects'));const tr=Object.values(SC.gear[h.k]).filter(i=>i.trait);
  if(!tr.length)d.appendChild(el('div','mut','No Traits'));
- for(const it of tr.slice(0,5)){const T=TRAITS[it.trait],r=el('div','trait');const s=HK.slot({icon:IC(it.icon),rarity:it.rarity,size:36,tip:()=>gearTip(it)});s.querySelector('img').style.cssText='left:4px;top:4px;width:28px;height:28px;inset:4px';r.append(s,el('div',null,`<div class="tn">${T[0]}</div><div class="tc">${num(T[1])}</div>`),el('span','now','Active'));bearer(s,it.trait,true);bearer(r,it.trait);d.appendChild(r)}
- put(d,el('div','gap'),HK.sec('Hunting Statistics'),HK.row('Kills',fmt(L[0])),HK.row('Hunts',fmt(L[1])),HK.row('Time Hunted',L[2]),HK.row('Best XP/h',SC.best[0][1]),HK.row('Rare Drops',L[3]),HK.row('Bestiary',SC.beast+' / 107'));
+ for(const it of tr.slice(0,5)){const T=TRAITS[it.trait],r=el('div','trait');r.style.setProperty('--tc',`var(--rar-${it.rarity})`);const s=HK.slot({icon:IC(it.icon),rarity:it.rarity,size:36,tip:()=>gearTip(it)});s.querySelector('img').style.cssText='left:4px;top:4px;width:28px;height:28px;inset:4px';r.append(s,el('div',null,`<div class="tn">${T[0]}</div><div class="tc">${num(T[1])}</div>`),el('span','now','Active'));bearer(s,it.trait,true);bearer(r,it.trait);d.appendChild(r)}
+ put(d,el('div','gap'),HK.sec('Hunting Statistics'),...[['Kills',fmt(L[0])],['Best XP/h',SC.best[0][1]],['Rare Drops',L[3]],['Bestiary',SC.beast+' / 107'],['Hunts',fmt(L[1])],['Time Hunted',L[2]]].slice(0,tr.length>4?3:tr.length>3?5:6).map(([k,v])=>HK.row(k,v)));/* a full set of Traits leaves room for three; the Statistics tab carries every row */
  g.append(a,b,d);return g}
 function statsTab(h){const c=calc(h),g=el('div','three'),a=el('div'),b=el('div'),d=el('div'),adv=scn==='adv';
  put(a,HK.sec('Offense'),HK.row('Damage',c.dm),HK.row('Attack Speed',c.spd+' s'),HK.row('Hit Chance*',c.hit+'%'),HK.row('Critical Chance',c.crit+'%'),el('div','gap'),HK.sec('Survival'),HK.row('Defense',c.def),HK.row('Absorb\u2020',c.abs+'%'),HK.row('Dodge\u2020',c.dodge+'%'),HK.row('Ward',c.ward),HK.row('Damage Reduction',c.cut+'%'),el('div','gap'),el('div','mut','* '+NOARM),el('div','mut','\u2020 '+SAMEL));

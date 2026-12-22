@@ -115,7 +115,9 @@ SCEN.late.store=()=>SCEN.mid.store().concat([good('steel_bar',210),good('willow_
 let scen='early',win='shop',ST={};
 const SC=()=>SCEN[scen],heroes=()=>HEROES.map((h,i)=>Object.assign({},h,{lv:SC().lv[i],i}));
 /* live copies per scenario, so buying, selling and moving change something */
-function fresh(){const s=SC();ST={gold:s.gold,worn:JSON.parse(JSON.stringify(WORN[scen])),bag:s.bag(),store:s.store(),bagCap:s.bagCap,grow:s.grow.slice(),blessed:s.blessed.slice(),hours:s.hours.slice(),bought:[0,0,0,0],daily:[0,0,0,0],temper:s.temper?JSON.parse(JSON.stringify(s.temper)):null,salts:s.salts||0,seeds:{},rareLeft:s.rareLeft,chests:s.chests,storeCap:s.storeCap,home:s.home,garden:s.garden,cellar:s.cellar,works:s.works,worksToday:0,dummy:s.dummy.slice(),soil:s.soil};ST.plots=seedField()}
+function fresh(){const s=SC();ST={gold:s.gold,worn:JSON.parse(JSON.stringify(WORN[scen])),bag:s.bag(),store:s.store(),bagCap:s.bagCap,grow:s.grow.slice(),blessed:s.blessed.slice(),hours:s.hours.slice(),bought:[0,0,0,0],daily:[0,0,0,0],temper:s.temper?JSON.parse(JSON.stringify(s.temper)):null,salts:s.salts||0,seeds:{},rareLeft:s.rareLeft,chests:s.chests,storeCap:s.storeCap,home:s.home,garden:s.garden,cellar:s.cellar,works:s.works,worksToday:0,dummy:s.dummy.slice(),soil:s.soil};ST.plots=seedField();sortChests()}
+/* example contents: the review stages keep supplies, seeds and gear in chests of their own */
+function sortChests(){const n=ST.chests;ST.names=n>2?{1:'Supplies',3:'Spare Gear'}:{};ST.store.forEach(b=>{b.ch=b.rarity||b.slot?(n>2?3:0):b.kind==='supply'&&n>0?1:(b.kind==='seed'||b.seed||/seed/.test(b.id))&&n>1?2:0})}
 /* the field when the page opens (stand-in): crop, hours grown, water left in hours, who planted it, harvests left on a vine */
 const PLOTS={early:[['turnip',4,0,0],['turnip',1.6,1.2,2]],mid:[['carrot',6,0,0],['tomato',5.2,0,3,4],['wheat',2.5,1.5,1],['carrot',6,0,2],null],
  late:[['moonbloom',22,0,2],['moonbloom',9,1.1,2],['emberfruit',18,0,0,2],['emberfruit',11,0,3,4],['goldenroot',16,0,1],['goldenroot',4,.4,1],['pumpkin',13,0,0],['tomato',8,0,3,1],['wheat',3,0,2],null,null]};

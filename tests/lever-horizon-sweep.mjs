@@ -103,6 +103,10 @@ export const ACCEPTED = Object.freeze([
      member whose hunt this settle ENDED, lands the hero's standing takes in a place its pay or let-go freed (hr_tally_own_land) */
   { col: 'hero_tally_asks.*', side: 'apply', verbs: ['hr_tally_accept', 'hr_tally_ask_answer', 'hr_tally_collect', 'hr_tally_drop'],
     why: 'a party tally card or a standing take (1177, 1182, 1203; S-82, S-84, S-94), read by the commit only in hr_tally_claim, which hr_hunt_apply_instance calls for a member whose hunt this settle ENDED, after hr_tally_count has credited the window: a paid task\'s own standing row goes, and a place the pay or a let-go freed lands the hero\'s standing takes (hr_tally_own_land through hr_tally_take, which answers tally_in_town while the hero hunts, so a running hunt\'s commit lands none). A write mid-window (a party take raising a card or a standing take, a No thanks, an abandon\'s own row) changes only which task the hero holds once home: a task landed there starts at 0 kills, after the window\'s count, and pays only on completion (hr_tally_claim, day-capped, journalled). Nothing the engine plays reads it and no end comes forward (Security 2026-12-11 v0.3.8 review, lever horizon: a standing take never lands mid-hunt, V8-7)' },
+  ...['user_id', 'rares_auto_open'].map((c) => ({ col: 'company_plans.' + c, side: 'apply', verbs: ['hr_piece_auto_open'],
+    why: 'Auto Open (1510-rare-open.sql, S-143), read by the commit only in hr_piece_unopened as the land writes a Rare: it picks whether that piece lands marked not opened yet, never whether, what or to whom it drops. The verb\'s insert keys the account\'s own row (user_id) with keep_going at its default, false, which is what hr_keep_going_holds answers where there is no row. No fight, end or pay reads either. Named by column: keep_going from this verb is red' })),
+  { col: 'trait_pieces.stored', side: 'apply', verbs: ['hr_piece_store'],
+    why: 'the Storage mark (1512-rare-storage.sql, S-146). No settle reads it: hr_apply is matched on the word alone (\'stored\' is a key of its version-conflict answer, beside its equip op\'s read of trait_pieces by worn_slot). The verb marks only a FREE piece (piece_worn, piece_escrowed), so no piece a hunt wears or has on its way moves. Named by column: worn_slot from this verb is red' },
   { col: 'hr_faction_companies.*', side: 'apply', verbs: ['hr_faction_join', 'hr_faction_swap_cancel', 'hr_faction_swap_finish', 'hr_faction_swap_start'],
     why: 'the company\'s side, read by hr_faction_credit to file the window\'s standing time: a join or swap mid-window files at most that window\'s minutes to the new side, under the hero\'s day cap and the swap\'s room. Standing time, never a fight input' },
   { col: 'account_bank.*', side: 'apply',
@@ -435,6 +439,10 @@ const PLANTS = [
         return jsonb_build_object('ok', true); end $f$;
       grant execute on function public.hr_zz_sweep_probe_ask(int, text) to authenticated;
       insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_ask', 'p_slot integer, p_task text', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
+  { side: 'apply', name: 'hr_piece_auto_open also turns Keep Going on (1510: its rows name user_id and rares_auto_open alone)', fn: 'public.hr_piece_auto_open(integer,boolean)',
+    find: 'do update set rares_auto_open = excluded.rares_auto_open,', replace: 'do update set rares_auto_open = excluded.rares_auto_open, keep_going = true,' },
+  { name: 'hr_piece_store takes a worn piece off (1512: its row names stored alone)', fn: 'public.hr_piece_store(integer,uuid[],boolean)',
+    find: 'update public.trait_pieces set stored = p_stored where', replace: 'update public.trait_pieces set stored = p_stored, worn_slot = null where' },
 ];
 
 async function main() {

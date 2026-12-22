@@ -255,7 +255,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
   patchKinds(root, o.cat, kindsHeld(both));
-  text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs) + (raresShown(cs, 'bank', { cat: 'all' }).length ? ' ' + t('bag.store_rares_now') : '')
+  text(root.querySelector('.hw-store-note'), away ? (raresShown(cs, 'bank', { cat: 'all' }).length ? t('bag.store_rares_now') : storeAwayWords(cs))
     : !bank ? t('bag.store_reading') : '');
   text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
   const depot = depotOf(cs);

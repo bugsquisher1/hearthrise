@@ -133,7 +133,7 @@ try {
   await p.page.waitForSelector(BANK, { timeout: 20000 });
   await p.page.waitForTimeout(800);
   await p.shot('rare-in-storage');
-  step('RW-10 ...where the hunt\'s note says a Rare still moves', /Rares can still be moved/.test(await p.page.evaluate(() => document.querySelector('[data-hs-win="storage"]').innerText)));
+  step('RW-10 ...where the hunt\'s note says a Rare still moves', /Only Rares can be moved during a hunt/.test(await p.page.evaluate(() => document.querySelector('[data-hs-win="storage"]').innerText)));
   await p.page.click(BANK);
   await p.page.waitForTimeout(1500);
   step('RW-10 ...and Withdraw from the Storage window', (await kept()) === '' && !(await p.page.$(BANK)), JSON.stringify(await section()));

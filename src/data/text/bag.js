@@ -112,7 +112,7 @@ export const BAG_TEXT = Object.freeze({
   store_put: 'Deposited {n} {item}',
   store_took_rare: 'Withdrew {item}',
   store_put_rare: 'Deposited {item}',
-  store_rares_now: 'Rares can still be moved.',
+  store_rares_now: 'Only Rares can be moved during a hunt.',
   store_aria_take: '{item}: withdraw',
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },

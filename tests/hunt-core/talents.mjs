@@ -674,23 +674,23 @@ const mutants = [
   { name: 'a wave-3 road left off the map', case: 'whole-map', edits: [['src/data/talents.js', "  club: Object.freeze(['turning_cut', 'stagger']),", "  club: Object.freeze(['turning_cut']),"]] },
   /* lane/talents-ux (QA pass 18 P2-4): the road in map order again, Frost Slam's and Stagger's before the bar's Power Strike */
   { name: 'the suggested road walks the map, not the bar', case: 'road-own-first',
-    edits: [[T, '  const byBar = (list) => [...list].sort((a, b) => rank(a) - rank(b));', '  const byBar = (list) => [...list];']] },
+    edits: [[T, '  const byBar = (list) => list.sort((a, b) => rank(a) - rank(b));', '  const byBar = (list) => list;']] },
   /* lane/talents-anywhere-path (owner report 2026-12-21): another country's road walked with the weapon's own, a sword's Turning Blow before Flame Strike */
   { name: 'another country\'s road walked with the weapon\'s own', case: 'road-own-first',
     edits: [[T, ' && mine.has(c) === kin)', ' && kin)']] },
   { name: 'the shield\'s sword is another country', case: 'road-own-first',
-    edits: [[T, '  return new Set([discipline, ...arm.map(', '  return new Set([discipline, ...[].map(']] },
+    edits: [[T, '  const mine = new Set([discipline, ...Object.keys(SHIELD_ARM)', '  const mine = new Set([discipline, ...[]']] },
   /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
   { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
     edits: [[T, 'bar.includes(m) ? +late.includes(m) : 2);', 'bar.includes(m) ? 0 : 2);']] },
   /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Blow, locked until Melee 5 */
-  { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, '  const lead = r.find(usable);', '  const lead = r[0];']] },
-  { name: 'a road that leaves a locked one is walked first', case: 'road-open-first', edits: [[T, ' && !(own(ABILITIES, rootOf(m)) && ABILITIES[rootOf(m)].unlock);', ';']] },
+  { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, '  const lead = r.find((m) => usable(m));', '  const lead = r[0];']] },
+  { name: 'a road that leaves a locked one is walked first', case: 'road-open-first', edits: [[T, ' || usable(p.move, d + 1)); };', ' || true); };']] },
   { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
     edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
   { name: 'the bar read is another weapon\'s', case: 'road-own-first',
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
-  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, '    .flatMap((c) => COUNTRY_ROADS[c].filter(casts));', '    .flatMap(() => []);']] },
+  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', 'row.holdPm) / 1000 / STEP) * STEP) : tauntHold(k);', 'row.holdPm) / 1000 / STEP) * STEP) : CHALLENGE.holdMs;']] },
   { name: 'a conditional row always holds', case: 'engine-rows', edits: [[TR, '  for (const r of when) if (holds(inst, u, r.when)) (out || (out = rows.slice())).push(r);', '  for (const r of when) (out || (out = rows.slice())).push(r);']] },

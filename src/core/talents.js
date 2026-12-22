@@ -167,6 +167,7 @@ export function suggestedPick(node, plan) {
 /* a road's nodes in walking order: 3 stones, crossroads I, its waystone, 2 stones, crossroads II, its waystone */
 const ROAD_ORDER = ['r1', 'r2', 'r3', 'x1', 'w1', 'r4', 'r5', 'x2', 'w2'];
 const roadNodes = (move) => ROAD_ORDER.map((s) => move + '.' + s).filter((id) => own(NODE_INDEX, id));
+const ROAD_DEPTH = 8; // the most roads a way runs back: a recursion guard
 
 /** The moves a bar left empty casts for `discipline` (its role's ROLE_RULES rows it holds); `spare`: only those held for spare mana. */
 export function barMovesOf(discipline, spare) {
@@ -177,42 +178,21 @@ export function barMovesOf(discipline, spare) {
     .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 
-/** The countries a hero of `discipline` holds as its weapon's own: its discipline's, and for a shield the one-hand weapon it is worn with
-    (src/data/hunt-roles.js SHIELD_ARM: a sword, or bare hands), so a tank's Power Strike and Flame Strike are its sword's. */
-function ownCountries(discipline) {
-  const arm = Object.keys(SHIELD_ARM).filter((w) => own(ROLE_KEYS, SHIELD_ARM[w]) && ROLE_KEYS[SHIELD_ARM[w]].discipline === discipline);
-  return new Set([discipline, ...arm.map((w) => (own(ROLE_KEYS, w) ? ROLE_KEYS[w].discipline : null)).filter(Boolean)]);
-}
-/* the road a road's walk starts on: the one its first stone leaves, back to a road that leaves the start (suggestedOrder's wayTo) */
-function rootOf(move) {
-  let m = move;
-  for (let d = 0; d <= 8; d++) {
-    const r1 = NODE_INDEX[m + '.r1'], from = r1 && r1.after.length === 1 && own(NODE_INDEX, r1.after[0]) ? NODE_INDEX[r1.after[0]] : null;
-    if (!from || from.kind !== 'crossroads' || typeof from.move !== 'string') return m;
-    m = from.move;
-  }
-  return m;
-}
-
-/** The roads `discipline` walks (17 section 1) in the order "Spend as suggested" walks them. OWN WEAPON FIRST (owner report 2026-12-21:
-    a sword's recommended route spent 9 points in the Club country's Turning Blow before its own Flame Strike and Parry): the roads of its
-    own countries (ownCountries), then the other countries' moves its weapon casts, then the Hearth's. Inside each, its bar's moves first
-    (QA pass 18 P2-4), spare mana's last of them (fast-forward playtest P1-3), then map order. THE FIRST ROAD WALKED is a move usable from
-    Level 1 (playtest 2026-12-18), its own country's when one starts there: a club leads with Power Strike, since its own Turning Blow
-    waits for Melee 5 and Stagger leaves it. */
+/** The roads `discipline` walks (17 section 1), as "Spend as suggested" walks them. OWN WEAPON FIRST (owner report 2026-12-21: a sword
+    spent 9 points on the Club's Turning Blow before its Flame Strike and Parry): its own countries' roads (a shield's hold its sword's,
+    SHIELD_ARM), then the other moves it casts, then the Hearth's; in each its bar's moves first, spare mana's last of them. The first road
+    and its way are usable from Level 1 (a club: Power Strike, as Turning Blow waits for Melee 5 and Stagger leaves it). */
 export function roadsFor(discipline) {
-  const mine = ownCountries(discipline);
-  const casts = (m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline);
-  /* the moves it casts on the other countries' roads: of its own countries (kin true), or not */
-  const others = (kin) => Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH && mine.has(c) === kin)
-    .flatMap((c) => COUNTRY_ROADS[c].filter(casts));
+  const mine = new Set([discipline, ...Object.keys(SHIELD_ARM).filter((w) => own(ROLE_KEYS, w) && ROLE_KEYS[SHIELD_ARM[w]].discipline === discipline).map((w) => ROLE_KEYS[w].discipline)]);
+  const shared = (kin) => Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH && mine.has(c) === kin)
+    .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
   const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
   const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
-  const byBar = (list) => [...list].sort((a, b) => rank(a) - rank(b));
-  const r = [...byBar([...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...others(true)]), ...byBar(others(false))]
-    .concat(COUNTRY_ROADS[HEARTH]);
-  const usable = (m) => !ABILITIES[m].unlock && !(own(ABILITIES, rootOf(m)) && ABILITIES[rootOf(m)].unlock);
-  const lead = r.find(usable);
+  const byBar = (list) => list.sort((a, b) => rank(a) - rank(b));
+  const r = [...byBar([...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared(true)]), ...byBar(shared(false))].concat(COUNTRY_ROADS[HEARTH]);
+  const usable = (m, d = 0) => { const a = NODE_INDEX[m + '.r1'], p = a && a.after.length === 1 ? NODE_INDEX[a.after[0]] : null;
+    return own(ABILITIES, m) && !ABILITIES[m].unlock && (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || d > ROAD_DEPTH || usable(p.move, d + 1)); };
+  const lead = r.find((m) => usable(m));
   return [...new Set(lead ? [lead, ...r] : r)];
 }
 
@@ -226,7 +206,7 @@ export function suggestedOrder(discipline, plan) {
   const push = (id) => { if (seen.has(id) || !own(NODE_INDEX, id)) return; seen.add(id); const n = NODE_INDEX[id]; out.push([id, PICK_KINDS.includes(n.kind) ? suggestedPick(n, plan) : true]); };
   const wayTo = (m, depth) => {
     const r1 = NODE_INDEX[m + '.r1'], from = r1 && r1.after.length === 1 ? r1.after[0] : null, p = from && !seen.has(from) && own(NODE_INDEX, from) ? NODE_INDEX[from] : null;
-    if (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || depth > 8) return;
+    if (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || depth > ROAD_DEPTH) return;
     wayTo(p.move, depth + 1);
     for (const id of roadNodes(p.move)) { push(id); if (id === from) break; }
   };

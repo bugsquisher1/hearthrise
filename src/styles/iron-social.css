@@ -230,9 +230,10 @@
 :root[data-ui="iron"] .so-acts > .is-wide { grid-column: 1 / 3; }
 :root[data-ui="iron"] .so[data-short] .so-acts > .is-wide { grid-column: auto; }
 :root[data-ui="iron"] .so-acts > :is(.hh-tool, .hw-primary) { min-width: 0; padding-inline: 2px; }
-:root[data-ui="iron"] .so[data-short] .so-acts > :is(.hh-tool, .hw-primary) { font-size: var(--t-micro); }
-:root[data-ui="iron"] .so[data-short] .so-memo { height: 48px; }
-:root[data-ui="iron"] .so[data-short] .so-memo > textarea { height: 38px; margin-top: 8px; }
+:root[data-ui="iron"] .so[data-short] .so-acts > :is(.hh-tool, .hw-primary) { font-size: var(--t-micro); letter-spacing: 0; }
+:root[data-ui="iron"] .so[data-short] .so-memo { height: 42px; }
+:root[data-ui="iron"] .so[data-short] .so-memo > textarea { height: 34px; margin-top: 6px; }
+:root[data-ui="iron"] .so[data-short] .so-note { margin-top: 0; }
 :root[data-ui="iron"] .so-link { flex: none; display: grid; grid-template-columns: auto 1fr auto auto; column-gap: 10px; align-items: center; height: 44px; margin-top: 6px; border-top: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .so-link-l { font: 700 var(--t-micro) var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .so-link-f { min-width: 0; height: 28px; box-sizing: border-box; padding: 0 8px; border: 0; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); font: 500 var(--t-small) var(--f-ui); color: var(--k-value); }

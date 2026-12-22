@@ -1,6 +1,6 @@
 /* Early game prototype. Loaded after the locked Hunting HUD's own script; every function it changes is wrapped here, the HUD file stays as it is.
    PROTOTYPE DATA: all names, counts, prices and results are examples. Nothing talks to the server. */
-const COIN=ART+'gen-hud/picks/coin-12.png';
+const COIN=()=>{const p=ART+'gen-hud/picks/coin-12.png';return (window.PACK||{})[p]||p};
 const E={rep:false,repFull:false,repOpen:null,chat:true,ct:'All',cs:'Global',roll:false,board:'new',tb:false,bonus:null};
 /* ── pixel art drawn here: the Havora crest (the shield carved on the Great Hearth), Town, Home, Heroes ── */
 const K='#050607';
@@ -88,7 +88,7 @@ function top3(){const P=$('tparty');P.innerHTML='';P.className='bar';const nar=$
  if(SC.solo){for(let i=0;i<3;i++){const d=el('div','pc open ready');const po=el('div','po');po.style.backgroundImage=`url(${PX.s2[0]})`;d.appendChild(po);d.title='Recruit 3 Heroes';d.onclick=()=>gone('recruit',recruit);P.appendChild(d)}}
  const C=$('tplace');C.innerHTML='';C.className='bar';C.appendChild(el('div','loc',`<img src="${CREST}" alt="">HAVORA`));[['Town',TOWN,1],['Home',HOME,0]].forEach(([n,ic,on])=>{const b=el('div','tb'+(on?' on':''),`<img src="${ic}" alt="">${n}`);C.appendChild(b)});
  const R=$('tright');R.innerHTML='';const b=el('div','bar');const n=taskRows().filter(r=>r.b).length;const tk=el('div','tb tkb',`Tasks<u>${n||0}</u>`);tk.title='Show Tasks';tk.onclick=()=>{if(invOpen){picked=null;inv(false)}else{board(false)}};if(SC.town)b.appendChild(tk);
- b.appendChild(el('div','tb',`<img src="${HEROI}" alt="">Heroes`));const g=el('div','gp'+(E.flash?' flash':''),`<img src="${COIN}" style="image-rendering:pixelated" alt="">${fmt(PURSE())}`);g.title='Gold';b.appendChild(g);R.appendChild(b);E.flash=false;place()}
+ b.appendChild(el('div','tb',`<img src="${HEROI}" alt="">Heroes`));const g=el('div','gp'+(E.flash?' flash':''),`<img src="${COIN()}" style="image-rendering:pixelated" alt="">${fmt(PURSE())}`);g.title='Gold';b.appendChild(g);R.appendChild(b);E.flash=false;place()}
 function recruit(){SC.solo=0;T.recruit=false;pmode='own';const v=view;HEROES=heroes(false);applyParty();BY={};HEROES.forEach(h=>BY[h.k]=h);HEROES.forEach(h=>{h.lv=SC.lv;h.hp[0]=h.hp[1];h.mp[0]=h.mp[1];h.xp=0});view=0;crest();refresh()}
 function go(k){E.rep=false;inv(false);board(false);scene(k)}
 function refresh(){top3();tasks();hrep();if(invOpen)inv(true);place()}
@@ -122,7 +122,7 @@ const dock0=dock;dock=function(){dock0();const z=el('div','zm');[['minus','Zoom 
 /* ══ inventory: the picked item ══ */
 const FK={Defense:'defB',Attack:'atkB',Strength:'strB','Ranged Attack':'rangeAtkB','Magic Attack':'magicAtkB'};
 const pane0=itemPane;itemPane=function(W,H){const p=pane0(W,H),it=picked;if(typeof it==='string')return p;const b=p.querySelector('.body'),me=HEROES[view],q=reqOf(it),w=it.slot?wornOf(it,me):null;
- const il=b.querySelector('.ihead .il');if(il)il.remove();const big=b.querySelector('.big');if(it.rarity){big.classList.add('rar');big.style.setProperty('--rc',`var(--rar-${it.rarity})`)}
+ const il=b.querySelector('.ihead .il');if(il)il.remove();const big=b.querySelector('.big');big.classList.toggle('px',it.icon.startsWith('pixel/'));if(it.rarity){big.classList.add('rar');big.style.setProperty('--rc',`var(--rar-${it.rarity})`)}
  const f=el('div','facts');f.append(HK.row('Type',ITYPE(it)),HK.row('Shop Value',`<span class="gold">${fmt(it.v)} gp</span>`));if(it.slot)f.append(HK.row('Requires Level',`<span class="${q&&me.lv<q[1]?'miss':'met'}">${q?q[1]:1}</span>`),HK.row('Item Level',it.iL));else f.append(HK.row('Quantity',fmt(it.q||1)),HK.row('Stack Value',`<span class="gold">${fmt(it.v*(it.q||1))} gp</span>`));b.querySelector('.ihead').after(f);
  b.querySelector('.ihead .ty').innerHTML=b.querySelector('.ihead .ty').innerHTML.replace(/(<\/b>).*/,'$1'+(it.twoHanded?'&nbsp;Two-Handed':''));
  const at=b.querySelector('.attrs');if(at&&it.slot){const isW=w===it;b.querySelector('.atth').after(el('div','vs',isW?`Equipped on <b>${me.n}</b>`:w?`Compared to <b>${w.n}</b> on ${me.n}`:`${me.n} has nothing in this slot`));if(!isW){const have=new Set();at.querySelectorAll('.stat').forEach(r=>{const k=FK[r.firstChild.textContent];have.add(k);const d=(it[k]||0)-(w&&w[k]||0);r.lastChild.insertAdjacentHTML('beforeend',`<span class="dx ${d>0?'pos':d<0?'neg':''}">${d?'('+sgn(d)+')':'(0)'}</span>`)});

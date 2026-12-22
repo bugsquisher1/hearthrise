@@ -47,4 +47,15 @@ html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window
 open(out + '/index.html', 'w').write(html)
 open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
 open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
+if page == 'early':  # small pictures travel in one pack.js, so the upload is a short list of files
+    import base64
+    pack = {}
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            q = os.path.join(d, f)
+            if f.endswith('.png') and os.path.getsize(q) < 60000:
+                pack[os.path.relpath(q, out)] = ('data:image/svg+xml' if f.endswith('.svg') else 'data:image/png') + ';base64,' + base64.b64encode(open(q, 'rb').read()).decode(); os.remove(q)
+    open(out + '/pack.js', 'w').write('window.PACK=' + json.dumps(pack, indent=0) + ';')
+    for f, a, r in [('kit/hearth-kit.js', 'i.src=src}', 'i.src=(window.PACK||{})[src]||src}'), ('index.html', "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png'", "const IC=p=>PACK['r/assets/icons-bundle/'+p+'.png']||ROOT+'assets/icons-bundle/'+p+'.png'"), ('index.html', '<script src="kit/', '<script src="pack.js"></script><script src="kit/')]:
+        t = open(os.path.join(out, f)).read(); assert a in t, a; open(os.path.join(out, f), 'w').write(t.replace(a, r, 1))
 n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')

@@ -204,7 +204,7 @@ export const REFUSAL_WORDS = {
   'Friends list full': 'Lista znajomych pełna',
   'A hero is wearing it. Take it off first.': 'Nosi to jeden z bohaterów. Najpierw to zdejmij.',
   'Listed for sale': 'Wystawione na sprzedaż',
-  'In Storage. Withdraw it first.': 'Jest w Magazynie. Najpierw to wyjmij.',
+  'It\'s in Storage. Withdraw it first.': 'Jest w Magazynie. Najpierw to wyjmij.',
   'Only a Rare or Very Rare can be given': 'Podarować można tylko Rzadkie lub Bardzo Rzadkie',
   'Already given once': 'Już raz podarowane',
   'Not in that hunt': 'Nie na tym polowaniu',

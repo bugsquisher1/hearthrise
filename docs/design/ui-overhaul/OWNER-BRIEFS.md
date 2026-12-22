@@ -25,6 +25,7 @@ Owner (Tyler), 2026-12-21: "keep track of all the prompts i gave you to do this.
 | 2026-12-21 05:45Z | 1366×768 is the smallest screen drawn for. Every window fits at that size. |
 | 2026-12-21 | Keep the name **Talents** for the window and its controls ("View Talents"). **The Roads** stays as the system's proper name. |
 | 2026-12-21 | **Storage** opens as its own window beside Inventory, never inside it. |
+| 2026-12-22 | **Inventory follows the selected hero.** With Inventory open, selecting another hero shows that hero's bag and equipment in the same window, same place, same tab (Storage stays the account's). Character and every per-hero window do the same. Guarded by DP-14 (tests/death-popup.mjs). |
 | 2026-12-21 | No he, she, his, her, they or their in any label, heading or button. A hero's name appears only where it tells heroes apart. |
 | 2026-12-21 | Never "we" in player-facing text, patch notes or Discord notes. |
 | 2026-12-21 | Personality lives in proper names: The Roads, The Weighhouse, The Hearth, places and factions. Controls stay standard: View Talents, Buy / Sell, Return to Town, Entry Requirements. |

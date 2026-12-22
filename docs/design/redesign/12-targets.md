@@ -2122,6 +2122,7 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 | Reference company's damage (`MONSTER_FORMULA.REF.dps`) | x1.24 | the reference four fights on the defaults, so monsters are sized against it. No ground's pay is cut |
 | The Sewer, the Bone Wing `hpPm` | 900 | the two that lost most on it |
 | The Cellar `hpPm` | 325 (was 400) | the first room keeps the Health it had |
+| The Charwood | `hpPm` 850, `refKillsHead` 145, `coinPm` 2000 (`1622`) | eight monsters reached the tank at once, so a four fell back even at step 0 and held 26 of the 65 its pay is set on; now 65 to 81, 310k XP an hour beside the Delvings' 315k |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
 
 **Measured (a Steady four at each ground's reference Level, 27 grounds, 3 seeds x 2 h, before and after):** Level XP +0.7% and gold +1.1% on average, no death. By ground XP reads -8% (the Ash Gardens) to +13% (the Charwood), gold -19% (the Pyre Field, Krell's Hold) to +25% (the Charwood, Wyvern Roost), and `econ-levers` stays green. A four kills 13% fewer monsters an hour and holds deeper.

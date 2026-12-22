@@ -56,8 +56,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1333-bellstone-danger-catalogue is APPLIED history (v0.3.21); 1353-quick-cellar-danger-catalogue (lane/cellar-pace, 2026-12-19): the Mill Cellar's kill rate 250 -> 120. */
 /* 1431-junk-cut-danger-catalogue (lane/hunt-drops-2, 2026-12-20): 1353 is APPLIED (v0.3.28); the kill bounds without the cut junk drops. */
 /* 1602-wickstead-pay-danger-catalogue (claude/project-thread-fshsik, 2026-12-22): 1431 is APPLIED (v0.3.36); Wickstead's pay reference step and coin. */
-/* 1607-ash-gardens-coin-danger-catalogue (systems audit item 19, 2026-12-22): the Ash Gardens' coin; 1431 is live. */
-export const OUT_NAME = '1607-ash-gardens-coin-danger-catalogue.generated.sql';
+/* 1622-charwood-danger-catalogue (the decision audit, 2026-12-22): the Charwood's kills and coin, over 1607's staged rows. */
+export const OUT_NAME = '1622-charwood-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

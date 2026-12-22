@@ -24,7 +24,7 @@ import { refusalText } from '../../intent-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { goldWords } from '../../market-model.js';
 import { slotPicks } from '../../market-pieces.js';
-import { WANT_RARITIES, wantedOf, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
+import { WANT_RARITIES, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
 import { slotTraits, nameOf } from '../../../render/source-names.js';
 import { suggested } from './sell.js';
 import { rereadAll, holdGesture, dropGesture } from './state.js';

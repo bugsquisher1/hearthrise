@@ -7401,6 +7401,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/talent-test.mjs
+          node tools/mutant-gate.mjs node tests/talent-test.mjs --mutate
       # tests/time-offer-card.mjs
       - name: Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
         if: ${{ !cancelled() }}

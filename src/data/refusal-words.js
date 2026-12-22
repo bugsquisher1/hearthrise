@@ -471,6 +471,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_points: 'No points',
   vow_level: 'Requires a higher Level',
   vow_slots: 'No free vow slot',
+  /* Testing a talent build (supabase/functions/hr-accrue/talent-test.js) */
+  test_no_fight: 'No test result. Your party didn\'t reach an enemy.',
+  test_busy: 'The test didn\'t finish. Try again in a moment.',
   needs_crossroads: 'Requires a choice in both weapons',
   borrow_max: 'Borrowed moves full',
   /* Spend on plan (1073-talents-plan-server.sql hr_talent_spend_plan) */

@@ -236,6 +236,8 @@ export const REFUSAL_WORDS = {
   'Requires the node before it': 'Requer o nó anterior',
   'No points': 'Sem pontos',
   'No free vow slot': 'Sem espaço de juramento livre',
+  'No test result. Your party didn\'t reach an enemy.': 'Teste sem resultado. Seu grupo não alcançou nenhum inimigo.',
+  'The test didn\'t finish. Try again in a moment.': 'O teste não terminou. Tente de novo daqui a pouco.',
   'Requires a choice in both weapons': 'Requer uma escolha em cada uma das armas',
   'Borrowed moves full': 'Golpes emprestados no máximo',
   'No plan for this hunt': 'Nenhum plano para esta caçada',

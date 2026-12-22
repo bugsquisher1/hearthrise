@@ -169,7 +169,7 @@ async function run({ patches, upTo } = {}) {
     v = await sec(A, 0);
     ok(v && v.moderated === true && v.price === 0 && v.available === true, `FR-PROMPT: the rename section reads ${JSON.stringify(v)}`);
     v = await sec(C, 0);
-    ok(v && !v.moderated && v.price > 0, `FR-PROMPT: a named hero's section reads ${JSON.stringify(v)}`);
+    ok(v && !v.moderated && (v.price > 0 || v.free === true), `FR-PROMPT: a named hero's section reads ${JSON.stringify(v)}`);
     v = await call(A, 'select public.hr_hero_rename(0,$1,20000,gen_random_uuid()) v', [await fresh('Paid')]);
     ok(v && v.ok !== true && (await nameOf(A, 0)) === p0, `FR-PROMPT: the paid rename took the placeholder hero: ${JSON.stringify(v)}`);
     const n2 = await fresh('Ashby');

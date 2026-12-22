@@ -39,7 +39,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1432-junk-cut-flame-temper-catalogue (lane/hunt-drops-2, 2026-12-20): the five early imbuements (made from band 15) and the items' lists. */
 /* 1454-temper-early-flame-temper-catalogue (lane/temper-early, 2026-12-21): 1432 is staged before it and this forward file carries it whole (and 1402).
    hr_temper_rules.first_at 15 (a new column) and hr_temper_rank_cap read it: Temper rank 1 opens at Level 15, ranks 2-5 at 80/120/160/200 as before. */
-export const OUT_NAME = '1454-temper-early-flame-temper-catalogue.generated.sql';
+/* 1552-named-finds-flame-temper-catalogue (2026-12-22, named finds before Level 35): 1454 is APPLIED history and this forward file carries it whole.
+   Their two item Levels join hr_item_levels; no other row moves. ORDER: after 1551. */
+export const OUT_NAME = '1552-named-finds-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

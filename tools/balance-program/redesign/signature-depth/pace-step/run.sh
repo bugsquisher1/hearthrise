@@ -41,3 +41,4 @@ cell ox-mixed       ox_road 120 $X
 cell bone-mixed     catacomb_bone_wing 175 $X
 cell flood-axes     catacomb_flooded_wing 160 $A
 cell hask-mixed     hasks_ford 52 $X
+SEEDS=12 cell bellstone-tank bellstone_cut 29 $T

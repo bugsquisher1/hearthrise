@@ -3662,6 +3662,12 @@ jobs:
         run: |
           node tests/lone-ranged.mjs --keep-world
           node tools/mutant-gate.mjs node tests/lone-ranged.mjs --mutate --reuse-world
+      # tests/named-finds.mjs
+      - name: Named finds before Level 35 (Wasp Sting, Farmhouse Crook, Quarry Chain, hunted, landed on the right hero, worn, both paths)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/named-finds.mjs
+          node tools/mutant-gate.mjs node tests/named-finds.mjs --mutate
       # tests/personal-loot-play.mjs
       - name: Personal loot in the engine (who took part, each roller's own roll at ch / n, both paths)
         if: ${{ !cancelled() }}

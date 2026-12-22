@@ -40,6 +40,8 @@ export const PACE_STEP = Object.freeze({
   /* (the sword four reads 0.634 (0.031) here: a sword four's back row is struck more, so a cut on every blow buys more speed too) */
   pyre_field: [0.487, 0.020, 'pyre-mixed'],
   krells_hold: [0.610, 0.036, 'krell-mixed'],
+  /* (the tank four, the one a Signature is read on here; 12 seeds, 2026-12-22) */
+  bellstone_cut: [0.427, 0.010, 'bellstone-tank'],
   carters_rest: [1.056, 0.020, 'carters-mixed'],
   ox_road: [0.346, 0.006, 'ox-mixed'],
   /* (the crossbow four: the one four a Signature is read on here) */
@@ -104,6 +106,7 @@ export const CELLS = [
   ['bone-mixed', 'catacomb_bone_wing', 4, 'hammer, bow, mage, healer'],
   ['flood-axes', 'catacomb_flooded_wing', 4, 'axes, bow, mage, healer'],
   ['hask-mixed', 'hasks_ford', 4, 'hammer, bow, mage, healer'],
+  ['bellstone-tank', 'bellstone_cut', 4, 'tank, bow, mage, healer'],
 ];
 const ARMS = ['k10', 'k20'];
 /** Each cell's readings: its plain four, each lever arm's fit, and the pooled fit over both (the cell's value). */

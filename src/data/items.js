@@ -233,7 +233,7 @@ export const ITEMS={
   wasp_sting:{n:'Wasp Sting',icon:'🪄',v:55,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'uncommon',reqSkill:'level',reqLv:1,step:0,
     bane:{class:'vermin',mult:1.07},effects:['bane']},
   farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'uncommon',reqSkill:'level',reqLv:1,step:0,
-    jewelPerks:{surge:100}},
+    jewelPerks:{surge:200}},
   iron_sword:{n:'Iron Sword',icon:'⚔️',v:200,type:'weapon',slot:'weapon',weaponType:'sword'},
   steel_sword:{n:'Steel Sword',icon:'⚔️',v:800,type:'weapon',slot:'weapon',weaponType:'sword'},
   rune_sword:{n:'Rune Sword',icon:'⚔️',v:5000,type:'weapon',slot:'weapon',weaponType:'sword'},

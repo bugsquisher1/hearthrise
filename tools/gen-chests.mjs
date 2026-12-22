@@ -49,7 +49,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. hr_chest_weapon_families gains the seven (a hero in a Banded Sword is a sword hero for a key's weapon roll); no key, roll or odds move. ORDER: after 1360. */
 /* 1453-tower-pays-chest-catalogue (lane/tower-pays, 2026-12-21): 1401 is staged before it and this forward file carries it whole. hr_chest_luck's
    warmth 1750 a dry key, cap 50000: a Bronze key's weapon by the fourth key. No key, weapon or price moves. */
-export const OUT_NAME = '1453-tower-pays-chest-catalogue.generated.sql';
+/* 1553-named-finds-chest-catalogue (2026-12-22, named finds before Level 35): 1453 is APPLIED history and this forward file carries it whole.
+   Their weapon families join hr_chest_weapon_families; no key, chance or price moves. ORDER: after 1551. */
+export const OUT_NAME = '1553-named-finds-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /** The catalogue's rows, or a throw naming every problem. Pure. */

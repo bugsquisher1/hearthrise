@@ -43,7 +43,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1156-signature-drops-catalogue is APPLIED history; 1302-six-grounds-signature-drops-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
-export const OUT_NAME = '1302-six-grounds-signature-drops-catalogue.generated.sql';
+/* 1580-named-finds-signature-drops-catalogue (2026-12-22, named finds before Level 35): 1302 is APPLIED history and this forward file carries it whole.
+   Bellstone Cut rolls Quarry Chain; no other row moves. ORDER: after 1579. EDGE: before the engine. */
+export const OUT_NAME = '1580-named-finds-signature-drops-catalogue.generated.sql';
 const FIRST_NAME = '1156-signature-drops-catalogue.generated.sql';   // the applied chest file names the table's first file
 export const OUT_CHEST_NAME = '1161-chest-signatures-catalogue.generated.sql';
 export const OUT_FUSE_NAME = '1172-signature-day-fuse-catalogue.generated.sql';

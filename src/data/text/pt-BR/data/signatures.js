@@ -103,5 +103,5 @@ export const SIGNATURES = {
   'Grave Lantern': 'Lanterna de Cova',
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Quando um bando ataca seu grupo: um escudo de #% da sua vida máxima por monstro do bando, até #%',
   'Quarry Chain': 'Corrente da Pedreira',
-  'When you are hit while # or more enemies are attacking you: you take #% less damage for # s': 'Quando você é atingido com # ou mais inimigos atacando você: você sofre #% menos dano por # s',
+  'When you are hit while # or more enemies are attacking you: you take #% less damage for # s (once every # s)': 'Quando você é atingido com # ou mais inimigos atacando você: você sofre #% menos dano por # s (uma vez a cada # s)',
 };

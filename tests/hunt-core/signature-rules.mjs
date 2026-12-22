@@ -1843,7 +1843,7 @@ const cases = {
     return null;
   },
   'chain-pack-guard': (M) => {
-    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4 s. Two on it, a third on another
+    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4 s, once every 6 s. Two on it, a third on another
        hero or fallen, another hero's own hit: nothing */
     const k = H(M, 1, 12, 3, 'tank', { hp: 9000, maxHp: 9000 }), o = H(M, 2, 11, 3, 'healer', { hp: 9000, maxHp: 9000 });
     const ms = [0, 1, 2, 3].map((i) => E(M, 10 + i, 0, 13, 2 + i, 1));
@@ -1862,6 +1862,9 @@ const cases = {
     const g = stacksOf(k, 'guarded');
     if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4 s)';
     if (stacksOf(o, 'guarded').length) return 'the whole party was Guarded';
+    const again = (ms) => { k.statuses = []; at(inst, sc, ms); hit(k); return stacksOf(k, 'guarded').length; };
+    if (again(5900)) return 'Guarded again inside 6 s';
+    if (again(6100) !== 1) return 'not Guarded again after 6 s';
     if (M.ST.STATUSES.guarded.takenPm !== -100) return 'Guarded takes ' + M.ST.STATUSES.guarded.takenPm;
     return null;
   },
@@ -2080,7 +2083,8 @@ const mutants = [
   { name: 'the Lantern shields 5% a monster', case: 'lantern-pull-shield', edits: [[SG, "{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }", "{ on: 'pull', do: 'shield', pm: 50, capPm: 500 }"]] },
   /* BATCH 7 (2026-12-22) */
   { name: 'the Chain Guards at two', case: 'chain-pack-guard', edits: [[SG, "{ on: 'hit_taken', min: 3,", "{ on: 'hit_taken', min: 2,"]] },
-  { name: 'the Chain Guards the party', case: 'chain-pack-guard', edits: [[SG, "to: 'self', status: 'guarded', ms: 4000 }]", "to: 'party', status: 'guarded', ms: 4000 }]"]] },
+  { name: 'the Chain Guards the party', case: 'chain-pack-guard', edits: [[SG, "to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }", "to: 'party', status: 'guarded', ms: 4000, clockMs: 6000 }"]] },
+  { name: 'the Chain has no clock', case: 'chain-pack-guard', edits: [[SG, "ms: 4000, clockMs: 6000 }", "ms: 4000 }"]] },
   { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isMonster(m) && m.target === t.id', 'isMonster(m) && m.target === t.id']] },
   { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isMonster(m) && m.target === t.id ? 1', 'isMonster(m) ? 1']] },
 ];

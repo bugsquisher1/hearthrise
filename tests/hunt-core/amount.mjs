@@ -66,6 +66,20 @@ const gearL = (M) => M.dangerData.DANGER_GROUNDS[G].gearLevel;
    the weight is a lever, so the fixture reads it instead of assuming a half) */
 const gearRating = (M, R, Lpm) => Lpm + Math.round(((R - Lpm) * 1000) / M.dangerData.POWER.weightGearBelowPm);
 const cases = {
+  /* A WORN BANE IS IN A MOVE'S BLOW as it is in a swing's (2026-12-22, Wasp Sting): 7% more on its own kind of monster, nothing on another, and a
+     swing keeps the answer it was priced with */
+  'a-move-reads-the-bane': (M) => {
+    const inst = instOn('steady', M), at = (o) => heroAt(refL(M), 1000 * gearL(M), { critPm: 0, ...o });
+    const land = (u, kind, tag) => M.damage.hurt(inst, { side: 'mon', id: 2, kind, alive: true, hp: 1e9, maxHp: 1e9, x: 1, y: 1 }, 4000, u, null, tag, LOW).dmg;
+    const move = { id: 'fireball' }, bane = { vermin: 1.07 };
+    const plain = land(at(), 'barn_wasp', move), worn = land(at({ bane }), 'barn_wasp', move);
+    if (!(plain > 100)) return 'CONTROL: the move landed ' + plain;
+    if (!(worn / plain > 1.06 && worn / plain < 1.08)) return 'a Vermin bane moves a Fireball on a Barn Wasp x' + (worn / plain).toFixed(3) + ', want 1.07';
+    if (land(at({ bane }), 'turncoat', move) !== land(at(), 'turncoat', move)) return 'a Vermin bane moved a Fireball on a Turncoat';
+    const swing = { id: 'basic', answerPm: 1030 };
+    if (land(at({ bane }), 'barn_wasp', swing) !== land(at(), 'barn_wasp', swing)) return 'a swing read the bane over the answer it was priced with';
+    return null;
+  },
   reference(M) {
     const A = M.amount, D = M.amountData, inst = instOn('steady', M);
     if (!A.stepsOn(inst)) return 'CONTROL: the pipeline is off on ' + G + ' on Steady';
@@ -440,6 +454,9 @@ const pathCases = {
   },
 };
 const mutants = [
+  { name: 'a move never reads the bane', case: 'a-move-reads-the-bane', edits: [['src/core/hunt/damage.js', '(ability && ability.answerPm) || moveBanePm(inst, source, target)', 'ability && ability.answerPm']] },
+  { name: 'a move reads the bane on every monster', case: 'a-move-reads-the-bane', edits: [['src/core/hunt/damage.js', 'baneMultFor(classOfMonster(rowOf(inst, target.kind)), source.bane)', "baneMultFor('vermin', source.bane)"]] },
+  { name: 'a swing reads the bane twice over its own answer', case: 'a-move-reads-the-bane', edits: [['src/core/hunt/damage.js', '(ability && ability.answerPm) || moveBanePm(inst, source, target)', 'moveBanePm(inst, source, target) || (ability && ability.answerPm)']] },
   { name: 'no step under the entry', case: 'under', edits: [[A, 'return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);', 'return 0;']] },
   { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '/ 1000 - underEntrySteps(inst, source);', '/ 1000;']] },
   { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '/ 1000 + underEntryTaken(inst, target);', '/ 1000;']] },

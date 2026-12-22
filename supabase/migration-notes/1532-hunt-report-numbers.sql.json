@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-w2po5k, 2026-12-22; Security S-157): for the Hunt Report. Adds hunt_session_tally.first_kills and hunt_bests.xp_prev, a trigger on the insert of a kill counter (hr_first_kill_note), and restates hr_hunt_view (tally: dealt, healed, taken, first_kills), hr_hunt_best_fold (keeps the best it beat) and hr_hunt_bests_view (`latest`), each md5-pinned. EDGE-ORDER: either (no edge change). Display only: no gold, item or XP moves."
+}

@@ -190,7 +190,7 @@ function table(it, rows, me) {
   t.innerHTML = '<tr><th></th>' + rows.map(r => `<th class="${r.h.k === me.k ? 'me' : ''}">${r.h.n}</th>`).join('') + '</tr><tr class="rp"><td>Replaces</td>' + rows.map(r => `<td>${r.v === 'no' ? '\u2013' : r.v === 'worn' ? 'Equipped' : [r.worn, r.off].filter(Boolean).map(x => x.n).join(', ') || 'Empty Slot'}</td>`).join('') + '</tr>'
     + ks.map(k => `<tr><td>${LAB[k]}</td>` + rows.map(r => r.v === 'no' || r.v === 'worn' ? '<td class="dim">\u2013</td>' : td(r, k)).join('') + '</tr>').join('')
     + ts.map(x => `<tr><td>${x[0] || 'Signature'}</td>` + rows.map(r => { const g = r.gain.includes(x) || r.gain.some(y => y[0] === x[0]), l = r.lost.some(y => y[0] === x[0]); return g ? '<td class="pos">New</td>' : l ? '<td class="neg">Lost</td>' : '<td class="dim">\u2013</td>' }).join('') + '</tr>').join('')
-    + '<tr class="vd2"><td>Result</td>' + rows.map(r => `<td class="v-${VD[r.v][1]}">${r.v === 'no' ? r.why : VD[r.v][0].replace('\u00a0', ' ')}</td>`).join('') + '</tr>';
+    + '<tr class="vd2"><td>Result</td>' + rows.map(r => `<td class="v-${VD[r.v][1]}">${r.v === 'no' ? r.why : VD[r.v][0].replace(/[ \u00a0]/g, '<br>')}</td>`).join('') + '</tr>';
   return t }
 
 /* ══ what can be done with it ══ */
@@ -287,6 +287,9 @@ function fitPane() {
   win.style.height = H + 'px'; const top = h.offsetTop; p.style.top = Math.max(top0 - top, Math.min(0, low - top - H)) + 'px'; p.dataset.over = Math.max(0, full - room);
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && invOpen && picked && !/INPUT/.test(e.target.tagName)) { e.stopImmediatePropagation(); if (ask) ask = null; else picked = null; redraw() } }, true);
+
+/* the Hunt Analyzer folds by the early page's rule; the older rule inside inv() runs a frame later and would unfold it behind the Inventory */
+const inv01 = inv; inv = function (on) { inv01(on); requestAnimationFrame(() => place()) };
 
 /* ══ review ══ */
 (() => { const b = $('bar2'); b.innerHTML = ''; const g = (t, l) => { b.appendChild(el('b', null, t)); l.forEach(([n, k, fn]) => { const x = el('button', null, n); if (k) x.dataset.e = k; x.onclick = fn || (() => scene(k)); b.appendChild(x) }) };

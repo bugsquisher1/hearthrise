@@ -43,5 +43,5 @@
 .nar #inv .idp .ihead{margin-bottom:4px}.nar #inv .idp .ihead .big{width:72px!important;height:72px!important}
 .nar #inv .idp .sec{margin:6px 0 2px!important}.nar #inv .idp .fit .fr{min-height:22px}.nar #inv .idp .fit .vd{line-height:16px;padding-top:0;padding-bottom:0}
 .nar #inv .idp .acts .pbtn{line-height:15px}.nar #inv .idp .acts{margin-top:6px}
-#inv .idp .cmpt th:first-child{width:23.8%}#inv .idp .cmpt .vd2 td:not(:first-child){font-size:12px;letter-spacing:-.01em;padding-left:0}#inv .idp .cmpt td,#inv .idp .cmpt th{padding-left:3px}#inv .idp .cmpt td:first-child{white-space:nowrap}
+#inv .idp .cmpt th:first-child{width:23.8%}#inv .idp .cmpt .vd2 td:not(:first-child){font-size:12px;font-weight:500;letter-spacing:-.02em;padding-left:0}#inv .idp .cmpt td,#inv .idp .cmpt th{padding-left:3px}#inv .idp .cmpt td:first-child{white-space:nowrap}
 .nar #inv .idp .why{margin-bottom:5px}

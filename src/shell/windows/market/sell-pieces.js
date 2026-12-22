@@ -28,6 +28,7 @@ import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { readLow, rereadAll, holdGesture, dropGesture } from './state.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 
 /** The Rares source's list and sheet (inside Sell's pane, shown while Rares is the source). */
 export function sellPiecesHtml() {
@@ -51,7 +52,7 @@ const whole0 = (raw) => { const n = Math.floor(Number(raw)); return Number.isSaf
 const heroesOf = (ctx, cs) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]);
 
 /* This piece's last ask, from the account's own History (never a number another account can print). */
-function lastAsk(sc, id) {
+export function lastPieceAsk(sc, id) {
   const row = sc.mine ? sc.mine.history.find((h) => h.what === 'listed' && h.piece && h.piece.id === id && Number.isSafeInteger(h.each)) : null;
   return row ? row.each : null;
 }
@@ -90,7 +91,7 @@ function patchSheet(pane, v, p) {
   const askEl = sheet.querySelector('[data-hs-act="mp-ask"]');
   if (ctx.doc.activeElement !== askEl) prop(askEl, 'value', g ? String(g.ask) : f.pask);
   prop(askEl, 'disabled', v.off || !!g);
-  const chips = pieceChips(sc.rules, p, lastAsk(sc, p.id));
+  const chips = pieceChips(sc.rules, p, lastPieceAsk(sc, p.id));
   for (const b of sheet.querySelectorAll('[data-hs-act="mp-chip"]')) {
     const c = chips.find((x) => x.chip === b.getAttribute('data-chip'));
     prop(b, 'hidden', !c);
@@ -144,22 +145,23 @@ async function runList(o) {
     : p ? holdGesture(sc, { kind: 'plist', piece: p.id, ask: whole0(f.pask), key: marketKey(), name: pieceTitle(p) }) : null;
   if (!g) return;
   sc.pending = true;
-  sc.msg = t('shop.scales_busy');
+  sc.msg = mw('shop.scales_busy');
   f.msg = '';
   repaint();
   let r;
   try { r = await marketPieceList(ctx.account, cs, { piece: g.piece, ask: g.ask, key: g.key }); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('shop.offer_lost'); repaint(); return; }
   dropGesture(sc);
   if (!r.ok) {
     sc.msg = refusalText(r, cs);
     /* the server's ceiling for this piece, once it said it: the sheet shows it from now on */
     if (r.error === 'price_above_cap' && r.figures && Number.isSafeInteger(r.figures.ceiling)) f.ceil.set(g.piece, r.figures.ceiling);
   } else {
+    sc.iron.kick = 3;
     const fee = goldWords(r.receipt && Number.isSafeInteger(r.receipt.fee) ? r.receipt.fee : sc.rules ? feeOf(sc.rules, 1, g.ask) : 0);
     /* a piece that met a Wanted sold to it at once (market release 1), at the Wanted's price */
-    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? t('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross) }) : t('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
+    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? t('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross) }) : mw('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
     f.piece = null; f.pask = '';
     sc.paged = false;
   }
@@ -189,7 +191,7 @@ export function actSellPieces(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (action === 'mp-chip') {
     const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;
-    const c = pieceChips(sc.rules, p, p ? lastAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
+    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
     if (c) { f.pask = String(c.ask); repaint(); }
     return true;
   }

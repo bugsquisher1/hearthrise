@@ -15,7 +15,7 @@
 import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, style, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { whole, gold } from '../../../render/format.js';
+import { whole } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
@@ -24,7 +24,6 @@ import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
 import { kindWords, sourcesOf, flavourOf } from '../../item-lore.js';
-import { uiIron } from '../../../render/ui-skin.js';
 import { refusalText } from '../../intent-words.js';
 import { notListableWords } from '../../market-words.js';
 import { marketBuy, marketCancel } from '../../../session/market-intents.js';
@@ -37,10 +36,10 @@ import { pieceTitle } from '../../market-news.js';
 import { bidsWords } from '../../market-wanted.js';
 import { wantFootHtml, wantOpenHtml, wantShown, patchWant, wantLead, pieceWantHtml, patchPieceWant, actWanted } from './wanted.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
 const SEARCH_MAX = 50;
-const LOST_WORDS = t('market.no_answer_safe_to_press_again');
 
 /** The Browse pane's skeleton. */
 export function browseHtml(ctx) {
@@ -58,7 +57,7 @@ export function browseHtml(ctx) {
     + '<p class="hw-mk-price"></p><p class="hw-mk-bids"></p>'
     /* AN ITEM NOBODY SELLS (market release 1): its headline and its next step, the Wanted form at the foot */
     + '<div class="hw-mk-lead"><p class="hw-mk-lead-h"></p><p class="hw-mk-lead-p"></p></div>'
-    + '<h4 class="hw-hd-h hw-mk-forsale-h">' + t('market.for_sale') + '</h4><p class="hw-mk-asks-cols"><span>' + esc(t('market.price_each')) + '</span><span>' + esc(t('shop.offer_qty')) + '</span></p><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
+    + '<h4 class="hw-hd-h hw-mk-forsale-h">' + t('market.for_sale') + '</h4><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
     + '<h4 class="hw-hd-h hw-mk-line-h">' + t('market.the_last_30_days') + '</h4><div class="hw-mk-line" role="img"></div><p class="hs-note hw-mk-line-note"></p>'
     + '<h4 class="hw-hd-h hw-mk-sales-h">' + t('market.last_sales') + '</h4><ul class="hw-mk-sales"></ul>'
     + '<p class="hw-mk-lore"></p>'
@@ -85,14 +84,14 @@ function rowLi(ctx, id) {
 }
 
 /* The rows the list shows: the search's, or what is for sale now, in one category and one sort. */
-function listOf(sc, view) {
+export function listOf(sc, view) {
   const ids = sc.query ? searchIds(sc.query, SEARCH_MAX) : sc.forSale || [];
   const known = ids.map((id) => sc.known.get(id)).filter(Boolean);
   return browseRows(known, { cat: sc.query ? 'all' : view.cat, sort: view.sort });
 }
 
 /* The count the player asked for, from a chip or the box. */
-function wanted(sc, asks, purse) {
+export function wantedCount(sc, asks, purse) {
   if (sc.want === 'all') return planBuy(asks, Infinity).available;
   if (sc.want === 'afford') return mostAffordable(asks, purse);
   return sc.want;
@@ -113,14 +112,11 @@ function floorWarning(ctx, left) {
 
 function patchAsks(root, ctx, sc, page, off) {
   const asks = page ? page.asks : [];
-  /* the two columns' heads (Price Each, Quantity), under the new interface while the book has asks */
-  prop(root.querySelector('.hw-mk-asks-cols'), 'hidden', !uiIron(ctx.doc) || !asks.length);
   rows(root.querySelector('.hw-mk-asks'), asks, {
     key: (a) => String(a.each),
     build: () => element(ctx.doc, '<li class="hw-mk-ask"><b class="hw-mk-ask-p"></b><span class="hw-mk-ask-n"></span><span class="hw-mk-ask-own"></span></li>'),
     patch: (li, a) => {
-      /* under the new interface the column head says "Price Each", so the value is the price alone */
-      text(li.querySelector('.hw-mk-ask-p'), uiIron(ctx.doc) ? gold(a.each) : t('market.each', { each: whole(a.each) }));
+      text(li.querySelector('.hw-mk-ask-p'), t('market.each', { each: whole(a.each) }));
       text(li.querySelector('.hw-mk-ask-n'), whole(a.qty));
       const mine = a.listings.filter((l) => l.mine);
       const own = li.querySelector('.hw-mk-ask-own');
@@ -152,7 +148,7 @@ function patchBuy(root, v, page) {
   const view = viewOf(cs);
   const g = sc.gesture && sc.gesture.kind === 'buy' && sc.gesture.item === page.id ? sc.gesture : null;
   const buy = root.querySelector('.hw-mk-buy');
-  const n = g ? g.lines.reduce((s, l) => s + l.qty, 0) : wanted(sc, asks, purse);
+  const n = g ? g.lines.reduce((s, l) => s + l.qty, 0) : wantedCount(sc, asks, purse);
   const plan = g ? { lines: g.lines, qty: n, total: g.lines.reduce((s, l) => s + l.qty * l.each, 0), available: n } : planBuy(asks, n);
   cls(buy, 'is-on', plan.available > 0 || !!g);
   for (const b of buy.querySelectorAll('[data-hs-act="mk-want"]')) {
@@ -335,12 +331,13 @@ async function runBuy(o, plan, deliver) {
     g.lines.shift();
   }
   sc.pending = false;
-  if (stop && answerLost(stop)) { sc.msg = LOST_WORDS; repaint(); return; }
+  if (stop && answerLost(stop)) { sc.msg = mw('market.no_answer_safe_to_press_again'); repaint(); return; }
   dropGesture(sc);
+  if (g.bought) sc.iron.kick = 3;
   const done = g.bought ? t('market.bought_for_2', { bought: whole(g.bought), item: itemNameFor(item, g.bought), spent: goldWords(g.spent) }) : '';
   const raced = stop && ['gone', 'not_enough', 'expired'].includes(stop.error);
-  sc.msg = !stop ? done + (g.deliver === 'storage' ? t('market.sent_to_storage') : t('market.sent_to_bag'))
-    : raced && g.bought ? t('market.the_rest_sold_first', { done })
+  sc.msg = !stop ? done + (g.deliver === 'storage' ? mw('market.sent_to_storage') : mw('market.sent_to_bag'))
+    : raced && g.bought ? mw('market.the_rest_sold_first', { done })
     : (done ? done + '. ' : '') + said;
   if (!stop) sc.want = 1;
   repaint();
@@ -404,7 +401,7 @@ export function actBrowse(o, action, ev, el) {
   if (action === 'mk-buy') {
     const page = sc.page && sc.page.id === sc.pick ? sc.page : null;
     if (!page || sc.pending || el.disabled) return true;
-    const plan = planBuy(page.asks, wanted(sc, page.asks, goldOf(cs)));
+    const plan = planBuy(page.asks, wantedCount(sc, page.asks, goldOf(cs)));
     if (!plan.qty && !sc.gesture) return true;
     if (buyStep(sc, page.id, plan) === 'ask') { sc.buyAsk = { item: page.id, qty: plan.qty, total: plan.total }; sc.msg = ''; repaint(); return true; }
     runBuy(o, plan, viewOf(cs).deliver);
@@ -419,16 +416,16 @@ export async function cancelListing(o, listing) {
   /* a single piece goes back to the account's Rares, named as its listing named it (1271-market-pieces.sql: cancelled.to 'pieces') */
   const piece = ((sc.mine && sc.mine.pieces.find((x) => x.id === listing)) || (sc.rares.rows || []).find((x) => x.id === listing) || {}).piece || null;
   sc.pending = true;
-  sc.msg = t('market.taking_it_back');
+  sc.msg = mw('market.taking_it_back');
   repaint();
   let r;
   try { r = await marketCancel(ctx.account, cs, listing, cancelKey(sc, listing)); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
   sc.cancels.delete(listing);
   const c = r.ok && r.receipt ? r.receipt : null;
-  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? t('shop.piece_cancelled', { name: pieceTitle(piece) }) : t('shop.piece_cancelled_plain'))
-    : c && c.item_id ? t('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : t('market.canceled_back_in_storage_2');
+  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? mw('shop.piece_cancelled', { name: pieceTitle(piece) }) : mw('shop.piece_cancelled_plain'))
+    : c && c.item_id ? mw('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : mw('market.canceled_back_in_storage_2');
   repaint();
   await rereadAll(ctx, cs, sc);
 }

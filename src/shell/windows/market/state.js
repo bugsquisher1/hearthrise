@@ -20,6 +20,7 @@ import { refusalText } from '../../intent-words.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { t } from '../../../render/player-text.js';
 import { holdAsks, asksFirst, askStands } from '../../armed-ask.js';
+import { mw } from './iron-words.js';
 
 const SCRATCH = new WeakMap();
 /* Items for sale are a page of at most 50 a read, keyset by id: the whole catalogue is about a dozen pages. */
@@ -36,7 +37,9 @@ export function marketScratch(cs) {
     s = holdAsks('market', { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false,
       buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
       /* Browse's Rares (rares.js): the two filters, the rows read so far cheapest first and the next page's cursor; `rareAsk` the Buy asked */
-      rares: { slot: '', rarity: '', rows: null, next: null }, rareAsk: null,
+      rares: { slot: '', rarity: '', trait: '', rank: 1, rows: null, next: null, byTrait: false }, rareAsk: null,
+      /* the new interface's own (iron.js): the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
+      iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0 },
       /* Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
       sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
@@ -142,7 +145,7 @@ export function searchSoon(ctx, cs, sc, ids) {
 export function readItem(ctx, cs, sc, id) {
   return once(sc, 'item:' + id, async () => {
     const r = await marketItem(cs, id);
-    if (sc.pick !== id && sc.sell.pick !== id) return r.ok ? null : r;
+    if (sc.pick !== id && sc.sell.pick !== id && sc.iron.look !== id) return r.ok ? null : r;
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     const s = summaryOf(r.body.item);
@@ -152,6 +155,9 @@ export function readItem(ctx, cs, sc, id) {
     ctx.refresh('market');
   });
 }
+
+/* the 30-day sums, the server's own over every row (its history stops at 200): both, or null */
+const totalsOf = (raw) => (raw && Number.isSafeInteger(raw.spent) && Number.isSafeInteger(raw.received) && raw.spent >= 0 && raw.received >= 0 ? { spent: raw.spent, received: raw.received } : null);
 
 /** The account's own listings, its history and today's counts. Works with the switch off. */
 export function readMine(ctx, cs, sc) {
@@ -167,14 +173,14 @@ export function readMine(ctx, cs, sc) {
       /* the account's own Wanted (market release 1), and how many it may hold */
       wanted: (Array.isArray(r.body.wanted) ? r.body.wanted : []).map(wantedOf).filter(Boolean),
       maxWanted: Number.isSafeInteger(r.body.max_wanted) && r.body.max_wanted > 0 ? r.body.max_wanted : null,
-      today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {} };
+      today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {}, totals: totalsOf(r.body.totals) };
     ctx.refresh('market');
   });
 }
 
 /* A page of Rares is this many rows; More reads the next. */
 const RARES_PAGE = 25;
-const raresKey = (f) => f.slot + '|' + f.rarity;
+const raresKey = (f) => [f.slot, f.rarity, f.trait, f.rank].join('|');
 
 /** Browse's Rares: the first page for the two filters, or (`more`) the next page after the rows read. A read whose filters moved while it
     was out is dropped and asked again for the filters standing. */
@@ -183,11 +189,12 @@ export function readRares(ctx, cs, sc, more) {
   if (more && !f.next) return Promise.resolve();
   return once(sc, 'rares', async () => {
     const key = raresKey(f);
-    const r = await marketPieces(cs, { slot: f.slot || undefined, rarity: f.rarity || undefined, after: more ? f.next : undefined, limit: RARES_PAGE });
+    const r = await marketPieces(cs, { slot: f.slot || undefined, rarity: f.rarity || undefined, trait: f.trait || undefined, minRank: f.trait && f.rank > 1 ? f.rank : undefined, after: more ? f.next : undefined, limit: RARES_PAGE });
     if (raresKey(f) !== key) { setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     const page = piecesPageOf(r.body);
+    f.byTrait = r.body.by_trait === true;
     const had = more && f.rows ? f.rows : [];
     const seen = new Set(had.map((x) => x.id));
     f.rows = had.concat(page.rows.filter((x) => !seen.has(x.id)));
@@ -248,7 +255,7 @@ export function patchReads(ctx, cs, sc, want) {
 export function rereadAll(ctx, cs, sc) {
   const out = [readMine(ctx, cs, sc), readForSale(ctx, cs, sc)];
   if (sc.tab === 'offers') out.push(readOfferRows(ctx, cs, sc));
-  const id = sc.tab === 'sell' ? stackPick(sc) : sc.pick;
+  const id = sc.tab === 'sell' ? stackPick(sc) : sc.tab === 'offers' ? sc.iron.look : sc.pick;
   if (id) out.push(readItem(ctx, cs, sc, id));
   /* the Rares read so far, read again from their first page; the Sell sheet's open asks too */
   if (sc.rares.rows) out.push(readRares(ctx, cs, sc));
@@ -272,10 +279,12 @@ const askKey = (listing) => 'cancel:' + listing;
 export function cancelAsks(sc, listing, to, fee) {
   const where = t(to === 'rares' ? 'shop.to_rares' : 'shop.to_storage');
   return !sc.cancels.has(listing) && asksFirst(sc, { key: askKey(listing),
-    words: fee > 0 ? t('shop.cancel_ask_fee', { where, fee: goldWords(fee) }) : t('shop.cancel_ask', { where }) });
+    words: fee > 0 ? mw('shop.cancel_ask_fee', { where, fee: goldWords(fee) }) : mw('shop.cancel_ask', { where }) });
 }
+/** Is this listing's Cancel asked now? */
+export const cancelAsked = (sc, listing) => askStands(sc, askKey(listing));
 /** A listing's Cancel as it reads now: "Cancel it" while its question stands. */
-export const cancelWord = (sc, listing) => t(askStands(sc, askKey(listing)) ? 'shop.cancel_yes' : 'controls.cancel');
+export const cancelWord = (sc, listing) => t(cancelAsked(sc, listing) ? 'shop.cancel_yes' : 'controls.cancel');
 
 /** A key for this listing's Cancel, kept until the server answers definitely (one key per gesture). */
 export function cancelKey(sc, listing) {

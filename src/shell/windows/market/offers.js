@@ -22,6 +22,7 @@ import { feeOf, leftWords } from '../../market-model.js';
 import { refusalText } from '../../intent-words.js';
 import { readNamed, rereadAll, cancelKey, cancelAsks, cancelWord, holdGesture, dropGesture, offersView } from './state.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 
 const field = (id, label, input) => '<div class="hw-mk-field"><label for="' + id + '">' + esc(label) + '</label>' + input + '</div>';
 
@@ -162,17 +163,17 @@ async function runSend(o) {
   const f = sc.offers;
   const g = f.gesture || holdGesture(f, { item: f.item, qty: whole0(f.qty), ask: whole0(f.ask), to: f.to.trim(), key: marketKey() });
   sc.pending = true;
-  sc.msg = t('shop.offer_sending');
+  sc.msg = mw('shop.offer_sending');
   f.msg = '';
   repaint();
   let r;
   try { r = await sendOffer(ctx.account, cs, { item: g.item, qty: g.qty, askEach: g.ask, to: g.to, key: g.key }); } catch (e) { r = { ok: false, error: 'network' }; }
   const no = r.ok ? '' : said(r, cs);   // a refusal in the server's words (a lost answer says its own line below)
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('shop.offer_lost'); repaint(); return; }
   dropGesture(f);
   if (r.ok) {
-    sc.msg = t('shop.offer_sent', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), name: typeof r.body.to === 'string' ? r.body.to : g.to });
+    sc.msg = mw('shop.offer_sent', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), name: typeof r.body.to === 'string' ? r.body.to : g.to });
     f.item = null; f.qty = ''; f.ask = ''; f.to = ''; f.filled = null;
   } else sc.msg = no;
   repaint();
@@ -199,11 +200,12 @@ async function runRow(o, kind, id) {
   } catch (e) { r = { ok: false, error: 'network' }; }
   const no = r.ok ? '' : said(r, cs);   // a refusal in the server's words (a lost answer says its own line below)
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('shop.offer_lost'); repaint(); return; }
   f.keys.delete(kind + ':' + id);
   if (kind === 'cancel') sc.cancels.delete(id);
+  if (r.ok && kind === 'take') sc.iron.kick = 3;
   const words = { qty: whole(row.qty), item: itemNameFor(row.item, row.qty), name: row.who };
-  sc.msg = !r.ok ? no : t(kind === 'take' ? 'shop.offer_taken' : kind === 'decline' ? 'shop.offer_declined' : 'shop.offer_cancelled', words);
+  sc.msg = !r.ok ? no : mw(kind === 'take' ? 'shop.offer_taken' : kind === 'decline' ? 'shop.offer_declined' : 'shop.offer_cancelled', words);
   repaint();
   await rereadAll(ctx, cs, sc);
 }

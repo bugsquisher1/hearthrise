@@ -1,0 +1,136 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/market/iron-sell.js — SELL: A STACK OR A RARE, AND WHAT IT PAYS (?ui=iron; iron.js holds the frame).
+//
+// The stacks, the first price, the bounds and the lost answer are sell.js's and sell-pieces.js's own rules, and so are the presses (ms-*,
+// mp-*): this file only draws them. A PRICE A PRESS FILLS IN IS NEVER ANOTHER PLAYER'S (Security market review change 5): the catalogue's, the
+// one that matches the Shop and the account's own last one. Everyone else's prices stand in the book beside it, as numbers.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
+import { rows, text, prop } from '../../../render/paint.js';
+import { whole } from '../../../render/format.js';
+import { t } from '../../../render/player-text.js';
+import { kindWords } from '../../item-lore.js';
+import { itemName } from '../../widgets/bits.js';
+import { pieceName, nameWithTraits } from '../../piece-words.js';
+import { notListableWords } from '../../market-words.js';
+import { bagOf, bankOf, goldOf, rulesOf as bagRulesOf, nameOf } from '../../../session/item-sections.js';
+import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
+import { feeOf, netEachOf, netLotOf, evenAskOf } from '../../market-model.js';
+import { pieceChips, lowestOther } from '../../market-pieces.js';
+import { viewOf, readItem, readNamed, readLow, stackPick } from './state.js';
+import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
+import { lastPieceAsk, keptPieces } from './sell-pieces.js';
+import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
+import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows } from './iron-parts.js';
+
+/** Where Sell takes from now: the bag, Storage or the account's Rares (while the server sends them). */
+export function sellSource(v) {
+  const { cs, sc } = v, f = sc.sell, lit = !!piecesOf(cs);
+  f.source = f.source === 'pieces' && !lit ? viewOf(cs).source : f.source || viewOf(cs).source;
+  return f.source;
+}
+export const sellIndex = (cs) => [{ act: 'ms-from', attr: 'data-from', id: 'bag', l: t('market.s_bag') }, { act: 'ms-from', attr: 'data-from', id: 'storage', l: t('market.storage') }]
+  .concat(piecesOf(cs) ? [{ act: 'ms-from', attr: 'data-from', id: 'pieces', l: t('bag.piece_strip'), gap: true }] : []);
+
+export const stacksLeaf = () => leafHtml('sell', [[t('market.mi_item')], [t('market.how_many'), 'r'], [t('market.mi_shop_pays'), 'r is-acct'], [t('market.mi_lowest'), 'r is-sub']], 'stacks', { pick: true, label: t('market.what_to_sell') });
+export const ownRaresLeaf = () => leafHtml('sellp', [[t('market.mi_item')], [t('market.mi_level'), 'r'], [t('market.mi_shop_pays'), 'r is-acct']], 'own', { pick: true, cls: 'is-two', label: t('bag.piece_strip') });
+
+export function patchStacks(v) {
+  const { cs, sc, root, ctx } = v, f = sc.sell, { shown, kept } = stacksOf(cs, sc, f.source), all = shown.concat(kept);
+  if (shown.length) readNamed(ctx, cs, sc, shown.map((r) => r.id));
+  /* the first stack the server would list, once it has said so; a stack picked from elsewhere (the bag's menu, List Again) reads its own page */
+  if (!sc.pending && (!f.pick || !all.some((r) => r.id === f.pick))) {
+    const first = shown.find((r) => sc.known.has(r.id)) || (sc.closed ? shown[0] : null);
+    f.pick = first ? first.id : null; f.qty = ''; f.ask = ''; f.filled = null;
+  }
+  if (f.pick && f.readFor !== f.pick) { f.readFor = f.pick; readItem(ctx, cs, sc, f.pick); }
+  rows(root.querySelector('[data-l="stacks"]'), all, {
+    key: (r) => r.id + (kept.includes(r) ? ':kept' : ''),
+    build: (r) => { const no = kept.includes(r); return rowEl(ctx, 'sell', r.id, no ? { title: notListableWords((sc.known.get(r.id) || {}).why) } : { 'data-hs-act': 'ms-pick', 'data-item': r.id }, [['n', 'r'], ['shop', 'r g is-acct'], ['low', 'r g is-sub']], { plain: no }); },
+    patch: (li, r) => {
+      const s = sc.known.get(r.id) || null, bid = shopBid(cs, r.id), no = !!s && !s.listable;
+      setRow(li, itemName(r.id), '', no ? undefined : f.pick === r.id, no);
+      text(cell(li, 'n'), whole(r.qty)); text(cell(li, 'shop'), bid === null ? '–' : gp(bid));
+      text(cell(li, 'low'), no ? t('market.mi_untradeable') : s && s.forSale && s.lowest !== null ? gp(s.lowest) : '–');
+    },
+  });
+  noneIn(root, 'stacks', all.length ? '' : t('market.mi_no_goods'));
+}
+
+export function patchOwnRares(v) {
+  const { cs, sc, root, ctx } = v, f = sc.sell, free = freePiecesOf(cs);
+  if (!sc.pending && !free.some((p) => p.id === f.piece)) { f.piece = free.length ? free[0].id : null; f.pask = ''; }
+  rows(root.querySelector('[data-l="own"]'), free, {
+    key: (p) => p.id,
+    build: (p) => rowEl(ctx, 'sellp', p, { 'data-hs-act': 'mp-pick', 'data-piece': p.id }, [['lv', 'r'], ['shop', 'r g is-acct']], { two: true, rarity: p.rarity }),
+    patch: (li, p) => { setRow(li, pieceName(p), pieceSmall(p), f.piece === p.id); text(cell(li, 'lv'), levelCell(p)); text(cell(li, 'shop'), p.sell === null ? '–' : gp(p.sell)); },
+  });
+  noneIn(root, 'own', free.length ? '' : t('market.mi_no_rares'));
+}
+/** Over the list: what Rares holds back ("Worn: 2 · Listed: 1"). */
+export const sellNote = (v) => (v.sc.sell.source === 'pieces' ? keptPieces(piecesOf(v.cs)) : '');
+
+/* ── A STACK'S SHEET ── */
+export const sellHtml = () => headHtml() + marketHtml() + dealHtml(field(t('market.how_many'), well('ms-qty', { label: t('market.how_many') }) + press(t('market.all'), 'ms-share', { 'data-share': 'all' }) + press(t('market.half'), 'ms-share', { 'data-share': 'half' }))
+  + field(t('market.price_each'), well('ms-ask', { label: t('market.price_each') }) + press('', 'ms-chip', { 'data-chip': 'suggested' }) + press('', 'ms-chip', { 'data-chip': 'last' })));
+export function sellMode(v) {
+  const f = v.sc.sell;
+  return f.source === 'pieces' ? (freePiecesOf(v.cs).some((p) => p.id === f.piece) ? 'psell' : '') : stackPick(v.sc) ? 'sell' : '';
+}
+
+/* the terms every listing shares: the sale, the cut, the fee, then what stands in its way or how long it is listed */
+function listTerms(sc, tot, cut, fee, warn) {
+  const r = sc.rules;
+  return [tot !== null && [t('market.mi_sale_price'), gp(tot), 'gold'], [t('market.mi_cut', { pct: r ? r.cutBp / 100 : 0 }), gp(cut), 'gold'], [t('market.ir_fee'), gp(fee) + '*', 'gold'],
+    warn || [t('market.mi_duration'), t('market.mi_days', { count: Math.round((r ? r.ttlH : 0) / 24), n: whole(Math.round((r ? r.ttlH : 0) / 24)) })]];
+}
+export { listTerms };
+const patchChip = (sheet, chip, label, off) => { const b = sheet.querySelector('[data-chip="' + chip + '"]'); prop(b, 'hidden', !label); text(b, label || ''); prop(b, 'disabled', off); };
+
+export function patchSellSheet(v) {
+  const { cs, sc, ctx, sheet } = v, f = sc.sell, id = f.pick, have = ((f.source === 'storage' ? bankOf(cs) : bagOf(cs)) || []).find((r) => r.id === id) || { id, qty: 0 };
+  const page = sc.page && sc.page.id === id ? sc.page : null, s = page ? page.item : sc.known.get(id) || null, bid = shopBid(cs, id), r = sc.rules, purse = goldOf(cs);
+  patchHead(sheet, nameWithTraits(id), kindWords(id));
+  patchMarket(sheet, v, id, page, null);
+  const bidEach = fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);
+  const g = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
+  patchWell(sheet, ctx.doc, 'ms-qty', g ? g.qty : f.qty, off); patchWell(sheet, ctx.doc, 'ms-ask', g ? g.ask : f.ask, off);
+  for (const b of sheet.querySelectorAll('[data-hs-act="ms-share"]')) prop(b, 'disabled', off);
+  const sug = suggested(id, s), mine = lastAsk(sc, id);
+  patchChip(sheet, 'suggested', sug === null ? '' : t('market.suggested_2', { sug: whole(sug) }), off); patchChip(sheet, 'last', mine === null ? '' : t('market.mi_my_last', { n: whole(mine) }), off);
+  const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), tot = qty * ask, cut = r ? tot - netLotOf(r, qty, ask) : 0, fee = r && qty && ask ? feeOf(r, qty, ask) : 0, setup = setupHolding(cs, id);
+  const why = s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : (bagRulesOf(cs) || { locked: new Set() }).locked.has(id) ? [t('market.mi_locked'), null, 'warn']
+    : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
+    : !ask ? [t('market.mi_enter_price'), null, 'warn'] : s && s.floor !== null && ask < s.floor ? [t('market.mi_min_price'), gp(s.floor), 'warn'] : s && s.ceiling !== null && ask > s.ceiling ? [t('market.mi_max_price'), gp(s.ceiling), 'warn']
+    : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
+  const warn = closedRow(sc) || gateRow(sc) || why || (r && ask && bid !== null && netEachOf(r, ask) < bid ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenAskOf(r, bid)) }), 'warn'] : null)
+    || (setup ? [t('market.mi_in_loadout'), t('market.mi_named', { name: nameOf(cs) || t('market.hero'), value: setup }), 'warn'] : null) || (bidEach !== null ? [t('market.want_head'), t('market.mi_each_at', { gold: gp(bidEach) }), 'gold'] : null);
+  patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, tot, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note'), label: t('market.mi_net'), amount: gp(Math.max(0, tot - cut - fee)),
+    back: lost ? { act: 'ms-forget', label: t('controls.cancel') } : null,
+    go: { act: 'ms-list', label: lost ? t('controls.try_again') : qty && ask ? t('market.mi_list_for', { n: whole(qty), gold: gp(tot) }) : t('controls.list'), off: v.off || !s || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
+  weigh(v, { id, name: itemName(id), qty, total: tot, price: ask, typical: s ? s.typical : null, quiet: !ask });
+}
+
+/* ── A RARE'S SHEET ── */
+export const sellRareHtml = () => headHtml() + pieceColsHtml() + dealHtml(field(t('shop.piece_price'), well('mp-ask', { label: t('shop.piece_price') }) + press('', 'mp-chip', { 'data-chip': 'match' }) + press('', 'mp-chip', { 'data-chip': 'last' })));
+export function patchSellRare(v) {
+  const { cs, sc, ctx, sheet } = v, f = sc.sell, p = freePiecesOf(cs).find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
+  readLow(ctx, cs, sc, p);
+  const chips = pieceChips(r, p, last), chip = (c) => chips.find((x) => x.chip === c);
+  /* the first price: this piece's own last one, else the one that matches the Shop. Once: a field the player cleared stays clear. */
+  if (f.pfor !== p.id && chips.length) { f.pfor = p.id; if (f.pask === '') f.pask = String((chip('last') || chip('match') || chips[0]).ask); }
+  const g = sc.gesture && sc.gesture.kind === 'plist' && sc.gesture.piece === p.id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
+  patchWell(sheet, ctx.doc, 'mp-ask', g ? g.ask : f.pask, off);
+  patchChip(sheet, 'match', chip('match') ? t('market.mi_match_shop', { n: whole(chip('match').ask) }) : '', off); patchChip(sheet, 'last', chip('last') ? t('market.mi_my_last', { n: whole(chip('last').ask) }) : '', off);
+  const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null;
+  patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
+  patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('shop.fact_none_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
+    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);
+  const ask = g ? g.ask : whole0(f.pask), cut = r ? ask - netEachOf(r, ask) : 0, fee = r && ask ? feeOf(r, 1, ask) : 0;
+  const why = p.sell === null ? [t('market.mi_untradeable'), null, 'warn'] : !ask ? [t('market.mi_enter_price'), null, 'warn'] : ask < p.sell ? [t('market.mi_min_price'), gp(p.sell), 'warn'] : top !== null && ask > top ? [t('market.mi_max_price'), gp(top), 'warn']
+    : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
+  const warn = closedRow(sc) || gateRow(sc) || why || (r && netEachOf(r, ask) < p.sell ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenAskOf(r, p.sell)) }), 'warn'] : null);
+  patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, null, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note_rare'), label: t('market.mi_net'), amount: gp(Math.max(0, ask - cut - fee)),
+    back: lost ? { act: 'mp-forget', label: t('controls.cancel') } : null, go: { act: 'mp-list', label: lost ? t('controls.try_again') : ask ? t('market.mi_list_one', { gold: gp(ask) }) : t('controls.list'), off: v.off || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
+  weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: ask, price: ask, typical: null });
+}

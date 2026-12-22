@@ -43,7 +43,8 @@ export function historyRowOf(raw) {
   if (!isObj(raw) || typeof raw.what !== 'string' || typeof raw.item_id !== 'string') return null;
   return { what: raw.what, item: raw.item_id, qty: Math.abs(int(raw.qty) || 0), gold: int(raw.gold) || 0, each: int(raw.each),
     fee: int(raw.fee), cut: int(raw.cut), deliver: typeof raw.deliver === 'string' ? raw.deliver : null,
-    reason: typeof raw.reason === 'string' ? raw.reason : null, at: whenMs(raw.at), hero: int(raw.hero), piece: pieceFactsOf(raw.piece) };
+    reason: typeof raw.reason === 'string' ? raw.reason : null, at: whenMs(raw.at), hero: int(raw.hero), piece: pieceFactsOf(raw.piece),
+    isWanted: raw.wanted !== undefined && raw.wanted !== null };
 }
 
 /* One offer row of hr_offer_view (1092-market-reserved.sql): `who` names the server's field for the other player. */

@@ -870,15 +870,7 @@
 :root[data-ui="iron"] .ht-tools > .hh-tool.is-link:hover:not(:disabled) { color: var(--k-btn-sel); background: none; }
 :root[data-ui="iron"] .ht-tools > .hh-tool.is-link:disabled { color: var(--k-btn-off); }
 
-/* presses a lane drew for its own window (Work on parchment, the Weighhouse, the Book, Heroes): kept here, the one file that paints a press */
-:root[data-ui="iron"] .hw-mk-refresh { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-mk .hw-primary { font: 700 var(--t-lead)/1 var(--f-ui); color: var(--m-void); background: none; border: calc(4 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); box-shadow: none; }
-:root[data-ui="iron"] .hw-mk .hw-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
-:root[data-ui="iron"] .hw-mk .hw-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
-:root[data-ui="iron"] .hw-mk .hh-tool:not(.hw-mk-refresh) { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
+/* presses a lane drew for its own window (Work on parchment, the Book, Heroes): kept here, the one file that paints a press */
 :root[data-ui="iron"] .mf-book .mf-home a, :root[data-ui="iron"] .mf-book .mf-home button, :root[data-ui="iron"] .mf-book .mf-drop-use :is(a, button) { color: var(--m-ink); text-decoration-color: var(--m-bronze-1); }
 :root[data-ui="iron"] .hw-char-show:disabled { background: none; border-color: transparent; box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3); opacity: 1; }
 :root[data-ui="iron"] .hw-jobs-now .hh-tool { font: 700 var(--t-lead)/1 var(--f-ui); color: var(--m-bone-1); background: none;

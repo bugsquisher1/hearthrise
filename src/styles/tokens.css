@@ -775,5 +775,19 @@ body[data-ui="iron"] {
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
+/* THE WEIGHHOUSE (src/shell/windows/market/iron*.js): its ledger, its counter and its scales are drawn from these, as the approved picture is (2026-12-22). */
+:root[data-ui="iron"], body[data-ui="iron"] {
+  --k-mk-hide-0: #22100b; --k-mk-hide-1: #2c140e; --k-mk-hide-2: #33180f; --k-mk-hide-3: #3b1d15; --k-mk-hide-4: #43221a; --k-mk-hide-5: #54291c; --k-mk-hide-6: #6a3a28;
+  --k-mk-gutter: #4a3524; --k-mk-page-lo: #6b5236; --k-mk-stitch: #e3d4ad; --k-mk-tool: #6b5632; --k-mk-ribbon: #6d2018; --k-mk-fleck: #c4ae82; --k-mk-fold-0: #b59d73; --k-mk-fold-1: #c0aa7f;
+  --k-mk-brass: #d8b46c; --k-mk-brass-lo: #3a2f1f; --k-mk-glint: #fff0c4; --k-mk-plate-ink: #1d1509;
+  --k-mk-slab-0: #383b3e; --k-mk-slab-1: #44474a; --k-mk-slab-2: #52564f; --k-mk-slab-3: #5a5e5a; --k-mk-front: #1c1f23; --k-mk-front-lo: #0b0c0e; --k-mk-front-hi: #2a2e34;
+  --k-mk-shade-0: #1b1d1f; --k-mk-shade-1: #26292b; --k-mk-shade-2: #2d3033; --k-mk-shade-3: #34373a; --k-mk-shade-pan: #1d160d;
+  --k-mk-iron-0: #23272d; --k-mk-iron-1: #3a4048; --k-mk-iron-2: #4a505a; --k-mk-iron-3: #6b727c; --k-mk-iron-4: #7b828c; --k-mk-iron-5: #a3aab4;
+  --k-mk-sack-0: #5a3c26; --k-mk-sack-1: #7a5636; --k-mk-sack-2: #94704a;
+  --k-mk-coin-0: #4a300e; --k-mk-coin-1: #8a6320; --k-mk-coin-2: #a87a2c; --k-mk-coin-3: #c89b3c; --k-mk-coin-4: #f0d27c;
+  --k-mk-seal-hi: #c4604c; --k-mk-ink-gold: #5f4103; --k-mk-ink-dim: #6d5840; --k-mk-wax-hot: #a03627; --k-mk-wax-lo: #5e1a12;
+  --k-mk-row: #efe3c4; --k-mk-take: #20242a; --k-mk-rule: #24282d; --k-mk-tab-hi: #dccb9f;
+  --k-mk-rare: #2d4f86; --k-mk-very: #5b3a86; --k-mk-sig: #8a4308;
+}
 
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */

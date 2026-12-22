@@ -14,6 +14,7 @@
 import '../data/text/late/market.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { mw } from './windows/market/iron-words.js';
 import { itemNameFor } from './widgets/bits.js';
 import { feeOf, goldWords, leftWords } from './market-model.js';
 import { int, count, whenMs, isObj } from './market-news.js';
@@ -82,6 +83,9 @@ export function critWords(c) {
     + (c.minRank > 1 && ROMAN[c.minRank] ? t('market.want_piece_rank', { rank: ROMAN[c.minRank] }) : '');
 }
 
+/** The same in a column's small line: "Venom II, Keen II", or "Any Trait". */
+export const critShort = (c) => (c.traits.length ? c.traits.map((id) => (nameOf(id) || id) + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : '')).join(', ') : t('market.want_any_trait'));
+
 /** My listings' line for one Wanted: "Buying 3 of 5 Longbows, up to 9,000 each. 6 days left." */
 export function wantedLine(w, now) {
   const time = timeLeft(w.expiresAt, now);
@@ -91,17 +95,17 @@ export function wantedLine(w, now) {
 
 /** The line after a Wanted is posted, from the server's answer: what filled at once, and what waits with its gold held. */
 export function placedWords(w) {
-  if (!w) return t('market.want_up_plain');
+  if (!w) return mw('market.want_up_plain');
   const got = w.qtyWanted - w.qtyLeft;
-  if (got > 0 && w.qtyLeft === 0) return w.kind === 'piece' ? t('market.want_filled_piece', { spent: goldWords(w.spent) })
-    : t('market.want_filled_all', { n: whole(got), item: itemNameFor(w.item, got), spent: goldWords(w.spent) });
-  if (got > 0) return t('market.want_filled_some', { n: whole(got), spent: goldWords(w.spent), count: w.qtyLeft, left: whole(w.qtyLeft), held: goldWords(w.held) });
-  return t('market.want_up', { held: goldWords(w.held) });
+  if (got > 0 && w.qtyLeft === 0) return w.kind === 'piece' ? mw('market.want_filled_piece', { spent: goldWords(w.spent) })
+    : mw('market.want_filled_all', { n: whole(got), item: itemNameFor(w.item, got), spent: goldWords(w.spent) });
+  if (got > 0) return mw('market.want_filled_some', { n: whole(got), spent: goldWords(w.spent), count: w.qtyLeft, left: whole(w.qtyLeft), held: goldWords(w.held) });
+  return mw('market.want_up', { held: goldWords(w.held) });
 }
 
 /** The line after a Wanted is taken down: the gold the server gave back. */
 export function canceledWords(c) {
-  return isObj(c) && pos(c.refunded) ? t('market.want_canceled', { gold: goldWords(c.refunded) }) : t('market.want_canceled_plain');
+  return isObj(c) && pos(c.refunded) ? mw('market.want_canceled', { gold: goldWords(c.refunded) }) : mw('market.want_canceled_plain');
 }
 
 /** The line after a listing that sold to Wanted orders on arrival (`sold_now`): "Sold 2 to players for 18,000." and what still waits. */

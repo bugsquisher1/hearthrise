@@ -371,7 +371,7 @@ export const CLIENT_MARKET_FIELDS = Object.freeze({
   market_item: ['item'],
   market_piece_list: ['piece', 'ask'],
   market_piece_buy: ['listing', 'max'],
-  market_pieces: ['slot', 'rarity', 'after', 'limit'],
+  market_pieces: ['slot', 'rarity', 'after', 'limit', 'trait', 'min_rank'],
   market_want_place: ['item', 'qty', 'max_each'],
   market_want_piece_place: ['slot', 'traits', 'min_rank', 'rarity', 'max'],
   market_want_cancel: ['wanted'],

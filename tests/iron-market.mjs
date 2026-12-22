@@ -9,7 +9,7 @@
 //   ... --shots DIR                            each tab at each size, for the visual gate
 //
 //   IM-1  every tab stands whole inside its window at 1366×768 and 1920×1080, the deal and its press in view, and no press in the row over
-//         the ledger lies under another (a Trait and its rank picked: four lists)
+//         the ledger lies under another (a Trait and its rank picked: four lists), nor under the chat lines
 //   IM-2  a purchase across two listings: the table names what each gives, the sum is theirs, and ONE market_buy a listing goes out at its price
 //   IM-3  the Trait list stands only when the server's page says `by_trait`; a Trait and a rank picked are asked for by id and number
 //   IM-4  History: the 30-day sums are the server's and stand only when it sends them; a Wanted's posting shows its fee, never the gold held
@@ -19,7 +19,7 @@
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
-// mutant-anchors: src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js
+// mutant-anchors: src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/styles/iron-hud.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -76,6 +76,8 @@ const LOOK = (w) => {
     const b = box(e);
     if (b.left < win.left || b.right > win.right || b.bottom > win.bottom) out.push('outside the window: ' + name(e));
   }
+  const under = document.querySelector('.is-under-dock > .hi-piece');
+  if (under && getComputedStyle(under).visibility !== 'hidden') out.push('the chat lines lie over the window');
   const row = [...root.querySelectorAll('.mk-tools button, .mk-tools input, .mk-foot > *')].filter(seen);
   for (const e of row) { const b = box(e), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (e.tagName === 'BUTTON' && hit && hit !== e && !e.contains(hit)) out.push('covered: ' + name(e) + ' by ' + name(hit)); }
   for (let i = 0; i < row.length; i++) for (let j = i + 1; j < row.length; j++) { const a = box(row[i]), b = box(row[j]);
@@ -177,6 +179,7 @@ async function checks(overrides, shots, opts) {
 
 const RARES = 'src/shell/windows/market/iron-rares.js', BOOKS = 'src/shell/windows/market/iron-books.js', IRON = 'src/shell/windows/market/iron.js';
 const MUTANTS = [
+  ['IM-1 the chat lines lie over the window and take its presses', 'src/styles/iron-hud.css', ':is(.hi-bar, .hi-piece) { visibility: inherit; }', ':is(.hi-bar, .hi-piece) { visibility: visible; }'],
   ['IM-1 Post Wanted goes back into the row of lists', IRON, "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>',", "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),"],
   ['IM-3 the Trait list stands for a server that cannot read it', RARES, 'if (!sc.rares.byTrait) return out;', ''],
   ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],

@@ -51,6 +51,8 @@ const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes
 /* A hit that is right as it stands: "<rule> <window or window/tab>": why. A row that excuses nothing is red (a whole walk only). */
 const ALLOW = Object.freeze({
   'details-closed skills-trade': 'why a job is worth doing stands open until that kind of job has been done three times (tests/job-whys.mjs JW-FACTS)',
+  'i-voice tally': 'Tamsin\'s own words on her board: a character may say "I" (HEARTHRISE-LANGUAGE-GUIDE.md §2 rule 10). A drawn line has no key; plain-words still holds every other line of the window by its key',
+  'i-voice faction-join': 'Holly and Venn in their own words: a character may say "I"',
   'we-voice faction-join': 'Venn speaks for the company in the faction\'s own words: a character in the world, the narrative voice (CLAUDE.md §11; plain-words ALLOW)',
   'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
 });

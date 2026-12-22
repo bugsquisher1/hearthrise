@@ -1273,6 +1273,11 @@
         "bytes": 4111966,
         "on": "2026-12-22",
         "why": "talent fixes 30a10d583: Bleed strength read on scaled grounds, crit reacts (Open Wounds, Butcher) in core/hunt amount/damage/status + truer talent tips in data/talents.js (owner approved 2026-12-22)"
+      },
+      {
+        "bytes": 4113019,
+        "on": "2026-12-22",
+        "why": "lane/talents-anywhere-path +1053 B: src/core/talents.js roadsFor walks a weapon's own countries first (a sword's Flame Strike and Parry before the Club's Turning Blow, owner report 2026-12-21) and checks the first road's way is usable from Level 1 (one ROAD_DEPTH guard shared with suggestedOrder); the engine walks it at every boundary"
       }
     ]
   }

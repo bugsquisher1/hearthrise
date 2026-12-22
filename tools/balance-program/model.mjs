@@ -82,6 +82,8 @@ export const LEVERS = Object.freeze([
   /* Booked 2026-11-23 (G14 strangers, lane/ci-reds-client-1123): the redesign's Trait faucet and the company flame's luck on it. */
   { id: 'rare-hours', cls: 'source', on: 'items', size: 'a Rare every 8 hunted hours a hero at depth 1, a Very Rare every 400; x1 to x2 by depth; the top open rank 500 permille, at most 800', label: 'READ FROM DATA (drop-hours.js; 13-market 3.2, 12-targets 3.3, 21 D-4)', system: 'loot' },
   { id: 'flame-luck', cls: 'multiply', on: 'items', size: 'a fed company\'s Rare and Very Rare chance x1 to x1.6 (never reached), after depth and before pity; the top open rank x the same, at most 800 permille', label: 'READ FROM DATA; DESIGNED (21 section 1, D-4, D-5); dark behind the switch inner_flame', system: 'inner-flame' },
+  /* Booked 2026-12-22 (the world boss, 1562-world-boss.sql; switch event_world_boss off): in the permanent-damage pool, so it adds. */
+  { id: 'world-boss-mark', cls: 'add', on: 'power', size: '+5% damage for 7 days, 14 at most from one window every 28 days', label: 'READ FROM DATA; DESIGNED (dark until the owner has played it)', system: 'world-boss' },
 ]);
 
 /* THE CLASSES A LEVER MAY HOLD (balance guard G14). The four stack classes, a gold source or sink (30-plan section B's "Source" and "Sink"),
@@ -117,7 +119,7 @@ export const LEVER_KEYS = Object.freeze({
   'stamina:free': 'stamina-cap', 'stamina:premium': 'stamina-cap', 'premium:stamina': 'stamina-cap', 'premium:login': 'premium-gift',
   'refill': 'refills',
   'hero-slot': 'hero-slots',
-  'drop-hours': 'rare-hours', 'flame-luck': 'flame-luck',
+  'drop-hours': 'rare-hours', 'flame-luck': 'flame-luck', 'world-boss:damage': 'world-boss-mark',
 });
 
 /* WHERE every dive measures. `open` false = the ground is staged; measure.mjs plays it with gear.openAlso. */

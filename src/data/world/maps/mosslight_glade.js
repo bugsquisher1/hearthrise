@@ -22,7 +22,8 @@ export default Object.freeze({
   id: grid.id,
   name: 'Mosslight Glade',
   kind: 'hunt',
-  hunts: Object.freeze(['mosslight_glade']),
+  /* the ground itself first, then the world boss's room, the springs at the head of the brook (src/data/world-boss.js) */
+  hunts: Object.freeze(['mosslight_glade', 'mill_pond']),
   outdoor: true,
   light: 'day',
   ground: 'mosslight_ground',

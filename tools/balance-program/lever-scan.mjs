@@ -75,6 +75,8 @@ export const LEVER_CARRIERS = Object.freeze([
     read: (m) => (m.DROP_HOURS ? [['drop-hours', 'DROP_HOURS']] : []) },
   /* the company flame's luck on the Rare and Very Rare chance and its lift of the top open rank (21 section 1.2, D-4); dark behind the
      hr_flags switch inner_flame until the roller reads it */
+  { file: 'world-boss.js', what: 'the world boss\'s damage mark (WORLD_BOSS_BUFF)', claims: [pat('WORLD_BOSS_BUFF.damagePm')],
+    read: (m) => Object.keys(m.WORLD_BOSS_BUFF).map((k) => ['world-boss:' + k.replace(/Pm$/, ''), 'WORLD_BOSS_BUFF.' + k]) },
   { file: 'inner-flame.js', what: 'the company flame\'s luck and top rank (FLAME)', claims: [/^FLAME\./],
     read: (m) => (m.FLAME && m.FLAME.luckMaxPm > 0 ? [['flame-luck', 'FLAME']] : []) },
 ]);
@@ -89,6 +91,7 @@ export const NOT_LEVERS = Object.freeze({
 
 /* SWEEP PATHS that read like a lever and are not one, each with its reason (file -> [regex on "<export>.<path>", why]). */
 export const SWEEP_NOT_LEVERS = Object.freeze({
+  'world-boss.js': [[/^WORLD_BOSS\.resizeMaxPm$/, 'how far one window moves the next one\'s health pool: no fight, purse or clock reads it, and the sweep reads "MaxPm" as xp']],
   'balance-sheet.js': [[/^TIER_PULL_OVERRIDES\./, 'a ground\'s own tier dials: the ground\'s fit, read by the tier row the carrier counts (GROUND_TIERS)'],
     [/^STAT_FORMULA\./, 'the monster stat formula: what a ground is written to, not a player lever']],
   'core-model.js': [[/^(ARMOUR_MITIGATION|COMBAT_XP)\./, 'engine constants: the shape of a rule, the same for every hero']],

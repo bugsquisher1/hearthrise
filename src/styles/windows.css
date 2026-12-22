@@ -518,6 +518,7 @@
 .hw-boss-rows dt { color: var(--ink-2); }
 .hw-boss-rows dd { margin: 0; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .hw-boss-bar.hw-skill-bar { height: 8px; margin: 2px 0 6px; }
+.hw-boss-bar[hidden] { display: none; }
 .hw-boss-marks { margin: 0; padding: 0; list-style: none; font-size: var(--t-small); }
 .hw-boss-marks li { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 2px 0; color: var(--ink-2); }
 .hw-boss-marks b { min-width: 96px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }

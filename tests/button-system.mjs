@@ -51,6 +51,8 @@ const HOME = 'src/styles/shell.css';
 export const CONTROLS = Object.freeze({
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
+  // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
+  'ik-cell': 'head',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hpi-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)

@@ -133,7 +133,8 @@ function pressesControl(ev) {
  * @param {() => boolean} [o.reducedMotion]
  * @param {(fn:Function, ms:number) => any} [o.schedule]
  * @param {(id:string) => ({w:number,h:number}|null)} [o.sizeOf]  a resizable window's saved size
- * @param {(id:string) => ({x:number,y:number}|null)} [o.placeOf]  where the player last put a home window (kept across a reload)
+ * @param {(id:string) => ({x:number,y:number}|null)} [o.placeOf]  where the player last put a home window, or a row that keepsPlace (kept across a reload)
+ * @param {() => {x:number,y:number}} [o.leftDock]  where a kept window with x 0 stands (iron-place.js)
  * @param {(el:Element) => boolean} [o.byHand]  did a pointer press, not a key, leave the focus on this control?
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
@@ -155,7 +156,8 @@ export function createWindowManager(o) {
   const lastAt = new Map();      // id -> { right } | { x, y }: where it was when it last closed
   const sized = new Map();       // id -> {w, h} set live by setSize (else o.sizeOf's saved one)
   const sizeOf = o.sizeOf || (() => null);
-  const placeOf = (id) => (isHome(id) && o.placeOf ? o.placeOf(id) : null);
+  const placeOf = (id) => ((isHome(id) || keepsPlace(id)) && o.placeOf ? o.placeOf(id) : null);
+  const keepsPlace = (id) => iron() && rows.get(id).keepsPlace === true;   // ?ui=iron: dragged anywhere, docked on either side, remembered
   const tabWanted = new Map();   // id -> the tab a press asked it to show (openTab), until its renderer takes it
   const findWanted = new Map();  // id -> the row a link asked it to bring into view (goTo), until the shell finds it
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
@@ -184,7 +186,7 @@ export function createWindowManager(o) {
   /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
+    if (!r.resizable) return { w: (iron() && r.ironWidth && Math.min(r.ironWidth, world().width - 2 * DOCK_EDGE)) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
     const s = sized.get(id) || sizeOf(id) || {};
     const wd = world();
     const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
@@ -391,6 +393,7 @@ export function createWindowManager(o) {
      rather than run off the left edge, and a press raises it. */
   function floatAt(id) {
     const f = floating.get(id), w = world();
+    if (f.x === 0 && keepsPlace(id) && o.leftDock) { const at = o.leftDock(); return { x: Math.max(0, Math.min(w.width - width(id), at.x)), y: at.y }; }
     return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: Math.max(0, Math.min(w.height - 48, f.y)) };
   }
   function dockRight(id, r) {
@@ -485,14 +488,14 @@ export function createWindowManager(o) {
     return now;
   }
 
-  /** Where the player put home window `id`, or null while it stands at its home (or is no home window). */
-  function placedAt(id) { const f = isHome(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
+  /** Where the player put home window `id` (or one that keepsPlace), or null while it stands at its home, or in the dock. */
+  function placedAt(id) { const f = isHome(id) || keepsPlace(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
   /** THE WAY INTO A HUNT, CLEARED (playtest loops 3 and 4: Talents, Character and Heroes left open lay over the new fight): every open window closes but
       the home ones (Chat) and any the player dragged to its own place. */
   function clearWay() { clearedAt = Date.now(); for (const id of live()) if (!isHome(id) && !floating.has(id)) close(id); }
-  /** Every home window back to its home, open or not. */
+  /** Every home window back to its home, open or not; a kept one back to the dock. */
   function goHome() {
-    for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); }
+    for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); } else if (keepsPlace(id)) { lastAt.delete(id); if (floating.delete(id)) place(id, null); }
     emit();
   }
 
@@ -547,7 +550,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
+    open: openWindow, close, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

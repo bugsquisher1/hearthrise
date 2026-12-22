@@ -1,0 +1,149 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-inventory.css — THE NEW INVENTORY (?ui=iron only), loaded with src/shell/windows/inventory/iron.js.
+   The approved composition (Inventory C · Refined 2, 2026-12-21) laid from the kit's own pieces (iron.css IRON · kit): this sheet places them
+   and paints only what the kit has none of. Every rule is under :root[data-ui="iron"]; presses stay in shell.css (tests/button-system.mjs).
+   One unit: 1 art px = var(--m-ap). A socket is 22 of them, its gap 2, so a socket's step is 24.
+   ════════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] [data-hs-win="inventory"] .iv { --iv-step: calc(24 * var(--m-ap)); --iv-rows: 6; display: flex; flex-direction: column; gap: calc(5 * var(--m-ap)); overflow: visible; outline: none;
+  font: 500 var(--t-body)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .iv[data-form="short"] { --iv-rows: 4; }
+:root[data-ui="iron"] .iv-body { display: grid; grid-template-columns: max-content max-content; column-gap: calc(10 * var(--m-ap)); justify-content: space-between; }
+:root[data-ui="iron"] .iv :is(.iv-left, .iv-right, .iv-col) { min-width: 0; }
+
+/* ── EQUIPMENT: the worn set round the hero; each slot's place is its column and row ── */
+:root[data-ui="iron"] .iv-set { display: flex; gap: calc(7 * var(--m-ap)); margin-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .iv .hw-doll { position: relative; display: block; flex: none; padding: 0; background: none; box-shadow: none; border: 0;
+  width: calc(5 * var(--iv-step) - 2 * var(--m-ap)); height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); }
+:root[data-ui="iron"] .iv .hw-doll > .hw-slot { position: absolute; z-index: 1; left: calc(var(--iv-c) * var(--iv-step)); top: calc(var(--iv-r) * var(--iv-step)); }
+:root[data-ui="iron"] .iv [data-slot="helmet"] { --iv-c: 0; --iv-r: 0; }
+:root[data-ui="iron"] .iv [data-slot="cape"] { --iv-c: 0; --iv-r: 1; }
+:root[data-ui="iron"] .iv [data-slot="body"] { --iv-c: 0; --iv-r: 2; }
+:root[data-ui="iron"] .iv [data-slot="belt"] { --iv-c: 0; --iv-r: 3; }
+:root[data-ui="iron"] .iv [data-slot="pants"] { --iv-c: 0; --iv-r: 4; }
+:root[data-ui="iron"] .iv [data-slot="boots"] { --iv-c: 0; --iv-r: 5; }
+:root[data-ui="iron"] .iv [data-slot="necklace"] { --iv-c: 4; --iv-r: 0; }
+:root[data-ui="iron"] .iv [data-slot="earrings"] { --iv-c: 4; --iv-r: 1; }
+:root[data-ui="iron"] .iv [data-slot="gloves"] { --iv-c: 4; --iv-r: 2; }
+:root[data-ui="iron"] .iv [data-slot="ring1"] { --iv-c: 4; --iv-r: 3; }
+:root[data-ui="iron"] .iv [data-slot="ring2"] { --iv-c: 4; --iv-r: 4; }
+:root[data-ui="iron"] .iv [data-slot="ammo"] { --iv-c: 4; --iv-r: 5; }
+:root[data-ui="iron"] .iv [data-slot="weapon"] { --iv-c: 1.5; --iv-r: 5; }
+:root[data-ui="iron"] .iv [data-slot="shield"] { --iv-c: 2.5; --iv-r: 5; }
+/* four rows: head and shoulders beside the hero, both hands under the hero, the rest across the foot */
+:root[data-ui="iron"] .iv[data-form="short"] [data-slot="weapon"] { --iv-c: 1; --iv-r: 2; }
+:root[data-ui="iron"] .iv[data-form="short"] [data-slot="ammo"] { --iv-c: 2; --iv-r: 2; }
+:root[data-ui="iron"] .iv[data-form="short"] [data-slot="shield"] { --iv-c: 3; --iv-r: 2; }
+:root[data-ui="iron"] .iv[data-form="short"] [data-slot="pants"] { --iv-c: 1; --iv-r: 3; }
+:root[data-ui="iron"] .iv[data-form="short"] [data-slot="boots"] { --iv-c: 2; --iv-r: 3; }
+:root[data-ui="iron"] .iv[data-form="short"] [data-slot="ring2"] { --iv-c: 3; --iv-r: 3; }
+
+/* the hero at x4 on the hearthstone, the name centered over the head; x2 in four rows, the name on the head's line */
+:root[data-ui="iron"] .iv .hw-stand { position: absolute; inset: 0; display: block; pointer-events: none; }
+:root[data-ui="iron"] .iv .hw-stand > * { position: absolute; left: 50%; transform: translateX(-50%); }
+:root[data-ui="iron"] .iv .hw-stand-name { top: 0; z-index: 2; max-width: calc(70 * var(--m-ap)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .iv .hw-stand-fig { top: calc(9 * var(--m-ap)); z-index: 1; width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); margin: 0; image-rendering: pixelated; }
+:root[data-ui="iron"] .iv .hw-stand > .ik-pedestal { top: calc(85 * var(--m-ap)); }
+:root[data-ui="iron"] .iv[data-form="short"] .hw-stand-name { top: calc(-16 * var(--m-ap)); left: auto; right: 0; transform: none; padding-left: calc(3 * var(--m-ap)); background: var(--k-body); }
+:root[data-ui="iron"] .iv[data-form="short"] .hw-stand-fig { top: calc(-1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .iv[data-form="short"] .hw-stand > .ik-pedestal { top: calc(37 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
+
+/* ── THE SOCKETS: the kit's (.ik-sock); an item's own marks inside it ── */
+:root[data-ui="iron"] .iv :is(.hw-slot, .hw-pocket).ik-sock { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; box-shadow: none; outline: none; }
+:root[data-ui="iron"] .iv .ik-sock > .hw-ico { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: none; box-shadow: none; }
+:root[data-ui="iron"] .iv .ik-sock > .hw-ico .hh-icon, :root[data-ui="iron"] .iv .hw-pick-ico > .hh-icon { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .iv .ik-sock .hh-std::before { display: none; }
+:root[data-ui="iron"] .iv .hw-slot:not(.is-empty) > .ik-sil { display: none; }
+:root[data-ui="iron"] .iv .hw-slot.ik-sock.is-open, :root[data-ui="iron"] .iv .hw-pocket.ik-sock:is(.is-cur, [aria-selected="true"]) { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); }
+:root[data-ui="iron"] .iv .hw-slot.ik-sock.is-open, :root[data-ui="iron"] .iv .ik-sock.is-drop { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
+:root[data-ui="iron"] .iv .hw-pocket[aria-selected="true"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 var(--m-ap) var(--k-btn-sel); }
+:root[data-ui="iron"] .iv .ik-sock > .hw-count { position: absolute; right: calc(2 * var(--m-ap)); bottom: var(--m-ap); left: auto; top: auto; pointer-events: none; -webkit-text-stroke: 0;
+  font: 700 var(--t-micro)/1.1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .iv .hw-new { right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-ember-2); border-radius: 0; box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .iv .hw-lock { left: calc(2 * var(--m-ap)); bottom: calc(2 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .iv .hw-barkey { left: calc(2 * var(--m-ap)); top: auto; bottom: var(--m-ap); font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--k-head); -webkit-text-stroke: 0;
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .iv .hw-need { color: var(--k-loss); }
+:root[data-ui="iron"] .iv .hw-slot.is-choice::after { content: ''; position: absolute; left: auto; right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-ember-2); box-shadow: 0 0 0 1px var(--k-void); }
+
+/* ── THE FACTS BESIDE THE HERO, and over them the picked stack's panel (iron-item.js) ── */
+:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-ap)); height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
+:root[data-ui="iron"] .iv-sums > .ik-row { gap: calc(3 * var(--m-ap)); line-height: 1.45; }
+:root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-row { line-height: 1.25; }
+:root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec { margin-top: calc(2 * var(--m-ap)); margin-bottom: 0; }
+:root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec:first-child { display: none; }
+:root[data-ui="iron"] .iv .hw-upgrade { margin: auto 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .iv .hw-upgrade :is(.hw-upgrade-q, .hs-glyph) { display: none; }
+:root[data-ui="iron"] .iv .hw-upgrade > :is(.hh-tool, .hw-primary) { width: 100%; margin: 0; }
+:root[data-ui="iron"] .iv .hw-upgrade .hw-why { font: 500 var(--t-micro)/1.25 var(--f-ui); margin: var(--m-ap) 0 0; }
+:root[data-ui="iron"] .iv-col:has(> .iv-item.is-on) > :not(.iv-item) { display: none; }
+:root[data-ui="iron"] [data-hs-win="inventory"] .iv-item.is-on { position: relative; display: flex; flex-flow: column nowrap; align-items: stretch; gap: calc(2.5 * var(--m-ap)); height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; overflow-y: auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .iv-item > .ik-cell { position: absolute; top: 0; right: 0; }
+:root[data-ui="iron"] .iv-item > .hw-pick-ico { cursor: default; }
+:root[data-ui="iron"] .iv-item > .hw-pick-ico > .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-item > .hw-pick-name { flex: none; }
+:root[data-ui="iron"] .iv-item > .hw-pick-name > b { white-space: normal; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .iv-item > .hw-pick-name > small { white-space: normal; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .iv-item > :is(.hh-tool, .hw-primary) { flex: none; width: 100%; margin: 0; }
+:root[data-ui="iron"] .iv-item > .hw-primary:not(.is-on), :root[data-ui="iron"] .iv-item > [hidden] { display: none; }
+:root[data-ui="iron"] .iv-item > :is(.hw-why, .hw-pick-ways) { margin: 0; font: 500 var(--t-micro)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .iv-item > .hw-why { color: var(--k-loss); }
+:root[data-ui="iron"] .iv-item > .hw-pick-ways { color: var(--k-label); }
+:root[data-ui="iron"] .iv .hs-goto { white-space: normal; text-align: left; }
+
+/* ── THE BAG: tabs, then the grid in its own scroll; what a press opens stands over it, so the window keeps its size ── */
+:root[data-ui="iron"] .iv-right { display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: calc(4 * var(--m-ap)); width: calc(8 * var(--iv-step) + 4 * var(--m-ap)); }
+/* Portuguese and Polish name the tabs longer: the count stands on the open one only */
+:root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab[aria-selected="false"] > .ik-n { display: none; }
+:root[data-ui="iron"] .iv-right > :not(.iv-tabs) { grid-area: 2 / 1; min-height: 0; }
+/* a page over the bag is exactly the bag's height and scrolls inside: its own length never sizes the window */
+:root[data-ui="iron"] .iv-right > .iv-over { min-height: 100%; }
+:root[data-ui="iron"] .iv-well { height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .iv-cells > .hw-pockets { display: contents; }
+:root[data-ui="iron"] .iv .hw-ring { display: grid; grid-template-columns: repeat(8, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); padding: 0; background: none; }
+:root[data-ui="iron"] .iv .hw-pane > .hh-empty { color: var(--k-label); }
+:root[data-ui="iron"] .iv-over { display: none; position: relative; z-index: 2; box-sizing: border-box; height: 0; overflow: hidden auto; background-clip: padding-box; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); scrollbar-width: thin; }
+:root[data-ui="iron"] .iv-over.is-on { display: block; }
+:root[data-ui="iron"] .iv-over > .ik-cell { position: absolute; top: 0; right: calc(2 * var(--m-ap)); z-index: 1; }
+:root[data-ui="iron"] .iv-adv { z-index: 3; }
+:root[data-ui="iron"] .iv .hw-slotline { margin: 0; padding: 0; border: 0; }
+:root[data-ui="iron"] .iv :is(.hw-slothead, .hw-ledger-head.is-on) { margin: 0 calc(16 * var(--m-ap)) calc(2 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); border: 0; background: none; text-transform: none; }
+:root[data-ui="iron"] .iv :is(.hw-worn.is-on, .hw-fit) { border: 0; box-shadow: inset 0 1px 0 var(--k-rule-dark); min-height: calc(20 * var(--m-ap)); }
+:root[data-ui="iron"] .iv :is(.hw-worn-name, .hw-fit-name > b) { font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .iv .hw-fit-name > small { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .iv .hw-fit-delta .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .iv :is(.hw-fit-delta .is-loss, .hw-fit-need) { color: var(--k-loss); }
+:root[data-ui="iron"] .iv .hw-advanced { margin: 0; padding: 0; border: 0; }
+
+/* what the window says: strips over the grid's foot */
+:root[data-ui="iron"] .iv-says { z-index: 4; align-self: end; display: flex; flex-direction: column; gap: var(--m-ap); pointer-events: none; }
+:root[data-ui="iron"] .iv .iv-says > :is(.hw-burying.is-on, .hw-bulk.is-on, .hw-confirm.is-on, .hw-over:not(:empty), .hh-intent-msg:not(:empty)) { pointer-events: auto; margin: 0; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; box-shadow: none; min-height: 0;
+  font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .iv .iv-says > :is(.hw-over, .hh-intent-msg):empty { display: none; }
+:root[data-ui="iron"] .iv .iv-says > .hw-over { color: var(--k-loss); }
+:root[data-ui="iron"] .iv .hw-confirm-q { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-value); }
+
+/* ── THE FOOT: one line under both sides ── */
+:root[data-ui="iron"] .iv-foot { position: relative; display: flex; align-items: center; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .iv-coin { flex: none; width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); margin-right: calc(-3 * var(--m-ap)); background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
+:root[data-ui="iron"] .iv-foot > .hw-gold { margin: 0; font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .iv-foot > .hw-captext { font: 500 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); }
+:root[data-ui="iron"] .iv-foot > .hw-tab[hidden] { display: none; }
+:root[data-ui="iron"] .iv-foot > .hw-tab[aria-pressed="true"] { color: var(--k-tab-on); }
+:root[data-ui="iron"] .iv-foot > .ik-search { flex: 0 1 calc(76 * var(--m-ap)); width: auto; min-width: calc(46 * var(--m-ap)); margin-left: auto; }
+:root[data-ui="iron"] .iv-foot > .hh-tool { flex: none; }
+/* More: the lesser presses fold up over the window */
+:root[data-ui="iron"] .iv-more { position: static; margin: 0; }
+:root[data-ui="iron"] .iv-more > summary { list-style: none; }
+:root[data-ui="iron"] .iv-more > .hs-more-in { position: absolute; z-index: 6; left: 0; bottom: calc(100% + 3 * var(--m-ap)); margin: 0; width: calc(150 * var(--m-ap)); display: flex; flex-direction: column; gap: calc(3 * var(--m-ap));
+  padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); white-space: normal; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .iv-line { display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .iv .hh-select { font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); background-color: var(--k-void); border: 0; box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .iv-more [data-hs-act="sell-junk"] { align-self: flex-start; }
+:root[data-ui="iron"] .iv-more [data-hs-act="sell-junk"][hidden] { display: none; }
+:root[data-ui="iron"] .iv-more .hw-tools { display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .iv-more .hw-tools:not(:has(> [data-hs-act="select-outgrown"]:not([hidden]), > [data-hs-act="sell-cat"].is-on)) { display: none; }
+:root[data-ui="iron"] .iv-more .iv-dispatch > [hidden] { display: none; }
+:root[data-ui="iron"] .iv-more :is(.hw-why, .hw-weights) { margin: var(--m-ap) 0 0; }

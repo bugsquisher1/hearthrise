@@ -1,0 +1,52 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/iron-place.js — WHERE THE PLAYER KEEPS A WINDOW (?ui=iron; a row with `keepsPlace`: the Inventory).
+//
+// Owner 2026-12-21 20:33Z: the Inventory drags freely, docks to the left or the right, and remembers its place. So under the switch:
+//   drag    any part of the window that is not a control moves it (window-drag.js asks grabs)
+//   right   let go within SNAP_PX of the right edge: the window manager's own dock, as before the switch. The place it starts in.
+//   left    let go within SNAP_PX of the left edge: kept as x 0, drawn at the left edge in town and beside the party's cards in a hunt
+//   free    anywhere else stays where it was let go
+// One place for every hero, over a reload (residue winPlace, window-sizes.js placeStore): a display preference that gates and spends nothing.
+// The HUD's own reset puts it back on the right (window-manager.js goHome).
+// ════════════════════════════════════════════════════════════════════════
+
+/** How near a screen edge a window is let go to dock there (the approved prototype's distance). */
+export const SNAP_PX = 70;
+/* the parts of a window a press belongs to; everything else is its body, which the hand may drag */
+const CONTROLS = 'button, a, input, select, textarea, label, summary, canvas[data-hs-act], [draggable="true"], [role="option"], [role="alertdialog"], .iv-over, .hw-loot-row';
+
+/** May this press drag window `win` by its body? A control keeps its press, and so does a scrollbar. */
+export function grabs(e) {
+  const t = e.target;
+  if (!t || typeof t.closest !== 'function' || t.closest(CONTROLS)) return false;
+  return !(t.clientWidth && t.scrollHeight > t.clientHeight && Number.isFinite(e.offsetX) && e.offsetX >= t.clientWidth);
+}
+
+/** Where a window let go at `left` (px from the World's left edge), `width` wide, comes to rest: 'left', 'right' or null (free). Pure. */
+export function snapOf(left, width, worldWidth) {
+  const l = left, r = worldWidth - (left + width);
+  if (l >= SNAP_PX && r >= SNAP_PX) return null;
+  return l < r ? 'left' : 'right';
+}
+
+/** The window let go: docked where it was let go near an edge. */
+export function settle(wm, id, win, stage) {
+  const to = snapOf(win.offsetLeft, win.offsetWidth, stage.clientWidth);
+  if (to === 'right') wm.dock(id);
+  else if (to === 'left') wm.float(id, { x: 0, y: win.offsetTop });
+}
+
+/** Where the left dock stands: the World's edge, or in a hunt beside what the HUD keeps on the left (`panels`: the party's cards) and under
+ *  the hunt's bar (`bar`), so Leave Hunt stays in reach. Pure. */
+export function leftDock(edge, gap, panels, bar = null) {
+  const right = panels.filter((p) => p.width > 0 && p.height > 0 && p.left < 2 * SNAP_PX).map((p) => p.left + p.width + gap);
+  return { x: Math.round(Math.max(edge, ...right)), y: Math.round(bar && bar.height > 0 ? Math.max(edge, bar.top + bar.height + gap) : edge) };
+}
+
+/** The same, read off the HUD on screen. */
+export function leftDockOf(shell, hud, edge, gap) {
+  const b = shell.getBoundingClientRect();
+  const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left - b.left, top: r.top - b.top, width: r.width, height: r.height }; };
+  const bar = hud.querySelector('[data-hs-widget="hunt-topbar"]');
+  return leftDock(edge, gap, Array.from(hud.querySelectorAll('[data-hs-widget="party"]'), box), bar && box(bar));
+}

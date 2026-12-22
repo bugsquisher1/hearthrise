@@ -33,6 +33,8 @@ import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { groupOf, inGroup } from './iron-kinds.js';
 import { storeWords } from '../../intent-words.js';
 
 const SCRATCH = new WeakMap();
@@ -87,10 +89,12 @@ export function stateOf(ctx) {
      "new" means new since the player last looked, not "never marked". */
   const stored = seenOf(cs);
   const seen = stored || Object.fromEntries(list.map((r) => [r.id, [r.qty, 0]]));
-  const shown = view(list, { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
+  /* the new interface's five tabs (?ui=iron, iron-kinds.js): the remembered kind opens its group */
+  const group = uiIron(ctx.doc) ? groupOf(prefs.cat) : null;
+  const shown = view(group ? list.filter((r) => inGroup(r.id, group)) : list, { cat: group ? 'all' : prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
   const rules = rulesOf(cs), eq = equipmentOf(cs) || {}, upgrade = upgradeOf(cs);
   return { cs, account: ctx.account || null, items: list, loaded: !!items, cap: bagCapOf(cs), gold: goldOf(cs), rules, shop, eq,
-    bar: settingsOf(cs), prefs, sc, seen, unmarked: !stored, shown, qty: new Map(list.map((r) => [r.id, r.qty])),
+    bar: settingsOf(cs), prefs, group, sc, seen, unmarked: !stored, shown, qty: new Map(list.map((r) => [r.id, r.qty])),
     /* What "Equip upgrades" would put on (src/shell/upgrade-plan.js), from the same server sections. */
     upgrade,
     /* What "Select outgrown" selects (bag-model.js outgrownIds, Rares in): read off the server's bag, worn set and rules; never a locked stack. */

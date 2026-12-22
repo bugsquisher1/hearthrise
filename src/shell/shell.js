@@ -42,7 +42,7 @@
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
-import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { createWindowManager, DOCK_EDGE, DOCK_GAP, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
 import { mountClickShield } from './click-shield.js'; import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
@@ -59,7 +59,9 @@ import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js'; import { openEnd, standOver } from './last-stand.js';
-import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
+import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
+import { pressWindow } from './window-drag.js';
+import { leftDockOf } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
@@ -72,8 +74,6 @@ import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
 const DISPLAY_TICK_MS = 250, PASS_STALE_MS = 8 * DISPLAY_TICK_MS;
-/* How far a press on a window's head must travel before it is a drag (a click never floats a window). */
-const DRAG_SLOP_PX = 5;
 /* The widgets the coach card hangs under (launcher.js: the icon row in town, the hunt bar in a hunt). */
 const COACH_HOSTS = '[data-hs-widget="launchers"], [data-hs-widget="hunt-topbar"]', SHORT_ROOM = 112;
 /* A phone's sheet stands this far above the action bar in a hunt (the phone's widgets keep 4 px from every edge, hud-widgets.js). */
@@ -118,11 +118,12 @@ export function mountShell(root, o) {
   const layer = shell.querySelector('[data-hs-layer]');
 
   const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
-  const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at) places.write(id, at); };   // Chat, where the player put it
+  const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at || wm.keepsPlace(id)) places.write(id, at); };   // Chat, and under ?ui=iron the Inventory, where the player put it
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
     sizeOf: (id) => sizes.read(id), placeOf: (id) => places.read(id),
     isPhone: () => phoneMq.matches, iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
+    leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
@@ -509,7 +510,7 @@ export function mountShell(root, o) {
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) { if (!again(e)) wm.toggle(t.getAttribute('data-hs-open')); }
     else if (t.hasAttribute('data-hs-close')) wm.close(t.getAttribute('data-hs-close'));
-    else { hud.reset(); for (const r of wm.rows()) if (r.home) places.write(r.id, null); wm.goHome(); }
+    else { hud.reset(); for (const r of wm.rows()) if (r.home || r.keepsPlace) places.write(r.id, null); wm.goHome(); }
   }
   /* A range reports on `input` (live), a checkbox on `change`: one write per gesture. */
   function onInput(e) {
@@ -524,33 +525,8 @@ export function mountShell(root, o) {
     }
   }
   function onKey(e) { if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
-  /* A press on a window raises it (z only: the dock never moves, window-manager.js slots); a press on
-     its head (desktop) drags it off the dock. The X is a button: its press raises nothing and drags
-     nothing, so the click lands on the same X and closes. */
-  function onPointerDown(e) {
-    const win = e.target.closest('.hs-win');
-    if (!win) return;
-    if (e.target.closest('[data-hs-close],[data-hs-back],[data-hs-help]')) return;
-    const id = win.getAttribute('data-hs-win');
-    wm.focus(id);
-    if (!phoneMq.matches && pressGrip(e, { wm, store: { write(i, s) { sizes.write(i, s); keepPlace(i); } }, host })) return;
-    const head = e.target.closest('[data-hs-drag]');
-    if (!head || e.button !== 0 || phoneMq.matches) return;
-    const b = shell.getBoundingClientRect(), r = win.getBoundingClientRect();
-    /* A modal (Configure action) is held wholly inside the World, so the manager takes its measured height. */
-    const h = wm.row(id).modal ? r.height : undefined;
-    const ox = e.clientX - r.left, oy = e.clientY - r.top;
-    /* A press that wanders under DRAG_SLOP_PX is a click, not a drag: it never floats the window. */
-    let dragging = false;
-    const move = (m) => {
-      if (!dragging && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < DRAG_SLOP_PX) return;
-      dragging = true;
-      wm.float(id, { x: m.clientX - b.left - ox, y: m.clientY - b.top - oy, h });
-    };
-    const up = () => { if (dragging) keepPlace(id); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); };
-    host.addEventListener('pointermove', move);
-    host.addEventListener('pointerup', up);
-  }
+  /* a press on a window raises it, and on its head drags it off the dock (./window-drag.js) */
+  function onPointerDown(e) { pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }); }
   function onSizeClass() { wm.resize(); hud.reload(); }
   function onResize() { paintWindows(); paintWidgets(); }
 

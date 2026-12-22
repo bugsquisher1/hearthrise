@@ -35,6 +35,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { equipWord } from './state.js';
 import { showTip } from '../item-tip.js';
 import { t } from '../../../render/player-text.js';
+import { ironOn, tw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
@@ -61,11 +62,11 @@ export function fitsSlot(id, slot) {
   return !!(ITEMS[id] && ITEMS[id].slot && expandItemSlot(ITEMS[id].slot).includes(slot));
 }
 
-/** The doll column's skeleton; under the new interface's switch (`stand`, ?ui=iron) the hero stands between its sockets (stand.js). */
-export function dollHtml(g, stand) {
+/** The doll column's skeleton. */
+export function dollHtml(g) {
   const slot = ([id, label, glyph]) => '<button type="button" class="hw-slot is-empty" data-hs-act="slot" data-slot="' + id + '" draggable="false" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
     + '<span class="hw-ico"></span><span class="hw-ghost">' + glyphSvg(g, glyph) + '</span></button>';
-  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + (stand || '') + '</div>';
+  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + '</div>';
 }
 
 /* EVERY WORN SLOT IN VIEW (Tyler 2026-11-17: "the Inventory screen is still clunky, why am i scrolling to see my belt/ammo
@@ -274,10 +275,8 @@ export function pieceSlotOf(p) {
   return it && it.slot ? expandItemSlot(it.slot)[0] || null : null;
 }
 
-/** The strip of the account's free Trait pieces under the bag (hidden while the server sends none): a press opens the piece's slot line.
- *  ?ui=iron (play-test 2026-12-21 P0-2: a strip under the bag took a row of it at 1366): a fold in the foot, Rares, opening over the bag. */
-export function pieceStripHtml(iron = false) {
-  if (iron) return '<details class="hs-more hw-piece-strip" hidden><summary class="hh-tool is-link">' + t('bag.piece_strip') + '</summary><div class="hs-more-in"><span class="hw-piece-icons"></span></div></details>';
+/** The strip of the account's free Trait pieces under the bag (hidden while the server sends none): a press opens the piece's slot line. */
+export function pieceStripHtml() {
   return '<div class="hw-piece-strip" hidden><small>' + t('bag.piece_strip') + '</small><span class="hw-piece-icons"></span></div>';
 }
 
@@ -331,8 +330,8 @@ export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 
 export function breakWords(p, asking, away, name) {
   const parts = carriesOver(p) ? breakParts(p) : null;
   if (!parts) return null;
-  if (away) return { text: t('bag.break_down'), off: away };
-  if (!asking) return { text: t('bag.break_down'), off: null };
+  if (away) return { text: tw('bag.break_down'), off: away };
+  if (!asking) return { text: tw('bag.break_down'), off: null };
   const names = parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ');
   return { text: name ? t('bag.break_ask_suit', { name, parts: names }) : t('bag.break_ask', { gold: gold(p.sell || 0), parts: names }), off: null };
 }
@@ -354,7 +353,7 @@ export function pieceFitHtml(glyphs, p) {
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */
-    + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + t('controls.list_on_market') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + tw('controls.list_on_market') + '</button>'
     + giveHtml() + '</span></li>';
 }
 
@@ -410,7 +409,7 @@ function patchPieceFits(line, st, ctx, o) {
       const asking = sc.sellPiece === p.id;
       /* off for a rule, the button says which (say-why SW-2): the store buys none, or the day's sales are spent */
       const why = p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null;
-      text(sellB, why ? why : asking ? sw.ask : t('controls.sell') + ' · ' + gold(p.sell));
+      text(sellB, why ? why : asking ? sw.ask : ironOn() ? t('satchel.sell_for', { total: gold(p.sell) }) : t('controls.sell') + ' · ' + gold(p.sell));
       cls(sellB, 'is-primary', asking && !why);
       prop(sellB, 'disabled', sc.pending || !!why);
       attr(sellB, 'data-off-why', why);
@@ -431,7 +430,7 @@ function patchPieceFits(line, st, ctx, o) {
       /* List on market: off, saying so, while the server's last market answer says trading is off (market-door.js tradingShut) */
       const mkB = li.querySelector('[data-hs-act="market-piece"]');
       const shut = tradingShut(st.cs);
-      text(mkB, shut ? t('bag.trading_later') : t('controls.list_on_market'));
+      text(mkB, shut ? t('bag.trading_later') : tw('controls.list_on_market'));
       prop(mkB, 'disabled', sc.pending || shut);
       attr(mkB, 'data-off-why', shut ? t('bag.trading_later') : null);
       /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js, through slot-doors.js) */
@@ -445,7 +444,7 @@ function patchPieceFits(line, st, ctx, o) {
 export function dollTip(ctx, st, el, action) {
   const id = el.getAttribute('data-item');
   if (!id) return;
-  const slot = action === 'slot' ? el.getAttribute('data-slot') : st.sc.slot;
+  const slot = action === 'slot' ? el.getAttribute('data-slot') : action === 'piece-open' ? pieceSlotOf({ base: id }) : st.sc.slot;
   const shop = shopOf(st.cs);
   const lv = levelOf(st.cs);
   /* a worn Trait piece's tip names its step (item-tip.js `piece`): the server's row, read while its base is the slot's */

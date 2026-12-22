@@ -348,7 +348,10 @@ const cases = {
       const with2 = pay(four, { scale }), near = (x, y) => Math.abs(x - y) <= 1;
       if (!(own > 100)) return on + 'CONTROL: an own four was paid ' + own + ', too little to read 5% in';
       if (!near(with2.x, own * 1.2 / 1.15) || with2.ev) return on + 'two accounts were paid ' + JSON.stringify(with2) + ' against ' + own + ' for one';
-      if (pay(['a:0', 'b:0', 'c:0', 'd:0'], { scale }).x !== with2.x) return on + 'four accounts are not paid as two';
+      /* FLAT (owner 2026-12-22: "I dont want that 5% to stack per account"): three and four accounts are paid exactly as two */
+      for (const keys of [['a:0', 'a:1', 'b:0', 'c:0'], ['a:0', 'b:0', 'c:0', 'd:0']]) {
+        if (pay(keys, { scale }).x !== with2.x) return on + new Set(keys.map((k) => k[0])).size + ' accounts are not paid as two';
+      }
       if (pay(four, { scale, bare: true }).x !== own || pay(['00:tank', '01:healer', '02:mage', '03:ranger'], { scale }).x !== own) return on + 'heroes no key names were paid the bonus';
       if (pay(four, { scale, dead: [2, 3] }).x !== pay(['a:0', 'a:1', 'a:2', 'a:3'], { scale, dead: [2, 3] }).x) return on + 'a friend who has fallen still pays it';
       if (pay(['a:0', 'b:0'], { scale, dead: [1] }).x !== pay(['a:0', 'a:1'], { scale, dead: [1] }).x) return on + 'a hero left alone is paid it';

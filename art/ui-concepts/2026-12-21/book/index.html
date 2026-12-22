@@ -255,7 +255,7 @@ function chart(g,W,H){const p=POS[g];if(!p)return null;const m=p[0]?IMG.m1:IMG.m
  if(g!=='havora'){const X=ox+p[1]*2-22,Y=oy+p[2]*2-22;x.fillStyle='#8a2a1e';x.fillRect(X,Y,44,44);x.fillStyle='#f3e9d2';x.fillRect(X+2,Y+2,40,40);x.fillStyle='#8a2a1e';x.fillRect(X+4,Y+4,36,36);x.fillStyle='#efe3c4';x.fillRect(X+6,Y+6,32,32);x.drawImage(ico('h:'+C[ground(g).m[0]].art,'ink'),X+6,Y+6)}
  x.restore();return cv}
 /* ── the field journal: illustration, habitat sketch, studies, insignias ── */
-const DRAWN=[];const ILLUS={};                                                                              // drawn illustrations and anatomy sheets, by creature (illus/<id>.png, illus/<id>-study.png)
+const DRAWN={'cistern_spider':()=>load(ART+'book/illus/cistern_spider.png'),'cistern_spider-study':()=>load(ART+'book/illus/cistern_spider-study.png'),'gray_wolf':()=>load(ART+'book/illus/gray_wolf.png'),'gray_wolf-study':()=>load(ART+'book/illus/gray_wolf-study.png'),'grayjaw':()=>load(ART+'book/illus/grayjaw.png'),'grayjaw-study':()=>load(ART+'book/illus/grayjaw-study.png'),'rat_king':()=>load(ART+'book/illus/rat_king.png'),'rat_king-study':()=>load(ART+'book/illus/rat_king-study.png')};const ILLUS={};                                                                              // drawn illustrations and anatomy sheets, by creature (illus/<id>.png, illus/<id>-study.png)
 const PALE=['#a98f63','#b59c70','#bfa87c','#c7b186'];
 function pale(src){const c=mk(src.width,src.height),x=c.getContext('2d');x.drawImage(src,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<90){p[i+3]=0;continue}const l=.3*p[i]+.59*p[i+1]+.11*p[i+2],h=PALE[l<45?0:l<80?1:l<130?2:3];p[i]=parseInt(h.slice(1,3),16);p[i+1]=parseInt(h.slice(3,5),16);p[i+2]=parseInt(h.slice(5,7),16);p[i+3]=255}x.putImageData(d,0,0);return c}
 /* Scale2x: doubles a sprite on the finer grid, so a stand-in illustration keeps clean edges */
@@ -275,14 +275,14 @@ function journal(id,W,H){const c=C[id],on=known(id),w=W>>1,h=H>>1,cv=mk(w,h);cv.
  const D=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0;y<gy;y++)for(let X=0;X<w;X++){const e=Math.min(y/26,X/10,(w-1-X)/14);if(e<1&&D[(y&3)*4+(X&3)]>=e*16)b.clearRect(X,y,1,1)}x.drawImage(bk,0,0);                                          // the sketch thins out toward the edge of the wash
  for(let i=0;i<22;i++){const X=6+Math.floor(rnd()*(w-30)),L=4+Math.floor(rnd()*13);r(X,gy-2+Math.floor(rnd()*8),L,1,i%3?'#a8906a':'#7a5d3f')}
  const cx=Math.min(Math.round(w*.62),w-(pic.width>>1)-1);for(let y=0;y<5;y++){const L=Math.round(pic.width*.4)-y*5+4;for(let X=-L;X<L;X++)if((X+y)%2===0)r(cx+X,gy+y-1,1,1,'#7a5d3f')}
- if(HERO2)x.drawImage(HERO2,Math.max(2,Math.round(w*.14-HERO2.width/2)),gy+1-HERO2.height);
+ {const a=C[id].art,s=ILLUS[id]?twice(cut(a,ATLAS.c[a].q?'q':'s',0,'color')):pic,k=Math.sqrt(pic.width*pic.height/(s.width*s.height)),hw=Math.round(HERO2.width*k),hh=Math.round(HERO2.height*k);x.imageSmoothingEnabled=false;x.drawImage(HERO2,Math.max(1,Math.round(w*.14-hw/2)),gy+1-hh,hw,hh)}   // the hero stands at the creature's own scale in the world
  x.drawImage(pic,cx-(pic.width>>1),gy+3-pic.height);
  const wrap=el('div','jr');wrap.style.height=h*2+'px';wrap.appendChild(cv);if(on&&V.ranks==='on'&&rankOf(id)>3){const m=copy(stamp(totals(id)[3]));m.className='stp';wrap.appendChild(m)}return wrap}
 /* studies: poses at the first rank, an anatomy sheet at the second. Until then the place waits in pencil */
 function studies(id,W){const c=C[id],on=known(id),rk=V.ranks==='on'?rankOf(id):4,tt=totals(id),box=el('div','stu'),w=(W-26)>>2,H=66;
  [0,1].forEach(i=>{const s=el('div');s.appendChild(h2(REWARD[i][0]));if(rk<=i||!on){s.appendChild(el('div','lk',`Unlocks at ${fmt(tt[i])} Kills`));box.appendChild(s);return}
   const cv=mk(w,H),x=cv.getContext('2d'),gy=H-6;cv.style.width=w*2+'px';let q;
-  if(i&&(q=ILLUS[id+'-study']))x.drawImage(q,Math.round((w-q.width)/2),H-q.height);
+  if(i&&(q=ILLUS[id+'-study'])){x.drawImage(q,Math.round((w-q.width)/2),0);cv.style.margin='4px 0 -8px'}
   else{const all=i?[ico('h:'+c.art,'ink'),...c.dr.filter(d=>!I[d[0]].slot).map(d=>ico('i:'+d[0],'ink'))]:['e','n','a','c'].filter(k=>ATLAS.c[c.art][k]).map(k=>cut(c.art,k,0,'ink')),ps=[];let sum=0;for(const p of all){if(sum+p.width+6>w)break;ps.push(p);sum+=p.width}
    const gap=(w-sum)/(ps.length+1),top=Math.max(0,H-8-Math.max(...ps.map(p=>p.height)));let X=gap;for(const p of ps){const y=i?top+((H-top-p.height)>>1):gy-Math.min(p.height,gy);for(let k=0;k<5;k++){x.fillStyle='#a8906a';if(!i)x.fillRect(Math.round(X)+k*7,gy+(k*3)%4,9,1)}x.drawImage(p,Math.round(X),y);X+=p.width+gap}cv.style.marginTop=8-top*2+'px'}
   s.appendChild(cv);box.appendChild(s)});return box}
@@ -352,7 +352,7 @@ function rankBar(k,W,tt){const w=W>>1,cv=mk(w,9);cv.id='rank';cv.style.width=w*2
 function pageCreature(L,R,W,H){const id=V.pick.bestiary,c=C[id],k=killsOf(id),seal=!k&&V.und==='sealed',sh=$('stage').classList.contains('short');
  const rk=k&&V.ranks==='on'?rankOf(id):0,gilt=rk>=4,mk1=el('span','rib'+(V.marks.includes(id)?' on':''));mk1.onclick=()=>toggleMark(id);HK.hover(mk1,()=>HK.tipHtml({name:V.marks.includes(id)?'Remove Bookmark':'Add Bookmark'},''));
  const hd=el('div','hd');hd.append(el('div','h1',c.n),mk1);L.append(hd,swash(gilt),el('div','sub',`<span>${c.f}${c.b?', Boss':''}</span><span>Level ${c.lv}</span>`));
- const pic=picture(id),ih=Math.max(sh?218:310,(pic.height+14)*2);L.appendChild(journal(id,W&~1,ih));
+ const pic=picture(id),ih=Math.max(sh?(rk>3?256:218):310,(pic.height+14)*2);L.appendChild(journal(id,W&~1,ih));
  if(NOTES[id]&&k)L.appendChild(el('div','note fn',NOTES[id]));
  if(V.ranks==='on')L.appendChild(mastery(id,W));else L.append(h2('Kills'),el('div','kills',`<b>${fmt(k)}</b><span>${k?'':'Undiscovered'}</span>`));
  L.classList.toggle('gilt',gilt);L.classList.remove('tight');L.classList.toggle('tight',L.scrollHeight>L.clientHeight+1);
@@ -440,9 +440,9 @@ function fit(){const st=$('stage');st.classList.toggle('nar',st.clientWidth<=150
 (async()=>{
  await HK.boot({art:'../'});
  [IMG.cr,IMG.it,IMG.m0,IMG.m1,IMG.bg,IMG.hb]=await Promise.all([load(ART+'book/creatures.png'),load(ART+'book/items.png'),load(ART+'hunts/map/greenhaven.png'),load(ART+'hunts/map/barrow-march.png'),load(ROOT+'art/world/forest-floor/meadowbrook_ground.png'),load(ART+'book/habitat.png')]);
- await Promise.all(DRAWN.map(async n=>{ILLUS[n]=await load(ART+'book/illus/'+n+'.png').then(i=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);return n.endsWith('-study')?c:crop(c)})}));
+ await Promise.all(Object.entries(DRAWN).map(async([n,f])=>{ILLUS[n]=await f().then(i=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);return n.endsWith('-study')?c:crop(c)})}));
  if(document.fonts)await Promise.all([document.fonts.load('700 23px Cinzel'),document.fonts.load("700 12px 'Alegreya Sans SC'")]);
- const k=await sheet('art/world/heroes/outfit_knight'),rw=k.rows['idle:s'].row,t=mk(k.fw,k.fh);t.getContext('2d').drawImage(k.img,0,rw*k.fh,k.fw,k.fh,0,0,k.fw,k.fh);HERO=crop(t);{const x=HERO.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle='#5a4330';x.fillRect(0,0,HERO.width,HERO.height)}HERO2=twice(HERO);
+ const k=await sheet('art/world/heroes/outfit_knight'),rw=k.rows['idle:s'].row,t=mk(k.fw,k.fh);t.getContext('2d').drawImage(k.img,0,rw*k.fh,k.fw,k.fh,0,0,k.fw,k.fh);HERO=crop(t);{const x=HERO.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle='#5a4330';x.fillRect(0,0,HERO.width,HERO.height)}HERO2=twice(HERO);{const x=HERO2.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle='#8e7651';x.fillRect(0,0,HERO2.width,HERO2.height)}
  const tab=(o,hi,f,lo)=>px(8,12,r=>{r(1,0,6,12,'#050607');r(0,1,8,11,'#050607');r(1,1,6,11,f);r(1,1,6,1,hi);r(1,2,1,10,hi);r(6,2,1,10,lo)});
  const arr=c=>px(7,7,r=>{for(let i=0;i<4;i++)r(2+i,i,1,7-2*i,c)});
  const bl=px(16,6,r=>{const n=rng(33);for(let X=0;X<16;X++)for(let y=0;y<6;y++)if(!(y===0||y===5)||n()<.5)r(X,y,1,1,n()<.25?'#5a4330':'#3a2a1c')});

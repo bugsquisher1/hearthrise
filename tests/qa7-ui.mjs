@@ -88,6 +88,11 @@ async function run(base) {
   const known = [{ id: '11111111-1111-4111-8111-111111111111', name: 'Wren' }];
   const w = CC.chatCommand('/w wren hello there', known);
   ok('Q7-5', w && w.kind === 'whisper' && w.id === known[0].id && w.body === 'hello there', '"/w wren hello there" read as ' + JSON.stringify(w));
+  /* a two-word name (systems audit item 21): the longest known name the line starts with, or a name in quotes; never its first word alone */
+  const two = known.concat({ id: '22222222-2222-4222-8222-222222222222', name: 'Bren' }, { id: '33333333-3333-4333-8333-333333333333', name: 'Bren Ashby' });
+  const ash = CC.chatCommand('/w bren ashby hi there', two), bren = CC.chatCommand('/w Bren ashbys are here', two), far = CC.chatCommand('/w "Tess Vale" hi', two);
+  ok('Q7-5', ash && ash.id === two[2].id && ash.body === 'hi there' && bren && bren.id === two[1].id && bren.body === 'ashbys are here' && far && far.id === null && far.name === 'Tess Vale' && far.body === 'hi',
+    'a two-word name was read as ' + JSON.stringify([ash, bren, far]));
   ok('Q7-5', CC.chatCommand('hello', known) === null, 'a plain line read as a command');
   const no = CC.chatCommand('/w Nobody hi', known), bare = CC.chatCommand('/w', known);
   /* QA pass 14: a name no conversation or friend holds goes to the server as a name (it finds the hero), never refused here */
@@ -104,7 +109,7 @@ async function run(base) {
   /* the two are sentences now, each closed by its own full stop, with a space between */
   const awayText = read('src/data/text/away.js');
   ok('Q7-6', read('src/shell/windows/hunt-after-pane.js').includes("t('away.after_hunting')].filter(Boolean).join(' ')")
-    && /\n  after_hunting: '[^'\n]*\.',/.test(awayText) && (awayText.match(/\n  then_\w+: '[^'\n]*',/g) || []).length === 4 && (awayText.match(/\n  then_\w+: '[^'\n]*\.',/g) || []).length === 4, 'the after line runs its two labels together');
+    && /\n  after_hunting: '[^'\n]*\.',/.test(awayText) && (awayText.match(/\n  then_\w+: '[^'\n]*',/g) || []).length === 5 && (awayText.match(/\n  then_\w+: '[^'\n]*\.',/g) || []).length === 5, 'the after line runs its two labels together');
   ok('Q7-6', /\.hb-count \{ z-index: 2;/.test(css) && /\n  \.hb-cd-s \{ place-items: start end;/.test(phone), 'a cooling slot\'s seconds cover its count');
 
   /* Q7-8 */
@@ -132,6 +137,7 @@ const MUTANTS = [
   ['Q7-3 a role-named unit is not a hero', 'src/hunt-view/scene.js', "|| (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;", "|| (read.units.get(u) || {}).side === 'hero';"],
   ['Q7-4 the party ask drops the leader', 'src/shell/go-ask.js', 'lead ? seatsUnder(r, lead, level).under', 'lead ? seatsUnder(r, lead).under'],
   ['Q7-4 the under line reads "Name, Level N"', 'src/data/text/hunts.js', "  seat_lv: '{name} ({level})',", "  seat_lv: '{name}, Level {level}',"],
+  ['Q7-5 a two-word name is its first word', 'src/social/chat-commands.js', 'const n = best ? best.name.length', 'const n = false ? 0'],
   ['Q7-5 any line is chat', 'src/social/chat-commands.js', "  if (!s.startsWith('/')) return null;", '  return null;'],
   ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' ')", ".filter(Boolean).join('')"],
   ['Q7-6 the phone depth mark shrinks with the name', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; ', '\n  .ht-ground .ht-mark { '],

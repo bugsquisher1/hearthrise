@@ -119,6 +119,10 @@ export const DANGER = Object.freeze({
 //   partyPay 1.15  A PARTY PAYS EACH HEAD MORE THAN ALONE (lane/party-pay, 2026-12-11; 12-targets 31, measured there): a scale kill pays each of
 //               two or more living heroes levelShareXp / heroes x this (core/hunt/danger.js partyPayOf); alone x1; the Tower keeps its split.
 //               Under 2, so hr_danger_level_xp_max still bounds every share (gen-danger refuses otherwise)
+// A WALKING BOSS PAYS BY ITS HEALTH (Tyler 2026-12-22, systems audit item 15): on the four open grounds where a boss walks among the pack its kill
+// pays bossXpPm of the Level share, its Health over the ground's average Health a kill, and every other kill there restXpPm, so an hour there
+// pays what it paid (measured 2026-12-22: a Steady four at refLevel, 90 minutes, bosses 8, 9, 8 and 6 of 464, 441, 472 and 414 kills). Normal
+// monsters stay equal to each other. Set on both or neither (tools/gen-danger.mjs); no pair, every kill pays the share as before.
 export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2, partyPay: 1.15 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
@@ -262,7 +266,7 @@ export const DANGER_GROUNDS = Object.freeze({
      as played), 6 seeds x 10 h, no Steady death: Bone 420 / 520 / 580, coinPm 4000 (LOW 437.6, MID 519.1, BIS 582.1); Flooded 440 / 480 / 515,
      coinPm 3300 (451.1, 481.5, 517.4). The reference hour pays 1.00 and 1.01 of wage(175) and 0.97x and 1.04x the hours. A whole kit one
      tier back at 175 moves 16.2 and 9.3 steps, 2 depths each (C-2) */
-  muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),
+  muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),
   /* refKillsHead 146, coinPm 7137 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay; coinPm keeps the coin hour (rowsKeptOf) */
   /* RE-CUT 40-52 (the designer, 2026-12-13; one-hunt-ladder.md section 2: grounds every 5-10 Levels, the Ford opens 5 sooner): new-ground.mjs
      --entry 40 --top 52 (OPEN, no Steady death). refKillsHead 141, not the measured 135: C7 (tests/level-curve.mjs) read the hammer four at the
@@ -310,7 +314,7 @@ export const DANGER_GROUNDS = Object.freeze({
      every drop table, and what the shop paid for them went into the kill's coin: coinPm x (1 + their sale a kill / the coin a kill), to the nearest
      10, on the nine open grounds where that is 10 or more (the Cellar 1.0%, the Warrens 1.1%, Wickstead 0.9%, the Sewer 0.5%, the rest under it) */
   wickstead: ground({ refStep: 80, floorStep: 35, topStep: 190, refKillsHead: 140, refHeld: 125, coinPm: 15850, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;
@@ -359,7 +363,7 @@ export const DANGER_GROUNDS = Object.freeze({
      1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
      hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole
      band over the wage. Pay only: no fight, drop or server ceiling reads it */
-  coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, coinPm: 4150, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
+  coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, coinPm: 4150, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */
   the_slake: ground({ refStep: 100, floorStep: 45, topStep: 165, refHeld: 135, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),
@@ -390,8 +394,10 @@ export const DANGER_GROUNDS = Object.freeze({
      next ground is to pay 1.10x (tests/ground-advice.mjs GA-STEP). Nothing at 110 or under moves */
   krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refKillsHead: 126, refHeld: 115, coinPm: 3780, rowsKillsHead: 120, fadeSteps: 14, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE ASH GARDENS (the designer, 2026-12-15): the rune ground at 90-99, beside Krell's Hold. Band, kill rate and coin level by
-     tools/new-ground.mjs on the Steady four */
-  ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 3310, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
+     tools/new-ground.mjs on the Steady four. coinPm 3310 -> 4300 (systems audit item 19, 2026-12-22): Krell's Hold paid more XP and nearly twice the
+     net gold at every Level of its band, so it was never the hunt to pick. The four now earns 1.14 of the wage at 90 and 1.02 at 99, and nets 0.78 and
+     0.67 (0.49 and 0.40 before; Krell's Hold about 0.95 and 0.80): still less than the Hold */
+  ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 4300, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
   /* THE SIX GROUNDS' GEAR AND COIN (2026-12-17; the Tanyards, the Lime Kilns, Sallow Moss, the Delvings, the Charwood, Gallowgate): bands cut on
      gear an open ground drops or the Shop sells (09-crafting 4.13 as re-ruled, tools/lib/open-gear.mjs), coinPm by hand on the first 2 h
      from the floor, not new-ground's 12 h climb, which overpaid them by up to 1.48x the wage (tests/danger-band-pins.json says each) */
@@ -416,7 +422,7 @@ export const DANGER_GROUNDS = Object.freeze({
      rate and coin level by tools/new-ground.mjs on the Steady four */
   cobalt_delvings: ground({ refStep: 130, floorStep: 85, topStep: 240, refKillsHead: 125, refHeld: 170, coinPm: 3260, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
   /* THE CHARWOOD (the designer, 2026-12-15): the Delvings' First Flame partner at the same Levels, so it starts on their row; measured at staged */
-  charwood: ground({ refStep: 50, floorStep: 20, topStep: 145, refKillsHead: 125, refHeld: 65, coinPm: 2300, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
+  charwood: ground({ refStep: 50, floorStep: 20, topStep: 145, refKillsHead: 125, refHeld: 65, coinPm: 2300, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 133, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),

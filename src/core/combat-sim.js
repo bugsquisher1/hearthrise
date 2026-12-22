@@ -60,7 +60,6 @@ import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
 import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
-import { practiceOf } from './hunt/practice.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
@@ -151,8 +150,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    (roles.js / damage.js read them there): the hero's options, its role and its
    gear, skills and Level as they stand NOW, and the bar and borrows that Level places (hunt-spawn.js heroAtLevel), so a level gained mid-window counts
    from the next swing however the window was cut. Max HP and max mana are
-   raise-only inside a hunt (a Level is never lost in one: a death ends it).
-   `roles`: the party standing in the world at this instant (inWorld), whose
+   raise-only inside a hunt (a Level is never lost in one: a death ends it). `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
 function syncUnit(u, m, roles, atMs) {
@@ -162,12 +160,12 @@ function syncUnit(u, m, roles, atMs) {
   u.heroLv = snap.level;
   /* THE ARMOUR (ruling K7, mitigation.js): the member's gear values at every boundary, never persisted, so a decoded world gets them back here before any blow; each blow prices them against its attacker. */
   u.armour = snap.armour || null;
-  /* THE GEAR PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
-  u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;
-  /* THE SKILL PART (the same power step, lane/foundations-block), the same: never persisted. */
-  u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;
+  /* THE GEAR PART and THE SKILL PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
+  u.gearPm = pipeOf(snap, 'gearPm'); u.skillGapPm = pipeOf(snap, 'skillGapPm');
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
   u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
+  if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) delete u.ammoSt;
+  if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) delete u.temperPm;   // (the ammo's steps and Temper's part, off the scale)
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) delete u.wornCutPm;
@@ -328,7 +326,6 @@ export function simulateHuntInstance(inst, ctx) {
      spent or proposed (the server's pool rests while the hero trains): the same for every member, from the ground, never stored. */
   const train = trainOf(ctx.ground);
   if (train) for (const m of members) m.hs.staminaMs = null;
-  const practice = practiceOf(ctx);
   /* THE SESSION MODE (src/data/session-modes.js; Tyler 2026-11-14): the instance's, frozen by the server when it started and read
      back by the edge (hunt_instances.session_mode); absent, the default. A death is priced at its share, the same for every member. */
   const deathShare = modeDeathShare(ctx.sessionMode);
@@ -516,8 +513,7 @@ export function simulateHuntInstance(inst, ctx) {
       for (const e of r.events) worldEvents.push(e);
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
-      /* (A PRACTICE FIGHT pays nothing: practice.js, src/core/practice-run.js) */
-      const deaths = practice ? [] : rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: lootRowsOf(ctx.ground.id, play, ctx.monsters), tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
+      const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: lootRowsOf(ctx.ground.id, play, ctx.monsters), tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
         ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e), ...(ctx.signatureDrops && !train ? { signatureDrops: ctx.signatureDrops, sigStep: scale ? world.danger : null, sigStreamOf: (u) => createRng(seedOf(ctx, 'n:' + u, sw)), sigTables } : {}),
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */

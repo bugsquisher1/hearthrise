@@ -4795,7 +4795,8 @@ const DB_ARMS = {
     const authoredLater = (sig) => {
       const fn = sig.slice('public.'.length, sig.indexOf('('));
       const re = new RegExp('create\\s+or\\s+replace\\s+function\\s+(?:public\\.)?' + fn + '\\s*\\(|pg_get_functiondef\\(\\s*\'(?:public\\.)?' + fn + '\\(', 'i');
-      return later.some((t) => re.test(t));
+      /* (a file that patches a list of literal signatures in one loop, as 1575 does, reads each body through its row) */
+      return later.some((t) => re.test(t) || (/pg_get_functiondef\(r\.fn::regprocedure\)/.test(t) && t.includes("'" + sig + "'")));
     };
     const { bootReplay } = await import('./schema-replay.mjs');
     const { db } = await bootReplay({ upTo: FILES[1] });

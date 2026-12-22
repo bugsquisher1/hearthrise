@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// tests/ledger-rollup.mjs — THE 90-DAY LEDGER PRUNE, PROVEN BY EXECUTING IT.
+// tests/ledger-rollup.mjs — THE LEDGER PRUNE (30 DAYS SINCE 1611, 90 BEFORE), PROVEN BY EXECUTING IT.
 //
 // Run:  node tests/ledger-rollup.mjs            (the guard)
 //       node tests/ledger-rollup.mjs --mutate   (prove it can go red)
@@ -157,20 +157,22 @@ const U2 = '00000000-0000-4000-b000-00000000ab02';
 // Every currency is non-zero somewhere, in BOTH directions where the column is
 // signed (gold and qty), and the values are mutually distinct so a prune that
 // summed the wrong column into the wrong slot cannot coincidentally agree.
-/** Rows the prune MUST take: older than 90 days. */
+/** The days the ledger keeps (1611-keep-30-days.sql; it was 90, and the fixtures sat round 90 with it). */
+const KEEP = 30;
+/** Rows the prune MUST take: older than KEEP days. */
 const AGED = [
   // user, slot, kind, intent, ageDays, gold, xp, qty, gems
   [U1, 0, 'combat', 'xp_credit', 200, 1400, 9100, 0, 0],
   [U1, 0, 'combat', 'accrue', 150, -260, 4400, 3, 0],
   [U1, 0, 'gather', 'accrue', 120, 0, 2200, 41, 0],
-  [U1, 0, 'shop', 'shop_buy:axe', 95, -5300, 0, 1, 0],
-  [U1, 0, 'farm', 'farm_harvest', 91, 77, 130, 9, 0],
+  [U1, 0, 'shop', 'shop_buy:axe', 35, -5300, 0, 1, 0],
+  [U1, 0, 'farm', 'farm_harvest', 31, 77, 130, 9, 0],
   [U1, 1, 'craft', 'accrue', 140, 0, 1700, 12, 0],
   [U2, 0, 'trade', 'market_sold:ore', 175, 22000, 0, -40, 0],
-  [U2, 0, 'trade', 'market_buy:ore', 99, -18000, 0, 40, 0],
-  [U2, 0, 'quest', 'claim', 93, 500, 250, 2, 13],
-  [U2, 0, 'clan', 'deposit', 91, -900, 0, 7, 0],
-  [U2, 0, 'raid', 'raid_claim', 92, 3100, 880, 1, 27],
+  [U2, 0, 'trade', 'market_buy:ore', 39, -18000, 0, 40, 0],
+  [U2, 0, 'quest', 'claim', 33, 500, 250, 2, 13],
+  [U2, 0, 'clan', 'deposit', 31, -900, 0, 7, 0],
+  [U2, 0, 'raid', 'raid_claim', 32, 3100, 880, 1, 27],
   [U2, 0, 'iap', 'iap_grant', 185, 0, 0, 1, 500],
   // A NEGATIVE xp movement. player_ledger.xp carries no non-negative CHECK
   // (measured on production 2026-09-18: the constraint named
@@ -183,8 +185,8 @@ const AGED = [
 
 /** Rows the prune MUST LEAVE ALONE: inside the retention window. */
 const LIVE = [
-  [U1, 0, 'combat', 'xp_credit', 89.5, 120, 400, 0, 0],   // just inside the boundary
-  [U1, 0, 'gather', 'accrue', 30, 0, 900, 15, 0],
+  [U1, 0, 'combat', 'xp_credit', 29.5, 120, 400, 0, 0],   // just inside the boundary
+  [U1, 0, 'gather', 'accrue', 14, 0, 900, 15, 0],
   [U2, 0, 'trade', 'market_list:ore', 0, 0, 0, -12, 0],   // today — feeds property (4)
   [U2, 0, 'shop', 'unlock_buy:bank.3', 0, -2500, 0, 0, 0],// today
   [U1, 0, 'combat', 'accrue', 0, 640, 1200, 4, 9],        // today
@@ -226,7 +228,7 @@ async function expectedRollup(db) {
   return (await db.query(
     `select user_id::text, slot, date_trunc('month', at)::date::text as month, kind, ${sel}
        from public.player_ledger
-      where at < now() - interval '90 days' - interval '1 second'
+      where at < now() - make_interval(days => ${KEEP}) - interval '1 second'
       group by 1,2,3,4 order by 1,2,3,4`)).rows;
 }
 
@@ -401,7 +403,7 @@ async function check(db) {
   const want = await expectedRollup(db);
   const agedKeys = new Set((await db.query(
     `select id::text as id from public.player_ledger
-      where at < now() - interval '90 days' - interval '1 second'`)).rows.map((r) => r.id));
+      where at < now() - make_interval(days => ${KEEP}) - interval '1 second'`)).rows.map((r) => r.id));
   const before = await detailKeys(db);
   const ceilBefore = await dayCeilings(db);
 
@@ -445,7 +447,7 @@ async function check(db) {
   const survived = new Set(after);
   const removed = before.filter((b) => !survived.has(b));
   if (removed.length !== agedKeys.size) {
-    P(`BOUNDARY WRONG: ${agedKeys.size} row(s) were older than the 90-day retention and\n`
+    P(`BOUNDARY WRONG: ${agedKeys.size} row(s) were older than the ${KEEP}-day retention and\n`
       + `      ${removed.length} row(s) were deleted. The prune must take exactly the aged rows —\n`
       + '      fewer means retention does not retain, more means it ate live history.');
   }
@@ -454,8 +456,8 @@ async function check(db) {
   }
   for (const r of after) {
     const age = Number(r.split('|').pop());
-    if (age > 90) {
-      P(`AGED ROW SURVIVED: ${r} is ${age} days old and outlived a 90-day prune.`);
+    if (age > KEEP) {
+      P(`AGED ROW SURVIVED: ${r} is ${age} days old and outlived a ${KEEP}-day prune.`);
     }
   }
 
@@ -685,7 +687,7 @@ async function main() {
   const { db } = await bootReplay({});
   const problems = [...await check(db), ...await prunePlan()];
   if (problems.length) {
-    console.error('\nLEDGER PRUNE FAILED — the 90-day retention does not hold.\n');
+    console.error('\nLEDGER PRUNE FAILED — the retention does not hold.\n');
     for (const p of problems) console.error(`  · ${p}`);
     console.error(`\n${problems.length} problem(s).`);
     process.exit(1);

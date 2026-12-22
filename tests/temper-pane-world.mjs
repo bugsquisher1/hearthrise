@@ -106,7 +106,7 @@ try {
   if (shots) await a.shot('temper-asked');
   await page.waitForTimeout(700);
   await page.click('.hw-temper-row[data-slot="weapon"] [data-hs-act="temper"]');
-  const plus = t('shop.temper_status_plus', { slot: 'Weapon', rank: 1, max: 5, level: 41 });
+  const plus = t('shop.temper_status_plus', { slot: 'Weapon', rank: 1, max: 5, level: 42, plus: 2 });
   const said = t('shop.temper_done', { slot: 'Weapon', rank: 1 });
   /* the row moves with the answer's envelope, the line with the answer's words a moment after */
   await page.waitForFunction(([want, line]) => { const e = document.querySelector('.hw-temper-row[data-slot="weapon"] .hw-temper-now'), m = document.querySelector('.hw-temper-msg');

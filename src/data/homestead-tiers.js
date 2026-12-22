@@ -59,8 +59,10 @@ export const HELD_HOME_OFFERS = Object.freeze([]);
     THE BENCH CUT (09-crafting.md 4.17; the review of lane/bench-cut-assembled, 2026-11-28): the Kitchen, Forge, Library and Workshop
     speed a bench that is gone (cookSpeed, noBurn, smithSpeed, runeSpeed, craftSpeed, craftSave: nothing reads them once Cooking,
     Smithing, Runecrafting and Crafting left), so none of their rungs sells. tests/catalogue-coherence.mjs C20 holds that every key
-    a sold rung pays has a live reader. */
-export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop']);
+    a sold rung pays has a live reader.
+    THE CELLAR (systems audit item 9, 2026-12-22): its rungs make food and drink effects last longer, and no hunt reads such an effect, so all
+    five rungs (117,944 gold and goods) bought nothing. Held until the Cellar helps in a hunt. */
+export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop', 'cellar']);
 
 /** PROPERTY_TIERS[i] is property tier i. `rooms` are the rooms tier i first opens. */
 export const PROPERTY_TIERS = Object.freeze([
@@ -159,10 +161,12 @@ export const ROOM_RUNGS = Object.freeze({
     rung("Library — The Scriptorium", 13776, { magic_essence: 10, oak_plank: 100, silk_thread: 40 }, 3),
     rung("Library — The Great Library", 46075, { magic_essence: 60, priests_cord: 20, yew_plank: 40 }, 5),
   ]),
+  /* Wheat has no Farming job, so a plot grows 3 to 5: the first rung is about two harvests, the second about five (20 and 60 were 5 and 15
+     plots of 8 hours; systems audit 2026-12-22 item 25) */
   /* a crop a rung asks is whole Press tries, as a plot grows (tests/farm-company.mjs FC-TRIES) */
   garden: roomLadder('garden', [
-    rung("Garden — Kitchen Garden", 1000, { wheat: 20 }),
-    rung("Garden — Walled Garden", 3000, { wheat: 60 }),
+    rung("Garden — Kitchen Garden", 1000, { wheat: 8 }),
+    rung("Garden — Walled Garden", 3000, { wheat: 20 }),
     rung("Garden — The Beds", 6000, { pumpkin: 180 }),
     rung("Garden — The Glasshouse", 16000, { goldenroot: 405, oak_plank: 50, silk_thread: 20 }, 3),
     rung("Garden — The Orchard", 37402, { ford_weed: 30, moonbloom: 12, yew_plank: 40 }, 4),

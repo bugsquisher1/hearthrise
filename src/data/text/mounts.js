@@ -5,7 +5,7 @@
 
 export const MOUNTS_TEXT = Object.freeze({
   head: 'Mount',
-  lead: 'Cosmetic. Ridden in town while moving.',
+  lead: 'Cosmetic. Appears when moving around town.',
   none: 'None',
   worn: 'Equipped',
   showing: 'Saving…',

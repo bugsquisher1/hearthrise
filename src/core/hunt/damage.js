@@ -56,7 +56,7 @@ import { stepsOn, blowAmount, manaOn } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
-import { queueOn, reactorsOf } from './react-queue.js';
+import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
 import { shotCredit, noteShot } from './signature-costs.js';
@@ -305,6 +305,16 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   return r;
 }
 
+/* A CRIT ON THE SCALE is averaged into every blow (amount.js), so no blow ever says it was one. A hero whose rows react to a crit counts
+   its chance up instead, on its cooldowns ('~n:crit', permille, persisted with them so a settle cut keeps it): every whole 1,000 is one
+   crit's moment. No dice, and a hero without such a row counts nothing, so every other hunt plays as it played. */
+function critDue(inst, u) {
+  if (!stepsOn(inst) || inst.reacting || !(u.critPm > 0) || !reactsOn(u, 'crit')) return false;
+  const at = u.cds && Number.isInteger(u.cds['~n:crit']) ? u.cds['~n:crit'] : 0, sum = at + Math.min(1000, u.critPm);
+  u.cds = Object.assign({}, u.cds || {}, { '~n:crit': sum % 1000 });
+  return sum >= 1000;
+}
+
 /* THE MOMENTS A HERO'S REACTIONS READ (react-queue.js), from one landed blow: the dealer's hit, crit and kill (a tick or an exact piece
    is no hit; a kill says what the blow had past the HP it took), the target's hit taken (from beside it: melee), an ally hit by a
    monster, a hero falling across its near-fall line (talent-rows.js nearFall), a shell broken (its caster's), and a monster's blow a
@@ -314,7 +324,7 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
   const blow = !(ability && ability.dot);
   if (isHero(source)) {
     if (blow && r.dmg > 0) queueOn(inst, source, 'hit', { t: target, dmg: r.dmg, ability: id });
-    if (blow && crit && r.dmg > 0) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
+    if (blow && r.dmg > 0 && (crit || critDue(inst, source))) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
     if (r.killed && isMonster(target)) queueOn(inst, source, 'kill', { t: target, over: r.over || 0, ability: id });
   }
   /* (lane/signatures-batch-4) the breaking blow's dealer rides the moment (`src`): a status lands on the monster that broke it, Thrower's Ring */

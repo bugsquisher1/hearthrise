@@ -471,7 +471,7 @@ async function pure(base) {
 const MUTANTS = [
   ['a slot with a gear choice waiting is not marked (PC-11b)', 'src/shell/windows/inventory/doll.js', "    cls(b, 'is-choice', choose.has(s));\n", ''],
   ['a piece reads worn with its base gone', 'src/session/piece-sections.js', ' && eq[k] === p.base) || null;', ') || null;'],
-  ['the free pieces keep the worn', 'src/session/piece-sections.js', "return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow) : [];", "return sec ? sec.pieces.filter((p) => !p.escrow) : [];"],
+  ['the free pieces keep the worn', 'src/session/piece-sections.js', "return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow && !p.stored) : [];", "return sec ? sec.pieces.filter((p) => !p.escrow && !p.stored) : [];"],
   ['a return card lists another hero\'s finds', 'src/session/piece-sections.js', 'p.session === sid && p.foundBy === cs.slot', 'p.session === sid'],
   ['the answer\'s found is never read', 'src/session/piece-sections.js', 'const sec = ids && ids.size ? piecesOf(cs) : null;', 'const sec = null;'],
   ['every old find is news', 'src/shell/piece-words.js', 'nowMs - p.atMs <= PIECE_NEWS_MS', 'true'],

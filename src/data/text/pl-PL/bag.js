@@ -180,4 +180,7 @@ export const BAG = {
   store_help_mouse_all: 'Kliknij stos, aby przenieść całość. Prawy przycisk wybiera ile.',
   store_plan_what: '„Rozdziel łupy” sprzedaje lub odkłada każdy przedmiot według planu łupów ustawionego w Ekwipunku.',
   store_plan_open: 'Otwórz Ekwipunek',
+  store_took_rare: 'Wyjęto: {item}',
+  store_put_rare: 'Odłożono: {item}',
+  store_rares_now: 'Podczas polowania można przenosić tylko Rzadkie.',
 };

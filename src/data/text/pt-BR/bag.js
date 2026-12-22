@@ -180,4 +180,7 @@ export const BAG = {
   store_help_touch_all: 'Toque em uma pilha para mover tudo. Segure para escolher quantos.',
   store_help_mouse_all: 'Clique em uma pilha para mover tudo. Botão direito escolhe quantos.',
   store_plan_what: '“Despachar espólios” vende ou guarda cada item conforme o plano de espólio definido no Inventário.',
+  store_took_rare: 'Retirado: {item}',
+  store_put_rare: 'Depositado: {item}',
+  store_rares_now: 'Durante a caçada, só Raros podem ser movidos.',
 };

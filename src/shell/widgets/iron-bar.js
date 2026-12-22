@@ -91,7 +91,7 @@ export function supplyOf(kind, cs, carriedBag = null) {
   if (kind === 'ammo') {
     /* what a hero whose weapon shoots will shoot when no condition holds, as the switch-off bar's Ammo socket reads it (vitals-hub.js patchAmmo) */
     if (!set || !shootsItem(set.role, { slot: 'ammo', reqSkill: 'ranged' })) return null;
-    const shot = mainShot(shotPlan(set, (equipmentOf(cs) || {}).ammo || null, bag, skillsOf(cs)));
+    const shot = mainShot(shotPlan(set, /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, bag, skillsOf(cs)));
     if (!shot) return null;
     if (!shot.free && !(shot.n > 0)) return { id: shot.store.id, n: null, price: shot.store.price, sheaf: sheafOfStore(shot.store), low: false, text: itemName(shot.store.id) };
     return { id: shot.id, n: shot.free ? null : shot.n, price: null, low: !shot.free && !shot.store && shot.n <= LOW, text: itemName(shot.id) };
@@ -175,7 +175,8 @@ export function patchIronBar(el, ctx, slots) {
   }
   patchSupplies(el, ctx);
   patchControlsRail(el, ctx);
-  for (const b of el.querySelectorAll('.hi-pop-go')) prop(b, 'disabled', !settingsOf(cs));
+  /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
+  for (const p of el.querySelectorAll('.hi-pop')) prop(p, 'hidden', !settingsOf(cs));
 }
 
 /** Close the open pop-up, if any. */

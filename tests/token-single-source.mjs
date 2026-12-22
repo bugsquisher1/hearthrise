@@ -82,6 +82,7 @@ const SOURCE_SHEET = 'tokens.css';
    reason is an entry nobody defended. */
 const COMPONENT_SCOPED = {
   '--hi-slot': 'the Hunting HUD\'s action bar: one ability socket\'s side, which its wings, bays and second row are cut from; local to .hi-bar',
+  '--hmap-pad': 'the Hunts parchment map: the chart\'s margin in map units (hunt-chart.js PAD), which the art, pins and marks are inset by; local to .hmap-chart',
   '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',
   '--coach-foot': 'the phone coach card foot row (Got it and the tips switch): --tap on a card with a foot, 0px without; local to .hs-pointer',

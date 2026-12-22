@@ -169,13 +169,14 @@ export function patchGo(det, ctx, v) {
 /* THE PRESSES AT A SUPPLY LINE'S END. A food or drink the bar names that only the account's Storage holds (hunt-go.js supplyWords `take`): Withdraw moves
    it to this bag. An own food or drink the bag carries that no slot names (`bar`): Put on the bar, ahead of the store's slot (fast-forward round 3,
    pass G: 400 Cooked Shark packed, 820 store food bought). */
-export function patchDo(slot, ctx, l, pending, barWords = t('prep.put_on_bar')) {
+export function patchDo(slot, ctx, l, pending, barWords) {
+  const onBar = barWords || t('prep.put_on_bar');
   const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : []).concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);
   rows(slot, does, {
     key: (x) => x.act + ':' + x.item,
     build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="' + x.act + '" data-item="' + esc(x.item) + '"></button>'),
     patch: (b, x) => {
-      text(b, x.act === 'before-bar' ? barWords : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
+      text(b, x.act === 'before-bar' ? onBar : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
       if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
       prop(b, 'disabled', pending);
     },

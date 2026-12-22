@@ -546,6 +546,11 @@ export const REASONS = Object.freeze({
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },
   ],
   'src/shell/widgets/party-hold.js': [],
+  /* the Hunting HUD's party card (?ui=iron): the face is a press only on another of the player's own heroes; on the hero shown or another
+     player's hero it is no press by design, and the card reads that member's name alone (no Show hero) */
+  'src/shell/widgets/iron-party.js': [
+    { cond: 'go === null', words: "attr(face, 'aria-label', go === null ? m.name : t('party.show_hero', { name: m.name }))", where: 'a party card\'s face on the hero shown or another player\'s hero: no press by design; the own-hero card is marked is-own and reads Show hero' },
+  ],
   /* THE PARTY'S ONE RULE (1093-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
     { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "Out of Stamina or Supplies (Set by Brenna)"' },

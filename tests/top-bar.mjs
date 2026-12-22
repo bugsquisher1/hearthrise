@@ -640,7 +640,7 @@ const MUTANTS = [
   ['the docked coach card stays under the open menu', 'src/styles/shell.css', '.is-coach-docked > .hs-launchers:has(> .hs-launch-group.is-menu) > .hs-pointer { right: max(var(--coach-r), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],
   ['the open menu is never measured, so the card cannot dock clear', 'src/shell/launcher-menu.js', '  if (!id) return;\n  dockClear(el);\n', '  if (!id) return;\n'],
   ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus();\n", ''],
-  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }", ''],
+  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { closePop(el); ctx.show('hunt-prep'); return; }", ''],
   ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
   ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "aria-label=\"' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '\"'", "aria-label=\"Saved setups: switch or save\"'"],
   ['the Hunt prep tip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-tip { display: none; position: absolute; bottom: calc(100% + 6px);', '.hb-tip { display: none; position: absolute; top: calc(100% + 6px);'],

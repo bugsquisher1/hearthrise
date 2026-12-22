@@ -1907,8 +1907,8 @@ const MUTANTS = [
   ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */
   ['a hero this tab never opened is missing from the strip again (B-9)', 'src/app/character-strip.js', 'const unopened = o.account.notOpen().filter(', 'const unopened = [].filter('],
-  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot);\n", ''],
-  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) a.view(slot);\n', '    if (r.ok) void slot;\n'],
+  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));\n", ''],
+  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) { openAfter = winId; a.view(slot); }\n', '    if (r.ok) { openAfter = winId; void slot; }\n'],
   ['a hero not open shows live bars (B-9)', 'src/app/character-strip.js', `<small class="char-tab-doing"></small></span></span></button></li>';`,
     `<small class="char-tab-doing"></small></span><span class="char-bars"><i class="char-bar is-hp"><i></i></i></span></span></button></li>';`],
   ['the heroes a reload reopens show Play on the way (B-9)', 'src/app/boot.js', ', soon: () => soon });', ' });'],

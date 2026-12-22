@@ -1,0 +1,217 @@
+{
+ "endpoint": "create-1-direction-object",
+ "size": [
+  56,
+  56
+ ],
+ "style": "Small landmark drawing from a hand-inked medieval cartographer's map, exactly like the style pictures: thin dark brown ink outline, flat muted watercolor washes in sage green, ochre, warm stone, bone white and brick red, light from the upper left, seen from the front and slightly above. One compact scene that fills the width of the picture and stands on the bottom edge, with an uneven natural outline. Transparent background: no paper, no frame, no sky, no ground slab, no text, no people, no glow.",
+ "style_images": [
+  "style/town.png",
+  "style/woods.png",
+  "style/heights.png",
+  "style/mill.png",
+  "style/mounds.png"
+ ],
+ "calls": [
+  {
+   "call": 1,
+   "object_id": "26ace8bd-2fa0-4e6d-b5ca-b48636df7d63",
+   "job_id": "e272fabd-53f4-45ca-b6b2-3daffadf94fe",
+   "n_frames": 16,
+   "quoted": null,
+   "seed": null,
+   "balance_before": {
+    "gens": 46,
+    "usd": 25
+   },
+   "items": [
+    {
+     "name": "mill_cellar",
+     "item": "a stone watermill with a big wooden water wheel, a steep red tile roof, and an open slanted cellar door in the ground beside it",
+     "file": "raw/mill_cellar.png"
+    },
+    {
+     "name": "millrace_sewer",
+     "item": "a round brick drain mouth with an iron grate set in a low mossy stone wall, a thin stream of water running out of it",
+     "file": "raw/millrace_sewer.png"
+    },
+    {
+     "name": "meadowbrook_thicket",
+     "item": "a dark wolf den, a hole between boulders and twisted roots, under a thick clump of green oak trees and brambles",
+     "file": "raw/meadowbrook_thicket.png"
+    },
+    {
+     "name": "wickstead",
+     "item": "an abandoned farm: a burnt timber barn with a hole in its roof, a round granary beside it, a broken fence and a haystack",
+     "file": "raw/wickstead.png"
+    },
+    {
+     "name": "mosslight_glade",
+     "item": "one huge ancient oak with a hollow trunk and spreading roots, large pale green glowing mushrooms round its foot",
+     "file": "raw/mosslight_glade.png"
+    },
+    {
+     "name": "bellstone_cut",
+     "item": "a stone quarry ravine: a stepped rock face with a timbered mine entrance, a wooden crane and an ore cart",
+     "file": "raw/bellstone_cut.png"
+    },
+    {
+     "name": "coppercap_warrens",
+     "item": "a rounded copper brown hill with three small tunnel mouths held up by timber props, a crooked goblin sign and a copper pot on a pole",
+     "file": "raw/coppercap_warrens.png"
+    },
+    {
+     "name": "gallowgate",
+     "item": "a wooden gallows and a hanging iron gibbet cage on a low bare mound with three crooked grave markers and one crow",
+     "file": "raw/gallowgate.png"
+    },
+    {
+     "name": "hasks_ford",
+     "item": "a stone bridge over a blue river with its middle arch broken away, sharpened log barricades on both banks",
+     "file": "raw/hasks_ford.png"
+    },
+    {
+     "name": "the_icehouse",
+     "item": "a low stone ice house with a thick thatched roof, stacked pale blue ice blocks beside it, a sawn hole in river ice in front",
+     "file": "raw/the_icehouse.png"
+    },
+    {
+     "name": "the_slake",
+     "item": "a wrecked wooden river barge half sunk in a muddy shallow pool with reeds and a leaning post",
+     "file": "raw/the_slake.png"
+    },
+    {
+     "name": "muster_barrows",
+     "item": "a large grassy burial mound with a dark stone doorway, two smaller mounds and a row of old pikes stuck upright with torn banners",
+     "file": "raw/muster_barrows.png"
+    },
+    {
+     "name": "pyre_field",
+     "item": "a tall funeral pyre of stacked logs burning with orange flames, two smaller burnt out pyres and gray ash on the ground",
+     "file": "raw/pyre_field.png"
+    },
+    {
+     "name": "krells_hold",
+     "item": "a strong dark stone castle on a rocky crag: a thick square keep, two round towers, a gatehouse with a portcullis and red banners",
+     "file": "raw/krells_hold.png"
+    },
+    {
+     "name": "ash_gardens",
+     "item": "a walled garden with gray soil beds and black thorny briars growing over the stone wall, an iron gate in the middle",
+     "file": "raw/ash_gardens.png"
+    },
+    {
+     "name": "the_tanyards",
+     "item": "a tannery: round stone vats of brown liquid in the ground, wooden frames with stretched animal hides, a low shed with a red roof",
+     "file": "raw/the_tanyards.png"
+    }
+   ],
+   "status": "review",
+   "balance_after": {
+    "gens": 36,
+    "usd": 25
+   },
+   "cost": 10
+  },
+  {
+   "call": 2,
+   "object_id": "71614bf9-a36f-451c-b27e-2fc1c949cb12",
+   "job_id": "081e77fc-1f96-4f71-ae23-cf68c1834047",
+   "n_frames": 16,
+   "quoted": null,
+   "seed": null,
+   "balance_before": {
+    "gens": 36,
+    "usd": 25
+   },
+   "items": [
+    {
+     "name": "lime_kilns",
+     "item": "two squat stone lime kilns shaped like bottles built into a white chalk cliff, orange fire in their arched mouths",
+     "file": "raw/lime_kilns.png"
+    },
+    {
+     "name": "sallow_moss",
+     "item": "a swamp: a bent dead willow tree with hanging moss over a dark pool, reeds and a sunken helmet",
+     "file": "raw/sallow_moss.png"
+    },
+    {
+     "name": "hobbs_fell",
+     "item": "a logging camp on a pine slope: stacked logs, tree stumps with an axe, a timber log slide and three tall pines",
+     "file": "raw/hobbs_fell.png"
+    },
+    {
+     "name": "the_saltings",
+     "item": "a salt works: a long boiling shed with a chimney, square shallow pans of white salt and two white salt heaps",
+     "file": "raw/the_saltings.png"
+    },
+    {
+     "name": "carters_rest",
+     "item": "an old two storey roadside inn with a sagging slate roof with holes, a hanging sign, a stable and a loaded cart",
+     "file": "raw/carters_rest.png"
+    },
+    {
+     "name": "ox_road",
+     "item": "a broken wooden bridge with a heavy ore wagon tipped through it, an ox yoke and a second wagon behind on the road",
+     "file": "raw/ox_road.png"
+    },
+    {
+     "name": "wyvern_roost",
+     "item": "a tall jagged rock crag with a big nest of branches on its top and one small brown wyvern with spread wings sitting on it",
+     "file": "raw/wyvern_roost.png"
+    },
+    {
+     "name": "cobalt_delvings",
+     "item": "a mine entrance with old timber props in a gray cliff, bright blue mushrooms and blue ore crystals round it, a mine cart on rails",
+     "file": "raw/cobalt_delvings.png"
+    },
+    {
+     "name": "charwood",
+     "item": "a burning charcoal mound covered in black earth with smoke rising, among burnt black tree trunks and one autumn oak",
+     "file": "raw/charwood.png"
+    },
+    {
+     "name": "unmarked_catacombs",
+     "item": "a stone stair going down into the ground between two worn pillars with a skull carved over the dark doorway, candles on the steps",
+     "file": "raw/unmarked_catacombs.png"
+    },
+    {
+     "name": "ash_gardens",
+     "item": "a walled garden with gray soil beds and black thorny briars growing over the stone wall, an iron gate in the middle",
+     "file": "raw/ash_gardens-2.png"
+    },
+    {
+     "name": "the_icehouse",
+     "item": "a low stone ice house with a thick thatched roof, stacked pale blue ice blocks beside it, a sawn hole in river ice in front",
+     "file": "raw/the_icehouse-2.png"
+    },
+    {
+     "name": "hasks_ford",
+     "item": "a stone bridge over a blue river with its middle arch broken away, sharpened log barricades on both banks",
+     "file": "raw/hasks_ford-2.png"
+    },
+    {
+     "name": "mosslight_glade",
+     "item": "one huge ancient oak with a hollow trunk and spreading roots, large pale green glowing mushrooms round its foot",
+     "file": "raw/mosslight_glade-2.png"
+    },
+    {
+     "name": "the_tanyards",
+     "item": "a tannery: round stone vats of brown liquid in the ground, wooden frames with stretched animal hides, a low shed with a red roof",
+     "file": "raw/the_tanyards-2.png"
+    },
+    {
+     "name": "krells_hold",
+     "item": "a strong dark stone castle on a rocky crag: a thick square keep, two round towers, a gatehouse with a portcullis and red banners",
+     "file": "raw/krells_hold-2.png"
+    }
+   ],
+   "status": "review",
+   "balance_after": {
+    "gens": 26,
+    "usd": 25
+   },
+   "cost": 10
+  }
+ ]
+}

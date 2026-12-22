@@ -129,6 +129,7 @@ def pool(s, x, y, rx, ry, seed, shore='wat0'):
     d = np.sqrt(((xx - PAD - x) / rx) ** 2 + ((yy - PAD - y) / ry) ** 2) + (n - .5) * .42; e = 1.2 / min(rx, ry)
     put(s, (d < 1 + e) & (d >= 1), shore); put(s, d < 1, 'wat2'); put(s, (d < 1) & (d > 1 - 1.6 * e) & (yy - PAD < y), 'wat1')
     put(s, (d < .8) & ((yy + 0) % 4 == 0) & (((xx + yy * 5) % 17) < 8), 'wat4')
+    return np.array([(x + rx * f * math.cos(a / 8), y + ry * f * math.sin(a / 8)) for a in range(50) for f in (.2, .6, 1)])
 
 
 def road(s, pts, seed, half=1.7, amp=1.6):

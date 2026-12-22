@@ -151,7 +151,7 @@ async function scenario(db, wipeSql) {
     if (!sold || sold.ok !== true) await db.query('update public.account_wallet set gold = 1000000 where user_id = $1', [B]);
     await claims(null);
     /* the gold sinks' records: a powder, a round and a Crier line from a hero in town. They go with everything else. */
-    for (const [show, price] of [['cinnabar', 2000], ['round', 5000]]) {
+    for (const [show, price] of [['cinnabar', 5000], ['round', 20000]]) {
       const b = await ask(A, 'select public.hr_town_show(1, $1, $2::bigint, $3::uuid)', [show, price, key()]);
       if (!b || b.ok !== true) throw Object.assign(new Error('hr_town_show: ' + js(b)), { harness: true });
     }

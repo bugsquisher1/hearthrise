@@ -206,9 +206,9 @@ const RACES = {
     await clearTown(w);
     const u = await account(w, 2);
     await holdPurse(w, u);
-    const p0 = press(w.A, u, 0, 'cinnabar', 2000);
+    const p0 = press(w.A, u, 0, 'cinnabar', 5000);
     const b0 = await blocked(w, w.A, p0);
-    const p1 = press(w.B, u, 1, 'borax', 2000);
+    const p1 = press(w.B, u, 1, 'borax', 5000);
     const b1 = await blocked(w, w.B, p1);
     await open(w);
     const [r0, r1] = await Promise.all([p0, p1]);
@@ -225,9 +225,9 @@ const RACES = {
     await clearTown(w);
     const u = await account(w, 2);
     await holdPurse(w, u);
-    const p0 = press(w.A, u, 0, 'cinnabar', 2000);
+    const p0 = press(w.A, u, 0, 'cinnabar', 5000);
     const b0 = await blocked(w, w.A, p0);
-    const p1 = press(w.B, u, 1, 'borax', 4000);
+    const p1 = press(w.B, u, 1, 'borax', 10000);
     const b1 = await blocked(w, w.B, p1);
     await open(w);
     const [r0, r1] = await Promise.all([p0, p1]);
@@ -236,7 +236,7 @@ const RACES = {
     if (r1.ok !== true || Number(r1.price) !== 4000 || r1.n !== 2) out.push('the second hero answered ' + JSON.stringify(r1));
     if ((await purse(w, u)) !== 994000) out.push('the purse reads ' + (await purse(w, u)));
     const rows = await shopRows(w, u);
-    if (rows.length !== 2 || !rows.some((x) => x.slot === 0 && x.intent === 'town_show:cinnabar:2000') || !rows.some((x) => x.slot === 1 && x.intent === 'town_show:borax:4000')) out.push('the journal reads ' + JSON.stringify(rows));
+    if (rows.length !== 2 || !rows.some((x) => x.slot === 0 && x.intent === 'town_show:cinnabar:5000') || !rows.some((x) => x.slot === 1 && x.intent === 'town_show:borax:10000')) out.push('the journal reads ' + JSON.stringify(rows));
     return out;
   },
   R3: async (w) => {
@@ -246,9 +246,9 @@ const RACES = {
     /* the queue has room for exactly one more: booked to 280 s of the 300 */
     await w.db.query("insert into public.town_shows (map_id, sink_id, show_id, user_id, slot, price, starts_at, ends_at) values ($1, 'powder', 'borax', $2, 0, 1, now(), now() + interval '280 seconds')", [MAP, filler]);
     await holdKey(w, 'hr:hearth:' + MAP);
-    const pa = press(w.A, a, 0, 'cinnabar', 2000);
+    const pa = press(w.A, a, 0, 'cinnabar', 5000);
     const ba = await blocked(w, w.A, pa);
-    const pb = press(w.B, b, 0, 'quicklime', 2000);
+    const pb = press(w.B, b, 0, 'quicklime', 5000);
     const bb = await blocked(w, w.B, pb);
     await open(w);
     const [ra, rb] = await Promise.all([pa, pb]);
@@ -273,7 +273,7 @@ const RACES = {
       await w.db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, 'den_knot', 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty", [u]);
       /* the powder holds the purse and waits on the Hearth's key; the named fuel holds that key and, if it took a purse too, would wait on this one: a deadlock */
       await holdKey(w, 'hr:hearth:' + MAP);
-      const powder = () => press(w.A, u, 0, 'cinnabar', 2000);
+      const powder = () => press(w.A, u, 0, 'cinnabar', 5000);
       const named = () => asClient(w.B, u, 'select public.hr_hearth_burn(1, $1, $2::uuid) r', ['den_knot', idem()]);
       const p1 = first === 'powder' ? powder() : named();
       await blocked(w, first === 'powder' ? w.A : w.B, p1);
@@ -321,14 +321,14 @@ const RACES = {
     const u = await account(w, 1);
     const key = idem();
     await holdPurse(w, u);
-    const p0 = press(w.A, u, 0, 'cinnabar', 2000, key);
+    const p0 = press(w.A, u, 0, 'cinnabar', 5000, key);
     await blocked(w, w.A, p0);
-    const p1 = press(w.B, u, 0, 'cinnabar', 2000, key);
+    const p1 = press(w.B, u, 0, 'cinnabar', 5000, key);
     await blocked(w, w.B, p1);
     await open(w);
     const [r0, r1] = await Promise.all([p0, p1]);
     // 1130-keys-under-lock: the second press meets the held key and answers intent_in_flight at once, moving nothing; the client asks again with the same key and gets the first answer.
-    const r2 = r1.ok === true ? r1 : await press(w.B, u, 0, 'cinnabar', 2000, key);
+    const r2 = r1.ok === true ? r1 : await press(w.B, u, 0, 'cinnabar', 5000, key);
     if (r0.ok !== true || !(r1.ok === true || r1.error === 'intent_in_flight') || r2.ok !== true) out.push('one key twice answered ' + JSON.stringify([r0, r1, r2]));
     if ((await purse(w, u)) !== 998000) out.push('one key twice left the purse at ' + (await purse(w, u)));
     if ((await shopRows(w, u)).length !== 1) out.push('one key twice journalled ' + JSON.stringify(await shopRows(w, u)));
@@ -440,7 +440,7 @@ const RACES = {
       const u = await account(w, 2);
       await keyed(w, u, 0, 2);
       await holdKey(w, 'hr:hearth:' + MAP);
-      const powder = () => press(w.A, u, 1, 'cinnabar', 2000);
+      const powder = () => press(w.A, u, 1, 'cinnabar', 5000);
       const chest = () => openChest(w.B, u, 0);
       const p1 = first === 'powder' ? powder() : chest();
       await blocked(w, first === 'powder' ? w.A : w.B, p1);
@@ -500,7 +500,7 @@ const RACES = {
     await keyed(w, a, 0, 1);
     await keyed(w, b, 0, 1);
     /* a powder five seconds into its show */
-    const bought = await press(w.A, buyer, 0, 'cinnabar', 2000);
+    const bought = await press(w.A, buyer, 0, 'cinnabar', 5000);
     if (!bought || bought.ok !== true) return ['the powder was refused: ' + JSON.stringify(bought)];
     await w.db.query("update public.town_shows set starts_at = starts_at - interval '5 seconds', ends_at = ends_at - interval '5 seconds' where user_id = $1", [buyer]);
     await holdKey(w, 'hr:hearth:' + MAP);

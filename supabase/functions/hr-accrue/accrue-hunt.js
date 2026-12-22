@@ -10,7 +10,7 @@ import { COMBAT_BALANCE } from '../../../src/core/combat.js';
    hunt instance, solo or party, priced only by accrueHunt below. */
 import { simulateHuntInstance, fightItems } from '../../../src/core/combat-sim.js';
 /* A LIVE EVENT'S XP DIAL at each kill's own time, from the windows the server read for each member (2027-03-22-live-events.sql). */
-import { xpMultFor, findMultFor } from '../../../src/core/live-events.js';
+import { xpMultFor, findMultFor, partyDmgFor } from '../../../src/core/live-events.js';
 /* HUNT SESSIONS (ruling HR-2026-10-14, lane C2). The session model is
    action-rules.js's (newHuntSession builds the engine shape the span walks);
    the bag's kinds are supplies.js's; the per-swing seed is the edge's keyed
@@ -170,12 +170,14 @@ export function accrueHunt(inp) {
   const xpMultOf = xpMultFor(sides, (sd) => sd.mi.liveXp);
   /* A GROUND WEEKEND (hr_live_find_windows through the same read): how much likelier each member's Rares are, by a kill's own time; none, no hook. */
   const findMultOf = findMultFor(sides, (sd) => sd.mi.liveFinds);
+  /* A TAVERN ROUND (hr_round_windows through the same read): the hours each member's account bought; one covers the party standing; none, no hook. */
+  const dmgPmOf = partyDmgFor(sides, (sd) => sd.mi.roundBonus);
   /* THE SESSION MODE (src/data/session-modes.js): the instance's, frozen by the server at its start (hunt-settle.js reads it back). A
      death is priced at its share, so in a mode that costs nothing the proposal's death_xp is empty; the database bounds it again. */
   const sim = simulateHuntInstance(
     { world: world0, worldSwing: worldSwing0, nextSwingAtMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), members: sides.map((s) => s.member) },
     { toMs, tickMs, seed, ground: inp.ground, grid: inp.grid, monsters: ctx.monsters, items: ctx.items,
-      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}),
+      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), ...(dmgPmOf ? { dmgPmOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}),
       /* THE TRAIT ROLL (hunt-settle.js traitDropsOf, only when the server's read says it is on; 1071-trait-pieces.sql): its found list and
          pity are the objects the caller reads back */
       ...(inp.traitDrops ? { traitDrops: inp.traitDrops } : {}),

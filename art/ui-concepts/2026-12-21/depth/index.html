@@ -151,12 +151,19 @@ body.fix{overflow:auto}
 .how.auto{margin:0 0 8px}.short .dt>span{padding:1px 0}.short .dbarbox{padding-top:2px}.short #pbody .lead{margin-bottom:4px}.short #pbody .secrow:first-child{margin-top:0}
 .sw{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px;background:linear-gradient(#e08a3e 50%,#b24e1e 50%);border:1px solid #050607}
 .pen{display:inline-block;width:12px;height:16px;margin-right:6px;vertical-align:-3px;image-rendering:pixelated}
-/* the two first-time notices, over the hunt */
-#moment{left:50%;top:84px;transform:translateX(-50%);width:460px;box-sizing:border-box;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;padding:8px 14px 12px;font:500 14px/1.38 'Alegreya Sans',sans-serif;color:#e6dcbc}
-#moment .mt{font:700 20px Cinzel,serif;color:#efe6cf;text-align:center;margin-bottom:2px}
-#moment .stat{display:flex;justify-content:space-between;padding:2px 0}#moment .stat span{color:#cbc3b2}#moment .stat b{font-weight:700;color:#efe6cf}
-#moment p{margin:8px 0 10px}#moment .mb{display:flex;justify-content:flex-end;gap:8px}
-#moment .stat.warn b{color:#d9a66a}
+/* the hunt plate: Depth opens the guide, and glows after the first advance (gold) and the first retreat (ember) */
+#sign{left:50%;top:8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+#sign .plate{border-style:solid;color:#ead9ad;font:700 15px Cinzel,serif;letter-spacing:.1em;text-shadow:0 1px 0 #000;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.slat{margin-top:8px;display:flex;align-items:center;padding:0 2px;white-space:nowrap}
+.slat .c{display:flex;align-items:center;gap:7px;padding:2px 10px;position:relative}.slat .c+.c{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b}
+.slat .v{font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.slat .dcell{cursor:pointer}.slat .dcell:hover{background:#262b32}.slat .dcell:hover .v{color:#fff0c4}
+.slat .dcell::after{content:'';position:absolute;inset:-5px -1px;pointer-events:none;opacity:0;border:2px solid var(--gl);background:var(--gf)}
+.slat .dcell.adv{--gl:#ffd994;--gf:rgba(255,196,96,.26)}.slat .dcell.ret{--gl:#e0532c;--gf:rgba(214,70,34,.30)}
+.slat .dcell.adv .v{color:#ffe3a0}.slat .dcell.ret .v{color:#ffa07c}
+.slat .dcell.adv::after,.slat .dcell.ret::after{animation:dglow 1.6s steps(8) 8 alternate}
+@keyframes dglow{from{opacity:.12}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slat .dcell.adv::after,.slat .dcell.ret::after{animation:none;opacity:.8}}
 /* the fixed foot: Hunting Risk and the hunt buttons, on every tab */
 #foot{flex:none;padding-top:6px;margin-top:4px;border-top:1px solid #2a2d33}
 #foot .sec{margin:0 0 3px}
@@ -226,7 +233,7 @@ body.fix{overflow:auto}
  <span>Region</span><div><button data-rg="gh" class="on">Greenhaven</button><button data-rg="bm">The Barrow March</button></div>
  <span>Risk</span><div><button data-rk="careful">Careful</button><button data-rk="steady" class="on">Steady</button><button data-rk="bold">Bold</button></div>
  <span>Records</span><div><button data-rc="full" class="on">With Server Addition</button><button data-rc="now">Kept Today</button></div>
- <span>First Hunt</span><div><button data-mo="" class="on">Off</button><button data-mo="advance">First Advance</button><button data-mo="retreat">First Retreat</button></div>
+ <span>Depth Glow</span><div><button data-mo="" class="on">Off</button><button data-mo="advance">First Advance</button><button data-mo="retreat">First Retreat</button></div>
  <span>Page</span><div><button data-t="overview" class="on">Overview</button><button data-t="creatures">Creatures</button><button data-t="loot">Loot</button><button data-t="prep">Preparation</button></div>
  <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button><button data-z="2560x1440">2560 × 1440</button></div>
 </div></div>
@@ -475,10 +482,10 @@ function depthSection(b,g){const r=rec(g);const hd=el('div','secrow');hd.append(
  const bw=bar.firstChild.width*2,en=el('div','dends');en.style.width=bw+'px';for(const d of [1,5,10,15,20]){const q=el('span',null,d);q.style.left=(d-.5)*bw/20+'px';en.appendChild(q)}b.append(en,read)}
 /* ── the guide: A in its own parchment window, B over the list and the map. Neither covers the ground's own column ── */
 let ver='A',guide=false;
-function setGuide(v){guide=v;if(v&&pick){const r=rec(pick),D=DEPTH_DATA[pick.id];if(!D){guide=false;return}cmpA=r?D.from[r.last-1]:1;cmpB=r?Math.max(cmpA+1,r.deep):20}if(tab!=='overview'&&v===null)tab='overview';page();guideView();revSync()}
-function guideView(){for(const id of ['guideA','guideB']){const o=$(id);if(o)o.remove()}if(!guide||!pick||!W||moment)return;const st=$('stage'),sr=st.getBoundingClientRect(),pr=$('page').getBoundingClientRect(),lr=$('ledgerc').getBoundingClientRect();
+function setGuide(v){guide=v;if(moment)pick=gById('millrace_sewer');if(v&&pick){const r=rec(pick),D=DEPTH_DATA[pick.id];if(!D){guide=false;return}cmpA=r?D.from[r.last-1]:1;cmpB=r?Math.max(cmpA+1,r.deep):20}if(tab!=='overview'&&v===null)tab='overview';if(!moment)page();guideView();revSync()}
+function guideView(){for(const id of ['guideA','guideB']){const o=$(id);if(o)o.remove()}if(!guide||!pick||(moment?ver!=='A':!W))return;const st=$('stage'),sr=st.getBoundingClientRect(),pr=moment?null:$('page').getBoundingClientRect(),lr=moment?null:$('ledgerc').getBoundingClientRect();
  HK.onPaper=ver==='A';const go=k=>{gtab=k;guideView()};
- if(ver==='A'){const right=pr.left-sr.left-10,w=Math.min(1080,right-10)&~1,h=Math.min(st.clientHeight-40,st.classList.contains('short')?690:716);const G=HK.window({title:'Hunting Depth',w,h,fire:false,controls:['close']});G.win.id='guideA';G.win.classList.add('shadow');
+ if(ver==='A'){const right=moment?Math.round((st.clientWidth+Math.min(1080,st.clientWidth-20))/2):pr.left-sr.left-10,w=Math.min(1080,right-10)&~1,h=Math.min(st.clientHeight-40,st.classList.contains('short')?690:716);const G=HK.window({title:'Hunting Depth',w,h,fire:false,controls:['close']});G.win.id='guideA';G.win.classList.add('shadow');
   G.win.style.left=Math.max(10,right-w)+'px';G.win.style.top=Math.round((st.clientHeight-h)/2)+'px';G.win.querySelector('.ctrls span').onclick=()=>setGuide(false);
   const p=G.pad+4;G.body.style.left=G.body.style.right=p+'px';G.body.style.top=(G.pad+8)+'px';G.body.style.bottom=p+'px';$('hud').appendChild(G.win);
   const lt=el('div','ltabs');for(const [k,t] of GTABS){const s=el('span',k===gtab?'sel':'',t);s.onclick=()=>go(k);lt.appendChild(s)}const sh=el('div','sheet'),cv=el('canvas');sh.appendChild(cv);G.body.append(sh,lt);const B=drawSpread(cv,sh.clientWidth&~1,sh.clientHeight&~1);
@@ -498,12 +505,11 @@ function momentView(){const hud=$('hud');hud.innerHTML='';const st=$('stage'),c=
  const cx=Math.round(c.width/2),cy=Math.round(c.height*.62),put=(sh,row,X,Y)=>{if(!sh)return;const R0=sh.rows[row]||sh.rows['idle:s'];x.fillStyle='rgba(0,0,0,.35)';x.fillRect(X-22,Y+34,44,8);x.drawImage(sh.img,0,R0.row*sh.fh,sh.fw,sh.fh,X-sh.fw,Y+44-sh.fh*2+8,sh.fw*2,sh.fh*2)};
  const hs=SCEN.early.heroes;[[-50,-24],[-34,34],[-160,36],[-190,-26]].forEach(([dx,dy],i)=>put(SHEETS[hs[[1,0,2,3][i]].k],'idle:e',cx+dx,cy-10+dy));
  [[40,-34],[50,24],[124,-10],[190,-38],[180,30]].forEach(([dx,dy])=>put(SHEETS.drat,'idle:w',cx+dx,cy-10+dy));
- const adv=moment==='advance',m=el('div');m.id='moment';m.classList.add('shadow');m.appendChild(el('div','mt',adv?'Depth 2/20 Reached':'Retreated to Depth 2/20'));
- m.appendChild(depthBar(400,{start:2,deep:adv?2:4}));m.firstElementChild.nextElementSibling.style.margin='0 auto 8px';
- if(adv)m.append(HK.row('XP per Kill','+'+Math.round((dval(gById('millrace_sewer'),'xp',2)-1)*100)+'%'),el('p',null,'Your party advances to greater Depths as it defeats monsters comfortably. Monsters become stronger, and rewards increase.'));
- else{const a=HK.row('Lowest Health','Maela 22%');a.classList.add('warn');m.append(a,HK.row('Retreats Below','25% (Steady)'),el('p',null,'Your party retreats to a safer Depth when combat becomes too dangerous. It advances again after a period of safer combat.'))}
- const mb=el('div','mb');mb.append(HK.btn('View Hunting Depth',{on:()=>setMoment('',true)}),HK.btn('Close',{on:()=>setMoment('')}));m.appendChild(mb);hud.appendChild(m)}
-function setMoment(k,go){moment=k;if(go){tab='overview';pick=gById('millrace_sewer');gtab='moves'}fit();if(go)setGuide(true);revSync()}
+ const adv=moment==='advance',A=HK.A,s=el('div');s.id='sign';const pl=el('div','plate shadow','The Sewer');pl.style.cssText=`height:${A.ph*2}px;border-width:0 ${A.TC*2}px;border-image:url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*2}px stretch;padding:0 14px`;
+ const sl=el('div','slat hk-panel shadow');sl.append(depthCell(gById('millrace_sewer'),2,adv?'adv':'ret',()=>{gtab='moves';if(ver==='A')setGuide(true);else setMoment('',true)}));for(const [l,v] of [['Risk',RISK[risk].n],['Elapsed',adv?'6 m':'14 m']])sl.appendChild(el('div','c',`<span class="lbl">${l}</span><span class="v num">${v}</span>`));s.append(pl,sl);hud.appendChild(s);guideView()}
+/* the hunt plate's Depth: hover reads the multipliers, a click opens the guide and ends the glow. glow: 'adv', 'ret' or '' (once an account each) */
+function depthCell(g,d,glow,open){const c=el('div','c dcell',`<span class="lbl">Depth</span><span class="v num">${d} / 20</span>`);if(glow){c.classList.add(glow);setTimeout(()=>c.classList.remove('adv','ret'),12800)}HK.hover(c,()=>depthTip(g,d));c.onclick=()=>{c.classList.remove('adv','ret');$('tip').style.display='none';open()};return c}
+function setMoment(k,go){moment=k;if(!go)guide=false;if(go){tab='overview';pick=gById('millrace_sewer');gtab='moves'}fit();if(go)setGuide(true);revSync()}
 function enter(g){const b=$('pbody');const n=el('div','note',`The party is entering ${g.n}. Risk: ${RISK[risk].n}.`);n.style.color='#e6c986';b.prepend(n);setTimeout(()=>n.remove(),2600)}
 function setPick(g,pan){pick=g;selD=0;if(!DEPTH_DATA[g.id])guide=false;ledger();partyStrip();page();if(pan)panTo(g);drawChart();if(guide)setGuide(true);revSync()}
 function setRegion(k){region=k;pick=recommended()||G.find(g=>g.rg===k);tab=tab;build();revSync()}

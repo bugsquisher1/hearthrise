@@ -6,7 +6,7 @@ from PIL import Image
 
 PAD, W, H = 24, 568, 478       # the sheet being drawn, and where its chart begins: regions.py sets them for each size
 hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
-# ink and bone are the game's own ramps (art/world/palette.json earth, bone); the washes are those ramps let down on parchment
+# ink and bone are the game's own ramps (art/world/palette.json earth, bone); the washes are those ramps let down on parchment (hea: cloth, cob: water)
 C = {k: hx(v) for k, v in dict(
     ink0='#2a1c14', ink1='#3d2a1d', ink2='#553a26', ink3='#6e4c30', ink4='#8a6440', ink5='#a88457',
     pap0='#b39c70', pap1='#c0aa7e', pap2='#c9b488', pap3='#d0bc92', pap4='#d7c59c', pap5='#e0d0aa', bone='#e9dfc2',
@@ -16,7 +16,7 @@ C = {k: hx(v) for k, v in dict(
     sto0='#5b5045', sto1='#7a6d5b', sto2='#998b72', sto3='#b8a987', sto4='#d9cba6',
     red0='#5e1a1f', red1='#8a2a1e', red2='#ab4a30', och0='#8f6a30', och1='#b98f48', och2='#d6b468',
     ash0='#4a433c', ash1='#6d6457', ash2='#958a76', cop0='#7d4a2a', cop1='#a4683c', cop2='#c48d58',
-    ice1='#8fb3bd', ice2='#b9d2d2', ice3='#dfeae2', fire1='#d4702c', fire2='#f0b04a').items()}
+    ice1='#8fb3bd', ice2='#b9d2d2', ice3='#dfeae2', hea0='#6b4a55', hea1='#8f6a70', hea2='#ab8a86', dun='#ba9d66', fen='#aaa56e', moor='#b59d85', cold='#bfc0a8', soot='#a08f72', snow='#f3efdf', cob0='#3f6274', cob1='#6d93a0', fire1='#d4702c', fire2='#f0b04a').items()}
 
 
 class Sheet:
@@ -243,7 +243,7 @@ def peak(s, x, y, w, h, seed, snow=False, ramp=('sto1', 'sto2', 'sto3', 'sto4'))
             lit = xx < ribs[own][0]
             if lit: c = ramp[3] if ribs[own][0] - xx > 2 + f * 4 else ramp[2]
             else: c = ramp[1] if round(xx - yy * .5) % 3 == 0 else ramp[2] if f < .72 else ramp[3]
-            if snow and own == 0 and f < .3 + .1 * ((xx * 5 + seed) % 3): c = 'bone' if lit else 'sto4'
+            if snow and own == 0 and f < .34 + .1 * ((xx * 5 + seed) % 3): c = 'snow' if lit else 'ice2' if (xx + yy) % 3 else 'ice1'
             s.px(xx, yy, c)
             if abs(xx - ribs[own][0]) < .6 and f < .74: s.px(xx, yy, 'ink2' if f < .45 else 'ink3')
     last = None
@@ -271,6 +271,74 @@ def hill(s, x, y, w, h, seed, ramp=('sto2', 'sto3', 'sto4'), ink='ink3'):
     for i in range(int(w / 5)):
         t = r.uniform(.05, .8); xx = t * w / 2; e = h * (1 - t ** 2.2) ** .75
         for j in range(r.randint(2, 4)): s.px(x + xx + j * .5, y - e + 2 + j, ink)
+
+
+def fell(s, x, y, w, h, seed, ramp=('sto2', 'sto3', 'pap3'), cap=('hea1', 'moor')):
+    """A moorland fell: a long uneven back, steep on one side, heather along the top, a broken crag under the brow, strokes running down the slope."""
+    r = random.Random(seed); lean = r.choice((-1, 1)) * r.uniform(.12, .42); x0, x1 = round(x - w / 2), round(x + w / 2); jig = 0; prof = {}; knoll = lean + r.choice((-1, 1)) * r.uniform(.45, .7); a0 = r.uniform(0, 6)
+    def side(t, c, p): return max(0, 1 - ((c - t) / (1 + c) if t < c else (t - c) / (1 - c))) ** p
+    for xx in range(x0, x1 + 1):
+        t = (xx - x) / (w / 2); jig = max(-1.6, min(1.6, jig + r.choice((-.6, 0, 0, .6)))); e = max(side(t, lean, .8), .62 * side(t, max(-.8, min(.8, knoll)), .6)); prof[xx] = max(0, h * e + jig * min(1, e * 3))
+    for xx in range(x0, x1 + 1):
+        e = prof[xx]; top = round(y - e); t = (xx - x) / (w / 2); lit = t < lean + .06
+        for yy in range(top, round(y) + 1):
+            up = (y - yy) / h; d = yy - top
+            if up < .42 and BAYER[yy % 4, xx % 4] < (.42 - up) * 2.6: continue
+            c = ramp[2] if lit else ramp[0] if round(xx - yy * .8) % 4 == 0 else ramp[1]
+            if d < h * .4 and BAYER[yy % 4, xx % 4] < .85 - d / h * 2.2: c = cap[1] if lit else cap[0]
+            s.px(xx, yy, c)
+        s.px(xx, top, 'ink2' if e > 4 else 'ink4')
+        yy = round(y - e * .62 + math.sin(xx / 7 + a0) * 1.5)
+        if e > h * .5 and math.sin(xx / 9 + a0 * 2) > .1:
+            s.px(xx, yy, 'ink3'); n = 2 + (xx * 7 + seed) % 3
+            for k in range(1, n): s.px(xx, yy + k, 'ink4' if (xx * 3 + seed) % 5 == 0 else 'sto4')
+    for _ in range(int(w / 9)):
+        xx = r.randint(x0 + 3, x1 - 3); e = prof[xx]; n = r.randint(3, 6)
+        if e > 7: [s.px(xx + (k // 3 if xx > x else -(k // 3)), y - e * .5 + k, 'ink4') for k in range(n)]
+
+
+def crag(s, x, y, w, h, seed):
+    """Bare rock standing up out of the ground: broken steps to a split top, lit from the west."""
+    r = random.Random(seed); n = max(3, round(w / 6)); cols = []; m = r.randint(max(1, n // 2 - 1), n // 2)
+    for i in range(n): cols.append(h * (1 if i == m else max(.22, 1 - abs(i - m) / (n * .62)) * r.uniform(.7, .98)))
+    for i in sorted(range(n), key=lambda i: -cols[i]):
+        a, b, e = round(x - w / 2 + i * w / n), round(x - w / 2 + (i + 1) * w / n), cols[i]; apex = r.uniform(.25, .6); foot = abs(i - m) * 1.2 + r.uniform(0, 2)
+        for xx in range(a, b + 1):
+            top = round(y - e + abs((xx - a) / max(1, b - a) - apex) * w / n * 1.5 + r.choice((0, 0, 1)))
+            for yy in range(top, round(y + foot) + 1):
+                f = (xx - a) / max(1, b - a); f += .12 * math.sin(yy / 3 + i); c = 'pap5' if f < .35 and i <= m else 'sto4' if f < .5 and i <= m else 'sto3' if i <= m else 'sto2' if (xx * 2 + yy) % 5 > 1 else 'sto1'
+                if yy > y + foot - 4 and BAYER[yy % 4, xx % 4] < (yy - y - foot + 4) * .22: continue
+                s.px(xx, yy, c)
+            s.px(xx, top, 'ink1'); s.px(xx, top + 1, 'bone' if i <= m else 'sto3')
+        for k in range(int(e * .8)): s.px(b, y - e + 1 + k, 'ink2' if k % 5 else 'ink4')
+        for k in range(int(e * .9)): s.px(a, y - e + 1 + k, 'ink1') if i == 0 or cols[i - 1] < e - k else None
+        for k in range(int(e / 9)): yy = y - e + 5 + k * 8 + r.randint(0, 3); [s.px(a + 1 + q, yy + q // 3, 'ink4') for q in range(r.randint(2, 4))]
+
+
+def gorge(s, q, i0, i1, half, seed):
+    """Steep banks either side of a river's course q, from its point i0 to i1: a lip and strokes down to the water."""
+    r = random.Random(seed)
+    for sg in (-1, 1):
+        for i in range(i0, i1):
+            t = (i - i0) / (i1 - i0); w = half * min(1, 5 * t, 5 * (1 - t)) + math.sin(i / 6 + sg) * 1.5; x, y = q[i][0] + sg * (w + 4), q[i][1]
+            s.px(x, y, 'ink2'); s.px(x + sg, y, 'ink3' if i % 3 else 'ink2')
+            if i % 2 == 0: n = int(w * r.uniform(.4, .9)); [s.px(x - sg * k, y + k * .4, ('ink4' if sg < 0 else 'ink3') if k < n - 1 else 'sto2') for k in range(1, n)]
+            else: [s.px(x - sg * k, y + k * .4, 'sto4' if sg > 0 else 'sto3') for k in range(1, int(w))]
+
+
+def fall(s, x, y, h, w=5):
+    """A waterfall over a lip: pale strands and the spray at its foot."""
+    for i in range(w):
+        for j in range(h): s.px(x + i, y + j, 'bone' if (i * 3 + j) % 5 < 2 else 'wat4' if i % 2 else 'wat3')
+    for j in range(h): s.px(x - 1, y + j, 'ink2'); s.px(x + w, y + j, 'ink1')
+    for i in range(-3, w + 3): s.px(x + i, y + h + (i % 2), 'bone' if i % 3 else 'wat4')
+
+
+def wash(s, spots, c, seed, k=.5, cell=26):
+    """A thin color over open ground, thinning at its edge: spots are (x, y, rx, ry) in px. Laid before anything is drawn on it."""
+    n = noise(W, H, cell, seed) * .7 + noise(W, H, 9, seed + 1) * .3; yy, xx = np.mgrid[0:H, 0:W]; v = np.full((H, W), -9.)
+    for x, y, rx, ry in spots: v = np.maximum(v, 1 - np.hypot((xx - PAD - x) / rx, (yy - PAD - y) / ry))
+    put(s, BAYER[yy % 4, xx % 4] < np.clip(v * 1.6 + (n - .5) * 1.3, 0, 1) * k, c)
 
 
 def cliff(s, pts, h, seed):

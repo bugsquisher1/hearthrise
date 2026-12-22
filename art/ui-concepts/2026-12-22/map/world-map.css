@@ -20,9 +20,11 @@
 .wm-pin .n{position:absolute;z-index:2;white-space:nowrap;cursor:pointer;font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--wm-ink);padding:0 5px;
  text-shadow:0 0 2px var(--wm-halo),0 0 3px var(--wm-halo),0 0 4px var(--wm-halo),0 0 4px var(--wm-halo),0 0 6px var(--wm-halo),1px 1px 0 var(--wm-halo),-1px -1px 0 var(--wm-halo),1px -1px 0 var(--wm-halo),-1px 1px 0 var(--wm-halo),2px 0 0 var(--wm-halo),-2px 0 0 var(--wm-halo)}
 .wm-far .wm-pin .n{font-size:13px;line-height:15px;padding:0 4px;letter-spacing:.01em}.wm-pin.sel .n{z-index:3}
+.wm-large.wm-far .wm-pin .n{font-size:15px;line-height:17px}.wm-large.wm-far .wm-names .water,.wm-large.wm-far .wm-names .way,.wm-large.wm-far .wm-names .land{font-size:14px}.wm-large.wm-far .wm-names .town{font-size:17px}
 .wm-pin.above .n{color:var(--wm-above)}.wm-pin.out .n{color:var(--wm-ink-3)}
 .wm-pin:hover .n,.wm-pin:focus-visible .n{color:#0f0904;text-decoration:underline;text-underline-offset:2px}.wm-pin:focus-visible .n{box-shadow:0 0 0 2px var(--wm-red)}
 .wm-pin.sel .n{color:var(--wm-bone);background:var(--wm-red);text-shadow:none;box-shadow:0 0 0 2px #4e130e,0 4px 0 -1px rgba(60,40,20,.35)}
+.wm-pin .n .seal{position:static;display:inline-block;width:11px;height:13px;margin-right:4px;vertical-align:-2px}
 .wm-zoom{position:absolute;right:26px;bottom:8px;display:flex;z-index:4}
 .wm-zoom button{width:28px;height:26px;padding:0;border:0;background:#1d2126;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #5e4a2c;cursor:pointer;position:relative}
 .wm-zoom button+button{margin-left:-2px}.wm-zoom button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #b59658}.wm-zoom button:disabled{opacity:.45;cursor:default}

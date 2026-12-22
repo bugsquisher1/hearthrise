@@ -16,7 +16,7 @@ const SHEET = lazySheet(new URL('../../../styles/iron-social.css', import.meta.u
 
 export const HOST = '<div class="so-host"></div>';
 /** The host in a window's body, or null while the switch-off window is drawn. */
-export const hostIn = (body) => body.querySelector('.so-host');
+export const hostIn = (body) => { const h = body.querySelector('.so-host'); return h && h.className === 'so-host' ? h : null; };
 
 export function socialDoor(url) {
   const load = bodyLoader(url, 'controls.loading', SHEET);

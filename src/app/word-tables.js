@@ -133,7 +133,7 @@ import { TOWER_WEAPONS as data_tower_weapons_TOWER_WEAPONS, TOWER_WEAPON_DESC as
 import { CATACOMB_WINGS as data_tower_CATACOMB_WINGS, RUN_GROUNDS as data_tower_RUN_GROUNDS } from '../data/tower.js';
 import { TOWN_CRIERS as data_town_criers_TOWN_CRIERS } from '../data/town-criers.js';
 import { TOWN_WORKS as data_town_works_TOWN_WORKS } from '../data/town-works.js';
-import { IMBUE_JOBS as data_trades_IMBUE_JOBS, KIT_BATCHES as data_trades_KIT_BATCHES, NEW_FACES as data_trades_NEW_FACES, TRADES as data_trades_TRADES } from '../data/trades.js';
+import { IMBUE_JOBS as data_trades_IMBUE_JOBS, KIT_BATCHES as data_trades_KIT_BATCHES, NEW_FACES as data_trades_NEW_FACES, TRADES as data_trades_TRADES, WORK_BENCHES as data_trades_WORK_BENCHES } from '../data/trades.js';
 import { TRAINING_GEAR as data_training_TRAINING_GEAR, TRAINING_GEAR_DESC as data_training_TRAINING_GEAR_DESC, TRAINING_GEAR_ITEM_ROWS as data_training_TRAINING_GEAR_ITEM_ROWS } from '../data/training.js';
 import { TRAITS as data_traits_TRAITS } from '../data/traits.js';
 import { WAVE3_DESC as data_wave3_uniques_WAVE3_DESC, WAVE3_ITEMS as data_wave3_uniques_WAVE3_ITEMS } from '../data/wave3-uniques.js';
@@ -292,7 +292,7 @@ export const WORD_TABLES = [
   data_tower_CATACOMB_WINGS, data_tower_RUN_GROUNDS,
   data_town_criers_TOWN_CRIERS,
   data_town_works_TOWN_WORKS,
-  data_trades_IMBUE_JOBS, data_trades_KIT_BATCHES, data_trades_NEW_FACES, data_trades_TRADES,
+  data_trades_IMBUE_JOBS, data_trades_KIT_BATCHES, data_trades_NEW_FACES, data_trades_TRADES, data_trades_WORK_BENCHES,
   data_training_TRAINING_GEAR, data_training_TRAINING_GEAR_DESC, data_training_TRAINING_GEAR_ITEM_ROWS,
   data_traits_TRAITS,
   data_wave3_uniques_WAVE3_DESC, data_wave3_uniques_WAVE3_ITEMS,

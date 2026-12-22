@@ -54,13 +54,14 @@ export const outfitWords = (plan) => t('shop.outfit_words', { who: listWords(pla
 
 /* The buys of `plan`, one after another; `got` gathers the heroes that hold something new, `tick(n)` says which is out. The first refusal ends it. */
 async function buyEach(plan, heroAt, got, tick) {
+  let n = 0;
   for (const [i, b] of plan.buys.entries()) {
     const h = heroAt(b.slot);
     if (!h) continue;
     tick(i + 1);
     const r = await h.edgeIntent('shop_buy', { offer: b.offer, qty: 1, shown: b.gold });
-    if (!r || !r.ok) return r || { ok: false, error: 'network' };
-    got.add(h);
+    if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });
+    got.add(h); n += 1;
   }
   return { ok: true };
 }
@@ -88,5 +89,9 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
   return runIntent(sc, repaint, async () => {
     const got = new Set(), bought = await buyEach(plan, heroAt, got, tick), worn = await putOnEach(ctx.account, got);
     return bought.ok ? worn : bought;
-  }, t('town.buying'), () => t('shop.outfit_done', { count, total: gold(plan.total) }), cs);
+  }, t('town.buying'), () => t('shop.outfit_done', { count, total: gold(plan.total) }), cs).then((r) => {
+    /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
+    if (r && !r.ok && Number.isInteger(r.bought)) { sc.msg = [sc.msg, t('shop.outfit_part', { n: r.bought, count })].filter(Boolean).join(' · '); repaint(); }
+    return r;
+  });
 }

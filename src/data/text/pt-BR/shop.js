@@ -122,6 +122,7 @@ export const SHOP = {
   shelf_jewelry: 'Joias',
   outfit_busy: 'Comprando {n} de {count}',
   outfit_done: 'Peças compradas e já equipadas: {count}, por {total}',
+  outfit_part: 'Compradas {n} de {count}',
   temper_note: 'Cada grau soma 1 Nível de Item a um espaço de equipamento para sempre, mesmo depois de trocar a peça.',
   temper_none: 'Nada equipado',
   temper_opens: 'Requer Nível {level}',

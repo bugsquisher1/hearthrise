@@ -15,6 +15,7 @@
 //         window takes its short form to clear the action bar, and lies over it only where even that cannot
 //   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
 //         press sends one intent for that piece alone, a stored one too
+//   II-10 This Hunt and Key Ring pressed with a slot's list open show their page, the list shut (final walkthrough 2026-12-22 #10)
 //   II-9  a window's title plate under a centred window over it (the Hunt Report over the bag at 1920) is hidden, and only then
 //   II-8  the notice an Equip leaves when the role changes is one plain sentence (play-through 2026-12-22: "Style: a Ranger, bar updated")
 //   II-9  a Rare deposited while the new Storage stands open on a chest goes into that chest: ONE hr_storage_chest_put naming the chest and the
@@ -60,6 +61,11 @@ export function checks(o = {}) {
   must('II-2', junk.length >= 3, 'CONTROL: the catalogue holds fewer than three junk items, so the sale proves nothing');
   must('II-2', same(K.junkIds(held, { locked: new Set([junk[1]]) }), [junk[0], junk[2]]), 'the junk sale names ' + JSON.stringify(K.junkIds(held, { locked: new Set([junk[1]]) })));
   must('II-2', same(K.junkIds([{ id: 'iron_helm' }], null), []), 'the junk sale names gear');
+  /* II-10 (final walkthrough 2026-12-22 #10): This Hunt or Key Ring pressed with a slot's list open shows that page, the list shut; a second press the bag */
+  const foot = { group: 'all', cs: null, prefs: { advanced: false }, sc: { tab: 'bag', slot: 'helmet', cache: { id: 'x' } } }, to = K.pageShows(foot, () => {}, 'ring');
+  must('II-10', to === 'ring' && foot.sc.slot === null && foot.sc.cache === null, 'a foot page under a slot\'s list: ' + JSON.stringify([to, foot.sc]));
+  foot.sc.tab = 'ring';
+  must('II-10', K.pageShows(foot, () => {}, 'ring') === 'bag', 'a second press stays on the page');
   /* II-3 */
   const eq = { helmet: 'iron_helm', body: 'iron_platebody', cape: null };
   must('II-3', S.wornSum(eq, 'defB') === ITEMS.iron_helm.defB + ITEMS.iron_platebody.defB && ITEMS.iron_helm.defB > 0, 'Defense reads ' + S.wornSum(eq, 'defB'));
@@ -161,6 +167,7 @@ async function selftest() {
   say(red({ wornSum: (eq, k) => Sums.wornSum({ helmet: eq.helmet }, k) }, 'II-3'), 'II-3: one piece read for the set is red');
   say(red({ wornItemLevel: (eq, p, tp) => Sums.wornItemLevel(eq, {}, tp) }, 'II-3'), 'II-3: a Rare read as its base is red');
   say(red({ wornItemLevel: (eq, p) => Sums.wornItemLevel(eq, p) }, 'II-3'), 'II-3: Temper left out is red');
+  say(red({ pageShows: (st, set, tab) => (st.sc.tab === tab ? 'bag' : tab) }, 'II-10'), 'II-10: a foot page left under the slot\'s list is red');
   say(red({ snapOf: () => null }, 'II-4'), 'II-4: a window that never docks is red');
   say(red({ leftDock: (e, g, panels) => Place.leftDock(e, g, panels) }, 'II-4'), 'II-4: a left dock over Leave Hunt is red');
   say(red({ leftDock: (e, g, panels, bar) => Place.leftDock(e, g, [], bar) }, 'II-4'), 'II-4: a left dock over the party is red');

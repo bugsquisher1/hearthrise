@@ -24,6 +24,8 @@ import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
+import { causeParts } from '../hunt-report.js';
+import { HUNT_REPORT } from '../../data/hunt-report.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
 /* two heroes' hunts of one party begin within this of each other (../party-result.js) */
@@ -91,7 +93,15 @@ export function highlightsOf(cur, cards, heroes) {
   const same = set.length > 0 && set.length === cards.size && set.every(([, l]) => l.xpH === set[0][1].xpH);
   const bests = (same ? set.slice(0, 1) : set).map(([name, l]) => [same ? t('hunts.f_best') : t('summary.rp_best_by', { name }), t('hunts.f_per_h', { n: whole(l.xpH), unit: 'XP' }), 'gold']);
   const firsts = [...new Set([...cards.values()].flatMap((c) => c.first || []))].filter((m) => MONSTERS[m]).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
-  return [...bests, ...firsts, ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
+  return [...bests, ...firsts, ...retreatsOf(cur, cards.size > 1), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
+}
+
+/* THE RETREATS on the Danger scale (final walkthrough 2026-12-22: the report never said the party fell back): how many, the last one in the row's
+   hover (hunt-report.js causeParts). None off the scale or with none. */
+function retreatsOf(cur, party) {
+  const d = cur.report && cur.report.depth;
+  if (!d || !(d.n > 0)) return [];
+  return [[t('hud.ir_retreats'), whole(d.n) + (d.n >= HUNT_REPORT.fallsMax ? '+' : ''), '', causeParts(d, party).slice(-1).join('')]];
 }
 const FIRSTS = 4;
 

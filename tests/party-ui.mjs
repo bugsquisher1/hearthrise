@@ -77,7 +77,7 @@
 //         an ok re-reads every own character the verb touched; a malformed one sends nothing
 //   UI-3  the Hunts window is where a party starts: the leader's Enter reads "Enter with party"
 //         and is ONE hr_hunt_party_start naming the picked hunt, off until the server
-//         answered, and a refusal names who was not ready; a member's Enter stays off. The
+//         answered, and a refusal names who was not ready; a member's Enter stays off under another player's leader (under the account's own, the leader's). The
 //         Party window is Your party + Invites (no finder: 1059-no-party-finder.sql): Invites opens
 //         with no party, Join is ONE hr_hunt_party_join_with (1238: it brings the joiner's share)
 //   UI-AWAY (QA pass 15 B, 1127-party-start-leaves-away.sql) a seat the server says is away is asked about first: "Mira is
@@ -3063,12 +3063,19 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(700);
         const ac = sent(s, 'hr_hunt_party_join_with').slice(acc1);
         if (ac.length !== 1 || ac[0].body.p_slot !== 1 || ac[0].body.p_invite !== 'bbbbbbbb-0000-4000-8000-000000000002') fails.push('UI-3 [' + tag + '] Join sent ' + JSON.stringify(ac.map((c) => c.body)));
-        /* A member (not the leader) cannot start: its Enter stays off, the leader picks the ground. */
-        s.env[1].party = Object.assign(clone(s.env[0].party), { self_seat: 1, leader_seat: 0 });
+        /* A member (not the leader) cannot start: its Enter stays off, the leader picks the ground. Under another player's leader: a party none of
+           this account's heroes leads (its own id). Under the account's own leader the window speaks for that leader (final walkthrough 2026-12-22 #1). */
+        s.env[1].party = Object.assign(clone(s.env[0].party), { id: 'bbbbbbbb-0000-4000-8000-0000000000f3', self_seat: 1, leader_seat: 0 });
         await pushEnvelope(page, s, 1);
         if (await openWin(page, 'h', 'hunts')) {
-          const b = await page.evaluate(() => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return e && { off: e.disabled, text: e.textContent }; });
+          const enterOf = () => page.evaluate(() => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return e && { off: e.disabled, text: e.textContent }; });
+          const b = await enterOf();
           if (!b || !b.off || b.text !== 'Enter') fails.push('UI-3 [' + tag + '] a member’s Enter reads ' + JSON.stringify(b));
+          s.env[1].party = Object.assign(clone(s.env[0].party), { self_seat: 1, leader_seat: 0 });
+          await pushEnvelope(page, s, 1);
+          await wait(page, () => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return !!e && e.textContent === 'Enter with party'; }, null, 3000);
+          const own = await enterOf();
+          if (!own || own.text !== 'Enter with party') fails.push('UI-3 [' + tag + '] a member under the account’s own leader reads ' + JSON.stringify(own) + ', want the leader’s Enter with party');
         } else fails.push('UI-3 [' + tag + '] H did not open the Hunts window for character 1');
         /* UI-9 (Tyler live v0.2.53, "the party screen is not working"): IN TOWN, in a party of two, the Party window
            opens on Your party: both seats by name with the leader's crown, the member's next step, and a Leave party

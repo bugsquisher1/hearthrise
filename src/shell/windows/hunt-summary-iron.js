@@ -87,12 +87,17 @@ export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newe
  *  px under the window, and shrinks back as the column needs less (the stage holds its own floor). Pure. */
 export const leftRoom = (row, view, scroll, spare) => Math.round(row + Math.min(Math.max(0, spare), scroll - view));
 
-/* The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
-   16 px (shell.css .hs-win.is-modal max-height). */
-function growLeft(cols) {
-  const left = cols.querySelector(':scope > .rr-left'), win = cols.closest('.hs-win'), world = win && win.parentElement;
+/* What the column's rows take, whatever its box: a box's scrollHeight is never under its own height, so a column grown once read as full and
+   never gave the room back (final walkthrough 2026-12-22 #9: the report body scrolled, its header cut, an empty band under the foot). */
+const rowsTall = (left) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight));
+
+/** The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
+   16 px (shell.css .hs-win.is-modal max-height), and a window body that already scrolls has that much less. */
+export function growLeft(cols) {
+  const left = cols.querySelector(':scope > .rr-left'), win = cols.closest('.hs-win'), world = win && win.parentElement, body = cols.closest('.hs-win-body');
   if (!left || !world || !cols.classList.contains('is-staged') || !left.clientHeight) return;
-  const v = leftRoom(cols.clientHeight, left.clientHeight, left.scrollHeight, world.clientHeight - 16 - win.offsetHeight) + 'px';
+  const over = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0;
+  const v = Math.max(0, leftRoom(cols.clientHeight, left.clientHeight, rowsTall(left), world.clientHeight - 16 - win.offsetHeight - over)) + 'px';
   if (cols.style.minHeight !== v) cols.style.minHeight = v;
 }
 

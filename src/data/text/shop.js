@@ -162,6 +162,7 @@ export const SHOP_TEXT = Object.freeze({
   shelf_jewelry: 'Jewelry',
   outfit_busy: 'Buying {n} of {count}',
   outfit_done: 'Gear bought and equipped: {count}, for {total}',
+  outfit_part: 'Bought {n} of {count}',
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',

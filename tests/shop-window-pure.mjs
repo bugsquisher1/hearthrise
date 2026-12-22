@@ -216,6 +216,8 @@ async function pure(base) {
   const good = await press(null), cut = await press('gear.iron_sword');
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
+  /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
+  if (!/ · Bought 2 of 5$/.test(cut.msg) || / of /.test(good.msg)) fails.push('SH-8 a stopped batch does not say what was bought: ' + JSON.stringify([cut.msg, good.msg]));
 
   /* SH-9 the new interface's shelves group the gear by what it is; a Rare's line says no "Item Level 0"; a Rare's Sell asks before it sells */
   const { catOf, shelvesOf } = await imp('src/shell/windows/shop-iron/shelves.js');
@@ -254,7 +256,7 @@ const MUTANTS = [
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
   ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
-  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };\n    got.add(h);", "got.add(h);"],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });\n    got.add(h);", "got.add(h);"],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],

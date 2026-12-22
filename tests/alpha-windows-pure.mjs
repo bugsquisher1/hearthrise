@@ -575,6 +575,15 @@ async function planRules(base) {
     /* ...and each ground's plaque says the hero's best recorded hour (hunt-list.js bestLine over the server's hunt_bests), never the server's estimate */
     { const src = readFileSync(join(base, 'src/shell/windows/hunts-iron.js'), 'utf8');
       if (/estimateOf/.test(src) || !src.includes("text(li.querySelector('.hw-hunt-pay'), bestLine(bests, r.hunt) || '')")) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
+    /* AW-FIN3-8 (final walkthrough 2026-12-22): a hero who can die goes unblessed, and the Death Penalty offers Bless; never on Steady or all blessed */
+    if ([bold.bless, steady.bless, even.bless].join() !== 'true,false,false') bad('AW-FIN3-8 the Blessings row offers Bless', [bold.bless, steady.bless, even.bless]);
+    /* AW-FIN3-11 a card whose row was redrawn under the pointer goes once the pointer is over anything else (no mouseout ever came) */
+    { const TIP = await imp('src/shell/windows/item-tip.js'), cl = new Set(), el = { classList: { add: (c) => cl.add(c), remove: (c) => cl.delete(c) }, setAttribute() {}, getAttribute: () => null, style: {}, offsetWidth: 100, offsetHeight: 50, innerHTML: '' };
+      const doc = { documentElement: { classList: { contains: () => false } }, querySelector: () => el, defaultView: { innerWidth: 1366, innerHeight: 768 } };
+      const row = { isConnected: true, contains: (n) => n === row, closest: () => null, getBoundingClientRect: () => ({ left: 400, right: 500, top: 100 }) };
+      TIP.showHtml(doc, row, 'k', () => 'x'); TIP.tipLeft(doc, row); const kept = cl.has('is-on');
+      row.isConnected = false; TIP.tipLeft(doc, { id: 'the new row' });
+      if (!kept || cl.has('is-on')) bad('AW-FIN3-11 the card over a redrawn row', { kept, still: cl.has('is-on') }); }
     /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
        never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
     { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };

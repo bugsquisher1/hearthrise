@@ -137,6 +137,16 @@ let pressed = null, tipFor = null;
 const touching = (doc) => !!doc.documentElement && doc.documentElement.classList.contains('is-touch');
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('pointerdown', (e) => { pressed = e.target; if (touching(document) && !(tipFor && tipFor.contains(pressed))) hideTip(document, true); }, true);
+  document.addEventListener('pointerover', (e) => tipLeft(document, e.target), true);
+}
+
+/** A MOUSE THAT LEFT WHAT THE CARD POINTS AT PUTS IT AWAY, whatever the window's own mouseout said (final walkthrough 2026-12-22 #11: a Shop row
+    redrawn under the pointer fired no mouseout and its card stood on): the pointer now over `target`, outside the card's anchor. Never on touch. */
+export function tipLeft(doc, target) {
+  if (!tipFor || touching(doc) || (tipFor.isConnected && target && tipFor.contains(target))) return;
+  tipFor = null;
+  const el = doc.querySelector('.hw-tip');
+  if (el) el.classList.remove('is-on');
 }
 
 function tipEl(doc) {

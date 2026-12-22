@@ -134,6 +134,20 @@ async function pure(base) {
   is('RC-7 nothing to tell', high(best('other'), [[0, { id: SID }]]), []);
   sent.length = 0;
   is('RC-5 one twice sends nothing', [(await P.storePieces(a, cs, [{ id: ID(1) }, { id: ID(1) }], true)).ok, sent.splice(0)], [false, []]);
+  /* RC-FIN3 (final walkthrough 2026-12-22) #4 a new report leads with what waits, never a Rare opened on an earlier hunt; #5 Equip stands on the hero
+     the piece is an Upgrade for; #17 a Rare's line goes once its seal is broken or it is worn; the report says the retreats */
+  const old = { id: ID(9) }, here = { id: ID(8) }, st = { pick: ID(9), card: 'earlier' };
+  is('RC-FIN3-4 a new report leads with its Seal', [G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)]), G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)])], ['seal', 'seal']);
+  is('RC-FIN3-4 ...else its own Rare, and a pick stands on its own report', [G.stagePick({ pick: ID(9), card: 'earlier' }, SID, [], [old, here], [ID(8)]), G.stagePick({ pick: ID(9), card: SID }, SID, [], [old, here], [ID(8)])], [ID(8), ID(9)]);
+  const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
+  is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'up' }), null, four[0]), G.heroFor(four, says({ 0: 'up', 3: 'up' }), null, four[0]),
+    G.heroFor(four, says({ 1: 'best', 3: 'up' }), { cs: four[1] }, four[0]), G.heroFor(four, says({ 0: 'side' }), null, four[0])], [3, 0, 1, 0]);
+  const listed = (o = {}) => S.piecesOf(hero(o));
+  is('RC-FIN3-17 a Rare\'s line goes once it is opened or worn', [W.pieceNewsOver(listed(), { id: ID(3), unopened: true }), W.pieceNewsOver(listed({ pieces: [raw(3, 'bronze_helm', 'helmet')] }), { id: ID(3), unopened: true }),
+    W.pieceNewsOver(listed(), { id: ID(2) }), W.pieceNewsOver(listed({ pieces: [raw(2, 'bronze_helm', 'helmet', { worn: { slot: 1, equip_slot: 'helmet' } })] }), { id: ID(2) }), W.pieceNewsOver(null, { id: ID(2) })],
+    [false, true, false, true, false]);
+  const fell = { depth: { held: 4, deep: 6, of: 20, risk: 'steady', n: 3, last: ['Bran', 230, 'rat'] } };
+  is('RC-FIN3 the report says the retreats', [high(best('other'), [[0, { id: SID }]], { report: fell }), high(best('other'), [[0, { id: SID }]], { report: { depth: { ...fell.depth, n: 0, last: null } } })], [['Retreats 3'], []]);
   return out;
 }
 

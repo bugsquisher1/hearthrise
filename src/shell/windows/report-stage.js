@@ -71,6 +71,18 @@ export function stageHtml() {
     + '<div class="rr-row"><ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div></div><p class="rr-msg" role="status" aria-live="polite"></p>';
 }
 
+/**
+ * THE SHEET'S PICK on a first look, a new report, or a pick that is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare
+ * (`here`, its ids), else any opened here, else the hunt's figures. A new report starts over (final walkthrough 2026-12-22 #4: a Rare opened on an
+ * earlier hunt led, ahead of this hunt's unopened Seal). `card`: the report's id, null for none. Writes and returns st.pick. Pure but for `st`.
+ */
+export function stagePick(st, card, wait, finds, here) {
+  if (card && st.card !== card) { st.card = card; st.pick = undefined; }
+  const gone = (st.pick === SEAL && !wait.length) || (!!st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick));
+  if (st.pick === undefined || gone) st.pick = wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
+  return st.pick;
+}
+
 /** Whether a Rare was opened here, so the stage stands on with no hunt beside it. */
 export const openedHere = (ctx) => stageOf(ctx).opened.length > 0;
 
@@ -91,6 +103,17 @@ export function verdictFor(cs, p, best) {
   const loses = d.length > 0 && d.every((x) => x.delta < 0), gains = d.some((x) => x.delta > 0) || !d.length;
   if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };
   return !gains && (loses || !mine) ? { key: 'down', words: t('summary.rr_down') } : { key: 'side', words: t('summary.rr_side') };
+}
+
+/**
+ * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it suits best, else one it is an Upgrade for (the hero on screen
+ * first), else the one its Traits suit, else the hero on screen (final walkthrough 2026-12-22 #5: "Equip on Brannoch" under Una's Upgrade). `verdicts`
+ * { slot: verdictFor }. A slot. Pure.
+ */
+export function heroFor(heroes, verdicts, suit, viewed) {
+  const by = (k) => [viewed].concat(heroes.filter((o) => o !== viewed)).find((o) => o && heroes.includes(o) && (verdicts.get(o.slot) || {}).key === k);
+  const o = by('best') || by('up') || (suit ? suit.cs : null) || viewed;
+  return o.slot;
 }
 
 /* the hero art this page has asked for, one ask a set of sprites */
@@ -208,8 +231,7 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
   const stacks = stacksOf(wait, cards), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (takeSquareWish(ctx.account) && wait.length && !busy) st.pick = SEAL;
-  /* first look, or the pick is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare, else the hunt's figures */
-  if (!busy && (st.pick === undefined || (st.pick === SEAL && !wait.length) || (st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick)))) st.pick = wait.length ? SEAL : finds.length ? finds[0].id : null;
+  if (!busy) stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id));
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[0].r : null; st.lay = layOf(stacks); }
   const sealed = st.pick === SEAL, p = busy ? byId.get(st.pick) || st.shown : sealed ? wait.find((x) => x.rarity === st.kind) || null : byId.get(st.pick) || null;
   st.shown = p;
@@ -225,8 +247,9 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   paintSheet(el, ctx, st);
   /* the heroes */
   const suit = inked ? pieceSuits(heroes, p, cs) : null;
+  const verdicts = new Map(inked ? heroes.map((o) => [o.slot, verdictFor(o, p, !!suit && suit.cs === o)]) : []);
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
-  if (inked && st.suited !== p.id) { st.suited = p.id; if (suit) st.hero = suit.cs.slot; }
+  if (inked && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, suit, cs); }
   wantArt(ctx.doc, heroes.map(heroSprite));
   const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && st.tab === 'gear';
   prop(el.querySelector('.rr-tabs'), 'hidden', !inked);
@@ -236,7 +259,6 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
-  const verdicts = new Map(inked ? heroes.map((o) => [o.slot, verdictFor(o, p, !!suit && suit.cs === o)]) : []);
   rows(el.querySelector('.rr-facts'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
       + '<div class="rr-cmp"><p class="rr-worn"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b></p></div><dl></dl><p class="rr-more" hidden></p></section>'),

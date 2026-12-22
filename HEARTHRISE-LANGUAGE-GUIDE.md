@@ -34,7 +34,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 8. No question or story headings: "Who can die", "What next".
 9. No he, she, his, her or their in a label. Use a hero's name only where it tells the player which hero.
 10. The game never says "I" or "we". "Connection lost. Retrying…", not "I couldn't connect".
-11. "You" and "your" are fine in a sentence or tooltip. Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
+11. "You" and "your" are fine in a sentence or tooltip. Not in onboarding steps, coach cards or talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
 12. One thing has one name on every screen.
 13. Never shorten an action, price or item name to fit. Change the layout or the wording.
 14. American spelling. No semicolons in player text. No exclamation marks outside dialogue.
@@ -504,17 +504,22 @@ Settled by the game's own rules, where the brief's example would have been false
 
 Check hover text, disabled buttons, empty lists and errors as well as the first view.
 
-## 17. Older project rules that disagree with this guide
+## 17. How the project's rules and tests follow this guide
 
-Not changed yet. They need the owner's approval, and until then they still gate the game's text.
+The owner approved this on 2026-12-22 ("Yes, update them").
 
-| Where | What it says now | What it has to say |
-|---|---|---|
-| `CLAUDE.md` §11 | points to `STYLE-GUIDE.md` as the detailed guide; `Level Range` and `Party Eligibility` under "Entry Requirements" | point to this guide; use Recommended Level and Heroes in Range; add the two writing styles |
-| `docs/DESIGN_STANDARDS.md` §3 | controls say one word; no "upon"; no em dashes at all | a control names its action in one to four words, in title case; "Consumed upon death" is allowed; an em dash is allowed only between an action and its price |
-| `docs/design/ui-overhaul/STYLE-GUIDE.md` | an older word list | one line that points here |
-| `tests/plain-words.mjs` | `jargon` refuses "Gold Reserve"; on the new UI branch `question-heading` refuses "When Supplies Run Out" and "When Stamina or Supplies Run Out"; `stiff` refuses "upon"; `machinery` refuses "Servers Online"; `dot-chain` refuses two dots in a line; the example fixes speak as "I" | allow those approved terms by name, replace the example fixes, and add rules for "I", "we", pronouns in labels and spaced units ("2 h") |
-| `tests/read-receipts.mjs` | the reader passes a line "a person would say … across a table" | two questions: interface lines are judged by section 16, worldbuilding lines by section 11 |
-| `tests/window-rules.mjs` | runs the plain-words rules on drawn rows; numbers count double toward density | stop joining a label and its value into one line; count a label and value row as one thing |
-| tests that quote a line word for word (`tests/qa11-words.mjs`, `qa12`, `qa13`, `qa15`, `premium-words`, `refusal-words`, `play-gate-words`) | the old wording, wherever a corrected line is quoted | the new line, changed in the same commit as the text. What the test protects stays |
-| `src/data/text/pt-BR`, `pl-PL` | translations of the old lines | every changed English line needs both translations, with its own reader |
+| Where | What it does now |
+|---|---|
+| `CLAUDE.md` §11 | points here for every word, names the two writing styles, and its sample rows use the game's real rules |
+| `docs/DESIGN_STANDARDS.md` §3 | a control names its action in up to four words, title case; "Consumed upon death" is allowed; the one em dash sits between a service and its price |
+| `docs/design/ui-overhaul/STYLE-GUIDE.md` | one line that points here |
+| `tests/plain-words.mjs` | `APPROVED` lists the terms here that a rule would refuse, each with its rule: Gold Reserve, When Supplies Run Out, Consumed upon death, Servers Online, Your Heroes and the like. New rules: `i-voice` (no "I" outside a character's line) and `spaced-unit` (2h, not 2 h) |
+| `tests/plain-words.owed.json` | the older English lines those two rules found. It only shrinks: reword a line, then run `node tests/plain-words.mjs --shrink` |
+| `tests/read-receipts.mjs` | the fresh reader judges interface lines and worldbuilding lines by this guide, each in its own style |
+| `tests/window-rules.mjs` | runs the same rules on lines as drawn, except `spaced-unit` until its owed lines are gone |
+
+Not automatic:
+- **Tests that quote a line word for word** (`qa11-words`, `qa12`, `qa13`, `qa15`, `premium-words`, `refusal-words`, `play-gate-words`) change in the same commit as the line. What the test protects stays.
+- **Portuguese and Polish** change with every changed English line, with their own reader.
+- **A term a rule refuses** goes into `APPROVED` with its rule. The rule is never loosened, and the term is never turned into a sentence.
+- Lines with two or more " · " are still refused. Put the facts in rows.

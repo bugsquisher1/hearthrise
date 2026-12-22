@@ -31,14 +31,12 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (337)
+## Requires correction (335)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | You chose Global on 2026-12-22. The Hunting HUD still says World. |
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
 | Prototype | Work | Pick a job (empty work order) | Choose a Recipe | Matches “Locked Recipes” on the same screen. |
-| Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Sturdy · Artisan · Masterwork · Hearthforged | You chose these on 2026-12-22. “Reinforced” and “Fitted” are gear cuts, so neither names a tier. The Work prototype still shows the old names. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |
@@ -373,7 +371,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (584)
+## Already corrected (586)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -427,6 +425,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Chat | Global is busy. Next message in 8 s. | Slow mode. Next message in 8s. | Standard term |
 | Prototype | Chat | Filters, 2 Off | Filters (2 Hidden) | Clear state |
 | Prototype | Chat | Dealt / Taken / Heals / Experience | Damage Dealt / Damage Taken / Healing / XP | Full terms |
+| Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | You chose Global on 2026-12-22. The Hunting HUD says it too now. |
 | Prototype | Clan | Joining | Membership | Names the setting |
 | Prototype | Clan | Make Officer / Make Member | Promote / Demote | Standard terms |
 | Prototype | Clan | Make Leader | Transfer Leadership; Transfer leadership to Orla? Your rank becomes Officer. | States the consequence |
@@ -959,5 +958,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Work order | Covers 10 h of party hunting · kept in Storage | Enough for 10 hours of party hunting. (storage line in the hover) | Section 10 |
 | Prototype | Work order | 10 h Supply | 10h Supply | Section 10 |
 | Prototype | Work order | Start Pressing | Press Juice | Section 10 |
+| Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Sturdy · Artisan · Masterwork · Hearthforged | You chose these on 2026-12-22. “Reinforced” and “Fitted” are gear cuts, so neither names a tier. The Work prototype shows them. |
 | Prototype | Work, finished job | Experience 5,400 Cooking | XP Earned 5,400 Cooking | Section 10 |
 | Prototype | Workbenches | Brick oven, iron door, short chimney (picture captions); "255 generations" | Level 21–40 · 5% faster; count removed | Players never see art notes |

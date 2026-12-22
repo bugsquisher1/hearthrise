@@ -88,6 +88,19 @@ export const HOME_BOTTOM = 44;
    490 (QA pass 10: at 1024x768 Hunts lay over the whole bar in town): 1024x768 and 1366x768 have 498 px above the bar and dock above it,
    the Hunts page having given up the 18 px its first creature card lacked there (alpha-windows AW-93). */
 export const DOCK_ROOM_PX = 490;
+/** ?ui=iron: A CENTRED WINDOW STEPS ASIDE for a docked one opened over it (final play-through 2026-12-22: the Inventory opened from the Hunt
+    Report lay over the report's Town Tasks and their presses at 1366): while a docked window stands above it and across its centred span, a
+    modal the player has not dragged stands at the World's left edge (`aside`), its own left column in view; it centres again once that
+    window closes. The entries of layout(), marked in place. Pure. */
+export function asideOf(placed, worldWidth) {
+  placed.forEach((m, i) => {
+    if (!m.modal || Number.isFinite(m.x) || m.leaving) return;
+    const right = (worldWidth + m.width) / 2;
+    if (placed.slice(i + 1).some((d) => d.docked && !d.leaving && worldWidth - d.right - d.width < right - 1)) m.aside = true;
+  });
+  return placed;
+}
+
 /** Does a docked window with `cap` px above the bar and `need` px of content rise over the bar? A row with `rise` (shell-windows.js) does
     whenever its content needs more, whatever the World's height. Pure. */
 export function overBar(cap, need, rise = false) { return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap; }
@@ -557,6 +570,7 @@ export function createWindowManager(o) {
       if (e.docked && !phone) e.right = dockRight(id, e.right);
       out.push(e);
     }
+    if (iron() && !phone) asideOf(out, world().width);
     entering.clear();
     return out;
   }

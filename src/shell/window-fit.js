@@ -97,7 +97,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = []) {
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
     trimEnds(w);
   }
-  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap);
+  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor);
   for (const w of layer.querySelectorAll('.hs-win.is-modal')) trimEnds(w);
 }
 
@@ -110,15 +110,36 @@ function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   let top = under.length ? Math.round(Math.max(...under.map((q) => q.top + q.height)) + gap) : home;
   /* ...and below a part that only needs the room (the target's frame under ?ui=iron) while the window still ends above the bar */
   const floor = Math.min(foot, ...bars.filter((q) => q.left < right && left < q.left + q.width).map((q) => q.top));
-  for (const q of soft || []) top = underTarget(top, left, right, w.offsetHeight, q, floor, gap);
+  /* ...measured at the height its content needs, not at the cap the last pass gave it: a window first painted short (its list still loading)
+     dropped under the frame, was capped to the room left there, and then always "fit" (fin3, 20-work-hunting: Work cut at 1366) */
+  for (const q of soft || []) top = underTarget(top, left, right, needed(w), q, floor, gap);
   if (top !== home) w.style.top = top + 'px';
 }
 
-/* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged). */
-function holdInside(w, layer, gap) {
-  const room = layer.clientHeight - gap;
+/* A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World). */
+function needed(w) {
+  const was = w.style.maxHeight;
+  if (!was) return w.offsetHeight;
+  w.style.maxHeight = '';
+  const h = w.offsetHeight;
+  w.style.maxHeight = was;
+  return h;
+}
+
+/* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged); under ?ui=iron its foot
+   also above the dock and the line over it where its column crosses them (`floor`), so a window dragged low on a large screen never lies
+   under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory). */
+function holdInside(w, layer, gap, floor = []) {
+  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap);
   if (w.offsetTop + w.offsetHeight > room) w.style.top = Math.max(0, room - w.offsetHeight) + 'px';
   trimEnds(w);
+}
+
+/** How far down a floating window `width` px wide at `left` may reach: the World's foot, or one gap above the highest `floor` box its column
+ *  crosses. Pure. */
+export function footRoom(left, width, worldHeight, floor, gap) {
+  const tops = floor.filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => q.top);
+  return Math.min(worldHeight, ...tops) - gap;
 }
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */

@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 8428,
+  "replay_ms": 3751,
   "counts": {
-    "tracked_names": 1444,
-    "entries": 1241
+    "tracked_names": 1447,
+    "entries": 1244
   },
   "functions": [
     {
@@ -17936,6 +17936,60 @@
       "agree": true
     },
     {
+      "sig": "hr_mount_buy(p_slot integer, p_mount text, p_price bigint, p_idem uuid)",
+      "name": "hr_mount_buy",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1569-mounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "ae510d0b48cd891ea933538057945bdd",
+        "norm_len": 5594,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1569-mounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1569-mounts.sql."
+    },
+    {
+      "sig": "hr_mount_pick(p_slot integer, p_mount text)",
+      "name": "hr_mount_pick",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1569-mounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "fda51705c846b320c3cf0694a4b74308",
+        "norm_len": 2306,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1569-mounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1569-mounts.sql."
+    },
+    {
+      "sig": "hr_mounts_view(p_user uuid, p_slot integer)",
+      "name": "hr_mounts_view",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1569-mounts.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "634fa31e21482b6778aca4b3649c4e6d",
+        "norm_len": 903,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1569-mounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1569-mounts.sql."
+    },
+    {
       "sig": "hr_name_blocked(p_text text)",
       "name": "hr_name_blocked",
       "tracked_by": [
@@ -26512,6 +26566,7 @@
       ],
       "touched_by": [
         "1104-weapon-glow-seen.sql",
+        "1570-mounts-seen.sql",
         "2027-01-28-town-stands.sql",
         "2027-02-27-gold-sinks-seams.sql"
       ],
@@ -26522,11 +26577,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ce100740da291236b939d65a133511a6",
-        "norm_len": 1353,
+        "md5": "02f9e1ecba67e4c9fcfeb608fe54569d",
+        "norm_len": 1635,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1570-mounts-seen.sql."
     },
     {
       "sig": "hr_town_look_touch(p_user uuid, p_slot integer)",

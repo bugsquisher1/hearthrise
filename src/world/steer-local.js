@@ -225,11 +225,12 @@ export function createSteer(map, at, o = {}) {
      * Advance to `now`: { x, y, dir, diag, moving, walked } in tile coords
      * (fractional mid-step); dir is the cardinal facing, diag the diagonal of the
      * last step when it was one (drawn when the art has it: core/facing.js);
-     * walked = tiles covered since the hero last stood still.
+     * walked = tiles covered since the hero last stood still; far = this walk is
+     * more than one tile (a mount is ridden only then: core/riding.js).
      */
     step(now) {
       const k = advance(now);
-      return { x, y, dir, diag, moving: !!leg, walked: walked + (leg ? leg.dist * k : 0) };
+      return { x, y, dir, diag, moving: !!leg, walked: walked + (leg ? leg.dist * k : 0), far: legs.length > 0 || walked >= 1 };
     },
     /** How long the hero has stood still (0 while walking, and while keys are held). */
     restMs(now) {

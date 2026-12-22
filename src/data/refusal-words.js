@@ -395,6 +395,15 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_gold: 'Not enough gold',
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
+    /* 1572-clan-basics.sql: requests to join, and an absent leader's place */
+    clan_open: 'This clan is open. Search again and press Join.',
+    has_invite: 'This clan already invited you',
+    request_declined: 'This clan declined your request. Try again later.',
+    too_many_requests: 'Too many open requests. Cancel one first.',
+    no_request: 'That request is no longer open',
+    already_leader: 'You are already the clan leader',
+    leader_active: 'The leader was online too recently',
+    too_new: 'You joined this clan too recently',
   }),
   /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
   inspect: Object.freeze({ no_character: 'That hero is gone' }),
@@ -878,6 +887,12 @@ export const REFUSAL_WORDS = Object.freeze({
   /* 1129-clan-review-d.sql: an invite the clan's leader must lift the ban for, or one the player already declined */
   target_banned: 'Only the leader can lift that ban',
   declined: 'They declined your invite. Try again later.',
+  /* 1572-clan-basics.sql: a request to join, asked and answered, wherever it is read without its verb */
+  banned: 'You were removed from this clan. Try again later.',
+  target_in_clan: 'Already in another clan',
+  clan_open: 'This clan is open. Search again and press Join.',
+  has_invite: 'This clan already invited you',
+  request_declined: 'This clan declined your request. Try again later.',
   cannot_invite_self: 'That is you',
   cannot_rank_self: 'That is you',
   clan_full: 'Clan full',

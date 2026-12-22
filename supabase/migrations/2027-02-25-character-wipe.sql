@@ -70,7 +70,7 @@ declare
        the coach taught it (1039-account-coach.sql), so it walks the first hour again */
     'account_kits', 'account_coach',
     'active_bounty', 'character_names', 'character_presence', 'chat_messages', 'chat_whispers',
-    'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_stores', 'clan_tavern',
+    'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_requests', 'clan_stores', 'clan_tavern',
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
     'display_names', 'game_events', 'game_saves', 'hearth_flames', 'hearthfind_log', 'hearthfind_ordinal', 'hero_play_net',
     'hero_tally', 'hero_tally_claims', 'hero_tally_given', 'hero_tally_tasks',

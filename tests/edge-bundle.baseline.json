@@ -1338,6 +1338,11 @@
         "bytes": 4170534,
         "on": "2026-12-22",
         "why": "talents.js RANK_BONUS and rankGives: each talent rank strengthens its own ability (owner 2026-12-22)"
+      },
+      {
+        "bytes": 4170702,
+        "on": "2026-12-22",
+        "why": "talents.js rankGives carries its return type, so the type check reads its fields"
       }
     ]
   }

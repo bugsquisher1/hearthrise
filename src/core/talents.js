@@ -358,13 +358,15 @@ const castable = (discipline, borrowed) => new Set([...nativeMoves(discipline), 
 const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g === '*heal' ? heals(ABILITIES[m]) : g === '*spell' ? abilitySkill(ABILITIES[m]) === 'magic' && ABILITIES[m].mana > 0 : m === g));
 
 /** WHAT `n` RANKS OF `move` GIVE IT (data/talents.js RANK_BONUS): { outPm } or its own row, { cdMs }, { statusMs } (on the engine's grid) or
-    { steps } of defense while it holds a taunt. */
+    { steps } of defense while it holds a taunt.
+    @returns {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
 export function rankGives(move, n) {
   const B = RANK_BONUS, w = (Math.min(n, B.full) * 1000 + Math.max(0, n - B.full) * B.pastPm) / 1000;
   const row = own(B.byMove, move) ? B.byMove[move] : { outPm: B.outPm }, out = {};
   for (const f of Object.keys(row)) out[f] = f === 'steps' ? Math.round(row[f] * w * 1000) / 1000 : f === 'outPm' ? Math.round(row[f] * w) : Math.round((row[f] * w) / STEP) * STEP;
   return out;
 }
+/** @type {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
 const NONE_OF = Object.freeze({});
 
 /**

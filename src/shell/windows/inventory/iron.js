@@ -15,6 +15,7 @@
 // What a press opens stands OVER the bag (a slot's line, Advanced view, a sale's question), so the window never changes size under the hand.
 // Every count, price and gate is the server's envelope (state.js); nothing here predicts one.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
@@ -76,7 +77,7 @@ export function ironHtml(g) {
     + '<div class="iv-over iv-slot ik-panel">' + CLOSE('slot') + slotLineHtml() + '</div>'
     + '<div class="iv-over iv-cache ik-panel">' + CLOSE('item-close') + cacheLineHtml() + '</div>'
     + '<div class="iv-over iv-adv ik-panel">' + CLOSE('advanced-close') + advancedHtml() + '</div>'
-    + '<div class="iv-says"><p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></section></div>'
+    + '<div class="iv-says">' + IK.btn(t('early.cb_owed'), { act: 'cache-owed', primary: true, attrs: { hidden: true } }) + '<p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></section></div>'
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
     + page('hunt', t('bag.iv_this_hunt')) + page('ring', t('bag.ring_tab')) + more
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })

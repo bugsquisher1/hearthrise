@@ -56,7 +56,7 @@ for (const [sk, sc] of Object.entries(SCENES)) {
       const land = !amt ? null : amt.hit ? { hit: spread(at2((amt.hit[0] + amt.hit[1]) / 2)) } : amt.heal ? { heal: spread(at2(amt.heal)) } : { shield: spread(at2(amt.shield)) };
       const skill = A.abilitySkill(r0), lock = r0.unlock > sc.lv ? SKILL[skill] + ' ' + r0.unlock : null;
       const rank = ['r1', 'r2', 'r3', 'r4', 'r5'].filter((x) => nodes[id + '.' + x]).length + (nodes[id + '.open'] || 0);
-      (at < own.length ? bar : pool).push({ at, id, n: r0.n, lane: r0.lane, cd: row.cdMs / 1000, mana: v.mana, land, rank, lock, party: r0.party === true, when, whenRaw: w.conditions, target: r0.target, area: row.maxHits || null, element: r0.element || null, status: r0.status || null, statusS: row.statusMs ? row.statusMs / 1000 : null, takenPm: r0.markPm || r0.takenPm || null,
+      (at < own.length ? bar : pool).push({ at, id, n: r0.n, lane: r0.lane, cd: row.cdMs / 1000, mana: v.mana, land, rank, lock, need: r0.unlock ? [SKILL[skill], r0.unlock] : null, party: r0.party === true, when, whenRaw: w.conditions, target: r0.target, area: row.maxHits || null, element: r0.element || null, status: r0.status || null, statusS: row.statusMs ? row.statusMs / 1000 : null, takenPm: r0.markPm || r0.takenPm || null,
         rune: c.rune ? { n: c.rune.name, src: c.rune.source, have: c.rune.have, price: c.rune.price, icon: c.rune.id ? icon(c.rune.id) : null } : null, ammo: r0.ammo || 0 });
     });
     S.heroes[k] = { hp: maxHp, mp: maxMana, maxHit, bar, sup, pool };

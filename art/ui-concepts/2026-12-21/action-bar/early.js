@@ -10,7 +10,7 @@ const heroesR=heroes;heroes=function(L){const S=BD.scenes,early0=S.early;if(SC==
 const worldR=world;world=async function(){const im=await load(ROOT+'art/world/mill/cellar_ground.png'),c=el('canvas');c.width=1400;c.height=940;const x=c.getContext('2d');x.fillStyle='#1b1d1c';x.fillRect(0,0,1400,940);x.drawImage(im,100,86,568,296,132,322,568,296);x.save();x.translate(1268,0);x.scale(-1,1);x.drawImage(im,100,86,568,296,0,322,568,296);x.restore();G.mill=c;
  document.querySelectorAll('#bar [data-rf]').forEach(b=>b.onclick=()=>{RF=+b.dataset.rf;sync('data-rf',b.dataset.rf);crest();live(true)});
  document.querySelectorAll('#bar [data-hr]').forEach(b=>b.addEventListener('click',e=>{if(SC!==SCN.new)return;e.stopImmediatePropagation();NV=+b.dataset.hr;scene('new');sync('data-hr',b.dataset.hr)},true));
- const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));if(Q.rf==='0')RF=0;await worldR.apply(this,arguments);sync('data-rf',String(RF));if(!Q.scene||Q.scene==='new'){NV=+(Q.hero||0);scene('new');sync('data-hr',String(NV))}};
+ const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));if(Q.rf==='0')RF=0;await worldR.apply(this,arguments);sync('data-rf',String(RF));if(document.querySelector('#bar [data-rf]')&&(!Q.scene||Q.scene==='new')){NV=+(Q.hero||0);scene('new');sync('data-hr',String(NV))}else if(document.querySelector('#bar [data-rf]')&&HEROES[+Q.hero]){view=+Q.hero;party();sign();crest();stats();live(true);sync('data-hr',Q.hero)}};
 const RAT=[MOB.rat.n,MOB.rat.lv];const sceneR=scene;scene=function(k){view=0;MOB.rat.n=k==='new'?'Giant Rat':RAT[0];MOB.rat.lv=k==='new'?2:RAT[1];sceneR(k);if(HEROES.length===1)for(const n in WEAPON_OF)BY[n]=HEROES[0]};
 
 /* the pieces: an up arrow pair for "opens upward", the crossed swords for combat, a row of slots */
@@ -30,7 +30,9 @@ function openSlot(h,free){const s=sz(),d=el('div','ab open');d.style.width=d.sty
  d.onclick=e=>{e.stopPropagation();add(d)};HK.hover(d,()=>HK.tipHtml({name:'Empty Slot',sub:'Action Slot'},free.map((a,i)=>HK.tr(i?'':'Available',a[1],'gold')).join('')+HK.rule+HK.tr('Click','Add Ability')));return d}
 
 const slotR=abSlot;abSlot=function(h,ai){const d=slotR(h,ai);if(rf()&&ai!=null&&h.bar[ai].x.lock)lockDraw(d,h.bar[ai]);return d};
-const crestR=crest;crest=function(){crestR();const host=$('crest');host.classList.toggle('rf',!!rf());if(!rf()||!CR)return;const h=cur(),pool=h.gone||[];
+/* a lock follows the hero's own Level, whatever scene set it (skills stand at the hero's Level here) */
+const relock=h=>[...h.bar,...(h.gone||[])].forEach(a=>{const n=a.x&&a.x.need;if(n)a.x.lock=n[1]>h.lv?n.join(' '):null});
+const crestR=crest;crest=function(){relock(cur());crestR();const host=$('crest');host.classList.toggle('rf',!!rf());if(!rf()||!CR)return;const h=cur(),pool=h.gone||[];
  const boxes=[...host.querySelectorAll('.gp')].filter(g=>g.querySelector('.ab:not(.sup)'));
  boxes.forEach((g,gi)=>{const rows=g.querySelectorAll('.gb2'),cells=[...rows[rows.length-1].children].filter(c=>c.classList.contains('empty'));const mine=pool.filter(a=>inGroup(h,a)===gi),free=mine.filter(a=>!a.x.lock),later=mine.filter(a=>a.x.lock).sort((a,b)=>lvOf(a)-lvOf(b));
   const put=[...free.map(()=>()=>openSlot(h,free)),...later.map(a=>()=>comingSlot(h,a))];cells.forEach((c,i)=>{c.classList.remove('plus');if(put[i])c.replaceWith(put[i]());else c.classList.add('spare')});

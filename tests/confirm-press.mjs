@@ -82,6 +82,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/shop-iron/parts.js': 'src/shell/windows/shop.js', 'src/shell/windows/shop-iron/sell.js': 'src/shell/windows/shop.js',
   /* the new interface's Storage: Expand Storage asks on Storage's own scratch, Upgrade Bag beside it on the Inventory's */
   'src/shell/windows/storage-iron/over.js': 'src/shell/windows/storage.js', 'src/shell/windows/inventory/store-row.js': 'src/shell/windows/inventory/state.js',
+  /* the new interface's Farm, House and Havora: one drawing of the question, held on each window's own scratch */
+  'src/shell/windows/town-iron/frame.js': ['src/shell/windows/farm-body.js', 'src/shell/windows/house.js', 'src/shell/windows/havora/index.js', 'src/shell/windows/havora/works.js'],
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
   'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',
@@ -107,8 +109,7 @@ export function sweep(read, files) {
   for (const f of files) {
     if (!ASKS.test(read(f).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))) continue;
     asking++;
-    const by = HELD_BY[f] || f;
-    if (!/holdAsks\(/.test(read(by).replace(/import [^\n]*\n/g, ''))) out.push('CP-SWEEP ' + f + ' asks and ' + (by === f ? 'holds its ask under no window' : by + ' holds it under no window') + ' (armed-ask.js holdAsks): it outlives a close');
+    for (const by of [HELD_BY[f] || f].flat()) if (!/holdAsks\(/.test(read(by).replace(/import [^\n]*\n/g, ''))) out.push('CP-SWEEP ' + f + ' asks and ' + (by === f ? 'holds its ask under no window' : by + ' holds it under no window') + ' (armed-ask.js holdAsks): it outlives a close');
   }
   if (asking < 24) out.push('CP-SWEEP CONTROL: only ' + asking + ' modules ask');
   return out;

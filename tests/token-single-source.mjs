@@ -109,6 +109,7 @@ const COMPONENT_SCOPED = {
   '--sp-cols': 'the new interface (?ui=iron): how many wares stand side by side on a Shop shelf; set per shelf by src/shell/windows/shop-iron/shelves.js',
   '--it-size': 'the new interface (?ui=iron): one talent socket\'s side on the stone map; varies per kind of talent; local to .it (iron-talents.css)',
   '--it-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .it',
+  '--fl': 'the new interface (?ui=iron): the flame color of a powder, its queue row and its card on the Great Hearth counter; set per row by data-flame, local to .ti-havora (iron-town.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',
   '--ic-doll': 'the new interface (?ui=iron): the Character doll\'s width, its columns times --ic-step; local to .ic',
   '--ic-gap': 'the new interface (?ui=iron): the Character doll\'s socket gap; local to .ic',

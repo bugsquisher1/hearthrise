@@ -375,7 +375,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (527)
+## Already corrected (553)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -424,6 +424,29 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Clan | Found Clan for 100,000 gp | Found Clan — 100,000 gp | Price format. Checked in the game code: price. |
 | Prototype | Clan | Name or tag already taken. | That name or tag is already in use. | Sentence |
 | Prototype | Clan | Nothing Found | No Matching Clans | Says what |
+| Prototype | Farm and House | Work to Do / Whole Field | Tend the Field — 600 gp | One action with its price on the button |
+| Prototype | Farm and House | Plant With: Same crop | Replant With: Same Crop | Title case; it replants after the harvest |
+| Prototype | Farm and House | Seeds Held, Seeds Used, Seeds Bought | Seeds Owned; Plant Turnip ×1: Seeds owned, or the price | Owned is the guide's word; the price stands beside the crop it buys |
+| Prototype | Farm and House | None right now | None ready | Short state |
+| Prototype | Farm and House | Stays Empty | Left Empty | Plain label for plots without a seed |
+| Prototype | Farm and House | Each plot gets back what grew there | Replants each plot with its last crop | Clear effect |
+| Prototype | Farm and House | Grows twice as fast for 2 h | Doubles growth for 2h | Watering rule, guide time format |
+| Prototype | Farm and House | Harvests a Seed | Harvests per Seed, Harvests Remaining | Familiar form, and what is left on a vine |
+| Prototype | Farm and House | Grade, Next Grade Grows | Soil Grade, Next Grade Unlocks | Names the thing; Unlocks is the guide's word |
+| Prototype | Farm and House | Every hero (Shared By) | Collected By | States who may harvest |
+| Prototype | Farm and House | Improve Soil · price | Improve Soil — 510 gp | Price format |
+| Prototype | Farm and House | (none) | House Deed, Farmstead Deed, Manor Deed, Keep Deed, Castle Deed | Names what unlocks a plot or a room |
+| Prototype | Farm and House | Gold After | Remaining Gold, or Missing Gold when short | Owner's words |
+| Prototype | Farm and House | Held | Owned | Guide wording |
+| Prototype | Farm and House | Buy Chest | Expand Storage (+100) — 350,000 gp | Same words as the Storage window |
+| Prototype | Farm and House | Save for This Work | Set as Savings Goal | Same words as the Shop |
+| Prototype | Farm and House | Follows the highest hero Level | Price Based On: Highest Hero Level | Label and value |
+| Prototype | Farm and House | Looks only, no stats | Cosmetic only | Familiar term |
+| Prototype | Farm and House | Food and drink effects last longer, Usual length | Extends food and drink effects; Food and Drink Duration +40% | States the effect and the number |
+| Prototype | Farm and House | Training with no hourly fee, In Use, Heroes at Once | Trains without an hourly fee, Training Now, Capacity | Familiar terms |
+| Prototype | Farm and House | Next Unlock, Opens | Unlocks | One word for one thing |
+| Prototype | Farm and House | Fully built, Complete home | Fully Upgraded | Guide wording |
+| Prototype | Farm and House | Not built, All built | Not Built, All Built | Title case labels |
 | Prototype | Friends | In Party | In Your Party | Owner |
 | Prototype | Friends | In Town | In Havora | Owner. One town exists today |
 | Prototype | Friends | Offline | Last online 2h ago | Owner. in the prototype. The server stores the time but does not send it |
@@ -436,6 +459,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Friends | Yes. Bring Hale and Osric. (Wren in chat) | Yes. Bring Osric. | Wren and Hale are heroes of one player |
 | Prototype | HUD | Continue Hunting · Return Together · Hunt Report · Hunt Prep · Leave Hunt | (unchanged) | Already the brief's words |
 | Prototype | HUD, every clock | 2 h 35 m, 7 m | 2h 35m, 7m | Section 1 number format |
+| Prototype | Havora | (new) | Throw Cinnabar — 2,000 gp · Buy a Round — 5,000 gp · Donated · Next Stage · Remaining Today · Minimum donation: 100 gp · Fuel to Next Bonus | New screen, written to the guide. |
 | Prototype | Heroes | 9 h 40 m · 12 m ago | 9h 40m · 12m ago | Standard duration format. |
 | Prototype | Heroes · Alerts tab | No alerts from Brannoc. | No alerts. | The panel already shows the hero. |
 | Prototype | Heroes · Alerts tab | Alerts from the hero on screen also show over the hunt. The rest wait here. | (removed) | Standing instruction. |
@@ -695,6 +719,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings · Help, Talents | Every Level from Level 2 gives a Talent point. The recommended route spends each point on its own. A planned route spends them in the order picked. Both keep going offline, and can be changed in Character, under Talents. | Each Level from Level 2 grants 1 Talent Point. Points can be spent automatically on the recommended build or on a planned route, including offline. Change this in Character, under Talents. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Weapons and Roles | There are no classes. The weapon sets how a hero fights, and any hero can switch by equipping another one. Sword and Shield: Holds monsters. Hatchets or Club: Hits hard up close. Bow or Crossbow: Shoots from range. Wand and Spellbook: Casts spells. Staff: Heals. | There are no classes. A hero’s role comes from the equipped weapon. Equip a different weapon to change roles. Sword and Shield: Tank. Hatchets or Club: Melee Damage. Bow or Crossbow: Ranged Damage. Wand and Spellbook: Magic Damage. Staff: Healer. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Work | Between hunts, heroes gather, farm and craft in town, even offline. A job has to stop before a hunt starts. Crafting takes from the bag first, then Storage. Finished goods go to Storage. After a hunt a hero can return to the job, wait, or train. Work: G. | Heroes gather, farm and craft in town, including offline. Stop a job before starting a hunt. Crafting uses materials from the Inventory first, then Storage. Finished items go to Storage. After a hunt, a hero can return to work, wait or train. Open Work: G. | Rewritten in standard terms. |
+| Prototype | Shop | (new) | Fills an empty {slot} slot. · Largest {stat} gain in the party. · {stat} is a Ranger’s main stat. | New lines, written to the guide. |
 | Prototype | Shop, Storage and Services | Click Moves: One, All | Transfer Quantity: Single, Stack | Owner's words |
 | Prototype | Shop, Storage and Services | Run Loot Plan | Apply Loot Rules | Owner's words |
 | Prototype | Shop, Storage and Services | Store Materials | Deposit Materials | One pair, Deposit and Withdraw |
@@ -798,6 +823,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | Settings, under Help | In Settings, under Help | Familiar label |
 | Prototype | Sign-in and Heroes | Hunts carry on afterward. | Hunts continue afterward. | Familiar label |
 | Prototype | Sign-in and Heroes | (missing) | Weak Password / Email Refused / Email Delayed / Failed | Missing before |
+| Prototype | Storage | (new) | Rename Chest · Restore Name · Only you see this name. · Use at least 3 characters. | New lines, written to the guide. |
 | Prototype | Storage | Expand Storage (+20) for gold (from the brief) | Upgrade Bag (+20 Slots) | Gold buys bag slots. Storage grows by building House chests. |
 | Prototype | The Burning Tower | Hunting. The Tower opens to this hero when the hunt ends. | Aldric is hunting. Entry is available from town. | Direct, standard wording |
 | Prototype | The Burning Tower | Tamsin is at Work. Stop the job to climb. | Tamsin is working. Stop the job to enter. | Direct, standard wording |

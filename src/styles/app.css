@@ -220,6 +220,11 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .char-pick { min-height: 48px; padding: 4px 12px 4px 16px; }
   .char-list:has(> .char-row:nth-child(3)) .char-pick { padding: 4px 8px 4px 10px; }
+  /* PLAY stands under the Level, so a name has the row (blind phone player 2026-12-22, 750x342: "B...", "O...", "M...") */
+  .char-list:has(> .char-row:nth-child(3)) .char-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 10px; }
+  .char-list:has(> .char-row:nth-child(3)) .char-face { grid-row: 1 / span 2; }
+  .char-list:has(> .char-row:nth-child(3)) .char-name { align-self: end; }
+  .char-list:has(> .char-row:nth-child(3)) .char-go { align-self: start; }
 }
 
 /* Forged Steel: the strip stands on a steel edge (the thin frame's bottom run, 3 art px = 6 px) over the World.

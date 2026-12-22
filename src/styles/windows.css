@@ -1238,6 +1238,11 @@
   /* the recruits and their press in one view */
   .hw-recruits > .hw-ledger-head { display: none; }
   .hw-recruits-list { gap: 2px; }
+  /* ...what a weapon does under its row, the sheet's width: one line, not two (750x342: the second recruit lay under the press) */
+  .hw-recruit { flex-wrap: wrap; row-gap: 0; }
+  .hw-recruit-job { display: contents; }
+  .hw-recruit-way { flex: 1 1 0; width: auto; min-width: 0; }
+  .hw-recruit-job small { order: 1; flex: 1 0 100%; }
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
      alert alone, on the coach card's own fill, and a count of what waits behind it; closing it shows the next. */

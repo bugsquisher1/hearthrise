@@ -49,6 +49,9 @@ async function loadAll(root) {
     EM: (await import(u('src/data/monsters.js') + V)).MONSTERS,
     EG: await import(u('src/data/hunt-grounds.js') + V),
     LE: await import(u('src/core/hunt/leash.js') + V),
+    /* the engine's per-ground copy of the rows (play-rows.js huntPlayOf): every open ground carries its sealed cache since drops-3 (1438),
+       so the fight reads that copy, not EM (run 50818132047: his atk 10 never reached the fight, his blows stayed 84) */
+    EP: await import(u('src/core/hunt/play-rows.js') + V),
     C: await import(u('src/core/combat.js') + V),
     GEN: await import(u('tools/gen-hunt-sessions.mjs')),
   };
@@ -82,7 +85,8 @@ const idsOf = (f, kind) => Object.keys(f.kinds).filter((u) => f.kinds[u] === kin
 const firstAt = (f, u) => (f.ev.find((e) => e.u === u || e.t === u) || { atMs: Infinity }).atMs;
 
 /* Restore every row a check rewrote, on both module instances. */
-function setRow(X, id, o) { Object.assign(X.EM[id], o); Object.assign(X.play.MONSTERS[id], o); }
+const rowsOf = (X, id) => [...new Set([X.EM[id], X.play.MONSTERS[id], (X.EP.huntPlayOf(GROUND).monsters || {})[id]].filter(Boolean))];
+function setRow(X, id, o) { for (const r of rowsOf(X, id)) Object.assign(r, o); }
 
 async function guard(X) {
   const bad = [];
@@ -229,9 +233,9 @@ async function guard(X) {
 async function restoring(root, fn) {
   const X = await loadAll(root);
   const ids = [BOSS, 'muster_knight', 'barrow_pikeman'];
-  const keep = ids.map((id) => [id, { ...X.EM[id] }]);
+  const keep = ids.flatMap((id) => rowsOf(X, id).map((r) => [r, { ...r }]));
   try { return await fn(X); } finally {
-    for (const [id, row] of keep) { Object.assign(X.EM[id], row); Object.assign(X.play.MONSTERS[id], row); }
+    for (const [r, row] of keep) Object.assign(r, row);
   }
 }
 

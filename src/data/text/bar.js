@@ -12,7 +12,8 @@ export const BAR_TEXT = Object.freeze({
   tab_spells: 'Spells',
   tab_food: 'Food & drink',
   tab_ammo: 'Ammo',
-  loaded_ammo: 'The loaded ammo',
+  loaded_ammo: 'Gear ammo',
+  loaded_ammo_named: 'Gear ammo: {item}',
   /* The fight settings' door to Settings > Effects (playtest v0.2.127: the effect sliders were found only in Settings). */
   effects_door: 'Effects',
   effects_door_label: 'Effect settings',
@@ -42,7 +43,6 @@ export const BAR_TEXT = Object.freeze({
   /* THE FOLD-OUT'S TOOLTIPS (fight-tips.js): what each setting does, said on a hover, never a standing paragraph (iron play-test P1-4) */
   tip_first_line: 'This creature is attacked first, ahead of the Target order. Saved for each hunting ground.',
   tip_gold_line: 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum {gold} gp.',
-  tip_stamina_line: 'A hunt ends with this much stamina left. In a party, the party leader sets it.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
   first_target_unknown: 'Still connecting…',
 
@@ -100,7 +100,7 @@ export const BAR_TEXT = Object.freeze({
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
   effect_status: 'Causes {status}',
   effect_status_for: 'Causes {status} for {secs} s',
-  effect_status_for_slow: 'Causes {status} for {secs} s, {pct}% slower attacks and casts',
+  effect_status_for_slow: 'Causes {status} for {secs} s: enemy deals {pct}% less damage',
   effect_status_for_taken: 'Causes {status} for {secs} s, {pct}% more damage taken',
   effect_status_for_parry: 'You take no damage from its next attack within {secs} s',
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
@@ -255,14 +255,15 @@ export const BAR_TEXT = Object.freeze({
   no_spells: 'No spells yet',
   no_food: 'No food or drink yet',
   cell_store: 'store',
+  cell_free: 'Free',
   cell_none: 'none',
   verb_cast: 'Cast',
   verb_shoot: 'Shoot with',
   verb_drink: 'Drink',
   verb_eat: 'Eat',
-  the_loaded_ammo: 'the loaded ammo',
-  note_loaded: 'Worn ammo first, then the store',
-  note_shot: 'After worn ammo, then the store',
+  the_loaded_ammo: 'the equipped ammo',
+  note_loaded: 'when no other ammo on your bar can fire.',
+  note_shot: 'Your own first, then the store.',
   cmp_hp_use: '{diff} HP a use',
   cmp_mana_use: '{diff} mana a use',
   cmp_gold_use: '{diff} gp a use',

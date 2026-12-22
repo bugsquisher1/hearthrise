@@ -70,9 +70,18 @@ export const BASIC_AMMO_PREMIUM = 0.5;
    casts at its price; a charge sits on its whole-gold floor, so no price dial halves it. The rest ride the hunt (action-rules.js THE SHEAF)
    and none can be sold. Server copy: hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
 export const CHARGE_SHEAF = 2;
-/** The uses one buy of store row `b` gives: CHARGE_SHEAF for a charge, 1 for a meal or a drink. */
+/* LEVER (econ.ammo-sheaf; Tyler 2026-12-20: "both iron and steel are 1 g per 2 shots? whats the point of that"): a whole gold is the
+   store's floor, so Iron and Steel both sat on it and Iron had no use once Steel opened. The weaker store arrow sells more shots a gold,
+   so a shot's price climbs with its strength: Iron 1 g for 4 (+3), Iron Bolts 1 g for 3 (+4), Steel 1 g for 2 (+5), and on up the
+   ladder at CHARGE_SHEAF. A ranger farms easy packs on the cheap arrow and keeps the strong one for a boss (a slot with a condition). */
+export const AMMO_SHEAF = Object.freeze({ plain_iron_arrows: 4, plain_iron_bolts: 3 });
+/** The uses one buy of store row `b` gives: AMMO_SHEAF's or CHARGE_SHEAF for a charge, 1 for a meal or a drink. */
 export function sheafOf(b) {
-  return b && b.kind === 'ammo' ? CHARGE_SHEAF : 1;
+  return b && b.kind === 'ammo' ? AMMO_SHEAF[b.id] || CHARGE_SHEAF : 1;
+}
+/** The uses one buy of a server store row gives (hunt_settings.store carries no sheaf: the catalogue's, by its id), CHARGE_SHEAF for none. */
+export function sheafOfStore(row) {
+  return row ? sheafOf(Object.prototype.hasOwnProperty.call(BASIC_INDEX, row.id) ? BASIC_INDEX[row.id] : row) : CHARGE_SHEAF;
 }
 
 /* THE PRICE OF A ROW (store-kit.js storePrice), from its crafted partner: the Level it is made at (a cooked food's Cooking recipe, a drink's
@@ -174,6 +183,7 @@ const HONE = 'a whetstone raises melee\'s ceiling, never its swing';
 export const FREE_RUNGS = Object.freeze(['bronze_arrows']);
 export const NO_STORE_PARTNER = Object.freeze(Object.assign(Object.create(null), {
   cooked_pikeperch: BY_SLOT, cooked_goldgill: BY_SLOT, cooked_frostfin: BY_SLOT, cooked_moonfish: BY_SLOT,
+  roast_wolf: BY_SLOT, bear_steak: BY_SLOT,
   ...Object.fromEntries(FREE_RUNGS.map((id) => [id, FREE_RUNG])),
   coarse_whetstone: HONE, iron_whetstone: HONE, steel_whetstone: HONE, mithril_whetstone: HONE,
   rune_whetstone: HONE, ember_whetstone: HONE, dawn_whetstone: HONE,

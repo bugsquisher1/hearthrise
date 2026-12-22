@@ -21,7 +21,6 @@ import { outfitOf, levelOf } from '../../session/character-sections.js';
 import { nameOf, equipmentOf, skillsOf, roleOf } from '../../session/item-sections.js';
 import { piecesOf, unopenedOf, wornPieceOf } from '../../session/piece-sections.js';
 import { openRare, setAutoOpen } from '../../session/rare-open.js';
-import { wearPiece } from '../../session/piece-intents.js';
 import { huntName } from '../../session/party-sections.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { pickUpgrades } from '../../core/upgrade-pick.js';
@@ -31,6 +30,7 @@ import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { compare, statLines } from '../bag-model.js';
 import { pieceSeats, pieceSuits } from '../piece-suits.js';
 import { pieceName, standingWord, traitRules } from '../piece-words.js';
+import { putOn } from './inventory/piece-acts.js';
 import { huntGear, wearBlock } from '../gear-gate.js';
 import { needOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
@@ -230,7 +230,7 @@ export function patchStage(el, ctx, { cur, rares, crew }) {
     } });
   text(el.querySelector('.rr-msg'), st.msg || offWhy);
 }
-const wearWhy = (o, p, slot) => (huntGear(o) ? t('bag.hunt_rares_town') : wearBlock(o, p.base, slot));
+const wearWhy = (o, p, slot) => wearBlock(o, p.base, slot, p.id);
 
 /** A press on the stage; true when it was the stage's. */
 export function actStage(ctx, el, action, target, repaint) {
@@ -259,7 +259,7 @@ export function actStage(ctx, el, action, target, repaint) {
   if (action === 'rare-wear') {
     const o = heroesOf(ctx).find((x) => x.slot === slot), sec = piecesOf(cs), p = sec ? sec.pieces.find((x) => x.id === st.pick) : null;
     if (!o || !p || p.worn || wearWhy(o, p, slotOf(p))) return true;
-    runIntent(st, repaint, () => wearPiece(ctx.account, o, p, slotOf(p)), t('bag.equipping'), () => '', o);
+    runIntent(st, repaint, () => putOn(ctx.account, o, p, slotOf(p)), t('bag.equipping'), () => (huntGear(o) ? t('bag.hunt_goes_on') : ''), o);
     return true;
   }
   return false;

@@ -82,7 +82,7 @@ export const TRADE_LEVERS = Object.freeze({
   tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),
   /* 09 5.4 THE COVER RULE: a hero who uses a hunting stream's sinks fully burns cover hour-units for each hour-unit that hero drops
      (an hour-unit is what one hunted hero-hour drops, 13-market 3.2). A hunted input is a share of its stream's cover, never a count */
-  cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),
+  cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),
 });
 
 /* THE NUMBERS 21 OWNS, READ HERE, NEVER COPIED (lane/flame-temper-build's rows; 21-flame-temper-imbue-loot.md sections 2.2 and 3.2):
@@ -95,6 +95,18 @@ export const BORROWED = Object.freeze({
   imbueLifeRung: IMBUE.lifeRungPm / 1000,
   temperKitWork: TEMPER_STEPS.kitHoursPm / 1000 / STORE_KIT.townWageShare,
 });
+
+/* WORKBENCHES AND THE COMPANY'S TOOLS (09-crafting 4.19; Tyler 2026-12-22: no job fee, "charge an arm and a leg for workbench upgrades").
+   Read by tools/gen-work-benches.mjs, which writes the server's catalogue; dark until hr_flags 'work_benches' is lit. A bench belongs to
+   the company. Tier t opens its trade's recipes from Level 1 + (t - 1) x levelSpan and works batches speedStep faster a tier; tier 1 is
+   owned, and a tier that opens no recipe is never sold. `hours` is each tier's price in hours of wage at the first band it opens. */
+export const WORK_BENCHES = Object.freeze({
+  levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),
+  trades: Object.freeze({ cooking: 'Kitchen', smithing: 'Forge', woodcrafting: 'Workshop', runecutting: 'Library' }),
+});
+/* One tool a trade for the whole company: `hours` of work each, replaced at the next job's start for `shopHours` hours of the top hero's
+   wage. The first of each trade is owned. */
+export const WORK_TOOL = Object.freeze({ hours: 12, shopHours: 0.1875 });
 
 /* THE TEN TRADES (09 section 1; 20 section 1.4 for what v0.3.0 opens). `tool` is the working name of its tool (09 3.7). `was` names the
    live skill a renamed trade replaces (09 2.2, 2.9): the cut that lights the job slice deletes that skill, and nothing carries over (09 4.11:
@@ -139,6 +151,11 @@ const BASE_KINDS = {
   /* THE MEAL LINE (09 3.2: a meal and a drink, the only things that restore health and mana, CR-Q2 a). JUDGMENT: half the line each */
   meal: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('fish', 1)], rolls: 'step', ships: 'v030' }),
   drink: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('grain', 1)], rolls: 'step', ships: 'v030' }),
+  /* THE ROAST (lane/hunt-drops-2, 2026-12-20; the hunt-drops design: every Common a hunt drops feeds a trade): a meal cooked from the meat a hunt
+     brings home, one cut a meal, so no hour of fishing goes into it. `alt`: it stands in for the meal and adds nothing to the line's split. A
+     fifth of a meal's set, so an evening's meat fills one. Its work is the cook's share alone: the hunt did the gathering (`hunted` meat is its
+     raw good, counted one for one, never by the cover rule) */
+  roast: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.1, alt: true, effect: 1, opens: 1, hunted: [hunted('meat', 1)], rolls: 'step', ships: 'v030' }),
   /* THE CHARGE LINE (09 3.2): one kind a style, each the whole charge line, so the bill is the same for every style */
   honing_stone: freeze({ trade: 'smithing', stage: 'make', line: 'charge', split: 1, effect: 1, opens: 1, from: [share('bar', 1)], rolls: 'step', ships: 'v030' }),
   arrowhead: freeze({ trade: 'smithing', stage: 'make', budget: Object.freeze({ of: 'arrow', share: 0.5 }), opens: 1, from: [share('bar', 1)], ships: 'v030' }),
@@ -256,7 +273,7 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
   const charges = ids.filter((id) => kinds[id].line === 'charge');
   if (charges.some((id) => kinds[id].split !== 1 || kinds[id].effect !== 1)) out.push('a charge kind is not the whole charge line: the styles would pay different bills');
   for (const line of Object.keys(lines)) {
-    const sp = ids.filter((id) => kinds[id].line === line && kinds[id].effect !== 4).reduce((a, id) => a + (kinds[id].line === 'charge' ? 0 : kinds[id].split), 0);
+    const sp = ids.filter((id) => kinds[id].line === line && kinds[id].effect !== 4 && !kinds[id].alt).reduce((a, id) => a + (kinds[id].line === 'charge' ? 0 : kinds[id].split), 0);
     if (line !== 'charge' && line !== 'draught' && Math.abs(sp - 1) > 1e-9) out.push('the ' + line + ' line\'s kinds split ' + sp + ' of it, not all');
   }
   /* the named kit recipes read these kinds (09 4.9) */
@@ -323,6 +340,8 @@ export const KIT_FACES = Object.freeze({
   bolt: Object.freeze([null, 'iron_bolts']),
   fish: Object.freeze(['shrimp', 'trout', 'pikeperch', 'goldgill', 'lobster', 'swordfish', 'frostfin', 'shark', 'moonfish']),
   meal: Object.freeze(['cooked_shrimp', 'cooked_trout', 'cooked_pikeperch', 'cooked_goldgill', 'cooked_lobster', 'cooked_swordfish', 'cooked_frostfin', 'cooked_shark', 'cooked_moonfish']),
+  /* the roasts: wolf from the Thicket's wolves (band 0), bear from the Glade's Brook Bear (band 1). No open ground past them drops a meat */
+  roast: Object.freeze(['roast_wolf', 'bear_steak']),
   /* the crop a drink is pressed from (drinks.js: the turnip's juice is the first mana drink, the carrot's the second), and the drink */
   grain: Object.freeze(['turnip', 'carrot', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit']),
   drink: Object.freeze(['turnip_juice', 'carrot_juice', 'tomato_juice', 'pumpkin_cider', 'goldenroot_tea', 'emberfruit_cordial']),
@@ -520,6 +539,11 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('temper_kit', 8, 'Mix Wolfram Tempering Salts'),
     kitRow('fish', 8, 'Catch Moonfish'),
     kitRow('meal', 8, 'Cook Moonfish'),
+  ]),
+  /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): the two meats the open grounds drop and nothing cooked */
+  batch('roasts', [
+    kitRow('roast', 0, 'Cook Wolf Meat'),
+    kitRow('roast', 1, 'Cook Bear Steaks'),
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));

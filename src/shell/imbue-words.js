@@ -14,10 +14,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { IMBUE, IMBUE_RULES, imbueBandOf } from '../data/imbue-rules.js';
 import { DANGER, GEAR_STEPS } from '../data/danger.js';
-import { imbueStepsAt, leechOf, lifeMs, imbueSlotOf } from '../core/imbue.js';
+import { imbueStepsAt, leechOf, lifeMs, imbueSlotOf, applyFee } from '../core/imbue.js';
 import { ITEMS } from '../data/items.js';
 import { t } from '../render/player-text.js';
 import { dec } from '../data/lang.js';
+import { gold } from '../render/format.js';
 
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const LN_STEP = Math.log1p(DANGER.powerStep);
@@ -63,6 +64,14 @@ export function imbueEffect(id, band, level) {
   const pct = imbuePct(id, band, level);
   if (pct === null) { const from = imbueWornFrom(id, band); return from === null ? '' : t('bag.imbue_needs_level', { level: from }); }
   return IMBUE_RULES[id].tip.replace('{pct}', dec(pct));
+}
+
+/** What the job that makes the imbuement item `face` gives THIS hero, said before it is made (blind player 2026-12-20: the number was shown
+    only once it was paid for): its effect, how long it lasts and what putting it on costs; '' for any other item or an unknown Level. */
+export function imbueJobLine(face, level) {
+  const id = imbueOfItem(face), effect = id ? imbueEffect(id, imbueBandOf(id), level) : '';
+  if (!effect || imbuePct(id, imbueBandOf(id), level) === null) return effect;
+  return t('work.job_imbue', { effect, hours: imbueHours(), fee: gold(applyFee(imbueBandOf(id))) });
 }
 
 /** The hunted hours a fresh one of `quality` lasts (plain 20, fine 25, master 30: src/core/imbue.js lifeMs, the server's hr_imbue_life_ms). */

@@ -12,6 +12,9 @@
 //                         fits, the compare, the Market), lane/tower-trait-reads
 //   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1163-chest-signatures.sql: its
 //                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
+//   pieceLevel(p)         its item Level: the server's when over 0, else its base item's; null when neither says one (never "Item Level 0")
+//   whereWords(p)         "Muster Barrows, depth 3": foundWords without the Level
+//   levelWords(p)         "Item Level 60" from pieceLevel, '' with none
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
@@ -22,6 +25,8 @@ import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { itemName } from './widgets/bits.js';
+import { ITEMS } from '../data/items.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
 import { standingOf } from './item-standing.js';
 import { huntName } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -58,11 +63,21 @@ export function traitRules(p) {
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
 export function foundWords(p) {
-  if (!p) return '';
-  const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)
-    : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
-  return [Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : '', where].filter(Boolean).join(' · ');
+  return p ? [levelWords(p), whereWords(p)].filter(Boolean).join(' · ') : '';
 }
+/** Where a piece was found alone, no Level: "Muster Barrows, depth 3" ('' with none). A row that says the Level elsewhere reads this. */
+export function whereWords(p) {
+  return !p || !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)
+    : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
+}
+/* A PIECE'S ITEM LEVEL (playtest 2026-12-20: a Rare read "Item Level 0"): the server's when it says one over 0, else its base item's (Signature
+   pieces and older rows carry none), else null, so no line ever says 0 */
+export function pieceLevel(p) {
+  if (p && Number.isInteger(p.il) && p.il > 0) return p.il;
+  const il = p && typeof p.base === 'string' ? itemLevelOf(ITEMS[p.base]) : 0;
+  return il > 0 ? il : null;
+}
+export const levelWords = (p) => { const il = pieceLevel(p); return il ? t('item.piece_item_level', { level: whole(il) }) : ''; };
 
 /** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at }]. */
 export function pieceNewsOf(cs, told, who, nowMs) {

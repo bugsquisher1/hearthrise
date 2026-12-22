@@ -157,7 +157,7 @@ const OWN_SQL = '2026-10-09-xp-frac-carry.sql';
    line: --measure-draws on a copy of this tree with the old src/core/hunt/xp-share.js and src/data/party-class-xp.js laid back reads 885aab90 and
    87c07eb2 again. */
 const PRE_CHANGE_DRAWS = { n: 4498, hash: 'aa228c9e', kills: 692,
-  items: '{"lamp_jelly":182,"slime_gel":390,"sticky_core":76}' };   // re-measured lane S1 (instance engine; n = events)
+  items: '{"sticky_core":68}' };   // re-measured lane S1 (instance engine; n = events); items lane/hunt-drops-2 (the junk cut took the slime's jelly and gel; the draws hold)
 /* RE-MEASURED lane/newcomer-pace (2026-12-11, 12-targets section 30): core-model.js LEVEL_HOURS firstS 36 -> 20, so combat skills 5 to 9
    cost less and the levelling hero (every combat skill at 5) levels more inside its 30 minutes: n 2432 -> 2492, a070112b -> 87c07eb2, kills
    162 -> 177. The slime hunt at the start-kit hero holds. Proof it is ONLY the curve: --measure-draws on a copy of this tree (src/ and

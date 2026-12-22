@@ -451,37 +451,260 @@
 /* type: no role classes; a rule sets the --t-* step and --f-* face it needs (tests/type-tokens.mjs). On parchment, bold takes ink. */
 :root[data-ui="iron"] .m-parchment b {color:var(--m-ink)}
 
-/* ── the window frame under the switch: every window at once, redrawn or not (owner 2026-12-21: windows over the world in S, M
-   and L, never a full-screen takeover; the sizes are window-manager.js IRON_SIZES). Forged steel, 8 art px, on a charcoal floor
-   that the Window opacity setting still fades; the title is bone in Cinzel, the band ruled by an engraved groove. ── */
-:root[data-ui="iron"] .hs-win {
-  border: calc(8 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/steel-frame.png') 8 / calc(8 * var(--m-ap)) repeat;
-  box-shadow: 0 calc(5 * var(--m-ap)) calc(14 * var(--m-ap)) color-mix(in srgb, var(--m-void) 60%, transparent);
-  color: var(--m-bone-0);
+/* ══ IRON · kit: THE APPROVED PIECES (Inventory C · Refined 2 and the sixth-pass HUD, owner 2026-12-21; INTERFACE-STANDARDS.md). What each
+   is for, its classes and its helper calls: docs/design/ui-overhaul/IRON-KIT.md. Art: assets/ui/iron/kit/, drawn at 1 art px and shown at
+   2 (--m-ap), no smoothing. Colours are the --k-* tokens (tokens.css IRON block). Its presses are in shell.css (ONE BUTTON SYSTEM).
+   Type: the approved sizes stand on the game's one scale, about x1.2 (its floor is 14.5 px): title 15 -> lead, row 14 -> body,
+   button and tab 13 -> small, section head, count and key 11-13 -> micro, headline 24 -> num, Level numeral 32 -> h1. ══ */
+
+/* ── THE WINDOW (every window, .hs-win; a framed piece outside the window manager, .ik-win): frame B4, a 10 art px rail with bronze corner
+   brackets on a cool charcoal floor that the Window opacity setting still fades; the frame is drawn over the floor (::after), the floor
+   under it (::before). The body sits 52 px in from the outer edge (corner 46 + 6). ── */
+:root[data-ui="iron"] :is(.hs-win, .ik-win) {
+  border: calc(10 * var(--m-ap)) solid transparent; border-image: none; border-radius: 0;
+  box-shadow: 0 calc(3 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 35%, transparent), 0 0 calc(9 * var(--m-ap)) color-mix(in srgb, var(--k-void) 55%, transparent);
+  color: var(--k-ink); image-rendering: pixelated;
 }
-:root[data-ui="iron"] .hs-win::before {
-  background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
+:root[data-ui="iron"] .hs-win { padding: calc(11 * var(--m-ap)) calc(4 * var(--m-ap)) calc(10 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-win { position: relative; isolation: isolate; padding: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--k-body); }
+:root[data-ui="iron"] .hs-win::before { opacity: var(--panel-alpha); }
+:root[data-ui="iron"] :is(.hs-win, .ik-win)::after {
+  content: ''; position: absolute; inset: calc(-10 * var(--m-ap)); z-index: -1; pointer-events: none;
+  border: calc(23 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/frame.png') 23 / calc(23 * var(--m-ap)) round;
 }
+/* the band: no band. The title plate sits on the top rail, the rail cells (Back, ?, key, Close) in the top corners; the head stays the
+   window's drag handle over the top rail */
 :root[data-ui="iron"] .hs-win-head {
-  min-height: calc(24 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)) 0 calc(6 * var(--m-ap)); gap: calc(5 * var(--m-ap));
-  background: var(--m-void);
-  border-bottom: 0;
-  box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1), inset 0 calc(-2 * var(--m-ap)) 0 var(--m-void);
-  color: var(--m-bone-1);
+  position: absolute; z-index: 3; left: calc(-10 * var(--m-ap)); right: calc(-10 * var(--m-ap)); top: calc(-10 * var(--m-ap)); height: calc(23 * var(--m-ap));
+  min-height: 0; padding: var(--m-ap) calc(22 * var(--m-ap)) 0; gap: 0; align-items: flex-start; justify-content: flex-end;
+  background: none; border: 0; box-shadow: none; color: var(--k-title);
 }
-:root[data-ui="iron"] .hs-win-title {
-  font: 700 var(--t-h2)/1.15 var(--f-display); letter-spacing: .04em; color: var(--m-bone-1);
+:root[data-ui="iron"] .hs-win-head > .hs-glyph { display: none; }
+:root[data-ui="iron"] .hs-win-head > .hs-back { margin-right: auto; }
+:root[data-ui="iron"] :is(.hs-win-title, .ik-plate) {
+  position: absolute; left: 50%; top: calc(-5 * var(--m-ap)); transform: translateX(-50%); z-index: 1;
+  display: flex; align-items: center; flex: none; margin: 0; min-width: 0; max-width: calc(100% - 110 * var(--m-ap)); height: calc(14 * var(--m-ap));
+  border: solid transparent; border-width: 0 calc(23 * var(--m-ap)); border-image: url('../../assets/ui/iron/kit/plate.png') 0 23 fill / 0 calc(23 * var(--m-ap)) stretch;
+  padding: 0 calc(5 * var(--m-ap)); overflow: hidden; white-space: nowrap;
+  font: 700 var(--t-lead)/1 var(--f-display); letter-spacing: .1em; color: var(--k-title); text-shadow: 0 var(--m-ap) 0 var(--k-void);
 }
-:root[data-ui="iron"] .hs-win-head .hs-key { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); border: 0; background: none;
-  padding: var(--m-ap) calc(2 * var(--m-ap)); box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1), inset 0 calc(-1 * var(--m-ap)) 0 var(--m-ap) var(--m-void); }
-:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help) {
-  border: calc(3 * var(--m-ap)) solid transparent;
-  border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
-  background: none; color: var(--m-bone-1);
+:root[data-ui="iron"] .hs-win-head > .hs-win-title { letter-spacing: .1em; }
+:root[data-ui="iron"] .ik-win > .ik-plate { top: calc(-15 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-win > .ik-cells { position: absolute; z-index: 3; top: calc(-9 * var(--m-ap)); right: calc(12 * var(--m-ap)); display: flex; }
+:root[data-ui="iron"] .ik-cells > .ik-cell + .ik-cell { margin-left: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-choices { display: flex; gap: var(--m-ap); }
+:root[data-ui="iron"] .hs-win-crumb { color: var(--k-count); }
+/* the rail cells: 22 px, glyph in the art, overlapping by 2 px; a hover lifts the bronze, a press sinks them 2 px */
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help, .ik-cell) {
+  width: calc(11 * var(--m-ap)); height: calc(11 * var(--m-ap)); min-width: 0; padding: 0; flex: none; border: 0; border-image: none; box-shadow: none;
+  background: url('../../assets/ui/iron/kit/cell.png') 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent; image-rendering: pixelated; cursor: pointer;
 }
-:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help):hover { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); background: none; }
-:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help):active { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); }
+:root[data-ui="iron"] .hs-close, :root[data-ui="iron"] .ik-cell.is-close { background-image: url('../../assets/ui/iron/kit/cell-close.png'); }
+:root[data-ui="iron"] .hs-back, :root[data-ui="iron"] .ik-cell.is-back { background-image: url('../../assets/ui/iron/kit/cell-back.png'); }
+:root[data-ui="iron"] .hs-help, :root[data-ui="iron"] .ik-cell.is-help { background-image: url('../../assets/ui/iron/kit/cell-help.png'); }
+:root[data-ui="iron"] .hs-back[hidden] { display: none; }
+:root[data-ui="iron"] .hs-close > .hs-glyph { display: none; }
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help, .ik-cell):hover,
+:root[data-ui="iron"] .hs-help[aria-expanded="true"] { filter: brightness(1.3); background-color: transparent; }
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help, .ik-cell):active { transform: translateY(var(--m-ap)); }
+:root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help, .ik-cell):focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
+:root[data-ui="iron"] .hs-win-head > :is(.hs-help, .hs-key, .hs-close) + :is(.hs-key, .hs-close) { margin-left: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-win-head .hs-key {
+  box-sizing: border-box; min-width: calc(11 * var(--m-ap)); height: calc(11 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap));
+  border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/cell.png') 2 fill / calc(2 * var(--m-ap)) stretch;
+  background: none; box-shadow: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head); cursor: help;
+}
+/* the help line under the plate: a groove under it, never a second band */
+:root[data-ui="iron"] .hs-win-help { background: none; border-bottom: 0; box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-void), 0 calc(3 * var(--m-ap)) 0 var(--k-groove);
+  margin-bottom: calc(3 * var(--m-ap)); color: var(--k-label); font-size: var(--t-small); }
+
+/* ── THE CORNER FIRE (IK.fire(), drawn into every window by window-head.js): coals heaped into the two lower corners, thinning toward the
+   middle, the centre dark; a light warm glow above. Each half is clipped to its own half of the rail, so the heaps never meet. One set of
+   coals a size class (S, M, L; a window with no size class takes S's). Coals breathe over 17 s, the glow over 23 s, never in step and never
+   blinking off; still under prefers-reduced-motion. ── */
+:root[data-ui="iron"] .ik-fire { position: absolute; inset: calc(-10 * var(--m-ap)); pointer-events: none; overflow: hidden; }
+:root[data-ui="iron"] .ik-glow {
+  position: absolute; left: calc(9 * var(--m-ap)); right: calc(9 * var(--m-ap)); bottom: calc(8 * var(--m-ap)); height: min(calc(60 * var(--m-ap)), 55%);
+  mix-blend-mode: screen; animation: ik-glow 23s infinite ease-in-out;
+  background:
+    radial-gradient(ellipse calc(115 * var(--m-ap)) calc(42 * var(--m-ap)) at 0% 100%, color-mix(in srgb, var(--k-fire-glow) 26%, transparent), color-mix(in srgb, var(--k-fire-glow-2) 9%, transparent) 45%, transparent 72%),
+    radial-gradient(ellipse calc(115 * var(--m-ap)) calc(42 * var(--m-ap)) at 100% 100%, color-mix(in srgb, var(--k-fire-glow) 26%, transparent), color-mix(in srgb, var(--k-fire-glow-2) 9%, transparent) 45%, transparent 72%);
+}
+:root[data-ui="iron"] .ik-coals { position: absolute; left: calc(23 * var(--m-ap)); right: calc(23 * var(--m-ap)); bottom: 0; height: calc(35 * var(--m-ap));
+  image-rendering: pixelated; animation: ik-coals 17s infinite ease-in-out; }
+:root[data-ui="iron"] .ik-coals::before, :root[data-ui="iron"] .ik-coals::after { content: ''; position: absolute; top: 0; bottom: 0; width: 50%; }
+:root[data-ui="iron"] .ik-coals::before { left: 0; background: url('../../assets/ui/iron/kit/fire-s-l.png') left bottom / calc(91 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .ik-coals::after { right: 0; background: url('../../assets/ui/iron/kit/fire-s-r.png') right bottom / calc(91 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .is-size-m > .ik-fire .ik-coals::before { background: url('../../assets/ui/iron/kit/fire-m-l.png') left bottom / calc(177 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .is-size-m > .ik-fire .ik-coals::after { background: url('../../assets/ui/iron/kit/fire-m-r.png') right bottom / calc(177 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .is-size-l > .ik-fire .ik-coals::before { background: url('../../assets/ui/iron/kit/fire-l-l.png') left bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .is-size-l > .ik-fire .ik-coals::after { background: url('../../assets/ui/iron/kit/fire-l-r.png') right bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+@keyframes ik-coals { 0%, 100% { opacity: .93; } 17% { opacity: 1; } 29% { opacity: .9; } 46% { opacity: .97; } 58% { opacity: .88; } 71% { opacity: 1; } 86% { opacity: .94; } }
+@keyframes ik-glow { 0%, 100% { opacity: .9; } 13% { opacity: 1; } 31% { opacity: .84; } 44% { opacity: .95; } 63% { opacity: .8; } 79% { opacity: .98; } 91% { opacity: .87; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.ik-coals, .ik-glow, .ik-tab.is-on::after) { animation: none; } }
+
+/* ── THE SOCKET (IK.sock()): a recess cut into the case, 22 art px (44 px), the 32 px icon 6 px in. Three wear variants mixed by position
+   (or .v0 .v1 .v2), so no two neighbours match. Equipment wears a bronze rim (.is-eq); an empty one shows the silhouette of what belongs
+   there (.ik-sil), never a word. Rarity is a gem in the top left, never the border. Hover lifts the rim; selected is the bronze rim. ── */
+:root[data-ui="iron"] .ik-sock { position: relative; display: block; flex: none; box-sizing: border-box; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap));
+  padding: 0; border: 0; margin: 0; background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; cursor: pointer; }
+:root[data-ui="iron"] .ik-sock:nth-child(3n+2) { background-image: url('../../assets/ui/iron/kit/sock-1.png'); }
+:root[data-ui="iron"] .ik-sock:nth-child(3n+3) { background-image: url('../../assets/ui/iron/kit/sock-2.png'); }
+:root[data-ui="iron"] .ik-sock.is-empty { background-image: url('../../assets/ui/iron/kit/sock-empty-0.png'); }
+:root[data-ui="iron"] .ik-sock.is-empty:nth-child(3n+2) { background-image: url('../../assets/ui/iron/kit/sock-empty-1.png'); }
+:root[data-ui="iron"] .ik-sock.is-empty:nth-child(3n+3) { background-image: url('../../assets/ui/iron/kit/sock-empty-2.png'); }
+:root[data-ui="iron"] .ik-sock.is-eq { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); }
+:root[data-ui="iron"] .ik-sock.is-eq:nth-child(3n+2) { background-image: url('../../assets/ui/iron/kit/sock-eq-1.png'); }
+:root[data-ui="iron"] .ik-sock.is-eq:nth-child(3n+3) { background-image: url('../../assets/ui/iron/kit/sock-eq-2.png'); }
+:root[data-ui="iron"] .ik-sock.is-eq.is-empty { background-image: url('../../assets/ui/iron/kit/sock-eq-empty-0.png'); }
+:root[data-ui="iron"] .ik-sock.is-eq.is-empty:nth-child(3n+2) { background-image: url('../../assets/ui/iron/kit/sock-eq-empty-1.png'); }
+:root[data-ui="iron"] .ik-sock.is-eq.is-empty:nth-child(3n+3) { background-image: url('../../assets/ui/iron/kit/sock-eq-empty-2.png'); }
+:root[data-ui="iron"] .ik-sock.v0:not(.is-eq, .is-empty) { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
+:root[data-ui="iron"] .ik-sock.v1:not(.is-eq, .is-empty) { background-image: url('../../assets/ui/iron/kit/sock-1.png'); }
+:root[data-ui="iron"] .ik-sock.v2:not(.is-eq, .is-empty) { background-image: url('../../assets/ui/iron/kit/sock-2.png'); }
+:root[data-ui="iron"] .ik-sock.v0.is-empty:not(.is-eq) { background-image: url('../../assets/ui/iron/kit/sock-empty-0.png'); }
+:root[data-ui="iron"] .ik-sock.v1.is-empty:not(.is-eq) { background-image: url('../../assets/ui/iron/kit/sock-empty-1.png'); }
+:root[data-ui="iron"] .ik-sock.v2.is-empty:not(.is-eq) { background-image: url('../../assets/ui/iron/kit/sock-empty-2.png'); }
+:root[data-ui="iron"] .ik-sock.v0.is-eq:not(.is-empty) { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); }
+:root[data-ui="iron"] .ik-sock.v1.is-eq:not(.is-empty) { background-image: url('../../assets/ui/iron/kit/sock-eq-1.png'); }
+:root[data-ui="iron"] .ik-sock.v2.is-eq:not(.is-empty) { background-image: url('../../assets/ui/iron/kit/sock-eq-2.png'); }
+:root[data-ui="iron"] .ik-sock.v0.is-eq.is-empty { background-image: url('../../assets/ui/iron/kit/sock-eq-empty-0.png'); }
+:root[data-ui="iron"] .ik-sock.v1.is-eq.is-empty { background-image: url('../../assets/ui/iron/kit/sock-eq-empty-1.png'); }
+:root[data-ui="iron"] .ik-sock.v2.is-eq.is-empty { background-image: url('../../assets/ui/iron/kit/sock-eq-empty-2.png'); }
+:root[data-ui="iron"] .ik-sock.is-sel:not(.is-eq) { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); }
+:root[data-ui="iron"] .ik-sock:is(:hover, :focus-visible, .is-sel.is-eq):not(.is-empty, .is-off) { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
+:root[data-ui="iron"] .ik-sock.is-empty:is(:hover, :focus-visible):not(.is-off) { background-image: url('../../assets/ui/iron/kit/sock-empty-hover.png'); }
+:root[data-ui="iron"] .ik-sock:focus-visible { outline: none; }
+:root[data-ui="iron"] .ik-sock.is-off { cursor: default; }
+:root[data-ui="iron"] .ik-sock > img { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap));
+  object-fit: contain; pointer-events: none; }
+:root[data-ui="iron"] .ik-sock > .ik-q { position: absolute; right: calc(2 * var(--m-ap)); bottom: var(--m-ap); pointer-events: none;
+  font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .ik-sock > .ik-key { position: absolute; left: calc(1.5 * var(--m-ap)); top: 0; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .ik-sock[class*=" r-"]::before { content: ''; position: absolute; z-index: 1; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap));
+  width: calc(2.5 * var(--m-ap)); height: calc(2.5 * var(--m-ap)); transform: rotate(45deg); background: var(--rar-common); }
+:root[data-ui="iron"] .ik-sock.r-common::before { display: none; }
+:root[data-ui="iron"] :is(.ik-sock, .ik-tip-gem).r-uncommon::before, :root[data-ui="iron"] .ik-tip-gem.r-uncommon { background: var(--rar-uncommon); }
+:root[data-ui="iron"] :is(.ik-sock, .ik-tip-gem).r-rare::before, :root[data-ui="iron"] .ik-tip-gem.r-rare { background: var(--rar-rare); }
+:root[data-ui="iron"] :is(.ik-sock, .ik-tip-gem).r-epic::before, :root[data-ui="iron"] .ik-tip-gem.r-epic { background: var(--rar-epic); }
+:root[data-ui="iron"] :is(.ik-sock, .ik-tip-gem).r-legendary::before, :root[data-ui="iron"] .ik-tip-gem.r-legendary { background: var(--rar-legendary); }
+:root[data-ui="iron"] :is(.ik-sock, .ik-tip-gem).r-mythic::before, :root[data-ui="iron"] .ik-tip-gem.r-mythic { background: var(--rar-mythic); }
+:root[data-ui="iron"] :is(.ik-sock, .ik-tip-gem).r-unique::before, :root[data-ui="iron"] .ik-tip-gem.r-unique { background: var(--rar-unique); }
+:root[data-ui="iron"] .ik-sil { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap));
+  opacity: .9; pointer-events: none; background: 0 0 / 100% 100% no-repeat; }
+:root[data-ui="iron"] .ik-sil[data-sil="helmet"] { background-image: url('../../assets/ui/iron/kit/sil-helmet.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="cape"] { background-image: url('../../assets/ui/iron/kit/sil-cape.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="body"] { background-image: url('../../assets/ui/iron/kit/sil-body.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="belt"] { background-image: url('../../assets/ui/iron/kit/sil-belt.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="pants"] { background-image: url('../../assets/ui/iron/kit/sil-pants.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="boots"] { background-image: url('../../assets/ui/iron/kit/sil-boots.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="necklace"] { background-image: url('../../assets/ui/iron/kit/sil-necklace.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="earrings"] { background-image: url('../../assets/ui/iron/kit/sil-earrings.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="gloves"] { background-image: url('../../assets/ui/iron/kit/sil-gloves.png'); }
+:root[data-ui="iron"] .ik-sil:is([data-sil="ring1"], [data-sil="ring2"]) { background-image: url('../../assets/ui/iron/kit/sil-ring.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="ammo"] { background-image: url('../../assets/ui/iron/kit/sil-ammo.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="weapon"] { background-image: url('../../assets/ui/iron/kit/sil-weapon.png'); }
+:root[data-ui="iron"] .ik-sil[data-sil="shield"] { background-image: url('../../assets/ui/iron/kit/sil-shield.png'); }
+:root[data-ui="iron"] .ik-grid { display: grid; align-content: start; justify-content: start; grid-template-columns: repeat(var(--ik-cols, 8), calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); }
+
+/* ── THE SEARCH WELL (IK.search()): the sockets' family, 34 px tall, a 16 px lens, the placeholder in secondary ink; focus lights its rim ── */
+:root[data-ui="iron"] .ik-search { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); box-sizing: border-box; height: calc(17 * var(--m-ap));
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch;
+  padding: 0 calc(2 * var(--m-ap)) 0 var(--m-ap); image-rendering: pixelated; }
+:root[data-ui="iron"] .ik-search:focus-within { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); }
+:root[data-ui="iron"] .ik-search > i { flex: none; width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); background: url('../../assets/ui/iron/kit/lens.png') 0 0 / 100% 100% no-repeat; }
+:root[data-ui="iron"] .ik-search > input { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 0; box-shadow: none;
+  font: 500 var(--t-body)/1 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ik-search > input::placeholder { color: var(--k-placeholder); opacity: 1; }
+
+/* ── TABS (IK.tab()): words, not boxes; the picked one bright over a short ember underline (coals mean "selected"); a count after ── */
+:root[data-ui="iron"] .ik-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ik-tab { position: relative; padding: calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); background: none; border: 0; cursor: pointer;
+  font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .03em; color: var(--k-tab); white-space: nowrap; }
+:root[data-ui="iron"] .ik-tab:hover { color: var(--k-ink); }
+:root[data-ui="iron"] .ik-tab.is-on, :root[data-ui="iron"] .ik-tab[aria-selected="true"] { color: var(--k-tab-on); }
+:root[data-ui="iron"] .ik-tab.is-on::after, :root[data-ui="iron"] .ik-tab[aria-selected="true"]::after { content: ''; position: absolute; left: calc(4 * var(--m-ap)); right: calc(4 * var(--m-ap)); bottom: -1px; height: var(--m-ap);
+  background: linear-gradient(90deg, transparent, var(--k-ember-1) 20%, var(--k-ember-2) 50%, var(--k-ember-1) 80%, transparent);
+  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent), 0 0 2px var(--k-ember-3); animation: ik-tab-coal 4s ease-in-out infinite; }
+@keyframes ik-tab-coal { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+:root[data-ui="iron"] .ik-tab > .ik-n { margin-left: calc(2.5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-tab-n); }
+:root[data-ui="iron"] .ik-tab:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+
+/* ── SECTION HEADS, ROWS AND DIVIDERS (IK.sec(), IK.row(), IK.groove(), IK.vdiv()): a small-caps bronze head over a rule that fades to
+   nothing; one fact a row, label left, value right, numerals tabular; grooves cut into the plate, never borders ── */
+:root[data-ui="iron"] .ik-sec { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 calc(1.5 * var(--m-ap));
+  font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .ik-sec:first-child { margin-top: 0; }
+:root[data-ui="iron"] .ik-sec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
+:root[data-ui="iron"] .ik-row { display: flex; justify-content: space-between; align-items: baseline; gap: calc(7 * var(--m-ap)); white-space: nowrap;
+  font: 500 var(--t-body)/1.5 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ik-row > :last-child { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .ik-row.is-sub > :last-child { font-weight: 500; color: var(--k-ink); }
+:root[data-ui="iron"] .ik-row.is-tag > :first-child { font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .ik-row > :last-child.is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .ik-row > :last-child.is-loss, :root[data-ui="iron"] .ik-warn { color: var(--k-loss); }
+:root[data-ui="iron"] .ik-row > :last-child.is-gold, :root[data-ui="iron"] .ik-gold { color: var(--k-gold); }
+:root[data-ui="iron"] .ik-meta { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ik-groove { height: calc(1.5 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; border: 0; background: none; box-shadow: inset 0 calc(1 * var(--m-ap)) 0 var(--k-void), inset 0 -1px 0 var(--k-groove); }
+:root[data-ui="iron"] .ik-vdiv { display: inline-block; flex: none; width: 1px; height: calc(8 * var(--m-ap)); margin: 0 var(--m-ap); vertical-align: middle;
+  background: var(--k-vdiv); box-shadow: 1px 0 0 var(--k-vdiv-lo); }
+
+/* ── THE TOOLTIP (IK.tip()): a dark plate in a thin bronze frame; a header strip with the item in its own socket, the name in Cinzel in its
+   rarity colour, then gem, rarity, type and Item Level; a rule in the rarity colour; label and value rows; "Compared to" as a small head ── */
+:root[data-ui="iron"] .ik-tip { box-sizing: border-box; min-width: 264px; max-width: 340px; border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated;
+  box-shadow: 0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 50%, transparent); color: var(--k-ink); font: 500 var(--t-body)/1.45 var(--f-ui); }
+:root[data-ui="iron"] .ik-tip-head { display: flex; gap: calc(5 * var(--m-ap)); align-items: center; margin: calc(-1 * var(--m-ap)) calc(-1 * var(--m-ap)) 0; padding: calc(4 * var(--m-ap)) calc(5 * var(--m-ap)) calc(4.5 * var(--m-ap)); background: var(--k-tip-head); }
+:root[data-ui="iron"] .ik-tip-head > .ik-sock { cursor: default; }
+:root[data-ui="iron"] .ik-tip-name { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); }
+:root[data-ui="iron"] .ik-tip-name.r-common { color: var(--rar-common); }
+:root[data-ui="iron"] .ik-tip-name.r-uncommon { color: var(--rar-uncommon); }
+:root[data-ui="iron"] .ik-tip-name.r-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .ik-tip-name.r-epic { color: var(--rar-epic); }
+:root[data-ui="iron"] .ik-tip-name.r-legendary { color: var(--rar-legendary); }
+:root[data-ui="iron"] .ik-tip-name.r-mythic { color: var(--rar-mythic); }
+:root[data-ui="iron"] .ik-tip-name.r-unique { color: var(--rar-unique); }
+:root[data-ui="iron"] .ik-tip-type { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); margin-top: var(--m-ap); font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ik-tip-gem { flex: none; width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); margin: 0 var(--m-ap); transform: rotate(45deg); background: var(--rar-common); }
+:root[data-ui="iron"] .ik-tip-rar { height: var(--m-ap); margin: 0 calc(-1 * var(--m-ap)); opacity: .85; background: var(--k-bronze-dd); }
+:root[data-ui="iron"] .ik-tip-rar.r-uncommon { background: var(--rar-uncommon); }
+:root[data-ui="iron"] .ik-tip-rar.r-rare { background: var(--rar-rare); }
+:root[data-ui="iron"] .ik-tip-rar.r-epic { background: var(--rar-epic); }
+:root[data-ui="iron"] .ik-tip-rar.r-legendary { background: var(--rar-legendary); }
+:root[data-ui="iron"] .ik-tip-rar.r-mythic { background: var(--rar-mythic); }
+:root[data-ui="iron"] .ik-tip-rar.r-unique { background: var(--rar-unique); }
+:root[data-ui="iron"] .ik-tip-body { padding: calc(4.5 * var(--m-ap)) calc(5 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-tip-body > .ik-row { gap: calc(8 * var(--m-ap)); line-height: 1.45; }
+:root[data-ui="iron"] .ik-tip-rule { height: var(--m-ap); margin: calc(3 * var(--m-ap)) 0; background: var(--k-rule-dark); }
+:root[data-ui="iron"] .ik-tip-cmp { margin-bottom: var(--m-ap); font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+
+/* ── THE PEDESTAL (IK.pedestal()): a weathered hearthstone under the hero, drawn at the hero's own pixel size (x4 in a window, .is-2x for a
+   world-scale sprite). The hero stands on it, never floats. ── */
+:root[data-ui="iron"] .ik-pedestal { display: block; width: calc(88 * var(--m-ap)); height: calc(30 * var(--m-ap)); pointer-events: none;
+  background: url('../../assets/ui/iron/kit/pedestal.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .ik-pedestal.is-2x { width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); }
+
+/* ── THE PLAQUE (.ik-panel): unframed cards and slats over the world (party cards, the location slat, pop-up lists); .is-sel the bronze-lit
+   rim, never a glow ── */
+:root[data-ui="iron"] .ik-panel { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated; color: var(--k-ink); }
+:root[data-ui="iron"] .ik-panel.is-sel { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); }
+
+/* ── BARS (IK.bar()): a recessed well with a 4 px border; health, mana, experience and job fills drawn as rows with a 2 px lighter top ── */
+:root[data-ui="iron"] .ik-bar { position: relative; box-sizing: border-box; height: calc(8 * var(--m-ap)); border: calc(2 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/bar.png') 2 fill / calc(2 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .ik-bar.is-mid { height: calc(6.5 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-bar.is-thin { height: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-bar > i { position: absolute; left: 0; top: 0; bottom: 0; }
+:root[data-ui="iron"] .ik-bar.hp > i { background: linear-gradient(var(--k-hp-0) 0 2px, var(--k-hp-1) 2px 6px, var(--k-hp-2) 6px); }
+:root[data-ui="iron"] .ik-bar.mp > i { background: linear-gradient(var(--k-mp-0) 0 2px, var(--k-mp-1) 2px 6px, var(--k-mp-2) 6px); }
+:root[data-ui="iron"] .ik-bar.xp > i { background: linear-gradient(var(--k-xp-0) 0 2px, var(--k-bronze) 2px 4px, var(--k-bronze-d) 4px); }
+:root[data-ui="iron"] .ik-bar.job > i { background: linear-gradient(var(--k-ember-3) 0 2px, var(--k-ember-1) 2px 5px, var(--k-job-2) 5px); }
+:root[data-ui="iron"] .ik-bar > span { position: absolute; inset: calc(-2 * var(--m-ap)) 0; display: flex; align-items: center; justify-content: center;
+  font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 
 /* THE NEW INTERFACE'S TWO SCREEN CLASSES (breakpoints, tests/breakpoint-guard.mjs): the 1366 x 768 minimum is a SHORT World,
    @media (max-height: 899px), where an M window stands above the action bar and packs tighter; a 1920 x 1080 screen is a TALL World,

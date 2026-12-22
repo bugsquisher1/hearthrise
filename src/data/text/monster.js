@@ -72,4 +72,5 @@ export const MONSTER_TEXT = Object.freeze({
   ix_band: 'Level {lo}–{hi}',
   ix_level: 'Lv {level}',
   ix_boss: 'Lv {level} Boss',
+  band_cache: 'Cache',
 });

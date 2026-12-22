@@ -30,7 +30,7 @@
 // THE OTHER PER-HERO COSTS (lane/level-costs, 2026-11-22; Tyler: "per-hero costs read the wage at the hero's LEVEL"), the same unit:
 //   the Blessing   ceil(hoursPm / 1000 x wage(L)), 0 under its free Level            (src/data/blessings.js BLESSING; blessingPrice)
 //   a Talent reset ceil(hoursPm / 1000 x wage(L) x (growthNum / growthDen) ^ n)      (src/data/talent-reset.js; resetPrice; n paid
-//                  resets that day, 0 for the first; null past the day's blast radius)
+//                  resets that day, 0 for the first; null past the day's blast radius), 0 under its free Level whatever n is
 // The death's price is in hours of PROGRESS, not gold: src/core/action-rules.js levelDeathLoss (hunt-sessions.js DEATH_HOURS).
 // Their SQL twins: tools/gen-level-costs.mjs (hr_blessing_price, hr_talent_reset_price), pinned at every Level its file names.
 //
@@ -89,17 +89,22 @@ export function blockPrice({ kind, level, n }) {
 
 /** The gold the Blessing costs a hero of Level `level` (`row`, a BLESSING-shaped row, the shipped one by default): free under its Level. */
 export function blessingPrice(level, row = BLESSING) {
-  const L = Math.floor(Number(level) || 1);
+  const L = Math.max(1, Math.floor(Number(level) || 1));
   if (L < row.freeUntilLevel) return 0;
   return Number((BigInt(row.hoursPm) * BigInt(wage(levelStep(L))) + 999n) / 1000n);
 }
 
 /** The gold a hero of Level `level` pays for a Talent reset when it has already paid for `paid` that server day (0 for the first paid
-    one), or null past the day's blast radius. Free resets (a new hero's first, Premium's daily one) are the server's call, never priced. */
+    one), or null past the day's blast radius. Under the row's free Level every reset is 0, any number of times (Tyler 2026-12-21: "Free
+    until level 40"), and a 0 is never a paid one, so it never adds to `paid`. The other free resets read the hero's history (a new hero's
+    first, Premium's daily one): the server's call (hr_talent_reset_quote), never priced here. */
 export function resetPrice(level, paid, row = TALENT_RESET) {
   const n = Math.floor(paid);
-  if (!row || !(n >= 0) || n >= row.perDay) return null;
-  const num = BigInt(row.hoursPm) * BigInt(wage(levelStep(level))) * BigInt(row.growthNum) ** BigInt(n);
+  if (!row || !(n >= 0)) return null;
+  const L = Math.max(1, Math.floor(Number(level) || 1));
+  if (L < row.freeUntilLevel) return 0;
+  if (n >= row.perDay) return null;
+  const num = BigInt(row.hoursPm) * BigInt(wage(levelStep(L))) * BigInt(row.growthNum) ** BigInt(n);
   const den = 1000n * BigInt(row.growthDen) ** BigInt(n);
   return Number((num + den - 1n) / den);
 }

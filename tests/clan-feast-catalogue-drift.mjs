@@ -184,14 +184,32 @@ async function selftest() {
   const drop = (t) => t.replace(new RegExp(`\\(\\s*'${id1}'\\s*,\\s*\\d+\\s*\\)\\s*,`), '');
   if (drifted === real || drop(real) === real) { process.stdout.write(`  FAIL  selftest anchors missed in ${LAST}\n`); return 1; }
   const inTail = (fn) => Object.fromEntries(TAIL.map(([f, t]) => [f, fn(t)]));
-  /* THE COOKBOOK CUT, PLANTED: the newest seed without its unscoped delete is the upsert-only file the 2027-05-22 cut first
-     shipped, and the cut feasts an older seed still carries must come back red. Planted in EVERY file of the TAIL, as
-     "dropped" and "absent" are: once a later catalogue re-stated the cut's rows (2027-06-05-harder-monsters), the cut
-     file's own delete still emptied the fold and an arm that stripped the last file alone could not go red. */
+  /* THE COOKBOOK CUT, PLANTED: a seed without its unscoped delete is the upsert-only file the 2027-05-22 cut first
+     shipped, and the cut feasts an older seed still carries must come back red. Planted in every seed SINCE THE LAST CUT
+     THAT STILL STANDS, derived from the seeds themselves (never from items.js, which is what the guard compares to): the
+     last file whose delete dropped a food no later file seeds again. The TAIL alone stopped being enough twice: once a
+     later catalogue re-stated the cut's rows (2027-06-05-harder-monsters), and again when the newest seeds ADDED foods
+     (1430-junk-cut, 9 -> 11): the file before the TAIL then held no cut food, so stripping the TAIL planted nothing and
+     the arm went clean on a chain that was correct. */
   const RESET = /^[ \t]*delete\s+from\s+public\.hr_feast_foods\s*;[ \t]*\r?\n/im;
   const strip = (t) => t.replace(RESET, '');
-  const unreset = TAIL.filter(([, t]) => strip(t) === t).map(([f]) => f);
+  const fold = new Set();
+  const cuts = [];
+  seeders.forEach(([, t], i) => {
+    const writes = feastWritesIn(t);
+    if (!writes.some((w) => w.reset)) { for (const w of writes) for (const [id] of w.rows || []) fold.add(id); return; }
+    const seeds = new Set(writes.flatMap((w) => (w.rows || []).map(([id]) => id)));
+    cuts.push([i, [...fold].filter((id) => !seeds.has(id))]);
+    fold.clear();
+    for (const id of seeds) fold.add(id);
+  });
+  const standing = cuts.filter(([, gone]) => gone.some((id) => !fold.has(id)));
+  if (!standing.length) { process.stdout.write('  FAIL  selftest anchor missed: no seed in the chain cuts a food that stays cut\n'); return 1; }
+  const [CUT, cutIds] = standing[standing.length - 1];
+  const SINCE = seeders.slice(CUT).filter(([, t]) => feastWritesIn(t).some((w) => w.reset));
+  const unreset = SINCE.filter(([, t]) => strip(t) === t).map(([f]) => f);
   if (unreset.length) { process.stdout.write(`  FAIL  selftest anchor missed: no unscoped hr_feast_foods delete in ${unreset.join(', ')}\n`); return 1; }
+  const cutName = `${seeders[CUT][0]} cut ${cutIds.filter((id) => !fold.has(id)).slice(0, 3).join(', ')}`;
   const arms = [
     ['control (unmutated chain)', {}, false],
     [`a heal value drifts in the newest seed (${LAST})`, { [LAST]: drifted }, true],
@@ -200,7 +218,8 @@ async function selftest() {
       { [LAST]: real + "\ninsert into public.hr_feast_foods (item_id, heals) values ('not_a_food', 9)"
                      + '\n  on conflict (item_id) do update set heals = excluded.heals;\n' }, true],
     ['the newest seed is ABSENT (the pre-b544 blind spot)', inTail(() => '-- nothing\n'), true],
-    [`the newest seed only upserts, so a cut food stays priced (the 2027-05-22 cookbook cut, ${TAIL.map(([f]) => f).join(', ')})`, inTail(strip), true],
+    [`the seeds since the last cut only upsert, so a cut food stays priced (the 2027-05-22 cookbook cut shape; ${cutName}; ${SINCE.length} seed(s) stripped)`,
+      Object.fromEntries(SINCE.map(([f, t]) => [f, strip(t)])), true],
     ['a LATER file empties the table and seeds nothing', { [LAST]: `${real}\ndelete from public.hr_feast_foods;\n` }, true],
     ['a LATER file deletes with a shape the fold cannot model',
       { [LAST]: `${real}\ndelete from public.hr_feast_foods where item_id = 'not_a_food';\n` }, true],

@@ -8,7 +8,7 @@
 //   dist/engine.js   an ES module: `import { runCell, playCell, ... } from './engine.js'` (node or a browser). No DOM, no
 //                    network, no Supabase, no secrets: the graph is walked from tools/balance-lab/lab-core.mjs and may
 //                    only reach src/core, src/data, src/build-info.js, the hr-accrue settle files it imports, tools/
-//                    balance-sim's pure helpers and this folder (anything else stops the build).
+//                    balance-sim's pure helpers, tools/lib/monster-copies.mjs and this folder (anything else stops the build).
 //   dist/worker.js   a CLASSIC script holding the same modules plus worker-main.mjs: a Web Worker built from it plays
 //                    cells off the page's thread; loaded as a plain <script> in a page (where no worker can start) it
 //                    leaves `globalThis.HearthriseLab` instead. Classic on purpose: it starts from a file URL, a blob
@@ -49,7 +49,7 @@ const VIRTUAL = {
 };
 /* the trees a bundled module may come from (anything else is a mistake in the graph: the client, the network, secrets) */
 const ALLOWED = [/^src\/core\//, /^src\/data\//, /^src\/build-info\.js$/, /^supabase\/functions\/hr-accrue\/[\w-]+\.js$/,
-  /^tools\/balance-lab\/[\w/-]+\.mjs$/, /^tools\/balance-sim\/(stats|styles|sustain-reads|tier-axis|worn-traits)\.mjs$/, /^tools\/balance-program\/(standards|knob-rules|grid-project)\.mjs$/];
+  /^tools\/balance-lab\/[\w/-]+\.mjs$/, /^tools\/balance-sim\/(stats|styles|sustain-reads|tier-axis|worn-traits)\.mjs$/, /^tools\/lib\/monster-copies\.mjs$/, /^tools\/balance-program\/(standards|knob-rules|grid-project)\.mjs$/];
 const SHIMS = { 'node:crypto': 'tools/balance-lab/shims/node-crypto.mjs', 'node:url': 'tools/balance-lab/shims/node-stub.mjs', 'node:path': 'tools/balance-lab/shims/node-stub.mjs' };
 /* words that must never appear in a bundled module's CODE (comments are stripped first) */
 const FORBIDDEN = [/\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bWebSocket\b/, /\blocalStorage\b/, /\bdocument\./, /supabase\.co/, /\bDeno\.env\b/, /service_role/];

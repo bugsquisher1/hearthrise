@@ -674,6 +674,8 @@ export const REFUSAL_WORDS = Object.freeze({
   /* Gear. requirement_not_met is said with its numbers (intent-words.js requirementWords): the hero's Level for gear
      (Tyler 2026-10-24), a skill for ammo in the ammo slot. This line is the one with no item named. */
   requirement_not_met: 'Requirement not met',
+  bench_complete: 'This workstation is at its top tier',
+  bench_out_of_order: 'Workstation tiers are bought in order',
   level_too_low: 'Skill too low',
   unknown_equip_slot: 'Wrong slot',
   not_equippable: 'Can\'t be worn',

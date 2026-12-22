@@ -10,13 +10,12 @@ export const BENCH_TEXT = Object.freeze({
   rack_label: 'Trades',
   /* THE TRADE'S PAGE: its Level and XP as the server holds them, the next job it opens, and what the order on the board would do to them */
   level: 'Level',
-  xp: 'XP',
   xp_of: '{into} / {need}',
   xp_top: 'Top Level',
   next_unlock: 'Next Unlock',
   next_at: '{name} at Level {level}',
   next_none: 'Every job open',
-  then: 'Level After',
+  level_after: 'Level After',
   then_same: 'Level {level}',
   then_rise: 'Level {from} to {to}',
   jobs: 'Jobs',
@@ -36,7 +35,6 @@ export const BENCH_TEXT = Object.freeze({
   xp_about: 'about {n}',
   /* a kit's goods over an hour of the party's hunting (the jobs read's `use`: the company's rate over its hunts of the last 7 days; the owner's
      line, 2026-12-22, with the Work economy lane's "recent hunts" for the 7-day rate) */
-  supply: 'Hunting Supply',
   supply_real: 'Enough for {hours} of party hunting, based on recent hunts.',
   supply_est: 'Enough for about {hours} of party hunting.',
   supply_real_tip: 'Your party used {n} {item} an hour over its hunts of the last 7 days.',
@@ -71,7 +69,6 @@ export const BENCH_TEXT = Object.freeze({
      account, each tier faster than the last */
   stations: 'Workstations',
   stations_note: 'Workstations are account-wide. Each tier works {pct}% faster than the one before it.',
-  station: 'Workstation',
   station_tier: '{tier} {bench}',
   bench_cooking: 'Kitchen',
   bench_smithing: 'Forge',
@@ -91,5 +88,4 @@ export const BENCH_TEXT = Object.freeze({
   tier_bought: '{tier} {bench} bought',
   tiers_close: 'Back to Jobs',
   /* the station's line while the trade has no workstation */
-  place: 'Location',
 });

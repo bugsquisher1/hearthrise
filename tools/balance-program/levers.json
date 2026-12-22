@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
- "authored": "56a91875eb8282d7",
+ "authored": "d0106aeeba528625",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 257,
+  "levers": 258,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -82,14 +82,14 @@
    "rare-drops": 9,
    "equipment": 27,
    "imbuements": 2,
-   "economy": 55,
+   "economy": 56,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
    "global": 145,
    "archetype": 30,
-   "content": 56,
+   "content": 57,
    "exception-intentional": 17,
    "exception-accidental": 9
   },
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 81,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 41,
+   "not-playable:outside-hunt": 42,
    "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 57,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 150,
+   "asserted": 151,
    "mentioned only": 87,
    "none": 20
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36738,
-  "files": 361,
-  "lever": 331,
+  "bindings": 888,
+  "typed": 36755,
+  "files": 362,
+  "lever": 332,
   "notLever": 556,
   "unclaimed": 0
  },
@@ -8148,7 +8148,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8384,7 +8384,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8477,7 +8477,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11949,7 +11949,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12047,7 +12047,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12827,7 +12827,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12902,7 +12902,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12984,7 +12984,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14125,9 +14125,10 @@
      "tests/ground-caches-db.mjs",
      "tests/pglite-template.mjs",
      "tests/return-load.mjs",
+     "tests/tally-daily.mjs",
      "tests/town-presence.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14810,7 +14811,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17118,6 +17119,58 @@
    "evidence": "STATED (25-factions.md section 2.4 starting values)"
   },
   {
+   "id": "econ.mount-price",
+   "category": "economy",
+   "name": "The town mounts' prices",
+   "sites": [
+    {
+     "file": "src/data/mounts.js",
+     "line": 10,
+     "text": "export const MOUNTS = Object.freeze([",
+     "binding": "MOUNTS"
+    }
+   ],
+   "definition": "one gold price a mount: 4,000 / 6,000 / 8,000 / 10,000, paid once for the whole account; a look ridden in town only, 0 power steps",
+   "range": "whole gold; cheap (Tyler 2026-12-14), all under an hour's wage of a Level 12 four. SQL twin hr_mounts (1568, generated from this table), charged by hr_mount_buy (1569, S-178)",
+   "touches": "a once-per-account looks sink, 28,000 gold for all four; no fight, XP or clock reads it",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/mounts-buy.mjs",
+      "what": "the price is charged once, and a price the player did not see is refused",
+      "reads": [
+       "MOUNTS",
+       "mounts.js"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/mounts-buy.mjs",
+     "tests/mounts-draw.mjs",
+     "tests/mounts-window.mjs",
+     "tests/world-core.mjs"
+    ],
+    "mentionCount": 4,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a mount is bought in town, never by a cell",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (lane/mounts 2026-12-22 starting values)"
+  },
+  {
    "id": "econ.reset-price",
    "category": "economy",
    "name": "Talent reset price",
@@ -17336,7 +17389,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17883,14 +17936,14 @@
     "mentions": [
      "tests/catalogue-coherence.mjs",
      "tests/qa11-words.mjs",
+     "tests/tally-daily.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-hours.mjs",
      "tests/tally-ladder.mjs",
      "tests/tally-tasks.mjs",
-     "tests/tally-window-pure.mjs",
-     "tests/wage-prices.mjs"
+     "tests/tally-window-pure.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -22104,6 +22157,14 @@
     "wageHoursPm"
    ],
    "typed": 14,
+   "bindings": 1
+  },
+  "src/data/mounts.js#MOUNTS": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 4,
    "bindings": 1
   },
   "src/data/talent-reset.js#TALENT_RESET": {

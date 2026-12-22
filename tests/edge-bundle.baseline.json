@@ -1323,6 +1323,11 @@
         "bytes": 4160400,
         "on": "2026-12-22",
         "why": "the systems audit fixes merged onto set/v0.3.38: ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
+      },
+      {
+        "bytes": 4160558,
+        "on": "2026-12-22",
+        "why": "five grounds' refKillsHead pin (Bellstone gains the key and a one-line why)"
       }
     ]
   }

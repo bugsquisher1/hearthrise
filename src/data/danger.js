@@ -341,8 +341,7 @@ export const DANGER_GROUNDS = Object.freeze({
      S-126 C-1): a lone hero's pull grows to 3 monsters at about step 197, so the top sits under it; weaker monsters and a reference under
      the starter four's hold keep its Level XP at or over the Glade's. The measured band and why each dial is by hand: the pin's "hand"
      (tests/danger-band-pins.json); the limits: tests/ground-advice.mjs GA-SOLO and GA-STEP */
-  /* refKillsHead, five grounds (systems audit, 2026-12-22): ammo, banes and Traits now count in a hit here, so level-curve C7's four holds deeper and read 1.21x to 1.25x the
-     hours table (band 1.2). Bellstone 120 -> 126, the Saltings 139 -> 148, the Pyre 140 -> 150, Krell's Hold 126 -> 137, Gallowgate 135 -> 142: about 1.15x each */
+  /* refKillsHead 120 -> 126 (2026-12-22): C7 1.21 -> 1.15 with ammo in the hit; four more grounds with it, tests/danger-band-pins.json */
   bellstone_cut: ground({ refStep: 85, floorStep: 80, topStep: 190, refKillsHead: 126, refHeld: 175, coinPm: 12000, hpPm: 1450, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
   /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-70, between the Muster Barrows and the Pyre Field. Mithril (item
      Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on

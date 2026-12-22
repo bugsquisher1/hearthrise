@@ -53,7 +53,7 @@ import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
-import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
+import { detailHtml, patchGround, goHtml, patchGo, pickByKey } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar } from '../bar-assign.js';
@@ -221,7 +221,7 @@ export function renderHunts(ctx) {
     + '<button type="button" class="hh-tool" data-hs-act="party-home" hidden>' + t('hunts.party_home') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="stop-jobs" hidden></button>'
     /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
-    + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
+    + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button><button type="button" class="hh-tool hw-hunt-alone" data-hs-act="enter-alone" hidden>' + t('hunts.enter_alone') + '</button>'
     + '<button type="button" class="hw-primary is-on hw-hunt-enter" data-hs-act="enter">' + t('controls.enter') + '</button></div>'
     + '</section></div></div>';
 }
@@ -419,6 +419,7 @@ function patchPage(det, ctx, sc, v) {
   const armed = !!ask && askStands(sc, ask.key);
   text(enter, armed ? askedPressWords(ask) : move ? move.words : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
+  prop(det.querySelector('[data-hs-act="enter-alone"]'), 'hidden', !(armed && ask.bring));   // the lit press brings the rest (go-ask.js)
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
   /* the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
   for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || (!!now && !(move && b === enter) && b.getAttribute('data-hs-act') !== 'party-home'));
@@ -458,7 +459,8 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const repaint = () => renderHunts.patch(body, ctx);
   /* Presses; and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
   if (ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
-  const hunt = el.getAttribute('data-hunt');
+  const alone = action === 'enter-alone', hunt = alone ? scratchOf(ctx.character).pick : el.getAttribute('data-hunt');
+  if (alone) action = 'enter';
   /* To a ground's page and back: the header's Back follows the page AT ONCE (the shell's refresh paints both), not on its next display tick. */
   const repage = () => (typeof ctx.refresh === 'function' ? ctx.refresh('hunts') : repaint());
   if (action === 'pick') {
@@ -557,6 +559,13 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
       return true;
     }
     dropAsk(sc);
+    if (ask && ask.bring && !alone) {
+      runIntent(sc, repaint, () => bringOwnHeroes(ctx.account, cs, ask.bring.map((x) => x.slot)), t('hunts.bringing_all'), () => '', cs).then((r) => {
+        const go = body.querySelector('.hw-hunt-enter');   // then the party's own Enter, with its own asks
+        if (r.ok && ctx.character === cs && sc.pick === hunt && go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);
+      });
+      return true;
+    }
     /* "Wear upgrades" on this page is kept by its Enter too (carry-on-intents.js wearForStart): the going heroes are dressed first */
     if (lead && !rejoining) {
       /* a party out elsewhere, or on another Risk, comes home first (party-move.js): the same Start then goes as a party in town does */
@@ -572,23 +581,6 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   }
   return false;
 };
-
-/* A key on the list's picked line: another line is picked by the same press a click makes, and keeps the focus; Enter is the page's Enter
-   (its confirm asks as it does for a click), held or not, never Chat's. */
-const STEP = Object.freeze({ ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity });
-function pickByKey(body, ev, el) {
-  if (ev.altKey || ev.ctrlKey || ev.metaKey) return false;
-  if (ev.key === 'Enter') {
-    const go = body.querySelector('.hw-hunt-enter');
-    if (!ev.repeat && go && !go.disabled && go.getClientRects().length) { go.focus({ preventScroll: true }); go.click(); }
-    return true;
-  }
-  if (!(ev.key in STEP)) return false;
-  const lines = Array.from(body.querySelectorAll('.hw-hunt:not([hidden])')), at = lines.indexOf(el);
-  const to = lines[Math.max(0, Math.min(lines.length - 1, at + STEP[ev.key]))];
-  if (to && to !== el) { to.click(); to.focus(); }
-  return true;
-}
 
 /* The DOM events beyond click and change: the Call out series' slider follows the thumb (boss-call-pane.js; shell.js onExtra routes only
    the types a renderer names); a key on the list's line. */

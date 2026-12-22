@@ -634,6 +634,9 @@
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
+/* Enter alone (hunts.js), beside a press that brings the party: it takes the next hunt's place while that question stands, so Enter doesn't move */
+.hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
+.hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
 .hw-hd-foot .hw-stance-gold { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }

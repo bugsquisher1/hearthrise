@@ -61,7 +61,6 @@ export const HEROES = {
   strip_all: 'Heróis',
   strip_characters: 'Heróis',
   create_title: 'Crie seu herói',
-  create_preview_in: 'Herói com o traje {outfit}',
   create_dyes: 'Cor: {region}',
   recruits_same: 'Dois recrutas se chamam {name}. Escolha outro nome para um deles.',
   create_name_hint: '3 a 20 caracteres',

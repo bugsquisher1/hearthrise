@@ -93,6 +93,8 @@ async function edgeCase(patches) {
   }
   if (P('market_pieces', { rarity: 'legendary' }).rarity !== null || P('market_pieces', { rarity: 'very_rare' }).rarity !== 'very_rare'
       || P('market_pieces', { rarity: ['rare'] }).rarity !== null) bad('PE-0 readMarket admitted a rarity the listings cannot have');
+  if (P('market_pieces', { trait: 'First Rank' }).trait !== null || P('market_pieces', { trait: ['first_rank'] }).trait !== null || P('market_pieces', { min_rank: '2' }).min_rank !== null
+      || P('market_pieces', { trait: 'first_rank' }).trait !== 'first_rank' || P('market_pieces', { min_rank: 2 }).min_rank !== 2) bad('PE-0 readMarket admitted a Trait or a rank no piece can have');
   if (P('market_pieces', { slot: 'Body!' }).slot !== null || P('market_pieces', { slot: 'x'.repeat(33) }).slot !== null
       || P('market_pieces', { slot: 'body' }).slot !== 'body') bad('PE-0 readMarket admitted a slot no piece can have');
 
@@ -133,6 +135,8 @@ async function edgeCase(patches) {
       ['a buy with no max', { verb: 'market_piece_buy', intentId: idem(), market: { listing: idem() } }, 'bad_price'],
       ['a browse with a bad rarity', { verb: 'market_pieces', market: { rarity: 'legendary' } }, 'bad_request', 'rarity'],
       ['a browse with a bad slot', { verb: 'market_pieces', market: { slot: 'Body!' } }, 'bad_request', 'slot'],
+      ['a browse with a bad Trait', { verb: 'market_pieces', market: { trait: 'First Rank' } }, 'bad_request', 'trait'],
+      ['a browse with a bad rank', { verb: 'market_pieces', market: { min_rank: 0 } }, 'bad_request', 'min_rank'],
       ['a browse with a bad cursor', { verb: 'market_pieces', market: { after: 'Not A Cursor' } }, 'bad_request', 'after'],
     ]) {
       ran.length = 0;
@@ -156,6 +160,11 @@ async function edgeCase(patches) {
     if (ran.length !== 2 || ran[0] !== mk.MARKET_SQL.gate || !/hr_market_piece_list\(/.test(ran[1])) bad('PE-4 the list ran ' + ran.map((t) => (t.match(/public\.(\w+)/) || [])[1]).join(', '));
     const b = await call(UID.B, { verb: 'market_pieces', market: { slot: 'body', rarity: 'rare', limit: 50 } });
     if (b.status !== 200 || !Array.isArray(b.body.pieces) || !b.body.pieces.some((r) => r.listing_id === listing && Number(r.ask) === ASK)) bad('PE-2 the browse by slot and rarity answered ' + short(b.body));
+    /* R1 is First Rank at rank 1: the Trait finds the listing, a rank above it and another Trait do not */
+    for (const [market, found] of [[{ trait: 'first_rank' }, true], [{ trait: 'first_rank', min_rank: 2 }, false], [{ trait: 'second_rank' }, false]]) {
+      const t = await call(UID.B, { verb: 'market_pieces', market });
+      if (t.status !== 200 || t.body.by_trait !== true || t.body.pieces.some((r) => r.listing_id === listing) !== found) bad(`PE-2 the browse by ${short(market)} answered ${short(t.body)}`);
+    }
     const b0 = await purse(UID.B); const s0 = await purse(UID.S);
     const buyKey = idem();
     ran.length = 0;
@@ -207,7 +216,9 @@ const MUTANTS = [
   { name: 'the buy names its key by its own verb', file: MARKET, find: '    intentId, keyVerb: BUY_VERB, key: [m.listing, 1, m.max, \'piece\'],', repl: '    intentId, key: [m.listing, 1, m.max, \'piece\'],', want: /^PE-3 a decided buy/ },
   { name: 'the buy forwards a stray ask as its max', file: MARKET, find: '    args: () => [user, slot, intentId, m.listing, m.max],', repl: '    args: () => [user, slot, intentId, m.listing, m.ask || m.max],', want: /^PE-2 the buy \(carrying a stray ask\)/ },
   { name: 'a piece list settles the hero', file: MARKET, find: 'verb: PIECE_LIST_VERB, touchesBag: false,', repl: 'verb: PIECE_LIST_VERB, touchesBag: true,', want: /^PE-4 the list ran/ },
-  { name: 'the browse swaps slot and rarity', file: MARKET, find: "    args: [user, slot, opt('slot'), opt('rarity'), opt('after'), opt('limit')],", repl: "    args: [user, slot, opt('rarity'), opt('slot'), opt('after'), opt('limit')],", want: /^PE-2 the browse by slot and rarity/ },
+  { name: 'the browse swaps slot and rarity', file: MARKET, find: "    args: [user, slot, opt('slot'), opt('rarity'), opt('after'), opt('limit'), opt('trait'), opt('min_rank')],", repl: "    args: [user, slot, opt('rarity'), opt('slot'), opt('after'), opt('limit'), opt('trait'), opt('min_rank')],", want: /^PE-2 the browse by slot and rarity/ },
+  { name: 'the browse forgets the rank', file: MARKET, find: "opt('trait'), opt('min_rank')],", repl: "opt('trait'), null],", want: /^PE-2 the browse by .*min_rank/ },
+  { name: 'the parser reads any Trait', file: REQUEST, find: "(typeof m.trait === 'string' && CATALOGUE_ID_RE.test(m.trait)) ? m.trait : null", repl: 'm.trait', want: /^PE-0 readMarket admitted a Trait/ },
   { name: 'the list checks its shape after the gate', file: MARKET, find: "  if (!m || !m.piece) return shape(PIECE_LIST_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'piece' });",
     repl: "  await exec(GATE_SQL, [user, slot, rateBucketFor(PIECE_LIST_VERB)]);\n  if (!m || !m.piece) return shape(PIECE_LIST_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'piece' });", want: /^PE-1 a list with no piece/ },
   { name: 'the parser reads any rarity', file: REQUEST, find: "  if (own('rarity')) out.rarity = PIECE_RARITIES.includes(m.rarity) ? m.rarity : null;", repl: "  if (own('rarity')) out.rarity = typeof m.rarity === 'string' ? m.rarity : null;", want: /^PE-0 readMarket admitted a rarity/ },

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-w2po5k, 2026-12-22; Security S-156): restates hr_hunt_party_view: each member row also says `stamina_ms`, for the reader's own heroes only (null for anybody else's). md5-pinned. After 2027-04-26-party-stamina-truth.sql. EDGE-ORDER: either (no edge change). Display only."
+}

@@ -837,30 +837,33 @@
 /* ══ IRON · foundation: ONE BUTTON SYSTEM under ?ui=iron (src/render/ui-skin.js). Every window's presses, from one place (tests/button-system.mjs):
    .hh-tool is the iron press, .hh-tool.is-link the underlined link, .hw-primary the window's one gold press (the decision being made). Drawn by
    assets/ui/iron/btn-*.png. A lane never paints a press in its own block; it picks one of these classes. ══ */
-:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link) {
-  font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; min-height: 0;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch;
-  padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); }
-:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
-:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; transform: translateY(var(--m-ap)); }
-:root[data-ui="iron"] .hs-win .hh-tool:not(.is-link):disabled { opacity: 1; border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); box-shadow: none; }
+/* THE KIT'S PLATE (docs/design/ui-overhaul/IRON-KIT.md; INTERFACE-STANDARDS.md "Buttons"): a thick hand-cut plate, bronze rim, heavier foot,
+   assets/ui/iron/kit/btn*.png at 4 art px a side. Five states: rest, hover (brighter rim), pressed (sunk, the label 2 px down), selected
+   (aria-pressed or .is-sel: an ember bar along the foot), disabled (iron only, no bronze). The one primary (.hw-primary, .hh-tool.is-primary) is
+   the same plate with its whole rim lit on a warm body; a demoted one (.is-second) is the plain plate. Inside a window or a kit piece (.ik). */
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary) {
+  font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .05em; color: var(--k-btn); text-shadow: 0 1px 0 var(--k-void); text-transform: none;
+  background: none; min-height: 0; box-shadow: none; transform: none;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  padding: 0 calc(4.5 * var(--m-ap)) var(--m-ap); image-rendering: pixelated; }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):hover:not(:disabled, .is-off) { background: none; color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-hover.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):active:not(:disabled, .is-off) { color: var(--k-btn-down); border-image-source: url('../../assets/ui/iron/kit/btn-down.png');
+  padding: var(--m-ap) calc(4.5 * var(--m-ap)) 0; transform: none; }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link)[aria-pressed="true"], .hh-tool.is-sel) { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool.is-primary, .hw-primary):not(.is-second) { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-primary.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool.is-primary, .hw-primary):not(.is-second):hover:not(:disabled, .is-off) { color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-primary-hover.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool.is-primary, .hw-primary):not(.is-second):active:not(:disabled, .is-off) { color: var(--k-btn-down); border-image-source: url('../../assets/ui/iron/kit/btn-primary-down.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):is(:disabled, .is-off) { opacity: 1; cursor: default; color: var(--k-btn-off); text-shadow: none;
+  border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }
 /* a press keeps one width through its two-press confirm ("Equip" to "Sure?", "Disband" to "Sure?"): every worded press is at least this wide,
    so the answer never moves under the pointer that is about to press it (lane 7, 2026-12-21) */
 :root[data-ui="iron"] .hs-win :is(.hh-tool:not(.is-link):not(:has(.hs-glyph)), .hw-primary) { min-width: calc(36 * var(--m-ap)); }
-:root[data-ui="iron"] .hs-win .hh-tool.is-link { color: var(--m-bone-1); text-decoration: underline; text-decoration-color: var(--m-bronze-2); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
-:root[data-ui="iron"] .hs-win .hw-primary {
-  font: 700 var(--t-lead)/1 var(--f-ui); letter-spacing: .01em; color: var(--m-void); background: none; text-transform: none;
-  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch;
-  padding: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) calc(3 * var(--m-ap)); box-shadow: 0 var(--m-ap) 0 var(--m-void); min-height: 0; }
-:root[data-ui="iron"] .hs-win .hw-primary:hover:not(:disabled) { background: none; border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
-:root[data-ui="iron"] .hs-win .hw-primary:active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-down.png'); color: var(--m-ink); box-shadow: none; transform: translateY(var(--m-ap)); }
-:root[data-ui="iron"] .hs-win .hw-primary:disabled { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); box-shadow: none; }
+:root[data-ui="iron"] :where(.hs-win, .ik) .hh-tool.is-link { color: var(--k-ink); text-decoration: underline; text-decoration-color: var(--k-bronze-d); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
 /* the window's one gold press: Equip upgrades stands beside the picked stack's own press only while no stack is picked */
 :root[data-ui="iron"] .hw-inv:has(.hw-pick.is-on .hw-primary.is-on) .hw-upgrade .hw-primary {
-  color: var(--m-bone-1); border-width: calc(3 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hs-win .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bronze-3); box-shadow: none; }
-:root[data-ui="iron"] .hs-win .hh-tool.is-primary { border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; color: var(--m-void); }
-:root[data-ui="iron"] .hs-win .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; }
+  color: var(--k-btn); border-image-source: url('../../assets/ui/iron/kit/btn.png'); }
+:root[data-ui="iron"] :where(.hs-win, .ik) .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; text-shadow: none; }
 
 /* presses a lane drew for its own window (Work on parchment, the Weighhouse, the Book, Heroes): kept here, the one file that paints a press */
 :root[data-ui="iron"] .hw-mk-refresh { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;

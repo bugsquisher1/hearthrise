@@ -380,6 +380,15 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_gold: 'Not enough gold',
     unavailable: 'Player unavailable',
     no_clan: 'Clan gone',
+    /* 1572-clan-basics.sql: requests to join, and an absent leader's place */
+    clan_open: 'This clan is open. Search again and press Join.',
+    has_invite: 'This clan already invited you',
+    request_declined: 'This clan declined your request. Try again later.',
+    too_many_requests: 'Too many open requests. Cancel one first.',
+    no_request: 'That request is no longer open',
+    already_leader: 'You are already the clan leader',
+    leader_active: 'The leader was online too recently',
+    too_new: 'You joined this clan too recently',
   }),
   /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
   inspect: Object.freeze({ no_character: 'That hero is gone' }),

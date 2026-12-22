@@ -10,6 +10,7 @@
 //                                       quote_changed); the founding hero's slot and a fresh key; the character is re-read after
 //   foundCheck(account, name, tag)      hr_clan_name_check: the founding's own refusal for a name and tag, asked before the price
 //   join / decline / leave / invite / kick / rank / setPolicy   the server's verbs, one ask each
+//   askJoin / withdrawAsk / answerAsk / claim   a request to an invite-only clan, its answer, and an absent leader's place (1572-clan-basics.sql)
 // After a membership change the chat re-reads its channels (the Clan tab follows the server's answer, never this file).
 // Every answer is checked for shape: a malformed one is a refusal, never a guess.
 // ════════════════════════════════════════════════════════════════════════
@@ -30,6 +31,7 @@ export function cardOf(c) {
     id: o.id, name: o.name, tag: str(o.tag, 8), policy: CLAN_POLICIES.includes(o.join_policy) ? o.join_policy : 'open',
     members: int(o.members) ?? 0, cap: int(o.member_cap), leader: str(o.leader, 24),
     mine: o.mine === true, invited: o.invited === true, invitedBy: str(o.invited_by, 24), expiresMs: int(o.expires_ms),
+    request: o.request === 'pending' || o.request === 'declined' ? o.request : null,
   };
 }
 
@@ -70,7 +72,9 @@ function invitesAre(account, ids) {
 
 /**
  * The account's clan: { ok, clan: card|null, role, me, members: [member], invited: [person], invites: [card], price } or a refusal.
- * `price` is the server's founding price (shown only while the account is in no clan).
+ * `price` is the server's founding price (shown only while the account is in no clan). `asked`: the clans this account asked to join; `requests`: who asks
+ * to join this clan (a leader's or an officer's); `leadership`: { awayDays, canClaim, wait, officerDays, memberDays } once the leader has been away long
+ * enough for an officer to claim, else null.
  */
 export async function readRoster(account) {
   const r = await ask(account, 'clan_read', (server) => server.rpc('hr_clan_roster', {}));
@@ -82,7 +86,16 @@ export async function readRoster(account) {
   return { ok: true, clan: cardOf(b.clan), role: CLAN_RANKS.includes(b.role) ? b.role : null, me: str(b.me),
     members: list(b.members).map(memberOf).filter(Boolean),
     invited: list(b.invited).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, expiresMs: int(p.expires_ms) } : null)).filter(Boolean),
-    invites, price: int(b.price) };
+    invites, price: int(b.price),
+    asked: b.clan ? [] : list(b.requests).map(cardOf).filter(Boolean),
+    requests: b.clan ? list(b.requests).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, slot: int(p.slot), level: int(p.level), askedMs: int(p.asked_ms) } : null)).filter(Boolean) : [],
+    leadership: leadershipOf(b.leadership) };
+}
+
+/* The absent leader's facts as the server sent them; its own rule decides who may claim (hr_clan_claim_state). */
+function leadershipOf(v) {
+  const o = obj(v);
+  return o ? { awayDays: int(o.away_days), canClaim: o.can_claim === true, wait: str(o.wait), officerDays: int(o.officer_days), memberDays: int(o.member_days) } : null;
 }
 
 /** Clans by name or tag (empty query: every clan, members first): { ok, clans: [card], mine } or a refusal. */
@@ -155,5 +168,12 @@ export const kick = change('clan_kick', (server, id) => server.rpc('clan_kick', 
 export const revoke = change('clan_invite_revoke', (server, id) => server.rpc('clan_invite_revoke', { p_user_id: id }));
 /** Set a member's rank, or hand the clan on (the leader). */
 export const rank = change('clan_rank', (server, id, r) => server.rpc('hr_clan_rank', { p_target: id, p_rank: r }));
+/** Ask an invite-only clan to let this account in, or take the request back. No membership moves. */
+export const askJoin = change('clan_request', (server, id) => server.rpc('hr_clan_request', { p_clan: id }));
+export const withdrawAsk = change('clan_request_withdraw', (server, id) => server.rpc('hr_clan_request_withdraw', { p_clan: id }));
+/** Let the account that asked in, or decline it (a leader or an officer). */
+export const answerAsk = change('clan_request_answer', (server, id, yes) => server.rpc('hr_clan_request_answer', { p_user: id, p_accept: yes === true }));
+/** Take the leadership from a leader who stopped playing (the server's stamps decide). */
+export const claim = change('clan_claim', (server) => server.rpc('hr_clan_claim', {}));
 /** Open or invite only. */
 export const setPolicy = change('clan_policy', (server, p) => server.rpc('clan_join_policy_set', { p_policy: p }));

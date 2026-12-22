@@ -5,7 +5,7 @@
 --   LEVEL_HOURS. Any hand edit FAILS `node tools/gen-danger.mjs --check`.
 --
 -- WHAT (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 04 sections 5 and 7): the scale's numbers the server reads, so
--- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (20 rows), rewritten whole;
+-- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (21 rows), rewritten whole;
 -- hr_danger_hours_for(level) and hr_danger_level_xp_max(level), internal (no client grant), the twins of danger.js hoursForLevel and
 -- levelShareXp at the gap ceiling, pinned to the JS values at Levels 1, 4, 5, 6, 8, 9, 40, 60, 75, 300, 1000 (§3).
 -- READERS: 1056-danger-scale.sql's freeze (the stance and the start step a hunt opens at), its bound (a window on the scale) and the
@@ -17,6 +17,7 @@
 -- ORDER: 1602 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
 -- readers). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is
 -- byte-identical. No begin/commit (CLAUDE.md §2).
+-- THE WORLD BOSS'S ROOM (1560, 2026-12-22): mill_pond (danger.js EVENT_GROUNDS) and hr_danger_grounds.kill_xp_pm, both read by 1562-world-boss.sql.
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from
 -- every client role. No value moves here.
 -- DEFAULT (lane/r2-danger-falls, backend-architect, 2026-11-22; 02 package 8, "the first party ground runs on Steady"): hr_danger_rules.default_risk,
@@ -100,6 +101,9 @@ create table if not exists public.hr_danger_grounds (
 -- THE FLOOR (lane/first-hunt-floor, 2026-12-01): made if missing. Every row this file writes carries it (§3 VERIFY a); the column stays
 -- nullable because 1055, which writes the table's first cut without it, must still run on a second apply of the staged tail.
 alter table public.hr_danger_grounds add column if not exists floor_step int check (floor_step >= 0);
+-- WHAT A KILL MAY PAY OVER THE SCALE'S OWN (Mossback, 2026-12-22): 1000 on every hunting ground. An event room split over fewer kills an hour than
+-- ref_kills_head pays each one more, and hr_danger_bound's ceiling a kill is multiplied by this. Made if missing, 1000 by default.
+alter table public.hr_danger_grounds add column if not exists kill_xp_pm int not null default 1000 check (kill_xp_pm between 1000 and 100000);
 alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
@@ -120,27 +124,28 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('steady', 1, 250, 450, 'careful', true),
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
-insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('ash_gardens', 80, 25, 1062, 3894),
-  ('bellstone_cut', 85, 80, 1062, 19021),
-  ('charwood', 50, 20, 1062, 3438),
-  ('cobalt_delvings', 130, 85, 1062, 5365),
-  ('coppercap_warrens', 80, 25, 1062, 7092),
-  ('gallowgate', 90, 40, 1062, 3501),
-  ('hasks_ford', 590, 555, 1426, 8770),
-  ('krells_hold', 40, 0, 1062, 8264),
-  ('lime_kilns', 130, 75, 1062, 5572),
-  ('meadowbrook_thicket', 110, 0, 1062, 65145),
-  ('mill_cellar', 120, 0, 1062, 165235),
-  ('millrace_sewer', 60, 0, 1062, 10466),
-  ('mosslight_glade', 60, 0, 1062, 14215),
-  ('muster_barrows', 610, 520, 1426, 9116),
-  ('pyre_field', 50, 0, 1062, 6517),
-  ('sallow_moss', 120, 65, 1062, 5050),
-  ('the_icehouse', 160, 125, 1062, 12501),
-  ('the_slake', 100, 45, 1062, 7612),
-  ('the_tanyards', 130, 70, 1062, 6843),
-  ('wickstead', 72, 35, 1062, 27254);
+insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, kill_xp_pm) values
+  ('ash_gardens', 80, 25, 1062, 3894, 1000),
+  ('bellstone_cut', 85, 80, 1062, 19021, 1000),
+  ('charwood', 50, 20, 1062, 3438, 1000),
+  ('cobalt_delvings', 130, 85, 1062, 5365, 1000),
+  ('coppercap_warrens', 80, 25, 1062, 7092, 1000),
+  ('gallowgate', 90, 40, 1062, 3501, 1000),
+  ('hasks_ford', 590, 555, 1426, 8770, 1000),
+  ('krells_hold', 40, 0, 1062, 8264, 1000),
+  ('lime_kilns', 130, 75, 1062, 5572, 1000),
+  ('meadowbrook_thicket', 110, 0, 1062, 65145, 1000),
+  ('mill_cellar', 120, 0, 1062, 165235, 1000),
+  ('mill_pond', 160, 60, 1001, 12800, 13334),
+  ('millrace_sewer', 60, 0, 1062, 10466, 1000),
+  ('mosslight_glade', 60, 0, 1062, 14215, 1000),
+  ('muster_barrows', 610, 520, 1426, 9116, 1000),
+  ('pyre_field', 50, 0, 1062, 6517, 1000),
+  ('sallow_moss', 120, 65, 1062, 5050, 1000),
+  ('the_icehouse', 160, 125, 1062, 12501, 1000),
+  ('the_slake', 100, 45, 1062, 7612, 1000),
+  ('the_tanyards', 130, 70, 1062, 6843, 1000),
+  ('wickstead', 72, 35, 1062, 27254, 1000);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)
@@ -188,7 +193,7 @@ do $mig$
 declare v_r record;
 begin
   if (select count(*) from public.hr_danger_rules) <> 1 or (select count(*) from public.hr_danger_stances) <> 3
-     or (select count(*) from public.hr_danger_grounds) <> 20 then
+     or (select count(*) from public.hr_danger_grounds) <> 21 then
     raise exception 'VERIFY(a): the catalogue holds % rules, % stances, % grounds', (select count(*) from public.hr_danger_rules),
       (select count(*) from public.hr_danger_stances), (select count(*) from public.hr_danger_grounds); end if;
   if exists (select 1 from public.hr_danger_grounds d where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = d.hunt_id)) then
@@ -226,5 +231,5 @@ begin
     if abs(public.hr_danger_level_xp_max(v_r.l) - v_r.xp_max) > 1 then
       raise exception 'VERIFY(c): the most a kill pays Level % is % in SQL, % in the engine', v_r.l, public.hr_danger_level_xp_max(v_r.l), v_r.xp_max; end if;
   end loop;
-  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 20, 11;
+  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 21, 11;
 end $mig$;

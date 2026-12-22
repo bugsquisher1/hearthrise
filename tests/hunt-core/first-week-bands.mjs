@@ -100,7 +100,10 @@ const PACE_START = (g) => ({ options: { risk: LINES.DZ.DEFAULT_RISK, danger: LIN
    line. Steady climbs a step while pulls end over that line and falls back one at a dip under 25%, so a dip is the climb finding its ceiling, not a
    near death: the first hero alone allows none, a four up to two an hour. MEASURED (set v0.3.9 + Wickstead from 10, start kit, step 0, seeds 0-3,
    the three fours): Thicket, Wickstead and Sewer fronts 0-2 an hour, typical low 46-62%, no death in 36 cell-hours */
-const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? 2 : 0 });
+/* a four's typical low is read over three seeds (2026-12-22): at Wickstead's floor one hour alone reads the tank 44 to 52%, before the early grounds' Levels and
+   after them, so one seed judged the dice. The dips keep their rate, two an hour, and no death is allowed in any of the three */
+const FIRST_SEEDS = 3;
+const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? 2 * HOURS * FIRST_SEEDS : 0 });
 const cases = {};
 for (const g of FIRST.filter((x) => floorOf(x) < RECRUITS.atLevel)) {
   cases['first-hero-' + g] = (R) => {
@@ -116,7 +119,7 @@ for (const g of FIRST.filter((x) => floorOf(x) >= RECRUITS.atLevel)) {
   cases['four-' + g] = (R) => {
     const L = floorOf(g);
     for (const [k, party] of Object.entries(FOURS)) {
-      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
+      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FIRST_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
       if (why) return why;
     }
     return null;

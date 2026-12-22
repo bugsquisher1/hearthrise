@@ -164,7 +164,7 @@ tr:nth-child(5n) td{border-bottom:1px solid rgba(142,118,81,.55)}
 <div id="toast"></div>
 <div id="rev"><button id="revT">Review</button><div id="bar">
  <span>Scenario</span><div data-g="scene"><button data-v="early">Early Game</button><button data-v="adv">Experienced</button></div>
- <span>Page</span><div data-g="show"><button data-v="new">Undiscovered</button><button data-v="part">In Progress</button><button data-v="done">Mastered</button><button data-v="boss">Boss</button><button data-v="ground">Ground</button></div>
+ <span>Page</span><div data-g="show"><button data-v="new">Undiscovered</button><button data-v="part">Partly Mastered</button><button data-v="done">Mastered</button><button data-v="boss">Boss</button><button data-v="ground">Ground</button></div>
   <span>Mastery</span><div data-g="ranks"><button data-v="on">Shown</button><button data-v="off">Hidden</button></div>
  <span>Size</span><div data-g="size"><button data-v="fit">Fit</button><button data-v="1366x768">1366 × 768</button><button data-v="1920x1080">1920 × 1080</button></div>
 </div></div>
@@ -307,7 +307,7 @@ function insignia(i,got){const key='ins'+i+got;if(cache[key])return cache[key];c
  disc(11,ink);disc(10,m);if(got){for(let y=-10;y<0;y++){const q=Math.floor(Math.sqrt(100-y*y+8));r(cx-q,cy+y,2,1,l)}r(cx-5,cy-10,10,1,l);r(cx-5,cy+10,10,1,d)}disc(8,ink);disc(7,got?(i===3?'#5e1a12':'#241c15'):'#cdb88d');
  GLYPH[i].forEach((row,y)=>[...row].forEach((ch,X)=>{if(ch==='#')r(cx-5+X-(0),cy-5+y,1,1,got?(y<5?l:m):'#a48b61')}));return cache[key]=c}
 function mastery(id,W){const k=killsOf(id),t=totals(id),rk=rankOf(id),box=el('div','mst'),nx=t[rk];
- const hd=h2('Mastery','Rank Rewards');box.append(hd,el('div','kills',`<b>${fmt(k)} <small>Kills</small></b><span>${!k?'Undiscovered':nx?`${fmt(nx-k)} to ${BOOK.stages[rk][0]}`:'Complete'}</span>`),rankBar(k,W,t));
+ const hd=h2('Mastery','Rank Rewards');box.append(hd,el('div','kills',`<b>${fmt(k)} <small>Kills</small></b><span>${!k?'Undiscovered':nx?`${fmt(nx-k)} to ${BOOK.stages[rk][0]}`:'Mastered'}</span>`),rankBar(k,W,t));
  const g=el('div','ins');BOOK.stages.forEach((s,i)=>{const got=rk>i,c=el('div',got?'on':rk===i&&k?'nx':'');const m=copy(insignia(i,got));m.style.width='64px';m.style.height='68px';c.append(m,el('b',null,s[0]),el('span',null,fmt(t[i])),el('em',null,REWARD[i][0]));HK.hover(c,()=>HK.tipHtml({name:s[0],sub:got?'Earned':'Locked'},HK.tr('Kills Required',fmt(t[i]))+HK.tr('Reward',i===2?C[id].n+' Slayer':REWARD[i][0],'gold')+HK.rule+`<div style="color:#b4ad9d;white-space:normal">${REWARD[i][1]}</div>`));g.appendChild(c)});box.appendChild(g);return box}
 /* ── attribute icons, 9 px ink marks ── */
 const ATT={hp:".##...##.####.######################.#######...#####.....###.......#.............|#b8322a",hit:"......###.....###.....###.....###...#.###....####......###.....#.##.....##.......|#3a2a1c",spd:".#######..#.....#...#...#.....#.#.......#.......###.....#.#.#...#.###.#..#######.|#3a2a1c",phy:"..#.#.#...#######..#.#.#.##.#.#.#.##.########.########..######...#####....#####..|#6b5638",ember:"....#.......##.......###.#...####.#..#######..##.#####.#...####.##..###...#####..|#b4471d",frost:"....#.....#..#..#...#.#.#.....###...#########...###.....#.#.#...#..#..#.....#....|#3f7393",poison:"....#........#.......###.....#####...#######..#.#####..#.#####...#####.....###...|#5a7a2e",xp:"....#........#.......###...#########.#######...#####....#####...##...##..#.....#.|#a8761c",gold:"..#####...#.....#.#...#...##..###..##..#....##..###..##...#...#.#.....#...#####..|#a8761c",sword:"......###.....###.....###.....###...#.###....####......###.....#.##.....##.......|#4b5258",hammer:"..#####...#######..#######...#####......#........#........#........#........#....|#4b5258",ranged:"..####.....#...#....#....#...#.....##########..#.....#..#....#...#...#....####...|#6b4a24",magic:"......#.......###.......#...#...#.......#.......#...#...#.......#.......#........|#6d4a86"};
@@ -345,7 +345,7 @@ function index(box){box.innerHTML='';const q=V.q.trim().toLowerCase();
   grp('Skills',BOOK.skills.filter(s=>has(SK[s.id].join(' '))).map(s=>indexRow({n:SK[s.id][0],go:()=>goTo('skills',s.id)})));
   grp('Glossary',WORDS.filter(w=>has(WORD[w].join(' '))).map(w=>indexRow({n:WORD[w][0],go:()=>goTo('glossary',w)})));
   grp('Formulas',LIST.formulas().filter(f=>has(FN[f])).map(f=>indexRow({n:FN[f],go:()=>goTo('formulas',f)})));
-  if(!n)box.appendChild(el('div','note','No Results'));return}
+  if(!n)box.appendChild(el('div','note','Nothing Found'));return}
  if(V.sec==='bestiary'){for(const g of GR){const shut=V.shut.has(g.id),n=g.m.filter(known).length,h=el('div','ih'+(shut?' shut':''),`<span>${g.n}</span><span>${n} / ${g.m.length}</span>`);h.onclick=()=>{shut?V.shut.delete(g.id):V.shut.add(g.id);index(box)};box.appendChild(h);if(!shut)g.m.forEach(id=>box.appendChild(ixCreature(id)))}}
  else if(V.sec==='grounds'){let rg='';for(const g of [...GR].sort((a,b)=>Object.keys(REG).indexOf(a.rg)-Object.keys(REG).indexOf(b.rg)||a.b[0]-b.b[0])){if(g.rg!==rg)box.appendChild(el('div','ih',`<span>${REG[rg=g.rg]}</span><span>Level</span>`));box.appendChild(indexRow({n:g.n,k:g.b.join('–'),sel:g.id===V.pick.grounds,go:()=>goTo('grounds',g.id)}))}}
  else if(V.sec==='chronicle')BOOK.chronicle.forEach((c,i)=>box.appendChild(indexRow({n:c.n,k:i+1,un:!fnd(c.id),sel:c.id===V.pick.chronicle,go:()=>goTo('chronicle',c.id)})));
@@ -385,7 +385,7 @@ function pageStory(L,R,W){const c=BOOK.chronicle.find(c=>c.id===V.pick.chronicle
  L.append(el('div','h1',c.n),el('div','sub',`<span>Chapter ${n}</span><span class="red">${on?'':'Locked'}</span>`));
  if(c.id==='rat_king'){L.appendChild(drawPlate('rat_king',W&~1,sh?230:320))}else{const m=chart(c.h||'havora',W&~1,sh?230:340);if(m){if(!on)m.style.filter='sepia(.7) opacity(.55)';L.appendChild(m)}}
  L.appendChild(Object.assign(el('div','note',c.t),{style:'padding-top:9px'}));
- if(!on){L.appendChild(h2('Unlock Requirement'));if(c.h){const g=ground(c.h),r=el('div','rw');r.append(el('span',null,'Hunt at'),el('i'),link(g.n,()=>goTo('grounds',g.id)));L.append(r,row('Level Range',g.b.join('–')))}else L.appendChild(row('Defeat','The Rat King'));return}
+ if(!on){L.appendChild(h2('To Unlock'));if(c.h){const g=ground(c.h),r=el('div','rw');r.append(el('span',null,'Hunt at'),el('i'),link(g.n,()=>goTo('grounds',g.id)));L.append(r,row('Level Range',g.b.join('–')))}else L.appendChild(row('Defeat','The Rat King'));return}
  const s=el('div','story');c.p.forEach(p=>s.appendChild(el('p',null,p)));R.appendChild(s)}
 const xpT=(rows,h,me)=>{if(me&&!rows.some(r=>r[0]===me))rows=[...rows,...BOOK.own.filter(r=>r[0]===me)].sort((a,b)=>a[0]-b[0]);const t=el('table');t.innerHTML=`<thead><tr><th>${h}</th><th>To Next Level</th><th>Total XP</th></tr></thead><tbody>${rows.map(r=>`<tr${r[0]===me?' class="me"':''}><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td></tr>`).join('')}</tbody>`;return t};
 const F=id=>BOOK.formulas.find(f=>f.id===id);

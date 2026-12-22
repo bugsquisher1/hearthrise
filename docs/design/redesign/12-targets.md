@@ -2153,6 +2153,7 @@ No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 | Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
 | Monster Health (`MONSTER_FORMULA.REF.dps`) | not moved | the owner, 2026-12-22: "No Health increase". A trial at x1.24 kept the Mage four at the old pace and took 20% from every hero whose settings were already good |
 | The Charwood | `floorStep` 15, `topStep` 150, `coinPm` 2000 (`1622`) | a four on the new defaults holds 50 to 66 there, where the old ones held 12 to 42; its hour pays 1.015 of the wage |
+| The Slake `fadeSteps`, `topLevel` | 3, 65 | a lone Mage twenty Levels past the ground still read 1.01 of the hours table (GA-OUT); inside the band nothing moves |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
 
 **Measured (Steady, each ground's reference Level, 26 grounds, 3 seeds x 2 h, against set/v0.3.38 at b9cfa02e2e; no fall):**

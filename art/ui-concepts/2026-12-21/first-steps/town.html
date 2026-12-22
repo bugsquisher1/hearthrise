@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearthrise: Training, the Burning Tower, Settings</title>
+<meta name="claude:search" content="Clickable prototype of three Hearthrise windows: Training at the yard, the Burning Tower with its climb, catacombs and Hearth Chest, and Settings with a live preview fight. A reviewer picks skills, start floors, keys and options, and opens every other state from the review options. Nothing is sent or saved.">
+<!--
+PROTOTYPE. Nothing here talks to a server, and nothing here may be carried into production as a rule.
+Real, copied from the live code: every setting, its range and its starting value (src/data/settings.js), keys, training rates, fees, hours and item prices
+(src/data/training.js), XP to the next skill Level (src/core/xp.js), Tower and Catacomb rules, first gold, key floors, base chances, contents, stokes, weekly opens and
+held limits (src/data/tower.js, chests.js), weapon and armor names, the story and all Tower and training yard art.
+Stand-ins: the four heroes, their Levels, floors, ranks, gold, keys and Cinders, part-Level progress, the fight in the preview, everything the chest gives.
+The chest's Chance is worked out here for show. In the game the server sends it.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css"><link rel="stylesheet" href="door.css"><link rel="stylesheet" href="town.css">
+</head><body>
+<div id="stage"><canvas id="world"></canvas><div id="veil" class="off"></div><div id="names"></div><div id="hud" class="hk"></div>
+ <div id="rev" class="shut"><button id="revT">Prototype: Review Options</button><div id="bar"></div></div></div>
+<script src="../kit/hearth-kit.js"></script><script src="scene.js"></script><script src="town.js"></script>
+<script src="training.js"></script><script src="tower.js"></script><script src="settings.js"></script>
+<script>TOWN.start()</script>
+</body></html>

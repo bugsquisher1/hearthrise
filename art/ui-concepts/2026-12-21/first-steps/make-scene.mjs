@@ -1,4 +1,5 @@
 // Draws the prototype's scene with the game's own town renderer (tools/world-art/signin-backdrop.html), wider than the live sign-in picture.
+// node make-scene.mjs yard   writes art/yard.png, the Training Yard by day (1100 x 700)
 // node make-scene.mjs   writes art/square.png (1600 x 900 art px, the Hearth in the middle) and art/smoke.png (its chimney smoke, frame by frame)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { createRequire } from 'node:module';
 import { join, dirname, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = normalize(join(HERE, '../../../..'));
-const W = 1600, H = 900, AT = '141,41', FR = 16, STEP = 160;
+const YARD = process.argv[2] === 'yard', [W, H, AT] = YARD ? [1100, 700, '94,66'] : [1600, 900, '141,41'], FR = 16, STEP = 160;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const page0 = (await readFile(join(ROOT, 'tools/world-art/signin-backdrop.html'), 'utf8'))
   .replace("k === 'innerWidth' ? W", "k === 'innerWidth' ? 2048") // the renderer's zoom step grows past this width; 1 art px = 1 canvas px here
@@ -26,4 +27,4 @@ const out = await p.evaluate(() => ({ ...window.backdrop, smoke: window.smoke })
 await b.close(); srv.close();
 if (out.error) throw new Error(out.error);
 console.log(out.w, out.h, out.z, 'stubbed', out.stubbed);
-for (const [n, u] of [['square', out.url], ['smoke', out.smoke]]) writeFileSync(join(HERE, 'art', n + '.png'), Buffer.from(u.split(',')[1], 'base64'));
+for (const [n, u] of YARD ? [['yard', out.url]] : [['square', out.url], ['smoke', out.smoke]]) writeFileSync(join(HERE, 'art', n + '.png'), Buffer.from(u.split(',')[1], 'base64'));

@@ -1,0 +1,47 @@
+/* Training: gold for skill XP while a hero is not hunting. Rates and fees are src/data/training.js, XP to the next Level src/core/xp.js. */
+(()=>{const RATE={melee:36000,ranged:36000,magic:36000,defense:5400},NAME={melee:'Melee',ranged:'Ranged',magic:'Magic',defense:'Defense'},GEAR={melee:'sword',ranged:'bow',magic:'wand',defense:'shield'},GN={melee:'Training Sword',ranged:'Training Bow',magic:'Training Wand',defense:'Training Shield'};
+const LV={melee:[24,.38,141212],ranged:[10,.12,32727],magic:[10,.5,32727],defense:[22,.7,122416]},fee=l=>300+100*l,PRICE={12:250000,24:450000};
+const T={skill:Q.get('skill')||'melee',place:'yard',held:{melee:{12:1,24:0}},buying:0,run:0};
+const hm=h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return (a?a+' h':'')+(a&&b?' ':'')+(b||!a?b+' min':'')};
+const WHYS={hunting:'Hunting. Training opens when the hunt ends.',working:'At Work. Stop the job to train.',party:'In a party. Training is done alone.',short:'Not enough gold. The first hour costs 2,700 gp.',locked:'The Training Yard opens at Level 10.',closed:'The Training Yard is closed.',busy:'Home Dummy in use by Brannoc.'};
+/* the tally stick: twelve notches, one an hour. Burnt as far as the gold reaches, glowing as far as the session has run */
+function stick(w,cover,done,mark){const c=el('canvas');c.width=w;c.height=17;c.style.width=w*2+'px';c.style.height='34px';const paint=now=>{const x=c.getContext('2d'),r=(X,Y,A,B,k)=>{x.fillStyle=k;x.fillRect(X,Y,A,B)},R=rng(9),u=(w-10)/12;x.clearRect(0,0,w,17);
+ r(1,2,w-2,13,'#050607');r(0,4,w,9,'#050607');r(2,3,w-4,11,'#5d4126');r(1,5,w-2,7,'#5d4126');r(2,3,w-4,2,'#7a5733');r(2,12,w-4,2,'#3c2917');
+ for(let i=0;i<w*1.1;i++)r(3+Math.floor(R()*(w-8)),5+Math.floor(R()*7),2+Math.floor(R()*7),1,R()<.5?'#523820':'#694a2b');
+ const cx=5+Math.round(u*cover),dx=5+Math.round(u*done);
+ for(let i=0;i<12;i++){const X=5+Math.round(u*i),B=5+Math.round(u*(i+1)),lit=i<cover;if(i)for(let y=3;y<9;y++){const s=Math.max(0,Math.floor((9-y)/3));r(X-s,y,s*2+1,1,'#1a100a');r(X+s,y,1,1,'#8a6440')}
+  if(lit)r(X+3,10,Math.max(1,Math.min(B,cx)-X-5),2,'#c79a4a'),r(X+3,11,Math.max(1,Math.min(B,cx)-X-5),1,'#8a5f28')}
+ if(done){for(let X=5;X<dx;X++){const k=dx-X;r(X,9,1,3,k<4?'#ffd994':(X*7+Math.floor(now/240))%5<2?'#f0a04a':'#c8662e');if((X*13)%7<3)r(X,8,1,1,'#3a1408')}const f=Math.floor(now/140)%3;r(dx-1,5-f%2,2,5,'#f0a04a');r(dx,3+f%2,1,4,'#ffd994')}
+ if(mark!=null&&mark<=12){const X=5+Math.round(u*mark);r(X-2,1,5,15,'#050607');r(X-1,1,3,14,'#d8b46c');r(X,2,1,12,'#ffe9b8')}};paint(0);if(done)TOWN.tick.push(paint);return c}
+function draw(){const s=ST.t,sk=T.skill,L=LV[sk],run=s==='running'||T.run,active=s==='item'||(s==='running'&&sk==='melee'),mult=active?2:1,xp=RATE[sk]*mult,home=T.place==='home',f=home?0:fee(L[0]);
+ const purse=s==='short'?1840:s==='gold'?14900:sk==='melee'?612400:612400,cover=home?12:Math.min(12,Math.floor(purse/f)),need=L[2]*(1-L[1])/xp,el0=run?3.4:0;
+ const w=640,x=W-w-Math.round(W<=1500?W*.03:W*.08);YARD.view(x);YARD.fight={skill:sk,on:run&&s!=='locked'};
+ const nm=el('div','nm','Aldric');$('names').appendChild(nm);TOWN.tick.push(()=>{if(YARD.pos){nm.style.left=YARD.pos[0]+'px';nm.style.top=YARD.pos[1]+'px'}});
+ const o=win('Training',w,Math.min(H-40,run?590:s.startsWith('ended')?608:578),x),b=o.body,lock=run||s==='locked'||s==='closed';b.style.padding='2px 6px 0';
+ if(s==='ended'||s==='ended12')put(b,row('Last Session',s==='ended'?'Melee, 7 h, stopped for want of gold':'Melee, all 12 h','gold'),el('div','gap'));
+ const pl=el('div','plaques');for(const k in NAME){const q=el('button','plaque hk-panel'+(k===sk?' sel':''),`<img src="${item('training_'+GEAR[k]+'_12h')}" alt=""><span><b>${NAME[k]}</b>Level ${LV[k][0]}</span>`);q.type='button';q.disabled=run;q.onclick=()=>{T.skill=k;if(T.place==='home'&&k!=='defense')T.place='yard';draw_()};HK.hover(q,()=>TIP(NAME[k],({melee:'Swords, clubs and hatchets.',ranged:'Bows and crossbows.',magic:'Wands, spellbooks and staves.',defense:'Armor and shields. Rises at 15% of the pace of the other skills.'})[k],item('training_'+GEAR[k]+'_12h'),'Level '+LV[k][0]));pl.appendChild(q)}
+ b.append(HK.sec('Skill'),el('div','g4'),pl,el('div','gap'));
+ const owned=sk==='defense'||s==='home',pc=el('div','plaques');const place=(k,n,sub,off,tip)=>{const q=el('button','plaque place hk-panel'+(T.place===k?' sel':''),`<span><b>${n}</b>${sub}</span>`);q.type='button';q.disabled=run||off;q.onclick=()=>{T.place=k;draw_()};HK.hover(q,()=>TIP(n,tip));if(off)q.style.opacity=.72;return q};
+ pc.append(place('yard','Training Yard',s==='closed'?'Closed':fmt(fee(L[0]))+' gp/h',false,'Open to every hero from Level 10. The fee rises with the skill and is paid at the start of each hour.'),place('home','Home Dummy',s==='busy'?'In use by Brannoc':owned?'No Fee':`Not built for ${NAME[sk]}`,!owned,owned?'One hero at a time.':'Built in the House, one skill at a time, once the House is a Homestead.'));
+ b.append(HK.sec('Place'),el('div','g4'),pc,el('div','gap'));
+ b.appendChild(HK.sec(run?'Session':'Session, Up to 12 Hours'));const sw=el('div','stick'),aw=280;sw.appendChild(stick(aw,cover,el0,need+el0));const at=h=>(5+(aw-10)/12*h)*2;
+ const lab=(cls,h,t,al)=>{const q=el('span',cls,t);q.style.left=at(h)+'px';q.style.transform=al==='r'?'translateX(-100%)':al==='l'?'none':'translateX(-50%)';sw.appendChild(q)};
+ if(need+el0<=12)lab('up',need+el0,`<b>${NAME[sk]} ${L[0]+1}</b>`,need+el0<1.2?'l':need+el0>10.5?'r':'');for(const h of [1,3,6,9,12])lab('dn',h,h+' h',h===12?'r':'');b.appendChild(sw);
+ const g=el('div','two rows');const nx=row('Next Level',`${NAME[sk]} ${L[0]+1} in ${hm(need)}`);
+ if(run)g.append(row('Trained For',hm(el0)),row('Gold Paid',home?'None':fmt(f*4)+' gp'),row('XP/h',fmt(xp),active?'gold':''),row(home?'Fee':'Fee',home?'None':fmt(f)+' gp/h'),nx,row(cover<12?'Gold Lasts':'Ends In',hm(cover-el0)));
+ else g.append(row('XP/h',fmt(xp),active?'gold':''),row('Fee',home?'None':fmt(f)+' gp/h'),nx,row('Gold Covers',home?'All 12 h':cover>=12?'All 12 h':cover+' of 12 h',cover<12?'warn':''));
+ put(b,g,el('div','gap'));b.appendChild(HK.sec(`Training Item, ${s==='limit'?10:T.today||0} of 10 Bought Today`));
+ const size=T.size||12,ge=el('div','gear'),id=h=>'training_'+GEAR[sk]+'_'+h+'h',has=T.held[sk]&&T.held[sk][size];
+ const sl=HK.slot({icon:item(id(size)),px:1,rarity:active?'legendary':'',tip:()=>TIP(GN[sk],`Doubles ${NAME[sk]} XP for ${size} h of training. Time only runs while the hero trains.`,item(id(size)),size+' h')});ge.appendChild(sl);
+ const info=el('div','g');if(active)info.innerHTML=`<b>${GN[sk]} in Use</b>200% ${NAME[sk]} XP, lasts another 8 h 36 min`;else info.innerHTML=`<b>${GN[sk]}</b>200% ${NAME[sk]} XP for ${size} h`+(has?', 1 in the bag':', none in the bag or Storage');ge.appendChild(info);
+ if(!active){ge.appendChild(pick(size,[[12,'12 h','250,000 gp'],[24,'24 h','450,000 gp']],v=>{T.size=v;T.buying=0;draw_()},{label:'Item length',up:1}));
+  if(has)ge.appendChild(btn('Open',()=>{T.held[sk][size]=0;ST.t='item';draw_()},{off:lock}));else if(T.buying)ge.append(btn(`Pay ${fmt(PRICE[size])} gp`,()=>{T.buying=0;(T.held[sk]=T.held[sk]||{})[size]=1;T.today=(T.today||0)+1;draw_()},{sel:1}),btn('Cancel',()=>{T.buying=0;draw_()}));
+  else ge.appendChild(btn('Buy',()=>{T.buying=1;draw_()},{off:purse<PRICE[size]||s==='limit'}))}
+ b.appendChild(ge);
+ const sub=s==='limit'?'10 bought today. New day at 12:00 AM.':!active&&!has&&purse<PRICE[size]?`${fmt(PRICE[size]-purse)} gp short.`:'';if(sub)b.appendChild(el('p','why',sub));
+ b.appendChild(el('div','grow'));const ft=el('div','foot2');ft.style.alignItems='center';const why=WHYS[s];ft.appendChild(el('div','g grow',why?`<p class="why">${why}</p>`:`<span class="dim">${run?'Training goes on with the game closed.':'Purse'}</span> ${run?'':`<b class="gold">${fmt(purse)} gp</b>`}`));
+ if(s==='party')ft.appendChild(btn('Leave Party',()=>{ST.t='ready';draw_()}));
+ ft.appendChild(run?btn('Stop Training',()=>{T.run=0;ST.t='ready';draw_()}):btn('Start Training',()=>{T.run=1;draw_()},{off:!!why}));b.appendChild(ft)}
+const draw_=()=>window.draw();
+TOWN.pages.training={draw,reset(){T.run=0;T.buying=0;T.place=ST.t==='home'||ST.t==='busy'?'home':'yard';if(ST.t==='busy')T.skill='defense'},states:()=>[['ready','Ready'],['running','Training'],['item','Item in Use'],['gold','Low Gold'],['short','No Gold'],['home','Home Dummy'],['busy','Dummy in Use'],['limit','Ten Bought'],['ended','Gold Ran Out'],['ended12','Full 12 h'],['party','In a Party'],['hunting','Hunting'],['working','At Work'],['locked','Below Level 10'],['closed','Yard Closed']]};
+TOWN.pages.training.reset()})();

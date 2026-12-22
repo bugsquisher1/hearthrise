@@ -19,7 +19,7 @@ const closePicks=()=>document.querySelectorAll('.pick.open').forEach(p=>p.classL
 document.addEventListener('click',closePicks);
 /* the plan a hunt, a climb and a descent share (src/shell/hunt-after.js): wait, the last job, or a skill at the yard */
 const PLAN={v:'wait'};
-const PLANS=[['wait','Wait in Town'],['job','Return to Work','Turnip Juice, 14 left'],['melee','Train Melee','2,700 gp/h'],['ranged','Train Ranged','1,300 gp/h'],['magic','Train Magic','1,100 gp/h'],['defense','Train Defense','2,500 gp/h']];
+const PLANS=[['wait','Wait in Town'],['job','Return to Work','Turnip Juice \u00d714'],['melee','Train Melee','2,700 gp/h'],['ranged','Train Ranged','1,300 gp/h'],['magic','Train Magic','1,100 gp/h'],['defense','Train Defense','2,500 gp/h']];
 /* one drawn frame of art/town.png */
 const spr=(x,k,n,X,Y,o)=>{const m=TOWN.meta[k];if(!m)return;const s=o&&o.img||TOWN.img,a=m.anchor;x.drawImage(s,(n%m.n)*m.w,m.y,m.w,m.h,Math.round(X-a[0]),Math.round(Y-a[1]),m.w,m.h)};
 const fr=(k,now,ph)=>Math.floor(now*TOWN.meta[k].fps/1000+(ph||0));
@@ -46,7 +46,7 @@ function draw(){const st=$('stage');if(ST.size==='fit'){document.body.classList.
 function review(){const b=$('bar');b.innerHTML='';const line=(l,opts,cur,fn)=>{b.appendChild(el('span',null,l));const d=el('div');for(const [v,t] of opts){const x=el('button',v===cur?'on':'',t);x.onclick=()=>fn(v);d.appendChild(x)}b.appendChild(d)};
  line('Window',[['training','Training'],['tower','Burning Tower'],['settings','Settings']],ST.scr,v=>{ST.scr=v;ST.t='ready';ST.tab='';draw()});const P=TOWN.pages[ST.scr];
  if(P.states)line('State',P.states(),ST.t,v=>{ST.t=v;if(P.reset)P.reset();draw()});
- line('Size',[['fit','Window'],['1366x768','1366 x 768'],['1920x1080','1920 x 1080']],ST.size,v=>{ST.size=v;draw()});
+ line('Size',[['fit','Window'],['1366x768','1366\u00d7768'],['1920x1080','1920\u00d71080']],ST.size,v=>{ST.size=v;draw()});
  b.appendChild(el('span'));b.appendChild(div('',el('span',null,'Prototype. Nothing here is sent or saved.')))}
 TOWN.start=async function(){await HK.boot({art:'../'});hud=$('hud');item=id=>ROOT+'assets/icons-bundle/pixel/items/'+id+'.png';TOWN.ui=window.TOWN_UI||ROOT+'assets/ui/tower/';document.documentElement.style.setProperty('--tw',`url(${TOWN.ui})`);
  for(const n of ['chimney','landings','ticks','firebox','fire','chest','chest-smoke','embers','heads',...['bronze','silver','gold','platinum'].flatMap(m=>['chest-open-'+m,'chest-column-'+m])])document.documentElement.style.setProperty('--u-'+n,`url(${new URL(TOWN.ui+n+'.png',location.href)})`);

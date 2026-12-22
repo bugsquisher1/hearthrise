@@ -118,3 +118,5 @@
 .srow small{display:block;font:500 13px/17px 'Alegreya Sans',sans-serif;color:#a39b8a}.srow:has(small){padding-top:6px;padding-bottom:7px}
 /* the shaft's scrolled-off part must never take a click meant for the tabs above it or the foot below it */
 .shaft{contain:paint;z-index:0}.dwin .body>.betw,.foot2{position:relative;z-index:5}
+
+.delbox{padding:12px 0 6px}.delbox p{margin:0 0 6px;line-height:19px}.delbox .fld{display:block}.delbox .seg{margin-top:10px}

@@ -14,6 +14,8 @@
 //   IH-6  the sheet: every rule is scoped to the switch, and every picture it draws is in the repository and in the publish set
 //   IH-8  switch off, the Hunt Analyzer is today's: each section under its own tab (2026-12-22: the shared builder took the list's index as the
 //         tab, so every section was hidden for players)
+//   IH-9  the talent card rings the Talents socket in a dock that has one, and Character's icon only in a row without it (play-through
+//         2026-12-22 P1: the shell's ring sat on Character while the row ringed Talents)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -37,6 +39,8 @@ import { HUD_TEXT as en } from '../src/data/text/hud.js';
 import { HUD as pt } from '../src/data/text/pt-BR/hud.js';
 import { HUD as pl } from '../src/data/text/pl-PL/hud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
+import { ringPlan } from '../src/shell/launcher-coach.js';
+import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const SHEET = readFileSync(join(ROOT, 'src', 'styles', 'iron-hud.css'), 'utf8');
@@ -50,7 +54,17 @@ export function unscoped(css) {
 }
 const tokens = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
 
-const REAL = { hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+/** The icon-row control `plan` (ringPlan's selectors) rings first in a row holding the sockets `ids` (the shapes ringPlan writes for the row). Pure. */
+export function rungIn(plan, ids) {
+  for (const q of plan) {
+    const m = /^\.hs-launchers(?::not\(:has\(\[data-hs-open="([a-z-]+)"\]\)\))? \[data-hs-open="([a-z-]+)"\]$/.exec(q);
+    if (m && !(m[1] && ids.includes(m[1])) && ids.includes(m[2])) return m[2];
+  }
+  return null;
+}
+const TALENT_CARD = HUNT_TUTORIAL.find((c) => c.anchor === 'talents');
+
+const REAL = { ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -100,6 +114,15 @@ export function check(M) {
   /* IH-8 */
   const tabs = [...M.analyzer().matchAll(/class="ha-sec" data-sec="(\w+)" data-tab="(\w*)"/g)].map((m) => m[1] + ':' + m[2]);
   ok('IH-8', tabs.join() === 'totals:session,rates:session,supplies:session,loot:session,training:training,bySkill:training,byMonster:taken,takenEl:taken,byAbility:dealt,dealtEl:dealt', 'the switch-off Hunt Analyzer\'s sections stand ' + tabs);
+  /* IH-9 */
+  const shut = { open: () => false }, talentsOpen = { open: (id) => id === 'talents' };
+  ok('IH-9', !!TALENT_CARD, 'no coach card points at the talents');
+  if (TALENT_CARD) {
+    const iron = ['inventory', 'character', 'talents', 'hunts'], off = ['inventory', 'character', 'hunts'];
+    ok('IH-9', M.ringPlan(TALENT_CARD, shut).length && rungIn(M.ringPlan(TALENT_CARD, shut), iron) === 'talents', 'in the iron dock the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), iron));
+    ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, shut), off) === 'character', 'switch off, the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), off));
+    ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron) === null, 'with Talents open the iron dock still rings ' + rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron));
+  }
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
   ok('IH-7', own.length > 20, 'only ' + own.length + ' of the HUD\'s own words');
@@ -122,6 +145,8 @@ const MUTANTS = [
   ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],
   ['IH-6', 'the art is not published', { publish: PUBLISH.filter((p) => !p.startsWith(ART)) }],
   ['IH-8', 'a section\'s tab is its place in the list', { analyzer: () => { let i = 0; return renderAnalyzer({ doc: null }).replace(/(class="ha-sec" data-sec="\w+" data-tab=")\w+/g, (_, a) => a + i++); } }],
+  ['IH-9', 'the talent card rings Character (the coach\'s old way)', { ringPlan: (c, at) => ringPlan(c, at).filter((q) => !q.endsWith('"talents"]')).map((q) => q.replace(/:not\(:has\([^)]*\)\)/, '')) }],
+  ['IH-9', 'the Talents socket rings while its window is open', { ringPlan: (c, at) => ['.hs-launchers [data-hs-open="talents"]'].concat(ringPlan(c, at)) }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -138,5 +163,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-8 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-9 hold');
 process.exit(reds.length ? 1 : 0);

@@ -25,12 +25,13 @@ GREEN = {'3d6234', '2c4a2c', '6b7a38', '4a5a2a', '73944c', '557a3e', '1f3322', '
 BROWN = {'6e4c30', '3d2a1d', '553a26', '8a6440', 'a88457', '2a1c14', 'a8743a'}
 for n in range(28):
     if not any(px[n * 64 + x, 4 * 128 + y][3] for x in range(64) for y in range(64)): continue
-    X, Y = frame('druid', n); G = list(comps(cells(X, Y, GREEN))); big = max(G, key=len); cx = sum(x for x, _ in big) / len(big); top = min(y for _, y in big)
+    X, Y = frame('druid', n); im.paste((0, 0, 0, 0), (X, Y + 64, X + 64, Y + 128))
+    foot = max(y for y in range(64) for x in range(64) if px[X + x, Y + y][3] > 127)
+    G = list(comps(cells(X, Y, GREEN))); big = max(G, key=len); cx = sum(x for x, _ in big) / len(big); neck = foot - 19  # hood above, robe below: the pieces are not always joined
     for c in G:
         mx = sum(x for x, _ in c) / len(c); my = sum(y for _, y in c) / len(c)
-        if c is not big and len(c) <= 7 and (abs(mx - cx) > 8 or my < top): continue      # leaves on the staff
-        put(X, Y, [p for p in c if p[1] <= top + 11], 0); put(X, Y, [p for p in c if p[1] > top + 11], 1)
-    foot = max(y for y in range(64) for x in range(64) if px[X + x, Y + y][3] > 127)
+        if c is not big and len(c) <= 7 and (abs(mx - cx) > 8 or my < 26): continue      # leaves on the staff
+        put(X, Y, [p for p in c if p[1] <= neck], 0); put(X, Y, [p for p in c if p[1] > neck], 1)
     put(X, Y, [p for p in cells(X, Y, BROWN, foot - 4, 64) if abs(p[0] - cx) < 7], 3)
     X, Y = frame('ranger', n); foot = max(y for y in range(64) for x in range(64) if px[X + x, Y + y][3] > 127)
     put(X, Y, cells(X, Y, BROWN, foot - 5, 64), 3)

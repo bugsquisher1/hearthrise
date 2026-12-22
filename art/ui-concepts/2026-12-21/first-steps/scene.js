@@ -84,8 +84,8 @@ function cloth(n){const {W,H,N}=FLAG,c=el('canvas');c.width=W+14;c.height=H+8;co
  for(let b=0;b<H;b++){const dx=sway(b);for(let a=0;a<W;a++){const tail=H-9+Math.abs(a-W/2)*.38-fr_[a];if(b>tail)continue;const edge=a===0||a===W-1||b+1>tail,fold=Math.sin(a/W*14+ph+b*.03)*.5+.5,wear=Math.sin(a*.7+b*.23)*Math.sin(b*.31-a*.11);let k=fold*2.5+1.5-(b<5?1.3:0)-b/H*.7+(wear>.82?.7:wear<-.86?-.7:0)+BAY[(b&3)*4+(a&3)]*.8-.35;let col=edge?'#1a0708':R[Math.max(0,Math.min(4,Math.floor(k)))];
    if(b>tail-9&&!edge&&BAY[(b&3)*4+(a&3)]>(tail-b)/9+.25)col='#2a0c0d'; // soot along the hem
    const e=Math.min(a,W-1-a);if(!edge&&b>3&&b<tail-5){if(e===3&&b%6!==5)col=gold(a,b,0);if((e===5&&b%8===2)||(e===6&&(b%8===1||b%8===3))||(e===7&&b%8===2))col=gold(a,b,3)}
-   const iy=b-53,ix=a-16;if(iy>=0&&iy<IN.length&&ix>=0&&ix<15){const q=IN[iy][ix];if(q==='#')col=gold(a,b,1);else if(q==='f')col='#d98a3a';else if(q==='F')col='#ffd994'}
-   if(a>31&&a<38&&b>68&&b<74&&!edge){col=(a===32||a===37||b===69||b===73)&&(a+b)%2?'#b98f58':'#5e1a1f'} // a mended tear
+   const iy=b-57,ix=a-16;if(iy>=0&&iy<IN.length&&ix>=0&&ix<15){const q=IN[iy][ix];if(q==='#')col=gold(a,b,1);else if(q==='f')col='#d98a3a';else if(q==='F')col='#ffd994'}
+   if(a>31&&a<38&&b>71&&b<77&&!edge){col=(a===32||a===37||b===72||b===76)&&(a+b)%2?'#b98f58':'#5e1a1f'} // a mended tear
    P(a+dx,b,col)}}
  const Q=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a+7,b+6,w,h)};Q(-5,-3,W+10,4,'#050607');Q(-4,-2,W+8,1,'#b59658');Q(-4,-1,W+8,1,'#6b5632');for(const a of [-7,W+3]){Q(a,-4,4,6,'#050607');Q(a+1,-3,2,4,'#d8b46c')}return c}
 SC.pennant=function(x,now){const n=Math.floor(now/190)%FLAG.N,c=FLAG.f[n]||(FLAG.f[n]=cloth(n));x.drawImage(c,FLAG.X-7-SC.ox,FLAG.Y-6-SC.oy)};

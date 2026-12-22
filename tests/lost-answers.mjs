@@ -46,7 +46,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 const READ = 'a read';
 const KEYLESS = Object.freeze({
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
-  hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
+  hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
   /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,
      as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is
      `stable`, hr_access_check only reads; nothing is charged and the start prices again */

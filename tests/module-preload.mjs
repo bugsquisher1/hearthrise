@@ -65,8 +65,10 @@ const HEAD = BEGIN + ' (generated: node tests/module-preload.mjs --write). The s
 const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
 /* MP-6: measured 2026-11-13 at 34 modules + 3 classic scripts, 430 KB on disk (the 520-file 5.6 MB first load before the split).
    About a fifth of headroom: a few small modules pass, one big table or the session's graph does not.
-   2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 520 * 1024 });
+   2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands.
+   2026-12-22 (merge7 of the iron UI): 48 files, 520.3 KB: the game-half list (game-modules.js) names the lanes' new modules, chat-channels.js
+   gains the Trade room (engcjg), boot.js opens Recruit Heroes (ye81k9). +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 521 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',

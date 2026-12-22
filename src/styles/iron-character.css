@@ -163,6 +163,13 @@
 :root[data-ui="iron"] .ic-acts > .ik-row { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-press { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-press > .ic-mut { margin-right: auto; }
+/* the Weapon Glow's own rows (glow-body.js), said once: the heading of a section, a name with its price beside it, no second telling of the next tier */
+:root[data-ui="iron"] .ic .gw-glow { margin-top: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .ic .gw-glow > .hs-sub { margin: 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .ic .gw-glow > :is(.hs-note, .gw-next) { display: none; }
+:root[data-ui="iron"] .ic .gw-tier { min-height: calc(13 * var(--m-ap)); padding: var(--m-ap) 0; }
+:root[data-ui="iron"] .ic .gw-tier .hw-line-name { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic .gw-tier .hw-line-name small { font: 500 var(--t-micro)/1.35 var(--f-ui); letter-spacing: 0; color: var(--k-count); }
 
 /* ── TITLES, FACTION, DEATHS: plaques in a list ── */
 :root[data-ui="iron"] .ic-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }

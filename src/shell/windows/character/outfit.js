@@ -34,6 +34,7 @@ import { glyphSvg } from '../../launcher.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { fold } from '../../../data/lang.js';
+export { MOUNT_HTML, patchMount, actMount } from './mount.js';
 
 /* The turn order of the rotate button: clockwise from facing the viewer. */
 const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));

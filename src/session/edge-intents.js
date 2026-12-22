@@ -208,9 +208,9 @@ export function edgeBody(slot, verb, fields, intentId) {
   return body;
 }
 
-/* A Wanted's answer beside the envelope (market_want_*: `wanted`, `canceled`) and a listing that filled Wanted orders on arrival
+/* A Wanted's answer beside the envelope (market_want_*: `wanted`, `bought_now` for what filled as it was placed, `cancelled`) and a listing that filled Wanted orders on arrival
    (market_list / market_piece_list `sold_now`), on the answer or its receipt (a replay's `decided`); null when it carries none. */
-const MARKET_SAID = Object.freeze([['wanted', 'wanted'], ['canceled', 'canceled'], ['sold_now', 'soldNow']]);
+const MARKET_SAID = Object.freeze([['wanted', 'wanted'], ['bought_now', 'boughtNow'], ['cancelled', 'canceled'], ['sold_now', 'soldNow']]);
 function marketSaid(body, receipt) {
   let out = null;
   for (const [k, as] of MARKET_SAID) {

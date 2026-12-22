@@ -115,8 +115,13 @@ export function offWeightKept(equipment, id) {
  * stays. A hero the page does not have open is not read.
  */
 export function spareOf(cs, bag, rules, shop, heroes) {
+  return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
+}
+
+/** The pieces of `bag` a hero of the company has a use for: what neither Sell spare gear nor the bag's Select outgrown takes. */
+export function wantedOf(cs, bag, heroes) {
   const wanted = upgradeWanted(upgradeOf(cs));
   for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
   for (const { id } of bag) if (offWeightKept(equipmentOf(cs) || {}, id)) wanted.add(id);
-  return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted, isRare: isRareOnly });
+  return wanted;
 }

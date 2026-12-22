@@ -5,7 +5,7 @@ The permanent reference for every word a player reads: windows, HUD, buttons, to
 - **Source:** the owner's language brief of 2026-12-22. Mechanics checked against `set/v0.3.37`.
 - **Precedence:** where this guide and an older word list differ, this guide wins. That covers `docs/design/ui-overhaul/STYLE-GUIDE.md`, `docs/DESIGN_STANDARDS.md` §3 and the wording tables in the interface standards document. Newer words from the owner beat this guide.
 - **Scope of approval:** wording only. A line never changes a mechanic, and a mechanic is never invented to make a line work. If the words and the game disagree, the words are wrong.
-- Terms marked **(open)** wait for the owner. Section 15 lists them. Use the word given here until they are decided.
+- Section 15 lists what the owner decided, and when.
 
 ## 1. Two writing styles
 
@@ -480,12 +480,12 @@ Measured 2026-12-22 by the Character and Talents thread (`/mnt/project-files/tal
 
 Trait, Signature and talent lines are not affected.
 
-## 15. Waiting for the owner
+## 15. The owner's answers, 2026-12-22
 
-| # | Question | Until then |
-|---|---|---|
-| 1 | Workstation tier names. "Reinforced" and "Fitted" are already gear cuts (`gear-cuts.js`), so neither can name a tier | current names |
-| 2 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
+- **Book** keeps its name. Not Adventurer's Journal.
+- **Workstation tiers:** Rustic, Sturdy, Artisan, Masterwork, Hearthforged, the same for every profession. "Reinforced" and "Fitted" are gear cuts (`gear-cuts.js`), so neither names a tier.
+- **Global** is the chat channel for everyone. Not World.
+- The older writing rules and word tests follow this guide (section 17).
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 

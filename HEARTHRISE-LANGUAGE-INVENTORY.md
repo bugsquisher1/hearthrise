@@ -2,18 +2,16 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (8)
+## Requires my decision (6)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | One name for the open channel. Global is what players see today. |
 | Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
 | Prototype | Shop | (new) Bess Tolliver, shopkeeper | (your choice) | A proposed name. The game has no named shopkeeper. |
 | Prototype | Sign-in and Heroes | An idle MMORPG for a party of four. | Gather your party. Forge your legacy. | Your tagline. Four of your alternatives are behind the review switch. |
 | Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
 | Prototype | Sign-in and Heroes | (missing) | 1,284 Players Online (hidden) | The live count is only given to signed-in players, so this needs a server change. The number is made up |
 | Prototype | Storage | (new) named chests as tabs | (your choice) | Storage is one shared space in the game and a chest only adds slots. Separate chests need a server change. |
-| Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Reinforced · Artisan · Masterwork · Hearthforged | Your suggestions. “Reinforced” and “Fitted” are already names of gear cuts in the game, so a tier with either name would clash. |
 
 ## Requires mechanical verification (13)
 
@@ -33,12 +31,14 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (335)
+## Requires correction (337)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | You chose Global on 2026-12-22. The Hunting HUD still says World. |
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
 | Prototype | Work | Pick a job (empty work order) | Choose a Recipe | Matches “Locked Recipes” on the same screen. |
+| Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Sturdy · Artisan · Masterwork · Hearthforged | You chose these on 2026-12-22. “Reinforced” and “Fitted” are gear cuts, so neither names a tier. The Work prototype still shows the old names. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |

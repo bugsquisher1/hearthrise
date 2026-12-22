@@ -1,0 +1,330 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearth Ironwork: the Roads (talents), Maela</title>
+<link rel="stylesheet" href="v2.css"><link rel="stylesheet" href="H-hud.css">
+<style>
+.dim{position:absolute;inset:0;background:rgba(11,10,12,.56)}
+:root{--left:350px;--side:400px}
+.win{position:absolute;left:var(--left);right:6px;top:94px;bottom:6px;display:flex;flex-direction:column;background:var(--body)}
+.win .in{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.whead .wtabs{margin-left:14px}
+.wtabs span,.wtabs b{display:flex;gap:6px;align-items:center;padding:2px 0 4px}
+.wtabs .n{font:700 13px var(--sans);color:var(--bone1);background:var(--iron1);box-shadow:0 0 0 var(--ap) var(--void);padding:0 5px;line-height:16px}
+.wt{display:flex;align-items:center;gap:16px;padding:0 0 8px;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--earth2)}
+.wt h2{font:700 22px var(--head);color:var(--bone1);letter-spacing:.05em}
+.tabs{display:flex;gap:18px;margin-left:8px}
+.tabs span{font:700 15px var(--sc);color:var(--stone);letter-spacing:.05em;padding:2px 0 4px;display:flex;gap:6px;align-items:center}
+.tabs span.on{color:var(--bone1);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.tabs .n{font:700 13px var(--sans);color:var(--void);background:var(--br3);padding:0 5px;line-height:16px}
+.wt .x{margin-left:auto;display:flex;gap:8px;align-items:center}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:1fr var(--side);gap:14px}
+
+/* THE MAP PAGE: vellum, ink roads, pixel landmarks */
+.map{position:relative;border:calc(4*var(--ap)) solid transparent;border-image:url(img/v2-vellum-frame.png) 4 fill / calc(4*var(--ap)) stretch;image-rendering:pixelated;overflow:hidden}
+.map .paper{position:absolute;inset:0;background:url(img/v2-vellum.png) 0 0/64px 64px;image-rendering:pixelated}
+.map svg.roads{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;transform:translate(-50%,-50%);display:block}
+.nd svg{display:block}
+.lb{position:absolute;white-space:nowrap;font:600 14.5px var(--sans);color:var(--earth1);line-height:1.15}
+.lb.mv{font:700 15px var(--sc);color:var(--earth0);letter-spacing:.03em;display:flex;align-items:center;gap:6px}
+.lb.mv img{width:32px;height:32px;box-shadow:0 0 0 var(--ap) var(--earth0)}
+.lb.far{color:var(--earth4)}
+.lb.gate{font:700 13px var(--sc);color:var(--earth3);letter-spacing:.04em}
+.lb.land{font:700 15.5px var(--head);color:var(--earth0);letter-spacing:.04em}
+.ctry{position:absolute;font:700 15px var(--head);color:var(--earth4);letter-spacing:.3em;text-transform:uppercase;white-space:nowrap}
+.wm{position:absolute;width:20px;height:24px;display:block}
+.wm svg{position:absolute;inset:0}
+.wm b{position:absolute;left:0;right:0;top:2px;text-align:center;font:700 13px/16px var(--sans);color:var(--bone1)}
+.step{transform:translate(-50%,-100%)}
+.edge-fade{position:absolute;font:600 14px var(--sans);color:var(--earth4)}
+/* the key: a cartouche in the page's corner, the map's own */
+.key2{position:absolute;left:12px;bottom:10px;display:flex;gap:14px;align-items:center;padding:6px 10px;background:rgba(201,191,160,.55);box-shadow:inset 0 0 0 var(--ap) var(--earth4);font:600 14px var(--sans);color:var(--earth1)}
+.key2 span{display:flex;align-items:center;gap:6px}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom .btn-i{padding:0 8px}
+
+/* the tooltip: one plain sentence, then the exact numbers, then the cost of the way there */
+.tip{position:absolute;width:360px;background:var(--body);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.tip h4{font:700 18px var(--head);color:var(--bone1);display:flex;justify-content:space-between;align-items:baseline}
+.tip h4 span{font:600 14.5px var(--sans);color:var(--stone)}
+.tip .say{font:500 16px var(--sans);color:var(--bone0)}
+.tip .opt{display:grid;grid-template-columns:32px 1fr;gap:2px 10px;padding:6px 0;box-shadow:inset 0 var(--ap) 0 var(--raised)}
+.tip .opt img{width:32px;height:32px;grid-row:1/3}
+.tip .opt b{font:700 15.5px var(--sans);color:var(--bone1);display:flex;justify-content:space-between}
+.tip .opt b i{font:700 13px var(--sc);font-style:normal;color:var(--br3);letter-spacing:.04em}
+.tip .opt p{font:500 14.5px var(--sans);color:var(--stone)} .tip .opt p em{font-style:normal;color:var(--bone0)}
+.tail{position:absolute;width:0;height:0}
+.tail i{position:absolute;display:block;height:var(--ap);background:var(--iron2)}
+.tail i.f{background:var(--body)}
+.rew{position:absolute;display:flex;gap:8px;align-items:center;white-space:nowrap;font:600 14.5px var(--sans);color:var(--earth1);line-height:1.2}
+.rew .ic{width:36px;height:36px;display:grid;place-items:center;background:var(--earth1);box-shadow:inset 0 0 0 var(--ap) var(--earth0)}
+.rew .ic img{width:32px;height:32px}
+.rew b{font:700 15px var(--sc);color:var(--earth0);letter-spacing:.03em;display:block}
+.rew em{font-style:normal;font-weight:700;color:var(--earth0)}
+.tip .cost{font:600 14.5px var(--sans);color:var(--bone0);box-shadow:inset 0 var(--ap) 0 var(--earth2);padding-top:7px} .tip .cost b{color:var(--bone1)}
+
+/* the side: headline, one step, the plan as a short ledger */
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.side .lead{font:600 20px/1.3 var(--sans);color:var(--bone1)}
+.side .btn-g{align-self:flex-start}
+.plan{display:flex;flex-direction:column}
+.plan .r{display:grid;grid-template-columns:20px 1fr auto;gap:0 10px;align-items:center;padding:7px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.plan .r .wm{position:relative}
+.plan .r b{font:700 16px var(--sans);color:var(--bone1);display:block} .plan .r span{font:500 14.5px var(--sans);color:var(--stone)}
+.plan .r .pt{font:600 14.5px var(--sans);color:var(--stone)}
+.plan .tot{display:flex;justify-content:space-between;font:600 15px var(--sans);color:var(--stone);padding-top:6px} .plan .tot b{color:var(--bone1)}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 15px var(--sans);color:var(--stone)}
+.mvs{display:flex;flex-direction:column}
+.mvs .r{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:4px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised);font:700 16px var(--sans);color:var(--bone1)}
+.mvs .r img{width:32px;height:32px} .mvs .r span{font:500 15px var(--sans);color:var(--stone)} .mvs .r span b{color:var(--bone1)}
+.mvs .r.far{color:var(--stone)} .mvs .r.far img{filter:grayscale(1) brightness(.6)}
+.gates p{display:flex;justify-content:space-between;font:500 15.5px var(--sans);color:var(--stone);padding:4px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)} .gates b{color:var(--bone1)}
+.owned{font:500 15.5px/1.5 var(--sans);color:var(--bone0)} .owned b{color:var(--bone1)}
+.find{display:flex;align-items:center;gap:8px;background:var(--void);box-shadow:inset 0 0 0 var(--ap) var(--iron0);padding:6px 10px;font:500 15px var(--sans);color:var(--stone2)}
+.det{font-size:15px;align-self:flex-start}
+.sp{flex:1}
+@media (max-width:1500px){
+  :root{--left:306px;--side:300px}
+  .win{top:72px}
+  .whead h2{font-size:18px} .whead .wtabs{margin-left:6px;gap:12px}
+  .wline{padding:4px 0} .wline p{font-size:16px} .wline .btn-g{font-size:15px;padding:4px 14px}
+  .ctry{font-size:13.5px;letter-spacing:.25em}
+  .lb{font-size:13px} .lb.mv{font-size:13.5px} .lb.land{font-size:14px} .lb.gate{font-size:12px}
+  .lb.mv img{width:32px;height:32px}
+  .tip{width:340px;padding:6px 10px 8px;gap:4px} .tip h4{font-size:16px} .tip .say{font-size:14.5px} .tip .opt{padding:3px 0;gap:0 10px} .tip .opt p{font-size:13.5px} .tip .opt b{font-size:14.5px} .tip .cost{font-size:13.5px;padding-top:4px}
+  .key2{display:none} .rew{font-size:13.5px} .rew b{font-size:14px}
+  .side{gap:9px} .side .lead{font-size:17px}
+  .plan .r{padding:4px 0} .plan .r b{font-size:15px} .plan .r span,.plan .r .pt{font-size:13.5px}
+  .mvs{display:flex;flex-direction:column}
+.mvs .r{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:4px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised);font:700 16px var(--sans);color:var(--bone1)}
+.mvs .r img{width:32px;height:32px} .mvs .r span{font:500 15px var(--sans);color:var(--stone)} .mvs .r span b{color:var(--bone1)}
+.mvs .r.far{color:var(--stone)} .mvs .r.far img{filter:grayscale(1) brightness(.6)}
+.gates p{display:flex;justify-content:space-between;font:500 15.5px var(--sans);color:var(--stone);padding:4px 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)} .gates b{color:var(--bone1)}
+.owned{font-size:14.5px;line-height:1.4}
+  .key2{gap:10px;font-size:13px;padding:4px 8px}
+  .hide-s,.mvs .r.hide-s,.gates p.hide-s,.find.hide-s,.zoom,.key2 .k-x{display:none}
+  .gates p{padding:2px 0;font-size:14.5px} .mvs .r{padding:2px 0;font-size:15px}
+}
+</style></head><body>
+<div class="world"></div><div class="dim"></div>
+
+<div class="party f-br">
+  <div class="hero"><div class="face" style="background-image:url(img/hero-berserker.png)"></div>
+    <div class="mid"><div class="nm"><b>Aldric</b><span class="lv">Level 6</span><span class="r">holding 5</span></div>
+      <div class="bar hp"><i style="width:82%"></i><span class="t num">412 / 500</span></div><div class="bar mp"><i style="width:60%"></i></div>
+      <div class="sup"><span>31 trout</span><span>18 juice</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-knight.png)"></div>
+    <div class="mid"><div class="nm"><b>Brannoc</b><span class="lv">Level 6</span><span class="r num">38 a second</span></div>
+      <div class="bar hp"><i style="width:47%"></i><span class="t num">221 / 470</span></div><div class="bar mp"><i style="width:35%"></i></div>
+      <div class="sup"><span>24 trout</span><span>12 juice</span></div></div></div>
+  <div class="hero view"><div class="face" style="background-image:url(img/hero-druid.png)"></div>
+    <div class="mid"><div class="nm"><b>Maela</b><span class="lv">Level 6</span><span class="r num">heals 29</span></div>
+      <div class="bar hp"><i style="width:96%"></i><span class="t num">301 / 314</span></div><div class="bar mp"><i style="width:22%"></i></div>
+      <div class="sup warn"><span class="pip"></span><span>2 juice left, then no mana</span></div></div></div>
+  <div class="hero"><div class="face" style="background-image:url(img/hero-ranger.png)"></div>
+    <div class="mid"><div class="nm"><b>Tamsin</b><span class="lv">Level 6</span><span class="r num">44 a second</span></div>
+      <div class="bar hp"><i style="width:100%"></i><span class="t num">288 / 288</span></div><div class="bar mp"><i style="width:70%"></i></div>
+      <div class="sup"><span>140 arrows</span><span>9 trout</span></div></div></div>
+</div>
+
+<div class="place f-br hide-s">
+  <h1>Meadowbrook Thicket</h1>
+  <div class="row"><span>Depth <b>3</b></span><span>Hunting left today <b class="num">6 h 40 m</b></span><span>Supplies last <b class="num">2 h 10 m</b></span></div>
+</div>
+
+<div class="menu f-br">
+  <div class="mi"><img src="img/ic-map.png"><span>Hunts<i class="kk">H</i></span></div>
+  <div class="mi"><img src="img/ic-party.png"><span>Party<i class="kk">P</i></span></div>
+  <div class="mi"><img src="img/ic-bag.png"><span>Bag<i class="kk">B</i></span><i class="pip"></i></div>
+  <div class="mi on"><img src="img/ic-hero.png"><span>Hero<i class="kk">C</i></span></div>
+  <div class="mi"><img src="img/ic-work.png"><span>Work<i class="kk">G</i></span></div>
+  <div class="mi"><img src="img/ic-town.png"><span>Town</span></div>
+  <div class="mi"><img src="img/ic-book.png"><span>Social</span></div>
+  <div class="mi"><img src="img/ic-menu.png"><span>Menu</span></div>
+  <div class="purse"><i class="coin"></i><span class="num">5,200</span></div>
+</div>
+
+<div class="win f-win"><div class="in">
+  <div class="whead">
+    <h2>Hero</h2>
+    <div class="wtabs"><span>Progress</span><b>Roads <i class="n">3</i></b><span>Traits</span><span>Outfit</span><span>Titles</span><span>Deaths</span></div>
+    <div class="x"><span class="key">Esc</span></div>
+  </div>
+  <div class="wline"><p>Maela has 3 points. The marked road spends them on Greater Mend.</p><span class="btn-g">Spend 3 points</span></div>
+  <div class="body">
+    <div class="map" id="map">
+      <div class="paper"></div>
+      <svg class="roads" id="roads"></svg>
+      <div id="marks"></div>
+      <div class="zoom"><span class="seg"><span class="on">Maela's roads</span><span>Whole map</span></span></div>
+      <div class="key2" id="key"></div>
+    </div>
+    <div class="side">
+      <div class="sect">The marked road</div>
+      <div class="plan">
+        <div class="r"><span class="wm" data-n="1"></span><div><b>Rank stone</b><span>Greater Mend rank 3</span></div><span class="pt">1 point</span></div>
+        <div class="r"><span class="wm" data-n="2"></span><div><b>Crossroads I</b><span>Split Mending, the suggested pick</span></div><span class="pt">1 point</span></div>
+        <div class="r"><span class="wm" data-n="3"></span><div><b>Rank stone</b><span>Greater Mend rank 4</span></div><span class="pt">1 point</span></div>
+        <div class="tot"><span>Points left after</span><b class="num">0</b></div>
+      </div>
+      <div class="row2"><span>Suggested road</span><span class="seg"><span class="on">On</span><span>Off</span></span><span class="sp"></span><span class="btn-i">Clear the road</span></div>
+      <div class="sect">Her moves on the Roads</div>
+      <div class="mvs">
+        <div class="r"><img src="../../../assets/icons-bundle/pixel/abilities/greater_mend.png"><b>Greater Mend</b><span>rank <b class="num">2</b> to <b class="num">4</b></span></div>
+        <div class="r"><img src="../../../assets/icons-bundle/pixel/abilities/mend.png"><b>Mend</b><span>rank <b class="num">0</b></span></div>
+        <div class="r far hide-s"><img src="../../../assets/icons-bundle/pixel/abilities/circle_of_renewal.png"><b>Circle of Renewal</b><span>past Crossroads I</span></div>
+      </div>
+      <div class="sect">Gates ahead</div>
+      <div class="gates">
+        <p><span>Next point</span><b>Level 7</b></p>
+        <p><span>First vow</span><b>Level 30</b></p>
+        <p class="hide-s"><span>Second vow</span><b>Level 50</b></p>
+        <p class="hide-s"><span>Border town</span><b>after a Crossroads I</b></p>
+      </div>
+      <div class="sp"></div>
+      <div class="find hide-s"><img src="img/ic-map.png" style="width:16px;height:16px;opacity:.6">Find a talent or a move</div>
+      <div class="det">Details and reset</div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+/* PIXEL MARKERS: each a tiny bitmap ('.' clear, k ink, f fill, h light) drawn as crisp rects at 2 CSS px an art px */
+const BM = {
+  rank: ['.kkkkk.','kfffffk','kfhfffk','kfffffk','kfffffk','kfffffk','.kkkkk.'],
+  cross:['.....k.....','....kfk....','...kfhfk...','..kfhfffk..','.kfffffffk.','kfffffffffk','.kfffffffk.','..kfffffk..','...kfffk...','....kfk....','.....k.....'],
+  way:  ['..kkk..','.kfffk.','kfhfffk','kfhfffk','kfffffk','kfffffk','kfffffk','kfffffk','kkkkkkk'],
+  vow:  ['kkkkkkkkk','kfffffffk','kfhffffk.','kfhfffffk','kfffffffk','kfffffffk','.kfffffk.','..kfffk..','...kfk...','....k....'],
+  open: ['..k..','.kfk.','kfffk','.kfk.','..k..'],
+  town: ['....k....','...kfk...','..kfffk..','.kfffffk.','kkkkkkkkk','.kfffffk.','.kfkkkfk.','.kfk.kfk.','.kkk.kkk.'],
+  post: ['.kkkkkkkk.','kfhhhhhhfk','kffffffffk','kffffffffk','kffffffffk','kffffffffk','kffffffffk','kffffffffk','.kffffffk.','..kffffk..','...kffk...','....kk....'],
+  hearth:['...kkkkkkk...','..kfffffffk..','.kfkkkkkkkfk.','.kfk.....kfk.','.kfk..h..kfk.','.kfk.hhh.kfk.','.kfk.hfh.kfk.','.kfkhhfhhkfk.','.kfkkkkkkkfk.','kkkkkkkkkkkkk'],
+};
+const ST = { /* ink states, palette variables only: owned, can take, on the marked road, further on, hovered */
+  own: {k:'--earth0', f:'--br2', h:'--br3'},
+  can: {k:'--earth0', f:'--bone1', h:''},
+  plan:{k:'--cloth1', f:'--bone1', h:''},
+  wm:  {k:'--void', f:'--earth0', h:'--earth2'},
+  far: {k:'--earth5', f:'', h:''},
+  hov: {k:'--earth0', f:'--bone1', h:'--bone0'},
+};
+function bitmap(rows, st, s){
+  const w=rows[0].length, h=rows.length; let r='';
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c==='.')return; const col=ST[st][c]; if(!col)return; r+=`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" style="fill:var(${col})"/>`; }));
+  return `<svg width="${w*s}" height="${h*s}" shape-rendering="crispEdges">${r}</svg>`;
+}
+/* THE MAP, in grid units. Real node names from src/data/talents.js (Great Hearth, Shield, Restoration, Sword; the Shield and Restoration border town) */
+const N = [
+  {id:'hearth',x:3,y:6,t:'hearth',s:'own',lb:'The Great Hearth',lp:'land-bl'},
+  {id:'havora',x:3,y:8,t:'town',s:'can',lb:'Havora crossing',lp:'b'},
+  /* Restoration: Greater Mend's road, east */
+  {id:'gm1',x:4,y:6,t:'rank',s:'own'},
+  {id:'gm2',x:5,y:6,t:'rank',s:'own'},
+  {id:'gm3',x:6,y:6,t:'rank',s:'plan',step:1},
+  {id:'gmx1',x:7,y:6,t:'cross',s:'hov',step:2},
+  {id:'gmw1',x:8,y:5,t:'way',s:'far',lb:'Long Reach',lp:'r'},
+  {id:'gm4',x:8,y:6,t:'rank',s:'plan',step:3},
+  {id:'gm5',x:9,y:6,t:'rank',s:'far'},
+  {id:'gmx2',x:10,y:6,t:'cross',s:'far'},
+  {id:'gmw2',x:11,y:5,t:'way',s:'far',lb:'Spare Water',lp:'r'},
+  {id:'gmo',x:11,y:6,t:'open',s:'far',lb:'Open road',lp:'r'},
+  /* the four vows hang off Crossroads I, gated at Level 30 */
+  {id:'v1',x:4,y:9.3,t:'vow',s:'far',lb:'Watchful Healing',lp:'b'},
+  {id:'v2',x:5.5,y:9.3,t:'vow',s:'far',lb:'Still Mind',lp:'b2'},
+  {id:'v3',x:7,y:9.3,t:'vow',s:'far',lb:'Battle Healer',lp:'b'},
+  {id:'v4',x:8.5,y:9.3,t:'vow',s:'far',lb:'Lifeline',lp:'b2'},
+  /* Circle of Renewal leaves Crossroads I, south-east */
+  {id:'cr1',x:8,y:7,t:'rank',s:'far',mv:['circle_of_renewal','Circle of Renewal'],lp:'mv-r'},
+  {id:'cr2',x:9,y:8,t:'rank',s:'far'},
+  {id:'cr3',x:10,y:9,t:'rank',s:'far'},
+  {id:'crx1',x:11,y:10,t:'cross',s:'far'},
+  {id:'crw1',x:10,y:11,t:'way',s:'far',lb:'Thin Ring',lp:'l'},
+  {id:'cr4',x:12,y:10,t:'rank',s:'far'},
+  /* Shield: Challenge's road, north, and the border town both countries reach */
+  {id:'ch1',x:3,y:5,t:'rank',s:'can',mv:['challenge','Challenge'],lp:'mv-r'},
+  {id:'ch2',x:3,y:4,t:'rank',s:'far'},
+  {id:'ch3',x:3,y:3,t:'rank',s:'far'},
+  {id:'chx1',x:3,y:2,t:'cross',s:'far',lb:'Crossroads I',lp:'l'},
+  {id:'chw1',x:2,y:1,t:'way',s:'far',lb:'Reaching Call',lp:'l'},
+  {id:'ch4',x:3,y:1,t:'rank',s:'far'},
+  {id:'border',x:7,y:2,t:'town',s:'far',lb:'Border town',lp:'lt',gate:'Shield and Restoration'},
+  /* Sword: Power Strike's road, west */
+  {id:'ps1',x:2,y:6,t:'rank',s:'can',mv:['power_strike','Power Strike'],lp:'mv-a'},
+  {id:'ps2',x:1,y:6,t:'rank',s:'far'},
+  {id:'ps3',x:0,y:6,t:'rank',s:'far'},
+  /* the Hearth's own road: Mend, south-west */
+  {id:'md1',x:2,y:7,t:'rank',s:'can',mv:['mend','Mend'],lp:'mv-l'},
+  {id:'md2',x:1,y:8,t:'rank',s:'far'},
+  {id:'md3',x:0,y:9,t:'rank',s:'far'},
+];
+const E = [
+  ['hearth','gm1','own'],['gm1','gm2','own'],['gm2','gm3','plan'],['gm3','gmx1','plan'],['gmx1','gm4','plan'],['gm4','gm5'],['gm5','gmx2'],['gmx2','gmo'],['gmx2','gmw2'],['gmx1','gmw1'],
+  ['gmx1','cr1'],['cr1','cr2'],['cr2','cr3'],['cr3','crx1'],['crx1','cr4'],['crx1','crw1'],
+  ['hearth','ch1'],['ch1','ch2'],['ch2','ch3'],['ch3','chx1'],['chx1','ch4'],['chx1','chw1'],
+  ['chx1','border','dot'],['gmx1','border','dot'],
+  ['hearth','ps1'],['ps1','ps2'],['ps2','ps3'],
+  ['hearth','md1'],['md1','md2'],['md2','md3'],
+  ['hearth','havora'],
+];
+const COUNTRIES = [['Restoration',9.35,7.55],['Shield',3.35,3.45],['Sword',0.05,4.95]];
+
+const map=document.getElementById('map'), marks=document.getElementById('marks'), roads=document.getElementById('roads');
+const W=map.clientWidth, H=map.clientHeight;
+const small = innerWidth<1500;
+const G = small ? 56 : Math.floor(Math.min(W/13.6, H/12)); /* even spacing: one grid unit for every stone */
+const OX = small ? Math.round(G*.45) : Math.round((W - 12.4*G)/2), OY = small ? -Math.round(G*.55) : Math.round((H - 11*G)/2) - Math.round(G*.2);
+const VY = small ? 8.75 : 9.3; N.forEach(n=>{ if(/^v\d$/.test(n.id)){ n.y=VY; if(small) n.lp='b'; } });
+const P = (n)=>[OX+n.x*G, OY+n.y*G];
+const byId = Object.fromEntries(N.map(n=>[n.id,n]));
+let svg='';
+E.forEach(([a,b,s])=>{ const [x1,y1]=P(byId[a]), [x2,y2]=P(byId[b]);
+  if(s==='own') svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--earth0)" stroke-width="6"/>`;
+  else if(s==='plan') svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--earth1)" stroke-width="2"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--cloth1)" stroke-width="6" stroke-dasharray="10 6"/>`;
+  else if(s==='dot') svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--earth4)" stroke-width="2" stroke-dasharray="2 6"/>`;
+  else svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--earth4)" stroke-width="2"/>`;
+});
+/* the vows hang from one bar under Crossroads I */
+{ const [x,y]=P(byId.gmx1), yb=OY+(VY-0.7)*G; svg+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${yb}" style="stroke:var(--earth5)" stroke-width="2" stroke-dasharray="2 6"/><line x1="${OX+4*G}" y1="${yb}" x2="${OX+8.5*G}" y2="${yb}" style="stroke:var(--earth5)" stroke-width="2"/>`;
+  ['v1','v2','v3','v4'].forEach(v=>{const [vx,vy]=P(byId[v]); svg+=`<line x1="${vx}" y1="${yb}" x2="${vx}" y2="${vy-12}" style="stroke:var(--earth5)" stroke-width="2"/>`;});
+  marks.insertAdjacentHTML('beforeend',`<div class="lb gate" style="left:${OX+4*G}px;top:${yb-26}px">Vows open at Level 30</div>`); }
+roads.innerHTML=svg;
+/* edges that run off the page say where they go */
+[['gmo','more of Restoration',0.2,0.45],['crx1','Spring Tide',0.25,-0.55],['ch4','more of Shield',0.2,-0.75]].forEach(([id,t,dx,dy])=>{const n=byId[id]; if(OY+(n.y+dy)*G<6) return; marks.insertAdjacentHTML('beforeend',`<div class="edge-fade" style="left:${OX+(n.x+dx)*G}px;top:${OY+(n.y+dy)*G}px">${t}</div>`);});
+COUNTRIES.forEach(([t,x,y])=>{const d=document.createElement('div'); d.className='ctry'; d.textContent=t; marks.appendChild(d); d.style.top=(OY+y*G)+'px'; d.style.left=Math.max(8,Math.min(OX+x*G, W-8-d.offsetWidth))+'px';});
+const post=(n)=>`<span class="wm">${bitmap(BM.post,'wm',2)}<b>${n}</b></span>`;
+document.querySelectorAll('.plan .wm').forEach(e=>{e.outerHTML=post(e.dataset.n);});
+N.forEach(n=>{
+  const [x,y]=P(n);
+  marks.insertAdjacentHTML('beforeend',`<span class="nd" style="left:${x}px;top:${y}px">${bitmap(BM[n.t],n.s,n.t==='hearth'?3:2)}</span>`);
+  if(n.step) marks.insertAdjacentHTML('beforeend',post(n.step).replace('class="wm"',`class="wm step" style="left:${x}px;top:${y-14}px"`));
+  const far = n.s==='far'?' far':'';
+  if(n.mv){ const [ic,name]=n.mv; const pos={ 'mv-a':`left:${x-16}px;top:${y-50}px`, 'mv-r':`left:${x+14}px;top:${y-16}px`, 'mv-b':`left:${x-16}px;top:${y+16}px`, 'mv-l':`right:${W-x+14}px;top:${y-16}px` }[n.lp];
+    marks.insertAdjacentHTML('beforeend',`<div class="lb mv${far}" style="${pos}"><img src="../../../assets/icons-bundle/pixel/abilities/${ic}.png" style="${n.s==='far'?'opacity:.55':''}">${name}</div>`); }
+  if(n.lb){ const pos={ 'a':`left:${x}px;top:${y-34}px;transform:translateX(-50%)`, 'a-r':`left:${x+12}px;top:${y-36}px`, 'b':`left:${x}px;top:${y+16}px;transform:translateX(-50%)`, 'land-b':`left:${x}px;top:${y+20}px;transform:translateX(-50%)`, 'land-bl':`right:${W-x+22}px;top:${y+16}px`, 'r':`left:${x+14}px;top:${y-9}px`, 'lt':`right:${W-x+16}px;top:${y-22}px;text-align:right`, 'b2':`left:${x}px;top:${y+34}px;transform:translateX(-50%)`, 'l':`right:${W-x+14}px;top:${y-9}px` }[n.lp];
+    const cls = n.lp.startsWith('land')?'lb land':'lb'+far;
+    marks.insertAdjacentHTML('beforeend',`<div class="${cls}" style="${pos}">${n.lb}${n.gate?`<br><span class="lb gate" style="position:static">${n.gate}</span>`:''}</div>`); }
+});
+/* the hovered node: a ring, and the two-layer tooltip beside it */
+{ const [x,y]=P(byId.gmx1); marks.insertAdjacentHTML('beforeend',`<span style="position:absolute;left:${x-19}px;top:${y-19}px;width:38px;height:38px;box-shadow:0 0 0 2px var(--earth0)"></span>`);
+  const tip=document.createElement('div'); tip.className='tip f-plate';
+  tip.innerHTML=`<h4>Crossroads I <span>Greater Mend</span></h4>
+  <div class="say">Pick one of three ways to change Greater Mend.</div>
+  <div class="opt"><img src="../../../assets/icons-bundle/pixel/abilities/greater_mend.png" style="filter:grayscale(.6)"><b>Light Mending</b><p><em>40% less mana</em> and 25% less healing</p></div>
+  <div class="opt"><img src="../../../assets/icons-bundle/pixel/abilities/greater_mend.png" style="filter:grayscale(.6)"><b>Deep Mending</b><p><em>40% more healing</em> on allies near fall-back</p></div>
+  <div class="opt"><img src="../../../assets/icons-bundle/pixel/abilities/greater_mend.png"><b>Split Mending <i>Suggested</i></b><p><em>30% of the heal</em> also lands on the next lowest-health ally</p></div>
+  <div class="cost">Reach it for <b>2 points</b>, Rank stone 3 first.</div>`;
+  marks.appendChild(tip);
+  const tw=tip.offsetWidth, th=tip.offsetHeight, gap=56; /* clears the node's waymark, then points at it */
+  const L=Math.max(8,Math.min(x-56, W-8-tw)), T=Math.max(6,y-gap-th);
+  tip.style.left=L+'px'; tip.style.top=T+'px';
+  /* the tail: a stepped pixel wedge from the plate's foot down to the node, 2 art px a step */
+  let t='<div class="tail" style="left:'+x+'px;top:'+(T+th)+'px">';
+  for(let i=0;i<7;i++){ const w=2*(7-i)*2; t+=`<i style="left:${-w/2}px;top:${i*2}px;width:${w}px"></i>`; if(w>8) t+=`<i class="f" style="left:${-w/2+4}px;top:${i*2-2}px;width:${w-8}px"></i>`; }
+  t+='</div>'; marks.insertAdjacentHTML('beforeend',t);
+  /* what the next point gives, said on the road itself, beside Greater Mend */
+  const [gx,gy]=P(byId.gm1);
+  marks.insertAdjacentHTML('beforeend',`<div class="rew" style="left:${gx-18}px;top:${gy+14}px"><span class="ic"><img src="../../../assets/icons-bundle/pixel/abilities/greater_mend.png"></span><span><b>Greater Mend</b>Next point heals <em>33</em>, not 29</span></div>`);
+}
+/* a label the page edge would cut mid-word is left off: the road runs on past the edge */
+marks.querySelectorAll('.lb,.edge-fade').forEach(e=>{ if(e.offsetLeft+e.offsetWidth>W-6) e.style.display='none'; });
+document.getElementById('key').innerHTML=`<span>${bitmap(BM.rank,'own',2)}Maela's</span><span>${bitmap(BM.rank,'can',2)}Can take</span><span>${bitmap(BM.rank,'plan',2)}Marked road</span><span>${bitmap(BM.rank,'far',2)}Further on</span><span>${bitmap(BM.cross,'far',2)}Pick 1 of 3</span><span class="k-x">${bitmap(BM.way,'far',2)}Waystone</span><span class="k-x">${bitmap(BM.vow,'far',2)}Vow</span>`;
+</script>
+</body></html>

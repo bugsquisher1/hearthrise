@@ -108,7 +108,7 @@ import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_W
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
-import { HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, TOWN_LINES as data_server_words_TOWN_LINES, WHEN_WORDS as data_server_words_WHEN_WORDS } from '../data/server-words.js';
+import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, TOWN_LINES as data_server_words_TOWN_LINES, WHEN_WORDS as data_server_words_WHEN_WORDS } from '../data/server-words.js';
 import { SETTINGS as data_settings_SETTINGS, SETTING_CATEGORIES as data_settings_SETTING_CATEGORIES } from '../data/settings.js';
 import { LAUNCHER_GROUPS as data_shell_windows_LAUNCHER_GROUPS, SHELL_WINDOWS as data_shell_windows_SHELL_WINDOWS } from '../data/shell-windows.js';
 import { SHIELD_DESC as data_shields_SHIELD_DESC, SHIELD_ITEMS as data_shields_SHIELD_ITEMS } from '../data/shields.js';
@@ -268,7 +268,7 @@ export const WORD_TABLES = [
   data_report_reasons_REPORT_REASONS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
-  data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_TOWN_LINES, data_server_words_WHEN_WORDS,
+  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_TOWN_LINES, data_server_words_WHEN_WORDS,
   data_settings_SETTINGS, data_settings_SETTING_CATEGORIES,
   data_shell_windows_LAUNCHER_GROUPS, data_shell_windows_SHELL_WINDOWS,
   data_shields_SHIELD_DESC, data_shields_SHIELD_ITEMS,

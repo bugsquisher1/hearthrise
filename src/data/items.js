@@ -117,7 +117,7 @@ export const ITEMS={
   coppercaps_cauldron:{n:'Coppercap\'s Cauldron',icon:'🥘',v:7500,type:'trophy',tag:'trophy',rarity:'legendary'},
   /* Old Grayjaw's Rare (loot redesign 2026-10-23): a cape for any build, more guard than the Traveler Cape and a
      little crit, at the Woollen Cloak's gate, short of the Houndskin Cloak (slot-ladders.js); the tier-2 cape value. */
-  grayjaws_ruff:{n:'Grayjaw\'s Ruff',icon:'🦸',v:310,type:'armor',slot:'cape',armourClass:'cape',steadyPm: 50,tier:2,rarity:'uncommon',reqSkill:'level',reqLv:12},
+  grayjaws_ruff:{n:'Grayjaw\'s Ruff',icon:'🦸',v:310,type:'armor',slot:'cape',armourClass:'cape',steadyPm: 20,tier:2,rarity:'uncommon',reqSkill:'level',reqLv:12},
   plague_ichor:{n:'Plague Ichor',icon:'🧪',v:180},swarm_heart:{n:'Swarm Heart',icon:'💚',v:650},
   warlord_badge:{n:'Warlord Badge',icon:'🎖️',v:350},bear_pelt:{n:'Bear Pelt',icon:'🐻',v:260},bear_claw:{n:'Bear Claw',icon:'爪',v:180},
   wraith_veil:{n:'Wraith Veil',icon:'👻',v:420},hell_ember:{n:'Hell Ember',icon:'🔥',v:600},shadow_thread:{n:'Shadow Thread',icon:'🧵',v:320},
@@ -146,7 +146,7 @@ export const ITEMS={
      The seventh, the Fox Companion (the one `type:'companion'` row and the only
      user of the companion equipment slot), was cut with the slot (Tyler,
      2026-10-22). */
-  traveler_cape:{n:'Traveler Cape',icon:'🦸',v:150,type:'armor',slot:'cape',steadyPm: 15,reqSkill:'level',reqLv:1},
+  traveler_cape:{n:'Traveler Cape',icon:'🦸',v:150,type:'armor',slot:'cape',steadyPm: 10,reqSkill:'level',reqLv:1},
   copper_ring:{n:'Copper Ring',icon:'💍',v:120,type:'jewelry',slot:'ring',reqSkill:'level',reqLv:1},
   hunter_necklace:{n:'Hunter Necklace',icon:'📿',v:180,type:'jewelry',slot:'necklace',reqSkill:'level',reqLv:1},
   /* Wave 4 (audit fix): Gold ore/bar was a near dead-end — an entire mining tier
@@ -568,6 +568,18 @@ export const ITEMS={
   cobalt_temper_salts: {n:'Cobalt Tempering Salts', icon:'🧂', v:250, tag:'temper'},
   wolfram_ore: {n:'Wolfram Ore', icon:'🪨', v:111},
   wolfram_bar: {n:'Wolfram Bar', icon:'⬛', v:1230},
+  /* THE TOOLS (09 4.19): a haft from two Oak Planks, a tool from two Iron Bars and a haft, each booked under its inputs so one sold back loses
+     money. No job asks for one as an input: a start takes its trade's (src/data/trades.js toolItemOf, 1522-work-tools.sql) */
+  tool_haft: {n:'Tool Haft', icon:'🪵', v:55},
+  pickaxe: {n:'Pickaxe', icon:'⛏️', v:110, tag:'tool'},
+  woodcutters_axe: {n:"Woodcutter's Axe", icon:'🪓', v:110, tag:'tool'},
+  fishing_rod: {n:'Fishing Rod', icon:'🎣', v:110, tag:'tool'},
+  hoe: {n:'Hoe', icon:'🌾', v:110, tag:'tool'},
+  kitchen_knife: {n:'Kitchen Knife', icon:'🔪', v:110, tag:'tool'},
+  smithing_hammer: {n:'Smithing Hammer', icon:'🔨', v:110, tag:'tool'},
+  handsaw: {n:'Handsaw', icon:'🪚', v:110, tag:'tool'},
+  stone_chisel: {n:'Stone Chisel', icon:'🪨', v:110, tag:'tool'},
+  graver: {n:'Graver', icon:'✒️', v:110, tag:'tool'},
   wolfram_temper_salts: {n:'Wolfram Tempering Salts', icon:'🧂', v:270, tag:'temper'},
 
   /* ══════════════════════════════════════════════════════════════════
@@ -612,7 +624,7 @@ export const ITEMS={
   wyrm_gilding:   {n:'Wyrm Gilding',    icon:'✨', v:5200, tier:7},
 
   /* The cape ladder's tier-8 rung (a cloak's rule is its Steady armor; tests/hunt-core/steady-cut.mjs a-cape-steps-like-armor). */
-  wyrmgilt_mantle:       {n:'Wyrmgilt Mantle',     icon:'🦸', v:90000,  type:'armor', slot:'cape',   steadyPm: 285, rarity:'unique', tier:8, reqSkill:'level', reqLv:88},
+  wyrmgilt_mantle:       {n:'Wyrmgilt Mantle',     icon:'🦸', v:90000,  type:'armor', slot:'cape',   steadyPm: 50, rarity:'unique', tier:8, reqSkill:'level', reqLv:88},
 
   /* The five other tier-8 "Hunt-forged" pieces and the five dungeon boss weapons were CUT (the designer, lane/named-pieces 2026-11-23,
      docs/design/redesign/28-named-pieces.md (d)): their sources are gone and each was its tier's piece plus a stat bump. The dungeon
@@ -888,6 +900,7 @@ const BULK_GOODS = [
   'rune_blank', 'keystone', 'temper_salts', 'fine_temper_salts', 'mithril_temper_salts', 'rune_temper_salts', 'ember_temper_salts',
   'dawn_temper_salts', 'iron_arrowheads', 'steel_arrowheads', 'mithril_arrowheads', 'rune_ore', 'rune_arrowheads', 'ember_arrowheads',
   'dawn_arrowheads', 'cobalt_ore', 'cobalt_bar', 'cobalt_temper_salts', 'wolfram_ore', 'wolfram_bar', 'wolfram_temper_salts',
+  'tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver',
 ];
 
 export const RAW_MATERIAL_IDS = [...new Set([...RAW_GATHERED, ...RAW_DROPS, ...BULK_GOODS])];

@@ -4385,7 +4385,13 @@ const DB_ARMS = {
     const life = { hunts: Number(s.stats['stat:life:hunts:']), ms: Number(s.stats['stat:life:hunt_ms:']) }, onGround = Date.parse(s.session.ended_at) - from;
     if (life.hunts !== 1 || life.ms !== onGround || !(onGround > 0)) problems.push(`a hunt of ${onGround} ms counts ${JSON.stringify(life)}`);
     const slain = Object.keys(s.stats).filter((k) => /^stat:ev:kill_monster:.*:$/.test(k) && !/_called:$/.test(k)).map((k) => k.slice(21, -1)).sort();
-    if (!slain.length || slain.join() !== [...s.tally.first_kills].sort().join()) problems.push(`a new hero killed ${slain} and its first kills read ${s.tally.first_kills}`);
+    if (!slain.length || slain.join() !== s.tally.first_kills.join()) problems.push(`a new hero killed ${slain} and its first kills read ${s.tally.first_kills}`);
+    /* the list is by id, whichever settle a creature fell in: two more fall here, the later one first (GitHub run 50998335053: the hunt viewed and the
+       browser closed kept the same creatures in another order) */
+    await db.query(`insert into public.player_progress (user_id, slot, kind, key, period_key, value, state)
+                    values ($1, 0, 'stat', 'ev:kill_monster:zz_probe', '', 1, 'active'), ($1, 0, 'stat', 'ev:kill_monster:aa_probe', '', 1, 'active')`, [UID]);
+    const listed = (await snapshot(db, sid)).tally.first_kills, byId = ['aa_probe', ...slain, 'zz_probe'];
+    if (listed.join() !== byId.join()) problems.push(`the first kills read ${listed}, not by id: ${byId}`);
     /* The cap at the window follows premium: the engine read hands 8 h free, 12 h premium. */
     await db.query('rollback'); await db.query('begin');
     const free = await hunter(db, M, STRONG);
@@ -7251,8 +7257,8 @@ const MUTANTS = [
     from: "  const endMs = Number.isFinite(Number(o.atMs)) ? Math.min(nowMs, Math.floor(Number(o.atMs))) : nowMs;",
     to: "  const endMs = Number.isFinite(Number(o.atMs)) ? Math.min(nowMs, Math.floor(Number(o.atMs))) : (mode === 'tick' ? nowMs - (nowMs % 90000) : nowMs);" },
   { arm: 'PARITY', name: '[combat-parity C2 read-dropped] the tick door builds its heroes without their options', file: join(FN, 'hunt-settle.js'),
-    from: '    m.hero = heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar,',
-    to: "    m.hero = heroSetup({ weaponType: m._weaponType, options: mode === 'tick' ? {} : m._options, bar: m._bar," },
+    from: '    m.hero = heroOf(m);',
+    to: "    m.hero = heroOf(mode === 'tick' ? { ...m, _options: {} } : m);" },
   { arm: 'SETTINGS', name: 'the stored options never reach the unit', file: 'src/core/combat-sim.js',
     from: ' u.stance = s.stance;', to: '' },
   { arm: 'PARTY-ROSTER', name: '[KNOWN-F1] the party defaults read every member the read handed in, not the party standing', file: 'src/core/combat-sim.js',
@@ -7680,7 +7686,8 @@ const DB_MUTANTS = [
     find: "then jsonb_build_object('blessings', jsonb_array_length(b.meta->'tiers'))", replace: "then '{}'::jsonb" },
   { arm: 'STAMINA', name: 'a hunt that ends counts nothing for life', fn: 'public.hr_life_hunt()', find: "'stat', 'life:hunts', '', 1,", replace: "'stat', 'life:hunts', '', 0," },
   { arm: 'STAMINA', name: 'a new best waits for the commit', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', find: 'set constraints public.hr_hunt_best_on_end immediate;', replace: '' },
-  { arm: 'STAMINA', name: 'a first kill is not told', fn: 'public.hr_first_kill_note()', find: 'cardinality(t.first_kills) < 16', replace: 'false' },
+  { arm: 'STAMINA', name: 'the first kills stand in the order their settles landed', fn: 'public.hr_first_kill_note()', find: 'order by k collate "C"', replace: '' },
+  { arm: 'STAMINA', name: 'a first kill is not told', fn: 'public.hr_first_kill_note()', find: 'unnest(t.first_kills || substring(new.key from 17))', replace: 'unnest(t.first_kills)' },
   { arm: 'STAMINA', name: 'the applier stops proving the pool', fn: AM,
     find: '  if v_e <> greatest(0, v_s0 - v_paid) then', replace: '  if v_e < 0 then' },
   { arm: 'VALUE', name: 'the Level XP bound is gone', fn: AM,

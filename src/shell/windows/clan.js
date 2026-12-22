@@ -6,11 +6,13 @@
 //   NO CLAN   what a clan is (S-18 c: a small server's empty list still says what the room is for), the invites waiting, the clan list
 //             with a search (members first), and Found a clan at the server's price
 //   A CLAN    its tag, name and count, the members (rank, Level, online and what they do, as the server tells), the leader's and the
-//             officers' tools (invite by name, withdraw, remove, ranks, open or invite only) and Leave, which asks once more
+//             officers' tools (who asks to join, invite by name, withdraw, remove, ranks, open or invite only) and Leave, which asks once more
+// THE CLAN BASICS (1572-clan-basics.sql): an invite-only clan's row asks to join, and says where that request stands; once a leader has been away long
+// enough for an officer to claim, every member reads how long, and whoever the server lets claim has the button.
 // Every name carries data-hs-player, so a right-click (a long press) opens the same player menu as anywhere. Every button is ONE ask and
 // stays off until the server answered; after a change the roster is read again, so every number on screen is the server's.
 // ════════════════════════════════════════════════════════════════════════
-import { readRoster, browse, found, foundFault, foundCheck, join, decline, leave, invite, kick, revoke, rank, setPolicy } from '../../session/clan-intents.js';
+import { readRoster, browse, found, foundFault, foundCheck, join, decline, leave, invite, kick, revoke, rank, setPolicy, askJoin, withdrawAsk, answerAsk, claim } from '../../session/clan-intents.js';
 import { refusalWords, paysFirst, payWord, purseShort } from '../intent-words.js';
 import { markPlayer } from '../context-menu.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
@@ -57,6 +59,7 @@ export function renderClan() {
     + '<section class="hcl-none">'
     + '<h3 class="hs-sub">' + esc(t('clan.none_title')) + '</h3><p class="hcl-explain">' + esc(t('clan.none_explain')) + '</p>'
     + '<h3 class="hs-sub hcl-inv-head">' + esc(t('clan.invites_head')) + '</h3><ul class="hcl-list is-invites"></ul>'
+    + '<h3 class="hs-sub hcl-ask-head">' + esc(t('clan.asked_head')) + '</h3><ul class="hcl-list is-asked"></ul>'
     + '<div class="hcl-line"><input type="text" class="hcl-field hcl-q" data-hs-act="q" maxlength="24" autocomplete="off" aria-label="' + esc(t('clan.search_label'))
     + '" placeholder="' + esc(t('clan.search_hint')) + '"><button type="button" class="hh-tool" data-hs-act="search">' + esc(t('clan.search_go')) + '</button></div>'
     + '<h3 class="hs-sub">' + esc(t('clan.list_head')) + '</h3><ul class="hcl-list is-clans"></ul><p class="hh-empty hcl-empty"></p>'
@@ -69,8 +72,11 @@ export function renderClan() {
     + '</section>'
     + '<section class="hcl-mine">'
     + '<h3 class="hcl-title"><span class="hcl-tag"></span><b class="hcl-name"></b></h3><p class="hcl-count"></p>'
+    + '<div class="hcl-lead"><h3 class="hs-sub">' + esc(t('clan.absent_head')) + '</h3><dl class="hcl-facts"><dt class="hcl-away-l">' + esc(t('clan.absent_for'))
+    + '</dt><dd class="hcl-away"></dd><dt class="hcl-wait-l"></dt><dd class="hcl-wait"></dd></dl>'
+    + '<button type="button" class="hh-tool is-primary" data-hs-act="claim"></button></div>'
     + '<h3 class="hs-sub">' + esc(t('clan.roster_head')) + '</h3><ul class="hcl-list is-roster"></ul><p class="hh-empty hcl-alone">' + esc(t('clan.only_you')) + '</p>'
-    + '<div class="hcl-admin"><h3 class="hs-sub">' + esc(t('clan.invite_head')) + '</h3>'
+    + '<div class="hcl-admin"><h3 class="hs-sub hcl-req-head">' + esc(t('clan.requests_head')) + '</h3><ul class="hcl-list is-requests"></ul><h3 class="hs-sub">' + esc(t('clan.invite_head')) + '</h3>'
     + '<div class="hcl-line"><input type="text" class="hcl-field hcl-who" data-hs-act="who" maxlength="40" autocomplete="off" aria-label="' + esc(t('clan.invite_hint'))
     + '" placeholder="' + esc(t('clan.invite_hint')) + '"><button type="button" class="hh-tool" data-hs-act="invite">' + esc(t('clan.invite_go')) + '</button></div>'
     + '<h3 class="hs-sub hcl-out-head">' + esc(t('clan.invited_head')) + '</h3><ul class="hcl-list is-invited"></ul>'
@@ -92,10 +98,12 @@ export function rosterDue(st, words, now) {
 }
 
 /* `timed`: a read the clock asked keeps the clan list it has (a first read, a press's or a word's asks the list again) */
-async function load(ctx, body, st, timed = false) {
+async function load(ctx, body, st, timed = false, own = false) {
   st.loading = true; st.readAt = nowOf(ctx); st.words = wordsOf(ctx.account);
   let r;
   try { r = await readRoster(ctx.account); } finally { st.loading = false; }
+  /* the window's own read found this account in another clan, or in none: the last press's words were about the old one */
+  if (own && r.ok && st.roster && (r.clan && r.clan.id) !== (st.roster.clan && st.roster.clan.id)) st.msg = '';
   st.roster = r.ok ? r : st.roster;
   if (!r.ok) st.msg = refusalWords(r.error, 'clan');
   if (r.ok && !r.clan && (!timed || st.list === null)) {
@@ -109,7 +117,7 @@ renderClan.patch = function patchClan(body, ctx) {
   const st = stateOf(body);
   if (!ctx.account) return;
   const words = wordsOf(ctx.account), now = nowOf(ctx);
-  if (rosterDue(st, words, now)) { const timed = st.read && words === st.words; st.read = true; load(ctx, body, st, timed); }
+  if (rosterDue(st, words, now)) { const timed = st.read && words === st.words; st.read = true; load(ctx, body, st, timed, true); }
   const r = st.roster;
   const mine = !!(r && r.clan);
   cls(body.querySelector('.hcl-none'), 'is-on', !!r && !mine);
@@ -133,6 +141,17 @@ function patchNone(body, ctx, st, r) {
     },
   });
   cls(body.querySelector('.hcl-inv-head'), 'is-on', r.invites.length > 0);
+  rows(body.querySelector('.hcl-list.is-asked'), r.asked, {
+    key: (c) => c.id,
+    build: (c) => element(ctx.doc, '<li class="hcl-row"><b class="hcl-who-name"></b><small class="hcl-sub"></small>'
+      + '<span class="hcl-acts"><button type="button" class="hh-tool" data-hs-act="unask" data-id="' + esc(c.id) + '">' + esc(t('clan.ask_cancel')) + '</button></span></li>'),
+    patch: (el, c) => {
+      text(el.querySelector('.hcl-who-name'), tagged(c));
+      text(el.querySelector('.hcl-sub'), t('clan.members', { n: whole(c.members), cap: c.cap === null ? '?' : whole(c.cap) }));
+      prop(el.querySelector('button'), 'disabled', st.pending);
+    },
+  });
+  cls(body.querySelector('.hcl-ask-head'), 'is-on', r.asked.length > 0);
   const list = st.list || [];
   rows(body.querySelector('.hcl-list.is-clans'), list, {
     key: (c) => c.id,
@@ -143,9 +162,11 @@ function patchNone(body, ctx, st, r) {
       text(el.querySelector('.hcl-sub'), [t('clan.members', { n: whole(c.members), cap: c.cap === null ? '?' : whole(c.cap) }),
         t(c.policy === 'invite' ? 'clan.policy_invite' : 'clan.policy_open'), c.leader ? t('clan.leader', { name: c.leader }) : ''].filter(Boolean).join(' · '));
       const b = el.querySelector('button'), full = c.cap !== null && c.members >= c.cap;
-      prop(b, 'hidden', c.policy === 'invite' && !c.invited);
-      text(b, full ? t('clan.full') : t('clan.join'));   // a full clan's press says so, beside its "12 of 12 members"
-      prop(b, 'disabled', st.pending || full);
+      const asks = c.policy === 'invite' && !c.invited;
+      attr(b, 'data-hs-act', asks ? 'ask' : 'join');
+      text(b, asks && c.request ? t(c.request === 'pending' ? 'clan.ask_waits' : 'clan.ask_declined')
+        : full ? t('clan.full') : t(asks ? 'clan.ask' : 'clan.join'));   // a full clan's press says so, beside its "30 of 30 members"
+      prop(b, 'disabled', st.pending || full || (asks && !!c.request));
     },
   });
   const empty = body.querySelector('.hcl-empty');
@@ -168,6 +189,20 @@ function patchMine(body, ctx, st, r) {
     + t(c.policy === 'invite' ? 'clan.policy_invite' : 'clan.policy_open'));
   const lead = r.role === 'leader';
   const admin = lead || r.role === 'officer';
+  patchAbsent(body, st, r);
+  rows(body.querySelector('.hcl-list.is-requests'), admin ? r.requests : [], {
+    key: (p) => p.id,
+    build: (p) => element(ctx.doc, '<li class="hcl-row"><b class="hcl-who-name"></b><small class="hcl-sub"></small><span class="hcl-acts">'
+      + '<button type="button" class="hh-tool" data-hs-act="accept" data-id="' + esc(p.id) + '">' + esc(t('clan.accept')) + '</button>'
+      + '<button type="button" class="hh-tool" data-hs-act="refuse" data-id="' + esc(p.id) + '">' + esc(t('clan.decline')) + '</button></span></li>'),
+    patch: (el, p) => {
+      markPlayer(el, { kind: 'player', id: p.id, name: p.name, slot: p.slot });
+      text(el.querySelector('.hcl-who-name'), p.name);
+      text(el.querySelector('.hcl-sub'), p.level ? t('clan.level', { level: p.level }) : '');
+      for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending);
+    },
+  });
+  cls(body.querySelector('.hcl-req-head'), 'is-on', admin && r.requests.length > 0);
   rows(body.querySelector('.hcl-list.is-roster'), r.members, {
     key: (m) => m.id,
     build: (m) => element(ctx.doc, '<li class="hcl-row"><span class="hf-dot"></span><b class="hcl-who-name"></b><small class="hcl-sub"></small><span class="hcl-acts">'
@@ -210,6 +245,24 @@ function patchMine(body, ctx, st, r) {
   cls(lv, 'is-danger', st.leaving);
   prop(lv, 'disabled', st.pending);
   prop(body.querySelector('[data-hs-act="invite"]'), 'disabled', st.pending);
+}
+
+/* A LEADER WHO STOPPED PLAYING, as facts: how long, then the button for whoever the server lets claim, or what this member still waits for. */
+function patchAbsent(body, st, r) {
+  const l = r.leadership;
+  cls(body.querySelector('.hcl-lead'), 'is-on', !!l);
+  if (!l) return;
+  const days = (n) => t('clan.absent_days', { count: n });
+  for (const [sel, on] of [['.hcl-away-l', l.awayDays !== null], ['.hcl-away', l.awayDays !== null], ['.hcl-wait-l', !!l.wait], ['.hcl-wait', !!l.wait]]) prop(body.querySelector(sel), 'hidden', !on);
+  if (l.awayDays !== null) text(body.querySelector('.hcl-away'), days(l.awayDays));
+  if (l.wait) {
+    text(body.querySelector('.hcl-wait-l'), t(l.wait === 'too_new' ? 'clan.claim_tenure' : 'clan.claim_members'));
+    text(body.querySelector('.hcl-wait'), l.wait === 'too_new' ? days(l.officerDays) : t('clan.claim_after', { count: l.memberDays }));
+  }
+  const b = body.querySelector('[data-hs-act="claim"]');
+  prop(b, 'hidden', !l.canClaim);
+  text(b, askStands(st, 'claim') ? t('controls.sure') : t('clan.claim'));
+  prop(b, 'disabled', st.pending);
 }
 
 renderClan.events = Object.freeze(['keydown']);
@@ -287,6 +340,20 @@ renderClan.act = function actClan(ctx, body, action, ev, el) {
     if (!m) return true;
     if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) { renderClan.patch(body, ctx); return true; }
     settle(ctx, body, st, rank(ctx.account, id, 'leader'), () => t('clan.hand_done', { name: m.name }));
+  }
+  else if (action === 'ask' || action === 'unask') {
+    const c = r && (r.asked || []).concat(st.list || []).find((x) => x.id === id);
+    settle(ctx, body, st, action === 'ask' ? askJoin(ctx.account, id) : withdrawAsk(ctx.account, id), () => (c && action === 'ask' ? t('clan.ask_sent', { name: c.name }) : ''));
+  } else if (action === 'accept' || action === 'refuse') {
+    const p = r && r.requests.find((x) => x.id === id);
+    if (!p) return true;
+    settle(ctx, body, st, answerAsk(ctx.account, id, action === 'accept'), () => t(action === 'accept' ? 'clan.accepted' : 'clan.request_declined', { name: p.name }));
+  } else if (action === 'claim') {
+    /* taking a clan asks once, naming who steps down, as Make leader does */
+    if (!r || !r.clan || !r.leadership || !r.leadership.canClaim) return true;
+    const was = r.members.find((m) => m.role === 'leader'), clan = r.clan.name;
+    if (asksFirst(st, { key: 'claim', words: was ? t('clan.claim_ask', { clan, name: was.name }) : t('clan.claim_ask_none', { clan }) })) { renderClan.patch(body, ctx); return true; }
+    settle(ctx, body, st, claim(ctx.account), () => t('clan.claim_done', { clan }));
   }
   else if (action === 'policy') settle(ctx, body, st, setPolicy(ctx.account, r && r.clan && r.clan.policy === 'invite' ? 'open' : 'invite'), '');
   else if (action === 'leave') {

@@ -92,6 +92,7 @@ import { runUnlockBuy } from './unlock-buy.js';
 import { runTrophyClaim } from './trophy-claim.js';
 import { runCompanyWear } from './company-wear.js';
 import { runSheet } from './character-sheet.js';
+import { runTalentTest } from './talent-test.js';
 import { runEquip } from './equip.js';
 import { runEat } from './eat.js';
 import {
@@ -582,6 +583,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         slot,
         intentId: intent.intentId,
         slots: intent.slots,
+      });
+      return await reply(out.body, out.status);
+    }
+
+    /* ── TEST A TALENT BUILD (./talent-test.js) ─────────────────────────────
+       The slot and the draft. Practice fights on the one combat engine over server state; nothing is written but the rate counter. */
+    if (intent.verb === 'talent_test') {
+      const out = await runTalentTest({
+        exec,
+        user,                       // the VERIFIED subject, never a body field
+        slot,
+        draft: intent.draft,
       });
       return await reply(out.body, out.status);
     }

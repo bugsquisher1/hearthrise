@@ -37,6 +37,12 @@
 //                 invite goes, the clan's next invite (officer or leader) is refused declined and pushes nothing, and the account cannot join
 //   SL-BAN        D-4: the leader bans with the longest ban; the officer's invite is refused target_banned, the ban stands, the exile cannot
 //                 join; the leader's invite lifts it and the exile comes back by invite
+//   THE CLAN BASICS (1572-clan-basics.sql, 2026-12-22), each played through the client's own module:
+//   SL-CAP30      a clan of a tier 1 castle seats 30 and refuses the 31st, by an open join and by a request's yes; its card says 30
+//   SL-REQUEST    an account asks an invite-only clan once; the officer online hears it, reads the name and lets it in, and the account hears that; a no
+//                 holds the next ask; joining anywhere ends the rest; an open clan, a fourth ask, a member's answer and a blocked asker are held off
+//   SL-CLAIM      a leader away 13 days is named to nobody and can't be replaced; an officer can at 14, a member at 28, a newcomer never; the old leader
+//                 stays as an officer, the chat says so in the client's words, and a leader back online for a minute keeps the clan
 //   SL-LEDGER     D-5: an account in no clan, a removed member and anon read none of a clan's journal; its member reads all of it
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -91,13 +97,22 @@ async function players(db, list) {
   }
 }
 
+/* the push transport as Supabase has it (the replay has none): realtime.send writes realtime.messages */
+const pushTransport = (db) => db.exec(`create schema if not exists realtime;
+  create table if not exists realtime.messages (id uuid primary key default gen_random_uuid(), topic text not null, extension text not null default 'broadcast',
+    event text, payload jsonb, private boolean, inserted_at timestamptz not null default now());
+  create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as
+    'insert into realtime.messages (topic, extension, event, payload, private) values ($3, ''broadcast'', $2, $1, $4)';`);
+
 const ARMS = {
   'SL-RULES': async (db) => {
     const bad = [];
     const G = await import(pathToFileURL(join(ROOT, 'tools/gen-social-catalogue.mjs')).href);
     const c = G.catalogueOf(await G.loadData(ROOT));
-    const clan = (await db.query('select found_gold::int, name_min, name_max, tag_min, tag_max, browser_max, invite_days from public.hr_clan_rules')).rows;
-    if (clan.length !== 1 || JSON.stringify(Object.values(clan[0])) !== JSON.stringify([c.clan.found, c.clan.nameMin, c.clan.nameMax, c.clan.tagMin, c.clan.tagMax, c.clan.browser, c.clan.invite]))
+    const clan = (await db.query(`select found_gold::int, name_min, name_max, tag_min, tag_max, browser_max, invite_days,
+      member_cap, request_days, request_max, claim_officer_days, claim_member_days from public.hr_clan_rules`)).rows;
+    if (clan.length !== 1 || JSON.stringify(Object.values(clan[0])) !== JSON.stringify([c.clan.found, c.clan.nameMin, c.clan.nameMax, c.clan.tagMin, c.clan.tagMax, c.clan.browser, c.clan.invite,
+      c.clan.cap, c.clan.reqDays, c.clan.reqMax, c.clan.claimOfficer, c.clan.claimMember]))
       bad.push('hr_clan_rules reads ' + JSON.stringify(clan) + ', the data ' + JSON.stringify(c.clan));
     const batch = (await db.query('select every_s, settle_s, max_lines from public.hr_chat_global_rule')).rows;
     if (batch.length !== 1 || JSON.stringify(Object.values(batch[0])) !== JSON.stringify([c.batch.every, c.batch.settle, c.batch.max])) bad.push('hr_chat_global_rule reads ' + JSON.stringify(batch));
@@ -436,6 +451,139 @@ const ARMS = {
     return bad;
   },
 
+  /* 1572-clan-basics.sql: the limit was the castle tier's 10, and no tier can rise */
+  'SL-CAP30': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Host', 24 * 30], [B, 'Probe Late', 24 * 30], [C, 'Probe Later', 24 * 30]]);
+    const clan = await one(db, `insert into public.clans (name, tag, created_by, join_policy) values ('Probe Crowd', 'PCD', $1, 'open') returning id`, [A]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader')`, [clan, A]);
+    const fill = (from, to) => db.query(`with u as (insert into auth.users (id) select ('000000c0-0000-4000-a000-0000ca90' || lpad(n::text, 4, '0'))::uuid from generate_series($2::int, $3::int) n returning id)
+      select (select count(*) from u), $1::uuid`, [clan, from, to]).then(() => db.query(`insert into public.clan_members (clan_id, user_id) select $1, ('000000c0-0000-4000-a000-0000ca90' || lpad(n::text, 4, '0'))::uuid from generate_series($2::int, $3::int) n`, [clan, from, to]));
+    try { await fill(2, 29); } catch (e) { return ['a clan of 29 could not be seated: ' + e.message]; }
+    const { M, account } = await clientAccount(db, B);
+    const card = (await M.browse(account, 'pcd')).clans?.[0];
+    if (!card || card.members !== 29 || card.cap !== 30) bad.push('a clan of 29 reads ' + JSON.stringify(card) + ', want a limit of 30');
+    const last = await M.join(account, clan);
+    if (!last.ok) bad.push('member 30 was refused: ' + JSON.stringify(last));
+    const over = await M.join((await clientAccount(db, C)).account, clan);
+    if (over.ok || over.error !== 'clan_full') bad.push('member 31 answered ' + JSON.stringify(over));
+    /* a request asked while there was room, answered when there is none */
+    await db.query('delete from public.clan_members where clan_id = $1 and user_id = $2', [clan, B]);
+    await db.query(`update public.clans set join_policy = 'invite' where id = $1`, [clan]);
+    const asked = await M.askJoin(account, clan);
+    if (!asked.ok) return bad.concat('harness: the ask answered ' + JSON.stringify(asked));
+    await fill(30, 30);
+    const yes = await M.answerAsk((await clientAccount(db, A)).account, B, true);
+    if (yes.ok || yes.error !== 'clan_full') bad.push('a request\'s yes into a full clan answered ' + JSON.stringify(yes));
+    if (Number(await one(db, `select count(*) from public.clan_requests where clan_id = $1 and user_id = $2 and state = 'pending'`, [clan, B])) !== 1) bad.push('the refused yes used the request up');
+    return bad;
+  },
+
+  /* 1572-clan-basics.sql: an invite-only clan could not be asked */
+  'SL-REQUEST': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Leader', 24 * 30], [B, 'Probe Officer', 24 * 30], [C, 'Probe Asker', 24 * 30]]);
+    await pushTransport(db);
+    await db.query(`insert into public.social_presence (user_id, slot, seen_at) select u, 0, now() from unnest($1::uuid[]) u on conflict (user_id) do update set seen_at = now()`, [[A, B, C]]);
+    const make = async (n, policy) => one(db, `insert into public.clans (name, tag, created_by, join_policy) values ('Probe Gate ' || $1::text, 'PG' || $1::text, $2, $3) returning id`, [n, A, policy]);
+    const clan = await make(1, 'invite');
+    await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader'), ($1, $3, 'member')`, [clan, A, B]);
+    const heard = async (uid, kind) => (await db.query(`select payload from realtime.messages where topic = 'chat:inbox:' || $1::text and event = 'clan' and private and payload->>'kind' = $2`, [uid, kind])).rows.map((r) => r.payload);
+    const { M, account: asker } = await clientAccount(db, C);
+    const lead = (await clientAccount(db, A)).account, off = (await clientAccount(db, B)).account;
+    const ask = await M.askJoin(asker, clan);
+    if (!ask.ok) return ['the ask answered ' + JSON.stringify(ask)];
+    const told = await heard(A, 'request');
+    if (told.length !== 1 || told[0].by !== 'Probe Asker' || told[0].clan !== 'Probe Gate 1' || told[0].clan_id !== clan) bad.push('the leader online heard ' + JSON.stringify(told));
+    if ((await heard(B, 'request')).length) bad.push('a plain member heard of a request');
+    await M.withdrawAsk(asker, clan); await M.askJoin(asker, clan);
+    if ((await heard(A, 'request')).length !== 1) bad.push('an ask taken back and made again rang the leader ' + (await heard(A, 'request')).length + ' times');
+    const row = (await M.browse(asker, 'pg1')).clans?.[0];
+    if (!row || row.request !== 'pending') bad.push('the clan asked reads ' + JSON.stringify(row));
+    if ((await M.readRoster(asker)).asked?.[0]?.id !== clan) bad.push('the account reads no request of its own');
+    const early = await M.readRoster(off);
+    if (early.requests.length) bad.push('a plain member reads who asks');
+    const no0 = await M.answerAsk(off, C, true);
+    if (no0.ok || no0.error !== 'not_permitted') bad.push('a plain member\'s yes answered ' + JSON.stringify(no0));
+    await db.query(`update public.clan_members set role = 'officer' where user_id = $1`, [B]);
+    const list = (await M.readRoster(off)).requests;
+    if (list.length !== 1 || list[0].id !== C || list[0].name !== 'Probe Asker' || !(list[0].level >= 1)) bad.push('the officer reads ' + JSON.stringify(list));
+    /* a block hides the asker from the one who blocked it alone */
+    await db.query('insert into public.chat_blocks (blocker_id, blocked_id) values ($1, $2)', [B, C]);
+    if ((await M.readRoster(off)).requests.length) bad.push('a blocked account\'s request reaches the officer who blocked it');
+    if ((await M.readRoster(lead)).requests.length !== 1) bad.push('one officer\'s block hides a request from the leader');
+    await db.query('delete from public.chat_blocks where blocker_id = $1', [B]);
+    /* the no */
+    if (!(await M.answerAsk(lead, C, false)).ok) bad.push('the leader\'s no was refused');
+    const again = await M.askJoin(asker, clan);
+    if (again.ok || again.error !== 'request_declined') bad.push('after a no the next ask answered ' + JSON.stringify(again));
+    if ((await M.browse(asker, 'pg1')).clans?.[0]?.request !== 'declined') bad.push('a declined clan is not said so');
+    await db.query(`update public.clan_requests set decided_at = now() - interval '8 days' where user_id = $1`, [C]);
+    if (!(await M.askJoin(asker, clan)).ok) bad.push('a no holds past a week');
+    /* three at most, and never an open clan */
+    const open = await make(2, 'open'), g3 = await make(3, 'invite'), g4 = await make(4, 'invite'), g5 = await make(5, 'invite');
+    const o = await M.askJoin(asker, open);
+    if (o.ok || o.error !== 'clan_open') bad.push('an open clan was asked: ' + JSON.stringify(o));
+    await M.askJoin(asker, g3); await M.askJoin(asker, g4);
+    const four = await M.askJoin(asker, g5);
+    if (four.ok || four.error !== 'too_many_requests') bad.push('a fourth request answered ' + JSON.stringify(four));
+    /* the yes, and every other request goes */
+    if (!(await M.answerAsk(lead, C, true)).ok) bad.push('the leader\'s yes was refused');
+    const mine = await M.readRoster(asker);
+    if (!mine.clan || mine.clan.id !== clan || mine.role !== 'member') bad.push('the account let in reads ' + JSON.stringify(mine.clan) + ' as ' + mine.role);
+    if ((await heard(C, 'accepted')).length !== 1) bad.push('the account let in heard nothing');
+    if (Number(await one(db, `select count(*) from public.clan_requests where user_id = $1 and state = 'pending'`, [C])) !== 0) bad.push('a member still asks other clans');
+    if (Number(await one(db, `select count(*) from public.clan_ledger where clan_id = $1 and user_id = $2 and item_id = 'join_request'`, [clan, C])) !== 1) bad.push('the yes is not journalled once');
+    const twice = await M.answerAsk(lead, C, true);
+    if (twice.ok || twice.error !== 'no_request') bad.push('a second yes answered ' + JSON.stringify(twice));
+    return bad;
+  },
+
+  /* 1572-clan-basics.sql: a clan whose leader stopped playing had no leader for good */
+  'SL-CLAIM': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Gone', 24 * 90], [B, 'Probe Officer', 24 * 90], [C, 'Probe Newer', 24 * 90]]);
+    const clan = await one(db, `insert into public.clans (name, tag, created_by, join_policy) values ('Probe Quiet Hall', 'PQH', $1, 'open') returning id`, [A]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role, joined_at) values ($1, $2, 'leader', now() - interval '90 days'), ($1, $3, 'officer', now() - interval '60 days'),
+                    ($1, $4, 'member', now() - interval '3 days')`, [clan, A, B, C]);
+    const seen = (uid, ago) => db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now() - $2::interval) on conflict (user_id) do update set seen_at = excluded.seen_at', [uid, ago]);
+    const { M, account: off } = await clientAccount(db, B);
+    const mem = (await clientAccount(db, C)).account;
+    const no = async (acct, want, at) => { const r = await M.claim(acct); if (r.ok || r.error !== want) bad.push(at + ' answered ' + JSON.stringify(r) + ', want ' + want); };
+    await seen(A, '13 days 20 hours');
+    if ((await M.readRoster(off)).leadership !== null) bad.push('the clan is told of a leader away 13 days');
+    await no(off, 'leader_active', 'an officer\'s claim at 13 days');
+    await seen(A, '14 days 1 hour');
+    const l14 = (await M.readRoster(mem)).leadership;
+    if (!l14 || l14.awayDays !== 14 || l14.canClaim || l14.officerDays !== 14 || l14.memberDays !== 28) bad.push('a member reads the absent leader as ' + JSON.stringify(l14));
+    await no(mem, 'leader_active', 'a member\'s claim at 14 days');
+    await seen(A, '40 days');
+    await no(mem, 'too_new', 'a claim by an account 3 days in the clan');
+    /* the leader opens the game: their own poll, and the clan is theirs again */
+    await as(db, A, 'select public.hr_social_state(0)');
+    await no(off, 'leader_active', 'a claim after the leader came back');
+    await seen(A, '15 days');
+    if (!(await M.readRoster(off)).leadership?.canClaim) bad.push('an officer at 15 days is not offered the claim');
+    const took = await M.claim(off);
+    if (!took.ok) return bad.concat('the officer\'s claim answered ' + JSON.stringify(took));
+    const ranks = (await M.readRoster(off)).members.map((m) => m.id + ':' + m.role).sort().join();
+    if (ranks !== [A + ':officer', B + ':leader', C + ':member'].sort().join()) bad.push('after the claim the ranks read ' + ranks);
+    await no(off, 'already_leader', 'a second claim');
+    /* the clan's chat says so once, by nobody, in the client's own words */
+    const hist = ((await as(db, C, 'select public.hr_chat_recent(0)')).lines || []).filter((l) => l.channel === 'clan:' + clan);
+    const { lineOf } = await import(pathToFileURL(join(ROOT, 'src/social/chat-lines.js')).href);
+    const read = hist.map((h) => lineOf(h)).map((l) => (l.system ? 'system: ' : 'said by ' + l.name + ': ') + l.parts.map((p) => p.text).join(''));
+    if (read.join('|') !== 'system: Probe Officer claimed leadership of the clan. Probe Gone was away for 15 days.') bad.push('the clan chat reads ' + JSON.stringify(read));
+    if (Number(await one(db, `select count(*) from public.clan_ledger where clan_id = $1 and user_id = $2 and kind = 'role' and item_id = 'leader_claim' and qty = 15`, [clan, B])) !== 1) bad.push('the claim is not journalled');
+    /* a member of a month at 28 days */
+    await db.query(`update public.clan_members set joined_at = now() - interval '30 days' where user_id = $1`, [C]);
+    await seen(B, '27 days 20 hours');
+    await no(mem, 'leader_active', 'a member\'s claim at 27 days');
+    await seen(B, '28 days 1 hour');
+    if (!(await M.claim(mem)).ok) bad.push('a member at 28 days was refused');
+    return bad;
+  },
+
   /* D-5 (probe CLL): any account, and anon, read every clan's journal: the founder and its price, each invited account, its join and kick */
   'SL-LEDGER': async (db) => {
     const bad = [];
@@ -523,6 +671,19 @@ const MUTANTS = [
                     else jsonb_build_object('ok', false, 'error', public.hr_clan_name_fault(p_clan_name, p_clan_tag)) end $f$;
       grant execute on function public.hr_clan_name_check(text, text) to authenticated` },
   { arm: 'SL-BAN', name: 'an officer lifts the leader\'s ban (part-d D-4)', sql: () => reviewBody('hr_clan_invite', "      if v_role <> 'leader' and v_ban.by_user is distinct from v_uid then\n", '      if false then\n') },
+  /* the clan basics (1572-clan-basics.sql), each rule taken out of the replayed body */
+  { arm: 'SL-CAP30', name: 'the limit is the castle\'s 10 again', sql: `create or replace function public.hr_clan_cap() returns int language sql stable as $f$ select 10 $f$` },
+  { arm: 'SL-CAP30', name: 'nothing holds the limit', sql: 'alter table public.clan_members disable trigger user' },
+  { arm: 'SL-REQUEST', name: 'a plain member lets people in', sql: () => planted('public.hr_clan_request_answer(uuid,boolean)', "if public.hr_clan_may_admit(v_clan, v_uid) is null then", 'if false then') },
+  { arm: 'SL-REQUEST', name: 'a no holds nothing off', sql: () => planted('public.hr_clan_request(uuid)', "if v_state = 'declined' then", 'if false then') },
+  { arm: 'SL-REQUEST', name: 'a request made again rings again', sql: () => planted('public.hr_clan_request(uuid)', "if v_was is null or v_was <= now() - interval '10 minutes' then", 'if true then') },
+  { arm: 'SL-REQUEST', name: 'an account asks every clan at once', sql: () => planted('public.hr_clan_request(uuid)', '>= v_rule.request_max then', '>= 999 then') },
+  { arm: 'SL-REQUEST', name: 'a blocked account asks on', sql: () => planted('public.hr_clan_roster()', 'and not public.hr_social_blocked(v_uid, q.user_id)', '') },
+  { arm: 'SL-REQUEST', name: 'a member\'s other requests stand', sql: 'drop trigger hr_clan_requests_clear on public.clan_members' },
+  { arm: 'SL-CLAIM', name: 'a member claims as soon as an officer', sql: () => planted('public.hr_clan_claim_state(uuid)', "when 'officer' then r.claim_officer_days else r.claim_member_days end", "when 'officer' then r.claim_officer_days else r.claim_officer_days end") },
+  { arm: 'SL-CLAIM', name: 'a newcomer takes a quiet clan', sql: () => planted('public.hr_clan_claim_state(uuid)', "'too_new'", 'null') },
+  { arm: 'SL-CLAIM', name: 'a leader here is replaced', sql: () => planted('public.hr_clan_claim_state(uuid)', "'leader_active'", 'null') },
+  { arm: 'SL-CLAIM', name: 'the clan is not told', sql: 'create or replace function public.hr_clan_notice(p_clan uuid, p_from text, p_body text) returns void language sql as $f$ select $f$' },
   { arm: 'SL-LEDGER', name: 'every role reads every clan\'s journal (part-d D-5)', sql: `drop policy if exists "clan_ledger readable by members" on public.clan_ledger;
       create policy "clan_ledger readable" on public.clan_ledger for select using (true); grant select on public.clan_ledger to anon` },
 ];

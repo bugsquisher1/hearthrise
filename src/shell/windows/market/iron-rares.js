@@ -39,11 +39,13 @@ export const pieceSmall = (p) => traitWords(p) || standingWord(p);
 export const raresLeaf = () => leafHtml('rares', [[t('market.mi_item')], [t('market.mi_level'), 'r'], [t('market.mi_expires'), 'r'], [t('shop.piece_price'), 'r is-acct']], 'rares',
   { pick: true, cls: 'is-two', label: t('bag.piece_strip'), more: '<button type="button" class="mk-ink mk-more" data-hs-act="mr-more" hidden>' + esc(t('shop.rares_more')) + '</button>' });
 
-/** The Rares row's lists: slot, rarity, and (from a server that filters by it) Trait with its lowest rank. */
+/** The Rares row's lists: slot, rarity, and (from a server that filters by it) Trait with its lowest rank.
+ * @returns {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }[]} */
 export function raresDrops(sc) {
   const f = sc.rares, slots = slotPicks(), rar = rarityPicks(), at = (list, v) => (list.find(([x]) => x === v) || list[0])[1];
-  const name = (key, v) => (f.trait && !v ? t('market.' + key) : '');   // four lists at once: an unset one shows its name alone
-  const out = [{ id: 'slot', label: at(slots, f.slot), short: name('want_slot', f.slot), opts: slots, on: f.slot }, { id: 'rarity', label: at(rar, f.rarity), short: name('want_rarity', f.rarity), opts: rar, on: f.rarity }];
+  const name = (word, v) => (f.trait && !v ? word : '');   // four lists at once: an unset one shows its name alone
+  /** @type {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }[]} */
+  const out = [{ id: 'slot', label: at(slots, f.slot), short: name(t('market.want_slot'), f.slot), opts: slots, on: f.slot }, { id: 'rarity', label: at(rar, f.rarity), short: name(t('market.want_rarity'), f.rarity), opts: rar, on: f.rarity }];
   if (!sc.rares.byTrait) return out;
   const traits = [['', t('market.mi_all_traits')]].concat(traitPicks(f.slot)), ranks = RANKS.map((n) => [String(n), n === 1 ? t('market.mi_any_rank') : t('market.mi_rank_up', { rank: ROMAN[n] })]);
   out.push({ id: 'trait', label: at(traits, f.trait), opts: traits, on: f.trait });

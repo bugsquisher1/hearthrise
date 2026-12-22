@@ -39,11 +39,13 @@ export function leftShort(at, now) {
 }
 
 /* ── THE LEDGER'S LEAF ── */
-/** A head row over ruled rows. `kind` names the column grid (iron-market.css .mk-g-<kind>); heads: [[label, class]]; the first column is the icon's. */
+/** A head row over ruled rows. `kind` names the column grid (iron-market.css .mk-g-<kind>); heads: [[label, class]]; the first column is the icon's.
+ * @param {{ cls?: string, pick?: boolean, label?: string, more?: string }} [o] */
 export const leafHtml = (kind, heads, list, o = {}) => '<div class="mk-lh mk-g-' + kind + '"><span></span>' + heads.map(([l, c]) => '<span class="' + (c || '') + '">' + esc(l) + '</span>').join('') + '</div>'
   + '<div class="mk-rows' + (o.cls ? ' ' + o.cls : '') + '"><ul data-l="' + list + '"' + (o.pick ? ' role="listbox"' : '') + ' aria-label="' + esc(o.label || heads[0][0]) + '"></ul><div class="mk-none" data-none="' + list + '" hidden><b></b></div>' + (o.more || '') + '</div>';
 
-/** One ledger row's element: its icon, its name over a small line, then its cells. `a` its attributes; cells: [[key, class, html]]. */
+/** One ledger row's element: its icon, its name over a small line, then its cells. `a` its attributes; cells: [[key, class, html]].
+ * @param {{ two?: boolean, plain?: boolean, rarity?: string }} [o] */
 export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<li class="mk-lr mk-g-' + kind + (o.two ? ' is-two' : '') + (o.plain ? ' is-plain' : '') + '"' + (o.plain ? '' : ' role="option" tabindex="-1"')
   + Object.entries(a || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('') + '><span class="mk-ic">' + itemIconHtml(ctx.glyphs, icon) + '</span><span class="mk-nm' + (o.rarity ? ' is-' + o.rarity : '')
   + '"><b></b>' + (o.two ? '<small></small>' : '') + '</span>' + cells.map(([k, c, h]) => '<span class="' + (c || '') + '" data-c="' + k + '">' + (h || '') + '</span>').join('') + '</li>');
@@ -89,8 +91,10 @@ export function purseRows(ctx, cs, cost) {
 }
 
 /* ── THE DEAL PANEL ── */
+/** One number or word box. @param {{ cls?: string, type?: string, label?: string, max?: number }} [o] */
 export const well = (act, o = {}) => '<label class="ik-search mk-well' + (o.cls ? ' ' + o.cls : '') + '"><input type="' + (o.type || 'number') + '"' + (o.type ? '' : ' min="1" step="1" inputmode="numeric"') + ' autocomplete="off" data-hs-act="' + act + '" aria-label="' + esc(o.label || '') + '"'
   + (o.max ? ' maxlength="' + o.max + '"' : '') + '></label>';
+/** One labeled line. @param {{ cls?: string, f?: string }} [o] */
 export const field = (label, html, o = {}) => '<div class="mk-fr' + (o.cls ? ' ' + o.cls : '') + '"' + (o.f ? ' data-f="' + o.f + '"' : '') + '><span class="mk-fl">' + esc(label) + '</span>' + html + '</div>';
 export const press = (label, act, a = {}) => IK.btn(label, { act, attrs: a });
 export const dealHtml = (controls = '') => '<section class="mk-deal ik-panel">' + (controls ? '<div class="mk-ctl">' + controls + '</div>' : '')
@@ -177,7 +181,8 @@ export function patchMarket(root, v, id, page, plan) {
   markup(root.querySelector('.mk-glance'), facts.map(([l, w, g]) => '<div><span>' + esc(l) + '</span><b' + (g ? ' class="ik-gold"' : '') + '>' + esc(w) + '</b></div>').join(''));
   text(root.querySelector('[data-h="own"]'), plan ? t('market.mi_selected') : '');
   const bids = page ? page.bids : null, asks = page ? page.asks : [];
-  const book = (bids ? [{ key: 'bids', bids }] : []).concat(asks.map((a) => ({ key: String(a.each), a })), asks.length ? [] : [{ key: 'none' }]);
+  /** @type {{ key: string, bids?: any, a?: any }[]} */
+  const book = [...(bids ? [{ key: 'bids', bids }] : []), ...asks.map((a) => ({ key: String(a.each), a })), ...(asks.length ? [] : [{ key: 'none' }])];
   rows(root.querySelector('[data-l="asks"]'), book, {
     key: (x) => x.key,
     build: (x) => element(ctx.doc, '<li class="mk-ask' + (x.bids ? ' is-bids' : '') + '"><b class="' + (x.key === 'none' ? '' : 'ik-gold') + '"></b><span></span><span></span></li>'),

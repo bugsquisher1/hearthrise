@@ -116,7 +116,7 @@ const MUTANTS = [
   ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', L + '.hs-win-head { container-type: inline-size; }', ''],
   ['IL-2 the dock\'s words share its width evenly', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pl) .hi-dock-g { grid-template-columns: 42px 80px 34px; }', ''],
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
-  ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? t('market.' + key) : '')", "''"],
+  ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
 ];

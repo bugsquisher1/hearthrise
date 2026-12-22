@@ -67,6 +67,7 @@ export function makeScales(host, plate) {
      falling into the pan; coins: on the pan now, coinT: filling to. One step is 1/60 s. */
   const S = { a: 0, v: 0, t: 0, s: [0, 0], sv: [0, 0], drop: 0, dv: 0, coins: 0, coin0: 0, coinT: 0, fall: 0, raf: 0, last: 0, w: 0, h: 0, hy: 0, arm: 0, cord: 0, key: '', icon: null, px: false, qty: 0, total: 0, level: true, said: '' };
   const still = () => !!(view.matchMedia && view.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /** @type {{ weights?: HTMLImageElement, inkwell?: HTMLImageElement }} */
   const art = {};
   const stamp = new URL(import.meta.url).search;
   for (const n of ['weights', 'inkwell']) pic(doc, new URL('assets/ui/iron/market/' + n + '.png' + stamp, doc.baseURI).href, (p) => { art[n] = p.img; draw(); });
@@ -207,7 +208,7 @@ export function makeScales(host, plate) {
   /* the captions stand under the pans and under the quadrant */
   function place() {
     const cx = Math.floor(S.w / 2), yc = (S.h - 13) * 2 + 1;
-    for (const [n, x, y] of [['left', cx - S.arm, yc], ['right', cx + S.arm, yc], ['mid', cx, (S.hy + 27) * 2]]) { style(cap(n), 'left', x * 2 + 'px'); style(cap(n), 'top', y + 'px'); }
+    for (const { n, x, y } of [{ n: 'left', x: cx - S.arm, y: yc }, { n: 'right', x: cx + S.arm, y: yc }, { n: 'mid', x: cx, y: (S.hy + 27) * 2 }]) { style(cap(n), 'left', x * 2 + 'px'); style(cap(n), 'top', y + 'px'); }
     style(host.querySelector('.mk-plate'), 'left', cx * 2 + 'px'); style(host.querySelector('.mk-plate'), 'top', (S.h - 11) * 2 + 'px');
   }
   return {

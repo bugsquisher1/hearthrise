@@ -29,8 +29,8 @@ export function sellSource(v) {
   f.source = f.source === 'pieces' && !lit ? viewOf(cs).source : f.source || viewOf(cs).source;
   return f.source;
 }
-export const sellIndex = (cs) => [{ act: 'ms-from', attr: 'data-from', id: 'bag', l: t('market.s_bag') }, { act: 'ms-from', attr: 'data-from', id: 'storage', l: t('market.storage') }]
-  .concat(piecesOf(cs) ? [{ act: 'ms-from', attr: 'data-from', id: 'pieces', l: t('bag.piece_strip'), gap: true }] : []);
+export const sellIndex = (cs) => [{ act: 'ms-from', attr: 'data-from', id: 'bag', l: t('market.s_bag') }, { act: 'ms-from', attr: 'data-from', id: 'storage', l: t('market.storage') },
+  ...(piecesOf(cs) ? [{ act: 'ms-from', attr: 'data-from', id: 'pieces', l: t('bag.piece_strip'), gap: true }] : [])];
 
 export const stacksLeaf = () => leafHtml('sell', [[t('market.mi_item')], [t('market.how_many'), 'r'], [t('market.mi_shop_pays'), 'r is-acct'], [t('market.mi_lowest'), 'r is-sub']], 'stacks', { pick: true, label: t('market.what_to_sell') });
 export const ownRaresLeaf = () => leafHtml('sellp', [[t('market.mi_item')], [t('market.mi_level'), 'r'], [t('market.mi_shop_pays'), 'r is-acct']], 'own', { pick: true, cls: 'is-two', label: t('bag.piece_strip') });

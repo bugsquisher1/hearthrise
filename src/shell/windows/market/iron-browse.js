@@ -23,12 +23,15 @@ import { wantShown, wantFill } from './wanted.js';
 import { RARES_KIND } from './rares.js';
 import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, lostRows, purseRows } from './iron-parts.js';
 
-/** The fore-edge's index: the bag's kinds, then the single pieces. */
-export const browseIndex = () => BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l })).concat({ act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true });
+/** The fore-edge's index: the bag's kinds, then the single pieces.
+ * @returns {{ act: string, attr: string, id: string, l: string, gap?: boolean }[]} */
+export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }];
 
 export const goodsLeaf = () => leafHtml('browse', [[t('market.mi_item')], [t('market.for_sale'), 'r'], [t('market.mi_last_sold'), 'r'], [t('market.mi_lowest'), 'r is-acct']], 'goods',
   { pick: true, label: t('market.items'), more: '<button type="button" class="hh-tool mk-empty" data-hs-act="mk-to-sell" hidden>' + esc(t('market.mi_list_item')) + '</button>' });
 
+/** The order the list stands in.
+ * @returns {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }} */
 export const sortDrop = (cs) => ({ id: 'sort', label: (MARKET_SORTS.find(([id]) => id === viewOf(cs).sort) || MARKET_SORTS[0])[1], opts: MARKET_SORTS, on: viewOf(cs).sort });
 
 /* the pick follows a new kind or search: an item it no longer shows gives way to the list's first. An item opened from elsewhere (Buy Again) stays. */

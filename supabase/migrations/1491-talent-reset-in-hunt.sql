@@ -37,9 +37,9 @@
 -- ── EXPLOIT SURFACE DELTA (THE ABUSE CASE) ───────────────────────────────────
 -- DODGING A DEATH: the browser holds the next ~32 s of combat seeds, so a Bold death can be seen coming. A reset pressed then cannot touch it:
 --   every window that starts before the seed horizon plays the build it was shown with (the hold), and the first window that plays the
---   cleared build starts past every seed any answer showed. This is 1005's and 1366's rule, the same horizon, the same hold. A reset also
---   only ever makes the hero weaker until points are spent again (every point idle, 19 row 2), which can only bring a fall back or a death
---   nearer, never move one away.
+--   cleared build starts past every seed any answer showed. This is 1005's and 1366's rule, the same horizon, the same hold, and it holds
+--   whichever way the build moves: a reset is mostly a weakening (every point idle, 19 row 2), but a build whose vow costs more than it
+--   gives can read stronger cleared, and that too lands only past the horizon, as a spend in a hunt does.
 -- FARMING: a reset pays nothing out: no gold, item or XP; it moves the hero's own points back and charges the quote (0 under Level 40,
 --   S-141; the wage price from 40, its day's limit and growth unchanged). Every build a reset in a hunt reaches was already reachable: a
 --   reset in town, then a hunt entered with nothing spent, or spends in it (1366). What is new is only WHEN, and the hold removes the

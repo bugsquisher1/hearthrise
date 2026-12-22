@@ -1,8 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunts-depth.js — HUNTING DEPTH ON THE PICKED GROUND'S PAGE (?ui=iron; the owner-approved Hunts layout, 2026-12-22).
 //
-//   the hero's best XP/h and Profit/h there, once a hunt of ten minutes stands: recorded, never an estimate
+//   the hunt under way, while another ground is read: a press picks its page
 //   the ground cut open at Depths 1, 10 and 20; Last Hunt, Personal Best and Starting Depth; the 20-segment bar; what the Depth being read pays
+//   HUNTING PERFORMANCE: the hero's best XP and Profit an hour there, once a hunt of ten minutes stands: recorded, never an estimate
 //   the Depth Guide's press, and the guide itself over the ground list and the map (./depth-guide.js, fetched the first time it opens)
 //   the fixed Hunting Risk's tooltips
 //
@@ -16,7 +17,11 @@ import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';
-import { riskOn } from '../../session/danger-sections.js';
+import { riskOn, dangerOf, depthOf } from '../../session/danger-sections.js';
+import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
+import { huntName } from '../../session/party-sections.js';
+import { stanceName } from './company-pane.js';
+import { staminaWords } from './hunt-strip.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { takeGuide } from '../depth-door.js';
@@ -35,13 +40,39 @@ const GUIDE = bodyLoader(new URL('./depth-guide.js', import.meta.url).href + sta
 const READINGS = Object.freeze(['last', 'deep', 'start']);
 
 export function depthSectionHtml() {
-  return '<dl class="hf-rows hd-bests" hidden><div class="hf-row ik-row"><dt>' + esc(t('depth.best_xp')) + '</dt><dd></dd></div><div class="hf-row ik-row"><dt>' + esc(t('depth.best_profit')) + '</dt><dd data-tone="gold"></dd></div></dl>'
-    + '<section class="hd-depth" hidden><div class="hd-head">' + IK.sec(t('depth.head'), { attrs: { role: 'heading', 'aria-level': 4 } })
+  return '<section class="hd-depth" hidden><div class="hd-head">' + IK.sec(t('depth.head'), { attrs: { role: 'heading', 'aria-level': 4 } })
     + IK.btn(t('depth.guide'), { act: 'depth-guide', cls: 'hd-guide', attrs: { 'aria-pressed': 'false' } }) + '</div>'
     + '<p class="hd-intro"></p><canvas class="hd-scene" role="img"></canvas>'
     + '<div class="hd-trip">' + READINGS.map((k) => '<div data-read="' + k + '"><span><canvas aria-hidden="true"></canvas><i></i></span><b></b></div>').join('') + '</div>'
     + barHtml() + endsHtml() + '<p class="hd-note"></p>'
     + '<div class="hd-read"><span><i></i><b></b></span>' + ROWS.map(([word, k]) => '<span data-k="' + k + '"><i>' + esc(t(word)) + '</i><b></b></span>').join('') + '</div></section>';
+}
+
+export const nowBarHtml = () => '<button type="button" class="hd-now" data-hs-act="pick" hidden><span>' + esc(t('hunts.current')) + '</span><b></b><span></span></button>';
+
+const best = (k, small) => '<div data-k="' + k + '"><span>' + esc(t('depth.best_' + k)) + '</span><b></b><small>' + esc(t(small)) + '</small></div>';
+export const perfHtml = () => '<section class="hd-perf">' + IK.sec(t('depth.perf'), { attrs: { role: 'heading', 'aria-level': 4 } })
+  + '<div class="hd-perf-best">' + best('xp', 'depth.recorded') + best('profit', 'depth.after_supplies') + '</div>'
+  + '<p class="hd-perf-none"><b>' + esc(t('depth.no_record')) + '</b><small>' + esc(t('depth.no_record_why')) + '</small></p></section>';
+
+/* the hunt this hero is on, while the page shows another ground: where it stands now, by the server's own Depth, Risk and clock */
+function patchNowBar(det, cs, hunt) {
+  const bar = det.querySelector('.hd-now'), d = dangerOf(cs), on = d && d.playing && d.playing.hunt !== hunt ? d.playing : null, at = on ? depthOf(on.hunt, on.step) : null;
+  prop(bar, 'hidden', !at);
+  if (!at) return;
+  const ms = sessionClockMs(analyzerOf(cs), serverNowOf(cs));
+  attr(bar, 'data-hunt', on.hunt);
+  text(bar.children[1], huntName(on.hunt));
+  text(bar.children[2], [t('depth.at_of', { n: at.depth, of: at.of }), stanceName(on.risk), ms === null ? '' : staminaWords(ms)].filter(Boolean).join(' · '));
+}
+
+function patchPerf(det, row, party) {
+  const { best: b } = modeBest(row, party), box = det.querySelector('.hd-perf'), any = !!b && (b.xpH > 0 || b.balanceH > 0);
+  prop(box.querySelector('.hd-perf-best'), 'hidden', !any);
+  prop(box.querySelector('.hd-perf-none'), 'hidden', any);
+  if (!any) return;
+  text(box.querySelector('[data-k="xp"] b'), b.xpH > 0 ? whole(b.xpH) : '–');
+  text(box.querySelector('[data-k="profit"] b'), b.balanceH > 0 ? gold(b.balanceH) : '–');
 }
 
 const FRESH = new WeakSet();   // a window's root already met: a new opening starts on the map
@@ -54,9 +85,8 @@ export function patchDepth(root, ctx, sc, v) {
   if (!FRESH.has(root)) { FRESH.add(root); sc.guide = false; sc.records = null; }
   if (takeGuide(cs, hunt)) { sc.gtab = null; openGuide(sc, f); }
   if (sc.seen && sc.seen.hunt !== hunt) sc.seen = null;
-  const { best } = modeBest(v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1), bests = det.querySelector('.hd-bests'), rows = bests.querySelectorAll('.hf-row');
-  [[best && best.xpH > 0 ? whole(best.xpH) : ''], [best && best.balanceH > 0 ? gold(best.balanceH) : '']].forEach(([say], i) => { text(rows[i].lastElementChild, say); prop(rows[i], 'hidden', !say); });
-  prop(bests, 'hidden', !(best && (best.xpH > 0 || best.balanceH > 0)));
+  patchNowBar(det, cs, hunt);
+  patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
   wireRisks(det, { ctx, v, risk });
   if (f) patchSection(box, ctx, sc, hunt, f);

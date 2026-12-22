@@ -94,8 +94,8 @@ export const HUNTS_TEXT = Object.freeze({
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
   far_hide: { one: 'Hide {count} ground from Level {level}', other: 'Hide {count} grounds from Level {level}' },
   /* ...and the outgrown, behind their own line (?ui=iron, hunt-fold.js pastWords) */
-  past_more: { one: '{count} Outgrown Ground', other: '{count} Outgrown Grounds' },
-  past_hide: { one: 'Hide {count} Outgrown Ground', other: 'Hide {count} Outgrown Grounds' },
+  past_more: 'Show Outgrown Grounds ({count})',
+  past_hide: 'Hide Outgrown Grounds',
 
   /* Where the hero stands, and who may come. */
   /* the three the map's legend says too (hunt-list.js fitWords): far above keeps its own tone, and every ground under the hero is Outgrown, a
@@ -311,9 +311,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_of: '{n}/{of}',
   level_range: '{lo}–{hi}',
   /* THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js, hunt-iron-page.js; the owner-approved prototype, 2026-12-22) */
-  where: '{region} · Level {lo}–{hi}',
   band_short: 'Level {lo}–{hi}',
-  head_grounds: 'Hunting Grounds',
   next_mark: 'Next Hunt',
   region_morrow_hills: 'The Morrow Hills',
   strip_stamina: 'Stamina',
@@ -335,12 +333,10 @@ export const HUNTS_TEXT = Object.freeze({
   f_skill_loss: 'Skill Progress Lost on Death',
   f_skill_loss_of: '{pct}% of skill level progress',
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
-  f_death_foot: '* {pct}% of total XP, at most {hours}h of hunting XP. Can cost a Level. Blessings reduce the loss.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */
   enter_party: 'Start Hunt',
-  below_ground: { one: '{count} Level below this hunting ground', other: '{count} Levels below this hunting ground' },
   pack_size: '{min}–{max}',
   pack_line: { one: '{count} pack of {size}. Respawns in {secs}s.', other: '{count} packs of {size}. Respawn in {secs}s.' },
   pack_line_boss: { one: '{count} pack of {size} and a boss. Respawn in {secs}s.', other: '{count} packs of {size} and a boss. Respawn in {secs}s.' },

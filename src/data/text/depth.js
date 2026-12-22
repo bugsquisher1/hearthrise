@@ -6,9 +6,8 @@ export const DEPTH_TEXT = Object.freeze({
   /* THE HUNTS WINDOW'S SECTION */
   head: 'Hunting Depth',
   guide: 'Depth Guide',
-  best_xp: 'Best XP/h',
-  best_profit: 'Best Profit/h',
-  best_line: 'Best {xp} XP/h',
+  best_xp: 'Best XP per Hour',
+  best_profit: 'Best Profit per Hour',
   last: 'Last Depth',
   now: 'Current Depth',
   deep: 'Deepest Reached',
@@ -36,6 +35,41 @@ export const DEPTH_TEXT = Object.freeze({
   tip_rows: 'At Depth 1 every multiplier is 1.00×. At 2.00×, a kill pays twice as much, or loot drops twice as often. Enemy Strength is the health and damage of a full pack.',
   tip_preview: 'Preview the rewards and enemy strength at this Depth. Your party’s starting Depth is determined automatically.',
   tip_preview_one: 'Preview the rewards and enemy strength at this Depth. Your starting Depth is determined automatically.',
+
+  /* THE GROUND LIST AND THE PAGE AROUND IT */
+  hunting_now: 'Hunting Now',
+  per_hour: 'XP/h',
+  crowned: 'Depth {of} Reached',
+  crowned_tip: 'A permanent mark for reaching the final Depth of this hunting ground. It grants no bonus.',
+  perf: 'Hunting Performance',
+  recorded: 'Recorded',
+  after_supplies: 'After supplies',
+  no_record: 'No Record Yet',
+  no_record_why: 'Recorded per hero after a hunt of 10 minutes or longer.',
+
+  /* THE WARNING ABOVE THE PARTY'S LEVEL */
+  threat_extreme: 'Extremely Dangerous',
+  threat_dangerous: 'Dangerous',
+  threat_gap: { one: 'Your party is {count} Level below the recommended minimum.', other: 'Your party is {count} Levels below the recommended minimum.' },
+  threat_gap_one: { one: 'Your hero is {count} Level below the recommended minimum.', other: 'Your hero is {count} Levels below the recommended minimum.' },
+  threat_slow: 'Expect slower kills and difficulty advancing through Hunting Depths.',
+  threat_weak: 'Weaker equipment and skills will slow kills and Depth progress.',
+  threat_ready: 'Equipment and skills are strong enough to fight at full power here.',
+  damage_healing: 'Damage and Healing',
+  damage_healing_sub: 'Compared with full power',
+  minus: '−{pct}%',
+  risk_high: 'High',
+  risk_none: 'No Death Risk',
+
+  /* WHAT A DEATH ON BOLD COSTS */
+  pen_head: 'Death Penalty',
+  pen_sub: 'Each hero who dies on Bold',
+  up_to: 'Up to {n}',
+  up_to_pct: 'Up to {pct}%',
+  pen_xp: 'Total XP Lost',
+  pen_skill: 'Skill Progress Lost',
+  pen_depths: 'Depths Lost',
+  pen_rule: 'One death never takes more than {hours} hours of hunting XP. It can cost a Level. Blessings reduce the loss.',
 
   /* THE FIXED HUNTING RISK */
   risk: 'Hunting Risk',

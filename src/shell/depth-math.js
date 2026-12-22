@@ -12,6 +12,7 @@
 //   readingAt(facts, sel)    { own, read }: the party's own Depth, and the one its multipliers are read at
 //   linesOf(risk)            { retreat, advance, tankRetreat, tankAdvance, ends }: the Risk's lines, percent of a hero's Health
 //   entryBonus(hunt, short)  { xp, gold }: the entry bonus over the ground's plain pay, percent, `short` Levels under its lowest Level
+//   judgesByKit(), readyPmOf(hunt)   whether this engine judges a hero under a ground's Level by gear and skill, and what a company starting there brings
 //   kitExample(hunt)         a hero 5 Levels under the ground: { level, lo, hi, ok, low, pct }, or null where the ground starts too low to show it
 //                            or this engine judges a low Level by Level alone (judgesByKit)
 //
@@ -87,6 +88,7 @@ export function entryBonus(hunt, short) {
 
 /** Does this engine judge a hero under a ground's Level by gear and skill (owner 2026-12-22)? Before it, the guide says nothing on it. */
 export const judgesByKit = () => Number.isInteger(KIT.underKitSteps) && typeof readyPm === 'function';
+export const readyPmOf = (hunt) => (typeof readyPm === 'function' ? readyPm(hunt) : null);
 
 export function kitExample(hunt) {
   if (!judgesByKit()) return null;

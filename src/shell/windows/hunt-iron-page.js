@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunt-iron-page.js — THE PICKED GROUND'S PAGE UNDER THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js).
 //
-// The owner-approved Hunts prototype's page (2026-12-22): the ground's name over its region and Levels, then four tabs over one scroll box.
-//   Overview      any warning, Hunting Depth (./hunts-depth.js), its theme, what is on there now, and the stat block (./hunt-facts.js)
+// The owner-approved Hunts prototype's page (2026-12-22): the ground's name and its Depth 20 mark, then four tabs over one scroll box.
+//   Overview      any warning (./hunt-facts.js), Hunting Depth and the hero's recorded best (./hunts-depth.js), its theme and what is on there now
 //   Creatures     each in a recessed socket: its Level, how common it is, and what it casts or carries
 //   Loot          Rare Drops, Equipment and Materials, each with its chance per kill. Loot with no use but its price is left out
 //   Preparation   what each hero going carries, what the store sells once that is gone, and the hunt's own choices
@@ -33,11 +33,14 @@ import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { wantArt, paintSprite, patchDo } from './hunt-detail.js';
 import { beforeLines, storeBuysOf } from '../hunt-go.js';
-import { factsHtml, patchRows } from './hunt-facts.js';
-import { depthSectionHtml } from './hunts-depth.js';
+import { factsHtml, threatHtml, patchRows } from './hunt-facts.js';
+import { depthSectionHtml, nowBarHtml, perfHtml } from './hunts-depth.js';
+import { hover, tipCard, tipLine } from './depth-bits.js';
+import { patchCrown } from './hunt-crown.js';
+import { DEPTHS } from '../../data/danger.js';
 import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
 import { packsOf } from '../depth-math.js';
-import { regionOf } from './hunt-chart.js';
+import { lastDepthReached } from './hunt-chart.js';
 
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
 /* a creature in its socket is drawn at one screen px an art px, as the approved page draws it: the ground's biggest boss fits the same socket */
@@ -49,11 +52,11 @@ const h4 = (k, c = '') => IK.sec(t(k), { cls: c, attrs: { role: 'heading', 'aria
 /** The page's skeleton. `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
 export function ironPageHtml(v) {
   const pane = (k, inner) => '<div class="hw-hd-pane" data-pane="' + k + '" role="tabpanel" aria-label="' + esc(t('hunts.tab_' + k)) + '">' + inner + '</div>';
-  return '<header class="hi-head"><h3 class="hw-hd-name"></h3><p class="hi-where"></p></header>'
+  return '<header class="hi-head"><h3 class="hw-hd-name"></h3><p class="hi-crowned" tabindex="0" hidden></p></header>'
     + '<nav class="hw-hd-tabs" role="tablist">' + PAGE_TABS.map((k) => '<button type="button" role="tab" class="hw-hd-tab" data-hs-act="hd-tab" data-tab="' + k + '" aria-selected="false">'
       + esc(t('hunts.tab_' + k)) + '</button>').join('') + '</nav>'
     + '<div class="hw-hd-page" data-tab="overview">'
-    + pane('overview', '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
+    + pane('overview', nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', '<ul class="hi-mons"></ul><p class="hi-note hw-hunt-facts"></p><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', LOOT_HEADS.map(([k, id]) => '<section class="hi-loot" data-loot="' + k + '">' + h4(id) + '<ul class="hi-drops"></ul></section>').join('')
@@ -110,10 +113,12 @@ export const oddsWords = (p) => (p > 0 && p < 0.01 ? t('hunts.odds_in', { n: who
 
 /** Write the ground's facts for row `r` into the page `det` (patched in place). `o`: { level, equipment, repaint }, as hunt-detail.js patchGround's. */
 export function patchIronGround(det, ctx, r, o) {
-  const cs = ctx.character, row = HUNT_INDEX[r.hunt] || {}, region = regionOf(r.hunt);
+  const cs = ctx.character, row = HUNT_INDEX[r.hunt] || {}, crown = det.querySelector('.hi-crowned'), crowned = lastDepthReached(o.bests, r.hunt);
   text(det.querySelector('.hw-hd-name'), r.name);
   text(det.querySelector('[data-hs-act="party-home"]'), t('hunts.return_town'));
-  text(det.querySelector('.hi-where'), t(region ? 'hunts.where' : 'hunts.band_short', { region: region ? t('hunts.region_' + region) : '', lo: r.band[0], hi: r.band[1] }));
+  if (!crown.firstElementChild) hover(crown, () => tipCard(t('depth.crowned', { of: DEPTHS }), det.querySelector('.hw-hd-name').textContent, tipLine(t('depth.crowned_tip'))));
+  patchCrown(crown, ctx.doc, t('depth.crowned', { of: DEPTHS }), crowned);
+  prop(crown, 'hidden', !crowned);
   text(det.querySelector('.hw-hd-theme'), row.theme || r.theme);
   /* the side this ground pays standing to, only while the server sends this hero the `factions` section (hunt-detail.js) */
   const pays = factionOf(cs) ? row.standingFor || null : null, sideEl = det.querySelector('.hw-hd-side'), mark = sideEl.querySelector('.hw-fx-mark');

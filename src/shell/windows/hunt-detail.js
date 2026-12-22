@@ -14,7 +14,7 @@
 //                   common it is (src/shell/hunt-ground-facts.js)
 //   what drops      the gear, a line a tier in each armour weight (the hero's own first), the materials a
 //                   recipe or the House spends, then every Rare and Trophy with its carrier; each with its chance per kill
-//   your best       the server's hunt_bests, or ONE "No best here yet"
+//   your best       the server's hunt_bests, nothing before there is one
 // then the pull size (src/shell/windows/hunts.js) and the going-hunting part
 // (goHtml / patchGo, from src/shell/hunt-go.js): Go as (the setups as lines, the
 // one in use first choice), Before you go (what the bar spends and what it costs)
@@ -77,7 +77,7 @@ export function detailHtml() {
     + '<p class="hs-note hw-hunt-traits"></p>'
     + '<p class="hw-hunt-party" hidden></p>'
     + moreHtml('<section class="hw-hd-bests" aria-label="' + t('hunts.head_best') + '"><h4 class="hw-hd-h">' + t('hunts.head_best') + '</h4>'
-    + '<p class="hw-hd-best hw-hunt-best-top"></p><p class="hw-hd-best hw-hunt-best-none"></p></section>'
+    + '<p class="hw-hd-best hw-hunt-best-top"></p></section>'
     + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>');
 }
 
@@ -333,14 +333,10 @@ export function patchGround(det, ctx, r, o) {
   const said = healerNote(r.hunt, heroVitalsOf(cs).level, (set && set.discipline) || null, healed);
   text(note, said);
   prop(note, 'hidden', !said);
-  /* This hero's best here (the server's hunt_bests): one line, else one "No best here yet". */
+  /* This hero's best recorded hour here, or no heading over nothing. */
   const best = bestWords(bests, r.hunt);
-  /* No hunt_bests section from the server: no heading over nothing. */
+  text(det.querySelector('.hw-hunt-best-top'), best);
   prop(det.querySelector('.hw-hd-bests'), 'hidden', !best);
-  for (const [q, v] of [['.hw-hunt-best-top', best && best.best], ['.hw-hunt-best-none', best && best.none]]) {
-    text(det.querySelector(q), v || '');
-    prop(det.querySelector(q), 'hidden', !v);
-  }
 }
 
 /* A key on the list's picked line: another line is picked by the same press a click makes, and keeps the focus; Enter is the page's Enter

@@ -85,10 +85,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* This hero's bests. */
   best_rate: '{xp} Level XP/h, balance {gold}/h',
   best: 'Best: {rate}',
-  best_none: 'No record yet. Hunt {min} minutes to set one.',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
-  est_line: 'About {xp} Level XP an hour',
 
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
@@ -226,11 +224,7 @@ export const HUNTS_TEXT = Object.freeze({
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
   depth_how_low: 'You get the same XP for a kill on a ground above your Level. You earn less there because you kill slower and stay shallower.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
-  est_hour: 'About {xp} Level XP and {gold} gp an hour{each}, before supplies.',
-  est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
-  est_each: ' each',
   /* the recommendation with both its numbers, over the list */
-  advice: '{ground} suits you best now: about {xp} Level XP and {gold} gp an hour{each}.',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

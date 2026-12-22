@@ -3127,7 +3127,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const vp of run('huntlist') ? PHONES : []) { // PH-34
       const tag = tagOf(vp);
-      /* a hero who has hunted: the server's bests put "Best ..." and "No record yet" on the lines, as the audit's phone saw them */
+      /* a hero who has hunted: the server's bests put "Best ..." on the lines, as the audit's phone saw them */
       const o = await open(vp, HUNT, (env) => { env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 9413, balance_h: 450 }, party: null } } }; });
       if (o.up) { await huntsWholeRows(o.page, tag, fails); await shot(o.page, 'hunts-list-hunting-' + tag); await done(o, tag); } else fails.push('PH-34 [' + tag + '] the hunt did not mount');
     }

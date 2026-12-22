@@ -17,6 +17,8 @@ export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Objec
 export const IRON_COMPACT_BELOW = 1600;
 export const IRON_L_MAX = 1560;
 export const IRON_DOCK_MAX = 0.8;
+/* How far two docked windows' frames may lap before the older one closes: the bag and Storage are 12 px more than a 1366 screen holds, 98 more than a 1280. */
+export const IRON_LAP = 112;
 /** A size class's width on a World `worldWidth` wide. Pure. */
 export function ironWidth(size, worldWidth) {
   if (size === 'l') return Math.max(MIN_W, Math.min(IRON_L_MAX, worldWidth - 2 * EDGE));

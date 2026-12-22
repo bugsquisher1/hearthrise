@@ -48,7 +48,7 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js';
+import { t } from '../render/player-text.js'; import { ironStat } from './iron-stats.js';
 import { weightOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { isRareRow, isRareItem } from '../core/rare-items.js';
@@ -411,7 +411,7 @@ const STATS = Object.freeze([
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Dodge armor" on the plan). */
-const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
+const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the

@@ -699,174 +699,55 @@
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 
-/* ══ IRON · inventory — lane 4: Inventory, Storage, item tooltips. Only this lane writes between this line and the next IRON mark. ══ */
+/* ══ IRON · inventory — lane 4: Storage, item tooltips (the Inventory's own sheet is iron-inventory.css, loaded with it). Only this lane writes between this line and the next IRON mark. ══ */
 /* THE BAG, ITS STAND AND STORAGE IN HEARTH IRONWORK (docs/design/ui-overhaul/P/screens/p-inventory.js; owner 2026-12-21). One socket for
    every item: a 32 px icon at x1 in a 4 art px iron cut (48 px), its rarity a ring on the cut, not a frame on the art. The bag keeps x1 for
    its density (a 100 to 160 space bag; Tyler 10-18, "the items are far too big"); the worn set stands at x2 where the window is tall enough. */
-:root[data-ui="iron"] .hw-inv, :root[data-ui="iron"] .hw-store {
+:root[data-ui="iron"] .hw-store {
   --iv-sock: calc(24 * var(--m-ap)); --iv-gap: var(--m-ap);
   font: 500 var(--t-body)/1.35 var(--f-ui); color: var(--m-bone-0);
 }
-/* the toolbar: tabs cut with a bronze underline, the search an iron slot, kinds as small-caps chips */
-:root[data-ui="iron"] .hw-inv .hw-tabs { border-bottom: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1); margin-bottom: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-inv .hw-tab { font: 700 var(--t-small)/1 var(--f-ui); letter-spacing: .02em; color: var(--m-stone-4); padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)) calc(3 * var(--m-ap)); border-bottom: 0; min-height: 0; }
-:root[data-ui="iron"] .hw-inv .hw-tab:hover { color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-inv .hw-tab[aria-selected="true"] { color: var(--m-bone-1); box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-search { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/input.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+/* the toolbar: the search an iron slot, the sort beside it */
+:root[data-ui="iron"] .hw-store .hw-search { border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/input.png') 4 fill / calc(4 * var(--m-ap)) stretch;
   background: none; box-shadow: none; padding: 0 calc(2 * var(--m-ap)); color: var(--m-stone-3); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-search .hw-q { font: 500 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); min-height: calc(12 * var(--m-ap)); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-search .hw-q::placeholder { color: var(--m-stone-3); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-sort { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hh-select { font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--m-bone-1); background-color: var(--m-void); border: 0;
+:root[data-ui="iron"] .hw-store .hw-search .hw-q { font: 500 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); min-height: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-store .hw-search .hw-q::placeholder { color: var(--m-stone-3); }
+:root[data-ui="iron"] .hw-store .hw-sort { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hw-store .hh-select { font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--m-bone-1); background-color: var(--m-void); border: 0;
   box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1), inset 0 var(--m-ap) 0 var(--m-ap) var(--m-void); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-cats { background: none; box-shadow: none; gap: 0 calc(2 * var(--m-ap)); margin-bottom: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-cat { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); background: none; border: 0; min-height: 0;
-  padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-cat:hover { color: var(--m-bone-1); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-cat[aria-pressed="true"] { color: var(--m-bone-1); background: none; box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
 
 /* THE SOCKET: every pocket of the bag, Storage and the doll. The rarity ring replaces the standout frame on the art (hunt.css .hh-std). */
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-pockets { grid-template-columns: repeat(auto-fill, var(--iv-sock)); gap: var(--iv-gap); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot) {
+:root[data-ui="iron"] .hw-store .hw-pockets { grid-template-columns: repeat(auto-fill, var(--iv-sock)); gap: var(--iv-gap); }
+:root[data-ui="iron"] .hw-store .hw-pocket {
   width: var(--iv-sock); height: var(--iv-sock); background: none; box-shadow: none;
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/socket.png') 4 fill / calc(4 * var(--m-ap)) stretch;
   image-rendering: pixelated; outline: 0;
 }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot):hover { background: none; border-image-source: url('../../assets/ui/iron/socket-selected.png'); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot):has(.hh-std.is-rare) { border-image-source: url('../../assets/ui/iron/socket-rare.png'); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot):has(.hh-std.is-very_rare) { border-image-source: url('../../assets/ui/iron/socket-legendary.png'); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot):has(.hh-std.is-signature) { border-image-source: url('../../assets/ui/iron/socket-unique.png'); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot) .hh-std::before { display: none; }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket.is-cur, .hw-pocket[aria-selected="true"], .hw-slot.is-open) {
+:root[data-ui="iron"] .hw-store .hw-pocket:hover { background: none; border-image-source: url('../../assets/ui/iron/socket-selected.png'); }
+:root[data-ui="iron"] .hw-store .hw-pocket:has(.hh-std.is-rare) { border-image-source: url('../../assets/ui/iron/socket-rare.png'); }
+:root[data-ui="iron"] .hw-store .hw-pocket:has(.hh-std.is-very_rare) { border-image-source: url('../../assets/ui/iron/socket-legendary.png'); }
+:root[data-ui="iron"] .hw-store .hw-pocket:has(.hh-std.is-signature) { border-image-source: url('../../assets/ui/iron/socket-unique.png'); }
+:root[data-ui="iron"] .hw-store .hw-pocket .hh-std::before { display: none; }
+:root[data-ui="iron"] .hw-store :is(.hw-pocket.is-cur, .hw-pocket[aria-selected="true"]) {
   border-image-source: url('../../assets/ui/iron/socket-selected.png'); background: none; box-shadow: none; outline: 0; }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-pocket[aria-selected="true"]::after { content: ''; position: absolute; inset: calc(-4 * var(--m-ap)); pointer-events: none;
+:root[data-ui="iron"] .hw-store .hw-pocket[aria-selected="true"]::after { content: ''; position: absolute; inset: calc(-4 * var(--m-ap)); pointer-events: none;
   box-shadow: inset 0 0 0 var(--m-ap) var(--m-bone-1); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket, .hw-slot):focus-visible { outline: var(--m-ap) solid var(--m-bone-1); outline-offset: var(--m-ap); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) :is(.hw-pocket.is-drop, .hw-slot.is-drop) { border-image-source: url('../../assets/ui/iron/socket-selected.png'); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-pocket.is-space { background: none; opacity: .55; }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-count { right: calc(-2 * var(--m-ap)); bottom: calc(-3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui);
+:root[data-ui="iron"] .hw-store .hw-pocket:focus-visible { outline: var(--m-ap) solid var(--m-bone-1); outline-offset: var(--m-ap); }
+:root[data-ui="iron"] .hw-store .hw-pocket.is-drop { border-image-source: url('../../assets/ui/iron/socket-selected.png'); }
+:root[data-ui="iron"] .hw-store .hw-pocket.is-space { background: none; opacity: .55; }
+:root[data-ui="iron"] .hw-store .hw-count { right: calc(-2 * var(--m-ap)); bottom: calc(-3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui);
   font-variant-numeric: lining-nums tabular-nums; color: var(--m-bone-1); -webkit-text-stroke: 0;
   text-shadow: var(--m-ap) 0 0 var(--m-void), calc(-1 * var(--m-ap)) 0 0 var(--m-void), 0 var(--m-ap) 0 var(--m-void), 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-count.is-ahead { color: var(--m-torch-1); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-new { right: calc(-3 * var(--m-ap)); top: calc(-3 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap));
+:root[data-ui="iron"] .hw-store .hw-count.is-ahead { color: var(--m-torch-1); }
+:root[data-ui="iron"] .hw-store .hw-new { right: calc(-3 * var(--m-ap)); top: calc(-3 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap));
   background: var(--m-torch-1); box-shadow: 0 0 0 var(--m-ap) var(--m-void); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-lock { left: calc(-3 * var(--m-ap)); bottom: calc(-3 * var(--m-ap)); color: var(--m-stone-4); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-barkey { left: calc(-2 * var(--m-ap)); top: calc(-3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3);
+:root[data-ui="iron"] .hw-store .hw-lock { left: calc(-3 * var(--m-ap)); bottom: calc(-3 * var(--m-ap)); color: var(--m-stone-4); }
+:root[data-ui="iron"] .hw-store .hw-barkey { left: calc(-2 * var(--m-ap)); top: calc(-3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3);
   -webkit-text-stroke: 0; text-shadow: var(--m-ap) 0 0 var(--m-void), calc(-1 * var(--m-ap)) 0 0 var(--m-void), 0 var(--m-ap) 0 var(--m-void), 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-need { top: auto; bottom: calc(-3 * var(--m-ap)); color: var(--m-torch-0); }
+:root[data-ui="iron"] .hw-store .hw-need { top: auto; bottom: calc(-3 * var(--m-ap)); color: var(--m-torch-0); }
 
-/* the bag's well: a deep iron trough the sockets sit in */
-:root[data-ui="iron"] .hw-inv-grid { background: none; box-shadow: none; padding: calc(2 * var(--m-ap));
-  border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-inv-cols { gap: calc(6 * var(--m-ap)); }
-
-/* THE STAND: two socket columns either side of the hero on a dais, a plate over the hero naming whose gear this is, the ring and the
-   ammo on the dais row (left: head to feet; right: ears, cape, both hands, gloves, ring). stand.js draws the hero. */
-:root[data-ui="iron"] .hw-doll { --iv-doll: var(--iv-sock); --iv-fig: calc(42 * 3 * var(--m-ap) / 2);
-  display: grid; grid-template-columns: var(--iv-doll) minmax(calc(var(--iv-fig) / 2), 1fr) minmax(calc(var(--iv-fig) / 2), 1fr) var(--iv-doll);
-  grid-template-rows: repeat(6, var(--iv-doll)); grid-template-areas:
-    "helmet fig fig earrings" "necklace fig fig cape" "body fig fig weapon" "belt fig fig shield" "pants fig fig gloves" "boots ring2 ammo ring1";
-  gap: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); padding: calc(4 * var(--m-ap)); width: auto;
-  background: var(--m-void) url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat;
-  box-shadow: inset 0 0 0 var(--m-ap) var(--m-iron-1), inset 0 0 0 calc(2 * var(--m-ap)) var(--m-void); }
-:root[data-ui="iron"] .hw-doll > .hw-slot { width: var(--iv-doll); height: var(--iv-doll); }
-:root[data-ui="iron"] .hw-doll > [data-slot="helmet"] { grid-area: helmet; }
-:root[data-ui="iron"] .hw-doll > [data-slot="necklace"] { grid-area: necklace; }
-:root[data-ui="iron"] .hw-doll > [data-slot="body"] { grid-area: body; }
-:root[data-ui="iron"] .hw-doll > [data-slot="belt"] { grid-area: belt; }
-:root[data-ui="iron"] .hw-doll > [data-slot="pants"] { grid-area: pants; }
-:root[data-ui="iron"] .hw-doll > [data-slot="boots"] { grid-area: boots; }
-:root[data-ui="iron"] .hw-doll > [data-slot="earrings"] { grid-area: earrings; }
-:root[data-ui="iron"] .hw-doll > [data-slot="cape"] { grid-area: cape; }
-:root[data-ui="iron"] .hw-doll > [data-slot="weapon"] { grid-area: weapon; }
-:root[data-ui="iron"] .hw-doll > [data-slot="shield"] { grid-area: shield; }
-:root[data-ui="iron"] .hw-doll > [data-slot="gloves"] { grid-area: gloves; }
-:root[data-ui="iron"] .hw-doll > [data-slot="ring1"] { grid-area: ring1; }
-:root[data-ui="iron"] .hw-doll > [data-slot="ring2"] { grid-area: ring2; justify-self: end; }
-:root[data-ui="iron"] .hw-doll > [data-slot="ammo"] { grid-area: ammo; justify-self: start; }
-:root[data-ui="iron"] .hw-doll .hw-ghost { color: var(--m-stone-2); opacity: 1; }
-:root[data-ui="iron"] .hw-doll .hw-slot.is-choice::after { right: calc(-3 * var(--m-ap)); top: calc(-3 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--m-torch-1); box-shadow: 0 0 0 var(--m-ap) var(--m-void); }
-:root[data-ui="iron"] .hw-stand { grid-area: fig; position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-:root[data-ui="iron"] .hw-stand-plate { margin: 0; text-align: center; max-width: 100%; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .hw-stand-name { font: 700 var(--t-small)/1.15 var(--f-display); letter-spacing: .04em; color: var(--m-bone-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .hw-stand-role { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); white-space: nowrap; }
-:root[data-ui="iron"] .hw-stand-fig { position: relative; z-index: 1; margin-top: auto; width: var(--iv-fig); height: calc(45 * 3 * var(--m-ap) / 2); image-rendering: pixelated; }
-:root[data-ui="iron"] .hw-stand-dais { display: block; width: calc(var(--iv-fig) + 4 * var(--m-ap)); height: calc(4 * var(--m-ap)); margin-top: calc(-3 * var(--m-ap));
-  background: var(--m-iron-0); box-shadow: inset 0 var(--m-ap) 0 var(--m-iron-2), inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void), 0 var(--m-ap) 0 var(--m-void); }
-/* THE STAND TAKES THE FORM ITS COLUMN HOLDS (inventory/fit-iron.js writes data-fit from the window's measured room, never the screen's size;
-   play-test 2026-12-21 P0-2: at 1366 in a hunt the six socket rows were cut). x2: a tall window, the worn set and the hero at x2 */
-:root[data-ui="iron"] .hw-doll[data-fit="x2"] { --iv-doll: calc(40 * var(--m-ap)); --iv-fig: calc(42 * 2 * var(--m-ap)); gap: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-slot .hw-ico, :root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-slot .hw-ico .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-ghost .hs-glyph { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-doll[data-fit="x2"] .hw-stand-fig { height: calc(45 * 2 * var(--m-ap)); }
-/* short (a hunt at 1366: 405 px between the banner and the bar): three socket rows, head to feet on the left, ears to hands on the right, the
-   hero between them at x1 on the dais, the rings and the ammo under the hero, the plate across the top */
-:root[data-ui="iron"] .hw-doll[data-fit="short"] { --iv-fig: calc(42 * var(--m-ap)); gap: calc(2 * var(--m-ap));
-  grid-template-columns: repeat(6, var(--iv-doll)); grid-template-rows: auto repeat(3, var(--iv-doll));
-  grid-template-areas: "plate plate plate plate plate plate" "helmet necklace fig fig earrings cape" "body belt fig fig weapon shield" "pants boots ring2 ammo gloves ring1"; }
-:root[data-ui="iron"] .hw-doll[data-fit="short"] > .hw-stand { display: contents; }
-:root[data-ui="iron"] .hw-doll[data-fit="short"] .hw-stand-plate { grid-area: plate; flex-direction: row; justify-content: center; align-items: baseline; gap: calc(3 * var(--m-ap)); min-width: 0; }
-:root[data-ui="iron"] .hw-doll[data-fit="short"] .hw-stand-fig { grid-area: fig; align-self: end; justify-self: center; margin: 0 0 calc(2 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-doll[data-fit="short"] .hw-stand-dais { grid-area: fig; align-self: end; justify-self: center; margin: 0; }
-:root[data-ui="iron"] .hw-doll[data-fit="short"] > :is([data-slot="ring2"], [data-slot="ammo"]) { justify-self: auto; }
-
-/* THE FOOT HOLDS THE PICKED STACK (play-test 2026-12-21 P1-3: a pick or Details took two or three rows of the bag; index.js puts the pick and
-   Details here): one height either way, so nothing over it moves. Picked, the stack's icon, name, count and its presses, its reason or its ways
-   on the second line, in place of the spaces, Details, the gold and Dispatch loot; Details folds up over the columns. */
-:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot { position: relative; flex-wrap: nowrap; height: calc(20 * var(--m-ap)); box-sizing: content-box; column-gap: calc(6 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-inv-foot:has(> .hw-pick.is-on) > :not(.hw-pick) { display: none; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-capacity { flex: 1 1 calc(60 * var(--m-ap)); }
-:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-pick.is-on { flex: 1 1 auto; min-width: 0; height: 100%; display: grid; align-items: center; column-gap: calc(4 * var(--m-ap));
-  grid-template-columns: var(--icon-1) minmax(0, 1fr) auto auto auto; grid-template-areas: "ico name dep prim more" "ico line dep prim more";
-  margin: 0; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; min-height: 0; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-ico { grid-area: ico; width: var(--icon-1); height: var(--icon-1); }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-name { grid-area: name; flex-direction: row; align-items: baseline; gap: calc(3 * var(--m-ap)); min-width: 0; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-name b { font-size: var(--t-body); flex: 0 1 auto; min-width: 0; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-name small { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > [data-hs-act="deposit-one"] { grid-area: dep; margin: 0; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-primary { grid-area: prim; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-more { grid-area: more; }
-:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-pick > :is(.hw-primary, .hh-tool) { min-height: 0; max-height: calc(18 * var(--m-ap)); padding-top: var(--m-ap); padding-bottom: var(--m-ap); line-height: 1.1; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > :is(.hw-pick-why, .hw-pick-ways) { grid-area: line; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick > .hw-pick-ways .hs-goto { white-space: nowrap; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-pick:has(> .hw-pick-why:not(:empty)) > .hw-pick-ways { display: none; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-inv-under { flex: none; margin: 0; }
-:root[data-ui="iron"] .hw-inv-foot .hw-inv-more { margin: 0; }
-/* the bag's bulk presses (Select Outgrown Gear, Sell All) beside the spaces, P0-2: a line of them under the bag took a row of it */
-:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-tools { flex: none; margin: 0; flex-wrap: nowrap; gap: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] [data-hs-win="inventory"] .hw-inv-foot > .hw-tools > .hh-tool { min-height: 0; max-height: calc(18 * var(--m-ap)); padding-top: var(--m-ap); padding-bottom: var(--m-ap); line-height: 1.1; white-space: nowrap; }
-/* the Rares fold beside Details (P0-2: the strip under the bag took a row of it): its pieces open over the bag, as Details does */
-:root[data-ui="iron"] .hw-inv-foot > .hw-piece-strip:not([hidden]) { display: block; flex: none; margin: 0; }
-:root[data-ui="iron"] .hw-inv-foot > .hw-piece-strip > .hs-more-in > .hw-piece-icons { gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-inv-foot :is(.hw-inv-more, .hw-piece-strip) > .hs-more-in { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--m-ap)); z-index: 3; margin: 0;
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap));
-  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: var(--m-body); }
-
-/* the picked stack, the slot's line and the upgrade: iron wells; the one primary press is gold, every other press iron */
-:root[data-ui="iron"] .hw-inv :is(.hw-pick.is-on, .hw-slotline.is-on, .hw-upgrade.is-on, .hw-bulk, .hw-confirm.is-on) {
-  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(4 * var(--m-ap)) stretch;
-  background: none; box-shadow: none; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-inv .hw-pick-name b { font: 700 var(--t-h2)/1.15 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-inv .hw-pick-name small { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-inv .hw-slothead { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-inv .hw-pick-ways, :root[data-ui="iron"] .hw-inv .hw-upgrade-q { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-bone-0); }
-:root[data-ui="iron"] .hw-inv .hw-store-one { margin-right: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-inv .hw-store-one[hidden] { display: none; }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hw-why { color: var(--m-torch-0); font: 500 var(--t-small)/1.3 var(--f-ui); }
-:root[data-ui="iron"] :is(.hw-inv, .hw-store) .hh-intent-msg { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
-:root[data-ui="iron"] .hw-inv .hw-inv-under { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-inv .hw-weights { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
-:root[data-ui="iron"] .hw-inv .hw-weights small { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); }
-
-/* the foot: spaces as a cut iron track with a bronze fill, the purse in bone */
-:root[data-ui="iron"] .hw-inv-foot { border-top: 0; box-shadow: inset 0 var(--m-ap) 0 var(--m-void), inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1);
-  padding-top: calc(4 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-inv-foot .hw-capbar { height: calc(3 * var(--m-ap)); background: none; box-shadow: none; box-sizing: content-box;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/bar-track.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hw-inv-foot .hw-capfill { background: var(--m-bronze-3); box-shadow: inset 0 var(--m-ap) 0 var(--m-gold), inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-2); }
-:root[data-ui="iron"] .hw-inv-foot .is-full .hw-capfill { background: var(--m-blood-1); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-blood-0); }
-:root[data-ui="iron"] .hw-inv-foot .hw-captext { font: 600 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-inv-foot .hw-gold { font: 700 var(--t-body)/1 var(--f-ui); color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hw-store .hw-why { color: var(--m-torch-0); font: 500 var(--t-small)/1.3 var(--f-ui); }
+:root[data-ui="iron"] .hw-store .hh-intent-msg { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-bone-0); }
 
 /* STORAGE (size S): its own stock only; the bag stands beside it in its own window (storage.js opens it), so this window's copy of the bag
    is not drawn. One well, one column; the bulk moves under it. */
@@ -891,16 +772,15 @@
   border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .hw-store > .hw-store-do { border-top: 0; box-shadow: inset 0 var(--m-ap) 0 var(--m-void), inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1); padding-top: calc(3 * var(--m-ap)); }
 
-/* THE ITEM TIP: a steel plate. The name in bone (a Rare's in its ring's colour), the kind under it, then label and value rows; section
+/* THE ITEM TIP: the kit's bronze-framed plate (IK.tip's). The name in Cinzel (a Rare's in its rarity's colour), the kind under it, then label and value rows; section
    heads in bronze small caps; gains green and losses red, each with its sign. */
-:root[data-ui="iron"] .hw-tip { width: calc(150 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap));
-  border: calc(5 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(5 * var(--m-ap)) repeat;
-  background: var(--m-body) url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat; background-clip: padding-box;
-  box-shadow: 0 calc(3 * var(--m-ap)) calc(8 * var(--m-ap)) color-mix(in srgb, var(--m-void) 60%, transparent);
+:root[data-ui="iron"] .hw-tip { width: calc(150 * var(--m-ap)); padding: calc(3 * var(--m-ap)) calc(6 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated;
+  background: none; box-shadow: 0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 50%, transparent);
   font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-bone-0); }
-:root[data-ui="iron"] .hw-tip-name { font: 700 var(--t-h2)/1.15 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-tip-name.is-rare, :root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--m-frost-1); }
-:root[data-ui="iron"] .hw-tip-name.is-signature { color: var(--m-gold); }
+:root[data-ui="iron"] .hw-tip-name { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); }
+:root[data-ui="iron"] .hw-tip-name.is-rare, :root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .hw-tip-name.is-signature { color: var(--rar-unique); }
 :root[data-ui="iron"] .hw-tip-kind { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hw-tip-flavour { font: 400 var(--t-body)/1.4 var(--f-ui); font-style: italic; color: var(--m-stone-4); margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-tip-stats { margin-top: calc(3 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); gap: var(--m-ap) calc(6 * var(--m-ap));
@@ -908,10 +788,10 @@
 :root[data-ui="iron"] .hw-tip-stats dt { color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-stats dd { color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-tip-cmp { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-tip-delta .is-gain { color: var(--m-leaf-5); }
-:root[data-ui="iron"] .hw-tip-delta .is-loss { color: var(--m-blood-1); }
+:root[data-ui="iron"] .hw-tip-delta .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .hw-tip-delta .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-need { color: var(--m-bone-0); }
-:root[data-ui="iron"] .hw-tip-need.is-short { color: var(--m-torch-0); }
+:root[data-ui="iron"] .hw-tip-need.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-line { margin-top: calc(3 * var(--m-ap)); color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-line small { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
 
@@ -931,19 +811,6 @@
 :root[data-ui="iron"] .hw-store > .hw-find > .hw-catpick { grid-area: pick; align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-store > .hw-find > .hw-sort { grid-area: sort; align-self: center; justify-self: end; margin: 0 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-store > .hw-store-bankhead { align-self: center; margin-bottom: calc(2 * var(--m-ap)); }
-
-/* A SHORT WORLD (1366 x 768: the window stands above the action bar): the kinds fold into the picker beside the search, and the
-   picked stack's sources keep one line (the tip carries them whole), so the bag keeps rows in view beside the whole stand */
-@media (max-height: 899px) {
-  :root[data-ui="iron"] .hw-inv .hw-cats { display: none; }
-  :root[data-ui="iron"] .hw-inv .hw-catpick:not(.is-off) { display: block; flex: none; }
-  :root[data-ui="iron"] .hw-inv .hw-pick-ways { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  :root[data-ui="iron"] .hw-inv .hw-pick { min-height: 0; }
-  :root[data-ui="iron"] .hw-inv .hw-pick-name b { font-size: var(--t-body); }
-  :root[data-ui="iron"] .hw-stand-role { display: none; }
-}
-
-:root[data-ui="iron"] .hw-inv .hw-pick-ways, :root[data-ui="iron"] .hw-inv .hw-pick-ways .hs-goto { white-space: normal; text-align: left; }   /* the picked stack's source line wraps (it was cut at 1366) */
 
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 

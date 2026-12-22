@@ -53,6 +53,7 @@ export function validateWindowRows(rows) {
     if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');
     if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
     if (r.size !== undefined && !['s', 'm', 'r', 'w', 'l'].includes(r.size)) throw new Error('shell windows: ' + r.id + " size is 's', 'm', 'r', 'w', 'l' or absent");
+    if ((r.ironWidth !== undefined && !(r.size && Number.isInteger(r.ironWidth) && r.ironWidth >= 280)) || (r.keepsPlace !== undefined && (r.keepsPlace !== true || !r.size || r.home || r.modal))) throw new Error('shell windows: ' + r.id + ' ironWidth and keepsPlace are for a docked row with a size');
     /* a tab that draws at another size class under the switch ({ roads: 'l' }: the Talents window's map); its renderer says the tab it shows */
     if (r.tabSize !== undefined && !(r.size && r.tabSize && typeof r.tabSize === 'object' && Object.entries(r.tabSize).length
       && Object.entries(r.tabSize).every(([k, z]) => /^[a-z][a-z0-9_-]*$/.test(k) && ['s', 'm', 'r', 'l'].includes(z)))) throw new Error('shell windows: ' + r.id + ' tabSize names tabs and their size classes, on a row with a size');

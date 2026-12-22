@@ -2319,6 +2319,12 @@ jobs:
         run: |
           node tests/iron-hud.mjs
           node tools/mutant-gate.mjs node tests/iron-hud.mjs --selftest
+      # tests/iron-inventory.mjs
+      - name: Iron inventory - its tabs, its sums, its docks and its words
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-inventory.mjs
+          node tools/mutant-gate.mjs node tests/iron-inventory.mjs --selftest
       # tests/item-standing.mjs
       - name: Presentation floor - the Rare and Signature frame
         if: ${{ !cancelled() }}

@@ -42,7 +42,7 @@
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
-import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { createWindowManager, DOCK_EDGE, DOCK_GAP, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
@@ -65,6 +65,7 @@ import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } fro
 import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
+import { leftDockOf, clearPart } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
@@ -121,11 +122,12 @@ export function mountShell(root, o) {
   const layer = shell.querySelector('[data-hs-layer]');
 
   const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
-  const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at) places.write(id, at); };   // Chat, where the player put it
+  const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at || wm.keepsPlace(id)) places.write(id, at); };   // Chat, and under ?ui=iron the Inventory, where the player put it
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
     sizeOf: (id) => sizes.read(id), placeOf: (id) => places.read(id),
     isPhone: () => phoneMq.matches, iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
+    leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
@@ -348,7 +350,7 @@ export function mountShell(root, o) {
     const hunting = fightOn(opts);
     const bars = phoneMq.matches ? [] : shown.filter((e) => hud.layoutOf(e.getAttribute('data-hs-widget')).anchor === 'bc').map(rel);
     /* ...and a docked desktop window starts under the hunt bar (hud-widgets.js keepClear); the phone's waits beside the sheet (clearOfDock). */
-    const keep = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear).map(rel);
+    const keep = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear).map((e) => rel(clearPart(e)));
     fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
@@ -513,7 +515,7 @@ export function mountShell(root, o) {
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) { if (!again(e)) wm.toggle(t.getAttribute('data-hs-open')); }
     else if (t.hasAttribute('data-hs-close')) wm.dismiss(t.getAttribute('data-hs-close'));
-    else { hud.reset(); for (const r of wm.rows()) if (r.home) places.write(r.id, null); wm.goHome(); }
+    else { hud.reset(); for (const r of wm.rows()) if (r.home || r.keepsPlace) places.write(r.id, null); wm.goHome(); }
   }
   /* A range reports on `input` (live), a checkbox on `change`: one write per gesture. */
   function onInput(e) {

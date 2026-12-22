@@ -21,12 +21,15 @@ export const LIMITS = Object.freeze({ hours: Object.freeze([1, 4, 8, 12, 24, 72]
 const NAMES = Object.freeze({ hours: 'yard.duration', level: 'yard.target_level', reserve: 'yard.gold_reserve' });
 const gp = (n) => t('yard.price', { gold: whole(n) });
 
+/* a skill whose word is long (Corpo a Corpo, Walka wręcz) is drawn smaller, and its limit says the level alone */
+const longName = (p) => skillWord(p.skill).length > 8;
+
 /* a limit's choices: none, the list, and the one that stands when it is on neither (a running session's) */
 function optsOf(p, k) {
   const cur = p.stop[k], level = p.levels[p.skill] ? p.levels[p.skill].level : 1;
   const list = k === 'hours' ? LIMITS.hours.filter((h) => !p.tr.maxHours || h <= p.tr.maxHours) : k === 'level' ? LIMITS.level.map((d) => level + d) : LIMITS.reserve;
   const all = cur && !list.includes(cur) ? [...list, cur].sort((a, b) => a - b) : list;
-  return [[null, t(k === 'hours' ? 'yard.no_limit' : 'yard.none')], ...all.map((v) => [v, k === 'hours' ? span(v * HOUR) : k === 'level' ? at(p.skill, v) : gp(v)])];
+  return [[null, t(k === 'hours' ? 'yard.no_limit' : 'yard.none')], ...all.map((v) => [v, k === 'hours' ? span(v * HOUR) : k === 'level' ? (longName(p) ? t('yard.level', { level: v }) : at(p.skill, v)) : gp(v)])];
 }
 
 function stopHtml(p, tips, k) {
@@ -41,7 +44,7 @@ function stopHtml(p, tips, k) {
 /* what ends a session besides what the player sets, in one line */
 function noteWords(p) {
   const max = p.tr.maxHours, any = Object.values(p.stop).some(Boolean), gold = p.home ? '' : '_gold', v = { hours: max || 0 };
-  if (!p.tr.limits || (!any && max)) return t((max ? 'yard.note_max' : 'yard.note_open') + gold, v);
+  if (!p.tr.limits || (!any && max)) return max ? t('yard.note_max' + gold, v) : t('yard.note_open' + gold);
   if (!any) return t('yard.note_none' + gold);
   return t('yard.note_first' + (max && p.stop.hours !== max ? '_max' : '') + gold, v);
 }
@@ -65,7 +68,7 @@ function cellHtml(tips, id, label, value, cls, card) {
 function resultsHtml(p, tips) {
   const f = p.forecast, a = f.now, z = f.last, fee = trainingFee(a.level), used = a.boostMs - z.boostMs, feeV = { fee: whole(fee), later: whole(z.fee), skill: skillWord(p.skill), level: z.level };
   const side = (cls, k, o) => '<div class="' + cls + '"><span>' + esc(k) + '</span><b>' + esc(at(p.skill, o.level)) + '</b><u>' + esc(pctWords(o)) + '</u></div>';
-  return '<div class="tr-plate ik-panel"><div class="tr-to">' + side('is-from', t('yard.now'), a) + '<i aria-hidden="true"></i>' + side('is-to', f.open ? t('yard.after_h', { n: OPEN_HOURS }) : t('yard.at_end'), z) + '</div><div class="tr-cells">'
+  return '<div class="tr-plate ik-panel"><div class="tr-to' + (longName(p) ? ' is-long' : '') + '">' + side('is-from', t('yard.now'), a) + '<i aria-hidden="true"></i>' + side('is-to', f.open ? t('yard.after_h', { n: OPEN_HOURS }) : t('yard.at_end'), z) + '</div><div class="tr-cells">'
     + cellHtml(tips, 'time', t(p.run && !f.open ? 'yard.time_left' : 'yard.duration'), f.open ? t('yard.no_limit') : span(z.ms - f.age), '', [])
     + cellHtml(tips, 'cost', t(p.run ? 'yard.remaining_cost' : 'yard.total_cost'), p.home ? t('yard.free') : gp(z.spent - a.spent), '', p.home ? [] : lines([t(z.level > a.level ? 'yard.tip_cost_later' : 'yard.tip_cost', feeV), !f.open && z.unusedMs >= 60000 ? t('yard.tip_unused', { time: span(z.unusedMs) }) : '']))
     + cellHtml(tips, 'left', t('yard.gold_left'), gp(z.left), 'is-gold', [])
@@ -88,7 +91,7 @@ function hoursHtml(p, tips) {
     + '<i class="is-run" style="width:' + share(run) + '"></i>' + (lit > 0 ? '<i class="is-item" style="width:' + share(lit) + '"></i>' : '') + Array.from({ length: 11 }, (_, i) => '<s style="left:' + share((i + 1) * HOUR) + '"></s>').join('')
     + marksHtml(f.ups.filter((u) => u.ms <= run), share) + (stops ? '<b class="is-end" style="left:' + share(endMs) + '"></b>' : '') + '</div>';
   const said = lit <= 0 ? '' : a.boostMs < Math.min(LINE, run) ? t('yard.double_then', { time: span(a.boostMs) }) : t('yard.double_all');
-  return '<div class="tr-tiles">' + tiles + '</div>' + line + (said ? '<p class="tr-note is-dim">' + esc(said) + '</p>' : '');
+  return '<div class="tr-tiles' + (longName(p) ? ' is-long' : '') + '">' + tiles + '</div>' + line + (said ? '<p class="tr-note is-dim">' + esc(said) + '</p>' : '');
 }
 /* a low skill gains levels faster than their numbers fit: every level keeps its mark, a number stands only clear of the last one */
 function marksHtml(ups, share) {
@@ -102,11 +105,17 @@ export function stopsHtml(p, tips) {
   return IK.sec(t('yard.sec_stop')) + '<div class="tr-stops">' + stopHtml(p, tips, 'hours') + stopHtml(p, tips, 'level') + (p.home ? '' : stopHtml(p, tips, 'reserve')) + '</div><p class="tr-note">' + esc(noteWords(p)) + '</p>';
 }
 
-/** Expected Results and Hour by Hour. */
+/** Expected Results. */
 export function aheadHtml(p, tips) {
   const f = p.forecast;
   if (!f) return '';
   const none = !p.run && f.last.ms === 0;
   return IK.sec(t('yard.sec_results')) + (none ? '<p class="tr-note is-why">' + esc(t(f.end.includes('gold') ? 'yard.no_gold' : 'yard.why_reserve')) + '</p>' : resultsHtml(p, tips))
-    + (p.tr.limits ? '' : '<p class="tr-note is-under">' + esc(noteWords(p)) + '</p>') + (none ? '' : IK.sec(t('yard.sec_hours')) + hoursHtml(p, tips));
+    + (p.tr.limits ? '' : '<p class="tr-note is-under">' + esc(noteWords(p)) + '</p>');
+}
+
+/** Hour by Hour, or '' when there is no hour to show. */
+export function hoursPart(p, tips) {
+  const f = p.forecast;
+  return !f || (!p.run && f.last.ms === 0) ? '' : IK.sec(t('yard.sec_hours')) + hoursHtml(p, tips);
 }

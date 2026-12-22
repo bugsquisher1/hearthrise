@@ -12,7 +12,7 @@
 //   TF-2  the window's reads: the time to the next level, a session nothing ends, a level past the item's hours, a purse short of the first hour
 //   TF-3  the hunt bar's time left (src/session/training-sections.js runLeftOf) agrees with it for a run with limits and one with no longest session
 // Exit: 0 green · 1 red · 2 harness.
-// ci-step: unit-core | Training forecast - the window's figures against the engine's own ticks and fees
+// ci-step: client-guards | Training forecast - the window's figures against the engine's own ticks and fees
 // ci-run: node tests/training-forecast.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/training-forecast.mjs --mutate
 // mutant-anchors: src/core/training-forecast.js

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/training-iron/plan.js — WHAT THE NEW TRAINING WINDOW SHOWS, READ AND WORKED OUT ONCE A PAINT (?ui=iron).
 //
-// planOf reads the hero's `training`, `skills`, `state` and `hunt` sections and hands every part of the window one object. The figures ahead
+// trainingView reads the hero's `training`, `skills`, `state` and `hunt` sections and hands every part of the window one object. The figures ahead
 // are src/core/training-forecast.js from the server's own quote (its rate, its fee, the item time it holds, its longest session): display
 // only, no gate or intent reads them. A running session is walked from the instant its XP was saved, so the wait since then is counted
 // once. What the walks answered is kept while nothing they read has changed.
@@ -20,8 +20,8 @@ export const TILES = Object.freeze([1, 4, 8, 12]);
 export const OPEN_HOURS = 24;
 const NONE = Object.freeze({ hours: null, level: null, reserve: null });
 
-/** What only this drawing keeps: the limits picked (null: the place's own), the open list, the item size. */
-export const viewOf = (sc) => sc.view || (sc.view = { stop: null, open: null, size: TRAINING_GEAR.hours[0] });
+/** What only this drawing keeps: the limits picked (null: the place's own), the open list, the item size, the short screen's tab. */
+export const viewOf = (sc) => sc.view || (sc.view = { stop: null, open: null, wing: 'items', size: TRAINING_GEAR.hours[0] });
 
 /** The limits this session starts with: the ones picked, else twelve hours where gold is spent and none where it isn't. None while the server takes none. Pure. */
 export function stopOf(tr, view, where) {
@@ -43,7 +43,7 @@ const walk = (o) => kept(JSON.stringify(o), () => trainingForecast(o));
 const toNext = (o) => kept('next' + JSON.stringify(o), () => msToNextLevel(o));
 
 /** Everything the window shows of hero `cs`. */
-export function planOf(cs, tr, sc) {
+export function trainingView(cs, tr, sc) {
   const view = viewOf(sc), run = tr.run, skill = run ? run.skill : skillPicked(sc, tr), where = run ? run.where : wherePicked(sc, tr, skill);
   const q = quoteFor(tr, skill), all = skillsOf(cs) || {}, xp = all[skill] ? all[skill].xp : null, purse = goldOf(cs), home = where === 'house', now = serverNow(cs);
   const g = gearFor(tr, skill), on = !!(tr.shop && tr.shop.on), pm = (tr.rate && tr.rate.boostPm) || TRAINING_GEAR.boostPermille;

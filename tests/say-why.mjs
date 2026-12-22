@@ -532,6 +532,15 @@ export const REASONS = Object.freeze({
     { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
+  'src/shell/windows/training-iron.js': [
+    { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the Home Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
+  ],
+  'src/shell/windows/training-iron/items.js': [
+    { cond: 'p.sc.pending', words: "t('yard.use_items')", where: 'the item switch only while its own press is being answered' },
+  ],
+  'src/shell/windows/training-iron/parts.js': [
+    { cond: 'o.off', words: "esc(sel ? sel[1] : '')", where: 'a running session\'s limits: the press stands as the words of what was picked, with no arrow, under End Training At' },
+  ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
     { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },

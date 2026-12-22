@@ -18,6 +18,7 @@
 //         day's limit and a short purse turn Buy off and say why
 //   TI-6  why Start is off is said: hunting, in a party (with Leave Party, which asks first), under its Level, no gold, the dummy in use
 //   TI-7  the switch off: the live window as it was, and the new drawing, its sheet and its words never asked for
+//   TI-8  in English, Portuguese and Polish, in the game's own faces, the same holds: nothing cut, nothing to scroll
 //   The figures themselves are tests/training-forecast.mjs (against the engine).
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Training under the new interface - the press in view, the limits sent as shown, items ask first
@@ -54,11 +55,11 @@ const account = (o = {}) => (e) => {
   for (const k of HUNT) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(o.level || 31), gold: o.gold === undefined ? 612400 : o.gold });
   e.skills = Object.assign({}, e.skills, Object.fromEntries(TRAINING_SKILLS.map((k) => [k, { xp: XP[k], level: skillLevelFromXp(k, XP[k]), frac: 0 }])));
-  e.training = section(o);
+  e.training = section(typeof o.run === 'function' ? { ...o, run: o.run(Date.parse(e.now) || Date.now()) } : o);
   if (o.env) o.env(e);
 };
 const ITEMS = { banked: 4 * H + 20 * 60000 };
-const running = (stop, o = {}) => ({ skill: 'melee', where: 'yard', since: iso(Date.now() - 3.4 * H), fee_h: 2700, paid: 10800, boosted: true, boost_ms: ITEMS.banked, ...(stop ? { stop } : {}), ...o });
+const running = (stop, o = {}) => (now) => ({ skill: 'melee', where: 'yard', since: iso(now - 3.4 * H), fee_h: 2700, paid: 10800, boosted: true, boost_ms: ITEMS.banked, ...(stop ? { stop } : {}), ...o });
 
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openTraining = async (page) => { try { await pressBar(page, 'training'); } catch { return false; } return wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e.closest('.tr')).display === 'flex' && getComputedStyle(e).display === 'grid'; }, W + '.tr-cols', 8000); };
@@ -72,11 +73,12 @@ const LOOK = (w) => {
   const root = document.querySelector(w + '.tr'), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar'), go = root.querySelector('[data-hs-act="train-start"], [data-hs-act="train-stop"]').getBoundingClientRect();
   const cols = root.querySelector('.tr-cols'), inner = root.getBoundingClientRect(), cut = [];
   for (const e of root.querySelectorAll('.tr-plaque > span, .tr-stick span, .tr-note, .tr-vs > *, .ik-row > *, .tr-drop, .tr-when, .tr-to b, .tr-cells b, .tr-cells span, .tr-end b, .tr-tile > b, .tr-tile > u, .tr-facts, .tr-acts button, .tr-use')) {
-    const b = e.getBoundingClientRect(), side = (e.closest('.tr-tile') || e.closest('.tr-side') || root).getBoundingClientRect();
-    if (b.width && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || b.right > side.right + 2 || b.left < side.left - 2)) cut.push(e.textContent.trim().slice(0, 40));
+    const b = e.getBoundingClientRect(), side = (e.closest('.tr-tile, .tr-a, .tr-b, .tr-c, .tr-wing') || root).getBoundingClientRect();
+    if (b.width && !e.closest('.ik-row > :empty') && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || b.right > side.right + 2 || b.left < side.left - 2)) cut.push(e.textContent.trim().slice(0, 40));
   }
+  const plate = root.querySelector('.tr-cells'), to = plate && plate.getBoundingClientRect();
   const cellsAt = [...root.querySelectorAll('.tr-cells > div')].map((d) => { const r = document.createRange(); r.selectNodeContents(d); return r.getBoundingClientRect(); });
-  cellsAt.forEach((r, i) => { if (i && r.left < cellsAt[i - 1].right + 4) cut.push('cell ' + i + ' touches the last'); });
+  cellsAt.forEach((r, i) => { if (r.right > to.right + 1 || i && r.left < cellsAt[i - 1].right + 4) cut.push('figure ' + i + ' touches the last or runs out'); });
   const small = [...root.querySelectorAll('*')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length;
   return { seen: go.height > 10 && go.bottom <= win.bottom && go.top >= inner.top && win.bottom <= innerHeight, scrolls: cols.scrollHeight > cols.clientHeight + 1 ? cols.scrollHeight - cols.clientHeight : 0, over: !!bar && bar.getBoundingClientRect().height > 0 && win.bottom > bar.getBoundingClientRect().top + 1, cut, small };
 };
@@ -102,6 +104,22 @@ async function checks(overrides, shots, opts) {
           if (!r.seen || r.scrolls || r.over || r.cut.length || r.small) fails.push('TI-1' + at + ' reads ' + JSON.stringify(r));
         }
         if (errors.length) fails.push('TI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+    }
+    if (runs('TI-8')) for (const lang of ['en', 'pt-BR', 'pl-PL']) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      const o = { ...ITEMS, limits: true, max: null, run: running({ hours: 12, level: 30, reserve: 500000 }), stored: [{ item: 'training_sword_12h', hours: 12, bound: false, qty: 3 }] };
+      for (const [name, set] of [['running', o], ['ready', { ...o, run: null }]]) {
+        const at = ' (' + name + ', ' + lang + ' at ' + viewport.width + ')';
+        const { ctx, page, errors, up } = await open({ viewport, shippedFonts: true, mutateEnv: account(set), before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang) });
+        if (!up || !(await openTraining(page))) fails.push('TI-8 the window did not open' + at);
+        else {
+          await page.waitForTimeout(300);
+          const r = await page.evaluate(LOOK, W);
+          await shot(page, 'training-' + name + '-' + lang + '-' + viewport.width);
+          if (!r.seen || r.scrolls || r.cut.length) fails.push('TI-8' + at + ' reads ' + JSON.stringify(r));
+        }
+        if (errors.length) fails.push('TI-8 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
         await ctx.close();
       }
     }
@@ -172,6 +190,12 @@ async function checks(overrides, shots, opts) {
       else {
         const n = () => sent(s, 'hr_training_gear_buy').length;
         await pick(page, 'size', 24);
+        await act(page, 'wing', '[data-wing-to="hours"]');
+        await page.waitForTimeout(150);
+        const wing = await page.$$eval(W + '.tr-wing', (a) => a.map((e) => e.dataset.part + (e.getBoundingClientRect().height > 0 ? ' shown' : ' away')));
+        await shot(page, 'training-hours-1366');
+        await act(page, 'wing', '[data-wing-to="items"]');
+        if (wing.join() !== 'items away,hours shown') fails.push('TI-5 the short screen\'s Hour by Hour tab shows ' + wing);
         await act(page, 'gear-buy');
         await page.waitForTimeout(200);
         const q = await said(page, '.tr-ask > span');
@@ -202,7 +226,7 @@ async function checks(overrides, shots, opts) {
       }
     }
     if (runs('TI-6')) {
-      const party = (e) => { e.party = { id: 'p1', seat: 0, leader: { seat: 0, name: 'Tyler', mine: true }, seats: [{ seat: 0, slot: 0, name: 'Tyler', mine: true, level: 31, hp: 100, hp_max: 100 }, { seat: 1, slot: 1, name: 'Druid', mine: false, level: 31, hp: 90, hp_max: 90 }] }; };
+      const party = (e) => { e.party = { leader: 0, self: 0, leader_seat: 0, self_seat: 0, members: [{ seat: 0, unit: 0, name: 'Tyler' }, { seat: 1, unit: 1, name: 'Mira' }] }; };
       for (const [name, o, re] of [['a party', { env: party }, /^Training is not available in a party\.$/], ['a low Level', { level: 7 }, /^Requires Level 10\.$/], ['no gold', { gold: 1840 }, /^Need 860 More gp\. The first hour costs 2,700 gp\.$/]]) {
         const { ctx, page, s, ready } = await on({ ...ITEMS, ...o }), why = ready ? await said(page, '.tr-why') : null, off = ready && await page.$(W + '[data-hs-act="train-start"]:disabled');
         if (ready) await shot(page, 'training-off-' + name.replace(/ /g, '-') + '-1366');
@@ -242,7 +266,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['TI-1 the columns take the room they like', 'src/styles/iron-training.css', '.tr-cols { flex: 1; min-height: 0;', '.tr-cols { flex: none; min-height: 900px;'],
+  ['TI-1 the columns take the room they like', 'src/styles/iron-training.css', '.tr-cols { flex: 0 1 auto; min-height: 0;', '.tr-cols { flex: none; min-height: 900px;'],
   ['TI-2 the limits show without a server that takes them', 'src/shell/windows/training-iron/results.js', "if (!p.tr.limits || !p.skill) return '';", "if (!p.skill) return '';"],
   ['TI-2 the forecast forgets the longest session', 'src/shell/windows/training-iron/plan.js', 'maxHours: tr.maxHours };', 'maxHours: null };'],
   ['TI-3 Start sends no limits', 'src/shell/windows/training.js', "iron ? IRON.body.stopToSend(cs, tr, sc) : null", 'null'],

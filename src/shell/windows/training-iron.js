@@ -22,11 +22,12 @@ import { leaveOrDisband, LEAVE_ASK } from '../widgets/party-panel.js';
 import { skillWord } from '../training-words.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { stoppingWords, skillPicked, wherePicked } from './training.js';
-import { planOf, stopOf, trainedMs, viewOf } from './training-iron/plan.js';
+import { trainingView, stopOf, trainedMs, viewOf } from './training-iron/plan.js';
 import { at, pctWords, span, tipHtml, tipOn } from './training-iron/parts.js';
+import { still } from './town-iron/strip.js';
 import { along, paintStick } from './training-iron/stick.js';
 import { itemsHtml, useTip } from './training-iron/items.js';
-import { aheadHtml, stopsHtml } from './training-iron/results.js';
+import { aheadHtml, hoursPart, stopsHtml } from './training-iron/results.js';
 
 /** The window's name on its plate. */
 export const titleWords = () => t('yard.title');
@@ -38,8 +39,8 @@ const TIPS = new WeakMap();   // a window's root -> what each thing in it says u
 const SKILL_TIPS = Object.freeze({ melee: 'yard.tip_melee', ranged: 'yard.tip_ranged', magic: 'yard.tip_magic', defense: 'yard.tip_defense' });
 
 function build(root, ctx, sc) {
-  root.innerHTML = '<div class="tr-cols"><div class="tr-side"><div data-part="pick"></div><div class="tr-stick"><canvas aria-hidden="true"></canvas><div data-part="stick"></div></div><div data-part="items"></div></div>'
-    + '<div class="tr-side"><div data-part="stops"></div><div data-part="ahead"></div></div></div>'
+  root.innerHTML = '<div class="tr-cols"><div class="tr-side"><div class="tr-a"><div data-part="pick"></div><div class="tr-stick"><canvas aria-hidden="true"></canvas><div data-part="stick"></div></div></div><div class="tr-b"><div class="tr-wings" data-part="wings"></div><div class="tr-wing" data-part="items"></div></div></div>'
+    + '<div class="tr-side"><div class="tr-c"><div data-part="stops"></div><div data-part="ahead"></div></div><div class="tr-wing" data-part="hours"></div></div></div>'
     + '<div class="tr-foot"><p class="tr-said" role="status" aria-live="polite"></p><div class="tr-facts"></div><div class="tr-acts"></div></div>';
   /* a press anywhere else shuts the open list */
   root.addEventListener('click', (e) => {
@@ -77,9 +78,13 @@ function pickPart(p, tips, glyphs) {
     + IK.sec(t(run ? 'yard.sec_running' : 'yard.sec_session'));
 }
 
+/* A SHORT SCREEN stands in three columns, and its middle one shows the items or the hours, one tab each (iron-training.css) */
+const wingsHtml = (p) => IK.tabs(['items', 'hours'].map((w) => IK.tab(t(w === 'items' ? 'yard.sec_items' : 'yard.sec_hours'), { on: p.view.wing === w, act: 'wing', attrs: { 'data-wing-to': w } })).join(''))
+  + (p.view.wing === 'items' ? '<span class="tr-scope">' + esc(t('yard.optional')) + '</span>' : '');
+
 /* the words over and under the stick: where the skill stands, where the gold gives out, and how long the next level takes */
 function patchStick(root, p, tips) {
-  const box = root.querySelector('.tr-stick'), f = p.forecast, calm = stillOf(root);
+  const box = root.querySelector('.tr-stick'), f = p.forecast, calm = still(root.ownerDocument);
   prop(box, 'hidden', !f);
   if (!f) return;
   const a = f.now, reach = !f.reach || f.reach.level > a.level ? 1 : f.reach.pct, pays = reach > a.pct || reach === 1, stops = reach < 1 && pays;
@@ -94,7 +99,6 @@ function patchStick(root, p, tips) {
   tips.set('stick', () => tipHtml(at(p.skill, a.level), [[t('yard.xp_h'), f.boostMs > 0 ? t('yard.xp_h_double', { xp: whole(xpH) }) : whole(xpH)], [t('yard.hourly_fee'), p.home ? t('yard.free') : t('yard.price', { gold: whole(trainingFee(a.level)) })]]
     .concat(f.nextMs === null ? [] : [[t('yard.time_to', { skill: skillWord(p.skill), level: a.level + 1 }), span(f.nextMs)]]), [], t('yard.tip_progress')));
 }
-const stillOf = (root) => { const w = root.ownerDocument.defaultView; return !!(w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); };
 
 /* why Start is off, in this window's words, or '' */
 function whyWords(p) {
@@ -107,7 +111,7 @@ function whyWords(p) {
 const ENDED_SHOWS_MS = 24 * 3600000;
 function factsHtml(p, why) {
   if (why) return '<p class="tr-why">' + esc(why) + '</p>';
-  const fact = (k, v, c) => '<span>' + esc(k) + ' <b' + (c ? ' class="is-gold"' : '') + '>' + esc(v) + '</b></span>', gold = p.purse === null ? '' : fact(t('yard.gold'), t('yard.price', { gold: whole(p.purse) }), true);
+  const fact = (k, v, c) => '<span>' + esc(k) + ' <b' + (c ? ' class="is-gold"' : '') + '>' + esc(v) + '</b></span> ', gold = p.purse === null ? '' : fact(t('yard.gold'), t('yard.price', { gold: whole(p.purse) }), true);
   if (p.run) return gold + fact(t('yard.time_trained'), span(trainedMs(p))) + fact(t('yard.gold_spent'), p.home ? t('yard.none') : t('yard.price', { gold: whole(p.run.paid) }));
   const l = p.tr.lastStop, says = l && l.at !== null && p.now - l.at < ENDED_SHOWS_MS && ['gold_out', 'hours', 'target_level', 'gold_reserve'].includes(l.reason);
   return gold + (says ? fact(t('yard.last_session'), t('yard.last_' + (l.reason === 'hours' && !l.timed ? 'max' : l.reason), { skill: skillWord(l.skill), hours: p.tr.maxHours || 0 })) : '');
@@ -123,7 +127,7 @@ function actsHtml(p, tips, why, stopping) {
 /** Draw the window into its root. `sc` is ./training.js's scratch; `sc.view` what only this drawing keeps. */
 export function patchIron(root, ctx, cs, tr, sc) {
   if (!root.querySelector('.tr-cols')) build(root, ctx, sc);
-  const p = planOf(cs, tr, sc), tips = new Map(), part = (id) => root.querySelector('[data-part="' + id + '"]'), why = whyWords(p), stopping = stoppingWords(ctx, cs, root, p.run);
+  const p = trainingView(cs, tr, sc), tips = new Map(), part = (id) => root.querySelector('[data-part="' + id + '"]'), why = whyWords(p), stopping = stoppingWords(ctx, cs, root, p.run);
   TIPS.set(root, tips);
   cls(root, 'is-pending', sc.pending);
   cls(root, 'is-running', !!p.run);
@@ -134,6 +138,9 @@ export function patchIron(root, ctx, cs, tr, sc) {
     tips.set('use', useTip);
     markup(part('stops'), stopsHtml(p, tips));
     markup(part('ahead'), aheadHtml(p, tips));
+    markup(part('hours'), hoursPart(p, tips));
+    attr(root, 'data-wing', p.view.wing);
+    markup(part('wings'), wingsHtml(p));
     const said = stopping || sc.msg;
     text(root.querySelector('.tr-said'), said);
     prop(root.querySelector('.tr-facts'), 'hidden', !!said);
@@ -170,6 +177,7 @@ export function actIron(ctx, cs, tr, sc, action, ev, el, repaint) {
     if (back) back.focus({ preventScroll: true });
     return true;
   }
+  if (action === 'wing') { view.wing = el.getAttribute('data-wing-to') === 'hours' ? 'hours' : 'items'; view.open = null; repaint(); return true; }
   if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
   view.open = null;
   /* another skill: a target level is that skill's own, and so is an item asked about */

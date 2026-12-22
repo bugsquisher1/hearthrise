@@ -42,8 +42,8 @@ function heldWords(list) {
 
 function heldRow(p, tips, id, label, list, line) {
   const first = list[0], busy = p.g.bankedMs > 0;
-  const press = first ? '<span' + tipOn(tips, id + '-open', () => tipHtml(t('yard.open'), [], [busy ? t('yard.open_off') : t('yard.tip_open', { item: itemName(first.item) })])) + '>'
-    + IK.btn(t('yard.open'), { act: 'gear-open', off: busy || p.sc.pending, attrs: { 'data-item': first.item } }) + '</span>' : '';
+  const press = first ? '<span' + tipOn(tips, id + '-open', () => tipHtml(t('yard.open_item'), [], [busy ? t('yard.open_off') : t('yard.tip_open', { item: itemName(first.item) })])) + '>'
+    + IK.btn(t('yard.open_item'), { act: 'gear-open', off: busy || p.sc.pending, attrs: { 'data-item': first.item } }) + '</span>' : '';
   return '<div class="ik-row tr-held"' + tipOn(tips, id, () => tipHtml(label, list.map((h) => [itemName(h.item), whole(h.qty)]), [line])) + '><span>' + esc(label) + '</span><b>' + esc(heldWords(list)) + '</b>' + press + '</div>';
 }
 

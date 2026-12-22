@@ -31,7 +31,7 @@
 //   MW-PIECE   Rares' Post a Wanted for a piece: a slot, up to three Traits, the lowest rank, a price; ONE market_want_piece_place
 //   MW-SELL    Sell on a stack with bids leads "A player wants this for 90 each. The shop pays 7.", its price starts at the bid, and a list
 //              answered with sold_now says "Sold 3 to players for 270."
-//   MW-TAGS    the bag's and Storage's tips say "A player wants this for 90. The shop pays 7."; ONE market_wants an opening, none on a repaint
+//   MW-TAGS    the bag's and Storage's tips say "Wanted 90 gp each" beside the shop's "Sell Price 7 gp each"; ONE market_wants an opening, none on a repaint
 //   MW-SHUT    a market the server said is closed (market_mine's rules, enabled false) is never asked what players want: the bag opens
 //              with no market_wants (local-world smoke, set v0.3.36: every bag opening on a closed market was a 409 in the console)
 //              and none on a reopening inside the minute
@@ -78,14 +78,15 @@ function marketStub(book, s, rules = RULES) {
       /* it fills at once against the listing at 50 when it pays that much; the rest waits with its gold held */
       const fill = m.item === 'wolf_pelt' && m.max_each >= 50 ? Math.min(2, m.qty) : 0;
       const w = { id: 'cccccccc-0000-4000-8000-00000000000' + book.wanted.length, kind: 'item', item_id: m.item, crit: null, qty_wanted: m.qty, qty_left: m.qty - fill,
-        filled: fill, spent: fill * 50, max_each: m.max_each, held: (m.qty - fill) * m.max_each, fee: Math.max(1, Math.ceil(m.qty * m.max_each / 100)),
+        max_each: m.max_each, held: (m.qty - fill) * m.max_each, fee: Math.max(1, Math.ceil(m.qty * m.max_each / 100)),
         posted_at: new Date().toISOString(), expires_at: later() };
       if (w.qty_left) book.wanted.push(w);
-      return write(body.verb, { wanted: w });
+      /* as 1457-market-wanted.sql answers: a Wanted that filled whole never rested (no id), and what filled is `bought_now` */
+      return write(body.verb, Object.assign({ wanted: w.qty_left ? w : Object.assign({}, w, { id: null, expires_at: null }) }, fill ? { bought_now: { qty: fill, gross: fill * 50, fills: 1 } } : {}));
     }
     if (body.verb === 'market_want_piece_place') {
       const w = { id: 'cccccccc-0000-4000-8000-0000000000f' + book.wanted.length, kind: 'piece', item_id: null, crit: { slot: m.slot, traits: m.traits, min_rank: m.min_rank, rarity: m.rarity },
-        qty_wanted: 1, qty_left: 1, filled: 0, spent: 0, max_each: m.max, held: m.max, fee: Math.ceil(m.max / 100), posted_at: new Date().toISOString(), expires_at: later() };
+        qty_wanted: 1, qty_left: 1, max_each: m.max, held: m.max, fee: Math.ceil(m.max / 100), posted_at: new Date().toISOString(), expires_at: later() };
       book.wanted.push(w);
       return write(body.verb, { wanted: w });
     }
@@ -93,7 +94,7 @@ function marketStub(book, s, rules = RULES) {
       const i = book.wanted.findIndex((w) => w.id === m.wanted);
       if (i < 0) return { ok: false, verb: body.verb, error: 'gone' };
       const [w] = book.wanted.splice(i, 1);
-      return write(body.verb, { canceled: { id: w.id, refunded: w.held } });
+      return write(body.verb, { cancelled: { wanted_id: w.id, refunded: w.held } });
     }
     if (body.verb === 'market_list') {
       /* the bids take what they want at their price: 3 pelts at 90 */
@@ -132,9 +133,12 @@ export async function pure(base = ROOT) {
   ok('MW-PURE', MW.wantedLine(w, now) === 'Buying 3 of 5 Shortbows, up to 9,000 each. 6 days left.', 'My listings\' line: ' + MW.wantedLine(w, now));
   const pw = MW.wantedOf({ id: 'cccccccc-0000-4000-8000-000000000002', kind: 'piece', crit: { slot: 'shield', traits: ['last_file'], min_rank: 2, rarity: 'rare' }, qty_wanted: 1, qty_left: 1, max_each: 40000, held: 40000, expires_at: new Date(now + 6 * 86400000).toISOString() });
   ok('MW-PURE', /^Buying a Rare Offhand with Last File at rank II or better, up to 40,000\. 6 days left\.$/.test(MW.wantedLine(pw, now)), 'a piece Wanted\'s line: ' + MW.wantedLine(pw, now));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000, qtyWanted: 5 })) === 'Bought 5 Shortbows at once for 45,000 gp.', 'filled at once: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000 })));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { spent: 18000 })) === 'Bought 2 at once for 18,000 gp. The other 3 wait with 27,000 gp held.', 'part filled: ' + MW.placedWords(Object.assign({}, w, { spent: 18000 })));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })) === 'Your Wanted is up. 27,000 gp is held until it fills.', 'resting: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })));
+  /* the answers of 1457-market-wanted.sql as edge-intents.js hands them on: filled whole (no id), filled in part, resting */
+  const said = (qtyLeft, boughtNow, more) => MW.placedWords({ wanted: Object.assign({ id: qtyLeft ? 'cccccccc-0000-4000-8000-000000000001' : null, kind: 'item', item_id: 'shortbow', qty_wanted: 5, qty_left: qtyLeft, max_each: 9000, held: qtyLeft * 9000 }, more), ...(boughtNow ? { boughtNow } : {}) });
+  ok('MW-PURE', said(0, { qty: 5, gross: 45000, fills: 2 }) === 'Bought 5 Shortbows at once for 45,000 gp.', 'filled at once: ' + said(0, { qty: 5, gross: 45000, fills: 2 }));
+  ok('MW-PURE', said(3, { qty: 2, gross: 18000, fills: 1 }) === 'Bought 2 at once for 18,000 gp. The other 3 wait with 27,000 gp held.', 'part filled: ' + said(3, { qty: 2, gross: 18000, fills: 1 }));
+  ok('MW-PURE', said(5) === 'Your Wanted is up. 45,000 gp is held until it fills.', 'resting: ' + said(5));
+  ok('MW-PURE', /16,372 gp/.test(said(0, { qty: 1, gross: 16372, fills: 1, piece: {} }, { kind: 'piece', item_id: null, qty_wanted: 1 })), 'a Rare Wanted that filled at once does not say what it paid: ' + said(0, { qty: 1, gross: 16372, fills: 1, piece: {} }, { kind: 'piece', item_id: null, qty_wanted: 1 }));
   ok('MW-PURE', MW.canceledWords({ id: 'x', refunded: 27000 }) === 'Wanted taken down. 27,000 gp is back in your purse.', 'the cancel');
   ok('MW-PURE', MW.soldNowWords({ qty: 2, gross: 18000 }, 5, 9000) === 'Sold 2 to players for 18,000. The other 3 are listed at 9,000 each.' && MW.soldNowWords({ qty: 2, gross: 18000 }, 2, 9000) === 'Sold 2 to players for 18,000.', 'sold_now: ' + MW.soldNowWords({ qty: 2, gross: 18000 }, 5, 9000));
   ok('MW-PURE', MW.sellBidWords({ bestEach: 9000 }, 310) === 'A player wants this for 9,000 each. The shop pays 310.', 'the Sell headline');
@@ -169,7 +173,7 @@ async function checks(overrides, shots, opts) {
       if (!(await visible(a, W + '.hw-mk-wantfoot')) || await visible(a, W + '.hw-mk-buy')) fails.push('MW-EMPTY the next step is not the Wanted form in Buy\'s place');
       await a.fill('#hw-mk-wqty', '3');
       await a.fill('#hw-mk-weach', '400');
-      const terms = await wait(a, () => /1,200 gold is held until it fills, and posting costs 12 gold\./.test(document.querySelector('.hw-mk-wterms').textContent), null, 3000);
+      const terms = await wait(a, () => /1,200 gp is held until it fills, and posting costs 12 gp\./.test(document.querySelector('.hw-mk-wterms').textContent), null, 3000);
       if (!terms) fails.push('MW-EMPTY the form does not say the gold held and the fee before the press: ' + JSON.stringify(await textOf(a, '.hw-mk-wterms')));
       await shot(a, 'wanted-empty-1440x900');
       await a.click(W + '[data-hs-act="mw-post"]');
@@ -177,7 +181,7 @@ async function checks(overrides, shots, opts) {
       const posts = bodies(A.s, 'market_want_place');
       if (posts.length !== 1 || JSON.stringify(posts[0].market) !== JSON.stringify({ item: 'shortbow', qty: 3, max_each: 400 }) || !/^[0-9a-f-]{36}$/.test(String(posts[0].intentId)))
         fails.push('MW-EMPTY the press did not send ONE market_want_place {item, qty, max_each} with a key: ' + JSON.stringify(posts.map((b) => b.market)));
-      if (!/^Your Wanted is up\. 1,200 gold is held until it fills\.$/.test(await msg(a))) fails.push('MW-EMPTY a resting Wanted does not say the gold held: ' + JSON.stringify(await msg(a)));
+      if (!/^Your Wanted is up\. 1,200 gp is held until it fills\.$/.test(await msg(a))) fails.push('MW-EMPTY a resting Wanted does not say the gold held: ' + JSON.stringify(await msg(a)));
       /* ── MW-FILL ── */
       await pickItem(a, 'wolf_pelt', 'wolf pelt');
       const bidLine = await wait(a, (w) => document.querySelector(w + '.hw-mk-bids').textContent === '2 players want this, up to 90 each.', W, 6000);
@@ -189,7 +193,7 @@ async function checks(overrides, shots, opts) {
       await a.fill('#hw-mk-weach', '60');
       await a.waitForTimeout(150);
       await a.click(W + '[data-hs-act="mw-post"]');
-      const filled = await wait(a, (w) => /Bought 2 at once for 100 gold\. The last one waits with 60 gold held\./.test(document.querySelector(w + '.hw-mk-msg').textContent), W, 6000);
+      const filled = await wait(a, (w) => /Bought 2 at once for 100 gp\. The last one waits with 60 gp held\./.test(document.querySelector(w + '.hw-mk-msg').textContent), W, 6000);
       if (!filled) fails.push('MW-FILL a Wanted that fills at once does not say what it bought and what waits: ' + JSON.stringify(await msg(a)));
       /* ── MW-PIECE ── */
       await a.fill(W + '.hw-mk-browse .hw-q', '');
@@ -216,7 +220,7 @@ async function checks(overrides, shots, opts) {
       await shot(a, 'wanted-mine-1440x900');
       const c0 = bodies(A.s, 'market_want_cancel').length;
       await a.evaluate(() => { const li = [...document.querySelectorAll('.hw-mk-wanted li')].find((x) => /Shortbows/.test(x.innerText)); li.querySelector('[data-hs-act="mw-cancel"]').click(); });
-      const back = await wait(a, (w) => /^Wanted taken down\. 1,200 gold is back in your purse\.$/.test(document.querySelector(w + '.hw-mk-msg').textContent), W, 6000);
+      const back = await wait(a, (w) => /^Wanted taken down\. 1,200 gp is back in your purse\.$/.test(document.querySelector(w + '.hw-mk-msg').textContent), W, 6000);
       const cancels = bodies(A.s, 'market_want_cancel').slice(c0);
       if (cancels.length !== 1 || !back) fails.push('MW-MINE Cancel did not send ONE market_want_cancel and say the gold refunded: ' + JSON.stringify([cancels.map((b) => b.market), await msg(a)]));
     }
@@ -244,7 +248,7 @@ async function checks(overrides, shots, opts) {
       const after = bodies(A.s, 'market_wants').slice(n0);
       if (!read || after.length !== 1 || !(after[0].market.items || []).includes('wolf_pelt')) fails.push('MW-TAGS the bag\'s opening did not read ONE market_wants naming its stacks: ' + JSON.stringify(after.map((b) => b.market)));
       await a.hover('.hw-pocket[data-item="wolf_pelt"]');
-      const tip = await wait(a, () => /A player wants this for 90\. The shop pays 7\./.test((document.querySelector('.hw-tip.is-on') || {}).innerText || ''), null, 3000);
+      const tip = await wait(a, () => /Wanted\s+90 gp each[\s\S]*Sell Price\s+7 gp each/.test((document.querySelector('.hw-tip.is-on') || {}).innerText || ''), null, 3000);
       if (!tip) fails.push('MW-TAGS the bag\'s tip does not say the Wanted beside the shop: ' + JSON.stringify(await textOf(a, '.hw-tip')));
       await shot(a, 'wanted-bag-tip-1440x900');
       await a.hover('.hw-pocket[data-item="rat_tail"]');
@@ -256,7 +260,7 @@ async function checks(overrides, shots, opts) {
       await wait(a, () => !!document.querySelector('[data-hs-act="withdraw"][data-item="slime_gel"]'), null, 6000);
       await a.waitForTimeout(600);
       await a.hover('[data-hs-act="withdraw"][data-item="slime_gel"]');
-      const stip = await wait(a, () => /A player wants this for 90\./.test((document.querySelector('.hw-tip.is-on') || {}).innerText || ''), null, 3000);
+      const stip = await wait(a, () => /Wanted\s+90 gp each/.test((document.querySelector('.hw-tip.is-on') || {}).innerText || ''), null, 3000);
       if (!stip) fails.push('MW-TAGS the Storage tip does not say the Wanted: ' + JSON.stringify(await textOf(a, '.hw-tip')));
     }
     const bad = A.errors.filter((x) => !/status of 409/.test(x));
@@ -308,6 +312,8 @@ const MUTANTS = [
   ['MW-EMPTY an item nobody sells shows Buy, not the Wanted form', 'src/shell/windows/market/wanted.js', 'return available === 0 || sc.wform.open', 'return sc.wform.open'],
   ['MW-EMPTY the form hides the gold it holds', 'src/shell/windows/market/wanted.js', "text(foot.querySelector('.hw-mk-wterms'), hold && !why ?", "text(foot.querySelector('.hw-mk-wterms'), false ?"],
   ['MW-FILL the page forgets its bids', 'src/shell/windows/market/browse.js', "text(root.querySelector('.hw-mk-bids'), page ? bidsWords(page.bids) : '');", "text(root.querySelector('.hw-mk-bids'), '');"],
+  ['MW-FILL the browser drops what filled at once', 'src/session/edge-intents.js', "['bought_now', 'boughtNow'], ", ''],
+  ['MW-MINE the browser drops what came back', 'src/session/edge-intents.js', "['cancelled', 'canceled']", "['canceled', 'canceled']"],
   ['MW-MINE My listings drops the Wanted', 'src/shell/windows/market/ledger.js', '    patchWantedMine(root, v);\n', '\n'],
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],

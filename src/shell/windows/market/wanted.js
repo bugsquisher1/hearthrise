@@ -123,7 +123,7 @@ async function runWant(o) {
   sc.pending = false;
   if (answerLost(r)) { sc.msg = mw('market.want_lost'); repaint(); return; }
   dropGesture(sc);
-  if (r.ok) { sc.msg = placedWords(wantedOf(r.wanted)); f.open = null; f.filled = null; } else sc.msg = refusalText(r, cs);
+  if (r.ok) { sc.msg = placedWords(r); f.open = null; f.filled = null; } else sc.msg = refusalText(r, cs);
   repaint();
   await rereadAll(ctx, cs, sc);
 }
@@ -204,7 +204,7 @@ async function runPieceWant(o) {
   sc.pending = false;
   if (answerLost(r)) { sc.msg = mw('market.want_lost'); repaint(); return; }
   dropGesture(sc);
-  if (r.ok) { sc.msg = placedWords(wantedOf(r.wanted)); sc.wform.piece = null; } else sc.msg = refusalText(r, cs);
+  if (r.ok) { sc.msg = placedWords(r); sc.wform.piece = null; } else sc.msg = refusalText(r, cs);
   repaint();
   await rereadAll(ctx, cs, sc);
 }

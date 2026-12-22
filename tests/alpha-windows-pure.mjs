@@ -1031,6 +1031,13 @@ async function planRules(base) {
       actInventory({ character: cs }, {}, 'sell-cat', { type: 'click' }, null, () => {});
       const ask = ST.scratchOf(cs).confirm, sold = ask && ask.plan.lines.map((l) => l.item).join();
       if (sold !== 'bronze_platelegs') fails.push('AW-70b Sell all gear would sell ' + sold + ', want bronze_platelegs (the Bronze Helm is an upgrade)');
+      /* A MATE'S UPGRADE STAYS TOO (blind player 2026-12-22: Select outgrown picked two teammates' upgrades): with a hero of the company in no
+         platelegs, neither the category's Sell all nor Select outgrown takes the Bronze Platelegs; alone, both do */
+      const mateEnv = { equipment: { weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {}, name: 'Wren' };
+      const mate = { slot: 1, status: 'ready', read: (k) => mateEnv[k], record: { residue: {} } };
+      const lone = ST.stateOf({ character: cs }), four = ST.stateOf({ character: cs, peers: () => [cs, mate] });
+      if (lone.outgrown.join() !== 'bronze_platelegs' || ST.sellCatIds(lone).join() !== 'bronze_platelegs') fails.push('AW-70b CONTROL: alone, the bulk presses take ' + JSON.stringify([lone.outgrown, ST.sellCatIds(lone)]));
+      if (four.outgrown.length || ST.sellCatIds(four).length) fails.push('AW-70b a mate\'s upgrade is taken in bulk: ' + JSON.stringify([four.outgrown, ST.sellCatIds(four)]));
       const unpriced = (n) => ST.confirmWords({}, { empty: false, plan: { lines: [{ item: 'bronze_helm', qty: 1 }], kept: [], short: [], unpriced: Array(n).fill('x') } })[1];
       if (unpriced(1) !== '1 stack has no shop price and stays.' || unpriced(8) !== '8 stacks have no shop price and stay.') fails.push('AW-70b the unpriced stacks read ' + JSON.stringify([unpriced(1), unpriced(8)]));
     }
@@ -1894,6 +1901,7 @@ const MUTANTS = [
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],
   ['plans: AW-70 spare gear overrides a Keep plan', 'src/shell/bag-model.js', "    && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);", "    ).map((r) => r.id);"],
+  ['plans: AW-70b Select outgrown takes a mate\'s upgrade', 'src/shell/windows/inventory/state.js', "wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])])", 'wantedOf(cs, list, [cs])'],
   ['plans: AW-70b Sell all gear sells an upgrade', 'src/shell/windows/inventory/actions.js', 'askSell(st, sellCatIds(st), ', 'askSell(st, st.shown.map((r) => r.id), '],
   ['plans: AW-70b many unpriced stacks "stays"', 'src/data/text/satchel.js', "no shop price and stay.' }),", "no shop price and stays.' }),"],
   ['plans: AW-70 a sale past the engine\'s line cap', 'src/shell/bag-model.js', '    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n', ''],

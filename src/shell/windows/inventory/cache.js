@@ -79,7 +79,9 @@ function offerWords(o, st, heroes) {
     bag's door, slot-doors.js patchCacheLine: a paid opening's pick stays in view after a reload). */
 export function standingOffer(st, ctx) {
   const c = cachesOf(st.cs);
-  if (!c.q && !c.loading && !c.off && st.account) askCaches(st.account, st.cs, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  /* never asked yet also reads loading and off, so neither may stop the ask, or an opened cache's pick is lost to a reload (blind player
+     2026-12-22: 1,314 gp paid, no box and no pick after); held-quote.js spaces the asks and sends one at a time */
+  if (!c.q && st.account) askCaches(st.account, st.cs, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
   return c.q && c.q.offer ? c.q.offer.item : null;
 }
 

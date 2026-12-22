@@ -60,6 +60,10 @@ insert into public.hr_feature_switches (switch_id, scope, note) values
 alter table public.hero_tally_tasks  add column if not exists cache_item text;
 alter table public.hero_tally_tasks  add column if not exists taken_in   uuid;
 alter table public.hero_tally_claims add column if not exists cache_item text;
+-- the new uuid column, classed for account deletion and export (AP-CLASS): unclassed, hr_account_purge stops
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('hero_tally_tasks', 'taken_in', 'none', 'no', '{}', '{}', 'Not an account id: the hunt session a task was taken during. The row goes with the account by its user_id.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 create unique index if not exists hero_tally_claims_cache_day on public.hero_tally_claims (user_id, slot, day) where cache_item is not null;
 comment on column public.hero_tally_tasks.cache_item is '1555-tally-daily-board.sql: the sealed cache this take pays (its ground''s, on a day the ground pays one), frozen at the take.';
 comment on column public.hero_tally_tasks.taken_in is '1555-tally-daily-board.sql: the hunt session this task was taken during, else null. That session''s windows count from the first one opened after taken_at.';

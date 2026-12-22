@@ -18,8 +18,8 @@
 //   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send, and the friends it would leave in town (friendsLeftOf)
 //   leadPlays(account, slot, hunt, joins)  the Risk a hero would play, its party's: the one rule the ask and Carry on's lines (carry-on.js) read
 // A BAG NEARLY FULL (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked, and the last space
-// ended the day): every press above names this account's going heroes whose bag stands at the near-full line (hunt-sessions.js
-// BAG_NEAR_FULL_PM) with their spaces, and asks once. A full bag ends only that hero's hunt (ENDS_ALONE), so it is a warning, never a gate.
+// ended the day): every press above names this account's going heroes whose bag stands at the near-full line, not yet full (hunt-sessions.js
+// BAG_NEAR_FULL_PM) with their spaces, and asks once. A bag filling ends only that hero's hunt (ENDS_ALONE), so it is a warning, never a gate; a bag already full is the server's refusal.
 //   goingOwn(peers, cs, party, rejoining)  this account's heroes a press sends: a leader's Start takes every own hero seated in its party
 //   fullBagsOf(heroes)          their bags at the line, [{ name, used, cap }]: what the ask's `o.full` (and goAskOf's `how.heroes`) carries
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
@@ -100,10 +100,12 @@ export function stakesOf(heroes, cs) {
   });
 }
 
-/** THE BAGS AT THE NEAR-FULL LINE among `heroes` (sessions), [{ name, used, cap }], in their order. Pure over the sections. */
+/** THE BAGS AT THE NEAR-FULL LINE among `heroes` (sessions), [{ name, used, cap }], in their order. Pure over the sections. A FULL bag is never
+    asked about: the server keeps that hero home (1205-full-bag-stays-home.sql), so "Press again to go" over it was a press that could not go (blind
+    player 2026-12-22); the first press goes and its refusal names the hero. */
 export function fullBagsOf(heroes) {
   return (Array.isArray(heroes) ? heroes : []).filter(Boolean).map((h) => ({ name: nameOf(h) || '', room: bagRoomOf(h) }))
-    .filter((x) => x.room && x.room.near).map((x) => ({ name: x.name, used: x.room.used, cap: x.room.cap }));
+    .filter((x) => x.room && x.room.near && x.room.used < x.room.cap).map((x) => ({ name: x.name, used: x.room.used, cap: x.room.cap }));
 }
 
 /* The ask `ask` (or none) with the bags at the line said first: its words lead with each hero's spaces, and its key carries them, so a bag
@@ -167,7 +169,7 @@ export function groupAskOf(heroes) {
     by.get(k).seats.push(h);
   }
   /* ...and each one whose bag stands at the near-full line (goerOf `bag`) */
-  const full = heroes.filter((h) => h.bag && h.bag.near).map((h) => ({ name: h.name, used: h.bag.used, cap: h.bag.cap }));
+  const full = heroes.filter((h) => h.bag && h.bag.near && h.bag.used < h.bag.cap).map((h) => ({ name: h.name, used: h.bag.used, cap: h.bag.cap }));
   if (!by.size) return withBags(null, full, 'go');
   const list = [...by];
   return withBags({ key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,

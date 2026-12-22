@@ -319,7 +319,8 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 /* ── THE PHONE (922 x 423 and smaller): one sheet; the tower (its narrower stack, the floors' numbers and tags) beside its column, the
    rules under the fold; the scene's ledge view, the chest and the fire both in it ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  .tt-climb { grid-template-columns: 264px minmax(0, 1fr); column-gap: 8px; }
+  /* the column keeps the key's own width (88 px; at 750 px it had 56: "Bronze Ke") */
+  .tt-climb { grid-template-columns: minmax(0, 264px) minmax(92px, 1fr); column-gap: 8px; }
   .tt-stage { --tr-col-x: 132px; }
   /* a flag keeps one line while it fits beside the narrow stack ("Start 1"), and breaks between words only when it cannot (2026-12-19: every flag stood on two) */
   .tt-climb-stage .tt-tag { max-width: 100%; white-space: normal; }

@@ -113,7 +113,7 @@ function slotSupply(sl, s, carried) {
   const a = sl.action;
   const have = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
   const st = storeOf(a, s.store);
-  const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? A_CAST : 'each' } : null;
+  const store = st && st.price !== null ? { id: st.id, name: st.name, price: st.price, each: a.type === 'ability' ? A_CAST : 'each' } : null;
   if (store) Object.assign(store, { to: dearest(s, st.id) });
   /* A slot the server struck because the store is off for this hero buys nothing, nor does one naming a store rune above its level. */
   const off = sl.why === 'store_off' || sl.why === 'store_level';
@@ -132,7 +132,7 @@ function slotSupply(sl, s, carried) {
     const sup = /** @type {{ onEmpty: string, store: string|null }} */ (runeSupplyOf(a));
     const r = ABILITIES[a.id].rune, n = ownCount(a, carried);
     const bought = sup.onEmpty === 'store' ? storeOf({ ...a, store: sup.store || undefined }, s.store) : null;
-    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, each: A_CAST, to: dearest(s, bought.id) } : null;
+    const buys = bought && bought.price !== null ? { id: bought.id, name: bought.name, price: bought.price, each: A_CAST, to: dearest(s, bought.id) } : null;
     /* the store's rune of that family, the way to fix a slot that leaves the hunt when its runes run out */
     const fam = Array.isArray(s.store) ? s.store.find((x) => x && x.partner === r && Number.isInteger(x.price)) : null;
     return { kind: 'rune', spell: ABILITIES[a.id].n, own: { id: r, n, name: runeWords(r, n) }, store: off ? null : buys, off,
@@ -343,6 +343,32 @@ export function storeBuysOf(cs, hunt) {
     /** @type {any} */
     const worn = equipmentOf(cs);
     for (const { store: st } of shotPlan(s, worn && worn.ammo || null, carried, skillsOf(cs)).steps) if (st) add('ammo', t('hunting.ammo'), { ...st, to: dearest(s, st.id) }, t('prep.per_shots', { n: sheafOfStore(st) }));
+  }
+  return out;
+}
+
+/**
+ * WHAT ONE HERO TAKES TO GROUND `hunt`, a kind each: { food, drink, ammo, rune }, null for a kind its bar has no slot for, else { own: { id, name, n, stored,
+ * free } | null, store: { id, name, price, each } | null }: the first stock in use (`n` with the `stored` part a start draws from Storage; `free` never
+ * runs out) and what the store sells in its place. Null when the server sent no bar. Pure over the sections.
+ */
+export function supplyCells(cs, hunt) {
+  const set = settingsOf(cs);
+  if (!set) return null;
+  const s = onGround(set, cs, hunt), carried = carriedOf(cs) || [], inBag = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
+  const out = { food: null, drink: null, ammo: null, rune: null };
+  const sold = (st, each) => (st ? { id: st.id, name: st.name, price: useAt(st), each } : null);
+  for (const sl of s.slots) {
+    const p = slotSupply(sl, s, carried), was = p && out[p.kind];
+    if (!p || (was && was.own)) continue;
+    const own = p.own && p.own.n > 0 ? { id: p.own.id, name: p.own.name || itemNameFor(p.own.id, p.own.n), n: p.own.n, stored: p.kind === 'rune' || huntBagOf(cs) ? 0 : Math.max(0, p.own.n - inBag(p.own.id)), free: false } : null;
+    const store = sold(p.store, p.kind === 'rune' ? A_CAST : 'each');
+    out[p.kind] = { own, store: store || (was && was.store) || null };
+  }
+  if (s.role && shootsItem(s.role, { slot: 'ammo', reqSkill: 'ranged' })) {
+    const { steps } = shotPlan(s, (equipmentOf(cs) || {}).ammo || null, carried, skillsOf(cs)), own = steps.find((x) => x.n > 0), from = steps.find((x) => x.store);
+    out.ammo = { own: own ? { id: own.id, name: itemNameFor(own.id, own.n), n: own.n, stored: 0, free: !!own.free } : null,
+      store: from ? sold({ ...from.store, to: dearest(s, from.store.id) }, t('prep.per_shots', { n: sheafOfStore(from.store) })) : null };
   }
   return out;
 }

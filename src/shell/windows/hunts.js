@@ -319,7 +319,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
     ...Object.keys(bests ? bests.grounds : {}), ...list.filter((r) => heldOn(tally, r.hunt).length).map((r) => r.hunt)]);
   if (iron) {
-    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, step, kept, tally, bests, size, lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
+    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
       stay: new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt]) });
   } else {
     const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
@@ -381,12 +381,12 @@ function patchPage(det, ctx, sc, v) {
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
   const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
   if (page) page.ironFacts(det, ctx, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes });
-  /* under ?ui=iron the share is a row of the Party block (hunt-facts.js) */
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes, !!page), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
+  /* under ?ui=iron the danger is a box of its own and the share a row (hunt-facts.js) */
+  text(det.querySelector('.hw-hunt-warn'), [page ? '' : rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
-  text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried ? carriedWords(carried) : '');
+  text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried && !page ? carriedWords(carried) : '');
   /* GO AS, BEFORE YOU GO, WITH A PARTY: the server's setups, bar, stamina and gold, and this account's open heroes. */
   const setups = setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
@@ -433,15 +433,15 @@ function patchPage(det, ctx, sc, v) {
   const grown = follower ? [] : seatsOutgrown(r, party, level);
   /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
   const job = enterJobOf(cs, ctx.peers(), now, back);
-  const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? '' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
+  const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? t('work.block_hunt') : '') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
   patchStopJobs(det, ctx, !back, !!job && off === job);
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
-  /* The packs: the new interface says the size the engine pulls for this party, today's the ground as built. */
-  text(det.querySelector('.hw-hunt-facts'), page ? page.packLine(r, party ? party.seats.length : 1) : packWords(r, null));
+  if (page) return;   // its packs and Traits are its own tabs' (hunt-iron-page.js, hunt-loot.js)
+  text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
   text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
 }
 
@@ -562,6 +562,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   const rejoining = action === 'enter' && !!hunt && !moving && rejoinOf(lead0, live && !live.ended ? live : null) === hunt;
   if (action === 'enter') {
     if (sc.pending) return true;   // one Enter in flight at a time (live audit 2026-12-07: double-click)
+    if (moving && uiIron(ctx.doc) && IRON.body.heldBack(sc, el, hunt, riskOn(cs, hunt))) { sc.guide = false; repage(); return true; }   // the hunts side by side first
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);
     if (lead && !lead.isLeader && !rejoining) return true;

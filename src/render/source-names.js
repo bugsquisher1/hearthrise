@@ -21,6 +21,8 @@
 //   traitName(id)    a Trait's name, or null for an id no Trait has (a dropped piece's notice, src/social/chat-lines.js)
 //   traitRule(id, rank)   what a Trait does at a rank, in a player's words: its row's `tip` with the rank's shown percent
 //                    (GEAR_STEPS.shownPct; lane/traits-live: a piece's card names its rule, not its name alone), or null
+//   traitRuleOver(id, ranks)  the same rule with the percent of each rank a find may roll
+//   groundCells(hunt)   the Trait slots a Rare found on that hunting ground may be of, each with the ids of the Traits it may carry
 //   groundTraits(hunt)  the names of the Traits a Rare found on that hunting ground may carry ([] for none): the cells the server rolls
 //                    there (the Trait slots it drops, drop-rate.js traitSlotsDropped, on an open Danger ground with a rank to roll; the server's hr_piece_traits
 //                    source and hr_piece_bases slots, generated from the same rows; tests/hunt-list-traits.mjs holds the two equal)
@@ -99,6 +101,13 @@ export function traitRule(id, rank) {
   return TRAITS[id].tip.replace('{pct}', String(shown.rank[i])).replace('{gain}', String(shown.tradeGain[i]));
 }
 
+/** traitRule for a piece that may roll any of `ranks`: "+1.5/2.5% damage", one percent a rank. */
+export function traitRuleOver(id, ranks) {
+  if (!Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
+  const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => list[r - 1]))].join('/');
+  return TRAITS[id].tip.replace('{pct}', over(shown.rank)).replace('{gain}', over(shown.tradeGain));
+}
+
 /** The first signed percent of Trait `id`'s sentence at `rank` (the header's traitGain), or null. */
 export function traitGain(id, rank) {
   const m = /[+\-\u2212]\d+(?:[.,]\d+)?\s?%/.exec(traitRule(id, rank) || '');
@@ -111,15 +120,24 @@ export const itemTraits = (id) => fixedTraitsOf(id);
 /* the Trait slots an open hunting ground `g` (an OPEN_GROUNDS row) drops a piece of, with a rank to roll: the roller's own rule */
 const slotsRolled = (g) => (g && Object.hasOwn(DANGER_GROUNDS, g.id) && DANGER_GROUNDS[g.id].maxRank >= 1 ? traitSlotsDropped(g, GEAR_STEPS.traitSlots) : []);
 
+/** The Depth each Trait rank opens at on ground `hunt` (a DANGER_GROUNDS id), the first rank first; [] where no Trait drops. */
+export const rankDepthsOf = (hunt) => (Object.hasOwn(DANGER_GROUNDS, hunt) ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[hunt].maxRank) : []);
+
 /** Every Trait and where it drops today (the header's traitHomes), in the Trait rows' order. */
 export function traitHomes() {
   const open = new Map();
   for (const [hunt, g] of Object.entries(OPEN_GROUNDS)) for (const slot of slotsRolled(g)) open.set(g.id + ':' + slot, hunt);
   return Object.entries(TRAITS).map(([id, row]) => {
     const ground = open.get(row.source + ':' + row.slot) || null;
-    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[row.source].maxRank) : [],
+    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? rankDepthsOf(row.source) : [],
       fixed: Object.entries(row.fixedOn || {}).map(([item, rank]) => ({ item, rank })) };
   });
+}
+
+/** The cells the server rolls a Rare from on hunting ground `huntId`, { Trait slot: [Trait ids] }; {} for a ground that rolls none. */
+export function groundCells(huntId) {
+  const g = Object.hasOwn(OPEN_GROUNDS, huntId) ? OPEN_GROUNDS[huntId] : null;
+  return Object.fromEntries(slotsRolled(g).map((s) => [s, Object.keys(TRAITS).filter((id) => TRAITS[id].source === g.id && TRAITS[id].slot === s)]).filter(([, ids]) => ids.length));
 }
 
 /* hunt ground id -> the names of the Traits a Rare found there may carry, read once a ground */
@@ -129,11 +147,7 @@ const ON_GROUND = new Map();
 export function groundTraits(huntId) {
   if (typeof huntId !== 'string') return [];
   if (ON_GROUND.has(huntId)) return ON_GROUND.get(huntId);
-  const g = Object.hasOwn(OPEN_GROUNDS, huntId) ? OPEN_GROUNDS[huntId] : null;
-  /* the cells the server rolls: each Trait slot the ground drops a piece of, holding the Traits whose home it is */
-  const slots = slotsRolled(g);
-  const names = Object.freeze(slots.flatMap((s) => Object.keys(TRAITS).filter((id) => TRAITS[id].source === g.id && TRAITS[id].slot === s)
-    .map((id) => TRAITS[id].name).sort()));
+  const names = Object.freeze(Object.values(groundCells(huntId)).flatMap((ids) => ids.map((id) => TRAITS[id].name).sort()));
   ON_GROUND.set(huntId, names);
   return names;
 }

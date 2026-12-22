@@ -6,7 +6,7 @@
 --
 -- WHAT (lane/t1-traits-drop, backend-architect, 2026-11-26; 12-targets.md 3.3 / 8 / 8.1): the numbers 1071-trait-pieces.sql re-proves a
 -- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (74), hr_piece_fixed (33), hr_piece_grounds (20),
--- hr_piece_depths (400), hr_piece_bases (440), hr_piece_signatures (51), rewritten whole; hr_piece_depth_of(hunt, step) and
+-- hr_piece_depths (400), hr_piece_bases (440), hr_piece_signatures (52), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 470 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
 -- ORDER: 1604 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
@@ -493,6 +493,7 @@ insert into public.hr_piece_signatures (signature_id, slot) values
   ('pikemans_gauntlets', 'gloves'),
   ('provosts_longbow', 'weapon'),
   ('pyre_priests_hood', 'helmet'),
+  ('quarry_chain', 'belt'),
   ('riverstone_earrings', 'earrings'),
   ('sallows_wreath', 'helmet'),
   ('sergeants_sash', 'cape'),
@@ -535,7 +536,7 @@ begin
   if (select count(*) from public.hr_piece_rules) <> 1 or (select count(*) from public.hr_piece_traits) <> 74
      or (select count(*) from public.hr_piece_grounds) <> 20 or (select count(*) from public.hr_piece_depths) <> 400
      or (select count(*) from public.hr_piece_bases) <> 440 or (select count(*) from public.hr_piece_fixed) <> 33
-     or (select count(*) from public.hr_piece_signatures) <> 51 then
+     or (select count(*) from public.hr_piece_signatures) <> 52 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   if exists (select 1 from public.hr_piece_grounds t where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = t.hunt_id)) then
     raise exception 'VERIFY(a): a Trait ground is no hunt ground'; end if;

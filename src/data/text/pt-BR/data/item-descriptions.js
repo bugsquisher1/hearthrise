@@ -127,6 +127,8 @@ export const ITEM_DESCRIPTIONS = {
   'A cerecloth cloak. Cerecloth is the waxed linen the Keepers wrap the dead in': 'Um manto de pano encerado. O pano encerado é o linho com cera em que os Guardiões envolvem os mortos',
   'A short beech wand, light enough to leave a hand free for a spellbook': 'Uma varinha curta de faia, leve o bastante para deixar uma mão livre para o grimório',
   'An oak wand with a brass tip, sturdier than the beech wand you started with': 'Uma varinha de carvalho com ponta de latão, mais firme que a varinha de faia do começo',
+  'The long sting of a Barn Wasp, fixed to a bronze handle. Vermin die faster to it than to any plain wand': 'O ferrão comprido de uma Vespa do Estábulo, preso a um cabo de bronze. Pragas morrem mais rápido com ele do que com qualquer varinha comum',
+  'A shepherd\'s crook from the burned farmhouse at Wickstead. A Turncoat had been leaning on it': 'Um cajado de pastor da casa queimada de Wickstead. Um Vira-casaca andava apoiado nele',
   'A whippy willow wand that snaps a spell out quickly': 'Uma varinha flexível de salgueiro que solta um feitiço depressa',
   'A maple wand turned on a lathe and worn smooth where you hold it': 'Uma varinha de bordo feita no torno e alisada onde a mão segura',
   'A dark yew wand that hums a little right before your spell goes off': 'Uma varinha escura de teixo que zumbe de leve logo antes do feitiço sair',

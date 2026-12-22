@@ -131,6 +131,8 @@
 //   #51 Sallow's Wreath         cast (of Green Sickness) -> heal the party 3.5% of max health
 //   #52 Kobold Idol             cast (of Flame Strike) -> Emboldened on the party, 4 s
 //   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
+// BATCH 7 (2026-12-22; 15 "Batch 7"), the first under Level 40, live with its drop row:
+//   #54 Quarry Chain            hit_taken (three or more monsters on the wearer) -> Guarded, 4 s, its own clock of 6 s
 //
 // `home` is where it drops, as 24-content-pipeline.md section 4's contract reads it (tests/content-coherence.mjs CC-6): { kind, id } with
 // kind 'monster' (MONSTERS), 'ground' (HUNT_GROUNDS: the Flooded Wing) or 'chest' (a Hearth Chest key: the Tower's Bronze lock); `move` the
@@ -383,6 +385,12 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },
     tip: 'When a pack turns on your party: a shield of 10% of your max health for each monster in it, at most 50%',
     reacts: [{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }] }),
+  /* BATCH 7 (2026-12-22): the first Signature under Level 40. Bellstone Cut: a hauling chain off the Pit Drowned (base iron_belt). The
+     clock is its size: with none the pack's blows kept it up all fight and it read 14.6 pace steps, over the band (15 "Batch 7") */
+  quarry_chain: sig({ id: 'quarry_chain', n: 54, name: 'Quarry Chain', slot: 'belt',
+    home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
+    tip: 'When you are hit while 3 or more enemies are attacking you: you take 10% less damage for 4 s (once every 6 s)',
+    reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -431,6 +439,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   sallows_wreath: drop('sallow_moss', 'duskweave_helmet'),
   kobold_idol: drop('cobalt_delvings', 'cobalt_necklace'),
   grave_lantern: drop('gallowgate', 'wolfram_shield'),
+  /* Bellstone Cut, the first a four can find (batch 7) */
+  quarry_chain: drop('bellstone_cut', 'iron_belt'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

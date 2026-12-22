@@ -418,6 +418,17 @@ export const breaksOff = (inst) => {
 /** The line a stance breaks a pull off under, permille: its fall line, or a `breakOff: false` stance's last line (0 with none: never). */
 export const breakLineOf = (st) => (st.breakOff !== false ? st.fallPm : Number.isInteger(st.lastPm) ? st.lastPm : 0);
 
+/** NO DEATHS ON CAREFUL AND STEADY (owner 2026-12-22: "if a huge hit occurs they don't die and just retreat and heal up"; damage.js landHit, right
+    after the blow lands): on a stance that breaks its pulls off (every one but Bold), a blow or a tick `r` that took hero `t` to 0 leaves it at
+    1 HP. It is under every line, so no monster swings again and the pull breaks off at the next sub-step (breaksOff): an ordinary fall back. The party
+    loses CLIMB.fallSteps and rests as after any other, so nobody holds a Depth by it. */
+export function stanceSave(inst, t, r) {
+  if (!r.killed || !isHero(t) || !dangerOn(inst.world) || RISKS[inst.world.risk].breakOff === false) return;
+  t.hp = 1;
+  r.dmg = Math.max(0, r.dmg - 1);
+  r.killed = false;
+}
+
 /** A pack monster falls on the scale (pull-cycle.js fallen): its pack counts it down until it stands up whole again (spawnPack). */
 export function packDown(world, pocket) {
   const pk = dangerOn(world) && Array.isArray(world.packs) ? world.packs[pocket] : null;

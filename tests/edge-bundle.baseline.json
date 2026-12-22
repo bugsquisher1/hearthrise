@@ -1350,9 +1350,14 @@
         "why": "each talent rank strengthens its own ability (talents.js RANK_BONUS and rankGives, owner 2026-12-22)"
       },
       {
-        "bytes": 4191089,
+        "bytes": 4192376,
         "on": "2026-12-22",
-        "why": "under-level heroes read gear and skill instead of Level alone (bands.js entryReadyPm, amount.js underEntrySteps, danger.js levelGap), and the early ground Levels, owner 2026-12-22"
+        "why": "Under-level heroes read gear and skill instead of Level alone, and Careful and Steady never lose a hero (danger.js stanceSave), owner 2026-12-22"
+      },
+      {
+        "bytes": 4192897,
+        "on": "2026-12-22",
+        "why": "the early Levels (Sewer 5 to 9, Thicket 8 to 14, Wickstead 12 to 18): their danger rows, the ten re-cut monster rows and the Sewer's shown Levels (monsters.js shownLevelOf), data the engine already carries"
       }
     ]
   }

@@ -348,7 +348,7 @@ const SIG = Object.freeze({
   hearth: 'public.hr_hearth_burn(integer,text,uuid)',
   time: 'public.hr_time_buy(text,integer,bigint,uuid)',
   /* KL-BANK's (1129-press-keys-hold.sql) */
-  bank: 'public.hr_bank_move(integer,text,bigint,text,uuid)',
+  bank: 'public.hr_bank_move(integer,text,bigint,text,uuid,text)',
   many: 'public.hr_bank_move_many(integer,jsonb,uuid)',
 });
 /* Their first key reads and first locks (the texts afterLock cuts and orders by), and the reads 1129 put under the lock (their mutants). */

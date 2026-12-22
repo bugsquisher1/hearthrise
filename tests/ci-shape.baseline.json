@@ -1205,6 +1205,8 @@
     "node tools/mutant-gate.mjs node tests/rare-storage-db.mjs --mutate": "db-replay-17",
     "node tests/removed-by.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/removed-by.mjs --mutate": "db-replay-17",
+    "node tests/storage-chests-apart.mjs": "db-replay-17",
+    "node tools/mutant-gate.mjs node tests/storage-chests-apart.mjs --mutate": "db-replay-17",
     "node tests/time-offer-card.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/time-offer-card.mjs --mutate": "db-replay-17",
     "node tests/tp-im-server.mjs": "db-replay-17",

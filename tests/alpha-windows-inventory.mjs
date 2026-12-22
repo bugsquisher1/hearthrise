@@ -425,7 +425,7 @@ async function checks(overrides, shots, opts) {
           await pushEnvelope(page, s);
           await page.mouse.move(2, 2);
           for (const [id, stat, delta, name] of [['kingstooth', 'Damage to Vermin monsters+10%', '+10% Damage to Vermin monsters', 'compare-kingstooth'],
-            ['cauldron_lid', 'Fire damage taken−10%', '−10% Fire damage taken', 'compare-cauldron-lid']]) {
+            ['cauldron_lid', 'Fire damage taken−6.5%', '−6.5% Fire damage taken', 'compare-cauldron-lid']]) {
             const read = await page.evaluate((x) => {
               const p = document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item="' + x + '"]');
               if (!p) return null;

@@ -154,8 +154,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    raise-only inside a hunt (a Level is never lost in one: a death ends it).
    `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
-/* A TAVERN ROUND (owner 2026-12-22): what the party standing at `atMs` adds to every member's damage, permille (live-events.js partyDmgFor); 0 with no hook. */
-const roundPmAt = (ctx, members, atMs) => (typeof ctx.dmgPmOf === 'function' ? ctx.dmgPmOf(inWorld(members), atMs) - 1000 : 0);
+const roundPmAt = (ctx, ms, atMs) => (typeof ctx.dmgPmOf === 'function' ? ctx.dmgPmOf(inWorld(ms), atMs) - 1000 : 0);   // A TAVERN ROUND: permille on every member's damage (partyDmgFor)
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
 function syncUnit(u, m, roles, atMs, roundPm) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
@@ -170,8 +169,7 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
   u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
-  /* A TAVERN ROUND'S PARTY DAMAGE (roundPmAt), the same: never persisted, absent with none (amount.js blowAmount). */
-  if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) delete u.roundPm;
+  if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) delete u.roundPm;   // a Tavern round's (roundPmAt), never persisted, absent with none
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) delete u.wornCutPm;
@@ -307,8 +305,7 @@ function lootStreams(ctx, sw) {
  *        buff queue the member's bonus reads, at each of its boundaries) }
  * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
- *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId),
- *        dmgPmOf?(members, atMs) (a Tavern round's party damage, permille: src/core/live-events.js partyDmgFor; absent, 1000),
+ *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId), dmgPmOf?(members, atMs) (a Tavern round's party damage, permille),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
  *        personalLoot? (true: PERSONAL LOOT, each hero that took part in a kill rolls its own drops on its own stream, hunt-rewards.js
  *        payPersonal; the instance's own frozen rule, hr_hunt_instance_read `personal_loot`; absent, the party's one roll as before),

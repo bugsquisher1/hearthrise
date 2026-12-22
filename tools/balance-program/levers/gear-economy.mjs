@@ -210,9 +210,9 @@ export const GEAR_ECONOMY = [
   /* THE ROADS SAMPLE (lane/roads-sample, 17-talent-tree.md v3, 19 L8): every number on a node is a lever of the build slice; the rules,
      the borrow bands and near fall-back are its dials. All dark behind TALENT_RULES.live */
   L('roads.rules', 'equipment', 'global', 'The Roads: a point a Level, vow slots, borrowed moves, the idle point\'s cost', {
-    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,')],
-    def: 'one point a Level from pointFrom; vows at vowSlots Levels; at most maxBorrowed borrowed moves; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice)',
-    range: 'pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); 2 borrows (17 section 3); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
+    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,'), at('src/data/talents.js', 'outPm: 10, full: 5, pastPm: 50,')],
+    def: 'one point a Level from pointFrom; vows at vowSlots Levels; at most maxBorrowed borrowed moves; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice); a rank on a move the hero casts gives that move RANK_BONUS (rankGives): outPm permille of its hit, heal or shield, or its byMove row, and past full ranks pastPm permille of it, never ramped',
+    range: 'RANK_BONUS outPm 10, full 5, pastPm 50 (owner 2026-12-22, gentler past the rank stones after two-hour hunts: 19 row 2); pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); 2 borrows (17 section 3); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
     touches: 'how much a hero loses by not spending, how many vows a build holds and when', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/talents.mjs', 'path-rules, idle-points, walk-through']], testReads: ['TALENT_RULES'],
     perturb: NP('not-built', 'dark behind TALENT_RULES.live; the Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs'),

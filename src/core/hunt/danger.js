@@ -218,9 +218,17 @@ function gapOf(ground, step, level = null) {
   return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
 }
 /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
-   take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
+   take, 0 with no Level (the dial, the drops) or off the scale. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
 const levelStepsOf = (row) => (Number.isInteger(row.levelSteps) ? row.levelSteps : PAY.levelSteps);   // an event room's own (EVENT_GROUNDS levelSteps)
-const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? levelStepsOf(row) * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level) : 0);
+const levelGapAt = (row, level) => levelStepsOf(row) * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level);
+/* UNDER THE ENTRY the entry Level's own steps fade in a straight line to 0 at PAY.entryFadeLevels under it: never over what the entry is paid, and a
+   carried hero far under it is paid no more than the ground's table (owner 2026-12-22: it was 0 one Level under the entry) */
+function levelGap(row, level) {
+  if (!row || !Number.isInteger(level)) return 0;
+  const under = row.entryLevel - level;
+  if (!(under > 0)) return levelGapAt(row, level);
+  return under < PAY.entryFadeLevels ? Math.round((levelGapAt(row, row.entryLevel) * (PAY.entryFadeLevels - under)) / PAY.entryFadeLevels) : 0;
+}
 /* ...AND UNDER ITS REFERENCE LEVEL A GROUND MAY PAY ITS FIRST LEVELS AT ITS OWN RATE (src/data/danger.js DANGER_GROUNDS entrySteps, lane/small-company-pay
    2026-12-18), the fade's mirror: each Level of a hero under refLevel adds the row's entrySteps to the gap instead of PAY.levelSteps (a row with none adds
    those). gapOf's ceilings hold the sum, so the most a kill pays is unchanged. */
@@ -409,6 +417,17 @@ export const breaksOff = (inst) => {
 };
 /** The line a stance breaks a pull off under, permille: its fall line, or a `breakOff: false` stance's last line (0 with none: never). */
 export const breakLineOf = (st) => (st.breakOff !== false ? st.fallPm : Number.isInteger(st.lastPm) ? st.lastPm : 0);
+
+/** NO DEATHS ON CAREFUL AND STEADY (owner 2026-12-22: "if a huge hit occurs they don't die and just retreat and heal up"; damage.js landHit, right
+    after the blow lands): on a stance that breaks its pulls off (every one but Bold), a blow or a tick `r` that took hero `t` to 0 leaves it at
+    1 HP. It is under every line, so no monster swings again and the pull breaks off at the next sub-step (breaksOff): an ordinary fall back. The party
+    loses CLIMB.fallSteps and rests as after any other, so nobody holds a Depth by it. */
+export function stanceSave(inst, t, r) {
+  if (!r.killed || !isHero(t) || !dangerOn(inst.world) || RISKS[inst.world.risk].breakOff === false) return;
+  t.hp = 1;
+  r.dmg = Math.max(0, r.dmg - 1);
+  r.killed = false;
+}
 
 /** A pack monster falls on the scale (pull-cycle.js fallen): its pack counts it down until it stands up whole again (spawnPack). */
 export function packDown(world, pocket) {

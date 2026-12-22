@@ -37,7 +37,7 @@ import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
-import { ratingPm, bandAbs } from '../bands.js';
+import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
 import { ledgerSteps, clampLedger } from '../power-ledger.js';
 import { temperLevelsOn } from '../temper-steps.js';
 import { auraRowsOn } from './auras.js';
@@ -62,13 +62,19 @@ export const refMana = (level) => VITALS.manaBase + VITALS.manaPerLevel * (Math.
 
 const groundRow = (ground) => (ground ? scaleRowOf(ground.id) : null);
 const refLevelOf = (ground) => { const g = groundRow(ground); return g && Number.isInteger(g.refLevel) ? g.refLevel : null; };
-/** THE STEPS UNDER THE ENTRY (data/danger.js POWER.underEntrySteps): a hero's Levels under its ground's entryLevel x the lever, 0 at or over it.
+/** THE STEPS UNDER THE ENTRY (data/danger.js POWER; owner 2026-12-22, "we shouldn't be giving people DR because their level is lower"): a hero under its
+    ground's entryLevel is measured by its gear and its skill, the middle of the two, against what a company starting there brings (bands.js
+    entryReadyPm). The first underKitFree Levels short are free, each one past them is underKitSteps; never more than underEntrySteps a Level under
+    the entry, so the rule meets 0 at the entry and is never harder than the Level rule it replaced. 0 at or over the entry.
     On every stance its blows, heals and shields land that many steps weaker (12-targets 11); on Bold alone the blows at it land harder
     (underEntryTaken: Careful and Steady fall back before a death, C-3). */
 export function underEntrySteps(inst, u) {
   const g = inst ? groundRow(inst.ground) : null;
   if (!g || !Number.isInteger(g.entryLevel) || !isHero(u)) return 0;
-  return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);
+  const under = g.entryLevel - lvOf(u), ready = under > 0 ? entryReadyPm(inst.ground.id) : null;
+  if (ready === null) return 0;
+  const short = ready - (int(u.gearPm) + skillPmOf(u)) / 2 - 1000 * POWER.underKitFree;
+  return Math.min(under * POWER.underEntrySteps, Math.max(0, Math.round((short * POWER.underKitSteps) / 1000)));
 }
 const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0);
 

@@ -52,7 +52,7 @@ import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
-import { noteHurt, breaksOff } from './danger.js';
+import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { AMOUNT } from '../../data/amount.js';
@@ -265,6 +265,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
   roomSave(inst, target, r);
+  /* (Careful and Steady: a hero never dies, it falls back at 1 HP. Before a worn save, whose clock it leaves alone) */
+  stanceSave(inst, target, r);
   /* A FALL-BACK SAVE (fall-save.js, lane/signatures-batch-4: Hearth Mason's Cloak): a blow that would kill a hero, with a worn save ready on
      its side, leaves it at 1 HP and breaks the pull off below; a hunt with no such Signature reads one empty list */
   const saved = r.killed && isHero(target) && saversOf(inst).length ? saveFall(inst, sc, target, r) : null;

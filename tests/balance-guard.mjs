@@ -10,6 +10,7 @@
 //   node tests/balance-guard.mjs --selftest      measures once, then plants out-of-band data line by line (and one dial on the real
 //                                                engine) and proves each turns its OWN line red and no other
 //   node tests/balance-guard.mjs --write --why "<what moved and why>"   re-writes tests/balance-guard.baseline.json
+//   node tests/balance-guard.mjs --write --cost --why "..."               re-writes only G16's cost pins (no fight measured)
 //   --json <file>  every number it read; --workers N  worker processes (default: the cores, at most 4)
 //   After its lines it prints THE STANDARDS: every band of tools/balance-program/standards.mjs judged on the progression grid's cached cells
 //   (tools/balance-program/progression-grid.json, played nightly by progression-grid.mjs; grid-derive.mjs judges). Report mode: never an exit, nothing played here.
@@ -646,6 +647,13 @@ async function main() {
   if (has('selftest')) return selftest(workers);
   const strict = has('strict'), nightly = has('nightly') || process.env.GITHUB_EVENT_NAME === 'schedule';
   if (has('write') && !arg('why')) { console.error('balance-guard: --write wants --why "<what moved and why>"'); return 2; }
+  /* --write --cost: G16's pin alone, from the data and tests/per-player-cost.baseline.json. No fight is measured, every other pin stands. */
+  if (has('write') && has('cost')) {
+    const b = readBaseline(); const at = new Date().toISOString().slice(0, 10);
+    writeFileSync(BASELINE, JSON.stringify({ ...b, cost: costOf(costInputs()), history: [...b.history, { at, commit: b.commit, why: 'cost: ' + arg('why') }].slice(-20) }, null, 1) + '\n');
+    console.log('wrote the cost pins of ' + BASELINE);
+    return 0;
+  }
   const I = await measure({ nightly, workers });
   I.baseline = readBaseline();
   if (has('write')) {

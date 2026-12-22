@@ -7,22 +7,49 @@
 --   take an unwatched hunt every flush_seconds x fold_windows (2027-01-01-server-perf.sql); one open in a client stays at 90 s. The town's
 --   roster folds armed gather only, a channel no longer armed: town work keeps its 90 s.
 --   hr_ops.alert_watch RESTATED from 1276-tick-alarms-see-hunts.sql: a closed hunt stalls past flush x fold, not past flush.
+--   A WATCHED HUNT IS LEFT TO ITS OWN PAGE. Both were due at 90 s: the page asks every 16 s and lands the save it has already simulated (1618), the
+--   tick fires every 10 s, and in the load test (tools/beta-load.mjs --shape=krell4) the tick took half of them first, simulating the same 90 s again.
+--   The tick now takes a watched hunt one poll later, hr_tick_config.watched_grace_s (16): only one whose page stopped asking. Both rosters, spliced.
 -- WHAT A PLAYER SEES. A hunt opened after a while away catches up as before, over at most 3 minutes instead of 1.5. A closed hunt that ends is
---   filed at its true end, up to 3 minutes later instead of 1.5.
+--   filed at its true end, up to 3 minutes later instead of 1.5. A watched hunt whose page has gone quiet is saved by 116 s instead of 100.
 -- EDGE FIRST: hunt-settle.js HUNT_SETTLE_SPAN_MS (3 min) must be deployed before this. Under the old edge (2 min) a closed hunt is saved in two
 --   slices, the second at the next fire: correct, and no cheaper.
--- OFF SWITCH (no deploy): update public.hr_tick_config set fold_windows = 1 where id;
+-- OFF SWITCH (no deploy): update public.hr_tick_config set fold_windows = 1, watched_grace_s = 0 where id;
 -- MONEY SURFACE: none. No price, bound or paid function is touched.
 
 do $$
 begin
   if to_regprocedure('hr_ops.alert_watch(numeric)') is null then raise exception '1619 PRECONDITION: hr_ops.alert_watch (1276) first'; end if;
-  if position('v_flush * (' in pg_get_functiondef('public.hr_hunt_roster_sharded(text,integer,integer)'::regprocedure)) = 0 then
+  if position('v_fold' in pg_get_functiondef('public.hr_hunt_roster_sharded(text,integer,integer)'::regprocedure)) = 0 then
     raise exception '1619 PRECONDITION: hr_hunt_roster_sharded does not read fold_windows'; end if;
 end $$;
 
 -- ── §1 THE DIAL ─────────────────────────────────────────────────────────
 update public.hr_tick_config set catchup_windows = greatest(catchup_windows, 2), fold_windows = 2 where id and fold_windows = 1;
+
+alter table public.hr_tick_config add column if not exists watched_grace_s int not null default 16 check (watched_grace_s between 0 and 30);
+comment on column public.hr_tick_config.watched_grace_s is '1619-hunt-save-every-3-min.sql: seconds past the flush before the tick takes a hunt open in a client; its page saves it first (config.js huntPollMs). 0: at the flush.';
+
+-- Each body the image this file was written over, or this file's own (a second apply leaves it alone).
+do $mig$
+declare r record; v_src text; v_new text;
+begin
+  for r in select * from (values ('public.hr_hunt_roster_sharded(text,integer,integer)', 'b2bed3a467cdfe366240540c79a84149'),
+                                 ('public.hr_hunt_roster(text,integer,integer)', '0a125d0d36bda0eb46e4bc8d6652a59a')) as t(sig, pre) loop
+    select prosrc into v_src from pg_proc where oid = r.sig::regprocedure;
+    continue when position('1619-hunt-save-every-3-min.sql' in v_src) > 0;
+    if md5(v_src) is distinct from r.pre then
+      raise exception '1619 PIN: % is neither the image this was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
+    v_new := replace(replace(replace(v_src,
+      E'  v_enabled boolean;\n', E'  v_enabled boolean;\n  -- WATCHED-GRACE (1619-hunt-save-every-3-min.sql): the page of a hunt open in a client saves it; the tick takes it one poll later\n'
+        || E'  v_grace   interval := make_interval(secs => coalesce((select c.watched_grace_s from public.hr_tick_config c where c.id), 16));\n'),
+      'or h.settled_to <= now() - v_flush * (', 'or h.settled_to <= now() - ('),
+      'then 1 else v_fold end))', 'then v_flush + v_grace else v_flush * v_fold end))');
+    if (length(v_src) - length(replace(v_src, 'v_flush * (', ''))) <> length('v_flush * (') or position('then v_flush + v_grace' in v_new) = 0 or position('v_grace   interval' in v_new) = 0
+       or position('now() - v_flush * (' in v_new) > 0 then raise exception '1619 SPLICE: % does not hold its anchors once each', r.sig; end if;
+    execute replace(pg_get_functiondef(r.sig::regprocedure), v_src, v_new);
+  end loop;
+end $mig$;
 
 -- ── §2 THE WATCH ────────────────────────────────────────────────────────
 create or replace function hr_ops.alert_watch(p_conn_crit numeric default 0.85)
@@ -181,6 +208,10 @@ do $$
 declare v_src text := (select prosrc from pg_proc where oid = 'hr_ops.alert_watch(numeric)'::regprocedure);
 begin
   if (select fold_windows from public.hr_tick_config where id) < 2 then raise exception '1619 §3: a closed hunt is still due every flush'; end if;
+  if exists (select 1 from unnest(array['public.hr_hunt_roster_sharded(text,integer,integer)', 'public.hr_hunt_roster(text,integer,integer)']) f(sig)
+              where position('then v_flush + v_grace else v_flush * v_fold end' in (select prosrc from pg_proc where oid = f.sig::regprocedure)) = 0
+                 or has_function_privilege('authenticated', f.sig, 'execute') or has_function_privilege('anon', f.sig, 'execute')) then
+    raise exception '1619 §3: a roster still takes a watched hunt at the flush, or a client may call it'; end if;
   if position('v_freeze := v_flush + c_poll + c_stall_slack;' in v_src) = 0 or position('else v_closed end' in v_src) = 0 then
     raise exception '1619 §3: alert_watch is not this file''s'; end if;
   if has_function_privilege('anon', 'hr_ops.alert_watch(numeric)', 'execute') or has_function_privilege('authenticated', 'hr_ops.alert_watch(numeric)', 'execute')

@@ -239,7 +239,10 @@ async function open(page, base) {
   return play(page);
 }
 async function play(page) {
-  await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'));
+  /* 20 s, not 8: a loaded GitHub runner once took longer than 8 s to show hero select after a reload (run 51109657888, both sizes), and
+     the click then threw on a screen that was still booting. A screen that never comes is named, never clicked blind. */
+  if (!(await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'), null, 20000)))
+    throw new Error('neither the town nor hero select showed within 20 s; the page shows: ' + JSON.stringify((await page.evaluate(() => document.body.innerText)).slice(0, 160)));
   if (!(await page.$('.hs-launchers'))) await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('#panel-world[data-slot="0"]') && document.querySelector('.hs-launchers'));
 }

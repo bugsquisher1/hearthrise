@@ -285,9 +285,9 @@ export const POPULATIONS = Object.freeze([
    REAL = production, read-only: `node tools/balance-program/platform-read.local.mjs` (pg_stat_statements since 2026-10-31,
    the journal since 2026-10-19). MEASURED = tests/per-player-cost.baseline.json on the replayed chain. The first cut of this
    block said 360 settles an hour: nothing settles at the 10 s cadence. An away hero committed 36 times an hour (the 90 s flush; 20 at 3 minutes, 1619),
-   a watched one 198, and the journal says real heroes ran at 110 (87 over the last nine days). */
+   a watched one 198 (40 since the 90 s watched flush), and the journal says real heroes ran at 110 (87 over the last nine days). */
 export const COST = Object.freeze({
-  commitsAnHour: { watched: 198, away: 20 },   // CITED (audit 11-19), and REAL: away days journalled 36 to 52 accrue rows a hero-hour at the 90 s flush; 20 at 3 minutes (1619)
+  commitsAnHour: { watched: 40, away: 20 },   // the save rhythm: a watched hunt every 90 s (hunt-settle.js HUNT_FLUSH_MS; the bench plays 37.5), a closed one every 3 minutes (1619)
   real: {
     read: '2026-11-20',
     combatSettlesAHeroHour: 110,               // REAL: 178,830 combat accrue rows / 1,630 hunted hero-hours (87 over the last nine days)

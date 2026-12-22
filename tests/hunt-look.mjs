@@ -28,6 +28,7 @@
 //              new input, as it would have with the look-ahead off
 //   MATE     ★ a friend's setting pressed and a Leave pending: the next poll reads whole
 //   TICK     ★ the browser closes and the world tick saves: the stored save is dead, nothing is paid twice
+//   GRACE    ★ the tick leaves a watched hunt to its own page for one poll past the flush (1619), on both rosters
 //   OLD DB   ★ a database without 1618 (42883): the poll settles as before
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, symlinkSync } from 'node:fs';
@@ -297,6 +298,27 @@ async function rules(db, M, { arm, rewind, inPlace }) {
   arm('ROUND', !round.true.kinds.includes('paid') ? 'no stored save was paid while a round ran: ' + round.true.kinds.join(' ')
     : !firstDiff(plain.false.holdings, round.false.holdings) ? 'the round changed nothing' : firstDiff(round.false.holdings, round.true.holdings), round.true.kinds.join(' '));
 
+  /* THE PAGE SAVES FIRST (1619): both rosters leave a hunt open in a client to its page for a poll past the flush, and a closed one 3 minutes */
+  await inPlace('fx', async () => {
+    const fx = await FIXTURES[name].build(db, M);
+    const taken = async (fn, behindS, seen) => {
+      let n = 0;
+      await inPlace('r', async () => {
+        await backdate(db, fx, behindS);
+        await db.query('delete from public.hunt_tick_lease'); await db.query('delete from public.character_presence');
+        if (seen) await db.query('insert into public.character_presence (user_id, slot, seen_at) select h.user_id, h.slot, now() from public.hunt_sessions h where h.id = any ($1::uuid[])', [fx.sids]);
+        n = Number(await one(db, `select count(*) from public.${fn} r where r.session_id = any ($1::uuid[])`, [fx.sids]));
+      });
+      return n;
+    };
+    let bad = null;
+    for (const fn of ["hr_hunt_roster_sharded('t', 12)", "hr_hunt_roster('t')"]) for (const [behind, seen, want] of [[100, true, 0], [108, true, 4], [108, false, 0], [182, false, 4]]) {
+      const n = await taken(fn, behind, seen);
+      if (n !== want) bad = bad || `${fn}: ${n} of 4 taken ${behind} s behind, ${seen ? 'open in a client' : 'closed'}, want ${want}`;
+    }
+    arm('GRACE', bad, 'the tick takes an open hunt a poll past the flush, a closed one at 3 minutes');
+  });
+
   const tick = await both(async (k, fx) => {
     if (k !== 9) return;
     const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
@@ -331,6 +353,7 @@ const MUTANTS = [
   ['span', 'the cut stops nothing', EDGE + 'accrue-hunt.js', '{ onSwing: () => inp.stopRun() }', '{}'],
   ['rules', 'the inputs are not proved', null, 'v_l.digest = v_dig', 'v_dig is not null'],
   ['rules', 'a round read ahead of now moves the digest', null, ", 'round_bonus']) k(k)", ']) k(k)'],
+  ['rules', 'the tick takes a watched hunt at the flush', 'public.hr_hunt_roster_sharded(text,integer,integer)', 'then v_flush + v_grace', 'then v_flush'],
   ['rules', 'a moved session is not seen', null, 'and l.sig = v_sig', ''],
 ];
 async function mutate() {
@@ -342,8 +365,12 @@ async function mutate() {
   const fnOf = (text) => text.slice(text.indexOf('create or replace function public.hr_hunt_look_digest('), text.indexOf('-- ── §3 THE STORE'));
   for (const [group, what, path, find, repl] of MUTANTS) {
     if (!what.includes(only)) continue;
-    let root = ROOT; let tmp = null;
-    if (path) {
+    let root = ROOT; let tmp = null; let was = null;
+    if (path && path.startsWith('public.')) {
+      was = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [path]));
+      if (was.split(find).length !== 2) throw new Error(`${what}: the anchor is not in ${path} once`);
+      await db.exec(was.replace(find, repl));
+    } else if (path) {
       tmp = mkdtempSync(join(tmpdir(), 'hunt-look-')); root = tmp;
       for (const d of ['src', 'supabase/functions']) cpSync(join(ROOT, d), join(tmp, d), { recursive: true });
       cpSync(join(ROOT, 'package.json'), join(tmp, 'package.json')); symlinkSync(join(ROOT, 'node_modules'), join(tmp, 'node_modules'));
@@ -355,7 +382,7 @@ async function mutate() {
       await db.exec(fnOf(sql).replace(find, repl));
     }
     let r;
-    try { r = await suite(await loadEdge(root), db, { only: group }); } catch (e) { r = { fails: [], threw: 'threw, so nothing was judged: ' + e.message }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (!path) await db.exec(fnOf(sql)); }
+    try { r = await suite(await loadEdge(root), db, { only: group }); } catch (e) { r = { fails: [], threw: 'threw, so nothing was judged: ' + e.message }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (was) await db.exec(was); else if (!path) await db.exec(fnOf(sql)); }
     console.log(`  ${r.fails.length ? 'KILLED  ' : 'SURVIVED'}  ${what}  ${(r.fails[0] || r.threw || '').slice(0, 160)}`);
     if (!r.fails.length) survived += 1;
   }

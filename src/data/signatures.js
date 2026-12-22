@@ -389,7 +389,7 @@ export const SIGNATURES = Object.freeze({
      clock is its size: with none the pack's blows kept it up all fight and it read 14.6 pace steps, over the band (15 "Batch 7") */
   quarry_chain: sig({ id: 'quarry_chain', n: 54, name: 'Quarry Chain', slot: 'belt',
     home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
-    tip: 'Hit while 3 or more monsters attack you: take 10% less damage for 4 s (once every 6 s)',
+    tip: 'When hit while 3 or more monsters attack you: take 10% less damage for 4 s (once every 6 s)',
     reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }] }),
 });
 

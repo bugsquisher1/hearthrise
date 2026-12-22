@@ -103,5 +103,5 @@ export const SIGNATURES = {
   'Grave Lantern': 'Cmentarna Latarnia',
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Gdy grupa rusza na twoją drużynę: tarcza o wartości #% twojego maks. zdrowia za każdego jej potwora, najwyżej #%',
   'Quarry Chain': 'Łańcuch z Kamieniołomu',
-  'Hit while # or more monsters attack you: take #% less damage for # s (once every # s)': 'Trafienie w walce z # lub więcej potworami: otrzymujesz o #% mniej obrażeń przez # s (raz na # s)',
+  'When hit while # or more monsters attack you: take #% less damage for # s (once every # s)': 'Trafienie przy # lub więcej atakujących potworach: otrzymujesz o #% mniej obrażeń przez # s (raz na # s)',
 };

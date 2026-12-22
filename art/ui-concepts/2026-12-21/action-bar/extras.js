@@ -27,8 +27,8 @@ function setSup(m){SUPMODE=m;sync('data-su',m);const h=cur();for(const kd of ['f
 const slot0=abSlot;abSlot=function(h,ai){const d=slot0(h,ai);if(ai==null&&VER==='A')d.onclick=e=>{e.stopPropagation();const pool=h.gone||[];pop(d,'Add Ability',pool.length?pool.map(a=>({t:a[1]})):[{t:'No Other Abilities at Level '+h.lv}],i=>{if(pool.length){h.bar.push(pool.splice(i,1)[0]);h.cdl.push(0)}again()})};return d};
 abMenu=function(node,h,ai){const a=h.bar[ai],rows=[{t:'Configure Action'}];if(!a.x.lock)rows.push({t:a[4]?'Disable Automation':'Enable Automation'});rows.push({t:'Clear Slot'});pop(node,a[1],rows,i=>{const t=rows[i].t;if(t==='Clear Slot'){(h.gone=h.gone||[]).push(h.bar.splice(ai,1)[0]);h.cdl.splice(ai,1);again();return}if(t!=='Configure Action')a[4]=a[4]?0:1;closePop();live(true)})};
 const ctlA=()=>{const d=ctlDefs();d.push(['more','More','More',b=>pop(b,'More',[{t:'First Target: None'},{t:'Gold Reserve: '+(SC===SCN.adv?'1,000':'50')+' gp'}],()=>closePop())]);return d};
-const LANE_TIP={Attack:[['Attack','2s']],'Support & Healing':[['Support','2s'],['Healing','1s']],Healing:[['Healing','1s']],'Support & Attack':[['Support','2s'],['Attack','2s']],Supplies:[['Food and Drink','2s']],Equipped:null};
-const groups0=groupsOf;groupsOf=function(h){const g=groups0(h);if(VER==='A')g[1][0]=h.role==='Healer'?'Support & Attack':'Support & Healing';return g};
+const LANE_TIP={Offense:[['Offense','2s']],Support:[['Support','2s'],['Healing','1s']],Healing:[['Healing','1s']],'Support & Offense':[['Support','2s'],['Offense','2s']],Supplies:[['Food and Drink','2s']],Equipment:null};
+const groups0=groupsOf;groupsOf=function(h){const g=groups0(h);if(VER==='A')g[1][0]=h.role==='Healer'?'Support & Offense':'Support';return g};
 
 const crest0=crest;crest=function(){crest0();if(VER!=='A')return;const host=$('crest'),h=cur();
  if(EX.name){const n=el('div','hname',h.n);$('medal').appendChild(n)}

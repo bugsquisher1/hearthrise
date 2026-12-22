@@ -4,8 +4,8 @@
 //   map-valid        src/data/talents.js validates against the live moves; every road is 5 stones and 2 crossroads; the map is a tree
 //   path-rules       src/core/talents.js spendProblem: reachability, picks, points, the vow Level and slots, a hybrid's two crossroads
 //   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
-//   road-follows-bar QA pass 18 P2-4: every weapon's suggested road walks the roads of the bar the engine gives it before any other
-//                    (lane/talents-ux), and its open road is a bar move's
+//   road-own-first   owner report 2026-12-21: every weapon's suggested road walks its own countries' roads before any other's, and
+//                    inside each the roads of the bar the engine gives it first (QA pass 18 P2-4); its open road is a bar move's
 //   road-open-first  playtest 2026-12-18: the first road walked is never of a move with an unlock Level (a club: Power Strike first)
 //   road-spare-last  fast-forward playtest P1-3: a bar move held back for spare mana (Frost Lance, Hoarfrost) is walked after the bar's
 //                    others and is never the open road; a mage's points go to Fireball first (lane/playtest-fixes)
@@ -124,38 +124,59 @@ const cases = {
     if (!f || f.id !== 'challenge.x1' || f.cost !== 4 || !f.options.find((o) => o.id === 'long_hold').suggested) return 'the next fork: ' + JSON.stringify(f);
     return null;
   },
-  /* THE ROAD FOLLOWS THE BAR (lane/talents-ux, QA pass 18 P2-4: Brannoc's club points went down Stagger's road and Hollis's shield ones
-     down Frost Slam's and Shelter's while their bars cast neither). For every weapon, "Spend as suggested" puts no point on a road off the
-     bar it is given (the bar the engine places for a hero whose bar holds no ability: hunt-spawn.js heroSetup, the server's default set)
-     until every road of that bar is whole, the way to a bar road (the stones up to the crossroads I it leaves) excepted; and the open road
-     it fills forever is a bar move's. */
-  'road-follows-bar': (M) => {
-    const T = M.T;
+  /* OWN WEAPON FIRST (owner report 2026-12-21: a sword's recommended route put 9 points in Turning Blow, a Club road, before its own Flame
+     Strike and Parry), and THE ROAD FOLLOWS THE BAR inside it (lane/talents-ux, QA pass 18 P2-4: Brannoc's club points went down Stagger's
+     road and Hollis's shield ones down Frost Slam's and Shelter's while their bars cast neither). For every weapon, "Spend as suggested"
+     walks the roads of its own countries (its discipline's, and for a shield the weapon it is worn with: hunt-roles.js SHIELD_ARM) before
+     any other country's; inside each of the two it walks the roads of the bar it is given (the bar the engine places for a hero whose bar
+     holds no ability: hunt-spawn.js heroSetup, the server's default set) before the rest. The first road (road-open-first) and the way to a
+     road (the stones up to the crossroads I it leaves) are excepted, and the open road it fills forever is a bar move's. */
+  'road-own-first': (M) => {
+    const T = M.T, TD = M.TD, RK = M.roleData.ROLE_KEYS;
+    const countryOf = {};
+    for (const [c, ms] of Object.entries(TD.COUNTRY_ROADS)) for (const m of ms) countryOf[m] = c;
     for (const d of M.AB.DISCIPLINE_IDS) {
-      const key = Object.keys(M.roleData.ROLE_KEYS).find((k) => M.roleData.ROLE_KEYS[k].discipline === d);
-      const role = M.roleData.ROLE_KEYS[key].roles[0];
+      const key = Object.keys(RK).find((k) => RK[k].discipline === d);
+      const role = RK[key].roles[0];
       const placed = M.spawn.heroSetup({ weaponType: key, options: role === 'healer' ? { role: 'healer' } : {}, bar: [], partyRoles: [] }).slots;
-      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => M.TD.NODE_INDEX[m + '.x2']);
+      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => TD.NODE_INDEX[m + '.x2']);
       if (!bar.length) return 'CONTROL: ' + d + ' has no bar move with a road';
-      if (bar.join() !== M.T.barMovesOf(d).filter((m) => M.TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + M.T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
-      const order = T.suggestedOrder(d, 'party');
-      const moveOf = (id) => (M.TD.NODE_INDEX[id] || {}).move;
-      /* the way to a bar road: the road its first stone leaves, up to that road's crossroads I */
+      if (bar.join() !== T.barMovesOf(d).filter((m) => TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
+      /* its own countries, read from the data: its discipline's, and the discipline of each weapon a shield turns into this one */
+      const mine = new Set([d, ...Object.keys(M.roleData.SHIELD_ARM).filter((w) => RK[M.roleData.SHIELD_ARM[w]] && RK[M.roleData.SHIELD_ARM[w]].discipline === d && RK[w]).map((w) => RK[w].discipline)]);
+      const order = T.suggestedOrder(d, 'party').map(([id]) => id);
+      const moveOf = (id) => (TD.NODE_INDEX[id] || {}).move;
+      const roads = [...new Set(order.map(moveOf))].filter((m) => typeof m === 'string' && countryOf[m] && countryOf[m] !== 'hearth');
+      /* the way to a road: the road its first stone leaves, up to that road's crossroads I */
       const way = new Set();
-      for (const m of bar) {
-        let from = (M.TD.NODE_INDEX[m + '.r1'] || { after: [] }).after[0];
-        while (from && M.TD.NODE_INDEX[from] && M.TD.NODE_INDEX[from].kind === 'crossroads') {
-          const p = M.TD.NODE_INDEX[from].move;
-          for (const s of ['r1', 'r2', 'r3', 'x1']) way.add(p + '.' + s);
-          from = (M.TD.NODE_INDEX[p + '.r1'] || { after: [] }).after[0];
+      for (const m of roads) {
+        let from = (TD.NODE_INDEX[m + '.r1'] || { after: [] }).after[0];
+        while (from && TD.NODE_INDEX[from] && TD.NODE_INDEX[from].kind === 'crossroads') {
+          const p = TD.NODE_INDEX[from].move;
+          for (const st of ['r1', 'r2', 'r3', 'x1']) way.add(p + '.' + st);
+          from = (TD.NODE_INDEX[p + '.r1'] || { after: [] }).after[0];
         }
       }
-      const lastBar = Math.max(...bar.map((m) => order.findIndex(([id]) => id === m + '.w2')));
-      if (lastBar < 0) return d + ': a bar road is never walked whole';
-      const off = order.slice(0, lastBar).find(([id]) => !bar.includes(moveOf(id)) && !way.has(id));
-      if (off) return d + ' (bar ' + bar.join(', ') + '): "Spend as suggested" buys ' + off[0] + ' before the bar\'s roads are whole';
-      if (!bar.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is no bar move\'s';
+      const lead = T.suggestedOpen(d).replace(/\.open$/, '');
+      const whole = (list) => Math.max(-1, ...list.map((m) => order.indexOf(m + '.w2')));
+      const first = (m) => order.findIndex((id) => moveOf(id) === m && !way.has(id));
+      const ownRoads = roads.filter((m) => mine.has(countryOf[m])), otherRoads = roads.filter((m) => !mine.has(countryOf[m]));
+      if (!ownRoads.length || ownRoads.some((m) => order.indexOf(m + '.w2') < 0)) return d + ': a road of its own is never walked whole (' + ownRoads.join(', ') + ')';
+      const early = otherRoads.find((m) => m !== lead && first(m) < whole(ownRoads));
+      if (early) return d + ': "Spend as suggested" walks the ' + countryOf[early] + ' road ' + early + ' before its own roads (' + ownRoads.join(', ') + ') are whole';
+      for (const group of [ownRoads, otherRoads]) {
+        const on = group.filter((m) => bar.includes(m)), off = group.find((m) => !bar.includes(m) && m !== lead && first(m) < whole(on));
+        if (off) return d + ' (bar ' + bar.join(', ') + '): "Spend as suggested" buys ' + off + '\'s road before the bar\'s roads (' + on.join(', ') + ') are whole';
+      }
+      if (!bar.includes(lead)) return d + ': the open road ' + T.suggestedOpen(d) + ' is no bar move\'s';
     }
+    /* the report, and P2-4's tank: a Level 28 sword has Flame Strike's and Parry's roads whole and no stone on Turning Blow's, a Level 19 pair
+       of axes Gash's and none on Turning Blow's, a Level 19 shield Challenge's and Power Strike's and none on Frost Slam's */
+    const has = (b, ...ids) => ids.every((id) => b[id]), none = (b, m) => !Object.keys(b).some((id) => id.startsWith(m + '.'));
+    const sword = T.spendSuggested({}, 'sword', 'party', 28), axes = T.spendSuggested({}, 'dual_axe', 'party', 19), tank = T.spendSuggested({}, 'shield', 'party', 19);
+    if (!has(sword, 'power_strike.w2', 'flame_strike.w2', 'parry.w2') || !none(sword, 'turning_cut')) return 'a Level 28 sword\'s suggested build: ' + Object.keys(sword).join(', ');
+    if (!has(axes, 'rend.w2', 'gash.w2') || !none(axes, 'turning_cut')) return 'a Level 19 axes hero\'s suggested build: ' + Object.keys(axes).join(', ');
+    if (!has(tank, 'challenge.w2', 'power_strike.w2') || !none(tank, 'frost_slam')) return 'a Level 19 shield\'s suggested build: ' + Object.keys(tank).join(', ');
     return null;
   },
   /* SPARE MANA LAST (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3: "Spend as suggested" walked a mage into Frost Lance and
@@ -652,18 +673,24 @@ const mutants = [
   { name: 'a status a road lays is hidden from the bar', case: 'bar-can-test', edits: [['src/data/statuses.js', "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs", "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', hidden: true, durationMs"]] },
   { name: 'a wave-3 road left off the map', case: 'whole-map', edits: [['src/data/talents.js', "  club: Object.freeze(['turning_cut', 'stagger']),", "  club: Object.freeze(['turning_cut']),"]] },
   /* lane/talents-ux (QA pass 18 P2-4): the road in map order again, Frost Slam's and Stagger's before the bar's Power Strike */
-  { name: 'the suggested road walks the map, not the bar', case: 'road-follows-bar',
-    edits: [[T, '].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);', '].concat(COUNTRY_ROADS[HEARTH]);']] },
+  { name: 'the suggested road walks the map, not the bar', case: 'road-own-first',
+    edits: [[T, '  const byBar = (list) => [...list].sort((a, b) => rank(a) - rank(b));', '  const byBar = (list) => [...list];']] },
+  /* lane/talents-anywhere-path (owner report 2026-12-21): another country's road walked with the weapon's own, a sword's Turning Blow before Flame Strike */
+  { name: 'another country\'s road walked with the weapon\'s own', case: 'road-own-first',
+    edits: [[T, ' && mine.has(c) === kin)', ' && kin)']] },
+  { name: 'the shield\'s sword is another country', case: 'road-own-first',
+    edits: [[T, '  return new Set([discipline, ...arm.map(', '  return new Set([discipline, ...[].map(']] },
   /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
   { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
     edits: [[T, 'bar.includes(m) ? +late.includes(m) : 2);', 'bar.includes(m) ? 0 : 2);']] },
   /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Blow, locked until Melee 5 */
-  { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, 'r.find((m) => !ABILITIES[m].unlock)', 'r[0]']] },
+  { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, '  const lead = r.find(usable);', '  const lead = r[0];']] },
+  { name: 'a road that leaves a locked one is walked first', case: 'road-open-first', edits: [[T, ' && !(own(ABILITIES, rootOf(m)) && ABILITIES[rootOf(m)].unlock);', ';']] },
   { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
     edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
-  { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',
+  { name: 'the bar read is another weapon\'s', case: 'road-own-first',
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
-  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
+  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, '    .flatMap((c) => COUNTRY_ROADS[c].filter(casts));', '    .flatMap(() => []);']] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', 'row.holdPm) / 1000 / STEP) * STEP) : tauntHold(k);', 'row.holdPm) / 1000 / STEP) * STEP) : CHALLENGE.holdMs;']] },
   { name: 'a conditional row always holds', case: 'engine-rows', edits: [[TR, '  for (const r of when) if (holds(inst, u, r.when)) (out || (out = rows.slice())).push(r);', '  for (const r of when) (out || (out = rows.slice())).push(r);']] },

@@ -28,7 +28,7 @@
 import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
 import { ROLE_RULES } from '../data/rule-subjects.js';
-import { ROLE_KEYS } from '../data/hunt-roles.js';
+import { ROLE_KEYS, SHIELD_ARM } from '../data/hunt-roles.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 
@@ -177,15 +177,43 @@ export function barMovesOf(discipline, spare) {
     .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 
-/** The roads `discipline` walks (17 section 1), in map order: its country's, others its weapon casts, the Hearth's; its bar's moves
-    first, an open one leading, spare mana's last. */
+/** The countries a hero of `discipline` holds as its weapon's own: its discipline's, and for a shield the one-hand weapon it is worn with
+    (src/data/hunt-roles.js SHIELD_ARM: a sword, or bare hands), so a tank's Power Strike and Flame Strike are its sword's. */
+function ownCountries(discipline) {
+  const arm = Object.keys(SHIELD_ARM).filter((w) => own(ROLE_KEYS, SHIELD_ARM[w]) && ROLE_KEYS[SHIELD_ARM[w]].discipline === discipline);
+  return new Set([discipline, ...arm.map((w) => (own(ROLE_KEYS, w) ? ROLE_KEYS[w].discipline : null)).filter(Boolean)]);
+}
+/* the road a road's walk starts on: the one its first stone leaves, back to a road that leaves the start (suggestedOrder's wayTo) */
+function rootOf(move) {
+  let m = move;
+  for (let d = 0; d <= 8; d++) {
+    const r1 = NODE_INDEX[m + '.r1'], from = r1 && r1.after.length === 1 && own(NODE_INDEX, r1.after[0]) ? NODE_INDEX[r1.after[0]] : null;
+    if (!from || from.kind !== 'crossroads' || typeof from.move !== 'string') return m;
+    m = from.move;
+  }
+  return m;
+}
+
+/** The roads `discipline` walks (17 section 1) in the order "Spend as suggested" walks them. OWN WEAPON FIRST (owner report 2026-12-21:
+    a sword's recommended route spent 9 points in the Club country's Turning Blow before its own Flame Strike and Parry): the roads of its
+    own countries (ownCountries), then the other countries' moves its weapon casts, then the Hearth's. Inside each, its bar's moves first
+    (QA pass 18 P2-4), spare mana's last of them (fast-forward playtest P1-3), then map order. THE FIRST ROAD WALKED is a move usable from
+    Level 1 (playtest 2026-12-18), its own country's when one starts there: a club leads with Power Strike, since its own Turning Blow
+    waits for Melee 5 and Stagger leaves it. */
 export function roadsFor(discipline) {
-  const shared = Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH)
-    .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
+  const mine = ownCountries(discipline);
+  const casts = (m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline);
+  /* the moves it casts on the other countries' roads: of its own countries (kin true), or not */
+  const others = (kin) => Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH && mine.has(c) === kin)
+    .flatMap((c) => COUNTRY_ROADS[c].filter(casts));
   const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
   const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
-  const r = [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);
-  return [...new Set([r.find((m) => !ABILITIES[m].unlock)].concat(r))];
+  const byBar = (list) => [...list].sort((a, b) => rank(a) - rank(b));
+  const r = [...byBar([...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...others(true)]), ...byBar(others(false))]
+    .concat(COUNTRY_ROADS[HEARTH]);
+  const usable = (m) => !ABILITIES[m].unlock && !(own(ABILITIES, rootOf(m)) && ABILITIES[rootOf(m)].unlock);
+  const lead = r.find(usable);
+  return [...new Set(lead ? [lead, ...r] : r)];
 }
 
 /**

@@ -35,7 +35,6 @@ export const TALENTS_TEXT = Object.freeze({
   save_route: 'Save route',
   route_saved: 'Route saved',
   start_over: 'Start over · {price}',
-  start_over_town: 'Start over in town',
   start_over_ask: 'Take all points back? {price}',
   advanced: 'Open the full map',
   /* the first point's popup (src/shell/windows/talent-ask.js) */
@@ -51,7 +50,7 @@ export const TALENTS_TEXT = Object.freeze({
   guide_route_1: 'These are your weapon\'s skills. Open one to see its 2 choices.',
   guide_route_2: 'At each choice, pick 1 of 3 ways to change the skill. The Level next to your pick says when you get it.',
   guide_route_3: 'Press Save route when you\'re happy with it. You get 1 point each Level, and it goes to your next pick, even while you\'re away.',
-  guide_auto_1: 'You can stay on the recommended route, and your points are added for you while you hunt. Or you can choose your own. You can always reset them in town, free until Level {level}.',
+  guide_auto_1: 'You can stay on the recommended route, and your points are added for you while you hunt. Or you can choose your own. You can always reset them, free until Level {level}.',
   guide_auto_2: 'Each new Level gives your hero 1 point. The game spends it for you, even while you\'re away. The outlined line shows where your next point goes.',
   guide_auto_3: 'Want to choose for yourself? Press Plan a route. You can switch any time, even during a hunt.',
   /* the busy and done lines of a press */
@@ -143,8 +142,6 @@ export const TALENTS_TEXT = Object.freeze({
   reset_none: 'No resets left today',
   resetting: 'Resetting…',
   reset_done: Object.freeze({ one: '{count} point back', other: '{count} points back' }),
-  /* Reset waits for town (the server answers hunt_open: src/data/refusal-words.js) */
-  reset_town: 'Reset in town',
   spent_label: 'Spent',
   not_on_bar: 'Not on your bar',
   /* WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The totals are labels and values: the numbers the hunt uses at the hero's Level. */

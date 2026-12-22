@@ -14,7 +14,7 @@ sub('<script src="../kit/hearth-kit.js">', '<div id="rev2" class="shut"><button 
 sub('</head>', '<link rel="stylesheet" href="early.css">\n</head>')
 sub('  <div id="report"></div>\n', '  <div id="report"></div>\n  <div id="tparty"></div>\n  <div id="tplace"></div>\n  <div id="tright"></div>\n  <div id="tasks"></div>\n  <div id="chat"></div>\n  <div id="chatp"></div>\n  <div id="hrep"></div>\n  <div id="tally2"></div>\n')
 # the town and The Sewer
-sub("G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');", "G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');G.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png');G.town=await load(ART+'early/town.png');SH.slime=await sheet('art/world/hunt/slime');SH.culvert_bat=await sheet('art/world/hunt/culvert_bat');SH.cistern_spider=await sheet('art/world/hunt/cistern_spider');SH.rat_king=await sheet('art/world/hunt/rat_king');")
+sub("G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');", "G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');G.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png');G.town=await load(ART+'early/town.png');G.glade=await load(ROOT+'art/world/glade-floor/mosslight_ground.png');SH.walking_vine=await sheet('art/world/glade/walking_vine');SH.glade_poacher=await sheet('art/world/glade/glade_poacher');SH.carrion_crow=await sheet('art/world/glade/carrion_crow');SH.slime=await sheet('art/world/hunt/slime');SH.culvert_bat=await sheet('art/world/hunt/culvert_bat');SH.cistern_spider=await sheet('art/world/hunt/cistern_spider');SH.rat_king=await sheet('art/world/hunt/rat_king');")
 sub("+Math.sin(t*0.04)*30", "+(SC.town?0:Math.sin(t*0.04)*30)"); sub("+Math.cos(t*0.03)*20", "+(SC.town?0:Math.cos(t*0.03)*20)")
 sub("x.fillText(h.n,X,Y);B(p[0]-17", "x.fillText(h.n,X,Y);if(SC.town)continue;B(p[0]-17")
 sub("x.lineWidth=3;x.strokeStyle='#050607';x.strokeText(h.n,X,Y)", "if(h.hid)continue;x.lineWidth=3;x.strokeStyle='#050607';x.strokeText(h.n,X,Y)")
@@ -35,3 +35,48 @@ sub("rows=Math.ceil(INV.bagSize/cols),dollW" if False else "rows=Math.ceil(INV.b
 k = s.rindex('</script>'); s = s[:k] + '</script>\n<script src="early.js"></script>' + s[k + 9:]
 open(os.path.join(here, 'index.html'), 'w').write(s)
 print('early/index.html', len(s))
+
+# ── Welcome Back: the approved Hunt Report's own code, wrapped so it lives beside the HUD (ids get an rr- prefix), with this prototype's examples ──
+import re
+r = open(os.path.join(here, '../report/index.html')).read()
+css = r[r.index('<style>') + 7:r.index('</style>')]; js = r[r.index("<script>\nconst $=") + 9:r.index("\nconst ROWS=")]
+IDS = 'sheet ink co done report veil hdr foot left ledge loot pc'.split()
+def rs(a, b, n=1):
+    global js
+    assert a in js, a
+    js = js.replace(a, b) if n == 0 else js.replace(a, b, n)
+rs("const $=id=>document.getElementById(id)", "const $=id=>document.getElementById(id==='stage'||id==='tip'?id:'rr-'+id)")
+for i in IDS: js = js.replace('id="%s"' % i, 'id="rr-%s"' % i)
+rs("s.id='loot'", "s.id='rr-loot'"); rs("draw2();bar()}", "draw2()}")
+rs("const VD=", open(os.path.join(here, 'returns-data.js')).read() + "const VD=")
+rs("'Consumed \\u00b7 50% Less XP Lost':'None')", "'Consumed \\u00b7 50% Less XP Lost':'None'));if(h.d.risk)b.append(HK.row('Risk',h.d.risk.join(' \\u2192 '))")
+rs(" if(SC.hl&&SC.hl.length)", " if(SC.tasks){const h=grp('Tasks Completed');SC.tasks.forEach(a=>h.appendChild(HK.row(a[0],`<span class=\"gold\">+${a[1]}</span>`)))}\n if(SC.hl&&SC.hl.length)")
+rs("${SC.back?'Still Hunting'", "${SC.back&&SC.live?'Still Hunting'")
+# gold stays in the top bar only; the report's foot keeps the stamina that decides the next hunt
+i, j = js.index("f.append(el('span','coin'"), js.index("el('span','fact'"); js = js[:i] + "f.append(" + js[j:]
+i = js.index("function leave(t){"); j = js.index("\n", i); js = js[:i] + "function leave(t){skip();$('report').style.display=$('veil').style.display='none';if(window.onReturn)onReturn(t)}" + js[j:]
+js = ("/* Made by make.py from report/index.html (the approved Hunt Report) and returns-data.js. Do not edit. */\nconst RET=(()=>{const SEAL=window.SEAL2||SEAL2;" + js.replace("IC=p=>ROOT+'assets/icons-bundle/'+p+'.png'", "IC=p=>(window.PACK||{})['r/assets/icons-bundle/'+p+'.png']||ROOT+'assets/icons-bundle/'+p+'.png'") + """
+return {async boot(){build();for(const k in HERO)SHE[k]=await sheet('art/world/heroes/'+HERO[k].sheet);for(const r of [R1]){const c=crop(await load(IC(IT[r.it].ic))),z=Math.max(2,Math.min(4,Math.floor(98/Math.max(c.width,c.height))));c.style.width=c.width*z+'px';c.style.height=c.height*z+'px';PIC[r.it]=c}
+ setInterval(()=>{if(!an)parch()},90);(function fr(){if(an)parch();requestAnimationFrame(fr)})();setInterval(()=>{if($('co')&&$('report').style.display!=='none')heroAnim()},90);setInterval(ledge,420)},
+ open(k){O.ex=k;lastEx='';draw()},close(){clearTimeout(ALLQ&&ALLQ.t);ALLQ=an=null;$('report').innerHTML='';$('report').style.display=$('veil').style.display='none'},key(){if(an)skip();else if(cur&&!cur.open)breakSeal();else return false;return true}}})();
+""")
+open(os.path.join(here, 'returns.js'), 'w').write(js)
+# its style sheet, every rule kept inside the report's own holder
+css = re.sub(r'/\*.*?\*/', '', css, flags=re.S); out = []; p = 0
+while True:
+    b = css.find('{', p)
+    if b < 0: break
+    sel = css[p:b].strip(); d, e = 1, b + 1
+    while d: d += {'{': 1, '}': -1}.get(css[e], 0); e += 1
+    body = css[b:e]; p = e
+    if sel.startswith('@keyframes') or sel == ':root': out.append(sel + body); continue
+    if sel.startswith('@') or re.match(r'(html|body|#stage|#world|#rev|#bar)', sel): continue
+    for i in IDS: sel = re.sub(r'#%s\b' % i, '#rr-' + i, sel)
+    out.append(','.join('#rr ' + q.strip() for q in sel.split(',')) + body)
+open(os.path.join(here, 'returns.css'), 'w').write('/* Made by make.py from report/index.html. Do not edit. */\n' + '\n'.join(out) + '\n')
+s = open(os.path.join(here, 'index.html')).read()
+sub('  <div id="tasks"></div>', '  <div id="dcard"></div>\n  <div id="sbox"></div>\n  <div id="rr"><div id="rr-veil"></div><div id="rr-report" class="hk"></div><div id="rr-done"></div></div>\n  <div id="tasks"></div>')
+sub('<link rel="stylesheet" href="early.css">', '<link rel="stylesheet" href="early.css">\n<link rel="stylesheet" href="returns.css">\n<link rel="stylesheet" href="more.css">')
+sub('<script src="early.js"></script>', '<script src="seal.js"></script>\n<script src="returns.js"></script>\n<script src="early.js"></script>\n<script src="more.js"></script>')
+open(os.path.join(here, 'index.html'), 'w').write(s)
+open(os.path.join(here, 'seal.js'), 'w').write(open(os.path.join(here, '../report/seal.js')).read().replace('SEAL=', 'SEAL2=', 1))

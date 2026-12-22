@@ -317,6 +317,8 @@ body.fix{overflow:auto}
 .nar .ant{margin:5px 0 4px}.nar .ant span{padding:3px 4px 4px;letter-spacing:.01em}.nar #stats .sh{margin:5px 0 2px}.nar #stats .scope{margin-bottom:5px}.nar #stats .foot{margin-top:5px;gap:4px}.nar #stats .foot .pbtn{padding:0 5px 1px;font-size:12px;letter-spacing:.03em}.nar #stats .rw2{margin-top:3px;row-gap:3px}.nar #stats .stat span{font-size:12px}.nar #stats .stat b{font-size:13px}.nar #resv .g span,.nar #resv .g b{font-size:13px}.nar .anb .stat{font-size:13px;line-height:1.4}
 .nar .bay{gap:2px;padding:5px 4px}.nar .side .rw{gap:5px}.nar .wing .slots,.nar .wing .tk{gap:2px}
 </style><link rel="stylesheet" href="early.css">
+<link rel="stylesheet" href="returns.css">
+<link rel="stylesheet" href="more.css">
 </head>
 <body>
 <div id="stage">
@@ -338,6 +340,9 @@ body.fix{overflow:auto}
   <div id="tparty"></div>
   <div id="tplace"></div>
   <div id="tright"></div>
+  <div id="dcard"></div>
+  <div id="sbox"></div>
+  <div id="rr"><div id="rr-veil"></div><div id="rr-report" class="hk"></div><div id="rr-done"></div></div>
   <div id="tasks"></div>
   <div id="chat"></div>
   <div id="chatp"></div>
@@ -1059,7 +1064,7 @@ function fit(){const st=$('stage'),n=st.clientWidth<=1500,s=st.clientHeight<=820
 
 const G={},SH={};
 async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
- G.early=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png');G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');G.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png');G.town=await load(ART+'early/town.png');SH.slime=await sheet('art/world/hunt/slime');SH.culvert_bat=await sheet('art/world/hunt/culvert_bat');SH.cistern_spider=await sheet('art/world/hunt/cistern_spider');SH.rat_king=await sheet('art/world/hunt/rat_king');
+ G.early=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png');G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');G.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png');G.town=await load(ART+'early/town.png');G.glade=await load(ROOT+'art/world/glade-floor/mosslight_ground.png');SH.walking_vine=await sheet('art/world/glade/walking_vine');SH.glade_poacher=await sheet('art/world/glade/glade_poacher');SH.carrion_crow=await sheet('art/world/glade/carrion_crow');SH.slime=await sheet('art/world/hunt/slime');SH.culvert_bat=await sheet('art/world/hunt/culvert_bat');SH.cistern_spider=await sheet('art/world/hunt/cistern_spider');SH.rat_king=await sheet('art/world/hunt/rat_king');
  SH.rat=await sheet('art/world/hunt/rat');SH.camp_boar=await sheet('art/world/fellfolk/camp_boar');SH.ogre_bucker=await sheet('art/world/fellfolk/ogre_bucker');SH.ogre_hurler=await sheet('art/world/fellfolk/ogre_hurler');SH.pitch_pine=await sheet('art/world/fellfolk/pitch_pine');SH.foreman_hobb=await sheet('art/world/fellfolk/foreman_hobb');
  const icons={};for(const k in ITEMS)icons[k]=await load(IC(ITEMS[k][0]));const t0=performance.now();let last=t0;
  let X0=0,Y0=0;const B=(X,Y,W,H,c)=>{x.fillStyle=c;x.fillRect(Math.round(X0+X),Math.round(Y0+Y),W,H)};
@@ -1113,5 +1118,8 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
   if(k==='L')report($('report').style.display!=='block');if(k==='B')inv(!invOpen);if(e.key==='Escape'){leave(false);report(false);inv(false)}
   if(e.key==='Enter'){feedTab='chat';unread=0;feed();const s=$('say');if(s)s.focus();e.preventDefault()}})})();
 </script>
+<script src="seal.js"></script>
+<script src="returns.js"></script>
 <script src="early.js"></script>
+<script src="more.js"></script>
 </body></html>

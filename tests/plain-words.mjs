@@ -76,7 +76,7 @@ export const RULES = [
     bad: [['en', 'Your first Take picks the armor weight for you']], good: [['en', 'Open the Sell tab to sell it.'], ['en', 'Press Take on a task.']] },
   /* CLAUDE.md §11 (Tyler 2026-12-21): interface text is standard MMORPG terms in title case and labeled values, never narration. */
   { id: 'question-heading', why: 'A heading is a noun phrase, never a question or narration ("Who can go", "How close it came"). CLAUDE.md §11.', instead: 'Entry Requirements, Death Penalty, Survival Analysis',
-    hit: { en: (s) => isLabel(s) && /^(?:who|whose|what|what's|how|where|when|why|which|if you)\b/i.test(s.trim()) },
+    hit: { en: (s, card, id) => !isClause(id, s) && isLabel(s) && /^(?:who|whose|what|what's|how|where|when|why|which|if you)\b/i.test(s.trim()) },
     bad: [['en', 'Who can go'], ['en', 'What she carries'], ['en', 'How close it came'], ['en', 'What happens next'], ['en', "What's new in {version}"]],
     good: [['en', 'Entry Requirements'], ['en', 'What is a Blessing?'], ['en', 'Whetstone']] },
   { id: 'pronoun-label', why: 'No he, she, his, her, they or their in a label, heading or button: the window already says whose it is. CLAUDE.md §11.', instead: 'View Talents, Equipment, Inventory',
@@ -117,8 +117,9 @@ export const RULES = [
 /* a named character's own line, by its key */
 const SPOKEN = /\.sa(?:y|id)_/;
 /* a piece of the Action Bar's one sentence, never drawn alone: "When your target is Marked, cast it on yourself." The tooltip of the same test (.tip) stands
-   alone and is judged. The two bare words are the Ally picker's own, which the code joins into that sentence. */
-const CLAUSE = /^(?:condition-metrics\.js METRICS\.\d+\.(?:say|subject\.)|bar\.cond_who_)/;
+   alone and is judged. hunting.when_word is the word Configure action's first condition line starts with ("Cast Mend when your HP is
+   below 50%"). The two bare words are the Ally picker's own, which the code joins into that sentence. */
+const CLAUSE = /^(?:condition-metrics\.js METRICS\.\d+\.(?:say|subject\.)|bar\.cond_who_|hunting\.when_word$)/;
 function isClause(id, s) { return CLAUSE.test(id) || (id === 'a word table (loc)' && /^(?:you|yourself)$/.test(s)); }
 /* second person, in each language's own words */
 const YOU = Object.freeze({ en: any(['you', 'your', 'yours', 'yourself', "you're", 'you’re', "you'll", 'you’ll', "you've", 'you’ve', "you'd"]),

@@ -73,6 +73,7 @@ export const HUNTING_TEXT = Object.freeze({
   loaded_tag: '(loaded)',
   ammo: 'Ammo',
   and_word: 'and',
+  when_word: 'when',
   slot_helmets: 'helmets',
   slot_bodies: 'bodies',
   slot_legs: 'legs',

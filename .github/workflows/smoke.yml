@@ -2211,6 +2211,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/coach-needs.mjs
+      # tests/condition-sentences.mjs
+      - name: Casting rules read as sentences - every condition, in three languages
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/condition-sentences.mjs
+          node tools/mutant-gate.mjs node tests/condition-sentences.mjs --mutate
       # tests/credits.mjs
       - name: Every shipped icon, font and library is credited (Credits page)
         if: ${{ !cancelled() }}

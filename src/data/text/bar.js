@@ -292,4 +292,9 @@ export const BAR_TEXT = Object.freeze({
   cond_who_self: 'you',
   cond_i_have: 'have',
   cond_i_lack: 'lack',
+  /* a count with its noun, by metric (bar-draft.js countTail): {who} is the subject read after it, {name} the stacking status */
+  cond_n_enemies_in_aoe: { one: '{count} monster', other: '{count} monsters' },
+  cond_n_allies_below: { one: '{count} hero under {who}', other: '{count} heroes under {who}' },
+  cond_n_enemy_casting: { one: '{count} monster casting at {who}', other: '{count} monsters casting at {who}' },
+  cond_n_target_stacks: { one: '{count} {name} stack', other: '{count} {name} stacks' },
 });

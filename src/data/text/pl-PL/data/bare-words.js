@@ -12,7 +12,7 @@ export const BARE_WORDS = {
   Sorcerer: 'Czarodziej',
   exactly: 'dokładnie',
   has: 'ma',
-  lacks: 'nie ma',
+  lacks: 'nie ma efektu',
   monster: 'potwór',
   monsters: 'potwory',
   'absorbs part of each blow': 'pochłania część każdego ciosu',

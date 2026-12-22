@@ -85,7 +85,7 @@ export const OPERATORS = loc(Object.freeze({
 const NUM = Object.freeze(['lt', 'lte', 'gt', 'gte', 'eq', 'ne']);
 /* "Whose": the lowest ally, YOURSELF (roadmap p23: a heal aimed at its own caster, ruling 10-18), or the first hero
    of a role (by unit id). */
-const ALLY = loc(Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 'yourself' },
+const ALLY = loc(Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 'this hero' },
   Object.fromEntries(Object.entries(HUNT_ROLES).map(([id, r]) => [id, 'the ' + r.label])))));
 
 const PCT = '%';

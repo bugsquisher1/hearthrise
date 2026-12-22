@@ -23,7 +23,7 @@ import { settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
-import { t } from '../render/player-text.js';
+import { t, hasText } from '../render/player-text.js';
 
 export const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
@@ -219,6 +219,11 @@ export function opWords(op, m) {
   return (o && (m && (m.value === 'pct' || m.value === 'count') ? o[m.value] : o.say)) || op;
 }
 
+/** What a picker's list is known by, so it is rebuilt only when it changes: its values AND their words (fin3, the owner's "Cast Mend when
+    your HP fewer than 50%": a percent and a count take the same six operators in different words, and a list known by its values alone
+    kept a count's "fewer than" when the line turned to a percent). `pairs`: [[value, label]]. */
+export const pickerKey = (pairs) => pairs.map((p) => p[0] + '\u0001' + p[1]).join('|');
+
 /** A number's unit, read right after it: '%' for a percent ("50%"), a count's noun by the number (" monster", " monsters"), else ''. */
 export function unitWords(m, value) {
   if (!m || !m.unit) return '';
@@ -252,9 +257,34 @@ export function conditionWords(c) {
     return who + ' ' + verb + ' ' + valueName(m, c.value);
   }
   /* the subject the picker shows: the condition's, else the first (conditionFor's default) */
-  const key = m.subject ? (c.subject && Object.prototype.hasOwnProperty.call(m.subject, c.subject) ? c.subject : Object.keys(m.subject)[0]) : null;
+  const key = subjectKey(m, c.subject);
   const subject = key ? ' ' + m.subject[key] : '';
+  const tail = countTail(m, c.value, key);
+  if (tail !== null) return m.say + ' ' + opWords(c.op, m) + ' ' + tail;
   return m.say + (m.subjectAfter ? '' : subject) + ' ' + opWords(c.op, m) + ' ' + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');
+}
+
+/* The subject a condition reads: its own when the metric has it, else the metric's first (conditionFor's default); null with none. */
+const subjectKey = (m, k) => (m.subject ? (k && Object.prototype.hasOwnProperty.call(m.subject, k) ? k : Object.keys(m.subject)[0]) : null);
+const countRow = (m) => 'bar.cond_n_' + m.id;
+/* A COUNT READ WITH ITS NOUN (fin3, the owner's "Cast Mend when your HP fewer than 50%"): the text row bar.cond_n_<metric id> holds the
+   number, its noun and the subject read after it, picked by the number, so a language with more plural forms than English writes them
+   ("2 potwory", "5 potworów"); {who} is the subject's label, {name} a stacking status's name. Null for a metric with no row (it reads its
+   data unit). */
+function countTail(m, value, key) {
+  if (m.value !== 'count' || !hasText(countRow(m))) return null;
+  const st = key ? /** @type {Record<string, any>} */ (STATUSES)[key] : null;
+  return t('bar.cond_n_' + m.id, { count: Number(value), who: key ? m.subject[key] : '', name: (st && (st.n || st.name)) || '' });
+}
+
+/** The noun Configure action's picker reads after its number box ("monsters", "heroes under"): the count's own row with no subject, the
+    number taken off, so the picker and the sentence say the same words; else the data unit (unitWords). '' when the metric has none. */
+export function countNoun(m, value) {
+  if (!m || m.value !== 'count' || !m.unit) return '';
+  const row = countRow(m);
+  if (!hasText(row)) return unitWords(m, value).trim();
+  const words = t('bar.cond_n_' + m.id, { count: Number(value), who: '', name: '' }).trim();
+  return words.startsWith(String(value)) ? words.slice(String(value).length).trim() : words;
 }
 
 /** One condition as its short label (condition-metrics.js `tip`), the slot's tooltip: "Target health below 30%", "Target is Marked",

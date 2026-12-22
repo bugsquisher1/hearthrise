@@ -24,6 +24,7 @@
 //         Settings row ui.tips reads and writes that pick into every open hero
 //   TC-6  THE LINES SURVIVE A RE-READ: the chat's history read replaces the server's lines and keeps a crier's
 //   TC-8  THE BAG LINE WAITS FOR A FILLING BAG: an empty Storage and the bag at CRIER_BAG_FULL_PM of its stacks, never at 19 of 100 (QA pass 16 B)
+//   TC-9  THE SMITH calls only a hero holding the salts its first Temper rank takes, in the bag or Storage
 //   TC-7  NO TIP IS MANDATORY: every card offers Got it and Don't show tips; Got it on a card a server fact finishes
 //         hides it, now and after a reload (the residue the server holds), the card it would raise waits for the next
 //         visit (QA pass 16 A: a tip holds until its situation changes), and the next card then shows; Don't show
@@ -62,7 +63,7 @@ async function load(base) {
 }
 
 /* ── A HERO AS THE SERVER PROJECTS IT ── a fresh one has done nothing: no XP, no task, an empty Storage, no Blessing,
-   a Level 40 hero's weapon slot with its first Temper rank open and unbought (the server's temper_steps). `done` flips every fact. */
+   a Level 40 hero's weapon slot with its first Temper rank open and unbought (the server's temper_steps), its salts in the bag. `done` flips every fact. */
 function sections(M, o = {}) {
   const weapon = Object.keys(M.items.ITEMS).find((id) => M.items.ITEMS[id].slot === 'weapon' && M.items.ITEMS[id].tier === 2);
   const done = o.done === true;
@@ -76,7 +77,8 @@ function sections(M, o = {}) {
     bank: done ? { bread: 3 } : {},
     blessings: { permille: 0, tiers: [{ tier: 1, permille: 250, price: 100, held: done }] },
     equipment: { weapon },
-    temper_steps: { weapon: { rank: done ? 1 : 0, cap: 1, seated: done, item_level: 40, next_at: done ? 80 : 40, quote: null } },
+    temper_steps: { weapon: { rank: done ? 1 : 0, cap: 1, seated: done, item_level: 40, next_at: done ? 80 : 40, quote: done ? null : { rank: 1, fee: 1000, kits: 4, kit: 'temper_salts', kits_owed: false } } },
+    inventory: { temper_salts: o.salts === undefined ? 4 : o.salts },
   };
 }
 
@@ -409,11 +411,19 @@ async function pureRules(M) {
     if (filling(95, { bank: { bread: 3 } }) !== false) fail('TC-8 a bag past the line with Storage in use still says it');
     if (filling(95, { noBag: true }) !== false) fail('TC-8 no bag from the server reads as filling');
   }
+  // TC-9: the smith calls a hero who can press Temper: the salts its first rank takes are in the bag or Storage
+  {
+    const calls = (salts, stored) => { const cs = hero(M, { salts }), read = cs.read; cs.read = (k) => (k === 'bank' ? { temper_salts: stored } : read(k)); return M.facts.crierFactsOf(cs).untempered; };
+    if (calls(0, 0) !== false || calls(3, 0) !== false) fail('TC-9 the smith calls a hero short of the salts');
+    if (calls(4, 0) !== true || calls(1, 3) !== true) fail('TC-9 the smith is quiet to a hero holding the salts');
+  }
   return fails;
 }
 
 /* ── THE MUTANTS: each must turn a rule red. ── */
 const MUTANTS = [
+  ['the smith calls a hero with no salts (new-player test 2026-12-22)', 'src/session/crier-facts.js', "\n      && heldOf(bag, r.quote.kit) + heldOf(bank, r.quote.kit) >= r.quote.kits)", ')'],
+  ['the smith never sees salts in Storage', 'src/session/crier-facts.js', ' + heldOf(bank, r.quote.kit)', ''],
   ['a line stands after its task is paid', 'src/shell/town-criers.js', '    takeBack(cs);\n', ''],
   ['a re-read drops the crier\'s lines', 'src/social/chat-store.js', "(tab === 'system' && l.system) || l.npc === true", "tab === 'system' && l.system"],
   ['the same crier twice in a row', 'src/shell/town-criers.js', 'const pool = others.length ? others : fits;', 'const pool = fits;'],

@@ -143,6 +143,9 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const r of STARTER_PICKS) if (!how.includes('data-hero-set="' + r.set + '"') || !how.includes(r.name)) out.push(`H-C4 the creation step leaves out ${r.name}`);
   /* QA pass 6: each way's button carries its own accessible name (its weapon) */
   for (const r of STARTER_PICKS) if (!new RegExp('data-hero-set="' + r.set + '"[^>]*aria-label="' + r.name + '[^"]*"').test(how)) out.push(`H-C4 the ${r.name} button has no accessible name`);
+  /* 2026-12-22: three of seven new players pressed the class pictures, which stood apart from the cards and did nothing. Each picture is inside its way's button. */
+  for (const r of STARTER_PICKS) if (!new RegExp('<button[^>]*data-hero-set="' + r.set + '"[^>]*>(?:(?!</button>).)*data-hero-outfit="' + outfitFor(r.set) + '"').test(how)) out.push(`H-C4 pressing the ${r.name} picture picks nothing: it is not in its card`);
+  if (/data-hero-outfit/.test(how.replace(/<button[^>]*data-hero-set.*?<\/button>/g, ''))) out.push('H-C4 a class picture stands outside the cards, where a press does nothing');
   if (/aria-pressed="true"/.test(how)) out.push('H-C4 a way to fight is picked for the player before they pick');
   if (!/data-hero-set="club"[^>]*>.*?Recommended/.test(how)) out.push('H-C4 the Club does not carry the Recommended mark');
   /* QA pass 8: the Staff card said a bare "Uses runes" beside "Uses mana and drinks"; it names what the rune is for, like the wand's */
@@ -317,6 +320,7 @@ const DATA_MUTANTS = {
   styles_read_as_a_menu: { why: 'the rule rows say there is nothing to pick again (M-02)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('<dd>None</dd>', '<dd>None, nothing to pick</dd>') }) },
   pick_line_kept: { why: 'a pick leaves the pick-first line up', run: () => checkClient({ afterPick: (l) => l }) },
   style_row_dropped: { why: 'the Staff (Healer) card leaves the pick', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<button[^>]*data-hero-set="healer"[^>]*>.*?<\/button>/, '') }) },
+  picture_out_of_its_card: { why: 'the class pictures stand apart from the cards again (three of seven new players pressed them)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/(<button[^>]*data-hero-set="ranger"[^>]*>)(<span class="hero-way-look".*?<\/canvas><\/span>)/, '$2$1') }) },
   way_picked_for_the_player: { why: 'a way is picked before the player picks (GR-24)', run: () => checkClient({ howHtml: () => howYouFightHtml('club') }) },
   /* N8 (QA audit 2026-11-18) */
   slots_run_on: { why: 'the step types a slot count of its own at the end of the lead', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('in town</dd>', 'in town. Hero slots: 4, all 4 play at once</dd>') }) },

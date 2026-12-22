@@ -21,6 +21,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntBlockOf, blessingsOf, goldOf } from '../../session/item-sections.js';
 import { staminaOf, premiumOf, serverNowOf } from '../../session/hunt-sections.js';
+import { homeOf } from '../../session/home-sections.js';
+import { PROPERTY_TIERS } from '../../data/homestead-tiers.js';
 import { timeRuleOf } from '../../session/time-sections.js';
 import { premiumStatus, premiumGives } from '../premium-words.js';
 import { staminaAskWords, staminaWhoWords } from '../widgets/stamina-buy.js';
@@ -61,7 +63,7 @@ export function servicesPaneHtml() {
     + '<button type="button" class="hh-tool" data-hs-act="bless-no">' + esc(t('controls.cancel')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<h3 class="hs-sub">' + t('town.stamina') + '</h3>'
-    + '<p class="hs-note hw-stam-now"></p><p class="hw-stam-quote"></p>'
+    + '<p class="hs-note hw-stam-now"></p><p class="hw-stam-quote"></p><p class="hs-note hw-stam-house"></p>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="stam-ask"></button></div>'
     + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('town.confirm_the_stamina_purchase') + '"><p class="hw-confirm-q"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="stam-yes"></button>'
@@ -122,6 +124,10 @@ export function patchServicesPane(body, ctx) {
       left: whole(Math.max(0, q.perDay - q.boughtToday)), short: gold(Math.max(0, q.price - (purse || 0))) }));
     text(ask, t('hud.stam_go_plus', { hours: hoursText(q.blockMs), price: gold(q.price) }));
   }
+  /* what the account's house takes off the price above (homestead-tiers.js `blockOffPm`; the server's quote already has it) */
+  const home = homeOf(cs), off = ((home && PROPERTY_TIERS[home.tier]) || PROPERTY_TIERS[0]).blockOffPm / 10, house = root.querySelector('.hw-stam-house');
+  text(house, off > 0 ? t('shop.block_house', { pct: off }) : '');
+  prop(house, 'hidden', !(off > 0));
   text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');
   showMore(root.querySelector('.hw-stam-more'), !!timeRuleOf(cs, 'hunt') || !!(q && q.available && staminaWhoWords(q)));
   const canStam = !!q && q.available && !sc.pending && (purse === null || purse >= q.price);

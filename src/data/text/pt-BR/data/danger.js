@@ -103,7 +103,6 @@ export const DANGER = {
   'Hangman\'s Knot': 'Nó do Carrasco',
   'Short Drop': 'Queda Curta',
   'Damped Down': 'Fogo Abafado',
-  '+{pct}% healing while #+ enemies are casting': '+{pct}% de cura enquanto #+ inimigos conjuram',
   'Ash Walker': 'Andarilho das Cinzas',
   '−{pct}% damage taken while your target is winding up': '−{pct}% de dano sofrido enquanto seu alvo prepara um golpe',
   'Low Beam': 'Viga Baixa',
@@ -131,4 +130,5 @@ export const DANGER = {
   '+{pct}% damage while your healer is below #% health': '+{pct}% de dano enquanto seu curandeiro está abaixo de #% da vida',
   'First Blast': 'Primeira Detonação',
   'Field Dressing': 'Curativo de Campo',
+  '+{pct}% damage while below #% health': '+{pct}% de dano com a vida abaixo de #%',
 };

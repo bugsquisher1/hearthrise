@@ -62,15 +62,15 @@
 //                                         Mend) under 45% -> Blunted (the next blow at half) on every monster next to the wearer
 // NOT BUILT in batch 2: #19 and #20 (their mana rules CUT, 15 "Batch 2's design calls": drinks are always sold, so mana is a coin cost and
 // never binds a hunt; batch 3 wrote each a new rule), #8 (Stagger's).
-// BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility and alone rows,
+// BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility rows,
 // #19 and #20's new rules, the Challenge's; the readings are 15 "Batch 3, measured"). Every rule a reaction row on the pieces above or a new
-// general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss` `alone`, `every` moments, the doers'
+// general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss`, `every` moments, the doers'
 // `to`), except two that are no reaction and read `signature` where they act: `saves` (abilities.js fire) and `stackPlus` (status.js):
 //   #1  Bannerman's Pavise      tank      taunt -> Armor Break on each monster the Challenge took (#1's Blunted read 0: a new rule, its home kept)
 //   #19 Lock-Keeper's Chain     healer    near_fall (a hero crossing its near-fall line) -> Spring Tide ready, once a 30 s clock (the name new:
 //                                         the Tower's Gold lock already holds the Passing-Bell Hammer)
 //   #20 Greened Bracers         healer    cast (of Green Sickness) -> Steeped on the wearer: its next Greater Mend +30%
-//   #22 Slake Waders            any       kill, alone (no other hero of its side in the world) -> heal 4% of its max health
+//   #22 Slake Waders            any       kill -> heal 4% of its max health ("while you hunt alone" until 2026-12-22: every account hunts as a four)
 //   #24 Stoker's Ring           mage      hit (a Fire rune spell, on a chilled monster) -> echo 20% of the hit a sub-step later
 //   #25 The Cold Candle         mage      saves: every third Ice rune spell buys or spends no rune (a coin piece: the market's, 13-security-list N-14)
 //   #26 Thrower's Ring          healer    shield_break (a shell the wearer cast) -> that shell's hero heals 6% of its max health
@@ -131,6 +131,8 @@
 //   #51 Sallow's Wreath         cast (of Green Sickness) -> heal the party 3.5% of max health
 //   #52 Kobold Idol             cast (of Flame Strike) -> Emboldened on the party, 4 s
 //   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
+// BATCH 7 (2026-12-22; 15 "Batch 7"), the first under Level 40, live with its drop row:
+//   #54 Quarry Chain            hit_taken (three or more monsters on the wearer) -> Guarded, 4 s, its own clock of 6 s
 //
 // `home` is where it drops, as 24-content-pipeline.md section 4's contract reads it (tests/content-coherence.mjs CC-6): { kind, id } with
 // kind 'monster' (MONSTERS), 'ground' (HUNT_GROUNDS: the Flooded Wing) or 'chest' (a Hearth Chest key: the Tower's Bronze lock); `move` the
@@ -251,8 +253,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
   slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
-    tip: 'While you hunt alone: each kill heals you for 4% of max health',
-    reacts: [{ on: 'kill', alone: true, do: 'heal', to: 'self', pm: 40 }] }),
+    tip: 'Each kill heals you for 4% of max health',
+    reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }] }),
   stokers_ring: sig({ id: 'stokers_ring', n: 24, name: 'Stoker\'s Ring', slot: 'ring', family: 'fire',
     home: { kind: 'monster', id: 'stoker' }, best: { seat: 'mage', ground: 'muster_barrows' },
     tip: 'Ice rune spells: your next Fire rune spell deals 45% more damage',
@@ -383,6 +385,12 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },
     tip: 'When a pack turns on your party: a shield of 10% of your max health for each monster in it, at most 50%',
     reacts: [{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }] }),
+  /* BATCH 7 (2026-12-22): the first Signature under Level 40. Bellstone Cut: a hauling chain off the Pit Drowned (base iron_belt). The
+     clock is its size: with none the pack's blows kept it up all fight and it read 14.6 pace steps, over the band (15 "Batch 7") */
+  quarry_chain: sig({ id: 'quarry_chain', n: 54, name: 'Quarry Chain', slot: 'belt',
+    home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
+    tip: 'When hit while 3 or more monsters attack you: take 10% less damage for 4s (once every 6s)',
+    reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -431,6 +439,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   sallows_wreath: drop('sallow_moss', 'duskweave_helmet'),
   kobold_idol: drop('cobalt_delvings', 'cobalt_necklace'),
   grave_lantern: drop('gallowgate', 'wolfram_shield'),
+  /* Bellstone Cut, the first a four can find (batch 7) */
+  quarry_chain: drop('bellstone_cut', 'iron_belt'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

@@ -16,6 +16,7 @@ import { IMBUE_JOBS, streamFaceOf } from './job-faces.js';
 import { SHIELD_ITEMS } from './shields.js';
 import { BANDED, bandedRowsOf } from './banded-weapons.js';
 import { BANDED_PIECES, bandedArmorRowsOf } from './banded-armor.js';
+import { JOURNEYMAN, JOURNEYMAN_ITEMS, JOURNEYMAN_PIECES } from './journeyman-pieces.js';
 import { CALL_ITEMS } from './boss-calls.js';
 import { JEWELRY_ITEMS } from './jewelry.js';
 import { GROUND_PACKS } from './grounds/index.js';
@@ -25,6 +26,7 @@ import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
 import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
+import { worldBossItems } from './world-boss.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { withGearStats, GEAR_STAT_FIELDS } from './gear-profiles.js';
 import { cutRowsOf } from './gear-cuts.js';
@@ -227,6 +229,13 @@ export const ITEMS={
      Iron Warhammer: the formula's club at its own Level 5, between the two (tests/style-gear.mjs SG-7; it was the Iron Warhammer's damage with
      its accuracy three under, an offset the redesign retired, docs/design/redesign/28-named-pieces.md). */
   klappas_club:{n:'Klappa\'s Klub',icon:'🏏',v:100,type:'weapon',slot:'weapon',weaponType:'hammer',twoHanded:true,tier:1,rarity:'uncommon',reqSkill:'level',reqLv:5},
+  /* WICKSTEAD'S TWO NAMED FINDS (docs/design/redesign/28-named-pieces.md section 11): a bronze piece to the number, each with one rule. The bane
+     is 7%, the most one conditional gain lands on a hunting ground (hunt/amount.js holds it to 20 steps), so the card and the blow agree.
+     Surge is the jewelry's rule (jewelry.js JEWEL_PERKS), the larger one worn counting. */
+  wasp_sting:{n:'Wasp Sting',icon:'🪄',v:55,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'uncommon',reqSkill:'level',reqLv:1,step:0,
+    bane:{class:'vermin',mult:1.07},effects:['bane']},
+  farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'uncommon',reqSkill:'level',reqLv:1,step:0,
+    jewelPerks:{surge:200}},
   iron_sword:{n:'Iron Sword',icon:'⚔️',v:200,type:'weapon',slot:'weapon',weaponType:'sword'},
   steel_sword:{n:'Steel Sword',icon:'⚔️',v:800,type:'weapon',slot:'weapon',weaponType:'sword'},
   rune_sword:{n:'Rune Sword',icon:'⚔️',v:5000,type:'weapon',slot:'weapon',weaponType:'sword'},
@@ -568,7 +577,7 @@ export const ITEMS={
   cobalt_temper_salts: {n:'Cobalt Tempering Salts', icon:'🧂', v:250, tag:'temper'},
   wolfram_ore: {n:'Wolfram Ore', icon:'🪨', v:111},
   wolfram_bar: {n:'Wolfram Bar', icon:'⬛', v:1230},
-  /* THE TOOLS (09 4.19): a haft from two Oak Planks, a tool from two Iron Bars and a haft, each booked under its inputs so one sold back loses
+  /* THE TOOLS (09 4.19): a haft from four Oak Planks, a tool from four Iron Bars and a haft, each booked under its inputs so one sold back loses
      money. No job asks for one as an input: a start takes its trade's (src/data/trades.js toolItemOf, 1522-work-tools.sql) */
   tool_haft: {n:'Tool Haft', icon:'🪵', v:55},
   pickaxe: {n:'Pickaxe', icon:'⛏️', v:110, tag:'tool'},
@@ -734,6 +743,11 @@ for (const [id, row] of Object.entries({ ...bandedRowsOf(ITEMS), ...bandedArmorR
   if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('banded piece ' + id + ' is already an item');
   ITEMS[id] = row;
 }
+/* THE LEVEL 15 STEP (src/data/journeyman-pieces.js): the Shop's rings and earrings with a perk each. New ids only. */
+for (const [id, row] of Object.entries(JOURNEYMAN_ITEMS)) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('journeyman piece ' + id + ' is already an item');
+  ITEMS[id] = { ...row };
+}
 
 /* EVERY PIECE'S STATS ARE DERIVED (lane/gear-catalogue-steps, 2026-11-22; src/data/gear-profiles.js, src/core/gear-stats.js): the rows
    above and the ground packs' carry no base stat by hand and no offset (28-named-pieces.md); tools/gen-gear.mjs writes
@@ -763,6 +777,13 @@ for (const [id, row] of Object.entries(catacombArmorItems(ITEMS, CATACOMB_ARMOR_
   ITEMS[id] = row;
 }
 
+/* THE WORLD BOSS'S REWARDS (src/data/world-boss.js worldBossItems): Mossback's Claw and his cloaks, each its rung's plain cloak plus one attribute.
+   New ids only; the one door that pays them is hr_world_boss_claim (1562-world-boss.sql), behind its switch. */
+for (const [id, row] of Object.entries(worldBossItems(ITEMS))) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('world boss reward ' + id + ' is already an item');
+  ITEMS[id] = row;
+}
+
 /* THE ITEM LEVEL OF A SCALE GROUND'S DROP (src/data/danger.js scaleItemLevels; lane/r10-more-grounds, 12-targets.md 3.3 and 8): every piece a
    Danger-scale ground drops carries that ground's base item Level as `iL`, the one number the power step reads there. Off the scale nothing
    reads it. The ladder's rows and a ground's own pieces only; a piece no scale ground drops keeps none (its reqLv stands in). */
@@ -782,7 +803,8 @@ for (const [id, iL] of Object.entries(SCALE_ITEM_LEVELS)) ITEMS[id] = { ...ITEMS
 const STAMPED_ELSEWHERE = new Set(Object.values(DANGER_GROUNDS).filter((g) => Number.isInteger(g.ladderTier) && MATERIAL_TIERS[g.ladderTier - 1]
   && MATERIAL_TIERS[g.ladderTier - 1].iL !== g.gearLevel).map((g) => g.ladderTier));
 export const ITEM_LEVELS = (() => {
-  const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_PIECES.map((id) => [id, BANDED.iL])) };
+  const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_PIECES.map((id) => [id, BANDED.iL])),
+    ...Object.fromEntries(JOURNEYMAN_PIECES.map((id) => [id, JOURNEYMAN.iL])) };
   for (const [id, it] of Object.entries(ITEMS)) {
     if (!it || !Number.isInteger(it.step)) continue;
     const iL = tierLevel(it.step), stamp = out[id];

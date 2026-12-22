@@ -65,6 +65,13 @@ export async function pinnedTokens(r, pin = FONT_CSS) {
 }
 
 /** On a page or a context: the web font's names draw the test faces, offline and identically everywhere. */
+/** OB-13: pin THIS tree's tokens.css (fetched from `base`, never the production origin the page asked for) with the pinned faces. Registered after
+    pinFonts, so it wins. The one place a page guard routes tokens.css besides pinFonts (TF-1). */
+export async function pinTreeTokens(page, base, pin = FONT_CSS) {
+  await page.route('**/src/styles/tokens.css*', (r) => pinnedTokens({ fetch: () => r.fetch({ url: base + new URL(r.request().url()).pathname }),
+    fulfill: (o) => r.fulfill(o), abort: (e) => r.abort(e) }, pin));
+}
+
 export async function pinFonts(target, pin = FONT_CSS) {
   await target.route('**/src/styles/tokens.css*', (r) => pinnedTokens(r, pin));
   await target.route('**' + FONT_PATH + '**', (r) => {

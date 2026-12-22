@@ -38,7 +38,7 @@ const HUNTS = `select left(i.id::text, 8) inst, i.hunt_id, i.kind, count(*) hero
   where s.ended_at is null group by i.id order by lag_s desc`.replace(', ' + ')', ')');
 const RATE = `select left(user_id::text, 8) u, bucket, sum(n) n from public.hr_rate_counters
   where window_start > now() - interval '2 minutes' group by 1, 2 order by n desc limit 12`;
-const TICK = 'select flush_seconds, cadence_seconds from public.hr_tick_config where id';
+const TICK = 'select flush_seconds, fold_windows, cadence_seconds from public.hr_tick_config where id';
 const REFUSED = `select left(user_id::text, 8) u, code, intent, sum(n) n, max(last_at) last from public.hr_rejections
   where day = current_date group by 1, 2, 3 order by last desc limit 10`;
 
@@ -117,7 +117,7 @@ async function pulse(hunts, stalled) {
 async function once() {
   const [hunts, rate, refused, watchedRows, tick] = await Promise.all([q(HUNTS), q(RATE), q(REFUSED), q(WATCHED_SQL), q(TICK)]);
   const watched = watchedOf(watchedRows);
-  const cfg = { flushS: Number((tick[0] || {}).flush_seconds) || 90, cadenceS: Number((tick[0] || {}).cadence_seconds) || 10 };
+  const cfg = { flushS: Number((tick[0] || {}).flush_seconds) || 90, foldN: Number((tick[0] || {}).fold_windows) || 1, cadenceS: Number((tick[0] || {}).cadence_seconds) || 10 };
   console.log(`\nHunt health at ${new Date().toLocaleTimeString()}`);
   if (!hunts.length) console.log('  no open hunts');
   /* One screen at a beta's 50+ open hunts: every alarm, then the most behind up to SHOWN (--all: every one). */

@@ -784,6 +784,9 @@ export const UNREAD_PATCHERS = {
   '2027-04-19-key-under-lock.sql': { patches: [],
     why: 'its self-check installs RENAMED copies (hr__klu_scaled/_hearth/_stamina, then *_old) of three bodies to race them; '
       + 'the originals are not reinstalled' },
+  '1628-settle-leaf-functions.sql': { patches: [],
+    why: 'its self-check installs RENAMED temp copies (pg_temp.was_hr_*) of the bodies it replaces, to compare old and new; the '
+      + 'new bodies are plain create or replace statements' },
 };
 
 /**

@@ -7,6 +7,7 @@
 //   time_blocks.<kind>.auto  { up_to, max_price, bought } or null: the hero's standing "buy up to N a day" rule (null = off, the default)
 //   time_blocks.offer  { kind, choices, threshold, purse } or null: the coach card's offer of the rule (12-targets 9.3), once per account
 //                      a kind; `works` is the hall's works rule (9.5), its one choice 1 = "Save for the next work"
+//   time_blocks.<kind>.reserve  the gold the rule keeps in the purse after a block (1577-block-reserve-shown.sql)
 // Display only: every envelope replaces these, every press re-reads, and the server decides every purchase.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -32,7 +33,8 @@ export function workBlockOf(cs) {
   };
 }
 
-/** The hero's standing rule for `kind` ('hunt' | 'work'): { upTo, maxPrice, boughtToday, perDay }, upTo 0 when off; null before the server
+/** The hero's standing rule for `kind` ('hunt' | 'work'): { upTo, maxPrice, boughtToday, perDay, reserve, price }, upTo 0 when off,
+    `reserve` and the next block's `price` null when the server sends none; null before the server
     has the rule (an older database: the control stays hidden). */
 export function timeRuleOf(cs, kind) {
   const all = read(cs, 'time_blocks');
@@ -42,6 +44,7 @@ export function timeRuleOf(cs, kind) {
   return {
     upTo: a ? count(a.up_to) ?? 0 : 0, maxPrice: a ? count(a.max_price) : null,
     boughtToday: a ? count(a.bought) ?? 0 : 0, perDay: q.per_day,
+    reserve: count(q.reserve), price: q.available === true ? count(q.price) : null,
   };
 }
 

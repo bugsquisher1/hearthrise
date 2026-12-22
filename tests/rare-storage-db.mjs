@@ -12,11 +12,12 @@
 //   RT-2 KEPT: from Storage the store sale, Break Down, a gift, Carry Over and a reroll each refuse piece_stored and leave it as it was.
 //   RT-3 EQUIP FROM STORAGE: another hero of the account puts it on in town, and by a saved setup; it is worn once, out of Storage, no
 //        copy of its base reaches a bag, and taken off it is in the Inventory.
-//   RT-4 DURING A HUNT: the hunting hero deposits and withdraws, then puts one on straight from Storage: on its way it is held and out of
-//        Storage, and the same settle that lands any piece lands it, once, with its Traits.
+//   RT-4 DURING A HUNT (1627-rare-storage-town.sql): the hunting hero may neither deposit nor withdraw (hunt_open) and nothing moves; a hero
+//        in town may. It puts one on straight from Storage: on its way it is held and out of Storage, and the same settle that lands any
+//        piece lands it, once, with its Traits.
 //   RT-5 THE MARKET: listed straight from Storage it is held by the listing alone; cancelled it is back, free, the same row.
 //
-// mutant-anchors: supabase/migrations/1512-rare-storage.sql
+// mutant-anchors: supabase/migrations/1512-rare-storage.sql supabase/migrations/1627-rare-storage-town.sql
 // ci-step: db-replay-17 | Rare storage - a Rare goes into Storage and comes out the same piece, once, and nothing takes it from there (1512)
 // ci-run: node tests/rare-storage-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-storage-db.mjs --mutate
@@ -124,15 +125,18 @@ async function theCase(boot) {
   await db.query('update public.player_state set bank_cap = 40 where user_id = $1 and slot = 0', [S]);
   const helm = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
     values ($1, 0, 'bronze_helm', 'helmet', 5, 'rare', $2::jsonb, 'mill_cellar', 0, 1, gen_random_uuid(), 0, 1) returning id`, [S, JSON.stringify(R1)]);
+  await store(db, S, 0, [helm], true);
   const enter = await asClient(db, S, "select public.hr_hunt_enter(0, 'mill_cellar', jsonb_build_array(jsonb_build_object('item', 'cooked_shrimp', 'qty', 20)), 0, null, $1::uuid)", [idem()]);
   if (!enter || enter.ok !== true) throw new Error('HARNESS: the hunt was refused: ' + short(enter));
   const sid = enter.session.id, helms = await copies(db, 'bronze_helm');
-  const a = await store(db, S, 0, [helm], true), b = await store(db, S, 0, [helm], false), c = await store(db, S, 0, [helm], true);
-  if (![a, b, c].every((r) => r && r.ok === true) || !(await row(db, helm)).stored) problems.push('RT-4 the hunting hero could not use Storage: ' + [a, b, c].map(short).join(' '));
+  const a = await store(db, S, 0, [helm], false), b = await store(db, S, 0, [P.cheap], true);
+  if (![a, b].every((r) => r && r.error === 'hunt_open' && r.hunt === 'mill_cellar') || !(await row(db, helm)).stored || (await row(db, P.cheap)).stored) problems.push('RT-4 the hunting hero used Storage: ' + [a, b].map(short).join(' '));
+  const c = await store(db, S, 1, [P.cheap], true), d = await store(db, S, 1, [P.cheap], false);
+  if (![c, d].every((r) => r && r.ok === true)) problems.push('RT-4 the hero in town could not use Storage: ' + [c, d].map(short).join(' '));
   const put = await asClient(db, S, 'select public.hr_hunt_equip(0, $1::jsonb, $2::uuid)', [JSON.stringify({ helmet: { piece: helm } }), idem()]);
   const way = await row(db, helm);
   if (!put || put.ok !== true || way.escrow !== 'hunt_equip' || way.stored) problems.push('RT-4 from Storage in a hunt: ' + short(put) + ', held ' + way.escrow + ', stored ' + way.stored);
-  const late = await store(db, S, 0, [helm], true);
+  const late = await store(db, S, 1, [helm], true);
   if (!late || late.error !== 'piece_escrowed') problems.push('RT-4 a piece on its way went into Storage: ' + short(late));
   await db.query('update public.hunt_sessions s set settled_to = p.lands_at from public.hunt_equip_pending p where p.session_id = s.id and s.id = $1', [sid]);
   const landed = await row(db, helm), traits = JSON.stringify(await one(db, 'select public.hr_worn_traits_of($1::uuid, 0)', [S]));
@@ -159,6 +163,7 @@ const MUTANTS = [
   { name: 'the press asks no owner', fn: STORE, find: 'from public.trait_pieces where user_id = v_uid and id = any', repl: 'from public.trait_pieces where id = any', want: /^RT-1 another/ },
   { name: 'a refused list keeps what it moved', fn: STORE, find: '    v_n := v_n + 1;', repl: '    v_n := v_n + 1; update public.trait_pieces set stored = p_stored where id = v_p.id and v_p.worn_slot is null;', want: /^RT-1 a refused/ },
   { name: 'the same press counts again', fn: STORE, find: ' and stored is distinct from p_stored', repl: '', want: /^RT-1 the same press/ },
+  { name: 'a hunting hero uses Storage', fn: STORE, find: 'if v_s.id is not null then', repl: 'if false then', want: /^RT-4 the hunting/ },
   { name: 'the section says nothing', fn: 'public.hr_trait_pieces_view(uuid,integer)', find: 'case when p.stored then', repl: 'case when false then', want: /^RT-1 the deposit answered/ },
   { name: 'the section offers its gift', fn: 'public.hr_trait_pieces_view(uuid,integer)', find: ' and not p.stored', repl: '', want: /^RT-2 the section/ },
   { name: 'the store buys it', ...NOT_STORED('public.hr_piece_sell(integer,uuid,bigint,uuid)'), want: /^RT-2 the store sale/ },

@@ -26,7 +26,7 @@
 // function. The rule ids each guard holds (a rule id shared by two blocks is in both guards):
 //   alpha-windows-inventory  AW-1 AW-2 AW-3 AW-4 AW-5 AW-6 AW-9 AW-10 AW-11 AW-15 AW-21 AW-32 AW-32b AW-33 AW-34 AW-75 AW-77 AW-100
 //                            AW-103
-//   alpha-windows-storage    AW-18 AW-18b AW-18m AW-18q AW-19 AW-20 AW-23 AW-65
+//   alpha-windows-storage    AW-18 AW-18b AW-18m AW-18q AW-18r AW-19 AW-20 AW-23 AW-65
 //   alpha-windows-hunts      AW-7 AW-8 AW-25 AW-25b AW-25c AW-25L AW-26 AW-27 AW-28 AW-28b AW-29 AW-35 AW-65 AW-85 AW-86 AW-87
 //                            AW-88 AW-89 AW-90 AW-91 AW-92 AW-96 AW-101
 //   alpha-windows-return     AW-31 AW-66 AW-67 AW-71 AW-72 AW-74 AW-78 AW-95 AW-98 AW-99 AW-105

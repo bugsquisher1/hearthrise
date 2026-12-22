@@ -21,9 +21,12 @@
 //   traitName(id)    a Trait's name, or null for an id no Trait has (a dropped piece's notice, src/social/chat-lines.js)
 //   traitRule(id, rank)   what a Trait does at a rank, in a player's words: its row's `tip` with the rank's shown percent
 //                    (GEAR_STEPS.shownPct; lane/traits-live: a piece's card names its rule, not its name alone), or null
+//   traitRuleOver(id, ranks)  the same rule with the percent of each rank a find may roll
+//   groundCells(hunt)   the Trait slots a Rare found on that hunting ground may be of, each with the ids of the Traits it may carry
 //   groundTraits(hunt)  the names of the Traits a Rare found on that hunting ground may carry ([] for none): the cells the server rolls
 //                    there (the Trait slots it drops, drop-rate.js traitSlotsDropped, on an open Danger ground with a rank to roll; the server's hr_piece_traits
 //                    source and hr_piece_bases slots, generated from the same rows; tests/hunt-list-traits.mjs holds the two equal)
+//   traitUse(id)     what its rule raises, for which kind of move, and the key it never stacks with, or null
 //   traitGain(id, rank)   the one number in it, "+1.5%": what a rank is worth, said short; null when its sentence holds none
 //   traitHomes()     every Trait in the Book's terms, [{ id, name, slot, seat, ground, ranks, fixed }]: `ground` the hunting ground it drops on
 //                    today and `ranks` the depth each rank it drops at starts on there ([1, 8]: rank I from depth 1, rank II from depth 8),
@@ -41,6 +44,8 @@ import { TALENT_NODES } from '../data/talents.js';
 import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
+import { JEWEL_PERKS } from '../data/jewelry.js';
+import { dec } from '../data/lang.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { traitSlotsDropped } from '../core/drop-rate.js';
 import { t, hasText } from './player-text.js';
@@ -87,11 +92,22 @@ export const traitName = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
     Trait has. */
 export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) && TRAITS[id].best ? TRAITS[id].best.seat || null : null);
 
+/** What a Trait's rule raises, or null for an id no Trait has: { raises: 'offense' | 'defense' | 'heal', move (only that kind of move, or null),
+    key (Traits of one key never stack) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
+export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key } : null);
+
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
   return TRAITS[id].tip.replace('{pct}', String(shown.rank[i])).replace('{gain}', String(shown.tradeGain[i]));
+}
+
+/** traitRule for a piece that may roll any of `ranks`: "+1.5/2.5% damage", one percent a rank. */
+export function traitRuleOver(id, ranks) {
+  if (!Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
+  const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => list[r - 1]))].join('/');
+  return TRAITS[id].tip.replace('{pct}', over(shown.rank)).replace('{gain}', over(shown.tradeGain));
 }
 
 /** The first signed percent of Trait `id`'s sentence at `rank` (the header's traitGain), or null. */
@@ -106,15 +122,24 @@ export const itemTraits = (id) => fixedTraitsOf(id);
 /* the Trait slots an open hunting ground `g` (an OPEN_GROUNDS row) drops a piece of, with a rank to roll: the roller's own rule */
 const slotsRolled = (g) => (g && Object.hasOwn(DANGER_GROUNDS, g.id) && DANGER_GROUNDS[g.id].maxRank >= 1 ? traitSlotsDropped(g, GEAR_STEPS.traitSlots) : []);
 
+/** The Depth each Trait rank opens at on ground `hunt` (a DANGER_GROUNDS id), the first rank first; [] where no Trait drops. */
+export const rankDepthsOf = (hunt) => (Object.hasOwn(DANGER_GROUNDS, hunt) ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[hunt].maxRank) : []);
+
 /** Every Trait and where it drops today (the header's traitHomes), in the Trait rows' order. */
 export function traitHomes() {
   const open = new Map();
   for (const [hunt, g] of Object.entries(OPEN_GROUNDS)) for (const slot of slotsRolled(g)) open.set(g.id + ':' + slot, hunt);
   return Object.entries(TRAITS).map(([id, row]) => {
     const ground = open.get(row.source + ':' + row.slot) || null;
-    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[row.source].maxRank) : [],
+    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? rankDepthsOf(row.source) : [],
       fixed: Object.entries(row.fixedOn || {}).map(([item, rank]) => ({ item, rank })) };
   });
+}
+
+/** The cells the server rolls a Rare from on hunting ground `huntId`, { Trait slot: [Trait ids] }; {} for a ground that rolls none. */
+export function groundCells(huntId) {
+  const g = Object.hasOwn(OPEN_GROUNDS, huntId) ? OPEN_GROUNDS[huntId] : null;
+  return Object.fromEntries(slotsRolled(g).map((s) => [s, Object.keys(TRAITS).filter((id) => TRAITS[id].source === g.id && TRAITS[id].slot === s)]).filter(([, ids]) => ids.length));
 }
 
 /* hunt ground id -> the names of the Traits a Rare found there may carry, read once a ground */
@@ -124,11 +149,7 @@ const ON_GROUND = new Map();
 export function groundTraits(huntId) {
   if (typeof huntId !== 'string') return [];
   if (ON_GROUND.has(huntId)) return ON_GROUND.get(huntId);
-  const g = Object.hasOwn(OPEN_GROUNDS, huntId) ? OPEN_GROUNDS[huntId] : null;
-  /* the cells the server rolls: each Trait slot the ground drops a piece of, holding the Traits whose home it is */
-  const slots = slotsRolled(g);
-  const names = Object.freeze(slots.flatMap((s) => Object.keys(TRAITS).filter((id) => TRAITS[id].source === g.id && TRAITS[id].slot === s)
-    .map((id) => TRAITS[id].name).sort()));
+  const names = Object.freeze(Object.values(groundCells(huntId)).flatMap((ids) => ids.map((id) => TRAITS[id].name).sort()));
   ON_GROUND.set(huntId, names);
   return names;
 }
@@ -151,3 +172,10 @@ const spelled = (id) => { const s = String(id).replace(/_/g, ' '); return s.char
 export function sourceName(id) {
   return nameOf(id) || spelled(id);
 }
+
+/** What wearing item `a` in place of `b` does to its perks, as a compare's rows: a perk is a side-grade's worth (Farmhouse Crook read
+    "−1 Magic damage" against the Practice Staff and nothing else, played 2026-12-22). */
+export const perkSwaps = (a, b) => Object.keys(JEWEL_PERKS).flatMap((p) => {
+  const pm = ((a && a.jewelPerks && a.jewelPerks[p]) || 0) - ((b && b.jewelPerks && b.jewelPerks[p]) || 0);
+  return pm ? [{ label: JEWEL_PERKS[p].name, delta: pm / 1000, text: (pm > 0 ? '+' : '\u2212') + dec(Math.round(Math.abs(pm)) / 10) + '%' }] : [];
+});

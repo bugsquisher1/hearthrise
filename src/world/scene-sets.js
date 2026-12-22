@@ -24,7 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { groundOf, groundOfSliced, composeFrame, sliced } from './core/compose.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { HUNT_GROUNDS, HALL_GROUNDS } from '../data/hunt-grounds.js';
+import { HUNT_GROUNDS, HALL_GROUNDS, WORLD_BOSS_GROUNDS } from '../data/hunt-grounds.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { OUTFITS } from '../data/hunt-outfits.js';
 import { wornSetOf } from '../data/world/atlas-sets.js';
@@ -51,11 +51,11 @@ function fetchOrder(sets, groundTiles, book) {
 }
 
 /** The monsters of every ground drawn on map `row` and every hunt it renders: the hunting grounds, and the boss halls
-    that stand on the same map (Krell's Hall: its boss and the wave he calls, `adds`), so a hall's bodies are in the scene's sets. */
+    that stand on the same map (Krell's Hall: its boss and the wave he calls, `adds`; the world boss's room), so their bodies are in the scene's sets. */
 function groundIds(row, ids) {
   const hunts = new Set(row.hunts || []);
   for (const h of hunts) for (const s of (HUNT_INDEX[h] || {}).spawns || []) ids.add(HUNT_ART_ALIAS[s.monster] || s.monster);
-  for (const g of [...Object.values(HUNT_GROUNDS), ...Object.values(HALL_GROUNDS)]) {
+  for (const g of [...Object.values(HUNT_GROUNDS), ...Object.values(HALL_GROUNDS), ...Object.values(WORLD_BOSS_GROUNDS)]) {
     if (g.map !== row.id && !hunts.has(g.hunt)) continue;
     for (const p of g.pockets) for (const s of [...p.spawns, ...(p.pack || []), ...(p.adds || [])]) ids.add(HUNT_ART_ALIAS[s.monster] || s.monster);
   }

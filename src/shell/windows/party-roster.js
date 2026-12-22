@@ -27,7 +27,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_ROLES, roleForWeapon } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
-import { DANGER_GROUNDS } from '../../data/danger.js';
+import { DANGER_GROUNDS, PAY } from '../../data/danger.js';
 import { recommendation, advisedHunt } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
 import { rosterOf, stateWords, seatOffline, leaveOrDisband, disbandWord, leaveWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
@@ -51,7 +51,8 @@ export function rosterHtml() {
   return '<ul class="hw-ledger hw-seats"></ul>'
     + '<p class="hs-note hw-party-next"></p>'
     + '<p class="hs-note hw-party-lead" hidden></p><button type="button" class="hh-tool hw-lead-unpin" data-hs-act="lead-unpin" hidden>' + t('party.lead_unpin') + '</button>'
-    + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml()
+    + '<p class="hs-note hw-party-class" hidden></p>'
+    + '<dl class="hcl-facts hw-party-coop" title="' + t('party.coop_tip') + '" hidden><dt>' + t('party.coop_label') + '</dt><dd></dd></dl>' + ruleHtml()
     + '<div class="hw-add hw-party-acts">'
     + '<button type="button" class="hw-primary is-on" data-hs-act="party-hunts" hidden>' + t('controls.pick_hunt') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="leave">' + t('controls.leave_party') + '</button>'
@@ -125,6 +126,17 @@ export function classLineOf(p, r, cs = null) {
   return hunt ? classXpLine(r.members.map((m) => m.role), hunt) : '';
 }
 
+/**
+ * THE CO-OP BONUS ROW (PAY.friendPay, owner 2026-12-22): { on, words } for a party of two or more, `on` when its seats belong to two or more
+ * accounts (`people`: the server's party_people), else what it needs; null for no row (a lone seat, or a server that names no players). The
+ * engine pays it by the heroes alive at each kill (xp-share.js accountsOf). Display only. Pure; exported for tests/party-ui.mjs.
+ */
+export function coopRowOf(people, members) {
+  if (members.length < 2 || !people.size) return null;
+  const on = new Set([...people.values()].map((x) => x.id)).size > 1;
+  return { on, words: on ? t('party.coop_on', { pct: Math.round(PAY.friendPay * 100) }) : t('party.coop_needs') };
+}
+
 /* THE ACCOUNT'S OWN SEATS of this party: seat -> the own hero's slot (each own hero's party section names its own seat). A party with a seat
    not in it seats another account's hero: the company never re-leads it (the server refuses not_own_party). */
 function ownSeatsOf(ctx, p) {
@@ -186,6 +198,9 @@ export function patchRoster(root, ctx, sc, p) {
   const classLine = classLineOf(p, r, ctx.character);
   text(root.querySelector('.hw-party-class'), classLine);
   prop(root.querySelector('.hw-party-class'), 'hidden', !classLine);
+  const coop = coopRowOf(people, r.members), coopRow = root.querySelector('.hw-party-coop');
+  prop(coopRow, 'hidden', !coop);
+  text(coopRow.querySelector('dd'), coop ? coop.words : '');
   /* a seat its party hunts on without: Rejoin (Join for one that never went), in the Hunts window, which opens on that ground (QA pass 12: the window said only "Left the hunt") */
   const hunts = root.querySelector('[data-hs-act="party-hunts"]'), h = huntOf(ctx.character), back = rejoinOf(p, h && !h.ended ? h : null);
   prop(hunts, 'hidden', !back && !(r.isLeader && !r.anyHunting));

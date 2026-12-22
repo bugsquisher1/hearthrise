@@ -571,6 +571,7 @@
    "hr-hearthrise | * * * * * | select public.hr_hearthrise_tick()",
    "hr-hunt-after | * * * * * | select public.hr_hunt_after_sweep(50)",
    "hr-hunt-party-sweep | * * * * * | select public.hr_hunt_party_sweep(200)",
+   "hr-hunt-tally-prune | 41 9 * * * | select public.hr_hunt_tally_prune(20000)",
    "hr-intents-prune | 17 * * * * | select public.hr_intents_prune()",
    "hr-kill-credit-prune | 40 4 * * * | select public.hr_kill_credit_prune()",
    "hr-leave-then | 10 seconds | select public.hr_leave_then_sweep(50)",
@@ -1310,7 +1311,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 310,
+   "replay": 311,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -1561,7 +1562,7 @@
   },
   "hr_crop_plot_tier": {
    "class": "seeded",
-   "replay": 9,
+   "replay": 8,
    "note": "Generated farm catalogue (2026-08-22-farm-catalogues.generated.sql, tools/gen-farm-catalogues.mjs --check): which crops each plot tier is allowed to grow. Rebuilt from repo, never restored."
   },
   "hr_crops": {
@@ -2826,6 +2827,11 @@
    "wiped_at_cutover": true,
    "note": "Ephemeral (1268-leave-then.sql): what follows a Join or an Invite pressed on a hero out hunting, one waiting row a hero until its heroes are home (30 minutes at most), then the outcome kept two days. Written only inside hr_hunt_leave_join / hr_hunt_leave_invite and the hr-leave-then sweep; RLS on, no policy, no client grant. Ships EMPTY. Losing every row costs the Join or Invite not yet sent: the Leaves already landed on hunt_sessions, the player presses Join again."
   },
+  "hunt_look": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "WHAT THE ENGINE FORESEES OF A WATCHED HUNT UNTIL ITS NEXT SAVE (1618-hunt-look-ahead.sql): UNLOGGED, ships EMPTY, one row per watched hunt at most, dead after its next save. Written only by hr_hunt_look and hr_hunt_look_put (SECURITY DEFINER, hr_engine). No player value: a row pays nothing until hr_hunt_apply_instance proves it. Coming back EMPTY costs one engine run a watched hunt. RLS enabled, zero policies, zero grants."
+  },
   "hunt_parties": {
    "class": "restore_only",
    "wiped_at_cutover": false,
@@ -2859,11 +2865,6 @@
    "class": "operational",
    "wiped_at_cutover": false,
    "note": "THE SETUP AN OPEN HUNT PLAYS UNTIL ITS SEED HORIZON — created 1005-lever-horizon.sql, ships EMPTY. One row per lever pulled mid-hunt (a bar, option, setup or First target change), written only by trigger hr_hunt_setup_hold before the lever's write lands, read by hr_hunt_setup_of, pruned at the next lever once no window can start under it (a few hundred rows at 100x players). No player value: it only holds a change back for at most 32 s plus one window. Coming back EMPTY costs that: a lever pulled in the last half minute before the backup lands at the next window instead of past its horizon. RLS enabled, zero policies, zero grants."
-  },
-  "hunt_look": {
-   "class": "operational",
-   "wiped_at_cutover": false,
-   "note": "WHAT THE ENGINE FORESEES OF A WATCHED HUNT UNTIL ITS NEXT SAVE (1618-hunt-look-ahead.sql): UNLOGGED, ships EMPTY, one row per watched hunt at most, dead after its next save. Written only by hr_hunt_look and hr_hunt_look_put (SECURITY DEFINER, hr_engine). No player value: a row pays nothing until hr_hunt_apply_instance proves it. Coming back EMPTY costs one engine run a watched hunt. RLS enabled, zero policies, zero grants."
   },
   "hunt_tick_lease": {
    "class": "operational",

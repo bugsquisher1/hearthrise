@@ -1325,9 +1325,19 @@
         "why": "the Level 15 rings and earrings (journeyman-pieces.js, their gear stats), which the settle reads off a worn hero, and the house's block discount in homestead-tiers.js"
       },
       {
-        "bytes": 4169470,
+        "bytes": 4155398,
         "on": "2026-12-22",
-        "why": "a watched hunt's look-ahead (hunt-look.js, 1618): the run kept between polls, its checks and its stored save, so a watched window is simulated once"
+        "why": "the co-op bonus (owner 2026-12-22): PAY.friendPay and the engine counting the accounts of the living heroes at a kill (xp-share.js accountsOf, accountHook)"
+      },
+      {
+        "bytes": 4167465,
+        "on": "2026-12-22",
+        "why": "the systems audit fixes merged onto set/v0.3.38 (49eb2b2d31): ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
+      },
+      {
+        "bytes": 4183200,
+        "on": "2026-12-22",
+        "why": "a watched hunt look-ahead (hunt-look.js, 1618): one simulation between saves; the text fast path"
       }
     ]
   }

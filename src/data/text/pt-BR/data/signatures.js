@@ -45,7 +45,7 @@ export const SIGNATURES = {
   'Greened Bracers': 'Braçadeiras Esverdeadas',
   'Green Sickness: your next Greater Mend heals #% more': 'Mal Verde: sua próxima Cura Maior cura #% mais',
   'Slake Waders': 'Botas do Lodaçal',
-  'While you hunt alone: each kill heals you for #% of max health': 'Enquanto você caça só: cada abate cura #% da sua vida máxima',
+  'Each kill heals you for #% of max health': 'Cada abate cura #% da sua vida máxima',
   'Stoker\'s Ring': 'Anel do Foguista',
   'Ice rune spells: your next Fire rune spell deals #% more damage': 'Feitiços de runa de Gelo: seu próximo feitiço de runa de Fogo causa #% mais dano',
   'Thrower\'s Ring': 'Anel do Arremessador',

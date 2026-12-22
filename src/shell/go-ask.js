@@ -40,6 +40,8 @@ const rowOf = (hunt) => (ROWS || (ROWS = new Map(huntRows().map((r) => [r.hunt, 
 /**
  * THE HEROES ENTER WOULD LEAVE IN TOWN (party audit 2026-11-29 R-12: a hero with three recruits idle pressed Enter on the Sewer and went in
  * alone, the page never offering Bring): a hero in no party (the server's) beside this account's open heroes in no party; '' otherwise. Pure.
+ * With every one of them free to go (`bring` on the ask) the lit press takes them all, so a double press never sends one hero alone, and Enter
+ * alone stands beside it (2026-12-22: a player's four had been split while they were away, Enter took one, and they left the game for good).
  */
 export function aloneWords(party, free) {
   if (party || !Array.isArray(free) || !free.length) return '';
@@ -56,8 +58,9 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * button read "Enter with party" over an armed confirm). A leader's OTHER seats under the floor hear it first (`tell`: hr_hunt_party_warn goes
  * with the ask); heroes of this account left idle in town are named beside Bring (R-12; never a Rejoin); a hero above whom the ground stands reads
  * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
+ * `bring`: this account's heroes in no party, when Enter would leave them and each is free to go: the press takes them, Enter alone does not.
  * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
- * @returns {{ key: string, words: string, tell: boolean, without?: string[] }|null}
+ * @returns {{ key: string, words: string, tell: boolean, without?: string[], bring?: {slot:number,name:string}[] }|null}
  */
 export function enterAskOf(o) {
   const { r, party } = o;
@@ -80,7 +83,7 @@ function floorAskOf(o, lead) {
   const under = lead ? seatsUnder(r, lead, level).under : [];
   if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: sentence(underWords(r, under, o.risk)) + ' ' + t('hunts.party_warned'), tell: true };
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
-  if (alone) return { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+  if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
   return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
@@ -124,7 +127,7 @@ export function awaySeatsOf(lead) {
 }
 
 /** The button an armed ask reads: "Go without Corwenna" when it leaves seats in town, else Enter anyway. Pure. */
-export const askedPressWords = (ask) => (ask && Array.isArray(ask.without) && ask.without.length ? t('hunts.go_without', { names: listWords(ask.without) }) : t('controls.enter_anyway'));
+export const askedPressWords = (ask) => (ask && ask.bring ? (ask.bring.length > 1 ? t('hunts.bring_enter') : t('hunts.bring_enter_one', { name: ask.bring[0].name })) : ask && Array.isArray(ask.without) && ask.without.length ? t('hunts.go_without', { names: listWords(ask.without) }) : t('controls.enter_anyway'));
 
 /** A PARTY'S START, ANSWERED: where it went, and who the server left in town with the seat kept (1127-party-start-leaves-away.sql `left`,
     names the server read): "Party heading to The Sewer · Corwenna: away, seat kept". Pure. */

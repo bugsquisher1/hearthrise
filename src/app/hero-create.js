@@ -38,7 +38,7 @@ import { focusOffTouch } from './sign-in.js';
 import { t } from '../render/player-text.js';
 import { say } from '../data/lang.js';
 
-/* The preview's whole-number scale: a 64 px sprite at 3 = 192 px; the other outfits at 1. */
+/* The preview's whole-number scale: a 64 px sprite at 3 = 192 px; each way's card at 1. */
 export const PREVIEW_SCALE = 3;
 /* WHAT A NEW HERO WEARS before a pick: the tank's (hero-look.js, tests/hero-colors.mjs holds the two equal); a pick wears its way's (outfitFor). */
 export const START_OUTFIT = ROLE_OUTFIT.tank;
@@ -53,8 +53,6 @@ export const BLANK_CUT = 'hunt-weapons';
 const BLANK_ALPHA = 0.5;
 /** What the big preview draws for `set` (the way picked, or null): { sprite, blank }. Pure. */
 export const previewLook = (set) => (set ? { sprite: OUTFITS[outfitFor(set)], blank: false } : { sprite: OUTFITS[BLANK_OUTFIT], blank: true });
-/* The free outfits drawn small beside it: between them they show every color the first outfit doesn't, so no pick does nothing on screen. */
-export const OTHER_OUTFITS = Object.freeze(['berserker', 'ranger', 'sorcerer']);
 
 const NAME_REASON = Object.freeze({
   short: 'heroes.name_short',
@@ -129,18 +127,20 @@ export function colorsHtml(colors, set) {
     + '<p class="hero-no-colors"' + (none ? '' : ' hidden') + '>' + esc(none) + '</p></div>';
 }
 
-/** One card a way to fight (STARTER_PICKS): its name and mark, what it does and uses, its honest tag and its cost line.
+/** One card a way to fight (STARTER_PICKS): the hero it makes, drawn in the colors picked (the pictures stood apart under the preview and three
+    of seven new players pressed them, 2026-12-22: they did nothing; now the picture is the card's), its name and mark, what it does and uses, its honest tag and its cost line.
     `picked`: the set pressed, or null (the first hero has none until the player picks). Pure. */
 export function pickCardsHtml(picked) {
   return '<div class="hero-ways" role="group" aria-label="' + t('heroes.create_pick') + '">'
     + STARTER_PICKS.map((r) => '<button type="button" class="hero-way" data-hero-set="' + r.set + '" aria-pressed="' + (picked === r.set) + '"'
       /* its accessible name is the weapon and what it does, never the whole card read run together (QA pass 6) */
       + ' aria-label="' + esc(r.name + ', ' + r.does) + '">'
+      + '<span class="hero-way-look" aria-hidden="true"><canvas data-hero-outfit="' + outfitFor(r.set) + '" width="64" height="64"></canvas></span><span class="hero-way-words">'
       + '<b>' + esc(r.name) + '</b>' + (r.mark ? ' <span class="hero-way-mark">' + esc(r.mark) + '</span>' : '')
       + '<span class="hero-way-does">' + esc(r.does) + (r.uses ? sepHtml() + esc(r.uses) : '') + '</span>'
       + (r.tag ? '<span class="hero-way-tag">' + esc(r.tag) + '</span>' : '')
       + (r.cost ? '<span class="hero-way-cost">' + esc(r.cost) + '</span>' : '')
-      + '</button>').join('') + '</div>';
+      + '</span></button>').join('') + '</div>';
 }
 
 /** One region's colors (`g`, `at` the dye picked) as a radio group that is ONE Tab stop (QA pass 14: name to Enter town was 72 Tabs, 64 of
@@ -196,7 +196,7 @@ export function previewPlate(name, { width, scale, head, dpr = 1 }) {
   return { text, z, x: Math.round(head.cx * scale), y: Math.round((head.top - PLATE_LIFT) * scale) };
 }
 
-/* THE PREVIEW IS THE REAL HERO (newcomer panel 2026-11-01: a picked blue never showed): the outfit a new hero starts in and three others, each in the World's own
+/* THE PREVIEW IS THE REAL HERO (newcomer panel 2026-11-01: a picked blue never showed): the outfit a new hero starts in, and each way's on its card, in the World's own
    recolour, once the art and the masks have landed, and the name typed over it (previewPlate). Returns the repaint. Nothing it draws is authority. */
 function previewer(card, colors, colorOf, pickedOf, nameOf) {
   let art = null, masks = null;
@@ -242,7 +242,6 @@ export function renderHeroCreate(card, o) {
     + (dyes ? '<button type="button" class="hh-tool hero-pick" aria-pressed="false">' + t('controls.pick_colors') + '</button>' : '')
     + '<div class="hero-body">'
     + (dyes ? '<div class="hero-look"><canvas class="hero-preview" width="' + 64 * PREVIEW_SCALE + '" height="' + 64 * PREVIEW_SCALE + '" role="img" aria-label="' + t('heroes.create_preview') + '"></canvas>'
-      + '<div class="hero-others">' + OTHER_OUTFITS.map((id) => '<canvas class="hero-other" data-hero-outfit="' + id + '" width="64" height="64" role="img" aria-label="' + t('heroes.create_preview_in', { outfit: OUTFIT_ROWS[id].label }) + '"></canvas>').join('') + '</div>'
       + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + say(START_GOLD_LINE) + '</p></div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'

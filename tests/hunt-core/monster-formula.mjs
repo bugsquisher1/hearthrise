@@ -56,7 +56,7 @@ const load = async (root) => {
 
 /* the switch on Muster Barrows, as a planted edit (the shipped row's own words) */
 const TOWER_ON = ['src/data/tower.js', "  monsters: 'rows',", "  monsters: 'formula',"];
-const MUSTER_ON = ['src/data/danger.js', "entryLevel: 55, refLevel: 60, monsters: 'rows' })", "entryLevel: 55, refLevel: 60, monsters: 'formula' })"];
+const MUSTER_ON = ['src/data/danger.js', "entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'rows' })", "entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' })"];
 /* SHIPPED ON since the tuning pass (lane/tuning-pass, 2026-11-23, 29-tuning-pass.md): the tree is the switch on, the off side is planted. A
    mutant marked `on: true` plays on the tree as it ships; every other one with the switch planted off, as before */
 const MUSTER_OFF = [MUSTER_ON[0], MUSTER_ON[2], MUSTER_ON[1]];

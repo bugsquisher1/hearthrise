@@ -1100,8 +1100,9 @@ Note: Risky. Needs a healer or Mend. Keeps Full Wick nearly always on, so the La
 ## Alone
 
 **22. Slake Waders** · Boots · Drops from: The Slake, Mudlark
-While you hunt alone: each kill heals you for 4% of your max health
-Best for: Any hero hunting alone
+Each kill heals you for 4% of your max health
+Best for: A Melee hero at the front
+Changed 2026-12-22 (systems audit): it healed only a hero hunting alone, and every account hunts as a four, so it did nothing for anyone.
 Note: Was Undertow's. Undertow is cut and its job is now the alone rule on every weapon's strikes (`23` section 4), so this goes with the rule, not one move. A party never sees it. (Batch 3, 2026-11-27: "alone" is no other hero of its side in the hunt. A lone sword on the Slake read 7.5 (0.8) pace steps, Muster -0.0 (1.5). In band, the spread holds.)
 
 ## Pair

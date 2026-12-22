@@ -203,7 +203,7 @@ insert into public.hr_flame_fuel (item_id, band) values
   ('wraith_veil', 70);
 delete from public.hr_temper_rules;
 insert into public.hr_temper_rules (id, ranks, il_per_rank, rank_every, first_at, hours_pm, kit_share_pm, carry_pm, kit_hours_pm, n_slots, rank_sum, tier_steps) values
-  (1, 5, 1, 40, 15, 3000, 500, 350, 100, 13, 15, 20);
+  (1, 5, 2, 40, 15, 3000, 500, 350, 100, 13, 15, 20);
 delete from public.hr_temper_slots;
 insert into public.hr_temper_slots (equip_slot, slot_pm) values
   ('weapon', 200),

@@ -578,6 +578,32 @@ async function portrait(browser, base, fails, shots) {
     if (shots && c.want && c.vp.width === 390) await page.screenshot({ path: join(shots, 'portrait-390x844-turn-sideways.png') });
     await ctx.close();
   }
+  /* PLAY IN LANDSCAPE (src/platform/turn-phone.js): pressed, it asks for full screen and then the lock; a browser with no lock never shows it, and one that
+     refuses the lock is taken out of full screen and loses the button. The browser's own two calls are stood in for: a headless one cannot turn. */
+  for (const [phone, want] of [['turns', { seen: true, calls: 'full landscape', after: true, h: true }], ['refuses', { seen: true, calls: 'full landscape exit', after: false, h: true }], ['has no lock', { seen: false, calls: '', after: false, h: true }],
+    ['has no full screen', { seen: false, calls: '', after: false, h: true }]]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.addInitScript((kind) => {
+      window.__turn = []; let full = null;
+      Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => kind !== 'has no full screen' });
+      Object.defineProperty(Document.prototype, 'fullscreenElement', { get: () => full });
+      Element.prototype.requestFullscreen = async function () { full = this; window.__turn.push('full'); };
+      Document.prototype.exitFullscreen = async () => { full = null; window.__turn.push('exit'); };
+      ScreenOrientation.prototype.lock = kind === 'has no lock' ? undefined : async (o) => { window.__turn.push(o); if (kind === 'refuses') throw new DOMException('no', 'NotSupportedError'); };
+    }, phone);
+    await stub(page, scripted(ALPHA), !!shots);
+    await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: NAV_MS });
+    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+    await page.waitForTimeout(300);
+    const button = page.locator('.turn-phone-go'), seen = await button.isVisible();
+    const tall = seen ? (await button.boundingBox()).height : 0;
+    if (shots && phone === 'turns') await page.screenshot({ path: join(shots, 'portrait-390x844-play-in-landscape.png') });
+    if (seen) { await button.tap(); await page.waitForTimeout(150); }
+    const got = { seen, calls: await page.evaluate(() => window.__turn.join(' ')), after: await button.isVisible(), h: !seen || tall >= 44 };
+    if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('PH-3 Play in Landscape on a phone that ' + phone + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
+    await ctx.close();
+  }
 }
 
 /* ── PH-4 ── */
@@ -3127,7 +3153,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const vp of run('huntlist') ? PHONES : []) { // PH-34
       const tag = tagOf(vp);
-      /* a hero who has hunted: the server's bests put "Best ..." and "No record yet" on the lines, as the audit's phone saw them */
+      /* a hero who has hunted: the server's bests put "Best ..." on the lines, as the audit's phone saw them */
       const o = await open(vp, HUNT, (env) => { env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 9413, balance_h: 450 }, party: null } } }; });
       if (o.up) { await huntsWholeRows(o.page, tag, fails); await shot(o.page, 'hunts-list-hunting-' + tag); await done(o, tag); } else fails.push('PH-34 [' + tag + '] the hunt did not mount');
     }
@@ -3339,6 +3365,8 @@ const MUTANTS = [
   ['PH-2 the phone analyzer keeps its floor over the town', 'src/shell/shell.js', "phoneMq.matches ? 'min(' + floor + ', var(--hs-room, ' + floor + '))' : floor", 'floor'],
   ['PH-2 a party of two runs under the action bar', 'src/styles/hunt.css', '  .hp-party { max-height: calc(100vh - 160px); }', ''],
   ['PH-2 the leaving hunt bar keeps every word', 'src/styles/hunt.css', '  .ht-bar:has(.ht-leaving:not([hidden])) .is-leave { display: none; }', ''],
+  ['PH-3 Play in Landscape shows on a phone that cannot turn', 'src/platform/turn-phone.js', " && typeof lock === 'function'", ''],
+  ['PH-3 Play in Landscape stays after a refusal', 'src/platform/turn-phone.js', '      button.hidden = true;\n', ''],
   ['PH-3 no turn-sideways card', 'src/styles/app.css', '  .turn-phone { display: flex; }', '  .turn-phone { display: none; }'],
   ['PH-3 the turn-sideways card on every small screen', 'src/styles/app.css', '@media (orientation: portrait) and (max-width: 600px) and (hover: none) and (pointer: coarse) {', '@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {'],
   ['PH-4 the words are not the toggle\'s label', 'src/shell/windows/settings.js', "? '<label class=\"st-line\">'", "? '<div class=\"st-line\">'"],
@@ -3396,7 +3424,7 @@ const MUTANTS = [
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],
-  ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', '  if (r && r.seen === card.id && r.min !== true) return false;\n', ''],
+  ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', 'pressed = !!r && r.seen === card.id && r.min !== true;', 'pressed = false;'],
   ['PH-15 every alert stacks on a phone', 'src/styles/windows.css', '  .hw-alert-list > .hw-alert:not(:first-child) { display: none; }\n', ''],
   ['PH-15 the alert is see-through', 'src/styles/windows.css', 'padding: 0 0 0 10px; background: var(--bg-2); }', 'padding: 0 0 0 10px; }'],
   ['PH-15 nothing counts the alerts behind', 'src/styles/windows.css', '  .hw-alerts-more:not(:empty) { display: block; }\n', ''],

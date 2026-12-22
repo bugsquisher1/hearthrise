@@ -155,4 +155,5 @@ begin
   if v_bad > 0 then raise exception '1628 §2: a hero''s maxima moved at % of 180', v_bad; end if;
   raise notice '1628 settle-leaf-functions: four functions answer as they did';
 end $$;
-drop function if exists pg_temp.was_hr_danger_world(text), pg_temp.was_hr_char_level(bigint);
+drop function if exists pg_temp.was_hr_danger_world(text);
+drop function if exists pg_temp.was_hr_char_level(bigint);

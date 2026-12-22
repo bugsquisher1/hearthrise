@@ -56,7 +56,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1333-bellstone-danger-catalogue is APPLIED history (v0.3.21); 1353-quick-cellar-danger-catalogue (lane/cellar-pace, 2026-12-19): the Mill Cellar's kill rate 250 -> 120. */
 /* 1431-junk-cut-danger-catalogue (lane/hunt-drops-2, 2026-12-20): 1353 is APPLIED (v0.3.28); the kill bounds without the cut junk drops. */
 /* 1602-wickstead-pay-danger-catalogue (claude/project-thread-fshsik, 2026-12-22): 1431 is APPLIED (v0.3.36); Wickstead's pay reference step and coin. */
-export const OUT_NAME = '1602-wickstead-pay-danger-catalogue.generated.sql';
+/* 1607-ash-gardens-coin-danger-catalogue (systems audit item 19, 2026-12-22): the Ash Gardens' coin; 1431 is live. */
+export const OUT_NAME = '1607-ash-gardens-coin-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -67,13 +68,13 @@ export const PIN_LEVELS = Object.freeze([1, 4, 5, 6, 8, 9, 40, 60, 75, 300, 1000
 async function load(root) {
   const v = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + v);
-  const [data, core, model, grounds, tuning, wage] = await Promise.all([imp('src/data/danger.js'), imp('src/core/hunt/danger.js'), imp('src/data/core-model.js'),
-    imp('src/data/hunt-grounds.js'), imp('src/data/hunt-tuning.js'), imp('src/data/wage.js')]);
-  return { data, core, model, grounds, tuning, wage };
+  const [data, core, model, grounds, tuning, wage, monsters] = await Promise.all([imp('src/data/danger.js'), imp('src/core/hunt/danger.js'), imp('src/data/core-model.js'),
+    imp('src/data/hunt-grounds.js'), imp('src/data/hunt-tuning.js'), imp('src/data/wage.js'), imp('src/data/monsters.js')]);
+  return { data, core, model, grounds, tuning, wage, monsters };
 }
 
 /** The resolved rows of the data, refused on a defect. */
-export function rowsOf({ data, core, model, grounds, tuning, wage }) {
+export function rowsOf({ data, core, model, grounds, tuning, wage, monsters }) {
   const { DANGER, CLIMB, RISKS, PAY, DANGER_GROUNDS } = data;
   const ids = Object.keys(RISKS);
   ids.forEach((id, rank) => {
@@ -108,6 +109,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
   /* THE PARTY'S PAY (lane/party-pay, 12-targets 31): two or more heroes are each paid partyPay / heroes of a kill's lone share, so hr_danger_level_xp_max
      (one hero alone at the gap ceiling) bounds every party's share only while it stays under two; and a party never pays a head less than alone */
   if (!(typeof PAY.partyPay === 'number' && PAY.partyPay >= 1 && PAY.partyPay < 2)) throw new Error('gen-danger: PAY.partyPay ' + PAY.partyPay + ' is not from 1 to under 2 (the server\'s ceiling a kill is a hero alone\'s)');
+  /* THE CO-OP BONUS on top of it (PAY.friendPay): the two together stay under the same two */
+  if (!(typeof PAY.friendPay === 'number' && PAY.friendPay >= 0 && PAY.partyPay + PAY.friendPay < 2)) throw new Error('gen-danger: PAY.friendPay ' + PAY.friendPay + ' takes a party to twice a hero alone or more');
   for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top']) {
     if (!Number.isInteger(rules[k]) || rules[k] < 0) throw new Error('gen-danger: ' + k + ' ' + rules[k] + ' is not a whole number');
   }
@@ -167,7 +170,12 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     /* ref_step is the PAY's reference (data.payRefOf, the engine's refOf): a start ground's is PAY.openGap over its openStep, not the band's refStep */
     const pay = data.payRefOf(DANGER_GROUNDS[id]);
     if (!(Number.isInteger(pay) && pay > opensAt && pay <= DANGER.stepMax)) throw new Error('gen-danger: ' + id + ' pays from step ' + pay + ', not a step over its opening ' + opensAt + ' inside the scale');
-    ground.push({ id, ref: pay, floor: opensAt, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
+    /* A WALKING BOSS PAYS BY ITS HEALTH (systems audit item 15; danger.js killWeight): the pair or neither, the boss over the share and the rest under it,
+       at most 10 times (the server's ceiling a kill reads boss_xp_pm, 1612-boss-xp-bound.sql) and only where a boss walks */
+    const { bossXpPm: bx, restXpPm: rx } = DANGER_GROUNDS[id];
+    if ((bx === undefined) !== (rx === undefined) || (bx !== undefined && !(Number.isInteger(bx) && Number.isInteger(rx) && bx > 1000 && bx <= 10000 && rx > 0 && rx <= 1000))) throw new Error('gen-danger: ' + id + ' bossXpPm ' + bx + ' / restXpPm ' + rx + ' are not a boss over the share and the rest under it');
+    if (bx !== undefined && ![...grounds.monstersOn(g)].some((m) => monsters.MONSTERS[m] && monsters.MONSTERS[m].boss === true)) throw new Error('gen-danger: ' + id + ' pays a boss by its Health and no boss walks it');
+    ground.push({ id, bossXpPm: bx || 1000, ref: pay, floor: opensAt, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
   }
   const pins = PIN_LEVELS.map((L) => ({ L, hours: core.hoursForLevel(L), xpMax: levelXpMaxOf(core, PAY, L) }));
   return { stances, rules, ground, pins };
@@ -183,7 +191,7 @@ const lit = (x) => String(x);
 export function buildSql(r) {
   const R = r.rules;
   const stanceValues = r.stances.map((s) => `  ('${s.id}', ${s.rank}, ${s.fall}, ${s.clean}, '${s.after}', ${s.breakOff})`).join(',\n');
-  const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.floor}, ${g.sharePm}, ${g.coinPm})`).join(',\n');
+  const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.floor}, ${g.sharePm}, ${g.coinPm}, ${g.bossXpPm})`).join(',\n');
   const pinChecks = r.pins.map((p) => `    (${p.L}, ${p.hours}::numeric, ${Math.ceil(p.xpMax - 1e-9)}::bigint)`).join(',\n');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE DANGER SCALE'S CATALOGUE  (GENERATED — DO NOT EDIT)
@@ -287,6 +295,9 @@ create table if not exists public.hr_danger_grounds (
 -- THE FLOOR (lane/first-hunt-floor, 2026-12-01): made if missing. Every row this file writes carries it (§3 VERIFY a); the column stays
 -- nullable because 1055, which writes the table's first cut without it, must still run on a second apply of the staged tail.
 alter table public.hr_danger_grounds add column if not exists floor_step int check (floor_step >= 0);
+-- THE BOSS'S PAY (systems audit item 15, 2026-12-22): what a walking boss's kill pays of the Level share, permille (src/data/danger.js bossXpPm; 1000 where
+-- none walks), made if missing, 1000 by default (an older cut of this file writes the table without it). Read by 1612-boss-xp-bound.sql.
+alter table public.hr_danger_grounds add column if not exists boss_xp_pm int not null default 1000 check (boss_xp_pm between 1000 and 10000);
 alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
@@ -305,7 +316,7 @@ delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
 ${stanceValues};
 delete from public.hr_danger_grounds;
-insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
+insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, boss_xp_pm) values
 ${groundValues};
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
@@ -402,6 +413,7 @@ async function selftest() {
   tryRows('a last line over its fall line', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, lastPm: d.RISKS.bold.fallPm } } }));
   tryRows('a last line on a stance that breaks off at its fall line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, lastPm: 100 } } }));
   tryRows('a party paid twice a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 2 } }));
+  tryRows('the co-op bonus takes a party to twice a hero alone', (d) => ({ PAY: { ...d.PAY, friendPay: 0.9 } }));
   tryRows('a party paid less a head than a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 0.9 } }));
   tryRows('a ground that is no hunting ground', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, the_burning_tower: { refStep: 10 } } }));
   tryRows('a ground unknown', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, nowhere: { refStep: 10 } } }));
@@ -418,6 +430,10 @@ async function selftest() {
   tryRows('a Level that moves the gap by part of a step', (d) => ({ PAY: { ...d.PAY, levelSteps: 2.5 } }));
   tryRows('a Level that raises an outgrown ground', (d) => ({ PAY: { ...d.PAY, levelSteps: -3 } }));
   tryRows('a ground entered past its reference Level', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, refLevel: d.DANGER_GROUNDS.muster_barrows.entryLevel - 1 } } }));
+  /* a walking boss's pay (killWeight): the pair, inside its bounds, where a boss walks */
+  tryRows('a boss paid by its Health with the rest at the full share', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, millrace_sewer: { ...d.DANGER_GROUNDS.millrace_sewer, restXpPm: undefined } } }));
+  tryRows('a boss paid over the server\'s bound', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, millrace_sewer: { ...d.DANGER_GROUNDS.millrace_sewer, bossXpPm: 10001 } } }));
+  tryRows('a boss\'s pay where none walks', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, bossXpPm: 7000, restXpPm: 900 } } }));
   tryRows('a default stance that is no stance', () => ({ DEFAULT_RISK: 'reckless' }));
   tryRows('a fade past the band by part of a step (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, fadeSteps: 2.5 } } }));
   tryRows('a band that tops out under its entry Level (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, topLevel: d.DANGER_GROUNDS.wickstead.entryLevel - 1 } } }));
@@ -448,7 +464,7 @@ async function selftest() {
   /* THE BREAK OFF (1117-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
   for (const s of rowsOf(base).stances) if (s.breakOff !== (base.data.RISKS[s.id].breakOff !== false) || !sql.includes(", '" + s.after + "', " + s.breakOff + ')')) bites.push(s.id + ' is written without its break off');
   if (bites.length) { console.error('gen-danger --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-danger --selftest: 26 refusals bite, a staged ground stays out, every row carries its floor');
+  console.log('gen-danger --selftest: 29 refusals bite, a staged ground stays out, every row carries its floor');
 }
 
 if (isMain(import.meta.url)) {

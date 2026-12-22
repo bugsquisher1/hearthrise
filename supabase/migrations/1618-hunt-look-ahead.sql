@@ -65,6 +65,10 @@ begin
     if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on public.hunt_look from %I', v_role); end if;
   end loop;
 end $$;
+-- The account data map (1322-account-privacy.sql) names every uuid column. A row goes with its hunt, or at the hunt's next save.
+insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
+  ('hunt_look', 'instance_id', 'none', 'no', '{}', '{}', 'A row id. Names no account. The row goes with its hunt.')
+  on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 comment on table public.hunt_look is '1618-hunt-look-ahead.sql: what the engine foresees of a watched hunt until its next save. Server-only: it names loot before it is found. Disposable.';
 
 -- ── §2 THE ASK ──────────────────────────────────────────────────────────

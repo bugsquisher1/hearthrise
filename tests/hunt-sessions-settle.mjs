@@ -4796,7 +4796,8 @@ const DB_ARMS = {
     const authoredLater = (sig) => {
       const fn = sig.slice('public.'.length, sig.indexOf('('));
       const re = new RegExp('create\\s+or\\s+replace\\s+function\\s+(?:public\\.)?' + fn + '\\s*\\(|pg_get_functiondef\\(\\s*\'(?:public\\.)?' + fn + '\\(', 'i');
-      return later.some((t) => re.test(t));
+      /* (a file that patches a list of literal signatures in one loop, as 1575 does, reads each body through its row) */
+      return later.some((t) => re.test(t) || (/pg_get_functiondef\(r\.fn::regprocedure\)/.test(t) && t.includes("'" + sig + "'")));
     };
     const { bootReplay } = await import('./schema-replay.mjs');
     const { db } = await bootReplay({ upTo: FILES[1] });
@@ -6939,19 +6940,19 @@ const MUTANTS = [
     to: "    if (v.outcome === 'nothing' || v.outcome === 'none') {" },
   /* CARRY-HORIZON (1129-carry-horizon.sql): no cut at the next carry, so each door lands it at its own next window: the doors part */
   { arm: 'CARRY-IN', name: '[carry-horizon] a window runs past a member\'s next carry (no cut at carry_at_ms)', file: join(FN, 'hunt-settle.js'),
-    from: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
-    to: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));' },
+    from: '  const stopMs = Math.min(trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
+    to: '  const stopMs = trainingStopMs(where.ground, mine.session, fromMs);' },
   /* HUNT-EQUIP (1175-hunt-equip.sql): with no cut at the landing, a window that starts short of it plays past it on the old set, so the
      piece goes on wherever each door's window happened to end */
   { arm: 'HUNT-EQUIP', name: '[hunt-equip] a window runs past a piece\'s landing (no cut at carry_at_ms)', file: join(FN, 'hunt-settle.js'),
-    from: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
-    to: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));' },
+    from: '  const stopMs = Math.min(trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
+    to: '  const stopMs = trainingStopMs(where.ground, mine.session, fromMs);' },
   { arm: 'SPAN', name: '[546 P1] a settle simulates the whole backlog again', file: join(FN, 'hunt-settle.js'),
     from: '  const toMs = Math.min(endMs, fromMs + HUNT_SETTLE_SPAN_MS);', to: '  const toMs = endMs;' },
   /* THE FLUSH (lane/c-settle-flush): the confirm door, and each reason it saves at once, planted away */
   /* THE WATCHED STAMP (lane/watched-stamp): a viewed ask that marks nothing leaves the return counting from a stale stamp */
   { arm: 'WATCHED', name: '[watched-stamp] a viewed ask reads without the mark', file: join(FN, 'hunt-settle.js'),
-    from: "  const [read] = await (mode === 'settle' && o.live === true && o.watch !== false", to: '  const [read] = await (false' },
+    from: "  const [read] = got ? [got] : await (mode === 'settle' && o.live === true && o.watch !== false", to: '  const [read] = got ? [got] : await (false' },
   { arm: 'WATCHED', name: '[watched-stamp] a viewed ask\'s save marks nothing (the mark lags the record it answered)', file: join(FN, 'hunt-settle.js'),
     from: "      watch: mode === 'settle' && o.live === true ? { user, slot } : null });", to: '      watch: null });' },
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] a confirm always saves (no flush)', file: join(FN, 'hunt-settle.js'),
@@ -6967,7 +6968,8 @@ const MUTANTS = [
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] a pending leave waits for the flush', file: join(FN, 'hunt-settle.js'),
     from: "  if (plan.pending) return 'pending';\n", to: '' },
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] an unsaved confirm sends the window\'s track and events', file: join(FN, 'hunt-settle.js'),
-    from: "hunt_server_now_ms: plan.nowMs, hunt_check: huntCheckOf(plan.inst, out, peers) } };", to: "hunt_server_now_ms: plan.nowMs, hunt_check: huntCheckOf(plan.inst, out, peers), hunt_track: out.track, hunt_events: out.events } };" },
+    from: '  return confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers));',
+    to: '  const v = await confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers)); Object.assign(v.body, { hunt_track: out.track, hunt_events: out.events }); return v;' },
   { arm: 'SPAN', name: '[tick-span] the settle span is the pre-fix 15 min (a backlog body runs past the edge CPU)', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
@@ -6977,7 +6979,7 @@ const MUTANTS = [
   { arm: 'TICK-2', name: '[C2 absence watermark] the window starts at a presence watermark', file: join(FN, 'accrue-hunt.js'),
     from: 'const fromMs = Math.floor(nat(w.fromMs, -1));', to: 'const fromMs = Math.floor(nat(inp.accruedToMs, nat(w.fromMs, -1)));' },
   { arm: 'TICK-2', name: '[C2 F11 / no_topup] a deleted read returns to the hunt settle', file: join(FN, 'hunt-settle.js'),
-    from: "import { huntTimeline, worldHash } from '../../../src/core/hunt-track.js';", to: "import { huntTimeline, worldHash } from '../../../src/core/hunt-track.js';\nexport const ATTENDED_READ = 'select * from public.hr_attended_kills($1, $2, $3)';" },
+    from: "import { huntTimeline, eventIds, worldHash } from '../../../src/core/hunt-track.js';", to: "import { huntTimeline, eventIds, worldHash } from '../../../src/core/hunt-track.js';\nexport const ATTENDED_READ = 'select * from public.hr_attended_kills($1, $2, $3)';" },
   /* A FULL BAG ENDS THE HUNT (lane/b-bag-cap; 1094-bag-full-ends-hunt.sql): the engine's half, planted away */
   { arm: 'BAG-CAP', name: '[bag full] the engine is blind to the cap (a full bag\'s new kinds go to the database)', file: 'src/core/member.js',
     from: "      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id) && !(qtyOf(id) > 0 || lineHome(id))) {", to: '      if (false) {' },
@@ -7287,7 +7289,7 @@ const MUTANTS = [
   { arm: 'TICK-ONE-READ', name: '[settle-cost] the tick re-reads every member of an instance it just settled', file: join(FN, 'tick.js'),
     from: "      if (covered.has(sel.userId + ':' + sel.slot)) {", to: "      if (false && covered.has(sel.userId + ':' + sel.slot)) {" },
   { arm: 'TICK-ONE-READ', name: '[settle-cost] a slice the span cap cut short covers nobody (a lagging party takes a slice per member a body)', file: join(FN, 'hunt-settle.js'),
-    from: '        covers: replayed ? null :', to: '        covers: (replayed || plan.toMs - plan.fromMs >= HUNT_SETTLE_SPAN_MS) ? null :' },
+    from: '    covers: replayed ? null :', to: '    covers: (replayed || plan.toMs - plan.fromMs >= HUNT_SETTLE_SPAN_MS) ? null :' },
   { arm: 'TICK-ONE-READ', name: '[settle-cost] the read builds the caller\'s envelope again', file: join(FN, 'hunt-settle.js'),
     from: "         r.inst                                                                     as inst,\n",
     to: "         r.inst                                                                     as inst,\n         case when r.allowed then public.hr_state_of($1::uuid, $2::int) end as state,\n" },

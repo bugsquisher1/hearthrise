@@ -133,7 +133,7 @@ export const DEPTH_TEXT = Object.freeze({
   not_yet: 'Not Yet',
   supply_cost: 'Supply Cost',
   gp_hour: '{n} gp/h',
-  supply_cost_why: 'Taken from the best XP hunt each hero has recorded here.',
+  supply_cost_why: 'Each hero\'s supply cost comes from that hero\'s recorded hunt with the highest XP per hour.',
   loot_seals: 'Seals',
   loot_at: 'Drop Chances at',
   loot_tip: 'Chance per kill',

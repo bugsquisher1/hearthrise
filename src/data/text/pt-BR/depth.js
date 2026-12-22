@@ -115,7 +115,7 @@ export const DEPTH = Object.freeze({
   not_yet: 'Ainda Não',
   supply_cost: 'Custo de Suprimentos',
   gp_hour: '{n} gp/h',
-  supply_cost_why: 'Vem da melhor caçada de XP registrada por cada herói aqui.',
+  supply_cost_why: 'O custo de cada herói vem da caçada registrada em que ele ganhou mais XP por hora.',
   loot_seals: 'Lacres',
   loot_at: 'Chances de Espólio na',
   loot_tip: 'Chance por abate',

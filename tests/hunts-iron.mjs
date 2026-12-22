@@ -18,6 +18,7 @@
 //         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
 //   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
 //   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer
+//   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
@@ -51,7 +52,7 @@ const account = ({ risk = 'steady', now = null } = {}) => (e) => {
     members: kit.map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level: 28, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
-  e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, deep: stepOf('mosslight_glade', 18) } } } };
+  e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (now) e.hunt.hunt_id = now;
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -102,6 +103,7 @@ async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
       const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: account(o) });
+      if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
       return Object.assign(at, { ok });
     };
@@ -182,6 +184,29 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-5', it);
     }));
+    if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
+      const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { carrion_crow: 6420, walking_vine: 1 }, found: { mill_cellar: ['bones'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
+      const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
+      if (!it.ok) { fails.push('HU-10 CONTROL: the window did not open'); await it.ctx.close(); return; }
+      await pick(page, 'mosslight_glade');
+      await tab('creatures');
+      const kills = await words('.hi-mon-kills'), met = await words('.hi-met');
+      await shot(page, 'hunts-iron-kills-' + said);
+      await tab('loot');
+      const tabs = await words('.hl-tab:not([data-tab="seals"]) i');
+      if (said) {
+        if (!kills.includes('6,420 Kills') || !kills.includes('1 Kill') || !kills.includes('Undiscovered') || !/^2\/\d+ Discovered$/i.test(met[0] || '')) fails.push('HU-10 the kills read ' + JSON.stringify([kills, met]));
+        await page.click(W + '.hl-tab[data-tab="materials"]');
+        await page.waitForTimeout(200);
+        const had = await page.evaluate((w) => [...document.querySelectorAll(w + '.hl-item.is-had')].map((e) => e.dataset.item), W);
+        await shot(page, 'hunts-iron-obtained');
+        if (had.join() !== 'bones' || !tabs.some((x) => /^1\/\d+$/.test(x))) fails.push('HU-10 the items obtained read ' + JSON.stringify([had, tabs]));
+      } else if (kills.length || met.length || tabs.some((x) => x.includes('/'))) fails.push('HU-10 with no answer the tabs say ' + JSON.stringify([kills, met, tabs]));
+      await tab('prepare');
+      const cost = await words('.hp-cost');
+      if (!/1,240 gp\/h$/.test(cost[0] || '')) fails.push('HU-10 the supply cost reads ' + JSON.stringify(cost));
+      await done('HU-10', it);
+    }));
     if (runs('HU-8')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account() });
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('HU-8 the live window did not open');
@@ -218,6 +243,9 @@ const MUTANTS = [
   ['pure: HU-6 a party that can use nothing of a drop still has its chance', 'src/shell/loot-odds.js', '{ depthPm: 1000 * scale }) * share;', '{ depthPm: 1000 * scale });'],
   ['pure: HU-7 a hero at the ground\'s Level is warned', 'src/shell/ground-danger.js', '  if (gap <= 0) return null;', '  if (gap < 0) return null;'],
   ['pure: HU-7 the warning reads the highest hero', 'src/shell/ground-danger.js', 'r.band[0] - Math.min(', 'r.band[0] - Math.max('],
+  ['HU-10 a creature nobody has killed reads as killed', 'src/shell/windows/hunt-iron-page.js', '(log && log.kills[m.id]) || 0', '(log && log.kills[m.id]) || 1'],
+  ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
+  ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],
   ['HU-8 the new window is drawn for everyone', 'src/shell/windows/hunts.js', "  if (ctx && uiIron(ctx.doc)) return '<div class=\"hw-hunts is-iron\"></div>';", "  if (ctx) return '<div class=\"hw-hunts is-iron\"></div>';"],
 ];
 

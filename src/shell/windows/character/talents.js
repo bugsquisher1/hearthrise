@@ -293,6 +293,8 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   if (action === 'tl-way') {
     const way = el.getAttribute('data-way');
     sc.msg = '';
+    /* answered from the tab, ahead of the popup (it waits for town): the same guide */
+    if (tl.asks && !ask.guide) ask.guide = { way: way === 'route' ? 'route' : 'party', at: 0 };
     if (way === 'route') { if (!v.planning) { ask.planning = true; sc.tlDraft = undefined; sc.tlOpen = undefined; } return again(); }
     if (v.auto) return true;
     if (tl.auto && tl.auto !== 'route') { ask.planning = false; sc.tlDraft = undefined; return again(); }   // planning left unsaved: the server's way stands

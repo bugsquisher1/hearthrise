@@ -27,12 +27,14 @@
 //   TO-13 in town a Got it keeps the next card quiet until the player's next move, a window opened or closed (Chat aside); closing it again
 //         never brings the quiet back; in a hunt a window is no change (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call b)
 //   TO-14 a Got it on the recruits card is the account's read: no later hunt asks again (the same ruling, call a)
+//   TO-16 the Talents pop-up never opens over a hunt: it waits for town, and there for the hunt's summary (new-player test 2026-12-22, fit bar A3)
+//   TO-17 while a boss is fought every tip under the hunt bar is its title alone, in the first hour too, unless the player opened it (the same test)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
 //
 // mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js src/shell/windows/away.js
-// mutant-anchors: src/shell/shell.js src/shell/coach-rest.js
+// mutant-anchors: src/shell/shell.js src/shell/coach-rest.js src/shell/talent-ask.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -155,6 +157,47 @@ export async function rules(base) {
       const next = L.heldCard(ctx(cs, 3000));
       if (!next || next.title !== 'What next') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
     }
+  }
+  /* TO-16: the shell's own follower on a stand-in window manager, its clock stepped by hand */
+  {
+    const { followTalentAsk } = await imp('src/shell/talent-ask.js');
+    const cs = hero(0, null), env = cs.read, subs = { cs: [], wm: [] }, open = new Set();
+    let hunt = { session_id: 's1', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } };
+    cs.read = (k) => (k === 'hunt' ? hunt : k === 'talents' ? { live: true, level: 3, points: 2, spent: 0, nodes: {}, auto: null, asks: true, vow_slots: 0, borrowed: [], builds: {}, reset: null } : env(k));
+    cs.subscribe = (f) => { subs.cs.push(f); return () => {}; };
+    const moved = () => subs.wm.forEach((f) => f());
+    const wm = { isOpen: (id) => open.has(id), open: (id) => { open.add(id); moved(); }, close: (id) => { open.delete(id); moved(); }, subscribe: (f) => { subs.wm.push(f); return () => {}; } };
+    const real = [globalThis.setTimeout, globalThis.clearTimeout], timers = [];
+    globalThis.setTimeout = /** @type {any} */ ((f) => { timers.push(f); return timers.length; });
+    globalThis.clearTimeout = /** @type {any} */ (() => {});
+    try {
+      const off = followTalentAsk({ character: cs, wm });
+      const news = () => subs.cs.forEach((f) => f(cs, 'envelope'));
+      news();
+      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up opens over the first fight');
+      hunt = Object.assign({}, hunt, { ended: true, end_reason: 'outgrown' });
+      news();
+      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up opens the moment the hunt ends, ahead of its summary');
+      wm.open('hunt-summary');
+      timers.splice(0).forEach((f) => f());
+      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up stands over the hunt\'s summary');
+      wm.close('hunt-summary');
+      if (!open.has('talent-ask')) fails.push('TO-16 in town, the summary closed, the Talents pop-up never asks');
+      off();
+    } finally { [globalThis.setTimeout, globalThis.clearTimeout] = real; }
+  }
+  /* TO-17 */
+  {
+    const R = await imp('src/shell/coach-rest.js'), cs = hero(0, null), env = cs.read;
+    const at = (hp, coachRes) => {
+      cs.read = (k) => (k === 'hunt' ? { session_id: 's1', hunt_id: 'millrace_sewer', ended: false, session: {}, hero: {}, pose: { units: [{ u: 9, side: 'monster', kind: 'rat_king', hp, hp_max: 900, alive: true }] } } : env(k));
+      cs.now = () => 1000;
+      cs.record = { data: cs.record.data, residue: { coach: coachRes || {} } };
+      return R.restsNow({ character: cs, now: () => 1000 }, { id: 'sewer_bars', title: 'x', text: 'y', holdOpen: true });
+    };
+    if (at(900)) fails.push('TO-17 CONTROL: with the boss unhurt the card is folded');
+    if (!at(500)) fails.push('TO-17 a tip stays open over a boss being fought');
+    if (at(500, { seen: 'sewer_bars' })) fails.push('TO-17 the card the player opened folds in the boss fight');
   }
   /* TO-9 (QA pass 16 B: "Hunt together" on a recruit's tab gathered the three recruits and left the first hero, out hunting, alone): the card
      names the hunting first hero too, by the roster the shell builds (its `joins`, the server's planned seat); once he is planned in and the
@@ -524,6 +567,11 @@ const MUTANTS = [
   ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
   /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
+  ['the Talents pop-up opens over a hunt (TO-16)', 'src/shell/talent-ask.js', 'if (h && !h.ended) {', 'if (false) {', 'TO-16'],
+  ['the Talents pop-up comes ahead of the summary (TO-16)', 'src/shell/talent-ask.js', 'if (wait !== null || ', 'if (', 'TO-16'],
+  ['the Talents pop-up stands over the summary (TO-16)', 'src/shell/talent-ask.js', ", 'hunt-summary']", ']', 'TO-16'],
+  ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) return true;\n', '', 'TO-17'],
+  ['a boss fight folds the card the player opened (TO-17)', 'src/shell/coach-rest.js', 'if (!pressed && bossFought', 'if (bossFought', 'TO-17'],
   ['a full party is asked to bring more (TO-9)', 'src/data/hunt-tutorial.js', '  if (seated.length >= PARTY.maxSize) return [];\n', '', 'TO-9'],
   ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],
   ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],

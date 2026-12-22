@@ -16,6 +16,7 @@ export const HEROES_TEXT = Object.freeze({
   title_ready_more: { one: '{name} earned {title} and 1 more title.', other: '{name} earned {title} and {count} more titles.' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
   title_ready_heroes: '{count} heroes earned new titles.',
+  crops_ready: { one: '{count} plot ready to harvest', other: '{count} plots ready to harvest' },
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */

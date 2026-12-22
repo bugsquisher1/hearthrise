@@ -1264,14 +1264,17 @@ async function runTests(M) {
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
     eq(ground(await home('the_burning_tower', 30)), null, 'the Tower is no ground of the list');
     /* a party: every seat's Level, as the Hunts window reads them (one kind of hunt: no tie goes to a party ground; the Thicket and the Sewer pay a four
-       of 6 within TIE_PM on one floor, so the name decides, as hunt-list.js bestPaid and its SQL twin do) */
+       within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
     /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
     eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
       'a new party of four at 6 and 7: the Sewer first');
-    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
-      'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
+    /* been there before, the pay decides: the Sewer at 6 and 7, the Thicket at 8 and 9 (the early order pays, danger.js 2026-12-22) */
+    const later = { ...party, members: party.members.map((m) => ({ ...m, level: m.level + 2 })) };
+    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer'))[0], 'Next ground: The Sewer', 'a party of four at 6 and 7 that knows the Sewer: still the Sewer');
+    eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 8–9', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
+      'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
     eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Your hero outgrew this ground at Level 5, so the hunt ended by itself', 'an outgrown Cellar names its Level');

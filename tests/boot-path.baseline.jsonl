@@ -362,3 +362,4 @@
 {"id":"e21323f3","on":"2026-12-22","move":{"town":{"gzipBytes":1007}},"why":"the Level 15 rings and earrings (journeyman-pieces.js: rows, stats and descriptions), Next buy's perk row and the deeds' block discount: item data every window reads"}
 {"id":"c15155e7","on":"2026-12-22","move":{"town":{"gzipBytes":394}},"why":"A ground weekend (MM-42): three calendar rows, their type and words, and the plate, Hunts and ground page lines that draw them"}
 {"id":"f4544a64","on":"2026-12-22","move":{"town":{"gzipBytes":335}},"why":"a friend's name, party spot and place in Carry on (carry-on.js, party-panel.js, after-hunt.js), after the merge of the clan and armor lanes"}
+{"id":"12951505","on":"2026-12-22","move":{"town":{"gzipBytes":744}},"why":"merge of v0.3.38 lanes: new-player part 2 (Hunts estimate levelXpIn, Wickstead) with weekends, friend play and mounts price text; +0.7 KB"}

@@ -10,6 +10,7 @@
 //
 //   stageHtml() · patchStage(root, el, ctx, v) · actStage(ctx, el, action, target, repaint) · verdictFor(cs, p, best)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { ITEMS } from '../../data/items.js';
 import { rows, text, prop, cls, attr, style, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
@@ -146,7 +147,7 @@ export function foldStyles(list) {
 const fact = (label, value, tone = '', trait = '') => ({ label, value, tone, trait });   // `trait`: a Trait's name, in its piece's rarity
 /* THE HERO'S OWN PART (owner-approved report): what its role is there for leads, the damage it took for a Tank, the healing it did for a Healer, the
    damage it dealt for the rest. A card from before the server said them leads with its XP. */
-const WORDS = Object.freeze({ dealt: 'hud.ir_dealt', healed: 'hud.ir_healed', taken: 'hud.ir_taken' });
+const WORDS = Object.freeze({ dealt: 'ironhud.dealt', healed: 'ironhud.healed', taken: 'ironhud.taken' });
 export const leadOf = (cs, card) => { const r = (roleOf(cs) || {}).id, k = r === 'tank' ? 'taken' : r === 'healer' ? 'healed' : 'dealt'; return card && Number.isInteger(card[k]) ? k : null; };
 const rate = (n, ms) => whole(Math.round(n * 1000 / ms));
 /* what the hunt gave one hero, from its own card: the skills it raised, what a death took, its damage or healing a second */

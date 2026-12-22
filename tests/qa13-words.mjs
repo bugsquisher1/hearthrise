@@ -46,7 +46,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/hunt-summary.js': 'a Back in town row\'s icon (the first stack it moves); its item rows are hunt-summary-lines.js, which says what each asks',
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
   /* the new interface's (?ui=iron) */
-  'src/shell/widgets/iron-bar.js': 'the food or drink in the bar\'s supply socket',
+  'src/shell/widgets/iron-supplies.js': 'the food, drink and ammunition on the bar and in the Supplies window: used from the bag, it asks nothing here',
   'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
   'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
   'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',

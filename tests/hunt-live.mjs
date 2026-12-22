@@ -7,7 +7,7 @@
 //   node tests/hunt-live.mjs --mutate --only LV-HOLD   just the mutants whose name holds that text
 //   node tests/hunt-live.mjs --mutate --shard=K/N      every Nth mutant from the Kth (smoke.yml's artisan-selftest and -2)
 //
-// mutant-anchors: src/hunt-view/live-engine.js src/core/combat-sim.js supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/accrue-hunt.js src/hunt-view/timeline.js src/core/hunt/roles.js src/core/hunt/targeting.js src/core/member.js src/core/hunt/pull-cycle.js src/core/hunt/leash.js src/core/hunt/boss-phases.js src/core/hunt/damage.js src/core/hunt/monster-spells.js src/core/hunt/marks.js
+// mutant-anchors: src/hunt-view/live-engine.js src/hunt-view/cast-view.js src/core/combat-sim.js supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/accrue-hunt.js src/hunt-view/timeline.js src/core/hunt/roles.js src/core/hunt/targeting.js src/core/member.js src/core/hunt/pull-cycle.js src/core/hunt/leash.js src/core/hunt/boss-phases.js src/core/hunt/damage.js src/core/hunt/monster-spells.js src/core/hunt/marks.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/ and the edge
 // mutant-rule-functions: rules
 // mutant-runner-functions: mutate main
@@ -73,6 +73,7 @@
 //         browser closed) and in the browser's prediction (viewed), every commit matching.
 //   LV-SHOT-SKILL a slot's ammo the hero's skill can't use yet (Mithril Arrows, three Ranged under its gate): viewed and closed, neither
 //             shot nor spent, the next slot flies, every commit matches (the settle half: tests/hunt-core/ranger-bar.mjs under-skill)
+//   LV-CAST   what the bar says a cast does is what it lands, and asking never moves the prediction
 //   LV-WAITS  a slot's words read the engine's own test of the prediction's world (src/shell/slot-waits.js): held on a lone monster, free on two,
 //             nothing to judge between pulls, and asked on every tick no commit moves
 //   LV-RANGER A RANGER'S BAR (Andy 2026-10-23, Fremulon): a bow with NO ammo worn, a Copper Whetstone
@@ -209,6 +210,7 @@ async function load(base) {
     AC: await u(FN + '/accrual.js'),
     HS: await u(FN + '/hunt-settle.js'),
     LE: await u('src/hunt-view/live-engine.js'),
+    CV: await u('src/hunt-view/cast-view.js'),
     HSD: await u('src/data/hunt-sessions.js'),
     DG: (await u('src/data/danger.js')).DANGER_GROUNDS,
     TL: await u('src/hunt-view/timeline.js'),
@@ -1814,6 +1816,30 @@ function rules(M) {
     ok('LV-WAITS', r.verdicts.length > 0 && bad.length === 0, bad.length + ' commit(s) did not match with the slot asked every tick: asking moved the prediction');
     ok('LV-WAITS', r.E.slotTester(987654) === null, 'a unit nobody plays has a tester');
   }
+  { /* LV-CAST the bar's tooltip says what a cast does (owner 2026-12-22: "real calculated values throughout"): every blow the hunt lands is inside
+       the range castView gave, and asking on every tick never moves the prediction */
+    const mi = memberOf(M, 'a', 0, 'melee', 1);
+    mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 30, left: 30, essential: true } } });
+    mi.hero = M.SPAWN.heroSetup({ weaponType: 'club', options: {}, partyRoles: ['melee'], bar: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }] });
+    const views = [], reads = [], half = { conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 100 }, { metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and', action: { type: 'ability', id: 'turning_cut' } };
+    const r = run(M, [mi], 96000, { onTick: ({ E }) => {
+      const p = E.peek(), me = p && p.st.world.units.find((x) => x.id === E.selfUnit()), c = M.CV.conditionsNow(E, E.selfUnit(), half);
+      if (me && c) reads.push({ pct: 100 * me.hp / me.maxHp, hp: c[0], foes: c[1] });
+      const v = M.CV.castView(E, E.selfUnit(), 'power_strike', null, 1000); if (v) views.push({ ...v, cool: M.CV.cooldownOf(E, E.selfUnit(), 'power_strike') }); } });
+    /* the tooltip's "Current Health 86%" and "Targets in Range 1" are what the engine's own test reads */
+    ok('LV-CAST', reads.length > 20 && reads.some((x) => x.pct < 95) && reads.every((x) => Math.abs(x.hp.now - x.pct) <= 1 && x.hp.held === (x.pct < 100)), 'a slot\'s condition reads another Health than the hero\'s: ' + JSON.stringify(reads.find((x) => Math.abs(x.hp.now - x.pct) > 1 || x.hp.held !== (x.pct < 100)) || reads.length));
+    ok('LV-CAST', reads.every((x) => Number.isInteger(x.foes.now) && x.foes.held === (x.foes.now >= 2)), 'the targets in range do not agree with their condition: ' + JSON.stringify(reads.find((x) => x.foes.held !== (x.foes.now >= 2))));
+    const felled = new Set(r.fed.events.filter((e) => e.type === 'kill').map((e) => e.t + ':' + e.atMs));
+    const all = r.fed.events.filter((e) => e.type === 'dmg' && e.ability === 'power_strike' && !e.crit);
+    /* (a killing blow takes only the HP that was left, so it is held to the top alone) */
+    const blows = all.map((e) => e.amount), whole = all.filter((e) => !felled.has(e.t + ':' + e.atMs)).map((e) => e.amount);
+    const foe = views.map((v) => v.lands.foe).filter(Boolean), lo = Math.min(...foe.map((x) => x[0])), hi = Math.max(...foe.map((x) => x[1])), bad = r.verdicts.filter((x) => x.v !== 'match');
+    console.log('  LV-CAST: Power Strike says ' + lo + ' to ' + hi + ' on the monster it fights (' + (views[0] && views[0].lands.span) + ' before its armor), and landed ' + blows.join() + '; ' + bad.length + ' of ' + r.verdicts.length + ' commits off');
+    ok('LV-CAST', blows.length > 2 && whole.length > 0 && foe.length > 0, 'CONTROL: ' + blows.length + ' blows landed, ' + whole.length + ' of them not a kill, and ' + foe.length + ' ticks had a monster to read');
+    ok('LV-CAST', blows.every((n) => n <= hi) && whole.every((n) => n >= lo), 'a Power Strike landed outside the range the bar says, ' + lo + ' to ' + hi + ': ' + blows.join());
+    ok('LV-CAST', views.every((v) => v.cdMs === 6000 && v.cool === 6000 && v.mana > 0 && v.lands.span[0] < v.lands.span[1]), 'the cooldown, mana or range is not the move\'s: ' + JSON.stringify(views[0]));
+    ok('LV-CAST', r.verdicts.length > 0 && bad.length === 0, bad.length + ' commit(s) did not match with the cast asked every tick: asking moved the prediction');
+  }
   { /* LV-RANGER a Ranger's bar, viewed and with the browser closed (Andy 2026-10-23, Fremulon) */
     const mi = memberOf(M, 'a', 0, 'ranger', 10);
     /* Melee 15 meets the Copper Whetstone's own requirement. At Level 10's Melee the skill gate (abilities.js shotLocked) passes it over first, which hid whether a bow may shoot it: this rule is the weapon's (damage.js pickShot). */
@@ -2359,6 +2385,9 @@ const MUTANTS = [
      viewed peer is a named follow-up (HANDOFFS lane/retire-tier-chain) */
   ['a spawn reads the catalogue row (LV-ROWS)', 'src/core/hunt/pull-cycle.js', 'const row = (inst.monsters || MONSTERS)[s.monster];', 'const row = MONSTERS[s.monster];', /^LV-ROWS: \d+ monster/],
   ['the prediction never answers why a slot waits (LV-WAITS)', 'src/hunt-view/live-engine.js', 'return side ? slotTesterOf(st.world, st.where.grid, side.member, st.items, st.next) : null;', 'return null;', /^LV-WAITS: CONTROL: the prediction never read/],
+  ['the tooltip forgets the monster\'s armor and the hero\'s stance (LV-CAST)', 'src/hunt-view/cast-view.js', '  return r.dmg + (r.absorbed || 0);', '  return 3 * r.dmg;', /^LV-CAST: a Power Strike landed outside/],
+  ['the tooltip\'s blow lands on the real monster (LV-CAST)', 'src/hunt-view/cast-view.js', 'b = Object.assign(structuredClone(foe), { hp: 1e9, maxHp: 1e9 });', 'b = foe;', /^LV-CAST/],
+  ['the tooltip\'s current value is a step off (LV-CAST)', 'src/hunt-view/cast-view.js', '  let [lo, hi] = range;', '  let [lo, hi] = [range[0], range[1] / 2];', /^LV-CAST: a slot's condition reads/],
   ['asking why a slot waits moves the prediction (LV-WAITS)', 'src/hunt-view/live-engine.js', '    const t = testSlot(inst, u, h, slot, atMs);\n', '    const t = testSlot(inst, u, h, slot, atMs);\n    u.mana -= 1;\n', /^LV-WAITS: \d+ commit/],
   ['the engine shoots ammo under its skill (LV-SHOT-SKILL)', 'src/core/hunt/abilities.js', "function shotLocked(h, id) {\n", "function shotLocked(h, id) {\n  if (h) return false;\n", /^LV-SHOT-SKILL: browser closed/],
   ["the peer's Level stays out of its frozen row, so the browser predicts the low seat a full share (LV-U)", 'src/core/member.js', 'armour: snap.armour || null, level: snap.level }', 'armour: snap.armour || null }', /^LV-U: the prediction/],

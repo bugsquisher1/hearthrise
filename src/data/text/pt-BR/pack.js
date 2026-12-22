@@ -10,6 +10,7 @@ import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
+import { IRONHUD } from './ironhud.js';
 import { WIKI } from './wiki.js';
 import { TOWER } from './tower.js';
 import { ACCOUNT } from './account.js';
@@ -105,6 +106,7 @@ const SURFACES = {
   sinks: SINKS,
   talents: TALENTS,
   tally: TALLY,
+  ironhud: IRONHUD,
   wiki: WIKI,
   tower: TOWER,
   account: ACCOUNT,

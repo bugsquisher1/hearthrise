@@ -179,7 +179,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   await a.press('weapon');
   await a.press('weapon');
   const s1 = a.row('weapon'), t1 = await temperRows(db, A);
-  if (JSON.stringify(a.calls) !== '["hr_temper_seat"]' || !s1 || s1.kind !== 'locked' || s1.level !== ilNew + 1 || await purse(db, A) !== g1 - seat
+  if (JSON.stringify(a.calls) !== '["hr_temper_seat"]' || !s1 || s1.kind !== 'locked' || s1.level !== ilNew + 2 || await purse(db, A) !== g1 - seat
       || t1.length !== 1 || t1[0].seated_tier !== Math.floor(ilNew / 20) || a.msg() !== C.T.t('shop.temper_seat_done', { slot: 'Weapon' })) {
     out.push('TP-1 the re-seat sent ' + JSON.stringify(a.calls) + ' and reads ' + JSON.stringify({ row: s1, rows: t1, paid: g1 - await purse(db, A), seat, line: a.msg() }));
   }

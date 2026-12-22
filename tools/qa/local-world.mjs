@@ -666,6 +666,7 @@ export async function openWorld(o = {}) {
   async function authRoute(req, res, url) {
     const p = url.pathname.slice('/auth/v1/'.length);
     if (p === '.well-known/jwks.json') return send(res, 200, auth.issuer.jwks);
+    if (p === 'health') return send(res, 200, { name: 'GoTrue', version: 'local' });   // the sign-in screen's Servers line (src/app/iron/servers.js)
     const raw = req.method === 'GET' ? null : await readBody(req);
     const body = raw && raw.length ? JSON.parse(raw) : {};
     if (p === 'signup') { const r = await auth.shim.signUp(body); return send(res, r.status, r.body); }

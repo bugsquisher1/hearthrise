@@ -33,6 +33,8 @@ export const TOWN_LINES = Object.freeze({
   'Havora Mossback is at the Mill Pond until {when}': 'Havora Mossback is at the Mill Pond until {when}',
   'Havora Hearthrise over. Next: {when}': 'Havora Hearthrise over. Next: {when}',
   'Havora Mossback went back up the brook. Next: {when}': 'Havora Mossback went back up the brook. Next: {when}',
+  'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': 'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}',
+  'Havora {ground} Weekend over': 'Havora {ground} Weekend over',
 });
 
 /** The server's line in a clan's chat (hr_clan_claim), the new leader's name in it. */

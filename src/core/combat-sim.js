@@ -303,7 +303,7 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, findMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
@@ -523,6 +523,8 @@ export function simulateHuntInstance(inst, ctx) {
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw)), traitTables) } : {}),
+        /* A GROUND WEEKEND (src/core/live-events.js findMultFor): the server's windows, handed only while one is on */
+        ...(typeof ctx.findMultOf === 'function' ? { findMultOf: ctx.findMultOf } : {}),
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */
         ...(ctx.personalLoot === true ? { personal: true, lootRngOf: lootStreams(ctx, sw) } : {}),

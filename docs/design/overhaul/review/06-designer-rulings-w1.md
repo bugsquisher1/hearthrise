@@ -49,6 +49,8 @@ Nothing else here bends a ruling of his. Where a ruling of mine moves an earlier
 
 **Why the boss moves from weekend 2 to weekend 3.** With two beats a month, two weeks apart is the even spacing. It also puts the boss's fall two weeks before the next Hearthrise, which is the order section 1.3's mark needs. The ground weekend then sits "in between" the world weekends, which is where 27-5 put it. MM-11's order was Fable's and PROVISIONAL.
 
+**Weekend 2 since 2026-12-22:** the ground weekend is built and switched off (`06-mmo-layer.md` 2.5). The reasons below are the first build's.
+
 **Why weekends 2 and 4 stay quiet.** JUDGMENT.
 
 - The ground weekend in its decided form (MM-42, a featured row on a ground's named pieces) needs a drop term nobody has built, and it waits on a buff played in a cell (13 section 1.2).

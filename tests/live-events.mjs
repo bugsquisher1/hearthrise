@@ -14,6 +14,12 @@
 //   LE-PMAT    pmAt: a window holds [from, to): its start in, its end out; a malformed window is no window; no hook when nobody has one
 //   LE-KILL    a kill pays the dial of ITS OWN time, to the hero whose account holds the window only: inside, Level XP x1.25 with the
 //              added part as `ev`; at the end instant and before the start, the row as written and no `ev`
+//   LE-FIND    A GROUND WEEKEND'S ROLL (MM-42): at +25% each Rare, Very Rare, Signature and Rare band row hits at exactly 1.25 times its
+//              chance and no more; a Trophy, a cache, a key and a plain row at exactly their own; a miss leaves the pity a miss leaves
+//              with no event (the server refuses pity that grows faster), and a weekend adds 14% to 26% more Rares over long play
+//   LE-FINDS   A FOUR ON THE GLADE, the real settle (Level 20, Steady, a dial of x10 so an hour shows it, from minute 10): more finds, every
+//              added one inside the window and to the heroes whose account holds it; Level XP, coin, kills, falls and store gold to the unit;
+//              16 s settles (viewed) and ten-minute ones (browser closed) find the same pieces
 // ARMS (the real replayed chain, PGlite, as hr_engine; the real Mill Cellar; a Level 20 hero; an event row +25% from minute 3)
 //   LE-CAT     the server's catalogues are tools/gen-live-events.mjs catalogueOf(the data), row for row (with the fire's sizing and a world
 //              boss's row, D-7, and the fire rule); every type's switch is off, as every guard boots them (tests/schema-replay.mjs
@@ -38,6 +44,9 @@
 //              (quote_changed) that moves nothing
 //   LE-SECTION the envelope's `live_events` lists the next window of each event within one cycle (28 days) for this account's switches;
 //              a stranger's is null
+//   LE-FINDSDB THE SERVER'S HALF (1583-ground-weekends.sql): a four of real sessions on the Glade, settled as hr_engine. The switch off is
+//              the run with no event row, to the byte; on for one account, that member's Rares alone come likelier, no window is refused
+//              (pity_over, traits_over, value_over), and nothing but finds moves; viewed and closed land the same state
 //   LE-ANNOUNCE one System line a window edge, once, its words filled in UTC; a testers' event says nothing to everyone
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -59,7 +68,7 @@ const MUTATE = process.argv.includes('--mutate');
 const V = sourceQuery(ROOT);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const MIN = 60000;
-const ARMS = ['LE-PMAT', 'LE-KILL', 'LE-CAT', 'LE-CLOSED', 'LE-FIRE', 'LE-VIEWED', 'LE-SWITCH', 'LE-PARTY', 'LE-BOUND', 'LE-FEE', 'LE-SECTION', 'LE-ANNOUNCE'];
+const ARMS = ['LE-PMAT', 'LE-KILL', 'LE-FIND', 'LE-FINDS', 'LE-FINDSDB', 'LE-CAT', 'LE-CLOSED', 'LE-FIRE', 'LE-VIEWED', 'LE-SWITCH', 'LE-PARTY', 'LE-BOUND', 'LE-FEE', 'LE-SECTION', 'LE-ANNOUNCE'];
 
 // ═══════════════════════════════════════════════════════════════════════
 // ENGINE ARMS
@@ -107,6 +116,94 @@ function leKill(M) {
   /* the member's tally keeps the event's part apart (member.js addLevelXp's third argument, hunt-rewards.js passes it) */
   const src = readFileSync(join(M.root, 'src/core/hunt-rewards.js'), 'utf8');
   if (!src.includes("call(m.fx, 'addLevelXp', ev.amount, ev.raw, ev.ev);")) bad.push('hunt-rewards.js does not hand the event\'s part to the member');
+  return bad;
+}
+
+/* The least draw that misses, by halving: a roller's chance as it plays it (`hits(draw)` is whether that draw finds). */
+function chanceBy(hits) {
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 48; i++) { const mid = (lo + hi) / 2; if (hits(mid)) lo = mid; else hi = mid; }
+  return lo;
+}
+
+function leFind(M) {
+  const bad = [];
+  const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, b);
+  const swing = (o = {}) => M.TR.traitSwing({ luckPm: { a: 100 }, pity: { a: { ...(o.pity || {}) } }, found: [] }, M.HG.HUNT_GROUNDS.mosslight_glade, 2, { kills: 600 });
+  const tr0 = swing();
+  if (!tr0) return ['CONTROL: the Glade rolls no Rare'];
+  /* THE RARES: one rarity at a time, with and without pity banked; the draw that finds, and what a miss leaves */
+  for (const rarity of tr0.rolls) {
+    for (const owed of [0, 900000]) {
+      const one = (event, draw) => {
+        const tr = swing({ pity: { [rarity]: owed } });
+        tr.rolls = [rarity];
+        let n = 0;
+        const got = M.TR.rollKillFor(tr, 'a', 1, 4, { next: () => (n++ ? 0.5 : draw) }, 1000, 7, {}, undefined, 1, event);
+        return { got: !!got, pity: tr.pity.a[rarity] };
+      };
+      const plain = chanceBy((d) => one(1, d).got), on = chanceBy((d) => one(1.25, d).got);
+      if (!(plain > 0) || !near(on, plain * 1.25)) bad.push('a ' + rarity + ' with ' + owed + ' owed hits at ' + on + ' in a weekend, ' + plain + ' without (want x1.25)');
+      if (one(1.25, 0.999999).pity !== one(1, 0.999999).pity || !(one(1, 0.999999).pity > owed)) bad.push('a missed ' + rarity + ' in a weekend leaves ' + one(1.25, 0.999999).pity + ' owed, ' + one(1, 0.999999).pity + ' without');
+    }
+  }
+  /* THE ROWS: every row of the Glade's monsters, by its band */
+  const seen = { rare: 0, other: 0 };
+  for (const g of ['mosslight_glade', 'bellstone_cut', 'coppercap_warrens']) {
+    for (const id of new Set(M.HG.HUNT_GROUNDS[g].pockets.flatMap((p) => p.spawns.map((x) => x.monster)))) {
+      const mon = M.MON.MONSTERS[id];
+      for (const row of (mon && mon.drops) || []) {
+        const a = M.DR.effectiveDropChance(row, { depthPm: 1000 }), b = M.DR.effectiveDropChance(row, { depthPm: 1000, featuredMult: 1.25 });
+        const want = row.band === 'rare' && row.ch < 1 ? 1.25 : 1;
+        if (row.band === 'rare') seen.rare++; else seen.other++;
+        if (!near(b, Math.min(1, a * want))) bad.push(id + '\'s ' + row.id + ' (' + (row.band || 'no band') + ') drops at ' + b + ' in a weekend, ' + a + ' without (want x' + want + ')');
+      }
+    }
+  }
+  if (!(seen.rare >= 6 && seen.other >= 20)) bad.push('CONTROL: read ' + JSON.stringify(seen) + ' rows of the three grounds');
+  /* THE SIGNATURES: the hero the dial names, and nobody else */
+  const kind = 'mon';
+  const sigHits = (id, d) => {
+    const sg = { chance: { [kind]: 0.01 }, hall: false, rngOf: () => ({ next: () => d }), found: [], homes: { [kind]: [{ id: 'probe', slot: 'ring', base: 'probe', iL: 1 }] } };
+    M.SG.rollSignatures({ sg, kind, n: 1, by: [id], ids: [1, 2], present: [{ key: 'a' }, { key: 'b' }] }, 7, 1000, 1, (u) => (u === 1 ? 1.25 : 1));
+    return sg.found.length > 0;
+  };
+  const s1 = chanceBy((d) => sigHits(1, d)), s2 = chanceBy((d) => sigHits(2, d));
+  if (!near(s1, 0.0125) || !near(s2, 0.01)) bad.push('a Signature at 1% hits at ' + s1 + ' for the hero with the weekend and ' + s2 + ' for the one without');
+  /* THE LONG RUN: 8,000,000 kills of one hero with its pity, on and off, from one stream each */
+  const long = (event) => {
+    const tr = swing(); tr.rolls = ['rare'];
+    let x = 123456789;
+    const rng = { next: () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; } };
+    for (let i = 0; i < 8000000; i++) M.TR.rollKillFor(tr, 'a', 1, 4, rng, i, 7, {}, undefined, 1, event);
+    return tr.found.length;
+  };
+  const off = long(1), on = long(1.25);
+  if (!(off > 1600) || !(on / off > 1.10) || !(on / off < 1.30)) bad.push('over 8,000,000 kills a hero found ' + on + ' Rares with the weekend on and ' + off + ' without');
+  console.log('  LE-FIND 8,000,000 kills of one hero on the Glade: ' + off + ' Rares, ' + on + ' with +25% on every roll (x' + (on / off).toFixed(3) + ', the pity the same)');
+  return bad;
+}
+
+const FOUR = ['tank', 'healer', 'ranger', 'mage'];
+async function leFinds(M) {
+  const bad = [];
+  const T0 = Date.UTC(2026, 9, 18, 12, 0, 0), START = T0 + 10 * MIN;
+  const P = await M.PG.loadPlay(M.root);
+  const play = (who, windowMs) => {
+    const td = { luckPm: {}, pity: {}, found: [] };
+    const out = P.run('mosslight_glade', 20, FOUR, { fullSet: true, spanMs: 60 * MIN, windowMs, personalLoot: true, plan: { risk: 'steady', danger: 2 }, gold: 1000000,
+      traitDrops: td, signatureDrops: { found: [] }, ...(who ? { liveFinds: (role) => (who(role) ? [[START, T0 + 600 * MIN, 10000]] : null) } : {}) });
+    const finds = Object.fromEntries(out.heroes.map((k) => [k, ((out.heroRares[k] || []).slice().sort()).concat(td.found.filter((f) => f.key === k).map((f) => f.rarity + ' ' + f.base + '@' + f.atMs))]));
+    return { out, td, finds, n: Object.values(finds).flat().length, plain: JSON.stringify([out.totals.levelXp, out.totals.coin, out.totals.kills, out.totals.falls, out.totals.store, out.heroXp]) };
+  };
+  const off = play(null, 10 * MIN), on = play(() => true, 10 * MIN), one = play((r) => r === 'mage', 10 * MIN), viewed = play(() => true, 16000);
+  if (!(on.n > off.n)) bad.push('the four found ' + on.n + ' with the weekend and ' + off.n + ' without');
+  for (const [name, x] of [['the weekend', on], ['one hero\'s weekend', one]]) if (x.plain !== off.plain) bad.push(name + ' moved something besides finds: ' + firstDiff(x.plain, off.plain));
+  if (on.td.found.some((f) => f.atMs < START)) bad.push('a Rare came at the dial before its window: ' + JSON.stringify(on.td.found.map((f) => f.atMs - T0)));
+  for (const k of off.out.heroes) if (!k.endsWith(':mage') && JSON.stringify(one.finds[k]) !== JSON.stringify(off.finds[k])) bad.push(k + ' found another\'s weekend: ' + JSON.stringify(one.finds[k]));
+  if (JSON.stringify(one.finds) === JSON.stringify(off.finds)) bad.push('the one hero with the weekend found nothing more');
+  if (JSON.stringify(viewed.finds) !== JSON.stringify(on.finds) || viewed.plain !== on.plain) bad.push('16 s settles found another set than ten-minute ones: ' + firstDiff(JSON.stringify(viewed.finds), JSON.stringify(on.finds)));
+  console.log('  LE-FINDS a Level 20 four, an hour of the Glade, x10 from minute 10: ' + off.n + ' finds without, ' + on.n + ' with, ' + one.n + ' with it on for the Mage alone');
   return bad;
 }
 
@@ -395,6 +492,50 @@ const DB_ARMS = {
     return bad;
   },
 
+  'LE-FINDSDB': async (db, M) => {
+    const bad = [];
+    const glade = { level: 24, inv: { cooked_shrimp: 200 }, bag: [{ item: 'cooked_shrimp', qty: 200 }], gold: 1000000, realGround: true, hunt: 'mosslight_glade' };
+    const h = await H.hunter(db, M, { realGround: true, hunt: 'mosslight_glade', party: [0, 1, 2, 3].map((i) => (i ? { ...glade } : { ...glade, minutesAgo: 42 })) });
+    await db.query("update public.hr_flags set enabled = true where key = any ($1::text[])", [['trait_drops', 'trait_pieces', 'signatures', 'personal_loot']]);
+    /* A DIAL THE EYE CAN SEE: x60 for this arm alone (its transaction rolls back); the shape's own ceiling is held by 1582's self-check */
+    await db.query('alter table public.hr_live_event_types drop constraint hr_live_event_types_shape, drop constraint hr_live_event_types_check');
+    await db.query("update public.hr_live_event_types set hi = 60000 where type_id = 'ground_finds'");
+    const state = async () => {
+      const snaps = [];
+      for (let i = 0; i < 4; i++) snaps.push(await H.snapshot(db, h.sids[i], UIDS[i]));
+      /* the tally's first kills are a set: 1532 lists them in no promised order (LE-VIEWED is red on that order on set/v0.3.37 too) */
+      for (const x of snaps) if (x.tally && Array.isArray(x.tally.first_kills)) x.tally.first_kills.sort();
+      const pieces = await q(db, 'select user_id::text u, rarity, base from public.trait_pieces where user_id = any ($1::uuid[]) order by 1, 2, 3', [UIDS]);
+      const pity = await q(db, 'select user_id::text u, rarity, misses::text m from public.hero_pity where user_id = any ($1::uuid[]) order by 1, 2', [UIDS]);
+      return { snaps, pieces, pity };
+    };
+    const run = async (setup, list) => {
+      await db.query('savepoint le_finds');
+      if (setup) await setup();
+      await cuts(db, M, list);
+      const s = await state();
+      await db.query('rollback to savepoint le_finds');
+      return s;
+    };
+    const row = () => event(db, 'zz_le_find', 'ground_finds', 60000, ['mosslight_glade'], h.from + 5 * MIN, 2);
+    const closed = [h.from + 40 * MIN];
+    const none = await run(null, closed);
+    const dark = await run(row, closed);
+    const on = await run(async () => { await row(); await flip(db, 'event_ground_finds', 'accounts', [UIDS[0]]); }, closed);
+    const viewed = await run(async () => { await row(); await flip(db, 'event_ground_finds', 'accounts', [UIDS[0]]); }, every(h.from, 16000, 40 * MIN));
+    if (JSON.stringify(dark) !== JSON.stringify(none)) bad.push('with the switch off the row moved the hunt: ' + firstDiff(JSON.stringify(dark), JSON.stringify(none)));
+    /* what a find is worth is the only thing that may move: the level, the purse, the falls, the kills stay */
+    const still = (s) => JSON.stringify([s.level_xp, s.gold, s.hp, s.deaths, s.skills, s.session, s.instance && s.instance.world_swing]);
+    for (let i = 0; i < 4; i++) if (still(on.snaps[i]) !== still(none.snaps[i])) bad.push('the weekend moved more than finds for hero ' + i + ': ' + firstDiff(still(on.snaps[i]), still(none.snaps[i])));
+    const mine = (s, i) => JSON.stringify([s.snaps[i].inv, s.pieces.filter((p) => p.u === UIDS[i])]);
+    for (let i = 1; i < 4; i++) if (mine(on, i) !== mine(none, i)) bad.push('hero ' + i + ' (not on) found another set: ' + firstDiff(mine(on, i), mine(none, i)));
+    const got = (s) => s.pieces.filter((p) => p.u === UIDS[0]).length + Number((Object.entries(s.snaps[0].stats || {}).find(([k]) => /^stat:rare_drops:/.test(k)) || [0, 0])[1]);
+    if (!(got(on) > got(none))) bad.push('the account with the weekend found ' + got(on) + ', ' + got(none) + ' without it');
+    if (JSON.stringify(viewed) !== JSON.stringify(on)) bad.push('the hunt viewed lands another state than the browser closed: ' + firstDiff(JSON.stringify(viewed), JSON.stringify(on)));
+    console.log('  LE-FINDSDB a four on the Glade, 40 min, x60 from minute 5 for one account: it found ' + got(on) + ' (' + got(none) + ' without); pieces ' + on.pieces.length + ' and ' + none.pieces.length);
+    return bad;
+  },
+
   'LE-ANNOUNCE': async (db) => {
     const bad = [];
     const t = await nowMs(db);
@@ -420,6 +561,8 @@ async function runArms(db, M, only) {
     if (only && !only.includes(name)) continue;
     if (name === 'LE-PMAT') { out[name] = lePmat(M); continue; }
     if (name === 'LE-KILL') { out[name] = leKill(M); continue; }
+    if (name === 'LE-FIND') { out[name] = leFind(M); continue; }
+    if (name === 'LE-FINDS') { out[name] = await leFinds(M); continue; }
     try {
       out[name] = await inTx(db, async () => {
         if (name !== 'LE-CAT') { await db.query('delete from public.hr_live_event_notices'); await db.query('delete from public.hr_live_events'); }
@@ -439,8 +582,11 @@ async function runArms(db, M, only) {
 const SIG = { apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', windows: 'public.hr_live_xp_windows(uuid,text,timestamp with time zone,timestamp with time zone)',
   fee: 'public.hr_live_fee_of(uuid,text,timestamp with time zone)', quote: 'public.hr_boss_call_quote(uuid,integer,text)', view: 'public.hr_live_events_view(uuid,integer)',
   announce: 'public.hr_live_events_announce(timestamp with time zone)', best: 'public.hr_hunt_best_fold(uuid)', read: 'public.hr_hunt_instance_read(uuid,integer)',
-  verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)' };
+  verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)',
+  finds: 'public.hr_live_find_windows(uuid,text,timestamp with time zone,timestamp with time zone)' };
 const DB_MUTANTS = [
+  { arm: 'LE-FINDSDB', name: 'the weekend never asks the switch', fn: SIG.finds, find: 'public.hr_feature_on(t.switch_id, p_user)', replace: 'true' },
+  { arm: 'LE-FINDSDB', name: 'the weekend is on every ground', fn: SIG.finds, find: 'e.scope @> array[p_ground]', replace: 'not (e.scope @> array[p_ground])' },
   { arm: 'LE-BOUND', name: 'the Level XP bound ignores the dial (an honest event window refused)', fn: SIG.apply,
     find: ' * public.hr_live_xp_max_pm(p_user, v_s.hunt_id, v_s.settled_to, v_to) / 1000.0 then', replace: ' then' },
   { arm: 'LE-BOUND', name: 'the Level XP bound doubles whatever is live', fn: SIG.apply, find: 'v_s.settled_to, v_to) / 1000.0 then', replace: 'v_s.settled_to, v_to) / 500.0 then' },
@@ -468,6 +614,14 @@ const DB_MUTANTS = [
   { arm: 'LE-ANNOUNCE', name: 'an edge is announced at every run', fn: SIG.announce, find: 'continue when v_ins = 0 or not v_on;', replace: 'continue when not v_on;' },
 ];
 const JS_MUTANTS = [
+  { arm: 'LE-FIND', name: 'a weekend\'s dial is counted in the pity a miss leaves', file: 'src/core/trait-roll.js', from: 'pityAfter(owed, p, hit)', to: 'pityAfter(owed, p * event, hit)' },
+  { arm: 'LE-FIND', name: 'a Rare roll never reads the weekend', file: 'src/core/trait-roll.js', from: ': Math.min(1, p)) * event;', to: ': Math.min(1, p));' },
+  { arm: 'LE-FIND', name: 'every row of the ground comes likelier, not the Rare band alone', file: 'src/core/drops.js', from: "m.featuredMult == null || row.band !== 'rare' ? 1", to: 'm.featuredMult == null ? 1' },
+  { arm: 'LE-FIND', name: 'a Signature never reads the weekend', file: 'src/core/signature-roll.js', from: 'chance = eventOf ? p * eventOf(id) : p;', to: 'chance = p;' },
+  { arm: 'LE-FINDS', name: 'a kill reads the weekend with no time', file: 'src/core/hunt-rewards.js', from: 'ctx.findMultOf({ id }, atMs) : 1);', to: 'ctx.findMultOf({ id }, Infinity) : 1);' },
+  { arm: 'LE-FINDS', name: 'one hero\'s weekend is the whole party\'s', file: 'src/core/hunt-rewards.js', from: 'ctx.findMultOf({ id }, atMs) : 1);', to: 'Math.max(...Array.from({ length: 500 }, (_, i) => ctx.findMultOf({ id: i }, atMs))) : 1);' },
+  { arm: 'LE-FINDSDB', name: 'the member input drops the weekend', file: 'supabase/functions/hr-accrue/hunt-settle.js',
+    from: 'liveFinds: Array.isArray(m.live_finds) && m.live_finds.length ? m.live_finds : null,', to: 'liveFinds: null,' },
   { arm: 'LE-PMAT', name: 'a window holds its end instant', file: 'src/core/live-events.js', from: 'atMs >= from && atMs < to) return pm;', to: 'atMs >= from && atMs <= to) return pm;' },
   { arm: 'LE-PMAT', name: 'every hero takes the first windowed hero\'s dial', file: 'src/core/live-events.js',
     from: 'const hit = live.find(([s]) => s.member && s.member.unitId === (hero && hero.id));', to: 'const hit = live[0];' },
@@ -494,7 +648,8 @@ async function main() {
   await (await import('./_off-scale.mjs')).offScale(db, [GROUND]);
   const at = (root, f) => import(pathToFileURL(join(root, f)).href + V);
   const load = async (root) => ({ ...(await H.loadEdge(root)), root, LE: await at(root, 'src/core/live-events.js'), XS: await at(root, 'src/core/hunt/xp-share.js'),
-    DZ: await at(root, 'src/core/hunt/danger.js') });
+    DZ: await at(root, 'src/core/hunt/danger.js'), TR: await at(root, 'src/core/trait-roll.js'), DR: await at(root, 'src/core/drops.js'), SG: await at(root, 'src/core/signature-roll.js'),
+    HG: await at(root, 'src/data/hunt-grounds.js'), MON: await at(root, 'src/data/monsters.js'), PG: await import('./hunt-core/fixtures/play-ground.mjs') });
   if (MUTATE) {
     let bad = 0;
     const M = await load(ROOT);

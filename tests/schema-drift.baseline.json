@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "e866790404143fc5348d39f413c7713fc9968c29921152abce6949c3303667a5",
+ "digest": "e6b43534d07fab5a818b0acec00aa5e552b739025b2026ce469e7d112e78f684",
  "counts": {
   "relations": 457,
-  "functions": 1256,
+  "functions": 1257,
   "policies": 127,
   "indexes": 672,
   "triggers": 167,
@@ -1169,6 +1169,7 @@
    "hr_live_events_view(p_user uuid, p_slot integer)",
    "hr_live_fee_of(p_user uuid, p_call text, p_at timestamp with time zone)",
    "hr_live_fee_pm(p_user uuid, p_call text, p_at timestamp with time zone)",
+   "hr_live_find_windows(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
    "hr_live_xp_max_pm(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
    "hr_live_xp_windows(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
    "hr_load(p_slot integer)",

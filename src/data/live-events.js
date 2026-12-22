@@ -11,20 +11,21 @@
 // is handed (src/core/live-events.js).
 //
 // THE RULES (designer, binding): an event moves a permille of something the server already computes (Level XP a kill), never gold into
-// a purse, never coin, drops, rares, skill XP or the death loss. No event over +25% and never two at once (27-5). Two live rows of one
+// a purse, never coin, skill XP or the death loss, and a drop only through a ground weekend's own dial: the chance of a Rare on the one
+// ground it names (MM-42; Very Rares, Signatures and the Rare band's rows with them; never a Trophy, a key, a cache or plain loot). No event over +25% and never two at once (27-5). Two live rows of one
 // dial combine by the type's `stack` and the type's `range` caps the result. A switch arms each type (hr_feature_switches: off, accounts,
 // testers, everyone): an event is live for an account only when its window holds the server instant AND hr_feature_on(type switch,
 // account). The curve and every balance guard are fit with no event (the sim never sets an event), so missing one costs nothing.
 //
 // THE CYCLE (D-7 section 1.1): 28 days, four weekends, each Friday 12:00 to Monday 12:00 UTC. Weekend 1 the Hearthrise, weekend 3 a
-// world boss, weekends 2 and 4 quiet until the ground weekend and the arena season are built. Later systems take an empty slot and never
+// world boss, weekend 2 a ground's own (MM-42: three grounds take turns, one a cycle), weekend 4 quiet until the arena season is built. Later systems take an empty slot and never
 // move a live row. Open Halls is retired: Call out has cost no gold since 2026-11-20 (src/data/boss-calls.js), so it waived nothing.
 //
 // THE HEARTHRISE'S SIZE is never typed here: `pm: 'fire'` says the server reads it from the Great Hearth's fire once, at the instant it
 // lights (+10% on an empty fire, +3% a mark, +25% at five marks; src/data/hearth.js HEARTHRISE_FIRE). The catalogue stores the floor.
 //
 // THE WORDS: plain English, no semicolons, no dashes, no colon-joined clauses, XP is earned. `{pct}` is the dial as a percent (1250 reads
-// 25), `{start}`, `{end}` and `{next}` are server instants. The client shows them in the player's local time; the System lines the server
+// 25), `{ground}` a ground weekend's ground by name, `{start}`, `{end}` and `{next}` are server instants. The client shows them in the player's local time; the System lines the server
 // writes itself (start, end) name the time in UTC, since a chat line can't know the reader's clock.
 //
 // PURE ESM. Data only.
@@ -54,6 +55,16 @@ export const LIVE_EVENT_TYPES = Object.freeze({
     stack: null,
     scope: 'world',
   }),
+  /* A GROUND WEEKEND (MM-42, the owner's yes of 2026-11-21): one ground's Rares come likelier for every hero hunting there: its Rares, its
+     Very Rares, its Signatures and its Rare band's rows (src/core/hunt-rewards.js reads the dial by each kill's own time). It never stacks and never names more than one
+     ground, and it moves no coin, no XP and no other drop. */
+  ground_finds: Object.freeze({
+    switch: 'event_ground_finds',
+    dial: 'findPm',                      // the chance of a Rare a kill, per hero
+    range: Object.freeze([1100, 1250]),  // the Hearthrise's own floor and the ruled ceiling (+25%, 27-5)
+    stack: 'none',                       // one row on at a time; were two ever on, the larger holds and nothing adds
+    scope: 'ground',                     // exactly one ground id
+  }),
 });
 
 /* THE WORDS, one set an event. `name`, `start` and `end` are the server's too (the generated catalogue); the rest only the client reads
@@ -80,6 +91,17 @@ export const WORDS = Object.freeze({
     start: 'Mossback is at the Mill Pond until {end}',
     end: 'Mossback went back up the brook. Next: {next}',
   }),
+  /* every ground weekend's, {ground} its own ground */
+  ground_weekend: Object.freeze({
+    name: '{ground} Weekend',
+    soon: '{ground} Weekend starts {start}',
+    on: '+{pct}% Rare, Very Rare and Signature drop chance in {ground} until {end}',
+    chip: '{ground}: +{pct}% Rare Drop Chance',
+    start: '{ground} Weekend: +{pct}% Rare Drop Chance until {end}',
+    end: '{ground} Weekend over',
+    hunts: '+{pct}% Rare Drop Chance this weekend',
+    page: '+{pct}% Rare Drop Chance this weekend',
+  }),
 });
 
 /* WHEN THE PLATE SHOWS (display only, the mocks' decision, .claude/coordination/mocks/2026-11-10/SPEC.md §2): an event on now, or
@@ -89,12 +111,21 @@ export const LIVE_EVENT_SHOWN = Object.freeze({ soonMs: 24 * 3600000, endingMs: 
 
 /* THE SCHEDULE (D-7 section 1.2): a window starts `offsetDays` after CALENDAR_ANCHOR and lasts `hours`. With `everyDays` it starts again
    that many days after each start, until `until` (null: for good). Mossback stands from the anchor (his pool is sized by weekly active
-   accounts with a floor, so he works on day one); the fire needs time to fill, so the first Hearthrise comes two weeks after him. */
+   accounts with a floor, so he works on day one); the fire needs time to fill, so the first Hearthrise comes two weeks after him.
+   THE GROUND WEEKENDS take the weekend between the two: Mosslight Glade, Bellstone Cut, Coppercap Warrens, one a cycle, each back every
+   third (84 days). A fourth ground is a row at offset 91 and `everyDays` 112 on all four; the range allows at most 90, so it takes a new
+   file of the server's CHECK too. */
 export const LIVE_EVENTS = Object.freeze({
   hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire', scope: 'world',
     offsetDays: 14, hours: 72, everyDays: 28, until: null, words: WORDS.hearthrise }),
   mossback: Object.freeze({ type: 'world_boss', boss: 'mossback', scope: 'world',
     offsetDays: 0, hours: 72, everyDays: 28, until: null, words: WORDS.mossback }),
+  glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['mosslight_glade']),
+    offsetDays: 7, hours: 72, everyDays: 84, until: null, words: WORDS.ground_weekend }),
+  bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['bellstone_cut']),
+    offsetDays: 35, hours: 72, everyDays: 84, until: null, words: WORDS.ground_weekend }),
+  warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['coppercap_warrens']),
+    offsetDays: 63, hours: 72, everyDays: 84, until: null, words: WORDS.ground_weekend }),
 });
 
 /** The UTC instant (ISO) a row's first window starts: the anchor plus its offset in days. */

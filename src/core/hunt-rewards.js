@@ -173,6 +173,8 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const whole = ctx.tier && Number.isFinite(ctx.tier.whole) ? ctx.tier.whole : 1;
   /* THE SIGNATURE ROLL (src/core/signature-roll.js; only when the server hands the window one, on its signatures switch): who rolls, read
      before the kill pays (the prize clears what it reads), rolled after the Trait roll on each hero's own `n:<unit>` stream */
+  /* A GROUND WEEKEND (src/core/live-events.js findMultFor; absent with none on): each hero's own dial at this kill's own time, on its Rares alone */
+  const finds = (id) => findsOf(ctx, id, atMs);
   const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
   /* A KEYED HALL'S BOSS (ctx.prize, combat-sim.js from the room): his rows are the hall's DAILY PRIZE, each hero's own roll (payPrize),
      never the shared table. Every other kill, his adds' included, rolls as it always did, draw for draw. */
@@ -186,10 +188,10 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
       const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
       /* every hero at the kill's worn set, so a Rare's base fits the hero of the four whose seat its Trait is sized for (trait-roll.js fitWornFor) */
       const company = present.map((m) => m.worn);
-      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole); });
+      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id)); });
     }
   }
-  if (sig) rollSignatures(sig, monId, atMs, whole);
+  if (sig) rollSignatures(sig, monId, atMs, whole, finds);
   for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */
@@ -197,6 +199,9 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const roll = { rng, fx: lead.fx, hearthfind: ctx.hearthfind };
   resolveHearthfind(lead.state, 'monster', kind, roll);
 }
+
+/* What a ground weekend makes hero `id`'s Rares worth at `atMs` (ctx.findMultOf, the server's windows), 1 with none. */
+const findsOf = (ctx, id, atMs) => (typeof ctx.findMultOf === 'function' ? ctx.findMultOf({ id }, atMs) : 1);
 
 /* A world's unit by id (the rewards' lookups of a kill's few heroes). */
 const unitIn = (world) => (id) => world.units.find((u) => u.id === id) || null;
@@ -208,7 +213,7 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
   const rng = ctx.rng;
   /* ON THE DANGER SCALE the swing's dial carries the depth's share of the table (danger.js dangerDial dropPm: loot follows depth); off it none */
   const depthPm = ctx.tier && Number.isFinite(ctx.tier.dropPm) ? ctx.tier.dropPm : undefined;
-  const rolled = rollDropTable(row.drops, { depthPm, dropMult: lead.weakness(row).dropMult, dropBuff: lead.bonus('dropRate') }, rng);
+  const rolled = rollDropTable(row.drops, { depthPm, dropMult: lead.weakness(row).dropMult, dropBuff: lead.bonus('dropRate'), featuredMult: findsOf(ctx, lead.unitId, atMs) }, rng);
   const offset = present.length > 1 && rolled.events.length ? rng.int(0, present.length - 1) : 0;
   let k = 0;
   for (const ev of rolled.events) {
@@ -263,7 +268,7 @@ function payPersonal(present, ids, row, ctx, world, atMs, monId) {
     /* the roller's own odds: the depth's share of the table, its weakness and its drop buff, at 1 / (the rollers); and its own way (prize-fit.js
        lootShareOf, the server's worn set): a piece of another way draws its die and lands nothing (another weight's plain armor, at its share),
        passed to no other seat (12-targets 33) */
-    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), share: by.length };
+    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), featuredMult: findsOf(ctx, id, atMs), share: by.length };
     for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id), lootShareOf(m.worn)).events) giveDrop(m, id, ev, ctx, atMs);
   }
 }
@@ -313,6 +318,7 @@ function calledSwing(members, events, world, unitOf, boss, ctx) {
  * `world` is the instance world AFTER the swing (a corpse is still a unit).
  * `ctx` = { rng (the swing's `r` stream), monsters?, tier? (the swing's dial, src/core/hunt/dial.js: the Danger scale step's), hearthfind? (the indexed table; the catalogue's when absent),
  *   personal? + lootRngOf(unit)? (PERSONAL LOOT, payPersonal: each roller's own drops on its own stream; absent, the party's one roll),
+ *   findMultOf?(hero, atMs) (a ground weekend: how much likelier a Rare is for that hero then, src/core/live-events.js; absent, 1),
  *   emit?(event) (the instance's world events: a party's `rare_roll`), call? (the room's boss call: it pays only his drops, on his kill),
  *   prize? (a keyed hall's boss, by id: his rows are each hero's own daily roll, payPrize),
  *   train? (a training ground's { place, skill }: it pays that skill only, src/core/hunt/training.js),

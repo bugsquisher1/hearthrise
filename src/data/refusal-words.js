@@ -746,6 +746,8 @@ export const REFUSAL_WORDS = Object.freeze({
   no_stamina: 'No stamina left',
   /* Carry on (1024-carry-on.sql): a hero in another account's party waits for that leader's Start; a press with every hero busy. */
   party_leader: 'Waits for its party leader to start',
+  /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
+  bold_own: 'Each player must join a Bold hunt themselves',
   nothing_to_carry_on: 'Every hero is busy, so there\'s nothing to carry on.',
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */

@@ -489,9 +489,9 @@ const MUTANTS = [
   /* (lane/hunt-drops) the authored hours are depth 1's */
   { name: 'depth adds nothing to the Rare odds', case: 'DF-3', edits: [['src/core/drop-rate.js', 'depthPmAt(depthOf(groundId, step)) : 1000;', '1000 : 1000;']] },
   { name: 'no divisor for the heroes at the kill', case: 'DF-4', edits: [['src/core/trait-roll.js', '((chanceOf(hours, tr.kills) || 0) / n)', '((chanceOf(hours, tr.kills) || 0) / 1)']] },
-  { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));', 'const hit = rng.next() < Math.min(1, p);']] },
+  { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p)) * event;', 'const hit = rng.next() < Math.min(1, p);']] },
   /* (designer, lane/designer-pity) the second model the ruling retired: a pity of whole missed rolls, read at the current chance */
-  { name: 'pity counts the kills missed, not the finds owed', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));\n    pity[rarity] = on ? pityAfter(owed, p, hit) : 0;', 'const hit = rng.next() < (on ? Math.min(1, (Math.PI / 2) * p * p * (owed + 1)) : Math.min(1, p));\n    pity[rarity] = on ? (hit ? 0 : owed + 1) : 0;']] },
+  { name: 'pity counts the kills missed, not the finds owed', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p)) * event;\n    pity[rarity] = on ? pityAfter(owed, p, hit) : 0;', 'const hit = rng.next() < (on ? Math.min(1, (Math.PI / 2) * p * p * (owed + 1)) : Math.min(1, p));\n    pity[rarity] = on ? (hit ? 0 : owed + 1) : 0;']] },
   { name: 'a bare armor slot finds any weight', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot))", 'if (false)']] },
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
@@ -500,12 +500,12 @@ const MUTANTS = [
   { name: 'a Very Rare pair of one key', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag)) seen.add(tag);", 'if (a !== b && !banned.includes(tag)) seen.add(tag);']] },
   { name: 'a rank past the ground\'s top', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (depth >= d && i + 1 <= maxRank) top = i + 1;', 'if (depth >= d) top = i + 1;']] },
   { name: 'the slot from the whole pool, not the dropped cells', case: 'DF-4', edits: [['src/core/drop-rate.js', 'const slots = traitSlotsDropped(ground, traitSlots);', 'const slots = Object.keys(traitSlots);']] },
-  { name: 'the roll draws on the kill\'s r stream', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole)', 'ctx.rng, atMs, monId, m.worn, company, whole)']] },
+  { name: 'the roll draws on the kill\'s r stream', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id))', 'ctx.rng, atMs, monId, m.worn, company, whole, finds(id))']] },
   /* (lane/t1-traits-drop) the base, the step and the kill a piece carries to the server */
   { name: 'the base is always the slot\'s first', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits,', 'base: list[0], traits,']] },
   { name: 'the base from any slot\'s pieces, off the ground\'s item Level', case: 'DF-4', edits: [['src/core/drop-rate.js', '    if (it.iL === gearLevel) (at[s] || (at[s] = new Set())).add(r.id);\n', '']] },
   { name: 'the piece forgets its step', case: 'DF-4', edits: [['src/core/trait-roll.js', 'traits, ground: ground.id, step, depth,', 'traits, ground: ground.id, step: 0, depth,']] },
-  { name: 'the kill that made it is not named', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole)', 'ctx.traitDrops.rngOf(id), atMs, undefined, m.worn, company, whole)']] },
+  { name: 'the kill that made it is not named', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id))', 'ctx.traitDrops.rngOf(id), atMs, undefined, m.worn, company, whole, finds(id))']] },
   { name: 'pity kept on the swing, not carried', case: 'DF-5', edits: [['src/core/trait-roll.js', 'pity: drops.pity || (drops.pity = {}),', 'pity: {},']] },
   { name: 'a server file hands the settle a roll', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', 'export const traitDrops = null;\nexport const SEED_DOMAIN =']] },
   { name: 'another module names the roller', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', "export const ROLLER = './trait-roll.js';\nexport const SEED_DOMAIN ="]] },

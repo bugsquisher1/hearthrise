@@ -692,6 +692,12 @@ const COACH = `(() => { const p = document.querySelector('.hs-widget .hs-pointer
     dash: window.__onScreen(window.__r(dash)) && window.__hits(dash), text: t && window.__r(t), top: t ? t.scrollTop : 0, end: t ? t.scrollHeight - t.clientHeight : 0,
     lines: t ? t.clientHeight / parseFloat(getComputedStyle(t).lineHeight) : 0 }; })()`;
 const coachState = (page) => page.evaluate((src) => (0, eval)(src), COACH);
+/* longCoach's field stands ready, so its notice is up (alerts.js `crops`, 30 s), and on a short phone any alert puts the coach away (shell.js
+   is-short-room). These rules are the coach's own, so the notice is dismissed first, as a player would. */
+async function cropsSeen(page) {
+  while (await page.click('.hw-alert-x', { timeout: 1500 }).then(() => true, () => false));
+  await page.waitForTimeout(400);
+}
 async function coachFits(page, tag, fails, phone) {
   const c = await coachState(page);
   if (!c) { fails.push('PH-6 [' + tag + '] CONTROL: no open coach card'); return; }
@@ -2694,6 +2700,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       for (const [where, fixture, prep] of [['hunt', HUNT, longCoach], ['town', ALPHA, inTown]]) {
         const o = await open(vp, fixture, prep, { route: LONG_WORDS });
         if (!o.up) { fails.push('PH-6 [' + tag + '] the ' + where + ' did not mount'); await o.ctx.close(); continue; }
+        await cropsSeen(o.page);
         await shot(o.page, 'coach-long-' + where + '-' + tag);
         await coachFits(o.page, tag + ' ' + where, fails, vp.width < 1024);
         await done(o, tag);
@@ -2701,6 +2708,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       /* A RETURN NEVER LOSES THE CARD (v0.2.90): it folds to a tab a press can reach, and the press opens it. */
       const back = await open(vp, HUNT, longCoach, { back: true });
       if (!back.up) { fails.push('PH-6 [' + tag + ' return] the hunt did not mount'); await back.ctx.close(); continue; }
+      await cropsSeen(back.page);
       const tab = await back.page.evaluate(() => { const t = document.querySelector('.hs-widget .hs-pointer.is-min .hs-coach-tab'); return !!t && window.__onScreen(window.__r(t)) && window.__hits(t); });
       if (!tab) fails.push('PH-6 [' + tag + ' return] the folded card has no tab a press can reach');
       else {

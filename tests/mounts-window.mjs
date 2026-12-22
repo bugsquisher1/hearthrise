@@ -39,7 +39,7 @@ async function buyMount(account, cs, p_mount, p_price) {
 
 const UID = '000000c0-0000-4000-a000-00000000a2f1';
 const [A, B] = MOUNTS;
-const GOLD = 1000000;
+const GOLD = 100000000;
 const one = async (db, sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
 
 /* As PostgREST calls it: the JWT subject set and `set role authenticated`, in a savepoint. */

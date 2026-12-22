@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/work-benches.mjs — WORK WITH NO JOB FEE: A BENCH IS SOLD AND A TOOL REPLACED BY THE SERVER ONLY, AND NOTHING MOVES WHILE DARK
-//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*; docs/design/redesign/09-crafting.md section 4.19).
+//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*, 1614 and 1615 full-price-tools*; docs/design/redesign/09-crafting.md section 4.19).
 //
 //   node tests/work-benches.mjs            the guard (every arm)
 //   node tests/work-benches.mjs --only WB-MADE,WB-TOOL [--mutate]   those arms alone

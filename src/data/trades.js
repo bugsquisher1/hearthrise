@@ -78,8 +78,8 @@ export const TRADE_LEVERS = Object.freeze({
      the crafted good's V there; the store bids floorShare of V, at most storeBudget hours of wage an account a day */
   store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),
   /* 09 3.7, 4.7 (Tyler 2026-11-22: "tools break after 12 hours of use"): the Shop's tool lasts toolHours work-hours, each rung adds
-     lifeRung of that; a made tool is one rung up (WORK_TOOL). It holds toolWork work-hours of goods (09 4.19: half an hour) */
-  tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 0.5 }),
+     lifeRung of that; a made tool is one rung up (WORK_TOOL). It holds toolWork work-hours of goods (09 4.19: an hour) */
+  tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1 }),
   /* 09 5.4 THE COVER RULE: a hero who uses a hunting stream's sinks fully burns cover hour-units for each hour-unit that hero drops
      (an hour-unit is what one hunted hero-hour drops, 13-market 3.2). A hunted input is a share of its stream's cover, never a count */
   cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),

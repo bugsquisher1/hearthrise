@@ -248,7 +248,7 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
   HK.hover(ck,()=>HK.tipHtml({name:'Train after this job',sub:'Uses the hero\u2019s free time'},[HK.tr('Starts','When the job is done'),HK.tr('Stops','When the hero is sent to work or to hunt'),HK.tr('Trains for','As long as you like')]));
   go.append(tr,HK.btn(j.ing==='Pressing'?'Press Juice':'Start '+j.ing,{sel:c.n>0,off:c.n<=0,on:()=>{gold-=c.fee;j.takes.forEach(t=>t[3]-=Math.round(c.n*t[2]));Object.assign(h,{job:j.id,left:c.sec,p:0,bn:c.n,fee:c.fee,total:c.sec,out:c.out,xp:c.xp,train:train?trainSkill:null});h.today-=c.sec;render()}}));right.appendChild(go);
   }
- else{right.appendChild(HK.sec('Work Order'));right.appendChild(el('div','note','Pick a job'))}
+ else{right.appendChild(HK.sec('Work Order'));right.appendChild(el('div','note','Choose a Recipe'))}
  cols.append(left,right);k.appendChild(cols);
  const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">Work Time Remaining <b>${dur(h.today)}</b></span><i class="vdiv"></i><span class="cnt">Resets at <b>6:00 PM</b></span>`);k.appendChild(foot);
  st.appendChild(w.win)}

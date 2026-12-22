@@ -49,6 +49,8 @@ export const HUNT_CHART = Object.freeze([
     { key: 'from_havora', x: 3, y: 144, anchor: 'start' },
     { key: 'pine_slope', x: 84, y: 194 },
   ].map((m) => Object.freeze(m))) }),
+  /* THE MORROW HILLS HAVE NO CHART YET (owed: a drawn sheet): the tab is here so its grounds stay in the list, over a blank paper marked Uncharted */
+  Object.freeze({ region: 'morrow_hills', art: null, pins: Object.freeze([]), marks: Object.freeze([Object.freeze({ key: 'uncharted', x: 260, y: 215 })]) }),
 ]);
 
 /** The chart row and pin a ground stands on, or null (a ground with no pin is in the list only). Pure. */

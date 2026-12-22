@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "a0594e83e925279c22bbec83804764015cfd2c82c1e55ad1df5abd3c71fe785c",
+ "digest": "0d1c96c26f2f552067aa62e6db40f6af021ab10dfafa5432b8ed01deefda9a16",
  "counts": {
   "relations": 468,
   "functions": 1301,
@@ -15,7 +15,7 @@
   "indexes": 687,
   "triggers": 168,
   "constraints": 2217,
-  "columns": 2810,
+  "columns": 2811,
   "rls": 430,
   "event_triggers": 1
  },
@@ -5149,6 +5149,7 @@
    "cache_offers.slot integer NOT NULL",
    "cache_offers.user_id uuid NOT NULL",
    "character_names.canonical text NOT NULL",
+   "character_names.free_rename_at timestamp with time zone",
    "character_names.name text NOT NULL",
    "character_names.slot integer NOT NULL",
    "character_names.updated_at timestamp with time zone NOT NULL",

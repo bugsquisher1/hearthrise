@@ -12,7 +12,7 @@
 //   THE WHOLE PULL STANDS, at the step's own size. MEASURED (2026-12-22, a Level 22, 28 and 60 four's Mage, two builds each against hunts of 16 x
 //     3 min on the same grounds): with the whole pull a build's gain or loss lands within 5 points of the hunt's; half a pull was up to 15 off,
 //     because it hides what area talents do.
-//   NOTHING IS PAID (combat-sim.js): no reward is read, so no XP moves a hero's skills or Level inside the fight.
+//   NOTHING IS PAID (hunt-rewards.js rewardSwing): no reward is read, so no XP moves a hero's skills or Level inside the fight.
 //
 // Draws nothing. PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================

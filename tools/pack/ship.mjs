@@ -43,17 +43,21 @@ export function renderFolded(fold, root = ROOT) {
   /* a per-item generator whose whole file already folds every one of these packs carries their rows there (its --check holds them), so it is
      not rendered: its world without a pack it folds (the BEFORE render) is refused by its own validators (Krell's Hold holds the parts of two
      imbuements, gen-flame-temper's D-12), and there is nothing for the pack's file to add */
-  const skip = new Set(Object.keys(CARRIED_WHEN_FOLDED).filter((g) => {
+  const carried = Object.fromEntries(Object.keys(CARRIED_WHEN_FOLDED).map((g) => {
     const m = readFileSync(join(root, 'tools', g), 'utf8').match(/OUT_(?:NAME|FILE) = '([^']+)'/);
     if (!m) throw new Error('pack ship: no whole file name in tools/' + g);
     const folded = foldedPacks(m[1], root);
-    return fold.every((id) => folded.includes(id));
+    return [g, fold.filter((id) => folded.includes(id))];
   }));
-  /* one render of every covered generator under `env`: each migration's text after it, the tree put back */
-  const render = (env) => {
+  const skip = new Set(Object.keys(carried).filter((g) => carried[g].length === fold.length));
+  /* some folded, some not (tests/ground-pack.mjs GP-6 folds the fixtures beside a shipped pack): the BEFORE render of such a generator drops
+     only the packs its whole file lacks, for the same reason (1554 names three tasks on Bellstone Cut, and refuses a world without it) */
+  const dropOf = (g) => fold.filter((id) => !(carried[g] || []).includes(id)).join(',');
+  /* one render of every covered generator under `envOf(generator)`: each migration's text after it, the tree put back */
+  const render = (envOf) => {
     try {
       for (const g of COVERED.filter((x) => !skip.has(x))) {
-        const r = spawnSync(process.execPath, [join(root, 'tools', g)], { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } });
+        const r = spawnSync(process.execPath, [join(root, 'tools', g)], { cwd: root, encoding: 'utf8', env: { ...process.env, ...envOf(g) } });
         if (r.status !== 0) throw new Error('pack ship: ' + g + ' failed (' + r.status + '):\n' + (r.stderr || r.stdout).slice(-2000));
       }
       return new Map(sqls().map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
@@ -61,8 +65,8 @@ export function renderFolded(fold, root = ROOT) {
   };
   /* BEFORE: the whole files WITHOUT these packs (a whole file the apply order already folds one into renders without it: the
      training-gear catalogues carry the March packs), AFTER: with them. With no whole file folding them yet, BEFORE is the committed tree. */
-  const without = render({ HR_PACK_FOLD_DROP: fold.join(',') });
-  const withIt = render({ HR_PACK_FOLD_ADD: fold.join(',') });
+  const without = render((g) => ({ HR_PACK_FOLD_DROP: dropOf(g) }));
+  const withIt = render(() => ({ HR_PACK_FOLD_ADD: fold.join(',') }));
   const after = new Map(), before = new Map();
   for (const f of new Set([...without.keys(), ...withIt.keys()])) {
     const b0 = without.has(f) ? without.get(f) : '', a0 = withIt.has(f) ? withIt.get(f) : '';

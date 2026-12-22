@@ -85,8 +85,8 @@
 // PostgreSQL 17 and judges its per-hero journal rows and statements against THIS baseline's two Krell rows, blended by its share of
 // open tabs (concurrencyBand below): a regression past CONCURRENCY.band is red there. The release path runs only this replay.
 //
-// BUDGET-PIN. The capacity sampler (1002-ops-capacity-sample.sql) reads a body's engine time against
-// hr_ops.capacity_config.edge_budget_ms; this run also holds that number to the shipped HUNT_ENGINE_BUDGET_MS.
+// BUDGET-PIN. The capacity sampler (1002-ops-capacity-sample.sql) reads a body's CPU against
+// hr_ops.capacity_config.edge_limit_ms (1574-edge-alarm-limit.sql); this run also holds that number to the shipped EDGE_CPU_MS.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Per-hero server cost ratchet and client writes answer with the envelope (rules 10, 11)"):
 //  ARCHITECTURE AUDIT RULES 10 AND 11 (CLAUDE.md §6, lane/c-ops-gates 2026-11-19). per-player-cost: statements a settle, ledger rows
@@ -659,13 +659,13 @@ async function calibrationSpread(db, plant = null) {
   return { spread: Math.max(...readings) / Math.min(...readings), readings };
 }
 
-/* THE CAPACITY SAMPLER READS THE SAME BUDGET (supabase/migrations/1002-ops-capacity-sample.sql): its edge wall is a body's
-   engine time over hr_ops.capacity_config.edge_budget_ms, which must be the shipped engine's HUNT_ENGINE_BUDGET_MS, or the
+/* THE CAPACITY SAMPLER READS THE SAME LIMIT (supabase/migrations/1574-edge-alarm-limit.sql): its edge wall is a body's
+   CPU over hr_ops.capacity_config.edge_limit_ms, which must be the shipped engine's EDGE_CPU_MS, or the
    wall reads the wrong ceiling. Null = the sampler is not in this chain. */
 async function budgetPin(db, M) {
   if (!(await one(db, "select to_regclass('hr_ops.capacity_config') is not null"))) return null;
-  const sql = Number(await one(db, 'select edge_budget_ms from hr_ops.capacity_config where id'));
-  return sql === Number(M.HS.HUNT_ENGINE_BUDGET_MS) ? null : `hr_ops.capacity_config.edge_budget_ms ${sql} != hunt-settle.js HUNT_ENGINE_BUDGET_MS ${M.HS.HUNT_ENGINE_BUDGET_MS}`;
+  const sql = Number(await one(db, 'select edge_limit_ms from hr_ops.capacity_config where id'));
+  return sql === Number(M.HS.EDGE_CPU_MS) ? null : `hr_ops.capacity_config.edge_limit_ms ${sql} != hunt-settle.js EDGE_CPU_MS ${M.HS.EDGE_CPU_MS}`;
 }
 
 /** Red lines: a measured value above its baseline by more than its tolerance (settle_cpu_ms scaled by this run's calibration). */
@@ -873,12 +873,12 @@ async function main() {
     arm('CONTROL: the round-trip model is index.ts\'s (RT-PIN)', pinned === null, pinned || 'pinned');
     const drift = tripsPin(readFileSync(join(ROOT, 'supabase', 'functions', 'hr-accrue', 'index.ts'), 'utf8').replace('await markSelf(tx);\n        return await tx.unsafe', 'return await tx.unsafe'));
     arm('MUTANT trips_drift: a player exec that lost its marker is red', drift !== null, drift || 'NOT red');
-    arm('CONTROL: the sampler\'s edge budget is the engine\'s', (await budgetPin(db, M)) === null, (await budgetPin(db, M)) || 'pinned');
+    arm('CONTROL: the sampler\'s edge limit is the engine\'s', (await budgetPin(db, M)) === null, (await budgetPin(db, M)) || 'pinned');
     await db.query('begin');
     try {
-      await db.query('update hr_ops.capacity_config set edge_budget_ms = edge_budget_ms + 100 where id');
+      await db.query('update hr_ops.capacity_config set edge_limit_ms = edge_limit_ms + 100 where id');
       const pin = await budgetPin(db, M);
-      arm('MUTANT budget_drift: a sampler budget off the engine\'s is red', pin !== null, pin || 'NOT red');
+      arm('MUTANT budget_drift: a sampler limit off the engine\'s is red', pin !== null, pin || 'NOT red');
     } finally { await db.query('rollback'); }
     /* THE NIGHTLY'S BAND bites on the same two defects, as the concurrency run would read them */
     const w = base.fixtures[CONCURRENCY.watched]; const c = base.fixtures[CONCURRENCY.closed];

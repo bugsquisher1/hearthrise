@@ -61,7 +61,7 @@ Art sizes do not change: a socket is 44 px and a cell is 22 px.
 | `sock-*.png` | Sockets. |
 | `btn*.png` | Plates. `btn-primary*` is new, cut the same way. |
 | `well*`, `lens`, `tip`, `pedestal`, `panel*`, `bar` | The pieces their names say. |
-| `sil-*.png` | Silhouettes. |
+| `sil-*.png` | Empty equipment slot silhouettes, 32 px, drawn by `art/ui-concepts/2026-12-22/slot-silhouettes/draw.py`. |
 | `fire-{s,m,l}-{l,r}.png` | The coal bed, made by the prototype's `settle()` at rails of 182, 354 and 600 art px. |
 
 Every file was rendered from `hearth-kit.js` itself, with no new generation. All of it is still script-drawn stand-in art, which the owner's drawn-art list will replace file for file.

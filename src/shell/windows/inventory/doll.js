@@ -34,7 +34,7 @@ import { busyWords } from '../../training-words.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { equipWord } from './state.js';
-import { showTip } from '../item-tip.js';
+import { showHtml, showTip } from '../item-tip.js';
 import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
 import { ironOn, tw } from './iron-words.js';
@@ -203,7 +203,7 @@ export function patchDoll(root, st, ctx) {
     const step = piece ? standingWord(piece) : id ? standingWord(id) : '';
     attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) : id ? itemName(id) : t('satchel.slot_empty')) + (step ? ', ' + step : '')
       + (waits && '. ' + waits) + (coming ? '. ' + goingWords(st.cs, way) : ''));
-    attr(b, 'title', coming ? goingWords(st.cs, way) : SLOT_LABEL.get(s) + (waits && ' · ' + waits));
+    attr(b, 'title', coming ? goingWords(st.cs, way) : ironOn() ? waits || null : SLOT_LABEL.get(s) + (waits && ' · ' + waits));   // the new screen's card names the slot (dollTip)
   }
 }
 
@@ -465,7 +465,8 @@ function patchPieceFits(line, st, ctx, o) {
 /** The compare tooltip for a worn slot or a fitting stack. */
 export function dollTip(ctx, st, el, action) {
   const id = el.getAttribute('data-item');
-  if (!id) return;
+  /* an empty slot's card is its name, at once, as the Character screen's doll shows it; today's screen keeps the browser's own title */
+  if (!id) { const s = el.getAttribute('data-slot'); if (action === 'slot' && ironOn() && !el.getAttribute('data-coming')) showHtml(ctx.doc, el, 'slot|' + s, () => '<b class="hw-tip-name">' + esc(SLOT_LABEL.get(s) || '') + '</b>', true); return; }
   const slot = action === 'slot' ? el.getAttribute('data-slot') : action === 'piece-open' ? pieceSlotOf({ base: id }) : st.sc.slot;
   const shop = shopOf(st.cs);
   const lv = levelOf(st.cs);

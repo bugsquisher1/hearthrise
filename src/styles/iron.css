@@ -723,6 +723,8 @@
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated;
   background: none; box-shadow: 0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 50%, transparent);
   font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hw-tip.is-label { width: max-content; columns: auto; padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-tip.is-label > .hw-tip-name { margin: 0; }
 :root[data-ui="iron"] .hw-tip-name { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); }
 :root[data-ui="iron"] .hw-tip-name.is-rare, :root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--rar-rare); }
 :root[data-ui="iron"] .hw-tip-name.is-signature { color: var(--rar-unique); }

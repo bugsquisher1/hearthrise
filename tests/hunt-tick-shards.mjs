@@ -37,7 +37,7 @@
 //            of four-hero parties is three fours: four due fours ride 12 + 4, each whole; at one body
 //            a fire the three most behind ride and the fourth waits unleased (the 54 x 12 ceiling, 163
 //            fours, is 1077's own self-check); the file's §3 bites are proved by --mutate
-//   SPREAD   (1370-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
+//   SPREAD   (1618-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
 //            call each at 54 calls, four bodies at 8, two bodies of three fours at 4
 //   BUDGET   a body past its time budget STARTS no settle: every selector is
 //            `deferred`, nothing is written
@@ -186,7 +186,7 @@ async function packAndSettle(db, M, n, o = {}) {
   const problems = [];
   const sids = await hunters(db, M, n);
   await armCron(db);
-  /* the instance dial's own packing: the spread (1370-tick-spread.sql, arm SPREAD) switched off */
+  /* the instance dial's own packing: the spread (1618-tick-spread.sql, arm SPREAD) switched off */
   await db.query('update public.hr_tick_config set hunt_body_spread = 64 where id');
   const per = Number(await one(db, 'select hunt_body_max from public.hr_tick_config where id'));
   const exec = makeExec(db);
@@ -327,7 +327,7 @@ const ARMS = {
       if (new Set(Object.values(instOf)).size !== 12) problems.push('CONTROL: the fixture is not 12 instances');
       return bodies;
     };
-    /* the heroes dial's own packing: the spread (1370-tick-spread.sql, arm SPREAD) switched off */
+    /* the heroes dial's own packing: the spread (1618-tick-spread.sql, arm SPREAD) switched off */
     await db.query('update public.hr_tick_config set hunt_body_spread = 64 where id');
     await db.query('savepoint pack_heroes');
     await db.query('update public.hr_tick_config set hunt_body_max = 16, hunt_body_heroes = 8 where id');
@@ -358,7 +358,7 @@ const ARMS = {
      most behind and the fourth waits unleased. The chain's 54 bodies x 12 heroes (1,620 fours a settle window) is 1077's own
      self-check (163 fours), too heavy to build here. */
   DIALS: async (db, M) => inTx(db, async () => {
-    /* 1370-tick-spread.sql: first as the chain runs it, quiet (a call each), then packed (the spread switched off) */
+    /* 1618-tick-spread.sql: first as the chain runs it, quiet (a call each), then packed (the spread switched off) */
     const problems = [];
     const fx = await outageParties(db, M, 4, 4, OUTAGE_HUNT);
     const all = fx.flatMap((p) => p.sids);
@@ -399,7 +399,7 @@ const ARMS = {
     return problems;
   }),
 
-  /* SPREAD (1370-tick-spread.sql): a fire packs tighter only as its calls fill. Six due fours: a call each at the chain's 54
+  /* SPREAD (1618-tick-spread.sql): a fire packs tighter only as its calls fill. Six due fours: a call each at the chain's 54
      calls; at 8 calls (half is 4, so 6 heroes a body) four bodies; at 4 calls two bodies of three fours, the heroes dial's own
      packing; every party whole, each session once, every body number one the cron may post. */
   SPREAD: async (db, M) => inTx(db, async () => {

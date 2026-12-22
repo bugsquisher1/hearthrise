@@ -281,70 +281,70 @@
   },
   "muster-steps-4": {
    "settles": 12,
-   "kills": 188,
-   "world": "341b2ee71bed",
-   "timeline": "f8c6255de637",
-   "tally": "5b2d71cc6972",
+   "kills": 187,
+   "world": "210e4401704e",
+   "timeline": "57af289c4e4e",
+   "tally": "dc1ae23385ad",
    "each": [
     {
      "world": "e22d59d7dce2",
-     "timeline": "a988b63fba20",
-     "tally": "b126a724d66c"
+     "timeline": "1d674b6cdd93",
+     "tally": "46a0072d48a2"
     },
     {
      "world": "c365d9340d9a",
-     "timeline": "399aaa6a1719",
-     "tally": "7a09bb1d8068"
+     "timeline": "b410d2bb3c8c",
+     "tally": "467b40ade2ed"
     },
     {
      "world": "184121cd86e3",
-     "timeline": "dc1fa610980d",
-     "tally": "14c3008b7951"
+     "timeline": "aae68f0f1ee7",
+     "tally": "5d8b0d7c3a05"
     },
     {
      "world": "4dc1a65c5379",
-     "timeline": "6528cbbc9b38",
-     "tally": "6a8ccc508fe0"
+     "timeline": "bc68b24800a1",
+     "tally": "8021bf4ab1bc"
     },
     {
      "world": "1c443a3ffeaf",
-     "timeline": "63b81bcd5181",
-     "tally": "bb412301e754"
+     "timeline": "928d201f1440",
+     "tally": "67e016cc6f0b"
     },
     {
      "world": "d7ff15877f84",
-     "timeline": "01e18a9d332b",
-     "tally": "97baaaef2b0a"
+     "timeline": "d9db37fa29f1",
+     "tally": "3b78ca3a3a87"
     },
     {
-     "world": "356a363bc067",
-     "timeline": "62dbf67d1cbf",
-     "tally": "61c5a2ed22e2"
+     "world": "069ce140d84e",
+     "timeline": "e37d11107244",
+     "tally": "8781b0e3602a"
     },
     {
-     "world": "c9fbd96bd675",
-     "timeline": "37922f24f176",
-     "tally": "37567ed9e554"
+     "world": "dcd263cb9fdd",
+     "timeline": "ace25037a143",
+     "tally": "45246ebec93e"
     },
     {
-     "world": "851205e38466",
-     "timeline": "efe62dfc627e",
-     "tally": "5496d46e3258"
+     "world": "0913e080ebca",
+     "timeline": "6ab5a04d77eb",
+     "tally": "9e39c3bbe3f4"
     },
     {
-     "world": "c4c272a265fa",
-     "timeline": "ead9ae564ceb",
-     "tally": "28ee40838413"
+     "world": "dafe7f2d55c9",
+     "timeline": "127514363e6f",
+     "tally": "5c76f0f5069d"
     },
     {
-     "world": "7c50dd8971f0",
-     "timeline": "6b2638c71812",
-     "tally": "c48862507eb7"
+     "world": "db7f2f1038b8",
+     "timeline": "0d3e142ecf6c",
+     "tally": "fd26212f0450"
     },
     {
-     "world": "2541453dc6c2",
-     "timeline": "abfa0a7fb76e",
-     "tally": "f2a3f26c92c6"
+     "world": "a86216f4a51a",
+     "timeline": "6b2f17be8d45",
+     "tally": "d6e05b39d9ee"
     }
    ]
   }

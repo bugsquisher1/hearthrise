@@ -23,6 +23,7 @@
 import { reqHave, banePctOf } from '../core/upgrade-pick.js';
 import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
+import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
 import { toolSpeed, toolXpB, toolDouble } from '../core/tools.js';
 import { listWords, whole } from '../render/format.js';
 import { LEVEL_REQ } from '../data/gear-tiers.js';
@@ -309,6 +310,8 @@ export function usesOf(id) {
   const cook = cookOf(id);
   if (cook) out.push(t('item.cook_it', { skill: skillName(cook.trade), level: cook.R }));
   if (it.seed) out.push(t('item.plant_it'));
+  /* a ground's sealed cache is opened in town for a fee, one of its offers kept (inventory/cache.js), never only "sell it" */
+  if (cacheGroundOf(id)) out.push(t('item.cache_open', { count: CACHE.offers }));
   /* A training item (src/data/training.js): opened in the Training window into the hero's hours for its skill, never "sell it" */
   if (it.type === 'training' && it.training) out.push(t('item.train_open', { hours: it.training.hours, skill: skillName(it.training.skill) }));
   /* An outfit's bundle (chests.js CHEST_OUTFITS): used once, the hero owns the outfit for good, never "sell it" (QA gate 2026-11-17) */

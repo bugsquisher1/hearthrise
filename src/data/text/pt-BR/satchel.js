@@ -23,7 +23,7 @@ export const SATCHEL = {
   legs: 'Pernas',
   min: '{m} min',
   melee_accuracy: 'Precisão corpo a corpo',
-  melee_damage: 'Dano corpo a corpo',
+  melee_damage: 'Dano corpo a corpo (Salões, Torre, Catacumbas)',
   stacks: '{n} pilhas',
   dispatching_loot: 'Despachando espólios…',
   confirm_the_sale: 'Confirmar a venda',

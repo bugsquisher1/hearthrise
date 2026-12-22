@@ -55,7 +55,7 @@
 //   near-fall-ready   #19 Lock-Keeper's Chain: an ally crossing its near-fall line readies Spring Tide, once a 30 s clock
 //   cast-steeped      #20 Greened Bracers: a Green Sickness cast Steeps its caster (not its monster: `to: 'self'`), its next Greater Mend
 //                     casts 30% stronger and spends it
-//   alone-kill-heal   #22 Slake Waders: a kill heals a hero hunting alone 4%; the same kill with an ally in the world nothing
+//   kill-heal-any     #22 Slake Waders: a kill heals its hero 4%, hunting alone or in a party (dead in a party until 2026-12-22)
 //   ice-stokes-fire   #24 Stoker's Ring (reshaped, lane/designer-sig-batch4): an Ice rune spell Stokes its caster, its next Fire rune spell casts
 //                     45% stronger and spends it; a Fire spell Stokes nothing
 //   rune-save         #25 The Cold Candle: every Ice rune spell buys no rune (gold 0, the purse unmoved, each cast names the rune saved)
@@ -748,8 +748,8 @@ const cases = {
     if (w.spent) return 'Steeped was not spent on the Greater Mend';
     return null;
   },
-  'alone-kill-heal': (M) => {
-    /* #22 Slake Waders: a kill heals a hero hunting alone 4% of its max health; the same kill with an ally in the world heals nothing */
+  'kill-heal-any': (M) => {
+    /* #22 Slake Waders: a kill heals its hero 4% of its max health, with an ally in the world or without (systems audit 2026-12-22) */
     const play = (withAlly) => {
       const u = H(M, 1, 12, 3, 'melee_dps', { hp: 500, maxHp: 1000 }), m = E(M, 10, 0, 13, 3, 1, { hp: 5, maxHp: 50 });
       const inst = fight(M, withAlly ? [u, H(M, 2, 10, 6, 'healer'), m] : [u, m]);
@@ -760,7 +760,7 @@ const cases = {
     };
     const alone = play(false), party = play(true);
     if (alone !== 540) return 'a kill alone left the hero at ' + alone + ' (want 500 + 4% of 1000)';
-    if (party !== 500) return 'a kill with an ally in the world healed the hero to ' + party;
+    if (party !== 540) return 'a kill with an ally in the world left the hero at ' + party + ' (want 540: the Waders work in a party)';
     return null;
   },
   'ice-stokes-fire': (M) => {
@@ -1918,7 +1918,7 @@ const mutants = [
   /* (lane/designer-sig-batch5: the Chain's clock as set, a minute; at the 30 s it was it read 13.0 pace steps, over the band) */
   { name: 'the Chain at 30 s', case: 'near-fall-ready', edits: [[SG, "move: 'spring_tide', clockMs: 60000 }", "move: 'spring_tide', clockMs: 30000 }"]] },
   { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }", "do: 'boon', status: 'steeped' }"]] },
-  { name: 'alone is never read', case: 'alone-kill-heal', edits: [[RQ, '(row.alone !== true || aloneIn(inst, u))', 'true']] },
+  { name: 'the Waders heal 3%', case: 'kill-heal-any', edits: [[SG, "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }]", "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 30 }]"]] },
   { name: 'family is never read', case: 'ice-stokes-fire', edits: [[RQ, '(row.family === undefined || familyOf(ctx.ability) === row.family)', 'true']] },
   /* (lane/designer-sig-batch4) the Ring at the 60% that read 15.6 pace steps on Pyre Field, over the band (45% read 12.5) */
   { name: 'the Stoker\'s Ring at 60%', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])", "castPm: 600,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])"]] },

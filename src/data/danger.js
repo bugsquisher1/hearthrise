@@ -269,7 +269,9 @@ export const DANGER_GROUNDS = Object.freeze({
      band's top (52) 1.25 of the hours at 135 (3 seeds x 2 h), 1.19 at 46; at 141 the two read about 1.19 and 1.14. coinPm 7137 -> 7500: the four's Ford paid 1.08x the Warrens' gold at
      40; now 1.12x at 40 and 1.16x at 43 (XP 1.10x and 1.09x), ground-pay.js re-measured */
   hasks_ford: ground({ refStep: 590, floorStep: 555, topStep: 710, refKillsHead: 141, refHeld: 670, coinPm: 7500, rowsKillsHead: 235, fadeSteps: 3, topLevel: 52, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
-  catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 585, refKillsHead: 140, refHeld: 530, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
+  /* refKillsHead 140 -> 160 (2026-12-22): a cape's cut lands whole, so the Level 175 four in a Cerecloth Cloak holds 514 where it held 489 and read
+     1.34 of the hours (6 seeds x 2 h, 1.17 before); 1.17 again at 160 */
+  catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 585, refKillsHead: 160, refHeld: 530, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
      coin sat at 0.08 of the wage); evidence tools/balance-program/redesign/grounds. The Thicket re-cut on 29 7.5's own kit once iron took

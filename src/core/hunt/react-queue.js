@@ -15,7 +15,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { isHero, isAlly } from './sides.js';
+import { isHero } from './sides.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -41,8 +41,7 @@ export const reactsOn = (u, on) => !!u && u.alive === true && Array.isArray(u.re
    a live Hunter's Mark (Lurcher's Collar).
    BATCH 3 (lane/signatures-batch-3, 2026-11-27): `family` the moment's move spends a rune of that family (its Chalked rune's family,
    src/data/items.js: Stoker's Ring, "Fire rune spells"), `single` the moment's blow is a single-target one (a swing, or a move whose
-   target is one enemy: Bull's Tooth), `boss` the moment's monster is a boss (Drowned Signet), `alone` the hero is the only hero of its
-   side in the world (Slake Waders, "while you hunt alone": a party of one), each read as the moment happens */
+   target is one enemy: Bull's Tooth), `boss` the moment's monster is a boss (Drowned Signet), each read as the moment happens */
 const carries = (t, id) => !!t && Array.isArray(t.statuses) && t.statuses.some((st) => st.s === id && st.left > 0);
 const under = (t, pm, was) => !!t && Number(t.maxHp) > 0 && (Number.isInteger(was) ? was : Math.floor(Number(t.hp) || 0)) * 1000 < pm * Math.floor(Number(t.maxHp));
 const markedAt = (t, atMs) => !!t && Number.isInteger(t.markPm) && t.markPm > 0 && Number.isInteger(t.markUntil) && t.markUntil > atMs;
@@ -56,10 +55,9 @@ const familyOf = (id) => {
 };
 const singleOf = (id) => id === 'basic' || (own(ABILITIES, id) && ABILITIES[id].target === 'enemy');
 const bossOf = (inst, t) => { const rows = (inst && inst.monsters) || MONSTERS; return !!t && !isHero(t) && own(rows, t.kind) && rows[t.kind].boss === true; };
-const aloneIn = (inst, u) => !!inst && !!inst.world && !inst.world.units.some((o) => o !== u && isHero(o) && isAlly(u, o));
 /* (the batch-3 filters, read only on a row that names one, so every other row reads exactly what it read) */
 const holdsToo = (inst, u, row, ctx) => (row.family === undefined || familyOf(ctx.ability) === row.family) && (row.single !== true || singleOf(ctx.ability))
-  && (row.boss !== true || bossOf(inst, ctx.t)) && (row.alone !== true || aloneIn(inst, u));
+  && (row.boss !== true || bossOf(inst, ctx.t));
 
 /** QUEUE every row of hero `u` that reacts to moment `on`, with what the moment says (`ctx`). Nothing while the queue drains. */
 export function queueOn(inst, u, on, ctx) {

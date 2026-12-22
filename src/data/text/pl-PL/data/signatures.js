@@ -45,7 +45,7 @@ export const SIGNATURES = {
   'Greened Bracers': 'Zzieleniałe Karwasze',
   'Green Sickness: your next Greater Mend heals #% more': 'Zielona Choroba: twoje następne Większe Uleczenie leczy o #% więcej',
   'Slake Waders': 'Wodery z Gaszarni',
-  'While you hunt alone: each kill heals you for #% of max health': 'Gdy polujesz solo: każde zabójstwo leczy cię za #% maks. zdrowia',
+  'Each kill heals you for #% of max health': 'Każde zabójstwo leczy cię za #% maks. zdrowia',
   'Stoker\'s Ring': 'Pierścień Palacza',
   'Ice rune spells: your next Fire rune spell deals #% more damage': 'Zaklęcia z runą Lodu: następne zaklęcie z runą Ognia zadaje o #% więcej obrażeń',
   'Thrower\'s Ring': 'Pierścień Miotacza',

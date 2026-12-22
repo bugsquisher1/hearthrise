@@ -407,7 +407,8 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions. */
+/* Stat keys in reading order, with their words; `pct` values are fractions. The three damage numbers say where they count: on the open
+   grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
 const STATS = Object.freeze([
   ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
   ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],

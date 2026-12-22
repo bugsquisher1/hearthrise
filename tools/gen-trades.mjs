@@ -52,7 +52,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    the fast start (src/data/trades.js table.early 6), every Level's XP at or under 1299's. */
 /* 1389 ships with v0.3.34; 1433-junk-cut-trade-formulas-catalogue (lane/hunt-drops-2): the roasts and the five early imbuements. */
 /* 1433 ships with v0.3.36; 1500-work-pace-trade-formulas-catalogue (09 4.19): a job's pace may pass 1000 by its workbench's speed (hr_trade_job_bound). */
-/* 1606-early-salts-trade-formulas-catalogue (systems audit item 16, 2026-12-22): Tempering Salts from Smithing 11; ships after 1500. */
+/* 1521-work-tools-trade-formulas-catalogue (09 4.19): the nine tools and their haft, `ships` 'tools': shut until hr_flags work_benches is lit. */
+/* 1606-early-salts-trade-formulas-catalogue (systems audit item 16, 2026-12-22): Tempering Salts from Smithing 11; ships after 1521. */
 export const OUT_NAME = '1606-early-salts-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
@@ -276,7 +277,7 @@ create table if not exists public.hr_trade_kinds (
   stage    text   not null check (stage in ('gather', 'refine', 'make')),
   line     text   check (line in ('meal', 'charge', 'draught', 'imbuement')),
   opens    int    not null check (opens >= 1),
-  ships    text   not null check (ships in ('v030', 'later')),
+  ships    text   not null check (ships in ('v030', 'later', 'tools')),
   rolls    text   check (rolls in ('step', 'life')),
   life_pm  int    not null check (life_pm between 0 and 1000),
   final    boolean not null,
@@ -285,6 +286,13 @@ create table if not exists public.hr_trade_kinds (
   inputs   jsonb  not null check (jsonb_typeof(inputs) = 'object'),
   hunted   jsonb  not null check (jsonb_typeof(hunted) = 'object')
 );
+do \$ships\$ begin
+  /* THE TOOLS (09 4.19): a kind shut until hr_flags work_benches is lit (1523-work-tools.sql); every body before that file reads it as later */
+  if not exists (select 1 from pg_constraint where conname = 'hr_trade_kinds_ships_check' and conrelid = 'public.hr_trade_kinds'::regclass
+                  and strpos(pg_get_constraintdef(oid), '''tools''') > 0) then
+    alter table public.hr_trade_kinds drop constraint if exists hr_trade_kinds_ships_check;
+    alter table public.hr_trade_kinds add constraint hr_trade_kinds_ships_check check (ships in ('v030', 'later', 'tools')); end if;
+end \$ships\$;
 create table if not exists public.hr_trade_xp (
   level int    primary key check (level between 1 and 99),
   xp    bigint not null check (xp >= 0)

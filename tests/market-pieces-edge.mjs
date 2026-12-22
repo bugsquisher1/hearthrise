@@ -163,7 +163,7 @@ async function edgeCase(patches) {
     /* R1 is First Rank at rank 1: the Trait finds the listing, a rank above it and another Trait do not */
     for (const [market, found] of [[{ trait: 'first_rank' }, true], [{ trait: 'first_rank', min_rank: 2 }, false], [{ trait: 'second_rank' }, false]]) {
       const t = await call(UID.B, { verb: 'market_pieces', market });
-      if (t.status !== 200 || t.body.by_trait !== true || t.body.pieces.some((r) => r.listing_id === listing) !== found) bad(`PE-2 the browse by ${short(market)} answered ${short(t.body)}`);
+      if (t.status !== 200 || !t.body.by_trait || t.body.by_trait.trait !== market.trait || t.body.by_trait.min_rank !== (market.min_rank || 1) || t.body.pieces.some((r) => r.listing_id === listing) !== found) bad(`PE-2 the browse by ${short(market)} answered ${short(t.body)}`);
     }
     const b0 = await purse(UID.B); const s0 = await purse(UID.S);
     const buyKey = idem();

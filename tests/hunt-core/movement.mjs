@@ -106,6 +106,22 @@ const cases = {
     if (near.goal || near.path.length) return 'a follower one tile behind the standing leader walked back to its trail tile ' + JSON.stringify(near.goal);
     return far.goal && far.goal[0] === 8 && far.goal[1] === 3 ? null : 'a follower farther than its trail tile did not walk to it (goal ' + JSON.stringify(far.goal) + ', want [8,3])';
   },
+  /* 2026-12-22: a follower eight tiles from the leader waited there, "nearer" than a slot nine tiles off by straight line, and the regroup
+     waited for it (regroupRadius 7): the whole party stood until the hunt ended no_fight. Past the regroup's reach a follower walks. */
+  'follower-past-the-regroup-walks': (M) => {
+    const R = 7;   // HUNT_TUNING.regroupRadius
+    const lead = hero(M, 1, 3 + R + 1, 3), far = hero(M, 2, 3, 3), near = hero(M, 2, 4, 3);
+    const aim = (f) => {
+      const w = world(M, [lead, f], { leader: 1 });
+      /* its slot, two back on the trail: farther from the leader than `f` by straight line */
+      w.trail = [[2, 3], [2, 4], [lead.x, lead.y]];
+      const inst = instOf(M, w);
+      M.movement.occupancy(inst); M.movement.followTrail(inst);
+      return f.goal;
+    };
+    if (!aim(far)) return 'a follower ' + (R + 1) + ' tiles from the leader waited there, and the regroup waits for it forever';
+    return aim(near) ? 'a follower inside the regroup\'s reach walked back to its slot' : null;
+  },
   /* RO-07: no two heroes claim one tile. */
   'spot-claimed-once': (M) => {
     const a = hero(M, 1, 12, 2); const b = hero(M, 2, 12, 5);
@@ -162,7 +178,9 @@ const mutants = [
   { name: 'followers ignore their own target', case: 'follow-trail-until-target',
     edits: [[MV, '    if (!u.alive || Number.isInteger(u.target)) continue;', '    if (!u.alive) continue;']] },
   { name: 'a follower nearer the leader than its trail tile walks back to it (QA #5)', case: 'follower-waits-nearer-than-its-slot',
-    edits: [[MV, '    if (dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y))', '    if (false)']] },
+    edits: [[MV, '    if (cheb(u, k) <= HUNT_TUNING.regroupRadius && dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y))', '    if (false)']] },
+  { name: 'a follower waits past the regroup\'s reach (the Slake, 2026-12-22)', case: 'follower-past-the-regroup-walks',
+    edits: [[MV, 'cheb(u, k) <= HUNT_TUNING.regroupRadius && ', '']] },
   { name: 'a claimed spot is not reserved', case: 'spot-claimed-once',
     edits: [[MV, "  return inst.world.units.some((v) => v !== hero && v.alive && isHero(v) && v.spot && v.spot[0] === x && v.spot[1] === y);", '  return false;']] },
   { name: 'no hysteresis', case: 'hysteresis-holds-spot',

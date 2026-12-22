@@ -1290,24 +1290,24 @@
         "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
       },
       {
-        "bytes": 4119512,
+        "bytes": 4117187,
         "on": "2026-12-22",
-        "why": "the armor, cape and mana fixes of claude/project-thread-0syooh (cuts as item Levels, a cape's whole cut, protection and meal percents), merged onto set/v0.3.37"
+        "why": "the nine trade tools and their haft (09 4.19): ten items with their descriptions and ten job recipes in the shared data the engine loads"
       },
       {
-        "bytes": 4125241,
+        "bytes": 4139027,
         "on": "2026-12-22",
-        "why": "ammo steps, own caps for crit, weakness and bane, and the Traits, imbuements and Temper of the old chain (systems audit items 1, 4, 5, 8)"
+        "why": "the talent build test: talent-test.js, core/practice-run.js and core/hunt/practice.js (claude/project-thread-8uknw7, S-177)"
       },
       {
-        "bytes": 4126001,
+        "bytes": 4145143,
         "on": "2026-12-22",
-        "why": "hr-accrue: Traits, Temper and ammo steps play off the danger scale and on it (systems audit items 1, 4, 5, 8), 760 bytes more for the fraction of a point a small step lands"
+        "why": "set/v0.3.37 merge: armor and mana fixes (+5,895 B, AMOUNT.cutSteps, capes, protection) raised on claude/project-thread-0syooh from an older base; their raise and the talent-test raise (practice.js) did not add"
       },
       {
-        "bytes": 4126249,
+        "bytes": 4154739,
         "on": "2026-12-22",
-        "why": "homestead-tiers.js: the Cellar joins HELD_HOME_ROOMS with its reason (systems audit item 9)"
+        "why": "Systems audit 2026-12-22, one engine deploy for all of it: ammo and Traits in the step pipeline, Traits, Temper and imbuements in Krell's Hall and the Tower, part steps for Temper, nine Trait conditions, Ash Gardens' coin rows"
       }
     ]
   }

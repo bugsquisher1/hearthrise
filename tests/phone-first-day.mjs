@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/phone-first-day.mjs — WHAT A NEW PLAYER'S PHONE HID ON THE FIRST DAY (blind phone player 2026-12-22, v0.3.36 at 750x342).
+//
+//   node tests/phone-first-day.mjs            the rules
+//   node tests/phone-first-day.mjs --mutate   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
+// ci-run: node tests/phone-first-day.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
+//
+// mutant-anchors: src/styles/summary.css src/styles/windows.css src/styles/app.css src/styles/tower.css
+// mutant-writes-tree: no — a mutant is the stylesheet the page is served
+// mutant-rule-functions: measure
+//
+// The game's own markup (away.js renderAway, recruits-pane.js recruitsHtml, character-list.js, tower.js renderTower) under play.html's own
+// stylesheets and self-hosted faces (a name's width is the rule), at 750x342, 844x390 and 922x423. No game boots: these are layout rules alone.
+//   PD-1 THE RETURN CARD LEADS WITH WHAT WAS EARNED: its gold press and its OK stand on one row (two stuck rows left two lines to read and what
+//        eight hours earned under the fold), neither over the other, both whole, and the first hero's row is whole above them; Carry on's too.
+//        With the Summary link up the foot is a row of its own under the press.
+//   PD-2 TWO RECRUITS WHOLE OVER THEIR PRESS: a recruit's weapon and name share a line and its job is the one line under them.
+//   PD-3 A HERO'S NAME IS WHOLE on the hero list of four ("B...", "O..."), PLAY inside its own row.
+//   PD-4 THE TOWER'S NEXT KEY IS WHOLE beside the floors ("Bronze Ke").
+// Exit 0 green, 1 red, 2 harness.
+// ════════════════════════════════════════════════════════════════════════
+import { existsSync, readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { leaseBrowser } from './_chrome.mjs';
+import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
+import { renderAway } from '../src/shell/windows/away.js';
+import { recruitsHtml } from '../src/shell/windows/recruits-pane.js';
+import { characterListHtml } from '../src/app/character-list.js';
+import { renderTower } from '../src/shell/windows/tower.js';
+import { STARTER_PICKS } from '../src/data/how-to-play.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const GUARD = 'tests/phone-first-day.mjs';
+const VIEWS = [[750, 342], [844, 390], [922, 423]];
+const SHEETS = [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/<link rel="stylesheet" href="(src\/styles\/[a-z]+\.css)/g)].map((m) => m[1]);
+const FOUR = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((name, slot) => ({ slot, exists: true, name, level: 10 }));
+
+const inGame = (win, id, style) => '<div class="app is-game" id="app"><main class="game"><section class="panel active" id="panel-world" data-scene="town"><div class="world-stage">'
+  + '<div class="hs-shell" data-hs-shell><div class="hs-layer" data-hs-layer><section class="hs-win is-ledger is-top' + (id === 'away' ? ' is-modal' : '') + '" data-hs-win="' + id + '"' + (id === 'away' ? ' style="width:460px"' : '') + '>'
+  + '<div class="hs-win-body" data-hs-body style="' + (style || '') + '">' + win + '</div></section></div></div></div></section></main></div>';
+/* The boxes the shell gives each at 750x342, measured in the game: the return card 460 px wide over a 186 px body, a sheet's body the screen less 94 px,
+   the hero list's card 453 px beside the crest. */
+const PAGES = {
+  away: () => inGame(renderAway(), 'away', 'height:186px;overflow-y:auto'),
+  recruits: () => inGame('<div class="hw-command">' + recruitsHtml() + '</div>', 'characters', 'height:calc(100vh - 94px);overflow-y:auto'),
+  list: () => '<div class="app is-auth" id="app"><main class="auth"><div class="auth-card" style="width:453px">' + characterListHtml({ roster: FOUR, open: new Set(), email: 'a@b.test', stated: 4, limit: 4, note: '', failed: '' }) + '</div></main></div>',
+  tower: () => inGame(renderTower(null).replace('class="hw-pane tt-pane" data-pane="climb"', 'class="hw-pane tt-pane is-on" data-pane="climb"'), 'tower'),
+};
+const pageOf = (k) => '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+  + SHEETS.map((s) => '<link rel="stylesheet" href="/' + s + '">').join('') + '</head><body class="client-page">' + PAGES[k]() + '</body></html>';
+
+/* In the page: fill the skeleton as its patch does, then read the boxes. */
+function measure({ kind, picks }) {
+  const $ = (q) => document.querySelector(q), $$ = (q) => Array.from(document.querySelectorAll(q));
+  const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+  const over = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+  const cut = (e) => e.scrollWidth > e.clientWidth + 1;
+  const bad = [];
+  if (!document.fonts.check('700 16px "Alegreya Sans"')) bad.push('fixture: the game\'s own face did not load');
+  if (kind === 'away') {
+    $('.haway-gone').textContent = 'Away 8 h 2 min';
+    $('.haway-lead').textContent = 'Your party is still hunting.';
+    $('.haway-rows').innerHTML = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((n) => '<li class="haway-row"><b>' + n + '</b><span class="haway-said">Still hunting Wickstead.</span><small class="haway-nums">Reached Level 17 and earned 72,287 gp.</small></li>').join('');
+    $('.haway-next').textContent = 'The Burning Tower is open to you. If you lose a fight there, you keep all your XP.';
+    $('.haway-lead-go').textContent = 'See the Tower';
+    const body = $('[data-hs-body]'), root = $('.haway'), ok = $('.haway-foot [data-hs-act="away-ok"]'), sum = $('[data-hs-act="away-summary"]');
+    for (const [say, carry, link] of [['', false, false], ['Carry on: ', true, false], ['with the Summary link: ', false, true]]) {
+      root.classList.toggle('is-carry', carry); sum.hidden = !link; body.scrollTop = 0;
+      const v = box(body), p = box($('.haway-lead-go')), o = box(ok), row = box($('.haway-row')), acts = box($('.haway-lead-acts')), foot = box($('.haway-foot'));
+      if (p.t < v.t || p.b > v.b + 1 || o.t < v.t || o.b > v.b + 1) bad.push('PD-1 ' + say + 'the gold press or OK is not whole as the card opens: ' + JSON.stringify([v, p, o]));
+      if (over(p, o)) bad.push('PD-1 ' + say + 'the gold press lies over OK');
+      if (link) { if (over(acts, foot)) bad.push('PD-1 ' + say + 'the press\'s row lies over the foot'); continue; }
+      if (Math.abs((p.t + p.b) / 2 - (o.t + o.b) / 2) > 6) bad.push('PD-1 ' + say + 'the gold press and OK stand on two rows');
+      if (row.b > acts.t + 1) bad.push('PD-1 ' + say + 'what the first hero earned stands ' + Math.round(row.b - acts.t) + ' px under the press');
+    }
+  } else if (kind === 'recruits') {
+    $('.hw-recruits').hidden = false;
+    $('.hw-recruits-lead').textContent = '3 recruits are ready to join Bramble at Level 10. Pick a weapon for each one.';
+    $('.hw-recruits-list').innerHTML = picks.slice(0, 3).map((p) => '<li class="hw-recruit"><span class="hw-recruit-job"><b></b><select class="hh-select hw-recruit-way"><option>' + p.name + '</option></select> <small>' + p.does + '</small></span>'
+      + '<input type="text" class="hh-num hw-recruit-name" placeholder="Name (optional)"></li>').join('');
+    $('[data-hs-act="recruit-go"]').textContent = 'Recruit 3 heroes';
+    const go = box($('[data-hs-act="recruit-go"]'));
+    if (go.b > innerHeight || go.h < 40) bad.push('PD-2 CONTROL: the press is not on screen: ' + JSON.stringify(go));
+    $$('.hw-recruit').forEach((li, i) => {
+      const way = box(li.querySelector('select')), name = box(li.querySelector('input')), job = box(li.querySelector('small'));
+      if (Math.abs(way.t - name.t) > 4) bad.push('PD-2 recruit ' + (i + 1) + '\'s weapon and name are not on one line');
+      if (job.t < Math.max(way.b, name.b) - 2) bad.push('PD-2 recruit ' + (i + 1) + '\'s job is not under its row');
+      if (way.w < 120 || name.w < 120) bad.push('PD-2 recruit ' + (i + 1) + '\'s fields are ' + Math.round(way.w) + ' and ' + Math.round(name.w) + ' px wide');
+      if (i < 2 && box(li).b > go.t + 1) bad.push('PD-2 the press covers recruit ' + (i + 1) + ' by ' + Math.round(box(li).b - go.t) + ' px');
+    });
+  } else if (kind === 'list') {
+    const names = $$('.char-name b');
+    if (names.length !== 4) bad.push('PD-3 CONTROL: the list holds ' + names.length + ' heroes');
+    for (const b of names) if (cut(b)) bad.push('PD-3 ' + b.textContent + ' is cut on the hero list');
+    for (const p of $$('.char-pick')) {
+      const v = box(p), g = box(p.querySelector('.char-go')), n = box(p.querySelector('.char-name'));
+      if (g.t < v.t || g.b > v.b + 1 || g.r > v.r || over(g, n)) bad.push('PD-3 PLAY leaves its row or lies over the name');
+    }
+  } else {
+    const n = $('.tt-next-name'), next = $('.tt-next');
+    n.textContent = 'Bronze Key'; $('.tt-next-floor').textContent = 'Floor 5';
+    const r = document.createRange(); r.selectNodeContents(n);
+    const words = r.getBoundingClientRect(), side = box($('.tt-side')), stage = box($('.tt-climb-stage'));
+    if (!next.getClientRects().length || words.width < 40) bad.push('PD-4 CONTROL: the next key is not drawn');
+    if (words.right > side.r + 1) bad.push('PD-4 "Bronze Key" runs ' + Math.round(words.right - side.r) + ' px past its column');
+    if (over(stage, side)) bad.push('PD-4 the tower lies over its column');
+  }
+  return bad;
+}
+
+async function run(over = {}) {
+  const fails = [], browser = await leaseBrowser(chromium);
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 750, height: 342 }, hasTouch: true, isMobile: true });
+    await ctx.route('http://phone.test/**', (r) => {
+      const path = new URL(r.request().url()).pathname.slice(1);
+      if (PAGES[path]) return r.fulfill({ contentType: 'text/html', body: pageOf(path) });
+      if (SHEETS.includes(path)) return r.fulfill({ contentType: 'text/css', body: over[path] ?? readFileSync(join(ROOT, path), 'utf8') });
+      /* the game's own faces and frame art, off the repository */
+      const file = join(ROOT, path);
+      return /^(src|assets)\/[\w./-]+$/.test(path) && !path.includes('..') && existsSync(file) ? r.fulfill({ path: file }) : r.fulfill({ status: 404, body: '' });
+    });
+    const page = await ctx.newPage();
+    for (const kind of Object.keys(PAGES)) {
+      await page.goto('http://phone.test/' + kind);
+      for (const [width, height] of VIEWS) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => Promise.all(['400 16px "Alegreya Sans"', '700 16px "Alegreya Sans"', '700 16px Cinzel'].map((f) => document.fonts.load(f))).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
+        const bad = await page.evaluate(measure, { kind, picks: STARTER_PICKS.map(({ name, does }) => ({ name, does })) });
+        fails.push(...bad.map((b) => b + ' (' + width + 'x' + height + ')'));
+      }
+    }
+  } finally { await browser.close(); }
+  return fails;
+}
+
+const S = 'src/styles/summary.css', W = 'src/styles/windows.css', A = 'src/styles/app.css', T = 'src/styles/tower.css';
+const MUTANTS = [
+  ['the return card stacks its press over OK again', S, 'bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px;', 'bottom: 50px; z-index: 2; margin: 0 -10px; padding: 6px 10px 8px;'],
+  ['the press lies over OK', S, 'margin: 0 72px 0 -10px;', 'margin: 0 -10px;'],
+  ['the Summary link lies under the press', S, ' > .haway-lead-acts { bottom: 50px;', ' > .haway-lead-acts { bottom: -10px;'],
+  ['a recruit takes two lines and its job a third', W, '  .hw-recruit { flex-wrap: wrap; row-gap: 0; }\n  .hw-recruit-job { display: contents; }\n', ''],
+  ['four heroes\' names are cut by PLAY', A, 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 10px;', ''],
+  ['the Tower\'s key is cut', T, 'grid-template-columns: minmax(0, 264px) minmax(92px, 1fr);', 'grid-template-columns: 264px minmax(0, 1fr);'],
+];
+
+async function main() {
+  if (!process.argv.includes('--mutate')) {
+    const fails = await run();
+    for (const f of fails) console.log('  ✗ ' + f);
+    console.log(fails.length ? 'phone-first-day: ' + fails.length + ' RED' : 'phone-first-day: the return card, the recruits, the hero list and the Tower key read whole on a phone');
+    return fails.length ? 1 : 0;
+  }
+  const mine = scopedMutants(GUARD, MUTANTS);
+  if (!mine.length) return 0;
+  const clean = await cleanControl(() => run());
+  console.log(clean.line);
+  if (clean.code) return clean.code;
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of mine) {
+    const text = readFileSync(join(ROOT, file), 'utf8');
+    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+    console.log(report(name, await judge(() => run({ [file]: text.replace(from, () => to) })), counts));
+  }
+  console.log(exitOf(counts) ? 'phone-first-day --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'phone-first-day --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
+  return exitOf(counts);
+}
+
+process.exit(await main());

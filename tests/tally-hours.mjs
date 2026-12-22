@@ -12,8 +12,9 @@
 // Each to 6 minutes (GRACE_H): the board says half hours.
 //   TH-4  her first task's one time (timePm; QA pass 13: "5 min" over 15 rats that took 9) stands between the quickest and the slowest way of a new hero's own hunt: Level
 //         1, the start kit, the Level not held, the Cellar until it ends itself
+//   TH-5  the daily board's tasks (a four's count, no lone time) take a four no longer than the board's time: one a ground
 //
-//   node tests/tally-hours.mjs            the guard (9 cells, about half a minute)
+//   node tests/tally-hours.mjs            the guard (15 cells, about 40 s)
 //   node tests/tally-hours.mjs --mutate   planted rows and readings must each turn their own arm red
 // ci-step: economy-selftests | Tally hours - Tamsin's board says the hours a lone hero and a four really take
 // ci-run: node tests/tally-hours.mjs --keep-world
@@ -34,6 +35,8 @@ import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* [task, the quickest lone way measured, the slowest] */
 export const ROWS = Object.freeze([['thicket_gray_whelps', 'axes', 'tank'], ['thicket_gray_wolves', 'axes', 'tank'], ['thicket_briarcoats', 'axes', 'tank'], ['wickstead_turncoats', 'hammer', 'tank'], ['glade_poachers', 'axes', 'tank']]);
+/* the daily board's tasks, counted for a four alone (soloPm null): the longest of each ground's three as first measured, 2026-12-22 */
+export const FOURS = Object.freeze(['wickstead_orchard_boars', 'glade_brook_bears', 'bellstone_bowmen', 'warrens_foremen']);
 export const GRACE_H = 0.1, DAY_H = 10;
 const FIRST = 'cellar_giant_rats';
 const FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
@@ -46,6 +49,10 @@ export async function measure() {
     const task = TALLY_TASKS.find((x) => x.id === id), ground = Object.keys(HUNT_GROUNDS).find((g) => HUNT_GROUNDS[g].hunt === task.hunt);
     const add = (what, styles, hours, seeds) => cells.push({ id: id + ':' + what, monster: task.monster, ground, L: DANGER_GROUNDS[ground].entryLevel, gear: 'low', styles, risk: 'steady', start: DANGER_GROUNDS[ground].floorStep, hours, seeds, startBar: true });
     add('quick', [quick], 2, 2); add('slow', [slow], 2, 2); add('four', FOUR, 1, 1);
+  }
+  for (const id of FOURS) {
+    const task = TALLY_TASKS.find((x) => x.id === id), ground = Object.keys(HUNT_GROUNDS).find((g) => HUNT_GROUNDS[g].hunt === task.hunt);
+    cells.push({ id: id + ':four', monster: task.monster, ground, L: DANGER_GROUNDS[ground].entryLevel, gear: 'low', styles: FOUR, risk: 'steady', start: DANGER_GROUNDS[ground].floorStep, hours: 1, seeds: 1, startBar: true });
   }
   for (const [what, style] of [['quick', 'hammer'], ['slow', 'tank']]) cells.push({ id: FIRST + ':' + what, monster: 'rat', ground: 'mill_cellar', L: 1, gear: 'low', styles: [style], risk: 'steady', start: DANGER_GROUNDS.mill_cellar.floorStep, hours: 1, seeds: 3, startBar: true });
   const got = await playCells(ROOT, cells), w = {};
@@ -65,6 +72,13 @@ export function judge(w, tasks = TALLY_TASKS) {
     if (hours('quick') < lo - GRACE_H) red.push(`TH-1 ${id}: the quickest way takes ${h(hours('quick'))} h alone, the board says ${lo}`);
     if (hours('four') > four + GRACE_H) red.push(`TH-2 ${id}: a four takes ${h(hours('four'))} h, the board says ${four}`);
     if (hours('slow') * TALLY_RULES.paidPerDay > DAY_H) red.push(`TH-3 ${id}: ${TALLY_RULES.paidPerDay} of them take the slowest way ${h(hours('slow') * TALLY_RULES.paidPerDay)} h of a ${DAY_H} h day`);
+  }
+  for (const id of FOURS) {
+    const task = tasks.find((x) => x.id === id), kills = w[id + ':four'];
+    if (!task || !(kills > 0)) { red.push('TH-5 ' + id + ': CONTROL, the four killed none of its monster'); continue; }
+    const took4 = task.count / kills, says = task.fourPm / 1000;
+    lines.push(`  ${String(task.count).padStart(3)} ${task.label.padEnd(16)} a four ${h(took4)} h (board ${says})`);
+    if (took4 > says + GRACE_H) red.push(`TH-5 ${id}: a four takes ${h(took4)} h, the board says ${says}`);
   }
   const first = tasks.find((x) => x.id === FIRST), took = ['quick', 'slow'].map((x) => first.count / w[FIRST + ':' + x]), said = (first.timePm || first.hoursPm) / 1000;
   lines.push(`  ${String(first.count).padStart(3)} ${first.label.padEnd(16)} ${(60 * took[0]).toFixed(1)} to ${(60 * took[1]).toFixed(1)} min (board ${(60 * said).toFixed(0)})`);
@@ -87,6 +101,7 @@ export function mutants(w) {
     ['a four that kills as one hero does', ['TH-2'], judge(plant((m) => { m[T + ':four'] = m[T + ':quick']; }))],
     /* its gold's hours (90, 5.4 min) are inside the 18 rats' own 5.4 to 7.5 min since v0.3.16, so the plant is the old 30 rats' time */
     ['the first task says the time of the 30 rats it was', ['TH-4'], judge(w, rows(FIRST, { timePm: 167 }))],
+    ['a daily task counted for twice its time', ['TH-5'], judge(w, rows(FOURS[0], { count: 25 }))],
     ['a cell was never played', ['TH-1'], judge(plant((m) => { delete m[T + ':slow']; }))],
   ];
 }

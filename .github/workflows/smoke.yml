@@ -2258,7 +2258,7 @@ jobs:
           node tests/fx-pixel-clean.mjs
           node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
       # tests/gold-estimate.mjs
-      - name: Gold an hour - the Hunts window shows the server's estimate, the report and the return card what the hunt earned
+      - name: Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-gold-estimate.mjs --check

@@ -70,7 +70,6 @@ export const HEROES = {
   strip_alert_go: 'Kliknij liczbę, aby zobaczyć najnowsze powiadomienie',
   strip_alert_hero: '{name}: {count} [powiadomienie|powiadomienia|powiadomień]',
   create_title: 'Stwórz bohatera',
-  create_preview_in: 'Bohater w stroju: {outfit}',
   create_dyes: 'Kolor: {region}',
   recruits_same: 'Dwóch rekrutów ma imię {name}. Wybierz inne dla jednego z nich.',
   create_name_hint: 'od 3 do 20 znaków',

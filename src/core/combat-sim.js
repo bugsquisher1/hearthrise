@@ -55,6 +55,7 @@ import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
+import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
@@ -505,7 +506,7 @@ export function simulateHuntInstance(inst, ctx) {
       /* the floor standing's table on the Tower (read before the swing: a room cleared in it stands again only after the stair) */
       if (tw) play.monsters = towerMonsters(world.towerFloor, tw);
       const r = stepSwing(world, { atMs, swingMs: tick, rng: createRng(seedOf(ctx, 's', sw)),
-        ground, grid: ctx.grid, heroes, tier: scale, ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
+        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
         ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }), ...(roomFall ? { room: roomFall } : {}) });
       if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;
       seen(r.events); for (const t of r.track) track.push(t);

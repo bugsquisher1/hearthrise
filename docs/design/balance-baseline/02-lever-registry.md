@@ -33,20 +33,20 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 26 | 13 | 0 | 6 | 7 | 2 | 16 | 18 |
+| Monster XP and loot values | 27 | 14 | 0 | 6 | 7 | 2 | 17 | 19 |
 | Equipment stats and progression | 29 | 10 | 5 | 12 | 2 | 0 | 19 | 20 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 57 | 43 | 2 | 12 | 0 | 0 | 51 | 44 |
-| **All** | **264** | 148 | 30 | 59 | 27 | 25 | 152 | 156 |
+| **All** | **265** | 149 | 30 | 59 | 27 | 25 | 153 | 157 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 904 (in 365 files, 37522 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 904 (in 365 files, 37523 typed numbers) |
 | Claimed by a lever | 334 |
 | Claimed by a not-a-lever reason | 570 |
 | Unclaimed | 0 |
@@ -272,6 +272,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
+| not-in-runs | `danger.friend-pay` Heroes of two or more accounts at a kill earn a little more Level XP | Monster XP and loot values | the balance runs play own fours, which never read it |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
 | not-in-runs | `danger.open-gap` A start ground pays from its opening step | Monster XP and loot values | played by tests/early-pace.mjs on the new player's life (tools/balance-sim/life.mjs) |

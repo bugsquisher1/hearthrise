@@ -2,12 +2,13 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (8)
+## Requires my decision (9)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
 | Prototype | Book | Book | Adventurer’s Journal | Your idea. It is a good worldbuilding name but Book is what the live menu, the shortcut and the tutorial say. Not changed until you choose. |
 | Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | One name for the open channel. Global is what players see today. |
+| Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
 | Prototype | Shop | (new) Bess Tolliver, shopkeeper | (your choice) | A proposed name. The game has no named shopkeeper. |
 | Prototype | Sign-in and Heroes | An idle MMORPG for a party of four. | Gather your party. Forge your legacy. | Your tagline. Four of your alternatives are behind the review switch. |
 | Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
@@ -29,7 +30,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (338)
+## Requires correction (340)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -43,6 +44,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |
+| Live game | Account and Market | Download my data · Delete my account · Keep my account · My listings · Hide my heroes | Download Account Data · Delete Account · Keep Account · My Listings · Hide Heroes | “My” is only useful where it separates your things from other players’ things. (account.js:16, 38, 63, market.js:8, clan.js:80) |
 | Live game | Action Bar | You have no ammo. Put arrows or bolts on the bar. | No ammo. Add arrows or bolts to the Action Bar. | Conversational. A standard label or state says it faster. (bar.js:201) |
 | Live game | Action Bar | Target takes {pct}% more damage for {secs} s | Increases damage taken by the target by {pct}% for {secs}s. | Standard number and time format. (bar.js:78) |
 | Live game | Action Bar | Causes {status} for {secs} s | Applies {status} for {secs}s. | Standard number and time format. (bar.js:99) |
@@ -62,6 +64,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Action Bar | {name}, {price} g per {n} casts, needs {needs} | {name}, {price} gp per {n} casts, needs {needs} | Standard number and time format. (bar.js:161) |
 | Live game | Action Bar | {secs} s | {secs}s | Standard number and time format. (bar.js:251) |
 | Live game | Action Bar | Half now, the rest over {secs} s. {lane} s cooldown. | Half now, the rest over {secs}s. {lane}s cooldown. | Standard number and time format. (bar.js:271) |
+| Live game | Action Bar conditions | my HP, my mana, my target | HP, Mana, Current Target | The interface speaks as “I”: “Waiting until my HP is below 60%.” becomes “Waiting until HP is below 60%.” The words are joined into sentences, so test every combination. (condition-metrics.js:102, bar.js:276) |
 | Live game | Bug report | I couldn't read that report. Add a line and send it again. | The report could not be sent. Add more detail and try again. | The interface speaks as “I”. Interface language has no narrator. (panes.js:92) |
 | Live game | Bug report | On this hunt, running {lags} s behind, seat {seat} | On this hunt, running {lags}s behind, seat {seat} | Standard number and time format. (panes.js:49) |
 | Live game | Burning Tower | Kill XP: 50% of hunting | XP/h: About 50% of Hunting | False as written: a kill gives 37.5%. The hour is about half. (tower.js, session-modes.js) |
@@ -372,7 +375,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (528)
+## Already corrected (527)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -472,7 +475,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Heroes · Roster | Show | View Hero | Names what the click does. Its tooltip adds “Other heroes keep hunting and working.” |
 | Prototype | Heroes · Tabs | Alerts · 1 | Alerts (1) | Standard counter. |
 | Prototype | Hunt Analyzer | When a Hero Runs Out of Stamina | When Stamina Runs Out | Section 2 |
-| Prototype | Hunt Analyzer tabs | Taken · Dealt | Damage Taken · Damage Dealt | Section 2, named by the owner. (tab font 10 px at 1366 to fit) |
 | Prototype | Hunt Report | 7 h 40 m | 7h 40m | The guide’s term. |
 | Prototype | Hunt Report | Profit | Net Profit | The guide’s term. |
 | Prototype | Hunt Report | Gold Looted | Gold Collected | The guide’s term. |
@@ -681,7 +683,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings · Help, Armor and Defense | Defense rises only while armor is worn, from the blows taken. Weights can be mixed freely. Monsters drop helmets, bodies, legs and boots. The Shop sells gloves and belts. Heavy: Max HP up to +28%, absorbs part of each blow. Medium: More blows miss. Light: Max mana up to +35%, takes a set amount off each blow. | Defense increases when a hero takes hits while wearing armor. Armor types can be mixed. Monsters drop helmets, body armor, legs and boots. The Shop sells gloves and belts. Heavy: Up to +28% max HP. Absorbs part of each hit.. Medium: Monsters miss more often.. Light: Up to +35% max MP. Reduces each hit by a fixed amount.. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Auto-Fight | Heroes walk, fight and loot on their own once a hunt starts. The action bar decides what each hero uses, and when. | Heroes move, fight and loot automatically during a hunt. The Action Bar sets which abilities and supplies each hero uses, and when. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Death | Only Bold can kill. On Careful and Steady the party falls back first. A death ends the hunt and brings the hero back to town. It can cost a Level. Level XP Lost: 6%, at most 7.5 h of progress. Blessing: Cuts the loss. Below Level 30: Blessings are free. | Heroes can only die on Bold. On Careful and Steady, the party retreats before a death. Death ends the hunt and returns the hero to town. A hero can lose a Level. XP Loss on Death: 6%, up to 7.5h of progress. Blessing: Reduces XP and skill loss by 50%. Below Level 30: Blessings are free. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Depth and Risk | Every hunting ground has 20 Depths. The party goes deeper by itself while fights go well, and backs off when one gets too close. Deeper monsters are tougher and give more XP, gold and loot. Careful: Stays shallow, nobody dies. Steady: The usual Risk, nobody dies. Bold: Deepest and richest, heroes can die. | Each hunting ground has 20 Depths. The party advances while fights go well and retreats when they become too dangerous. Deeper monsters are stronger and give more XP, gold and loot. Careful: Lowest risk. Heroes cannot die.. Steady: Default risk. Heroes cannot die.. Bold: Highest risk and rewards. Heroes can die.. | Rewritten in standard terms. |
+| Prototype | Settings · Help, Depth and Risk | Every hunting ground has 20 Depths. The party goes deeper by itself while fights go well, and backs off when one gets too close. Deeper monsters are tougher and give more XP, gold and loot. Careful: Stays shallow, nobody dies. Steady: The usual Risk, nobody dies. Bold: Deepest and richest, heroes can die. | Each hunting ground has 20 Depths. The party advances while fights go well and retreats when they become too dangerous. Deeper monsters are stronger and give more XP, gold and loot. Careful: Lowest risk. Heroes cannot die.. Steady: Default risk. Heroes cannot die.. Bold: Hunts at the greatest Depth. Heroes can die.. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Farm | Crops grow during hunts and offline. Every new account starts with turnip seeds. Watering doubles growth for 2 hours. Some crops grow back after a harvest. Farm: J. Harvest and Replant: Plants the same crop again. Harvest Only: Leaves the plot empty. | Crops grow during hunts and while offline. New accounts start with Turnip Seeds. Watering doubles growth speed for 2 hours. Some crops regrow after a harvest. Open Farm: J. Harvest and Replant: Plants the same crop again. Harvest Only: Leaves the plot empty. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Food and Drinks | Food heals and drink restores mana. Carried supplies are used first and cost nothing. Supplies bought during a hunt cost gold each time one is used. The hunt ends when the gold runs out. Raw fish and meat are cooked at Work. Cook in the bag opens the job. | Food restores health. Drinks restore mana. Carried supplies are used first. When they run out, more can be bought automatically with gold. The hunt ends when gold runs out. Raw fish and meat must be cooked at Work before use. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Gold | Supplies bought during a hunt cost gold as they are used. Shop: Starter weapons, gloves, belts, capes, jewelry, seeds. Services: Stamina, Blessings. | Supplies bought during a hunt cost gold as they are used. Shop: Starter weapons, gloves, belts, capes, jewelry and seeds. Services: Stamina and Blessings. | Rewritten in standard terms. |

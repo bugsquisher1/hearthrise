@@ -21,6 +21,7 @@
 //   CO-ENGINE  the one engine, browser closed (the settle the world tick runs): a tank twenty rats under the exit ends `outgrown` at the exit,
 //              at the same instant on ten-minute and 90-second windows; a hero already at the exit (a hunt the door would have refused) ends
 //              at its first boundary, never a kill; a ground without an exit never ends that way
+//   CO-FRIENDS a party hunts on until its LAST hero reaches the exit, then every hero ends `outgrown` at one instant, however the windows are cut
 //   CO-IDEM    a second apply of the two files moves no body, catalogue row or end reason (on the chain up to them: catacombs.mjs's rule)
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -186,6 +187,19 @@ async function engineArm(_db, M, root = ROOT) {
   if (Number.isInteger(long.lv) && long.lv < EXIT) bad.push('CO-ENGINE the hunt ended at Level ' + long.lv + ', under the exit ' + EXIT);
   const at = ends(600000, M.XP.charXpForLevel(EXIT));
   if (!at.end || at.end.reason !== 'outgrown' || at.kills !== 0) bad.push('CO-ENGINE a hero already at Level ' + EXIT + ' ran on: ended ' + JSON.stringify(at.end) + ' after ' + at.kills + ' kills, want outgrown at its first boundary');
+  /* TWO FRIENDS (blind friends 2026-12-22): one twenty rats under the exit, one two Levels under it, the party's rule "All come home" */
+  const pair = (windowMs) => {
+    const end = {}, xp = {};
+    const x = P.run(CELLAR, EXIT - 1, ['tank', 'ranger'], { spanMs: 40 * 60000, windowMs, leaveTogether: true, bag: () => ({ cooked_shrimp: { loaded: 400 }, bronze_arrow: { loaded: 4000 } }),
+      start: (r) => ({ levelXp: r === 'tank' ? under : M.XP.charXpForLevel(EXIT - 2) }),
+      onWindow: (w) => { for (const m of w.members) if (m.hunt.ended && !end[m.key]) end[m.key] = { reason: m.hunt.ended.reason, at: Date.parse(m.hunt.ended.at) }; } });
+    for (const m of x.members || []) xp[m.key] = M.XP.charLevelFromXp(m.levelXp);
+    return { ends: Object.values(end), lv: Object.values(xp) };
+  };
+  const two = pair(600000), cut = pair(90000);
+  if (two.ends.length !== 2 || two.ends.some((e) => e.reason !== 'outgrown') || two.ends[0].at !== two.ends[1].at || two.lv.some((l) => l < EXIT)) {
+    bad.push('CO-FRIENDS two friends in the Cellar ended ' + JSON.stringify(two) + ', want both outgrown at one instant, both at Level ' + EXIT); }
+  if (JSON.stringify(two.ends) !== JSON.stringify(cut.ends)) bad.push('CO-FRIENDS the end moved with the cut: ' + JSON.stringify(two.ends) + ', ' + JSON.stringify(cut.ends));
   const thicket = ends(600000, M.XP.charXpForLevel(EXIT), THICKET);
   if (thicket.end && thicket.end.reason === 'outgrown') bad.push('CO-ENGINE CONTROL: the Thicket (no exit) ended outgrown');
   return bad;
@@ -232,6 +246,8 @@ const MUTANTS = [
     '  outgrown: (hs) => Number.isInteger(hs.endsAtLevel) && Number.isInteger(hs.levelNow) && hs.levelNow >= hs.endsAtLevel,', '  outgrown: () => false,']] },
   { name: 'the engine ends a Level early', arm: 'engine', want: /^CO-ENGINE (a hero|the hunt ended at Level|a tank)/, src: [['src/core/action-rules.js',
     'hs.levelNow >= hs.endsAtLevel,', 'hs.levelNow >= hs.endsAtLevel - 1,']] },
+  { name: 'the first friend to the exit ends the hunt for both', arm: 'engine', want: /^CO-FRIENDS two friends/, src: [['src/core/combat-sim.js',
+    'levelNow: lowest });', 'levelNow: lowest === null ? null : charLevelFromXp(m.state.levelXp) });']] },
   { name: 'the engine reads the Level only once a window (a cut moves the end)', arm: 'engine', want: /^CO-ENGINE (the end moved with the cut|a tank)/, src: [['src/core/combat-sim.js',
     '    readLevels(members, endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs', '    if (atMs === startMs) readLevels(members, endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs']] },
 ];

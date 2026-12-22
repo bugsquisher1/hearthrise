@@ -1308,6 +1308,11 @@
         "bytes": 4147847,
         "on": "2026-12-22",
         "why": "set/v0.3.38: featured weekends (+2,699 B, live find windows in core) on top of the v0.3.37 armor and talent-test raises"
+      },
+      {
+        "bytes": 4148229,
+        "on": "2026-12-22",
+        "why": "set/v0.3.38: playing with a friend (combat-sim shared Cellar end at Level 5, carry-on into a friend's hero) on top of weekends"
       }
     ]
   }

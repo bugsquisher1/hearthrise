@@ -74,7 +74,7 @@ import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
-    if (runs('AW-78', 'AW-31', 'AW-98', 'AW-105', 'AW-105b')) { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
+    if (runs('AW-78', 'AW-31', 'AW-98', 'AW-105', 'AW-105b', 'AW-105c')) { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
       /* The AW-31 hero (Level 5, no gear in the bag, the bar's lessons read) comes home from the Cellar with the fixture's loot plan: Rat Tail and
          Slime Gel marked Sell, Sticky Core marked Sell but locked. The card waiting is "Sell what only pays coin". */
       const home5 = (e) => {
@@ -208,6 +208,31 @@ async function checks(overrides, shots, opts) {
           if (!on) fails.push('AW-105 Go to did not open Hunts on Meadowbrook Thicket');
         }
         if (o.errors.length) fails.push('AW-105 console errors at ' + tag + ': ' + o.errors.join(' | ').slice(0, 300));
+        await o.ctx.close();
+      }
+      /* AW-105c TWO FRIENDS OFF THE CELLAR SEE THE NEXT GROUND TOGETHER (friends playthrough 2026-12-22 F3: the leader's card said Go to Meadowbrook Thicket,
+         the friend's a Hunt again for the ground both had outgrown). The leader's one gold press is that ground; the friend's card keeps the Next
+         ground row, has no Hunt again, and names the leader who picks it; neither is told to recruit a party. */
+      for (const [self, want] of [[0, { gold: ['next-ground'], msg: '' }], [1, { gold: null, msg: 'Bramwell leads the party and picks the hunt.' }]]) {
+        const o = await open({ viewport: { width: 1280, height: 720 }, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
+        if (!o.up) { fails.push('AW-105c the page did not mount'); await o.ctx.close(); continue; }
+        const seat = (n, name) => ({ seat: n, unit: null, hunting: false, name, level: 5, weapon: 'club', hp: 100, hp_max: 100, away: false, seat_ms: null });
+        o.s.env.party = { id: '00000000-0000-4000-a000-0000000000aa', hunt: null, max: 4, leader_seat: 0, self_seat: self, members: [seat(0, 'Bramwell'), seat(1, 'Brannoc')] };
+        o.s.env.hunt = Object.assign({}, o.s.env.hunt, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'outgrown', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+        o.s.env.state = Object.assign({}, o.s.env.state, { active_kind: 'idle', active_id: null });
+        await pushEnvelope(o.page, o.s);
+        await wait(o.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-step="ground"]'), null, 4000);
+        await o.page.waitForTimeout(300);
+        const got = await o.page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="hunt-summary"]');
+          if (!w) return null;
+          const shown = (b) => !b.hidden && b.getClientRects().length > 0;
+          const row = w.querySelector('[data-step="ground"] b');
+          return { gold: Array.from(w.querySelectorAll('.hsum-actions button.is-primary')).filter(shown).map((b) => b.getAttribute('data-hs-act')), again: shown(w.querySelector('[data-hs-act="again"]')),
+            row: row ? row.textContent : '', msg: w.querySelector('.hh-intent-msg').textContent, recruit: /Recruit your party/.test(w.textContent) };
+        });
+        if (!got || got.again || got.recruit || got.row !== 'Next ground: Meadowbrook Thicket' || got.msg !== want.msg || (want.gold ? got.gold.join() !== want.gold.join() : got.gold.length))
+          fails.push('AW-105c the ' + (self ? 'friend\'s' : 'leader\'s') + ' card after a shared Cellar reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
         await o.ctx.close();
       }
       /* AW-105b RECRUIT YOUR PARTY LEADS THE SAME WAY (art review 2026-11-21 #2, FB-5; Tyler RD-Q6 a): the Cellar outgrown on an account of ONE hero
@@ -1005,6 +1030,8 @@ const MUTANTS = [
   ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],
   /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */
   ['AW-105 the outgrown card leads with a greyed Hunt again again', 'src/shell/windows/hunt-summary.js', "    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
+  ['AW-105c a friend\'s card offers Hunt again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || !!way || follows);", "else prop(go, 'hidden', !!cur.live || !!way);"],
+  ['AW-105c a hero in a party is told to recruit one', 'src/shell/after-hunt.js', "if (next === 'away.next_outgrown' && h.partied)", 'if (false)'],
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
   ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };", "const town = { steps: [], primary: 'again' };"],
   ['AW-78 the return card rings the Shop, never the summary\'s row', 'src/data/hunt-tutorial.js', "      hooks: ['[data-hs-win=\"hunt-summary\"] [data-hs-act=\"town\"][data-step=\"sell\"]',\n        '[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',", "      hooks: ['[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',"],

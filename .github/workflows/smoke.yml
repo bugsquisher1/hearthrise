@@ -7721,6 +7721,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/carry-on-race.mjs
+      - name: Carry on with a friend races - two players' presses meet on one hero (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/carry-on-race.mjs
+          node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate
       # tests/hunt-equip-race.mjs
       - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
         if: ${{ !cancelled() }}

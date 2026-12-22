@@ -646,6 +646,11 @@ async function pureRules(M) {
     if (!bren || M.fwin.doingWords(bren) !== 'Online, mining') fail('FR-1 a friend mining online reads ' + JSON.stringify(bren && M.fwin.doingWords(bren)));
     f.apply({ friends: [{ id: OTHER, name: 'Hunter', online: false, doing: { kind: 'hunting', hunt: 'mill_cellar' } }], incoming: [], outgoing: [] });
     if (!/^Hunting in /.test(M.fwin.doingWords(f.friends()[0]))) fail('FR-1 a friend hunting with the game closed reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
+    /* ONE NAME A FRIEND (1586-friend-main-hero.sql): the row's name is the account's first hero; another hero's doings name that hero, and only then */
+    f.apply({ friends: [{ id: OTHER, name: 'Robin Vale', online: true, doing: { kind: 'working', trade: 'mining', name: 'Kett' } }], incoming: [], outgoing: [] });
+    if (M.fwin.doingWords(f.friends()[0]) !== 'Online, mining (Kett)') fail('FR-1 a friend whose second hero mines reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
+    f.apply({ friends: [{ id: OTHER, name: 'Robin Vale', online: true, doing: { kind: 'town', name: 7 } }], incoming: [], outgoing: [] });
+    if (M.fwin.doingWords(f.friends()[0]) !== 'Online, in town') fail('FR-1 a friend in town with a malformed hero name reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
     /* The person is ONE hero: the server's slot rides it (the menu targets that hero); a malformed one is no slot. */
     f.apply({ friends: [{ id: OTHER, name: 'Wren Ashby', slot: 1, online: true, doing: { kind: 'town' } }], incoming: [{ id: UID, name: 'Me', slot: 'x' }] });
     if (f.friends()[0].slot !== 1 || f.incoming()[0].slot !== null) fail('FR-1 a person slot reads ' +JSON.stringify([f.friends()[0], f.incoming()[0]]));
@@ -2170,6 +2175,7 @@ const PURE_MUTANTS = [
   ['a nudge inside the gap reads at once (FR-NUDGE)', 'src/social/social-session.js', 'Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs())', '0'],
   ['an older read\'s answer replaces a newer one (FR-NUDGE)', 'src/social/social-session.js', '    if (seq < this._readShown) return true;\n', ''],
   ['a destroyed session keeps its inbox nudge (FR-NUDGE)', 'src/social/social-session.js', '    if (this._offNudge) this._offNudge();\n', ''],
+  ['a friend\'s other hero is not named (FR-1)', 'src/shell/windows/friends.js', "at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at", 'at'],
   ['a person drops its slot (FR-1)', 'src/social/friends.js', 'slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };', 'slot: null };'],
   ['a held whisper keeps its old name (WH-2)', 'src/social/whispers.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],

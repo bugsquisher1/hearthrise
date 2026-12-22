@@ -203,7 +203,7 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    (tools/gen-hunt-sessions.mjs). */
 /* `floor_time` (the Burning Tower, src/core/hunt/tower.js; the board's §2 "Three minutes a floor, ten on a landing"): the room of the floor
    standing was not cleared in its time, and the climb ends for everyone in it. Beside `boss_time`, the other room's limit. */
-/* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over. Ahead of the supply and clock ends, so
+/* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over, and so does every hero's still hunting beside it. Ahead of the supply and clock ends, so
    the end card names the next ground rather than "Out of stamina" on the same swing. Proven by 2027-05-28-cellar-outgrown.sql. */
 /* `bag_full` (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05; the redesign's rule, docs/design/redesign/10-premium.md section 4: "a full
    bag can end a hunt"): a hunt's loot never takes a hero's bag past its cap (player_state.bank_cap, counted in kinds). A drop of a kind
@@ -222,7 +222,8 @@ export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'par
      bag_full  a chore, never the party's end
      died      the redesign's rule (12-targets 2.4): one hero dies on Bold, so the rest finish the hunt one Risk safer (danger.js RISKS
                afterDeath); a death decides nothing for the living, and only Bold can die (CLAUDE.md §6)
-   All come home answers what the company runs out of: stamina, supplies, gold, a stop rule and a ground outgrown. A boss room stays one
+   All come home answers what the company runs out of: stamina, supplies, gold and a stop rule. A ground outgrown ends for the whole party at
+   once, when its last hero reaches the exit (src/core/combat-sim.js readLevels). A boss room stays one
    fight: there these ends are everyone's. */
 export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);
 

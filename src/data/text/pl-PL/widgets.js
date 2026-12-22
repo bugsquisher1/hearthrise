@@ -83,6 +83,7 @@ export const WIDGETS = {
   lv: 'Poz. {level}',
   away: 'Z dala od gry',
   away_seat_kept_min: 'Z dala od gry, miejsce czeka {x} min',
+  away_seat_kept: 'Poza grą, miejsce czeka',
   stamina_min: 'Wigor {x} min',
   eating: 'Je',
   drinking: 'Pije',

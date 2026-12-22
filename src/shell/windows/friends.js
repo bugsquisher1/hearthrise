@@ -38,8 +38,9 @@ const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { pending: fa
     (WORKING-HEROES, Tyler 2026-12-20: "these characters are mining why are they showing offline?"). */
 export function doingWords(f) {
   const d = f.doing;
-  const busy = d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
+  const at = d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
     : d && d.kind === 'working' && d.trade ? lowerFirst(skillName(d.trade)) : '';
+  const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
   if (!f.online && busy) return upperFirst(busy);
   const where = busy || (d ? t('social.in_town') : '');
   return (f.online ? t('social.online') : t('social.offline')) + (where ? ', ' + where : '');
@@ -59,7 +60,7 @@ export function renderFriends() {
     + '<label class="hf-quiet"><input type="checkbox" data-hs-act="quiet"> ' + esc(t('clan.quiet_label')) + '</label><p class="hf-explain hf-quiet-why">' + esc(t('clan.quiet_hint')) + '</p></div>';
 }
 
-/* A row names ONE hero (the server's person: the account's current character and its slot). The name, the menu's
+/* A row names ONE hero (the server's person: the account's first hero and its slot, 1586-friend-main-hero.sql). The name, the menu's
    target and its slot are patched on every paint, so a rename or a switch of heroes shows at the next read. */
 const target = (p) => ({ kind: 'player', id: p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
 function patchPerson(el, p) {

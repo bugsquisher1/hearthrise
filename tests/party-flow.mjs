@@ -57,6 +57,8 @@
 //               the actor's own account; an hour and 16 rows at most; no client reads the table
 //   PF-WARN     the leader's warning: leader only, catalogue grounds only, names the seats under the floor and tells them;
 //               starts nothing, refuses nothing
+//   PF-FRIENDS-STAY (1587-friends-stay-grouped.sql, 2026-12-22) two friends away overnight are still a party, a stranger's seat goes after ten
+//               minutes; the friend back first leads (told once) and starts; no lead passes in a hunt or after nine minutes; 49 hours end it
 //   PF-WARN-RISK (1112-party-notice-risk.sql, 12-targets 12) that notice says the Risk the party would hunt on: the LEADER's plan, else the
 //               catalogue's default, never the member's own; null off the scale and for a stance the catalogue does not hold; a Risk
 //               changed after asking is told again; the Start freezes what was told; the real client reads each in words; the
@@ -562,6 +564,52 @@ const ARMS = {
     const told = Number(await one(db, "select count(*)::int from public.party_notices where user_id = $1 and kind = 'dropped'", [B]));
     if (told !== 2) p.push(`the friend heard of ${told} lost seats, not 2`);
     if (Number(await one(db, 'select count(*)::int from public.party_notices where user_id = $1', [A]))) p.push('the heroes that went were told of each other');
+    return p;
+  },
+
+  /* TWO FRIENDS THE NEXT DAY (1587-friends-stay-grouped.sql; play report 2026-12-22): both close the game for the night; the party stands in the
+     morning, the one who is back first leads it and starts, the other walks in. */
+  'PF-FRIENDS-STAY': async (db) => {
+    const { hunt } = await world(db);
+    const p = [];
+    const sweep = () => db.query('select public.hr_hunt_party_sweep(200)');
+    const away = async (uid, t) => { await seen(db, uid, t); await joined(db, uid, t); };
+    const lead = (id) => one(db, 'select leader_user from public.hunt_parties where id = $1', [id]);
+    await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
+    await invite(db, A, 'Flow B'); await invite(db, A, 'Flow C');
+    await accept(db, B); await accept(db, C);
+    const pid = await partyOf(db, A);
+    if (!pid || await partyOf(db, B) !== pid || await partyOf(db, C) !== pid) return ['HARNESS: the three did not form a party'];
+    for (const u of [A, B, C]) await away(u, '9 hours');
+    await sweep(); await sweep();
+    if (await partyOf(db, A) !== pid || await partyOf(db, B) !== pid) return ['a night away broke up two friends'];
+    if (await partyOf(db, C)) p.push('a stranger\'s seat is kept overnight');
+    const mb = (await one(db, 'select public.hr_hunt_party_view($1, 0)', [A])).members.find((m) => m.name === 'Flow B');
+    if (!(mb && mb.seat_ms > 38 * 3600000 && mb.seat_ms <= 39 * 3600000)) p.push('the friend\'s seat says it is kept ' + (mb && mb.seat_ms) + ' ms, want 39 hours');
+    /* B is back, A is not: B leads and is told; B starts, A stays seated in town */
+    await away(A, '9 hours');
+    await seen(db, B, '0 seconds');
+    await sweep();
+    if (await lead(pid) !== B) p.push('the friend who is back waits on a leader who is not here');
+    if (Number(await one(db, "select count(*)::int from public.party_notices where user_id = $1 and kind = 'lead'", [B])) !== 1) p.push('the new leader was not told once');
+    await db.query('delete from public.hr_rate_counters');
+    const s = await start(db, B, hunt);
+    if (err(s) !== 'ok' || s.entered !== 1 || await partyOf(db, A) !== pid) p.push('the friend who is back could not start: ' + JSON.stringify(s).slice(0, 200));
+    /* A comes back mid-hunt and walks in; a hunting party keeps its leader */
+    await seen(db, A, '0 seconds');
+    const back = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [hunt, '[]', idem()]);
+    if (err(back) !== 'ok' || Number(await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid])) !== 2) p.push('the other friend could not walk in: ' + JSON.stringify(back).slice(0, 160));
+    await away(B, '1 hour');
+    await sweep();
+    if (await lead(pid) !== B) p.push('the lead passed in the middle of a hunt');
+    await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.instance_id = $1 and h.ended_at is null", [pid]);
+    /* nine minutes away costs nobody the lead; two days end it */
+    await away(B, '9 minutes');
+    await sweep();
+    if (await lead(pid) !== B) p.push('nine minutes away cost the leader the lead');
+    for (const u of [A, B]) await away(u, '49 hours');
+    await sweep();
+    if (await partyOf(db, A) || await partyOf(db, B)) p.push('two friends nobody saw for 49 hours are still a party');
     return p;
   },
 
@@ -1481,19 +1529,26 @@ const MUTANTS = [
     find: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '10 minutes' $$;",
     repl: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '75 seconds' $$;" },
   /* (the sweep proves "not hunting" twice, in its scan and again under the party lock: the mutant drops both) */
-  { arm: 'PF-KEEP', file: OWNSTAYS, why: 'the sweep drops a hunter',
+  { arm: 'PF-KEEP', fn: 'hr_hunt_party_sweep', why: 'the sweep drops a hunter',
     find: '     where not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n       and public.hr_party_last_seen',
     repl: '     where true\n       and public.hr_party_last_seen',
     also: ['       and not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n', ''] },
-  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'a night away breaks up an own party (the report)',
-    find: '<= now() - case when public.hr_party_is_own(m.party_id, m.user_id) then c_own_keep else public.hr_party_seat_keep() end\n     group by',
-    repl: '<= now() - public.hr_party_seat_keep()\n     group by',
-    also: ['<= now() - case when v_own then c_own_keep else public.hr_party_seat_keep() end;', '<= now() - public.hr_party_seat_keep();'] },
-  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'an own party nobody comes back to stands for ever',
-    find: "c_own_keep constant interval := interval '30 days';", repl: "c_own_keep constant interval := interval '300 days';" },
-  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'a friend\'s party waits on an away account\'s two heroes',
-    find: 'case when public.hr_party_is_own(m.party_id, m.user_id) then', repl: 'case when true then' },
-  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'two that lapse out of a friend\'s party are split up',
+  /* 1587-friends-stay-grouped.sql: how long a seat is kept is hr_party_seat_keep_of's, for the sweep's scan, its proof under the lock and the view */
+  { arm: 'PF-OWN-AWAY', fn: 'hr_party_seat_keep_of', why: 'a night away breaks up an own party (the report)',
+    find: "then interval '30 days'", repl: 'then public.hr_party_seat_keep()' },
+  { arm: 'PF-OWN-AWAY', fn: 'hr_party_seat_keep_of', why: 'an own party nobody comes back to stands for ever',
+    find: "then interval '30 days'", repl: "then interval '300 days'" },
+  { arm: 'PF-OWN-AWAY', fn: 'hr_party_seat_keep_of', why: 'a stranger\'s party waits on an away account\'s two heroes',
+    find: 'when public.hr_party_is_own(p_party, p_user) then', repl: 'when true then' },
+  { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_seat_keep_of', why: 'a night away breaks up two friends (the report)',
+    find: "then interval '48 hours'", repl: 'then public.hr_party_seat_keep()' },
+  { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_seat_keep_of', why: 'a stranger is kept as a friend is',
+    find: ' and public.hr_social_friends(p_user, m.user_id)', repl: '' },
+  { arm: 'PF-FRIENDS-STAY', fn: 'hr_hunt_party_sweep', why: 'the party waits on a leader who is not here',
+    find: 'if public.hr_party_lead_pass(v_l.id, public.hr_party_seat_keep()) then', repl: 'if false then' },
+  { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_lead_pass', why: 'the lead passes in the middle of a hunt',
+    find: ' or exists (select 1 from public.hunt_sessions h where h.instance_id = p_party and h.ended_at is null)', repl: '' },
+  { arm: 'PF-OWN-AWAY', fn: 'hr_hunt_party_sweep', why: 'two that lapse out of a friend\'s party are split up',
     find: 'if not v_own and cardinality(v_slots) > 1 then', repl: 'if false then' },
   { arm: 'PF-GRANT', file: OWNSTAYS, why: 'the sweep is granted to authenticated',
     find: 'revoke execute on function public.hr_hunt_party_sweep(int) from public, anon, authenticated, service_role;',
@@ -1550,7 +1605,7 @@ MUTANTS.push(
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'disbanded', v_uid, p_slot);\n", repl: '    perform 1;\n' },
   { arm: 'PF-NOTICE', file: ALONE, why: 'a leaver tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'left', v_uid, p_slot);\n", repl: '    perform 1;\n' },
-  { arm: 'PF-NOTICE', file: OWNSTAYS, why: 'a lost seat tells nobody',
+  { arm: 'PF-NOTICE', fn: 'hr_hunt_party_sweep', why: 'a lost seat tells nobody',
     find: "        perform public.hr_party_notice(v_o.user_id, v_o.slot, 'dropped', v_m.user_id, v_slot);\n", repl: '        perform 1;\n' },
   { arm: 'PF-NOTICE', file: OWN, why: 'a decline reaches no idle inviter\'s screen',
     find: "    perform public.hr_party_nudge(new.user_id, new.slot);\n    return null;\n  elsif tg_table_name = 'player_equipment' then", repl: "    return null;\n  elsif tg_table_name = 'player_equipment' then" },
@@ -1629,11 +1684,11 @@ MUTANTS.push(
   { arm: 'PF-ALONE', file: ALONE, why: 'a leave pushes the seat it leaves alone twice (the seat that went, then its own)',
     find: '  if not public.hr_party_close_if_alone(v_pid, true, v_uid, p_slot) then\n    delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n',
     repl: '  delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n  if not public.hr_party_close_if_alone(v_pid) then\n' },
-  { arm: 'PF-ALONE', file: OWNSTAYS, why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_sweep', why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
     find: '      if not public.hr_party_close_if_alone(v_m.party_id, true, v_m.user_id, v_slot) then\n', repl: '      if true then\n' },
   { arm: 'PF-ALONE', fn: 'hr_hunt_party_kick', why: 'a kick leaves its leader in a party of one',
     find: "  perform public.hr_party_close_if_alone(v_pid);\n  v_r := jsonb_build_object('ok', true, 'leaving'", repl: "  v_r := jsonb_build_object('ok', true, 'leaving'" },
-  { arm: 'PF-ALONE', file: OWNSTAYS, why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_sweep', why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
     find: '     where p.closed_at is null and public.hr_party_alone(p.id)\n     order by p.created_at, p.id\n     limit greatest',
     repl: '     where false\n     order by p.created_at, p.id\n     limit greatest' },
   /* hr_party_alone runs 1059-no-party-finder.sql's splice of ALONE's body (no listing to wait for): planted in the live body. */
@@ -1767,7 +1822,9 @@ async function main() {
                                      where p.pronamespace = 'public'::regnamespace and p.proname = $1`, [mu.fn])).rows.map((r) => r.d);
       const holders = defs.filter((d) => d.split(mu.find).length === 2);
       if (holders.length !== 1) { console.error(`✗ ${mu.arm} (${mu.why}): ${holders.length} of ${defs.length} live bodies of ${mu.fn} hold the anchor exactly once`); missed++; continue; }
-      plans.push({ mu, shipped: holders[0] + ';', planted: holders[0].replace(mu.find, () => mu.repl) + ';' });
+      if (mu.also && holders[0].split(mu.also[0]).length !== 2) { console.error(`✗ ${mu.arm} (${mu.why}): ${mu.fn} does not hold the second anchor exactly once`); missed++; continue; }
+      const planted = holders[0].replace(mu.find, () => mu.repl);
+      plans.push({ mu, shipped: holders[0] + ';', planted: (mu.also ? planted.replace(mu.also[0], () => mu.also[1]) : planted) + ';' });
       continue;
     }
     const f = mu.file || FILE;

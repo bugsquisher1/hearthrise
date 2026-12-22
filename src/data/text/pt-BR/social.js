@@ -33,6 +33,7 @@ export const SOCIAL = {
   no_messages_yet: 'Nenhuma mensagem ainda',
   s_player: 'jogador de {name}',
   hunting_in: 'caçando em {hunt}',
+  doing_by: '{doing} ({name})',
   in_town: 'na cidade',
   a_players_name: 'O nome de um jogador',
   add_friend: 'Adicionar amigo',

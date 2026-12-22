@@ -485,6 +485,14 @@ Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/
 - **Elemental and physical resistance:** true up to 6.7%, then stops there on hunting grounds.
 - **Gear cuts:** on hunting grounds Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
 
+**After the fix (built for v0.3.37, not live at 2026-12-22).** Once it ships, these are the words and the facts:
+- **Physical Protection** and **Elemental Protection** replace Absorb, Dodge, Ward and Damage Reduction on the hero sheet. Each is how much less damage a hit does on hunting grounds than with no gear. Boss halls, the Burning Tower and the Unmarked Catacombs keep the older rules, so the tooltip names hunting grounds.
+- Heavy armor protects most from physical hits, Light from elemental hits, Medium evenly. A piece's line reads "+9 Heavy armor".
+- Reinforced: more protection, less accuracy. Fitted: the reverse. Heavy (weapon): more damage, less accuracy. True: the reverse.
+- Capes give the full number shown, 1% to 5%, and boots add to it. A meal adds up to 1.7%, and its card shows the real number.
+- Elemental resistance pieces read 6.5%.
+- A talent that lowers a mana cost saves at least 1 mana. No ability costs less than 1.
+
 Trait, Signature and talent lines are not affected.
 
 ## 15. The owner's answers, 2026-12-22

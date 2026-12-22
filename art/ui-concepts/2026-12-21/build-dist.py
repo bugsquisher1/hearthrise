@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Flatten one concept page (hud, work, hunts, early or action-bar) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts|early|action-bar <out dir>
+"""Flatten one concept page (hud, work, hunts, early, action-bar or depth) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts|early|action-bar|depth <out dir> [--pack]
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
@@ -28,15 +28,16 @@ for s in re.findall(r"sheet\('([\w/-]+)'\)", html): meta[s] = 1
 for s in meta: put(s + '.png'); meta[s] = json.load(open(os.path.join(repo, s + '.json')))
 for s in re.findall(r"load\(ROOT\+'([\w/.-]+)'\)", html): put(s)
 for s in re.findall(r"load\(ART\+'([\w/.-]+)'\)", html): put(s, here, 'a/')
-if page == 'hunts':
+if page in ('hunts', 'depth'):
     for m in re.findall(r"\['[^']+','(\w+)',\d+,'", html): put('assets/icons-bundle/pixel/heads/' + m + '.png')
     for f in re.findall(r"""['"]((?:items|armour|weapons|food|supplies)/\w+)['"]""", html):
         for base in ('hearthfire/', 'pixel/'):
             if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + f + '.png')): put('assets/icons-bundle/' + base + f + '.png')
-if os.path.isdir(os.path.join(here, page, 'map')):
-    for f in os.listdir(os.path.join(here, page, 'map')): put(page + '/map/' + f, here, 'a/')
+maps = 'hunts' if page == 'depth' else page  # the depth page draws the hunts maps
+if os.path.isdir(os.path.join(here, maps, 'map')):
+    for f in os.listdir(os.path.join(here, maps, 'map')): put(maps + '/map/' + f, here, 'a/')
 for a in re.findall(r"AB\('(\w+)'\)|\['(\w+)','[^']+',\d+,\d+,[01]\]", html): put('assets/icons-bundle/pixel/abilities/' + (a[0] or a[1]) + '.png')
-for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','(?:Requires )?\w+ \d+'\]", html) if page != 'hunts' else []):
+for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','(?:Requires )?\w+ \d+'\]", html) if page not in ('hunts', 'depth') else []):
     for x in a:
         if x: put('assets/icons-bundle/pixel/items/' + x + '.png')
 for a in re.findall(r"'((?:r-)?work-\w+|bg-hearth)'", html): put('docs/design/ui-overhaul/img/' + a + '.png')
@@ -66,3 +67,18 @@ if page == 'early':  # small pictures travel in one pack.js, so the upload is a 
     for f, a, r in [('kit/hearth-kit.js', 'i.src=src}', 'i.src=(window.PACK||{})[src]||src}'), ('index.html', "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png'", "const IC=p=>PACK['r/assets/icons-bundle/'+p+'.png']||ROOT+'assets/icons-bundle/'+p+'.png'"), ('index.html', '<script src="kit/', '<script src="pack.js"></script><script src="kit/')]:
         t = open(os.path.join(out, f)).read(); assert a in t, a; open(os.path.join(out, f), 'w').write(t.replace(a, r, 1))
 n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')
+if '--pack' in sys.argv:  # every picture goes into one script, so an upload is a handful of files
+    import base64
+    packed = {}
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            p = os.path.join(d, f)
+            if f.endswith('.png'):
+                packed[os.path.relpath(p, out)] = 'data:image/png;base64,' + base64.b64encode(open(p, 'rb').read()).decode(); os.remove(p)
+    open(out + '/pack.js', 'w').write('window.HK_PACK=' + json.dumps(packed, separators=(',', ':')) + ';')
+    k = open(out + '/kit/hearth-kit.js').read(); assert 'i.src=src}' in k
+    open(out + '/kit/hearth-kit.js', 'w').write(k.replace('i.src=src}', 'i.src=(window.HK_PACK&&HK_PACK[src])||src}', 1))
+    h = open(out + '/index.html').read(); ic = "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png';"; assert ic in h
+    h = h.replace(ic, "const IC=p=>HK_PACK[ROOT+'assets/icons-bundle/'+p+'.png']||'';").replace('<script>window.HK_META=', '<script src="pack.js"></script>\n<script>window.HK_META=', 1)
+    open(out + '/index.html', 'w').write(h)
+    print(sum(len(f) for _, _, f in os.walk(out)), 'files after packing')

@@ -168,6 +168,7 @@ export const HUD_TEXT = Object.freeze({
   risk_after: 'Risk changed after a death.',
   depth: 'Depth',
   depth_value: '{depth} / {of}',
+  depth_open: 'Open the Depth Guide',
   /* this hunt's fall backs on the Danger scale, a count (hunt-topbar.js fellOf); the report keeps the last 12, so 12 reads {n}+ */
   fell_back_more: '{n}+',
   purse: 'Gold',

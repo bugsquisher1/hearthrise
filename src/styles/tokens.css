@@ -769,6 +769,10 @@ body[data-ui="iron"] {
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · hunts-party — lane 2: Hunts map, Hunt Prep, Party. Only this lane writes between this line and the next IRON mark. ══ */
+:root[data-ui="iron"], body[data-ui="iron"] {
+  /* HUNTING DEPTH (src/shell/windows/depth-scene.js): the light far down (slime, ice), its moss, the day at the way in, and a gain in the guide's ink */
+  --k-dp-slime: #9cc04a; --k-dp-ice: #8fc0d8; --k-dp-ice-lo: #5a7688; --k-dp-moss: #33472a; --k-dp-day: #b9c2c4; --k-dp-good: #2f4f1d;
+}
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 :root[data-ui="iron"] {

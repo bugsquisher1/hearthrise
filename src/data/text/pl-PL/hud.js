@@ -115,6 +115,7 @@ export const HUD = {
   risk_after: 'Ryzyko zmieniło się po śmierci.',
   depth: 'Głębia',
   depth_value: '{depth} / {of}',
+  depth_open: 'Otwórz przewodnik po Głębi',
   fell_back_more: '{n}+',
   purse: 'Złoto',
   leaving: 'Opuszczanie…',

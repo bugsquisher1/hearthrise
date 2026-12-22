@@ -108,7 +108,7 @@ function patchPop(v, leaf) {
   const { root, cs, sc } = v, drops = leaf === 'goods' ? [sortDrop(cs)] : leaf === 'rares' ? raresDrops(sc).concat(sc.wform.piece ? wantSlotDrop(sc) : []) : [], pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
   prop(pop, 'hidden', !d);
   if (!d) return;
-  markup(pop, d.opts.map(([id, l]) => '<button type="button" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '">' + esc(l) + '</button>').join(''));
+  markup(pop, d.opts.map(([id, l]) => '<button type="button" class="mk-opt" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '">' + esc(l) + '</button>').join(''));
   const at = root.querySelector('[aria-haspopup][data-drop="' + d.id + '"]');
   if (!at) return;
   const b = at.getBoundingClientRect(), box = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : b;

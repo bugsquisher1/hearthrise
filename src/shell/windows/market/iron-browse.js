@@ -63,7 +63,7 @@ export function patchGoods(v) {
 }
 
 /* ── THE SHEET ── */
-const face = (on, act, word, open) => '<button type="button" role="tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + (open ? ' data-face="' + open + '"' : '') + '>' + esc(word) + '</button>';
+const face = (on, act, word, open) => '<button type="button" class="mk-face" role="tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + (open ? ' data-face="' + open + '"' : '') + '>' + esc(word) + '</button>';
 const faces = (want) => '<span class="mk-st mk-faces" role="tablist">' + face(!want, 'mw-back', t('controls.buy'), 'buy') + face(want, 'mw-open', t('market.want_head'), 'want') + '</span>';
 export const buyHtml = () => headHtml().replace('</div>', faces(false) + '</div>') + marketHtml() + dealHtml(
   field(t('market.how_many'), BUY_CHIPS.map(([n, l]) => press(n === 'afford' ? t('market.mi_max') : l, 'mk-want', { 'data-want': n })).join('') + well('mk-count', { label: t('market.how_many'), cls: 'is-end' }))

@@ -105,6 +105,9 @@ const COMPONENT_SCOPED = {
   '--iv-gap': 'the new interface (?ui=iron): the Inventory and Storage socket gap; local to .hw-inv / .hw-store',
   '--iv-step': 'the new interface (?ui=iron): one Inventory socket and its gap, the grid unit of the bag and the worn set; local to .iv (iron-inventory.css)',
   '--iv-rows': 'the new interface (?ui=iron): the rows the Inventory shows, 6 or the short form\'s 4; local to .iv',
+  '--mk-lw': 'the new interface (?ui=iron): the Weighhouse ledger\'s width; local to .hw-mk.is-iron, smaller on a short screen',
+  '--mk-rh': 'the new interface (?ui=iron): one ledger row\'s height; local to .hw-mk.is-iron, taller where a row has two lines (data-leaf)',
+  '--mk-ah': 'the new interface (?ui=iron): one row of the open listings beside the price chart; local to .hw-mk.is-iron',
   '--iv-c': 'the new interface (?ui=iron): a worn slot\'s column on the doll; varies per .hw-slot and per form',
   '--iv-r': 'the new interface (?ui=iron): a worn slot\'s row on the doll; varies per .hw-slot and per form',
 };

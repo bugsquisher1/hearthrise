@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-market.mjs — THE WEIGHHOUSE UNDER THE NEW INTERFACE (?ui=iron; the owner's approved Market prototype, 2026-12-22):
+// src/shell/windows/market/iron*.js and its sheet src/styles/iron-market.css. The live drawing's own rules stay in market-window.mjs,
+// market-pieces-window.mjs and market-wanted-window.mjs.
+//
+//   node tests/iron-market.mjs                 every rule, in the real page on a stub server
+//   node tests/iron-market.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                            each tab at each size, for the visual gate
+//
+//   IM-1  every tab stands whole inside its window at 1366×768 and 1920×1080, the deal and its press in view, and no press in the row over
+//         the ledger lies under another (a Trait and its rank picked: four lists)
+//   IM-2  a purchase across two listings: the table names what each gives, the sum is theirs, and ONE market_buy a listing goes out at its price
+//   IM-3  the Trait list stands only when the server's page says `by_trait`; a Trait and a rank picked are asked for by id and number
+//   IM-4  History: the 30-day sums are the server's and stand only when it sends them; a Wanted's posting shows its fee, never the gold held
+//   IM-5  the Market closed: Browse and Sell are the ledger shut, asking for no price, and My Listings still cancels
+//   IM-6  the switch off: the live window as it was, and the new stylesheet never asked for
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
+// ci-run: node tests/iron-market.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
+// mutant-anchors: src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+
+const W = '[data-hs-win="market"] ';
+const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, max_spend_per_day: 2000000,
+  max_proceeds_per_day: 2000000, ceiling_mult: 100, ceiling_min: 1000, min_level: 1, min_skill_level: 30 };
+const id = (n) => 'aaaaaaaa-0000-4000-8000-' + String(n).padStart(12, '0');
+const at = (days) => new Date(Date.now() + days * 86400000).toISOString();
+const TRAITS = [{ id: 'last_file', rank: 2 }];
+const HELM = { base: 'steel_helm', slot: 'helmet', rarity: 'rare', il: 40, traits: TRAITS, signature: null, ground: 'muster_barrows', depth: 3 };
+const ASKS = [{ each: 50, qty: 2, listings: [{ id: id(1), qty: 2, mine: false }] }, { each: 60, qty: 9, listings: [{ id: id(2), qty: 9, mine: false }] }];
+/* the account's own books: a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
+const HISTORY = [{ at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
+  { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) }];
+
+const inTown = (e) => {
+  for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 50000 });
+  e.bank = { slime_gel: 4, wolf_pelt: 30 };
+};
+/** hr-accrue's market, by its contract. `o.old` answers as the engine did before 1550-market-trait-filter.sql; `o.closed` is the market shut. */
+function stub(s, o = {}) {
+  const rules = Object.assign({}, RULES, { enabled: !o.closed });
+  const sum = (x) => ({ item_id: x, listable: true, floor: 5, ceiling: 100000, lowest: x === 'wolf_pelt' ? 50 : null, for_sale: x === 'wolf_pelt' ? 11 : 0, last_each: 48, last_at: at(-1), typical_7d: 50, volume_7d: 12 });
+  const listings = [{ id: id(3), item_id: 'wolf_pelt', qty: 5, qty_listed: 5, ask_each: 70, fee: 4, source: 'storage', listed_by: 0, posted_at: at(-1), expires_at: at(6), received: 0 }];
+  return (body) => {
+    const m = body.market || {}, verb = body.verb;
+    if (!verb) return Object.assign({ accrued: true }, s.next());
+    if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
+    if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
+    if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || ['wolf_pelt']).map(sum) };
+    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: { orders: 0, qty: 0, best_each: null } };
+    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: HELM }] }, o.old ? {} : { by_trait: true });
+    if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
+    if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
+    if (verb === 'market_cancel') { const [l] = listings.splice(0, 1); return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: l.id, item_id: l.item_id, qty: l.qty, to: 'storage' } }); }
+    return Object.assign({ ok: true, accrued: true }, s.next());
+  };
+}
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const tab = async (page, t) => { await page.click(W + '.ik-tab[data-tab="' + t + '"]'); await page.waitForTimeout(500); };
+const pick = async (page, drop, v) => { await page.click(W + '[data-hs-act="mi-drop"][data-drop="' + drop + '"]'); await page.click(W + '[data-hs-act="mi-pick"][data-drop="' + drop + '"][data-v="' + v + '"]'); await page.waitForTimeout(400); };
+const bodies = (s, verb) => sent(s, 'hr-accrue', verb).map((c) => c.body.market);
+const says = (page, sel) => page.evaluate((x) => { const e = document.querySelector(x); return e && e.getClientRects().length ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, W + sel);
+const rowsOf = (page, list) => page.evaluate((x) => [...document.querySelectorAll(x + ' > .mk-lr')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), W + '[data-l="' + list + '"]');
+
+/* what lies outside the window or under another press */
+const LOOK = (w) => {
+  const root = document.querySelector(w + '.hw-mk'), win = root.closest('.hs-win').getBoundingClientRect(), out = [];
+  const seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible', box = (e) => e.getBoundingClientRect(), name = (e) => (e.innerText || e.className).slice(0, 30);
+  if (getComputedStyle(root).visibility !== 'visible' || !document.querySelector('link[href*="iron-market.css"]')) return ['the window is not dressed'];
+  if (win.right > innerWidth + 1 || win.bottom > innerHeight + 1 || win.left < -1 || win.top < -1) out.push('the window leaves the screen');
+  for (const e of [...root.querySelectorAll('.mk-book, .mk-foot, .mk-tabx, .ik-tab, .mk-tools button, .mk-deal, .mk-deal button, .mk-deal input')].filter(seen)) {
+    const b = box(e);
+    if (b.left < win.left || b.right > win.right || b.bottom > win.bottom) out.push('outside the window: ' + name(e));
+  }
+  const row = [...root.querySelectorAll('.mk-tools button, .mk-tools input, .mk-foot > *')].filter(seen);
+  for (const e of row) { const b = box(e), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (e.tagName === 'BUTTON' && hit && hit !== e && !e.contains(hit)) out.push('covered: ' + name(e) + ' by ' + name(hit)); }
+  for (let i = 0; i < row.length; i++) for (let j = i + 1; j < row.length; j++) { const a = box(row[i]), b = box(row[j]);
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) out.push('over each other: ' + name(row[i]) + ' / ' + name(row[j])); }
+  return out;
+};
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
+      const A = await open({ viewport, before: o.live ? undefined : iron, mutateEnv: inTown });
+      A.s.answer = { 'hr-accrue': stub(A.s, o) };
+      const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
+      if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }
+      await A.page.waitForTimeout(500);
+      return A;
+    };
+    const end = async (rule, A) => { if (A.errors.length) fails.push(rule + ' console errors: ' + A.errors.slice(0, 2).join(' | ')); await A.ctx.close(); };
+    const rares = (page) => page.click(W + '.mk-tabx:last-child').then(() => wait(page, (x) => !!document.querySelector(x), W + '[data-l="rares"] > .mk-lr', 5000));
+
+    if (runs('IM-1')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      const A = await start('IM-1', {}, viewport);
+      if (!A) continue;
+      const { page } = A, size = ' at ' + viewport.width;
+      const look = async (what) => { const bad = await page.evaluate(LOOK, W); if (bad.length) fails.push('IM-1 ' + what + size + ': ' + bad.slice(0, 3).join(' | ')); await shot(page, 'iron-market-' + what + '-' + viewport.width); };
+      await look('browse');
+      await rares(page); await look('rares'); await pick(page, 'trait', 'last_file'); await look('rares-trait'); await pick(page, 'rank', '3'); await look('rares-rank');
+      for (const t of ['sell', 'offers', 'mine', 'history']) { await tab(page, t); await look(t); }
+      await end('IM-1', A);
+    }
+    if (runs('IM-2')) {
+      const A = await start('IM-2');
+      if (A) {
+        const { page, s } = A;
+        await page.fill(W + '[data-hs-act="mk-count"]', '5');
+        await page.waitForTimeout(250);
+        const sheet = await says(page, '.mk-sheet');
+        if (!/50 gp 2 2 60 gp 9 3 /.test(sheet) || !/Buy 5 for 280 gp/.test(sheet)) fails.push('IM-2 five from 2 at 50 and 9 at 60 reads: ' + sheet.slice(0, 400));
+        await page.click(W + '[data-hs-act="mk-buy"]');
+        await page.waitForTimeout(400);
+        if (!bodies(s, 'market_buy').length) await page.click(W + '[data-hs-act="mk-buy"]');
+        await wait(page, (x) => /Bought 5/.test(document.querySelector(x).textContent), W + '.mk-msg', 5000);
+        const b = bodies(s, 'market_buy').map((m) => [m.listing, m.qty, m.max_each].join());
+        if (b.join(' ') !== [id(1) + ',2,50', id(2) + ',3,60'].join(' ')) fails.push('IM-2 the purchase asked ' + JSON.stringify(b));
+        if (!/Bought 5 Wolf Pelts for 280 gp/.test(await says(page, '.mk-msg'))) fails.push('IM-2 the answer line reads ' + JSON.stringify(await says(page, '.mk-msg')));
+        await end('IM-2', A);
+      }
+    }
+    if (runs('IM-3')) for (const old of [true, false]) {
+      const A = await start('IM-3', { old });
+      if (!A) continue;
+      const { page, s } = A;
+      await rares(page);
+      const has = await page.evaluate((x) => !!document.querySelector(x), W + '[data-drop="trait"]');
+      if (has === old) fails.push('IM-3 the Trait list ' + (old ? 'stands before the server reads a Trait' : 'is missing'));
+      if (has && !old) {
+        await pick(page, 'trait', 'last_file'); await pick(page, 'rank', '2');
+        const last = bodies(s, 'market_pieces').pop();
+        if (last.trait !== 'last_file' || last.min_rank !== 2) fails.push('IM-3 Last File at rank II asked for ' + JSON.stringify(last));
+      }
+      await end('IM-3', A);
+    }
+    if (runs('IM-4')) for (const old of [true, false]) {
+      const A = await start('IM-4', { old });
+      if (!A) continue;
+      const { page } = A;
+      await tab(page, 'history');
+      const sums = [await says(page, '[data-s="spent"]'), await says(page, '[data-s="received"]')];
+      if (old ? sums.join('') : !/98,765 gp/.test(sums[0]) || !/4,321 gp/.test(sums[1])) fails.push('IM-4 the 30-day sums ' + (old ? 'stand with none sent: ' : 'are not the server\'s: ') + JSON.stringify(sums));
+      const spent = (await rowsOf(page, 'spent')).join(' ; '), got = (await rowsOf(page, 'got')).join(' ; '), back = (await rowsOf(page, 'back')).join(' ; ');
+      if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
+      if (!/Sold.*144 gp/.test(got) || !/Wanted Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
+      await end('IM-4', A);
+    }
+    if (runs('IM-5')) {
+      const A = await start('IM-5', { closed: true });
+      if (A) {
+        const { page, s } = A;
+        for (const t of ['browse', 'sell']) { await tab(page, t); if (!/Market Closed/.test(await says(page, '.mk-shut')) || (await says(page, '.mk-sheet'))) fails.push('IM-5 ' + t + ' with the Market closed reads: ' + (await says(page, '.mk-leaves')) + ' / ' + (await says(page, '.mk-sheet'))); }
+        await tab(page, 'mine');
+        const cancel = W + '[data-hs-act="mk-cancel"]';
+        await page.click(cancel); await page.waitForTimeout(250);
+        if (!bodies(s, 'market_cancel').length) await page.click(cancel);
+        await page.waitForTimeout(500);
+        if (bodies(s, 'market_cancel').length !== 1) fails.push('IM-5 My Listings did not cancel once: ' + JSON.stringify(bodies(s, 'market_cancel')));
+        await A.ctx.close();   // the closed market's refusals are the console's by design
+      }
+    }
+    if (runs('IM-6')) {
+      const A = await start('IM-6', { live: true });
+      if (A) {
+        const r = await A.page.evaluate((w) => ({ live: !!document.querySelector(w + '.hw-mk-browse'), iron: document.querySelectorAll(w + '.is-iron, ' + w + '.mk-book').length, sheet: !!document.querySelector('link[href*="iron-market.css"]') }), W);
+        if (!r.live || r.iron || r.sheet) fails.push('IM-6 with the switch off the window is not the live one: ' + JSON.stringify(r));
+        await end('IM-6', A);
+      }
+    }
+  });
+}
+
+const RARES = 'src/shell/windows/market/iron-rares.js', BOOKS = 'src/shell/windows/market/iron-books.js', IRON = 'src/shell/windows/market/iron.js';
+const MUTANTS = [
+  ['IM-1 Post Wanted goes back into the row of lists', IRON, "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>',", "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),"],
+  ['IM-3 the Trait list stands for a server that cannot read it', RARES, 'if (!sc.rares.byTrait) return out;', ''],
+  ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],
+  ['IM-4 a Wanted\'s held gold reads as spent', BOOKS, "(h.what === 'wanted' ? h.fee || 0 : Math.abs(h.gold))", 'Math.abs(h.gold)'],
+  ['IM-4 a sale into a Wanted reads as the Wanted\'s end', BOOKS, "(h.isWanted && WANTED_BACK[h.what])", "(h.isWanted && WANTED_BACK.cancelled)"],
+  ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
+];
+
+async function main() {
+  const g = { guard: 'tests/iron-market.mjs', green: 'every tab whole in view at both sizes, one buy a listing at its price, Traits asked by id where the server reads them, honest sums, a closed Market shut, and the live window untouched with the switch off',
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

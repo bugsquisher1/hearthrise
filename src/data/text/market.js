@@ -231,7 +231,6 @@ export const MARKET_TEXT = Object.freeze({
   mi_typical: 'Typical Price',
   mi_week: '7-Day Sales',
   mi_selected: 'Selected',
-  mi_yours_cancel: 'Yours, Cancel',
   mi_confirm_cancel: 'Confirm Cancel',
   mi_confirm: 'Confirm',
   mi_buy_q: 'Buy {what} for {gold}?',

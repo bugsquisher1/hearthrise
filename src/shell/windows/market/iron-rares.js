@@ -136,6 +136,7 @@ export function patchPieceWant(v) {
   text(b, slot.label); attr(b, 'aria-expanded', String(sc.iron.drop === 'wslot')); prop(b, 'disabled', off);
   patchChoice(sheet, 'mi-wrarity', 'data-v', p.rarity, off); patchChoice(sheet, 'mw-prank', 'data-rank', p.rank, off);
   prop(sheet.querySelector('[data-f="traits"]'), 'hidden', !p.slot);
+  text(sheet.querySelector('[data-f="traits"] > .mk-fl'), t('market.mi_traits') + (p.traits.length ? ' ' + whole(p.traits.length) + '/' + WANT_TRAITS : ''));
   rows(sheet.querySelector('.mk-traits'), [''].concat(p.slot ? slotTraits(p.slot) : []), {
     key: (id) => id || '*',
     build: (id) => element(ctx.doc, press(id ? traitName(id) || id : t('market.want_any_trait'), 'mw-ptrait', { 'data-trait': id })),

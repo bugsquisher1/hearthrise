@@ -26,9 +26,9 @@
 :root[data-ui="iron"] .mk-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
 :root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(60 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-pop { position: absolute; z-index: 5; min-width: calc(75 * var(--m-ap)); max-height: calc(165 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
-:root[data-ui="iron"] .mk-pop > button { display: block; width: 100%; padding: calc(1.5 * var(--m-ap)) calc(3 * var(--m-ap)); border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .mk-pop > button:is(:hover, :focus-visible) { color: var(--k-btn-hover); background: var(--k-mk-iron-0); outline: none; }
-:root[data-ui="iron"] .mk-pop > button[aria-selected="true"] { color: var(--k-btn-sel); font-weight: 700; }
+:root[data-ui="iron"] .mk-opt { display: block; width: 100%; padding: calc(1.5 * var(--m-ap)) calc(3 * var(--m-ap)); border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .mk-opt:is(:hover, :focus-visible) { color: var(--k-btn-hover); background: var(--k-mk-iron-0); outline: none; }
+:root[data-ui="iron"] .mk-opt[aria-selected="true"] { color: var(--k-btn-sel); font-weight: 700; }
 
 /* ── THE LEDGER ── */
 :root[data-ui="iron"] .mk-book { position: relative; min-width: 0; min-height: 0; margin-left: calc(54 * var(--m-ap)); color: var(--k-map-ink); }
@@ -146,10 +146,10 @@
 
 /* small faces: Buy or Wanted, Price History or Recent Sales */
 :root[data-ui="iron"] .mk-st { flex: none; display: flex; gap: calc(7 * var(--m-ap)); }
-:root[data-ui="iron"] .mk-st > button { padding: 0 0 1px; border: 0; border-bottom: var(--m-ap) solid transparent; background: none; cursor: pointer; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-count); }
-:root[data-ui="iron"] .mk-st > button:is(:hover, :focus-visible):not(:disabled) { color: var(--k-ink); outline: none; }
-:root[data-ui="iron"] .mk-st > button[aria-selected="true"] { color: var(--k-head); border-bottom-color: var(--k-bronze-d); }
-:root[data-ui="iron"] .mk-st > button:disabled:not([aria-selected="true"]) { color: var(--k-btn-off); cursor: default; }
+:root[data-ui="iron"] .mk-face { padding: 0 0 1px; border: 0; border-bottom: var(--m-ap) solid transparent; background: none; cursor: pointer; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-count); }
+:root[data-ui="iron"] .mk-face:is(:hover, :focus-visible):not(:disabled) { color: var(--k-ink); outline: none; }
+:root[data-ui="iron"] .mk-face[aria-selected="true"] { color: var(--k-head); border-bottom-color: var(--k-bronze-d); }
+:root[data-ui="iron"] .mk-face:disabled:not([aria-selected="true"]) { color: var(--k-btn-off); cursor: default; }
 :root[data-ui="iron"] .mk-faces { padding-left: calc(6 * var(--m-ap)); border-left: 1px solid var(--k-vdiv); }
 
 /* the market at a glance, the open listings, the price page */
@@ -168,8 +168,6 @@
 :root[data-ui="iron"] .mk-ask.is-take { background: var(--k-mk-take); box-shadow: inset 2px 0 0 var(--k-bronze); color: var(--k-value); }
 :root[data-ui="iron"] .mk-ask.is-bids > :last-child { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
 :root[data-ui="iron"] .mk-ask em { font-style: normal; color: var(--k-count); }
-:root[data-ui="iron"] .mk-lk { padding: 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .02em; color: var(--k-head); }
-:root[data-ui="iron"] .mk-lk:is(:hover, :focus-visible):not(:disabled) { color: var(--k-btn-sel); outline: none; }
 :root[data-ui="iron"] .mk-scr { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; background-attachment: local; }
 :root[data-ui="iron"] :is(.mk-asks, .mk-sales) > .mk-scr { background-image: repeating-linear-gradient(transparent 0 calc(var(--mk-ah) - 1px), var(--k-mk-rule) calc(var(--mk-ah) - 1px) var(--mk-ah)); }
 :root[data-ui="iron"] .mk-chart { position: relative; min-height: 0; font: 700 var(--t-micro)/1 var(--f-ui); }

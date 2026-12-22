@@ -306,22 +306,22 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/browse.js': [
     { cond: '!plan.qty', words: "t('market.need_more', { left: goldWords(-left) })", where: 'Buy: the line under it says what the purse is short of, and data-off-why says it on a press; with nothing to buy the page says none are for sale' },
-    { cond: 'v.off || !!g', words: "t('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
+    { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
   /* Trade between players (1092-market-reserved.sql): the Weighhouse's Trade tab */
   'src/shell/windows/market/offers.js': [
     { cond: 'v.off || !!short', words: "t('shop.offer_in_row_short'", where: 'Take: off while the window is off (its state line says why: closed, below the Level, a press in flight) or when the purse cannot pay the offer, which the offer\'s own line says ("Need 17,000 gold") and data-off-why says on a press' },
-    { cond: 'v.off || !!g', words: "t('shop.offer_lost')", where: 'the offer form: while a lost answer is out the fields hold the request that was sent, and the window\'s line says to press again' },
+    { cond: 'v.off || !!g', words: "mw('shop.offer_lost')", where: 'the offer form: while a lost answer is out the fields hold the request that was sent, and the window\'s line says to press again' },
     { cond: '!!why || !!short', words: "text(pane.querySelector('.hw-mk-of-why'), why || short || f.msg);", where: 'Offer: its own line says the reason (pick an item, how many, under the floor, over the most, a name, short of the fee)' },
   ],
   'src/shell/windows/market/sell.js': [
     { cond: 'sug === null', words: "!s ? '…'", where: 'Suggested: off only until the server has said the item\'s floor and ceiling; the facts read … until then' },
     { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
-    { cond: 'v.off || !!g', words: "t('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
+    { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
   /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
   'src/shell/windows/market/sell-pieces.js': [
-    { cond: 'v.off || !!g', words: "t('shop.offer_lost')", where: 'a Rare\'s price and chips: while a lost answer is out they hold the price that was sent, and the window\'s line says to press again' },
+    { cond: 'v.off || !!g', words: "mw('shop.offer_lost')", where: 'a Rare\'s price and chips: while a lost answer is out they hold the price that was sent, and the window\'s line says to press again' },
     { cond: 'v.off || (!g && !!s.why)', words: "text(foot.querySelector('.hw-mk-why'), s.why || f.msg);", where: 'List a Rare: its own line says the reason (set a price, under the store\'s price, over the highest price the server said, short of the fee), and data-off-why says it on a press' },
   ],
   /* Wanted orders (market release 1, lane/market-wanted-client): Browse's Post a Wanted and the piece Wanted under Rares */
@@ -331,6 +331,21 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/rares.js': [
     { cond: 'v.off || w.off', words: 'text(buy, w.label);', where: 'a Rare\'s Buy: the press itself reads what the purse is short of ("Need 24,800 gold more", buyWords), and data-off-why says it on a press' },
+  ],
+  /* The Weighhouse under ?ui=iron: the reason stands as a row over the total, and data-off-why says it on a press */
+  'src/shell/windows/market/iron-parts.js': [
+    { cond: '!!o.off', words: "attr(b, 'data-off-why', (o.off && o.why) || null);", where: 'the sheet\'s presses: the terms over them hold the reason as a row (Untradeable, Minimum Price, Gold After), and data-off-why says it on a press' },
+    { cond: '!!off', words: "t('market.no_sellers_2')", where: 'How Many and Send To: off with nobody selling, which the open listings say, or while a lost answer is out, which the terms say' },
+  ],
+  'src/shell/windows/market/iron-browse.js': [
+    { cond: "holding || (mode === 'want' && !others)", words: 'patchMarket(sheet, v, id, page, null);', where: 'the Buy face with nobody selling: the open listings beside it say No Sellers' },
+    { cond: 'holding || !s || !s.listable', words: "terms.push([t('market.mi_untradeable'), null, 'warn'])", where: 'the Wanted face on an item players cannot trade: the terms say Untradeable' },
+  ],
+  'src/shell/windows/market/iron-offers.js': [
+    { cond: 'off || !have', words: "t(stored.length ? 'market.mi_no_goods_pick' : 'market.storage_empty')", where: 'All, with no item picked: the terms say so, or that Storage is empty' },
+  ],
+  'src/shell/windows/market/iron-rares.js': [
+    { cond: 'p.traits.length >= WANT_TRAITS', words: "whole(p.traits.length) + '/' + WANT_TRAITS", where: 'a Trait past the most a Wanted may name: the count beside the label reads full' },
   ],
   'src/shell/windows/inventory/menu.js': [
     { cond: 'on && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'every item-menu entry that is off: its own line under it (Cook all, Equip, Sell, Lock, Put on the bar, Link in chat)' },

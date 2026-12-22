@@ -65,6 +65,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/honor.js': 'src/shell/windows/honor-door.js imports the Leaderboards by URL on the window\'s first open (lane/qa10-confirm)',
   'src/shell/windows/hearth.js': 'src/shell/windows/hearth-door.js imports the Hearth panel (the company flame) by URL on the window\'s first open (lane/cloud-company-flame)',
   'src/shell/windows/market/index.js': 'src/shell/windows/market-door.js imports the Weighhouse by URL on the window\'s first open (lane/boot-doors)',
+  'src/shell/windows/market/iron.js': 'src/shell/windows/market/index.js imports the Weighhouse of the new interface by URL when the window first opens under ?ui=iron',
   'src/shell/windows/tower.js': 'src/shell/windows/tower-door.js imports the Tower, the Hearth Chest and the Catacombs by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
   'src/shell/windows/report-parchment.js': 'src/shell/rare-square.js imports the parchment and the wax by URL when the first unopened Rare waits; the stage shares it',

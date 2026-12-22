@@ -121,8 +121,8 @@ export function patchWell(root, doc, act, value, off) {
   if (doc.activeElement !== el) prop(el, 'value', String(value));
   prop(el, 'disabled', !!off);
 }
-export function patchChoice(root, act, name, picked, off, hiddenOne) {
-  for (const b of root.querySelectorAll('[data-hs-act="' + act + '"]')) { attr(b, 'aria-pressed', String(b.getAttribute(name) === String(picked))); prop(b, 'disabled', !!off || b.getAttribute(name) === hiddenOne); }
+export function patchChoice(root, act, name, picked, off) {
+  for (const b of root.querySelectorAll('[data-hs-act="' + act + '"]')) { attr(b, 'aria-pressed', String(b.getAttribute(name) === String(picked))); prop(b, 'disabled', !!off); }
 }
 
 /* ── THE PICKED THING'S HEAD, AND THE SCALES ── */
@@ -148,7 +148,7 @@ export function weigh(v, o) {
 /* ── THE MARKET AT A GLANCE: four figures, then the open listings beside 30 days of prices ── */
 export const marketHtml = () => '<div class="mk-glance"></div><div class="mk-cols"><div class="mk-asks"><div class="mk-ah"><span>' + esc(t('market.for_sale')) + '</span><span>' + esc(t('market.how_many')) + '</span><span data-h="own"></span></div>'
   + '<div class="mk-scr"><ul data-l="asks"></ul></div></div>'
-  + '<div class="mk-hist"><div class="mk-st" role="tablist">' + [['price', 'market.mi_price_history'], ['sales', 'market.mi_recent_sales']].map(([k, w]) => '<button type="button" role="tab" data-hs-act="mi-sub" data-sub="' + k + '">' + esc(t(w)) + '</button>').join('') + '</div>'
+  + '<div class="mk-hist"><div class="mk-st" role="tablist">' + [['price', 'market.mi_price_history'], ['sales', 'market.mi_recent_sales']].map(([k, w]) => '<button type="button" class="mk-face" role="tab" data-hs-act="mi-sub" data-sub="' + k + '">' + esc(t(w)) + '</button>').join('') + '</div>'
   + '<div class="mk-chart"><canvas aria-label="' + esc(t('market.mi_price_history')) + '" role="img"></canvas><p class="mk-tipbox" hidden></p><p class="mk-nosales" hidden>' + esc(t('market.mi_no_sales')) + '</p></div>'
   + '<div class="mk-sales" hidden><div class="mk-ah"><span>' + esc(t('market.price_each')) + '</span><span>' + esc(t('market.how_many')) + '</span><span>' + esc(t('market.mi_sold')) + '</span></div><div class="mk-scr"><ul data-l="sales"></ul></div></div></div></div>';
 
@@ -190,10 +190,10 @@ export function patchMarket(root, v, id, page, plan) {
       cls(li, 'is-take', take > 0);
       if (own.getAttribute('data-keys') !== key) {
         attr(own, 'data-keys', key);
-        own.innerHTML = '<b></b>' + (plan ? mine : mine.slice(0, 1)).map((l) => (plan ? '<button type="button" class="mk-lk" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '"></button>' : '<em>' + esc(t('shop.piece_yours')) + '</em>')).join(' ');
+        own.innerHTML = '<b></b>' + (plan ? mine : mine.slice(0, 1)).map((l) => (plan ? '<button type="button" class="hh-tool is-link mk-lk" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '"></button>' : '<em>' + esc(t('shop.piece_yours')) + '</em>')).join(' ');
       }
       text(own.querySelector('b'), take ? whole(take) : '');
-      for (const b of own.querySelectorAll('button')) { prop(b, 'disabled', sc.pending); text(b, cancelWord(sc, b.getAttribute('data-listing')) === t('controls.cancel') ? t('market.mi_yours_cancel') : t('market.mi_confirm_cancel')); }
+      for (const b of own.querySelectorAll('button')) { prop(b, 'disabled', sc.pending); text(b, cancelWord(sc, b.getAttribute('data-listing')) === t('controls.cancel') ? t('controls.cancel') : t('market.mi_confirm_cancel')); }
     },
   });
   const sub = sc.iron.sub, chart = root.querySelector('.mk-chart'), cv = chart.querySelector('canvas');

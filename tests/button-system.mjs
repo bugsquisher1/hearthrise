@@ -71,6 +71,9 @@ export const CONTROLS = Object.freeze({
   'hero-way': 'choice',
   // talents (character/talents.js, talent-ask.js): the two ways to spend, a pair of wells; a skill's line, opened whole to its choices
   'hw-tl-way': 'choice', 'hw-tl-head': 'row',
+  // the Weighhouse under ?ui=iron (windows/market/iron*.js): the kit's tabs, the ledger's index tabs, the sheet's two faces, a line of an open list, and the small stamp inked on the
+  // ledger's paper (Cancel, List Again), where a steel frame has no place
+  'ik-tab': 'tab', 'mk-tabx': 'tab', 'mk-face': 'tab', 'mk-opt': 'row', 'mk-ink': 'row',
   // the chat's own: its tab's x and the "New messages" pill over the log
   'hc-x': 'head', 'hc-pill': 'head',
   // the top bar and the icon row (the HUD over the World, not a window): its icons, its group menus' lines, the hero tabs' tools

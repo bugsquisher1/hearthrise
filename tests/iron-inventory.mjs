@@ -13,6 +13,8 @@
 //   II-5  the words: with the switch off every shared line is today's; with it on it is the brief's, and each is a real line in three languages
 //   II-6  at 1366 the bag and Storage it is opened from both stay open, inside the World, their frames lapping at most IRON_LAP; a placed
 //         window takes its short form to clear the action bar, and lies over it only where even that cannot
+//   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
+//         press sends one intent for that piece alone, a stored one too
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
 // ci-run: node tests/iron-inventory.mjs
@@ -29,6 +31,8 @@ import * as Words from '../src/shell/windows/inventory/iron-words.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
 import { IRON_LAP } from '../src/shell/iron-sizes.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+import * as Doll from '../src/shell/windows/inventory/doll.js';
+import * as Acts from '../src/shell/windows/inventory/piece-acts.js';
 import { t } from '../src/render/player-text.js';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
@@ -72,7 +76,20 @@ export function checks(o = {}) {
       page(false); must('II-5', tw(key, V) === t(key, V), key + ' changed with the switch off: ' + tw(key, V));
       page(true); must('II-5', tw(key, V) === t(own, V), key + ' with the switch on says ' + tw(key, V));
     }
+    /* II-7 */
+    const html = o.pieceFitHtml || Doll.pieceFitHtml, rare = { id: 'p1', base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [{ id: 'banked_coals', rank: 1 }] };
+    const acts = (p) => [...html(null, p).matchAll(/data-hs-act="([a-z-]+)"/g)].map((m) => m[1]);
+    page(false); must('II-7', !acts(rare).includes('store-piece'), 'the Deposit press shows with the switch off');
+    page(true); must('II-7', acts(rare).includes('store-piece') && acts(rare).includes('sell-piece') && html(null, rare).includes(t('controls.deposit')), 'a free Rare has no Deposit: ' + acts(rare));
+    const kept = { ...rare, stored: true };
+    must('II-7', acts(kept).includes('store-piece') && acts(kept).includes('wear-piece') && !acts(kept).some((a) => /^(sell|break|carry|reroll|market)-piece$/.test(a)) && html(null, kept).includes(t('controls.withdraw')), 'a stored Rare offers ' + acts(kept));
   } finally { globalThis.document = was; }
+  for (const stored of [false, true]) {
+    const p = { id: '11111111-1111-4111-8111-111111111111', base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [], stored }, sent = [];
+    const st = { cs: { slot: 0, status: 'ready', read: (k) => (k === 'pieces' ? { pieces: [p] } : null) }, sc: { pending: false, slot: 'belt' }, account: null };
+    (o.actPiece || Acts.actPiece)(st, 'store-piece', { getAttribute: () => p.id }, () => {}, (_run, words) => sent.push(words), () => {});
+    must('II-7', same(sent, [t(stored ? 'bag.store_taking' : 'bag.store_putting')]), (stored ? 'Withdraw' : 'Deposit') + ' sent ' + JSON.stringify(sent));
+  }
   /* II-6 (a 1366 screen's World is 1348 wide) */
   for (const [w, a, b] of [[1348, 'storage', 'inventory'], [1348, 'inventory', 'storage'], [1262, 'storage', 'inventory']]) {
     const wm = (o.wm || createWindowManager)({ windows: SHELL_WINDOWS, isPhone: () => false, world: () => ({ width: w, height: 690 }), reducedMotion: () => true, schedule: () => {}, iron: () => true, stack: () => false });
@@ -104,6 +121,9 @@ function selftest() {
   say(red({ tw: (k, v) => t(k, v) }, 'II-5'), 'II-5: today\'s words with the switch on are red');
   say(red({ wm: (c) => createWindowManager({ ...c, world: () => ({ width: c.world().width - 100, height: 690 }) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');
   say(red({ roomOver: () => Infinity }, 'II-6'), 'II-6: a placed window over the action bar is red');
+  say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, { ...p, stored: false }) }, 'II-7'), 'II-7: a stored Rare offered for sale is red');
+  say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, p).replace('store-piece', 'x') }, 'II-7'), 'II-7: no Deposit is red');
+  say(red({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece({ ...st, sc: { ...st.sc, pending: true } }, a, el, r, send, tell) }, 'II-7'), 'II-7: a press that sends nothing is red');
   console.log(n ? `iron-inventory selftest: ${n} FAILED` : 'iron-inventory selftest: ok');
   return n ? 1 : 0;
 }

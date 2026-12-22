@@ -39,6 +39,16 @@
         "runner": "by hand: node tests/end-card-world.mjs --shots DIR"
       }
     },
+    "rare-open-world.mjs": {
+      "reason": "A MANUAL WALK, like `node tests/end-card-world.mjs`: Rares planted in this process's own database wait under their seal in the real play.html under ?ui=iron, open one a press in town and in a hunt, are worn, and Auto Open is read back after a reload; with the switch off the card is today's. The rules are mutation-proven in CI by tests/rare-open-db.mjs (the server) and tests/rare-open-client.mjs (the browser).",
+      "owner": "systems-engineer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/rare-open-world.mjs --shots DIR"
+      }
+    },
     "recruits-world.mjs": {
       "reason": "A MANUAL WALK, like `node tools/qa/local-world.mjs smoke`: a fresh account makes one hero, its Mill Cellar ends at Level 5 on the real play.html and hr-accrue engine over the replayed chain, the end card's Recruit your party opens All characters and ONE press makes three recruits; checked against the server's heroes and section, then a reload. The rules are mutation-proven in CI by tests/recruits.mjs, tests/needs-you.mjs NY-RECRUITS, tests/client-boot-pure.mjs B-9r and tests/hunt-core/sewer.mjs.",
       "owner": "backend-architect",

@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+// mutant-rule-functions: pure
+// ════════════════════════════════════════════════════════════════════════
+// tests/rare-open-client.mjs — UNOPENED RARES IN THE BROWSER: SEEN ONLY WHERE A SEAL IS DRAWN, COUNTED IN ONE SQUARE, NAMED BY NO LINE UNTIL
+// OPENED, AND OPENED BY ONE ASK (owner 2026-12-22; 1510-rare-open.sql).
+//
+//   node tests/rare-open-client.mjs            the rules
+//   node tests/rare-open-client.mjs --mutate   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | unopened Rares in the browser - a sealed one is a rarity and a count, never among what can be worn or sold, one ask a press
+// ci-run: node tests/rare-open-client.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
+//
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/session/piece-intents.js src/shell/windows/storage-rares.js
+// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
+//
+//   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
+//        among `pieces`, so nothing wears, sells or weighs it; a row that says more (a database at 1510) is read no further; oldest first
+//   RC-2 THE WORDS (piece-words.js): the find's alert says its rarity, "Seal" and its hero, with no item and no card to share, whether it came in
+//        the section or the settle's own answer; an opened find's reads whole
+//   RC-3 THE ASKS (rare-open.js): one press names one piece, the default is written once and only for an account that never chose, a refusal
+//        reads in game words, and nothing is sent for a piece with no id; a page with no seal opens what waits, once a find
+//   RC-4 THE HEROES (report-stage.js verdictFor, foldStyles): an empty slot reads Upgrade, a worn piece Equipped, another weapon type is no
+//        fit; a bonus all three styles share is one row, and three different ones stay three
+//   RC-5 IN STORAGE (1512-rare-storage.sql): a stored Rare is out of the free ones, so nothing sells, gives or breaks it, and still the hero's to
+//        put on; one press sends that one piece and its direction, during a hunt too; the kind and the search narrow both sides; a refusal in game words
+// ════════════════════════════════════════════════════════════════════════
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { runPureGuard } from './_pure-guard.mjs';
+
+const ID = (n) => '1111111' + n + '-1111-4111-8111-111111111111';
+const NOW = 1_800_000_000_000, SID = 'cccccccc-0000-4000-8000-000000000001', ME = 'dddddddd-0000-4000-8000-000000000001';
+const raw = (n, base, slot, o = {}) => ({ id: ID(n), base, slot, rarity: 'rare', traits: [{ id: 'ash_walker', rank: 1 }], signature: null, il: 5, ground: 'mill_cellar', depth: 1,
+  found_by: 0, session: SID, at_ms: NOW - n * 1000, worn: null, escrow: null, sell: 10, give: null, given: null, ...o });
+const shut = (n, rarity = 'rare') => ({ id: ID(n), rarity, found_by: 0, session: SID, at_ms: NOW - n * 1000, unopened: true });
+
+async function pure(base) {
+  const load = (p) => import(pathToFileURL(join(base, p)).href);
+  const [S, R, W, G, I, P, T] = await Promise.all(['src/session/piece-sections.js', 'src/session/rare-open.js', 'src/shell/piece-words.js', 'src/shell/windows/report-stage.js', 'src/shell/intent-words.js', 'src/session/piece-intents.js', 'src/shell/windows/storage-rares.js'].map(load));
+  const out = [], is = (rule, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) out.push(rule + ': got ' + a + ', want ' + b); };
+  /* newest first, as the server sends them: a sword and a necklace wait, a helm was opened */
+  const hero = (over = {}, more = {}) => {
+    const sections = { pieces: { sell_left: 5, give_left: 1, auto_open: false, pieces: [shut(1, 'very_rare'), raw(2, 'bronze_helm', 'helmet'),
+      shut(3)], ...over }, equipment: {}, level: { level: 5, xp: 0 }, skills: {},
+      hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: false }, ...more };
+    const cs = { slot: 0, status: 'open', loads: 0, read: (k) => sections[k], serverNow: () => NOW, load: async () => { cs.loads++; } };
+    return cs;
+  };
+  const cs = hero(), ids = (l) => l.map((p) => p.base);
+
+  is('RC-1 only the opened one is a piece', [ids(S.piecesOf(cs).pieces), ids(S.freePiecesOf(cs))], [['bronze_helm'], ['bronze_helm']]);
+  is('RC-1 the oldest is first', S.unopenedOf(cs).map((p) => [p.id, p.rarity]), [[ID(3), 'rare'], [ID(1), 'very_rare']]);
+  is('RC-1 a row that says more is read no further', Object.keys(S.unopenedOf(hero({ pieces: [raw(1, 'bronze_sword', 'weapon', { unopened: true })] }))[0]), ['id', 'rarity', 'unopened', 'foundBy', 'session', 'atMs']);
+  is('RC-1 ...and is no piece', S.piecesOf(hero({ pieces: [raw(1, 'bronze_sword', 'weapon', { unopened: true })] })).pieces.length, 0);
+  is('RC-1 a server that never heard of it seals nothing', S.unopenedOf(hero({ pieces: [raw(1, 'bronze_sword', 'weapon')] })).length, 0);
+
+  const news = W.pieceNewsOf(cs, () => false, 'Sella', NOW), at = (n, l = news) => l.find((a) => a.id === 'piece:' + ID(n)), helm = at(2);
+  is('RC-2 the find\'s alert has no name', at(1) && [at(1).text, at(1).item, at(1).share, at(1).place], ['Very Rare Seal for Sella', null, null, 'Mill Cellar']);
+  is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);
+  const late = W.pieceNewsOf(hero({}, { hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: true }, hunt_settle: { found: [{ id: ID(3), rarity: 'rare', at_ms: NOW, unopened: true }] } }), () => false, 'Sella', NOW);
+  is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Rare Seal for Sella']);
+
+  const sent = [], account = (ans = { ok: true, body: { ok: true } }) => ({ server: { rpc: async (f, a) => { sent.push([f, a]); return ans; } } });
+  const a = account();
+  is('RC-3 one press opens one', [(await R.openRare(a, cs, S.unopenedOf(cs)[0])).ok, sent.splice(0)], [true, [['hr_piece_open', { p_slot: 0, p_piece: ID(3) }]]]);
+  is('RC-3 the answer is taken', cs.loads, 1);
+  is('RC-3 a piece with no id sends nothing', [(await R.openRare(a, cs, { id: 'x' })).ok, (await R.openRare(a, cs, undefined)).ok, sent.splice(0)], [false, false, []]);
+  await R.setAutoOpen(a, cs, true);
+  is('RC-3 Auto Open is one ask', sent.splice(0), [['hr_piece_auto_open', { p_slot: 0, p_on: true }]]);
+  is('RC-3 an account that chose is not asked', [R.chooseByHand(a, cs), R.chooseByHand(a, hero({ auto_open: true })), R.chooseByHand(a, hero({ auto_open: undefined }))], [null, null, null]);
+  await R.chooseByHand(a, hero({ auto_open: null })); R.chooseByHand(a, hero({ auto_open: null }));
+  is('RC-3 the default is written once', sent.splice(0), [['hr_piece_auto_open', { p_slot: 0, p_on: false }]]);
+  const no = await R.openRare(account({ ok: true, body: { ok: false, error: 'unknown_piece' } }), cs, S.unopenedOf(cs)[0]);
+  is('RC-3 a refusal in game words', [no.ok, I.refusalWords(no.error, no.verb)], [false, 'That Rare Is Gone']);
+
+  sent.length = 0;
+  await R.openWaiting(a, cs); R.openWaiting(a, cs);
+  is('RC-3 a page with no seal opens what waits, once', sent.splice(0), [['hr_piece_open', { p_slot: 0, p_piece: null }]]);
+  await R.openWaiting(a, hero({ pieces: [shut(0), shut(1)] }));
+  is('RC-3 ...and again for a new find', sent.splice(0).length, 1);
+  is('RC-3 ...and nothing when none waits', [R.openWaiting(a, hero({ pieces: [] })), sent.splice(0)], [null, []]);
+
+  const piece = (r) => S.piecesOf(hero({ pieces: [r] })).pieces[0], v = (r, eq = {}) => G.verdictFor(hero({}, { equipment: eq }), piece(r), false).key;
+  is('RC-4 an empty slot', v(raw(1, 'hunter_necklace', 'necklace')), 'up');
+  is('RC-4 the piece worn', v(raw(1, 'hunter_necklace', 'necklace', { worn: { slot: 0, equip_slot: 'necklace' } })), 'worn');
+  is('RC-4 another weapon type', v(raw(1, 'bronze_sword', 'weapon'), { weapon: 'oak_staff' }), 'no');
+  const row = (label, text) => ({ label, text });
+  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All accuracy', 'Defense']);
+  is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
+
+  const kept = hero({ pieces: [raw(1, 'bronze_helm', 'helmet', { stored: true }), raw(2, 'bronze_sword', 'weapon'), raw(3, 'bronze_helm', 'helmet')] });
+  is('RC-5 stored is not free', [S.storedPiecesOf(kept).map((p) => p.id), S.freePiecesOf(kept).map((p) => p.id)], [[ID(1)], [ID(2), ID(3)]]);
+  is('RC-5 a stored one still suits a hero', v(raw(1, 'hunter_necklace', 'necklace', { stored: true })), 'up');
+  const ctx = { account: a, character: kept }, sc = { pending: false, msg: '' };
+  sent.length = 0;
+  T.moveRare(ctx, sc, () => {}, ID(3), 'bag'); await new Promise((ok) => setTimeout(ok, 5));
+  is('RC-5 Deposit is one ask, in a hunt', sent.splice(0), [['hr_piece_store', { p_slot: 0, p_pieces: [ID(3)], p_stored: true }]]);
+  T.moveRare(ctx, sc, () => {}, ID(1), 'bank'); await new Promise((ok) => setTimeout(ok, 5));
+  is('RC-5 Withdraw is one ask', sent.splice(0), [['hr_piece_store', { p_slot: 0, p_pieces: [ID(1)], p_stored: false }]]);
+  is('RC-5 the wrong side sends nothing', [T.moveRare(ctx, sc, () => {}, ID(1), 'bag'), sent.splice(0)], [false, []]);
+  const seen = (o) => T.raresShown(kept, 'bag', Object.assign({ cat: 'all', query: '' }, o)).map((p) => p.id);
+  is('RC-5 the kind and the search', [seen({}), seen({ cat: 'food' }), seen({ cat: 'gear' }), seen({ query: 'sword' })], [[ID(2), ID(3)], [], [ID(2), ID(3)], [ID(2)]]);
+  const shutUp = await P.storePieces(account({ ok: true, body: { ok: false, error: 'piece_sealed' } }), cs, [{ id: ID(1) }], true);
+  is('RC-5 a refusal in game words', [I.refusalWords(shutUp.error, shutUp.verb), I.refusalWords('piece_stored', 'piece_sell')], ['Break Its Seal First', 'In Storage. Withdraw it first.']);
+  sent.length = 0;
+  is('RC-5 one twice sends nothing', [(await P.storePieces(a, cs, [{ id: ID(1) }, { id: ID(1) }], true)).ok, sent.splice(0)], [false, []]);
+  return out;
+}
+
+const PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js';
+const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
+const MUTANTS = [
+  ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],
+  ['RC-1 the newest opens first', PS, 'sec.sealed.slice().reverse()', 'sec.sealed.slice()'],
+  ['RC-2 the alert forgets the sealed ones', PW, 'sec.pieces.concat(sec.sealed)', 'sec.pieces'],
+  ['RC-2 the alert offers its card', PW, 'hero: who }), share: null }', 'hero: who }), share: { id: p.id } }'],
+  ['RC-2 the settle\'s sealed find is lost', PS, 'sec.pieces.concat(sec.sealed).filter((p) => ids.has(p.id))', 'sec.pieces.filter((p) => ids.has(p.id))'],
+  ['RC-3 what waits is asked again and again', RO, '  WAITED.set(account, newest);\n', ''],
+  ['RC-3 one press opens every one', RO, 'p_piece: piece ? piece.id : null', 'p_piece: null'],
+  ['RC-3 the default is written over a choice', RO, 'if (!sec || sec.autoOpen !== null) return null;', 'if (!sec) return null;'],
+  ['RC-3 the default is asked again and again', RO, '  ASKED.add(account);\n', ''],
+  ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
+  ['RC-4 an empty slot is a sidegrade', RS, "if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };", ''],
+  ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
+  ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
+  ['RC-5 a stored Rare can be sold', PS, '!p.escrow && !p.stored', '!p.escrow'],
+  ['RC-5 Withdraw deposits', PI, 'p_stored: stored === true', 'p_stored: true'],
+  ['RC-5 a press takes from the wrong side', SR, "side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs)", 'storedPiecesOf(cs).concat(freePiecesOf(cs))'],
+  ['RC-5 the search is not heard', SR, ' && (!q ||', ' && (true ||'],
+];
+
+process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/rare-open-client.mjs', pure, mutants: MUTANTS,
+  green: 'unopened Rares in the browser: a sealed one is a rarity and a count, never among what can be worn or sold, one ask a press' });

@@ -66,6 +66,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/hearth.js': 'src/shell/windows/hearth-door.js imports the Hearth panel (the company flame) by URL on the window\'s first open (lane/cloud-company-flame)',
   'src/shell/windows/market/index.js': 'src/shell/windows/market-door.js imports the Weighhouse by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/tower.js': 'src/shell/windows/tower-door.js imports the Tower, the Hearth Chest and the Catacombs by URL on the window\'s first open (lane/boot-doors)',
+  'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
+  'src/shell/windows/report-parchment.js': 'src/shell/rare-square.js imports the parchment and the wax by URL when the first unopened Rare waits; the stage shares it',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
   'src/shell/windows/boss-call-pane.js': 'src/shell/windows/boss-door.js imports Call out by URL on the first ground whose boss can be called (lane/qa11-design)',
   'src/shell/windows/boss-hall-pane.js': 'src/shell/windows/boss-door.js imports the keyed hall by URL on the first ground that has one (lane/qa11-design)',

@@ -495,7 +495,7 @@
 .hw-store-well { min-height: calc(2 * max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px)) + round(down, clamp(2px, 2px + (100vw - 1024px) / 128, 4px), 1px) + 8px);
   overflow-y: auto; overscroll-behavior: contain; padding: 4px; background: var(--surf-sunken); box-shadow: var(--hw-well); }
 .hw-store-well > .hw-store-none { margin: 2px 2px 6px; }
-.hw-store.is-off .hw-pocket { cursor: default; opacity: .6; }
+.hw-store.is-off .hw-pocket:not([data-piece]) { cursor: default; opacity: .6; }
 .hw-store-n { font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
 /* under both, the bulk moves and their words; then Details: how a press moves a stack, a loot plan, the House's next chest and Expand with why it is off beside it */
 .hw-store .hs-note:empty { display: none; }

@@ -73,6 +73,7 @@ import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
+import { pressRareSquare } from '../../rare-square.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -451,7 +452,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece', 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'store-piece', 'sell-piece', 'break-piece', 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;
@@ -512,6 +513,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'tab': sc.tab = st.group && sc.tab === el.getAttribute('data-tab') ? 'bag' : el.getAttribute('data-tab'); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
+    case 'rare-square': pressRareSquare(ctx); return true;
     case 'item-close': sc.cursor = null; sc.cache = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
     case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
     case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;

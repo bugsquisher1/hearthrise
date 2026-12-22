@@ -39,7 +39,7 @@ import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
 import { ironOn, tw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
-import { wornPieceOf, freePiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
+import { wornPieceOf, freePiecesOf, storedPiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
@@ -349,15 +349,23 @@ function patchRerollPress(b, sc, id) {
   prop(b, 'disabled', sc.pending);
 }
 
+/* STORAGE FOR A RARE (?ui=iron; 1512-rare-storage.sql): Deposit on a free piece's row, Withdraw on a stored one's. Never part of a bulk press. */
+const storeHtml = (p) => '<button type="button" class="hh-tool" data-hs-act="store-piece" data-piece="' + esc(p.id) + '">' + t(p.stored ? 'controls.withdraw' : 'controls.deposit') + '</button>';
+
 /** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Sell and (not on a Signature) Carry over. Pure. */
 export function pieceFitHtml(glyphs, p) {
   /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
   return '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(glyphs, p) + '</span>'
     + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small><small class="hw-fit-from"></small></span>'
     + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
+    + (p.stored ? '' : '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>')
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
-    + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+    + (ironOn() ? storeHtml(p) : '')
+    + (p.stored ? '</span></li>' : freeActsHtml(p));
+}
+/* the presses only a piece out of Storage has */
+function freeActsHtml(p) {
+  return (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */
@@ -385,9 +393,9 @@ export function pieceSuitWords(suit, sellGold, away) {
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
-  const { list, n } = stackPieces(sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : []);
+  const { list, n } = stackPieces(sec ? freePiecesOf(st.cs).concat(ironOn() ? storedPiecesOf(st.cs) : []).filter((p) => fitsSlot(p.base, sc.slot)) : []);
   rows(line.querySelector('.hw-piece-fits'), list, {
-    key: (p) => p.id,
+    key: (p) => (p.stored ? 'stored:' : '') + p.id,
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
@@ -406,7 +414,7 @@ function patchPieceFits(line, st, ctx, o) {
       /* in a hunt it goes on her by the hunt's rules: off only when they refuse it, the hover saying which */
       const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, pieceSlotOf(p), p.id) : '';
       const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy);
-      text(li.querySelector('.hw-fit-from'), [sw.line, fit.from].filter(Boolean).join(' · '));
+      text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);
       text(onB, sw.off || sw.press);   // off, the press itself reads why ("Wenna is hunting")
@@ -416,6 +424,9 @@ function patchPieceFits(line, st, ctx, o) {
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || off || short);
       attr(wearB, 'data-off-why', short ? need.text : off ? offWhy : null);
+      const storeB = li.querySelector('[data-hs-act="store-piece"]');
+      if (storeB) prop(storeB, 'disabled', sc.pending);
+      if (p.stored) return;
       const sellB = li.querySelector('[data-hs-act="sell-piece"]');
       const asking = sc.sellPiece === p.id;
       /* off for a rule, the button says which (say-why SW-2): the store buys none, or the day's sales are spent */

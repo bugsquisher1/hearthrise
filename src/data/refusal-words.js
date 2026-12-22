@@ -69,6 +69,12 @@ const REROLL_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
+  bad_value: 'Auto-open Seals Did Not Change', bad_intent: 'The Rare Did Not Open' });
+/* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
+const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piece_worn: 'Unequip It First', piece_escrowed: 'In Use or Listed for Sale',
+  piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
+  bad_intent: 'The Rare Did Not Move' });
 /* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
 const CACHE_WORDS = Object.freeze({
   not_open: 'You can\'t open caches yet.',
@@ -89,6 +95,10 @@ const CACHE_WORDS = Object.freeze({
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
+  /* opening a Rare, and Auto Open (1510-rare-open.sql; src/session/rare-open.js) */
+  piece_open: RARE_OPEN_WORDS,
+  piece_auto_open: RARE_OPEN_WORDS,
+  piece_store: RARE_STORE_WORDS,
   market_list: MARKET_WORDS,
   market_cancel: MARKET_WORDS,
   market_buy: MARKET_WORDS,
@@ -407,6 +417,7 @@ export const REFUSAL_WORDS = Object.freeze({
   pieces_dark: 'Not open yet',
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
+  piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
   store_budget: 'Town goods limit reached today',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much

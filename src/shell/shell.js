@@ -67,6 +67,7 @@ import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
 import { leftDockOf } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
+import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -102,8 +103,7 @@ const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerd
 export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
-  const doc = host.document;
-  const phoneMq = host.matchMedia(MOBILE_QUERY);
+  const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
   const motionMq = host.matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => motionMq.matches;
 
@@ -148,7 +148,6 @@ export function mountShell(root, o) {
     now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
-
   ctx.menu = mountContextMenu(ctx, [shell, screen], () => menuProvidersOf(ctx));
 
   /* ── Windows, reconciled by id ── */
@@ -193,7 +192,7 @@ export function mountShell(root, o) {
       el.classList.toggle('is-floating', !p.docked && !p.modal);
       el.classList.toggle('is-modal', !!p.modal);
       el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
-      if (p.size) for (const z of ['s', 'm', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
+      if (p.size) for (const z of ['s', 'm', 'r', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
       el.style.height = p.height ? p.height + 'px' : '';
       el.classList.toggle('is-sized', !!p.height);
@@ -466,6 +465,7 @@ export function mountShell(root, o) {
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
     for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
     if (ctx.character) settleAwaySeat(ctx.character);
+    if (ctx.character) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');

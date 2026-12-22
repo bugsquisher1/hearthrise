@@ -62,6 +62,8 @@ export const CONTROLS = Object.freeze({
   // rows pressed whole: a list's line, a doll's slot, a landing, a page in a table of contents, a name
   'hw-go': 'row', 'hw-mi': 'row', 'hw-slot': 'row', 'tt-lbl': 'row', 'ca-row': 'row', 'hw-dl-head': 'row', 'mf-open': 'row', 'mf-ix-row': 'row',
   'hw-icon-name': 'row', 'hc-name': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row',
+  // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
+  'm-socket': 'row',
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',

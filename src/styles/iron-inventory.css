@@ -147,3 +147,8 @@
 :root[data-ui="iron"] .iv-more .hw-tools:not(:has(> [data-hs-act="select-outgrown"]:not([hidden]), > [data-hs-act="sell-cat"].is-on)) { display: none; }
 :root[data-ui="iron"] .iv-more .iv-dispatch > [hidden] { display: none; }
 :root[data-ui="iron"] .iv-more :is(.hw-why, .hw-weights) { margin: var(--m-ap) 0 0; }
+/* the first square: unopened Rares (../shell/rare-square.js) */
+:root[data-ui="iron"] .iv .rr-square { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; border: 0; border-image: none; cursor: pointer;
+  background: url('../../assets/ui/iron/kit/sock-eq-0.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .iv .rr-square:hover { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
+:root[data-ui="iron"] .iv .rr-square > .n { right: calc(2 * var(--m-ap)); bottom: var(--m-ap); }

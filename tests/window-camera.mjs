@@ -890,6 +890,14 @@ async function townZoom(browser, base) {
         if (!(a.online.t < a.plus.b && a.plus.t < a.online.b && a.plus.r < a.online.l)) fails.push('WC-8 [' + tag + '] the control and the online count do not share one line: ' + JSON.stringify(a));
         /* ...and the Analyzer over it ends above that line (hud-room.js dockFloor; at 1366 it lay 6 px over the control) */
         if (a.analyzer && a.analyzer.l < a.online.r && a.minus.l < a.analyzer.r && a.analyzer.b > a.minus.t) fails.push('WC-8 [' + tag + '] the Analyzer reaches y ' + a.analyzer.b + ', over the zoom line at ' + a.minus.t);
+        /* ...however much it says: the light Analyzer (2026-12-22) is short enough to clear the line by itself, so a long one is planted */
+        await page.evaluate(() => { const x = document.createElement('p'); x.id = 'wc8-long'; x.style.cssText = 'flex: none; height: 1200px;'; document.querySelector('[data-hs-widget="analyzer"] .ha-analyzer .hh-panel-body').append(x); window.dispatchEvent(new Event('resize')); });
+        await page.waitForTimeout(500);
+        const long = await spot(page);
+        if (!long.analyzer || long.analyzer.b <= a.analyzer.b) fails.push('WC-8 [' + tag + '] CONTROL: the planted Analyzer is no longer: ' + JSON.stringify([a.analyzer, long.analyzer]));
+        else if (long.analyzer.b > long.minus.t) fails.push('WC-8 [' + tag + '] a long Analyzer reaches y ' + long.analyzer.b + ', over the zoom line at ' + long.minus.t);
+        await page.evaluate(() => { document.getElementById('wc8-long').remove(); window.dispatchEvent(new Event('resize')); });
+        await page.waitForTimeout(300);
         await press(page, '[data-hs-widget="analyzer"] .hs-wfold');
         await page.waitForTimeout(500);
         const b = await spot(page);

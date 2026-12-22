@@ -2441,7 +2441,7 @@ const cases = {
 
     /* FOLDED NEVER STICKS (Tyler 2026-10-28, "Your hero just drank" sat folded forever): a folded read-on-sight card is
        on screen as its tab and is read there; a card a read finishes has a way out that records the read: folded, its
-       close; open, Got it, its one way out (iron play-test P2-7: the cross is the folded tab's alone); a card the server
+       close; open, Got it and the cross (play-through 2026-12-22: the switch off keeps the cross; ?ui=iron hides it by its sheet, iron.css); a card the server
        finishes has no close (its done is the server's) */
     const drink = M.tut.HUNT_TUTORIAL.find((r) => r.id === 'first_drink');
     const sf = hero(town(), { read: [], min: true, seen: 'first_drink' });
@@ -2454,8 +2454,8 @@ const cases = {
     for (const [c, open] of [[drink, false], [drink, true], [fs, false], [fs, true]]) {
       const x = hero(town(), open ? { read: [] } : { read: [], min: true, seen: c.id });
       const h = L.coachHtml(x, c);
-      if (open ? !h.includes('data-hs-act="coach-got"') || h.includes('data-hs-act="coach-close"') : !h.includes('data-hs-act="coach-close"'))
-        return (open ? 'open ' + c.id + ' has no Got it, or a second close' : 'folded ' + c.id + ' has no close');
+      if (!h.includes('data-hs-act="coach-close"') || (open && !h.includes('data-hs-act="coach-got"')))
+        return (open ? 'open ' + c.id + ' has no Got it, or no close' : 'folded ' + c.id + ' has no close');
     }
     /* the OPEN card keeps its cross with the switch off (play-through 2026-12-22: iron's one-close rule had dropped it from the markup; iron.css hides it) */
     const openCard = L.coachHtml(hero(town(), { read: [] }), fs);

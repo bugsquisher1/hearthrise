@@ -85,13 +85,16 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   if (!sec || !cs) return [];
   const h = huntOf(cs);
   const open = h && !h.ended ? h.sessionId : null;
-  const fresh = sec.pieces.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
+  const held = sec.pieces.concat(sec.sealed);
+  const fresh = held.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
     && Number.isFinite(nowMs) && Number.isFinite(p.atMs) && nowMs - p.atMs <= PIECE_NEWS_MS);
   const all = new Map([...foundNowOf(cs), ...fresh].map((p) => [p.id, p]));
   const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
-    id: 'piece:' + p.id, kind: 'rare', session: p.session, item: p.base, piece: p,
-    text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-    hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs }));
+    id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
+    /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
+    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null }
+      : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
+    hero: who, place: p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : '', at: p.atMs }));
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({

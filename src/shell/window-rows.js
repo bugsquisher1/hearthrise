@@ -52,10 +52,10 @@ export function validateWindowRows(rows) {
     if ((r.home || r.resizable) && r.modal) throw new Error('shell windows: ' + r.id + ' a modal neither sits home nor resizes');
     if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');
     if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
-    if (r.size !== undefined && !['s', 'm', 'l'].includes(r.size)) throw new Error('shell windows: ' + r.id + " size is 's', 'm', 'l' or absent");
+    if (r.size !== undefined && !['s', 'm', 'r', 'l'].includes(r.size)) throw new Error('shell windows: ' + r.id + " size is 's', 'm', 'r', 'l' or absent");
     /* a tab that draws at another size class under the switch ({ roads: 'l' }: the Talents window's map); its renderer says the tab it shows */
     if (r.tabSize !== undefined && !(r.size && r.tabSize && typeof r.tabSize === 'object' && Object.entries(r.tabSize).length
-      && Object.entries(r.tabSize).every(([k, z]) => /^[a-z][a-z0-9_-]*$/.test(k) && ['s', 'm', 'l'].includes(z)))) throw new Error('shell windows: ' + r.id + ' tabSize names tabs and their size classes, on a row with a size');
+      && Object.entries(r.tabSize).every(([k, z]) => /^[a-z][a-z0-9_-]*$/.test(k) && ['s', 'm', 'r', 'l'].includes(z)))) throw new Error('shell windows: ' + r.id + ' tabSize names tabs and their size classes, on a row with a size');
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
     if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');

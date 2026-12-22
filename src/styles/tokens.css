@@ -726,7 +726,7 @@ body[data-ui="iron"] {
   --m-iron-0: #2c2e33; --m-iron-1: #4a4d54; --m-iron-2: #6e727a; --m-iron-3: #969aa1;
   --m-bronze-0: #4a2e18; --m-bronze-1: #7a4f26; --m-bronze-2: #a8743a; --m-bronze-3: #cfa25c; --m-gold: #e8c547;
   --m-bone-0: #c9bfa0; --m-bone-1: #e6dcbc; --m-stone-2: #6a6865; --m-stone-3: #8a867d; --m-stone-4: #aaa49a;
-  --m-ink: #2a1c14; --m-ink-2: #553a26; --m-ink-red: #5e1a1f; --m-earth-5: #a88457; --m-leaf-3: #3d6234;
+  --m-ink: #2a1c14; --m-ink-2: #553a26; --m-ink-red: #5e1a1f; --m-ink-rare: #1a4469; --m-ink-epic: #4e2a78; --m-earth-5: #a88457; --m-leaf-3: #3d6234;
   --m-torch-0: #f2a03a; --m-torch-1: #ffd36a; --m-blood-0: #8e1f1f; --m-blood-1: #c23a2a;
   --m-frost-0: #4fa8e8; --m-frost-1: #a8e4ff; --m-water-1: #2b4a6a; --m-leaf-4: #557a3e; --m-leaf-5: #73944c; --m-venom: #7ccf4a;
   /* type: the one scale (--t-*) and the faces (--f-*) above; the iron skin adds no second scale (tests/type-tokens.mjs). The prototype's
@@ -759,6 +759,12 @@ body[data-ui="iron"] {
 /* ══ IRON · hunts-party — lane 2: Hunts map, Hunt Prep, Party. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
+:root[data-ui="iron"] {
+  /* the Hunt Report's sheet, the Hunts chart's paper: lit face to burnt edge, read by its canvas (src/shell/windows/report-parchment.js) */
+  --m-paper-0: #d5c296; --m-paper-1: #cdb88d; --m-paper-2: #b9a378; --m-paper-3: #a8906a; --m-paper-4: #8e7651;
+  --m-burn-0: #573619; --m-burn-1: #2c180d; --m-burn-2: #140b07;
+  --m-coal-0: #55200f; --m-coal-1: #b24e1e; --m-coal-2: #e08a3e; --m-coal-3: #ffd994;
+}
 
 /* ══ IRON · inventory — lane 4: Inventory, Storage, item tooltips. Only this lane writes between this line and the next IRON mark. ══ */
 

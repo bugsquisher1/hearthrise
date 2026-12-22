@@ -131,7 +131,7 @@ export const GAME_MODULES = Object.freeze([
   'src/session/party-intents.js', 'src/session/party-peers.js', 'src/session/party-sections.js',
   'src/session/past-hunt.js', 'src/session/path-sections.js', 'src/session/piece-intents.js',
   'src/session/piece-sections.js', 'src/session/preset-intents.js', 'src/session/press-keys.js',
-  'src/session/quoted-ask.js', 'src/session/read-gate.js', 'src/session/recruit-seats.js',
+  'src/session/quoted-ask.js', 'src/session/rare-open.js', 'src/session/read-gate.js', 'src/session/recruit-seats.js',
   'src/session/recruit-sections.js', 'src/session/report-sections.js', 'src/session/residue-put.js',
   'src/session/residue.js', 'src/session/roster-read.js', 'src/session/shared-view.js',
   'src/session/storage-intents.js', 'src/session/tab-bus.js', 'src/session/talent-sections.js',

@@ -24,8 +24,7 @@
 --   hr_piece_auto_open(p_slot int, p_on boolean) -> the hero's envelope. authenticated. Writes the choice; on also opens what waits.
 --     Refusals: the same, and bad_value.
 --   The section `pieces`: a piece + `unopened` (only when true), the section + `auto_open`.
--- WHAT IT DOES NOT HIDE: the envelope still names an unopened piece's item to its own account, so an older client keeps working. A player
---   who reads the network tab spoils their own surprise and gains nothing.
+-- WHAT IT DOES NOT HIDE: this file still names an unopened piece's item to its own account. 1511-rare-sealed.sql ends that.
 --
 -- NO JOURNAL: no gold, item, owner or worn slot moves.
 -- LOCKS: the hero (hr_hunt_lock), then the pieces in id order, as hr_hunt_equip takes them.

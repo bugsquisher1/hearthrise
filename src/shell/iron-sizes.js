@@ -9,9 +9,10 @@ const EDGE = 12, MIN_W = 280;
    takeover, 1366×768 the smallest screen drawn for). A row's `size` sets its width while the switch is on:
    s  lists, the bag's neighbours, Storage, Heroes        560, or 456 on a World under IRON_COMPACT_BELOW
    m  Inventory, Character, Work, the Market, Hunt Prep   880, or 800
+   r  the Hunt Report: its 660 px sheet beside a column     1048, or 1008
    l  a map or a board (Hunts, Talents): the World less its edges, at most IRON_L_MAX, lying over the dock like `over`
    Two docked windows may take IRON_DOCK_MAX of the World, so the bag stands beside Storage or the Character sheet at 1920. */
-export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Object.freeze([880, 800]) });
+export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Object.freeze([880, 800]), r: Object.freeze([1048, 1008]) });
 export const IRON_COMPACT_BELOW = 1600;
 export const IRON_L_MAX = 1560;
 export const IRON_DOCK_MAX = 0.8;

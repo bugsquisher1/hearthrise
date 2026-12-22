@@ -5947,3 +5947,11 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *A new parity cell can find a gap that is not yours.* The first stance cell in parity found lab-core never logged the Danger pulls cell.mjs records (`party.danger`): every stance cell differed. Mirrored; parity's diff probe (shape by key) named it in one run.
 5. *GS-6 reads comments.* A Trait's name in a src comment ("Worrier III" as an example) is a red: examples in src say `<Trait>`.
 6. *Handoffs:* HANDOFFS 2026-12-11 lane/tower-trait-reads (Art: the Rare frame on Tower weapons and the Mantle; ring-dance: upgrade-pick.js prices a worn Tower weapon as plain; Coordinator: the Lab's chest-kit and BIS cells now carry the fixed Trait).
+
+## 2026-12-22 iron-set37: set/v0.3.37 merged into the iron UI branch (52 conflicts)
+1. *diff3 first.* `git checkout --conflict=diff3` on every conflicted file shows the base, so "ours reworded, theirs deleted" (prep stamina, market keys moved to town.js, shop temper_next) is read as a rule change or a move, not a coin flip.
+2. *A key that moved files keeps the other side's rewording.* The set moved 28 market rows to `text/town.js` (SITE-10); the iron rewording of one of them had to be carried there by hand, or the merge silently reverts it.
+3. *Two raises on one base's room overflow.* Both sides grew into the base's 1.1 KB / 2.9 KB boot-path room, so the union of their moves fell short; measured base, ours, theirs and merged (`git archive` + build-site --check), then `--boot-path-raise` with that reason. MP-6 (sign-in 520 KB on disk, a constant) has no raise tool: two stale boot.js comments were tightened instead; it sits 36 B under.
+4. *A harness default can flip a rule.* The set's window manager defaults `stack` off; every older harness that builds one without it now plays one-window-at-a-time (ui-skin US-3 red). CONFLICTS 2026-12-22.
+5. *Pre-existing reds named, not fixed:* hunt-core/sewer first-hour-roads, coach-folds, tutorial-shell-facts (same 3 on the iron side before the merge). iron-kit.js's 81 type errors (the kit lane's WIP) were typed (KitOpts) so the ratchet could be re-measured, not hand-merged.
+

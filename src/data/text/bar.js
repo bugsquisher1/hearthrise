@@ -261,7 +261,7 @@ export const BAR_TEXT = Object.freeze({
   verb_shoot: 'Shoot with',
   verb_drink: 'Drink',
   verb_eat: 'Eat',
-  the_loaded_ammo: 'your gear ammo',
+  the_loaded_ammo: 'the equipped ammo',
   note_loaded: 'when no other ammo on your bar can fire.',
   note_shot: 'Your own first, then the store.',
   cmp_hp_use: '{diff} HP a use',

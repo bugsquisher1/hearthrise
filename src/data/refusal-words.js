@@ -584,7 +584,7 @@ export const REFUSAL_WORDS = Object.freeze({
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
   nothing_to_dispatch: 'No Deposit or Sell plans set',
-  start_kit: 'Sell it from your inventory',
+  start_kit: 'Starting kit items sell from the Inventory',
   not_a_cache: 'Only sealed caches can be set to Open.',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',

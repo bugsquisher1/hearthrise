@@ -132,10 +132,10 @@ export async function pure(base = ROOT) {
   ok('MW-PURE', MW.wantedLine(w, now) === 'Buying 3 of 5 Shortbows, up to 9,000 each. 6 days left.', 'My listings\' line: ' + MW.wantedLine(w, now));
   const pw = MW.wantedOf({ id: 'cccccccc-0000-4000-8000-000000000002', kind: 'piece', crit: { slot: 'shield', traits: ['last_file'], min_rank: 2, rarity: 'rare' }, qty_wanted: 1, qty_left: 1, max_each: 40000, held: 40000, expires_at: new Date(now + 6 * 86400000).toISOString() });
   ok('MW-PURE', /^Buying a Rare Offhand with Last File at rank II or better, up to 40,000\. 6 days left\.$/.test(MW.wantedLine(pw, now)), 'a piece Wanted\'s line: ' + MW.wantedLine(pw, now));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000, qtyWanted: 5 })) === 'Bought 5 Shortbows at once for 45,000 gold.', 'filled at once: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000 })));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { spent: 18000 })) === 'Bought 2 at once for 18,000 gold. The other 3 wait with 27,000 gold held.', 'part filled: ' + MW.placedWords(Object.assign({}, w, { spent: 18000 })));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })) === 'Your Wanted is up. 27,000 gold is held until it fills.', 'resting: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })));
-  ok('MW-PURE', MW.canceledWords({ id: 'x', refunded: 27000 }) === 'Wanted taken down. 27,000 gold is back in your purse.', 'the cancel');
+  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000, qtyWanted: 5 })) === 'Bought 5 Shortbows at once for 45,000 gp.', 'filled at once: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000 })));
+  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { spent: 18000 })) === 'Bought 2 at once for 18,000 gp. The other 3 wait with 27,000 gp held.', 'part filled: ' + MW.placedWords(Object.assign({}, w, { spent: 18000 })));
+  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })) === 'Your Wanted is up. 27,000 gp is held until it fills.', 'resting: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })));
+  ok('MW-PURE', MW.canceledWords({ id: 'x', refunded: 27000 }) === 'Wanted taken down. 27,000 gp is back in your purse.', 'the cancel');
   ok('MW-PURE', MW.soldNowWords({ qty: 2, gross: 18000 }, 5, 9000) === 'Sold 2 to players for 18,000. The other 3 are listed at 9,000 each.' && MW.soldNowWords({ qty: 2, gross: 18000 }, 2, 9000) === 'Sold 2 to players for 18,000.', 'sold_now: ' + MW.soldNowWords({ qty: 2, gross: 18000 }, 5, 9000));
   ok('MW-PURE', MW.sellBidWords({ bestEach: 9000 }, 310) === 'A player wants this for 9,000 each. The shop pays 310.', 'the Sell headline');
   ok('MW-PURE', MD.demandWords(9000) === '9,000 gp each', 'the tip\'s Wanted row: ' + MD.demandWords(9000));

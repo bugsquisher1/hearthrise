@@ -34,6 +34,7 @@ import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
+import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
 
 const SCRATCH = new WeakMap();
@@ -81,9 +82,10 @@ export function stateOf(ctx) {
   const cs = ctx.character;
   const items = bagOf(cs);
   const shop = shopOf(cs);
-  const prefs = prefsOf(cs);
   const sc = scratchOf(cs);
   const list = items || [];
+  /* a remembered Junk pick with no junk left reads All (bag-model.js catShown); setPref writes from prefsOf, never from this */
+  const saved = prefsOf(cs), prefs = Object.assign({}, saved, { cat: catShown(saved.cat, list) });
   /* A character with no marks yet starts with everything already in the bag seen:
      "new" means new since the player last looked, not "never marked". */
   const stored = seenOf(cs);

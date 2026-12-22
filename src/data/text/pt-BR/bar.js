@@ -173,7 +173,7 @@ export const BAR = {
   cell_none: 'nada',
   verb_cast: 'Conjurar',
   verb_shoot: 'Atirar com',
-  the_loaded_ammo: 'a munição do seu equipamento',
+  the_loaded_ammo: 'a munição equipada',
   note_loaded: 'quando nenhuma outra munição da sua barra puder disparar.',
   note_shot: 'Primeiro a sua, depois a da loja.',
   cmp_hp_use: '{diff} PV por uso',

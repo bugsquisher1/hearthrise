@@ -310,8 +310,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    /* ...and in a party every own hero's finds, each saying whose (playtest 2026-12-20: the card told the viewed hero's alone) */
-    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);
+    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '');
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */

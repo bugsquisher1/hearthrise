@@ -34,7 +34,7 @@ import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
-import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
+import { kindPickHtml, kindRowHtml, patchKinds, kindsHeld } from '../kind-row.js';
 import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
 import { buryLine, jobLinkOf, namedBlock, cookTarget } from './bury.js';
 import { gotoKey } from '../../goto.js';
@@ -150,7 +150,7 @@ export function patchToolbar(root, st, ctx) {
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', st.prefs.sort);
-  patchKinds(root, st.prefs.cat);
+  patchKinds(root, st.prefs.cat, kindsHeld(st.items));
   cls(root.querySelector('.hw-catpick'), 'is-off', st.sc.tab !== 'bag');
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);

@@ -57,7 +57,7 @@ import { itemName, itemNameFor } from '../widgets/bits.js';
 import { nameWithTraits } from '../piece-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
-import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
+import { kindPickHtml, kindRowHtml, patchKinds, catShown, kindsHeld } from './kind-row.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
@@ -245,12 +245,14 @@ renderStorage.patch = function patchStorage(body, ctx) {
   /* "Recently added": mark the stacks in storage now; one residue put only when a mark changed. */
   const marks = bank ? markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX) : null;
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
-  const o = { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
+  /* a held-only kind (Junk, bag-model.js HELD_ONLY_CATS) is offered while either well holds some; a remembered pick of it with none reads All */
+  const both = (bank || []).concat(bag || []);
+  const o = { cat: catShown(prefs.cat, both), query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
   const input = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
-  patchKinds(root, prefs.cat);
+  patchKinds(root, o.cat, kindsHeld(both));
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
     : !bank ? t('bag.store_reading') : '');
   text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));

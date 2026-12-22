@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 12561,
+  "replay_ms": 10805,
   "counts": {
     "tracked_names": 1489,
     "entries": 1286
@@ -20486,16 +20486,17 @@
         "restate"
       ],
       "touched_by": [
-        "1512-rare-storage.sql"
+        "1512-rare-storage.sql",
+        "1627-rare-storage-town.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "50cab0a8bb61b40eebbd088fb7494b29",
-        "norm_len": 2998,
+        "md5": "920af45f071a0d617aeb6adbc9582e89",
+        "norm_len": 3315,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1512-rare-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1512-rare-storage.sql."
+      "why": "STAGED for the v0.3.38 release by 1512-rare-storage.sql, 1627-rare-storage-town.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1627-rare-storage-town.sql."
     },
     {
       "sig": "hr_piece_store_bid(p_rarity text, p_item_level integer, p_top_rank integer)",
@@ -23898,16 +23899,17 @@
         "restate"
       ],
       "touched_by": [
-        "1540-storage-chests-apart.sql"
+        "1540-storage-chests-apart.sql",
+        "1627-rare-storage-town.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "adfa65113563130abf502eaa81183b94",
-        "norm_len": 4740,
+        "md5": "0110447c73ba52226ef9c0ccd4f4ac7f",
+        "norm_len": 4720,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1540-storage-chests-apart.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1540-storage-chests-apart.sql."
+      "why": "STAGED for the v0.3.38 release by 1540-storage-chests-apart.sql, 1627-rare-storage-town.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1627-rare-storage-town.sql."
     },
     {
       "sig": "hr_storage_chest_room(p_user uuid, p_chest text)",
